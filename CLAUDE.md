@@ -32,7 +32,7 @@ Tres sitios separados; ningún cambio llega a los socios sin pasar antes por pru
 | Sitio | Para qué | Datos | Estado |
 |---|---|---|---|
 | Ordenador del dueño | Construir y probar | Ficticios | Montado |
-| Pruebas (internet, `https`) | Verla en el móvil, enseñarla, probar antes de publicar | Ficticios | Sin montar |
+| Pruebas (internet, `https`) | Verla en el móvil, enseñarla, probar antes de publicar | Ficticios | Montado: `https://jauria-pruebas.vercel.app` |
 | Real | Lo que usan los socios | Reales | Sin montar |
 
 Camino de un cambio: ordenador → GitHub (repositorio privado) → comprobaciones automáticas (`.github/workflows/comprobaciones.yml`: tipos, pruebas de base de datos, construcción y recorrido en móvil) → pruebas → visto bueno del dueño → real. Rama `desarrollo` para pruebas y `main` para real. Los cambios de base de datos van siempre por migraciones, nunca tocando la base real a mano.
@@ -43,7 +43,19 @@ Orden: 1) GitHub y comprobaciones automáticas · 2) sitio de pruebas · 3) pant
 
 Paso 1 hecho (23/11/2026): repositorio privado `https://github.com/srchipiron/jauria` (remoto `origin`, rama `desarrollo`); las comprobaciones automáticas pasan en GitHub (unos 3 minutos). Todavía no existe la rama `main`: se crea al montar el sitio real. En este equipo no está la herramienta `gh`; el resultado de las comprobaciones se mira en la pestaña «Actions» del repositorio. GitHub exigirá verificación en dos pasos en la cuenta a partir del 31/12/2026: la tiene que activar el dueño.
 
-Siguiente (paso 2, sitio de pruebas): hacen falta un proyecto de Supabase en la nube y una cuenta de alojamiento, creados por el dueño.
+Paso 2, sitio de pruebas (23/11/2026):
+- **Base de datos, hecha.** Supabase en la nube: organización «Jauría» (plan gratuito) y proyecto `jauria-pruebas` (referencia `xaqslurfikonzbesmyru`, Europa, `https://xaqslurfikonzbesmyru.supabase.co`). Tiene la estructura y los datos de ejemplo. Comprobado desde fuera: lo público se ve sin sesión, lo privado no, y un socio de ejemplo entra.
+- Los usuarios de ejemplo de pruebas tienen **otra contraseña**, distinta de la local: está en `.env.pruebas` (fuera de git), junto con la dirección y la clave pública del proyecto.
+- El registro libre está apagado en ese proyecto (Authentication > Sign In / Providers), como en local.
+- La carga se hizo pegando el SQL en el editor de Supabase, así que **el proyecto no tiene historial de migraciones**. Cuando se automatice con `supabase db push`, antes hay que marcar las dos migraciones como aplicadas (`supabase migration repair --status applied …`).
+- La contraseña de la base de datos la generó Supabase y no está guardada en ningún sitio; se cambia en los ajustes del proyecto si hace falta.
+- El plan gratuito pausa el proyecto tras una semana sin uso: se reactiva desde el panel de Supabase.
+- La conexión directa de Claude con Supabase (MCP) solo alcanza a la organización «Mbl-test», no a «Jauría».
+- **Alojamiento, hecho.** Vercel, cuenta del dueño «ramix10-6319» (plan Hobby, gratuito: no admite uso comercial, vale solo mientras sean pruebas). Proyecto `jauria-pruebas`, conectado a GitHub con acceso solo al repositorio `jauria`. Dirección: **`https://jauria-pruebas.vercel.app`**. Variables puestas en Vercel: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la clave pública). Esa dirección está puesta como «Site URL» en Supabase.
+- Cada subida a la rama `desarrollo` se publica sola en pruebas. **Vercel no espera a las comprobaciones de GitHub**: publica aunque fallen. Pendiente de decidir si se encadena (publicar solo si pasan).
+- Comprobado desde fuera (23/11/2026): portada, web de los dos clubes, entrar, instalar, manifest e iconos responden; lo de socios no sale sin sesión; las pantallas privadas mandan a entrar; en la versión publicada no salen los botones de usuarios de ejemplo. **Sin comprobar:** entrar con un usuario y la instalación en un móvil real (lo prueba el dueño).
+
+Paso 2 terminado. Siguiente: paso 3, pantallas de alta de socios y recuperar contraseña.
 
 ## Tecnología
 
