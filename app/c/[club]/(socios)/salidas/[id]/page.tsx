@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Bike, CircleCheck, Clock, Globe, Lock, MapPin, Users } from "lucide-react";
+import { ArrowLeft, Bike, CircleCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Users } from "lucide-react";
+import { Mapa } from "@/components/mapa";
+import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
+import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
 import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +21,15 @@ type Asistente = { usuario_id: string; perfiles: { nombre: string; moto: string 
 
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** «calimoto.com», para decir a dónde lleva el enlace de la ruta. */
+function sitioDe(enlace: string) {
+  try {
+    return new URL(enlace).hostname.replace(/^www\./, "");
+  } catch {
+    return "otra app";
+  }
+}
+
 export default async function DetalleDeSalida({ params }: { params: Promise<{ club: string; id: string }> }) {
   const { club: slug, id } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
@@ -29,7 +41,10 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
     supabase.from("asistencias").select("usuario_id, perfiles(nombre, moto)").eq("salida_id", id).order("apuntado_en"),
   ]);
   if (!fila) notFound();
-  const salida = fila as Salida;
+  const salida = fila as Salida & { ruta: unknown };
+  const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
+  const ruta = leerRuta(salida.ruta);
+  const llegar = punto ? enlacesParaLlegar(punto) : null;
   const asistentes = (lista ?? []) as unknown as Asistente[];
 
   const voy = asistentes.some((a) => a.usuario_id === usuario.id);
@@ -82,6 +97,66 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
 
       {salida.descripcion ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{salida.descripcion}</p> : null}
 
+      {punto || ruta || salida.ruta_enlace ? (
+        <section>
+          <TituloSeccion>{ruta ? "Punto de encuentro y ruta" : "Punto de encuentro"}</TituloSeccion>
+          <div className="flex flex-col gap-3">
+            {punto || ruta ? <Mapa punto={punto} ruta={ruta} /> : null}
+
+            {llegar ? (
+              <div>
+                <p className="mb-1.5 text-sm font-medium">Cómo llegar al punto de encuentro</p>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button asChild variant="outline" size="sm" className="h-11">
+                    <a href={llegar.google} target="_blank" rel="noreferrer">Google Maps</a>
+                  </Button>
+                  <Button asChild variant="outline" size="sm" className="h-11">
+                    <a href={llegar.waze} target="_blank" rel="noreferrer">Waze</a>
+                  </Button>
+                  <Button asChild variant="outline" size="sm" className="h-11">
+                    <a href={llegar.apple} target="_blank" rel="noreferrer">Apple Maps</a>
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
+            {ruta ? (
+              <div className="flex items-center gap-3 rounded-lg border p-3">
+                <Route className="size-5 shrink-0 text-primary" />
+                <p className="min-w-0 flex-1">
+                  <span className="block font-semibold">Ruta de {Number(salida.ruta_km ?? 0).toLocaleString("es-ES")} km</span>
+                  <span className="text-sm text-muted-foreground">Descárgala para tu GPS o tu app de rutas.</span>
+                </p>
+                <Button asChild size="sm" className="h-11">
+                  <a href={`/c/${slug}/salidas/${salida.id}/ruta.gpx`} download>
+                    <Download />
+                    GPX
+                  </a>
+                </Button>
+              </div>
+            ) : null}
+
+            {salida.ruta_enlace ? (
+              <Button asChild variant="outline">
+                <a href={salida.ruta_enlace} target="_blank" rel="noreferrer">
+                  <ExternalLink />
+                  Abrir la ruta en {sitioDe(salida.ruta_enlace)}
+                </a>
+              </Button>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {puede("salidas.organizar") ? (
+        <Button asChild variant="outline">
+          <Link href={`/c/${slug}/salidas/${salida.id}/editar`}>
+            <Pencil />
+            Editar o cancelar la salida
+          </Link>
+        </Button>
+      ) : null}
+
       <section aria-label="Tu asistencia">
         {voy ? (
           <div className="flex flex-col gap-3">
@@ -113,7 +188,8 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
         ) : asistentes.length ? (
           <ul className="divide-y rounded-xl border bg-card">
             {asistentes.map((a) => (
-              <li key={a.usuario_id} className="flex items-center gap-3 px-4 py-3">
+              <li key={a.usuario_id}>
+               <Link href={`/c/${slug}/socios/${a.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted font-bold text-muted-foreground">
                   {(a.perfiles?.nombre ?? "?").charAt(0)}
                 </span>
@@ -129,6 +205,7 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
                     </p>
                   ) : null}
                 </div>
+               </Link>
               </li>
             ))}
           </ul>

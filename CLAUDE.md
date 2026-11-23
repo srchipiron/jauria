@@ -8,7 +8,9 @@ El plan completo, la competencia y las decisiones están en `docs/PLAN.md`. Lée
 
 Fase 1 (23/11/2026): **base y prototipo para enseñar a una junta**. Hay web pública del club, entrada con email y contraseña, inicio del socio, salidas con «me apunto», panel de la junta (noticias, salidas, solicitudes y socios) y la página «Cómo instalarla». Todo en local; sin dominios comprados ni nada publicado.
 
-Fuera todavía: chat, cuotas, documentos, GPX y mapas, avisos push, subdominios por club (hoy `/c/<club>`), cobros, IA, altas de socios desde la app, cambiar roles y permisos desde la app (la base de datos ya lo admite) y editar o borrar noticias y salidas ya creadas.
+Además (23/11/2026, solo en local, ver «Paso 3»): alta de socios por invitación, editar y cancelar salidas, directorio y fichas de socios con «Mi perfil», y mapa con punto de encuentro y ruta desde GPX.
+
+Fuera todavía: chat, cuotas, documentos, mapa en directo, avisos push, subdominios por club (hoy `/c/<club>`), cobros, IA, recuperar contraseña, ajustar permisos por rol o por persona desde la app (la base de datos ya lo admite), carné con QR, y editar o borrar noticias ya publicadas.
 
 ## Decisiones firmes
 
@@ -55,7 +57,17 @@ Paso 2, sitio de pruebas (23/11/2026):
 - Cada subida a la rama `desarrollo` se publica sola en pruebas. **Vercel no espera a las comprobaciones de GitHub**: publica aunque fallen. Pendiente de decidir si se encadena (publicar solo si pasan).
 - Comprobado desde fuera (23/11/2026): portada, web de los dos clubes, entrar, instalar, manifest e iconos responden; lo de socios no sale sin sesión; las pantallas privadas mandan a entrar; en la versión publicada no salen los botones de usuarios de ejemplo. **Sin comprobar:** entrar con un usuario y la instalación en un móvil real (lo prueba el dueño).
 
-Paso 2 terminado. Siguiente: paso 3, pantallas de alta de socios y recuperar contraseña.
+Paso 2 terminado.
+
+Paso 3 (a medias, 23/11/2026):
+- **Alta de socios por invitación, hecha en local.** La junta crea la invitación en el panel (nombre, rol y email opcional), pasa a una pantalla con el enlace, «Enviar por WhatsApp», «Copiar» y un QR, y la persona invitada abre el enlace (`/c/<club>/unirse/<secreto>`), se crea la cuenta y queda dentro. Quien ya tiene cuenta por otro club la acepta con ella. Las solicitudes de la web se pueden «Invitar» (como aspirante) o «Descartar». No hace falta servicio de correo.
+- El registro libre sigue apagado: la cuenta del invitado la crea el servidor con la **clave de servicio** (`SUPABASE_SERVICE_ROLE_KEY`, solo en `lib/supabase/servicio.ts`) y solo con una invitación válida delante.
+- **Editar y cancelar salidas, hecho en local.** Quien organiza salidas tiene «Editar o cancelar la salida» en el detalle. Cancelar la deja a la vista como cancelada y conserva los apuntados; se puede volver a poner en pie. Al crear una salida se pasa a esa pantalla.
+- **Fichas de socios, hecho en local.** Menú de abajo: Inicio · Salidas · Socios · (Junta) · Perfil («Cómo instalarla» pasa a estar dentro de Perfil). «Socios» es el directorio; cada socio tiene su ficha; «Perfil» es donde cada uno pone sus datos. En la ficha, quien gestiona socios cambia el rol y el cargo o da de baja (la baja no borra la cuenta; para volver se le invita de nuevo). Teléfono y contacto de emergencia van aparte (`perfiles_reservados`): ver «Base de datos».
+- **Mapa, punto de encuentro y ruta, hecho en local.** En «Editar salida»: marcar el punto tocando el mapa, con «Estoy aquí» o pegando coordenadas; importar un GPX (se lee en el propio móvil y se aligera a 1500 puntos como mucho) y, si se quiere, un enlace a la ruta en otra app. En el detalle: mapa con el punto y la ruta, enlaces para llegar con Google Maps, Waze y Apple Maps, descarga del GPX y el enlace a la otra app. En la web pública, las salidas abiertas con punto llevan «Cómo llegar».
+- El mapa usa **Leaflet con las teselas públicas de OpenStreetMap** (gratis, sin clave). Vale para pruebas y poco uso; para el sitio real con tráfico hay que pasar a un proveedor de teselas (su política de uso lo pide). No hay buscador de direcciones.
+- **Para que todo esto funcione en el sitio de pruebas falta:** 1) aplicar allí las migraciones 3, 4 y 5 (no hay todavía forma automática: ver «historial de migraciones» arriba) y, si se quieren, los datos de ejemplo nuevos del final de `seed.sql` (fichas y ruta de ejemplo); 2) poner `SUPABASE_SERVICE_ROLE_KEY` en Vercel (la clave secreta del proyecto `jauria-pruebas`; la pega el dueño) y volver a publicar. Sin las migraciones, en pruebas fallan las pantallas de salidas y socios: **no subir a `desarrollo` sin aplicarlas antes**.
+- **Pendiente del paso 3:** recuperar contraseña (necesita servicio de correo).
 
 ## Tecnología
 
@@ -69,7 +81,7 @@ Requisitos: Node y Docker Desktop abierto.
 npm install
 npm run db:start      # arranca el Supabase de Jauría (la primera vez tarda)
 npm run db:estado     # enseña la dirección y las claves locales
-# copia .env.example a .env.local y pon la clave «anon» que da el comando anterior
+# copia .env.example a .env.local y pon las claves «anon» y «service_role» que da el comando anterior
 npm run dev           # http://localhost:3002
 ```
 
@@ -79,10 +91,11 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS y reglas): 57 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas y rutas): 129 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
+| `npm run verificar:build` | Lo mismo en una carpeta aparte (`.next-verificar`), sin parar `npm run dev` |
 | `npm run iconos` | Regenera los iconos PNG desde `public/icono.svg` |
 
 **Puertos (no cambiar: en este equipo conviven con Aeroscan).** App: 3002. Supabase de Jauría: `project_id = "jauria"`, API 56321, base de datos 56322, Studio 56323, buzón de correo de pruebas 56324. Aeroscan usa 543xx (datos reales del equipo, **no se toca nunca**) y 553xx, y las apps 3000 y 3001. Usar siempre `npm run db:*` desde `G:\Jauria`; nunca `supabase stop --all` ni comandos de Docker que afecten a otros proyectos.
@@ -120,18 +133,25 @@ app/
   c/[club]/page.tsx           Web pública del club: portada, noticias públicas, salidas abiertas, «quiero unirme»
   c/[club]/(socios)/          Pantallas privadas (el layout exige sesión y pertenecer al club)
     inicio/                   Próxima salida y últimas noticias
-    salidas/, salidas/[id]/   Lista y detalle con «me apunto» y quién va
-    junta/                    Panel: nueva noticia, nueva salida, solicitudes y socios
-components/                   ui/ (botón, tarjeta, campos, insignia) y piezas propias (formulario, tarjetas, barra inferior, marca)
+    salidas/, salidas/[id]/   Lista y detalle con «me apunto», quién va, mapa, enlaces para llegar y descarga del GPX
+    salidas/[id]/editar/      Editar o cancelar la salida; punto de encuentro en el mapa y ruta (GPX)
+    salidas/[id]/ruta.gpx/    Descarga de la ruta en GPX
+    socios/, socios/[id]/     Directorio del club y ficha de cada socio (con cambio de rol y baja para la junta)
+    perfil/                   Mi perfil: mis datos, teléfono y contacto de emergencia
+    junta/                    Panel: nueva noticia, nueva salida, invitar, invitaciones, solicitudes y socios
+    junta/invitacion/[id]/    La invitación lista para pasarla: enlace, WhatsApp, copiar y QR
+  c/[club]/unirse/[token]/    Pública: la persona invitada se crea la cuenta y entra en el club
+components/                   ui/ (botón, tarjeta, campos, insignia) y piezas propias (formulario, tarjetas, barra inferior, marca, mapa, editor de ruta, copiar enlace)
 lib/
   acciones.ts                 Acciones del servidor (entrar, salir, apuntarse, publicar…)
   sesion.ts                   Usuario, sus clubes y `exigirSocio`
-  supabase/                   Clientes de Supabase (servidor y middleware)
+  supabase/                   Clientes de Supabase (servidor, middleware y servicio: este último solo crea cuentas de invitados)
+  gpx.ts                      Leer un GPX, aligerarlo, kilómetros, generar GPX y enlaces para llegar
   formato.ts, errores.ts, tipos.ts
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -149,6 +169,10 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - `salidas.apuntados` lo mantiene un disparador; no se escribe a mano.
 - Sin sesión (`anon`) solo se leen clubes activos, noticias públicas y salidas abiertas, y se puede insertar una solicitud.
 - El perfil se crea solo al dar de alta un usuario en `auth.users` (nombre y moto de sus metadatos).
+- `invitaciones`: las lleva quien tiene `socios.gestionar`. El enlace secreto (`token`) lo pone la base de datos; valen 14 días y para una sola persona; no se invita como presidente. `public.invitacion_ver(token)` (sin sesión) da lo justo para la pantalla de bienvenida y `public.invitacion_aceptar(token)` mete en el club a quien tiene la sesión abierta. Invitar desde una solicitud la da por aceptada.
+
+- Ficha del socio: `perfiles` es lo que ven los compañeros (nombre, moto, localidad, «sobre mí»). `perfiles_reservados` (teléfono, si lo enseña, y contacto de emergencia) solo la lee su dueño; los demás la ven a través de `public.ficha_socio(club, usuario)`, que decide: el teléfono sale si el dueño lo enseña o si quien mira organiza (`socios.gestionar` o `salidas.organizar`); el contacto de emergencia, solo para quien organiza y para uno mismo. La baja es `miembros.activo = false`.
+- Salidas con mapa: `encuentro_lat`/`encuentro_lon` (van juntas), `ruta` (jsonb, lista de `[latitud, longitud]`, hasta 5000 puntos), `ruta_km` (lo calcula un disparador), `ruta_nombre` y `ruta_enlace` (https). No hay almacén de ficheros: el GPX se genera al descargarlo. Las listas piden `COLUMNAS_SALIDA` (`lib/tipos.ts`), sin el trazado; solo el detalle y editar piden `ruta`.
 
 ### Catálogo de errores (HINT)
 
@@ -161,8 +185,12 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU021 | La salida está cancelada |
 | JAU022 | La salida ya ha pasado (ni apuntarse ni borrarse) |
 | JAU023 | Las plazas no pueden quedar por debajo de los apuntados |
+| JAU024 | La ruta no tiene el formato esperado |
 | JAU030 | Solo quien administra el club da o quita el cargo de presidente |
 | JAU031 | El club no puede quedarse sin presidente |
+| JAU040 | La invitación ya no es válida: usada, anulada o caducada |
+| JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
+| JAU042 | Ya perteneces a este club |
 
 ## Convenciones
 

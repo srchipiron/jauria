@@ -1,0 +1,110 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import QRCode from "qrcode";
+import { ArrowLeft, CircleCheck, CircleX, MessageCircle } from "lucide-react";
+import { CopiarEnlace } from "@/components/copiar-enlace";
+import { Formulario } from "@/components/formulario";
+import { TituloSeccion } from "@/components/tarjetas";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { anularInvitacion } from "@/lib/acciones";
+import { fechaLarga } from "@/lib/formato";
+import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+
+export const metadata: Metadata = { title: "Invitación" };
+
+type Invitacion = { id: string; token: string; nombre: string; email: string | null; rol: Rol; estado: "pendiente" | "aceptada" | "anulada"; caduca_en: string };
+
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// La invitación lista para pasarla: enlace, botones para compartir y QR para enseñarlo en persona.
+export default async function PantallaDeInvitacion({ params }: { params: Promise<{ club: string; id: string }> }) {
+  const { club: slug, id } = await params;
+  const { club, puede } = await exigirSocio(slug);
+  if (!puede("socios.gestionar")) redirect(`/c/${slug}/inicio`);
+  if (!ES_UUID.test(id)) notFound();
+
+  const supabase = await crearCliente();
+  const { data } = await supabase
+    .from("invitaciones")
+    .select("id, token, nombre, email, rol, estado, caduca_en")
+    .eq("id", id)
+    .eq("club_id", club.id)
+    .maybeSingle();
+  if (!data) notFound();
+  const invitacion = data as Invitacion;
+
+  const caducada = invitacion.estado === "pendiente" && new Date(invitacion.caduca_en) <= new Date();
+  const abierta = invitacion.estado === "pendiente" && !caducada;
+  const enlace = `${await direccionDelSitio()}/c/${slug}/unirse/${invitacion.token}`;
+  const mensaje = `Hola, ${invitacion.nombre.split(" ")[0]}. Te invitamos a ${club.nombre}. Abre este enlace para crear tu cuenta y entrar en el club:`;
+  const qr = abierta ? await QRCode.toString(enlace, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) : null;
+
+  return (
+    <>
+      <Link href={`/c/${slug}/junta#invitaciones`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" />
+        Panel de la junta
+      </Link>
+
+      <header>
+        <div className="mb-1.5 flex flex-wrap gap-1.5">
+          <Badge>{NOMBRE_ROL[invitacion.rol]}</Badge>
+          {invitacion.estado === "aceptada" ? <Badge variant="exito">Aceptada</Badge> : null}
+          {invitacion.estado === "anulada" ? <Badge variant="aviso">Anulada</Badge> : null}
+          {caducada ? <Badge variant="aviso">Caducada</Badge> : null}
+        </div>
+        <h1 className="text-2xl leading-tight font-extrabold tracking-tight">Invitación para {invitacion.nombre}</h1>
+        {abierta ? <p className="mt-1 text-muted-foreground">Vale hasta el {fechaLarga(invitacion.caduca_en).toLowerCase()}, y para una sola persona.</p> : null}
+      </header>
+
+      {abierta && qr ? (
+        <>
+          <section>
+            <TituloSeccion>Pásale el enlace</TituloSeccion>
+            <div className="flex flex-col gap-3">
+              <Button asChild size="lg" variant="outline">
+                <a href={`https://wa.me/?text=${encodeURIComponent(`${mensaje} ${enlace}`)}`} target="_blank" rel="noreferrer">
+                  <MessageCircle />
+                  Enviar por WhatsApp
+                </a>
+              </Button>
+              <CopiarEnlace enlace={enlace} texto={mensaje} />
+              <p data-testid="enlace-invitacion" className="rounded-lg border border-dashed p-3 text-sm break-all text-muted-foreground select-all">
+                {enlace}
+              </p>
+            </div>
+          </section>
+
+          <section>
+            <TituloSeccion>O enséñale este código</TituloSeccion>
+            <Card className="flex flex-col items-center gap-3">
+              {/* El QR lo genera el servidor a partir del enlace: no viene de fuera. */}
+              <div className="w-full max-w-64 rounded-lg bg-white p-3" role="img" aria-label="Código QR de la invitación" dangerouslySetInnerHTML={{ __html: qr }} />
+              <p className="text-center text-sm text-muted-foreground">Que lo enfoque con la cámara del móvil.</p>
+            </Card>
+          </section>
+
+          <section>
+            <TituloSeccion>¿Te has equivocado?</TituloSeccion>
+            <Formulario accion={anularInvitacion.bind(null, slug, invitacion.id)} boton="Anular invitación" variante="outline" />
+          </section>
+        </>
+      ) : invitacion.estado === "aceptada" ? (
+        <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 font-semibold text-exito">
+          <CircleCheck className="size-6 shrink-0" />
+          {invitacion.nombre} ya ha entrado en el club.
+        </p>
+      ) : (
+        <p className="flex items-center gap-2 rounded-lg bg-destructive/10 p-4 font-semibold text-destructive">
+          <CircleX className="size-6 shrink-0" />
+          {caducada ? "Esta invitación ha caducado." : "Esta invitación está anulada."} El enlace ya no sirve; crea otra desde el panel.
+        </p>
+      )}
+    </>
+  );
+}

@@ -177,3 +177,34 @@ from (values
 insert into public.solicitudes (club_id, nombre, email, telefono, moto, mensaje, creado_en) values
   ('c0000000-0000-4000-8000-000000000001', 'Rosa Candidata', 'rosa.candidata@correo.test', '600 000 000', 'Trail 650',
    'Os vi en el desayuno de la sierra y me gustaría salir con vosotros algún domingo.', now() - interval '20 hours');
+
+-- ---------------------------------------------------------------------------
+-- Fichas: algunos socios con su perfil relleno (teléfonos inventados, 600 000 0xx)
+-- ---------------------------------------------------------------------------
+update public.perfiles set localidad = 'Villaejemplo', sobre_mi = 'En el club desde el primer día. Si hay curvas, me apunto.'
+  where id = '10000000-0000-4000-8000-000000000001';
+update public.perfiles set localidad = 'Villaejemplo', sobre_mi = 'Llevo la secretaría y casi siempre la cámara de fotos.'
+  where id = '10000000-0000-4000-8000-000000000002';
+update public.perfiles set localidad = 'Pueblonuevo de Ejemplo', sobre_mi = 'Me gusta abrir ruta por carreteras que no salen en el mapa.'
+  where id = '10000000-0000-4000-8000-000000000004';
+update public.perfiles set localidad = 'Villaejemplo'
+  where id = '10000000-0000-4000-8000-000000000006';
+
+insert into public.perfiles_reservados (usuario_id, telefono, telefono_visible, emergencia_nombre, emergencia_telefono) values
+  ('10000000-0000-4000-8000-000000000001', '600 000 001', true, 'Pilar Ejemplo (hermana)', '600 000 011'),
+  ('10000000-0000-4000-8000-000000000002', '600 000 002', true, 'Marcos Prueba (pareja)', '600 000 012'),
+  ('10000000-0000-4000-8000-000000000004', '600 000 004', true, 'Julia Inventada (madre)', '600 000 014'),
+  ('10000000-0000-4000-8000-000000000006', '600 000 006', false, 'Óscar Muestra (pareja)', '600 000 016');
+
+-- ---------------------------------------------------------------------------
+-- Punto de encuentro y ruta de ejemplo (trazado inventado, dibujado a mano) para la primera salida
+-- ---------------------------------------------------------------------------
+update public.salidas
+set encuentro_lat = 36.8520, encuentro_lon = -2.4480,
+    ruta_nombre = 'pueblos-blancos-demo.gpx',
+    ruta = '[[36.8520,-2.4480],[36.8650,-2.4700],[36.8830,-2.4980],[36.9050,-2.5210],[36.9300,-2.5400],[36.9540,-2.5690],
+             [36.9710,-2.6050],[36.9890,-2.6420],[37.0080,-2.6810],[37.0310,-2.7150],[37.0590,-2.7390],[37.0880,-2.7480],
+             [37.1150,-2.7310],[37.1340,-2.6980],[37.1420,-2.6560],[37.1380,-2.6120],[37.1220,-2.5730],[37.0980,-2.5420],
+             [37.0700,-2.5180],[37.0410,-2.4990],[37.0120,-2.4830],[36.9820,-2.4700],[36.9510,-2.4610],[36.9200,-2.4550],
+             [36.8890,-2.4510],[36.8520,-2.4480]]'::jsonb
+where id = '30000000-0000-4000-8000-000000000001';

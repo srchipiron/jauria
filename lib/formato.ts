@@ -56,3 +56,17 @@ export function fechaLocalAIso(valor: string, zona = ZONA): string | null {
   const instante = comoUtc - desfase(comoUtc - desfase(comoUtc));
   return Number.isNaN(instante) ? null : new Date(instante).toISOString();
 }
+
+/** Lo contrario de `fechaLocalAIso`: de un instante a lo que espera un campo de fecha y hora («2026-12-06T09:00»). */
+export function isoAFechaLocal(iso: string, zona = ZONA): string {
+  const p = new Intl.DateTimeFormat("en-CA", {
+    timeZone: zona, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  }).formatToParts(new Date(iso));
+  const n = (tipo: string) => p.find((x) => x.type === tipo)?.value ?? "";
+  return `${n("year")}-${n("month")}-${n("day")}T${n("hour")}:${n("minute")}`;
+}
+
+const F_MES_ANIO = formato({ month: "long", year: "numeric" });
+/** «noviembre de 2023» */
+export const mesYAnio = (iso: string) => F_MES_ANIO.format(new Date(iso));

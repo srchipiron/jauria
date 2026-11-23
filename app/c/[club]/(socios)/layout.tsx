@@ -22,10 +22,10 @@ export default async function MarcoDelSocio({ children, params }: Props) {
             <Link href={`/c/${club.slug}/inicio`} className="block truncate text-lg leading-tight font-extrabold">
               {club.nombre}
             </Link>
-            <p className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
+            <Link href={`/c/${club.slug}/perfil`} className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
               <span className="truncate">{nombre}</span>
               <Badge>{miClub.cargo ?? NOMBRE_ROL[miClub.rol]}</Badge>
-            </p>
+            </Link>
           </div>
           <form action={salir}>
             <Button type="submit" variant="ghost" size="sm">

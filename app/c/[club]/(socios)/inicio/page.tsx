@@ -4,7 +4,7 @@ import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/component
 import { Button } from "@/components/ui/button";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import type { Noticia, Salida } from "@/lib/tipos";
+import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Inicio" };
 
@@ -15,7 +15,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
   const supabase = await crearCliente();
   const [{ data: proximas }, { data: noticias }] = await Promise.all([
-    supabase.from("salidas").select("*").eq("club_id", club.id).eq("estado", "programada")
+    supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(1),
     supabase.from("noticias").select("*").eq("club_id", club.id).order("publicada_en", { ascending: false }).limit(5),
   ]);

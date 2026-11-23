@@ -1,6 +1,7 @@
 # Dependencias y builds
 node_modules/
 .next/
+.next-verificar/
 out/
 *.tsbuildinfo
 next-env.d.ts

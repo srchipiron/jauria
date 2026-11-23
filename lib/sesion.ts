@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
 import type { Club, MiClub, Permiso } from "@/lib/tipos";
@@ -41,6 +42,14 @@ export const exigirSocio = cache(async (slug: string) => {
   const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);
   return { club, miClub, usuario, nombre: (perfil?.nombre as string | undefined) ?? usuario.email ?? "", puede };
 });
+
+/** Dirección con la que se está viendo la app («https://…»), para construir enlaces que se mandan fuera. */
+export async function direccionDelSitio() {
+  const cabeceras = await headers();
+  const sitio = cabeceras.get("x-forwarded-host") ?? cabeceras.get("host") ?? "localhost:3002";
+  const protocolo = cabeceras.get("x-forwarded-proto") ?? (sitio.startsWith("localhost") || sitio.startsWith("127.") ? "http" : "https");
+  return `${protocolo}://${sitio}`;
+}
 
 /** ¿Tiene algo que hacer en el panel de la junta? */
 export function entraEnElPanel(miClub: MiClub) {

@@ -50,6 +50,7 @@ jobs:
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=$(grep '^API_URL=' estado.env | cut -d= -f2- | tr -d '"')"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(grep '^ANON_KEY=' estado.env | cut -d= -f2- | tr -d '"')"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$(grep '^SERVICE_ROLE_KEY=' estado.env | cut -d= -f2- | tr -d '"')"
           } > .env.local
           rm estado.env
 

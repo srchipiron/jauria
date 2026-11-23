@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CircleX } from "lucide-react";
+import { Formulario } from "@/components/formulario";
+import { Simbolo } from "@/components/marca";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Campo, Input } from "@/components/ui/input";
+import { registrarmeConInvitacion, unirmeConMiCuenta } from "@/lib/acciones";
+import { misClubes, usuarioActual } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+
+// Que los buscadores no guarden enlaces de invitación.
+export const metadata: Metadata = { title: "Invitación al club", robots: { index: false, follow: false } };
+
+type Invitacion = { club_slug: string; club_nombre: string; club_color: string; nombre: string; email: string | null; rol: Rol; valida: boolean };
+
+// Donde llega la persona invitada con su enlace (o con el QR): se crea la cuenta y entra en el club.
+export default async function Unirse({ params }: { params: Promise<{ club: string; token: string }> }) {
+  const { club: slug, token } = await params;
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("invitacion_ver", { p_token: token });
+  const invitacion = ((data as Invitacion[] | null) ?? []).find((i) => i.club_slug === slug) ?? null;
+
+  if (!invitacion?.valida) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
+        <p className="flex items-start gap-3 rounded-xl bg-destructive/10 p-4 text-destructive">
+          <CircleX className="mt-0.5 size-6 shrink-0" />
+          <span>
+            <span className="block text-lg font-bold">Esta invitación ya no sirve</span>
+            <span className="text-sm">Puede que ya se haya usado, que la hayan anulado o que haya caducado. Pide a la junta del club que te mande otra.</span>
+          </span>
+        </p>
+        <Button asChild variant="outline">
+          <Link href={invitacion ? `/c/${invitacion.club_slug}` : "/"}>{invitacion ? `Ir a la web de ${invitacion.club_nombre}` : "Ir a Jauría"}</Link>
+        </Button>
+      </main>
+    );
+  }
+
+  const usuario = await usuarioActual();
+  const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": invitacion.club_color } as React.CSSProperties}>
+      <header>
+        <p className="text-sm font-medium text-muted-foreground">Te han invitado a</p>
+        <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{invitacion.club_nombre}</h1>
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
+          Hola, {invitacion.nombre.split(" ")[0]}. Entras como <Badge className="text-sm">{NOMBRE_ROL[invitacion.rol]}</Badge>
+        </p>
+      </header>
+
+      {yaEsDelClub ? (
+        <section className="flex flex-col gap-4">
+          <p className="text-muted-foreground">Ya perteneces a este club con la cuenta con la que has entrado. No hace falta que uses la invitación.</p>
+          <Button asChild size="lg">
+            <Link href={`/c/${slug}/inicio`}>Ir a mi club</Link>
+          </Button>
+        </section>
+      ) : usuario ? (
+        <section className="flex flex-col gap-4">
+          <p className="text-muted-foreground">
+            Ya tienes cuenta en Jauría ({usuario.email}). Puedes entrar en este club con ella, sin crear otra.
+          </p>
+          <Formulario accion={unirmeConMiCuenta.bind(null, token)} boton={`Unirme a ${invitacion.club_nombre}`} tamano="lg" />
+        </section>
+      ) : (
+        <section className="flex flex-col gap-4">
+          <div>
+            <h2 className="text-xl font-bold">Crea tu cuenta</h2>
+            <p className="mt-1 text-muted-foreground">Con este email y esta contraseña entrarás a partir de ahora.</p>
+          </div>
+          <Formulario accion={registrarmeConInvitacion.bind(null, token)} boton="Crear mi cuenta y entrar" tamano="lg" vaciar={false}>
+            <Campo etiqueta="Nombre y apellidos" htmlFor="nombre">
+              <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} defaultValue={invitacion.nombre} />
+            </Campo>
+            <Campo etiqueta="Email" htmlFor="email">
+              <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required maxLength={200} defaultValue={invitacion.email ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
+              <Input id="moto" name="moto" maxLength={120} />
+            </Campo>
+            <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres.">
+              <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required minLength={8} />
+            </Campo>
+          </Formulario>
+          <p className="text-sm text-muted-foreground">
+            ¿Ya tienes cuenta en Jauría por otro club? <Link href={`/entrar`} className="font-semibold text-primary">Entra con ella</Link> y vuelve a abrir este enlace.
+          </p>
+        </section>
+      )}
+
+      <footer className="mt-auto flex items-center justify-center gap-2 pt-4 text-sm text-muted-foreground">
+        <Simbolo className="size-5" />
+        Jauría · la app de tu motoclub
+      </footer>
+    </main>
+  );
+}

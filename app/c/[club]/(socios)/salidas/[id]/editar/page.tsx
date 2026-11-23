@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, CircleCheck } from "lucide-react";
+import { EditorDeRuta } from "@/components/editor-de-ruta";
+import { Formulario } from "@/components/formulario";
+import { leerRuta } from "@/lib/gpx";
+import { TituloSeccion } from "@/components/tarjetas";
+import { Card } from "@/components/ui/card";
+import { Campo, Input, Textarea } from "@/components/ui/input";
+import { cambiarEstadoDeSalida, guardarSalida } from "@/lib/acciones";
+import { isoAFechaLocal } from "@/lib/formato";
+import { exigirSocio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import type { Salida } from "@/lib/tipos";
+
+export const metadata: Metadata = { title: "Editar salida" };
+
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Editar o cancelar una salida ya creada. Solo quien organiza salidas en el club.
+export default async function EditarSalida({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ club: string; id: string }>;
+  searchParams: Promise<{ nueva?: string }>;
+}) {
+  const { club: slug, id } = await params;
+  const { club, puede } = await exigirSocio(slug);
+  if (!puede("salidas.organizar")) redirect(`/c/${slug}/salidas/${id}`);
+  if (!ES_UUID.test(id)) notFound();
+
+  const supabase = await crearCliente();
+  const { data } = await supabase.from("salidas").select("*").eq("id", id).eq("club_id", club.id).maybeSingle();
+  if (!data) notFound();
+  const salida = data as Salida & { ruta: unknown };
+  const cancelada = salida.estado === "cancelada";
+  const { nueva } = await searchParams;
+
+  return (
+    <>
+      <Link href={`/c/${slug}/salidas/${id}`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" />
+        Volver a la salida
+      </Link>
+
+      <h1 className="text-2xl font-extrabold tracking-tight">Editar salida</h1>
+
+      {nueva ? (
+        <p role="status" className="flex items-start gap-2 rounded-lg bg-exito/10 p-3 text-sm text-exito">
+          <CircleCheck className="mt-0.5 size-4 shrink-0" />
+          Salida creada: ya se pueden apuntar. Si quieres, marca aquí el punto de encuentro en el mapa y sube la ruta.
+        </p>
+      ) : null}
+
+      <Card>
+        <Formulario accion={guardarSalida.bind(null, slug, id)} boton="Guardar cambios" vaciar={false}>
+          <Campo etiqueta="Nombre de la salida" htmlFor="titulo">
+            <Input id="titulo" name="titulo" required maxLength={140} defaultValue={salida.titulo} />
+          </Campo>
+          <Campo etiqueta="Día y hora" htmlFor="fecha">
+            <Input id="fecha" name="fecha" type="datetime-local" required defaultValue={isoAFechaLocal(salida.fecha)} />
+          </Campo>
+          <Campo etiqueta="Punto de encuentro" htmlFor="punto">
+            <Input id="punto" name="punto_encuentro" required maxLength={200} defaultValue={salida.punto_encuentro} />
+          </Campo>
+          <Campo
+            etiqueta="Plazas"
+            htmlFor="plazas"
+            ayuda={salida.apuntados ? `Déjalo vacío si no hay límite. Ya hay ${salida.apuntados} apuntados: no puede quedar por debajo.` : "Déjalo vacío si no hay límite."}
+          >
+            <Input id="plazas" name="plazas" type="number" inputMode="numeric" min={1} step={1} defaultValue={salida.plazas ?? undefined} />
+          </Campo>
+          <Campo etiqueta="Detalles (opcional)" htmlFor="descripcion">
+            <Textarea id="descripcion" name="descripcion" maxLength={10000} defaultValue={salida.descripcion ?? undefined} />
+          </Campo>
+          <div className="border-t pt-4">
+            <EditorDeRuta
+              punto={salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null}
+              ruta={leerRuta(salida.ruta)}
+              rutaNombre={salida.ruta_nombre}
+              rutaEnlace={salida.ruta_enlace}
+            />
+          </div>
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+            <input type="checkbox" name="abierta" defaultChecked={salida.abierta} className="mt-1 size-4 accent-(--primary)" />
+            <span>
+              <span className="block font-semibold">Salida abierta</span>
+              <span className="text-sm text-muted-foreground">Sale en la web del club para quien quiera conocernos. Si no la marcas, solo la ven los socios.</span>
+            </span>
+          </label>
+        </Formulario>
+      </Card>
+
+      <section>
+        <TituloSeccion>{cancelada ? "La salida está cancelada" : "¿Se suspende?"}</TituloSeccion>
+        <p className="mb-3 text-sm text-muted-foreground">
+          {cancelada
+            ? "Si al final se hace, vuelve a ponerla en pie: los que estaban apuntados siguen en la lista."
+            : "Al cancelarla sigue a la vista, marcada como cancelada, y nadie más se puede apuntar. Los apuntados se conservan por si se retoma."}
+        </p>
+        {cancelada ? (
+          <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "programada")} boton="Volver a ponerla en pie" variante="outline" />
+        ) : (
+          <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "cancelada")} boton="Cancelar la salida" variante="outline" />
+        )}
+      </section>
+    </>
+  );
+}

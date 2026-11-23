@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight, Lock, Smartphone, UserRound } from "lucide-react";
+import { Formulario } from "@/components/formulario";
+import { TituloSeccion } from "@/components/tarjetas";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Campo, Input, Textarea } from "@/components/ui/input";
+import { guardarMiPerfil } from "@/lib/acciones";
+import { exigirSocio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import { NOMBRE_ROL } from "@/lib/tipos";
+
+export const metadata: Metadata = { title: "Mi perfil" };
+
+type Perfil = { nombre: string; moto: string | null; localidad: string | null; sobre_mi: string | null };
+type Reservado = { telefono: string | null; telefono_visible: boolean; emergencia_nombre: string | null; emergencia_telefono: string | null };
+
+// Mi perfil: lo que ven los compañeros y lo reservado. Cada uno solo puede guardar el suyo.
+export default async function MiPerfil({ params }: { params: Promise<{ club: string }> }) {
+  const { club: slug } = await params;
+  const { club, miClub, usuario } = await exigirSocio(slug);
+
+  const supabase = await crearCliente();
+  const [{ data: perfil }, { data: reservado }] = await Promise.all([
+    supabase.from("perfiles").select("nombre, moto, localidad, sobre_mi").eq("id", usuario.id).maybeSingle(),
+    supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono").eq("usuario_id", usuario.id).maybeSingle(),
+  ]);
+  const p = perfil as Perfil | null;
+  const r = reservado as Reservado | null;
+
+  return (
+    <>
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight">Mi perfil</h1>
+        <p className="mt-1.5 flex flex-wrap items-center gap-2 text-muted-foreground">
+          {club.nombre} <Badge>{miClub.cargo ?? NOMBRE_ROL[miClub.rol]}</Badge>
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">Entras con {usuario.email}</p>
+      </div>
+
+      <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" tamano="lg" vaciar={false} className="gap-8">
+        <section>
+          <TituloSeccion>Lo que ven tus compañeros</TituloSeccion>
+          <Card className="flex flex-col gap-4">
+            <Campo etiqueta="Nombre y apellidos" htmlFor="nombre">
+              <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} defaultValue={p?.nombre} />
+            </Campo>
+            <Campo etiqueta="Tu moto" htmlFor="moto">
+              <Input id="moto" name="moto" maxLength={120} defaultValue={p?.moto ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Localidad" htmlFor="localidad">
+              <Input id="localidad" name="localidad" autoComplete="address-level2" maxLength={80} defaultValue={p?.localidad ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Sobre ti (opcional)" htmlFor="sobre_mi" ayuda="Dos líneas: qué rutas te gustan, desde cuándo montas…">
+              <Textarea id="sobre_mi" name="sobre_mi" maxLength={500} defaultValue={p?.sobre_mi ?? undefined} />
+            </Campo>
+          </Card>
+        </section>
+
+        <section>
+          <TituloSeccion>Teléfono</TituloSeccion>
+          <Card className="flex flex-col gap-4">
+            <Campo etiqueta="Tu teléfono" htmlFor="telefono" ayuda="La junta y los jefes de ruta lo ven siempre, para poder localizarte en una salida.">
+              <Input id="telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} defaultValue={r?.telefono ?? undefined} />
+            </Campo>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+              <input type="checkbox" name="telefono_visible" defaultChecked={r?.telefono_visible ?? false} className="mt-1 size-4 accent-(--primary)" />
+              <span>
+                <span className="block font-semibold">Que lo vean también los demás socios</span>
+                <span className="text-sm text-muted-foreground">Si no lo marcas, tus compañeros no ven tu teléfono en tu ficha.</span>
+              </span>
+            </label>
+          </Card>
+        </section>
+
+        <section>
+          <TituloSeccion>En caso de emergencia</TituloSeccion>
+          <Card className="flex flex-col gap-4">
+            <p className="flex items-start gap-2 text-sm text-muted-foreground">
+              <Lock className="mt-0.5 size-4 shrink-0" />
+              A quién avisar si te pasa algo en una salida. Solo lo veis tú, la junta y los jefes de ruta.
+            </p>
+            <Campo etiqueta="Persona de contacto" htmlFor="emergencia_nombre">
+              <Input id="emergencia_nombre" name="emergencia_nombre" maxLength={120} placeholder="Nombre y parentesco" defaultValue={r?.emergencia_nombre ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Su teléfono" htmlFor="emergencia_telefono">
+              <Input id="emergencia_telefono" name="emergencia_telefono" type="tel" inputMode="tel" maxLength={30} defaultValue={r?.emergencia_telefono ?? undefined} />
+            </Campo>
+          </Card>
+        </section>
+      </Formulario>
+
+      <section>
+        <TituloSeccion>Más</TituloSeccion>
+        <ul className="divide-y rounded-xl border bg-card">
+          <li>
+            <Link href={`/c/${slug}/socios/${usuario.id}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <UserRound className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Ver mi ficha como la ven los demás</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/instalar?club=${slug}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <Smartphone className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Cómo instalarla en el móvil</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+        </ul>
+      </section>
+    </>
+  );
+}

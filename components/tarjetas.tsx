@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronRight, Clock, Globe, Lock, MapPin, Users } from "lucide-react";
+import { ChevronRight, Clock, Globe, Lock, MapPin, Navigation, Route, Users } from "lucide-react";
+import { enlacesParaLlegar } from "@/lib/gpx";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { fechaCorta, hora, textoPlazas, trozosFecha } from "@/lib/formato";
@@ -53,6 +54,24 @@ export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
           <Users className="size-4 shrink-0" />
           {textoPlazas(salida.apuntados, salida.plazas)}
         </p>
+        {salida.ruta_km ? (
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Route className="size-4 shrink-0" />
+            Ruta de {Number(salida.ruta_km).toLocaleString("es-ES")} km
+          </p>
+        ) : null}
+        {/* Sin detalle al que ir (web pública): el enlace para llegar va en la propia tarjeta. */}
+        {!href && salida.encuentro_lat !== null && salida.encuentro_lon !== null ? (
+          <a
+            href={enlacesParaLlegar([salida.encuentro_lat, salida.encuentro_lon]).google}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-primary"
+          >
+            <Navigation className="size-4" />
+            Cómo llegar
+          </a>
+        ) : null}
       </div>
       {href ? <ChevronRight className="size-5 shrink-0 self-center text-muted-foreground" /> : null}
     </Card>

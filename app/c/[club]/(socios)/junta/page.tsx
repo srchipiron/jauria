@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bike, Mail, Phone } from "lucide-react";
+import { Bike, ChevronRight, Mail, Phone } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
-import { crearSalida, publicarNoticia } from "@/lib/acciones";
+import { crearInvitacion, crearSalida, descartarSolicitud, publicarNoticia } from "@/lib/acciones";
 import { fechaCorta } from "@/lib/formato";
 import { entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -16,6 +17,16 @@ export const metadata: Metadata = { title: "Panel de la junta" };
 
 type Solicitud = { id: string; nombre: string; email: string; telefono: string | null; moto: string | null; mensaje: string | null; creado_en: string };
 type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; moto: string | null } | null };
+type Invitacion = { id: string; nombre: string; rol: Rol; caduca_en: string };
+
+// A quién se puede invitar (el presidente no se nombra por invitación).
+const ROLES_INVITABLES: { rol: Rol; ayuda: string }[] = [
+  { rol: "socio", ayuda: "Ve todo lo del club y se apunta a las salidas." },
+  { rol: "aspirante", ayuda: "Como el socio, mientras está a prueba." },
+  { rol: "simpatizante", ayuda: "Solo ve lo público." },
+  { rol: "jefe_ruta", ayuda: "Además, crea salidas." },
+  { rol: "junta", ayuda: "Además, lleva socios, noticias y salidas." },
+];
 
 const ORDEN_ROL: Rol[] = ["presidente", "junta", "jefe_ruta", "socio", "aspirante", "simpatizante"];
 
@@ -27,13 +38,16 @@ export default async function Panel({ params }: { params: Promise<{ club: string
 
   const supabase = await crearCliente();
   const gestionaSocios = puede("socios.gestionar");
-  const [{ data: solicitudes }, { data: miembros }] = gestionaSocios
+  const [{ data: solicitudes }, { data: miembros }, { data: pendientes }] = gestionaSocios
     ? await Promise.all([
         supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en").eq("club_id", club.id)
           .eq("estado", "pendiente").order("creado_en", { ascending: false }),
         supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, moto)").eq("club_id", club.id).eq("activo", true),
+        supabase.from("invitaciones").select("id, nombre, rol, caduca_en").eq("club_id", club.id).eq("estado", "pendiente")
+          .gt("caduca_en", new Date().toISOString()).order("creada_en", { ascending: false }),
       ])
-    : [{ data: null }, { data: null }];
+    : [{ data: null }, { data: null }, { data: null }];
+  const invitaciones = (pendientes ?? []) as Invitacion[];
   const socios = ((miembros ?? []) as unknown as Miembro[]).sort(
     (a, b) => ORDEN_ROL.indexOf(a.rol) - ORDEN_ROL.indexOf(b.rol) || (a.perfiles?.nombre ?? "").localeCompare(b.perfiles?.nombre ?? "", "es"),
   );
@@ -41,6 +55,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   const atajos = [
     puede("noticias.publicar") && { href: "#noticia", texto: "Nueva noticia" },
     puede("salidas.organizar") && { href: "#salida", texto: "Nueva salida" },
+    gestionaSocios && { href: "#invitar", texto: "Invitar a un socio" },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `Socios (${socios.length})` },
   ].filter(Boolean) as { href: string; texto: string }[];
@@ -130,6 +145,59 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       {gestionaSocios ? (
         <>
           <section>
+            <TituloSeccion id="invitar">Invitar a un socio</TituloSeccion>
+            <Card>
+              <p className="mb-4 text-muted-foreground">
+                Se crea un enlace para esa persona. Se lo pasas por WhatsApp o le enseñas el código, y ella misma se crea la cuenta.
+              </p>
+              <Formulario accion={crearInvitacion.bind(null, slug)} boton="Crear invitación">
+                <Campo etiqueta="Nombre de la persona" htmlFor="invitar-nombre">
+                  <Input id="invitar-nombre" name="nombre" required maxLength={120} />
+                </Campo>
+                <fieldset>
+                  <legend className="mb-1.5 text-sm font-medium">¿Cómo entra?</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {ROLES_INVITABLES.map(({ rol, ayuda }) => (
+                      <label key={rol} className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+                        <input type="radio" name="rol" value={rol} defaultChecked={rol === "socio"} className="mt-1 size-4 accent-(--primary)" />
+                        <span>
+                          <span className="block font-semibold">{NOMBRE_ROL[rol]}</span>
+                          <span className="text-sm text-muted-foreground">{ayuda}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <Campo etiqueta="Email (opcional)" htmlFor="invitar-email" ayuda="Si lo sabes, le saldrá ya escrito al crear su cuenta.">
+                  <Input id="invitar-email" name="email" type="email" inputMode="email" maxLength={200} />
+                </Campo>
+              </Formulario>
+            </Card>
+          </section>
+
+          <section>
+            <TituloSeccion id="invitaciones">Invitaciones sin usar ({invitaciones.length})</TituloSeccion>
+            {invitaciones.length ? (
+              <ul className="divide-y rounded-xl border bg-card">
+                {invitaciones.map((i) => (
+                  <li key={i.id}>
+                    <Link href={`/c/${slug}/junta/invitacion/${i.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold">{i.nombre}</p>
+                        <p className="text-sm text-muted-foreground">Vale hasta el {fechaCorta(i.caduca_en)} · ver enlace y código</p>
+                      </div>
+                      <Badge variant="neutro">{NOMBRE_ROL[i.rol]}</Badge>
+                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Vacio>No hay invitaciones esperando.</Vacio>
+            )}
+          </section>
+
+          <section>
             <TituloSeccion id="solicitudes">Solicitudes de la web</TituloSeccion>
             {solicitudes?.length ? (
               <ul className="flex flex-col gap-3">
@@ -146,6 +214,16 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                         {s.telefono ? <a href={`tel:${s.telefono.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 text-primary"><Phone className="size-4" />{s.telefono}</a> : null}
                         {s.moto ? <span className="inline-flex items-center gap-2 text-muted-foreground"><Bike className="size-4" />{s.moto}</span> : null}
                       </div>
+                      <div className="mt-4 grid grid-cols-2 gap-2">
+                        <Formulario accion={crearInvitacion.bind(null, slug)} boton="Invitar">
+                          <input type="hidden" name="nombre" value={s.nombre} />
+                          <input type="hidden" name="email" value={s.email} />
+                          <input type="hidden" name="rol" value="aspirante" />
+                          <input type="hidden" name="solicitud" value={s.id} />
+                        </Formulario>
+                        <Formulario accion={descartarSolicitud.bind(null, slug, s.id)} boton="Descartar" variante="outline" />
+                      </div>
+                      <p className="mt-2 text-sm text-muted-foreground">«Invitar» crea su invitación como aspirante y te lleva al enlace para pasárselo.</p>
                     </Card>
                   </li>
                 ))}
@@ -157,14 +235,18 @@ export default async function Panel({ params }: { params: Promise<{ club: string
 
           <section>
             <TituloSeccion id="socios">Socios</TituloSeccion>
+            <p className="mb-3 text-sm text-muted-foreground">Toca a un socio para ver su ficha, cambiarle el rol o darlo de baja.</p>
             <ul className="divide-y rounded-xl border bg-card">
               {socios.map((m) => (
-                <li key={m.usuario_id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{m.perfiles?.nombre ?? "Socio"}</p>
-                    {m.perfiles?.moto ? <p className="text-sm text-muted-foreground">{m.perfiles.moto}</p> : null}
-                  </div>
-                  <Badge variant={m.rol === "simpatizante" || m.rol === "aspirante" ? "neutro" : "default"}>{m.cargo ?? NOMBRE_ROL[m.rol]}</Badge>
+                <li key={m.usuario_id}>
+                  <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{m.perfiles?.nombre ?? "Socio"}</p>
+                      {m.perfiles?.moto ? <p className="text-sm text-muted-foreground">{m.perfiles.moto}</p> : null}
+                    </div>
+                    <Badge variant={m.rol === "simpatizante" || m.rol === "aspirante" ? "neutro" : "default"}>{m.cargo ?? NOMBRE_ROL[m.rol]}</Badge>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                  </Link>
                 </li>
               ))}
             </ul>
