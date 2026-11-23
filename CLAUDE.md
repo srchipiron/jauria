@@ -25,6 +25,24 @@ Fuera todavía: chat, cuotas, documentos, GPX y mapas, avisos push, subdominios 
 - Reparto de permisos por rol: el de `docs/PLAN.md`, con un cambio: la **junta también puede crear salidas** (para que el panel sirva entero con un usuario de junta). Cada club puede tener el suyo.
 - El simpatizante no puede apuntarse a salidas desde la app (ve lo mismo que la web pública).
 
+## Forma de trabajo (aprobada por el dueño el 23/11/2026)
+
+Tres sitios separados; ningún cambio llega a los socios sin pasar antes por pruebas, y los datos reales no se mezclan con los de ejemplo.
+
+| Sitio | Para qué | Datos | Estado |
+|---|---|---|---|
+| Ordenador del dueño | Construir y probar | Ficticios | Montado |
+| Pruebas (internet, `https`) | Verla en el móvil, enseñarla, probar antes de publicar | Ficticios | Sin montar |
+| Real | Lo que usan los socios | Reales | Sin montar |
+
+Camino de un cambio: ordenador → GitHub (repositorio privado) → comprobaciones automáticas (`.github/workflows/comprobaciones.yml`: tipos, pruebas de base de datos, construcción y recorrido en móvil) → pruebas → visto bueno del dueño → real. Rama `desarrollo` para pruebas y `main` para real. Los cambios de base de datos van siempre por migraciones, nunca tocando la base real a mano.
+
+Servicios propuestos: GitHub; Supabase en la nube con dos proyectos (pruebas en plan gratuito, real en Pro, región europea); alojamiento en Vercel (Render es la alternativa: el dueño lo conoce y le gusta; se descartó montarlo el 23/11 para decidir esto con calma); correo con Resend o Brevo; dominio `jauria.club`. **Nada de esto está contratado ni creado todavía.** Las cuentas y contraseñas las crea el dueño.
+
+Orden: 1) GitHub y comprobaciones automáticas · 2) sitio de pruebas · 3) pantallas de alta de socios y recuperar contraseña · 4) sitio real y parte legal (aviso legal, privacidad, contrato de tratamiento de datos con cada club) antes de que entre Sabinal.
+
+Pendiente del paso 1: el dueño tiene que crear el repositorio privado en GitHub y dar su dirección (en este equipo no está la herramienta `gh`). Las comprobaciones automáticas están escritas pero **no se han ejecutado nunca en GitHub**.
+
 ## Tecnología
 
 Next.js 15 (App Router) + TypeScript + Tailwind 4 + componentes al estilo shadcn/ui (`components/ui`), y Supabase local con Docker (Postgres 17 + Auth). Un solo tema, oscuro; el color de cada club (`clubes.color`) se aplica como `--primary` en sus pantallas.
@@ -50,6 +68,7 @@ npm run dev           # http://localhost:3002
 | `npm run test:db` | Pruebas de la base de datos (RLS y reglas): 57 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
+| `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
 | `npm run iconos` | Regenera los iconos PNG desde `public/icono.svg` |
 
 **Puertos (no cambiar: en este equipo conviven con Aeroscan).** App: 3002. Supabase de Jauría: `project_id = "jauria"`, API 56321, base de datos 56322, Studio 56323, buzón de correo de pruebas 56324. Aeroscan usa 543xx (datos reales del equipo, **no se toca nunca**) y 553xx, y las apps 3000 y 3001. Usar siempre `npm run db:*` desde `G:\Jauria`; nunca `supabase stop --all` ni comandos de Docker que afecten a otros proyectos.

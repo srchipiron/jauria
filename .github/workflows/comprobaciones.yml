@@ -1,0 +1,81 @@
+# Comprobaciones automáticas: se pasan solas en cada subida a GitHub. Si alguna falla, el cambio no debe publicarse.
+#   1. Tipos del código.
+#   2. Base de datos: arranca un Supabase limpio con los datos de ejemplo y pasa las pruebas de RLS y reglas.
+#   3. La versión publicable se construye.
+#   4. Recorrido en tamaño móvil (entrar → ver salida → apuntarse) contra esa versión.
+name: Comprobaciones
+
+on:
+  push:
+    branches: [desarrollo, main]
+  pull_request:
+
+# Si llega otra subida de la misma rama, se cancela la comprobación anterior.
+concurrency:
+  group: comprobaciones-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    name: Tipos, base de datos y recorrido
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Arrancar Supabase con los datos de ejemplo
+        run: npx supabase start
+
+      - name: Pruebas de la base de datos
+        run: npm run test:db
+
+      # Las claves son las del Supabase de usar y tirar que se acaba de arrancar aquí: no son secretas.
+      - name: Claves locales para la app
+        run: |
+          npx supabase status -o env > estado.env
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$(grep '^API_URL=' estado.env | cut -d= -f2- | tr -d '"')"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(grep '^ANON_KEY=' estado.env | cut -d= -f2- | tr -d '"')"
+          } > .env.local
+          rm estado.env
+
+      - name: Construir la versión publicable
+        run: npm run build
+
+      - name: Navegador para la prueba de recorrido
+        run: npx playwright install --with-deps chromium
+
+      - name: Recorrido en tamaño móvil
+        env:
+          E2E_BASE_URL: http://localhost:3002
+        run: |
+          npm run start &
+          for intento in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:3002/entrar && break
+            sleep 1
+          done
+          npm run test:e2e
+
+      - name: Guardar el informe si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-recorrido
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
