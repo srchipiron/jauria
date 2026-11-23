@@ -1,0 +1,170 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { EnlaceDeInvitacion } from "@/components/enlace-de-invitacion";
+import { Formulario } from "@/components/formulario";
+import { TituloSeccion, Vacio } from "@/components/tarjetas";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Campo, Input } from "@/components/ui/input";
+import { borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { fechaCorta } from "@/lib/formato";
+import { direccionDelSitio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+import type { ClubAdmin } from "../../page";
+
+export const metadata: Metadata = { title: "Club" };
+
+type Miembro = { usuario_id: string; nombre: string; mote: string | null; email: string; rol: Rol; cargo: string | null; activo: boolean; alta_en: string; ultimo_acceso: string | null };
+
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ES_TOKEN = /^[0-9a-f]{64}$/;
+const ROLES: Rol[] = ["presidente", "junta", "jefe_ruta", "socio", "aspirante", "simpatizante"];
+
+// Ficha de un club en la administración: sus datos, invitación de presidente, su gente y borrarlo.
+export default async function ClubEnAdministracion({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ invitacion?: string }>;
+}) {
+  const { id } = await params;
+  if (!ES_UUID.test(id)) notFound();
+  const supabase = await crearCliente();
+  const [{ data: clubes }, { data: gente }] = await Promise.all([supabase.rpc("admin_clubes"), supabase.rpc("admin_miembros", { p_club: id })]);
+  const club = ((clubes ?? []) as ClubAdmin[]).find((c) => c.id === id);
+  if (!club) notFound();
+  const miembros = (gente ?? []) as Miembro[];
+
+  const { invitacion } = await searchParams;
+  const sitio = await direccionDelSitio();
+  const enlace = invitacion && ES_TOKEN.test(invitacion) ? `${sitio}/c/${club.slug}/unirse/${invitacion}` : null;
+
+  return (
+    <>
+      <Link href="/admin" className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" />
+        Clubes
+      </Link>
+
+      <header className="flex items-start gap-3">
+        <span aria-hidden="true" className="mt-1 size-8 shrink-0 rounded-lg border" style={{ background: club.color }} />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{club.nombre}</h1>
+          <p className="text-sm text-muted-foreground">
+            {[club.localidad, club.provincia].filter(Boolean).join(" · ") || "Sin localidad"} · creado el {fechaCorta(club.creado_en)} · {club.imagenes} de {club.limite_imagenes} imágenes
+          </p>
+        </div>
+        {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
+      </header>
+      <Button asChild variant="outline">
+        <a href={`/c/${club.slug}`} target="_blank" rel="noreferrer">
+          <ExternalLink />
+          Ver su web
+        </a>
+      </Button>
+
+      {enlace ? (
+        <section>
+          <TituloSeccion>Invitación de presidente</TituloSeccion>
+          <p className="mb-3 text-sm text-muted-foreground">Pásasela a quien preside el club. Vale 14 días y para una sola persona; al entrar, ya es presidente.</p>
+          <EnlaceDeInvitacion enlace={enlace} mensaje={`Hola. Ya tienes ${club.nombre} en Jauría. Abre este enlace para crear tu cuenta y entrar como presidente:`} />
+        </section>
+      ) : null}
+
+      <section>
+        <TituloSeccion>Datos del club</TituloSeccion>
+        <Card>
+          <Formulario accion={guardarClubAdmin.bind(null, club.id)} boton="Guardar" vaciar={false}>
+            <Campo etiqueta="Nombre" htmlFor="nombre">
+              <Input id="nombre" name="nombre" required maxLength={120} defaultValue={club.nombre} />
+            </Campo>
+            <Campo etiqueta="Dirección" htmlFor="direccion" ayuda="Cambiarla rompe los enlaces que ya se hayan pasado.">
+              <Input id="direccion" name="direccion" required maxLength={40} defaultValue={club.slug} autoCapitalize="none" spellCheck={false} />
+            </Campo>
+            <Campo etiqueta="Tope de imágenes" htmlFor="limite">
+              <Input id="limite" name="limite" type="number" inputMode="numeric" min={0} max={5000} defaultValue={club.limite_imagenes} />
+            </Campo>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+              <input type="checkbox" name="activo" defaultChecked={club.activo} className="mt-1 size-4 accent-(--primary)" />
+              <span>
+                <span className="block font-semibold">Club activo</span>
+                <span className="text-sm text-muted-foreground">Desactivado, su web desaparece y nadie entra en él, pero no se borra nada.</span>
+              </span>
+            </label>
+          </Formulario>
+        </Card>
+      </section>
+
+      <section>
+        <TituloSeccion>Nueva invitación de presidente</TituloSeccion>
+        <Card>
+          <Formulario accion={invitarPresidenteAdmin.bind(null, club.id)} boton="Crear invitación de presidente" variante="outline">
+            <Campo etiqueta="Nombre" htmlFor="nombre-presidente" ayuda="Si se perdió el enlace o cambia la directiva.">
+              <Input id="nombre-presidente" name="nombre" maxLength={120} />
+            </Campo>
+          </Formulario>
+        </Card>
+      </section>
+
+      <section>
+        <TituloSeccion>Gente del club ({miembros.filter((m) => m.activo).length})</TituloSeccion>
+        {miembros.length ? (
+          <ul className="flex flex-col gap-2">
+            {miembros.map((m) => (
+              <li key={m.usuario_id} className={`rounded-xl border bg-card p-3 ${m.activo ? "" : "opacity-60"}`}>
+                <p className="font-semibold">
+                  {m.mote ? `${m.mote} (${m.nombre})` : m.nombre}
+                  {m.cargo ? <span className="font-normal text-muted-foreground"> · {m.cargo}</span> : null}
+                </p>
+                <p className="mb-2 text-sm break-all text-muted-foreground">
+                  {m.email} · último acceso: {m.ultimo_acceso ? fechaCorta(m.ultimo_acceso) : "nunca"}
+                </p>
+                <Formulario accion={cambiarMiembroAdmin.bind(null, club.id, m.usuario_id)} boton="Guardar" variante="outline" tamano="sm" vaciar={false} className="gap-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <select
+                      name="rol"
+                      defaultValue={m.rol}
+                      aria-label={`Rol de ${m.nombre}`}
+                      className="h-11 rounded-lg border border-input bg-background px-3 text-base"
+                    >
+                      {ROLES.map((r) => (
+                        <option key={r} value={r}>
+                          {NOMBRE_ROL[r]}
+                        </option>
+                      ))}
+                    </select>
+                    <label className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" name="activo" defaultChecked={m.activo} className="size-4 accent-(--primary)" />
+                      En el club
+                    </label>
+                  </div>
+                </Formulario>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Vacio>Todavía no ha entrado nadie.</Vacio>
+        )}
+      </section>
+
+      <section>
+        <TituloSeccion>Borrar el club</TituloSeccion>
+        <Card className="border-destructive/40">
+          <p className="mb-3 text-sm text-muted-foreground">
+            Se borra todo: noticias, salidas, fotos, chat y la pertenencia de cada socio. Las cuentas de la gente no se borran. <strong>No se puede deshacer.</strong> Si solo quieres pararlo, desactívalo arriba.
+          </p>
+          <Formulario accion={borrarClubAdmin.bind(null, club.id)} boton="Borrar el club para siempre" variante="outline">
+            <Campo etiqueta={`Para confirmar, escribe su dirección: ${club.slug}`} htmlFor="confirmacion">
+              <Input id="confirmacion" name="confirmacion" required autoComplete="off" autoCapitalize="none" spellCheck={false} />
+            </Campo>
+          </Formulario>
+        </Card>
+      </section>
+    </>
+  );
+}

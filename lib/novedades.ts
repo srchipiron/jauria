@@ -12,6 +12,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.12.0",
+    fecha: "2026-11-23",
+    titulo: "Administración, avisos y dudas de cada salida",
+    cambios: [
+      "En «Perfil» hay «Avisar de un problema o pedir ayuda»: le llega a quien lleva Jauría y la respuesta sale ahí mismo.",
+      "Quien lleva Jauría tiene su propia administración para dar de alta clubes, atender avisos y ayudar con las cuentas.",
+      "Cada salida dice quién la organiza y tiene su propio chat para dudas.",
+    ],
+  },
+  {
     version: "0.11.0",
     fecha: "2026-11-23",
     titulo: "En directo y contraseña",

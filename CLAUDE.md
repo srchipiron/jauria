@@ -95,11 +95,15 @@ Paso 3 (a medias, 23/11/2026):
 - **Calendario del club (v0.10.0), hecho en local.** `/c/<club>/calendario?mes=AAAA-MM`, enlazado desde «Salidas». Un mes a la vista con las salidas de cada día; es por donde se llega a las salidas ya celebradas (galería y moto del día).
 - **Datos prácticos de la salida (v0.10.0), hecho en local.** `salidas.comida`, `precio`, `repostaje`, `vuelta`, `llevar` (texto libre) y `dificultad` (facil, media, exigente). Se ponen en «Editar la salida» y salen en la salida como «Datos prácticos».
 - **Ubicación en directo (v0.11.0), hecho en local.** `ubicaciones`: una fila por persona y salida con su última posición. En la salida, desde 2 horas antes hasta 14 después, quien va pulsa «Compartir mi ubicación» (`components/en-directo.tsx`): el móvil pide permiso y la pantalla manda la posición cada minuto y pide las de los demás cada 30 segundos (`salidas/[id]/ubicaciones`). La ven solo los apuntados y quien organiza; a las 3 horas deja de enseñarse y al dejar de compartir se borra. **Límite de ser una web:** solo funciona con la pantalla de la salida abierta y el móvil encendido (se pide al móvil que no apague la pantalla); seguir en segundo plano necesita la app de las tiendas. Sin probar en un móvil real en marcha. Es un dato personal sensible: tiene que salir en la política de privacidad antes del sitio real.
+- **Administración de Jauría (v0.12.0).** `/admin`, solo para quien está en `private.administradores` (se añade a mano en el editor SQL; la app no puede tocar esa tabla). A cualquier otro `/admin` le da «no existe». Clubes (lista con socios, presidencia, imágenes y avisos; crear club con la invitación de su presidente; ficha con datos, dirección, activo, tope de imágenes, nueva invitación de presidente, gente del club con rol y alta/baja, y borrar el club escribiendo su dirección), Usuarios (buscar por email, nombre o mote; en qué clubes está; poner una contraseña temporal, que se enseña una vez) y Avisos. Todo pasa por funciones `public.admin_*` que empiezan con `private.exigir_admin()`: comprueba (si no, JAU090) y **actúa como sistema el resto de la transacción** (vacía la sesión), así que las reglas de los socios no le estorban. Las contraseñas y el borrado de imágenes del almacén los hace `lib/acciones-admin.ts` con la clave de servicio, después de comprobar `soy_admin()`. Quien administra y no es de ningún club entra directo a `/admin`; si es de alguno, tiene «Administración de Jauría» en «Perfil». En local: `admin@jauria.test`. En pruebas: el dueño.
+- **Invitación de presidente:** solo la crea la administración (al crear un club o desde su ficha). Quien la acepta entra ya como presidente (marca `jauria.canje` en `invitacion_aceptar`). Desde un club no se puede invitar como presidente (JAU030).
+- **Avisar de un problema (v0.12.0).** `incidencias`: en «Perfil» → «Avisar de un problema o pedir ayuda» (`/c/<club>/avisar`) cualquiera manda un aviso a la administración de Jauría (no a su junta) y ve la respuesta allí mismo. Como mucho 10 abiertos por persona (JAU092).
+- **«Organiza» y chat de dudas de cada salida (v0.12.0).** El detalle de la salida dice quién la organiza (`salidas.creado_por`, con enlace a su ficha). Debajo, «Dudas sobre la salida»: el chat con canal `salida` y `salida_id` (migración 18), que leen y escriben quienes ven lo privado del club, vayan o no; moderan quien gestiona socios y quien organiza salidas.
 - **Cambiar la contraseña (v0.11.0), hecho en local.** En «Perfil»: pide la actual y la nueva (8 caracteres como mínimo) y cierra la sesión en los demás dispositivos. Recuperar una contraseña olvidada sigue pendiente del servicio de correo.
 - **Sitio de pruebas al día (23/11/2026, noche).** Su base de datos tiene las migraciones 1 a 16. Los datos de ejemplo son los antiguos (sin motes, tipos de moto ni salidas celebradas): no se han recargado.
 - **Las migraciones a pruebas las aplica Claude** con la herramienta de Supabase de este equipo: el dueño dio acceso con `npx supabase login` (alcanza a toda su cuenta de Supabase; usarla solo contra `jauria-pruebas`) y la carpeta está enlazada (`supabase link --project-ref xaqslurfikonzbesmyru`). Orden al publicar: primero `npx supabase db push` y después `git push`. No hace falta contraseña de la base de datos ni pegar SQL. Para SQL suelto (datos, no estructura) sigue valiendo el editor de Supabase.
 - **Vercel bloquea los commits firmados con un email que no sea de la cuenta de GitHub.** Por eso el email de git de este repositorio es `36317679+srchipiron@users.noreply.github.com` (antes era el del trabajo del dueño y Vercel los rechazaba con «Deployment Blocked»).
-- **Club real del dueño en pruebas:** «Pá onde vamos? Tú tira!!», en `/c/pa-onde-vamos`, creado por SQL. El dueño ya está dentro y es presidente (pasado por SQL: una invitación nunca nombra presidente). El 23/11 se creó otra invitación de junta con cargo «Presidente» para el presidente real del club, que el dueño le manda: cuando entre, pasarle a presidente con `update public.miembros set rol = 'presidente' …` en el editor SQL. Decisión del dueño, avisado de que pruebas no tiene parte legal.
+- **Club real del dueño en pruebas:** «Pá onde vamos? Tú tira!!», en `/c/pa-onde-vamos`, creado por SQL. Presidente: Mariano Serrano. El dueño (Javi Alvarez) es **socio** sin cargo, a petición suya, y **administra Jauría** en pruebas (`private.administradores`). Decisión del dueño, avisado de que pruebas no tiene parte legal.
 - **`SUPABASE_SERVICE_ROLE_KEY` puesta en Vercel** (la clave secreta nueva, `sb_secret_…`). Comprobado el 23/11 que el alta por invitación funciona en el sitio publicado. Si vuelve a fallar, el registro de Vercel (nivel error) dice el motivo y la forma de la clave, sin enseñarla.
 
 **Club del dueño (dicho el 23/11/2026):** «Pá onde vamos? Tú tira!!» (Bikers Almería); enseñó el logo en la conversación (no está guardado como fichero: lo sube él en «Web del club»). Quiere que su club pruebe la app en el sitio de pruebas. Ojo: el sitio de pruebas es para datos ficticios; socios reales con teléfonos y ubicación piden el sitio real y la parte legal.
@@ -132,7 +136,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día y ubicación en directo): 240 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos y chat de la salida): 270 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -160,6 +164,7 @@ Contraseña común, solo local: `Jauria-local-2026`. En local, la pantalla «Ent
 | `aspirante@demo.test`, `aspirante2@demo.test` | Carla Rivas, Dani Luque | Aspirante |
 | `simpatizante@demo.test` | Pepe Navarro | Simpatizante |
 | `presidente@norte.test`, `socio@norte.test`, `socio2@norte.test` | Olga Sainz, Iván Cobo, Sara Lastra | Segundo club |
+| `admin@jauria.test` | Administración de Jauría | Administra Jauría; no es de ningún club |
 
 Clubes: **Motoclub Viento Sur** (`/c/demo`: 12 socios, 4 noticias, 3 salidas) y **Moto Club Cabo Mayor** (`/c/ejemplo-norte`), que existe para comprobar que los clubes no se mezclan. `socio4@demo.test` lo usa la prueba de recorrido: no apuntarlo a nada en el seed. Las pruebas de base de datos cuentan filas del seed: si se cambia, revisarlas.
 
@@ -173,6 +178,7 @@ app/
   novedades/                  Novedades por versión (el «changelog»)
   manifest.ts                 Manifest de la web instalable
   c/[club]/page.tsx           Web pública del club: portada, noticias públicas, salidas abiertas, «quiero unirme»
+  admin/                      Administración de Jauría (solo `private.administradores`): clubes, clubes/nuevo, clubes/[id], usuarios y avisos
   c/[club]/(socios)/          Pantallas privadas (el layout exige sesión y pertenecer al club)
     inicio/                   Próxima salida y últimas noticias
     salidas/, salidas/[id]/   Lista y detalle con «me apunto», quién va, mapa, enlaces para llegar y descarga del GPX
@@ -182,6 +188,7 @@ app/
     perfil/                   Mi perfil: fotos, mote, moto y su tipo, teléfono y contacto de emergencia
     ranking/                  Ranking de asistencia a las salidas
     calendario/               Calendario del club: un mes a la vista con sus salidas
+    avisar/                   Avisar de un problema a la administración de Jauría y ver la respuesta
     salidas/[id]/ubicaciones/ De aquí pide la pantalla por dónde va cada uno (ubicación en directo)
     junta/                    Panel: nueva noticia, noticias publicadas, nueva salida, invitar, invitaciones, solicitudes y socios
     junta/web/                Web del club: logo, portada, color, textos y contacto
@@ -201,7 +208,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -249,6 +256,10 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU073 | La moto del día se vota entre quienes fueron, y no a uno mismo |
 | JAU080 | La ubicación solo se comparte alrededor de la hora de la salida |
 | JAU081 | Solo comparte su ubicación quien está apuntado a la salida |
+| JAU090 | Solo la administración de Jauría puede hacer esto |
+| JAU091 | Esa dirección ya la usa otro club |
+| JAU092 | Demasiados avisos abiertos (10) |
+| JAU093 | Para borrar un club hay que escribir su dirección exacta |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

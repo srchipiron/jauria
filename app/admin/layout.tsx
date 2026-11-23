@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { Building2, LifeBuoy, LogOut, Users } from "lucide-react";
+import { Marca } from "@/components/marca";
+import { Pie } from "@/components/pie";
+import { Button } from "@/components/ui/button";
+import { salir } from "@/lib/acciones";
+import { misClubes, soyAdmin, usuarioActual } from "@/lib/sesion";
+
+export const metadata: Metadata = { title: { default: "Administración", template: "%s · Administración · Jauría" } };
+
+// Marco de la administración de Jauría. Solo para quien la administra; a cualquier otro le parece que no existe.
+export default async function MarcoDeAdministracion({ children }: { children: React.ReactNode }) {
+  if (!(await usuarioActual())) redirect("/entrar");
+  if (!(await soyAdmin())) notFound();
+  const [primero] = await misClubes();
+
+  const secciones = [
+    { href: "/admin", texto: "Clubes", Icono: Building2 },
+    { href: "/admin/usuarios", texto: "Usuarios", Icono: Users },
+    { href: "/admin/avisos", texto: "Avisos", Icono: LifeBuoy },
+  ];
+
+  return (
+    <div className="fondo-club">
+      <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-3">
+          <Link href="/admin" className="flex min-w-0 flex-1 items-center gap-2">
+            <Marca />
+            <span className="truncate rounded-full bg-primary/15 px-2.5 py-0.5 text-sm font-bold text-primary">Administración</span>
+          </Link>
+          {primero ? (
+            <Button asChild variant="ghost" size="sm">
+              <Link href={`/c/${primero.slug}/inicio`}>Mi club</Link>
+            </Button>
+          ) : null}
+          <form action={salir}>
+            <Button type="submit" variant="ghost" size="sm">
+              <LogOut />
+              Salir
+            </Button>
+          </form>
+        </div>
+        <nav aria-label="Secciones de la administración" className="mx-auto grid max-w-3xl grid-cols-3 gap-2 px-5 pb-3">
+          {secciones.map(({ href, texto, Icono }) => (
+            <Button key={href} asChild variant="outline" size="sm" className="h-11">
+              <Link href={href}>
+                <Icono />
+                {texto}
+              </Link>
+            </Button>
+          ))}
+        </nav>
+      </header>
+
+      <main className="mx-auto flex max-w-3xl flex-col gap-8 px-5 pt-6 pb-16">
+        {children}
+        <Pie className="pt-4" />
+      </main>
+    </div>
+  );
+}

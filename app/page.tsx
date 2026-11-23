@@ -8,7 +8,7 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { urlDeFoto } from "@/lib/fotos";
-import { misClubes } from "@/lib/sesion";
+import { misClubes, soyAdmin } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import type { Club } from "@/lib/tipos";
 
@@ -22,6 +22,7 @@ const CON_BUSCADOR_DESDE = 7;
 export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const mios = await misClubes();
   if (mios[0]) redirect(`/c/${mios[0].slug}/inicio`);
+  if (await soyAdmin()) redirect("/admin");
 
   // Lo que se busca, sin signos que puedan romper el filtro.
   const q = ((await searchParams).q ?? "").replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, 40);

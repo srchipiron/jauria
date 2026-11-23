@@ -65,3 +65,11 @@ export async function direccionDelSitio() {
 export function entraEnElPanel(miClub: MiClub) {
   return (["noticias.publicar", "salidas.organizar", "socios.gestionar"] as Permiso[]).some((p) => miClub.permisos.includes(p));
 }
+
+/** ¿Administra Jauría entera? Lo decide la base de datos (`private.administradores`). */
+export const soyAdmin = cache(async () => {
+  if (!(await usuarioActual())) return false;
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("soy_admin");
+  return data === true;
+});

@@ -21,6 +21,9 @@
 --   presidente@norte.test   Olga Sainz        presidente
 --   socio@norte.test        Iván Cobo        socio
 --   socio2@norte.test       Sara Lastra     socio
+--
+-- Administración de Jauría (no es de ningún club)
+--   admin@jauria.test       Administración de Jauría
 
 -- ---------------------------------------------------------------------------
 -- Usuarios (el perfil se crea solo con el disparador de auth.users)
@@ -50,13 +53,17 @@ from (values
   ('10000000-0000-4000-8000-000000000012', 'simpatizante@demo.test', 'Pepe Navarro', null),
   ('10000000-0000-4000-8000-000000000021', 'presidente@norte.test', 'Olga Sainz', 'Yamaha Tracer 9 GT'),
   ('10000000-0000-4000-8000-000000000022', 'socio@norte.test', 'Iván Cobo', 'Suzuki V-Strom 800DE'),
-  ('10000000-0000-4000-8000-000000000023', 'socio2@norte.test', 'Sara Lastra', 'Honda CB750 Hornet')
+  ('10000000-0000-4000-8000-000000000023', 'socio2@norte.test', 'Sara Lastra', 'Honda CB750 Hornet'),
+  ('10000000-0000-4000-8000-000000000099', 'admin@jauria.test', 'Administración de Jauría', null)
 ) as u (id, email, nombre, moto);
 
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
 select gen_random_uuid(), u.id, u.id::text, jsonb_build_object('sub', u.id::text, 'email', u.email),
        'email', now(), now(), now()
-from auth.users u where u.email like '%@demo.test' or u.email like '%@norte.test';
+from auth.users u where u.email like '%@demo.test' or u.email like '%@norte.test' or u.email like '%@jauria.test';
+
+-- Quien administra Jauría entera (en local, el usuario de ejemplo; en pruebas y en real, el dueño).
+insert into private.administradores (usuario_id) values ('10000000-0000-4000-8000-000000000099');
 
 -- ---------------------------------------------------------------------------
 -- Clubes (los permisos por rol se rellenan solos al crear el club)

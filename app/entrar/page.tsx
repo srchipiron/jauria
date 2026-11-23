@@ -22,6 +22,7 @@ const USUARIOS_DE_EJEMPLO = [
   { email: "aspirante@demo.test", rol: "Aspirante" },
   { email: "simpatizante@demo.test", rol: "Simpatizante" },
   { email: "socio@norte.test", rol: "Socio del otro club" },
+  { email: "admin@jauria.test", rol: "Administración de Jauría" },
 ];
 
 type Props = { searchParams: Promise<{ club?: string; usuario?: string }> };

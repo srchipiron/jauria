@@ -36,6 +36,9 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   const pedido = texto(datos, "club");
   const destino = clubes.find((c) => c.slug === pedido) ?? clubes[0];
   if (!destino) {
+    // Quien administra Jauría puede no ser de ningún club.
+    const { data: admin } = await supabase.rpc("soy_admin");
+    if (admin === true) redirect("/admin");
     await supabase.auth.signOut();
     return { error: "Tu cuenta todavía no pertenece a ningún club. Habla con la junta del tuyo." };
   }
@@ -534,12 +537,15 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
 // ---------------------------------------------------------------------------------------------
 
 /** Manda un mensaje al chat general o al de la junta. Quién puede escribir en cada canal lo decide la base de datos. */
-export async function enviarMensaje(slug: string, canal: "general" | "junta", mensaje: string): Promise<EstadoAccion> {
+export async function enviarMensaje(slug: string, canal: "general" | "junta" | "salida", mensaje: string, salidaId?: string): Promise<EstadoAccion> {
   const limpio = mensaje.trim().slice(0, 2000);
   if (!limpio) return { error: "Escribe algo antes de enviar." };
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
-  const { error } = await supabase.from("chat_mensajes").insert({ club_id: clubId, canal: canal === "junta" ? "junta" : "general", texto: limpio });
+  if (canal === "salida" && !(salidaId && ES_UUID.test(salidaId))) return { error: "No se encuentra la salida." };
+  const { error } = await supabase
+    .from("chat_mensajes")
+    .insert({ club_id: clubId, canal, salida_id: canal === "salida" ? salidaId : null, texto: limpio });
   if (error) return { error: mensajeDeError(error) };
   return {};
 }
@@ -655,4 +661,15 @@ export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData):
   if (error) return { error: "No se ha podido cambiar la contraseña. Prueba con otra más larga o distinta." };
   await supabase.auth.signOut({ scope: "others" });
   return { ok: "Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos." };
+}
+
+/** Avisar de un problema o pedir ayuda a quien lleva Jauría. */
+export async function avisarDeUnProblema(clubId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const mensaje = texto(datos, "texto");
+  if (!mensaje) return { error: "Cuéntanos qué pasa." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.from("incidencias").insert({ club_id: clubId, texto: mensaje.slice(0, 4000) });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/c", "layout");
+  return { ok: "Aviso enviado. Te contestaremos aquí mismo." };
 }

@@ -75,7 +75,7 @@ select is((select length(token) from public.invitaciones where nombre = 'Invitad
           'el enlace secreto lo pone la base de datos, no quien invita');
 select is(tests.error_de($$insert into public.invitaciones (club_id, nombre, rol)
                            values ('c0000000-0000-4000-8000-000000000001', 'Quiere Mandar', 'presidente')$$),
-          '23514', 'no se invita a nadie como presidente');
+          'JAU030', 'desde un club no se invita a nadie como presidente');
 select is(tests.error_de($$insert into public.invitaciones (club_id, nombre)
                            values ('c0000000-0000-4000-8000-000000000002', 'En Casa Ajena')$$),
           '42501', 'la junta no invita a otro club');

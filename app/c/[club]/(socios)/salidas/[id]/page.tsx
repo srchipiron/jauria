@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CircleCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Trash2, Trophy, Users, Utensils, Backpack, Euro, Fuel, Gauge } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
 import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
-import { urlDeFoto } from "@/lib/fotos";
+import { CUBO, urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
@@ -42,11 +43,23 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
 
   const supabase = await crearCliente();
   const [{ data: fila }, { data: lista }] = await Promise.all([
-    supabase.from("salidas").select("*").eq("id", id).eq("club_id", club.id).maybeSingle(),
+    supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
     supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
   ]);
   if (!fila) notFound();
-  const salida = fila as Salida & { ruta: unknown };
+  const salida = fila as Salida & { ruta: unknown; creado_por: string | null; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+
+  // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
+  const conChat = puede("privado.ver");
+  const { data: mensajes } = conChat
+    ? await supabase
+        .from("chat_mensajes")
+        .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
+        .eq("salida_id", id)
+        .order("creado_en", { ascending: false })
+        .limit(60)
+    : { data: null };
+  const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
   const llegar = punto ? enlacesParaLlegar(punto) : null;
@@ -141,6 +154,21 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
             <span className="text-muted-foreground">{textoPlazas(salida.apuntados, salida.plazas)}</span>
           </span>
         </p>
+        {salida.organizador ? (
+          <p className="flex items-center gap-3">
+            <Avatar nombre={nombreVisible(salida.organizador)} foto={salida.organizador.foto_ruta} className="size-6 shrink-0 text-xs" />
+            <span>
+              <span className="block font-semibold">Organiza</span>
+              {salida.creado_por ? (
+                <Link href={`/c/${slug}/socios/${salida.creado_por}`} className="text-muted-foreground underline-offset-2 hover:underline">
+                  {nombreVisible(salida.organizador)}
+                </Link>
+              ) : (
+                <span className="text-muted-foreground">{nombreVisible(salida.organizador)}</span>
+              )}
+            </span>
+          </p>
+        ) : null}
         {soloCiertasMotos ? (
           <p className="flex items-start gap-3">
             <IconoMoto tipo={salida.tipos_moto[0]} className="mt-0.5 size-5 text-primary" />
@@ -307,6 +335,23 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
           <Vacio>Todavía no se ha apuntado nadie. ¡Sé el primero!</Vacio>
         )}
       </section>
+
+      {conChat ? (
+        <section>
+          <TituloSeccion>Dudas sobre la salida</TituloSeccion>
+          <p className="mb-3 text-sm text-muted-foreground">Pregunta aquí lo que quieras saber de esta salida. Lo ven los socios del club, vayan o no.</p>
+          <Chat
+            slug={slug}
+            canal="salida"
+            salidaId={salida.id}
+            invitacion="Escribe tu duda"
+            iniciales={iniciales}
+            yo={usuario.id}
+            modero={puede("socios.gestionar") || puede("salidas.organizar")}
+            baseDeFotos={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CUBO}`}
+          />
+        </section>
+      ) : null}
 
       {conRecuerdos && asistentes.length > 1 ? (
         <section>

@@ -26,6 +26,8 @@ test.afterAll(async () => {
     if (usuario.email?.endsWith(DOMINIO_INVITADO)) await servicio.auth.admin.deleteUser(usuario.id);
   }
   await servicio.from("invitaciones").delete().eq("nombre", NOMBRE_INVITADO);
+  await servicio.from("incidencias").delete().like("texto", `${TITULO_DE_PRUEBA} %`);
+  await servicio.from("clubes").delete().eq("slug", "club-recorrido");
 });
 
 async function entrar(pagina: Page, email: string) {
@@ -549,4 +551,51 @@ test("un socio cambia su contraseña desde el perfil y la vuelve a dejar como es
     await expect(page.getByText("Contraseña cambiada.")).toBeVisible();
     await page.reload();
   }
+});
+
+test("la administración crea un club, le saca la invitación de presidente y lo borra", async ({ page }) => {
+  const direccion = "club-recorrido";
+  await page.goto("/entrar");
+  await page.getByLabel("Email").fill("admin@jauria.test");
+  await page.getByLabel("Contraseña").fill(CONTRASENA);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Administración de Jauría" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Nuevo club" }).click();
+  await page.getByLabel("Nombre del club").fill("Club de Recorrido");
+  await page.getByLabel("Dirección").fill(direccion);
+  await page.getByLabel("Nombre de quien lo preside").fill("Presi de Recorrido");
+  await page.getByRole("button", { name: "Crear el club y su invitación" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Club de Recorrido" })).toBeVisible();
+  await expect(page.getByTestId("enlace-invitacion")).toContainText(`/c/${direccion}/unirse/`);
+
+  await page.getByLabel(`Para confirmar, escribe su dirección: ${direccion}`).fill(direccion);
+  await page.getByRole("button", { name: "Borrar el club para siempre" }).click();
+  await expect(page.getByText("Club borrado, con todo lo suyo.")).toBeVisible();
+});
+
+test("un socio avisa de un problema y no ve la administración", async ({ page }) => {
+  await entrar(page, "socio3@demo.test");
+  await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Administración de Jauría" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Avisar de un problema o pedir ayuda" }).click();
+  await page.getByLabel("¿Qué pasa?").fill(`${TITULO_DE_PRUEBA} aviso`);
+  await page.getByRole("button", { name: "Enviar aviso" }).click();
+  await expect(page.getByText("Aviso enviado.")).toBeVisible();
+
+  const respuesta = await page.goto("/admin");
+  expect(respuesta?.status()).toBe(404);
+});
+
+test("la salida dice quién la organiza y tiene su chat de dudas", async ({ page }) => {
+  await entrar(page, "socio4@demo.test");
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await page.getByRole("link", { name: new RegExp(SALIDA) }).click();
+  await expect(page.getByText("Organiza", { exact: true })).toBeVisible();
+  await page.getByLabel("Escribe tu duda").fill(`${TITULO_DE_PRUEBA} duda`);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText(`${TITULO_DE_PRUEBA} duda`)).toBeVisible();
+  await page.getByRole("button", { name: "Borrar mensaje" }).last().click();
+  await expect(page.getByText(`${TITULO_DE_PRUEBA} duda`)).toHaveCount(0);
 });

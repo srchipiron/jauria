@@ -16,7 +16,11 @@ export type Mensaje = {
 
 type Props = {
   slug: string;
-  canal: "general" | "junta";
+  canal: "general" | "junta" | "salida";
+  /** En el canal `salida`: de qué salida es. */
+  salidaId?: string;
+  /** Texto de la caja de escribir. */
+  invitacion?: string;
   iniciales: Mensaje[];
   yo: string;
   /** Puede retirar mensajes de otros (quien gestiona socios). */
@@ -29,7 +33,7 @@ const hora = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour:
 const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
 
 /** Conversación de un canal: enseña los mensajes, pide los nuevos cada pocos segundos y deja escribir. */
-export function Chat({ slug, canal, iniciales, yo, modero, baseDeFotos }: Props) {
+export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje", iniciales, yo, modero, baseDeFotos }: Props) {
   const [mensajes, setMensajes] = useState(iniciales);
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -39,7 +43,7 @@ export function Chat({ slug, canal, iniciales, yo, modero, baseDeFotos }: Props)
 
   const pedirNuevos = useCallback(async () => {
     try {
-      const respuesta = await fetch(`/c/${slug}/chat/mensajes?canal=${canal}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`, { cache: "no-store" });
+      const respuesta = await fetch(`/c/${slug}/chat/mensajes?canal=${canal}${salidaId ? `&salida=${salidaId}` : ""}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`, { cache: "no-store" });
       if (!respuesta.ok) return;
       const nuevos = (await respuesta.json()) as Mensaje[];
       if (!nuevos.length) return;
@@ -48,7 +52,7 @@ export function Chat({ slug, canal, iniciales, yo, modero, baseDeFotos }: Props)
     } catch {
       // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
     }
-  }, [slug, canal]);
+  }, [slug, canal, salidaId]);
 
   // Cada pocos segundos, y al volver a la pantalla.
   useEffect(() => {
@@ -74,7 +78,7 @@ export function Chat({ slug, canal, iniciales, yo, modero, baseDeFotos }: Props)
     if (!limpio || enviando) return;
     setEnviando(true);
     setAviso(null);
-    const resultado = await enviarMensaje(slug, canal, limpio);
+    const resultado = await enviarMensaje(slug, canal, limpio, salidaId);
     setEnviando(false);
     if (resultado.error) return setAviso(resultado.error);
     setTexto("");
@@ -150,8 +154,8 @@ export function Chat({ slug, canal, iniciales, yo, modero, baseDeFotos }: Props)
           }}
           rows={1}
           maxLength={2000}
-          placeholder="Escribe un mensaje"
-          aria-label="Escribe un mensaje"
+          placeholder={invitacion}
+          aria-label={invitacion}
           className="max-h-32 min-h-11 flex-1 resize-none rounded-xl bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground/70"
         />
         <button type="submit" disabled={enviando || !texto.trim()} aria-label="Enviar" className="brillo flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-40">

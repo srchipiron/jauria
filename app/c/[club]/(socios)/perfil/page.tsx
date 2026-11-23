@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, CircleHelp, Lock, Smartphone, UserRound } from "lucide-react";
+import { ChevronRight, CircleHelp, LifeBuoy, Lock, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,7 @@ import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { cambiarContrasena, guardarMiPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { exigirSocio } from "@/lib/sesion";
+import { exigirSocio, soyAdmin } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL, type TipoMoto } from "@/lib/tipos";
 
@@ -23,6 +23,7 @@ type Reservado = { telefono: string | null; telefono_visible: boolean; emergenci
 export default async function MiPerfil({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, miClub, usuario } = await exigirSocio(slug);
+  const admin = await soyAdmin();
 
   const supabase = await crearCliente();
   const [{ data: perfil }, { data: reservado }] = await Promise.all([
@@ -150,6 +151,22 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       <section>
         <TituloSeccion>Más</TituloSeccion>
         <ul className="divide-y rounded-xl border bg-card">
+          {admin ? (
+            <li>
+              <Link href="/admin" className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <ShieldCheck className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Administración de Jauría</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          <li>
+            <Link href={`/c/${slug}/avisar`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <LifeBuoy className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Avisar de un problema o pedir ayuda</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
           <li>
             <Link href={`/c/${slug}/socios/${usuario.id}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <UserRound className="size-5 shrink-0 text-primary" />
