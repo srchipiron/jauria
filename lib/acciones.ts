@@ -137,7 +137,8 @@ export async function guardarNoticia(slug: string, id: string, _previo: EstadoAc
   redirect(`/c/${slug}/noticias/${id}`);
 }
 
-export async function borrarNoticia(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+export async function borrarNoticia(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar." };
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("noticias").delete().eq("id", id).select("fotos");
   if (error) return { error: mensajeDeError(error) };
@@ -279,6 +280,7 @@ function leerSalida(datos: FormData) {
 export async function crearSalida(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const leido = leerSalida(datos);
   if ("error" in leido) return { error: leido.error };
+  if (new Date(leido.campos.fecha) < new Date()) return { error: "Esa fecha ya ha pasado. Revisa el día y el año." };
 
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
@@ -353,17 +355,15 @@ export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos
     const anterior = (actual?.[columna] as string | null | undefined) ?? null;
     const [fichero] = ficherosDe(datos, campo);
     if (fichero) {
-      // Primero se quita la anterior: cada socio tiene sitio para muy pocos ficheros.
-      if (anterior) await borrarFotos(supabase, [anterior]);
+      // La anterior se borra solo cuando la nueva ya está guardada: si algo falla, el perfil no se queda sin foto.
       const subida = await subirFotos(supabase, carpetaDeUsuario(sesion.user.id), [fichero], clase);
       if ("error" in subida) {
         await borrarFotos(supabase, nuevas);
-        // La anterior ya no está: que el perfil no se quede apuntando a un fichero que no existe.
-        if (anterior) await supabase.from("perfiles").update({ [columna]: null }).eq("id", sesion.user.id);
         return { error: subida.error };
       }
       imagenes[columna] = subida.rutas[0]!;
       nuevas.push(subida.rutas[0]!);
+      if (anterior) sobran.push(anterior);
     } else if (anterior && !datos.getAll(`${campo}_conservar`).includes(anterior)) {
       imagenes[columna] = null;
       sobran.push(anterior);
@@ -422,7 +422,8 @@ export async function cambiarRol(slug: string, usuarioId: string, _previo: Estad
 }
 
 /** Baja del club: deja de ver lo interno. Su cuenta sigue existiendo; para volver, se le invita de nuevo. */
-export async function darDeBaja(slug: string, usuarioId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+export async function darDeBaja(slug: string, usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar." };
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
   const { data, error } = await supabase
@@ -502,7 +503,10 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
 
   const supabase = await crearCliente();
   const { data: filas } = await supabase.rpc("invitacion_ver", { p_token: token });
-  const invitacion = (filas as { valida: boolean }[] | null)?.[0];
+  const invitacion = (filas as { valida: boolean; email: string | null }[] | null)?.[0];
+  if (invitacion?.valida && invitacion.email && invitacion.email.toLowerCase() !== email) {
+    return { error: "Esta invitación es para otro email. Usa el que te dio la junta o pídele otra invitación." };
+  }
   if (!invitacion?.valida) return { error: "La invitación ya no es válida: está usada, anulada o caducada. Pide otra a la junta." };
 
   // El registro libre está apagado: la cuenta la crea el servidor, y solo con una invitación válida delante.
@@ -516,7 +520,8 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
   });
   if (alCrear) {
     console.error(`[alta por invitación] ${alCrear.status ?? "?"} ${alCrear.code ?? ""} ${alCrear.message} · clave de servicio: ${formaDeLaClaveDeServicio()}`);
-    const yaExiste = alCrear.code === "email_exists" || alCrear.status === 422;
+    if (alCrear.code === "weak_password") return { error: "Esa contraseña es demasiado fácil. Prueba con otra más larga o con números." };
+    const yaExiste = alCrear.code === "email_exists";
     return {
       error: yaExiste
         ? "Ya hay una cuenta con ese email. Entra con ella y vuelve a abrir este enlace."

@@ -15,7 +15,7 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
 
   const supabase = await crearCliente();
   const [{ data: salidas }, { data: mias }] = await Promise.all([
-    supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).gte("fecha", new Date().toISOString()).order("fecha"),
+    supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha"),
     supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
   ]);
   const voyA = new Set((mias ?? []).map((a) => a.salida_id as string));

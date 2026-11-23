@@ -345,6 +345,7 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
             canal="salida"
             salidaId={salida.id}
             invitacion="Escribe tu duda"
+            bajarAlAbrir={false}
             iniciales={iniciales}
             yo={usuario.id}
             modero={puede("socios.gestionar") || puede("salidas.organizar")}

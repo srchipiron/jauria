@@ -12,6 +12,19 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.13.0",
+    fecha: "2026-11-23",
+    titulo: "Repaso general",
+    cambios: [
+      "Más seguridad: en un club solo se entra con invitación, y los datos de cada socio quedan mejor guardados.",
+      "Las salidas que ya han empezado siguen a la vista unas horas, marcadas «En marcha».",
+      "La ubicación en directo aguanta cortes de señal y se deja de compartir al salir de la salida.",
+      "Antes de dar de baja a alguien o borrar una noticia, la app pide confirmarlo.",
+      "Si estás en varios clubes, pasas de uno a otro desde «Perfil».",
+      "Al abrir una salida ya no salta la pantalla hasta el chat, y en el móvil se pueden escribir mensajes de varias líneas.",
+    ],
+  },
+  {
     version: "0.12.0",
     fecha: "2026-11-23",
     titulo: "Administración, avisos y dudas de cada salida",

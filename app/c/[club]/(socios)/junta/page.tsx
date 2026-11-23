@@ -270,7 +270,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                       </div>
                       {s.mensaje ? <p className="mt-1 text-foreground/85">{s.mensaje}</p> : null}
                       <div className="mt-3 flex flex-col gap-1.5 text-sm">
-                        <a href={`mailto:${s.email}`} className="inline-flex items-center gap-2 text-primary"><Mail className="size-4" />{s.email}</a>
+                        <a href={`mailto:${encodeURIComponent(s.email)}`} className="inline-flex items-center gap-2 text-primary"><Mail className="size-4" />{s.email}</a>
                         {s.telefono ? <a href={`tel:${s.telefono.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 text-primary"><Phone className="size-4" />{s.telefono}</a> : null}
                         {s.moto ? <span className="inline-flex items-center gap-2 text-muted-foreground"><Bike className="size-4" />{s.moto}</span> : null}
                       </div>

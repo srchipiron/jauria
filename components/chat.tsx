@@ -21,6 +21,8 @@ type Props = {
   salidaId?: string;
   /** Texto de la caja de escribir. */
   invitacion?: string;
+  /** Bajar a lo último nada más abrir (sí en la pantalla del chat; no dentro de otra pantalla). */
+  bajarAlAbrir?: boolean;
   iniciales: Mensaje[];
   yo: string;
   /** Puede retirar mensajes de otros (quien gestiona socios). */
@@ -33,7 +35,7 @@ const hora = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour:
 const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
 
 /** Conversación de un canal: enseña los mensajes, pide los nuevos cada pocos segundos y deja escribir. */
-export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje", iniciales, yo, modero, baseDeFotos }: Props) {
+export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje", bajarAlAbrir = true, iniciales, yo, modero, baseDeFotos }: Props) {
   const [mensajes, setMensajes] = useState(iniciales);
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -67,10 +69,16 @@ export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje",
     };
   }, [pedirNuevos]);
 
-  // Siempre a la vista lo último.
+  // Lo último, a la vista. En la pantalla del chat, también al abrirla; dentro de otra pantalla (una salida),
+  // solo cuando llega algo nuevo, para no arrastrar la página hasta abajo nada más entrar.
+  const primeraVez = useRef(true);
   useEffect(() => {
+    if (primeraVez.current) {
+      primeraVez.current = false;
+      if (!bajarAlAbrir) return;
+    }
     fin.current?.scrollIntoView({ block: "end" });
-  }, [mensajes.length]);
+  }, [mensajes.length, bajarAlAbrir]);
 
   async function alEnviar(evento: FormEvent) {
     evento.preventDefault();
@@ -120,7 +128,7 @@ export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje",
                     <p className={cn("mt-0.5 flex items-center justify-end gap-2 text-[0.7rem]", mio ? "text-primary-foreground/70" : "text-muted-foreground")}>
                       {hora.format(new Date(m.creado_en))}
                       {mio || modero ? (
-                        <button type="button" onClick={() => void alBorrar(m.id)} aria-label="Borrar mensaje" className="opacity-70 hover:opacity-100">
+                        <button type="button" onClick={() => void alBorrar(m.id)} aria-label="Borrar mensaje" className="-m-2 p-2 opacity-70 hover:opacity-100">
                           <Trash2 className="size-3.5" />
                         </button>
                       ) : null}
@@ -147,7 +155,7 @@ export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje",
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (e.key === "Enter" && !e.shiftKey && !window.matchMedia("(pointer: coarse)").matches) {
               e.preventDefault();
               e.currentTarget.form?.requestSubmit();
             }

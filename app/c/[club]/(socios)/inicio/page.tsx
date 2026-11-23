@@ -15,12 +15,12 @@ export const metadata: Metadata = { title: "Inicio" };
 // Inicio del socio: la próxima salida y las últimas noticias. La base de datos ya filtra lo que puede ver.
 export default async function Inicio({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { club, usuario, nombre, foto, fotoDeMoto, puede } = await exigirSocio(slug);
+  const { club, usuario, saludo, foto, fotoDeMoto, puede } = await exigirSocio(slug);
 
   const supabase = await crearCliente();
   const [{ data: proximas }, { data: noticias }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
-      .gte("fecha", new Date().toISOString()).order("fecha").limit(1),
+      .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(1),
     supabase.from("noticias").select("*").eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
   ]);
   const proxima = (proximas?.[0] as Salida | undefined) ?? null;
@@ -35,7 +35,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
   return (
     <>
-      <h1 className="titular text-4xl">Hola, {nombre.split(" ")[0]}</h1>
+      <h1 className="titular text-4xl">Hola, {saludo}</h1>
 
       {!foto || !fotoDeMoto ? (
         <Link href={`/c/${slug}/perfil`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">

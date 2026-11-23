@@ -59,6 +59,8 @@ export const exigirSocio = cache(async (slug: string) => {
     usuario,
     // Cómo se le llama en la app: su mote si lo tiene.
     nombre: nombreVisible(perfil as { nombre?: string; mote?: string | null } | null, usuario.email ?? ""),
+    // Para el saludo: el mote entero, o el primer nombre.
+    saludo: ((perfil?.mote as string | null | undefined)?.trim() || String(perfil?.nombre ?? usuario.email ?? "").split(" ")[0]) ?? "",
     foto: (perfil?.foto_ruta as string | null | undefined) ?? null,
     fotoDeMoto: (perfil?.moto_foto_ruta as string | null | undefined) ?? null,
     tipoDeMoto: (perfil?.moto_tipo as TipoMoto | null | undefined) ?? null,
@@ -69,6 +71,8 @@ export const exigirSocio = cache(async (slug: string) => {
 /** Dirección con la que se está viendo la app («https://…»), para construir enlaces que se mandan fuera. */
 export async function direccionDelSitio() {
   const cabeceras = await headers();
+  // En los sitios publicados, la dirección fija (los enlaces de invitación no dependen de cabeceras que llegan de fuera).
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   const sitio = cabeceras.get("x-forwarded-host") ?? cabeceras.get("host") ?? "localhost:3002";
   const protocolo = cabeceras.get("x-forwarded-proto") ?? (sitio.startsWith("localhost") || sitio.startsWith("127.") ? "http" : "https");
   return `${protocolo}://${sitio}`;

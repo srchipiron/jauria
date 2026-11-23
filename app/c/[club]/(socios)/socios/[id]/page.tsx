@@ -183,7 +183,12 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
               <p className="mb-3 text-sm text-muted-foreground">
                 Deja de ver lo interno del club y de salir en la lista. Su cuenta no se borra: si vuelve, se le invita de nuevo.
               </p>
-              <Formulario accion={darDeBaja.bind(null, slug, ficha.usuario_id)} boton={`Dar de baja a ${apelativo}`} variante="outline" />
+              <Formulario accion={darDeBaja.bind(null, slug, ficha.usuario_id)} boton={`Dar de baja a ${apelativo}`} variante="outline">
+              <label className="mb-1 flex items-center gap-2 text-sm">
+                <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                Sí, quiero darle de baja
+              </label>
+              </Formulario>
             </section>
           )}
         </>

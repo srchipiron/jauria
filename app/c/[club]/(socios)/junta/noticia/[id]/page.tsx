@@ -87,7 +87,12 @@ export default async function EditarNoticia({ params }: { params: Promise<{ club
       <section>
         <TituloSeccion>Retirar la noticia</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">Se borra del todo, con sus fotos. No se puede deshacer.</p>
-        <Formulario accion={borrarNoticia.bind(null, slug, id)} boton="Borrar esta noticia" variante="outline" />
+        <Formulario accion={borrarNoticia.bind(null, slug, id)} boton="Borrar esta noticia" variante="outline">
+              <label className="mb-1 flex items-center gap-2 text-sm">
+                <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                Sí, quiero borrarla para siempre
+              </label>
+        </Formulario>
       </section>
     </>
   );

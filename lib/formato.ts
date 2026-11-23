@@ -76,7 +76,7 @@ export function cuantoFalta(iso: string): string {
   const dia = (fecha: Date) => Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(fecha));
   const dias = Math.round((dia(new Date(iso)) - dia(new Date())) / 86_400_000);
   if (dias < 0) return "Ya ha pasado";
-  if (dias === 0) return "Hoy";
+  if (dias === 0) return new Date(iso) <= new Date() ? "En marcha" : "Hoy";
   if (dias === 1) return "Mañana";
   return `Faltan ${dias} días`;
 }

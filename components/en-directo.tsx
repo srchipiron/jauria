@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LocateFixed, LocateOff } from "lucide-react";
 import { Mapa } from "@/components/mapa";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,8 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
   const vigilancia = useRef<number | null>(null);
   const reloj = useRef<ReturnType<typeof setInterval> | null>(null);
   const ultima = useRef<Punto | null>(null);
+  // Cuándo dio el GPS esa posición: una de hace más de 2 minutos no se manda como si fuera de ahora.
+  const cuando = useRef(0);
   const pantalla = useRef<WakeLockSentinel | null>(null);
   const recordado = `jauria:en-directo:${salidaId}`;
 
@@ -85,7 +87,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
   );
 
   const enviar = useCallback(async () => {
-    if (!ultima.current) return;
+    if (!ultima.current || document.visibilityState !== "visible" || Date.now() - cuando.current > 2 * 60_000) return;
     const resultado = await compartirUbicacion(salidaId, ultima.current[0], ultima.current[1]);
     if (resultado.error) return void parar(resultado.error);
     void mirar();
@@ -100,15 +102,19 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
     vigilancia.current = navigator.geolocation.watchPosition(
       (posicion) => {
         const primera = !ultima.current;
+        cuando.current = posicion.timestamp || Date.now();
+        setAviso(null);
         ultima.current = [Math.round(posicion.coords.latitude * 1e5) / 1e5, Math.round(posicion.coords.longitude * 1e5) / 1e5];
         if (primera) void enviar();
       },
-      (error) =>
-        void parar(
-          error.code === error.PERMISSION_DENIED
-            ? "No has dado permiso de ubicación. Dáselo a esta página en los ajustes del navegador y vuelve a pulsar."
-            : "No se ha podido saber dónde estás. Comprueba que tienes la ubicación encendida.",
-        ),
+      (error) => {
+        // Sin permiso, se para. Un corte de señal (túnel, monte) no: el GPS sigue buscando.
+        if (error.code === error.PERMISSION_DENIED) {
+          void parar("No has dado permiso de ubicación. Dáselo a esta página en los ajustes del navegador y vuelve a pulsar.");
+        } else {
+          setAviso("Buscando señal de GPS… En cuanto la haya, se vuelve a mandar tu posición.");
+        }
+      },
       { enableHighAccuracy: true, maximumAge: 30_000, timeout: 60_000 },
     );
     reloj.current = setInterval(() => void enviar(), CADA_CUANTO_ENVIO);
@@ -134,13 +140,24 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
   // Si ya estaba compartiendo y ha recargado o vuelto a esta pantalla, sigue sin tener que pulsar otra vez.
   useEffect(() => {
     if (puedoCompartir && sessionStorage.getItem(recordado)) empezar();
-    return soltar;
+    // Al irse a otra pantalla de la app, se deja de compartir y se borra la posición (al recargar no pasa por aquí).
+    return () => {
+      const estaba = vigilancia.current !== null;
+      soltar();
+      if (estaba) {
+        sessionStorage.removeItem(recordado);
+        void dejarDeCompartirUbicacion(salidaId);
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // El mapa solo se repinta cuando cambia alguien, no en cada vuelta de la pantalla.
+  const enElMapa = useMemo(() => personas.map((p) => ({ nombre: p.nombre, lat: p.lat, lon: p.lon, yo: p.usuario_id === yo })), [personas, yo]);
+
   return (
     <div className="flex flex-col gap-3">
-      <Mapa punto={punto} ruta={ruta} personas={personas.map((p) => ({ nombre: p.nombre, lat: p.lat, lon: p.lon, yo: p.usuario_id === yo }))} />
+      <Mapa punto={punto} ruta={ruta} personas={enElMapa} />
 
       {puedoCompartir ? (
         compartiendo ? (

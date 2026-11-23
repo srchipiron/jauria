@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Botones para pasar un enlace: compartir (abre WhatsApp, etc. en el móvil) y copiar. */
 export function CopiarEnlace({ enlace, texto }: { enlace: string; texto: string }) {
   const [copiado, setCopiado] = useState(false);
-  const [puedeCompartir] = useState(() => typeof navigator !== "undefined" && typeof navigator.share === "function");
+  const [puedeCompartir, setPuedeCompartir] = useState(false);
+  const [fallo, setFallo] = useState(false);
+  // Se mira en el navegador, no en el servidor: así la pantalla sale igual en los dos.
+  useEffect(() => setPuedeCompartir(typeof navigator.share === "function"), []);
 
   async function copiar() {
     try {
@@ -16,6 +19,7 @@ export function CopiarEnlace({ enlace, texto }: { enlace: string; texto: string 
       setTimeout(() => setCopiado(false), 2500);
     } catch {
       // Sin permiso para el portapapeles: el enlace está a la vista para copiarlo a mano.
+      setFallo(true);
     }
   }
 
@@ -39,6 +43,7 @@ export function CopiarEnlace({ enlace, texto }: { enlace: string; texto: string 
         {copiado ? <Check /> : <Copy />}
         {copiado ? "Enlace copiado" : "Copiar enlace"}
       </Button>
+      {fallo ? <p className="text-sm text-muted-foreground">No se ha podido copiar solo: mantén el dedo sobre el enlace de abajo para copiarlo.</p> : null}
     </div>
   );
 }

@@ -14,7 +14,7 @@ export async function GET(_peticion: Request, { params }: { params: Promise<{ cl
     .from("ubicaciones")
     .select("usuario_id, lat, lon, actualizada_en, perfiles(nombre, mote)")
     .eq("salida_id", id)
-    .gt("actualizada_en", new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString())
+    .gt("actualizada_en", new Date(Date.now() - 20 * 60 * 1000).toISOString())
     .order("actualizada_en", { ascending: false });
 
   const personas = ((data ?? []) as unknown as { usuario_id: string; lat: number; lon: number; actualizada_en: string; perfiles: { nombre: string; mote: string | null } | null }[]).map(

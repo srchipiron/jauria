@@ -285,6 +285,7 @@ test("la junta publica una noticia con foto, la corrige y la borra", async ({ pa
 
   // …y se borra, con su foto.
   await page.getByRole("link", { name: "Editar o borrar la noticia" }).click();
+  await page.getByLabel("Sí, quiero borrarla para siempre").check();
   await page.getByRole("button", { name: "Borrar esta noticia" }).click();
   await expect(page).toHaveURL(/\/c\/demo\/junta/);
   await expect(page.getByText(titulo)).toHaveCount(0);

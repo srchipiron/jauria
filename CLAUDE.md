@@ -99,6 +99,33 @@ Paso 3 (a medias, 23/11/2026):
 - **Invitación de presidente:** solo la crea la administración (al crear un club o desde su ficha). Quien la acepta entra ya como presidente (marca `jauria.canje` en `invitacion_aceptar`). Desde un club no se puede invitar como presidente (JAU030).
 - **Avisar de un problema (v0.12.0).** `incidencias`: en «Perfil» → «Avisar de un problema o pedir ayuda» (`/c/<club>/avisar`) cualquiera manda un aviso a la administración de Jauría (no a su junta) y ve la respuesta allí mismo. Como mucho 10 abiertos por persona (JAU092).
 - **«Organiza» y chat de dudas de cada salida (v0.12.0).** El detalle de la salida dice quién la organiza (`salidas.creado_por`, con enlace a su ficha). Debajo, «Dudas sobre la salida»: el chat con canal `salida` y `salida_id` (migración 18), que leen y escriben quienes ven lo privado del club, vayan o no; moderan quien gestiona socios y quien organiza salidas.
+- **Repaso general (v0.13.0, 23/11/2026).** Dos revisiones (seguridad y pantallas). Migración 20, «refuerzos»:
+  - En un club solo se entra aceptando una invitación (JAU043): antes una junta podía meter a cualquiera y leerle el teléfono.
+  - Las invitaciones de presidente solo las ve la administración.
+  - La ubicación solo la ve y la comparte quien sigue en el club, y las posiciones de más de un día se borran.
+  - Galería: 40 fotos por persona y club.
+  - «Quiero unirme» con freno (JAU044).
+  - Los perfiles de quien se dio de baja dejan de verse.
+  - Sin sesión no se usa el esquema `private`.
+  - Permisos de tabla justos. **Ojo: desde la 20, las tablas nuevas de `public` nacen cerradas para `anon` y `authenticated` (default privileges); cada migración tiene que hacer sus `grant`.**
+  En la app:
+  - La invitación con email exige ese email.
+  - Cabeceras de seguridad en `next.config.ts`.
+  - Confirmación antes de dar de baja o borrar una noticia.
+  - Las salidas que han empezado siguen a la vista 12 h («En marcha»).
+  - La ubicación no manda posiciones de hace más de 2 min, aguanta cortes de GPS y se deja de compartir al salir de la salida (a los demás se les enseña la de los últimos 20 min).
+  - El chat no salta al abrir una salida, y en el móvil Intro hace salto de línea.
+  - El saludo usa el mote entero.
+  - Quien está en varios clubes cambia de uno a otro desde «Perfil».
+  - «Entrar» explica qué hacer si se olvida la contraseña.
+  - `NEXT_PUBLIC_SITE_URL` (opcional): si está puesta, los enlaces de invitación la usan en vez de las cabeceras de la petición; conviene ponerla en el sitio real.
+  **Pendiente de la revisión:**
+  - Exigir verificación en dos pasos a la cuenta de administración y un registro de lo que hace.
+  - Leer sin sesión solo las columnas públicas.
+  - Que un jefe de ruta no pueda borrar imágenes ajenas del club.
+  - Errores mudos al votar la moto del día o borrar una foto de la galería.
+  - La noticia completa sin el menú de abajo.
+  - Unificar código repetido (`ES_UUID`, colores, roles).
 - **Cambiar la contraseña (v0.11.0), hecho en local.** En «Perfil»: pide la actual y la nueva (8 caracteres como mínimo) y cierra la sesión en los demás dispositivos. Recuperar una contraseña olvidada sigue pendiente del servicio de correo.
 - **Sitio de pruebas al día (23/11/2026, noche).** Su base de datos tiene las migraciones 1 a 16. Los datos de ejemplo son los antiguos (sin motes, tipos de moto ni salidas celebradas): no se han recargado.
 - **Las migraciones a pruebas las aplica Claude** con la herramienta de Supabase de este equipo: el dueño dio acceso con `npx supabase login` (alcanza a toda su cuenta de Supabase; usarla solo contra `jauria-pruebas`) y la carpeta está enlazada (`supabase link --project-ref xaqslurfikonzbesmyru`). Orden al publicar: primero `npx supabase db push` y después `git push`. No hace falta contraseña de la base de datos ni pegar SQL. Para SQL suelto (datos, no estructura) sigue valiendo el editor de Supabase.
@@ -136,7 +163,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos y chat de la salida): 270 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida y refuerzos): 282 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -208,7 +235,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -263,6 +290,8 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |
+| JAU043 | En un club solo se entra con una invitación |
+| JAU044 | Demasiadas solicitudes «quiero unirme» pendientes |
 
 ## Convenciones
 

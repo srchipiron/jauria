@@ -10,7 +10,7 @@ import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { cambiarContrasena, guardarMiPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { exigirSocio, soyAdmin } from "@/lib/sesion";
+import { exigirSocio, misClubes, soyAdmin } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL, type TipoMoto } from "@/lib/tipos";
 
@@ -24,6 +24,8 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
   const { club: slug } = await params;
   const { club, miClub, usuario } = await exigirSocio(slug);
   const admin = await soyAdmin();
+  // Quien está en más de un club pasa de uno a otro desde aquí.
+  const otrosClubes = (await misClubes()).filter((c) => c.club_id !== club.id);
 
   const supabase = await crearCliente();
   const [{ data: perfil }, { data: reservado }] = await Promise.all([
@@ -151,6 +153,15 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       <section>
         <TituloSeccion>Más</TituloSeccion>
         <ul className="divide-y rounded-xl border bg-card">
+          {otrosClubes.map((otro) => (
+            <li key={otro.club_id}>
+              <Link href={`/c/${otro.slug}/inicio`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <span aria-hidden="true" className="size-5 shrink-0 rounded-full border" style={{ background: otro.color }} />
+                <span className="flex-1 font-semibold">Ir a {otro.nombre}</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
           {admin ? (
             <li>
               <Link href="/admin" className="flex items-center gap-3 px-4 py-4 hover:bg-muted">

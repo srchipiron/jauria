@@ -37,7 +37,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
             </Link>
           </div>
           <form action={salir}>
-            <Button type="submit" variant="ghost" size="sm">
+            <Button type="submit" variant="ghost" size="sm" className="h-11">
               <LogOut />
               Salir
             </Button>

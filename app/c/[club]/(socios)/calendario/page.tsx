@@ -102,16 +102,16 @@ export default async function Calendario({
             return (
               <li key={dia}>
                 {delDia.length ? (
-                  <a
+                  <Link
                     href={delDia.length === 1 ? `/c/${slug}/salidas/${delDia[0]!.id}` : `#dia-${dia}`}
                     aria-label={`Día ${dia}: ${delDia.map((s) => s.titulo).join(", ")}`}
                     className={`${caja} bg-primary font-extrabold text-primary-foreground`}
                   >
                     {dia}
-                    <span aria-hidden="true" className="text-[10px] leading-none font-semibold">
+                    <span aria-hidden="true" className="text-xs leading-none font-semibold">
                       {delDia.length === 1 ? "salida" : `${delDia.length} salidas`}
                     </span>
-                  </a>
+                  </Link>
                 ) : (
                   <span className={`${caja} text-foreground/80`}>{dia}</span>
                 )}
