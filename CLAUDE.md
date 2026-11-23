@@ -41,7 +41,9 @@ Servicios propuestos: GitHub; Supabase en la nube con dos proyectos (pruebas en 
 
 Orden: 1) GitHub y comprobaciones automáticas · 2) sitio de pruebas · 3) pantallas de alta de socios y recuperar contraseña · 4) sitio real y parte legal (aviso legal, privacidad, contrato de tratamiento de datos con cada club) antes de que entre Sabinal.
 
-Pendiente del paso 1: el dueño tiene que crear el repositorio privado en GitHub y dar su dirección (en este equipo no está la herramienta `gh`). Las comprobaciones automáticas están escritas pero **no se han ejecutado nunca en GitHub**.
+Paso 1 hecho (23/11/2026): repositorio privado `https://github.com/srchipiron/jauria` (remoto `origin`, rama `desarrollo`); las comprobaciones automáticas pasan en GitHub (unos 3 minutos). Todavía no existe la rama `main`: se crea al montar el sitio real. En este equipo no está la herramienta `gh`; el resultado de las comprobaciones se mira en la pestaña «Actions» del repositorio. GitHub exigirá verificación en dos pasos en la cuenta a partir del 31/12/2026: la tiene que activar el dueño.
+
+Siguiente (paso 2, sitio de pruebas): hacen falta un proyecto de Supabase en la nube y una cuenta de alojamiento, creados por el dueño.
 
 ## Tecnología
 
