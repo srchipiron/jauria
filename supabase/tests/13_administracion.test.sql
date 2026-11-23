@@ -1,7 +1,7 @@
 -- Pruebas de la administración de Jauría y de los avisos de problemas. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(26);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -112,6 +112,17 @@ select lives_ok($$select public.admin_responder_incidencia((select id from aviso
 select tests.como('10000000-0000-4000-8000-000000000006');
 select is((select estado || ': ' || respuesta from public.incidencias), 'resuelta: Arreglado, prueba de nuevo',
           'quien avisó ve la respuesta (y no pudo contestarse ni cerrarlo él)');
+
+-- ---------------------------------------------------------------------------------------------
+-- Dentro de cualquier club (sin ser socio): arregla, pero no se apunta
+-- ---------------------------------------------------------------------------------------------
+select tests.admin();
+select is((select count(*) from public.chat_mensajes where club_id = 'c0000000-0000-4000-8000-000000000002') >= 0, true, 'entra en lo privado de otro club');
+select is((select count(*) from public.miembros where club_id = 'c0000000-0000-4000-8000-000000000002'), 3::bigint, 've su gente');
+select is(tests.error_de($$update public.salidas set descripcion = 'Corregido por la administración' where id = '30000000-0000-4000-8000-000000000001'$$),
+          null, 'corrige una salida de un club');
+select is(tests.error_de($$insert into public.asistencias (salida_id) values ('30000000-0000-4000-8000-000000000001')$$),
+          '42501', 'pero no se apunta a salidas de clubes que no son el suyo');
 
 select * from finish();
 rollback;

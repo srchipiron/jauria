@@ -35,7 +35,20 @@ export const exigirSocio = cache(async (slug: string) => {
   if (!club) notFound();
   const usuario = await usuarioActual();
   if (!usuario) redirect(`/entrar?club=${slug}`);
-  const miClub = (await misClubes()).find((c) => c.club_id === club.id);
+  let miClub = (await misClubes()).find((c) => c.club_id === club.id);
+  // La administración de Jauría entra en cualquier club para arreglar cosas (la base de datos le da
+  // todos los permisos menos apuntarse a salidas).
+  if (!miClub && (await soyAdmin())) {
+    miClub = {
+      club_id: club.id,
+      slug: club.slug,
+      nombre: club.nombre,
+      color: club.color,
+      rol: "presidente",
+      cargo: "Administración de Jauría",
+      permisos: ["club.administrar", "socios.gestionar", "noticias.publicar", "salidas.organizar", "privado.ver"],
+    };
+  }
   if (!miClub) redirect(`/c/${slug}`);
   const supabase = await crearCliente();
   const { data: perfil } = await supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle();

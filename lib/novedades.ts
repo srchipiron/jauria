@@ -19,6 +19,7 @@ export const NOVEDADES: Novedad[] = [
       "En «Perfil» hay «Avisar de un problema o pedir ayuda»: le llega a quien lleva Jauría y la respuesta sale ahí mismo.",
       "Quien lleva Jauría tiene su propia administración para dar de alta clubes, atender avisos y ayudar con las cuentas.",
       "Cada salida dice quién la organiza y tiene su propio chat para dudas.",
+      "La administración puede entrar en cualquier club para arreglar salidas, noticias o lo que haga falta.",
     ],
   },
   {

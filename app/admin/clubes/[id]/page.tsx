@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Wrench } from "lucide-react";
 import { EnlaceDeInvitacion } from "@/components/enlace-de-invitacion";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -61,12 +61,27 @@ export default async function ClubEnAdministracion({
         </div>
         {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
       </header>
-      <Button asChild variant="outline">
-        <a href={`/c/${club.slug}`} target="_blank" rel="noreferrer">
-          <ExternalLink />
-          Ver su web
-        </a>
-      </Button>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {club.activo ? (
+          <Button asChild>
+            <Link href={`/c/${club.slug}/inicio`}>
+              <Wrench />
+              Entrar en el club para arreglar
+            </Link>
+          </Button>
+        ) : null}
+        <Button asChild variant="outline">
+          <a href={`/c/${club.slug}`} target="_blank" rel="noreferrer">
+            <ExternalLink />
+            Ver su web
+          </a>
+        </Button>
+      </div>
+      {club.activo ? (
+        <p className="-mt-5 text-sm text-muted-foreground">
+          Dentro del club puedes hacer lo mismo que su presidente: editar, cancelar o borrar salidas y noticias, moderar los chats, cambiar roles y retocar su web. Todo lo que cambies se ve al momento.
+        </p>
+      ) : null}
 
       {enlace ? (
         <section>

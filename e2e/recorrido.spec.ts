@@ -411,7 +411,8 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   // El mote va por delante del nombre en «quién va».
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).click();
-  await expect(page.getByRole("link", { name: /Martuki/ })).toBeVisible();
+  // Sale en «Organiza» y en «quién va»; siempre con el mote.
+  await expect(page.getByRole("link", { name: /Martuki/ }).first()).toBeVisible();
   await expect(page.getByText("Marta Salinas")).toHaveCount(0);
 
   // Ranking: las tres salidas ya celebradas de los datos de ejemplo.
@@ -598,4 +599,21 @@ test("la salida dice quién la organiza y tiene su chat de dudas", async ({ page
   await expect(page.getByText(`${TITULO_DE_PRUEBA} duda`)).toBeVisible();
   await page.getByRole("button", { name: "Borrar mensaje" }).last().click();
   await expect(page.getByText(`${TITULO_DE_PRUEBA} duda`)).toHaveCount(0);
+});
+
+test("la administración entra en un club que no es el suyo y puede editar sus salidas", async ({ page }) => {
+  await page.goto("/entrar");
+  await page.getByLabel("Email").fill("admin@jauria.test");
+  await page.getByLabel("Contraseña").fill(CONTRASENA);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByRole("link", { name: /Moto Club Cabo Mayor/ }).click();
+  await page.getByRole("link", { name: "Entrar en el club para arreglar" }).click();
+  await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+  await expect(page.getByText("Administración de Jauría").first()).toBeVisible();
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await expect(page).toHaveURL(/\/c\/ejemplo-norte\/salidas$/);
+  await page.locator("main a[href*='/salidas/']").first().click();
+  await expect(page.getByRole("link", { name: "Editar o cancelar la salida" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
 });
