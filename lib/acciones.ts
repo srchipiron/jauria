@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
-import { crearClienteDeServicio } from "@/lib/supabase/servicio";
+import { crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
 import { fechaLocalAIso } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
@@ -512,6 +512,7 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
     user_metadata: { nombre, moto: textoONada(datos, "moto") },
   });
   if (alCrear) {
+    console.error(`[alta por invitación] ${alCrear.status ?? "?"} ${alCrear.code ?? ""} ${alCrear.message} · clave de servicio: ${formaDeLaClaveDeServicio()}`);
     const yaExiste = alCrear.code === "email_exists" || alCrear.status === 422;
     return {
       error: yaExiste
