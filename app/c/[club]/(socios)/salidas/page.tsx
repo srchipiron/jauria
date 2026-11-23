@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { CalendarDays } from "lucide-react";
 import { TarjetaSalida, Vacio } from "@/components/tarjetas";
+import { Button } from "@/components/ui/button";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Salida } from "@/lib/tipos";
@@ -19,7 +22,15 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
 
   return (
     <>
-      <h1 className="text-2xl font-extrabold tracking-tight">Salidas</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="titular text-3xl">Salidas</h1>
+        <Button asChild variant="outline" size="sm" className="h-11">
+          <Link href={`/c/${slug}/calendario`}>
+            <CalendarDays />
+            Calendario
+          </Link>
+        </Button>
+      </div>
       <div className="flex flex-col gap-3">
         {salidas?.length ? (
           (salidas as Salida[]).map((salida) => (

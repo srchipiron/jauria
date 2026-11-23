@@ -104,11 +104,27 @@ export type Salida = {
   ruta_enlace: string | null;
   /** Tipos de moto que pueden ir. Vacío: cualquiera. */
   tipos_moto: TipoMoto[];
+  /** Ruta del cartel de la salida en el almacén, si lo tiene. */
+  cartel_ruta: string | null;
+  /** Datos prácticos, todos opcionales. */
+  comida: string | null;
+  precio: string | null;
+  repostaje: string | null;
+  vuelta: string | null;
+  llevar: string | null;
+  dificultad: Dificultad | null;
 };
+
+export const DIFICULTADES = [
+  { valor: "facil", nombre: "Fácil" },
+  { valor: "media", nombre: "Media" },
+  { valor: "exigente", nombre: "Exigente" },
+] as const;
+export type Dificultad = (typeof DIFICULTADES)[number]["valor"];
 
 /** Columnas de una salida para listas y tarjetas: todo menos el trazado de la ruta, que pesa y solo hace falta en el detalle. */
 export const COLUMNAS_SALIDA =
-  "id, club_id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, abierta, estado, encuentro_lat, encuentro_lon, ruta_km, ruta_nombre, ruta_enlace, tipos_moto";
+  "id, club_id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, abierta, estado, encuentro_lat, encuentro_lon, ruta_km, ruta_nombre, ruta_enlace, tipos_moto, cartel_ruta, comida, precio, repostaje, vuelta, llevar, dificultad";
 
 /** El nombre que se enseña de un socio: su mote si lo tiene; si no, su nombre. */
 export function nombreVisible(p: { nombre?: string | null; mote?: string | null } | null | undefined, porDefecto = "Socio") {

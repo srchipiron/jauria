@@ -1,0 +1,188 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LocateFixed, LocateOff } from "lucide-react";
+import { Mapa } from "@/components/mapa";
+import { Button } from "@/components/ui/button";
+import { compartirUbicacion, dejarDeCompartirUbicacion } from "@/lib/acciones";
+import type { Punto } from "@/lib/gpx";
+
+export type Persona = { usuario_id: string; nombre: string; lat: number; lon: number; actualizada_en: string };
+
+type Props = {
+  slug: string;
+  salidaId: string;
+  /** Id de quien mira, para distinguirse en el mapa. */
+  yo: string;
+  /** Está apuntado a la salida: puede compartir su ubicación. */
+  puedoCompartir: boolean;
+  punto: Punto | null;
+  ruta: Punto[] | null;
+};
+
+const CADA_CUANTO_ENVIO = 60_000;
+const CADA_CUANTO_MIRO = 30_000;
+
+function hace(iso: string) {
+  const minutos = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (minutos < 1) return "ahora mismo";
+  if (minutos < 60) return `hace ${minutos} min`;
+  return `hace ${Math.floor(minutos / 60)} h ${minutos % 60} min`;
+}
+
+/**
+ * Por dónde va cada uno durante la salida. Quien quiere pulsa «Compartir mi ubicación»: el móvil pide permiso y,
+ * mientras esta pantalla siga abierta, manda la posición cada minuto. Una web no puede seguir mandándola con
+ * la app cerrada o el móvil bloqueado, así que se pide al móvil que no apague la pantalla mientras se comparte.
+ */
+export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: Props) {
+  const [personas, setPersonas] = useState<Persona[]>([]);
+  const [compartiendo, setCompartiendo] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const vigilancia = useRef<number | null>(null);
+  const reloj = useRef<ReturnType<typeof setInterval> | null>(null);
+  const ultima = useRef<Punto | null>(null);
+  const pantalla = useRef<WakeLockSentinel | null>(null);
+  const recordado = `jauria:en-directo:${salidaId}`;
+
+  const mirar = useCallback(async () => {
+    try {
+      const respuesta = await fetch(`/c/${slug}/salidas/${salidaId}/ubicaciones`, { cache: "no-store" });
+      if (respuesta.ok) setPersonas((await respuesta.json()) as Persona[]);
+    } catch {
+      // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
+    }
+  }, [slug, salidaId]);
+
+  const noApagar = useCallback(async () => {
+    try {
+      pantalla.current = (await navigator.wakeLock?.request("screen")) ?? null;
+    } catch {
+      // El móvil no lo permite (ahorro de batería, navegador antiguo): se comparte igual mientras siga encendida.
+    }
+  }, []);
+
+  const soltar = useCallback(() => {
+    if (vigilancia.current !== null) navigator.geolocation.clearWatch(vigilancia.current);
+    if (reloj.current) clearInterval(reloj.current);
+    void pantalla.current?.release().catch(() => undefined);
+    vigilancia.current = null;
+    reloj.current = null;
+    pantalla.current = null;
+    ultima.current = null;
+  }, []);
+
+  const parar = useCallback(
+    async (motivo?: string) => {
+      soltar();
+      sessionStorage.removeItem(recordado);
+      setCompartiendo(false);
+      if (motivo) setAviso(motivo);
+      await dejarDeCompartirUbicacion(salidaId);
+      void mirar();
+    },
+    [soltar, recordado, salidaId, mirar],
+  );
+
+  const enviar = useCallback(async () => {
+    if (!ultima.current) return;
+    const resultado = await compartirUbicacion(salidaId, ultima.current[0], ultima.current[1]);
+    if (resultado.error) return void parar(resultado.error);
+    void mirar();
+  }, [salidaId, parar, mirar]);
+
+  const empezar = useCallback(() => {
+    if (!("geolocation" in navigator)) return setAviso("Este móvil o navegador no deja compartir la ubicación.");
+    if (vigilancia.current !== null) return;
+    setAviso(null);
+    setCompartiendo(true);
+    sessionStorage.setItem(recordado, "1");
+    vigilancia.current = navigator.geolocation.watchPosition(
+      (posicion) => {
+        const primera = !ultima.current;
+        ultima.current = [Math.round(posicion.coords.latitude * 1e5) / 1e5, Math.round(posicion.coords.longitude * 1e5) / 1e5];
+        if (primera) void enviar();
+      },
+      (error) =>
+        void parar(
+          error.code === error.PERMISSION_DENIED
+            ? "No has dado permiso de ubicación. Dáselo a esta página en los ajustes del navegador y vuelve a pulsar."
+            : "No se ha podido saber dónde estás. Comprueba que tienes la ubicación encendida.",
+        ),
+      { enableHighAccuracy: true, maximumAge: 30_000, timeout: 60_000 },
+    );
+    reloj.current = setInterval(() => void enviar(), CADA_CUANTO_ENVIO);
+    void noApagar();
+  }, [recordado, enviar, parar, noApagar]);
+
+  // Mira las posiciones al abrir, cada medio minuto y al volver a la pantalla (que es cuando hay que volver a pedir que no se apague).
+  useEffect(() => {
+    void mirar();
+    const cada = setInterval(() => document.visibilityState === "visible" && void mirar(), CADA_CUANTO_MIRO);
+    const alVolver = () => {
+      if (document.visibilityState !== "visible") return;
+      void mirar();
+      if (vigilancia.current !== null) void noApagar();
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => {
+      clearInterval(cada);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
+  }, [mirar, noApagar]);
+
+  // Si ya estaba compartiendo y ha recargado o vuelto a esta pantalla, sigue sin tener que pulsar otra vez.
+  useEffect(() => {
+    if (puedoCompartir && sessionStorage.getItem(recordado)) empezar();
+    return soltar;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Mapa punto={punto} ruta={ruta} personas={personas.map((p) => ({ nombre: p.nombre, lat: p.lat, lon: p.lon, yo: p.usuario_id === yo }))} />
+
+      {puedoCompartir ? (
+        compartiendo ? (
+          <Button type="button" variant="outline" onClick={() => void parar()}>
+            <LocateOff />
+            Dejar de compartir mi ubicación
+          </Button>
+        ) : (
+          <Button type="button" size="lg" onClick={empezar}>
+            <LocateFixed />
+            Compartir mi ubicación
+          </Button>
+        )
+      ) : null}
+
+      {aviso ? (
+        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          {aviso}
+        </p>
+      ) : null}
+      {compartiendo ? (
+        <p role="status" className="rounded-lg bg-exito/10 p-3 text-sm text-exito">
+          Estás compartiendo tu ubicación. Se renueva cada minuto mientras tengas esta pantalla abierta; si cierras la app o bloqueas el móvil, se para.
+        </p>
+      ) : null}
+
+      {personas.length ? (
+        <ul className="divide-y rounded-xl border bg-card">
+          {personas.map((p) => (
+            <li key={p.usuario_id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <span className="truncate font-semibold">
+                {p.nombre}
+                {p.usuario_id === yo ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
+              </span>
+              <span className="shrink-0 text-sm text-muted-foreground">{hace(p.actualizada_en)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">Nadie está compartiendo su ubicación ahora mismo.</p>
+      )}
+      <p className="text-sm text-muted-foreground">Solo la ven quienes van a esta salida y quien la organiza. Al dejar de compartir, se borra.</p>
+    </div>
+  );
+}

@@ -1,23 +1,41 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, ChevronRight, Globe, Megaphone, Smartphone } from "lucide-react";
+import { CalendarDays, Globe, MapPin, Megaphone, Search, Smartphone } from "lucide-react";
+import { FondoGenerico } from "@/components/fondo-generico";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
+import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { TituloSeccion } from "@/components/tarjetas";
-import { crearCliente } from "@/lib/supabase/server";
+import { Input } from "@/components/ui/input";
+import { urlDeFoto } from "@/lib/fotos";
 import { misClubes } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
 import type { Club } from "@/lib/tipos";
 
+type ClubDeLista = Pick<Club, "id" | "slug" | "nombre" | "lema" | "localidad" | "provincia" | "color" | "logo_ruta" | "portada_ruta">;
+
+// Cuántos clubes se enseñan de una vez. A partir de unos pocos aparece el buscador.
+const TOPE = 24;
+const CON_BUSCADOR_DESDE = 7;
+
 // Portada de Jauría. Quien ya ha entrado va directo a su club (es la pantalla que abre la app instalada).
-export default async function Portada() {
+export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const mios = await misClubes();
   if (mios[0]) redirect(`/c/${mios[0].slug}/inicio`);
 
+  // Lo que se busca, sin signos que puedan romper el filtro.
+  const q = ((await searchParams).q ?? "").replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, 40);
+
   const supabase = await crearCliente();
-  const { data } = await supabase.from("clubes").select("id, slug, nombre, lema, localidad, provincia, color").order("nombre");
-  const clubes = (data ?? []) as Pick<Club, "id" | "slug" | "nombre" | "lema" | "localidad" | "provincia" | "color">[];
+  let consulta = supabase
+    .from("clubes")
+    .select("id, slug, nombre, lema, localidad, provincia, color, logo_ruta, portada_ruta", { count: "exact" })
+    .order("nombre")
+    .limit(TOPE);
+  if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);
+  const { data, count } = await consulta;
+  const clubes = (data ?? []) as ClubDeLista[];
+  const total = count ?? clubes.length;
 
   const ventajas = [
     { Icono: Globe, titulo: "La web del club", texto: "Portada, noticias y salidas abiertas, sin montar nada." },
@@ -26,7 +44,7 @@ export default async function Portada() {
   ];
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-10 px-5 py-8">
+    <main className="fondo-club mx-auto flex min-h-dvh max-w-xl flex-col gap-10 px-5 py-8">
       <header className="flex items-center justify-between">
         <Marca />
         <Button asChild size="sm" variant="outline">
@@ -34,8 +52,8 @@ export default async function Portada() {
         </Button>
       </header>
 
-      <section>
-        <h1 className="text-4xl leading-tight font-extrabold tracking-tight">
+      <section className="aparece">
+        <h1 className="titular text-5xl">
           La app de tu <span className="text-primary">motoclub</span>
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
@@ -55,23 +73,71 @@ export default async function Portada() {
       </section>
 
       <section>
-        <TituloSeccion>Clubes</TituloSeccion>
-        <ul className="flex flex-col gap-3">
-          {clubes.map((club) => (
-            <li key={club.id}>
-              <Link href={`/c/${club.slug}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <Card className="flex items-center gap-4 transition-colors hover:border-primary/60 active:bg-muted">
-                  <span className="size-3 shrink-0 rounded-full" style={{ background: club.color }} />
-                  <div className="min-w-0 flex-1">
-                    <CardTitle>{club.nombre}</CardTitle>
-                    <CardDescription>{[club.localidad, club.provincia].filter(Boolean).join(" · ")}</CardDescription>
-                  </div>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-                </Card>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <TituloSeccion id="clubes">Clubes</TituloSeccion>
+
+        {total >= CON_BUSCADOR_DESDE || q ? (
+          <form action="/#clubes" className="mb-3 flex gap-2">
+            <Input name="q" type="search" defaultValue={q} placeholder="Busca por nombre o localidad" aria-label="Buscar club" />
+            <Button type="submit" variant="outline" aria-label="Buscar">
+              <Search />
+            </Button>
+          </form>
+        ) : null}
+
+        {clubes.length ? (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {clubes.map((club) => {
+              const portada = urlDeFoto(club.portada_ruta);
+              const logo = urlDeFoto(club.logo_ruta);
+              return (
+                // Cada tarjeta lleva el color y la imagen de su club.
+                <li key={club.id} style={{ "--primary": club.color } as React.CSSProperties}>
+                  <Link
+                    href={`/c/${club.slug}`}
+                    className="aparece group relative isolate flex h-40 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 p-4 outline-none transition-transform hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+                  >
+                    {portada ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={portada} alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    ) : (
+                      <FondoGenerico className="absolute inset-0 -z-20 transition-transform duration-500 group-hover:scale-105" />
+                    )}
+                    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/60 to-transparent" />
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
+                    <span className="flex items-end gap-3">
+                      {logo ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={logo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl border border-white/15 bg-background/70 object-contain p-0.5" />
+                      ) : null}
+                      <span className="min-w-0">
+                        <span className="titular block text-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{club.nombre}</span>
+                        {club.localidad || club.provincia ? (
+                          <span className="mt-1 flex items-center gap-1 text-sm font-medium text-foreground/85">
+                            <MapPin className="size-4 shrink-0 text-primary" />
+                            <span className="truncate">{[club.localidad, club.provincia].filter(Boolean).join(" · ")}</span>
+                          </span>
+                        ) : null}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <Vacio>{q ? `No hay ningún club que coincida con «${q}».` : "Todavía no hay clubes."}</Vacio>
+        )}
+
+        {total > clubes.length ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            Se enseñan {clubes.length} de {total} clubes. Usa el buscador para encontrar el tuyo.
+          </p>
+        ) : null}
+        {q ? (
+          <Link href="/#clubes" className="mt-3 inline-block text-sm font-semibold text-primary">
+            Ver todos los clubes
+          </Link>
+        ) : null}
       </section>
 
       <section>
@@ -79,7 +145,7 @@ export default async function Portada() {
         <ul className="flex flex-col gap-3">
           {ventajas.map(({ Icono, titulo, texto }) => (
             <li key={titulo} className="flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
                 <Icono className="size-5" />
               </span>
               <div>

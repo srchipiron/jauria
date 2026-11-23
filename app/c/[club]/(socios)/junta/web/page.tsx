@@ -47,7 +47,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
       </Link>
 
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Web del club</h1>
+        <h1 className="titular text-3xl">Web del club</h1>
         <p className="mt-1 text-muted-foreground">Lo que ve cualquiera que entre en la página del club, sea socio o no.</p>
       </div>
 

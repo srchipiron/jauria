@@ -3,24 +3,24 @@
 --
 -- Contraseña común (solo local): Jauria-local-2026
 --
--- Motoclub Demo (/c/demo)
---   presidente@demo.test    Ramón Ejemplo      presidente
---   junta@demo.test         Lucía Prueba       junta (secretaria)
---   tesorero@demo.test      Andrés Ficticio    junta (tesorero)
---   ruta@demo.test          Marta Inventada    jefe de ruta
---   ruta2@demo.test         Paco Supuesto      jefe de ruta
---   socio@demo.test         Elena Muestra      socio
---   socio2@demo.test        Javi Figurado      socio
---   socio3@demo.test        Nuria Simulada     socio
---   socio4@demo.test        Toni Ensayo        socio (lo usa la prueba de recorrido)
---   aspirante@demo.test     Carla Borrador     aspirante
---   aspirante2@demo.test    Dani Boceto        aspirante
---   simpatizante@demo.test  Pepe Invitado      simpatizante
+-- Motoclub Viento Sur (/c/demo)
+--   presidente@demo.test    Ramón Cortés      presidente
+--   junta@demo.test         Lucía Martín       junta (secretaria)
+--   tesorero@demo.test      Andrés Rubio    junta (tesorero)
+--   ruta@demo.test          Marta Salinas    jefe de ruta
+--   ruta2@demo.test         Paco Ortega      jefe de ruta
+--   socio@demo.test         Elena Vargas      socio
+--   socio2@demo.test        Javi Molina      socio
+--   socio3@demo.test        Nuria Campos     socio
+--   socio4@demo.test        Toni Herrera        socio (lo usa la prueba de recorrido)
+--   aspirante@demo.test     Carla Rivas     aspirante
+--   aspirante2@demo.test    Dani Luque        aspirante
+--   simpatizante@demo.test  Pepe Navarro      simpatizante
 --
--- Moto Club Ejemplo Norte (/c/ejemplo-norte): para comprobar que los clubes no se mezclan
---   presidente@norte.test   Olga Modelo        presidente
---   socio@norte.test        Iván Patrón        socio
---   socio2@norte.test       Sara Plantilla     socio
+-- Moto Club Cabo Mayor (/c/ejemplo-norte): para comprobar que los clubes no se mezclan
+--   presidente@norte.test   Olga Sainz        presidente
+--   socio@norte.test        Iván Cobo        socio
+--   socio2@norte.test       Sara Lastra     socio
 
 -- ---------------------------------------------------------------------------
 -- Usuarios (el perfil se crea solo con el disparador de auth.users)
@@ -36,21 +36,21 @@ select
   '{"provider":"email","providers":["email"]}', jsonb_build_object('nombre', u.nombre, 'moto', u.moto), now(), now(),
   '', '', '', ''
 from (values
-  ('10000000-0000-4000-8000-000000000001', 'presidente@demo.test', 'Ramón Ejemplo', 'Trail 1200'),
-  ('10000000-0000-4000-8000-000000000002', 'junta@demo.test', 'Lucía Prueba', 'Naked 800'),
-  ('10000000-0000-4000-8000-000000000003', 'tesorero@demo.test', 'Andrés Ficticio', 'Custom 900'),
-  ('10000000-0000-4000-8000-000000000004', 'ruta@demo.test', 'Marta Inventada', 'Trail 900'),
-  ('10000000-0000-4000-8000-000000000005', 'ruta2@demo.test', 'Paco Supuesto', 'Turismo 1300'),
-  ('10000000-0000-4000-8000-000000000006', 'socio@demo.test', 'Elena Muestra', 'Naked 650'),
-  ('10000000-0000-4000-8000-000000000007', 'socio2@demo.test', 'Javi Figurado', 'Deportiva 600'),
-  ('10000000-0000-4000-8000-000000000008', 'socio3@demo.test', 'Nuria Simulada', 'Scrambler 800'),
-  ('10000000-0000-4000-8000-000000000009', 'socio4@demo.test', 'Toni Ensayo', 'Custom 1100'),
-  ('10000000-0000-4000-8000-000000000010', 'aspirante@demo.test', 'Carla Borrador', 'Naked 500'),
-  ('10000000-0000-4000-8000-000000000011', 'aspirante2@demo.test', 'Dani Boceto', 'Trail 700'),
-  ('10000000-0000-4000-8000-000000000012', 'simpatizante@demo.test', 'Pepe Invitado', null),
-  ('10000000-0000-4000-8000-000000000021', 'presidente@norte.test', 'Olga Modelo', 'Turismo 1000'),
-  ('10000000-0000-4000-8000-000000000022', 'socio@norte.test', 'Iván Patrón', 'Trail 800'),
-  ('10000000-0000-4000-8000-000000000023', 'socio2@norte.test', 'Sara Plantilla', 'Naked 700')
+  ('10000000-0000-4000-8000-000000000001', 'presidente@demo.test', 'Ramón Cortés', 'BMW R 1250 GS'),
+  ('10000000-0000-4000-8000-000000000002', 'junta@demo.test', 'Lucía Martín', 'Kawasaki Z900'),
+  ('10000000-0000-4000-8000-000000000003', 'tesorero@demo.test', 'Andrés Rubio', 'Kawasaki Vulcan 900'),
+  ('10000000-0000-4000-8000-000000000004', 'ruta@demo.test', 'Marta Salinas', 'Triumph Tiger 900'),
+  ('10000000-0000-4000-8000-000000000005', 'ruta2@demo.test', 'Paco Ortega', 'BMW R 1250 RT'),
+  ('10000000-0000-4000-8000-000000000006', 'socio@demo.test', 'Elena Vargas', 'Yamaha MT-07'),
+  ('10000000-0000-4000-8000-000000000007', 'socio2@demo.test', 'Javi Molina', 'Honda CBR650R'),
+  ('10000000-0000-4000-8000-000000000008', 'socio3@demo.test', 'Nuria Campos', 'Ducati Scrambler 800'),
+  ('10000000-0000-4000-8000-000000000009', 'socio4@demo.test', 'Toni Herrera', 'Honda Rebel 1100'),
+  ('10000000-0000-4000-8000-000000000010', 'aspirante@demo.test', 'Carla Rivas', 'Honda CB500 Hornet'),
+  ('10000000-0000-4000-8000-000000000011', 'aspirante2@demo.test', 'Dani Luque', 'Yamaha Ténéré 700'),
+  ('10000000-0000-4000-8000-000000000012', 'simpatizante@demo.test', 'Pepe Navarro', null),
+  ('10000000-0000-4000-8000-000000000021', 'presidente@norte.test', 'Olga Sainz', 'Yamaha Tracer 9 GT'),
+  ('10000000-0000-4000-8000-000000000022', 'socio@norte.test', 'Iván Cobo', 'Suzuki V-Strom 800DE'),
+  ('10000000-0000-4000-8000-000000000023', 'socio2@norte.test', 'Sara Lastra', 'Honda CB750 Hornet')
 ) as u (id, email, nombre, moto);
 
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
@@ -62,12 +62,12 @@ from auth.users u where u.email like '%@demo.test' or u.email like '%@norte.test
 -- Clubes (los permisos por rol se rellenan solos al crear el club)
 -- ---------------------------------------------------------------------------
 insert into public.clubes (id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color) values
-  ('c0000000-0000-4000-8000-000000000001', 'demo', 'Motoclub Demo', 'Curvas, café y buena gente',
-   'Somos un club de ejemplo: salimos casi todos los domingos, organizamos una concentración al año y nos juntamos los jueves en el local. Cualquier moto es bienvenida.',
-   'Villaejemplo', 'Almería', 2009, '#f97316'),
-  ('c0000000-0000-4000-8000-000000000002', 'ejemplo-norte', 'Moto Club Ejemplo Norte', 'Del puerto a la montaña',
-   'Segundo club de ejemplo. Sirve para comprobar que lo de un club no se ve desde otro.',
-   'Puertoejemplo', 'Cantabria', 2015, '#38bdf8');
+  ('c0000000-0000-4000-8000-000000000001', 'demo', 'Motoclub Viento Sur', 'Curvas, café y buena gente',
+   'Salimos casi todos los domingos por la Alpujarra y la costa, organizamos una concentración al año y nos juntamos los jueves en el local. Cualquier moto es bienvenida.',
+   'Berja', 'Almería', 2009, '#f97316'),
+  ('c0000000-0000-4000-8000-000000000002', 'ejemplo-norte', 'Moto Club Cabo Mayor', 'Del puerto a la montaña',
+   'Club de amigos de la moto de Santoña. Rutas de costa y montaña todo el año, llueva o no.',
+   'Santoña', 'Cantabria', 2015, '#38bdf8');
 
 insert into public.miembros (club_id, usuario_id, rol, cargo, alta_en) values
   ('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'presidente', 'Presidente', now() - interval '6 years'),
@@ -87,7 +87,7 @@ insert into public.miembros (club_id, usuario_id, rol, cargo, alta_en) values
   ('c0000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000023', 'socio', null, now() - interval '1 year');
 
 -- ---------------------------------------------------------------------------
--- Noticias: 4 en Motoclub Demo (2 públicas, 2 solo socios) y 2 en el otro club
+-- Noticias: 4 en Motoclub Viento Sur (2 públicas, 2 solo socios) y 2 en el otro club
 -- ---------------------------------------------------------------------------
 insert into public.noticias (id, club_id, titulo, cuerpo, visibilidad, autor_id, publicada_en) values
   ('20000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
@@ -116,34 +116,34 @@ insert into public.noticias (id, club_id, titulo, cuerpo, visibilidad, autor_id,
    'socios', '10000000-0000-4000-8000-000000000021', now() - interval '5 days');
 
 -- ---------------------------------------------------------------------------
--- Salidas: 3 en Motoclub Demo (2 abiertas, 1 solo socios con pocas plazas) y 2 en el otro club
+-- Salidas: 3 en Motoclub Viento Sur (2 abiertas, 1 solo socios con pocas plazas) y 2 en el otro club
 -- ---------------------------------------------------------------------------
 insert into public.salidas (id, club_id, titulo, descripcion, fecha, punto_encuentro, plazas, abierta, creado_por) values
   ('30000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
    'Ruta de los pueblos blancos',
    'Unos 180 km por carreteras de sierra, con parada a desayunar a mitad de camino. Ritmo tranquilo: nadie se queda atrás. Depósito lleno al llegar.',
    ((current_date + 6) + time '09:00') at time zone 'Europe/Madrid',
-   'Gasolinera de la rotonda de entrada a Villaejemplo', 20, true, '10000000-0000-4000-8000-000000000004'),
+   'Gasolinera de la rotonda de entrada a Berja', 20, true, '10000000-0000-4000-8000-000000000004'),
   ('30000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000001',
    'Cena de socios en el local',
    'Cena de invierno en el local del club. Cada uno trae algo de picar; la bebida la pone el club. Plazas justas por el tamaño del local.',
    ((current_date + 12) + time '21:00') at time zone 'Europe/Madrid',
-   'Local del club, calle Inventada 7', 5, false, '10000000-0000-4000-8000-000000000002'),
+   'Local del club, calle Real 14', 5, false, '10000000-0000-4000-8000-000000000002'),
   ('30000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000001',
    'Vuelta al cabo con paella',
    'Salida larga de día completo: costa por la mañana y paella al llegar. Pueden venir acompañantes y amigos del club.',
    ((current_date + 20) + time '08:30') at time zone 'Europe/Madrid',
-   'Aparcamiento del polideportivo de Villaejemplo', null, true, '10000000-0000-4000-8000-000000000005'),
+   'Aparcamiento del polideportivo de Berja', null, true, '10000000-0000-4000-8000-000000000005'),
   ('30000000-0000-4000-8000-000000000011', 'c0000000-0000-4000-8000-000000000002',
    'Ruta de la costa norte',
    'Primera salida abierta de la temporada.',
    ((current_date + 8) + time '10:00') at time zone 'Europe/Madrid',
-   'Puerto de Puertoejemplo', 15, true, '10000000-0000-4000-8000-000000000021'),
+   'Puerto de Santoña', 15, true, '10000000-0000-4000-8000-000000000021'),
   ('30000000-0000-4000-8000-000000000012', 'c0000000-0000-4000-8000-000000000002',
    'Subida al puerto, solo socios',
    'Salida interna del club.',
    ((current_date + 15) + time '09:30') at time zone 'Europe/Madrid',
-   'Local del club del Norte', null, false, '10000000-0000-4000-8000-000000000021');
+   'Local del club, muelle de Santoña', null, false, '10000000-0000-4000-8000-000000000021');
 
 -- ---------------------------------------------------------------------------
 -- Asistencias (el contador de apuntados lo lleva la base de datos)
@@ -175,26 +175,26 @@ from (values
 -- Una solicitud de la web, para que el panel de la junta no salga vacío
 -- ---------------------------------------------------------------------------
 insert into public.solicitudes (club_id, nombre, email, telefono, moto, mensaje, creado_en) values
-  ('c0000000-0000-4000-8000-000000000001', 'Rosa Candidata', 'rosa.candidata@correo.test', '600 000 000', 'Trail 650',
+  ('c0000000-0000-4000-8000-000000000001', 'Rosa Aguilar', 'rosa.candidata@correo.test', '600 000 000', 'Suzuki V-Strom 650',
    'Os vi en el desayuno de la sierra y me gustaría salir con vosotros algún domingo.', now() - interval '20 hours');
 
 -- ---------------------------------------------------------------------------
 -- Fichas: algunos socios con su perfil relleno (teléfonos inventados, 600 000 0xx)
 -- ---------------------------------------------------------------------------
-update public.perfiles set localidad = 'Villaejemplo', sobre_mi = 'En el club desde el primer día. Si hay curvas, me apunto.'
+update public.perfiles set localidad = 'Berja', sobre_mi = 'En el club desde el primer día. Si hay curvas, me apunto.'
   where id = '10000000-0000-4000-8000-000000000001';
-update public.perfiles set localidad = 'Villaejemplo', sobre_mi = 'Llevo la secretaría y casi siempre la cámara de fotos.'
+update public.perfiles set localidad = 'Berja', sobre_mi = 'Llevo la secretaría y casi siempre la cámara de fotos.'
   where id = '10000000-0000-4000-8000-000000000002';
-update public.perfiles set localidad = 'Pueblonuevo de Ejemplo', sobre_mi = 'Me gusta abrir ruta por carreteras que no salen en el mapa.'
+update public.perfiles set localidad = 'Dalías', sobre_mi = 'Me gusta abrir ruta por carreteras que no salen en el mapa.'
   where id = '10000000-0000-4000-8000-000000000004';
-update public.perfiles set localidad = 'Villaejemplo'
+update public.perfiles set localidad = 'Berja'
   where id = '10000000-0000-4000-8000-000000000006';
 
 insert into public.perfiles_reservados (usuario_id, telefono, telefono_visible, emergencia_nombre, emergencia_telefono) values
-  ('10000000-0000-4000-8000-000000000001', '600 000 001', true, 'Pilar Ejemplo (hermana)', '600 000 011'),
-  ('10000000-0000-4000-8000-000000000002', '600 000 002', true, 'Marcos Prueba (pareja)', '600 000 012'),
-  ('10000000-0000-4000-8000-000000000004', '600 000 004', true, 'Julia Inventada (madre)', '600 000 014'),
-  ('10000000-0000-4000-8000-000000000006', '600 000 006', false, 'Óscar Muestra (pareja)', '600 000 016');
+  ('10000000-0000-4000-8000-000000000001', '600 000 001', true, 'Pilar Cortés (hermana)', '600 000 011'),
+  ('10000000-0000-4000-8000-000000000002', '600 000 002', true, 'Marcos Peña (pareja)', '600 000 012'),
+  ('10000000-0000-4000-8000-000000000004', '600 000 004', true, 'Julia Salinas (madre)', '600 000 014'),
+  ('10000000-0000-4000-8000-000000000006', '600 000 006', false, 'Óscar Vargas (pareja)', '600 000 016');
 
 -- ---------------------------------------------------------------------------
 -- Punto de encuentro y ruta de ejemplo (trazado inventado, dibujado a mano) para la primera salida
@@ -210,18 +210,16 @@ set encuentro_lat = 36.8520, encuentro_lon = -2.4480,
 where id = '30000000-0000-4000-8000-000000000001';
 
 -- ---------------------------------------------------------------------------
--- Tipo de moto de cada socio de ejemplo, según el nombre inventado de su moto
+-- Tipo de moto de cada socio de ejemplo
 -- ---------------------------------------------------------------------------
-update public.perfiles
-set moto_tipo = (case
-    when moto ilike 'trail%' then 'trail'
-    when moto ilike 'naked%' then 'naked'
-    when moto ilike 'custom%' then 'custom'
-    when moto ilike 'turismo%' then 'turismo'
-    when moto ilike 'deportiva%' then 'deportiva'
-    when moto ilike 'scrambler%' then 'clasica'
-  end)::public.tipo_moto
-where moto is not null;
+update public.perfiles p
+set moto_tipo = t.tipo::public.tipo_moto
+from (values
+  ('01', 'trail'), ('02', 'naked'), ('03', 'custom'), ('04', 'trail'), ('05', 'turismo'), ('06', 'naked'),
+  ('07', 'deportiva'), ('08', 'clasica'), ('09', 'custom'), ('10', 'naked'), ('11', 'trail'),
+  ('21', 'turismo'), ('22', 'trail'), ('23', 'naked')
+) as t (usuario, tipo)
+where p.id = ('10000000-0000-4000-8000-0000000000' || t.usuario)::uuid;
 
 -- ---------------------------------------------------------------------------
 -- Motes de ejemplo y tres salidas ya celebradas, para que el ranking tenga contenido.
@@ -233,15 +231,15 @@ update public.perfiles set mote = 'Javi' where id = '10000000-0000-4000-8000-000
 
 insert into public.salidas (id, club_id, titulo, descripcion, fecha, punto_encuentro, abierta, creado_por, ruta) values
   ('30000000-0000-4000-8000-000000000021', 'c0000000-0000-4000-8000-000000000001', 'Desayuno motero en la sierra',
-   'Subida tranquila y tostadas arriba.', now() + interval '1 day', 'Gasolinera de la rotonda de entrada a Villaejemplo', false,
+   'Subida tranquila y tostadas arriba.', now() + interval '1 day', 'Gasolinera de la rotonda de entrada a Berja', false,
    '10000000-0000-4000-8000-000000000004',
    '[[36.8520,-2.4480],[36.9300,-2.5400],[37.0080,-2.6810],[36.9300,-2.5400],[36.8520,-2.4480]]'),
   ('30000000-0000-4000-8000-000000000022', 'c0000000-0000-4000-8000-000000000001', 'Ruta de otoño por la costa',
-   'Costa de ida y carretera interior de vuelta.', now() + interval '1 day', 'Aparcamiento del polideportivo de Villaejemplo', false,
+   'Costa de ida y carretera interior de vuelta.', now() + interval '1 day', 'Aparcamiento del polideportivo de Berja', false,
    '10000000-0000-4000-8000-000000000005',
    '[[36.8520,-2.4480],[36.7800,-2.2400],[36.8300,-2.0500],[36.9600,-1.9800],[36.8520,-2.4480]]'),
   ('30000000-0000-4000-8000-000000000023', 'c0000000-0000-4000-8000-000000000001', 'Quedada de fin de verano',
-   'Comida en el local después de una vuelta corta.', now() + interval '1 day', 'Local del club, calle Inventada 7', false,
+   'Comida en el local después de una vuelta corta.', now() + interval '1 day', 'Local del club, calle Real 14', false,
    '10000000-0000-4000-8000-000000000002', null)
 on conflict (id) do nothing;
 

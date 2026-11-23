@@ -1,0 +1,163 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { LoaderCircle, SendHorizontal, Trash2 } from "lucide-react";
+import { borrarMensaje, enviarMensaje } from "@/lib/acciones";
+import { nombreVisible } from "@/lib/tipos";
+import { cn } from "@/lib/utils";
+
+export type Mensaje = {
+  id: string;
+  texto: string;
+  creado_en: string;
+  autor_id: string;
+  perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null;
+};
+
+type Props = {
+  slug: string;
+  canal: "general" | "junta";
+  iniciales: Mensaje[];
+  yo: string;
+  /** Puede retirar mensajes de otros (quien gestiona socios). */
+  modero: boolean;
+  /** Dirección base de las fotos del almacén. */
+  baseDeFotos: string;
+};
+
+const hora = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
+
+/** Conversación de un canal: enseña los mensajes, pide los nuevos cada pocos segundos y deja escribir. */
+export function Chat({ slug, canal, iniciales, yo, modero, baseDeFotos }: Props) {
+  const [mensajes, setMensajes] = useState(iniciales);
+  const [texto, setTexto] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const fin = useRef<HTMLDivElement>(null);
+  const ultimo = useRef(iniciales[iniciales.length - 1]?.creado_en ?? "");
+
+  const pedirNuevos = useCallback(async () => {
+    try {
+      const respuesta = await fetch(`/c/${slug}/chat/mensajes?canal=${canal}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`, { cache: "no-store" });
+      if (!respuesta.ok) return;
+      const nuevos = (await respuesta.json()) as Mensaje[];
+      if (!nuevos.length) return;
+      ultimo.current = nuevos[nuevos.length - 1]!.creado_en;
+      setMensajes((antes) => [...antes, ...nuevos.filter((n) => !antes.some((a) => a.id === n.id))]);
+    } catch {
+      // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
+    }
+  }, [slug, canal]);
+
+  // Cada pocos segundos, y al volver a la pantalla.
+  useEffect(() => {
+    const reloj = setInterval(() => {
+      if (document.visibilityState === "visible") void pedirNuevos();
+    }, 4000);
+    const alVolver = () => document.visibilityState === "visible" && void pedirNuevos();
+    document.addEventListener("visibilitychange", alVolver);
+    return () => {
+      clearInterval(reloj);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
+  }, [pedirNuevos]);
+
+  // Siempre a la vista lo último.
+  useEffect(() => {
+    fin.current?.scrollIntoView({ block: "end" });
+  }, [mensajes.length]);
+
+  async function alEnviar(evento: FormEvent) {
+    evento.preventDefault();
+    const limpio = texto.trim();
+    if (!limpio || enviando) return;
+    setEnviando(true);
+    setAviso(null);
+    const resultado = await enviarMensaje(slug, canal, limpio);
+    setEnviando(false);
+    if (resultado.error) return setAviso(resultado.error);
+    setTexto("");
+    await pedirNuevos();
+  }
+
+  async function alBorrar(id: string) {
+    const resultado = await borrarMensaje(slug, id);
+    if (resultado.error) return setAviso(resultado.error);
+    setMensajes((antes) => antes.filter((m) => m.id !== id));
+  }
+
+  let diaAnterior = "";
+  return (
+    <div className="flex flex-col gap-3">
+      {mensajes.length ? (
+        <ol aria-label="Mensajes" className="flex flex-col gap-2">
+          {mensajes.map((m) => {
+            const mio = m.autor_id === yo;
+            const suDia = dia.format(new Date(m.creado_en));
+            const cambiaDeDia = suDia !== diaAnterior;
+            diaAnterior = suDia;
+            const foto = m.perfiles?.foto_ruta ? `${baseDeFotos}/${m.perfiles.foto_ruta}` : null;
+            return (
+              <li key={m.id} className="flex flex-col gap-2">
+                {cambiaDeDia ? <p className="my-1 self-center rounded-full bg-muted px-3 py-0.5 text-xs font-semibold text-muted-foreground first-letter:uppercase">{suDia}</p> : null}
+                <div className={cn("flex items-end gap-2", mio && "flex-row-reverse")}>
+                  {mio ? null : foto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={foto} alt="" className="size-8 shrink-0 rounded-full border object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
+                      {nombreVisible(m.perfiles).charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <div className={cn("max-w-[80%] rounded-2xl px-3.5 py-2", mio ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-white/[0.07] bg-card")}>
+                    {mio ? null : <p className="text-xs font-bold text-primary">{nombreVisible(m.perfiles)}</p>}
+                    <p className="leading-snug break-words whitespace-pre-line">{m.texto}</p>
+                    <p className={cn("mt-0.5 flex items-center justify-end gap-2 text-[0.7rem]", mio ? "text-primary-foreground/70" : "text-muted-foreground")}>
+                      {hora.format(new Date(m.creado_en))}
+                      {mio || modero ? (
+                        <button type="button" onClick={() => void alBorrar(m.id)} aria-label="Borrar mensaje" className="opacity-70 hover:opacity-100">
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      ) : null}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Todavía no hay mensajes. Rompe el hielo.</p>
+      )}
+      <div ref={fin} />
+
+      {aviso ? (
+        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          {aviso}
+        </p>
+      ) : null}
+
+      <form onSubmit={alEnviar} className="sticky bottom-24 z-10 flex items-end gap-2 rounded-2xl border border-white/10 bg-card/95 p-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+        <textarea
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+          rows={1}
+          maxLength={2000}
+          placeholder="Escribe un mensaje"
+          aria-label="Escribe un mensaje"
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-xl bg-transparent px-3 py-2.5 text-base outline-none placeholder:text-muted-foreground/70"
+        />
+        <button type="submit" disabled={enviando || !texto.trim()} aria-label="Enviar" className="brillo flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-40">
+          {enviando ? <LoaderCircle className="size-5 animate-spin" /> : <SendHorizontal className="size-5" />}
+        </button>
+      </form>
+    </div>
+  );
+}

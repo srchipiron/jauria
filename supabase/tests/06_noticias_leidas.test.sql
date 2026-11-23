@@ -32,7 +32,7 @@ exception when others then
 end
 $$;
 
--- Noticias del Motoclub Demo: 2000…01 pública · 2000…03 solo socios (la de la cuota).
+-- Noticias del Motoclub Viento Sur: 2000…01 pública · 2000…03 solo socios (la de la cuota).
 -- Usuarios: 02 junta · 06 y 07 socios · 12 simpatizante (demo) · 22 socio del otro club.
 
 select tests.como('10000000-0000-4000-8000-000000000006');
@@ -65,7 +65,7 @@ select is((select count(*) from public.noticias_leidas where noticia_id = '20000
 select is((select string_agg(p.nombre, ', ' order by p.nombre)
            from public.noticias_leidas l join public.perfiles p on p.id = l.usuario_id
            where l.noticia_id = '20000000-0000-4000-8000-000000000003'),
-          'Elena Muestra, Javi Figurado', 'y quiénes');
+          'Elena Vargas, Javi Molina', 'y quiénes');
 
 select tests.sin_sesion();
 select is(tests.error_de('select 1 from public.noticias_leidas'), '42501', 'sin sesión no se lee quién ha leído qué');

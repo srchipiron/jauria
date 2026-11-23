@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, Lock, Smartphone, UserRound } from "lucide-react";
+import { ChevronRight, CircleHelp, Lock, Smartphone, UserRound } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { guardarMiPerfil } from "@/lib/acciones";
+import { cambiarContrasena, guardarMiPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -35,7 +35,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
   return (
     <>
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Mi perfil</h1>
+        <h1 className="titular text-3xl">Mi perfil</h1>
         <p className="mt-1.5 flex flex-wrap items-center gap-2 text-muted-foreground">
           {club.nombre} <Badge>{miClub.cargo ?? NOMBRE_ROL[miClub.rol]}</Badge>
         </p>
@@ -130,12 +130,37 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       </Formulario>
 
       <section>
+        <TituloSeccion>Tu contraseña</TituloSeccion>
+        <Card>
+          <Formulario accion={cambiarContrasena} boton="Cambiar contraseña" variante="outline">
+            <Campo etiqueta="Contraseña actual" htmlFor="actual">
+              <Input id="actual" name="actual" type="password" autoComplete="current-password" required />
+            </Campo>
+            <Campo etiqueta="Contraseña nueva" htmlFor="nueva" ayuda="Al menos 8 caracteres.">
+              <Input id="nueva" name="nueva" type="password" autoComplete="new-password" minLength={8} required />
+            </Campo>
+            <Campo etiqueta="Repítela" htmlFor="repetida">
+              <Input id="repetida" name="repetida" type="password" autoComplete="new-password" minLength={8} required />
+            </Campo>
+          </Formulario>
+        </Card>
+        <p className="mt-2 text-sm text-muted-foreground">Al cambiarla se cierra la sesión en tus otros dispositivos; en este sigues dentro.</p>
+      </section>
+
+      <section>
         <TituloSeccion>Más</TituloSeccion>
         <ul className="divide-y rounded-xl border bg-card">
           <li>
             <Link href={`/c/${slug}/socios/${usuario.id}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <UserRound className="size-5 shrink-0 text-primary" />
               <span className="flex-1 font-semibold">Ver mi ficha como la ven los demás</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/ayuda`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <CircleHelp className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Ayuda: qué hace cada rol y cómo usarla</span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>

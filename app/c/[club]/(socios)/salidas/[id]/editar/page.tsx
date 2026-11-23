@@ -5,6 +5,8 @@ import { ArrowLeft, CircleCheck } from "lucide-react";
 import { EditorDeRuta } from "@/components/editor-de-ruta";
 import { CasillasDeTiposDeMoto } from "@/components/icono-moto";
 import { Formulario } from "@/components/formulario";
+import { SelectorDeFotos } from "@/components/selector-de-fotos";
+import { urlDeFoto } from "@/lib/fotos";
 import { leerRuta } from "@/lib/gpx";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
@@ -13,7 +15,7 @@ import { cambiarEstadoDeSalida, guardarSalida } from "@/lib/acciones";
 import { isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import type { Salida } from "@/lib/tipos";
+import { DIFICULTADES, type Salida } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Editar salida" };
 
@@ -77,6 +79,49 @@ export default async function EditarSalida({
           <Campo etiqueta="Detalles (opcional)" htmlFor="descripcion">
             <Textarea id="descripcion" name="descripcion" maxLength={10000} defaultValue={salida.descripcion ?? undefined} />
           </Campo>
+          <div className="flex flex-col gap-4 border-t pt-4">
+            <div>
+              <p className="font-semibold">Datos prácticos</p>
+              <p className="text-sm text-muted-foreground">Todos opcionales: rellena solo los que vengan a cuento.</p>
+            </div>
+            <Campo etiqueta="Dónde se come" htmlFor="comida" ayuda="El sitio, la hora y si hay que avisar para reservar.">
+              <Input id="comida" name="comida" maxLength={300} defaultValue={salida.comida ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Qué cuesta" htmlFor="precio" ayuda="Menú, entradas, peajes…">
+              <Input id="precio" name="precio" maxLength={200} defaultValue={salida.precio ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Dónde se reposta" htmlFor="repostaje">
+              <Input id="repostaje" name="repostaje" maxLength={300} defaultValue={salida.repostaje ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Vuelta prevista" htmlFor="vuelta" ayuda="Por ejemplo: «sobre las 18:00».">
+              <Input id="vuelta" name="vuelta" maxLength={200} defaultValue={salida.vuelta ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Qué llevar" htmlFor="llevar" ayuda="Traje de agua, bañador, depósito lleno…">
+              <Input id="llevar" name="llevar" maxLength={500} defaultValue={salida.llevar ?? undefined} />
+            </Campo>
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium">Dificultad</legend>
+              <div className="grid grid-cols-4 gap-2">
+                {[{ valor: "", nombre: "Sin decir" }, ...DIFICULTADES].map((d) => (
+                  <label key={d.valor} className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-input text-sm font-semibold has-checked:border-primary has-checked:bg-primary/10">
+                    <input type="radio" name="dificultad" value={d.valor} defaultChecked={(salida.dificultad ?? "") === d.valor} className="sr-only" />
+                    {d.nombre}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+          <div className="border-t pt-4">
+            <p className="mb-1.5 text-sm font-medium">Cartel de la salida (opcional)</p>
+            <SelectorDeFotos
+              key={`cartel-${salida.cartel_ruta}`}
+              nombre="cartel"
+              maximo={1}
+              etiqueta="Subir cartel"
+              actuales={salida.cartel_ruta ? [{ ruta: salida.cartel_ruta, url: urlDeFoto(salida.cartel_ruta)! }] : []}
+            />
+            <p className="mt-1.5 text-sm text-muted-foreground">Sale en grande en la salida y de fondo en el inicio de los socios.</p>
+          </div>
           <div className="border-t pt-4">
             <EditorDeRuta
               punto={salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null}

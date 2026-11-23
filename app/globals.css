@@ -4,19 +4,19 @@
    `--primary` es el color del club: cada club lo cambia desde su marco (app/c/[club]). */
 :root {
   color-scheme: dark;
-  --background: #0c0a09;
+  --background: #0b0908;
   --foreground: #fafaf9;
-  --card: #1a1715;
+  --card: #171412;
   --card-foreground: #fafaf9;
-  --muted: #292524;
+  --muted: #272220;
   --muted-foreground: #b3aca6;
-  --border: #302b28;
+  --border: #2c2623;
   --input: #453f3b;
   --primary: #f97316;
   --primary-foreground: #0c0a09;
   --destructive: #f87171;
   --exito: #4ade80;
-  --radius: 0.9rem;
+  --radius: 1.1rem;
 }
 
 @theme inline {
@@ -33,10 +33,11 @@
   --color-destructive: var(--destructive);
   --color-exito: var(--exito);
   --color-ring: var(--primary);
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 5px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 6px);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -57,5 +58,69 @@
   }
   h1, h2, h3 {
     text-wrap: balance;
+  }
+}
+
+/* El aire de la app: asfalto oscuro, el color del club como luz y titulares con empuje. */
+@layer components {
+  /* Fondo de las pantallas de un club: un resplandor de su color que se queda fijo al desplazar. */
+  .fondo-club {
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+  }
+  .fondo-club::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 26rem at 88% -6%, color-mix(in oklab, var(--primary) 24%, transparent), transparent 70%),
+      radial-gradient(38rem 22rem at -12% 22%, color-mix(in oklab, var(--primary) 11%, transparent), transparent 70%);
+  }
+
+  /* Titular con carácter: grueso, inclinado y en mayúsculas, como un dorsal. */
+  .titular {
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
+    line-height: 0.98;
+  }
+
+  /* Franjas en diagonal con el color del club, para rematar cabeceras. */
+  .franjas {
+    background-image: repeating-linear-gradient(-55deg, var(--primary) 0 10px, transparent 10px 20px);
+  }
+
+  /* Halo del color del club bajo lo que hay que pulsar. */
+  .brillo {
+    box-shadow: 0 12px 30px -14px color-mix(in oklab, var(--primary) 85%, transparent);
+  }
+
+  /* Las piezas entran con un gesto corto en vez de aparecer de golpe. */
+  .aparece {
+    animation: aparece 0.45s ease-out both;
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aparece {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }

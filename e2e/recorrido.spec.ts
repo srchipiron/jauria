@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
-// Usuarios y datos de supabase/seed.sql. `socio4` (Toni Ensayo) no está apuntado a nada en los datos de ejemplo.
+// Usuarios y datos de supabase/seed.sql. `socio4` (Toni Herrera) no está apuntado a nada en los datos de ejemplo.
 const CONTRASENA = "Jauria-local-2026";
 const SALIDA = "Ruta de los pueblos blancos";
 const TITULO_DE_PRUEBA = "Prueba de recorrido";
@@ -38,7 +38,7 @@ async function entrar(pagina: Page, email: string) {
 
 test("la web pública del club se ve sin entrar y no enseña lo de los socios", async ({ page }) => {
   await page.goto("/c/demo");
-  await expect(page.getByRole("heading", { level: 1, name: "Motoclub Demo" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Ya hay fecha para la concentración de primavera")).toBeVisible();
   await expect(page.getByText(SALIDA)).toBeVisible();
   // Solo para socios: ni la noticia de la cuota ni la cena del local.
@@ -72,16 +72,16 @@ test("entrar → ver salida → apuntarse", async ({ page }) => {
     await expect(meApunto).toBeVisible();
   }
   const quienVa = page.getByRole("list").filter({ hasText: "Martuki" });
-  await expect(quienVa.getByText("Toni Ensayo")).toHaveCount(0);
+  await expect(quienVa.getByText("Toni Herrera")).toHaveCount(0);
 
   await meApunto.click();
   await expect(page.getByText("Vas a esta salida")).toBeVisible();
-  await expect(quienVa.getByText("Toni Ensayo")).toBeVisible();
+  await expect(quienVa.getByText("Toni Herrera")).toBeVisible();
 
   // Y se deja como estaba, para poder repetir la prueba.
   await yaNoVoy.click();
   await expect(meApunto).toBeVisible();
-  await expect(quienVa.getByText("Toni Ensayo")).toHaveCount(0);
+  await expect(quienVa.getByText("Toni Herrera")).toHaveCount(0);
 });
 
 test("la junta publica una noticia y el socio raso no tiene panel", async ({ page }) => {
@@ -125,7 +125,7 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
 
   // La persona invitada abre el enlace, sin cuenta.
   await page.goto(ruta);
-  await expect(page.getByRole("heading", { level: 1, name: "Motoclub Demo" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByLabel("Nombre y apellidos")).toHaveValue(NOMBRE_INVITADO);
   await page.getByLabel("Email").fill(`invitado-${Date.now()}${DOMINIO_INVITADO}`);
   await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
@@ -160,9 +160,9 @@ test("un socio rellena su perfil y cada cual ve en su ficha lo que le toca", asy
   // Un compañero ve la ficha, pero no el teléfono (no lo enseña) ni el contacto de emergencia.
   await entrar(page, "socio@demo.test");
   await page.getByRole("link", { name: "Socios", exact: true }).click();
-  await page.getByRole("link", { name: /Nuria Simulada/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Nuria Simulada" })).toBeVisible();
-  await expect(page.getByText("Scrambler 800")).toBeVisible();
+  await page.getByRole("link", { name: /Nuria Campos/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Nuria Campos" })).toBeVisible();
+  await expect(page.getByText("Ducati Scrambler 800")).toBeVisible();
   await expect(page.getByText("600 000 008")).toHaveCount(0);
   await expect(page.getByText("Contacto de Nuria")).toHaveCount(0);
   await page.getByRole("button", { name: "Salir" }).click();
@@ -171,14 +171,14 @@ test("un socio rellena su perfil y cada cual ve en su ficha lo que le toca", asy
   // El jefe de ruta sí ve las dos cosas: las necesita si pasa algo en una salida.
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Socios", exact: true }).click();
-  await page.getByRole("link", { name: /Nuria Simulada/ }).click();
+  await page.getByRole("link", { name: /Nuria Campos/ }).click();
   await expect(page.getByText("600 000 008")).toBeVisible();
   await expect(page.getByText("Contacto de Nuria")).toBeVisible();
 });
 
 test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", async ({ page }) => {
   const SALIDA_EDITADA = "Vuelta al cabo con paella";
-  const PUNTO_ORIGINAL = "Aparcamiento del polideportivo de Villaejemplo";
+  const PUNTO_ORIGINAL = "Aparcamiento del polideportivo de Berja";
   const PUNTO_NUEVO = "Puerta principal del polideportivo";
   const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
 
@@ -305,7 +305,7 @@ test("el presidente personaliza la web del club", async ({ page }) => {
   // Se ve en la web pública, sin sesión de por medio.
   await page.goto("/c/demo");
   await expect(page.getByText(lema)).toBeVisible();
-  await expect(page.getByRole("img", { name: "Logo de Motoclub Demo" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Logo de Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://instagram.test/motoclubdemo");
 
   // Se deja como estaba, para poder repetir la prueba.
@@ -317,7 +317,7 @@ test("el presidente personaliza la web del club", async ({ page }) => {
   await expect(page.getByText("Guardado. Ya se ve en la web del club.")).toBeVisible();
   await page.goto("/c/demo");
   await expect(page.getByText(LEMA_ORIGINAL)).toBeVisible();
-  await expect(page.getByRole("img", { name: "Logo de Motoclub Demo" })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Logo de Motoclub Viento Sur" })).toHaveCount(0);
 });
 
 test("el socio raso no entra en la web del club ni en la edición de noticias", async ({ page }) => {
@@ -347,7 +347,7 @@ test("un socio marca una noticia como leída y la junta ve quién la ha leído",
   await expect(page.getByText("Ya la has leído")).toBeVisible();
   // No ve quién más la ha leído: eso es cosa de la junta.
   await expect(page.getByText(/leído \d+ de \d+/i)).toHaveCount(0);
-  await page.getByRole("link", { name: "Motoclub Demo" }).click();
+  await page.getByRole("link", { name: "Motoclub Viento Sur" }).click();
   await expect(page.getByRole("link", { name: new RegExp(titulo) })).not.toContainText("Sin leer");
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -373,10 +373,10 @@ test("un socio sube su foto y la de su moto, y salen en su ficha y en el directo
 
   // En su ficha: la moto en grande. En el directorio: su cara junto al nombre.
   await page.getByRole("link", { name: "Ver mi ficha como la ven los demás" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Nuria Simulada" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Nuria Campos" })).toBeVisible();
   await expect(page.getByRole("img", { name: /La moto de Nuria/ })).toHaveAttribute("src", SUYAS);
   await page.getByRole("link", { name: "Socios", exact: true }).click();
-  await expect(page.getByRole("link", { name: /Nuria Simulada/ }).locator("img")).toHaveAttribute("src", SUYAS);
+  await expect(page.getByRole("link", { name: /Nuria Campos/ }).locator("img")).toHaveAttribute("src", SUYAS);
   await page.getByRole("link", { name: "Inicio", exact: true }).click();
   await expect(page.getByRole("link", { name: /Pon tu foto|Te falta/ })).toHaveCount(0);
 
@@ -403,14 +403,14 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   // Un socio ve quién publicó una noticia.
   await entrar(page, "socio@demo.test");
   await page.getByRole("link", { name: /Ya hay fecha para la concentración/ }).click();
-  await expect(page.getByTestId("firmas")).toContainText("Publicada por Lucía Prueba");
-  await page.getByRole("link", { name: "Motoclub Demo" }).click();
+  await expect(page.getByTestId("firmas")).toContainText("Publicada por Lucía Martín");
+  await page.getByRole("link", { name: "Motoclub Viento Sur" }).click();
 
   // El mote va por delante del nombre en «quién va».
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).click();
   await expect(page.getByRole("link", { name: /Martuki/ })).toBeVisible();
-  await expect(page.getByText("Marta Inventada")).toHaveCount(0);
+  await expect(page.getByText("Marta Salinas")).toHaveCount(0);
 
   // Ranking: las tres salidas ya celebradas de los datos de ejemplo.
   await page.getByRole("link", { name: "Socios", exact: true }).click();
@@ -419,4 +419,134 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   await page.getByRole("link", { name: "Desde siempre" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "El Presi" })).toContainText("3 salidas");
   await expect(page.getByRole("listitem").filter({ hasText: "(tú)" })).toContainText("puntos");
+});
+
+test("chat del club: el general para los socios y el de la junta solo para la junta", async ({ page }) => {
+  const mensaje = `Mensaje de recorrido ${Date.now()}`;
+  const deJunta = `Tema de junta ${Date.now()}`;
+
+  // Un socio escribe en el chat general y no tiene canal de junta.
+  await entrar(page, "socio@demo.test");
+  await page.getByRole("link", { name: "Chat", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Chat" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Junta", exact: true }).first()).toHaveCount(0);
+  await page.getByLabel("Escribe un mensaje").fill(mensaje);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText(mensaje)).toBeVisible();
+  await page.goto("/c/demo/chat?canal=junta"); // aunque lo pida por la dirección, se queda en el general
+  await expect(page.getByText("Lo ven todos los socios del club.")).toBeVisible();
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  // La junta lo lee (le llega con el nombre de quien escribe), escribe en su canal y modera.
+  await entrar(page, "junta@demo.test");
+  await page.getByRole("link", { name: "Chat", exact: true }).click();
+  await expect(page.getByText(mensaje)).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Junta" }).click();
+  await expect(page.getByText("Solo lo ven el presidente y la junta.")).toBeVisible();
+  await page.getByLabel("Escribe un mensaje").fill(deJunta);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText(deJunta)).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: deJunta }).getByRole("button", { name: "Borrar mensaje" }).click();
+  await expect(page.getByText(deJunta)).toHaveCount(0);
+
+  // Y retira el del socio, para dejarlo como estaba.
+  await page.getByRole("main").getByRole("link", { name: "General" }).click();
+  await page.getByRole("listitem").filter({ hasText: mensaje }).getByRole("button", { name: "Borrar mensaje" }).click();
+  await expect(page.getByText(mensaje)).toHaveCount(0);
+});
+
+test("el jefe de ruta sube el cartel de una salida y sale en la salida", async ({ page }) => {
+  const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+
+  await entrar(page, "ruta@demo.test");
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await page.getByRole("link", { name: /Vuelta al cabo con paella/ }).click();
+  await irAEditar();
+  await page.getByLabel("Subir cartel").setInputFiles(FOTO);
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByRole("img", { name: "Cartel de Vuelta al cabo con paella" })).toHaveAttribute("src", /\/storage\/v1\/object\/public\/club\/c0000000-0000-4000-8000-000000000001\/.+\.webp$/);
+
+  // Se deja como estaba, para poder repetir la prueba.
+  await irAEditar();
+  await page.getByRole("button", { name: "Quitar foto" }).click();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Vuelta al cabo con paella" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Cartel de Vuelta al cabo con paella" })).toHaveCount(0);
+});
+
+test("el calendario del club enseña el mes y deja pasar a otro", async ({ page }) => {
+  await entrar(page, "socio2@demo.test");
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await page.getByRole("link", { name: "Calendario" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
+  await page.getByRole("link", { name: "Mes siguiente" }).click();
+  await expect(page.getByRole("link", { name: "Volver al mes de hoy" })).toBeVisible();
+});
+
+test("un socio sube una foto a la galería de una salida celebrada y vota la moto del día", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000021");
+  await expect(page.getByRole("heading", { level: 1, name: "Desayuno motero en la sierra" })).toBeVisible();
+
+  await page.getByLabel("Añadir fotos").setInputFiles(FOTO);
+  await page.getByRole("button", { name: "Subir fotos" }).click();
+  await expect(page.getByRole("img", { name: "Foto de la salida" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Borrar foto" }).click();
+  await expect(page.getByRole("img", { name: "Foto de la salida" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Votar la moto de / }).first().click();
+  await expect(page.getByText("Tu voto")).toBeVisible();
+});
+
+test("el jefe de ruta pone dónde se come y sale en la salida", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await page.getByRole("link", { name: /Vuelta al cabo con paella/ }).click();
+  await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+  await page.getByLabel("Dónde se come").fill("Chiringuito La Isleta, a las 14:30");
+  await page.getByText("Media", { exact: true }).click();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Chiringuito La Isleta, a las 14:30")).toBeVisible();
+  await expect(page.getByText("Dificultad")).toBeVisible();
+});
+test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context }) => {
+  // Una salida que empieza dentro de una hora, con Elena apuntada. Solo se puede montar con la clave de servicio local.
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000e2";
+  await servicio.from("salidas").delete().eq("id", id);
+  const { error } = await servicio
+    .from("salidas")
+    .insert({ id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba en directo", fecha: new Date(Date.now() + 3_600_000).toISOString(), punto_encuentro: "Local del club" });
+  expect(error).toBeNull();
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000006" });
+
+  try {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 36.84, longitude: -2.46 });
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${id}`);
+    await page.getByRole("button", { name: "Compartir mi ubicación" }).click();
+    await expect(page.getByText("ahora mismo")).toBeVisible();
+    await page.getByRole("button", { name: "Dejar de compartir mi ubicación" }).click();
+    await expect(page.getByText("Nadie está compartiendo su ubicación ahora mismo.")).toBeVisible();
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
+test("un socio cambia su contraseña desde el perfil y la vuelve a dejar como estaba", async ({ page }) => {
+  const OTRA = "Otra-clave-2026";
+  await entrar(page, "socio3@demo.test");
+  await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  for (const [actual, nueva] of [[CONTRASENA, OTRA], [OTRA, CONTRASENA]] as const) {
+    await page.getByLabel("Contraseña actual").fill(actual);
+    await page.getByLabel("Contraseña nueva").fill(nueva);
+    await page.getByLabel("Repítela").fill(nueva);
+    await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await expect(page.getByText("Contraseña cambiada.")).toBeVisible();
+    await page.reload();
+  }
 });

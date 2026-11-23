@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Camera, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react";
 import { Texto } from "@/components/texto";
 import { urlDeFoto } from "@/lib/fotos";
+import { FondoGenerico } from "@/components/fondo-generico";
 import { Formulario } from "@/components/formulario";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -50,17 +51,18 @@ export default async function WebDelClub({ params }: Props) {
   ].filter(Boolean) as { href: string; texto: string; Icono: typeof Mail }[];
 
   return (
-    <div style={{ "--primary": club.color } as React.CSSProperties}>
-      <header className="relative isolate overflow-hidden border-b bg-gradient-to-b from-primary/20 to-transparent">
+    <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
+      <header className="relative isolate overflow-hidden">
         {portada ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={portada} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-            {/* Velo oscuro para que el nombre se lea sobre cualquier foto. */}
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/75 to-background/30" />
-          </>
-        ) : null}
-        <div className={portada ? "mx-auto max-w-2xl px-5 pt-36 pb-10 sm:pt-52" : "mx-auto max-w-2xl px-5 pt-8 pb-10"}>
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={portada} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+        ) : (
+          // Sin foto propia: la portada genérica, con el color del club.
+          <FondoGenerico className="absolute inset-0 -z-20" />
+        )}
+        {/* Velo oscuro para que el nombre se lea sobre cualquier fondo. */}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/55 to-transparent" />
+        <div className="aparece mx-auto max-w-2xl px-5 pt-44 pb-9 sm:pt-60">
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logo} alt={`Logo de ${club.nombre}`} className="mb-4 size-24 rounded-2xl border bg-background/80 object-contain p-1.5 shadow-lg" />
@@ -69,8 +71,8 @@ export default async function WebDelClub({ params }: Props) {
             {lugar ? <span className="inline-flex items-center gap-1"><MapPin className="size-4" />{lugar}</span> : null}
             {club.fundado_en ? <span>Desde {club.fundado_en}</span> : null}
           </p>
-          <h1 className="mt-3 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">{club.nombre}</h1>
-          {club.lema ? <p className="mt-2 text-xl font-medium text-primary">{club.lema}</p> : null}
+          <h1 className="titular mt-3 text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-7xl">{club.nombre}</h1>
+          {club.lema ? <p className="mt-3 text-xl font-semibold text-primary drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">{club.lema}</p> : null}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg" className="sm:flex-1">
               <a href="#unirme">Quiero unirme</a>
@@ -81,6 +83,7 @@ export default async function WebDelClub({ params }: Props) {
           </div>
         </div>
       </header>
+      <div aria-hidden="true" className="franjas h-2 opacity-90" />
 
       <main className="mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8">
         <section>

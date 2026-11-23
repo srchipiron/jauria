@@ -46,7 +46,7 @@ begin
 end
 $$;
 
--- Usuarios del Motoclub Demo: 01 presidente · 02 junta · 04 jefe de ruta · 06 y 07 socios · 12 simpatizante. 22: socio del otro club.
+-- Usuarios del Motoclub Viento Sur: 01 presidente · 02 junta · 04 jefe de ruta · 06 y 07 socios · 12 simpatizante. 22: socio del otro club.
 -- En el seed: 02 enseña su teléfono; 06 no lo enseña y tiene contacto de emergencia; 07 no ha rellenado nada.
 
 -- ---------------------------------------------------------------------------------------------
@@ -55,7 +55,7 @@ $$;
 select tests.como('10000000-0000-4000-8000-000000000007');
 
 select is((select nombre from public.ficha_socio('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006')),
-          'Elena Muestra', 'un socio ve la ficha de un compañero');
+          'Elena Vargas', 'un socio ve la ficha de un compañero');
 select is((select telefono from public.ficha_socio('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006')),
           null, 'no ve el teléfono de quien no lo enseña');
 select is((select emergencia_nombre from public.ficha_socio('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006')),
@@ -83,7 +83,7 @@ select tests.como('10000000-0000-4000-8000-000000000002');
 select is((select telefono from public.ficha_socio('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006')),
           '600 000 006', 'la junta ve el teléfono aunque el socio no lo enseñe a los demás');
 select is((select emergencia_nombre from public.ficha_socio('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006')),
-          'Óscar Muestra (pareja)', 'y su contacto de emergencia');
+          'Óscar Vargas (pareja)', 'y su contacto de emergencia');
 
 select tests.como('10000000-0000-4000-8000-000000000004');
 select is((select emergencia_telefono from public.ficha_socio('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006')),
@@ -94,7 +94,7 @@ select is((select emergencia_telefono from public.ficha_socio('c0000000-0000-400
 -- ---------------------------------------------------------------------------------------------
 select tests.como('10000000-0000-4000-8000-000000000006');
 select is((select emergencia_nombre from public.ficha_socio('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006')),
-          'Óscar Muestra (pareja)', 'cada uno ve su propio contacto de emergencia');
+          'Óscar Vargas (pareja)', 'cada uno ve su propio contacto de emergencia');
 select is(tests.filas($$update public.perfiles_reservados set telefono_visible = true$$), 1, 'el socio decide enseñar su teléfono');
 
 select tests.como('10000000-0000-4000-8000-000000000007');

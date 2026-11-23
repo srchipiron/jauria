@@ -25,7 +25,7 @@ exception when others then
 end
 $$;
 
--- Usuarios del Motoclub Demo: 02 junta · 06 y 07 socios. 22: socio del otro club.
+-- Usuarios del Motoclub Viento Sur: 02 junta · 06 y 07 socios. 22: socio del otro club.
 
 -- ---------------------------------------------------------------------------------------------
 -- Cada uno sube a su carpeta, y solo a la suya

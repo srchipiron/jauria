@@ -75,7 +75,7 @@ export default async function NoticiaCompleta({ params }: Props) {
   }
 
   return (
-    <div style={{ "--primary": club.color } as React.CSSProperties}>
+    <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-5 py-3">
           <Link href={miClub ? `/c/${slug}/inicio` : `/c/${slug}`} className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-muted-foreground hover:text-foreground">
@@ -98,7 +98,7 @@ export default async function NoticiaCompleta({ params }: Props) {
               )
             ) : null}
           </p>
-          <h1 className="mt-2 text-3xl leading-tight font-extrabold tracking-tight">{noticia.titulo}</h1>
+          <h1 className="mt-2 text-4xl leading-[1.05] font-black tracking-tight">{noticia.titulo}</h1>
           {firmas?.autor || firmas?.editor ? (
             <p data-testid="firmas" className="mt-2 text-sm text-muted-foreground">
               {firmas.autor ? <>Publicada por <strong className="text-foreground">{firmas.autor}</strong></> : null}

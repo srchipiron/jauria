@@ -26,7 +26,7 @@ end
 $$;
 
 -- Se fijan aquí los tipos, para no depender de lo que cada cual haya puesto en su perfil.
--- Motoclub Demo: 04 jefe de ruta · 06, 07 y 08 socios. Salida 3000…03: abierta, sin límite de plazas.
+-- Motoclub Viento Sur: 04 jefe de ruta · 06, 07 y 08 socios. Salida 3000…03: abierta, sin límite de plazas.
 update public.perfiles set moto_tipo = 'trail' where id = '10000000-0000-4000-8000-000000000006';
 update public.perfiles set moto_tipo = 'naked' where id = '10000000-0000-4000-8000-000000000007';
 update public.perfiles set moto_tipo = null where id = '10000000-0000-4000-8000-000000000008';

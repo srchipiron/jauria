@@ -9,7 +9,7 @@ import { CUBO } from "@/lib/fotos";
 // El almacén, por su parte, no admite más de 1 MB por fichero ni más imágenes que el tope del club (migración 8).
 
 /** Para qué es la imagen: decide a qué tamaño se queda. */
-export type ClaseDeImagen = "foto" | "portada" | "logo" | "cara" | "moto";
+export type ClaseDeImagen = "foto" | "portada" | "logo" | "cara" | "moto" | "cartel";
 
 const AJUSTES: Record<ClaseDeImagen, { lado: number; calidad: number }> = {
   foto: { lado: 1600, calidad: 76 },
@@ -17,6 +17,7 @@ const AJUSTES: Record<ClaseDeImagen, { lado: number; calidad: number }> = {
   logo: { lado: 512, calidad: 88 },
   cara: { lado: 512, calidad: 80 },
   moto: { lado: 1280, calidad: 76 },
+  cartel: { lado: 1600, calidad: 78 },
 };
 
 /** Carpeta del almacén donde cada socio guarda su foto y la de su moto. */
@@ -47,6 +48,8 @@ export async function subirFotos(
   carpeta: string,
   ficheros: File[],
   clase: ClaseDeImagen = "foto",
+  /** Principio del nombre del fichero (las fotos de galería llevan «g.<id del socio>.»). */
+  prefijo = "",
 ): Promise<{ rutas: string[] } | { error: string }> {
   const deUnSocio = carpeta.startsWith("u/");
   if (!ficheros.length) return { rutas: [] };
@@ -70,7 +73,7 @@ export async function subirFotos(
 
   const rutas: string[] = [];
   for (const datos of preparadas) {
-    const ruta = `${carpeta}/${crypto.randomUUID()}.webp`;
+    const ruta = `${carpeta}/${prefijo}${crypto.randomUUID()}.webp`;
     const { error } = await supabase.storage.from(CUBO).upload(ruta, datos, { contentType: "image/webp", cacheControl: "31536000" });
     if (error) {
       await borrarFotos(supabase, rutas);

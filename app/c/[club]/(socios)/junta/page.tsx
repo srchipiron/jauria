@@ -73,7 +73,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   return (
     <>
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Panel de la junta</h1>
+        <h1 className="titular text-3xl">Panel de la junta</h1>
         {puede("club.administrar") ? (
           <Link href={`/c/${slug}/junta/web`} className="mt-4 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
             <Palette className="size-6 shrink-0 text-primary" />

@@ -1,25 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CircleCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Users } from "lucide-react";
+import { ArrowLeft, CircleCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Trash2, Trophy, Users, Utensils, Backpack, Euro, Fuel, Gauge } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { EnDirecto } from "@/components/en-directo";
 import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
+import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
 import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { apuntarse, desapuntarse } from "@/lib/acciones";
+import { SelectorDeFotos } from "@/components/selector-de-fotos";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, subirFotosDeSalida, votarMotoDelDia } from "@/lib/acciones";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, type Salida, type TipoMoto } from "@/lib/tipos";
+import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, type Salida, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Salida" };
 
-type Asistente = { usuario_id: string; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null } | null };
+type Asistente = { usuario_id: string; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null; moto_foto_ruta: string | null } | null };
 
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -40,13 +43,14 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
   const supabase = await crearCliente();
   const [{ data: fila }, { data: lista }] = await Promise.all([
     supabase.from("salidas").select("*").eq("id", id).eq("club_id", club.id).maybeSingle(),
-    supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, moto, moto_tipo, foto_ruta)").eq("salida_id", id).order("apuntado_en"),
+    supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
   ]);
   if (!fila) notFound();
   const salida = fila as Salida & { ruta: unknown };
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
   const llegar = punto ? enlacesParaLlegar(punto) : null;
+  const cartel = urlDeFoto(salida.cartel_ruta);
   const asistentes = (lista ?? []) as unknown as Asistente[];
 
   const voy = asistentes.some((a) => a.usuario_id === usuario.id);
@@ -57,12 +61,52 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
   const soloCiertasMotos = salida.tipos_moto.length > 0;
   const miMotoVale = !soloCiertasMotos || (tipoDeMoto !== null && salida.tipos_moto.includes(tipoDeMoto));
 
+  const practicos = [
+    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida },
+    { Icono: Euro, titulo: "Qué cuesta", valor: salida.precio },
+    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje },
+    { Icono: Gauge, titulo: "Dificultad", valor: DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre ?? null },
+    { Icono: Clock, titulo: "Vuelta prevista", valor: salida.vuelta },
+    { Icono: Backpack, titulo: "Qué llevar", valor: salida.llevar },
+  ].filter((p) => p.valor);
+
+  // Fotos y moto del día: cuando la salida ya ha empezado, para los miembros del club.
+  const conRecuerdos = pasada && !cancelada && puede("privado.ver");
+  let galeria: { id: string; ruta: string; autor_id: string }[] = [];
+  let recuento: { usuario_id: string; votos: number }[] = [];
+  let miVoto: string | null = null;
+  if (conRecuerdos) {
+    const [fotos, votos, mio] = await Promise.all([
+      supabase.from("salida_fotos").select("id, ruta, autor_id").eq("salida_id", id).order("creada_en"),
+      supabase.rpc("moto_del_dia", { p_salida: id }),
+      supabase.from("votos_moto_del_dia").select("elegido_id").eq("salida_id", id).eq("votante_id", usuario.id).maybeSingle(),
+    ]);
+    galeria = (fotos.data ?? []) as typeof galeria;
+    recuento = (votos.data ?? []) as typeof recuento;
+    miVoto = (mio.data?.elegido_id as string | undefined) ?? null;
+  }
+  const votosDe = new Map(recuento.map((r) => [r.usuario_id, r.votos]));
+  const ganadora = recuento[0] ? asistentes.find((a) => a.usuario_id === recuento[0]!.usuario_id) : undefined;
+  const textoVotos = (n: number) => (n === 1 ? "1 voto" : `${n} votos`);
+
+  // Ubicación en directo: desde 2 horas antes hasta 14 después, para quien va y para quien organiza.
+  const faltan = new Date(salida.fecha).getTime() - Date.now();
+  const HORA = 60 * 60 * 1000;
+  const enDirecto = !cancelada && faltan <= 2 * HORA && faltan >= -14 * HORA && (voy || puede("salidas.organizar"));
+
   return (
     <>
       <Link href={`/c/${slug}/salidas`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Todas las salidas
       </Link>
+
+      {cartel ? (
+        <a href={cartel} target="_blank" rel="noreferrer" className="aparece brillo block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="max-h-[75vh] w-full object-cover" />
+        </a>
+      ) : null}
 
       <header className="flex gap-4">
         <RecuadroFecha iso={salida.fecha} className="h-20 self-start" />
@@ -109,6 +153,30 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
       </Card>
 
       {salida.descripcion ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{salida.descripcion}</p> : null}
+
+      {enDirecto ? (
+        <section>
+          <TituloSeccion>En directo: por dónde va cada uno</TituloSeccion>
+          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy} punto={punto} ruta={ruta} />
+        </section>
+      ) : null}
+
+      {practicos.length ? (
+        <section>
+          <TituloSeccion>Datos prácticos</TituloSeccion>
+          <Card className="flex flex-col gap-3">
+            {practicos.map(({ Icono, titulo, valor }) => (
+              <p key={titulo} className="flex items-start gap-3">
+                <Icono className="mt-0.5 size-5 shrink-0 text-primary" />
+                <span>
+                  <span className="block font-semibold">{titulo}</span>
+                  <span className="whitespace-pre-line text-muted-foreground">{valor}</span>
+                </span>
+              </p>
+            ))}
+          </Card>
+        </section>
+      ) : null}
 
       {punto || ruta || salida.ruta_enlace ? (
         <section>
@@ -180,6 +248,11 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
             {pasada ? null : (
               <Formulario accion={desapuntarse.bind(null, slug, salida.id)} boton="Ya no voy" variante="outline" />
             )}
+            {!pasada && !enDirecto ? (
+              <p className="text-sm text-muted-foreground">
+                El día de la salida, desde 2 horas antes, aquí podrás compartir tu ubicación y ver en el mapa por dónde va cada uno.
+              </p>
+            ) : null}
           </div>
         ) : pasada ? (
           <Vacio>Esta salida ya ha pasado.</Vacio>
@@ -234,6 +307,98 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
           <Vacio>Todavía no se ha apuntado nadie. ¡Sé el primero!</Vacio>
         )}
       </section>
+
+      {conRecuerdos && asistentes.length > 1 ? (
+        <section>
+          <TituloSeccion>La moto del día</TituloSeccion>
+          {ganadora ? (
+            <div className="aparece mb-3 overflow-hidden rounded-2xl border border-primary/40 bg-card">
+              {ganadora.perfiles?.moto_foto_ruta ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={urlDeFoto(ganadora.perfiles.moto_foto_ruta)!} alt="" className="aspect-video w-full object-cover" />
+              ) : null}
+              <div className="flex items-center gap-3 p-4">
+                <Trophy className="size-8 shrink-0 text-primary" />
+                <div className="min-w-0">
+                  <p className="truncate text-lg font-extrabold">{ganadora.perfiles?.moto ?? "La moto más votada"}</p>
+                  <p className="text-sm text-muted-foreground">
+                    De {nombreVisible(ganadora.perfiles)} · {textoVotos(recuento[0]!.votos)}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="mb-3 text-sm text-muted-foreground">Todavía no ha votado nadie.</p>
+          )}
+          {voy ? (
+            <>
+              <p className="mb-2 text-sm text-muted-foreground">
+                {miVoto ? "Ya has votado. Si cambias de idea, toca otra moto." : "Toca la moto que más te gustó ese día (la tuya no vale)."}
+              </p>
+              <ul className="grid grid-cols-2 gap-2">
+                {asistentes
+                  .filter((a) => a.usuario_id !== usuario.id)
+                  .map((a) => (
+                    <li key={a.usuario_id}>
+                      <form action={votarMotoDelDia.bind(null, slug, salida.id, a.usuario_id)} className="h-full">
+                        <button
+                          type="submit"
+                          aria-label={`Votar la moto de ${nombreVisible(a.perfiles)}`}
+                          aria-pressed={miVoto === a.usuario_id}
+                          className={`flex h-full w-full flex-col items-start gap-0.5 rounded-xl border p-3 text-left ${miVoto === a.usuario_id ? "border-primary bg-primary/15" : "bg-card hover:bg-muted"}`}
+                        >
+                          <span className="flex w-full items-center gap-1.5 font-semibold">
+                            <IconoMoto tipo={a.perfiles?.moto_tipo ?? null} className="size-5 shrink-0" />
+                            <span className="truncate">{a.perfiles?.moto ?? "Su moto"}</span>
+                          </span>
+                          <span className="w-full truncate text-sm text-muted-foreground">{nombreVisible(a.perfiles)}</span>
+                          <span className="text-xs font-semibold text-primary">
+                            {miVoto === a.usuario_id ? "Tu voto · " : ""}
+                            {textoVotos(votosDe.get(a.usuario_id) ?? 0)}
+                          </span>
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+              </ul>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Votan quienes fueron a la salida.</p>
+          )}
+        </section>
+      ) : null}
+
+      {conRecuerdos ? (
+        <section>
+          <TituloSeccion>Fotos de la salida ({galeria.length})</TituloSeccion>
+          {galeria.length ? (
+            <ul className="mb-3 grid grid-cols-3 gap-2">
+              {galeria.map((foto) => (
+                <li key={foto.id} className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
+                  <a href={urlDeFoto(foto.ruta)!} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={urlDeFoto(foto.ruta)!} alt="Foto de la salida" loading="lazy" className="size-full object-cover" />
+                  </a>
+                  {foto.autor_id === usuario.id || puede("salidas.organizar") ? (
+                    <form action={borrarFotoDeSalida.bind(null, slug, foto.id)} className="absolute top-1 right-1">
+                      <button type="submit" aria-label="Borrar foto" className="flex size-8 items-center justify-center rounded-full bg-background/85 text-foreground">
+                        <Trash2 className="size-4" />
+                      </button>
+                    </form>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mb-3 text-sm text-muted-foreground">Todavía no hay fotos. ¡Sube las tuyas!</p>
+          )}
+          <Card>
+            <Formulario accion={subirFotosDeSalida.bind(null, slug, salida.id)} boton="Subir fotos">
+              <SelectorDeFotos nombre="fotos" maximo={6} etiqueta="Añadir fotos" />
+            </Formulario>
+          </Card>
+        </section>
+      ) : null}
     </>
   );
 }

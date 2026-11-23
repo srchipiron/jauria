@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Camera, ChevronRight } from "lucide-react";
-import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
-import { Button } from "@/components/ui/button";
+import { FondoGenerico } from "@/components/fondo-generico";
+import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
+import { Badge } from "@/components/ui/badge";
+import { urlDeFoto } from "@/lib/fotos";
+import { cuantoFalta, fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
@@ -32,7 +35,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
   return (
     <>
-      <h1 className="text-2xl font-extrabold tracking-tight">Hola, {nombre.split(" ")[0]}</h1>
+      <h1 className="titular text-4xl">Hola, {nombre.split(" ")[0]}</h1>
 
       {!foto || !fotoDeMoto ? (
         <Link href={`/c/${slug}/perfil`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
@@ -48,12 +51,37 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       <section>
         <TituloSeccion>Próxima salida</TituloSeccion>
         {proxima ? (
-          <div className="flex flex-col gap-3">
-            <TarjetaSalida salida={proxima} href={`/c/${slug}/salidas/${proxima.id}`} voy={Boolean(mia)} conAmbito />
-            <Button asChild variant={mia ? "outline" : "default"}>
-              <Link href={`/c/${slug}/salidas/${proxima.id}`}>{mia ? "Ver quién va" : puede("salidas.apuntarse") ? "Ver y apuntarme" : "Ver la salida"}</Link>
-            </Button>
-          </div>
+          <Link
+            href={`/c/${slug}/salidas/${proxima.id}`}
+            className="aparece brillo relative isolate block overflow-hidden rounded-2xl border border-primary/40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {proxima.cartel_ruta ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={urlDeFoto(proxima.cartel_ruta)!} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+            ) : (
+              <FondoGenerico className="absolute inset-0 -z-20 opacity-80" />
+            )}
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/85 to-background/10" />
+            <div className="flex flex-col gap-2 p-5 pt-28">
+              <p className="flex flex-wrap gap-1.5">
+                <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
+                {mia ? <Badge variant="exito">Vas</Badge> : null}
+                {proxima.abierta ? null : <Badge variant="neutro">Solo socios</Badge>}
+              </p>
+              <h2 className="titular text-3xl">{proxima.titulo}</h2>
+              <p className="font-semibold text-foreground/90">
+                {fechaLarga(proxima.fecha)} · {hora(proxima.fecha)} h
+              </p>
+              <p className="text-sm text-muted-foreground">{proxima.punto_encuentro}</p>
+              <p className="text-sm text-muted-foreground">
+                {textoPlazas(proxima.apuntados, proxima.plazas)}
+                {proxima.ruta_km ? ` · ruta de ${Number(proxima.ruta_km).toLocaleString("es-ES")} km` : ""}
+              </p>
+              <span className="mt-2 inline-flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">
+                {mia ? "Ver quién va" : puede("salidas.apuntarse") ? "Ver y apuntarme" : "Ver la salida"}
+              </span>
+            </div>
+          </Link>
         ) : (
           <Vacio>No hay ninguna salida a la vista.</Vacio>
         )}

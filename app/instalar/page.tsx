@@ -46,7 +46,7 @@ export default async function Instalar({ searchParams }: { searchParams: Promise
   const club = slug ? await clubPorSlug(slug) : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-5 py-8" style={club ? ({ "--primary": club.color } as React.CSSProperties) : undefined}>
+    <main className="fondo-club mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-5 py-8" style={club ? ({ "--primary": club.color } as React.CSSProperties) : undefined}>
       <Link href={club ? `/c/${club.slug}/inicio` : "/"} className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         {club ? club.nombre : "Volver"}

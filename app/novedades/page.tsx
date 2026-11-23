@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Novedades" };
 // Qué ha ido cambiando en la app, versión a versión. Los textos están en lib/novedades.ts.
 export default function Novedades() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-5 py-8">
+    <main className="fondo-club mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-5 py-8">
       <Link href="/" className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Volver

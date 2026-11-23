@@ -43,7 +43,7 @@ end
 $$;
 
 -- Salida 3000…03: «Vuelta al cabo con paella», abierta y sin ruta en los datos de ejemplo.
--- Usuarios del Motoclub Demo: 04 jefe de ruta · 06 socio.
+-- Usuarios del Motoclub Viento Sur: 04 jefe de ruta · 06 socio.
 
 -- ---------------------------------------------------------------------------------------------
 -- El jefe de ruta pone el punto de encuentro y la ruta

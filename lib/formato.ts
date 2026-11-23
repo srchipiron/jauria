@@ -70,3 +70,13 @@ export function isoAFechaLocal(iso: string, zona = ZONA): string {
 const F_MES_ANIO = formato({ month: "long", year: "numeric" });
 /** «noviembre de 2023» */
 export const mesYAnio = (iso: string) => F_MES_ANIO.format(new Date(iso));
+
+/** «Hoy», «Mañana», «Faltan 6 días»: lo que queda para una fecha, contando días de calendario en hora peninsular. */
+export function cuantoFalta(iso: string): string {
+  const dia = (fecha: Date) => Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(fecha));
+  const dias = Math.round((dia(new Date(iso)) - dia(new Date())) / 86_400_000);
+  if (dias < 0) return "Ya ha pasado";
+  if (dias === 0) return "Hoy";
+  if (dias === 1) return "Mañana";
+  return `Faltan ${dias} días`;
+}

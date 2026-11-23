@@ -1,7 +1,7 @@
 -- Pruebas de la portada del club, las fotos de las noticias y el almacén de imágenes. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(25);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -43,7 +43,7 @@ end
 $$;
 
 -- Clubes:   demo = c0000000-0000-4000-8000-000000000001     norte = c0000000-0000-4000-8000-000000000002
--- Usuarios del Motoclub Demo: 01 presidente · 02 junta · 06 socio.
+-- Usuarios del Motoclub Viento Sur: 01 presidente · 02 junta · 06 socio.
 
 -- ---------------------------------------------------------------------------------------------
 -- La portada la personaliza quien administra el club
@@ -133,9 +133,26 @@ select tests.como('10000000-0000-4000-8000-000000000001');
 select is(tests.error_de($$update public.clubes set limite_imagenes = 5000 where slug = 'demo'$$), 'JAU051',
           'el club no se sube su propio tope');
 
-select tests.como('10000000-0000-4000-8000-000000000006');
+select tests.como('10000000-0000-4000-8000-000000000012');
 select is((select count(*) from public.uso_de_imagenes('c0000000-0000-4000-8000-000000000001')), 0::bigint,
-          'un socio raso no ve el uso del almacén');
+          'un simpatizante no ve el uso del almacén');
+
+-- ---------------------------------------------------------------------------------------------
+-- Cartel de la salida (04: jefe de ruta del Motoclub Viento Sur)
+-- ---------------------------------------------------------------------------------------------
+reset role;
+select set_config('request.jwt.claims', '', true);
+update public.clubes set limite_imagenes = 300 where slug = 'demo';
+
+select tests.como('10000000-0000-4000-8000-000000000004');
+select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/cartel-prueba.webp')$$),
+          null, 'quien organiza salidas sube el cartel a la carpeta del club');
+select is(tests.error_de($$update public.salidas set cartel_ruta = 'c0000000-0000-4000-8000-000000000001/cartel-prueba.webp'
+                           where id = '30000000-0000-4000-8000-000000000003'$$),
+          null, 'y se lo pone a la salida');
+select is(tests.error_de($$update public.salidas set cartel_ruta = 'c0000000-0000-4000-8000-000000000002/ajeno.webp'
+                           where id = '30000000-0000-4000-8000-000000000003'$$),
+          'JAU050', 'el cartel tiene que ser una imagen del propio club');
 
 select * from finish();
 rollback;

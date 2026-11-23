@@ -29,7 +29,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
   if (!puede("privado.ver")) {
     return (
       <>
-        <h1 className="text-2xl font-extrabold tracking-tight">Socios</h1>
+        <h1 className="titular text-3xl">Socios</h1>
         <Vacio>La lista de socios solo la ven los socios del club.</Vacio>
       </>
     );
@@ -48,7 +48,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
   return (
     <>
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Socios</h1>
+        <h1 className="titular text-3xl">Socios</h1>
         <p className="mt-1 text-muted-foreground">{miembros.length} personas en el club</p>
       </div>
 

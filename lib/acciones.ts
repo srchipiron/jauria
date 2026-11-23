@@ -9,7 +9,7 @@ import { fechaLocalAIso } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
-import { TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
+import { DIFICULTADES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
 
 // La interfaz solo avisa rápido de lo evidente; quien manda es la base de datos (RLS y disparadores).
 
@@ -263,6 +263,12 @@ function leerSalida(datos: FormData) {
       ruta,
       ruta_nombre: ruta ? textoONada(datos, "ruta_nombre") : null,
       ruta_enlace: enlace || null,
+      comida: textoONada(datos, "comida"),
+      precio: textoONada(datos, "precio"),
+      repostaje: textoONada(datos, "repostaje"),
+      vuelta: textoONada(datos, "vuelta"),
+      llevar: textoONada(datos, "llevar"),
+      dificultad: DIFICULTADES.find((d) => d.valor === texto(datos, "dificultad"))?.valor ?? null,
     },
   };
 }
@@ -285,9 +291,29 @@ export async function guardarSalida(slug: string, id: string, _previo: EstadoAcc
   if ("error" in leido) return { error: leido.error };
 
   const supabase = await crearCliente();
-  const { data, error } = await supabase.from("salidas").update(leido.campos).eq("id", id).select("id");
-  if (error) return { error: mensajeDeError(error) };
-  if (!data?.length) return { error: "No tienes permiso para cambiar esta salida." };
+  const { data: actual } = await supabase.from("salidas").select("club_id, cartel_ruta").eq("id", id).maybeSingle();
+  if (!actual) return { error: "No se encuentra la salida." };
+
+  // Cartel: uno nuevo sustituye al anterior; si se ha quitado en el formulario, la salida se queda sin él.
+  const anterior = (actual.cartel_ruta as string | null) ?? null;
+  const cartel: { cartel_ruta?: string | null } = {};
+  let nuevo: string | null = null;
+  const [fichero] = ficherosDe(datos, "cartel");
+  if (fichero) {
+    const subida = await subirFotos(supabase, actual.club_id as string, [fichero], "cartel");
+    if ("error" in subida) return { error: subida.error };
+    nuevo = subida.rutas[0]!;
+    cartel.cartel_ruta = nuevo;
+  } else if (anterior && !datos.getAll("cartel_conservar").includes(anterior)) {
+    cartel.cartel_ruta = null;
+  }
+
+  const { data, error } = await supabase.from("salidas").update({ ...leido.campos, ...cartel }).eq("id", id).select("id");
+  if (error || !data?.length) {
+    await borrarFotos(supabase, [nuevo]);
+    return { error: error ? mensajeDeError(error) : "No tienes permiso para cambiar esta salida." };
+  }
+  if (anterior && "cartel_ruta" in cartel) await borrarFotos(supabase, [anterior]);
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/salidas/${id}`);
 }
@@ -502,6 +528,30 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
   redirect(`/c/${slug as string}/inicio`);
 }
 
+// ---------------------------------------------------------------------------------------------
+// Chat
+// ---------------------------------------------------------------------------------------------
+
+/** Manda un mensaje al chat general o al de la junta. Quién puede escribir en cada canal lo decide la base de datos. */
+export async function enviarMensaje(slug: string, canal: "general" | "junta", mensaje: string): Promise<EstadoAccion> {
+  const limpio = mensaje.trim().slice(0, 2000);
+  if (!limpio) return { error: "Escribe algo antes de enviar." };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club." };
+  const { error } = await supabase.from("chat_mensajes").insert({ club_id: clubId, canal: canal === "junta" ? "junta" : "general", texto: limpio });
+  if (error) return { error: mensajeDeError(error) };
+  return {};
+}
+
+/** Borra un mensaje: el propio, o cualquiera si se modera el chat. */
+export async function borrarMensaje(_slug: string, id: string): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("chat_mensajes").delete().eq("id", id).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "No puedes borrar ese mensaje." };
+  return {};
+}
+
 export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombre = texto(datos, "nombre");
   const email = texto(datos, "email");
@@ -519,4 +569,89 @@ export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: Fo
   });
   if (error) return { error: mensajeDeError(error) };
   return { ok: "¡Recibido! La junta del club se pondrá en contacto contigo." };
+}
+
+/** Fotos de una salida ya celebrada: cada socio sube las suyas a la galería. */
+export async function subirFotosDeSalida(slug: string, salidaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const ficheros = ficherosDe(datos, "fotos");
+  if (!ficheros.length) return { error: "Elige alguna foto." };
+  if (ficheros.length > MAXIMO_DE_FOTOS) return { error: `Como mucho, ${MAXIMO_DE_FOTOS} fotos de cada vez.` };
+
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  const { data: salida } = await supabase.from("salidas").select("club_id, fecha").eq("id", salidaId).maybeSingle();
+  if (!salida) return { error: "No se encuentra la salida." };
+  if (new Date(salida.fecha as string) > new Date()) return { error: "Las fotos se suben cuando la salida ya ha empezado." };
+
+  const subida = await subirFotos(supabase, salida.club_id as string, ficheros, "foto", `g.${sesion.user.id}.`);
+  if ("error" in subida) return { error: subida.error };
+  const { error } = await supabase.from("salida_fotos").insert(subida.rutas.map((ruta) => ({ salida_id: salidaId, ruta })));
+  if (error) {
+    await borrarFotos(supabase, subida.rutas);
+    return { error: mensajeDeError(error) };
+  }
+  revalidatePath(`/c/${slug}/salidas/${salidaId}`);
+  return { ok: subida.rutas.length === 1 ? "Foto subida." : `${subida.rutas.length} fotos subidas.` };
+}
+
+/** Quitar una foto de la galería: la suya cada uno, y cualquiera quien organiza salidas. */
+export async function borrarFotoDeSalida(slug: string, fotoId: string, _datos: FormData): Promise<void> {
+  const supabase = await crearCliente();
+  const { data } = await supabase.from("salida_fotos").delete().eq("id", fotoId).select("ruta, salida_id");
+  const borrada = data?.[0];
+  if (!borrada) return;
+  await borrarFotos(supabase, [borrada.ruta as string]);
+  revalidatePath(`/c/${slug}/salidas/${borrada.salida_id as string}`);
+}
+
+/** Votar «la moto del día» de una salida. Votar otra vez cambia el voto. */
+export async function votarMotoDelDia(slug: string, salidaId: string, elegidoId: string, _datos: FormData): Promise<void> {
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return;
+  await supabase
+    .from("votos_moto_del_dia")
+    .upsert({ salida_id: salidaId, votante_id: sesion.user.id, elegido_id: elegidoId }, { onConflict: "salida_id,votante_id" });
+  revalidatePath(`/c/${slug}/salidas/${salidaId}`);
+}
+/** Deja (o renueva) mi posición en una salida. La llama la pantalla cada minuto mientras se comparte. */
+export async function compartirUbicacion(salidaId: string, lat: number, lon: number): Promise<EstadoAccion> {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { error: "No se ha podido saber dónde estás." };
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  const { error } = await supabase
+    .from("ubicaciones")
+    .upsert({ salida_id: salidaId, usuario_id: sesion.user.id, lat, lon }, { onConflict: "salida_id,usuario_id" });
+  return error ? { error: mensajeDeError(error) } : {};
+}
+
+/** Dejar de compartir: mi posición se borra. */
+export async function dejarDeCompartirUbicacion(salidaId: string): Promise<void> {
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return;
+  await supabase.from("ubicaciones").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
+}
+
+/** Cambiar mi contraseña, sabiendo la actual. Cierra la sesión en los demás dispositivos. */
+export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const actual = String(datos.get("actual") ?? "");
+  const nueva = String(datos.get("nueva") ?? "");
+  const repetida = String(datos.get("repetida") ?? "");
+  if (!actual || !nueva) return { error: "Escribe tu contraseña actual y la nueva." };
+  if (nueva.length < 8) return { error: "La contraseña nueva tiene que tener al menos 8 caracteres." };
+  if (nueva !== repetida) return { error: "Las dos veces que has escrito la contraseña nueva no coinciden." };
+  if (nueva === actual) return { error: "La contraseña nueva es igual que la actual." };
+
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user?.email) return { error: "Vuelve a entrar para continuar." };
+  const { error: noCoincide } = await supabase.auth.signInWithPassword({ email: sesion.user.email, password: actual });
+  if (noCoincide) return { error: "La contraseña actual no es esa." };
+  const { error } = await supabase.auth.updateUser({ password: nueva });
+  if (error) return { error: "No se ha podido cambiar la contraseña. Prueba con otra más larga o distinta." };
+  await supabase.auth.signOut({ scope: "others" });
+  return { ok: "Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos." };
 }

@@ -26,7 +26,7 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
 
   if (!invitacion?.valida) {
     return (
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
+      <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
         <p className="flex items-start gap-3 rounded-xl bg-destructive/10 p-4 text-destructive">
           <CircleX className="mt-0.5 size-6 shrink-0" />
           <span>
@@ -45,7 +45,7 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
   const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": invitacion.club_color } as React.CSSProperties}>
+    <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": invitacion.club_color } as React.CSSProperties}>
       <header>
         <p className="text-sm font-medium text-muted-foreground">Te han invitado a</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{invitacion.club_nombre}</h1>

@@ -14,10 +14,10 @@ import { cn } from "@/lib/utils";
 export function RecuadroFecha({ iso, className }: { iso: string; className?: string }) {
   const { semana, dia, mes } = trozosFecha(iso);
   return (
-    <div className={cn("flex w-16 shrink-0 flex-col items-center justify-center self-start rounded-lg bg-primary/15 py-2.5 text-primary", className)}>
-      <span className="text-xs font-semibold uppercase">{semana}</span>
-      <span className="text-2xl leading-none font-extrabold">{dia}</span>
-      <span className="text-xs font-semibold uppercase">{mes}</span>
+    <div className={cn("brillo flex w-16 shrink-0 flex-col items-center justify-center self-start rounded-xl bg-primary py-2 text-primary-foreground", className)}>
+      <span className="text-[0.65rem] font-bold tracking-widest uppercase opacity-80">{semana}</span>
+      <span className="titular text-3xl">{dia}</span>
+      <span className="text-[0.65rem] font-bold tracking-widest uppercase">{mes}</span>
     </div>
   );
 }
@@ -35,7 +35,7 @@ type PropsSalida = {
 export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
   const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
   const contenido = (
-    <Card className={cn("flex gap-4", href && "transition-colors hover:border-primary/60 active:bg-muted")}>
+    <Card className={cn("aparece flex gap-4", href && "transition-colors hover:border-primary/60")}>
       <RecuadroFecha iso={salida.fecha} />
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex flex-wrap gap-1.5 empty:hidden">
@@ -44,7 +44,7 @@ export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
           {completa && !voy ? <Badge variant="aviso">Completa</Badge> : null}
           {conAmbito && !salida.abierta ? <Badge variant="neutro"><Lock className="size-3" />Solo socios</Badge> : null}
         </div>
-        <CardTitle>{salida.titulo}</CardTitle>
+        <CardTitle className="text-xl font-extrabold tracking-tight">{salida.titulo}</CardTitle>
         <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
           <Clock className="size-4 shrink-0" />
           {hora(salida.fecha)} h
@@ -99,7 +99,7 @@ export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer }: { noticia:
   const portada = urlDeFoto(noticia.fotos[0]);
   return (
     <Link href={`/c/${slug}/noticias/${noticia.id}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <Card className="overflow-hidden p-0 transition-colors hover:border-primary/60 active:bg-muted">
+      <Card className="aparece overflow-hidden p-0 transition-colors hover:border-primary/60">
         {portada ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={portada} alt="" loading="lazy" className="aspect-video w-full object-cover" />
@@ -118,7 +118,7 @@ export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer }: { noticia:
             ) : null}
             {noticia.fotos.length > 1 ? <Badge variant="neutro"><Images className="size-3" />{noticia.fotos.length} fotos</Badge> : null}
           </div>
-          <CardTitle>{noticia.titulo}</CardTitle>
+          <CardTitle className="text-xl font-extrabold tracking-tight">{noticia.titulo}</CardTitle>
           <p className="mt-2 leading-relaxed text-foreground/85">{resumen(noticia.cuerpo)}</p>
           <p className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary">
             Leer la noticia
@@ -136,7 +136,8 @@ export function Vacio({ children }: { children: React.ReactNode }) {
 
 export function TituloSeccion({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
-    <h2 id={id} className="mb-3 scroll-mt-20 text-sm font-bold tracking-wider text-muted-foreground uppercase">
+    <h2 id={id} className="mb-3 flex scroll-mt-24 items-center gap-2 text-sm font-extrabold tracking-widest text-foreground/85 uppercase">
+      <span aria-hidden="true" className="h-4 w-1.5 -skew-x-12 rounded-sm bg-primary" />
       {children}
     </h2>
   );

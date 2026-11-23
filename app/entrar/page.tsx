@@ -37,7 +37,7 @@ export default async function Entrar({ searchParams }: Props) {
   const elegido = enDesarrollo ? USUARIOS_DE_EJEMPLO.find((u) => u.email === usuario) : undefined;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={club ? ({ "--primary": club.color } as React.CSSProperties) : undefined}>
+    <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={club ? ({ "--primary": club.color } as React.CSSProperties) : undefined}>
       <Link href={club ? `/c/${club.slug}` : "/"} className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         {club ? club.nombre : "Volver"}

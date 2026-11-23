@@ -25,7 +25,7 @@ exception when others then
 end
 $$;
 
--- Usuarios del Motoclub Demo: 01 presidente · 02 junta (autora de la noticia 2000…01) · 06 y 07 socios · 12 simpatizante. 22: otro club.
+-- Usuarios del Motoclub Viento Sur: 01 presidente · 02 junta (autora de la noticia 2000…01) · 06 y 07 socios · 12 simpatizante. 22: otro club.
 
 -- Una salida de prueba ya celebrada, con ruta, a la que fueron 06 y 07; y otra, cancelada, que no debe contar.
 -- (Fuera de la app, sin sesión de usuario: primero con fecha futura para poder apuntar, y luego se pasa al pasado.)
@@ -60,7 +60,7 @@ select is((select mote from public.ficha_socio('c0000000-0000-4000-8000-00000000
 -- Firmas de las noticias
 -- ---------------------------------------------------------------------------------------------
 select is((select autor || ' / ' || coalesce(editor, 'nadie') from public.noticia_firmas('20000000-0000-4000-8000-000000000001')),
-          'Lucía Prueba / nadie', 'un socio ve quién publicó la noticia');
+          'Lucía Martín / nadie', 'un socio ve quién publicó la noticia');
 
 select tests.como('10000000-0000-4000-8000-000000000001');
 select is(tests.error_de($$update public.noticias set titulo = 'Título corregido', autor_id = '10000000-0000-4000-8000-000000000001',
@@ -70,7 +70,7 @@ select is(tests.error_de($$update public.noticias set titulo = 'Título corregid
 
 select tests.como('10000000-0000-4000-8000-000000000007');
 select is((select autor || ' / ' || editor from public.noticia_firmas('20000000-0000-4000-8000-000000000001')),
-          'Lucía Prueba / Ramón Ejemplo', 'la firma de quien la modificó la pone la base de datos, y el autor no cambia');
+          'Lucía Martín / Ramón Cortés', 'la firma de quien la modificó la pone la base de datos, y el autor no cambia');
 
 select tests.como('10000000-0000-4000-8000-000000000001');
 select is(tests.error_de($$update public.noticias set fijada = true where id = '20000000-0000-4000-8000-000000000003'$$),
@@ -79,7 +79,7 @@ select is((select editada_por from public.noticias where id = '20000000-0000-400
           '…no cuenta como modificarla');
 
 select tests.como('10000000-0000-4000-8000-000000000012');
-select is((select autor from public.noticia_firmas('20000000-0000-4000-8000-000000000001')), 'Lucía Prueba',
+select is((select autor from public.noticia_firmas('20000000-0000-4000-8000-000000000001')), 'Lucía Martín',
           'el simpatizante también ve quién firma una noticia pública de su club');
 select is((select count(*) from public.noticia_firmas('20000000-0000-4000-8000-000000000003')), 0::bigint,
           'pero no las de una noticia que no puede ver');
@@ -97,7 +97,7 @@ select is((select string_agg(coalesce(mote, nombre) || ':' || salidas || ':' || 
            from public.ranking_de_salidas('c0000000-0000-4000-8000-000000000001')
            where usuario_id in ('10000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000007')
              and salidas = 1),
-          'Javi Figurado:1:12 · La Rubia:1:12',
+          'Javi Molina:1:12 · La Rubia:1:12',
           'el ranking cuenta las salidas celebradas (no las canceladas) y suma puntos por salida y por kilómetros');
 select is((select count(*) from public.ranking_de_salidas('c0000000-0000-4000-8000-000000000001', 1999)), 0::bigint,
           'por año: en un año sin salidas no hay nadie');

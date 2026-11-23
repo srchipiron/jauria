@@ -13,6 +13,8 @@ type Props = {
   ruta?: Punto[] | null;
   /** Si se da, al tocar el mapa se elige ese punto. */
   alElegir?: (punto: Punto) => void;
+  /** Gente que comparte por dónde va (ubicación en directo). */
+  personas?: { nombre: string; lat: number; lon: number; yo?: boolean }[];
   className?: string;
 };
 
@@ -20,7 +22,7 @@ type Props = {
 const CENTRO: Punto = [40.2, -3.7];
 
 /** Mapa (OpenStreetMap) con el punto de encuentro y la ruta. */
-export function Mapa({ punto, ruta, alElegir, className }: Props) {
+export function Mapa({ punto, ruta, alElegir, personas, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
   const capa = useRef<LayerGroup | null>(null);
@@ -76,6 +78,22 @@ export function Mapa({ punto, ruta, alElegir, className }: Props) {
       L.marker(punto, { icon: chincheta, keyboard: false }).addTo(c).bindTooltip("Punto de encuentro");
     }
 
+    for (const persona of personas ?? []) {
+      // El nombre va como texto, no como HTML: lo escribe cada socio.
+      const rotulo = document.createElement("span");
+      rotulo.textContent = persona.nombre;
+      L.circleMarker([persona.lat, persona.lon], { radius: 9, color: "#0c0a09", weight: 3, fillColor: persona.yo ? "#fafaf9" : color, fillOpacity: 1 })
+        .addTo(c)
+        .bindTooltip(rotulo, { permanent: true, direction: "top", offset: [0, -8] });
+    }
+
+    // Sin ruta ni punto, la primera vez que hay gente se encuadra a la gente.
+    if (!ruta?.length && !punto && personas?.length && !encuadre.current) {
+      encuadre.current = "gente";
+      m.fitBounds(L.latLngBounds(personas.map((p) => [p.lat, p.lon] as Punto)), { padding: [40, 40], maxZoom: 14 });
+      return;
+    }
+
     // Encuadra cuando cambia la ruta, o la primera vez que hay punto; no en cada toque.
     const firma = `${ruta?.length ?? 0}:${ruta?.[0]?.join(",") ?? ""}:${ruta ? "" : punto ? "p" : ""}`;
     if (firma !== encuadre.current) {
@@ -89,7 +107,7 @@ export function Mapa({ punto, ruta, alElegir, className }: Props) {
     if (!mapa.current) return;
     void import("leaflet").then(pintar);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [punto?.[0], punto?.[1], ruta]);
+  }, [punto?.[0], punto?.[1], ruta, personas]);
 
   return (
     <div

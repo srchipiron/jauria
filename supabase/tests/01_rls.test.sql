@@ -82,7 +82,7 @@ select is(tests.error_de($$insert into public.noticias (club_id, titulo, cuerpo,
           '42501', 'sin sesión no se publican noticias');
 
 -- ---------------------------------------------------------------------------------------------
--- Socio del Motoclub Demo: ve todo lo suyo, nada privado del otro club, y no publica
+-- Socio del Motoclub Viento Sur: ve todo lo suyo, nada privado del otro club, y no publica
 -- ---------------------------------------------------------------------------------------------
 select tests.como('10000000-0000-4000-8000-000000000006');
 

@@ -12,6 +12,57 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.11.0",
+    fecha: "2026-11-23",
+    titulo: "En directo y contraseña",
+    cambios: [
+      "El día de la salida, quien va puede compartir su ubicación: se renueva cada minuto y todos los que van ven en el mapa por dónde va cada uno.",
+      "La ubicación solo la ven quienes van a esa salida y quien la organiza, y se borra al dejar de compartir.",
+      "Desde «Perfil» puedes cambiar tu contraseña.",
+    ],
+  },
+  {
+    version: "0.10.0",
+    fecha: "2026-11-23",
+    titulo: "Galería, moto del día, calendario y datos prácticos",
+    cambios: [
+      "Galería de cada salida: cuando ya se ha celebrado, cada socio sube sus fotos (hasta 12 por salida).",
+      "La moto del día: quienes fueron a la salida votan la moto que más les gustó.",
+      "Calendario del club: el mes entero a la vista, con las salidas de cada día, también las ya celebradas.",
+      "Al editar una salida se puede poner dónde se come, qué cuesta, dónde se reposta, la vuelta prevista, qué llevar y la dificultad.",
+    ],
+  },
+  {
+    version: "0.9.0",
+    fecha: "2026-11-23",
+    titulo: "Cartel de la salida",
+    cambios: [
+      "Quien organiza una salida puede subirle un cartel desde «Editar o cancelar la salida».",
+      "El cartel sale en grande en la salida y de fondo en la próxima salida del inicio.",
+    ],
+  },
+  {
+    version: "0.8.0",
+    fecha: "2026-11-23",
+    titulo: "Chat del club",
+    cambios: [
+      "Chat general del club para los socios, en el menú de abajo.",
+      "Chat interno de la junta, que solo ven el presidente y la junta.",
+      "Cada uno puede borrar sus mensajes y la junta puede retirar cualquiera.",
+    ],
+  },
+  {
+    version: "0.7.0",
+    fecha: "2026-11-23",
+    titulo: "Nueva cara",
+    cambios: [
+      "La app estrena aspecto: fondos con el color del club, tarjetas y botones con más cuerpo y un menú de abajo flotante.",
+      "La portada del club luce en grande; los clubes sin foto propia tienen una portada genérica con su color.",
+      "En el inicio, la próxima salida sale destacada con los días que faltan.",
+      "Página de ayuda con lo que hace cada rol y consejos para usar la app (en «Perfil»).",
+    ],
+  },
+  {
     version: "0.6.0",
     fecha: "2026-11-23",
     titulo: "Mote, firmas y ranking",

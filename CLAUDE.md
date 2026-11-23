@@ -10,7 +10,7 @@ Fase 1 (23/11/2026): **base y prototipo para enseñar a una junta**. Hay web pú
 
 Además (23/11/2026, solo en local, ver «Paso 3»): alta de socios por invitación, editar y cancelar salidas, directorio y fichas de socios con «Mi perfil», y mapa con punto de encuentro y ruta desde GPX.
 
-Fuera todavía: chat, cuotas, documentos, mapa en directo, avisos push, subdominios por club (hoy `/c/<club>`), cobros, IA, recuperar contraseña, ajustar permisos por rol o por persona desde la app (la base de datos ya lo admite), carné con QR, y editar o borrar noticias ya publicadas.
+Fuera todavía: cuotas, documentos, avisos push, subdominios por club (hoy `/c/<club>`), cobros, IA, recuperar contraseña olvidada (necesita correo), ajustar permisos por rol o por persona desde la app (la base de datos ya lo admite), y carné con QR.
 
 ## Decisiones firmes
 
@@ -85,7 +85,24 @@ Paso 3 (a medias, 23/11/2026):
 - **Ranking, hecho.** `/c/<club>/ranking`, enlazado desde «Socios»: 10 puntos por salida celebrada a la que se estaba apuntado y 1 por cada 10 km de ruta; «este año» o «desde siempre». De momento «ir» es estar apuntado (no se pasa lista todavía).
 - **Al sitio de pruebas le faltan ahora las migraciones 7 a 11** y los datos de ejemplo nuevos del final de `seed.sql` (tipos de moto, motes y tres salidas ya celebradas).
 
+- **Rediseño visual (v0.7.0), hecho en local.** Clases propias en `app/globals.css`: `fondo-club` (resplandor del color del club), `titular` (titulares gruesos, inclinados y en mayúsculas), `franjas`, `brillo` y `aparece`. Menú de abajo flotante, tarjetas y botones con más cuerpo, recuadro de fecha tipo dorsal, próxima salida destacada en el inicio con «faltan N días». `components/fondo-generico.tsx` es la portada genérica (un dibujo con el color del club) para clubes sin foto. La portada de Jauría enseña los clubes como tarjetas con su imagen y saca un buscador a partir de 7 clubes (enseña 24 como mucho). Página de ayuda en `/c/<club>/ayuda` (roles y consejos), enlazada desde «Perfil».
+- Sin comprobar a ojo tras los últimos retoques: las tarjetas de clubes de la portada y la portada genérica.
+
+- **Chat (v0.8.0), hecho en local.** `chat_mensajes` con dos canales por club: `general` (quien tiene `privado.ver`) y `junta` (quien tiene `socios.gestionar`). Pantalla `/c/<club>/chat` en el menú de abajo; el canal de junta va con `?canal=junta`. **No usa realtime**: la pantalla pide los mensajes nuevos cada 4 segundos a `chat/mensajes` (`components/chat.tsx`). Cada uno borra los suyos y quien gestiona socios modera. Faltan, y hacen falta antes de ir a las tiendas: denunciar mensajes, bloquear usuarios, avisos de mensajes nuevos, chat por salida y privados.
+- **Cartel de la salida (v0.9.0), hecho en local.** `salidas.cartel_ruta` (imagen del club, JAU050). Se sube en «Editar o cancelar la salida» → «Subir cartel»; sale en grande en la salida y de fondo en la próxima salida del inicio. Quien tiene `salidas.organizar` ya puede subir imágenes al almacén del club.
+- **Galería de la salida (v0.10.0), hecho en local.** `salida_fotos`: cuando la salida ya ha empezado, cualquier miembro con `privado.ver` sube fotos (6 de cada vez, 12 por persona y salida, 200 por persona y club). Los ficheros van a la carpeta del club como `g.<id del socio>.<al azar>.webp` y cuentan para el tope del club. Cada uno borra las suyas; quien organiza salidas, cualquiera.
+- **La moto del día (v0.10.0), hecho en local.** `votos_moto_del_dia`: quienes fueron a la salida votan la moto de otro asistente (un voto, que se puede cambiar). Cada uno ve solo su voto; el recuento sale de `public.moto_del_dia(salida)`. Interpretación de Claude de «la moto del día en las rutas»; sin confirmar con el dueño. No suma puntos al ranking.
+- **Calendario del club (v0.10.0), hecho en local.** `/c/<club>/calendario?mes=AAAA-MM`, enlazado desde «Salidas». Un mes a la vista con las salidas de cada día; es por donde se llega a las salidas ya celebradas (galería y moto del día).
+- **Datos prácticos de la salida (v0.10.0), hecho en local.** `salidas.comida`, `precio`, `repostaje`, `vuelta`, `llevar` (texto libre) y `dificultad` (facil, media, exigente). Se ponen en «Editar la salida» y salen en la salida como «Datos prácticos».
+- **Ubicación en directo (v0.11.0), hecho en local.** `ubicaciones`: una fila por persona y salida con su última posición. En la salida, desde 2 horas antes hasta 14 después, quien va pulsa «Compartir mi ubicación» (`components/en-directo.tsx`): el móvil pide permiso y la pantalla manda la posición cada minuto y pide las de los demás cada 30 segundos (`salidas/[id]/ubicaciones`). La ven solo los apuntados y quien organiza; a las 3 horas deja de enseñarse y al dejar de compartir se borra. **Límite de ser una web:** solo funciona con la pantalla de la salida abierta y el móvil encendido (se pide al móvil que no apague la pantalla); seguir en segundo plano necesita la app de las tiendas. Sin probar en un móvil real en marcha. Es un dato personal sensible: tiene que salir en la política de privacidad antes del sitio real.
+- **Cambiar la contraseña (v0.11.0), hecho en local.** En «Perfil»: pide la actual y la nueva (8 caracteres como mínimo) y cierra la sesión en los demás dispositivos. Recuperar una contraseña olvidada sigue pendiente del servicio de correo.
+- **Al sitio de pruebas le faltan las migraciones 7 a 16.**
+
+**Club del dueño (dicho el 23/11/2026):** «Pá onde vamos? Tú tira!!» (Bikers Almería); enseñó el logo en la conversación (no está guardado como fichero: lo sube él en «Web del club»). Quiere que su club pruebe la app en el sitio de pruebas. Ojo: el sitio de pruebas es para datos ficticios; socios reales con teléfonos y ubicación piden el sitio real y la parte legal.
+
 Pedido por el dueño y sin empezar (23/11/2026):
+0. **Ayuda con buscador por palabras clave** (el dueño lo prefirió a la IA: descartada la IA en la ayuda).
+0. **IA en la ayuda**: preguntar a un asistente. Necesita clave de pago del servicio de IA y tope de gasto; sin decidir.
 1. **Rediseño visual** de la ficha del club y de toda la app: «muy visual y chula».
 2. **«Juegos» para enganchar a la gente**: pidió estudiarlo, no construirlo todavía. Ideas propuestas por Claude: insignias por hitos, retos del club por temporada, porra de la salida y foto de la salida más votada; apoyadas en el ranking que ya existe. Pendiente de que elija.
 
@@ -111,7 +128,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas y ranking): 197 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día y ubicación en directo): 240 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -131,16 +148,16 @@ Contraseña común, solo local: `Jauria-local-2026`. En local, la pantalla «Ent
 
 | Email | Persona | Rol |
 |---|---|---|
-| `presidente@demo.test` | Ramón Ejemplo | Presidente |
-| `junta@demo.test` | Lucía Prueba | Junta (secretaria) |
-| `tesorero@demo.test` | Andrés Ficticio | Junta (tesorero) |
-| `ruta@demo.test`, `ruta2@demo.test` | Marta Inventada, Paco Supuesto | Jefe de ruta |
-| `socio@demo.test` … `socio4@demo.test` | Elena Muestra, Javi Figurado, Nuria Simulada, Toni Ensayo | Socio |
-| `aspirante@demo.test`, `aspirante2@demo.test` | Carla Borrador, Dani Boceto | Aspirante |
-| `simpatizante@demo.test` | Pepe Invitado | Simpatizante |
-| `presidente@norte.test`, `socio@norte.test`, `socio2@norte.test` | Olga Modelo, Iván Patrón, Sara Plantilla | Segundo club |
+| `presidente@demo.test` | Ramón Cortés | Presidente |
+| `junta@demo.test` | Lucía Martín | Junta (secretaria) |
+| `tesorero@demo.test` | Andrés Rubio | Junta (tesorero) |
+| `ruta@demo.test`, `ruta2@demo.test` | Marta Salinas, Paco Ortega | Jefe de ruta |
+| `socio@demo.test` … `socio4@demo.test` | Elena Vargas, Javi Molina, Nuria Campos, Toni Herrera | Socio |
+| `aspirante@demo.test`, `aspirante2@demo.test` | Carla Rivas, Dani Luque | Aspirante |
+| `simpatizante@demo.test` | Pepe Navarro | Simpatizante |
+| `presidente@norte.test`, `socio@norte.test`, `socio2@norte.test` | Olga Sainz, Iván Cobo, Sara Lastra | Segundo club |
 
-Clubes: **Motoclub Demo** (`/c/demo`: 12 socios, 4 noticias, 3 salidas) y **Moto Club Ejemplo Norte** (`/c/ejemplo-norte`), que existe para comprobar que los clubes no se mezclan. `socio4@demo.test` lo usa la prueba de recorrido: no apuntarlo a nada en el seed. Las pruebas de base de datos cuentan filas del seed: si se cambia, revisarlas.
+Clubes: **Motoclub Viento Sur** (`/c/demo`: 12 socios, 4 noticias, 3 salidas) y **Moto Club Cabo Mayor** (`/c/ejemplo-norte`), que existe para comprobar que los clubes no se mezclan. `socio4@demo.test` lo usa la prueba de recorrido: no apuntarlo a nada en el seed. Las pruebas de base de datos cuentan filas del seed: si se cambia, revisarlas.
 
 ## Estructura
 
@@ -160,6 +177,8 @@ app/
     socios/, socios/[id]/     Directorio del club y ficha de cada socio (con cambio de rol y baja para la junta)
     perfil/                   Mi perfil: fotos, mote, moto y su tipo, teléfono y contacto de emergencia
     ranking/                  Ranking de asistencia a las salidas
+    calendario/               Calendario del club: un mes a la vista con sus salidas
+    salidas/[id]/ubicaciones/ De aquí pide la pantalla por dónde va cada uno (ubicación en directo)
     junta/                    Panel: nueva noticia, noticias publicadas, nueva salida, invitar, invitaciones, solicitudes y socios
     junta/web/                Web del club: logo, portada, color, textos y contacto
     junta/noticia/[id]/       Editar o borrar una noticia
@@ -178,7 +197,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -220,6 +239,12 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU051 | La dirección del club, su estado y sus límites no se cambian desde el club |
 | JAU052 | Las fotos del perfil tienen que ser tuyas |
 | JAU060 | Solo los socios del club marcan sus noticias como leídas |
+| JAU070 | Fotos de galería y votos, solo cuando la salida ya ha empezado |
+| JAU071 | Demasiadas fotos tuyas en esta salida (12) |
+| JAU072 | La foto de la galería tiene que ser tuya y de este club |
+| JAU073 | La moto del día se vota entre quienes fueron, y no a uno mismo |
+| JAU080 | La ubicación solo se comparte alrededor de la hora de la salida |
+| JAU081 | Solo comparte su ubicación quien está apuntado a la salida |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |
