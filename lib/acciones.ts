@@ -7,7 +7,7 @@ import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
 import { fechaLocalAIso } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
-import { borrarFotos, subirFotos } from "@/lib/fotos-servidor";
+import { borrarFotos, carpetaDeUsuario, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import type { EstadoAccion, MiClub } from "@/lib/tipos";
 
@@ -314,11 +314,41 @@ export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
 
+  // Foto del socio y de su moto: una nueva sustituye a la anterior; si se ha quitado en el formulario, se queda sin ella.
+  const { data: actual } = await supabase.from("perfiles").select("foto_ruta, moto_foto_ruta").eq("id", sesion.user.id).maybeSingle();
+  const imagenes: Record<string, string | null> = {};
+  const sobran: string[] = [];
+  const nuevas: string[] = [];
+  for (const [campo, columna, clase] of [["foto", "foto_ruta", "cara"], ["moto_foto", "moto_foto_ruta", "moto"]] as const) {
+    const anterior = (actual?.[columna] as string | null | undefined) ?? null;
+    const [fichero] = ficherosDe(datos, campo);
+    if (fichero) {
+      // Primero se quita la anterior: cada socio tiene sitio para muy pocos ficheros.
+      if (anterior) await borrarFotos(supabase, [anterior]);
+      const subida = await subirFotos(supabase, carpetaDeUsuario(sesion.user.id), [fichero], clase);
+      if ("error" in subida) {
+        await borrarFotos(supabase, nuevas);
+        // La anterior ya no está: que el perfil no se quede apuntando a un fichero que no existe.
+        if (anterior) await supabase.from("perfiles").update({ [columna]: null }).eq("id", sesion.user.id);
+        return { error: subida.error };
+      }
+      imagenes[columna] = subida.rutas[0]!;
+      nuevas.push(subida.rutas[0]!);
+    } else if (anterior && !datos.getAll(`${campo}_conservar`).includes(anterior)) {
+      imagenes[columna] = null;
+      sobran.push(anterior);
+    }
+  }
+
   const { error: alGuardar } = await supabase
     .from("perfiles")
-    .update({ nombre, moto: textoONada(datos, "moto"), localidad: textoONada(datos, "localidad"), sobre_mi: textoONada(datos, "sobre_mi") })
+    .update({ nombre, moto: textoONada(datos, "moto"), localidad: textoONada(datos, "localidad"), sobre_mi: textoONada(datos, "sobre_mi"), ...imagenes })
     .eq("id", sesion.user.id);
-  if (alGuardar) return { error: mensajeDeError(alGuardar) };
+  if (alGuardar) {
+    await borrarFotos(supabase, nuevas);
+    return { error: mensajeDeError(alGuardar) };
+  }
+  await borrarFotos(supabase, sobran);
 
   const { error: alGuardarReservado } = await supabase.from("perfiles_reservados").upsert({
     usuario_id: sesion.user.id,

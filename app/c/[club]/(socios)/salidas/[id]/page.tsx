@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Bike, CircleCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Users } from "lucide-react";
+import { Avatar } from "@/components/avatar";
 import { Mapa } from "@/components/mapa";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ import type { Salida } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Salida" };
 
-type Asistente = { usuario_id: string; perfiles: { nombre: string; moto: string | null } | null };
+type Asistente = { usuario_id: string; perfiles: { nombre: string; moto: string | null; foto_ruta: string | null } | null };
 
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -38,7 +39,7 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
   const supabase = await crearCliente();
   const [{ data: fila }, { data: lista }] = await Promise.all([
     supabase.from("salidas").select("*").eq("id", id).eq("club_id", club.id).maybeSingle(),
-    supabase.from("asistencias").select("usuario_id, perfiles(nombre, moto)").eq("salida_id", id).order("apuntado_en"),
+    supabase.from("asistencias").select("usuario_id, perfiles(nombre, moto, foto_ruta)").eq("salida_id", id).order("apuntado_en"),
   ]);
   if (!fila) notFound();
   const salida = fila as Salida & { ruta: unknown };
@@ -190,9 +191,7 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
             {asistentes.map((a) => (
               <li key={a.usuario_id}>
                <Link href={`/c/${slug}/socios/${a.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted font-bold text-muted-foreground">
-                  {(a.perfiles?.nombre ?? "?").charAt(0)}
-                </span>
+                <Avatar nombre={a.perfiles?.nombre} foto={a.perfiles?.foto_ruta} className="size-10 text-base" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">
                     {a.perfiles?.nombre ?? "Socio"}

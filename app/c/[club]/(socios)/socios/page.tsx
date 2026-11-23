@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bike, ChevronRight } from "lucide-react";
+import { Avatar } from "@/components/avatar";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { exigirSocio } from "@/lib/sesion";
@@ -9,7 +10,7 @@ import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Socios" };
 
-type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; moto: string | null; localidad: string | null } | null };
+type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; moto: string | null; localidad: string | null; foto_ruta: string | null } | null };
 
 const GRUPOS: { titulo: string; roles: Rol[] }[] = [
   { titulo: "Junta", roles: ["presidente", "junta"] },
@@ -36,7 +37,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
   const supabase = await crearCliente();
   const { data } = await supabase
     .from("miembros")
-    .select("usuario_id, rol, cargo, perfiles(nombre, moto, localidad)")
+    .select("usuario_id, rol, cargo, perfiles(nombre, moto, localidad, foto_ruta)")
     .eq("club_id", club.id)
     .eq("activo", true);
   const miembros = ((data ?? []) as unknown as Miembro[]).sort((a, b) =>
@@ -63,9 +64,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
               {grupo.map((m) => (
                 <li key={m.usuario_id}>
                   <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-lg font-bold text-primary">
-                      {(m.perfiles?.nombre ?? "?").charAt(0)}
-                    </span>
+                    <Avatar nombre={m.perfiles?.nombre} foto={m.perfiles?.foto_ruta} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">
                         {m.perfiles?.nombre ?? "Socio"}

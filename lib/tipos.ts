@@ -95,6 +95,8 @@ export type FichaSocio = {
   moto: string | null;
   localidad: string | null;
   sobre_mi: string | null;
+  foto_ruta: string | null;
+  moto_foto_ruta: string | null;
   rol: Rol;
   cargo: string | null;
   alta_en: string;

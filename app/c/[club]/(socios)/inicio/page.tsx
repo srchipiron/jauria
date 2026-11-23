@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Camera, ChevronRight } from "lucide-react";
 import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { exigirSocio } from "@/lib/sesion";
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Inicio" };
 // Inicio del socio: la próxima salida y las últimas noticias. La base de datos ya filtra lo que puede ver.
 export default async function Inicio({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { club, usuario, nombre, puede } = await exigirSocio(slug);
+  const { club, usuario, nombre, foto, fotoDeMoto, puede } = await exigirSocio(slug);
 
   const supabase = await crearCliente();
   const [{ data: proximas }, { data: noticias }] = await Promise.all([
@@ -32,6 +33,17 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   return (
     <>
       <h1 className="text-2xl font-extrabold tracking-tight">Hola, {nombre.split(" ")[0]}</h1>
+
+      {!foto || !fotoDeMoto ? (
+        <Link href={`/c/${slug}/perfil`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
+          <Camera className="size-6 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
+            <span className="text-sm text-muted-foreground">Así en el club te ponen cara. Es un momento.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
+      ) : null}
 
       <section>
         <TituloSeccion>Próxima salida</TituloSeccion>

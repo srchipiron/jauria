@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Bike, CalendarDays, HeartPulse, Lock, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Avatar } from "@/components/avatar";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { cambiarRol, darDeBaja } from "@/lib/acciones";
+import { urlDeFoto } from "@/lib/fotos";
 import { mesYAnio } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -36,6 +38,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   if (!ficha) notFound();
 
   const soyYo = ficha.usuario_id === usuario.id;
+  const fotoDeMoto = urlDeFoto(ficha.moto_foto_ruta);
   const gestiono = puede("socios.gestionar") && !soyYo;
   // El cargo de presidente solo lo da o lo quita quien administra el club (lo comprueba también la base de datos).
   const roles = ORDEN_ROL.filter((rol) => rol !== "presidente" || puede("club.administrar"));
@@ -49,9 +52,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
       </Link>
 
       <header className="flex items-center gap-4">
-        <span className="flex size-20 shrink-0 items-center justify-center rounded-full bg-primary/15 text-4xl font-extrabold text-primary">
-          {ficha.nombre.charAt(0)}
-        </span>
+        <Avatar nombre={ficha.nombre} foto={ficha.foto_ruta} className="size-24 text-4xl" />
         <div className="min-w-0">
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{ficha.nombre}</h1>
           <p className="mt-1.5 flex flex-wrap gap-1.5">
@@ -65,6 +66,13 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
         <Button asChild variant="outline">
           <Link href={`/c/${slug}/perfil`}>Editar mi perfil</Link>
         </Button>
+      ) : null}
+
+      {fotoDeMoto ? (
+        <a href={fotoDeMoto} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border bg-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={fotoDeMoto} alt={ficha.moto ? `La moto de ${ficha.nombre.split(" ")[0]}: ${ficha.moto}` : `La moto de ${ficha.nombre.split(" ")[0]}`} className="aspect-video w-full object-cover" />
+        </a>
       ) : null}
 
       <Card className="flex flex-col gap-3">

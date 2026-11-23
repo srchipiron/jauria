@@ -38,9 +38,17 @@ export const exigirSocio = cache(async (slug: string) => {
   const miClub = (await misClubes()).find((c) => c.club_id === club.id);
   if (!miClub) redirect(`/c/${slug}`);
   const supabase = await crearCliente();
-  const { data: perfil } = await supabase.from("perfiles").select("nombre, moto").eq("id", usuario.id).maybeSingle();
+  const { data: perfil } = await supabase.from("perfiles").select("nombre, moto, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle();
   const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);
-  return { club, miClub, usuario, nombre: (perfil?.nombre as string | undefined) ?? usuario.email ?? "", puede };
+  return {
+    club,
+    miClub,
+    usuario,
+    nombre: (perfil?.nombre as string | undefined) ?? usuario.email ?? "",
+    foto: (perfil?.foto_ruta as string | null | undefined) ?? null,
+    fotoDeMoto: (perfil?.moto_foto_ruta as string | null | undefined) ?? null,
+    puede,
+  };
 });
 
 /** Dirección con la que se está viendo la app («https://…»), para construir enlaces que se mandan fuera. */

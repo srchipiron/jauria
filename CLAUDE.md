@@ -76,10 +76,13 @@ Paso 3 (a medias, 23/11/2026):
 - **No subir a `desarrollo` sin que la base de pruebas tenga las migraciones**: Vercel publica al momento y fallarían las pantallas nuevas.
 - **Pendiente del paso 3:** recuperar contraseña (necesita servicio de correo).
 
+- **Foto del socio y foto de su moto, hecho en local.** Se suben desde «Mi perfil». La cara sale en redondo (componente `Avatar`) en la cabecera, el directorio, «quién va» y el panel; la moto, en grande en la ficha. Son **opcionales**: mientras falte alguna, el inicio lo recuerda con un aviso (el dueño planteó hacer obligatoria la de la moto; sin decidir). Cada socio sube a su carpeta del almacén (`u/<su id>/`, 6 ficheros como mucho) y `perfiles.foto_ruta` / `moto_foto_ruta` solo admiten rutas propias (JAU052).
+- La integración de Supabase en Vercel **no sirve para enlazar el proyecto que ya existe**: su asistente solo ofrece crear una base de datos nueva (de pago). Se cerró sin contratar nada. La clave secreta en Vercel la pega el dueño a mano, una vez.
+- **Al sitio de pruebas le faltan ahora las migraciones 7, 8 y 9.**
+
 Pedido por el dueño y sin empezar (23/11/2026), por este orden:
-1. **Foto de perfil y foto de la moto** desde «Mi perfil» (planteó si la de la moto debe ser obligatoria: sin decidir; mejor opcional con aviso para completarla). Hará falta que cada socio pueda subir a su propia carpeta del almacén, con su propio tope.
-2. **Tipos de moto** (trail, custom, naked, deportiva…) con su icono, y que una salida pueda limitarse a ciertos tipos (por ejemplo, solo trail).
-3. **Rediseño visual** de la ficha del club y de toda la app: «muy visual y chula».
+1. **Tipos de moto** (trail, custom, naked, deportiva…) con su icono, y que una salida pueda limitarse a ciertos tipos (por ejemplo, solo trail).
+2. **Rediseño visual** de la ficha del club y de toda la app: «muy visual y chula».
 
 ## Tecnología
 
@@ -103,7 +106,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas y límites): 162 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites y fotos de perfil): 173 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -168,7 +171,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -207,6 +210,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU031 | El club no puede quedarse sin presidente |
 | JAU050 | Las imágenes tienen que ser de este club |
 | JAU051 | La dirección del club, su estado y sus límites no se cambian desde el club |
+| JAU052 | Las fotos del perfil tienen que ser tuyas |
 | JAU060 | Solo los socios del club marcan sus noticias como leídas |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |

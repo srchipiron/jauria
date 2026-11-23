@@ -358,3 +358,35 @@ test("un socio marca una noticia como leída y la junta ve quién la ha leído",
   await expect(page.getByRole("heading", { name: /^La ha leído 1 de \d+$/ })).toBeVisible();
   await expect(page.getByText("Javi Figurado")).toBeVisible();
 });
+
+test("un socio sube su foto y la de su moto, y salen en su ficha y en el directorio", async ({ page }) => {
+  const SUYAS = /\/storage\/v1\/object\/public\/club\/u\/10000000-0000-4000-8000-000000000008\/.+\.webp$/;
+
+  await entrar(page, "socio3@demo.test");
+  // Sin fotos todavía: el inicio se lo recuerda.
+  await expect(page.getByRole("link", { name: /Pon tu foto y la de tu moto/ })).toBeVisible();
+  await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  await page.getByLabel("Subir mi foto").setInputFiles(FOTO);
+  await page.getByLabel("Subir foto de mi moto").setInputFiles(FOTO);
+  await page.getByRole("button", { name: "Guardar perfil" }).click();
+  await expect(page.getByText("Perfil guardado.")).toBeVisible();
+
+  // En su ficha: la moto en grande. En el directorio: su cara junto al nombre.
+  await page.getByRole("link", { name: "Ver mi ficha como la ven los demás" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Nuria Simulada" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /La moto de Nuria/ })).toHaveAttribute("src", SUYAS);
+  await page.getByRole("link", { name: "Socios", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Nuria Simulada/ }).locator("img")).toHaveAttribute("src", SUYAS);
+  await page.getByRole("link", { name: "Inicio", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Pon tu foto|Te falta/ })).toHaveCount(0);
+
+  // Se deja como estaba, para poder repetir la prueba.
+  await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  await page.getByRole("button", { name: "Quitar foto" }).first().click();
+  await page.getByRole("button", { name: "Quitar foto" }).first().click();
+  await expect(page.getByRole("button", { name: "Quitar foto" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Guardar perfil" }).click();
+  await expect(page.getByText("Perfil guardado.")).toBeVisible();
+  await page.getByRole("link", { name: "Ver mi ficha como la ven los demás" }).click();
+  await expect(page.getByRole("img", { name: /La moto de Nuria/ })).toHaveCount(0);
+});

@@ -6,14 +6,16 @@ import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
+import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { guardarMiPerfil } from "@/lib/acciones";
+import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
-type Perfil = { nombre: string; moto: string | null; localidad: string | null; sobre_mi: string | null };
+type Perfil = { nombre: string; moto: string | null; localidad: string | null; sobre_mi: string | null; foto_ruta: string | null; moto_foto_ruta: string | null };
 type Reservado = { telefono: string | null; telefono_visible: boolean; emergencia_nombre: string | null; emergencia_telefono: string | null };
 
 // Mi perfil: lo que ven los compañeros y lo reservado. Cada uno solo puede guardar el suyo.
@@ -23,7 +25,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
 
   const supabase = await crearCliente();
   const [{ data: perfil }, { data: reservado }] = await Promise.all([
-    supabase.from("perfiles").select("nombre, moto, localidad, sobre_mi").eq("id", usuario.id).maybeSingle(),
+    supabase.from("perfiles").select("nombre, moto, localidad, sobre_mi, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
     supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono").eq("usuario_id", usuario.id).maybeSingle(),
   ]);
   const p = perfil as Perfil | null;
@@ -40,6 +42,37 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       </div>
 
       <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" tamano="lg" vaciar={false} className="gap-8">
+        <section>
+          <TituloSeccion>Tus fotos</TituloSeccion>
+          <Card className="flex flex-col gap-5">
+            <div>
+              <p className="mb-1.5 text-sm font-medium">Tu foto</p>
+              <SelectorDeFotos
+                key={`foto-${p?.foto_ruta}`}
+                nombre="foto"
+                maximo={1}
+                etiqueta="Subir mi foto"
+                lado={800}
+                actuales={p?.foto_ruta ? [{ ruta: p.foto_ruta, url: urlDeFoto(p.foto_ruta)! }] : []}
+              />
+              <p className="mt-1.5 text-sm text-muted-foreground">Para que en el club te pongan cara. Sale en redondo junto a tu nombre.</p>
+            </div>
+            <div>
+              <p className="mb-1.5 text-sm font-medium">La foto de tu moto</p>
+              <SelectorDeFotos
+                key={`moto-${p?.moto_foto_ruta}`}
+                nombre="moto_foto"
+                maximo={1}
+                etiqueta="Subir foto de mi moto"
+                lado={1600}
+                forma="apaisada"
+                actuales={p?.moto_foto_ruta ? [{ ruta: p.moto_foto_ruta, url: urlDeFoto(p.moto_foto_ruta)! }] : []}
+              />
+              <p className="mt-1.5 text-sm text-muted-foreground">Mejor de lado y apaisada. Sale en tu ficha.</p>
+            </div>
+          </Card>
+        </section>
+
         <section>
           <TituloSeccion>Lo que ven tus compañeros</TituloSeccion>
           <Card className="flex flex-col gap-4">

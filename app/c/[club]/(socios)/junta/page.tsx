@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Bike, ChevronRight, Mail, Palette, Pencil, Phone } from "lucide-react";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
+import { Avatar } from "@/components/avatar";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +19,7 @@ import { NOMBRE_ROL, type Noticia, type Rol } from "@/lib/tipos";
 export const metadata: Metadata = { title: "Panel de la junta" };
 
 type Solicitud = { id: string; nombre: string; email: string; telefono: string | null; moto: string | null; mensaje: string | null; creado_en: string };
-type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; moto: string | null } | null };
+type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; moto: string | null; foto_ruta: string | null } | null };
 type Invitacion = { id: string; nombre: string; rol: Rol; caduca_en: string };
 
 // A quién se puede invitar (el presidente no se nombra por invitación).
@@ -44,7 +45,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     ? await Promise.all([
         supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en").eq("club_id", club.id)
           .eq("estado", "pendiente").order("creado_en", { ascending: false }),
-        supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, moto)").eq("club_id", club.id).eq("activo", true),
+        supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, moto, foto_ruta)").eq("club_id", club.id).eq("activo", true),
         supabase.from("invitaciones").select("id, nombre, rol, caduca_en").eq("club_id", club.id).eq("estado", "pendiente")
           .gt("caduca_en", new Date().toISOString()).order("creada_en", { ascending: false }),
       ])
@@ -297,6 +298,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
               {socios.map((m) => (
                 <li key={m.usuario_id}>
                   <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                    <Avatar nombre={m.perfiles?.nombre} foto={m.perfiles?.foto_ruta} className="size-10 text-base" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{m.perfiles?.nombre ?? "Socio"}</p>
                       {m.perfiles?.moto ? <p className="text-sm text-muted-foreground">{m.perfiles.moto}</p> : null}
