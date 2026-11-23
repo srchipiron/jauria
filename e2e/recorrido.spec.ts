@@ -71,7 +71,7 @@ test("entrar → ver salida → apuntarse", async ({ page }) => {
     await yaNoVoy.click();
     await expect(meApunto).toBeVisible();
   }
-  const quienVa = page.getByRole("list").filter({ hasText: "Marta Inventada" });
+  const quienVa = page.getByRole("list").filter({ hasText: "Martuki" });
   await expect(quienVa.getByText("Toni Ensayo")).toHaveCount(0);
 
   await meApunto.click();
@@ -356,7 +356,7 @@ test("un socio marca una noticia como leída y la junta ve quién la ha leído",
   await entrar(page, "junta@demo.test");
   await page.getByRole("link", { name: new RegExp(titulo) }).click();
   await expect(page.getByRole("heading", { name: /^La ha leído 1 de \d+$/ })).toBeVisible();
-  await expect(page.getByText("Javi Figurado")).toBeVisible();
+  await expect(page.getByText("Javi", { exact: true })).toBeVisible(); // sale por su mote
 });
 
 test("un socio sube su foto y la de su moto, y salen en su ficha y en el directorio", async ({ page }) => {
@@ -389,4 +389,34 @@ test("un socio sube su foto y la de su moto, y salen en su ficha y en el directo
   await expect(page.getByText("Perfil guardado.")).toBeVisible();
   await page.getByRole("link", { name: "Ver mi ficha como la ven los demás" }).click();
   await expect(page.getByRole("img", { name: /La moto de Nuria/ })).toHaveCount(0);
+});
+
+test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ page }) => {
+  // Al pie de la web pública: versión, entorno y enlace a las novedades.
+  await page.goto("/c/demo");
+  await expect(page.getByTestId("version")).toHaveText(/^v\d+\.\d+\.\d+$/);
+  await expect(page.getByTestId("entorno")).toHaveText("desarrollo");
+  await page.getByRole("link", { name: "Novedades" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Novedades" })).toBeVisible();
+  await expect(page.getByText("La que estás usando")).toBeVisible();
+
+  // Un socio ve quién publicó una noticia.
+  await entrar(page, "socio@demo.test");
+  await page.getByRole("link", { name: /Ya hay fecha para la concentración/ }).click();
+  await expect(page.getByTestId("firmas")).toContainText("Publicada por Lucía Prueba");
+  await page.getByRole("link", { name: "Motoclub Demo" }).click();
+
+  // El mote va por delante del nombre en «quién va».
+  await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).click();
+  await expect(page.getByRole("link", { name: /Martuki/ })).toBeVisible();
+  await expect(page.getByText("Marta Inventada")).toHaveCount(0);
+
+  // Ranking: las tres salidas ya celebradas de los datos de ejemplo.
+  await page.getByRole("link", { name: "Socios", exact: true }).click();
+  await page.getByRole("link", { name: /Ranking de salidas/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Ranking" })).toBeVisible();
+  await page.getByRole("link", { name: "Desde siempre" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "El Presi" })).toContainText("3 salidas");
+  await expect(page.getByRole("listitem").filter({ hasText: "(tú)" })).toContainText("puntos");
 });

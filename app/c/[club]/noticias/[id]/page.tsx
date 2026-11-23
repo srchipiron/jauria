@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CircleCheck, Globe, Lock, Pencil, Pin } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Simbolo } from "@/components/marca";
+import { Pie } from "@/components/pie";
 import { marcarLeida } from "@/lib/acciones";
 import { Texto } from "@/components/texto";
 import { Badge } from "@/components/ui/badge";
@@ -12,10 +13,11 @@ import { urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, fechaLarga } from "@/lib/formato";
 import { clubPorSlug, misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import type { Noticia } from "@/lib/tipos";
+import { nombreVisible, type Noticia } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string; id: string }> };
-type Lectura = { usuario_id: string; leida_en: string; perfiles: { nombre: string } | null };
+type Lectura = { usuario_id: string; leida_en: string; perfiles: { nombre: string; mote: string | null } | null };
+type Firmas = { autor: string | null; editor: string | null; editada_en: string | null };
 
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -54,11 +56,15 @@ export default async function NoticiaCompleta({ params }: Props) {
   let lecturas: Lectura[] = [];
   let yaLeida = false;
   let totalDeSocios = 0;
+  let firmas: Firmas | null = null;
   if (miClub) {
     const supabase = await crearCliente();
+    // Quién la publicó y quién la tocó por última vez: lo ven los miembros del club, no quien entra desde fuera.
+    const { data: firmado } = await supabase.rpc("noticia_firmas", { p_noticia: noticia.id });
+    firmas = ((firmado as Firmas[] | null) ?? [])[0] ?? null;
     const usuario = await usuarioActual();
     const [{ data: marcas }, { count }] = await Promise.all([
-      supabase.from("noticias_leidas").select("usuario_id, leida_en, perfiles(nombre)").eq("noticia_id", noticia.id).order("leida_en"),
+      supabase.from("noticias_leidas").select("usuario_id, leida_en, perfiles(nombre, mote)").eq("noticia_id", noticia.id).order("leida_en"),
       publico
         ? supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", club.id).eq("activo", true)
         : Promise.resolve({ count: 0 }),
@@ -93,6 +99,13 @@ export default async function NoticiaCompleta({ params }: Props) {
             ) : null}
           </p>
           <h1 className="mt-2 text-3xl leading-tight font-extrabold tracking-tight">{noticia.titulo}</h1>
+          {firmas?.autor || firmas?.editor ? (
+            <p data-testid="firmas" className="mt-2 text-sm text-muted-foreground">
+              {firmas.autor ? <>Publicada por <strong className="text-foreground">{firmas.autor}</strong></> : null}
+              {firmas.autor && firmas.editor ? " · " : null}
+              {firmas.editor && firmas.editada_en ? <>Modificada por <strong className="text-foreground">{firmas.editor}</strong> el {fechaCorta(firmas.editada_en)}</> : null}
+            </p>
+          ) : null}
         </div>
 
         {portada ? (
@@ -139,7 +152,7 @@ export default async function NoticiaCompleta({ params }: Props) {
               <ul className="divide-y rounded-xl border bg-card">
                 {lecturas.map((l) => (
                   <li key={l.usuario_id} className="flex items-center justify-between gap-3 px-4 py-3">
-                    <span className="truncate font-semibold">{l.perfiles?.nombre ?? "Socio"}</span>
+                    <span className="truncate font-semibold">{nombreVisible(l.perfiles)}</span>
                     <time dateTime={l.leida_en} className="shrink-0 text-sm text-muted-foreground">{fechaCorta(l.leida_en)}</time>
                   </li>
                 ))}
@@ -166,6 +179,7 @@ export default async function NoticiaCompleta({ params }: Props) {
           <Simbolo className="size-5" />
           Hecho con Jauría · la app de tu motoclub
         </Link>
+        <Pie className="pb-6" />
       </footer>
     </div>
   );

@@ -9,7 +9,7 @@ import { fechaLocalAIso } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
-import type { EstadoAccion, MiClub } from "@/lib/tipos";
+import { TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
 
 // La interfaz solo avisa rápido de lo evidente; quien manda es la base de datos (RLS y disparadores).
 
@@ -236,7 +236,8 @@ function leerSalida(datos: FormData) {
   if (!titulo || !punto) return { error: "Pon un título y el punto de encuentro." };
   if (!fecha) return { error: "Elige el día y la hora de la salida." };
   if (plazas !== null && (!Number.isInteger(plazas) || plazas < 1)) return { error: "Las plazas tienen que ser un número (o déjalo vacío si no hay límite)." };
-  const campos = { titulo, punto_encuentro: punto, fecha, plazas, descripcion: textoONada(datos, "descripcion"), abierta: datos.get("abierta") === "on" };
+  const tipos_moto = datos.getAll("tipos_moto").map(String).filter((t) => TIPOS_DE_MOTO.some((x) => x.tipo === t));
+  const campos = { titulo, punto_encuentro: punto, fecha, plazas, descripcion: textoONada(datos, "descripcion"), abierta: datos.get("abierta") === "on", tipos_moto };
   // El bloque del mapa solo va en el formulario de editar.
   if (!datos.has("con_mapa")) return { campos };
 
@@ -342,7 +343,15 @@ export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos
 
   const { error: alGuardar } = await supabase
     .from("perfiles")
-    .update({ nombre, moto: textoONada(datos, "moto"), localidad: textoONada(datos, "localidad"), sobre_mi: textoONada(datos, "sobre_mi"), ...imagenes })
+    .update({
+      nombre,
+      mote: textoONada(datos, "mote"),
+      moto: textoONada(datos, "moto"),
+      moto_tipo: TIPOS_DE_MOTO.some((x) => x.tipo === texto(datos, "moto_tipo")) ? texto(datos, "moto_tipo") : null,
+      localidad: textoONada(datos, "localidad"),
+      sobre_mi: textoONada(datos, "sobre_mi"),
+      ...imagenes,
+    })
     .eq("id", sesion.user.id);
   if (alGuardar) {
     await borrarFotos(supabase, nuevas);

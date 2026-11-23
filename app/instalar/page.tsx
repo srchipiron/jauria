@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, EllipsisVertical, MonitorSmartphone, PlusSquare, Share } from "lucide-react";
 import { Marca } from "@/components/marca";
+import { Pie } from "@/components/pie";
 import { Card, CardTitle } from "@/components/ui/card";
 import { clubPorSlug } from "@/lib/sesion";
 
@@ -65,6 +66,8 @@ export default async function Instalar({ searchParams }: { searchParams: Promise
       <p className="text-sm text-muted-foreground">
         ¿No te sale la opción? Comprueba que has abierto la página en Safari (iPhone) o Chrome (Android) y no dentro de WhatsApp u otra app.
       </p>
+
+      <Pie className="mt-auto pt-4" />
     </main>
   );
 }

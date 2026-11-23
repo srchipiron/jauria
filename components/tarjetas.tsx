@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ChevronRight, Clock, Globe, Images, Lock, MapPin, Navigation, Pin, Route, Users } from "lucide-react";
+import { IconoMoto } from "@/components/icono-moto";
 import { resumen } from "@/components/texto";
 import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar } from "@/lib/gpx";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { fechaCorta, hora, textoPlazas, trozosFecha } from "@/lib/formato";
-import type { Noticia, Salida } from "@/lib/tipos";
+import { listaDeTipos, type Noticia, type Salida } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 /** Recuadro con el día de la salida: «dom / 29 / nov». */
@@ -56,6 +57,12 @@ export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
           <Users className="size-4 shrink-0" />
           {textoPlazas(salida.apuntados, salida.plazas)}
         </p>
+        {salida.tipos_moto?.length ? (
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <IconoMoto tipo={salida.tipos_moto[0]} className="size-4" />
+            Solo {listaDeTipos(salida.tipos_moto)}
+          </p>
+        ) : null}
         {salida.ruta_km ? (
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
             <Route className="size-4 shrink-0" />

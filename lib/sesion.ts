@@ -3,7 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLUMNAS_CLUB, type Club, type MiClub, type Permiso } from "@/lib/tipos";
+import { COLUMNAS_CLUB, nombreVisible, type Club, type MiClub, type Permiso, type TipoMoto } from "@/lib/tipos";
 
 export const usuarioActual = cache(async () => {
   const supabase = await crearCliente();
@@ -38,15 +38,17 @@ export const exigirSocio = cache(async (slug: string) => {
   const miClub = (await misClubes()).find((c) => c.club_id === club.id);
   if (!miClub) redirect(`/c/${slug}`);
   const supabase = await crearCliente();
-  const { data: perfil } = await supabase.from("perfiles").select("nombre, moto, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle();
+  const { data: perfil } = await supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle();
   const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);
   return {
     club,
     miClub,
     usuario,
-    nombre: (perfil?.nombre as string | undefined) ?? usuario.email ?? "",
+    // Cómo se le llama en la app: su mote si lo tiene.
+    nombre: nombreVisible(perfil as { nombre?: string; mote?: string | null } | null, usuario.email ?? ""),
     foto: (perfil?.foto_ruta as string | null | undefined) ?? null,
     fotoDeMoto: (perfil?.moto_foto_ruta as string | null | undefined) ?? null,
+    tipoDeMoto: (perfil?.moto_tipo as TipoMoto | null | undefined) ?? null,
     puede,
   };
 });

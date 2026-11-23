@@ -89,8 +89,8 @@ select tests.como('10000000-0000-4000-8000-000000000006');
 select is((select array_agg(slug) from public.mis_clubes()), array['demo'], 'el socio pertenece solo a su club');
 select is((select count(*) from public.noticias where club_id = 'c0000000-0000-4000-8000-000000000001'), 4::bigint,
           'el socio ve las 4 noticias de su club');
-select is((select count(*) from public.salidas where club_id = 'c0000000-0000-4000-8000-000000000001'), 3::bigint,
-          'el socio ve las 3 salidas de su club');
+select is((select count(*) from public.salidas where club_id = 'c0000000-0000-4000-8000-000000000001'), 6::bigint,
+          'el socio ve las 6 salidas de su club (3 próximas y 3 ya celebradas)');
 select is((select count(*) from public.noticias where club_id = 'c0000000-0000-4000-8000-000000000002'), 1::bigint,
           'del otro club solo ve la noticia pública');
 select is((select count(*) from public.salidas where club_id = 'c0000000-0000-4000-8000-000000000002'), 1::bigint,

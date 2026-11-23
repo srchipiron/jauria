@@ -6,16 +6,17 @@ import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
+import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { guardarMiPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL } from "@/lib/tipos";
+import { NOMBRE_ROL, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
-type Perfil = { nombre: string; moto: string | null; localidad: string | null; sobre_mi: string | null; foto_ruta: string | null; moto_foto_ruta: string | null };
+type Perfil = { nombre: string; mote: string | null; moto: string | null; localidad: string | null; sobre_mi: string | null; foto_ruta: string | null; moto_foto_ruta: string | null; moto_tipo: TipoMoto | null };
 type Reservado = { telefono: string | null; telefono_visible: boolean; emergencia_nombre: string | null; emergencia_telefono: string | null };
 
 // Mi perfil: lo que ven los compañeros y lo reservado. Cada uno solo puede guardar el suyo.
@@ -25,7 +26,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
 
   const supabase = await crearCliente();
   const [{ data: perfil }, { data: reservado }] = await Promise.all([
-    supabase.from("perfiles").select("nombre, moto, localidad, sobre_mi, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
+    supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, localidad, sobre_mi, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
     supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono").eq("usuario_id", usuario.id).maybeSingle(),
   ]);
   const p = perfil as Perfil | null;
@@ -79,9 +80,13 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
             <Campo etiqueta="Nombre y apellidos" htmlFor="nombre">
               <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} defaultValue={p?.nombre} />
             </Campo>
-            <Campo etiqueta="Tu moto" htmlFor="moto">
-              <Input id="moto" name="moto" maxLength={120} defaultValue={p?.moto ?? undefined} />
+            <Campo etiqueta="Mote (opcional)" htmlFor="mote" ayuda="Cómo te llaman en el club. Si lo pones, es lo que sale en las listas en vez de tu nombre.">
+              <Input id="mote" name="mote" maxLength={40} defaultValue={p?.mote ?? undefined} />
             </Campo>
+            <Campo etiqueta="Tu moto" htmlFor="moto">
+              <Input id="moto" name="moto" maxLength={120} placeholder="Marca y modelo" defaultValue={p?.moto ?? undefined} />
+            </Campo>
+            <OpcionesDeTipoDeMoto elegido={p?.moto_tipo ?? null} />
             <Campo etiqueta="Localidad" htmlFor="localidad">
               <Input id="localidad" name="localidad" autoComplete="address-level2" maxLength={80} defaultValue={p?.localidad ?? undefined} />
             </Campo>

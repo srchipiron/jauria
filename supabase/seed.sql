@@ -208,3 +208,60 @@ set encuentro_lat = 36.8520, encuentro_lon = -2.4480,
              [37.0700,-2.5180],[37.0410,-2.4990],[37.0120,-2.4830],[36.9820,-2.4700],[36.9510,-2.4610],[36.9200,-2.4550],
              [36.8890,-2.4510],[36.8520,-2.4480]]'::jsonb
 where id = '30000000-0000-4000-8000-000000000001';
+
+-- ---------------------------------------------------------------------------
+-- Tipo de moto de cada socio de ejemplo, según el nombre inventado de su moto
+-- ---------------------------------------------------------------------------
+update public.perfiles
+set moto_tipo = (case
+    when moto ilike 'trail%' then 'trail'
+    when moto ilike 'naked%' then 'naked'
+    when moto ilike 'custom%' then 'custom'
+    when moto ilike 'turismo%' then 'turismo'
+    when moto ilike 'deportiva%' then 'deportiva'
+    when moto ilike 'scrambler%' then 'clasica'
+  end)::public.tipo_moto
+where moto is not null;
+
+-- ---------------------------------------------------------------------------
+-- Motes de ejemplo y tres salidas ya celebradas, para que el ranking tenga contenido.
+-- Se crean con fecha futura (para poder apuntar a la gente) y luego se pasan al pasado.
+-- ---------------------------------------------------------------------------
+update public.perfiles set mote = 'El Presi' where id = '10000000-0000-4000-8000-000000000001';
+update public.perfiles set mote = 'Martuki' where id = '10000000-0000-4000-8000-000000000004';
+update public.perfiles set mote = 'Javi' where id = '10000000-0000-4000-8000-000000000007';
+
+insert into public.salidas (id, club_id, titulo, descripcion, fecha, punto_encuentro, abierta, creado_por, ruta) values
+  ('30000000-0000-4000-8000-000000000021', 'c0000000-0000-4000-8000-000000000001', 'Desayuno motero en la sierra',
+   'Subida tranquila y tostadas arriba.', now() + interval '1 day', 'Gasolinera de la rotonda de entrada a Villaejemplo', false,
+   '10000000-0000-4000-8000-000000000004',
+   '[[36.8520,-2.4480],[36.9300,-2.5400],[37.0080,-2.6810],[36.9300,-2.5400],[36.8520,-2.4480]]'),
+  ('30000000-0000-4000-8000-000000000022', 'c0000000-0000-4000-8000-000000000001', 'Ruta de otoño por la costa',
+   'Costa de ida y carretera interior de vuelta.', now() + interval '1 day', 'Aparcamiento del polideportivo de Villaejemplo', false,
+   '10000000-0000-4000-8000-000000000005',
+   '[[36.8520,-2.4480],[36.7800,-2.2400],[36.8300,-2.0500],[36.9600,-1.9800],[36.8520,-2.4480]]'),
+  ('30000000-0000-4000-8000-000000000023', 'c0000000-0000-4000-8000-000000000001', 'Quedada de fin de verano',
+   'Comida en el local después de una vuelta corta.', now() + interval '1 day', 'Local del club, calle Inventada 7', false,
+   '10000000-0000-4000-8000-000000000002', null)
+on conflict (id) do nothing;
+
+insert into public.asistencias (salida_id, usuario_id)
+select a.salida::uuid, ('10000000-0000-4000-8000-0000000000' || a.usuario)::uuid
+from (values
+  ('30000000-0000-4000-8000-000000000021', '01'), ('30000000-0000-4000-8000-000000000021', '02'),
+  ('30000000-0000-4000-8000-000000000021', '04'), ('30000000-0000-4000-8000-000000000021', '05'),
+  ('30000000-0000-4000-8000-000000000021', '06'), ('30000000-0000-4000-8000-000000000021', '07'),
+  ('30000000-0000-4000-8000-000000000021', '08'), ('30000000-0000-4000-8000-000000000021', '10'),
+  ('30000000-0000-4000-8000-000000000022', '01'), ('30000000-0000-4000-8000-000000000022', '04'),
+  ('30000000-0000-4000-8000-000000000022', '06'), ('30000000-0000-4000-8000-000000000022', '08'),
+  ('30000000-0000-4000-8000-000000000022', '09'),
+  ('30000000-0000-4000-8000-000000000023', '01'), ('30000000-0000-4000-8000-000000000023', '02'),
+  ('30000000-0000-4000-8000-000000000023', '03'), ('30000000-0000-4000-8000-000000000023', '04'),
+  ('30000000-0000-4000-8000-000000000023', '06'), ('30000000-0000-4000-8000-000000000023', '11')
+) as a (salida, usuario)
+where exists (select 1 from public.salidas s where s.id = a.salida::uuid and s.fecha > now())
+on conflict do nothing;
+
+update public.salidas set fecha = ((current_date - 9) + time '09:00') at time zone 'Europe/Madrid' where id = '30000000-0000-4000-8000-000000000021';
+update public.salidas set fecha = ((current_date - 23) + time '09:30') at time zone 'Europe/Madrid' where id = '30000000-0000-4000-8000-000000000022';
+update public.salidas set fecha = ((current_date - 40) + time '12:00') at time zone 'Europe/Madrid' where id = '30000000-0000-4000-8000-000000000023';

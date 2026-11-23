@@ -6,6 +6,7 @@ import { Texto } from "@/components/texto";
 import { urlDeFoto } from "@/lib/fotos";
 import { Formulario } from "@/components/formulario";
 import { Simbolo } from "@/components/marca";
+import { Pie } from "@/components/pie";
 import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Campo, Input, Textarea } from "@/components/ui/input";
@@ -165,6 +166,7 @@ export default async function WebDelClub({ params }: Props) {
           <Simbolo className="size-5" />
           Hecho con Jauría · la app de tu motoclub
         </Link>
+        <Pie className="pb-6" />
       </footer>
     </div>
   );

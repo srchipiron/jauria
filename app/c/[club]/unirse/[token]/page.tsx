@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Simbolo } from "@/components/marca";
+import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
@@ -93,9 +94,12 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
         </section>
       )}
 
-      <footer className="mt-auto flex items-center justify-center gap-2 pt-4 text-sm text-muted-foreground">
-        <Simbolo className="size-5" />
-        Jauría · la app de tu motoclub
+      <footer className="mt-auto flex flex-col items-center gap-2 pt-4 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2">
+          <Simbolo className="size-5" />
+          Jauría · la app de tu motoclub
+        </span>
+        <Pie />
       </footer>
     </main>
   );

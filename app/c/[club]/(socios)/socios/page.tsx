@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bike, ChevronRight } from "lucide-react";
+import { ChevronRight, Trophy } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { IconoMoto } from "@/components/icono-moto";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+import { NOMBRE_ROL, NOMBRE_TIPO_MOTO, nombreVisible, type Rol, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Socios" };
 
-type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; moto: string | null; localidad: string | null; foto_ruta: string | null } | null };
+type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; localidad: string | null; foto_ruta: string | null } | null };
 
 const GRUPOS: { titulo: string; roles: Rol[] }[] = [
   { titulo: "Junta", roles: ["presidente", "junta"] },
@@ -37,11 +38,11 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
   const supabase = await crearCliente();
   const { data } = await supabase
     .from("miembros")
-    .select("usuario_id, rol, cargo, perfiles(nombre, moto, localidad, foto_ruta)")
+    .select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, localidad, foto_ruta)")
     .eq("club_id", club.id)
     .eq("activo", true);
   const miembros = ((data ?? []) as unknown as Miembro[]).sort((a, b) =>
-    (a.perfiles?.nombre ?? "").localeCompare(b.perfiles?.nombre ?? "", "es"),
+    nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"),
   );
 
   return (
@@ -50,6 +51,15 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
         <h1 className="text-2xl font-extrabold tracking-tight">Socios</h1>
         <p className="mt-1 text-muted-foreground">{miembros.length} personas en el club</p>
       </div>
+
+      <Link href={`/c/${slug}/ranking`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
+        <Trophy className="size-6 shrink-0 text-primary" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Ranking de salidas</span>
+          <span className="text-sm text-muted-foreground">Quién va más a las rutas del club.</span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+      </Link>
 
       {GRUPOS.map(({ titulo, roles }) => {
         // El presidente, el primero de su grupo.
@@ -64,16 +74,16 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
               {grupo.map((m) => (
                 <li key={m.usuario_id}>
                   <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
-                    <Avatar nombre={m.perfiles?.nombre} foto={m.perfiles?.foto_ruta} />
+                    <Avatar nombre={nombreVisible(m.perfiles)} foto={m.perfiles?.foto_ruta} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">
-                        {m.perfiles?.nombre ?? "Socio"}
+                        {nombreVisible(m.perfiles)}
                         {m.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
                       </p>
-                      {m.perfiles?.moto ? (
+                      {m.perfiles?.moto || m.perfiles?.moto_tipo ? (
                         <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
-                          <Bike className="size-4 shrink-0" />
-                          {m.perfiles.moto}
+                          <IconoMoto tipo={m.perfiles.moto_tipo} className="size-5" />
+                          {m.perfiles.moto ?? NOMBRE_TIPO_MOTO[m.perfiles.moto_tipo!]}
                         </p>
                       ) : null}
                     </div>

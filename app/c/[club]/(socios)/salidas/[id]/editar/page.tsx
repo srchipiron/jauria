@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CircleCheck } from "lucide-react";
 import { EditorDeRuta } from "@/components/editor-de-ruta";
+import { CasillasDeTiposDeMoto } from "@/components/icono-moto";
 import { Formulario } from "@/components/formulario";
 import { leerRuta } from "@/lib/gpx";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -72,6 +73,7 @@ export default async function EditarSalida({
           >
             <Input id="plazas" name="plazas" type="number" inputMode="numeric" min={1} step={1} defaultValue={salida.plazas ?? undefined} />
           </Campo>
+          <CasillasDeTiposDeMoto marcados={salida.tipos_moto} />
           <Campo etiqueta="Detalles (opcional)" htmlFor="descripcion">
             <Textarea id="descripcion" name="descripcion" maxLength={10000} defaultValue={salida.descripcion ?? undefined} />
           </Campo>

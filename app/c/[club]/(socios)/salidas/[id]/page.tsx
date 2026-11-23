@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Bike, CircleCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Users } from "lucide-react";
+import { ArrowLeft, CircleCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Users } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
@@ -14,11 +15,11 @@ import { apuntarse, desapuntarse } from "@/lib/acciones";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import type { Salida } from "@/lib/tipos";
+import { listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, type Salida, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Salida" };
 
-type Asistente = { usuario_id: string; perfiles: { nombre: string; moto: string | null; foto_ruta: string | null } | null };
+type Asistente = { usuario_id: string; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null } | null };
 
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -33,13 +34,13 @@ function sitioDe(enlace: string) {
 
 export default async function DetalleDeSalida({ params }: { params: Promise<{ club: string; id: string }> }) {
   const { club: slug, id } = await params;
-  const { club, usuario, puede } = await exigirSocio(slug);
+  const { club, usuario, puede, tipoDeMoto } = await exigirSocio(slug);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
   const [{ data: fila }, { data: lista }] = await Promise.all([
     supabase.from("salidas").select("*").eq("id", id).eq("club_id", club.id).maybeSingle(),
-    supabase.from("asistencias").select("usuario_id, perfiles(nombre, moto, foto_ruta)").eq("salida_id", id).order("apuntado_en"),
+    supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, moto, moto_tipo, foto_ruta)").eq("salida_id", id).order("apuntado_en"),
   ]);
   if (!fila) notFound();
   const salida = fila as Salida & { ruta: unknown };
@@ -53,6 +54,8 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
   const pasada = new Date(salida.fecha) < new Date();
   const cancelada = salida.estado === "cancelada";
   const puedeApuntarse = puede("salidas.apuntarse");
+  const soloCiertasMotos = salida.tipos_moto.length > 0;
+  const miMotoVale = !soloCiertasMotos || (tipoDeMoto !== null && salida.tipos_moto.includes(tipoDeMoto));
 
   return (
     <>
@@ -94,6 +97,15 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
             <span className="text-muted-foreground">{textoPlazas(salida.apuntados, salida.plazas)}</span>
           </span>
         </p>
+        {soloCiertasMotos ? (
+          <p className="flex items-start gap-3">
+            <IconoMoto tipo={salida.tipos_moto[0]} className="mt-0.5 size-5 text-primary" />
+            <span>
+              <span className="block font-semibold">Solo motos {listaDeTipos(salida.tipos_moto)}</span>
+              <span className="text-muted-foreground">Las demás no pueden apuntarse a esta salida.</span>
+            </span>
+          </p>
+        ) : null}
       </Card>
 
       {salida.descripcion ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{salida.descripcion}</p> : null}
@@ -175,6 +187,16 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
           <Vacio>La salida está cancelada.</Vacio>
         ) : !puedeApuntarse ? (
           <Vacio>Con tu tipo de socio no puedes apuntarte desde la app. Habla con la junta.</Vacio>
+        ) : !miMotoVale ? (
+          <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
+            <p>
+              Esta salida es solo para motos {listaDeTipos(salida.tipos_moto)}.{" "}
+              {tipoDeMoto ? `La tuya figura como ${NOMBRE_TIPO_MOTO[tipoDeMoto]}.` : "Todavía no has dicho de qué tipo es la tuya."}
+            </p>
+            <Link href={`/c/${slug}/perfil`} className="mt-2 inline-block font-semibold text-primary">
+              {tipoDeMoto ? "Cambiar el tipo de mi moto" : "Poner el tipo de mi moto"}
+            </Link>
+          </div>
         ) : completa ? (
           <Vacio>Está completa. Si alguien se borra, podrás apuntarte.</Vacio>
         ) : (
@@ -191,16 +213,16 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
             {asistentes.map((a) => (
               <li key={a.usuario_id}>
                <Link href={`/c/${slug}/socios/${a.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
-                <Avatar nombre={a.perfiles?.nombre} foto={a.perfiles?.foto_ruta} className="size-10 text-base" />
+                <Avatar nombre={nombreVisible(a.perfiles)} foto={a.perfiles?.foto_ruta} className="size-10 text-base" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">
-                    {a.perfiles?.nombre ?? "Socio"}
+                    {nombreVisible(a.perfiles)}
                     {a.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
                   </p>
-                  {a.perfiles?.moto ? (
+                  {a.perfiles?.moto || a.perfiles?.moto_tipo ? (
                     <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                      <Bike className="size-4" />
-                      {a.perfiles.moto}
+                      <IconoMoto tipo={a.perfiles.moto_tipo} className="size-5" />
+                      {a.perfiles.moto ?? NOMBRE_TIPO_MOTO[a.perfiles.moto_tipo!]}
                     </p>
                   ) : null}
                 </div>

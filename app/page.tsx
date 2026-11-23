@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarDays, ChevronRight, Globe, Megaphone, Smartphone } from "lucide-react";
 import { Marca } from "@/components/marca";
+import { Pie } from "@/components/pie";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -90,7 +91,10 @@ export default async function Portada() {
         </ul>
       </section>
 
-      <footer className="mt-auto pt-4 text-center text-sm text-muted-foreground">Jauría · la app de tu motoclub</footer>
+      <footer className="mt-auto flex flex-col gap-2 pt-4 text-center text-sm text-muted-foreground">
+        <span>Jauría · la app de tu motoclub</span>
+        <Pie />
+      </footer>
     </main>
   );
 }

@@ -78,11 +78,16 @@ Paso 3 (a medias, 23/11/2026):
 
 - **Foto del socio y foto de su moto, hecho en local.** Se suben desde «Mi perfil». La cara sale en redondo (componente `Avatar`) en la cabecera, el directorio, «quién va» y el panel; la moto, en grande en la ficha. Son **opcionales**: mientras falte alguna, el inicio lo recuerda con un aviso (el dueño planteó hacer obligatoria la de la moto; sin decidir). Cada socio sube a su carpeta del almacén (`u/<su id>/`, 6 ficheros como mucho) y `perfiles.foto_ruta` / `moto_foto_ruta` solo admiten rutas propias (JAU052).
 - La integración de Supabase en Vercel **no sirve para enlazar el proyecto que ya existe**: su asistente solo ofrece crear una base de datos nueva (de pago). Se cerró sin contratar nada. La clave secreta en Vercel la pega el dueño a mano, una vez.
-- **Al sitio de pruebas le faltan ahora las migraciones 7, 8 y 9.**
+- **Tipos de moto, hecho en local.** `perfiles.moto_tipo` (trail, naked, deportiva, custom, turismo, scooter, enduro, clásica, otra), que se elige en «Mi perfil» con todos a la vista. Cada tipo tiene su dibujo (`components/icono-moto.tsx`; son siluetas sencillas, mejorables en el rediseño). Una salida puede limitarse a ciertos tipos (`salidas.tipos_moto`, vacío = cualquiera): quien no tiene ese tipo, o no ha dicho el suyo, no puede apuntarse (JAU025) y la pantalla se lo explica.
+- **Versión y novedades, hecho.** Al pie de todas las pantallas (`components/pie.tsx`) sale «Jauría vX.Y.Z», el entorno (**desarrollo**, **pruebas** o **final**) y un enlace a `/novedades`. La versión y los textos están en `lib/novedades.ts`. El entorno se saca de `NEXT_PUBLIC_ENTORNO` (`local`, `pruebas` o `real`); si no está, con la base local es «desarrollo» y en cualquier otro caso «pruebas»: **el sitio real tiene que llevar `NEXT_PUBLIC_ENTORNO=real`**. En Vercel se enseña además el commit publicado.
+- **Mote, hecho.** `perfiles.mote`: si está puesto, es lo que se enseña en vez del nombre (saludo, cabecera, directorio, «quién va», lecturas, ranking); usar siempre `nombreVisible()` de `lib/tipos.ts`. En la ficha salen los dos.
+- **Firmas de las noticias, hecho.** Cada noticia enseña «Publicada por…» y «Modificada por… el…» (`noticias.editada_por` y `editada_en`, que pone la base de datos; fijar arriba no cuenta como modificar). Lo ven los miembros del club; **quien entra desde fuera no ve nombres de socios** (decisión de privacidad de Claude, sin confirmar con el dueño, que pidió que lo vieran «todos»).
+- **Ranking, hecho.** `/c/<club>/ranking`, enlazado desde «Socios»: 10 puntos por salida celebrada a la que se estaba apuntado y 1 por cada 10 km de ruta; «este año» o «desde siempre». De momento «ir» es estar apuntado (no se pasa lista todavía).
+- **Al sitio de pruebas le faltan ahora las migraciones 7 a 11** y los datos de ejemplo nuevos del final de `seed.sql` (tipos de moto, motes y tres salidas ya celebradas).
 
-Pedido por el dueño y sin empezar (23/11/2026), por este orden:
-1. **Tipos de moto** (trail, custom, naked, deportiva…) con su icono, y que una salida pueda limitarse a ciertos tipos (por ejemplo, solo trail).
-2. **Rediseño visual** de la ficha del club y de toda la app: «muy visual y chula».
+Pedido por el dueño y sin empezar (23/11/2026):
+1. **Rediseño visual** de la ficha del club y de toda la app: «muy visual y chula».
+2. **«Juegos» para enganchar a la gente**: pidió estudiarlo, no construirlo todavía. Ideas propuestas por Claude: insignias por hitos, retos del club por temporada, porra de la salida y foto de la salida más votada; apoyadas en el ranking que ya existe. Pendiente de que elija.
 
 ## Tecnología
 
@@ -106,7 +111,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites y fotos de perfil): 173 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas y ranking): 197 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -144,6 +149,7 @@ app/
   page.tsx                    Portada de Jauría (quien ya ha entrado va directo a su club)
   entrar/                     Entrada con email y contraseña
   instalar/                   «Cómo instalarla» (iPhone y Android)
+  novedades/                  Novedades por versión (el «changelog»)
   manifest.ts                 Manifest de la web instalable
   c/[club]/page.tsx           Web pública del club: portada, noticias públicas, salidas abiertas, «quiero unirme»
   c/[club]/(socios)/          Pantallas privadas (el layout exige sesión y pertenecer al club)
@@ -152,7 +158,8 @@ app/
     salidas/[id]/editar/      Editar o cancelar la salida; punto de encuentro en el mapa y ruta (GPX)
     salidas/[id]/ruta.gpx/    Descarga de la ruta en GPX
     socios/, socios/[id]/     Directorio del club y ficha de cada socio (con cambio de rol y baja para la junta)
-    perfil/                   Mi perfil: mis datos, teléfono y contacto de emergencia
+    perfil/                   Mi perfil: fotos, mote, moto y su tipo, teléfono y contacto de emergencia
+    ranking/                  Ranking de asistencia a las salidas
     junta/                    Panel: nueva noticia, noticias publicadas, nueva salida, invitar, invitaciones, solicitudes y socios
     junta/web/                Web del club: logo, portada, color, textos y contacto
     junta/noticia/[id]/       Editar o borrar una noticia
@@ -171,7 +178,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -206,6 +213,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU022 | La salida ya ha pasado (ni apuntarse ni borrarse) |
 | JAU023 | Las plazas no pueden quedar por debajo de los apuntados |
 | JAU024 | La ruta no tiene el formato esperado |
+| JAU025 | La salida es solo para ciertos tipos de moto y la tuya no está entre ellos |
 | JAU030 | Solo quien administra el club da o quita el cargo de presidente |
 | JAU031 | El club no puede quedarse sin presidente |
 | JAU050 | Las imágenes tienen que ser de este club |
@@ -224,6 +232,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - Datos de prueba siempre ficticios.
 - Pensar primero en el móvil: botones grandes, letra de 16 px en los campos, menú abajo.
 - Las fechas se enseñan siempre en hora peninsular (`lib/formato.ts`).
+- Al cerrar cada tanda de cambios: nueva entrada en `lib/novedades.ts` (en lenguaje llano) y el mismo número en `version` de `package.json`.
 - Actualizar este fichero al cerrar cada fase.
 
 ## Sin comprobar todavía

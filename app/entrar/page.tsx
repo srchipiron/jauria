@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Marca } from "@/components/marca";
+import { Pie } from "@/components/pie";
 import { Campo, Input } from "@/components/ui/input";
 import { entrar } from "@/lib/acciones";
 import { clubPorSlug, misClubes } from "@/lib/sesion";
@@ -80,6 +81,8 @@ export default async function Entrar({ searchParams }: Props) {
           </ul>
         </section>
       ) : null}
+
+      <Pie className="mt-auto pt-4" />
     </main>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { BarraInferior } from "@/components/barra-inferior";
+import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { salir } from "@/lib/acciones";
@@ -38,7 +39,10 @@ export default async function MarcoDelSocio({ children, params }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28">{children}</main>
+      <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28">
+        {children}
+        <Pie className="pt-4" />
+      </main>
 
       <BarraInferior slug={club.slug} conPanel={entraEnElPanel(miClub)} />
     </div>

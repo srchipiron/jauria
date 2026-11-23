@@ -9,6 +9,29 @@ export const NOMBRE_ROL: Record<Rol, string> = {
   simpatizante: "Simpatizante",
 };
 
+export type TipoMoto = "trail" | "naked" | "deportiva" | "custom" | "turismo" | "scooter" | "enduro" | "clasica" | "otra";
+
+/** Tipos de moto, en el orden en que se ofrecen. */
+export const TIPOS_DE_MOTO: { tipo: TipoMoto; nombre: string }[] = [
+  { tipo: "trail", nombre: "Trail" },
+  { tipo: "naked", nombre: "Naked" },
+  { tipo: "deportiva", nombre: "Deportiva" },
+  { tipo: "custom", nombre: "Custom" },
+  { tipo: "turismo", nombre: "Turismo" },
+  { tipo: "scooter", nombre: "Scooter" },
+  { tipo: "enduro", nombre: "Enduro" },
+  { tipo: "clasica", nombre: "Clásica" },
+  { tipo: "otra", nombre: "Otra" },
+];
+
+export const NOMBRE_TIPO_MOTO = Object.fromEntries(TIPOS_DE_MOTO.map(({ tipo, nombre }) => [tipo, nombre])) as Record<TipoMoto, string>;
+
+/** «Trail y Enduro», «Trail, Enduro y Custom». */
+export function listaDeTipos(tipos: TipoMoto[]) {
+  const nombres = tipos.map((t) => NOMBRE_TIPO_MOTO[t]);
+  return nombres.length <= 1 ? (nombres[0] ?? "") : `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}`;
+}
+
 export type Permiso =
   | "club.administrar"
   | "socios.gestionar"
@@ -79,11 +102,18 @@ export type Salida = {
   ruta_km: number | null;
   ruta_nombre: string | null;
   ruta_enlace: string | null;
+  /** Tipos de moto que pueden ir. Vacío: cualquiera. */
+  tipos_moto: TipoMoto[];
 };
 
 /** Columnas de una salida para listas y tarjetas: todo menos el trazado de la ruta, que pesa y solo hace falta en el detalle. */
 export const COLUMNAS_SALIDA =
-  "id, club_id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, abierta, estado, encuentro_lat, encuentro_lon, ruta_km, ruta_nombre, ruta_enlace";
+  "id, club_id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, abierta, estado, encuentro_lat, encuentro_lon, ruta_km, ruta_nombre, ruta_enlace, tipos_moto";
+
+/** El nombre que se enseña de un socio: su mote si lo tiene; si no, su nombre. */
+export function nombreVisible(p: { nombre?: string | null; mote?: string | null } | null | undefined, porDefecto = "Socio") {
+  return p?.mote?.trim() || p?.nombre || porDefecto;
+}
 
 /** Lo que devuelve una acción de formulario: un error o un aviso de que ha ido bien. */
 export type EstadoAccion = { error?: string; ok?: string };
@@ -92,7 +122,9 @@ export type EstadoAccion = { error?: string; ok?: string };
 export type FichaSocio = {
   usuario_id: string;
   nombre: string;
+  mote: string | null;
   moto: string | null;
+  moto_tipo: TipoMoto | null;
   localidad: string | null;
   sobre_mi: string | null;
   foto_ruta: string | null;
