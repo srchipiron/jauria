@@ -1,0 +1,48 @@
+import "server-only";
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
+import { crearCliente } from "@/lib/supabase/server";
+import type { Club, MiClub, Permiso } from "@/lib/tipos";
+
+export const usuarioActual = cache(async () => {
+  const supabase = await crearCliente();
+  const { data } = await supabase.auth.getUser();
+  return data.user;
+});
+
+/** Clubes del usuario con su rol y permisos. Vacío si no hay sesión. */
+export const misClubes = cache(async (): Promise<MiClub[]> => {
+  if (!(await usuarioActual())) return [];
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("mis_clubes");
+  return (data ?? []) as MiClub[];
+});
+
+export const clubPorSlug = cache(async (slug: string): Promise<Club | null> => {
+  const supabase = await crearCliente();
+  const { data } = await supabase
+    .from("clubes")
+    .select("id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color")
+    .eq("slug", slug)
+    .maybeSingle();
+  return data as Club | null;
+});
+
+/** Para las pantallas privadas: exige sesión y pertenecer al club. */
+export const exigirSocio = cache(async (slug: string) => {
+  const club = await clubPorSlug(slug);
+  if (!club) notFound();
+  const usuario = await usuarioActual();
+  if (!usuario) redirect(`/entrar?club=${slug}`);
+  const miClub = (await misClubes()).find((c) => c.club_id === club.id);
+  if (!miClub) redirect(`/c/${slug}`);
+  const supabase = await crearCliente();
+  const { data: perfil } = await supabase.from("perfiles").select("nombre, moto").eq("id", usuario.id).maybeSingle();
+  const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);
+  return { club, miClub, usuario, nombre: (perfil?.nombre as string | undefined) ?? usuario.email ?? "", puede };
+});
+
+/** ¿Tiene algo que hacer en el panel de la junta? */
+export function entraEnElPanel(miClub: MiClub) {
+  return (["noticias.publicar", "salidas.organizar", "socios.gestionar"] as Permiso[]).some((p) => miClub.permisos.includes(p));
+}

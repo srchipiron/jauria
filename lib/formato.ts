@@ -1,0 +1,58 @@
+// Fechas siempre en hora peninsular, se abra desde donde se abra.
+export const ZONA = "Europe/Madrid";
+
+const formato = (opciones: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, ...opciones });
+
+const F_LARGA = formato({ weekday: "long", day: "numeric", month: "long" });
+const F_HORA = formato({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const F_CORTA = formato({ day: "numeric", month: "short" });
+const F_DIA = formato({ day: "numeric" });
+const F_MES = formato({ month: "short" });
+const F_SEMANA = formato({ weekday: "short" });
+
+const mayuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
+const sinPunto = (texto: string) => texto.replace(".", "");
+
+/** «Domingo, 29 de noviembre» */
+export const fechaLarga = (iso: string) => mayuscula(F_LARGA.format(new Date(iso)));
+/** «09:00» */
+export const hora = (iso: string) => F_HORA.format(new Date(iso));
+/** «21 nov» */
+export const fechaCorta = (iso: string) => sinPunto(F_CORTA.format(new Date(iso)));
+/** Trozos para el recuadro de fecha de una salida: «dom», «29», «nov». */
+export const trozosFecha = (iso: string) => {
+  const fecha = new Date(iso);
+  return { semana: sinPunto(F_SEMANA.format(fecha)), dia: F_DIA.format(fecha), mes: sinPunto(F_MES.format(fecha)) };
+};
+
+/** «6 apuntados · quedan 14 plazas», «Completa», «6 apuntados». */
+export function textoPlazas(apuntados: number, plazas: number | null) {
+  const van = apuntados === 1 ? "1 apuntado" : `${apuntados} apuntados`;
+  if (plazas === null) return van;
+  const quedan = plazas - apuntados;
+  if (quedan <= 0) return `${van} · completa`;
+  return `${van} · ${quedan === 1 ? "queda 1 plaza" : `quedan ${quedan} plazas`}`;
+}
+
+/**
+ * Convierte lo que da un campo de fecha y hora del formulario («2026-12-06T09:00», sin zona)
+ * en el instante real, entendiéndolo como hora peninsular.
+ */
+export function fechaLocalAIso(valor: string, zona = ZONA): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(valor);
+  if (!m) return null;
+  const [anio, mes, dia, h, min] = m.slice(1).map(Number) as [number, number, number, number, number];
+  const comoUtc = Date.UTC(anio, mes - 1, dia, h, min);
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: zona, hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  });
+  const desfase = (instante: number) => {
+    const p = partes.formatToParts(new Date(instante));
+    const n = (tipo: string) => Number(p.find((x) => x.type === tipo)?.value);
+    return Date.UTC(n("year"), n("month") - 1, n("day"), n("hour"), n("minute"), n("second")) - instante;
+  };
+  // Dos pasadas: la segunda afina alrededor del cambio de hora.
+  const instante = comoUtc - desfase(comoUtc - desfase(comoUtc));
+  return Number.isNaN(instante) ? null : new Date(instante).toISOString();
+}

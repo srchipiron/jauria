@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
+import { Button } from "@/components/ui/button";
+import { exigirSocio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import type { Noticia, Salida } from "@/lib/tipos";
+
+export const metadata: Metadata = { title: "Inicio" };
+
+// Inicio del socio: la próxima salida y las últimas noticias. La base de datos ya filtra lo que puede ver.
+export default async function Inicio({ params }: { params: Promise<{ club: string }> }) {
+  const { club: slug } = await params;
+  const { club, usuario, nombre, puede } = await exigirSocio(slug);
+
+  const supabase = await crearCliente();
+  const [{ data: proximas }, { data: noticias }] = await Promise.all([
+    supabase.from("salidas").select("*").eq("club_id", club.id).eq("estado", "programada")
+      .gte("fecha", new Date().toISOString()).order("fecha").limit(1),
+    supabase.from("noticias").select("*").eq("club_id", club.id).order("publicada_en", { ascending: false }).limit(5),
+  ]);
+  const proxima = (proximas?.[0] as Salida | undefined) ?? null;
+  const { data: mia } = proxima
+    ? await supabase.from("asistencias").select("salida_id").eq("salida_id", proxima.id).eq("usuario_id", usuario.id).maybeSingle()
+    : { data: null };
+
+  return (
+    <>
+      <h1 className="text-2xl font-extrabold tracking-tight">Hola, {nombre.split(" ")[0]}</h1>
+
+      <section>
+        <TituloSeccion>Próxima salida</TituloSeccion>
+        {proxima ? (
+          <div className="flex flex-col gap-3">
+            <TarjetaSalida salida={proxima} href={`/c/${slug}/salidas/${proxima.id}`} voy={Boolean(mia)} conAmbito />
+            <Button asChild variant={mia ? "outline" : "default"}>
+              <Link href={`/c/${slug}/salidas/${proxima.id}`}>{mia ? "Ver quién va" : puede("salidas.apuntarse") ? "Ver y apuntarme" : "Ver la salida"}</Link>
+            </Button>
+          </div>
+        ) : (
+          <Vacio>No hay ninguna salida a la vista.</Vacio>
+        )}
+      </section>
+
+      <section>
+        <TituloSeccion>Últimas noticias</TituloSeccion>
+        <div className="flex flex-col gap-3">
+          {noticias?.length ? (
+            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} conAmbito />)
+          ) : (
+            <Vacio>Todavía no hay noticias.</Vacio>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
