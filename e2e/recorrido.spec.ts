@@ -251,3 +251,110 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
   await expect(page.getByRole("heading", { level: 1, name: "Vuelta al cabo con paella" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Punto de encuentro y ruta" })).toHaveCount(0);
 });
+
+// Una imagen diminuta (1 × 1) para probar las subidas sin depender de ficheros.
+const FOTO = { name: "foto-de-prueba.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") };
+
+test("la junta publica una noticia con foto, la corrige y la borra", async ({ page }) => {
+  const titulo = `${TITULO_DE_PRUEBA} con foto ${Date.now()}`;
+
+  await entrar(page, "junta@demo.test");
+  await page.getByRole("link", { name: "Junta", exact: true }).click();
+  await page.getByLabel("Título").fill(titulo);
+  await page.getByLabel("Texto").fill("Primer párrafo de la noticia.\n\nMás información en https://ejemplo.test/ruta");
+  await page.getByLabel("Añadir fotos").setInputFiles(FOTO);
+  await expect(page.getByRole("button", { name: "Quitar foto" })).toBeVisible(); // la miniatura ya está
+  await page.getByRole("radio", { name: /Pública/ }).check();
+  await page.getByRole("button", { name: "Publicar noticia" }).click();
+  await expect(page.getByText("Noticia publicada. Ya sale en la web del club.")).toBeVisible();
+
+  // En la web del club sale la tarjeta con su foto, y dentro la noticia entera con el enlace que se puede tocar.
+  await page.goto("/c/demo");
+  await page.getByRole("link", { name: new RegExp(titulo) }).click();
+  await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
+  await expect(page.locator("main img").first()).toHaveAttribute("src", /\/storage\/v1\/object\/public\/club\/c0000000-0000-4000-8000-000000000001\//);
+  await expect(page.getByRole("link", { name: "ejemplo.test/ruta" })).toBeVisible();
+
+  // Se corrige…
+  await page.getByRole("link", { name: "Editar o borrar la noticia" }).click();
+  await page.getByLabel("Título").fill(`${titulo} (corregida)`);
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `${titulo} (corregida)` })).toBeVisible();
+
+  // …y se borra, con su foto.
+  await page.getByRole("link", { name: "Editar o borrar la noticia" }).click();
+  await page.getByRole("button", { name: "Borrar esta noticia" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/junta/);
+  await expect(page.getByText(titulo)).toHaveCount(0);
+});
+
+test("el presidente personaliza la web del club", async ({ page }) => {
+  const LEMA_ORIGINAL = "Curvas, café y buena gente";
+  const lema = `Lema de prueba ${Date.now()}`;
+
+  await entrar(page, "presidente@demo.test");
+  await page.getByRole("link", { name: "Junta", exact: true }).click();
+  await page.getByRole("link", { name: /Web del club/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Web del club" })).toBeVisible();
+  await page.getByLabel("Lema").fill(lema);
+  await page.getByLabel("Subir logo").setInputFiles(FOTO);
+  await page.getByLabel("Instagram").fill("instagram.test/motoclubdemo");
+  await page.getByRole("button", { name: "Guardar la web del club" }).click();
+  await expect(page.getByText("Guardado. Ya se ve en la web del club.")).toBeVisible();
+
+  // Se ve en la web pública, sin sesión de por medio.
+  await page.goto("/c/demo");
+  await expect(page.getByText(lema)).toBeVisible();
+  await expect(page.getByRole("img", { name: "Logo de Motoclub Demo" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://instagram.test/motoclubdemo");
+
+  // Se deja como estaba, para poder repetir la prueba.
+  await page.goto("/c/demo/junta/web");
+  await page.getByLabel("Lema").fill(LEMA_ORIGINAL);
+  await page.getByLabel("Instagram").fill("");
+  await page.getByRole("button", { name: "Quitar foto" }).click();
+  await page.getByRole("button", { name: "Guardar la web del club" }).click();
+  await expect(page.getByText("Guardado. Ya se ve en la web del club.")).toBeVisible();
+  await page.goto("/c/demo");
+  await expect(page.getByText(LEMA_ORIGINAL)).toBeVisible();
+  await expect(page.getByRole("img", { name: "Logo de Motoclub Demo" })).toHaveCount(0);
+});
+
+test("el socio raso no entra en la web del club ni en la edición de noticias", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/junta/web");
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+});
+
+test("un socio marca una noticia como leída y la junta ve quién la ha leído", async ({ page }) => {
+  const titulo = `${TITULO_DE_PRUEBA} leída ${Date.now()}`;
+
+  await entrar(page, "junta@demo.test");
+  await page.getByRole("link", { name: "Junta", exact: true }).click();
+  await page.getByLabel("Título").fill(titulo);
+  await page.getByLabel("Texto").fill("Aviso para comprobar el «Lo he leído».");
+  await page.getByRole("button", { name: "Publicar noticia" }).click();
+  await expect(page.getByText("Noticia publicada para los socios.")).toBeVisible();
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  // El socio la ve como «Sin leer», la abre y la marca.
+  await entrar(page, "socio2@demo.test");
+  const tarjeta = page.getByRole("link", { name: new RegExp(titulo) });
+  await expect(tarjeta).toContainText("Sin leer");
+  await tarjeta.click();
+  await page.getByRole("button", { name: "Lo he leído" }).click();
+  await expect(page.getByText("Ya la has leído")).toBeVisible();
+  // No ve quién más la ha leído: eso es cosa de la junta.
+  await expect(page.getByText(/leído \d+ de \d+/i)).toHaveCount(0);
+  await page.getByRole("link", { name: "Motoclub Demo" }).click();
+  await expect(page.getByRole("link", { name: new RegExp(titulo) })).not.toContainText("Sin leer");
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  // La junta ve cuántos y quiénes.
+  await entrar(page, "junta@demo.test");
+  await page.getByRole("link", { name: new RegExp(titulo) }).click();
+  await expect(page.getByRole("heading", { name: /^La ha leído 1 de \d+$/ })).toBeVisible();
+  await expect(page.getByText("Javi Figurado")).toBeVisible();
+});

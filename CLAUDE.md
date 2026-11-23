@@ -65,9 +65,21 @@ Paso 3 (a medias, 23/11/2026):
 - **Editar y cancelar salidas, hecho en local.** Quien organiza salidas tiene «Editar o cancelar la salida» en el detalle. Cancelar la deja a la vista como cancelada y conserva los apuntados; se puede volver a poner en pie. Al crear una salida se pasa a esa pantalla.
 - **Fichas de socios, hecho en local.** Menú de abajo: Inicio · Salidas · Socios · (Junta) · Perfil («Cómo instalarla» pasa a estar dentro de Perfil). «Socios» es el directorio; cada socio tiene su ficha; «Perfil» es donde cada uno pone sus datos. En la ficha, quien gestiona socios cambia el rol y el cargo o da de baja (la baja no borra la cuenta; para volver se le invita de nuevo). Teléfono y contacto de emergencia van aparte (`perfiles_reservados`): ver «Base de datos».
 - **Mapa, punto de encuentro y ruta, hecho en local.** En «Editar salida»: marcar el punto tocando el mapa, con «Estoy aquí» o pegando coordenadas; importar un GPX (se lee en el propio móvil y se aligera a 1500 puntos como mucho) y, si se quiere, un enlace a la ruta en otra app. En el detalle: mapa con el punto y la ruta, enlaces para llegar con Google Maps, Waze y Apple Maps, descarga del GPX y el enlace a la otra app. En la web pública, las salidas abiertas con punto llevan «Cómo llegar».
+- **Web del club a su gusto, hecho.** Quien administra el club tiene «Web del club» en el panel (`/junta/web`): logo, foto grande de portada, color (8 propuestos u otro), nombre, lema, «quiénes somos», localidad, año, y contacto y redes (email, teléfono, Instagram, Facebook, otra web). La portada pública enseña la foto de fondo, el logo y los contactos.
+- **Noticias con fotos, hecho.** Hasta 6 fotos por noticia (la primera hace de portada), «fijarla arriba», párrafos y enlaces que se pueden tocar. Las tarjetas enseñan foto, título y principio del texto y llevan a la noticia completa (`/c/<club>/noticias/<id>`, vale para la web pública y para socios). En el panel hay «Noticias publicadas» para corregir, cambiar fotos o borrar.
+- Las fotos se reducen en el propio móvil antes de subir (1600 px, unos 300 KB) y van al **almacén de Supabase, cubo público «club»**, como `<id del club>/<nombre al azar>`. **El cubo es público**: una foto se abre con su dirección aunque la noticia sea solo de socios (la dirección no se puede adivinar). No usarlo para documentos reservados; cuando lleguen los documentos del club harán falta un cubo privado y enlaces firmados.
+- **«Lo he leído», hecho.** En la noticia completa el socio pulsa «Lo he leído»; en el inicio las que no ha marcado llevan «Sin leer». Quien publica noticias ve «La han leído N de M» y quiénes. Abrir la noticia no la marca: es voluntario.
+- **Límites de imágenes, hecho.** El servidor reprocesa siempre cada imagen antes de guardarla (`lib/fotos-servidor.ts`, con `sharp`): fotos a 1600 px, portada a 1920 px, logo a 512 px, todo en WebP y sin datos ocultos (una foto de móvil de 4 MB queda en unos 100 KB). El cubo no admite más de 1 MB por fichero ni otro formato que WebP. Cada club tiene un tope (`clubes.limite_imagenes`, 300 de partida) que solo cambia Jauría; «Web del club» enseña cuántas lleva.
 - El mapa usa **Leaflet con las teselas públicas de OpenStreetMap** (gratis, sin clave). Vale para pruebas y poco uso; para el sitio real con tráfico hay que pasar a un proveedor de teselas (su política de uso lo pide). No hay buscador de direcciones.
-- **Para que todo esto funcione en el sitio de pruebas falta:** 1) aplicar allí las migraciones 3, 4 y 5 (no hay todavía forma automática: ver «historial de migraciones» arriba) y, si se quieren, los datos de ejemplo nuevos del final de `seed.sql` (fichas y ruta de ejemplo); 2) poner `SUPABASE_SERVICE_ROLE_KEY` en Vercel (la clave secreta del proyecto `jauria-pruebas`; la pega el dueño) y volver a publicar. Sin las migraciones, en pruebas fallan las pantallas de salidas y socios: **no subir a `desarrollo` sin aplicarlas antes**.
+- **Estado del sitio de pruebas (23/11/2026, tarde):** su base de datos tiene aplicadas las migraciones 1 a 6 y los datos de ejemplo de fichas y ruta, y **ya tiene historial de migraciones** (registrado a mano en `supabase_migrations.schema_migrations`, las 6 como aplicadas). **Le faltan las migraciones 7 y 8**, y el código publicado sigue siendo el antiguo (el de después del paso 2): en local hay commits sin subir.
+- **Para publicar sin pegar nada a mano (pedido por el dueño):** en Supabase, proyecto `jauria-pruebas` > Settings > Integrations, hay dos conexiones que tiene que autorizar él con un clic cada una (son ventanas emergentes que Claude no puede abrir ni manejar): **«Connect GitHub»** (aplica las migraciones del repositorio al subir; elegir `srchipiron/jauria`, rama `desarrollo`, carpeta de trabajo la raíz) y **«Install Vercel integration»** (Supabase mantiene las claves en Vercel, incluida `SUPABASE_SERVICE_ROLE_KEY`). El 23/11 por la tarde aún no estaban conectadas. Sin ellas: las migraciones se aplican pegando el SQL en el editor (el dueño pega y Claude ejecuta; los textos cortos sí los puede poner Claude en el editor) y la clave secreta la pega el dueño en Vercel.
+- **No subir a `desarrollo` sin que la base de pruebas tenga las migraciones**: Vercel publica al momento y fallarían las pantallas nuevas.
 - **Pendiente del paso 3:** recuperar contraseña (necesita servicio de correo).
+
+Pedido por el dueño y sin empezar (23/11/2026), por este orden:
+1. **Foto de perfil y foto de la moto** desde «Mi perfil» (planteó si la de la moto debe ser obligatoria: sin decidir; mejor opcional con aviso para completarla). Hará falta que cada socio pueda subir a su propia carpeta del almacén, con su propio tope.
+2. **Tipos de moto** (trail, custom, naked, deportiva…) con su icono, y que una salida pueda limitarse a ciertos tipos (por ejemplo, solo trail).
+3. **Rediseño visual** de la ficha del club y de toda la app: «muy visual y chula».
 
 ## Tecnología
 
@@ -91,7 +103,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas y rutas): 129 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas y límites): 162 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -101,7 +113,7 @@ npm run dev           # http://localhost:3002
 **Puertos (no cambiar: en este equipo conviven con Aeroscan).** App: 3002. Supabase de Jauría: `project_id = "jauria"`, API 56321, base de datos 56322, Studio 56323, buzón de correo de pruebas 56324. Aeroscan usa 543xx (datos reales del equipo, **no se toca nunca**) y 553xx, y las apps 3000 y 3001. Usar siempre `npm run db:*` desde `G:\Jauria`; nunca `supabase stop --all` ni comandos de Docker que afecten a otros proyectos.
 
 `supabase/config.toml`:
-- Apagados porque el prototipo no los usa: realtime, storage, edge functions y analíticas. Encender realtime cuando llegue el chat y storage cuando lleguen documentos o fotos.
+- El almacén (storage) está encendido: lo usan el logo, la portada y las fotos de las noticias. Apagados porque todavía no se usan: realtime, edge functions y analíticas. Encender realtime cuando llegue el chat.
 - Nadie se registra por su cuenta (`[auth] enable_signup = false`). **No apagar `[auth.email] enable_signup`**: desactiva la entrada con email entera.
 - Tras cambiar la configuración: `npm run db:stop` y `npm run db:start`.
 
@@ -138,20 +150,25 @@ app/
     salidas/[id]/ruta.gpx/    Descarga de la ruta en GPX
     socios/, socios/[id]/     Directorio del club y ficha de cada socio (con cambio de rol y baja para la junta)
     perfil/                   Mi perfil: mis datos, teléfono y contacto de emergencia
-    junta/                    Panel: nueva noticia, nueva salida, invitar, invitaciones, solicitudes y socios
+    junta/                    Panel: nueva noticia, noticias publicadas, nueva salida, invitar, invitaciones, solicitudes y socios
+    junta/web/                Web del club: logo, portada, color, textos y contacto
+    junta/noticia/[id]/       Editar o borrar una noticia
     junta/invitacion/[id]/    La invitación lista para pasarla: enlace, WhatsApp, copiar y QR
   c/[club]/unirse/[token]/    Pública: la persona invitada se crea la cuenta y entra en el club
+  c/[club]/noticias/[id]/     La noticia completa con sus fotos (pública o de socios, según decida la base de datos)
 components/                   ui/ (botón, tarjeta, campos, insignia) y piezas propias (formulario, tarjetas, barra inferior, marca, mapa, editor de ruta, copiar enlace)
 lib/
   acciones.ts                 Acciones del servidor (entrar, salir, apuntarse, publicar…)
   sesion.ts                   Usuario, sus clubes y `exigirSocio`
   supabase/                   Clientes de Supabase (servidor, middleware y servicio: este último solo crea cuentas de invitados)
   gpx.ts                      Leer un GPX, aligerarlo, kilómetros, generar GPX y enlaces para llegar
+  fotos.ts                    Dirección pública de una imagen y constantes
+  fotos-servidor.ts           Reducir (sharp), subir y borrar imágenes del almacén; solo servidor
   formato.ts, errores.ts, tipos.ts
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -188,6 +205,9 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU024 | La ruta no tiene el formato esperado |
 | JAU030 | Solo quien administra el club da o quita el cargo de presidente |
 | JAU031 | El club no puede quedarse sin presidente |
+| JAU050 | Las imágenes tienen que ser de este club |
+| JAU051 | La dirección del club, su estado y sus límites no se cambian desde el club |
+| JAU060 | Solo los socios del club marcan sus noticias como leídas |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

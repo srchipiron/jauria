@@ -6,6 +6,8 @@ import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
 import { fechaLocalAIso } from "@/lib/formato";
+import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
+import { borrarFotos, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import type { EstadoAccion, MiClub } from "@/lib/tipos";
 
@@ -71,12 +73,157 @@ export async function publicarNoticia(slug: string, _previo: EstadoAccion, datos
   const visibilidad = texto(datos, "visibilidad") === "publica" ? "publica" : "socios";
   if (!titulo || !cuerpo) return { error: "Pon un título y el texto de la noticia." };
 
+  const ficheros = ficherosDe(datos, "fotos");
+  if (ficheros.length > MAXIMO_DE_FOTOS) return { error: `Como mucho, ${MAXIMO_DE_FOTOS} fotos por noticia.` };
+
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
-  const { error } = await supabase.from("noticias").insert({ club_id: clubId, titulo, cuerpo, visibilidad });
-  if (error) return { error: mensajeDeError(error) };
+  const subidas = await subirFotos(supabase, clubId, ficheros);
+  if ("error" in subidas) return { error: subidas.error };
+  const { error } = await supabase
+    .from("noticias")
+    .insert({ club_id: clubId, titulo, cuerpo, visibilidad, fotos: subidas.rutas, fijada: datos.get("fijada") === "on" });
+  if (error) {
+    await borrarFotos(supabase, subidas.rutas);
+    return { error: mensajeDeError(error) };
+  }
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: visibilidad === "publica" ? "Noticia publicada. Ya sale en la web del club." : "Noticia publicada para los socios." };
+}
+
+/** «Lo he leído»: el socio deja constancia de que ha visto la noticia. */
+export async function marcarLeida(slug: string, noticiaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { error } = await supabase.from("noticias_leidas").insert({ noticia_id: noticiaId });
+  // Ya estaba marcada (doble toque): se da por bueno.
+  if (error && error.code !== "23505") return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Marcada como leída." };
+}
+
+export async function guardarNoticia(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const titulo = texto(datos, "titulo");
+  const cuerpo = texto(datos, "cuerpo");
+  const visibilidad = texto(datos, "visibilidad") === "publica" ? "publica" : "socios";
+  if (!titulo || !cuerpo) return { error: "Pon un título y el texto de la noticia." };
+
+  const supabase = await crearCliente();
+  const { data: actual } = await supabase.from("noticias").select("club_id, fotos").eq("id", id).maybeSingle();
+  if (!actual) return { error: "No se encuentra la noticia." };
+  const antes = (actual.fotos as string[]) ?? [];
+
+  // Se quedan las que no se han quitado en el formulario (solo valen las que ya eran de esta noticia) y se añaden las nuevas.
+  const pedidas = datos.getAll("fotos_conservar").map(String);
+  const conservadas = antes.filter((ruta) => pedidas.includes(ruta));
+  const ficheros = ficherosDe(datos, "fotos");
+  if (conservadas.length + ficheros.length > MAXIMO_DE_FOTOS) return { error: `Como mucho, ${MAXIMO_DE_FOTOS} fotos por noticia.` };
+  const subidas = await subirFotos(supabase, actual.club_id as string, ficheros);
+  if ("error" in subidas) return { error: subidas.error };
+
+  const { data, error } = await supabase
+    .from("noticias")
+    .update({ titulo, cuerpo, visibilidad, fijada: datos.get("fijada") === "on", fotos: [...conservadas, ...subidas.rutas] })
+    .eq("id", id)
+    .select("id");
+  if (error || !data?.length) {
+    await borrarFotos(supabase, subidas.rutas);
+    return { error: error ? mensajeDeError(error) : "No tienes permiso para cambiar esta noticia." };
+  }
+  await borrarFotos(supabase, antes.filter((ruta) => !conservadas.includes(ruta)));
+  revalidatePath(`/c/${slug}`, "layout");
+  redirect(`/c/${slug}/noticias/${id}`);
+}
+
+export async function borrarNoticia(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("noticias").delete().eq("id", id).select("fotos");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "No tienes permiso para borrar esta noticia." };
+  await borrarFotos(supabase, (data[0]!.fotos as string[]) ?? []);
+  revalidatePath(`/c/${slug}`, "layout");
+  redirect(`/c/${slug}/junta#noticias`);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Web del club
+// ---------------------------------------------------------------------------------------------
+
+const ES_COLOR = /^#[0-9a-fA-F]{6}$/;
+const ES_HTTPS = /^https:\/\/\S+$/;
+
+/** Quien administra el club personaliza su portada: textos, color, logo, foto grande y contacto. */
+export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const nombre = texto(datos, "nombre");
+  if (!nombre) return { error: "El club tiene que tener nombre." };
+  const elegido = texto(datos, "color");
+  const color = elegido === "otro" ? texto(datos, "color_otro") : elegido;
+  if (!ES_COLOR.test(color)) return { error: "Elige un color para el club." };
+  const fundado = texto(datos, "fundado_en");
+  if (fundado && !/^(19|20)\d\d$/.test(fundado)) return { error: "El año de fundación tiene que ser un año, como 2009." };
+
+  const enlaces: Record<string, string | null> = {};
+  for (const [campo, etiqueta] of [["enlace_instagram", "Instagram"], ["enlace_facebook", "Facebook"], ["enlace_web", "la web"]] as const) {
+    let valor = texto(datos, campo);
+    // Lo normal es pegarlo sin el «https://»: se lo ponemos.
+    if (valor && !/^https?:\/\//i.test(valor)) valor = `https://${valor}`;
+    valor = valor.replace(/^http:\/\//i, "https://");
+    if (valor && !ES_HTTPS.test(valor)) return { error: `El enlace de ${etiqueta} no parece correcto.` };
+    enlaces[campo] = valor || null;
+  }
+  const email = texto(datos, "email_contacto").toLowerCase();
+  if (email && !ES_EMAIL.test(email)) return { error: "El email de contacto no parece correcto." };
+
+  const supabase = await crearCliente();
+  const { data: club } = await supabase.from("clubes").select("id, logo_ruta, portada_ruta").eq("slug", slug).maybeSingle();
+  if (!club) return { error: "No se encuentra el club." };
+
+  // Logo y foto de portada: una nueva sustituye a la anterior; si se ha quitado en el formulario, se queda sin ella.
+  const imagenes: Record<string, string | null> = {};
+  const sobran: string[] = [];
+  const nuevas: string[] = [];
+  for (const campo of ["logo", "portada"] as const) {
+    const anterior = club[`${campo}_ruta`] as string | null;
+    const [fichero] = ficherosDe(datos, campo);
+    if (fichero) {
+      const subida = await subirFotos(supabase, club.id as string, [fichero], campo);
+      if ("error" in subida) {
+        await borrarFotos(supabase, nuevas);
+        return { error: subida.error };
+      }
+      imagenes[`${campo}_ruta`] = subida.rutas[0]!;
+      nuevas.push(subida.rutas[0]!);
+      if (anterior) sobran.push(anterior);
+    } else if (anterior && !datos.getAll(`${campo}_conservar`).includes(anterior)) {
+      imagenes[`${campo}_ruta`] = null;
+      sobran.push(anterior);
+    }
+  }
+
+  const { data, error } = await supabase
+    .from("clubes")
+    .update({
+      nombre,
+      lema: textoONada(datos, "lema"),
+      descripcion: textoONada(datos, "descripcion"),
+      localidad: textoONada(datos, "localidad"),
+      provincia: textoONada(datos, "provincia"),
+      fundado_en: fundado ? Number(fundado) : null,
+      color,
+      email_contacto: email || null,
+      telefono_contacto: textoONada(datos, "telefono_contacto"),
+      ...enlaces,
+      ...imagenes,
+    })
+    .eq("id", club.id)
+    .select("id");
+  if (error || !data?.length) {
+    await borrarFotos(supabase, nuevas);
+    return { error: error ? mensajeDeError(error) : "Solo quien administra el club puede cambiar su web." };
+  }
+  await borrarFotos(supabase, sobran);
+  revalidatePath(`/c/${slug}`, "layout");
+  revalidatePath("/");
+  return { ok: "Guardado. Ya se ve en la web del club." };
 }
 
 /** Lee y repasa los campos del formulario de una salida (el de crear y el de editar son el mismo). */

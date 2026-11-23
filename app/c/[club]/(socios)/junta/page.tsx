@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bike, ChevronRight, Mail, Phone } from "lucide-react";
+import { Bike, ChevronRight, Mail, Palette, Pencil, Phone } from "lucide-react";
+import { SelectorDeFotos } from "@/components/selector-de-fotos";
+import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +13,7 @@ import { crearInvitacion, crearSalida, descartarSolicitud, publicarNoticia } fro
 import { fechaCorta } from "@/lib/formato";
 import { entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+import { NOMBRE_ROL, type Noticia, type Rol } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Panel de la junta" };
 
@@ -48,12 +50,18 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       ])
     : [{ data: null }, { data: null }, { data: null }];
   const invitaciones = (pendientes ?? []) as Invitacion[];
+  const { data: listaDeNoticias } = puede("noticias.publicar")
+    ? await supabase.from("noticias").select("id, titulo, visibilidad, publicada_en, fotos, fijada").eq("club_id", club.id)
+        .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(30)
+    : { data: null };
+  const publicadas = (listaDeNoticias ?? []) as Pick<Noticia, "id" | "titulo" | "visibilidad" | "publicada_en" | "fotos" | "fijada">[];
   const socios = ((miembros ?? []) as unknown as Miembro[]).sort(
     (a, b) => ORDEN_ROL.indexOf(a.rol) - ORDEN_ROL.indexOf(b.rol) || (a.perfiles?.nombre ?? "").localeCompare(b.perfiles?.nombre ?? "", "es"),
   );
 
   const atajos = [
     puede("noticias.publicar") && { href: "#noticia", texto: "Nueva noticia" },
+    puede("noticias.publicar") && { href: "#noticias", texto: "Noticias publicadas" },
     puede("salidas.organizar") && { href: "#salida", texto: "Nueva salida" },
     gestionaSocios && { href: "#invitar", texto: "Invitar a un socio" },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
@@ -64,6 +72,16 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     <>
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Panel de la junta</h1>
+        {puede("club.administrar") ? (
+          <Link href={`/c/${slug}/junta/web`} className="mt-4 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
+            <Palette className="size-6 shrink-0 text-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Web del club</span>
+              <span className="text-sm text-muted-foreground">Logo, foto de portada, color, textos y contacto.</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+          </Link>
+        ) : null}
         <ul className="mt-4 flex flex-wrap gap-2">
           {atajos.map((a) => (
             <li key={a.href}>
@@ -83,9 +101,13 @@ export default async function Panel({ params }: { params: Promise<{ club: string
               <Campo etiqueta="Título" htmlFor="noticia-titulo">
                 <Input id="noticia-titulo" name="titulo" required maxLength={140} />
               </Campo>
-              <Campo etiqueta="Texto" htmlFor="noticia-cuerpo">
+              <Campo etiqueta="Texto" htmlFor="noticia-cuerpo" ayuda="Deja una línea en blanco para separar párrafos. Los enlaces que pegues se podrán tocar.">
                 <Textarea id="noticia-cuerpo" name="cuerpo" required maxLength={10000} className="min-h-36" />
               </Campo>
+              <div>
+                <p className="mb-1.5 text-sm font-medium">Fotos (opcional)</p>
+                <SelectorDeFotos nombre="fotos" maximo={MAXIMO_DE_FOTOS} etiqueta="Añadir fotos" />
+              </div>
               <fieldset>
                 <legend className="mb-1.5 text-sm font-medium">¿Quién la ve?</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -105,8 +127,43 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                   </label>
                 </div>
               </fieldset>
+              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+                <input type="checkbox" name="fijada" className="mt-1 size-4 accent-(--primary)" />
+                <span>
+                  <span className="block font-semibold">Fijarla arriba</span>
+                  <span className="text-sm text-muted-foreground">Sale la primera aunque haya noticias más nuevas.</span>
+                </span>
+              </label>
             </Formulario>
           </Card>
+        </section>
+      ) : null}
+
+      {puede("noticias.publicar") ? (
+        <section>
+          <TituloSeccion id="noticias">Noticias publicadas ({publicadas.length})</TituloSeccion>
+          {publicadas.length ? (
+            <ul className="divide-y rounded-xl border bg-card">
+              {publicadas.map((n) => (
+                <li key={n.id}>
+                  <Link href={`/c/${slug}/junta/noticia/${n.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{n.titulo}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {fechaCorta(n.publicada_en)} · {n.visibilidad === "publica" ? "Pública" : "Solo socios"}
+                        {n.fotos.length ? ` · ${n.fotos.length} ${n.fotos.length === 1 ? "foto" : "fotos"}` : ""}
+                        {n.fijada ? " · fijada" : ""}
+                      </p>
+                    </div>
+                    <Pencil className="size-4 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Vacio>Todavía no hay noticias.</Vacio>
+          )}
+          <p className="mt-2 text-sm text-muted-foreground">Toca una noticia para corregirla, cambiarle las fotos o borrarla.</p>
         </section>
       ) : null}
 

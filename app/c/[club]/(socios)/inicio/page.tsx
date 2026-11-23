@@ -17,12 +17,17 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const [{ data: proximas }, { data: noticias }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(1),
-    supabase.from("noticias").select("*").eq("club_id", club.id).order("publicada_en", { ascending: false }).limit(5),
+    supabase.from("noticias").select("*").eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
   ]);
   const proxima = (proximas?.[0] as Salida | undefined) ?? null;
   const { data: mia } = proxima
     ? await supabase.from("asistencias").select("salida_id").eq("salida_id", proxima.id).eq("usuario_id", usuario.id).maybeSingle()
     : { data: null };
+  // Cuáles de esas noticias he marcado ya como leídas, para señalar las que no.
+  const { data: marcas } = noticias?.length
+    ? await supabase.from("noticias_leidas").select("noticia_id").eq("usuario_id", usuario.id).in("noticia_id", noticias.map((n) => n.id as string))
+    : { data: null };
+  const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
 
   return (
     <>
@@ -46,7 +51,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         <TituloSeccion>Últimas noticias</TituloSeccion>
         <div className="flex flex-col gap-3">
           {noticias?.length ? (
-            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} conAmbito />)
+            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={slug} conAmbito sinLeer={!leidas.has(noticia.id)} />)
           ) : (
             <Vacio>Todavía no hay noticias.</Vacio>
           )}

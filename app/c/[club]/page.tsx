@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin } from "lucide-react";
+import { Camera, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react";
+import { Texto } from "@/components/texto";
+import { urlDeFoto } from "@/lib/fotos";
 import { Formulario } from "@/components/formulario";
 import { Simbolo } from "@/components/marca";
 import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -31,16 +33,37 @@ export default async function WebDelClub({ params }: Props) {
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
     supabase.from("noticias").select("*").eq("club_id", club.id).eq("visibilidad", "publica")
-      .order("publicada_en", { ascending: false }).limit(6),
+      .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(6),
     misClubes(),
   ]);
   const soySocio = mios.some((c) => c.club_id === club.id);
   const lugar = [club.localidad, club.provincia].filter(Boolean).join(", ");
+  const portada = urlDeFoto(club.portada_ruta);
+  const logo = urlDeFoto(club.logo_ruta);
+  const contactos = [
+    club.enlace_instagram && { href: club.enlace_instagram, texto: "Instagram", Icono: Camera },
+    club.enlace_facebook && { href: club.enlace_facebook, texto: "Facebook", Icono: ThumbsUp },
+    club.enlace_web && { href: club.enlace_web, texto: "Web", Icono: Globe },
+    club.email_contacto && { href: `mailto:${club.email_contacto}`, texto: club.email_contacto, Icono: Mail },
+    club.telefono_contacto && { href: `tel:${club.telefono_contacto.replace(/\s/g, "")}`, texto: club.telefono_contacto, Icono: Phone },
+  ].filter(Boolean) as { href: string; texto: string; Icono: typeof Mail }[];
 
   return (
     <div style={{ "--primary": club.color } as React.CSSProperties}>
-      <header className="border-b bg-gradient-to-b from-primary/20 to-transparent">
-        <div className="mx-auto max-w-2xl px-5 pt-8 pb-10">
+      <header className="relative isolate overflow-hidden border-b bg-gradient-to-b from-primary/20 to-transparent">
+        {portada ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={portada} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+            {/* Velo oscuro para que el nombre se lea sobre cualquier foto. */}
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/75 to-background/30" />
+          </>
+        ) : null}
+        <div className={portada ? "mx-auto max-w-2xl px-5 pt-36 pb-10 sm:pt-52" : "mx-auto max-w-2xl px-5 pt-8 pb-10"}>
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logo} alt={`Logo de ${club.nombre}`} className="mb-4 size-24 rounded-2xl border bg-background/80 object-contain p-1.5 shadow-lg" />
+          ) : null}
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-muted-foreground">
             {lugar ? <span className="inline-flex items-center gap-1"><MapPin className="size-4" />{lugar}</span> : null}
             {club.fundado_en ? <span>Desde {club.fundado_en}</span> : null}
@@ -77,7 +100,7 @@ export default async function WebDelClub({ params }: Props) {
           <TituloSeccion>Noticias</TituloSeccion>
           <div className="flex flex-col gap-3">
             {noticias?.length ? (
-              (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} />)
+              (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={club.slug} />)
             ) : (
               <Vacio>Todavía no hay noticias publicadas.</Vacio>
             )}
@@ -87,7 +110,28 @@ export default async function WebDelClub({ params }: Props) {
         {club.descripcion ? (
           <section>
             <TituloSeccion>Quiénes somos</TituloSeccion>
-            <p className="text-lg leading-relaxed text-foreground/90">{club.descripcion}</p>
+            <Texto className="text-lg">{club.descripcion}</Texto>
+          </section>
+        ) : null}
+
+        {contactos.length ? (
+          <section>
+            <TituloSeccion>Contacto</TituloSeccion>
+            <ul className="flex flex-wrap gap-2">
+              {contactos.map(({ href, texto, Icono }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target={href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    className="inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold hover:bg-muted"
+                  >
+                    <Icono className="size-5 text-primary" />
+                    {texto}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
 

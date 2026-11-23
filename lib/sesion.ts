@@ -3,7 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
-import type { Club, MiClub, Permiso } from "@/lib/tipos";
+import { COLUMNAS_CLUB, type Club, type MiClub, type Permiso } from "@/lib/tipos";
 
 export const usuarioActual = cache(async () => {
   const supabase = await crearCliente();
@@ -23,7 +23,7 @@ export const clubPorSlug = cache(async (slug: string): Promise<Club | null> => {
   const supabase = await crearCliente();
   const { data } = await supabase
     .from("clubes")
-    .select("id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color")
+    .select(COLUMNAS_CLUB)
     .eq("slug", slug)
     .maybeSingle();
   return data as Club | null;

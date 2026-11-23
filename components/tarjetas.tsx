@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ChevronRight, Clock, Globe, Lock, MapPin, Navigation, Route, Users } from "lucide-react";
+import { ChevronRight, Clock, Globe, Images, Lock, MapPin, Navigation, Pin, Route, Users } from "lucide-react";
+import { resumen } from "@/components/texto";
+import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar } from "@/lib/gpx";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -85,22 +87,39 @@ export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
   );
 }
 
-export function TarjetaNoticia({ noticia, conAmbito }: { noticia: Noticia; conAmbito?: boolean }) {
+/** Tarjeta de noticia: foto (si tiene), título y el principio del texto. Toda ella lleva a la noticia completa. */
+export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer }: { noticia: Noticia; slug: string; conAmbito?: boolean; sinLeer?: boolean }) {
+  const portada = urlDeFoto(noticia.fotos[0]);
   return (
-    <Card>
-      <div className="mb-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <time dateTime={noticia.publicada_en}>{fechaCorta(noticia.publicada_en)}</time>
-        {conAmbito ? (
-          noticia.visibilidad === "publica" ? (
-            <Badge variant="neutro"><Globe className="size-3" />Pública</Badge>
-          ) : (
-            <Badge variant="neutro"><Lock className="size-3" />Solo socios</Badge>
-          )
+    <Link href={`/c/${slug}/noticias/${noticia.id}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Card className="overflow-hidden p-0 transition-colors hover:border-primary/60 active:bg-muted">
+        {portada ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={portada} alt="" loading="lazy" className="aspect-video w-full object-cover" />
         ) : null}
-      </div>
-      <CardTitle>{noticia.titulo}</CardTitle>
-      <p className="mt-2 leading-relaxed whitespace-pre-line text-foreground/85">{noticia.cuerpo}</p>
-    </Card>
+        <div className="p-4">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <time dateTime={noticia.publicada_en}>{fechaCorta(noticia.publicada_en)}</time>
+            {sinLeer ? <Badge>Sin leer</Badge> : null}
+            {noticia.fijada ? <Badge><Pin className="size-3" />Fijada</Badge> : null}
+            {conAmbito ? (
+              noticia.visibilidad === "publica" ? (
+                <Badge variant="neutro"><Globe className="size-3" />Pública</Badge>
+              ) : (
+                <Badge variant="neutro"><Lock className="size-3" />Solo socios</Badge>
+              )
+            ) : null}
+            {noticia.fotos.length > 1 ? <Badge variant="neutro"><Images className="size-3" />{noticia.fotos.length} fotos</Badge> : null}
+          </div>
+          <CardTitle>{noticia.titulo}</CardTitle>
+          <p className="mt-2 leading-relaxed text-foreground/85">{resumen(noticia.cuerpo)}</p>
+          <p className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+            Leer la noticia
+            <ChevronRight className="size-4" />
+          </p>
+        </div>
+      </Card>
+    </Link>
   );
 }
 

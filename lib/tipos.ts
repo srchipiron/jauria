@@ -27,7 +27,18 @@ export type Club = {
   provincia: string | null;
   fundado_en: number | null;
   color: string;
+  logo_ruta: string | null;
+  portada_ruta: string | null;
+  enlace_instagram: string | null;
+  enlace_facebook: string | null;
+  enlace_web: string | null;
+  email_contacto: string | null;
+  telefono_contacto: string | null;
 };
+
+/** Columnas de un club que hacen falta para pintar su web y sus pantallas. */
+export const COLUMNAS_CLUB =
+  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto";
 
 /** Fila de la función `mis_clubes()`: un club del usuario, con su rol y lo que puede hacer en él. */
 export type MiClub = {
@@ -47,6 +58,9 @@ export type Noticia = {
   cuerpo: string;
   visibilidad: "publica" | "socios";
   publicada_en: string;
+  /** Rutas de sus fotos en el almacén; la primera hace de portada. */
+  fotos: string[];
+  fijada: boolean;
 };
 
 export type Salida = {

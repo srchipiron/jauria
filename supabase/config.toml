@@ -50,12 +50,14 @@ minimum_password_length = 8
 enable_signup = true
 enable_confirmations = false
 
-# Lo que el prototipo todavía no usa se queda apagado para no cargar el equipo:
-# chat en directo (realtime), ficheros (storage), funciones y analíticas.
-[realtime]
-enabled = false
-
+# Almacén de imágenes: logo y portada del club y fotos de las noticias (cubo «club», creado en la migración 6).
 [storage]
+enabled = true
+file_size_limit = "5MiB"
+
+# Lo que todavía no se usa se queda apagado para no cargar el equipo:
+# chat en directo (realtime), funciones y analíticas.
+[realtime]
 enabled = false
 
 [edge_runtime]
