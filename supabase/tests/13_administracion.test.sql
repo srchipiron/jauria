@@ -16,8 +16,12 @@ $$;
 
 -- Cada función de administración actúa como sistema hasta el final de la transacción (en la app, cada llamada
 -- es una transacción); en esta prueba, que es una sola, hay que volver a ponerse como administración antes de cada una.
-create function tests.admin() returns void language sql as $$
-  select tests.como('10000000-0000-4000-8000-000000000099')
+create function tests.admin() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', '10000000-0000-4000-8000-000000000099', 'role', 'authenticated', 'aal', 'aal2')::text, true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('role', 'authenticated', true);
+end
 $$;
 
 create function tests.error_de(p_sql text) returns text language plpgsql as $$

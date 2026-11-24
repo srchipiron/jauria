@@ -9,6 +9,7 @@ import { cuantoFalta, fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
+import { COLUMNAS_NOTICIA } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Inicio" };
 
@@ -21,7 +22,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const [{ data: proximas }, { data: noticias }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
       .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(1),
-    supabase.from("noticias").select("*").eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
+    supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
   ]);
   const proxima = (proximas?.[0] as Salida | undefined) ?? null;
   const { data: mia } = proxima

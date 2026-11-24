@@ -16,10 +16,10 @@ import { mesYAnio } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, type FichaSocio } from "@/lib/tipos";
+import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Ficha de socio" };
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Para los enlaces de llamar y de WhatsApp: solo cifras, con el 34 delante si es un móvil español sin prefijo. */
 function soloCifras(telefono: string) {

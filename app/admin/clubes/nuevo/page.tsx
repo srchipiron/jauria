@@ -5,19 +5,11 @@ import { Formulario } from "@/components/formulario";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { crearClubAdmin } from "@/lib/acciones-admin";
+import { COLORES_DE_CLUB } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Nuevo club" };
 
-const COLORES = [
-  { valor: "#f97316", nombre: "Naranja" },
-  { valor: "#ef4444", nombre: "Rojo" },
-  { valor: "#eab308", nombre: "Amarillo" },
-  { valor: "#22c55e", nombre: "Verde" },
-  { valor: "#14b8a6", nombre: "Turquesa" },
-  { valor: "#38bdf8", nombre: "Azul" },
-  { valor: "#a78bfa", nombre: "Morado" },
-  { valor: "#f472b6", nombre: "Rosa" },
-];
+const COLORES = COLORES_DE_CLUB;
 
 // Crear un club. Sale con la invitación de su presidente, que es quien luego lo pone a su gusto.
 export default function NuevoClub() {

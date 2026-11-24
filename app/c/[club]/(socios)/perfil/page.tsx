@@ -10,7 +10,7 @@ import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { cambiarContrasena, guardarMiPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { exigirSocio, misClubes, soyAdmin } from "@/lib/sesion";
+import { estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL, type TipoMoto } from "@/lib/tipos";
 
@@ -23,7 +23,7 @@ type Reservado = { telefono: string | null; telefono_visible: boolean; emergenci
 export default async function MiPerfil({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, miClub, usuario } = await exigirSocio(slug);
-  const admin = await soyAdmin();
+  const admin = (await estadoAdmin()) !== null;
   // Quien está en más de un club pasa de uno a otro desde aquí.
   const otrosClubes = (await misClubes()).filter((c) => c.club_id !== club.id);
 

@@ -1,4 +1,5 @@
 import { crearCliente } from "@/lib/supabase/server";
+import { ES_UUID } from "@/lib/tipos";
 
 // De aquí pide la pantalla del chat los mensajes (los últimos, o los nuevos desde una fecha).
 // Qué canales puede leer cada uno lo decide la base de datos: sin permiso, la lista llega vacía.
@@ -8,7 +9,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   const pedido = url.searchParams.get("canal");
   const canal = pedido === "junta" || pedido === "salida" ? pedido : "general";
   const salida = url.searchParams.get("salida") ?? "";
-  if (canal === "salida" && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(salida)) return Response.json([]);
+  if (canal === "salida" && !ES_UUID.test(salida)) return Response.json([]);
   const desde = url.searchParams.get("desde");
 
   const supabase = await crearCliente();

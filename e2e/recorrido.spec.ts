@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 // Usuarios y datos de supabase/seed.sql. `socio4` (Toni Herrera) no está apuntado a nada en los datos de ejemplo.
@@ -29,6 +30,39 @@ test.afterAll(async () => {
   await servicio.from("incidencias").delete().like("texto", `${TITULO_DE_PRUEBA} %`);
   await servicio.from("clubes").delete().eq("slug", "club-recorrido");
 });
+
+// Código de 6 cifras de una app de códigos (TOTP, RFC 6238) a partir de la clave que enseña la pantalla.
+function codigoDelMovil(clave: string) {
+  const alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const letra of clave.replace(/=+$/, "").toUpperCase()) bits += alfabeto.indexOf(letra).toString(2).padStart(5, "0");
+  const secreto = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+  const contador = Buffer.alloc(8);
+  contador.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hmac = createHmac("sha1", secreto).update(contador).digest();
+  const desde = hmac[hmac.length - 1]! & 0xf;
+  return String((hmac.readUInt32BE(desde) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+// La administración de ejemplo, con el segundo paso: se le quita el que tuviera y se da de alta otra vez.
+async function entrarComoAdmin(pagina: Page) {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const ADMIN = "10000000-0000-4000-8000-000000000099";
+  const { data } = await servicio.auth.admin.mfa.listFactors({ userId: ADMIN });
+  for (const f of data?.factors ?? []) await servicio.auth.admin.mfa.deleteFactor({ id: f.id, userId: ADMIN });
+
+  await pagina.goto("/entrar");
+  await pagina.getByLabel("Email").fill("admin@jauria.test");
+  await pagina.getByLabel("Contraseña").fill(CONTRASENA);
+  await pagina.getByRole("button", { name: "Entrar" }).click();
+  await expect(pagina).toHaveURL(/\/admin$/);
+  const clave = (await pagina.getByTestId("clave-dos-pasos").textContent())!.trim();
+  await pagina.getByLabel("Código de 6 cifras").fill(codigoDelMovil(clave));
+  await pagina.getByRole("button", { name: "Activar y entrar" }).click();
+  await expect(pagina.getByRole("link", { name: "Nuevo club" })).toBeVisible();
+}
 
 async function entrar(pagina: Page, email: string) {
   await pagina.goto("/entrar?club=demo");
@@ -557,11 +591,7 @@ test("un socio cambia su contraseña desde el perfil y la vuelve a dejar como es
 
 test("la administración crea un club, le saca la invitación de presidente y lo borra", async ({ page }) => {
   const direccion = "club-recorrido";
-  await page.goto("/entrar");
-  await page.getByLabel("Email").fill("admin@jauria.test");
-  await page.getByLabel("Contraseña").fill(CONTRASENA);
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  await entrarComoAdmin(page);
   await expect(page.getByRole("heading", { level: 1, name: "Administración de Jauría" })).toBeVisible();
 
   await page.getByRole("link", { name: "Nuevo club" }).click();
@@ -603,11 +633,7 @@ test("la salida dice quién la organiza y tiene su chat de dudas", async ({ page
 });
 
 test("la administración entra en un club que no es el suyo y puede editar sus salidas", async ({ page }) => {
-  await page.goto("/entrar");
-  await page.getByLabel("Email").fill("admin@jauria.test");
-  await page.getByLabel("Contraseña").fill(CONTRASENA);
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  await entrarComoAdmin(page);
   await page.getByRole("link", { name: /Moto Club Cabo Mayor/ }).click();
   await page.getByRole("link", { name: "Entrar en el club para arreglar" }).click();
   await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);

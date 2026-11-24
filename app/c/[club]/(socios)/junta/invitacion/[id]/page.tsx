@@ -14,12 +14,12 @@ import { fechaLarga } from "@/lib/formato";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Invitación" };
 
 type Invitacion = { id: string; token: string; nombre: string; email: string | null; rol: Rol; estado: "pendiente" | "aceptada" | "anulada"; caduca_en: string };
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // La invitación lista para pasarla: enlace, botones para compartir y QR para enseñarlo en persona.
 export default async function PantallaDeInvitacion({ params }: { params: Promise<{ club: string; id: string }> }) {

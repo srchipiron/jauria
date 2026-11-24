@@ -20,12 +20,12 @@ import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, type Salida, type TipoMoto } from "@/lib/tipos";
+import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Salida" };
 
 type Asistente = { usuario_id: string; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null; moto_foto_ruta: string | null } | null };
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** «calimoto.com», para decir a dónde lleva el enlace de la ruta. */
 function sitioDe(enlace: string) {
@@ -36,8 +36,15 @@ function sitioDe(enlace: string) {
   }
 }
 
-export default async function DetalleDeSalida({ params }: { params: Promise<{ club: string; id: string }> }) {
+export default async function DetalleDeSalida({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ club: string; id: string }>;
+  searchParams: Promise<{ aviso?: string }>;
+}) {
   const { club: slug, id } = await params;
+  const aviso = ((await searchParams).aviso ?? "").slice(0, 300);
   const { club, usuario, puede, tipoDeMoto } = await exigirSocio(slug);
   if (!ES_UUID.test(id)) notFound();
 
@@ -113,6 +120,12 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
         <ArrowLeft className="size-4" />
         Todas las salidas
       </Link>
+
+      {aviso ? (
+        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          {aviso}
+        </p>
+      ) : null}
 
       {cartel ? (
         <a href={cartel} target="_blank" rel="noreferrer" className="aparece brillo block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
@@ -426,7 +439,7 @@ export default async function DetalleDeSalida({ params }: { params: Promise<{ cl
                     <img src={urlDeFoto(foto.ruta)!} alt="Foto de la salida" loading="lazy" className="size-full object-cover" />
                   </a>
                   {foto.autor_id === usuario.id || puede("salidas.organizar") ? (
-                    <form action={borrarFotoDeSalida.bind(null, slug, foto.id)} className="absolute top-1 right-1">
+                    <form action={borrarFotoDeSalida.bind(null, slug, salida.id, foto.id)} className="absolute top-1 right-1">
                       <button type="submit" aria-label="Borrar foto" className="flex size-8 items-center justify-center rounded-full bg-background/85 text-foreground">
                         <Trash2 className="size-4" />
                       </button>

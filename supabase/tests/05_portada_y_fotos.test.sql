@@ -145,9 +145,9 @@ select set_config('request.jwt.claims', '', true);
 update public.clubes set limite_imagenes = 300 where slug = 'demo';
 
 select tests.como('10000000-0000-4000-8000-000000000004');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/cartel-prueba.webp')$$),
+select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/cartel.prueba.webp')$$),
           null, 'quien organiza salidas sube el cartel a la carpeta del club');
-select is(tests.error_de($$update public.salidas set cartel_ruta = 'c0000000-0000-4000-8000-000000000001/cartel-prueba.webp'
+select is(tests.error_de($$update public.salidas set cartel_ruta = 'c0000000-0000-4000-8000-000000000001/cartel.prueba.webp'
                            where id = '30000000-0000-4000-8000-000000000003'$$),
           null, 'y se lo pone a la salida');
 select is(tests.error_de($$update public.salidas set cartel_ruta = 'c0000000-0000-4000-8000-000000000002/ajeno.webp'

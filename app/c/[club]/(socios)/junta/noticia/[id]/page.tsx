@@ -12,10 +12,10 @@ import { MAXIMO_DE_FOTOS, urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import type { Noticia } from "@/lib/tipos";
+import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Editar noticia" };
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Corregir, cambiar las fotos o retirar una noticia ya publicada. Solo quien publica noticias en el club.
 export default async function EditarNoticia({ params }: { params: Promise<{ club: string; id: string }> }) {

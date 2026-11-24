@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { urlDeFoto } from "@/lib/fotos";
+import { fechaCorta, hora } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
 
 export type ClubAdmin = {
@@ -28,7 +29,12 @@ export type ClubAdmin = {
 // Portada de la administración: cuántos clubes y socios hay, avisos sin contestar y la lista de clubes.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data }, { data: avisos }] = await Promise.all([supabase.rpc("admin_clubes"), supabase.rpc("admin_incidencias")]);
+  const [{ data }, { data: avisos }, { data: anotado }] = await Promise.all([
+    supabase.rpc("admin_clubes"),
+    supabase.rpc("admin_incidencias"),
+    supabase.rpc("admin_registro"),
+  ]);
+  const registro = (anotado ?? []) as { creado_en: string; quien: string; accion: string; detalle: Record<string, unknown> }[];
   const clubes = (data ?? []) as ClubAdmin[];
   const abiertos = ((avisos ?? []) as { estado: string }[]).filter((a) => a.estado === "abierta").length;
   const socios = clubes.reduce((suma, c) => suma + c.socios, 0);
@@ -108,6 +114,28 @@ export default async function Administracion({ searchParams }: { searchParams: P
           </ul>
         ) : (
           <Vacio>Todavía no hay clubes.</Vacio>
+        )}
+      </section>
+
+      <section>
+        <TituloSeccion>Registro de la administración</TituloSeccion>
+        <p className="mb-3 text-sm text-muted-foreground">Lo último que se ha hecho desde aquí. Si ves algo que no has hecho tú, cambia tu contraseña y avisa.</p>
+        {registro.length ? (
+          <ul className="divide-y rounded-xl border bg-card text-sm">
+            {registro.map((r, i) => (
+              <li key={i} className="px-4 py-3">
+                <p className="font-semibold">{r.accion}</p>
+                <p className="text-muted-foreground">
+                  {fechaCorta(r.creado_en)}, {hora(r.creado_en)} h · {r.quien}
+                  {Object.values(r.detalle).filter((v) => typeof v === "string").length
+                    ? ` · ${Object.values(r.detalle).filter((v) => typeof v === "string").join(" · ")}`
+                    : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Vacio>Todavía no hay nada anotado.</Vacio>
         )}
       </section>
     </>

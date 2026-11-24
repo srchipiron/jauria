@@ -15,6 +15,7 @@ import { pedirUnirse } from "@/lib/acciones";
 import { clubPorSlug, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
+import { COLUMNAS_NOTICIA } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string }> };
 
@@ -34,7 +35,7 @@ export default async function WebDelClub({ params }: Props) {
   const [{ data: salidas }, { data: noticias }, mios] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
-    supabase.from("noticias").select("*").eq("club_id", club.id).eq("visibilidad", "publica")
+    supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).eq("visibilidad", "publica")
       .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(6),
     misClubes(),
   ]);

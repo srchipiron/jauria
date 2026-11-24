@@ -124,7 +124,7 @@ export async function borrarClubAdmin(id: string, _previo: EstadoAccion, datos: 
  */
 export async function contrasenaTemporalAdmin(usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar." };
-  const { ok } = await soyAdmin();
+  const { supabase, ok } = await soyAdmin();
   if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
   const servicio = crearClienteDeServicio();
   if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
@@ -134,6 +134,7 @@ export async function contrasenaTemporalAdmin(usuarioId: string, _previo: Estado
   const contrasena = Array.from(randomBytes(12), (b) => letras[b % letras.length]).join("");
   const { error } = await servicio.auth.admin.updateUserById(usuarioId, { password: contrasena });
   if (error) return { error: "No se ha podido cambiar la contraseña." };
+  await supabase.rpc("admin_anotar", { p_accion: "Contraseña temporal", p_detalle: { usuario: usuarioId } });
   return { ok: `Contraseña temporal: ${contrasena} — pásasela y que la cambie en «Perfil». No se vuelve a enseñar.` };
 }
 

@@ -86,6 +86,24 @@ export type Noticia = {
   fijada: boolean;
 };
 
+/** Columnas de una noticia que se enseñan: sin quién la escribió (eso va por `noticia_firmas`). */
+export const COLUMNAS_NOTICIA = "id, club_id, titulo, cuerpo, visibilidad, publicada_en, fotos, fijada";
+
+/** Un identificador de la base de datos (uuid). Para no consultar nada con lo que no lo es. */
+export const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Colores que se proponen para un club. */
+export const COLORES_DE_CLUB = [
+  { valor: "#f97316", nombre: "Naranja" },
+  { valor: "#ef4444", nombre: "Rojo" },
+  { valor: "#eab308", nombre: "Amarillo" },
+  { valor: "#22c55e", nombre: "Verde" },
+  { valor: "#14b8a6", nombre: "Turquesa" },
+  { valor: "#38bdf8", nombre: "Azul" },
+  { valor: "#a78bfa", nombre: "Morado" },
+  { valor: "#f472b6", nombre: "Rosa" },
+];
+
 export type Salida = {
   id: string;
   club_id: string;

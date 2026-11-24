@@ -1,7 +1,7 @@
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible } from "@/lib/tipos";
+import { ES_UUID } from "@/lib/tipos";
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // De aquí pide la pantalla de la salida por dónde va cada uno. Quién puede verlo lo decide la base de datos
 // (los apuntados a la salida y quien la organiza): sin permiso, la lista llega vacía.

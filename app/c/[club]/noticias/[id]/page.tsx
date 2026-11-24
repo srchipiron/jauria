@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CircleCheck, Globe, Lock, Pencil, Pin } from "lucide-react";
+import { BarraInferior } from "@/components/barra-inferior";
 import { Formulario } from "@/components/formulario";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -11,22 +12,23 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, fechaLarga } from "@/lib/formato";
-import { clubPorSlug, misClubes, usuarioActual } from "@/lib/sesion";
+import { clubPorSlug, entraEnElPanel, misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, type Noticia } from "@/lib/tipos";
+import { COLUMNAS_NOTICIA } from "@/lib/tipos";
+import { ES_UUID } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string; id: string }> };
 type Lectura = { usuario_id: string; leida_en: string; perfiles: { nombre: string; mote: string | null } | null };
 type Firmas = { autor: string | null; editor: string | null; editada_en: string | null };
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function cargar(slug: string, id: string) {
   if (!ES_UUID.test(id)) return null;
   const club = await clubPorSlug(slug);
   if (!club) return null;
   const supabase = await crearCliente();
-  const { data } = await supabase.from("noticias").select("*").eq("id", id).eq("club_id", club.id).maybeSingle();
+  const { data } = await supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("id", id).eq("club_id", club.id).maybeSingle();
   return data ? { club, noticia: data as Noticia } : null;
 }
 
@@ -85,7 +87,7 @@ export default async function NoticiaCompleta({ params }: Props) {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6">
+      <main className={`mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6 ${miClub ? "pb-28" : ""}`}>
         <div>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <time dateTime={noticia.publicada_en}>{fechaLarga(noticia.publicada_en)}</time>
@@ -179,8 +181,9 @@ export default async function NoticiaCompleta({ params }: Props) {
           <Simbolo className="size-5" />
           Hecho con Jauría · la app de tu motoclub
         </Link>
-        <Pie className="pb-6" />
+        <Pie className={miClub ? "pb-28" : "pb-6"} />
       </footer>
+      {miClub ? <BarraInferior slug={slug} conPanel={entraEnElPanel(miClub)} /> : null}
     </div>
   );
 }

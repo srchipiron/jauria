@@ -50,6 +50,15 @@ minimum_password_length = 8
 enable_signup = true
 enable_confirmations = false
 
+# Verificación en dos pasos con una app de códigos (Google Authenticator y similares).
+# La exige la administración de Jauría (migración 21); el resto de usuarios no la necesita.
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
 # Almacén de imágenes: logo y portada del club y fotos de las noticias (cubo «club», creado en la migración 6).
 [storage]
 enabled = true

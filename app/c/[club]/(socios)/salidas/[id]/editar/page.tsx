@@ -16,10 +16,10 @@ import { isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { DIFICULTADES, type Salida } from "@/lib/tipos";
+import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Editar salida" };
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Editar o cancelar una salida ya creada. Solo quien organiza salidas en el club.
 export default async function EditarSalida({

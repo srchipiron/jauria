@@ -6,14 +6,17 @@ import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Button } from "@/components/ui/button";
 import { salir } from "@/lib/acciones";
-import { misClubes, soyAdmin, usuarioActual } from "@/lib/sesion";
+import { VerificacionEnDosPasos } from "@/components/verificacion-en-dos-pasos";
+import { estadoAdmin, misClubes, usuarioActual } from "@/lib/sesion";
 
 export const metadata: Metadata = { title: { default: "Administración", template: "%s · Administración · Jauría" } };
 
 // Marco de la administración de Jauría. Solo para quien la administra; a cualquier otro le parece que no existe.
 export default async function MarcoDeAdministracion({ children }: { children: React.ReactNode }) {
   if (!(await usuarioActual())) redirect("/entrar");
-  if (!(await soyAdmin())) notFound();
+  const estado = await estadoAdmin();
+  if (!estado) notFound();
+  const verificado = estado === "ok";
   const [primero] = await misClubes();
 
   const secciones = [
@@ -42,6 +45,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
             </Button>
           </form>
         </div>
+        {verificado ? (
         <nav aria-label="Secciones de la administración" className="mx-auto grid max-w-3xl grid-cols-3 gap-2 px-5 pb-3">
           {secciones.map(({ href, texto, Icono }) => (
             <Button key={href} asChild variant="outline" size="sm" className="h-11">
@@ -52,10 +56,18 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
             </Button>
           ))}
         </nav>
+        ) : null}
       </header>
 
       <main className="mx-auto flex max-w-3xl flex-col gap-8 px-5 pt-6 pb-16">
-        {children}
+        {verificado ? (
+          children
+        ) : (
+          <>
+            <h1 className="titular text-3xl">Administración de Jauría</h1>
+            <VerificacionEnDosPasos />
+          </>
+        )}
         <Pie className="pt-4" />
       </main>
     </div>

@@ -119,13 +119,20 @@ Paso 3 (a medias, 23/11/2026):
   - Quien está en varios clubes cambia de uno a otro desde «Perfil».
   - «Entrar» explica qué hacer si se olvida la contraseña.
   - `NEXT_PUBLIC_SITE_URL` (opcional): si está puesta, los enlaces de invitación la usan en vez de las cabeceras de la petición; conviene ponerla en el sitio real.
-  **Pendiente de la revisión:**
-  - Exigir verificación en dos pasos a la cuenta de administración y un registro de lo que hace.
-  - Leer sin sesión solo las columnas públicas.
-  - Que un jefe de ruta no pueda borrar imágenes ajenas del club.
-  - Errores mudos al votar la moto del día o borrar una foto de la galería.
-  - La noticia completa sin el menú de abajo.
-  - Unificar código repetido (`ES_UUID`, colores, roles).
+- **Lo pendiente de la revisión, hecho (v0.14.0, 24/11/2026).** Migración 21:
+  - **La administración exige verificación en dos pasos.** La sesión tiene que ser `aal2` (código de una app tipo Google Authenticator); `private.es_admin()` lo comprueba.
+    - `public.estado_admin()` dice si administra y si le falta el código: el marco de `/admin` enseña entonces `components/verificacion-en-dos-pasos.tsx`, que da de alta la app con un QR la primera vez y luego pide el código.
+    - Con solo la contraseña, la cuenta de administración es una cuenta normal.
+    - En local está encendido en `config.toml` (`[auth.mfa.totp]`); en la nube viene encendido.
+    - Si el dueño pierde el móvil: se borra su factor en Supabase > Authentication > Users y vuelve a darse de alta.
+  - **Registro** (`private.registro_admin`): cada función `admin_*` que cambia algo deja su anotación, también la contraseña temporal. Se ve en la portada de `/admin`. Lo que la administración cambia dentro de un club con las pantallas normales no queda anotado.
+  - Sin sesión solo se leen las columnas públicas de clubes, noticias y salidas (`COLUMNAS_NOTICIA`; sin quién escribió o creó). **Ojo: una columna nueva en esas tablas no la ve quien no ha entrado hasta que se le dé `grant select (columna) … to anon`.**
+  - Quien organiza salidas solo sube y borra carteles (ficheros `cartel.…`) y retira fotos de galería.
+  - Votar la moto del día y borrar fotos avisan si fallan (`?aviso=` en la salida).
+  - La noticia completa lleva el menú de abajo para los socios.
+  - `ES_UUID` y `COLORES_DE_CLUB` viven en `lib/tipos.ts`.
+  - La prueba de recorrido da de alta el segundo paso calculando el código (`codigoDelMovil` en `e2e/recorrido.spec.ts`).
+  **Queda:** registrar también lo que la administración cambia dentro de los clubes y los listados de roles repetidos.
 - **Cambiar la contraseña (v0.11.0), hecho en local.** En «Perfil»: pide la actual y la nueva (8 caracteres como mínimo) y cierra la sesión en los demás dispositivos. Recuperar una contraseña olvidada sigue pendiente del servicio de correo.
 - **Sitio de pruebas al día (23/11/2026, noche).** Su base de datos tiene las migraciones 1 a 16. Los datos de ejemplo son los antiguos (sin motes, tipos de moto ni salidas celebradas): no se han recargado.
 - **Las migraciones a pruebas las aplica Claude** con la herramienta de Supabase de este equipo: el dueño dio acceso con `npx supabase login` (alcanza a toda su cuenta de Supabase; usarla solo contra `jauria-pruebas`) y la carpeta está enlazada (`supabase link --project-ref xaqslurfikonzbesmyru`). Orden al publicar: primero `npx supabase db push` y después `git push`. No hace falta contraseña de la base de datos ni pegar SQL. Para SQL suelto (datos, no estructura) sigue valiendo el editor de Supabase.
@@ -163,7 +170,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida y refuerzos): 282 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida, refuerzos y segundo paso): 293 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -191,7 +198,7 @@ Contraseña común, solo local: `Jauria-local-2026`. En local, la pantalla «Ent
 | `aspirante@demo.test`, `aspirante2@demo.test` | Carla Rivas, Dani Luque | Aspirante |
 | `simpatizante@demo.test` | Pepe Navarro | Simpatizante |
 | `presidente@norte.test`, `socio@norte.test`, `socio2@norte.test` | Olga Sainz, Iván Cobo, Sara Lastra | Segundo club |
-| `admin@jauria.test` | Administración de Jauría | Administra Jauría; no es de ningún club |
+| `admin@jauria.test` | Administración de Jauría | Administra Jauría; no es de ningún club. Pide el código del móvil: la primera vez enseña un QR y la clave para darlo de alta |
 
 Clubes: **Motoclub Viento Sur** (`/c/demo`: 12 socios, 4 noticias, 3 salidas) y **Moto Club Cabo Mayor** (`/c/ejemplo-norte`), que existe para comprobar que los clubes no se mezclan. `socio4@demo.test` lo usa la prueba de recorrido: no apuntarlo a nada en el seed. Las pruebas de base de datos cuentan filas del seed: si se cambia, revisarlas.
 
@@ -235,7 +242,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad · 21: segundo paso y registro de la administración, lectura pública justa, carteles · 21: segundo paso y registro de la administración, lectura pública justa, carteles
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)

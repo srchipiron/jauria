@@ -12,19 +12,11 @@ import { guardarWebDelClub } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { COLORES_DE_CLUB } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Web del club" };
 
-const COLORES = [
-  { valor: "#f97316", nombre: "Naranja" },
-  { valor: "#ef4444", nombre: "Rojo" },
-  { valor: "#eab308", nombre: "Amarillo" },
-  { valor: "#22c55e", nombre: "Verde" },
-  { valor: "#14b8a6", nombre: "Turquesa" },
-  { valor: "#38bdf8", nombre: "Azul" },
-  { valor: "#a78bfa", nombre: "Morado" },
-  { valor: "#f472b6", nombre: "Rosa" },
-];
+const COLORES = COLORES_DE_CLUB;
 
 // «Web del club»: quien administra el club pone su nombre, sus textos, su color, su logo, su foto y su contacto.
 export default async function WebDelClub({ params }: { params: Promise<{ club: string }> }) {

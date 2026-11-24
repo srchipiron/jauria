@@ -90,3 +90,14 @@ export const soyAdmin = cache(async () => {
   const { data } = await supabase.rpc("soy_admin");
   return data === true;
 });
+
+/**
+ * Si administra Jauría: null si no; «falta_verificar» si le falta el código del móvil; «ok» si puede.
+ * Sirve para enseñarle el camino a la administración aunque todavía no haya hecho el segundo paso.
+ */
+export const estadoAdmin = cache(async (): Promise<"ok" | "falta_verificar" | null> => {
+  if (!(await usuarioActual())) return null;
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("estado_admin");
+  return data === "ok" || data === "falta_verificar" ? data : null;
+});

@@ -1,7 +1,7 @@
 import { aGpx, leerRuta } from "@/lib/gpx";
 import { crearCliente } from "@/lib/supabase/server";
+import { ES_UUID } from "@/lib/tipos";
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Descarga de la ruta de una salida en GPX, para el GPS o la app de navegación de cada uno.
 // La base de datos decide si quien lo pide puede ver esa salida (socios del club, o cualquiera si es abierta).

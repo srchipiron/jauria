@@ -12,6 +12,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.14.0",
+    fecha: "2026-11-24",
+    titulo: "Administración con doble llave",
+    cambios: [
+      "La administración de Jauría pide, además de la contraseña, un código del móvil, y anota todo lo que se hace desde ella.",
+      "Al leer una noticia completa sigue a mano el menú de abajo.",
+      "Si un voto a la moto del día o borrar una foto no sale bien, la app lo dice.",
+    ],
+  },
+  {
     version: "0.13.0",
     fecha: "2026-11-23",
     titulo: "Repaso general",

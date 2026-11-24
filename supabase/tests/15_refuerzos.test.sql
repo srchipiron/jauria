@@ -36,7 +36,7 @@ select is(tests.error_de($$insert into public.miembros (club_id, usuario_id, rol
 select is((select count(*) from public.invitaciones where rol = 'presidente'), 0::bigint, 'la junta no ve las invitaciones de presidente');
 select is((select count(*) from public.invitaciones where rol <> 'presidente') >= 0, true, 'pero sí las demás');
 
-select tests.como('10000000-0000-4000-8000-000000000099');
+select set_config('request.jwt.claims', json_build_object('sub', '10000000-0000-4000-8000-000000000099', 'role', 'authenticated', 'aal', 'aal2')::text, true);
 select is((select count(*) from public.invitaciones where rol = 'presidente'), 1::bigint, 'la administración sí las ve');
 
 -- «Quiero unirme» con freno, sin sesión.

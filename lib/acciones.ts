@@ -10,6 +10,7 @@ import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { DIFICULTADES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
+import { ES_UUID } from "@/lib/tipos";
 
 // La interfaz solo avisa rápido de lo evidente; quien manda es la base de datos (RLS y disparadores).
 
@@ -37,8 +38,8 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   const destino = clubes.find((c) => c.slug === pedido) ?? clubes[0];
   if (!destino) {
     // Quien administra Jauría puede no ser de ningún club.
-    const { data: admin } = await supabase.rpc("soy_admin");
-    if (admin === true) redirect("/admin");
+    const { data: admin } = await supabase.rpc("estado_admin");
+    if (admin) redirect("/admin");
     await supabase.auth.signOut();
     return { error: "Tu cuenta todavía no pertenece a ningún club. Habla con la junta del tuyo." };
   }
@@ -305,7 +306,7 @@ export async function guardarSalida(slug: string, id: string, _previo: EstadoAcc
   let nuevo: string | null = null;
   const [fichero] = ficherosDe(datos, "cartel");
   if (fichero) {
-    const subida = await subirFotos(supabase, actual.club_id as string, [fichero], "cartel");
+    const subida = await subirFotos(supabase, actual.club_id as string, [fichero], "cartel", "cartel.");
     if ("error" in subida) return { error: subida.error };
     nuevo = subida.rutas[0]!;
     cartel.cartel_ruta = nuevo;
@@ -443,7 +444,6 @@ export async function darDeBaja(slug: string, usuarioId: string, _previo: Estado
 // ---------------------------------------------------------------------------------------------
 
 const ROLES_INVITABLES = ["socio", "aspirante", "simpatizante", "jefe_ruta", "junta"];
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ES_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** La junta crea una invitación y pasa a la pantalla donde está el enlace y el QR. */
@@ -608,23 +608,29 @@ export async function subirFotosDeSalida(slug: string, salidaId: string, _previo
 }
 
 /** Quitar una foto de la galería: la suya cada uno, y cualquiera quien organiza salidas. */
-export async function borrarFotoDeSalida(slug: string, fotoId: string, _datos: FormData): Promise<void> {
+export async function borrarFotoDeSalida(slug: string, salidaId: string, fotoId: string, _datos: FormData): Promise<void> {
   const supabase = await crearCliente();
-  const { data } = await supabase.from("salida_fotos").delete().eq("id", fotoId).select("ruta, salida_id");
+  const { data, error } = await supabase.from("salida_fotos").delete().eq("id", fotoId).select("ruta");
   const borrada = data?.[0];
-  if (!borrada) return;
+  if (error || !borrada) avisoEnLaSalida(slug, salidaId, error ? mensajeDeError(error) : "No se ha podido borrar esa foto.");
   await borrarFotos(supabase, [borrada.ruta as string]);
-  revalidatePath(`/c/${slug}/salidas/${borrada.salida_id as string}`);
+  revalidatePath(`/c/${slug}/salidas/${salidaId}`);
+}
+
+/** Vuelve a la salida con un aviso arriba (para las acciones que son botones sueltos, sin formulario). */
+function avisoEnLaSalida(slug: string, salidaId: string, aviso: string): never {
+  redirect(`/c/${slug}/salidas/${salidaId}?aviso=${encodeURIComponent(aviso)}`);
 }
 
 /** Votar «la moto del día» de una salida. Votar otra vez cambia el voto. */
 export async function votarMotoDelDia(slug: string, salidaId: string, elegidoId: string, _datos: FormData): Promise<void> {
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
-  if (!sesion.user) return;
-  await supabase
+  if (!sesion.user) avisoEnLaSalida(slug, salidaId, "Vuelve a entrar para votar.");
+  const { error } = await supabase
     .from("votos_moto_del_dia")
     .upsert({ salida_id: salidaId, votante_id: sesion.user.id, elegido_id: elegidoId }, { onConflict: "salida_id,votante_id" });
+  if (error) avisoEnLaSalida(slug, salidaId, mensajeDeError(error));
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
 }
 /** Deja (o renueva) mi posición en una salida. La llama la pantalla cada minuto mientras se comparte. */

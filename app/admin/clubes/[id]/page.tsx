@@ -15,12 +15,12 @@ import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
 import type { ClubAdmin } from "../../page";
+import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Club" };
 
 type Miembro = { usuario_id: string; nombre: string; mote: string | null; email: string; rol: Rol; cargo: string | null; activo: boolean; alta_en: string; ultimo_acceso: string | null };
 
-const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ES_TOKEN = /^[0-9a-f]{64}$/;
 const ROLES: Rol[] = ["presidente", "junta", "jefe_ruta", "socio", "aspirante", "simpatizante"];
 
