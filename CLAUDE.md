@@ -183,8 +183,9 @@ Paso 3 (a medias, 23/11/2026):
   - **Vistas previas (Open Graph)** para Facebook y WhatsApp: `opengraph-image.tsx` de la salida pública y de la web del club, con `lib/vista-previa.tsx` (tarjeta de 1200×630 con el color del club; sin fotos, porque el generador no admite WebP). `metadataBase` en `app/layout.tsx` (usa `NEXT_PUBLIC_SITE_URL` o la dirección de Vercel).
   - **Compartir** (`components/compartir.tsx`: Facebook, WhatsApp, Telegram, copiar enlace y el menú del móvil) en la salida (si es abierta, apunta a la pública), la noticia pública y la web del club.
 - **Cambiar la contraseña (v0.11.0), hecho en local.** En «Perfil»: pide la actual y la nueva (8 caracteres como mínimo) y cierra la sesión en los demás dispositivos. Recuperar una contraseña olvidada sigue pendiente del servicio de correo.
-- **Sitio de pruebas al día (24/11/2026, noche): v0.17.0 publicada** (commits `d4dadf3` y `1ee2f9c`).
-  - Base de datos: migraciones 1 a 27 (con pg_cron funcionando).
+- **Sitio de pruebas al día (24/11/2026, noche): v0.18.0 publicada** (commit `38b88a9`; antes, v0.17.0 en `d4dadf3` y `1ee2f9c`).
+  - Base de datos: migraciones 1 a 29 (con pg_cron funcionando).
+  - La app corre en Dublín (`dub1`), junto a la base: la web del club responde en unos 0,3-0,5 s.
   - Configuración de Auth subida con `supabase config push --project-ref xaqslurfikonzbesmyru`, que usa `[remotes.pruebas]` de `config.toml` para no pisar su dirección: contraseña de 8 como mínimo, cambio seguro de contraseña, `/auth/confirmar` permitido, sin GraphQL y 5 MB por fichero.
   - **Las plantillas de correo de Jauría no se pueden subir** en el plan gratuito mientras se use el correo de serie de Supabase: hace falta el SMTP propio (Brevo, paso 4 de `docs/DESPLIEGUE.md`). Para subirlas, primero el SMTP y luego `config push` entero.
   - Mientras tanto, «He olvidado mi contraseña» manda el correo de serie, que solo llega a los correos del equipo de Supabase (2 por hora). Su enlace vuelve con `code` y `/auth/confirmar` también lo admite (en el mismo navegador).
