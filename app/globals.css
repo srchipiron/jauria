@@ -245,33 +245,51 @@
 .carne-lamina-suave {
   opacity: 0.3;
 }
-/* La franja de luz que cruza la tarjeta de lado a lado según se inclina. */
-.carne-franja {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background: linear-gradient(
-    105deg,
-    transparent calc(var(--x) - 34%),
-    rgb(255 255 255 / 0.08) calc(var(--x) - 14%),
-    rgb(255 255 255 / 0.38) var(--x),
-    rgb(255 255 255 / 0.08) calc(var(--x) + 14%),
-    transparent calc(var(--x) + 34%)
-  );
-}
-/* El reflejo: un destello blanco donde cae la luz. */
+/* El reflejo de un plástico brillante: no es una mancha blanca. «overlay» aclara lo claro y oscurece lo oscuro, así que
+   realza la propia tarjeta (foto, letras, colores) donde cae la luz y apaga el lado contrario. Más fuerte cuanto más se
+   inclina (--luz, de 0 a 1). */
 .carne-brillo {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mix-blend-mode: screen;
+  mix-blend-mode: overlay;
+  opacity: calc(0.55 + var(--luz, 0) * 0.45);
   background: radial-gradient(
-    circle at var(--x) var(--y),
-    rgb(255 255 255 / 0.6) 0%,
-    rgb(255 255 255 / 0.2) 14%,
-    transparent 38%
+    farthest-corner circle at var(--x) var(--y),
+    rgb(255 255 255 / 0.7) 0%,
+    rgb(255 255 255 / 0.32) 12%,
+    rgb(255 255 255 / 0.06) 32%,
+    rgb(0 0 0 / 0.18) 62%,
+    rgb(0 0 0 / 0.45) 100%
   );
+}
+/* La franja: el reflejo alargado de una ventana sobre el plástico. Ancha, suave y apenas tintada, como la luz de verdad.
+   --ang lo pone el bucle: la franja gira un poco al inclinar hacia delante o atrás. */
+.carne-franja {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: calc(0.35 + var(--luz, 0) * 0.65);
+  background: linear-gradient(
+    var(--ang, 112deg),
+    transparent calc(var(--x) - 40%),
+    rgb(255 250 240 / 0.35) calc(var(--x) - 16%),
+    rgb(255 255 255 / 0.9) calc(var(--x) - 3%),
+    rgb(255 255 255 / 0.9) calc(var(--x) + 3%),
+    rgb(240 248 255 / 0.35) calc(var(--x) + 16%),
+    transparent calc(var(--x) + 40%)
+  );
+}
+/* Grano fino del plástico: quita el aspecto de dibujo liso y hace que la luz «agarre». */
+.carne-grano {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.4 -0.2%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23g)%27/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 /* El canto de la tarjeta, tornasolado. */
 .carne-canto {

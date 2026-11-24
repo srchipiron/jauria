@@ -22,7 +22,7 @@ export const NOVEDADES: Novedad[] = [
       "Encuestas: si no puedes crearlas, te lo dice y te lleva al chat para pedirlo.",
       "En el ordenador, Jauría se ve como una web de verdad: menú a la izquierda con todo a la vista y la portada a lo ancho.",
       "Nuevo lema: «la app para rodar en grupo». Para clubes, grupos y amigos.",
-      "Carné nuevo, holográfico de verdad: al inclinar el móvil una franja de luz lo cruza, los lobos de la lámina se encienden en arcoíris donde cae la luz, el sello y el escudo de rango cambian de color y el canto brilla. Sigue a cualquier móvil (y si no, pasa el dedo por encima); si no lo tocas, la luz pasea sola.",
+      "Carné nuevo, holográfico de verdad: al inclinar el móvil una franja de luz lo cruza, los lobos de la lámina se encienden en arcoíris donde cae la luz, el sello y el escudo de rango cambian de color y el canto brilla. El reflejo es como el de un plástico de verdad: realza los colores donde cae la luz y oscurece el otro lado, sin manchas blancas. Sigue a cualquier móvil (y si no, pasa el dedo por encima); si no lo tocas, la luz pasea sola.",
       "Las salidas se abren al momento desde el móvil: antes podían tardar varios segundos en aparecer.",
       "El inicio y las salidas piden todo a la vez: cargan antes.",
       "Cambiar entre «Temporada» y «Desde siempre» en La Manada, entre General y Junta en el chat, o de mes en el calendario es instantáneo: ya no recarga la página ni te sube arriba.",

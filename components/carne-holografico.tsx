@@ -134,6 +134,9 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
         s.setProperty("--ry", `${((px - 0.5) * 26).toFixed(2)}deg`);
         s.setProperty("--h", `${((px - py) * 220).toFixed(1)}deg`);
         s.setProperty("--hs", `${((px - 0.5) * 90).toFixed(1)}deg`);
+        // Cuánto se ha inclinado (0 en el centro, 1 en el borde): el reflejo es más fuerte cuanto más se ladea.
+        s.setProperty("--luz", Math.min(1, Math.hypot(px - 0.5, py - 0.45) * 2.4).toFixed(3));
+        s.setProperty("--ang", `${(112 + (py - 0.45) * 40).toFixed(1)}deg`);
         s.setProperty("--sx", `${((0.5 - px) * 36).toFixed(1)}px`);
         s.setProperty("--sy", `${(26 + (0.5 - py) * 24).toFixed(1)}px`);
       }
@@ -180,6 +183,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
         <div className="carne-lamina" style={conLobos ? { WebkitMaskImage: MOSAICO, maskImage: MOSAICO } : { opacity: 0.45 }} />
         <div className="carne-lamina carne-lamina-suave" />
       </div>
+      <div className="carne-grano" />
       <div className="carne-franja" />
       <div className="carne-brillo" />
       <div className="carne-canto" />
