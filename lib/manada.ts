@@ -15,7 +15,22 @@ export type Progreso = {
   motos_del_dia: number;
   madrugadas: number;
   meses: string[];
+  /** Desglose: puntos de los km (con tope de 200 por salida), de organizar y retos del mes cumplidos. */
+  km_puntos: number;
+  organizar_puntos: number;
+  retos: number;
 };
+
+/** Un reto del mes y cómo vas (`n` de `meta`). Lo da `mis_retos`. */
+export type Reto = { orden: number; codigo: string; titulo: string; meta: number; n: number };
+
+/** Una línea de «tus últimos puntos». Lo da `mis_puntos`. */
+export type Movimiento = { fecha: string; concepto: "salida" | "organizar" | "fotos" | "moto" | "reto"; detalle: string; puntos: number };
+
+/** Lo que da cada reto cumplido. */
+export const PUNTOS_POR_RETO = 75;
+/** Tope de puntos por km en una salida. */
+export const TOPE_KM = 200;
 
 export type Rango = { nivel: number; nombre: string; desde: number; lema: string; color: string };
 
@@ -30,11 +45,24 @@ export const RANGOS: Rango[] = [
   { nivel: 7, nombre: "Leyenda", desde: 8000, lema: "Se habla de ti en las concentraciones", color: "#f43f5e" },
 ];
 
+/** Pasado Leyenda, una estrella cada tantos puntos: siempre queda algo por delante. */
+export const PUNTOS_POR_ESTRELLA = 4000;
+
 export function rangoDe(puntos: number) {
   const actual = [...RANGOS].reverse().find((r) => puntos >= r.desde) ?? RANGOS[0]!;
   const siguiente = RANGOS.find((r) => r.desde > puntos) ?? null;
-  const tramo = siguiente ? (puntos - actual.desde) / (siguiente.desde - actual.desde) : 1;
-  return { actual, siguiente, faltan: siguiente ? siguiente.desde - puntos : 0, avance: Math.max(0, Math.min(1, tramo)) };
+  const ultimo = RANGOS[RANGOS.length - 1]!;
+  const estrellas = siguiente ? 0 : Math.floor((puntos - ultimo.desde) / PUNTOS_POR_ESTRELLA);
+  // En Leyenda, la barra va hacia la próxima estrella.
+  const desde = siguiente ? actual.desde : ultimo.desde + estrellas * PUNTOS_POR_ESTRELLA;
+  const hasta = siguiente ? siguiente.desde : desde + PUNTOS_POR_ESTRELLA;
+  const tramo = (puntos - desde) / (hasta - desde);
+  return { actual, siguiente, estrellas, faltan: hasta - puntos, avance: Math.max(0, Math.min(1, tramo)) };
+}
+
+/** El nombre del rango con sus estrellas: «Leyenda ★★». */
+export function nombreConEstrellas(nombre: string, estrellas: number) {
+  return estrellas ? `${nombre} ${"★".repeat(Math.min(estrellas, 5))}${estrellas > 5 ? ` ×${estrellas}` : ""}` : nombre;
 }
 
 /** Meses seguidos rodando, contando hasta este mes o el anterior (que el mes en curso aún puede llegar). */
@@ -70,7 +98,21 @@ export function insignias(p: Progreso, hoy = new Date()): Insignia[] {
   ];
 }
 
-/** Lo que da una salida a quien va: 100 por ir y 1 por km. */
+/** Lo que da una salida a quien va: 100 por ir y 1 por km, con 200 como mucho por los km. */
 export function puntosDeSalida(km: number | null | undefined) {
-  return 100 + Math.floor(Number(km ?? 0));
+  return 100 + Math.min(TOPE_KM, Math.floor(Number(km ?? 0)));
+}
+
+/** El de arriba en la clasificación: a quién tienes que adelantar y por cuánto. Si vas primero, quién te sigue. */
+export function rival(lista: Progreso[], yo: string) {
+  const conPuntos = lista.filter((p) => p.puntos > 0 || p.usuario_id === yo);
+  const i = conPuntos.findIndex((p) => p.usuario_id === yo);
+  if (i < 0) return null;
+  const mio = conPuntos[i]!;
+  if (i === 0) {
+    const segundo = conPuntos[1];
+    return { puesto: 1, delante: null, detras: segundo ?? null, distancia: segundo ? mio.puntos - segundo.puntos : 0 };
+  }
+  const delante = conPuntos[i - 1]!;
+  return { puesto: i + 1, delante, detras: null, distancia: delante.puntos - mio.puntos + 1 };
 }

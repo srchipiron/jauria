@@ -12,6 +12,19 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.19.0",
+    fecha: "2026-11-24",
+    titulo: "La Manada, más picante",
+    cambios: [
+      "Liga de la temporada: empieza a cero cada 1 de enero, así que cualquiera puede ganarla. El podio (y el fichaje del año) se queda para siempre en el palmarés del club, con su medalla.",
+      "Tu rival a la vista: «Te faltan 120 puntos para adelantar a Paco», en La Manada y en el inicio, y si la próxima salida te basta para pasarle.",
+      "Retos del mes: tres retos cada mes, iguales para todos, de 75 puntos cada uno.",
+      "«Tus últimos puntos»: de dónde sale cada punto que ganas.",
+      "Los km dan como mucho 200 puntos por salida: cuenta más salir a menudo que hacer una ruta enorme. Organizar da 10 más por cada uno que va.",
+      "Pasado Leyenda, una estrella cada 4.000 puntos. El rango sigue siendo tuyo para siempre.",
+    ],
+  },
+  {
     version: "0.18.1",
     fecha: "2026-11-24",
     titulo: "Carné holográfico, rangos a la vista y versión de ordenador",

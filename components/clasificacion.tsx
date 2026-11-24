@@ -67,9 +67,16 @@ export function Clasificacion({
                   href={`/c/${slug}/socios/${f.usuario_id}`}
                   className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-3 hover:bg-muted", soyYo && "border-primary/70 bg-primary/10")}
                 >
-                  <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold", COLOR_DEL_PUESTO[i] ?? "bg-muted text-muted-foreground")}>
-                    {i + 1}
-                  </span>
+                  {/* En la liga de la temporada, el podio lleva su medalla. */}
+                  {!desdeSiempre && i < 3 ? (
+                    <span className="flex size-8 shrink-0 items-center justify-center text-2xl" aria-label={`${i + 1}º`}>
+                      {["🥇", "🥈", "🥉"][i]}
+                    </span>
+                  ) : (
+                    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold", COLOR_DEL_PUESTO[i] ?? "bg-muted text-muted-foreground")}>
+                      {i + 1}
+                    </span>
+                  )}
                   <Avatar nombre={nombreVisible(f)} foto={f.foto_ruta} className={i === 0 ? "size-12 text-xl" : undefined} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">

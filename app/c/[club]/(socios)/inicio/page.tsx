@@ -6,7 +6,8 @@ import { FondoGenerico } from "@/components/fondo-generico";
 import { encuestasDelClub } from "@/lib/encuestas";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { SubidaDeRango } from "@/components/subida-de-rango";
-import { puntosDeSalida, rangoDe, type Progreso } from "@/lib/manada";
+import { TuRival } from "@/components/manada-piezas";
+import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, type Progreso, type Reto } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { urlDeFoto } from "@/lib/fotos";
@@ -24,10 +25,11 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const { club, usuario, saludo, foto, fotoDeMoto, puede } = await exigirSocio(slug);
 
   const supabase = await crearCliente();
+  const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
   const veoLoPrivado = puede("privado.ver");
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
-  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }] =
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }] =
     await Promise.all([
       supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(1),
@@ -38,6 +40,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       supabase.from("cuotas").select("id").eq("club_id", club.id),
       supabase.from("cuota_pagos").select("cuota_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
       veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: null }) : Promise.resolve({ data: null }),
+      veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
+      veoLoPrivado ? supabase.rpc("mis_retos", { p_club: club.id }) : Promise.resolve({ data: null }),
     ]);
   const proxima = (proximas?.[0] as Salida | undefined) ?? null;
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
@@ -45,6 +49,10 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
   const misPuntos = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === usuario.id)?.puntos ?? 0;
   const miRango = veoLoPrivado ? rangoDe(misPuntos) : null;
+  // La liga de este año: a quién tienes delante. Y cómo vas en los retos del mes.
+  const miRival = veoLoPrivado ? rival((liga ?? []) as Progreso[], usuario.id) : null;
+  const misRetos = (retos ?? []) as Reto[];
+  const retosHechos = misRetos.filter((r) => r.n >= r.meta).length;
   const sinVotar = abiertas.filter((e) => !e.resultados.some((r) => r.mio));
   const cuotasPendientes = (cuotas ?? []).length - (misPagos ?? []).length;
 
@@ -113,7 +121,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline justify-between gap-2">
                 <span className="titular text-2xl" style={{ color: miRango.actual.color }}>
-                  {miRango.actual.nombre}
+                  {nombreConEstrellas(miRango.actual.nombre, miRango.estrellas)}
                 </span>
                 <span className="font-black tabular-nums">{misPuntos.toLocaleString("es-ES")} pts</span>
               </span>
@@ -124,10 +132,30 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 />
               </span>
               <span className="mt-1 block text-sm text-muted-foreground">
-                {miRango.siguiente ? `Te faltan ${miRango.faltan.toLocaleString("es-ES")} para ${miRango.siguiente.nombre}` : "Eres leyenda de la manada"}
+                {miRango.siguiente ? `Te faltan ${miRango.faltan.toLocaleString("es-ES")} para ${miRango.siguiente.nombre}` : `Leyenda: te faltan ${miRango.faltan.toLocaleString("es-ES")} para la siguiente estrella`}
               </span>
             </span>
           </Link>
+          {miRival ? (
+            <TuRival
+              slug={slug}
+              anio={ANIO()}
+              r={miRival}
+              proxima={proxima && !mia ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km) } : null}
+              compacto
+            />
+          ) : null}
+          {misRetos.length ? (
+            <Link href={`/c/${slug}/ranking`} className="-mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-card px-4 py-3 hover:border-primary/60">
+              <span className="font-semibold">Retos del mes</span>
+              <span className="flex items-center gap-1.5" aria-label={`${retosHechos} de ${misRetos.length} retos cumplidos`}>
+                {misRetos.map((r) => (
+                  <span key={r.codigo} className={`size-3.5 rounded-full ${r.n >= r.meta ? "bg-exito" : "bg-muted"}`} />
+                ))}
+                <span className="ml-1 font-black tabular-nums">{retosHechos}/{misRetos.length}</span>
+              </span>
+            </Link>
+          ) : null}
         </>
       ) : null}
 

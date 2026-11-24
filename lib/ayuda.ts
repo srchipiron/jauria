@@ -19,9 +19,23 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo subo de rango en La Manada?",
     respuesta:
-      "Rodando: cada salida a la que vas da 100 puntos más 1 por kilómetro; organizar una salida que se celebra, 150; cada foto en la galería, 10 (5 por salida), y que voten tu moto como la del día, 50. Los rangos van de Cachorro a Leyenda, y además hay insignias. Lo ves todo en «Inicio» → «La Manada».",
-    palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda",
+      "Rodando: cada salida a la que vas da 100 puntos más 1 por kilómetro (hasta 200 por salida); organizar una salida que se celebra, 150 y 10 más por cada uno que va; cada reto del mes, 75; que voten tu moto como la del día, 50, y cada foto en la galería, 10 (5 por salida). El rango es tuyo para siempre: nunca se pierde. Pasado Leyenda, ganas estrellas.",
+    palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas",
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
+  },
+  {
+    pregunta: "¿Qué es la liga y el palmarés?",
+    respuesta:
+      "La liga es la clasificación de la temporada: empieza a cero el 1 de enero, así que cualquiera puede ganarla, también quien acaba de llegar. Al acabar el año, los tres primeros se quedan en el palmarés del club con su medalla, y también el fichaje del año (el nuevo que más puntos hizo). En La Manada y en el inicio ves a quién tienes delante y cuántos puntos te faltan para adelantarle.",
+    palabras: "liga temporada clasificacion palmares podio medalla campeon rival adelantar fichaje",
+    donde: { texto: "Ver la liga", ruta: "/ranking" },
+  },
+  {
+    pregunta: "¿Qué son los retos del mes?",
+    respuesta:
+      "Cada mes hay tres retos, los mismos para todos (por ejemplo, ir a 2 salidas, salir antes de las 9 o votar la moto del día). Cada uno que cumples da 75 puntos. Los ves con su barra en La Manada, y en el inicio cuántos llevas.",
+    palabras: "retos reto mes mensual objetivos desafio puntos extra",
+    donde: { texto: "Ver los retos", ruta: "/ranking" },
   },
   {
     pregunta: "¿Cuántos rangos hay y cuántos puntos necesito?",
