@@ -6,10 +6,17 @@ import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_PREFERENCIAS, PREFERENCIAS_DE_PARTIDA, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
 import { COLUMNAS_CLUB, nombreVisible, type Club, type MiClub, type Permiso, type TipoMoto } from "@/lib/tipos";
 
-export const usuarioActual = cache(async () => {
+/**
+ * Quién ha entrado. Con `getClaims` la firma de la sesión se comprueba aquí mismo (con las claves públicas del proyecto,
+ * que se guardan) en vez de preguntar al servidor de cuentas en cada pantalla: un viaje menos por página. Si el
+ * proyecto aún firma con la clave antigua, `getClaims` pregunta al servidor como antes.
+ */
+export const usuarioActual = cache(async (): Promise<{ id: string; email: string | undefined } | null> => {
   const supabase = await crearCliente();
-  const { data } = await supabase.auth.getUser();
-  return data.user;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : undefined };
 });
 
 /** Clubes del usuario con su rol y permisos. Vacío si no hay sesión. */
@@ -45,11 +52,16 @@ export async function misAvisos(clubId: string): Promise<{ avisos: Aviso[]; pref
 
 /** Para las pantallas privadas: exige sesión y pertenecer al club. */
 export const exigirSocio = cache(async (slug: string) => {
-  const club = await clubPorSlug(slug);
+  // A la vez, no una detrás de otra: cada consulta es un viaje a la base de datos.
+  const [club, usuario] = await Promise.all([clubPorSlug(slug), usuarioActual()]);
   if (!club) notFound();
-  const usuario = await usuarioActual();
   if (!usuario) redirect(`/entrar?club=${slug}`);
-  let miClub = (await misClubes()).find((c) => c.club_id === club.id);
+  const supabase = await crearCliente();
+  const [clubes, { data: perfil }] = await Promise.all([
+    misClubes(),
+    supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
+  ]);
+  let miClub = clubes.find((c) => c.club_id === club.id);
   // La administración de Jauría entra en cualquier club para arreglar cosas (la base de datos le da
   // todos los permisos menos apuntarse a salidas).
   if (!miClub && (await soyAdmin())) {
@@ -64,8 +76,6 @@ export const exigirSocio = cache(async (slug: string) => {
     };
   }
   if (!miClub) redirect(`/c/${slug}`);
-  const supabase = await crearCliente();
-  const { data: perfil } = await supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle();
   const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);
   return {
     club,

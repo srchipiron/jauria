@@ -1,0 +1,173 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { ArrowLeft, CalendarDays, Clock, Euro, Gauge, MapPin, Route, Users, Utensils } from "lucide-react";
+import { Compartir } from "@/components/compartir";
+import { FondoGenerico } from "@/components/fondo-generico";
+import { Mapa } from "@/components/mapa";
+import { Simbolo } from "@/components/marca";
+import { Pie } from "@/components/pie";
+import { Texto } from "@/components/texto";
+import { Button } from "@/components/ui/button";
+import { urlDeFoto } from "@/lib/fotos";
+import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
+import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
+import { clubPorSlug, direccionDelSitio, misClubes } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import { DIFICULTADES, ES_UUID } from "@/lib/tipos";
+
+type Props = { params: Promise<{ club: string; id: string }> };
+
+type SalidaPublica = {
+  id: string;
+  titulo: string;
+  descripcion: string | null;
+  fecha: string;
+  punto_encuentro: string;
+  plazas: number | null;
+  apuntados: number;
+  estado: string;
+  encuentro_lat: number | null;
+  encuentro_lon: number | null;
+  ruta: unknown;
+  ruta_km: number | null;
+  cartel_ruta: string | null;
+  comida: string | null;
+  precio: string | null;
+  dificultad: string | null;
+};
+
+const COLUMNAS =
+  "id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, estado, encuentro_lat, encuentro_lon, ruta, ruta_km, cartel_ruta, comida, precio, dificultad";
+
+// Solo las salidas abiertas tienen página pública (lo decide la base de datos: sin sesión no se lee ninguna otra).
+async function cargar(slug: string, id: string) {
+  if (!ES_UUID.test(id)) return null;
+  const club = await clubPorSlug(slug);
+  if (!club) return null;
+  const supabase = await crearCliente();
+  const { data } = await supabase.from("salidas").select(COLUMNAS).eq("id", id).eq("club_id", club.id).eq("abierta", true).maybeSingle();
+  return data ? { club, salida: data as unknown as SalidaPublica } : null;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { club: slug, id } = await params;
+  const cargado = await cargar(slug, id);
+  if (!cargado) return {};
+  const { club, salida } = cargado;
+  const descripcion = `${fechaLarga(salida.fecha)} · ${hora(salida.fecha)} h · ${salida.punto_encuentro}. Salida abierta de ${club.nombre}: ¡vente!`;
+  // La imagen de la vista previa la pone `opengraph-image.tsx` de esta misma carpeta.
+  return { title: `${salida.titulo} · ${club.nombre}`, description: descripcion, openGraph: { title: salida.titulo, description: descripcion, type: "website" } };
+}
+
+// Página pública de una salida abierta: la que se comparte en Facebook, en WhatsApp o donde sea. Quien no es del club
+// ve todo lo que necesita para venir y cómo pedir unirse; quien es del club pasa a la salida de dentro.
+export default async function SalidaAbierta({ params }: Props) {
+  const { club: slug, id } = await params;
+  const cargado = await cargar(slug, id);
+  if (!cargado) notFound();
+  const { club, salida } = cargado;
+  if ((await misClubes()).some((c) => c.club_id === club.id)) redirect(`/c/${slug}/salidas/${id}`);
+
+  const cartel = urlDeFoto(salida.cartel_ruta);
+  const logo = urlDeFoto(club.logo_ruta);
+  const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
+  const ruta = leerRuta(salida.ruta);
+  const llegar = punto ? enlacesParaLlegar(punto) : null;
+  const cancelada = salida.estado === "cancelada";
+  const pasada = new Date(salida.fecha).getTime() < Date.now() - 12 * 60 * 60 * 1000;
+  const enlace = `${await direccionDelSitio()}/c/${slug}/salida/${id}`;
+  const dificultad = DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre;
+  const datos = [
+    { Icono: CalendarDays, texto: fechaLarga(salida.fecha) },
+    { Icono: Clock, texto: `${hora(salida.fecha)} h` },
+    { Icono: MapPin, texto: salida.punto_encuentro },
+    salida.ruta_km ? { Icono: Route, texto: `${Number(salida.ruta_km).toLocaleString("es-ES")} km de ruta` } : null,
+    { Icono: Users, texto: textoPlazas(salida.apuntados, salida.plazas) },
+    dificultad ? { Icono: Gauge, texto: `Dificultad: ${dificultad}` } : null,
+    salida.comida ? { Icono: Utensils, texto: salida.comida } : null,
+    salida.precio ? { Icono: Euro, texto: salida.precio } : null,
+  ].filter(Boolean) as { Icono: typeof Clock; texto: string }[];
+
+  return (
+    <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
+      <header className="relative isolate overflow-hidden">
+        {cartel ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={cartel} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+        ) : (
+          <FondoGenerico className="absolute inset-0 -z-20" />
+        )}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/70 to-background/10" />
+        <div className="mx-auto max-w-2xl px-5 pt-6 pb-8">
+          <Link href={`/c/${slug}`} className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1.5 font-semibold backdrop-blur">
+            <ArrowLeft className="size-5" />
+            {logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logo} alt="" className="size-6 rounded object-contain" />
+            ) : null}
+            {club.nombre}
+          </Link>
+          <p className="mt-28 inline-block rounded-full bg-primary px-3 py-1 font-bold text-primary-foreground">
+            {cancelada ? "Cancelada" : pasada ? "Ya se celebró" : "Salida abierta · puede venir quien quiera"}
+          </p>
+          <h1 className="titular mt-3 text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">{salida.titulo}</h1>
+        </div>
+      </header>
+      <div aria-hidden="true" className="franjas h-2 opacity-90" />
+
+      <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-8">
+        <ul className="canto grid gap-3 rounded-2xl p-5 text-lg">
+          {datos.map(({ Icono, texto }) => (
+            <li key={texto} className="flex items-start gap-3">
+              <Icono className="mt-0.5 size-6 shrink-0 text-primary" />
+              <span className="first-letter:uppercase">{texto}</span>
+            </li>
+          ))}
+        </ul>
+
+        {!cancelada && !pasada ? (
+          <section className="flex flex-col gap-3">
+            <Button asChild size="lg" className="h-16 text-xl">
+              <Link href={`/c/${slug}?vengo=${encodeURIComponent(salida.titulo)}#unirme`}>Quiero ir</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href={`/entrar?club=${slug}`}>Soy del club: entrar y apuntarme</Link>
+            </Button>
+          </section>
+        ) : null}
+
+        {salida.descripcion ? <Texto className="text-lg">{salida.descripcion}</Texto> : null}
+
+        {punto || ruta ? (
+          <section className="flex flex-col gap-3">
+            <Mapa punto={punto} ruta={ruta} />
+            {llegar ? (
+              <div className="grid grid-cols-3 gap-2">
+                <Button asChild variant="outline" className="h-12">
+                  <a href={llegar.google} target="_blank" rel="noreferrer">Google Maps</a>
+                </Button>
+                <Button asChild variant="outline" className="h-12">
+                  <a href={llegar.waze} target="_blank" rel="noreferrer">Waze</a>
+                </Button>
+                <Button asChild variant="outline" className="h-12">
+                  <a href={llegar.apple} target="_blank" rel="noreferrer">Apple</a>
+                </Button>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
+        {!cancelada && !pasada ? <Compartir url={enlace} texto={`🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`} titulo="Avisa a tus amigos" /> : null}
+      </main>
+
+      <footer className="border-t">
+        <Link href="/" className="mx-auto flex max-w-2xl items-center justify-center gap-2 px-5 py-6 text-sm text-muted-foreground hover:text-foreground">
+          <Simbolo className="size-5" />
+          Hecho con Jauría · la app de tu motoclub
+        </Link>
+        <Pie className="pb-6" />
+      </footer>
+    </div>
+  );
+}

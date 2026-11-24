@@ -19,6 +19,9 @@ export const fechaLarga = (iso: string) => mayuscula(F_LARGA.format(new Date(iso
 export const hora = (iso: string) => F_HORA.format(new Date(iso));
 /** «21 nov» */
 export const fechaCorta = (iso: string) => sinPunto(F_CORTA.format(new Date(iso)));
+const F_CON_ANIO = formato({ day: "numeric", month: "short", year: "numeric" });
+/** «21 nov 2026»: con año, para lo que dura (el alta en el club, el carné). */
+export const fechaConAnio = (iso: string) => sinPunto(F_CON_ANIO.format(new Date(iso))).replaceAll(" de ", " ");
 /** Trozos para el recuadro de fecha de una salida: «dom», «29», «nov». */
 export const trozosFecha = (iso: string) => {
   const fecha = new Date(iso);

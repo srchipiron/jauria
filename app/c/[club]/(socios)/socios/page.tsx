@@ -56,8 +56,8 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
       <Link href={`/c/${slug}/ranking`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
         <Trophy className="size-6 shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Ranking de salidas</span>
-          <span className="text-sm text-muted-foreground">Quién va más a las rutas del club.</span>
+          <span className="block font-semibold">La Manada: rangos y ranking de salidas</span>
+          <span className="text-sm text-muted-foreground">Puntos por cada ruta, insignias y quién va más.</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
       </Link>

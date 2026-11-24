@@ -12,6 +12,20 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.18.0",
+    fecha: "2026-11-24",
+    titulo: "La Manada, carné holográfico y más rápida",
+    cambios: [
+      "La Manada: cada salida suma puntos (100 por ir, 1 por km, 150 por organizarla, fotos y moto del día) y vas subiendo de rango, de Cachorro a Leyenda.",
+      "Insignias que se ganan rodando: Primera ruta, Madrugador, Mil kilómetros, Fiel (3 meses seguidos), Guía, Fotógrafo… y una celebración en grande cuando subes de rango.",
+      "Tu rango en el inicio, con lo que te falta para el siguiente, y en cada salida lo que te da ir.",
+      "Carné nuevo, como uno de verdad: holograma que cambia al mover el móvil, tu foto, la de tu moto, el logo del club y tu rango. Se le da la vuelta para enseñar el QR. Y el «desde» ya lleva el año.",
+      "«Me interesa» en las salidas: para cuando aún no sabes si vas, y quien organiza sabe con quién puede contar.",
+      "Las salidas abiertas tienen su página para compartir en WhatsApp, Facebook o Telegram, con su vista previa en grande. Quien la ve puede pedir venir desde ahí.",
+      "La app va más rápida: ahora funciona en Europa, al lado de la base de datos, y hace menos viajes por pantalla.",
+    ],
+  },
+  {
     version: "0.17.0",
     fecha: "2026-11-24",
     titulo: "Para grupos de amigos, encuestas, cuotas, carné y cara nueva",

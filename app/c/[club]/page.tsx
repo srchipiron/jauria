@@ -12,7 +12,8 @@ import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/component
 import { Button } from "@/components/ui/button";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirUnirse } from "@/lib/acciones";
-import { clubPorSlug, misClubes } from "@/lib/sesion";
+import { clubPorSlug, direccionDelSitio, misClubes } from "@/lib/sesion";
+import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
 import { COLUMNAS_NOTICIA } from "@/lib/tipos";
@@ -26,8 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // Web pública del club: se ve sin sesión. Aquí solo se piden noticias públicas y salidas abiertas
 // (y aunque se pidiera más, la base de datos no lo daría).
-export default async function WebDelClub({ params }: Props) {
+export default async function WebDelClub({ params, searchParams }: Props & { searchParams: Promise<{ vengo?: string }> }) {
   const { club: slug } = await params;
+  // Viene de «Quiero ir» en una salida abierta: el mensaje ya lleva cuál.
+  const vengo = ((await searchParams).vengo ?? "").slice(0, 140);
   const club = await clubPorSlug(slug);
   if (!club) notFound();
 
@@ -91,7 +94,7 @@ export default async function WebDelClub({ params }: Props) {
           <TituloSeccion>Próximas salidas abiertas</TituloSeccion>
           <div className="flex flex-col gap-3">
             {salidas?.length ? (
-              (salidas as Salida[]).map((salida) => <TarjetaSalida key={salida.id} salida={salida} />)
+              (salidas as Salida[]).map((salida) => <TarjetaSalida key={salida.id} salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />)
             ) : (
               <Vacio>Ahora mismo no hay salidas abiertas anunciadas.</Vacio>
             )}
@@ -100,6 +103,8 @@ export default async function WebDelClub({ params }: Props) {
             A las salidas abiertas puede venir quien quiera conocernos. Para apuntarte, escríbenos más abajo.
           </p>
         </section>
+
+        <Compartir url={`${await direccionDelSitio()}/c/${club.slug}`} texto={`🏍️ ${club.nombre}${club.lema ? ` · ${club.lema}` : ""}`} titulo={`Comparte ${club.nombre}`} />
 
         <section>
           <TituloSeccion>Noticias</TituloSeccion>
@@ -158,7 +163,12 @@ export default async function WebDelClub({ params }: Props) {
                 <Input id="moto" name="moto" maxLength={120} />
               </Campo>
               <Campo etiqueta="¿Algo que quieras contarnos? (opcional)" htmlFor="mensaje">
-                <Textarea id="mensaje" name="mensaje" maxLength={2000} />
+                <Textarea
+                  id="mensaje"
+                  name="mensaje"
+                  maxLength={2000}
+                  defaultValue={vengo ? `Me gustaría ir a la salida «${vengo}».` : undefined}
+                />
               </Campo>
             </Formulario>
           </div>

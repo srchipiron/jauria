@@ -7,7 +7,14 @@ import "./globals.css";
 const texto = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--fuente-texto", display: "swap" });
 const titular = Barlow_Condensed({ subsets: ["latin"], weight: ["700", "800", "900"], style: ["normal", "italic"], variable: "--fuente-titular", display: "swap" });
 
+// Dirección del sitio para las vistas previas de los enlaces (Facebook, WhatsApp): sin ella saldrían con «localhost».
+const sitio =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3002");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(sitio),
+  openGraph: { siteName: "Jauría", locale: "es_ES", type: "website" },
   title: { default: "Jauría · la app de tu motoclub", template: "%s · Jauría" },
   description: "Salidas, chat, encuestas, cuotas y carné digital para motoclubs y grupos moteros. Todo lo del grupo de WhatsApp, pero ordenado.",
   applicationName: "Jauría",

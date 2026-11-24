@@ -14,7 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CUBO, urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, fechaLarga } from "@/lib/formato";
-import { clubPorSlug, entraEnElPanel, misAvisos, misClubes, usuarioActual } from "@/lib/sesion";
+import { clubPorSlug, direccionDelSitio, entraEnElPanel, misAvisos, misClubes, usuarioActual } from "@/lib/sesion";
+import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, type Noticia } from "@/lib/tipos";
 import { COLUMNAS_NOTICIA } from "@/lib/tipos";
@@ -153,6 +154,10 @@ export default async function NoticiaCompleta({ params }: Props) {
               </li>
             ))}
           </ul>
+        ) : null}
+
+        {noticia.visibilidad === "publica" ? (
+          <Compartir url={`${await direccionDelSitio()}/c/${slug}/noticias/${noticia.id}`} texto={`${club.nombre}: ${noticia.titulo}`} titulo="Compártela" />
         ) : null}
 
         {miClub ? (

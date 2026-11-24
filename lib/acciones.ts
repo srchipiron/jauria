@@ -584,6 +584,18 @@ export async function enviarMensaje(
   return {};
 }
 
+/** «Me interesa» en una salida (como en los eventos de Facebook), o quitarlo. */
+export async function marcarInteres(slug: string, salidaId: string, interesa: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { error } = interesa
+    ? await supabase.from("salida_interesados").insert({ salida_id: salidaId })
+    : await supabase.from("salida_interesados").delete().eq("salida_id", salidaId).eq("usuario_id", (await supabase.auth.getUser()).data.user?.id ?? "");
+  if (error && error.code !== "23505") return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}/salidas/${salidaId}`);
+  return {};
+}
+
 // ---------------------------------------------------------------------------------------------
 // Encuestas
 // ---------------------------------------------------------------------------------------------

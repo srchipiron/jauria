@@ -147,6 +147,131 @@
   }
 }
 
+/* ---------------------------------------------------------------------------------------------
+   Carné holográfico: la tarjeta se inclina y el holograma y el brillo siguen al móvil (o al ratón).
+   --x, --y: dónde cae la luz (0-100 %) · --rx, --ry: inclinación de la tarjeta.
+   --------------------------------------------------------------------------------------------- */
+@property --x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 35%;
+}
+.carne-escena {
+  perspective: 1100px;
+}
+.carne {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 54 / 86;
+  border-radius: 1.6rem;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  cursor: pointer;
+  outline: none;
+}
+.carne:focus-visible {
+  box-shadow: 0 0 0 3px var(--primary);
+}
+.carne-vuelta {
+  transform: rotateX(var(--rx, 0deg)) rotateY(calc(180deg + var(--ry, 0deg)));
+}
+/* Mientras nadie la mueve, la luz pasea sola por la tarjeta. */
+.carne-solo {
+  animation: carne-paseo 7s ease-in-out infinite;
+}
+.carne-cara {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: #0b0908;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow:
+    0 34px 70px -24px rgb(0 0 0 / 0.95),
+    0 0 0 1px color-mix(in oklab, var(--rango) 45%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.carne-dorso {
+  transform: rotateY(180deg);
+}
+/* El arcoíris del holograma: se desplaza con la luz. Con máscara de lobos en la cara; suave y entero en el dorso. */
+.carne-holo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.32;
+  mix-blend-mode: color-dodge;
+  /* Una franja estrecha de arcoíris que cruza la tarjeta según la luz, como en un carné oficial. */
+  background-image: linear-gradient(
+    115deg,
+    transparent 38%,
+    #ff6ec4 44%,
+    #7873f5 47%,
+    #4ade80 50%,
+    #facc15 53%,
+    #f97316 56%,
+    transparent 62%
+  );
+  background-size: 400% 400%;
+  background-position: var(--x) var(--y);
+  -webkit-mask-size: 36px 36px;
+  mask-size: 36px 36px;
+}
+.carne-holo-suave {
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+}
+/* El reflejo de la luz, como en un plástico satinado. */
+.carne-brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  background: radial-gradient(circle at var(--x) var(--y), rgb(255 255 255 / 0.45), transparent 42%);
+}
+@keyframes carne-paseo {
+  0%,
+  100% {
+    --x: 15%;
+    --y: 15%;
+  }
+  50% {
+    --x: 85%;
+    --y: 75%;
+  }
+}
+
+/* Subida de rango: rayos que giran detrás y el escudo que entra con rebote. */
+.subida-rayos {
+  animation: subida-gira 22s linear infinite;
+}
+.subida-entra {
+  animation: subida-entra 0.8s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes subida-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes subida-entra {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Pantalla «En boxes»: la rueda gira en el caballete, la llave se mueve y la carretera avanza. */
 .boxes-rueda {
   animation: boxes-gira 1.6s linear infinite;
@@ -182,7 +307,10 @@
   .aparece,
   .boxes-rueda,
   .boxes-llave,
-  .boxes-carretera {
+  .boxes-carretera,
+  .carne-solo,
+  .subida-rayos,
+  .subida-entra {
     animation: none;
   }
   html {

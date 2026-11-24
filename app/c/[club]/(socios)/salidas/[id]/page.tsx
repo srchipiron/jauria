@@ -15,7 +15,9 @@ import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { apuntarse, borrarFotoDeSalida, desapuntarse, pasarLista, subirFotosDeSalida, votarMotoDelDia } from "@/lib/acciones";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, marcarInteres, pasarLista, subirFotosDeSalida, votarMotoDelDia } from "@/lib/acciones";
+import { Compartir } from "@/components/compartir";
+import { puntosDeSalida } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -78,6 +80,10 @@ export default async function DetalleDeSalida({
   const asistentes = (lista ?? []) as unknown as Asistente[];
 
   const voy = asistentes.some((a) => a.usuario_id === usuario.id);
+  // «Me interesa»: lo ven los del club (la base de datos decide).
+  const { data: interesadosData } = await supabase.from("salida_interesados").select("usuario_id, perfiles(nombre, mote)").eq("salida_id", id).order("creado_en");
+  const interesados = (interesadosData ?? []) as unknown as { usuario_id: string; perfiles: { nombre: string; mote: string | null } | null }[];
+  const meInteresa = interesados.some((i) => i.usuario_id === usuario.id);
   // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
   const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
   // Pasar lista: mientras no se pase, estar apuntado cuenta como haber ido.
@@ -298,7 +304,16 @@ export default async function DetalleDeSalida({
         </Button>
       ) : null}
 
-      {!pasada && !cancelada ? (
+      {!pasada && !cancelada && salida.abierta ? (
+        // Abierta: se comparte su página pública (con vista previa), para Facebook, WhatsApp o donde sea.
+        <Compartir
+          url={`${await direccionDelSitio()}/c/${slug}/salida/${salida.id}`}
+          texto={`🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`}
+          titulo="Compártela: es abierta, puede venir quien quiera"
+        />
+      ) : null}
+
+      {!pasada && !cancelada && !salida.abierta ? (
         // Para avisar a quien todavía está en el grupo de WhatsApp: el enlace lleva a la salida en Jauría.
         <Button asChild variant="outline">
           <a
@@ -349,9 +364,27 @@ export default async function DetalleDeSalida({
         ) : completa ? (
           <Vacio>Está completa. Si alguien se borra, podrás apuntarte.</Vacio>
         ) : (
-          <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
+          <div className="flex flex-col gap-2">
+            <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
+            <p className="text-center font-semibold text-primary">
+              Si vas: +{puntosDeSalida(salida.ruta_km)} puntos para tu rango en la manada 🐺
+            </p>
+            {/* Como en los eventos de Facebook: quien aún no lo sabe, avisa de que le interesa. */}
+            {meInteresa ? (
+              <Formulario accion={marcarInteres.bind(null, slug, salida.id, false)} boton="★ Te interesa · quitar" variante="ghost" />
+            ) : (
+              <Formulario accion={marcarInteres.bind(null, slug, salida.id, true)} boton="☆ Me interesa (aún no lo sé)" variante="outline" />
+            )}
+          </div>
         )}
       </section>
+
+      {interesados.length && !pasada ? (
+        <section>
+          <TituloSeccion>Les interesa ({interesados.length})</TituloSeccion>
+          <p className="text-lg text-foreground/85">{interesados.map((i) => nombreVisible(i.perfiles)).join(", ")}</p>
+        </section>
+      ) : null}
 
       <section>
         <TituloSeccion>{listaPasada ? `Quién fue (${fueron.length} de ${salida.apuntados})` : pasada ? `Quién iba (${salida.apuntados})` : `Quién va (${salida.apuntados})`}</TituloSeccion>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BadgeCheck, CircleAlert, CircleX } from "lucide-react";
 import { Simbolo } from "@/components/marca";
 import { urlDeFoto } from "@/lib/fotos";
-import { fechaCorta } from "@/lib/formato";
+import { fechaConAnio } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombresDeRol, type Rol, type TipoClub } from "@/lib/tipos";
 
@@ -52,7 +52,7 @@ export default async function ComprobarCarne({ params }: { params: Promise<{ tok
             <p className="mt-2 text-xl">
               {carne.cargo ?? nombresDeRol(carne.club_tipo)[carne.rol]} de <strong>{carne.club_nombre}</strong>
             </p>
-            <p className="text-muted-foreground">Desde el {fechaCorta(carne.alta_en)}</p>
+            <p className="text-muted-foreground">Desde el {fechaConAnio(carne.alta_en)}</p>
           </div>
           {carne.activo ? (
             <p className={`flex items-center gap-2 rounded-xl px-4 py-2 text-lg font-bold ${carne.al_dia ? "bg-exito/15 text-exito" : "bg-destructive/15 text-destructive"}`}>

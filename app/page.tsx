@@ -38,15 +38,39 @@ type ClubDeLista = Pick<Club, "id" | "slug" | "nombre" | "lema" | "localidad" | 
 const TOPE = 24;
 const CON_BUSCADOR_DESDE = 7;
 
-// Lo que pasa hoy en el grupo de WhatsApp, y cómo queda en Jauría.
+// Lo que pasa hoy en el grupo de WhatsApp, Telegram o Facebook, y cómo queda en Jauría.
 const COMPARATIVA = [
   { antes: "«¿Quién va el domingo?» se pierde entre 200 mensajes", ahora: "Lista de quién va, con plazas y un toque para apuntarse" },
   { antes: "El punto de encuentro, en un audio de hace tres días", ahora: "Mapa con el punto, la ruta GPX y botón para llegar" },
-  { antes: "Encuestas que nadie encuentra cuando hace falta", ahora: "Encuestas con el resultado siempre a la vista" },
   { antes: "Las cuotas, en la libreta del tesorero", ahora: "Quién ha pagado, de un vistazo, y carné con QR" },
-  { antes: "Cualquiera del grupo ve tu número de teléfono", ahora: "Tus datos, solo para quien organiza la salida" },
   { antes: "Las fotos de la ruta, desperdigadas en cien móviles", ahora: "Galería de cada salida y la moto del día" },
 ];
+
+// La comparación sin trampa: lo que de verdad hacen los grupos de siempre. «medias»: se puede, pero mal o a mano.
+type Valor = "si" | "medias" | "no";
+const TABLA: { que: string; wa: Valor; tg: Valor; fb: Valor }[] = [
+  { que: "Salidas con «me apunto», plazas y quién va", wa: "no", tg: "no", fb: "medias" },
+  { que: "Punto de encuentro en el mapa y ruta GPX", wa: "no", tg: "no", fb: "no" },
+  { que: "Ver por dónde va cada uno en la ruta", wa: "medias", tg: "medias", fb: "no" },
+  { que: "Lo importante no se pierde entre mensajes", wa: "no", tg: "medias", fb: "medias" },
+  { que: "Tu teléfono no lo ve todo el grupo", wa: "no", tg: "si", fb: "si" },
+  { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no" },
+  { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
+  { que: "Encuestas", wa: "si", tg: "si", fb: "si" },
+  { que: "Web del club para captar gente", wa: "no", tg: "no", fb: "medias" },
+  { que: "Puntos y rangos por salir a rodar", wa: "no", tg: "no", fb: "no" },
+];
+
+function Marca3({ v }: { v: Valor }) {
+  if (v === "si") return <Check aria-label="Sí" className="mx-auto size-6 text-exito" />;
+  if (v === "medias")
+    return (
+      <span aria-label="A medias" className="text-xl font-black text-amber-400">
+        ~
+      </span>
+    );
+  return <X aria-label="No" className="mx-auto size-5 text-destructive/80" />;
+}
 
 const FUNCIONES = [
   { Icono: CalendarDays, titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto y quién va." },
@@ -58,7 +82,7 @@ const FUNCIONES = [
   { Icono: IdCard, titulo: "Carné digital", texto: "Con QR, para descuentos y concentraciones." },
   { Icono: Bell, titulo: "Avisos", texto: "Sabes lo nuevo sin leer el chat entero." },
   { Icono: Camera, titulo: "Galería", texto: "Las fotos de cada salida, juntas." },
-  { Icono: Trophy, titulo: "Ranking", texto: "Quién sale más, por temporada." },
+  { Icono: Trophy, titulo: "La Manada", texto: "Puntos y rangos por salir a rodar." },
   { Icono: Globe, titulo: "Web del club", texto: "Vuestra portada para captar gente nueva." },
   { Icono: ShieldCheck, titulo: "Privado de verdad", texto: "Cada club ve lo suyo y nada más." },
 ];
@@ -126,9 +150,38 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           </ul>
         </section>
 
-        {/* WhatsApp contra Jauría */}
+        {/* Frente a lo que usan hoy los clubes: grupos de WhatsApp, Telegram o Facebook */}
         <section>
-          <TituloSeccion>Lo que cambia</TituloSeccion>
+          <TituloSeccion>Frente a tu grupo de siempre</TituloSeccion>
+          <p className="mb-4 text-lg text-foreground/85">
+            WhatsApp, Telegram y Facebook están bien para charlar. Para llevar un club o un grupo de rutas, se quedan cortos.
+          </p>
+          {/* En el móvil, una tarjeta por cosa: lo que es, a lo ancho, y debajo cómo lo hace cada uno. */}
+          <ul className="mb-6 flex flex-col gap-2" aria-label="Qué tiene cada uno">
+            {TABLA.map(({ que, wa, tg, fb }) => (
+              <li key={que} className="canto rounded-2xl p-3">
+                <p className="text-lg leading-snug font-bold">{que}</p>
+                <dl className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
+                  {[
+                    { app: "WhatsApp", v: wa },
+                    { app: "Telegram", v: tg },
+                    { app: "Facebook", v: fb },
+                    { app: "Jauría", v: "si" as Valor },
+                  ].map(({ app, v }) => (
+                    <div key={app} className={`flex flex-col items-center gap-0.5 rounded-lg py-1.5 ${app === "Jauría" ? "bg-primary/15" : "bg-background/40"}`}>
+                      <dt className={app === "Jauría" ? "font-black text-primary" : "text-muted-foreground"}>{app}</dt>
+                      <dd className="flex h-6 items-center">
+                        <Marca3 v={v} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <p className="-mt-4 mb-6 text-sm text-muted-foreground">
+            <Check className="inline size-4 text-exito" /> sí · <span className="font-bold text-amber-400">~</span> a medias · <X className="inline size-4 text-destructive" /> no
+          </p>
           <ul className="flex flex-col gap-3">
             {COMPARATIVA.map(({ antes, ahora }) => (
               <li key={antes} className="canto overflow-hidden rounded-2xl">

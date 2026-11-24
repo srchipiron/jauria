@@ -140,8 +140,10 @@ select tests.como('10000000-0000-4000-8000-000000000009');
 select is(tests.error_de($$select public.invitacion_aceptar((select token from tests.invitacion))$$),
           'JAU041', 'una invitación con email no la acepta otra cuenta');
 
+-- (Se cuenta antes y después: la prueba de recorrido puede haber dejado marcas suyas.)
+create temporary table vistos_antes as select count(*) as n from public.chat_vistos where usuario_id = '10000000-0000-4000-8000-000000000009';
 select public.marcar_visto('salida', gen_random_uuid());
-select is((select count(*) from public.chat_vistos where usuario_id = '10000000-0000-4000-8000-000000000009'), 0::bigint,
+select is((select count(*) from public.chat_vistos where usuario_id = '10000000-0000-4000-8000-000000000009'), (select n from vistos_antes),
           'no se marcan como vistas conversaciones que no existen');
 
 do $$

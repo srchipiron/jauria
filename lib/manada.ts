@@ -1,0 +1,76 @@
+// «La Manada»: rangos e insignias a partir de los números que calcula la base de datos (`public.manada`).
+// Sirve igual en el servidor que en la pantalla.
+
+export type Progreso = {
+  usuario_id: string;
+  nombre: string;
+  mote: string | null;
+  foto_ruta: string | null;
+  moto_tipo: string | null;
+  puntos: number;
+  rutas: number;
+  km: number;
+  organizadas: number;
+  fotos: number;
+  motos_del_dia: number;
+  madrugadas: number;
+  meses: string[];
+};
+
+export type Rango = { nivel: number; nombre: string; desde: number; lema: string; color: string };
+
+/** Los rangos de la manada, de cachorro a leyenda. `color`: el del brillo de su insignia. */
+export const RANGOS: Rango[] = [
+  { nivel: 1, nombre: "Cachorro", desde: 0, lema: "Acabas de llegar a la manada", color: "#a8a29e" },
+  { nivel: 2, nombre: "Rodador", desde: 300, lema: "Ya se te ve en las salidas", color: "#cd7f32" },
+  { nivel: 3, nombre: "Lobo", desde: 800, lema: "Uno más de la manada", color: "#c0c0c0" },
+  { nivel: 4, nombre: "Lobo de ruta", desde: 1600, lema: "Las curvas te conocen", color: "#e8b923" },
+  { nivel: 5, nombre: "Lobo veterano", desde: 3000, lema: "Tienes más kilómetros que el asfalto", color: "#38bdf8" },
+  { nivel: 6, nombre: "Alfa", desde: 5000, lema: "La manada te sigue", color: "#a78bfa" },
+  { nivel: 7, nombre: "Leyenda", desde: 8000, lema: "Se habla de ti en las concentraciones", color: "#f43f5e" },
+];
+
+export function rangoDe(puntos: number) {
+  const actual = [...RANGOS].reverse().find((r) => puntos >= r.desde) ?? RANGOS[0]!;
+  const siguiente = RANGOS.find((r) => r.desde > puntos) ?? null;
+  const tramo = siguiente ? (puntos - actual.desde) / (siguiente.desde - actual.desde) : 1;
+  return { actual, siguiente, faltan: siguiente ? siguiente.desde - puntos : 0, avance: Math.max(0, Math.min(1, tramo)) };
+}
+
+/** Meses seguidos rodando, contando hasta este mes o el anterior (que el mes en curso aún puede llegar). */
+export function racha(meses: string[], hoy = new Date()) {
+  const hay = new Set(meses);
+  const mes = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit" }).format(d);
+  const cursor = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), 15));
+  if (!hay.has(mes(cursor))) cursor.setUTCMonth(cursor.getUTCMonth() - 1);
+  let n = 0;
+  while (hay.has(mes(cursor))) {
+    n += 1;
+    cursor.setUTCMonth(cursor.getUTCMonth() - 1);
+  }
+  return n;
+}
+
+export type Insignia = { clave: string; emoji: string; nombre: string; como: string; tiene: boolean };
+
+/** Las insignias: las conseguidas, a color; las que faltan, apagadas y con lo que hay que hacer. */
+export function insignias(p: Progreso, hoy = new Date()): Insignia[] {
+  const seguidos = racha(p.meses, hoy);
+  return [
+    { clave: "primera", emoji: "🛣️", nombre: "Primera ruta", como: "Ve a tu primera salida", tiene: p.rutas >= 1 },
+    { clave: "diez", emoji: "🔟", nombre: "Diez salidas", como: "Ve a 10 salidas", tiene: p.rutas >= 10 },
+    { clave: "madrugador", emoji: "🌅", nombre: "Madrugador", como: "3 salidas que empiezan antes de las 9", tiene: p.madrugadas >= 3 },
+    { clave: "mil", emoji: "🏁", nombre: "Mil kilómetros", como: "Suma 1.000 km de rutas", tiene: p.km >= 1000 },
+    { clave: "cincomil", emoji: "🌍", nombre: "Cinco mil", como: "Suma 5.000 km de rutas", tiene: p.km >= 5000 },
+    { clave: "fiel", emoji: "🔥", nombre: "Fiel", como: "Sal 3 meses seguidos", tiene: seguidos >= 3 },
+    { clave: "incansable", emoji: "⚡", nombre: "Incansable", como: "Sal 6 meses seguidos", tiene: seguidos >= 6 },
+    { clave: "guia", emoji: "🧭", nombre: "Guía", como: "Organiza 3 salidas que se celebren", tiene: p.organizadas >= 3 },
+    { clave: "fotografo", emoji: "📸", nombre: "Fotógrafo", como: "Sube 20 fotos a las galerías", tiene: p.fotos >= 20 },
+    { clave: "moto", emoji: "🏆", nombre: "Moto del día", como: "Que voten tu moto como la del día", tiene: p.motos_del_dia >= 1 },
+  ];
+}
+
+/** Lo que da una salida a quien va: 100 por ir y 1 por km. */
+export function puntosDeSalida(km: number | null | undefined) {
+  return 100 + Math.floor(Number(km ?? 0));
+}

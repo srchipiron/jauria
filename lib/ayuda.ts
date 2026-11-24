@@ -17,6 +17,25 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
   {
+    pregunta: "¿Cómo subo de rango en La Manada?",
+    respuesta:
+      "Rodando: cada salida a la que vas da 100 puntos más 1 por kilómetro; organizar una salida que se celebra, 150; cada foto en la galería, 10 (5 por salida), y que voten tu moto como la del día, 50. Los rangos van de Cachorro a Leyenda, y además hay insignias. Lo ves todo en «Inicio» → «La Manada».",
+    palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda",
+    donde: { texto: "Ir a La Manada", ruta: "/ranking" },
+  },
+  {
+    pregunta: "¿Cómo comparto una salida en WhatsApp, Telegram o Facebook?",
+    respuesta:
+      "Si la salida es abierta, en su pantalla tienes «Facebook», «WhatsApp», «Telegram» y «Copiar enlace». El enlace lleva a una página pública con el cartel, la fecha, el mapa y la ruta, y en Facebook sale con su imagen. Quien la vea puede pedir venir desde ahí.",
+    palabras: "compartir facebook whatsapp grupo publicar enlace difundir anunciar",
+  },
+  {
+    pregunta: "¿Qué es «Me interesa» en una salida?",
+    respuesta:
+      "Es para cuando todavía no sabes si vas: quien organiza ve que te interesa y puede contar contigo. Si al final te apuntas, se quita solo.",
+    palabras: "me interesa quizás quizá a lo mejor no sé evento",
+  },
+  {
     pregunta: "¿Cómo hago una encuesta?",
     respuesta:
       "En «Inicio» → «Encuestas», abajo del todo tienes «Nueva encuesta»: escribe la pregunta y las opciones. Cada uno vota una vez (puede cambiar su voto) y el resultado se ve al momento.",

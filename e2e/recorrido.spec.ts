@@ -452,8 +452,11 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
 
   // Ranking: las tres salidas ya celebradas de los datos de ejemplo.
   await page.getByRole("link", { name: "Socios", exact: true }).click();
-  await page.getByRole("link", { name: /Ranking de salidas/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Ranking" })).toBeVisible();
+  await page.getByRole("link", { name: /ranking de salidas/i }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "La Manada" })).toBeVisible();
+  // El rango y las insignias de quien mira.
+  await expect(page.getByText(/Tu rango · nivel \d/)).toBeVisible();
+  await expect(page.getByText("Primera ruta")).toBeVisible();
   await page.getByRole("link", { name: "Desde siempre" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "El Presi" })).toContainText("3 salidas");
   await expect(page.getByRole("listitem").filter({ hasText: "(tú)" })).toContainText("puntos");
@@ -682,6 +685,20 @@ test("la administración entra en un club que no es el suyo y puede editar sus s
   await page.locator("main a[href*='/salidas/']:not([href$='/nueva'])").first().click();
   await expect(page.getByRole("link", { name: "Editar o cancelar la salida" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
+});
+
+test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir", async ({ page }) => {
+  await page.goto("/c/demo");
+  await page.getByRole("link", { name: new RegExp(SALIDA) }).first().click();
+  await expect(page).toHaveURL(/\/c\/demo\/salida\//);
+  await expect(page.getByRole("heading", { level: 1, name: SALIDA })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Facebook" })).toHaveAttribute("href", /facebook\.com\/sharer\/sharer\.php\?u=.*%2Fc%2Fdemo%2Fsalida%2F/);
+  // La vista previa que sale en Facebook es una imagen de verdad.
+  const imagen = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect((await page.request.get(imagen!)).headers()["content-type"]).toContain("image/png");
+
+  await page.getByRole("link", { name: "Quiero ir" }).click();
+  await expect(page.getByLabel(/Algo que quieras contarnos/)).toHaveValue(new RegExp(`Me gustaría ir a la salida «${SALIDA}»`));
 });
 
 // La última: mientras dura, el resto de la app está cerrada.

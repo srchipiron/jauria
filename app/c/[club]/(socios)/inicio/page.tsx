@@ -4,6 +4,9 @@ import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Trophy, Vote, W
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { encuestasDelClub } from "@/lib/encuestas";
+import { InsigniaRango } from "@/components/insignia-rango";
+import { SubidaDeRango } from "@/components/subida-de-rango";
+import { puntosDeSalida, rangoDe, type Progreso } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { urlDeFoto } from "@/lib/fotos";
@@ -43,58 +46,26 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     supabase.from("cuotas").select("id").eq("club_id", club.id),
     supabase.from("cuota_pagos").select("cuota_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
   ]);
+  // Mi rango en la manada (de toda la vida).
+  const { data: manada } = veoLoPrivado ? await supabase.rpc("manada", { p_club: club.id, p_anio: null }) : { data: null };
+  const misPuntos = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === usuario.id)?.puntos ?? 0;
+  const miRango = veoLoPrivado ? rangoDe(misPuntos) : null;
   const sinVotar = abiertas.filter((e) => !e.resultados.some((r) => r.mio));
   const cuotasPendientes = (cuotas ?? []).length - (misPagos ?? []).length;
+
 
   const accesos = [
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
     ...((cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
     { href: "calendario", texto: "Calendario", Icono: CalendarDays, aviso: null },
-    { href: "ranking", texto: "Ranking", Icono: Trophy, aviso: null },
+    { href: "ranking", texto: "La Manada", Icono: Trophy, aviso: null },
     { href: "ayuda", texto: "Ayuda", Icono: CircleHelp, aviso: null },
   ];
 
   return (
     <>
       <h1 className="titular text-4xl">Hola, {saludo}</h1>
-
-      <nav aria-label="Accesos rápidos" className="-mt-3">
-        <ul className="grid grid-cols-3 gap-2">
-          {accesos.map(({ href, texto, Icono, aviso }) => (
-            <li key={href}>
-              <Link
-                href={`/c/${slug}/${href}`}
-                className="relative flex h-24 flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-card/80 p-2 text-center font-bold transition-colors hover:border-primary/60 active:scale-[0.98]"
-              >
-                <Icono className="size-7 text-primary" />
-                <span className="leading-tight">{texto}</span>
-                {aviso ? (
-                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-destructive px-2 py-0.5 text-xs whitespace-nowrap text-white">{aviso}</span>
-                ) : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {sinVotar[0] ? (
-        <section>
-          <TituloSeccion>Tu voto cuenta</TituloSeccion>
-          <TarjetaEncuesta slug={slug} encuesta={sinVotar[0].encuesta} resultados={sinVotar[0].resultados} puedeLlevarla={false} />
-        </section>
-      ) : null}
-
-      {!foto || !fotoDeMoto ? (
-        <Link href={`/c/${slug}/perfil`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
-          <Camera className="size-6 shrink-0 text-primary" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
-            <span className="text-sm text-muted-foreground">Así en el club te ponen cara. Es un momento.</span>
-          </span>
-          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-        </Link>
-      ) : null}
 
       <section>
         <TituloSeccion>Próxima salida</TituloSeccion>
@@ -113,7 +84,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             <div className="flex flex-col gap-2 p-5 pt-28">
               <p className="flex flex-wrap gap-1.5">
                 <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
-                {mia ? <Badge variant="exito">Vas</Badge> : null}
+                {mia ? <Badge variant="exito">Vas</Badge> : <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km)} puntos</Badge>}
                 {proxima.abierta ? null : <Badge variant="neutro">Solo socios</Badge>}
               </p>
               <h2 className="titular text-3xl">{proxima.titulo}</h2>
@@ -134,6 +105,73 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           <Vacio>No hay ninguna salida a la vista.</Vacio>
         )}
       </section>
+
+      {miRango ? (
+        <>
+          <SubidaDeRango slug={slug} usuario={usuario.id} rango={miRango.actual} />
+          <Link
+            href={`/c/${slug}/ranking`}
+            className="flex items-center gap-4 rounded-2xl border border-white/10 p-4 transition-colors hover:border-primary/60"
+            style={{ background: `linear-gradient(110deg, ${miRango.actual.color}2b, transparent 70%), var(--card)` }}
+          >
+            <InsigniaRango rango={miRango.actual} className="size-16 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="titular text-2xl" style={{ color: miRango.actual.color }}>
+                  {miRango.actual.nombre}
+                </span>
+                <span className="font-black tabular-nums">{misPuntos.toLocaleString("es-ES")} pts</span>
+              </span>
+              <span className="mt-1.5 block h-2.5 overflow-hidden rounded-full bg-muted">
+                <span
+                  className="block h-full rounded-full"
+                  style={{ width: `${Math.max(4, miRango.avance * 100)}%`, background: `linear-gradient(90deg, ${miRango.actual.color}, ${miRango.siguiente?.color ?? miRango.actual.color})` }}
+                />
+              </span>
+              <span className="mt-1 block text-sm text-muted-foreground">
+                {miRango.siguiente ? `Te faltan ${miRango.faltan.toLocaleString("es-ES")} para ${miRango.siguiente.nombre}` : "Eres leyenda de la manada"}
+              </span>
+            </span>
+          </Link>
+        </>
+      ) : null}
+
+      {sinVotar[0] ? (
+        <section>
+          <TituloSeccion>Tu voto cuenta</TituloSeccion>
+          <TarjetaEncuesta slug={slug} encuesta={sinVotar[0].encuesta} resultados={sinVotar[0].resultados} puedeLlevarla={false} />
+        </section>
+      ) : null}
+
+      <nav aria-label="Accesos rápidos" className="-mt-3">
+        <ul className="grid grid-cols-3 gap-2">
+          {accesos.map(({ href, texto, Icono, aviso }) => (
+            <li key={href}>
+              <Link
+                href={`/c/${slug}/${href}`}
+                className="relative flex h-24 flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-card/80 p-2 text-center font-bold transition-colors hover:border-primary/60 active:scale-[0.98]"
+              >
+                <Icono className="size-7 text-primary" />
+                <span className="leading-tight">{texto}</span>
+                {aviso ? (
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-destructive px-2 py-0.5 text-xs whitespace-nowrap text-white">{aviso}</span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {!foto || !fotoDeMoto ? (
+        <Link href={`/c/${slug}/perfil`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
+          <Camera className="size-6 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
+            <span className="text-sm text-muted-foreground">Así en el club te ponen cara. Es un momento.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
+      ) : null}
 
       <section>
         <TituloSeccion>Últimas noticias</TituloSeccion>

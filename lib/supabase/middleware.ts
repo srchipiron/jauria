@@ -25,7 +25,9 @@ export async function actualizarSesion(peticion: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  // Renueva la sesión si ha caducado y comprueba su firma aquí mismo (sin preguntar al servidor de cuentas en cada
+  // petición, cuando el proyecto firma con claves asimétricas).
+  await supabase.auth.getClaims();
 
   if (Date.now() > estado.hasta) {
     const { data, error } = await supabase.from("estado_sitio").select("mantenimiento").maybeSingle();

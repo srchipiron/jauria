@@ -4,7 +4,7 @@ Plan para tener, antes de que acabe 2026, el sitio **real** (el que usan los clu
 
 ## La recomendación en una frase
 
-**Vercel Pro + Supabase Pro en Frankfurt + correo con Brevo + dominio `jauria.club`.** Unos **47 $ al mes** al empezar y unos **55-70 $ al mes** con 100 clubes. Es lo que menos cambia respecto a lo que ya funciona en pruebas.
+**Vercel Pro + Supabase Pro en Irlanda + correo con Brevo + dominio `jauria.club`.** Unos **47 $ al mes** al empezar y unos **55-70 $ al mes** con 100 clubes. Es lo que menos cambia respecto a lo que ya funciona en pruebas.
 
 ## Los tres sitios
 
@@ -12,7 +12,7 @@ Plan para tener, antes de que acabe 2026, el sitio **real** (el que usan los clu
 |---|---|---|---|---|---|
 | Ordenador del dueño | Construir y probar | — | Supabase local (Docker) | `localhost:3002` | Ficticios |
 | **Pruebas** | Enseñar, probar en el móvil antes de publicar | `desarrollo` | Supabase **gratuito**, organización aparte (`jauria-pruebas`, ya existe) | `pruebas.jauria.club` | Ficticios |
-| **Real** | Lo que usan los clubes | `main` | Supabase **Pro**, proyecto nuevo `jauria-real`, región **Frankfurt (UE)** | `jauria.club` | Reales |
+| **Real** | Lo que usan los clubes | `main` | Supabase **Pro**, proyecto nuevo `jauria-real`, región **Irlanda (UE)** | `jauria.club` | Reales |
 
 Un cambio siempre hace el mismo camino:
 
@@ -27,8 +27,8 @@ Lo hace solo `.github/workflows/publicar.yml`, que lleva primero la base de dato
 
 | Pieza | Elección | Coste | Por qué |
 |---|---|---|---|
-| Alojamiento de la app | **Vercel Pro** (1 asiento) | 20 $/mes, con 20 $ de uso incluidos y 1 TB de tráfico | Es donde ya está. El plan gratuito (Hobby) **no admite uso comercial**, así que hay que pasar a Pro antes de cobrar a un club. Funciones en Frankfurt (`fra1`), junto a la base de datos. Tope de gasto: 200 $; ponerlo en 50 $ y activar avisos. |
-| Base de datos real | **Supabase Pro**, Frankfurt | 25 $/mes (incluye 10 $ de cómputo, 8 GB de disco, 100 GB de fotos, copias diarias de 7 días) | Nunca se pausa, guarda copias y tiene correo propio por SMTP. La recuperación al minuto exacto (PITR, 100 $/mes) no compensa al principio. |
+| Alojamiento de la app | **Vercel Pro** (1 asiento) | 20 $/mes, con 20 $ de uso incluidos y 1 TB de tráfico | Es donde ya está. El plan gratuito (Hobby) **no admite uso comercial**, así que hay que pasar a Pro antes de cobrar a un club. Las funciones de Vercel tienen que estar **en la misma región que la base de datos**: si no, cada pantalla tarda medio segundo o más (pasaba en pruebas, con la app en Washington y la base en Irlanda). `vercel.json` las pone en Dublín (`dub1`), así que **conviene crear también el proyecto real en Irlanda (eu-west-1)**: un solo ajuste para los dos sitios. Tope de gasto: 200 $; ponerlo en 50 $ y activar avisos. |
+| Base de datos real | **Supabase Pro**, Irlanda | 25 $/mes (incluye 10 $ de cómputo, 8 GB de disco, 100 GB de fotos, copias diarias de 7 días) | Nunca se pausa, guarda copias y tiene correo propio por SMTP. La recuperación al minuto exacto (PITR, 100 $/mes) no compensa al principio. |
 | Base de datos de pruebas | Supabase **gratuito**, en otra organización | 0 € | Si se metiera en la organización Pro costaría unos 10 $/mes. Ojo: se pausa tras una semana sin uso y se reactiva desde el panel. |
 | Correo (contraseñas, avisos) | **Brevo**, plan gratuito (300 correos al día) | 0 €; unos 9 $/mes si hace falta más | Empresa francesa (UE) con SMTP estándar, que se conecta a Supabase sin código. Alternativa 100 % UE: Scaleway TEM. Resend gratis se queda en 100 al día, y eso se agota si una junta invita a todo el club de golpe. |
 | Dominio | **`jauria.club`** en Porkbun o Cloudflare | Unos 16 $/año (primer año, unos 4 $) | Parece libre (comprobado en el registro de `.club`). **Comprarlo cuanto antes.** |
@@ -66,7 +66,7 @@ Las cuentas, pagos y contraseñas las pone **el dueño**. Claude prepara todo lo
 1. **Dominio** (dueño, 10 min): comprar `jauria.club` en Porkbun o Cloudflare.
 2. **Vercel Pro** (dueño, 5 min): pasar la cuenta a Pro y poner el tope de gasto en 50 $.
    - **Claude:** crear el entorno real en el proyecto, poner las variables de cada entorno (incluida `NEXT_PUBLIC_ENTORNO=real` y `NEXT_PUBLIC_SITE_URL=https://jauria.club`) y conectar `jauria.club` y `pruebas.jauria.club`.
-3. **Supabase real** (dueño, 10 min): nueva organización «Jauría» en plan Pro (y pasar el proyecto de pruebas a otra organización gratuita, o dejarlo donde está si ya lo estaba) y proyecto `jauria-real` en **Frankfurt**. Guardar la contraseña de la base de datos en el gestor de contraseñas.
+3. **Supabase real** (dueño, 10 min): nueva organización «Jauría» en plan Pro (y pasar el proyecto de pruebas a otra organización gratuita, o dejarlo donde está si ya lo estaba) y proyecto `jauria-real` en **Irlanda (eu-west-1)**, la misma región que pruebas. Guardar la contraseña de la base de datos en el gestor de contraseñas.
    - **Claude:** aplicar todas las migraciones, sin datos de ejemplo. Comprobar la configuración de Auth:
      - registro libre apagado;
      - contraseña de 8 como mínimo;
