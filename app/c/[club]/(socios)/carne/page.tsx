@@ -63,7 +63,8 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
         rango={rangoDe(yo?.puntos ?? 0).actual}
       />
       <p className="text-center text-muted-foreground">
-        Mueve el móvil y mira el holograma. Toca el carné para darle la vuelta y enseñar el QR: quien lo escanee verá que eres de {carne.club_nombre}, sin tu
+        {/* Lo de moverlo lo dice el propio carné, y solo si el móvil manda el movimiento. */}
+        Toca el carné para darle la vuelta y enseñar el QR: quien lo escanee verá que eres de {carne.club_nombre}, sin tu
         teléfono ni nada más.
         {!carne.foto_ruta || !fotoDeMoto ? " Pon tu foto y la de tu moto en «Perfil» y lucirá mucho más." : ""}
       </p>
