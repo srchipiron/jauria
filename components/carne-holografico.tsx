@@ -46,6 +46,9 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
   const [pidePermiso, setPidePermiso] = useState(false);
   const [conSensor, setConSensor] = useState(false);
   const activar = useRef<() => void>(() => {});
+  // Fuerza de los ojos del lobo según el rango: un brillo tenue en Cachorro y a tope en Leyenda.
+  const fuerzaOjos = useRef(0.18 + (0.82 * (rango.nivel - 1)) / 6);
+  fuerzaOjos.current = 0.18 + (0.82 * (rango.nivel - 1)) / 6;
   // `ultimo` empieza «hace mucho»: la luz pasea desde el primer momento, hasta que alguien mueva el móvil o la toque.
   const gesto = useRef({ objetivo: { x: 0.5, y: 0.4 }, ultimo: -1e9, arrastre: null as null | { x: number; y: number; movido: boolean } });
 
@@ -137,6 +140,9 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
         // Cuánto se ha inclinado (0 en el centro, 1 en el borde): el reflejo es más fuerte cuanto más se ladea.
         s.setProperty("--luz", Math.min(1, Math.hypot(px - 0.5, py - 0.45) * 2.4).toFixed(3));
         s.setProperty("--ang", `${(112 + (py - 0.45) * 40).toFixed(1)}deg`);
+        // Los ojos del escudo (arriba a la derecha) solo se encienden cuando la luz pasa por encima.
+        const cerca = Math.max(0, 1 - Math.hypot(px - 0.86, (py - 0.1) * 0.8) / 0.42);
+        s.setProperty("--ojos", (fuerzaOjos.current * cerca * cerca * (3 - 2 * cerca)).toFixed(3));
         s.setProperty("--sx", `${((0.5 - px) * 36).toFixed(1)}px`);
         s.setProperty("--sy", `${(26 + (0.5 - py) * 24).toFixed(1)}px`);
       }
@@ -249,7 +255,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
                     <p className="titular truncate text-xl text-white">{club.nombre}</p>
                   </div>
                   <span className="carne-escudo shrink-0">
-                    <InsigniaRango rango={rango} className="size-14" />
+                    <InsigniaRango rango={rango} className="size-14" ojosVivos />
                   </span>
                 </header>
 

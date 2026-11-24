@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ArrowRight, Check, Lock } from "lucide-react";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { Marca } from "@/components/marca";
@@ -13,13 +14,18 @@ type Params = { params: Promise<{ club: string; nivel: string }> };
 
 async function cargar({ params }: Params) {
   const { club: slug, nivel } = await params;
+  return cargarDe(slug, nivel);
+}
+
+// Con `cache`: la página y su título piden lo mismo una sola vez.
+const cargarDe = cache(async (slug: string, nivel: string) => {
   const rango = RANGOS.find((r) => String(r.nivel) === nivel);
   if (!rango) notFound();
   const supabase = await crearCliente();
   const { data: club } = await supabase.from("clubes").select("slug, nombre, color, logo_ruta, tipo").eq("slug", slug).maybeSingle();
   if (!club) notFound();
   return { club, rango };
-}
+});
 
 export async function generateMetadata(p: Params): Promise<Metadata> {
   const { club, rango } = await cargar(p);

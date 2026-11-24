@@ -51,10 +51,10 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       <section className="canto asfalto rounded-3xl p-5">
         <h2 className="titular text-3xl">Trae a un amigo</h2>
         <p className="mt-2 text-lg text-foreground/85">
-          ¿Conoces a alguien que salga en moto? Pásale la web del {palabras(club.tipo).club}: desde ahí pide entrar y {palabras(club.tipo).junta} le invita.
+          ¿Conoces a alguien que salga en moto? Pásale la web del {palabras(club.tipo).club}: desde ahí pide entrar y {palabras(club.tipo).junta} le invita. Cuando vaya a su primera salida, te llevas 200 puntos.
         </p>
         <div className="mt-4">
-          <Compartir url={`${await direccionDelSitio()}/c/${slug}#unirme`} texto={`🏍️ Vente a rodar con ${club.nombre}. Pide entrar aquí:`} titulo="Pásale el enlace" />
+          <Compartir url={`${await direccionDelSitio()}/c/${slug}?de=${usuario.id}#unirme`} texto={`🏍️ Vente a rodar con ${club.nombre}. Pide entrar aquí:`} titulo="Pásale el enlace" />
         </div>
       </section>
 

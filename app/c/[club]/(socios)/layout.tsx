@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { entraEnElPanel, exigirSocio, misAvisos } from "@/lib/sesion";
+import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos } from "@/lib/sesion";
 import { nombresDeRol } from "@/lib/tipos";
 
 type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
@@ -16,10 +16,14 @@ type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
 // Marco de las pantallas privadas del club: exige sesión y pertenecer al club.
 export default async function MarcoDelSocio({ children, params }: Props) {
   const { club: slug } = await params;
-  const { club, miClub, nombre, foto } = await exigirSocio(slug);
+  // A la vez: comprobar que es del club y pedir lo que tiene sin ver (el club ya está en memoria de esta petición).
+  const [{ club, miClub, nombre, foto }, avisosYPreferencias] = await Promise.all([
+    exigirSocio(slug),
+    clubPorSlug(slug).then((c) => (c ? misAvisos(c.id) : null)),
+  ]);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
   const logo = urlDeFoto(club.logo_ruta);
-  const { avisos, preferencias } = await misAvisos(club.id);
+  const { avisos, preferencias } = avisosYPreferencias ?? (await misAvisos(club.id));
 
   return (
     <ProveedorDeAvisos slug={club.slug} iniciales={avisos} icono={preferencias.en_el_icono} pantalla={preferencias.en_pantalla}>

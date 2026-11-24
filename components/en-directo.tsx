@@ -35,6 +35,16 @@ function hace(iso: string) {
  * mientras esta pantalla siga abierta, manda la posición cada minuto. Una web no puede seguir mandándola con
  * la app cerrada o el móvil bloqueado, así que se pide al móvil que no apague la pantalla mientras se comparte.
  */
+/** Recordar en esta pestaña que se está compartiendo. En el modo privado de algunos iPhone falla: se ignora. */
+function recordar(clave: string, si: boolean) {
+  try {
+    if (si) sessionStorage.setItem(clave, "1");
+    else sessionStorage.removeItem(clave);
+  } catch {
+    // Sin almacenamiento: solo no se recordará al volver a la pantalla.
+  }
+}
+
 export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
   const [compartiendo, setCompartiendo] = useState(false);
@@ -77,10 +87,11 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
   const parar = useCallback(
     async (motivo?: string) => {
       soltar();
-      sessionStorage.removeItem(recordado);
+      recordar(recordado, false);
       setCompartiendo(false);
       if (motivo) setAviso(motivo);
-      await dejarDeCompartirUbicacion(salidaId);
+      // Sin cobertura no pasa nada: la posición se borra sola a las pocas horas.
+      await dejarDeCompartirUbicacion(salidaId).catch(() => null);
       void mirar();
     },
     [soltar, recordado, salidaId, mirar],
@@ -88,7 +99,9 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
 
   const enviar = useCallback(async () => {
     if (!ultima.current || document.visibilityState !== "visible" || Date.now() - cuando.current > 2 * 60_000) return;
-    const resultado = await compartirUbicacion(salidaId, ultima.current[0], ultima.current[1]);
+    // En un túnel o en el monte el envío falla: se deja pasar y se reintenta en el siguiente minuto.
+    const resultado = await compartirUbicacion(salidaId, ultima.current[0], ultima.current[1]).catch(() => null);
+    if (!resultado) return;
     if (resultado.error) return void parar(resultado.error);
     void mirar();
   }, [salidaId, parar, mirar]);
@@ -98,7 +111,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
     if (vigilancia.current !== null) return;
     setAviso(null);
     setCompartiendo(true);
-    sessionStorage.setItem(recordado, "1");
+    recordar(recordado, true);
     vigilancia.current = navigator.geolocation.watchPosition(
       (posicion) => {
         const primera = !ultima.current;
@@ -139,14 +152,20 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
 
   // Si ya estaba compartiendo y ha recargado o vuelto a esta pantalla, sigue sin tener que pulsar otra vez.
   useEffect(() => {
-    if (puedoCompartir && sessionStorage.getItem(recordado)) empezar();
+    let estabaCompartiendo = false;
+    try {
+      estabaCompartiendo = Boolean(sessionStorage.getItem(recordado));
+    } catch {
+      // Sin almacenamiento (modo privado): empieza parado.
+    }
+    if (puedoCompartir && estabaCompartiendo) empezar();
     // Al irse a otra pantalla de la app, se deja de compartir y se borra la posición (al recargar no pasa por aquí).
     return () => {
       const estaba = vigilancia.current !== null;
       soltar();
       if (estaba) {
-        sessionStorage.removeItem(recordado);
-        void dejarDeCompartirUbicacion(salidaId);
+        recordar(recordado, false);
+        void dejarDeCompartirUbicacion(salidaId).catch(() => null);
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

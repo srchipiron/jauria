@@ -25,7 +25,11 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
   if (!puede("club.administrar")) redirect(`/c/${slug}/junta`);
 
   const supabase = await crearCliente();
-  const { data: uso } = await supabase.rpc("uso_de_imagenes", { p_club: club.id });
+  // Las imágenes usadas y lo de La Manada (meta de km y Liga de clubes), a la vez.
+  const [{ data: uso }, { data: manada }] = await Promise.all([
+    supabase.rpc("uso_de_imagenes", { p_club: club.id }),
+    supabase.from("clubes").select("meta_km, en_liga").eq("id", club.id).maybeSingle(),
+  ]);
   const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };
   const colorPropio = !COLORES.some((c) => c.valor === club.color.toLowerCase());
   const logo = urlDeFoto(club.logo_ruta);
@@ -165,6 +169,22 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
             <Campo etiqueta="Otra web" htmlFor="enlace_web">
               <Input id="enlace_web" name="enlace_web" inputMode="url" maxLength={300} placeholder="vuestroclub.es" defaultValue={club.enlace_web ?? undefined} />
             </Campo>
+          </Card>
+        </section>
+
+        <section>
+          <TituloSeccion>La Manada del club</TituloSeccion>
+          <Card className="flex flex-col gap-4">
+            <Campo etiqueta="Meta de km para este año, entre todos (opcional)" htmlFor="meta_km" ayuda="Sale en el inicio con su barra: «Entre todos, 12.000 de 20.000 km». Cuenta cada salida por cada uno que va.">
+              <Input id="meta_km" name="meta_km" inputMode="numeric" maxLength={9} placeholder="20000" defaultValue={manada?.meta_km ?? undefined} />
+            </Campo>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+              <input type="checkbox" name="en_liga" defaultChecked={manada?.en_liga ?? true} className="mt-1 size-5 accent-(--primary)" />
+              <span>
+                <span className="block font-semibold">Salir en la Liga de clubes de Jauría</span>
+                <span className="text-sm text-muted-foreground">Los clubes ordenados por km por miembro cada mes. Solo sale el club (nombre, logo y km), nunca nadie del club.</span>
+              </span>
+            </label>
           </Card>
         </section>
       </Formulario>

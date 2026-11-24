@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Share2, Trash2, Trophy, Users, Utensils, Backpack, Euro, Fuel, Gauge } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
+import { EstoyAqui } from "@/components/estoy-aqui";
 import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
 import { CUBO, urlDeFoto } from "@/lib/fotos";
@@ -40,13 +42,12 @@ function sitioDe(enlace: string) {
 
 export default async function DetalleDeSalida({
   params,
-  searchParams,
 }: {
   params: Promise<{ club: string; id: string }>;
-  searchParams: Promise<{ aviso?: string }>;
 }) {
   const { club: slug, id } = await params;
-  const aviso = ((await searchParams).aviso ?? "").slice(0, 300);
+  // El aviso de una acción que ha fallado (votar, borrar una foto) llega en una cookie de medio minuto.
+  const aviso = ((await cookies()).get(`aviso-${id}`)?.value ?? "").slice(0, 300);
   const { club, usuario, puede, tipoDeMoto } = await exigirSocio(slug);
   if (!ES_UUID.test(id)) notFound();
 
@@ -54,7 +55,7 @@ export default async function DetalleDeSalida({
   // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
   const conChat = puede("privado.ver");
   // Todo a la vez: la salida, quién va, sus dudas (y darlas por vistas) y a quién le interesa.
-  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }] = await Promise.all([
+  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }] = await Promise.all([
     supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
     supabase.from("asistencias").select("usuario_id, fue, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
     conChat
@@ -64,6 +65,8 @@ export default async function DetalleDeSalida({
     conChat ? supabase.rpc("marcar_visto", { p_canal: "salida", p_ref: id }) : Promise.resolve(null),
     // «Me interesa»: lo ven los del club (la base de datos decide).
     supabase.from("salida_interesados").select("usuario_id, perfiles(nombre, mote)").eq("salida_id", id).order("creado_en"),
+    // Quién ha llegado al punto de encuentro («Estoy aquí»).
+    supabase.from("llegadas").select("usuario_id, llegado_en").eq("salida_id", id),
   ]);
   if (!fila) notFound();
   const salida = fila as Salida & { ruta: unknown; creado_por: string | null; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
@@ -87,6 +90,11 @@ export default async function DetalleDeSalida({
   const pasada = new Date(salida.fecha) < new Date();
   const cancelada = salida.estado === "cancelada";
   const puedeApuntarse = puede("salidas.apuntarse");
+  const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string }[]).map((l) => [l.usuario_id, l.llegado_en]));
+  const miLlegada = llegadas.get(usuario.id) ?? null;
+  // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
+  const msHasta = new Date(salida.fecha).getTime() - Date.now();
+  const horaDeLlegar = voy && !cancelada && punto !== null && msHasta < 2 * 3600_000 && msHasta > -3600_000;
   const soloCiertasMotos = salida.tipos_moto.length > 0;
   const miMotoVale = !soloCiertasMotos || (tipoDeMoto !== null && salida.tipos_moto.includes(tipoDeMoto));
 
@@ -203,6 +211,22 @@ export default async function DetalleDeSalida({
       </Card>
 
       {salida.descripcion ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{salida.descripcion}</p> : null}
+
+      {horaDeLlegar || miLlegada ? (
+        <section aria-label="Llegada al punto de encuentro">
+          {miLlegada ? (
+            <p className="flex items-center gap-3 rounded-2xl border border-exito/50 bg-exito/10 p-4 text-lg">
+              <span className="text-2xl" aria-hidden="true">📍</span>
+              <span>
+                <strong>Has llegado</strong> a las {hora(miLlegada)}.
+                {new Date(miLlegada) <= new Date(salida.fecha) ? " ¡Puntual! +25 puntos." : ""}
+              </span>
+            </p>
+          ) : (
+            <EstoyAqui slug={slug} salidaId={salida.id} />
+          )}
+        </section>
+      ) : null}
 
       {enDirecto ? (
         <section>
@@ -394,6 +418,9 @@ export default async function DetalleDeSalida({
                     {nombreVisible(a.perfiles)}
                     {a.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
                     {a.fue === false ? <span className="font-normal text-muted-foreground"> · no fue</span> : null}
+                    {llegadas.has(a.usuario_id) ? (
+                      <span className="font-normal text-exito"> · 📍 llegó a las {hora(llegadas.get(a.usuario_id)!)}</span>
+                    ) : null}
                   </p>
                   {a.perfiles?.moto || a.perfiles?.moto_tipo ? (
                     <p className="flex items-center gap-1.5 text-sm text-muted-foreground">

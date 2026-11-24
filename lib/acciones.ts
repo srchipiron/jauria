@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
@@ -32,7 +33,11 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
 
   const supabase = await crearCliente();
   const { error } = await supabase.auth.signInWithPassword({ email, password: contrasena });
-  if (error) return { error: "Email o contraseña incorrectos." };
+  if (error) {
+    // Demasiados intentos seguidos (el límite de Supabase): que no parezca que la contraseña está mal.
+    if (error.status === 429) return { error: "Demasiados intentos seguidos. Espera un minuto y vuelve a probar." };
+    return { error: "Email o contraseña incorrectos." };
+  }
 
   const { data } = await supabase.rpc("mis_clubes");
   const clubes = (data ?? []) as MiClub[];
@@ -177,6 +182,8 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
     if (valor && !ES_HTTPS.test(valor)) return { error: `El enlace de ${etiqueta} no parece correcto.` };
     enlaces[campo] = valor || null;
   }
+  const meta = texto(datos, "meta_km").replace(/[.s]/g, "");
+  if (meta && (!/^d+$/.test(meta) || Number(meta) < 100 || Number(meta) > 10_000_000)) return { error: "La meta de km tiene que ser un número, de 100 para arriba." };
   const email = texto(datos, "email_contacto").toLowerCase();
   if (email && !ES_EMAIL.test(email)) return { error: "El email de contacto no parece correcto." };
 
@@ -220,6 +227,9 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
       color,
       email_contacto: email || null,
       telefono_contacto: textoONada(datos, "telefono_contacto"),
+      // Meta de km entre todos para la temporada (vacía: sin meta) y si sale en la Liga de clubes.
+      meta_km: meta ? Number(meta) : null,
+      en_liga: datos.get("en_liga") === "on",
       ...enlaces,
       ...imagenes,
     })
@@ -782,6 +792,8 @@ export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: Fo
     telefono: textoONada(datos, "telefono"),
     moto: textoONada(datos, "moto"),
     mensaje: textoONada(datos, "mensaje"),
+    // Quién del club le pasó el enlace («Trae a un amigo»). La base de datos lo borra si no es del club.
+    traido_por: ES_UUID.test(texto(datos, "traido_por")) ? texto(datos, "traido_por") : null,
   });
   if (error) return { error: mensajeDeError(error) };
   return { ok: "¡Recibido! La junta del club se pondrá en contacto contigo." };
@@ -816,25 +828,29 @@ export async function borrarFotoDeSalida(slug: string, salidaId: string, fotoId:
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("salida_fotos").delete().eq("id", fotoId).select("ruta");
   const borrada = data?.[0];
-  if (error || !borrada) avisoEnLaSalida(slug, salidaId, error ? mensajeDeError(error) : "No se ha podido borrar esa foto.");
+  if (error || !borrada) return avisoEnLaSalida(slug, salidaId, error ? mensajeDeError(error) : "No se ha podido borrar esa foto.");
   await borrarFotos(supabase, [borrada.ruta as string]);
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
 }
 
-/** Vuelve a la salida con un aviso arriba (para las acciones que son botones sueltos, sin formulario). */
-function avisoEnLaSalida(slug: string, salidaId: string, aviso: string): never {
-  redirect(`/c/${slug}/salidas/${salidaId}?aviso=${encodeURIComponent(aviso)}`);
+/**
+ * Vuelve a la salida con un aviso arriba (para las acciones que son botones sueltos, sin formulario). El texto va en una
+ * cookie de medio minuto y no en la dirección: así nadie puede mandar un enlace que pinte lo que quiera en el aviso.
+ */
+async function avisoEnLaSalida(slug: string, salidaId: string, aviso: string): Promise<never> {
+  (await cookies()).set(`aviso-${salidaId}`, aviso.slice(0, 300), { maxAge: 30, httpOnly: true, sameSite: "lax", path: `/c/${slug}/salidas/${salidaId}` });
+  redirect(`/c/${slug}/salidas/${salidaId}`);
 }
 
 /** Votar «la moto del día» de una salida. Votar otra vez cambia el voto. */
 export async function votarMotoDelDia(slug: string, salidaId: string, elegidoId: string, _datos: FormData): Promise<void> {
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
-  if (!sesion.user) avisoEnLaSalida(slug, salidaId, "Vuelve a entrar para votar.");
+  if (!sesion.user) return avisoEnLaSalida(slug, salidaId, "Vuelve a entrar para votar.");
   const { error } = await supabase
     .from("votos_moto_del_dia")
     .upsert({ salida_id: salidaId, votante_id: sesion.user.id, elegido_id: elegidoId }, { onConflict: "salida_id,votante_id" });
-  if (error) avisoEnLaSalida(slug, salidaId, mensajeDeError(error));
+  if (error) return avisoEnLaSalida(slug, salidaId, mensajeDeError(error));
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
 }
 /** Pasar lista: quien organiza marca quién de los apuntados fue. Los no marcados quedan como que no fueron. */
@@ -932,4 +948,14 @@ export async function avisarDeUnProblema(clubId: string, _previo: EstadoAccion, 
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/c", "layout");
   return { ok: "Aviso enviado. Te contestaremos aquí mismo." };
+}
+
+/** «Estoy aquí»: quien va a la salida marca que ha llegado al punto de encuentro (la base de datos mira la distancia). */
+export async function estoyAqui(slug: string, salidaId: string, lat: number, lon: number): Promise<{ error?: string }> {
+  if (!ES_UUID.test(salidaId) || !Number.isFinite(lat) || !Number.isFinite(lon)) return { error: "No llega bien tu posición. Prueba otra vez." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("estoy_aqui", { p_salida: salidaId, p_lat: lat, p_lon: lon });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}/salidas/${salidaId}`);
+  return {};
 }

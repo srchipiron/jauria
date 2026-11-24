@@ -1,0 +1,60 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { LoaderCircle, MapPinCheck } from "lucide-react";
+import { estoyAqui } from "@/lib/acciones";
+
+/**
+ * «Estoy aquí»: al llegar al punto de encuentro, un toque. El móvil da la posición, la base de datos mira que estés a
+ * menos de 300 m y lo apunta (la posición no se guarda). Si llegas antes de la hora, +25 puntos de puntualidad.
+ */
+export function EstoyAqui({ slug, salidaId }: { slug: string; salidaId: string }) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [buscando, setBuscando] = useState(false);
+  const [enviando, empezar] = useTransition();
+
+  function marcar() {
+    setError(null);
+    if (!("geolocation" in navigator)) return setError("Este móvil no da la ubicación.");
+    setBuscando(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setBuscando(false);
+        empezar(async () => {
+          const r = await estoyAqui(slug, salidaId, pos.coords.latitude, pos.coords.longitude);
+          if (r.error) setError(r.error);
+          else router.refresh();
+        });
+      },
+      () => {
+        setBuscando(false);
+        setError("No hemos podido saber dónde estás. Mira que el móvil deje usar la ubicación a esta página.");
+      },
+      { enableHighAccuracy: true, timeout: 20_000, maximumAge: 30_000 },
+    );
+  }
+
+  const ocupado = buscando || enviando;
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={marcar}
+        disabled={ocupado}
+        className="brillo flex h-16 items-center justify-center gap-3 rounded-2xl bg-primary text-xl font-black text-primary-foreground disabled:opacity-70"
+      >
+        {ocupado ? <LoaderCircle className="size-6 animate-spin" /> : <MapPinCheck className="size-7" />}
+        {buscando ? "Mirando dónde estás…" : enviando ? "Apuntando…" : "Estoy aquí"}
+      </button>
+      {error ? (
+        <p role="alert" className="text-center font-semibold text-destructive">
+          {error}
+        </p>
+      ) : (
+        <p className="text-center text-muted-foreground">Púlsalo al llegar al punto de encuentro. Antes de la hora: +25 puntos.</p>
+      )}
+    </div>
+  );
+}

@@ -19,13 +19,19 @@ export type Progreso = {
   km_puntos: number;
   organizar_puntos: number;
   retos: number;
+  /** Llegadas puntuales al punto de encuentro y personas que trajo (ya han ido a una salida). */
+  puntuales: number;
+  traidos: number;
 };
+
+/** Una fila de la Liga de clubes (`liga_clubes`): solo datos del club. */
+export type ClubDeLiga = { slug: string; nombre: string; color: string; logo_ruta: string | null; tipo: string; miembros: number; km: number; km_por_miembro: number };
 
 /** Un reto del mes y cómo vas (`n` de `meta`). Lo da `mis_retos`. */
 export type Reto = { orden: number; codigo: string; titulo: string; meta: number; n: number };
 
 /** Una línea de «tus últimos puntos». Lo da `mis_puntos`. */
-export type Movimiento = { fecha: string; concepto: "salida" | "organizar" | "fotos" | "moto" | "reto"; detalle: string; puntos: number };
+export type Movimiento = { fecha: string; concepto: "salida" | "organizar" | "fotos" | "moto" | "reto" | "puntual" | "traido"; detalle: string; puntos: number };
 
 /** Lo que da cada reto cumplido. */
 export const PUNTOS_POR_RETO = 75;

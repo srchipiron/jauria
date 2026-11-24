@@ -218,6 +218,8 @@ select is((select count(*) from public.noticias where club_id = 'c0000000-0000-4
 -- Salida ya pasada: ni apuntarse ni borrarse
 -- ---------------------------------------------------------------------------------------------
 reset role;
+-- Como sistema (sin nadie dentro): una persona no puede llevar una salida al pasado (JAU027).
+select set_config('request.jwt.claims', '', true);
 update public.salidas set fecha = now() - interval '1 day' where id = '30000000-0000-4000-8000-000000000003';
 
 select tests.como('10000000-0000-4000-8000-000000000007');

@@ -23,7 +23,9 @@ import {
 } from "lucide-react";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Marca } from "@/components/marca";
+import { LigaDeClubes } from "@/components/manada-piezas";
 import { MovilDeMuestra } from "@/components/movil-de-muestra";
+import type { ClubDeLiga } from "@/lib/manada";
 import { Pie } from "@/components/pie";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
@@ -104,7 +106,9 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
     .order("nombre")
     .limit(TOPE);
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);
-  const { data, count } = await consulta;
+  // A la vez: los clubes y la Liga de clubes del mes (solo datos de clubes).
+  const [{ data, count }, { data: liga }] = await Promise.all([consulta, supabase.rpc("liga_clubes", { p_mes: null })]);
+  const mes = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", month: "long" }).format(new Date());
   const clubes = (data ?? []) as ClubDeLista[];
   const total = count ?? clubes.length;
 
@@ -357,6 +361,17 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             </Link>
           ) : null}
         </section>
+
+        {/* La Liga de clubes: los clubes que más ruedan este mes. Pica a los clubes y enseña que esto se usa. */}
+        {(liga ?? []).length ? (
+          <section>
+            <TituloSeccion>Liga de clubes de {mes}</TituloSeccion>
+            <p className="-mt-2 mb-3 text-lg text-foreground/85">Los clubes y grupos de Jauría que más ruedan, por kilómetros por cabeza.</p>
+            <div className="lg:max-w-3xl">
+              <LigaDeClubes clubes={(liga ?? []) as ClubDeLiga[]} />
+            </div>
+          </section>
+        ) : null}
 
         {/* Remate */}
         <section className="canto asfalto rounded-3xl p-6 text-center lg:p-14">

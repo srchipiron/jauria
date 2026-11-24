@@ -326,6 +326,23 @@
   mask-size: 100% 100%;
   filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.5)) brightness(1.15);
 }
+/* El destello en cruz de los ojos (rangos altos): late despacio, como una chispa. */
+.ojos-destello path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ojos-destello 2.6s ease-in-out infinite;
+}
+@keyframes ojos-destello {
+  0%,
+  100% {
+    transform: scale(0.55) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+}
 /* El escudo de rango: su color se va de tono al inclinar, como un holograma, y brilla con el color del rango. */
 .carne-escudo {
   display: block;

@@ -12,6 +12,20 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.20.0",
+    fecha: "2026-11-25",
+    titulo: "Estoy aquí, Liga de clubes y ojos de lobo",
+    cambios: [
+      "«Estoy aquí»: al llegar al punto de encuentro, un toque. Los demás ven que has llegado y, si es antes de la hora, +25 puntos.",
+      "Trae a un amigo y llévate 200 puntos cuando vaya a su primera salida.",
+      "Meta del club: «entre todos, 20.000 km este año», con su barra en el inicio. La pone quien administra el club.",
+      "Liga de clubes: los clubes de Jauría por km por cabeza cada mes, en La Manada y en la portada. Solo sale el club, nunca nadie.",
+      "En el carné, los ojos del lobo del escudo brillan cuando les da el reflejo: un poco en Cachorro y a tope, con chispa, en los rangos altos.",
+      "Más rápida: el chat, los avisos y La Manada piden menos a la base de datos, y cada pantalla del club se pide de una vez.",
+      "Más segura: ya no se pueden sumar puntos moviendo una salida al pasado ni cambiando quién la organiza, y la pregunta de una encuesta no se cambia cuando ya hay votos.",
+    ],
+  },
+  {
     version: "0.19.0",
     fecha: "2026-11-24",
     titulo: "La Manada, más picante",

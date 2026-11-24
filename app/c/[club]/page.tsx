@@ -27,10 +27,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // Web pública del club: se ve sin sesión. Aquí solo se piden noticias públicas y salidas abiertas
 // (y aunque se pidiera más, la base de datos no lo daría).
-export default async function WebDelClub({ params, searchParams }: Props & { searchParams: Promise<{ vengo?: string }> }) {
+export default async function WebDelClub({ params, searchParams }: Props & { searchParams: Promise<{ vengo?: string; de?: string }> }) {
   const { club: slug } = await params;
   // Viene de «Quiero ir» en una salida abierta: el mensaje ya lleva cuál.
-  const vengo = ((await searchParams).vengo ?? "").slice(0, 140);
+  const pedido = await searchParams;
+  const vengo = (pedido.vengo ?? "").slice(0, 140);
+  // «Trae a un amigo»: quién del club pasó el enlace (la base de datos lo comprueba). No se enseña su nombre aquí.
+  const traidoPor = /^[0-9a-f-]{36}$/i.test(pedido.de ?? "") ? pedido.de! : "";
   const club = await clubPorSlug(slug);
   if (!club) notFound();
 
@@ -150,6 +153,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
           <div className="rounded-xl border bg-card p-4">
             <p className="mb-4 text-muted-foreground">Déjanos tus datos y la junta te escribe. Sin compromiso.</p>
             <Formulario accion={pedirUnirse.bind(null, club.slug)} boton="Enviar a la junta">
+              {traidoPor ? <input type="hidden" name="traido_por" value={traidoPor} /> : null}
               <Campo etiqueta="Nombre" htmlFor="nombre">
                 <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} />
               </Campo>

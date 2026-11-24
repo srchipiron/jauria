@@ -5,7 +5,7 @@ import { CaminoRangos } from "@/components/camino-rangos";
 import { Clasificacion } from "@/components/clasificacion";
 import { Compartir } from "@/components/compartir";
 import { InsigniaRango } from "@/components/insignia-rango";
-import { Palmares, RetosDelMes, TuRival, UltimosPuntos, type Podio } from "@/components/manada-piezas";
+import { LigaDeClubes, Palmares, RetosDelMes, TuRival, UltimosPuntos, type Podio } from "@/components/manada-piezas";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import {
   insignias,
@@ -17,6 +17,7 @@ import {
   RANGOS,
   rival,
   TOPE_KM,
+  type ClubDeLiga,
   type Movimiento,
   type Progreso,
   type Reto,
@@ -33,7 +34,9 @@ const COMO_SE_GANAN = [
   { puntos: "+1", que: `por cada kilómetro de ruta (hasta ${TOPE_KM} por salida)` },
   { puntos: "+150", que: "por organizar una salida que se celebra, y +10 por cada uno que va (hasta 100 más)" },
   { puntos: `+${PUNTOS_POR_RETO}`, que: "por cada reto del mes cumplido" },
+  { puntos: "+200", que: "por traer a alguien («Trae a un amigo», en Perfil), cuando va a su primera salida" },
   { puntos: "+50", que: "si tu moto es la moto del día" },
+  { puntos: "+25", que: "por llegar a la hora al punto de encuentro («Estoy aquí»)" },
   { puntos: "+10", que: "por foto en la galería (5 por salida)" },
 ];
 
@@ -60,7 +63,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const supabase = await crearCliente();
   // Todo a la vez: las dos clasificaciones, tus retos, tus puntos, la próxima salida, la primera salida (para el
   // palmarés) y las altas (para el fichaje del año).
-  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proxima }, { data: primera }, { data: altas }] =
+  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proxima }, { data: primera }, { data: altas }, { data: ligaDeClubes }] =
     await Promise.all([
       supabase.rpc("manada", { p_club: club.id, p_anio: null }),
       supabase.rpc("manada", { p_club: club.id, p_anio: anio }),
@@ -77,6 +80,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         .maybeSingle(),
       supabase.from("salidas").select("fecha").eq("club_id", club.id).lt("fecha", ahora.toISOString()).order("fecha").limit(1).maybeSingle(),
       supabase.from("miembros").select("usuario_id, alta_en").eq("club_id", club.id),
+      supabase.rpc("liga_clubes", { p_mes: null }),
     ]);
   const todos = (siempre ?? []) as Progreso[];
   const liga = (temporada ?? []) as Progreso[];
@@ -107,7 +111,9 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const kmMedios = yo && yo.rutas ? Math.min(TOPE_KM, yo.km / yo.rutas) : 60;
   const nombreMes = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, month: "long" }).format(ahora);
   // Lo que queda de temporada: hasta el 31 de diciembre.
-  const diasQuedan = Math.max(0, Math.ceil((Date.UTC(anio, 11, 31, 23) - ahora.getTime()) / 86_400_000));
+  // Días que quedan después de hoy (en hora peninsular): el 31 de diciembre es «último día».
+  const [, mesHoy, diaHoy] = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(ahora).split("-").map(Number) as [number, number, number];
+  const diasQuedan = Math.round((Date.UTC(anio, 11, 31) - Date.UTC(anio, mesHoy - 1, diaHoy)) / 86_400_000);
 
   return (
     <>
@@ -213,6 +219,14 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         </p>
         <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} />
       </section>
+
+      {(ligaDeClubes ?? []).length ? (
+        <section>
+          <TituloSeccion>Liga de clubes de {nombreMes}</TituloSeccion>
+          <p className="-mt-2 mb-3 text-muted-foreground">Los clubes de Jauría por kilómetros por cabeza este mes. Cada salida suma para el tuyo.</p>
+          <LigaDeClubes clubes={ligaDeClubes as ClubDeLiga[]} mio={slug} />
+        </section>
+      ) : null}
 
       {(movimientos ?? []).length ? (
         <section>

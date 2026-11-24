@@ -6,7 +6,7 @@ import { FondoGenerico } from "@/components/fondo-generico";
 import { encuestasDelClub } from "@/lib/encuestas";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { SubidaDeRango } from "@/components/subida-de-rango";
-import { TuRival } from "@/components/manada-piezas";
+import { MetaDelClub, TuRival } from "@/components/manada-piezas";
 import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, type Progreso, type Reto } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +29,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const veoLoPrivado = puede("privado.ver");
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
-  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }] =
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }] =
     await Promise.all([
       supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(1),
@@ -42,6 +42,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: null }) : Promise.resolve({ data: null }),
       veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
       veoLoPrivado ? supabase.rpc("mis_retos", { p_club: club.id }) : Promise.resolve({ data: null }),
+      // La meta de km del club para la temporada y lo que lleva.
+      supabase.from("clubes").select("meta_km").eq("id", club.id).maybeSingle(),
+      veoLoPrivado ? supabase.rpc("km_del_club", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
     ]);
   const proxima = (proximas?.[0] as Salida | undefined) ?? null;
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
@@ -52,6 +55,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   // La liga de este año: a quién tienes delante. Y cómo vas en los retos del mes.
   const miRival = veoLoPrivado ? rival((liga ?? []) as Progreso[], usuario.id) : null;
   const misRetos = (retos ?? []) as Reto[];
+  const meta = (metaClub?.meta_km as number | null) ?? null;
+  const kmHechos = Number(((kmClub ?? []) as { km: number }[])[0]?.km ?? 0);
   const retosHechos = misRetos.filter((r) => r.n >= r.meta).length;
   const sinVotar = abiertas.filter((e) => !e.resultados.some((r) => r.mio));
   const cuotasPendientes = (cuotas ?? []).length - (misPagos ?? []).length;
@@ -156,6 +161,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               </span>
             </Link>
           ) : null}
+          {meta ? <MetaDelClub km={kmHechos} meta={meta} anio={ANIO()} /> : null}
         </>
       ) : null}
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import { ArrowLeft, CalendarDays, Clock, Euro, Gauge, MapPin, Route, Users, Utensils } from "lucide-react";
 import { Compartir } from "@/components/compartir";
 import { FondoGenerico } from "@/components/fondo-generico";
@@ -41,14 +42,15 @@ const COLUMNAS =
   "id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, estado, encuentro_lat, encuentro_lon, ruta, ruta_km, cartel_ruta, comida, precio, dificultad";
 
 // Solo las salidas abiertas tienen página pública (lo decide la base de datos: sin sesión no se lee ninguna otra).
-async function cargar(slug: string, id: string) {
+// Con `cache`: la página y su título piden lo mismo una sola vez.
+const cargar = cache(async function cargar(slug: string, id: string) {
   if (!ES_UUID.test(id)) return null;
   const club = await clubPorSlug(slug);
   if (!club) return null;
   const supabase = await crearCliente();
   const { data } = await supabase.from("salidas").select(COLUMNAS).eq("id", id).eq("club_id", club.id).eq("abierta", true).maybeSingle();
   return data ? { club, salida: data as unknown as SalidaPublica } : null;
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { club: slug, id } = await params;

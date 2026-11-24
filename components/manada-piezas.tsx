@@ -2,7 +2,8 @@ import Link from "next/link";
 import { CalendarCheck, Camera, Check, Crown, Flag, Medal, Route, Swords, Target, Trophy, Vote } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { fechaCorta } from "@/lib/formato";
-import { PUNTOS_POR_RETO, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
+import { urlDeFoto } from "@/lib/fotos";
+import { PUNTOS_POR_RETO, type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
 import { nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -123,6 +124,8 @@ const CONCEPTO: Record<Movimiento["concepto"], string> = {
   fotos: "Fotos de",
   moto: "Moto del día en",
   reto: "Reto cumplido:",
+  puntual: "Llegaste puntual a",
+  traido: "Trajiste a",
 };
 
 /** De dónde salen tus puntos: lo último que has ganado, con su porqué. */
@@ -186,5 +189,60 @@ export function Palmares({ slug, podios, yo }: { slug: string; podios: Podio[]; 
         </li>
       ))}
     </ul>
+  );
+}
+
+/** La Liga de clubes: los clubes de Jauría por km por miembro este mes. Solo datos de clubes, nunca de personas. */
+export function LigaDeClubes({ clubes, mio }: { clubes: ClubDeLiga[]; mio?: string }) {
+  if (!clubes.length) return null;
+  return (
+    <ol className="flex flex-col gap-2">
+      {clubes.map((c, i) => {
+        const logo = urlDeFoto(c.logo_ruta);
+        return (
+          <li key={c.slug} style={{ "--primary": c.color } as React.CSSProperties}>
+            <Link
+              href={`/c/${c.slug}`}
+              className={cn("flex items-center gap-3 rounded-2xl border bg-card px-3 py-3 hover:border-primary/60", c.slug === mio && "border-primary/70 bg-primary/10")}
+            >
+              <span className="w-8 shrink-0 text-center text-xl font-black">{i < 3 ? ["🥇", "🥈", "🥉"][i] : `${i + 1}º`}</span>
+              {logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logo} alt="" loading="lazy" className="size-11 shrink-0 rounded-xl border border-white/10 bg-background/60 object-contain p-0.5" />
+              ) : (
+                <span className="size-11 shrink-0 rounded-xl bg-primary" aria-hidden="true" />
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-bold">{c.nombre}</span>
+                <span className="block text-sm text-muted-foreground">
+                  {c.km.toLocaleString("es-ES")} km entre {c.miembros} {c.tipo === "grupo" ? "miembros" : "socios"}
+                </span>
+              </span>
+              <span className="shrink-0 text-right">
+                <span className="block text-xl leading-none font-black text-primary tabular-nums">{Number(c.km_por_miembro).toLocaleString("es-ES")}</span>
+                <span className="text-xs text-muted-foreground">km por cabeza</span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** «Entre todos, 12.000 de 20.000 km»: la meta del club para la temporada. */
+export function MetaDelClub({ km, meta, anio }: { km: number; meta: number; anio: number }) {
+  const avance = Math.min(1, km / meta);
+  return (
+    <section aria-label="Meta del club" className="canto rounded-2xl p-4">
+      <p className="text-xs font-bold tracking-widest text-primary uppercase">Meta del club · {anio}</p>
+      <p className="mt-1 text-lg">
+        Entre todos, <strong>{km.toLocaleString("es-ES")}</strong> de {meta.toLocaleString("es-ES")} km
+        {avance >= 1 ? " · ¡conseguida! 🎉" : ""}
+      </p>
+      <div className="mt-2 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(avance * 100)} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-full rounded-full bg-gradient-to-r from-primary to-exito" style={{ width: `${Math.max(3, avance * 100)}%` }} />
+      </div>
+    </section>
   );
 }

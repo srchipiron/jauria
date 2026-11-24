@@ -31,6 +31,19 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Para qué sirve «Estoy aquí»?",
+    respuesta:
+      "El día de la salida, al llegar al punto de encuentro, abre la salida y pulsa «Estoy aquí». El móvil comprueba que estás allí (a menos de 300 m) y los demás ven que has llegado. Si llegas antes de la hora, te llevas 25 puntos. Tu posición solo se usa para comprobarlo: no se guarda.",
+    palabras: "estoy aqui llegada llegar punto encuentro puntual puntualidad hora",
+  },
+  {
+    pregunta: "¿Qué es la Liga de clubes?",
+    respuesta:
+      "Los clubes y grupos de Jauría ordenados por kilómetros por cabeza cada mes. Solo sale el club (nombre, logo y km), nunca nadie del club. Quien administra el club puede sacarlo de la liga en «Web del club», y ahí también poner una meta de km para el año entre todos.",
+    palabras: "liga clubes otros clubes ranking club competir meta km entre todos",
+    donde: { texto: "Ver La Manada", ruta: "/ranking" },
+  },
+  {
     pregunta: "¿Qué son los retos del mes?",
     respuesta:
       "Cada mes hay tres retos, los mismos para todos (por ejemplo, ir a 2 salidas, salir antes de las 9 o votar la moto del día). Cada uno que cumples da 75 puntos. Los ves con su barra en La Manada, y en el inicio cuántos llevas.",

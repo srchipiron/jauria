@@ -6,7 +6,7 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { borrarCuota, crearCuota, marcarPago } from "@/lib/acciones";
-import { fechaCorta } from "@/lib/formato";
+import { fechaCorta, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible } from "@/lib/tipos";
@@ -39,7 +39,8 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
   const pagos = (pagosData ?? []) as Pago[];
   const miembros = ((miembrosData ?? []) as unknown as Miembro[]).sort((a, b) => nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"));
   const pagado = (cuota: string, quien: string) => pagos.find((p) => p.cuota_id === cuota && p.usuario_id === quien);
-  const hoy = new Date().toISOString().slice(0, 10);
+  // «Hoy» en hora peninsular (con la de Greenwich, entre las 00:00 y las 02:00 aún sería ayer).
+  const hoy = isoAFechaLocal(new Date().toISOString()).slice(0, 10);
 
   return (
     <>
