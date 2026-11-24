@@ -281,7 +281,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           ))}
         </ul>
         <p className="mt-3 text-muted-foreground">
-          Cuentan las salidas ya celebradas; si quien organiza pasa lista, solo quien fue de verdad. Aquí nunca se premia la velocidad: se premia salir.
+          Cuentan las salidas oficiales ya celebradas (y las rutas libres que se hacen oficiales o donde 3 marcan «Estoy aquí»); si se pasa lista, solo quien fue de verdad. Aquí nunca se premia la velocidad: se premia salir.
         </p>
       </section>
     </>

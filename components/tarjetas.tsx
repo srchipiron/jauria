@@ -39,6 +39,7 @@ export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
       <RecuadroFecha iso={salida.fecha} />
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex flex-wrap gap-1.5 empty:hidden">
+          {salida.oficial === false ? <Badge variant="neutro">Libre · no oficial</Badge> : null}
           {voy ? <Badge variant="exito">Vas</Badge> : null}
           {salida.estado === "cancelada" ? <Badge variant="aviso">Cancelada</Badge> : null}
           {completa && !voy ? <Badge variant="aviso">Completa</Badge> : null}

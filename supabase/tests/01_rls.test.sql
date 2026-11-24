@@ -107,7 +107,7 @@ select is(tests.error_de($$insert into public.noticias (club_id, titulo, cuerpo)
           '42501', 'un socio no crea noticias');
 select is(tests.error_de($$insert into public.salidas (club_id, titulo, fecha, punto_encuentro)
                            values ('c0000000-0000-4000-8000-000000000001', 'No debería', now() + interval '3 days', 'x')$$),
-          '42501', 'un socio no crea salidas');
+          null, 'un socio propone una salida (queda libre, no oficial)');
 select is(tests.filas($$update public.noticias set titulo = 'Cambiada'$$), 0, 'un socio no cambia noticias');
 select is(tests.filas($$delete from public.noticias$$), 0, 'un socio no borra noticias');
 select is(tests.filas($$update public.miembros set rol = 'junta' where usuario_id = '10000000-0000-4000-8000-000000000006'$$), 0,

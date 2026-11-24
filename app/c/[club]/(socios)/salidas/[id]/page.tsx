@@ -17,7 +17,7 @@ import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { apuntarse, borrarFotoDeSalida, desapuntarse, marcarInteres, pasarLista, subirFotosDeSalida, votarMotoDelDia } from "@/lib/acciones";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, marcarInteres, pasarLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial } from "@/lib/acciones";
 import { Compartir } from "@/components/compartir";
 import { puntosDeSalida } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
@@ -92,6 +92,9 @@ export default async function DetalleDeSalida({
   const puedeApuntarse = puede("salidas.apuntarse");
   const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string }[]).map((l) => [l.usuario_id, l.llegado_en]));
   const miLlegada = llegadas.get(usuario.id) ?? null;
+  // Una salida libre (la propone un socio) solo da puntos si se hace oficial o si 3 marcan «Estoy aquí».
+  const cuenta = salida.oficial || llegadas.size >= 3;
+  const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
   // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
   const msHasta = new Date(salida.fecha).getTime() - Date.now();
   const horaDeLlegar = voy && !cancelada && punto !== null && msHasta < 2 * 3600_000 && msHasta > -3600_000;
@@ -157,6 +160,7 @@ export default async function DetalleDeSalida({
           <div className="mb-1 flex flex-wrap gap-1.5">
             {salida.abierta ? <Badge variant="neutro"><Globe className="size-3" />Abierta</Badge> : <Badge variant="neutro"><Lock className="size-3" />Solo socios</Badge>}
             {cancelada ? <Badge variant="aviso">Cancelada</Badge> : null}
+            {salida.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
           </div>
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{salida.titulo}</h1>
         </div>
@@ -211,6 +215,21 @@ export default async function DetalleDeSalida({
       </Card>
 
       {salida.descripcion ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{salida.descripcion}</p> : null}
+
+      {salida.oficial ? null : (
+        <section aria-label="Ruta libre" className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4">
+          <p className="font-black text-amber-300">Ruta libre, no oficial</p>
+          <p className="mt-1 text-foreground/90">
+            La propone {salida.organizador ? nombreVisible(salida.organizador) : "un socio"} por su cuenta: el {club.tipo === "grupo" ? "grupo" : "club"} no la organiza ni se hace
+            responsable. Cada uno va bajo su propia responsabilidad.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {cuenta
+              ? "Cuenta para La Manada: se confirmó que se hizo."
+              : "No da puntos para La Manada, salvo que un jefe de ruta que vaya pase lista y la haga oficial, o que al menos 3 marquéis «Estoy aquí» en el punto de encuentro."}
+          </p>
+        </section>
+      )}
 
       {horaDeLlegar || miLlegada ? (
         <section aria-label="Llegada al punto de encuentro">
@@ -384,7 +403,7 @@ export default async function DetalleDeSalida({
           <div className="flex flex-col gap-2">
             <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
             <p className="text-center font-semibold text-primary">
-              Si vas: +{puntosDeSalida(salida.ruta_km)} puntos para tu rango en la manada 🐺
+              {cuenta ? `Si vas: +${puntosDeSalida(salida.ruta_km)} puntos para tu rango en la manada 🐺` : "Ruta libre: no da puntos mientras no se haga oficial."}
             </p>
             {/* Como en los eventos de Facebook: quien aún no lo sabe, avisa de que le interesa. */}
             {meInteresa ? (
@@ -466,6 +485,20 @@ export default async function DetalleDeSalida({
               </ul>
             </Formulario>
           </Card>
+        </section>
+      ) : null}
+
+      {puedoHacerlaOficial ? (
+        <section>
+          <TituloSeccion>Hacerla oficial</TituloSeccion>
+          {listaPasada ? (
+            <Card className="flex flex-col gap-3">
+              <p>Fuiste a esta ruta libre y ya se ha pasado lista. Si se hizo como debe, hazla oficial: dará puntos a quien fue.</p>
+              <Formulario accion={hacerOficial.bind(null, slug, salida.id)} boton="Hacer oficial (da puntos)" tamano="lg" vaciar={false} />
+            </Card>
+          ) : (
+            <Vacio>Pasa lista primero (arriba): luego podrás hacerla oficial para que dé puntos.</Vacio>
+          )}
         </section>
       ) : null}
 

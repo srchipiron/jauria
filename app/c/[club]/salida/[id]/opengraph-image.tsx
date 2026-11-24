@@ -13,7 +13,7 @@ export default async function Imagen({ params }: { params: Promise<{ club: strin
   const [{ data: club }, { data: salida }] = await Promise.all([
     supabase.from("clubes").select("id, nombre, color").eq("slug", slug).maybeSingle(),
     ES_UUID.test(id)
-      ? supabase.from("salidas").select("club_id, titulo, fecha, punto_encuentro, ruta_km, estado").eq("id", id).eq("abierta", true).maybeSingle()
+      ? supabase.from("salidas").select("club_id, titulo, fecha, punto_encuentro, ruta_km, estado, oficial").eq("id", id).eq("abierta", true).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
   if (!club || !salida || salida.club_id !== club.id) {
@@ -29,6 +29,6 @@ export default async function Imagen({ params }: { params: Promise<{ club: strin
       `Salida desde ${salida.punto_encuentro as string}`,
       salida.ruta_km ? `${Number(salida.ruta_km).toLocaleString("es-ES")} km de ruta` : "",
     ].filter(Boolean),
-    sello: salida.estado === "cancelada" ? "Cancelada" : "Salida abierta · ¡vente!",
+    sello: salida.estado === "cancelada" ? "Cancelada" : salida.oficial === false ? "Ruta libre · no oficial" : "Salida abierta · ¡vente!",
   });
 }

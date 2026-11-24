@@ -61,12 +61,12 @@ select ok(not (select ve_reservado from public.ficha_socio('c0000000-0000-4000-8
 select tests.como('10000000-0000-4000-8000-000000000007');
 select is(tests.error_de($$insert into public.salidas (club_id, titulo, fecha, punto_encuentro)
                            values ('c0000000-0000-4000-8000-000000000001', 'Por mi cuenta', now() + interval '3 days', 'Aquí')$$),
-          '42501', 'en un motoclub, un socio no crea salidas');
+          null, 'en un motoclub, un socio propone salidas libres');
 
 reset role;
 update public.clubes set tipo = 'club' where id = 'c0000000-0000-4000-8000-000000000002';
 select is((select count(*) from public.permisos_rol where club_id = 'c0000000-0000-4000-8000-000000000002' and permiso = 'salidas.proponer'),
-          0::bigint, 'al volver a ser club, el miembro deja de proponer salidas');
+          1::bigint, 'al volver a ser club, el miembro sigue proponiendo salidas (libres)');
 
 -- ------------------------------------------------------------------ Peticiones de alta
 set local role anon;

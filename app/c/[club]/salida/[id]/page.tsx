@@ -36,10 +36,11 @@ type SalidaPublica = {
   comida: string | null;
   precio: string | null;
   dificultad: string | null;
+  oficial: boolean;
 };
 
 const COLUMNAS =
-  "id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, estado, encuentro_lat, encuentro_lon, ruta, ruta_km, cartel_ruta, comida, precio, dificultad";
+  "id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, estado, encuentro_lat, encuentro_lon, ruta, ruta_km, cartel_ruta, comida, precio, dificultad, oficial";
 
 // Solo las salidas abiertas tienen página pública (lo decide la base de datos: sin sesión no se lee ninguna otra).
 // Con `cache`: la página y su título piden lo mismo una sola vez.
@@ -119,6 +120,12 @@ export default async function SalidaAbierta({ params }: Props) {
       <div aria-hidden="true" className="franjas h-2 opacity-90" />
 
       <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-8">
+        {salida.oficial ? null : (
+          <p className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-lg">
+            <strong className="text-amber-300">Ruta libre, no oficial.</strong> La propone un {club.tipo === "grupo" ? "miembro" : "socio"} por su cuenta: {club.nombre} no la organiza ni se hace
+            responsable. Cada uno va bajo su propia responsabilidad.
+          </p>
+        )}
         <ul className="canto grid gap-3 rounded-2xl p-5 text-lg">
           {datos.map(({ Icono, texto }) => (
             <li key={texto} className="flex items-start gap-3">

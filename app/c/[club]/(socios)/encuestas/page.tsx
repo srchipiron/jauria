@@ -25,7 +25,8 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
       </>
     );
   }
-  const crea = puede("noticias.publicar") || puede("salidas.organizar") || puede("salidas.proponer");
+  // En un club las crean quienes publican u organizan; en un grupo, cualquiera que proponga salidas.
+  const crea = puede("noticias.publicar") || puede("salidas.organizar") || (club.tipo === "grupo" && puede("salidas.proponer"));
   const lista = await encuestasDelClub(club.id);
 
   return (

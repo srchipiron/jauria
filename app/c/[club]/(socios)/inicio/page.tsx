@@ -92,7 +92,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             <div className="flex flex-col gap-2 p-5 pt-28">
               <p className="flex flex-wrap gap-1.5">
                 <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
-                {mia ? <Badge variant="exito">Vas</Badge> : <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km)} puntos</Badge>}
+                {mia ? <Badge variant="exito">Vas</Badge> : proxima.oficial ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km)} puntos</Badge> : <Badge variant="neutro">Libre · no oficial</Badge>}
                 {proxima.abierta ? null : <Badge variant="neutro">Solo socios</Badge>}
               </p>
               <h2 className="titular text-3xl">{proxima.titulo}</h2>
@@ -146,7 +146,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               slug={slug}
               anio={ANIO()}
               r={miRival}
-              proxima={proxima && !mia ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km) } : null}
+              proxima={proxima && !mia && proxima.oficial ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km) } : null}
               compacto
             />
           ) : null}

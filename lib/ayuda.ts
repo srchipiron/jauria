@@ -31,6 +31,20 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Puedo proponer yo una ruta?",
+    respuesta:
+      "Sí: en «Salidas» → «Proponer una ruta libre». Sale marcada como ruta libre, no oficial: la organizas tú y el club no se hace responsable. Quien organiza salidas la puede revisar, cambiar o cancelar. Las salidas oficiales las crean los jefes de ruta y la junta.",
+    palabras: "proponer ruta libre crear salida mia no oficial organizar yo quedada",
+    donde: { texto: "Ir a Salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "¿Las rutas libres dan puntos?",
+    respuesta:
+      "No, para que nadie se invente rutas para sumar puntos. Una ruta libre empieza a dar puntos si un jefe de ruta que va pasa lista y pulsa «Hacer oficial», o si al menos 3 marcáis «Estoy aquí» en el punto de encuentro (el móvil de cada uno confirma que estabais allí).",
+    palabras: "ruta libre puntos no oficial hacer oficial jefe de ruta pasar lista estoy aqui trampas",
+    donde: { texto: "Ver La Manada", ruta: "/ranking" },
+  },
+  {
     pregunta: "¿Para qué sirve «Estoy aquí»?",
     respuesta:
       "El día de la salida, al llegar al punto de encuentro, abre la salida y pulsa «Estoy aquí». El móvil comprueba que estás allí (a menos de 300 m) y los demás ven que has llegado. Si llegas antes de la hora, te llevas 25 puntos. Tu posición solo se usa para comprobarlo: no se guarda.",

@@ -12,6 +12,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.21.0",
+    fecha: "2026-11-25",
+    titulo: "Rutas oficiales y rutas libres",
+    cambios: [
+      "Las salidas oficiales las crean los jefes de ruta y la junta. Cualquier socio puede proponer además una ruta libre.",
+      "Una ruta libre se ve bien clara: «no oficial, el club no la organiza ni se hace responsable». Quien organiza salidas la puede revisar, cambiar o cancelar.",
+      "Las rutas libres no dan puntos, para que nadie se invente salidas. Empiezan a darlos si un jefe de ruta que va pasa lista y pulsa «Hacer oficial», o si al menos 3 marcan «Estoy aquí» en el punto de encuentro.",
+    ],
+  },
+  {
     version: "0.20.0",
     fecha: "2026-11-25",
     titulo: "Estoy aquí, Liga de clubes y ojos de lobo",

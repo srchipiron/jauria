@@ -959,3 +959,13 @@ export async function estoyAqui(slug: string, salidaId: string, lat: number, lon
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
   return {};
 }
+
+/** «Hacer oficial» una salida libre: un jefe de ruta que fue, con la lista ya pasada. Desde entonces da puntos. */
+export async function hacerOficial(slug: string, salidaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("oficializar_salida", { p_salida: salidaId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Ya es oficial: da puntos a quien fue." };
+}

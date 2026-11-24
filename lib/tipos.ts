@@ -133,6 +133,8 @@ export const COLORES_DE_CLUB = [
 ];
 
 export type Salida = {
+  /** Oficial: la organiza el club. Libre: la propone un socio por su cuenta y no da puntos hasta que se hace oficial. */
+  oficial: boolean;
   id: string;
   club_id: string;
   titulo: string;
@@ -170,7 +172,7 @@ export type Dificultad = (typeof DIFICULTADES)[number]["valor"];
 
 /** Columnas de una salida para listas y tarjetas: todo menos el trazado de la ruta, que pesa y solo hace falta en el detalle. */
 export const COLUMNAS_SALIDA =
-  "id, club_id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, abierta, estado, encuentro_lat, encuentro_lon, ruta_km, ruta_nombre, ruta_enlace, tipos_moto, cartel_ruta, comida, precio, repostaje, vuelta, llevar, dificultad";
+  "id, club_id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, abierta, estado, encuentro_lat, encuentro_lon, ruta_km, ruta_nombre, ruta_enlace, tipos_moto, cartel_ruta, comida, precio, repostaje, vuelta, llevar, dificultad, oficial";
 
 /** El nombre que se enseña de un socio: su mote si lo tiene; si no, su nombre. */
 export function nombreVisible(p: { nombre?: string | null; mote?: string | null } | null | undefined, porDefecto = "Socio") {

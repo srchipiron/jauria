@@ -36,7 +36,7 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
         <Button asChild size="lg" className="brillo -mt-3">
           <Link href={`/c/${slug}/salidas/nueva`}>
             <Plus />
-            Proponer una salida
+            {puede("salidas.organizar") ? "Crear una salida oficial" : "Proponer una ruta libre"}
           </Link>
         </Button>
       ) : null}
