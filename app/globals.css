@@ -148,8 +148,10 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Carné holográfico: la tarjeta se inclina y el holograma y el brillo siguen al móvil (o al ratón).
-   --x, --y: dónde cae la luz (0-100 %) · --rx, --ry: inclinación de la tarjeta.
+   Carné holográfico. Las variables las pone el bucle de `components/carne-holografico.tsx`:
+   --x, --y: dónde cae la luz (0-100 %) · --rx, --ry: inclinación · --h, --hs: giro de color del holograma
+   y del escudo · --sx, --sy: la sombra, que se va al lado contrario de la luz.
+   Todo va en modo «screen» (aclarar): sobre la tarjeta oscura los colores salen vivos.
    --------------------------------------------------------------------------------------------- */
 @property --x {
   syntax: "<percentage>";
@@ -159,10 +161,10 @@
 @property --y {
   syntax: "<percentage>";
   inherits: true;
-  initial-value: 35%;
+  initial-value: 40%;
 }
 .carne-escena {
-  perspective: 1100px;
+  perspective: 1000px;
 }
 .carne {
   position: relative;
@@ -171,19 +173,29 @@
   border-radius: 1.6rem;
   transform-style: preserve-3d;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+  /* El dedo sobre la tarjeta mueve la luz, no la página. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   cursor: pointer;
   outline: none;
 }
-.carne:focus-visible {
-  box-shadow: 0 0 0 3px var(--primary);
+.carne:focus-visible .carne-cara {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+.carne-giro {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.3, 1.25, 0.4, 1);
 }
 .carne-vuelta {
-  transform: rotateX(var(--rx, 0deg)) rotateY(calc(180deg + var(--ry, 0deg)));
-}
-/* Mientras nadie la mueve, la luz pasea sola por la tarjeta. */
-.carne-solo {
-  animation: carne-paseo 7s ease-in-out infinite;
+  transform: rotateY(180deg);
 }
 .carne-cara {
   position: absolute;
@@ -193,62 +205,129 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   background: #0b0908;
-  border: 1px solid rgb(255 255 255 / 0.18);
   box-shadow:
-    0 34px 70px -24px rgb(0 0 0 / 0.95),
-    0 0 0 1px color-mix(in oklab, var(--rango) 45%, transparent),
+    var(--sx, 0px) var(--sy, 26px) 60px -18px rgb(0 0 0 / 0.95),
+    0 0 40px -10px color-mix(in oklab, var(--rango) 55%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.25);
 }
 .carne-dorso {
   transform: rotateY(180deg);
 }
-/* El arcoíris del holograma: se desplaza con la luz. Con máscara de lobos en la cara; suave y entero en el dorso. */
-.carne-holo {
+/* Alrededor de la luz se enciende el holograma: el foco recorta y aclara; dentro, la lámina de arcoíris. */
+.carne-foco {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.32;
-  mix-blend-mode: color-dodge;
-  /* Una franja estrecha de arcoíris que cruza la tarjeta según la luz, como en un carné oficial. */
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(circle at var(--x) var(--y), black 0%, rgb(0 0 0 / 0.55) 24%, transparent 52%);
+  mask-image: radial-gradient(circle at var(--x) var(--y), black 0%, rgb(0 0 0 / 0.55) 24%, transparent 52%);
+}
+.carne-lamina {
+  position: absolute;
+  inset: 0;
   background-image: linear-gradient(
-    115deg,
-    transparent 38%,
-    #ff6ec4 44%,
-    #7873f5 47%,
-    #4ade80 50%,
-    #facc15 53%,
-    #f97316 56%,
-    transparent 62%
+    calc(var(--h, 0deg) + 115deg),
+    #ff3cac,
+    #ffb03c,
+    #f5ff3c,
+    #3cff9e,
+    #3cc8ff,
+    #8a5cff,
+    #ff3cac,
+    #ffb03c,
+    #3cff9e
   );
-  background-size: 400% 400%;
+  background-size: 220% 220%;
   background-position: var(--x) var(--y);
-  -webkit-mask-size: 36px 36px;
-  mask-size: 36px 36px;
+  -webkit-mask-size: 34px 34px;
+  mask-size: 34px 34px;
 }
-.carne-holo-suave {
-  opacity: 0.14;
-  mix-blend-mode: overlay;
+.carne-lamina-suave {
+  opacity: 0.3;
 }
-/* El reflejo de la luz, como en un plástico satinado. */
+/* La franja de luz que cruza la tarjeta de lado a lado según se inclina. */
+.carne-franja {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    105deg,
+    transparent calc(var(--x) - 34%),
+    rgb(255 255 255 / 0.08) calc(var(--x) - 14%),
+    rgb(255 255 255 / 0.38) var(--x),
+    rgb(255 255 255 / 0.08) calc(var(--x) + 14%),
+    transparent calc(var(--x) + 34%)
+  );
+}
+/* El reflejo: un destello blanco donde cae la luz. */
 .carne-brillo {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mix-blend-mode: overlay;
-  background: radial-gradient(circle at var(--x) var(--y), rgb(255 255 255 / 0.45), transparent 42%);
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at var(--x) var(--y),
+    rgb(255 255 255 / 0.6) 0%,
+    rgb(255 255 255 / 0.2) 14%,
+    transparent 38%
+  );
 }
-@keyframes carne-paseo {
-  0%,
-  100% {
-    --x: 15%;
-    --y: 15%;
-  }
-  50% {
-    --x: 85%;
-    --y: 75%;
-  }
+/* El canto de la tarjeta, tornasolado. */
+.carne-canto {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--h, 0deg) at var(--x) var(--y),
+    #ff3cac,
+    #ffb03c,
+    #f5ff3c,
+    #3cff9e,
+    #3cc8ff,
+    #8a5cff,
+    #ff3cac
+  );
+  opacity: 0.75;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* Sello holográfico con el lobo, junto a la foto: cambia de color al inclinar. */
+.carne-sello {
+  border-radius: 9999px;
+  pointer-events: none;
+  background: conic-gradient(from var(--h, 0deg), #ff3cac, #ffb03c, #f5ff3c, #3cff9e, #3cc8ff, #8a5cff, #ff3cac);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.5)) brightness(1.15);
+}
+/* El escudo de rango: su color se va de tono al inclinar, como un holograma, y brilla con el color del rango. */
+.carne-escudo {
+  display: block;
+  filter: hue-rotate(var(--hs, 0deg)) saturate(1.35) drop-shadow(0 0 10px color-mix(in oklab, var(--rango) 70%, transparent));
 }
 
+/* Esqueleto de carga: bloques con un brillo que pasa, mientras llega la pantalla. */
+.esqueleto {
+  background: linear-gradient(100deg, var(--muted) 30%, color-mix(in oklab, var(--muted) 60%, #fff 8%) 50%, var(--muted) 70%);
+  background-size: 300% 100%;
+  animation: esqueleto 1.2s ease-in-out infinite;
+}
+@keyframes esqueleto {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
 /* Subida de rango: rayos que giran detrás y el escudo que entra con rebote. */
 .subida-rayos {
   animation: subida-gira 22s linear infinite;
@@ -308,7 +387,7 @@
   .boxes-rueda,
   .boxes-llave,
   .boxes-carretera,
-  .carne-solo,
+  .esqueleto,
   .subida-rayos,
   .subida-entra {
     animation: none;

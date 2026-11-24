@@ -2,19 +2,35 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, ClipboardList, House, MessagesSquare, UserRound, Users } from "lucide-react";
-import { Contador, useAvisos } from "@/components/avisos";
+import {
+  CalendarDays,
+  CalendarRange,
+  CircleHelp,
+  ClipboardList,
+  House,
+  IdCard,
+  LogOut,
+  MessagesSquare,
+  Trophy,
+  UserRound,
+  Users,
+  Vote,
+  Wallet,
+} from "lucide-react";
+import { Avatar } from "@/components/avatar";
+import { Campana, Contador, useAvisos } from "@/components/avisos";
+import { salir } from "@/lib/acciones";
 import { cuantosDe, type Aviso } from "@/lib/avisos";
 import { palabras, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
-/** Menú de abajo de las pantallas del socio: todo a un toque, nada escondido. Con el número de lo que hay sin ver. */
-export function BarraInferior({ slug, conPanel, tipo = "club" }: { slug: string; conPanel: boolean; tipo?: TipoClub }) {
-  const ruta = usePathname();
+type Enlace = { href: string; texto: string; Icono: typeof House; avisos?: Aviso["tipo"][] };
+
+/** Lo principal del club, igual en el menú de abajo (móvil) que en el de la izquierda (ordenador). */
+function principales(slug: string, conPanel: boolean, tipo: TipoClub): Enlace[] {
   const p = palabras(tipo);
-  const avisos = useAvisos();
   const base = `/c/${slug}`;
-  const enlaces: { href: string; texto: string; Icono: typeof House; avisos?: Aviso["tipo"][] }[] = [
+  return [
     { href: `${base}/inicio`, texto: "Inicio", Icono: House, avisos: ["noticia", "comentarios"] },
     { href: `${base}/salidas`, texto: "Salidas", Icono: CalendarDays, avisos: ["salida"] },
     { href: `${base}/chat`, texto: "Chat", Icono: MessagesSquare, avisos: ["general", "junta"] },
@@ -22,11 +38,17 @@ export function BarraInferior({ slug, conPanel, tipo = "club" }: { slug: string;
     ...(conPanel ? [{ href: `${base}/junta`, texto: p.Junta, Icono: ClipboardList }] : []),
     { href: `${base}/perfil`, texto: "Perfil", Icono: UserRound },
   ];
+}
+
+/** Menú de abajo de las pantallas del socio en el móvil: todo a un toque, nada escondido. Con el número de lo que hay sin ver. */
+export function BarraInferior({ slug, conPanel, tipo = "club" }: { slug: string; conPanel: boolean; tipo?: TipoClub }) {
+  const ruta = usePathname();
+  const avisos = useAvisos();
 
   return (
-    <nav aria-label="Menú del club" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),0.6rem)]">
+    <nav aria-label="Menú del club" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),0.6rem)] lg:hidden">
       <ul className="pointer-events-auto mx-auto flex max-w-xl gap-1 rounded-2xl border border-white/10 bg-card/85 p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
-        {enlaces.map(({ href, texto, Icono, avisos: tipos }) => {
+        {principales(slug, conPanel, tipo).map(({ href, texto, Icono, avisos: tipos }) => {
           const activo = ruta.startsWith(href);
           const sinVer = tipos ? cuantosDe(avisos, tipos) : 0;
           return (
@@ -51,5 +73,95 @@ export function BarraInferior({ slug, conPanel, tipo = "club" }: { slug: string;
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * En el ordenador, el menú va a la izquierda y siempre a la vista: el club arriba, lo principal, y debajo lo que en el
+ * móvil está a un toque más (La Manada, calendario, encuestas, carné, cuotas y ayuda), porque aquí sí cabe.
+ */
+export function BarraLateral({
+  slug,
+  conPanel,
+  tipo = "club",
+  club,
+  persona,
+}: {
+  slug: string;
+  conPanel: boolean;
+  tipo?: TipoClub;
+  club: { nombre: string; logo: string | null };
+  persona: { nombre: string; foto: string | null; papel: string };
+}) {
+  const ruta = usePathname();
+  const avisos = useAvisos();
+  const base = `/c/${slug}`;
+  const mas: Enlace[] = [
+    { href: `${base}/ranking`, texto: "La Manada", Icono: Trophy },
+    { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
+    { href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote },
+    { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },
+    ...(tipo === "grupo" ? [] : [{ href: `${base}/cuotas`, texto: "Cuotas", Icono: Wallet }]),
+    { href: `${base}/ayuda`, texto: "Ayuda", Icono: CircleHelp },
+  ];
+
+  const fila = ({ href, texto, Icono, avisos: tipos }: Enlace, grande: boolean) => {
+    const activo = ruta.startsWith(href);
+    const sinVer = tipos ? cuantosDe(avisos, tipos) : 0;
+    return (
+      <li key={href}>
+        <Link
+          href={href}
+          aria-current={activo ? "page" : undefined}
+          className={cn(
+            "flex items-center gap-3 rounded-xl px-3 font-bold transition-colors",
+            grande ? "h-12 text-base" : "h-10 text-[0.95rem]",
+            activo ? "bg-primary text-primary-foreground shadow-[0_8px_24px_-10px_var(--primary)]" : "text-foreground/75 hover:bg-white/5 hover:text-foreground",
+          )}
+        >
+          <span className="relative">
+            <Icono className={grande ? "size-5" : "size-[1.1rem]"} />
+            <Contador n={sinVer} />
+          </span>
+          {texto}
+        </Link>
+      </li>
+    );
+  };
+
+  return (
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col border-r border-white/[0.07] bg-background/70 backdrop-blur-xl lg:flex">
+      <div className="flex items-center gap-3 px-5 pt-6 pb-5">
+        {club.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={club.logo} alt="" className="size-12 shrink-0 rounded-xl border border-white/10 bg-background/60 object-contain p-0.5" />
+        ) : null}
+        <Link href={`${base}/inicio`} className="titular min-w-0 flex-1 text-2xl leading-tight">
+          {club.nombre}
+        </Link>
+        <Campana slug={slug} />
+      </div>
+
+      <nav aria-label="Menú lateral del club" className="flex-1 overflow-y-auto px-3">
+        <ul className="flex flex-col gap-1">{principales(slug, conPanel, tipo).map((e) => fila(e, true))}</ul>
+        <p className="mt-6 mb-2 px-3 text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">Más</p>
+        <ul className="flex flex-col gap-0.5">{mas.map((e) => fila(e, false))}</ul>
+      </nav>
+
+      <div className="flex items-center gap-3 border-t border-white/[0.07] p-4">
+        <Link href={`${base}/perfil`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 hover:bg-white/5">
+          <Avatar nombre={persona.nombre} foto={persona.foto} className="size-10 text-sm" />
+          <span className="min-w-0">
+            <span className="block truncate font-bold">{persona.nombre}</span>
+            <span className="block truncate text-sm text-muted-foreground">{persona.papel}</span>
+          </span>
+        </Link>
+        <form action={salir}>
+          <button type="submit" aria-label="Salir" title="Salir" className="flex size-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground">
+            <LogOut className="size-5" />
+          </button>
+        </form>
+      </div>
+    </aside>
   );
 }

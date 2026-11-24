@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CircleCheck, Globe, Lock, Pencil, Pin } from "lucide-react";
 import { ProveedorDeAvisos } from "@/components/avisos";
 import { BarraInferior } from "@/components/barra-inferior";
 import { Chat, type Mensaje } from "@/components/chat";
 import { Formulario } from "@/components/formulario";
-import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { marcarLeida } from "@/lib/acciones";
 import { Texto } from "@/components/texto";
@@ -224,10 +224,7 @@ export default async function NoticiaCompleta({ params }: Props) {
       </main>
 
       <footer className="border-t">
-        <Link href="/" className="mx-auto flex max-w-2xl items-center justify-center gap-2 px-5 py-6 text-sm text-muted-foreground hover:text-foreground">
-          <Simbolo className="size-5" />
-          Hecho con Jauría · la app de tu motoclub
-        </Link>
+        <HechoConJauria />
         <Pie className={miClub ? "pb-28" : "pb-6"} />
       </footer>
       {miClub ? <BarraInferior slug={slug} conPanel={entraEnElPanel(miClub)} tipo={club.tipo} /> : null}

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock, Euro, Gauge, MapPin, Route, Users, Utensils } from "lucide-react";
 import { Compartir } from "@/components/compartir";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Mapa } from "@/components/mapa";
-import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Texto } from "@/components/texto";
 import { Button } from "@/components/ui/button";
@@ -162,10 +162,7 @@ export default async function SalidaAbierta({ params }: Props) {
       </main>
 
       <footer className="border-t">
-        <Link href="/" className="mx-auto flex max-w-2xl items-center justify-center gap-2 px-5 py-6 text-sm text-muted-foreground hover:text-foreground">
-          <Simbolo className="size-5" />
-          Hecho con Jauría · la app de tu motoclub
-        </Link>
+        <HechoConJauria />
         <Pie className="pb-6" />
       </footer>
     </div>

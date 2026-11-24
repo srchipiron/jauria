@@ -8,7 +8,7 @@ export const alt = "Club en Jauría";
 export default async function Imagen({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { data: club } = await clienteAnonimo().from("clubes").select("nombre, color, lema, localidad, provincia, tipo").eq("slug", slug).maybeSingle();
-  if (!club) return tarjetaVistaPrevia({ arriba: "Jauría", titulo: "La app de tu motoclub", lineas: [], sello: "Jauría" });
+  if (!club) return tarjetaVistaPrevia({ arriba: "Jauría", titulo: "La app para rodar en grupo", lineas: [], sello: "Jauría" });
   return tarjetaVistaPrevia({
     color: club.color as string,
     arriba: [club.localidad, club.provincia].filter(Boolean).join(", ") || "Jauría",

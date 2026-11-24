@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 // Lo que lee el móvil para poder «instalar» la web en la pantalla de inicio.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Jauría · la app de tu motoclub",
+    name: "Jauría · la app para rodar en grupo",
     short_name: "Jauría",
-    description: "Noticias y salidas de tu motoclub.",
+    description: "Salidas, chat, rangos y carné para tu club, tu grupo o tus amigos moteros.",
     lang: "es",
     start_url: "/",
     scope: "/",

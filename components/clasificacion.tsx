@@ -1,0 +1,107 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { Avatar } from "@/components/avatar";
+import { InsigniaRango } from "@/components/insignia-rango";
+import { Vacio } from "@/components/tarjetas";
+import { rangoDe, type Progreso } from "@/lib/manada";
+import { nombreVisible } from "@/lib/tipos";
+import { cn } from "@/lib/utils";
+
+const COLOR_DEL_PUESTO = ["bg-primary text-primary-foreground", "bg-foreground/80 text-background", "bg-primary/40 text-foreground"];
+
+/**
+ * La clasificación de la manada, con «Temporada» y «Desde siempre». Llegan las dos de una vez y se cambia de una a
+ * otra aquí mismo, al momento: sin recargar la página ni volver arriba.
+ */
+export function Clasificacion({
+  slug,
+  yo,
+  anio,
+  temporada,
+  siempre,
+}: {
+  slug: string;
+  yo: string;
+  anio: number;
+  temporada: Progreso[];
+  siempre: Progreso[];
+}) {
+  const [desdeSiempre, setDesdeSiempre] = useState(false);
+  // El rango es el de toda la vida, se mire la temporada o no.
+  const rangoDeCada = new Map(siempre.map((p) => [p.usuario_id, rangoDe(p.puntos).actual]));
+  const filas = (desdeSiempre ? siempre : temporada).filter((f) => f.puntos > 0);
+
+  return (
+    <>
+      <div role="tablist" aria-label="Periodo" className="mb-3 grid grid-cols-2 gap-2">
+        {[
+          { texto: `Temporada ${anio}`, activo: !desdeSiempre, poner: false },
+          { texto: "Desde siempre", activo: desdeSiempre, poner: true },
+        ].map((p) => (
+          <button
+            key={p.texto}
+            type="button"
+            role="tab"
+            aria-selected={p.activo}
+            onClick={() => setDesdeSiempre(p.poner)}
+            className={cn(
+              "flex h-12 items-center justify-center rounded-full border text-base font-semibold transition-colors",
+              p.activo ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
+            )}
+          >
+            {p.texto}
+          </button>
+        ))}
+      </div>
+
+      {filas.length ? (
+        <ol className="flex flex-col gap-2" aria-label={desdeSiempre ? "Clasificación desde siempre" : `Clasificación de la temporada ${anio}`}>
+          {filas.map((f, i) => {
+            const soyYo = f.usuario_id === yo;
+            const rango = rangoDeCada.get(f.usuario_id) ?? rangoDe(0).actual;
+            return (
+              <li key={f.usuario_id}>
+                <Link
+                  href={`/c/${slug}/socios/${f.usuario_id}`}
+                  className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-3 hover:bg-muted", soyYo && "border-primary/70 bg-primary/10")}
+                >
+                  <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold", COLOR_DEL_PUESTO[i] ?? "bg-muted text-muted-foreground")}>
+                    {i + 1}
+                  </span>
+                  <Avatar nombre={nombreVisible(f)} foto={f.foto_ruta} className={i === 0 ? "size-12 text-xl" : undefined} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">
+                      {nombreVisible(f)}
+                      {soyYo ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
+                    </span>
+                    <span className="block text-sm text-muted-foreground">
+                      <span style={{ color: rango.color }} className="font-bold">
+                        {rango.nombre}
+                      </span>
+                      {" · "}
+                      {f.rutas === 1 ? "1 salida" : `${f.rutas} salidas`}
+                      {f.km > 0 ? ` · ${f.km.toLocaleString("es-ES")} km` : ""}
+                    </span>
+                  </span>
+                  <InsigniaRango rango={rango} className="size-9 shrink-0" />
+                  <span className="w-14 shrink-0 text-right">
+                    <span className={cn("block leading-none font-extrabold", i === 0 ? "text-2xl text-primary" : "text-xl")}>{f.puntos.toLocaleString("es-ES")}</span>
+                    <span className="text-xs text-muted-foreground">puntos</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <Vacio>
+          {desdeSiempre
+            ? "Todavía no se ha celebrado ninguna salida con gente apuntada."
+            : "Esta temporada todavía no se ha celebrado ninguna salida. ¡Apúntate a la próxima y estrena la clasificación!"}
+        </Vacio>
+      )}
+    </>
+  );
+}

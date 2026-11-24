@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Campana, ProveedorDeAvisos } from "@/components/avisos";
-import { BarraInferior } from "@/components/barra-inferior";
+import { BarraInferior, BarraLateral } from "@/components/barra-inferior";
 import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
   return (
     <ProveedorDeAvisos slug={club.slug} iniciales={avisos} icono={preferencias.en_el_icono} pantalla={preferencias.en_pantalla}>
       <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
-        <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-background/80 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b lg:hidden border-white/[0.07] bg-background/80 backdrop-blur-xl">
           <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-3">
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -51,10 +51,20 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           </div>
         </header>
 
-        <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28">
-          {children}
-          <Pie className="pt-4" />
-        </main>
+        {/* En el ordenador: menú a la izquierda y la pantalla con más aire. */}
+        <BarraLateral
+          slug={club.slug}
+          conPanel={entraEnElPanel(miClub)}
+          tipo={club.tipo}
+          club={{ nombre: club.nombre, logo }}
+          persona={{ nombre, foto, papel: miClub.cargo ?? NOMBRE_ROL[miClub.rol] }}
+        />
+        <div className="lg:pl-72">
+          <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28 lg:max-w-3xl lg:px-10 lg:pt-10 lg:pb-12">
+            {children}
+            <Pie className="pt-4" />
+          </main>
+        </div>
 
         <BarraInferior slug={club.slug} conPanel={entraEnElPanel(miClub)} tipo={club.tipo} />
       </div>

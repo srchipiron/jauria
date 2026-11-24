@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, UserRound } from "lucide-react";
+import { Compartir } from "@/components/compartir";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -10,9 +11,9 @@ import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { cambiarContrasena, guardarMiPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
+import { direccionDelSitio, estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, type TipoMoto } from "@/lib/tipos";
+import { nombresDeRol, palabras, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -45,6 +46,17 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         </p>
         <p className="mt-1 text-sm text-muted-foreground">Entras con {usuario.email}</p>
       </div>
+
+      {/* Trae a un amigo: la web del club con «Quiero unirme». Así crece el club (y Jauría) de boca en boca. */}
+      <section className="canto asfalto rounded-3xl p-5">
+        <h2 className="titular text-3xl">Trae a un amigo</h2>
+        <p className="mt-2 text-lg text-foreground/85">
+          ¿Conoces a alguien que salga en moto? Pásale la web del {palabras(club.tipo).club}: desde ahí pide entrar y {palabras(club.tipo).junta} le invita.
+        </p>
+        <div className="mt-4">
+          <Compartir url={`${await direccionDelSitio()}/c/${slug}#unirme`} texto={`🏍️ Vente a rodar con ${club.nombre}. Pide entrar aquí:`} titulo="Pásale el enlace" />
+        </div>
+      </section>
 
       <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" tamano="lg" vaciar={false} className="gap-8">
         <section>

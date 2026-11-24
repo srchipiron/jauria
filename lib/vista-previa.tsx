@@ -98,7 +98,7 @@ export function tarjetaVistaPrevia({
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, color: "#cdc6bf" }}>
           <div style={{ background: c, color: "#0b0908", fontWeight: 900, fontSize: 30, borderRadius: 12, padding: "2px 14px" }}>J</div>
-          Jauría · la app de tu motoclub
+          Jauría · la app para rodar en grupo
         </div>
       </div>
     ),

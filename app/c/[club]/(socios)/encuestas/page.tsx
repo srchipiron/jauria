@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Info, MessageCircle } from "lucide-react";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -7,6 +9,7 @@ import { Campo, Input } from "@/components/ui/input";
 import { crearEncuesta } from "@/lib/acciones";
 import { encuestasDelClub } from "@/lib/encuestas";
 import { exigirSocio } from "@/lib/sesion";
+import { palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Encuestas" };
 
@@ -75,7 +78,22 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
             </Formulario>
           </Card>
         </section>
-      ) : null}
+      ) : (
+        // Quien no puede crearlas lo sabe y sabe a quién pedírselo, en vez de buscar un botón que no tiene.
+        <section className="flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-4">
+          <Info className="mt-0.5 size-6 shrink-0 text-primary" />
+          <div className="flex flex-col gap-3">
+            <p className="text-lg">
+              <strong>Tú no puedes crear encuestas</strong> en este {palabras(club.tipo).club}: las crean {club.tipo === "grupo" ? "quienes organizan" : "la junta y los jefes de ruta"}. Si quieres
+              preguntar algo a todos, pídeselo por el chat.
+            </p>
+            <Link href={`/c/${slug}/chat`} className="inline-flex h-12 items-center gap-2 self-start rounded-xl bg-primary px-5 font-bold text-primary-foreground">
+              <MessageCircle className="size-5" />
+              Pedirlo por el chat
+            </Link>
+          </div>
+        </section>
+      )}
     </>
   );
 }

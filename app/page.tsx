@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Marca } from "@/components/marca";
+import { MovilDeMuestra } from "@/components/movil-de-muestra";
 import { Pie } from "@/components/pie";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
@@ -109,19 +110,25 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="fondo-club">
-      <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-14 px-5 py-6">
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-14 px-5 py-6 lg:max-w-6xl lg:gap-24 lg:px-10">
         <header className="flex items-center justify-between">
           <Marca />
-          <Button asChild size="sm" variant="outline">
-            <Link href="/entrar">Entrar</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild size="sm" className="hidden lg:inline-flex">
+              <Link href="/crear">Crea tu club o grupo</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/entrar">Entrar</Link>
+            </Button>
+          </div>
         </header>
 
         {/* Lo primero que se ve */}
-        <section className="aparece relative">
+        <section className="aparece relative lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14">
+          <div>
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-bold text-primary">
             <span className="size-2 animate-pulse rounded-full bg-primary" />
-            Para motoclubs y grupos moteros
+            Para motoclubs, grupos y amigos que salen en moto
           </p>
           <h1 className="titular text-[3.35rem] sm:text-7xl">
             Sal del grupo de WhatsApp. <span className="tinta block">Rueda en Jauría.</span>
@@ -129,14 +136,14 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <p className="mt-5 text-xl leading-relaxed text-foreground/90">
             Salidas, encuestas, cuotas, carné y chat en una app hecha para moteros. Fácil como WhatsApp, pero con todo en su sitio.
           </p>
-          <div className="mt-7 flex flex-col gap-3">
-            <Button asChild size="lg" className="h-16 text-xl">
+          <div className="mt-7 flex flex-col gap-3 lg:flex-row">
+            <Button asChild size="lg" className="h-16 text-xl lg:px-8">
               <Link href="/crear">
                 Crea tu club o grupo
                 <ArrowRight className="size-6!" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg">
+            <Button asChild variant="outline" size="lg" className="lg:h-16">
               <Link href="/entrar">Ya soy de uno: entrar</Link>
             </Button>
           </div>
@@ -148,6 +155,10 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               </li>
             ))}
           </ul>
+          </div>
+          <div className="hidden lg:block">
+            <MovilDeMuestra />
+          </div>
         </section>
 
         {/* Frente a lo que usan hoy los clubes: grupos de WhatsApp, Telegram o Facebook */}
@@ -157,7 +168,35 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             WhatsApp, Telegram y Facebook están bien para charlar. Para llevar un club o un grupo de rutas, se quedan cortos.
           </p>
           {/* En el móvil, una tarjeta por cosa: lo que es, a lo ancho, y debajo cómo lo hace cada uno. */}
-          <ul className="mb-6 flex flex-col gap-2" aria-label="Qué tiene cada uno">
+          <table className="mb-6 hidden w-full overflow-hidden rounded-2xl text-lg lg:table">
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th className="py-3 pl-5 font-bold">Qué necesita un club o un grupo</th>
+                {["WhatsApp", "Telegram", "Facebook"].map((app) => (
+                  <th key={app} className="w-36 py-3 text-center font-bold">
+                    {app}
+                  </th>
+                ))}
+                <th className="w-36 rounded-t-2xl bg-primary/15 py-3 text-center font-black text-primary">Jauría</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TABLA.map(({ que, wa, tg, fb }) => (
+                <tr key={que} className="border-t border-white/[0.06] odd:bg-white/[0.02]">
+                  <td className="py-3 pl-5 font-semibold">{que}</td>
+                  {[wa, tg, fb].map((v, i) => (
+                    <td key={i} className="py-3 text-center">
+                      <Marca3 v={v} />
+                    </td>
+                  ))}
+                  <td className="bg-primary/10 py-3 text-center">
+                    <Marca3 v="si" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <ul className="mb-6 flex flex-col gap-2 lg:hidden" aria-label="Qué tiene cada uno">
             {TABLA.map(({ que, wa, tg, fb }) => (
               <li key={que} className="canto rounded-2xl p-3">
                 <p className="text-lg leading-snug font-bold">{que}</p>
@@ -182,7 +221,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <p className="-mt-4 mb-6 text-sm text-muted-foreground">
             <Check className="inline size-4 text-exito" /> sí · <span className="font-bold text-amber-400">~</span> a medias · <X className="inline size-4 text-destructive" /> no
           </p>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
             {COMPARATIVA.map(({ antes, ahora }) => (
               <li key={antes} className="canto overflow-hidden rounded-2xl">
                 <p className="flex items-start gap-3 border-b border-white/5 px-4 py-3 text-muted-foreground">
@@ -201,7 +240,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Club o grupo */}
         <section>
           <TituloSeccion>Para los dos</TituloSeccion>
-          <div className="grid gap-3">
+          <div className="grid gap-3 lg:grid-cols-2 lg:gap-5">
             {[
               {
                 Icono: ShieldCheck,
@@ -212,7 +251,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               {
                 Icono: Users,
                 titulo: "Grupos de amigos",
-                texto: "Sin papeles ni cargos: tenéis nombre y logo, y cualquiera propone una salida. Lo justo para quedar y rodar.",
+                texto: "Sin cargos ni cuotas: tenéis nombre y logo, y cualquiera propone una salida. Lo justo para quedar y rodar.",
                 href: "/crear?tipo=grupo",
               },
             ].map(({ Icono, titulo, texto, href }) => (
@@ -236,7 +275,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Todo lo que trae */}
         <section>
           <TituloSeccion>Todo lo que trae</TituloSeccion>
-          <ul className="grid grid-cols-2 gap-3">
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             {FUNCIONES.map(({ Icono, titulo, texto }) => (
               <li key={titulo} className="canto rounded-2xl p-4">
                 <Icono className="size-8 text-primary" />
@@ -261,7 +300,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           ) : null}
 
           {clubes.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {clubes.map((club) => {
                 const portada = urlDeFoto(club.portada_ruta);
                 const logo = urlDeFoto(club.logo_ruta);
@@ -320,11 +359,11 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         </section>
 
         {/* Remate */}
-        <section className="canto asfalto rounded-3xl p-6 text-center">
+        <section className="canto asfalto rounded-3xl p-6 text-center lg:p-14">
           <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
           <p className="mt-3 text-lg text-foreground/85">Cuéntanos quiénes sois y en un día os la dejamos lista, con vuestro logo y vuestros colores.</p>
-          <div className="mt-5 flex flex-col gap-3">
-            <Button asChild size="lg">
+          <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:justify-center">
+            <Button asChild size="lg" className="lg:px-10">
               <Link href="/crear">Crea tu club o grupo</Link>
             </Button>
             <Button asChild variant="ghost">
@@ -337,7 +376,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         </section>
 
         <footer className="mt-auto flex flex-col gap-2 pt-4 text-center text-muted-foreground">
-          <span>Jauría · la app de tu motoclub</span>
+          <span>Jauría · la app para rodar en grupo</span>
           <Pie />
         </footer>
       </main>

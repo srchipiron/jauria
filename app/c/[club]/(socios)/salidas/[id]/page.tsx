@@ -51,27 +51,22 @@ export default async function DetalleDeSalida({
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
-  const [{ data: fila }, { data: lista }] = await Promise.all([
+  // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
+  const conChat = puede("privado.ver");
+  // Todo a la vez: la salida, quién va, sus dudas (y darlas por vistas) y a quién le interesa.
+  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }] = await Promise.all([
     supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
     supabase.from("asistencias").select("usuario_id, fue, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
+    conChat
+      ? supabase.from("chat_mensajes").select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)").eq("salida_id", id).order("creado_en", { ascending: false }).limit(60)
+      : Promise.resolve({ data: null }),
+    // Abrir la salida da sus dudas por vistas (dejan de avisar).
+    conChat ? supabase.rpc("marcar_visto", { p_canal: "salida", p_ref: id }) : Promise.resolve(null),
+    // «Me interesa»: lo ven los del club (la base de datos decide).
+    supabase.from("salida_interesados").select("usuario_id, perfiles(nombre, mote)").eq("salida_id", id).order("creado_en"),
   ]);
   if (!fila) notFound();
   const salida = fila as Salida & { ruta: unknown; creado_por: string | null; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
-
-  // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
-  const conChat = puede("privado.ver");
-  const [{ data: mensajes }] = conChat
-    ? await Promise.all([
-        supabase
-          .from("chat_mensajes")
-          .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
-          .eq("salida_id", id)
-          .order("creado_en", { ascending: false })
-          .limit(60),
-        // Abrir la salida da sus dudas por vistas (dejan de avisar).
-        supabase.rpc("marcar_visto", { p_canal: "salida", p_ref: id }),
-      ])
-    : [{ data: null }];
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
@@ -80,8 +75,6 @@ export default async function DetalleDeSalida({
   const asistentes = (lista ?? []) as unknown as Asistente[];
 
   const voy = asistentes.some((a) => a.usuario_id === usuario.id);
-  // «Me interesa»: lo ven los del club (la base de datos decide).
-  const { data: interesadosData } = await supabase.from("salida_interesados").select("usuario_id, perfiles(nombre, mote)").eq("salida_id", id).order("creado_en");
   const interesados = (interesadosData ?? []) as unknown as { usuario_id: string; perfiles: { nombre: string; mote: string | null } | null }[];
   const meInteresa = interesados.some((i) => i.usuario_id === usuario.id);
   // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).

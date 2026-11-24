@@ -97,7 +97,7 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
       <footer className="mt-auto flex flex-col items-center gap-2 pt-4 text-sm text-muted-foreground">
         <span className="flex items-center gap-2">
           <Simbolo className="size-5" />
-          Jauría · la app de tu motoclub
+          Jauría · la app para rodar en grupo
         </span>
         <Pie />
       </footer>

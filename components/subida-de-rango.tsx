@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Compartir } from "@/components/compartir";
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { Rango } from "@/lib/manada";
 
@@ -41,10 +42,14 @@ export function SubidaDeRango({ slug, usuario, rango }: { slug: string; usuario:
           {rango.nombre}
         </p>
         <p className="mt-3 text-xl text-foreground/90">{rango.lema}.</p>
+        {/* Que lo vean los amigos: enlace público con el rango y el club, sin el nombre de nadie. */}
+        <div className="mt-6 w-full" onClick={(e) => e.stopPropagation()}>
+          <Compartir url={`${window.location.origin}/c/${slug}/rango/${rango.nivel}`} texto={`🐺 ¡Ya soy ${rango.nombre}! ¿Te vienes a rodar?`} titulo="Cuéntalo" />
+        </div>
         <button
           type="button"
           onClick={() => setCelebrar(false)}
-          className="mt-8 h-14 rounded-2xl px-10 text-lg font-black text-background"
+          className="mt-6 h-14 rounded-2xl px-10 text-lg font-black text-background"
           style={{ background: rango.color }}
         >
           ¡A rodar!

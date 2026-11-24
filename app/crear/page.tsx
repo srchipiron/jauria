@@ -19,7 +19,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
   const tipo = (await searchParams).tipo === "grupo" ? "grupo" : "club";
   const opciones = [
     { valor: "club", Icono: ShieldCheck, titulo: "Un motoclub", detalle: "Con presidente, junta, socios y cuotas." },
-    { valor: "grupo", Icono: Users, titulo: "Un grupo de amigos", detalle: "Quedáis para rodar, tenéis nombre y logo, pero sin papeles." },
+    { valor: "grupo", Icono: Users, titulo: "Un grupo de amigos", detalle: "Quedáis para rodar y tenéis nombre y logo, pero sin cargos ni cuotas." },
   ] as const;
 
   return (

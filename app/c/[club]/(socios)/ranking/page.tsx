@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Flame } from "lucide-react";
-import { Avatar } from "@/components/avatar";
+import { CaminoRangos } from "@/components/camino-rangos";
+import { Clasificacion } from "@/components/clasificacion";
+import { Compartir } from "@/components/compartir";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { insignias, racha, rangoDe, RANGOS, type Progreso } from "@/lib/manada";
-import { exigirSocio } from "@/lib/sesion";
+import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, palabras } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "La Manada" };
 
-const COLOR_DEL_PUESTO = ["bg-primary text-primary-foreground", "bg-foreground/80 text-background", "bg-primary/40 text-foreground"];
 
 const COMO_SE_GANAN = [
   { puntos: "+100", que: "por cada salida a la que vas" },
@@ -23,35 +24,18 @@ const COMO_SE_GANAN = [
 ];
 
 // «La Manada»: tu rango, tus insignias y la clasificación del club. Las cuentas las hace la base de datos (`manada`).
-export default async function LaManada({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ club: string }>;
-  searchParams: Promise<{ periodo?: string }>;
-}) {
+export default async function LaManada({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
-  const desdeSiempre = (await searchParams).periodo === "siempre";
   const anio = Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
 
   const supabase = await crearCliente();
-  // El rango es de toda la vida; la clasificación, de la temporada o de siempre.
+  // Las dos clasificaciones a la vez (la de siempre da también el rango): luego se cambia de una a otra sin recargar.
   const [{ data: siempre }, { data: temporada }] = puede("privado.ver")
-    ? await Promise.all([
-        supabase.rpc("manada", { p_club: club.id, p_anio: null }),
-        desdeSiempre ? Promise.resolve({ data: null }) : supabase.rpc("manada", { p_club: club.id, p_anio: anio }),
-      ])
+    ? await Promise.all([supabase.rpc("manada", { p_club: club.id, p_anio: null }), supabase.rpc("manada", { p_club: club.id, p_anio: anio })])
     : [{ data: null }, { data: null }];
   const todos = (siempre ?? []) as Progreso[];
-  const filas = ((desdeSiempre ? siempre : temporada) ?? []) as Progreso[];
   const yo = todos.find((p) => p.usuario_id === usuario.id);
-  const rangoDeCada = new Map(todos.map((p) => [p.usuario_id, rangoDe(p.puntos).actual]));
-
-  const periodos = [
-    { href: `/c/${slug}/ranking`, texto: `Temporada ${anio}`, activo: !desdeSiempre },
-    { href: `/c/${slug}/ranking?periodo=siempre`, texto: "Desde siempre", activo: desdeSiempre },
-  ];
 
   if (!puede("privado.ver")) {
     return (
@@ -65,6 +49,10 @@ export default async function LaManada({
   const progreso = yo ? rangoDe(yo.puntos) : null;
   const meses = yo ? racha(yo.meses) : 0;
   const misInsignias = yo ? insignias(yo) : [];
+  // Cuánta gente hay en cada rango y cuántos km tiene de media una salida (para decir «unas N salidas»).
+  const porRango = new Map<number, number>();
+  for (const p of todos) porRango.set(rangoDe(p.puntos).actual.nivel, (porRango.get(rangoDe(p.puntos).actual.nivel) ?? 0) + 1);
+  const kmMedios = yo && yo.rutas ? yo.km / yo.rutas : 60;
 
   return (
     <>
@@ -134,8 +122,23 @@ export default async function LaManada({
               </div>
             ))}
           </dl>
+
+          {/* Presumir de rango: una página pública con el rango y el club (sin tu nombre) que invita a unirse. */}
+          <div className="mt-5">
+            <Compartir
+              url={`${await direccionDelSitio()}/c/${slug}/rango/${progreso.actual.nivel}`}
+              texto={`🐺 Ya soy ${progreso.actual.nombre} en la manada de ${club.nombre}. ¿Te vienes a rodar?`}
+              titulo="Presume de rango"
+            />
+          </div>
         </section>
       ) : null}
+
+      <section>
+        <TituloSeccion>Los {RANGOS.length} rangos de la manada</TituloSeccion>
+        <p className="-mt-2 mb-3 text-muted-foreground">Ve subiendo de nivel con cada salida. Tu escudo sale en tu carné.</p>
+        <CaminoRangos puntos={yo?.puntos ?? 0} porRango={porRango} kmMedios={kmMedios} />
+      </section>
 
       {misInsignias.length ? (
         <section>
@@ -161,66 +164,7 @@ export default async function LaManada({
 
       <section>
         <TituloSeccion>Clasificación</TituloSeccion>
-        <ul className="mb-3 grid grid-cols-2 gap-2">
-          {periodos.map((p) => (
-            <li key={p.href}>
-              <Link
-                href={p.href}
-                aria-current={p.activo ? "page" : undefined}
-                className={cn(
-                  "flex h-11 items-center justify-center rounded-full border font-semibold",
-                  p.activo ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
-                )}
-              >
-                {p.texto}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {filas.some((f) => f.puntos > 0) ? (
-          <ol className="flex flex-col gap-2">
-            {filas
-              .filter((f) => f.puntos > 0)
-              .map((f, i) => {
-                const soyYo = f.usuario_id === usuario.id;
-                const rango = rangoDeCada.get(f.usuario_id) ?? RANGOS[0]!;
-                return (
-                  <li key={f.usuario_id}>
-                    <Link
-                      href={`/c/${slug}/socios/${f.usuario_id}`}
-                      className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-3 hover:bg-muted", soyYo && "border-primary/70 bg-primary/10")}
-                    >
-                      <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold", COLOR_DEL_PUESTO[i] ?? "bg-muted text-muted-foreground")}>
-                        {i + 1}
-                      </span>
-                      <Avatar nombre={nombreVisible(f)} foto={f.foto_ruta} className={i === 0 ? "size-12 text-xl" : undefined} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-semibold">
-                          {nombreVisible(f)}
-                          {soyYo ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
-                        </span>
-                        <span className="block text-sm text-muted-foreground">
-                          <span style={{ color: rango.color }} className="font-bold">
-                            {rango.nombre}
-                          </span>
-                          {" · "}
-                          {f.rutas === 1 ? "1 salida" : `${f.rutas} salidas`}
-                          {f.km > 0 ? ` · ${f.km.toLocaleString("es-ES")} km` : ""}
-                        </span>
-                      </span>
-                      <InsigniaRango rango={rango} className="size-9 shrink-0" />
-                      <span className="w-14 shrink-0 text-right">
-                        <span className={cn("block leading-none font-extrabold", i === 0 ? "text-2xl text-primary" : "text-xl")}>{f.puntos.toLocaleString("es-ES")}</span>
-                        <span className="text-xs text-muted-foreground">puntos</span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-          </ol>
-        ) : (
-          <Vacio>{desdeSiempre ? "Todavía no se ha celebrado ninguna salida con gente apuntada." : "Esta temporada todavía no se ha celebrado ninguna salida. ¡Apúntate a la próxima y estrena la clasificación!"}</Vacio>
-        )}
+        <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={(temporada ?? []) as Progreso[]} siempre={todos} />
       </section>
 
       <section>
@@ -234,8 +178,7 @@ export default async function LaManada({
           ))}
         </ul>
         <p className="mt-3 text-muted-foreground">
-          Rangos: {RANGOS.map((r) => `${r.nombre} (${r.desde.toLocaleString("es-ES")})`).join(" · ")}. Cuentan las salidas ya celebradas; si quien organiza
-          pasa lista, solo quien fue de verdad.
+          Cuentan las salidas ya celebradas; si quien organiza pasa lista, solo quien fue de verdad.
         </p>
       </section>
     </>

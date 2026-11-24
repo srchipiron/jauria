@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
+// Los estilos del mapa van aquí, con todos, y no en el componente del mapa: si llegan al entrar en una salida, el móvil
+// se queda esperándolos antes de enseñar la pantalla (hasta 13 s medidos). Son 11 KB.
+import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
 // Letra de la app: Barlow para leer (clara y ancha, se lee bien con vista cansada) y Barlow Condensed para los
@@ -15,7 +18,7 @@ const sitio =
 export const metadata: Metadata = {
   metadataBase: new URL(sitio),
   openGraph: { siteName: "Jauría", locale: "es_ES", type: "website" },
-  title: { default: "Jauría · la app de tu motoclub", template: "%s · Jauría" },
+  title: { default: "Jauría · la app para rodar en grupo", template: "%s · Jauría" },
   description: "Salidas, chat, encuestas, cuotas y carné digital para motoclubs y grupos moteros. Todo lo del grupo de WhatsApp, pero ordenado.",
   applicationName: "Jauría",
   appleWebApp: { capable: true, title: "Jauría", statusBarStyle: "black-translucent" },

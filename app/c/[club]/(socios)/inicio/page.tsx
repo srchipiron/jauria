@@ -24,30 +24,25 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const { club, usuario, saludo, foto, fotoDeMoto, puede } = await exigirSocio(slug);
 
   const supabase = await crearCliente();
-  const [{ data: proximas }, { data: noticias }] = await Promise.all([
-    supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
-      .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(1),
-    supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
-  ]);
-  const proxima = (proximas?.[0] as Salida | undefined) ?? null;
-  const { data: mia } = proxima
-    ? await supabase.from("asistencias").select("salida_id").eq("salida_id", proxima.id).eq("usuario_id", usuario.id).maybeSingle()
-    : { data: null };
-  // Cuáles de esas noticias he marcado ya como leídas, para señalar las que no.
-  const { data: marcas } = noticias?.length
-    ? await supabase.from("noticias_leidas").select("noticia_id").eq("usuario_id", usuario.id).in("noticia_id", noticias.map((n) => n.id as string))
-    : { data: null };
-  const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
-
-  // Encuestas abiertas (la primera sin votar se vota aquí mismo) y cuotas que me quedan por pagar.
   const veoLoPrivado = puede("privado.ver");
-  const [abiertas, { data: cuotas }, { data: misPagos }] = await Promise.all([
-    veoLoPrivado ? encuestasDelClub(club.id, { soloAbiertas: true, tope: 5 }) : Promise.resolve([]),
-    supabase.from("cuotas").select("id").eq("club_id", club.id),
-    supabase.from("cuota_pagos").select("cuota_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
-  ]);
-  // Mi rango en la manada (de toda la vida).
-  const { data: manada } = veoLoPrivado ? await supabase.rpc("manada", { p_club: club.id, p_anio: null }) : { data: null };
+  // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
+  // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }] =
+    await Promise.all([
+      supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
+        .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(1),
+      supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
+      supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
+      supabase.from("noticias_leidas").select("noticia_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
+      veoLoPrivado ? encuestasDelClub(club.id, { soloAbiertas: true, tope: 5 }) : Promise.resolve([]),
+      supabase.from("cuotas").select("id").eq("club_id", club.id),
+      supabase.from("cuota_pagos").select("cuota_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
+      veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: null }) : Promise.resolve({ data: null }),
+    ]);
+  const proxima = (proximas?.[0] as Salida | undefined) ?? null;
+  const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
+  // Cuáles de las noticias he marcado ya como leídas, para señalar las que no.
+  const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
   const misPuntos = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === usuario.id)?.puntos ?? 0;
   const miRango = veoLoPrivado ? rangoDe(misPuntos) : null;
   const sinVotar = abiertas.filter((e) => !e.resultados.some((r) => r.mio));

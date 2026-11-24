@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { notFound } from "next/navigation";
 import { Camera, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react";
 import { Texto } from "@/components/texto";
 import { urlDeFoto } from "@/lib/fotos";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Formulario } from "@/components/formulario";
-import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
@@ -176,10 +176,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       </main>
 
       <footer className="border-t">
-        <Link href="/" className="mx-auto flex max-w-2xl items-center justify-center gap-2 px-5 py-6 text-sm text-muted-foreground hover:text-foreground">
-          <Simbolo className="size-5" />
-          Hecho con Jauría · la app de tu motoclub
-        </Link>
+        <HechoConJauria />
         <Pie className="pb-6" />
       </footer>
     </div>

@@ -12,6 +12,23 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.18.1",
+    fecha: "2026-11-24",
+    titulo: "Carné holográfico, rangos a la vista y versión de ordenador",
+    cambios: [
+      "La Manada enseña los 7 rangos como los niveles de un juego: los que tienes, dónde estás, cuánto te falta (en puntos y en salidas) y cuánta gente hay en cada uno.",
+      "«Presume de rango»: mándalo por WhatsApp o Facebook. Sale tu escudo y tu club, sin tu nombre, y quien lo vea puede pedir unirse.",
+      "«Trae a un amigo», en Perfil: le pasas la web del club para que pida entrar.",
+      "Encuestas: si no puedes crearlas, te lo dice y te lleva al chat para pedirlo.",
+      "En el ordenador, Jauría se ve como una web de verdad: menú a la izquierda con todo a la vista y la portada a lo ancho.",
+      "Nuevo lema: «la app para rodar en grupo». Para clubes, grupos y amigos.",
+      "Carné nuevo, holográfico de verdad: al inclinar el móvil una franja de luz lo cruza, los lobos de la lámina se encienden en arcoíris donde cae la luz, el sello y el escudo de rango cambian de color y el canto brilla. Sigue a cualquier móvil (y si no, pasa el dedo por encima); si no lo tocas, la luz pasea sola.",
+      "Las salidas se abren al momento desde el móvil: antes podían tardar varios segundos en aparecer.",
+      "El inicio y las salidas piden todo a la vez: cargan antes.",
+      "Cambiar entre «Temporada» y «Desde siempre» en La Manada, entre General y Junta en el chat, o de mes en el calendario es instantáneo: ya no recarga la página ni te sube arriba.",
+    ],
+  },
+  {
     version: "0.18.0",
     fecha: "2026-11-24",
     titulo: "La Manada, carné holográfico y más rápida",

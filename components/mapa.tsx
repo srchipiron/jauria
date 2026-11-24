@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import type { LayerGroup, Map as MapaLeaflet } from "leaflet";
-import "leaflet/dist/leaflet.css";
 import type { Punto } from "@/lib/gpx";
 import { cn } from "@/lib/utils";
 

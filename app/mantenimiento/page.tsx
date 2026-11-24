@@ -68,7 +68,7 @@ export default async function EnBoxes() {
 
       <p className="mt-12 inline-flex items-center gap-2 text-muted-foreground">
         <Simbolo className="size-5" />
-        Jauría · la app de tu motoclub
+        Jauría · la app para rodar en grupo
       </p>
     </main>
   );

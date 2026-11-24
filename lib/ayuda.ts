@@ -24,6 +24,27 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Cuántos rangos hay y cuántos puntos necesito?",
+    respuesta:
+      "Hay 7: Cachorro (0 puntos), Rodador (300), Lobo (800), Lobo de ruta (1.600), Lobo veterano (3.000), Alfa (5.000) y Leyenda (8.000). En La Manada los ves todos como niveles de un juego: los que tienes, el tuyo con lo que te falta y cuántas salidas son, más o menos.",
+    palabras: "rangos niveles cuantos puntos necesito falta siguiente cachorro rodador lobo veterano alfa leyenda",
+    donde: { texto: "Ver los rangos", ruta: "/ranking" },
+  },
+  {
+    pregunta: "¿Cómo presumo de rango?",
+    respuesta:
+      "En La Manada, debajo de tu rango, tienes «Presume de rango»: lo mandas por WhatsApp, Telegram o Facebook. Sale tu escudo y tu club, sin tu nombre ni tus datos, y quien lo vea puede pedir unirse.",
+    palabras: "presumir compartir rango escudo enseñar amigos whatsapp",
+    donde: { texto: "Ir a La Manada", ruta: "/ranking" },
+  },
+  {
+    pregunta: "¿Cómo traigo a un amigo al club?",
+    respuesta:
+      "En «Perfil» → «Trae a un amigo» le mandas la web del club. Desde ahí rellena «Quiero unirme» y quien lleva el club le manda la invitación.",
+    palabras: "amigo invitar traer nuevo apuntar unirse conocido",
+    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+  },
+  {
     pregunta: "¿Cómo comparto una salida en WhatsApp, Telegram o Facebook?",
     respuesta:
       "Si la salida es abierta, en su pantalla tienes «Facebook», «WhatsApp», «Telegram» y «Copiar enlace». El enlace lleva a una página pública con el cartel, la fecha, el mapa y la ruta, y en Facebook sale con su imagen. Quien la vea puede pedir venir desde ahí.",

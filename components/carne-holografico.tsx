@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleAlert, CircleCheck, RotateCw, Sparkles } from "lucide-react";
+import { CircleAlert, CircleCheck, Hand, RotateCw, Smartphone, Sparkles } from "lucide-react";
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { Rango } from "@/lib/manada";
 
@@ -14,173 +14,317 @@ type Props = {
   rango: Rango;
 };
 
-// Lámina holográfica: cabezas de lobo en mosaico, como el sello de un carné oficial. Va de máscara sobre el arcoíris.
-const MOSAICO = `url("data:image/svg+xml;utf8,${encodeURIComponent(
-  // Lobos pequeños y separados, con puntos entre medias: se ven al pasar la luz, no tapan la foto.
-  '<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46" viewBox="0 0 46 46"><g fill="black" transform="translate(8 8) scale(0.55)"><path d="M10 6l5 11 3-3z"/><path d="M26 6l-5 11-3-3z"/><path d="M12 16l6-3 6 3-2 8-4 5-4-5z"/></g><circle cx="36" cy="34" r="1.2" fill="black"/></svg>',
-)}")`;
+// La cabeza de lobo de Jauría (en un cuadro de 36), la misma del escudo.
+const LOBO = '<path d="M10 6l5 11 3-3z"/><path d="M26 6l-5 11-3-3z"/><path d="M12 16l6-3 6 3-2 8-4 5-4-5z"/>';
+const svg = (contenido: string) => `url("data:image/svg+xml;utf8,${encodeURIComponent(contenido)}")`;
+
+// Lámina holográfica: lobos pequeños en mosaico. Solo se ven donde cae la luz, como el sello de un carné oficial.
+const MOSAICO = svg(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 34 34"><g fill="black" transform="translate(5 5) scale(0.6)">${LOBO}</g><circle cx="28" cy="28" r="1.3" fill="black"/></svg>`,
+);
+// Sello redondo con el lobo, que cambia de color al inclinar (como el del DNI).
+const SELLO = svg(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" stroke="black" stroke-width="3"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="black" stroke-width="1.2" stroke-dasharray="2 2.2"/><g fill="black" transform="translate(6 7)">${LOBO}</g></svg>`,
+);
+
+const limitar = (n: number) => Math.min(1, Math.max(0, n));
+const GRADOS = 180 / Math.PI;
+/** Grados de inclinación que llevan la luz del centro al borde. Poco: con mover la muñeca basta. */
+const RECORRIDO = 14;
 
 /**
- * El carné del socio, como uno de verdad: al mover el móvil el brillo y el holograma cambian (en el ordenador, con el
- * ratón). Por delante, la cara, la moto, el club y el rango; por detrás, el QR para que lo comprueben. Se le da la
- * vuelta tocándolo.
+ * El carné del socio, como uno de verdad: al inclinar el móvil la luz cruza la tarjeta, la lámina de lobos se enciende
+ * en arcoíris donde cae y el sello y el escudo cambian de color. También brilla pasando el dedo por encima (o el ratón)
+ * y, si nadie lo toca, la luz pasea sola. Por detrás, el QR. Se le da la vuelta con un toque.
+ *
+ * Todo el movimiento va en un solo bucle de pantalla (`requestAnimationFrame`) que suaviza el gesto, así que se ve fluido
+ * en cualquier móvil; React no se entera de cada movimiento.
  */
 export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Props) {
   const tarjeta = useRef<HTMLDivElement>(null);
   const [vuelta, setVuelta] = useState(false);
   const [pidePermiso, setPidePermiso] = useState(false);
-  const [conMovimiento, setConMovimiento] = useState(false);
-  const [quieto, setQuieto] = useState(true);
-
-  // Coloca el brillo según la inclinación (x, y de 0 a 1). Mientras nadie lo mueve, el brillo pasea solo (`carne-solo`).
-  const mover = (x: number, y: number, deVerdad = true) => {
-    const t = tarjeta.current;
-    if (!t) return;
-    if (deVerdad) setQuieto(false);
-    t.style.setProperty("--x", `${(x * 100).toFixed(1)}%`);
-    t.style.setProperty("--y", `${(y * 100).toFixed(1)}%`);
-    t.style.setProperty("--rx", `${((0.5 - y) * 14).toFixed(2)}deg`);
-    t.style.setProperty("--ry", `${((x - 0.5) * 18).toFixed(2)}deg`);
-  };
-
-  // Móvil en la mano, algo inclinado hacia ti: beta ~ 45º es el centro.
-  const alInclinar = (e: DeviceOrientationEvent) => {
-    if (e.beta === null || e.gamma === null) return;
-    setConMovimiento(true);
-    mover(Math.min(1, Math.max(0, (e.gamma + 30) / 60)), Math.min(1, Math.max(0, (e.beta - 15) / 60)));
-  };
+  const [conSensor, setConSensor] = useState(false);
+  const activar = useRef<() => void>(() => {});
+  // `ultimo` empieza «hace mucho»: la luz pasea desde el primer momento, hasta que alguien mueva el móvil o la toque.
+  const gesto = useRef({ objetivo: { x: 0.5, y: 0.4 }, ultimo: -1e9, arrastre: null as null | { x: number; y: number; movido: boolean } });
 
   useEffect(() => {
+    const t = tarjeta.current;
+    if (!t) return;
+    const g = gesto.current;
+    const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let base: { a: number; b: number } | null = null;
+    let anterior = { a: 0, b: 0 };
+    let ultimaOrientacion = 0;
+    let avisado = false;
+
+    // Inclinación del móvil (a: a los lados, b: hacia delante o atrás). Se mide respecto a cómo lo sostiene cada uno, y
+    // esa postura de partida se ajusta despacio: da igual que lo tenga tumbado o de pie.
+    const inclinar = (a: number, b: number) => {
+      const giro = window.screen.orientation?.angle ?? 0;
+      const [ga, gb] = giro === 90 ? [b, -a] : giro === 270 ? [-b, a] : giro === 180 ? [-a, -b] : [a, b];
+      if (!base || Math.abs(ga - base.a) > 45 || Math.abs(gb - base.b) > 45) base = { a: ga, b: gb };
+      base.a += (ga - base.a) * 0.004;
+      base.b += (gb - base.b) * 0.004;
+      if (Math.abs(ga - anterior.a) + Math.abs(gb - anterior.b) > 0.35) g.ultimo = performance.now();
+      anterior = { a: ga, b: gb };
+      g.objetivo = { x: limitar(0.5 + (ga - base.a) / (2 * RECORRIDO)), y: limitar(0.45 + (gb - base.b) / (2 * RECORRIDO)) };
+      if (!avisado) {
+        avisado = true;
+        setConSensor(true);
+        setPidePermiso(false);
+      }
+    };
+    const alOrientar = (e: DeviceOrientationEvent) => {
+      if (e.beta === null || e.gamma === null) return;
+      ultimaOrientacion = performance.now();
+      inclinar(e.gamma, e.beta);
+    };
+    // De reserva, si el móvil no da la inclinación: el acelerómetro (la gravedad dice hacia dónde está inclinado).
+    const alAcelerar = (e: DeviceMotionEvent) => {
+      if (performance.now() - ultimaOrientacion < 800) return;
+      const gr = e.accelerationIncludingGravity;
+      if (gr?.x == null || gr?.y == null) return;
+      const seno = (n: number) => Math.asin(Math.max(-1, Math.min(1, n / 9.81))) * GRADOS;
+      inclinar(-seno(gr.x), seno(gr.y));
+    };
+    // Añadir el mismo oyente dos veces no lo duplica: se puede llamar otra vez tras el permiso del iPhone.
+    activar.current = () => {
+      window.addEventListener("deviceorientation", alOrientar);
+      window.addEventListener("devicemotion", alAcelerar);
+    };
+
+    // Se escucha siempre desde el principio: los Chrome nuevos también tienen «pedir permiso», pero mandan el movimiento
+    // sin pedirlo. Solo si al rato no llega nada y el móvil lo pide (el iPhone), se ofrece el botón.
+    activar.current();
     const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
-    if (DOE && typeof DOE.requestPermission === "function") setPidePermiso(true);
-    else window.addEventListener("deviceorientation", alInclinar);
-    mover(0.5, 0.35, false);
-    return () => window.removeEventListener("deviceorientation", alInclinar);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const espera =
+      DOE && typeof DOE.requestPermission === "function" ? window.setTimeout(() => !avisado && setPidePermiso(true), 900) : undefined;
+
+    // El bucle: lleva la luz hacia donde apunta el gesto con suavidad y, tras 3 s sin gesto, la deja pasear sola.
+    const actual = { x: 0.5, y: 0.4 };
+    let paseo = 0;
+    let antes = performance.now();
+    let pintado = "";
+    let id = 0;
+    const paso = (ahora: number) => {
+      const dt = Math.min(0.05, (ahora - antes) / 1000);
+      antes = ahora;
+      let { x, y } = g.objetivo;
+      if (!sinMovimiento) {
+        const ocioso = ahora - g.ultimo > 3000;
+        paseo += ((ocioso ? 1 : 0) - paseo) * (1 - Math.exp(-dt * (ocioso ? 0.8 : 10)));
+        const s = ahora / 1000;
+        x += (0.5 + 0.4 * Math.sin(s * 0.6) - x) * paseo;
+        y += (0.45 + 0.32 * Math.sin(s * 0.9 + 1.3) - y) * paseo;
+      }
+      const k = 1 - Math.exp(-dt * 9);
+      actual.x += (x - actual.x) * k;
+      actual.y += (y - actual.y) * k;
+
+      const clave = `${actual.x.toFixed(3)}${actual.y.toFixed(3)}`;
+      if (clave !== pintado) {
+        pintado = clave;
+        const { x: px, y: py } = actual;
+        const s = t.style;
+        s.setProperty("--x", `${(px * 100).toFixed(2)}%`);
+        s.setProperty("--y", `${(py * 100).toFixed(2)}%`);
+        s.setProperty("--rx", `${((0.5 - py) * 20).toFixed(2)}deg`);
+        s.setProperty("--ry", `${((px - 0.5) * 26).toFixed(2)}deg`);
+        s.setProperty("--h", `${((px - py) * 220).toFixed(1)}deg`);
+        s.setProperty("--hs", `${((px - 0.5) * 90).toFixed(1)}deg`);
+        s.setProperty("--sx", `${((0.5 - px) * 36).toFixed(1)}px`);
+        s.setProperty("--sy", `${(26 + (0.5 - py) * 24).toFixed(1)}px`);
+      }
+      id = requestAnimationFrame(paso);
+    };
+    id = requestAnimationFrame(paso);
+
+    return () => {
+      window.clearTimeout(espera);
+      cancelAnimationFrame(id);
+      window.removeEventListener("deviceorientation", alOrientar);
+      window.removeEventListener("devicemotion", alAcelerar);
+    };
   }, []);
 
-  // En el iPhone el móvil pide permiso para usar la inclinación, y solo se puede pedir con un toque.
-  async function activarMovimiento() {
-    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+  // En el iPhone el permiso del movimiento solo se puede pedir con un toque.
+  async function pedirPermiso() {
+    const pedir = async (ev: unknown) => (ev as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission?.();
     try {
-      if ((await DOE.requestPermission?.()) === "granted") window.addEventListener("deviceorientation", alInclinar);
+      const [orientacion] = await Promise.all([pedir(window.DeviceOrientationEvent), pedir(window.DeviceMotionEvent).catch(() => null)]);
+      if (orientacion === "granted") activar.current();
+    } catch {
+      // Sin permiso sigue brillando con el dedo y la luz que pasea sola.
     } finally {
       setPidePermiso(false);
     }
   }
 
+  function darLaVuelta() {
+    setVuelta((v) => !v);
+    navigator.vibrate?.(12);
+  }
+
+  // Dónde está el dedo o el ratón sobre la tarjeta, de 0 a 1.
+  function apuntar(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    gesto.current.objetivo = { x: limitar((e.clientX - r.left) / r.width), y: limitar((e.clientY - r.top) / r.height) };
+    gesto.current.ultimo = performance.now();
+  }
+
+  const capas = (conLobos: boolean) => (
+    <>
+      <div className="carne-foco">
+        <div className="carne-lamina" style={conLobos ? { WebkitMaskImage: MOSAICO, maskImage: MOSAICO } : { opacity: 0.45 }} />
+        <div className="carne-lamina carne-lamina-suave" />
+      </div>
+      <div className="carne-franja" />
+      <div className="carne-brillo" />
+      <div className="carne-canto" />
+    </>
+  );
+
   return (
     <div className="flex flex-col items-center gap-4">
-      <div
-        className="carne-escena w-full max-w-sm"
-        onPointerMove={(e) => {
-          if (conMovimiento || e.pointerType === "touch") return;
-          const r = e.currentTarget.getBoundingClientRect();
-          mover((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-        }}
-        onPointerLeave={() => !conMovimiento && mover(0.5, 0.35, false)}
-      >
+      <div className="carne-escena w-full max-w-[min(24rem,calc(66svh*54/86))]">
         <div
           ref={tarjeta}
           role="button"
           tabIndex={0}
           aria-label={vuelta ? "Carné por detrás, con el QR. Toca para ver la cara" : "Carné por delante. Toca para ver el QR"}
-          onClick={() => setVuelta((v) => !v)}
-          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setVuelta((v) => !v)}
-          className={`carne ${quieto ? "carne-solo" : ""} ${vuelta ? "carne-vuelta" : ""}`}
+          // Tocar le da la vuelta (en el iPhone, el primer toque pide permiso para el movimiento); arrastrar el dedo
+          // mueve la luz. Más de 8 píxeles es arrastrar, no tocar.
+          onPointerDown={(e) => {
+            gesto.current.arrastre = { x: e.clientX, y: e.clientY, movido: false };
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            const a = gesto.current.arrastre;
+            if (a) {
+              if (!a.movido && Math.hypot(e.clientX - a.x, e.clientY - a.y) > 8) a.movido = true;
+              if (a.movido) apuntar(e);
+            } else if (e.pointerType === "mouse") apuntar(e);
+          }}
+          onPointerUp={() => {
+            const a = gesto.current.arrastre;
+            gesto.current.arrastre = null;
+            if (a && !a.movido && !pidePermiso) darLaVuelta();
+          }}
+          // El iPhone solo da el permiso desde un «click» de verdad.
+          onClick={() => pidePermiso && void pedirPermiso()}
+          onPointerCancel={() => (gesto.current.arrastre = null)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              darLaVuelta();
+            }
+          }}
+          className="carne"
           style={{ "--club": club.color, "--rango": rango.color } as React.CSSProperties}
         >
-          {/* ---------- Cara ---------- */}
-          <div className="carne-cara">
-            {persona.fotoMoto ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={persona.fotoMoto} alt="" className="absolute inset-0 size-full object-cover opacity-55" />
-            ) : null}
-            <div className="absolute inset-0 bg-[linear-gradient(160deg,color-mix(in_oklab,var(--club)_70%,#0b0908)_0%,#0b0908cc_55%,#0b0908f2_100%)]" />
-            <div className="carne-holo" style={{ WebkitMaskImage: MOSAICO, maskImage: MOSAICO }} />
-            <div className="carne-holo carne-holo-suave" />
-            <div className="carne-brillo" />
+          <div className={`carne-giro ${vuelta ? "carne-vuelta" : ""}`}>
+            {/* ---------- Cara ---------- */}
+            <div className="carne-cara">
+              {persona.fotoMoto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={persona.fotoMoto} alt="" draggable={false} className="absolute inset-0 size-full object-cover opacity-60" />
+              ) : null}
+              <div className="absolute inset-0 bg-[linear-gradient(160deg,color-mix(in_oklab,var(--club)_70%,#0b0908)_0%,#0b0908bb_55%,#0b0908f2_100%)]" />
+              {capas(true)}
 
-            <div className="relative flex h-full flex-col p-5">
-              <header className="flex items-center gap-3">
-                {club.logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={club.logo} alt="" className="size-12 rounded-xl border border-white/25 bg-black/30 object-contain p-0.5" />
-                ) : null}
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.7rem] font-bold tracking-[0.25em] text-white/75 uppercase">{club.esGrupo ? "Miembro de" : "Carné de socio"}</p>
-                  <p className="titular truncate text-xl text-white">{club.nombre}</p>
-                </div>
-                <InsigniaRango rango={rango} className="size-14 shrink-0" />
-              </header>
-
-              <div className="mt-auto flex items-end gap-4">
-                {persona.foto ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={persona.foto} alt="" className="size-32 shrink-0 rounded-2xl border-2 border-white/40 object-cover shadow-xl" />
-                ) : (
-                  <span className="flex size-32 shrink-0 items-center justify-center rounded-2xl border-2 border-white/40 bg-black/40 text-6xl font-black text-white">
-                    {persona.nombre.charAt(0)}
+              <div className="relative flex h-full flex-col p-5">
+                <header className="flex items-center gap-3">
+                  {club.logo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={club.logo} alt="" draggable={false} className="size-12 rounded-xl border border-white/25 bg-black/30 object-contain p-0.5" />
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[0.7rem] font-bold tracking-[0.25em] text-white/75 uppercase">{club.esGrupo ? "Miembro de" : "Carné de socio"}</p>
+                    <p className="titular truncate text-xl text-white">{club.nombre}</p>
+                  </div>
+                  <span className="carne-escudo shrink-0">
+                    <InsigniaRango rango={rango} className="size-14" />
                   </span>
-                )}
-                <div className="min-w-0 pb-1 text-white">
-                  <p className="text-2xl leading-tight font-black">{persona.nombre}</p>
-                  {persona.mote ? <p className="text-lg text-white/85">«{persona.mote}»</p> : null}
-                  <p className="mt-1.5 inline-block rounded-full bg-white/20 px-3 py-0.5 text-sm font-bold backdrop-blur">{persona.rol}</p>
+                </header>
+
+                <div className="mt-auto flex items-end gap-4">
+                  <span className="relative shrink-0">
+                    {persona.foto ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={persona.foto} alt="" draggable={false} className="size-32 rounded-2xl border-2 border-white/40 object-cover shadow-xl" />
+                    ) : (
+                      <span className="flex size-32 items-center justify-center rounded-2xl border-2 border-white/40 bg-black/40 text-6xl font-black text-white">
+                        {persona.nombre.charAt(0)}
+                      </span>
+                    )}
+                    <span aria-hidden="true" className="carne-sello absolute -right-4 -bottom-4 size-14" style={{ WebkitMaskImage: SELLO, maskImage: SELLO }} />
+                  </span>
+                  <div className="min-w-0 pb-1 text-white">
+                    <p className="text-2xl leading-tight font-black">{persona.nombre}</p>
+                    {persona.mote ? <p className="text-lg text-white/85">«{persona.mote}»</p> : null}
+                    <p className="mt-1.5 inline-block rounded-full bg-white/20 px-3 py-0.5 text-sm font-bold backdrop-blur">{persona.rol}</p>
+                  </div>
                 </div>
+
+                <footer className="mt-5 flex items-center justify-between gap-3 border-t border-white/15 pt-3 text-white">
+                  <span className="min-w-0">
+                    <span className="block text-[0.7rem] font-bold tracking-widest text-white/70 uppercase">Rango</span>
+                    <span className="block truncate font-black" style={{ color: rango.color }}>
+                      {rango.nombre}
+                    </span>
+                  </span>
+                  {persona.moto ? (
+                    <span className="min-w-0 text-right">
+                      <span className="block text-[0.7rem] font-bold tracking-widest text-white/70 uppercase">Moto</span>
+                      <span className="block truncate font-bold">{persona.moto}</span>
+                    </span>
+                  ) : null}
+                </footer>
               </div>
-
-              <footer className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-3 text-white">
-                <span className="min-w-0">
-                  <span className="block text-[0.7rem] font-bold tracking-widest text-white/70 uppercase">Rango</span>
-                  <span className="block truncate font-black" style={{ color: rango.color }}>
-                    {rango.nombre}
-                  </span>
-                </span>
-                {persona.moto ? (
-                  <span className="min-w-0 text-right">
-                    <span className="block text-[0.7rem] font-bold tracking-widest text-white/70 uppercase">Moto</span>
-                    <span className="block truncate font-bold">{persona.moto}</span>
-                  </span>
-                ) : null}
-              </footer>
             </div>
-          </div>
 
-          {/* ---------- Dorso ---------- */}
-          <div className="carne-cara carne-dorso">
-            <div className="absolute inset-0 bg-[linear-gradient(200deg,color-mix(in_oklab,var(--club)_55%,#0b0908)_0%,#0b0908_70%)]" />
-            <div className="carne-holo carne-holo-suave" />
-            <div className="relative flex h-full flex-col items-center justify-center gap-4 p-5 text-center text-white">
-              <p className="titular text-lg">{club.nombre}</p>
-              <div className="w-48 rounded-2xl bg-white p-3 shadow-2xl" role="img" aria-label="Código QR del carné" dangerouslySetInnerHTML={{ __html: qr }} />
-              <p className={`flex items-center gap-2 rounded-xl px-3 py-1.5 font-bold ${alDia ? "bg-exito/25 text-exito" : "bg-destructive/25 text-destructive"}`}>
-                {alDia ? <CircleCheck className="size-5" /> : <CircleAlert className="size-5" />}
-                {alDia ? "Al día con el club" : "Tiene cuotas pendientes"}
-              </p>
-              <p className="text-white/85">
-                {club.esGrupo ? "Miembro" : "Socio"} desde el <strong className="text-white">{desde}</strong>
-              </p>
+            {/* ---------- Dorso ---------- */}
+            <div className="carne-cara carne-dorso">
+              <div className="absolute inset-0 bg-[linear-gradient(200deg,color-mix(in_oklab,var(--club)_55%,#0b0908)_0%,#0b0908_70%)]" />
+              {capas(false)}
+              <div className="relative flex h-full flex-col items-center justify-center gap-4 p-5 text-center text-white">
+                <p className="titular text-lg">{club.nombre}</p>
+                <div className="w-48 rounded-2xl bg-white p-3 shadow-2xl" role="img" aria-label="Código QR del carné" dangerouslySetInnerHTML={{ __html: qr }} />
+                <p className={`flex items-center gap-2 rounded-xl px-3 py-1.5 font-bold ${alDia ? "bg-exito/25 text-exito" : "bg-destructive/25 text-destructive"}`}>
+                  {alDia ? <CircleCheck className="size-5" /> : <CircleAlert className="size-5" />}
+                  {alDia ? "Al día con el club" : "Tiene cuotas pendientes"}
+                </p>
+                <p className="text-white/85">
+                  {club.esGrupo ? "Miembro" : "Socio"} desde el <strong className="text-white">{desde}</strong>
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
+      <p className="flex items-center gap-2 text-center text-muted-foreground">
+        {conSensor ? <Smartphone className="size-5 shrink-0" /> : <Hand className="size-5 shrink-0" />}
+        {conSensor ? "Inclina el móvil y mira cómo brilla" : "Pasa el dedo por el carné y mira cómo brilla"}
+      </p>
+
       <div className="flex flex-wrap items-center justify-center gap-2">
+        {pidePermiso ? (
+          <button type="button" onClick={() => void pedirPermiso()} className="brillo flex h-14 items-center gap-2 rounded-xl bg-primary px-6 text-lg font-black text-primary-foreground">
+            <Sparkles className="size-6" />
+            Que brille al moverlo
+          </button>
+        ) : null}
         <button
           type="button"
-          onClick={() => setVuelta((v) => !v)}
+          onClick={darLaVuelta}
           className="flex h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 font-bold hover:bg-white/10"
         >
           <RotateCw className="size-5" />
           {vuelta ? "Ver la cara" : "Ver el QR"}
         </button>
-        {pidePermiso ? (
-          <button type="button" onClick={() => void activarMovimiento()} className="flex h-12 items-center gap-2 rounded-xl bg-primary px-5 font-bold text-primary-foreground">
-            <Sparkles className="size-5" />
-            Activar el holograma
-          </button>
-        ) : null}
       </div>
     </div>
   );

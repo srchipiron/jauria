@@ -457,7 +457,7 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   // El rango y las insignias de quien mira.
   await expect(page.getByText(/Tu rango · nivel \d/)).toBeVisible();
   await expect(page.getByText("Primera ruta")).toBeVisible();
-  await page.getByRole("link", { name: "Desde siempre" }).click();
+  await page.getByRole("tab", { name: "Desde siempre" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "El Presi" })).toContainText("3 salidas");
   await expect(page.getByRole("listitem").filter({ hasText: "(tú)" })).toContainText("puntos");
 });
@@ -470,7 +470,7 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
   await entrar(page, "socio@demo.test");
   await page.getByRole("link", { name: "Chat", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Chat" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Junta", exact: true }).first()).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Junta" })).toHaveCount(0);
   await page.getByLabel("Escribe un mensaje").fill(mensaje);
   await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText(mensaje)).toBeVisible();
@@ -483,7 +483,7 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
   await entrar(page, "junta@demo.test");
   await page.getByRole("link", { name: "Chat", exact: true }).click();
   await expect(page.getByText(mensaje)).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: "Junta" }).click();
+  await page.getByRole("tab", { name: "Junta" }).click();
   await expect(page.getByText("Solo lo ven el presidente y la junta.")).toBeVisible();
   await page.getByLabel("Escribe un mensaje").fill(deJunta);
   await page.getByRole("button", { name: "Enviar" }).click();
@@ -492,7 +492,7 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
   await expect(page.getByText(deJunta)).toHaveCount(0);
 
   // Y retira el del socio, para dejarlo como estaba.
-  await page.getByRole("main").getByRole("link", { name: "General" }).click();
+  await page.getByRole("tab", { name: "General" }).click();
   await page.getByRole("listitem").filter({ hasText: mensaje }).getByRole("button", { name: "Borrar mensaje" }).click();
   await expect(page.getByText(mensaje)).toHaveCount(0);
 });
@@ -521,8 +521,9 @@ test("el calendario del club enseña el mes y deja pasar a otro", async ({ page 
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await page.getByRole("link", { name: "Calendario" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
-  await page.getByRole("link", { name: "Mes siguiente" }).click();
-  await expect(page.getByRole("link", { name: "Volver al mes de hoy" })).toBeVisible();
+  await page.getByRole("button", { name: "Mes siguiente" }).click();
+  await expect(page.getByRole("button", { name: "Volver al mes de hoy" })).toBeVisible();
+  await expect(page).toHaveURL(/\/calendario\?mes=\d{4}-\d{2}$/); // la dirección lo recuerda, sin recargar
 });
 
 test("un socio sube una foto a la galería de una salida celebrada y vota la moto del día", async ({ page }) => {
