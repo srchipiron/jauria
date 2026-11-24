@@ -1,9 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
+
+// Letra de la app: Barlow para leer (clara y ancha, se lee bien con vista cansada) y Barlow Condensed para los
+// titulares, con aire de dorsal de carreras. Se sirven desde la propia app: nada se pide a Google al abrirla.
+const texto = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--fuente-texto", display: "swap" });
+const titular = Barlow_Condensed({ subsets: ["latin"], weight: ["700", "800", "900"], style: ["normal", "italic"], variable: "--fuente-titular", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Jauría · la app de tu motoclub", template: "%s · Jauría" },
-  description: "Web pública, espacio privado de los socios, noticias y salidas de tu motoclub en un solo sitio.",
+  description: "Salidas, chat, encuestas, cuotas y carné digital para motoclubs y grupos moteros. Todo lo del grupo de WhatsApp, pero ordenado.",
   applicationName: "Jauría",
   appleWebApp: { capable: true, title: "Jauría", statusBarStyle: "black-translucent" },
   icons: {
@@ -24,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function Marco({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${texto.variable} ${titular.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

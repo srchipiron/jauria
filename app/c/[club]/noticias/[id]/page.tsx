@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CircleCheck, Globe, Lock, Pencil, Pin } from "lucide-react";
+import { ProveedorDeAvisos } from "@/components/avisos";
 import { BarraInferior } from "@/components/barra-inferior";
+import { Chat, type Mensaje } from "@/components/chat";
 import { Formulario } from "@/components/formulario";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -10,9 +12,9 @@ import { marcarLeida } from "@/lib/acciones";
 import { Texto } from "@/components/texto";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { urlDeFoto } from "@/lib/fotos";
+import { CUBO, urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, fechaLarga } from "@/lib/formato";
-import { clubPorSlug, entraEnElPanel, misClubes, usuarioActual } from "@/lib/sesion";
+import { clubPorSlug, entraEnElPanel, misAvisos, misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, type Noticia } from "@/lib/tipos";
 import { COLUMNAS_NOTICIA } from "@/lib/tipos";
@@ -59,12 +61,33 @@ export default async function NoticiaCompleta({ params }: Props) {
   let yaLeida = false;
   let totalDeSocios = 0;
   let firmas: Firmas | null = null;
+  // Comentarios: un chat de la noticia, para quien ve lo privado del club.
+  const conComentarios = Boolean(miClub?.permisos.includes("privado.ver"));
+  let comentarios: Mensaje[] = [];
+  let yo = "";
+  let avisos: Awaited<ReturnType<typeof misAvisos>> | null = null;
   if (miClub) {
     const supabase = await crearCliente();
+    // Abrirla la da por vista (deja de avisar, ella y sus comentarios). Antes de contar los avisos.
+    await supabase.rpc("marcar_visto", { p_canal: "noticia", p_ref: noticia.id });
     // Quién la publicó y quién la tocó por última vez: lo ven los miembros del club, no quien entra desde fuera.
-    const { data: firmado } = await supabase.rpc("noticia_firmas", { p_noticia: noticia.id });
+    const [{ data: firmado }, { data: mensajes }, cargados] = await Promise.all([
+      supabase.rpc("noticia_firmas", { p_noticia: noticia.id }),
+      conComentarios
+        ? supabase
+            .from("chat_mensajes")
+            .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
+            .eq("noticia_id", noticia.id)
+            .order("creado_en", { ascending: false })
+            .limit(60)
+        : Promise.resolve({ data: null }),
+      misAvisos(club.id),
+    ]);
     firmas = ((firmado as Firmas[] | null) ?? [])[0] ?? null;
+    comentarios = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
+    avisos = cargados;
     const usuario = await usuarioActual();
+    yo = usuario?.id ?? "";
     const [{ data: marcas }, { count }] = await Promise.all([
       supabase.from("noticias_leidas").select("usuario_id, leida_en, perfiles(nombre, mote)").eq("noticia_id", noticia.id).order("leida_en"),
       publico
@@ -76,7 +99,7 @@ export default async function NoticiaCompleta({ params }: Props) {
     totalDeSocios = count ?? 0;
   }
 
-  return (
+  const pagina = (
     <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-5 py-3">
@@ -166,6 +189,25 @@ export default async function NoticiaCompleta({ params }: Props) {
           </section>
         ) : null}
 
+        {conComentarios ? (
+          <section id="comentarios" className="scroll-mt-20">
+            <h2 className="mb-1 text-sm font-bold tracking-wider text-muted-foreground uppercase">Comentarios</h2>
+            <p className="mb-3 text-sm text-muted-foreground">Lo ven los socios del club, no quien entra desde fuera.</p>
+            <Chat
+              slug={slug}
+              canal="noticia"
+              noticiaId={noticia.id}
+              invitacion="Escribe un comentario"
+              vacio="Todavía no hay comentarios. Sé el primero."
+              bajarAlAbrir={false}
+              iniciales={comentarios}
+              yo={yo}
+              modero={Boolean(miClub?.permisos.includes("socios.gestionar")) || publico}
+              baseDeFotos={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CUBO}`}
+            />
+          </section>
+        ) : null}
+
         {publico ? (
           <Button asChild variant="outline">
             <Link href={`/c/${slug}/junta/noticia/${noticia.id}`}>
@@ -183,7 +225,16 @@ export default async function NoticiaCompleta({ params }: Props) {
         </Link>
         <Pie className={miClub ? "pb-28" : "pb-6"} />
       </footer>
-      {miClub ? <BarraInferior slug={slug} conPanel={entraEnElPanel(miClub)} /> : null}
+      {miClub ? <BarraInferior slug={slug} conPanel={entraEnElPanel(miClub)} tipo={club.tipo} /> : null}
     </div>
+  );
+
+  // Los socios ven aquí también los números de lo que tienen sin ver en el menú de abajo.
+  return avisos ? (
+    <ProveedorDeAvisos slug={slug} iniciales={avisos.avisos} icono={avisos.preferencias.en_el_icono} pantalla={avisos.preferencias.en_pantalla}>
+      {pagina}
+    </ProveedorDeAvisos>
+  ) : (
+    pagina
   );
 }

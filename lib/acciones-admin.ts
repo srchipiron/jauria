@@ -7,7 +7,36 @@ import { mensajeDeError } from "@/lib/errores";
 import { CUBO } from "@/lib/fotos";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
-import type { EstadoAccion } from "@/lib/tipos";
+import { ES_UUID, ORDEN_ROL, type EstadoAccion } from "@/lib/tipos";
+
+/** Enciende o apaga el modo actualización («En boxes») para toda la app. */
+export async function modoActualizacionAdmin(activar: boolean, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const minutos = Number(texto(datos, "minutos"));
+  const vuelve = activar && Number.isFinite(minutos) && minutos > 0 && minutos <= 24 * 60 ? new Date(Date.now() + minutos * 60_000).toISOString() : null;
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_mantenimiento", {
+    p_activo: activar,
+    p_mensaje: activar ? texto(datos, "mensaje").slice(0, 280) : "",
+    p_vuelve_hacia: vuelve,
+  });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/admin");
+  return {
+    ok: activar
+      ? "Modo actualización encendido. En unos segundos todos verán «Estamos en boxes»; tú sigues entrando para comprobar."
+      : "Modo actualización apagado. La app vuelve a estar abierta para todos.",
+  };
+}
+
+/** Descarta una petición de «Crea tu club o grupo». */
+export async function descartarPeticionAdmin(id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id)) return { error: "No se encuentra la petición." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_cerrar_peticion", { p_id: id, p_estado: "descartada" });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/admin");
+  return { ok: "Descartada." };
+}
 
 // Acciones de la administración de Jauría. Quien manda es la base de datos: cada función `admin_*`
 // comprueba que quien llama administra Jauría (si no, JAU090). Lo que la base de datos no puede hacer
@@ -16,7 +45,6 @@ import type { EstadoAccion } from "@/lib/tipos";
 const texto = (datos: FormData, campo: string) => String(datos.get(campo) ?? "").trim();
 const ES_DIRECCION = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ES_COLOR = /^#[0-9a-fA-F]{6}$/;
-const ROLES = ["presidente", "junta", "jefe_ruta", "socio", "aspirante", "simpatizante"];
 
 async function soyAdmin() {
   const supabase = await crearCliente();
@@ -48,9 +76,13 @@ export async function crearClubAdmin(_previo: EstadoAccion, datos: FormData): Pr
     p_provincia: texto(datos, "provincia"),
     p_color: ES_COLOR.test(color) ? color : "#f97316",
     p_presidente: texto(datos, "presidente"),
+    p_tipo: texto(datos, "tipo") === "grupo" ? "grupo" : "club",
   });
   if (error) return { error: mensajeDeError(error) };
   const fila = (data as { club_id: string; token: string }[])[0]!;
+  // Si venía de una petición de «Crea tu club o grupo», queda atendida.
+  const peticion = texto(datos, "peticion");
+  if (ES_UUID.test(peticion)) await supabase.rpc("admin_cerrar_peticion", { p_id: peticion, p_estado: "hecha" });
   revalidatePath("/", "layout");
   redirect(`/admin/clubes/${fila.club_id}?invitacion=${fila.token}`);
 }
@@ -86,7 +118,7 @@ export async function invitarPresidenteAdmin(id: string, _previo: EstadoAccion, 
 
 export async function cambiarMiembroAdmin(clubId: string, usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const rol = texto(datos, "rol");
-  if (!ROLES.includes(rol)) return { error: "Elige un rol." };
+  if (!(ORDEN_ROL as string[]).includes(rol)) return { error: "Elige un rol." };
   const supabase = await crearCliente();
   const { error } = await supabase.rpc("admin_cambiar_miembro", {
     p_club: clubId,

@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CalendarDays, ChevronRight, Lock, MessageCircle, MessagesSquare, Newspaper } from "lucide-react";
+import { PermisoDePantalla } from "@/components/avisos";
+import { Formulario } from "@/components/formulario";
+import { Vacio } from "@/components/tarjetas";
+import { guardarAvisos, marcarTodoVisto } from "@/lib/acciones";
+import { enlaceDeAviso, textoDeAviso, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
+import { fechaCorta } from "@/lib/formato";
+import { exigirSocio, misAvisos } from "@/lib/sesion";
+
+export const metadata: Metadata = { title: "Avisos" };
+
+const ICONO: Record<Aviso["tipo"], typeof MessagesSquare> = {
+  general: MessagesSquare,
+  junta: Lock,
+  salida: CalendarDays,
+  noticia: Newspaper,
+  comentarios: MessageCircle,
+};
+
+// Lo que hay sin ver en el club, cada cosa con su enlace, y qué avisos quiere uno.
+export default async function PantallaDeAvisos({ params }: { params: Promise<{ club: string }> }) {
+  const { club: slug } = await params;
+  const { club, puede } = await exigirSocio(slug);
+  const { avisos, preferencias } = await misAvisos(club.id);
+
+  const opciones: { campo: keyof PreferenciasAvisos; titulo: string; detalle: string }[] = [
+    ...(puede("privado.ver")
+      ? [
+          { campo: "chat_general" as const, titulo: "Chat del club", detalle: "Mensajes nuevos en el chat de todos los socios." },
+          { campo: "chat_salidas" as const, titulo: "Dudas de las salidas", detalle: "En las salidas a las que vas, las que organizas o en las que has escrito." },
+        ]
+      : []),
+    ...(puede("socios.gestionar") ? [{ campo: "chat_junta" as const, titulo: "Chat de la junta", detalle: "Mensajes nuevos en el chat de la junta." }] : []),
+    { campo: "noticias", titulo: "Noticias nuevas", detalle: "Cada noticia que se publica, hasta que la abres." },
+    ...(puede("privado.ver")
+      ? [{ campo: "comentarios" as const, titulo: "Comentarios en las noticias", detalle: "En las noticias que has abierto, escrito o comentado." }]
+      : []),
+  ];
+
+  return (
+    <>
+      <div>
+        <h1 className="titular text-3xl">Avisos</h1>
+        <p className="mt-1 text-muted-foreground">Lo que hay nuevo desde la última vez que lo miraste.</p>
+      </div>
+
+      {avisos.length ? (
+        <section className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-2">
+            {avisos.map((a) => {
+              const Icono = ICONO[a.tipo];
+              return (
+                <li key={`${a.tipo}-${a.ref}`}>
+                  <Link href={enlaceDeAviso(slug, a)} className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:border-primary">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                      <Icono className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-bold">{a.titulo}</span>
+                      <span className="block text-sm text-muted-foreground">
+                        {textoDeAviso(a)} · {fechaCorta(a.ultimo)}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Formulario accion={marcarTodoVisto.bind(null, slug)} boton="Darlo todo por visto" variante="outline" />
+        </section>
+      ) : (
+        <Vacio>Estás al día: no hay nada nuevo.</Vacio>
+      )}
+
+      <section>
+        <h2 className="mb-1 text-sm font-bold tracking-wider text-muted-foreground uppercase">Qué quieres que te avise</h2>
+        <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus clubes. Lo que apagues no sale en la campana ni en los números del menú.</p>
+        <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar mis avisos" vaciar={false}>
+          {opciones.map(({ campo, titulo, detalle }) => (
+            <Casilla key={campo} campo={campo} titulo={titulo} detalle={detalle} marcada={preferencias[campo]} />
+          ))}
+          <h3 className="mt-2 font-bold">Cómo avisarte</h3>
+          <Casilla campo="en_el_icono" titulo="Número en el icono de la app" detalle="Con la app instalada, el icono enseña cuántas cosas tienes sin ver." marcada={preferencias.en_el_icono} />
+          <Casilla
+            campo="en_pantalla"
+            titulo="Aviso en la pantalla del móvil"
+            detalle="Salta un aviso cuando llega algo y tienes Jauría abierta en segundo plano. Con la app cerrada todavía no llega."
+            marcada={preferencias.en_pantalla}
+          />
+          {/* Las casillas apagadas no se envían: estas dicen qué se ha enseñado para no apagar lo que no está a la vista. */}
+          {(["chat_general", "chat_junta", "chat_salidas", "noticias", "comentarios"] as const)
+            .filter((c) => !opciones.some((o) => o.campo === c) && preferencias[c])
+            .map((c) => (
+              <input key={c} type="hidden" name={c} value="on" />
+            ))}
+        </Formulario>
+        <div className="mt-3">
+          <PermisoDePantalla />
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Casilla({ campo, titulo, detalle, marcada }: { campo: string; titulo: string; detalle: string; marcada: boolean }) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+      <input type="checkbox" name={campo} defaultChecked={marcada} className="mt-1 size-5 shrink-0 accent-(--primary)" />
+      <span>
+        <span className="block font-semibold">{titulo}</span>
+        <span className="text-sm text-muted-foreground">{detalle}</span>
+      </span>
+    </label>
+  );
+}

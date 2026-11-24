@@ -1,0 +1,149 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Bell } from "lucide-react";
+import { cuantosDe, textoDeAviso, type Aviso } from "@/lib/avisos";
+import { cn } from "@/lib/utils";
+
+const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios"];
+const Contexto = createContext<Aviso[]>([]);
+
+/** Lo que hay sin ver en el club (vacío fuera de las pantallas del socio). */
+export function useAvisos() {
+  return useContext(Contexto);
+}
+
+type Props = {
+  slug: string;
+  iniciales: Aviso[];
+  /** Poner el número en el icono de la app instalada. */
+  icono: boolean;
+  /** Aviso en la pantalla del móvil cuando llega algo con la app abierta pero en segundo plano. */
+  pantalla: boolean;
+  children: React.ReactNode;
+};
+
+/**
+ * Mantiene al día los avisos: los vuelve a pedir al cambiar de pantalla (la pantalla abierta ya se ha marcado como
+ * vista) y cada 30 segundos. Pone el número en el icono de la app y, si se ha pedido, avisa en la pantalla.
+ * Sin avisos push todavía: con la app cerrada no llega nada.
+ */
+export function ProveedorDeAvisos({ slug, iniciales, icono, pantalla, children }: Props) {
+  const [avisos, setAvisos] = useState(iniciales);
+  const [ajustes, setAjustes] = useState({ icono, pantalla });
+  const ruta = usePathname();
+
+  useEffect(() => setAvisos(iniciales), [iniciales]);
+  useEffect(() => setAjustes({ icono, pantalla }), [icono, pantalla]);
+
+  const pedir = useCallback(async () => {
+    try {
+      const respuesta = await fetch(`/c/${slug}/avisos/lista`, { cache: "no-store" });
+      if (!respuesta.ok) return;
+      const datos = (await respuesta.json()) as { avisos: Aviso[]; icono: boolean; pantalla: boolean };
+      setAvisos(datos.avisos);
+      setAjustes({ icono: datos.icono, pantalla: datos.pantalla });
+    } catch {
+      // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
+    }
+  }, [slug]);
+
+  // También al abrir: el marco y la pantalla se preparan a la vez, así que lo que trae el marco puede contar como
+  // sin ver la conversación que se acaba de abrir.
+  useEffect(() => {
+    void pedir();
+  }, [ruta, pedir]);
+
+  useEffect(() => {
+    // Con el aviso en pantalla encendido se sigue preguntando en segundo plano (el navegador lo espacia).
+    const reloj = setInterval(() => {
+      if (ajustes.pantalla || document.visibilityState === "visible") void pedir();
+    }, 30000);
+    const alVolver = () => document.visibilityState === "visible" && void pedir();
+    document.addEventListener("visibilitychange", alVolver);
+    return () => {
+      clearInterval(reloj);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
+  }, [pedir, ajustes.pantalla]);
+
+  const total = cuantosDe(avisos, TODOS);
+  const anterior = useRef(total);
+  useEffect(() => {
+    const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+    if (ajustes.icono && total > 0) void nav.setAppBadge?.(total).catch(() => {});
+    else void nav.clearAppBadge?.().catch(() => {});
+
+    if (ajustes.pantalla && total > anterior.current && document.visibilityState === "hidden" && avisos[0]) {
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(avisos[0].titulo, { body: textoDeAviso(avisos[0]), icon: "/iconos/icono-192.png", tag: "jauria-avisos" });
+        }
+      } catch {
+        // Algunos móviles solo avisan con la app de las tiendas o con avisos push: no pasa nada.
+      }
+    }
+    anterior.current = total;
+  }, [total, avisos, ajustes]);
+
+  return <Contexto.Provider value={avisos}>{children}</Contexto.Provider>;
+}
+
+/** Numerito rojo encima de un icono. */
+export function Contador({ n, className }: { n: number; className?: string }) {
+  if (n <= 0) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute -top-1.5 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[0.7rem] leading-none font-black text-white ring-2 ring-background",
+        className,
+      )}
+    >
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
+
+/** Campana de la cabecera: lleva a la lista de avisos y enseña cuántos hay. */
+export function Campana({ slug }: { slug: string }) {
+  const total = cuantosDe(useAvisos(), TODOS);
+  return (
+    <Link
+      href={`/c/${slug}/avisos`}
+      aria-label={total ? `Avisos: ${total} sin ver` : "Avisos"}
+      className="relative flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-white/5 hover:text-foreground"
+    >
+      <Bell className="size-5" />
+      Avisos
+      <Contador n={total} className="top-0 right-0" />
+    </Link>
+  );
+}
+
+/** Pide permiso al móvil para avisar en la pantalla, y dice si ya lo tiene. */
+export function PermisoDePantalla() {
+  const [estado, setEstado] = useState<"pedir" | "si" | "no" | "imposible" | null>(null);
+  useEffect(() => {
+    if (!("Notification" in window)) setEstado("imposible");
+    else setEstado(Notification.permission === "granted" ? "si" : Notification.permission === "denied" ? "no" : "pedir");
+  }, []);
+
+  if (estado === null) return null;
+  if (estado === "si") return <p className="text-sm font-semibold text-exito">Este móvil ya deja avisar en la pantalla.</p>;
+  if (estado === "no")
+    return <p className="text-sm text-muted-foreground">Este móvil tiene bloqueados los avisos de Jauría. Se desbloquean en los ajustes del navegador o de la app.</p>;
+  if (estado === "imposible")
+    return <p className="text-sm text-muted-foreground">Este navegador no avisa en la pantalla. En el iPhone hace falta instalar la app primero («Cómo instalarla»).</p>;
+  return (
+    <button
+      type="button"
+      onClick={() => void Notification.requestPermission().then((p) => setEstado(p === "granted" ? "si" : p === "denied" ? "no" : "pedir"))}
+      className="h-11 rounded-xl border border-primary px-4 text-sm font-bold text-primary hover:bg-primary/10"
+    >
+      Permitir avisos en este móvil
+    </button>
+  );
+}

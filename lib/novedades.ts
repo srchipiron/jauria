@@ -12,6 +12,44 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.17.0",
+    fecha: "2026-11-24",
+    titulo: "Para grupos de amigos, encuestas, cuotas, carné y cara nueva",
+    cambios: [
+      "Jauría ya no es solo para motoclubs: un grupo de amigos que sale en moto puede tenerla, sin cargos, y cualquiera propone salidas.",
+      "Encuestas: «¿dónde comemos?», un voto cada uno y el resultado a la vista. Se vota desde el inicio.",
+      "Cuotas: el tesorero marca quién ha pagado y cada socio ve las suyas.",
+      "Carné digital con QR, para enseñarlo en bares, talleres y concentraciones.",
+      "«Avisar por WhatsApp» en cada salida, para quien todavía está en el grupo.",
+      "Cara nueva: letra más grande y clara, más contraste y una portada que explica por qué dejar el grupo de WhatsApp.",
+      "Más seguridad: invitaciones atadas a su email, la ubicación se borra sola a las 6 horas y freno contra los mensajes en ráfaga.",
+      "«¿Se te ha olvidado la contraseña?»: te llega un correo con un enlace para poner una nueva.",
+      "«Estamos en boxes»: mientras actualizamos la app, una pantalla te avisa y vuelve sola cuando terminamos.",
+    ],
+  },
+  {
+    version: "0.16.0",
+    fecha: "2026-11-24",
+    titulo: "Avisos de lo nuevo y comentarios en las noticias",
+    cambios: [
+      "Una campana arriba te dice cuántas cosas tienes sin ver: mensajes del chat, dudas de tus salidas, noticias nuevas y comentarios.",
+      "El menú de abajo enseña el número en Inicio, Salidas y Chat, y el icono de la app instalada también.",
+      "Ahora se puede escribir en las noticias: cada una tiene sus comentarios, solo para los socios.",
+      "Tú decides de qué te avisamos, en «Perfil» → «Mis avisos». También puedes pedir un aviso en la pantalla del móvil.",
+    ],
+  },
+  {
+    version: "0.15.0",
+    fecha: "2026-11-24",
+    titulo: "Pasar lista, calendario y ayuda con buscador",
+    cambios: [
+      "Quien organiza salidas puede pasar lista: el ranking y la moto del día cuentan solo a quien fue de verdad.",
+      "«Añadir a mi calendario» en cada salida: queda en el calendario del móvil, con aviso el día antes y 2 horas antes.",
+      "La ayuda tiene un buscador: escribe lo que buscas (contraseña, GPX, fotos…) y salen las respuestas.",
+      "Las dudas de una salida gastan menos datos y batería con la pantalla abierta.",
+    ],
+  },
+  {
     version: "0.14.0",
     fecha: "2026-11-24",
     titulo: "Administración con doble llave",

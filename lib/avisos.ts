@@ -1,0 +1,75 @@
+// Avisos de lo que no has visto en un club (chat, dudas de salidas, noticias y sus comentarios).
+// Lo que hay sin ver lo calcula la base de datos (`public.mis_avisos`); aquí solo se le pone texto y enlace.
+
+export type Aviso = {
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios";
+  ref: string;
+  titulo: string;
+  cuantos: number;
+  ultimo: string;
+};
+
+export type PreferenciasAvisos = {
+  chat_general: boolean;
+  chat_junta: boolean;
+  chat_salidas: boolean;
+  noticias: boolean;
+  comentarios: boolean;
+  en_el_icono: boolean;
+  en_pantalla: boolean;
+};
+
+/** Sin fila guardada: todo encendido menos el aviso en la pantalla del móvil (ese hay que pedirlo). */
+export const PREFERENCIAS_DE_PARTIDA: PreferenciasAvisos = {
+  chat_general: true,
+  chat_junta: true,
+  chat_salidas: true,
+  noticias: true,
+  comentarios: true,
+  en_el_icono: true,
+  en_pantalla: false,
+};
+
+export const COLUMNAS_PREFERENCIAS = "chat_general, chat_junta, chat_salidas, noticias, comentarios, en_el_icono, en_pantalla";
+
+/** Dónde se ve cada aviso. */
+export function enlaceDeAviso(slug: string, a: Aviso) {
+  switch (a.tipo) {
+    case "general":
+      return `/c/${slug}/chat`;
+    case "junta":
+      return `/c/${slug}/chat?canal=junta`;
+    case "salida":
+      return `/c/${slug}/salidas/${a.ref}#dudas`;
+    case "comentarios":
+      return `/c/${slug}/noticias/${a.ref}#comentarios`;
+    default:
+      return `/c/${slug}/noticias/${a.ref}`;
+  }
+}
+
+/** Qué ha pasado, en una línea. */
+export function textoDeAviso(a: Aviso) {
+  const n = a.cuantos;
+  switch (a.tipo) {
+    case "general":
+    case "junta":
+      return n === 1 ? "1 mensaje nuevo" : `${n} mensajes nuevos`;
+    case "salida":
+      return n === 1 ? "1 mensaje nuevo en las dudas" : `${n} mensajes nuevos en las dudas`;
+    case "comentarios":
+      return n === 1 ? "1 comentario nuevo" : `${n} comentarios nuevos`;
+    default:
+      return "Noticia nueva";
+  }
+}
+
+/** Cuántas cosas hay sin ver de ciertos tipos (para los números del menú). */
+export function cuantosDe(avisos: Aviso[], tipos: Aviso["tipo"][]) {
+  return avisos.filter((a) => tipos.includes(a.tipo)).reduce((suma, a) => suma + a.cuantos, 0);
+}
+
+/** El canal del chat al que corresponde cada aviso (para marcarlo como visto). */
+export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" {
+  return a.tipo === "comentarios" ? "noticia" : a.tipo;
+}

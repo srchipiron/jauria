@@ -15,14 +15,13 @@ import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
 import type { ClubAdmin } from "../../page";
-import { ES_UUID } from "@/lib/tipos";
+import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Club" };
 
 type Miembro = { usuario_id: string; nombre: string; mote: string | null; email: string; rol: Rol; cargo: string | null; activo: boolean; alta_en: string; ultimo_acceso: string | null };
 
 const ES_TOKEN = /^[0-9a-f]{64}$/;
-const ROLES: Rol[] = ["presidente", "junta", "jefe_ruta", "socio", "aspirante", "simpatizante"];
 
 // Ficha de un club en la administración: sus datos, invitación de presidente, su gente y borrarlo.
 export default async function ClubEnAdministracion({
@@ -147,7 +146,7 @@ export default async function ClubEnAdministracion({
                       aria-label={`Rol de ${m.nombre}`}
                       className="h-11 rounded-lg border border-input bg-background px-3 text-base"
                     >
-                      {ROLES.map((r) => (
+                      {ORDEN_ROL.map((r) => (
                         <option key={r} value={r}>
                           {NOMBRE_ROL[r]}
                         </option>

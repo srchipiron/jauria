@@ -30,13 +30,15 @@ export default async function EditarSalida({
   searchParams: Promise<{ nueva?: string }>;
 }) {
   const { club: slug, id } = await params;
-  const { club, puede } = await exigirSocio(slug);
-  if (!puede("salidas.organizar")) redirect(`/c/${slug}/salidas/${id}`);
+  const { club, usuario, puede } = await exigirSocio(slug);
+  if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas/${id}`);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
   const { data } = await supabase.from("salidas").select("*").eq("id", id).eq("club_id", club.id).maybeSingle();
   if (!data) notFound();
+  // En un grupo, quien propone salidas lleva solo las suyas.
+  if (!puede("salidas.organizar") && (data as { creado_por: string | null }).creado_por !== usuario.id) redirect(`/c/${slug}/salidas/${id}`);
   const salida = data as Salida & { ruta: unknown };
   const cancelada = salida.estado === "cancelada";
   const { nueva } = await searchParams;

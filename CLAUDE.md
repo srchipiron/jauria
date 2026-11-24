@@ -82,7 +82,7 @@ Paso 3 (a medias, 23/11/2026):
 - **Versión y novedades, hecho.** Al pie de todas las pantallas (`components/pie.tsx`) sale «Jauría vX.Y.Z», el entorno (**desarrollo**, **pruebas** o **final**) y un enlace a `/novedades`. La versión y los textos están en `lib/novedades.ts`. El entorno se saca de `NEXT_PUBLIC_ENTORNO` (`local`, `pruebas` o `real`); si no está, con la base local es «desarrollo» y en cualquier otro caso «pruebas»: **el sitio real tiene que llevar `NEXT_PUBLIC_ENTORNO=real`**. En Vercel se enseña además el commit publicado.
 - **Mote, hecho.** `perfiles.mote`: si está puesto, es lo que se enseña en vez del nombre (saludo, cabecera, directorio, «quién va», lecturas, ranking); usar siempre `nombreVisible()` de `lib/tipos.ts`. En la ficha salen los dos.
 - **Firmas de las noticias, hecho.** Cada noticia enseña «Publicada por…» y «Modificada por… el…» (`noticias.editada_por` y `editada_en`, que pone la base de datos; fijar arriba no cuenta como modificar). Lo ven los miembros del club; **quien entra desde fuera no ve nombres de socios** (decisión de privacidad de Claude, sin confirmar con el dueño, que pidió que lo vieran «todos»).
-- **Ranking, hecho.** `/c/<club>/ranking`, enlazado desde «Socios»: 10 puntos por salida celebrada a la que se estaba apuntado y 1 por cada 10 km de ruta; «este año» o «desde siempre». De momento «ir» es estar apuntado (no se pasa lista todavía).
+- **Ranking, hecho.** `/c/<club>/ranking`, enlazado desde «Socios»: 10 puntos por salida celebrada a la que se fue y 1 por cada 10 km de ruta; «este año» o «desde siempre». «Ir» es la lista si se pasó; si no, estar apuntado (v0.15.0).
 - **Al sitio de pruebas le faltan ahora las migraciones 7 a 11** y los datos de ejemplo nuevos del final de `seed.sql` (tipos de moto, motes y tres salidas ya celebradas).
 
 - **Rediseño visual (v0.7.0), hecho en local.** Clases propias en `app/globals.css`: `fondo-club` (resplandor del color del club), `titular` (titulares gruesos, inclinados y en mayúsculas), `franjas`, `brillo` y `aparece`. Menú de abajo flotante, tarjetas y botones con más cuerpo, recuadro de fecha tipo dorsal, próxima salida destacada en el inicio con «faltan N días». `components/fondo-generico.tsx` es la portada genérica (un dibujo con el color del club) para clubes sin foto. La portada de Jauría enseña los clubes como tarjetas con su imagen y saca un buscador a partir de 7 clubes (enseña 24 como mucho). Página de ayuda en `/c/<club>/ayuda` (roles y consejos), enlazada desde «Perfil».
@@ -132,7 +132,35 @@ Paso 3 (a medias, 23/11/2026):
   - La noticia completa lleva el menú de abajo para los socios.
   - `ES_UUID` y `COLORES_DE_CLUB` viven en `lib/tipos.ts`.
   - La prueba de recorrido da de alta el segundo paso calculando el código (`codigoDelMovil` en `e2e/recorrido.spec.ts`).
-  **Queda:** registrar también lo que la administración cambia dentro de los clubes y los listados de roles repetidos.
+  **Queda:** registrar también lo que la administración cambia dentro de los clubes.
+- **Pasar lista, calendario y ayuda con buscador (v0.15.0, 24/11/2026).** Migración 22:
+  - `asistencias.fue` (nulo = no se ha pasado lista, cuenta como que fue). Solo la pone `public.pasar_lista(salida, fueron[])`: quien tiene `salidas.organizar`, cuando la salida ya ha empezado (JAU074, JAU075). Se marca la lista entera de una vez y se puede corregir.
+  - El ranking y la moto del día cuentan `fue is not false`. Si al pasar lista alguien no fue, sus votos dados y recibidos se borran (disparador `z_tras_lista`).
+  - En la salida: sección «Pasar lista» para quien organiza; «Quién fue (N de M)» y «no fue» atenuado.
+  - «Añadir a mi calendario»: `salidas/[id]/salida.ics` (evento con avisos el día antes y 2 h antes; dura 6 h por defecto).
+  - Ayuda con buscador por palabras (`lib/ayuda.ts` con las preguntas y `components/buscador-ayuda.tsx`): sin tildes ni mayúsculas, todas las palabras tienen que salir. **Al añadir una función, añadir su pregunta.**
+  - El chat de dudas de una salida pide mensajes cada 15 s (el general, cada 4).
+  - Una sola lista de roles: `ORDEN_ROL` de `lib/tipos.ts`.
+- **Avisos de lo no visto y comentarios en las noticias (v0.16.0, 24/11/2026).** Migración 23:
+  - Comentarios: canal `noticia` de `chat_mensajes` (`noticia_id`). Los leen y escriben quienes tienen `privado.ver`; moderan `socios.gestionar` y `noticias.publicar`. Salen al final de la noticia completa (`#comentarios`) con el mismo componente `Chat`.
+  - `chat_vistos` (usuario, canal, `ref` = club, salida o noticia, `visto_en`): lo pone `public.marcar_visto(canal, ref)` al abrir el chat, la salida o la noticia, al escribir y en cada consulta de `chat/mensajes` (que ahora toma `sobre=` en vez de `salida=`).
+  - `public.mis_avisos(club)`: una fila por conversación con algo nuevo de otros (`general`, `junta`, `salida`, `noticia`, `comentarios`), solo de los últimos 30 días y, en los chats, de después del alta. Dudas de salidas: las que sigue (va, organiza o ha escrito). Comentarios: noticias que abrió, escribió o comentó. Noticia nueva: ni abierta ni marcada como leída. Solo para los clubes de uno.
+  - `preferencias_avisos` (una fila por persona, vale para todos sus clubes; sin fila, todo encendido menos `en_pantalla`).
+  - En la app (`components/avisos.tsx`, `lib/avisos.ts`): campana en la cabecera con el total → `/c/<club>/avisos` (lista, «Darlo todo por visto» y qué avisar); números en Inicio, Salidas y Chat del menú de abajo; número en el icono de la app instalada (`setAppBadge`); aviso en la pantalla (`Notification`) si se pide y el móvil lo permite, solo con la app abierta en segundo plano. Se pide cada 30 s y al cambiar de pantalla. **Sin avisos push:** con la app cerrada no llega nada.
+- **Grupos, encuestas, cuotas, carné, cara nueva y refuerzos (v0.17.0, 24/11/2026).** Migraciones 24 a 26:
+  - **Grupos** (`clubes.tipo`: `club` o `grupo`, lo elige quien administra en «Web del club»). En un grupo los roles se llaman distinto (`nombresDeRol(tipo)` y `palabras(tipo)` en `lib/tipos.ts`: «Lo lleva», «Organiza», «Miembro»…) y el miembro tiene el permiso nuevo **`salidas.proponer`**: crea salidas desde «Salidas» → «Proponer una salida» (`/salidas/nueva`) y lleva solo las suyas (editar, cancelar, pasar lista). **No usar `salidas.organizar` para esto**: abre teléfonos, emergencia y ubicaciones de todos (hallazgo de la auditoría).
+  - **«Crea tu club o grupo»** (`/crear`, pública): guarda en `peticiones_alta` (freno JAU045 y campo trampa); la administración las ve en `/admin` y «Darlo de alta» rellena `/admin/clubes/nuevo?peticion=<id>`. `admin_crear_club` admite `p_tipo`.
+  - **Encuestas** (`encuestas`, `encuesta_votos`, `votar_encuesta`, `resultados_encuesta`): las crean `noticias.publicar`, `salidas.organizar` o `salidas.proponer`; votan quienes tienen `privado.ver`; el voto se cambia hasta que cierra. `/c/<club>/encuestas`; la primera sin votar sale en el inicio.
+  - **Cuotas** (`cuotas`, `cuota_pagos`): las lleva `socios.gestionar`; cada uno ve las suyas. `/c/<club>/cuotas`. No se cobra desde la app.
+  - **Carné digital**: `miembros.carne_token` (64 hex); **nadie lo lee de la tabla** (desde la 25, `miembros` se lee por columnas, sin esa): cada uno pide el suyo con `mi_carne(club)`. `/c/<club>/carne` con QR → `/carne/<token>` (pública, `ver_carne`: nombre, mote, foto, club, rol, alta y «al día» = sin cuotas vencidas sin pagar).
+  - **Avisar por WhatsApp** en cada salida (enlace `wa.me` con el texto de la salida).
+  - **Cara nueva**: letras Barlow y Barlow Condensed (`next/font`, servidas por la app), base de 17 px, más contraste, botón pequeño de 44 px, clases `canto`, `asfalto` y `tinta` en `globals.css`, portada de venta (WhatsApp contra Jauría) e inicio con accesos rápidos. Pensado para socios de 45-65 años (estudio de edad: motorista medio de 42 años; socio de club estimado en 45-55, sin dato oficial).
+  - **Refuerzos (auditoría de seguridad, migración 26 y código):** `invitacion_aceptar` exige el email de la invitación (JAU041); la cuenta creada al aceptar se borra si al final no entra; ubicaciones borradas cada 15 min si tienen más de 6 h (**pg_cron**, tarea `jauria-borrar-ubicaciones`); freno de 10 mensajes por 30 s (JAU046); `marcar_visto` solo con referencias que existen y se ven; cargo de 60 letras como mucho; imágenes de 24 Mpx como mucho y solo JPEG/PNG/WebP/HEIF/AVIF; `.ics` sin saltos colados; cabeceras CSP, HSTS y Permissions-Policy en `next.config.ts`.
+  - **Queda de la auditoría (antes de vender):** cubo privado con enlaces firmados para fotos de personas y noticias de socios, y borrar `u/<id>/` al dar de baja; verificar el email de quien se registra (necesita correo); CAPTCHA (Turnstile) en «Quiero unirme» y «Crea tu club»; revisar en el panel de Supabase de la nube la longitud mínima de contraseña, «Secure password change» y límites de ritmo; dar de alta el segundo paso del dueño en el sitio real; pasar a Next 16 (aviso de `postcss` dentro de Next, riesgo bajo); registrar lo que la administración cambia dentro de los clubes; que los aspirantes no vean ubicaciones (decisión de producto); apagar `graphql_public`.
+- **«En boxes», recuperar contraseña y plan del sitio real (v0.17.0, 24/11/2026).** Migración 27:
+  - **Modo actualización** (`estado_sitio`, una fila; `admin_mantenimiento`). Se enciende y apaga en `/admin` con mensaje y «volvemos en N minutos». El middleware (`lib/supabase/middleware.ts`) lo mira cada 15 s por servidor y, si está encendido, enseña `/mantenimiento` («Estamos en boxes», rueda girando, 503) a todos menos a la administración (`soy_admin`); `/entrar`, `/admin` y `/mantenimiento` siguen abiertos. La pantalla pregunta cada 20 s (`/mantenimiento/estado`) y recarga sola al volver.
+  - **Recuperar contraseña**: «¿Se te ha olvidado la contraseña?» en «Entrar» → `/recuperar` (`pedirRecuperacion`, siempre la misma respuesta) → correo → `/auth/confirmar` (`verifyOtp` con `token_hash`, solo destinos internos) → `/nueva-contrasena` (`ponerContrasenaNueva`, cierra las demás sesiones). Plantillas con la imagen de Jauría en `supabase/templates/` (recuperar, cambio de email, confirmar, código), enlazadas en `config.toml`, junto con `secure_password_change` y un correo por minuto. GraphQL apagado. **Tras cambiar `config.toml`: `npm run db:stop` y `npm run db:start`.** En local los correos se ven en `http://127.0.0.1:56324`.
+  - **Sitio real**: plan completo, con costes, en `docs/DESPLIEGUE.md` (Vercel Pro + Supabase Pro en Frankfurt + Brevo + `jauria.club`, unos 47 $/mes). `.github/workflows/publicar.yml` publica tras las comprobaciones: migraciones primero (`supabase db push`) y después Vercel; `desarrollo` → pruebas y `main` → real (con aprobación del dueño). No hace nada hasta que el dueño ponga los secretos.
 - **Cambiar la contraseña (v0.11.0), hecho en local.** En «Perfil»: pide la actual y la nueva (8 caracteres como mínimo) y cierra la sesión en los demás dispositivos. Recuperar una contraseña olvidada sigue pendiente del servicio de correo.
 - **Sitio de pruebas al día (23/11/2026, noche).** Su base de datos tiene las migraciones 1 a 16. Los datos de ejemplo son los antiguos (sin motes, tipos de moto ni salidas celebradas): no se han recargado.
 - **Las migraciones a pruebas las aplica Claude** con la herramienta de Supabase de este equipo: el dueño dio acceso con `npx supabase login` (alcanza a toda su cuenta de Supabase; usarla solo contra `jauria-pruebas`) y la carpeta está enlazada (`supabase link --project-ref xaqslurfikonzbesmyru`). Orden al publicar: primero `npx supabase db push` y después `git push`. No hace falta contraseña de la base de datos ni pegar SQL. Para SQL suelto (datos, no estructura) sigue valiendo el editor de Supabase.
@@ -143,7 +171,7 @@ Paso 3 (a medias, 23/11/2026):
 **Club del dueño (dicho el 23/11/2026):** «Pá onde vamos? Tú tira!!» (Bikers Almería); enseñó el logo en la conversación (no está guardado como fichero: lo sube él en «Web del club»). Quiere que su club pruebe la app en el sitio de pruebas. Ojo: el sitio de pruebas es para datos ficticios; socios reales con teléfonos y ubicación piden el sitio real y la parte legal.
 
 Pedido por el dueño y sin empezar (23/11/2026):
-0. **Ayuda con buscador por palabras clave** (el dueño lo prefirió a la IA: descartada la IA en la ayuda).
+0. ~~Ayuda con buscador por palabras clave~~: hecho en v0.15.0.
 0. **IA en la ayuda**: preguntar a un asistente. Necesita clave de pago del servicio de IA y tope de gasto; sin decidir.
 1. **Rediseño visual** de la ficha del club y de toda la app: «muy visual y chula».
 2. **«Juegos» para enganchar a la gente**: pidió estudiarlo, no construirlo todavía. Ideas propuestas por Claude: insignias por hitos, retos del club por temporada, porra de la salida y foto de la salida más votada; apoyadas en el ranking que ya existe. Pendiente de que elija.
@@ -170,7 +198,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida, refuerzos y segundo paso): 293 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida, refuerzos, segundo paso, pasar lista, avisos y comentarios, grupos, encuestas, cuotas, carné y refuerzos): 355 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -206,7 +234,11 @@ Clubes: **Motoclub Viento Sur** (`/c/demo`: 12 socios, 4 noticias, 3 salidas) y 
 
 ```
 app/
-  page.tsx                    Portada de Jauría (quien ya ha entrado va directo a su club)
+  page.tsx                    Portada de Jauría, de venta (quien ya ha entrado va directo a su club)
+  crear/                      «Crea tu club o grupo» (pública, sin cuenta)
+  mantenimiento/              «Estamos en boxes» (modo actualización)
+  recuperar/, nueva-contrasena/, auth/confirmar/   Recuperar la contraseña por correo
+  carne/[token]/              Comprobar un carné escaneando su QR (pública)
   entrar/                     Entrada con email y contraseña
   instalar/                   «Cómo instalarla» (iPhone y Android)
   novedades/                  Novedades por versión (el «changelog»)
@@ -222,6 +254,9 @@ app/
     perfil/                   Mi perfil: fotos, mote, moto y su tipo, teléfono y contacto de emergencia
     ranking/                  Ranking de asistencia a las salidas
     calendario/               Calendario del club: un mes a la vista con sus salidas
+    avisos/                   Lo que hay sin ver (campana) y qué avisos quiere cada uno; avisos/lista la pide cada pantalla
+    encuestas/, cuotas/, carne/  Encuestas, cuotas (cuaderno del tesorero) y carné digital con QR
+    salidas/nueva/            Proponer una salida (quien organiza o, en un grupo, cualquiera)
     avisar/                   Avisar de un problema a la administración de Jauría y ver la respuesta
     salidas/[id]/ubicaciones/ De aquí pide la pantalla por dónde va cada uno (ubicación en directo)
     junta/                    Panel: nueva noticia, noticias publicadas, nueva salida, invitar, invitaciones, solicitudes y socios
@@ -242,7 +277,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad · 21: segundo paso y registro de la administración, lectura pública justa, carteles · 21: segundo paso y registro de la administración, lectura pública justa, carteles
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad · 21: segundo paso y registro de la administración, lectura pública justa, carteles · 22: pasar lista · 23: avisos de lo no visto y comentarios en las noticias · 24: grupos y peticiones de alta · 25: encuestas, cuotas y carné · 26: refuerzos de la auditoría · 27: modo actualización («En boxes»)
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -288,12 +323,20 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU071 | Demasiadas fotos tuyas en esta salida (12) |
 | JAU072 | La foto de la galería tiene que ser tuya y de este club |
 | JAU073 | La moto del día se vota entre quienes fueron, y no a uno mismo |
+| JAU074 | Solo quien organiza salidas pasa lista |
+| JAU075 | La lista se pasa cuando la salida ya ha empezado |
 | JAU080 | La ubicación solo se comparte alrededor de la hora de la salida |
 | JAU081 | Solo comparte su ubicación quien está apuntado a la salida |
 | JAU090 | Solo la administración de Jauría puede hacer esto |
 | JAU091 | Esa dirección ya la usa otro club |
 | JAU092 | Demasiados avisos abiertos (10) |
 | JAU093 | Para borrar un club hay que escribir su dirección exacta |
+| JAU045 | Demasiadas peticiones de alta («Crea tu club o grupo») |
+| JAU046 | Demasiados mensajes seguidos (10 cada 30 s) |
+| JAU100 | La encuesta está cerrada |
+| JAU101 | Esa opción no existe en la encuesta |
+| JAU102 | En esta encuesta solo se elige una opción |
+| JAU103 | Solo votan los socios del club |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

@@ -1,6 +1,26 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarDays, Globe, MapPin, Megaphone, Search, Smartphone } from "lucide-react";
+import {
+  ArrowRight,
+  Bell,
+  CalendarDays,
+  Camera,
+  Check,
+  Globe,
+  IdCard,
+  LocateFixed,
+  MapPin,
+  MessagesSquare,
+  Route,
+  Search,
+  ShieldCheck,
+  Smartphone,
+  Trophy,
+  Users,
+  Vote,
+  Wallet,
+  X,
+} from "lucide-react";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -12,11 +32,36 @@ import { estadoAdmin, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import type { Club } from "@/lib/tipos";
 
-type ClubDeLista = Pick<Club, "id" | "slug" | "nombre" | "lema" | "localidad" | "provincia" | "color" | "logo_ruta" | "portada_ruta">;
+type ClubDeLista = Pick<Club, "id" | "slug" | "nombre" | "lema" | "localidad" | "provincia" | "color" | "logo_ruta" | "portada_ruta" | "tipo">;
 
 // Cuántos clubes se enseñan de una vez. A partir de unos pocos aparece el buscador.
 const TOPE = 24;
 const CON_BUSCADOR_DESDE = 7;
+
+// Lo que pasa hoy en el grupo de WhatsApp, y cómo queda en Jauría.
+const COMPARATIVA = [
+  { antes: "«¿Quién va el domingo?» se pierde entre 200 mensajes", ahora: "Lista de quién va, con plazas y un toque para apuntarse" },
+  { antes: "El punto de encuentro, en un audio de hace tres días", ahora: "Mapa con el punto, la ruta GPX y botón para llegar" },
+  { antes: "Encuestas que nadie encuentra cuando hace falta", ahora: "Encuestas con el resultado siempre a la vista" },
+  { antes: "Las cuotas, en la libreta del tesorero", ahora: "Quién ha pagado, de un vistazo, y carné con QR" },
+  { antes: "Cualquiera del grupo ve tu número de teléfono", ahora: "Tus datos, solo para quien organiza la salida" },
+  { antes: "Las fotos de la ruta, desperdigadas en cien móviles", ahora: "Galería de cada salida y la moto del día" },
+];
+
+const FUNCIONES = [
+  { Icono: CalendarDays, titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto y quién va." },
+  { Icono: Route, titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta para el navegador." },
+  { Icono: LocateFixed, titulo: "Ubicación en directo", texto: "Que nadie se quede atrás en la ruta." },
+  { Icono: MessagesSquare, titulo: "Chat ordenado", texto: "General, de la junta y uno por salida." },
+  { Icono: Vote, titulo: "Encuestas", texto: "Un voto por persona y el resultado claro." },
+  { Icono: Wallet, titulo: "Cuotas", texto: "El tesorero marca quién ha pagado." },
+  { Icono: IdCard, titulo: "Carné digital", texto: "Con QR, para descuentos y concentraciones." },
+  { Icono: Bell, titulo: "Avisos", texto: "Sabes lo nuevo sin leer el chat entero." },
+  { Icono: Camera, titulo: "Galería", texto: "Las fotos de cada salida, juntas." },
+  { Icono: Trophy, titulo: "Ranking", texto: "Quién sale más, por temporada." },
+  { Icono: Globe, titulo: "Web del club", texto: "Vuestra portada para captar gente nueva." },
+  { Icono: ShieldCheck, titulo: "Privado de verdad", texto: "Cada club ve lo suyo y nada más." },
+];
 
 // Portada de Jauría. Quien ya ha entrado va directo a su club (es la pantalla que abre la app instalada).
 export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -30,7 +75,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
   const supabase = await crearCliente();
   let consulta = supabase
     .from("clubes")
-    .select("id, slug, nombre, lema, localidad, provincia, color, logo_ruta, portada_ruta", { count: "exact" })
+    .select("id, slug, nombre, lema, localidad, provincia, color, logo_ruta, portada_ruta, tipo", { count: "exact" })
     .order("nombre")
     .limit(TOPE);
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);
@@ -38,130 +83,211 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
   const clubes = (data ?? []) as ClubDeLista[];
   const total = count ?? clubes.length;
 
-  const ventajas = [
-    { Icono: Globe, titulo: "La web del club", texto: "Portada, noticias y salidas abiertas, sin montar nada." },
-    { Icono: Megaphone, titulo: "Noticias para los socios", texto: "Lo que es de puertas adentro, solo lo ven los socios." },
-    { Icono: CalendarDays, titulo: "Salidas con «me apunto»", texto: "Día, hora, punto de encuentro y quién va, de un vistazo." },
-  ];
-
   return (
-    <main className="fondo-club mx-auto flex min-h-dvh max-w-xl flex-col gap-10 px-5 py-8">
-      <header className="flex items-center justify-between">
-        <Marca />
-        <Button asChild size="sm" variant="outline">
-          <Link href="/entrar">Entrar</Link>
-        </Button>
-      </header>
-
-      <section className="aparece">
-        <h1 className="titular text-5xl">
-          La app de tu <span className="text-primary">motoclub</span>
-        </h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          La web del club, las noticias y las salidas en un solo sitio. Cada club lo lleva por su cuenta.
-        </p>
-        <div className="mt-6 flex flex-col gap-3">
-          <Button asChild size="lg">
-            <Link href="/entrar">Soy socio: entrar</Link>
+    <div className="fondo-club">
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-14 px-5 py-6">
+        <header className="flex items-center justify-between">
+          <Marca />
+          <Button asChild size="sm" variant="outline">
+            <Link href="/entrar">Entrar</Link>
           </Button>
-          <Button asChild variant="outline">
-            <Link href="/instalar">
-              <Smartphone />
-              Cómo instalarla en el móvil
-            </Link>
-          </Button>
-        </div>
-      </section>
+        </header>
 
-      <section>
-        <TituloSeccion id="clubes">Clubes</TituloSeccion>
-
-        {total >= CON_BUSCADOR_DESDE || q ? (
-          <form action="/#clubes" className="mb-3 flex gap-2">
-            <Input name="q" type="search" defaultValue={q} placeholder="Busca por nombre o localidad" aria-label="Buscar club" />
-            <Button type="submit" variant="outline" aria-label="Buscar">
-              <Search />
-            </Button>
-          </form>
-        ) : null}
-
-        {clubes.length ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {clubes.map((club) => {
-              const portada = urlDeFoto(club.portada_ruta);
-              const logo = urlDeFoto(club.logo_ruta);
-              return (
-                // Cada tarjeta lleva el color y la imagen de su club.
-                <li key={club.id} style={{ "--primary": club.color } as React.CSSProperties}>
-                  <Link
-                    href={`/c/${club.slug}`}
-                    className="aparece group relative isolate flex h-40 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 p-4 outline-none transition-transform hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
-                  >
-                    {portada ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={portada} alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                    ) : (
-                      <FondoGenerico className="absolute inset-0 -z-20 transition-transform duration-500 group-hover:scale-105" />
-                    )}
-                    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/60 to-transparent" />
-                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
-                    <span className="flex items-end gap-3">
-                      {logo ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={logo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl border border-white/15 bg-background/70 object-contain p-0.5" />
-                      ) : null}
-                      <span className="min-w-0">
-                        <span className="titular block text-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{club.nombre}</span>
-                        {club.localidad || club.provincia ? (
-                          <span className="mt-1 flex items-center gap-1 text-sm font-medium text-foreground/85">
-                            <MapPin className="size-4 shrink-0 text-primary" />
-                            <span className="truncate">{[club.localidad, club.provincia].filter(Boolean).join(" · ")}</span>
-                          </span>
-                        ) : null}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <Vacio>{q ? `No hay ningún club que coincida con «${q}».` : "Todavía no hay clubes."}</Vacio>
-        )}
-
-        {total > clubes.length ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            Se enseñan {clubes.length} de {total} clubes. Usa el buscador para encontrar el tuyo.
+        {/* Lo primero que se ve */}
+        <section className="aparece relative">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-bold text-primary">
+            <span className="size-2 animate-pulse rounded-full bg-primary" />
+            Para motoclubs y grupos moteros
           </p>
-        ) : null}
-        {q ? (
-          <Link href="/#clubes" className="mt-3 inline-block text-sm font-semibold text-primary">
-            Ver todos los clubes
-          </Link>
-        ) : null}
-      </section>
+          <h1 className="titular text-[3.35rem] sm:text-7xl">
+            Sal del grupo de WhatsApp. <span className="tinta block">Rueda en Jauría.</span>
+          </h1>
+          <p className="mt-5 text-xl leading-relaxed text-foreground/90">
+            Salidas, encuestas, cuotas, carné y chat en una app hecha para moteros. Fácil como WhatsApp, pero con todo en su sitio.
+          </p>
+          <div className="mt-7 flex flex-col gap-3">
+            <Button asChild size="lg" className="h-16 text-xl">
+              <Link href="/crear">
+                Crea tu club o grupo
+                <ArrowRight className="size-6!" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/entrar">Ya soy de uno: entrar</Link>
+            </Button>
+          </div>
+          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-foreground/85">
+            {["Sin instalar nada de tiendas", "Se entra con un enlace", "Tus datos, en Europa"].map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <Check className="size-5 text-primary" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section>
-        <TituloSeccion>Qué tiene</TituloSeccion>
-        <ul className="flex flex-col gap-3">
-          {ventajas.map(({ Icono, titulo, texto }) => (
-            <li key={titulo} className="flex gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                <Icono className="size-5" />
-              </span>
-              <div>
-                <p className="font-semibold">{titulo}</p>
-                <p className="text-sm text-muted-foreground">{texto}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+        {/* WhatsApp contra Jauría */}
+        <section>
+          <TituloSeccion>Lo que cambia</TituloSeccion>
+          <ul className="flex flex-col gap-3">
+            {COMPARATIVA.map(({ antes, ahora }) => (
+              <li key={antes} className="canto overflow-hidden rounded-2xl">
+                <p className="flex items-start gap-3 border-b border-white/5 px-4 py-3 text-muted-foreground">
+                  <X className="mt-0.5 size-5 shrink-0 text-destructive" />
+                  <span className="line-through decoration-white/25">{antes}</span>
+                </p>
+                <p className="flex items-start gap-3 px-4 py-3 text-lg font-semibold">
+                  <Check className="mt-0.5 size-6 shrink-0 text-exito" />
+                  {ahora}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <footer className="mt-auto flex flex-col gap-2 pt-4 text-center text-sm text-muted-foreground">
-        <span>Jauría · la app de tu motoclub</span>
-        <Pie />
-      </footer>
-    </main>
+        {/* Club o grupo */}
+        <section>
+          <TituloSeccion>Para los dos</TituloSeccion>
+          <div className="grid gap-3">
+            {[
+              {
+                Icono: ShieldCheck,
+                titulo: "Motoclubs",
+                texto: "Presidente, junta, jefes de ruta y socios, cada uno con lo suyo. Cuotas, carné, noticias para socios y la web del club.",
+                href: "/crear?tipo=club",
+              },
+              {
+                Icono: Users,
+                titulo: "Grupos de amigos",
+                texto: "Sin papeles ni cargos: tenéis nombre y logo, y cualquiera propone una salida. Lo justo para quedar y rodar.",
+                href: "/crear?tipo=grupo",
+              },
+            ].map(({ Icono, titulo, texto, href }) => (
+              <Link key={titulo} href={href} className="canto group flex gap-4 rounded-2xl p-5 transition-transform active:scale-[0.99]">
+                <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                  <Icono className="size-7" />
+                </span>
+                <span className="min-w-0">
+                  <span className="titular block text-3xl not-italic">{titulo}</span>
+                  <span className="mt-1 block text-foreground/85">{texto}</span>
+                  <span className="mt-3 inline-flex items-center gap-1 font-bold text-primary">
+                    Lo quiero
+                    <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Todo lo que trae */}
+        <section>
+          <TituloSeccion>Todo lo que trae</TituloSeccion>
+          <ul className="grid grid-cols-2 gap-3">
+            {FUNCIONES.map(({ Icono, titulo, texto }) => (
+              <li key={titulo} className="canto rounded-2xl p-4">
+                <Icono className="size-8 text-primary" />
+                <p className="mt-2 text-lg leading-tight font-bold">{titulo}</p>
+                <p className="mt-1 text-muted-foreground">{texto}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Los clubes que ya están */}
+        <section>
+          <TituloSeccion id="clubes">Ya ruedan en Jauría</TituloSeccion>
+
+          {total >= CON_BUSCADOR_DESDE || q ? (
+            <form action="/#clubes" className="mb-3 flex gap-2">
+              <Input name="q" type="search" defaultValue={q} placeholder="Busca por nombre o localidad" aria-label="Buscar club" />
+              <Button type="submit" variant="outline" aria-label="Buscar">
+                <Search />
+              </Button>
+            </form>
+          ) : null}
+
+          {clubes.length ? (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {clubes.map((club) => {
+                const portada = urlDeFoto(club.portada_ruta);
+                const logo = urlDeFoto(club.logo_ruta);
+                return (
+                  // Cada tarjeta lleva el color y la imagen de su club.
+                  <li key={club.id} style={{ "--primary": club.color } as React.CSSProperties}>
+                    <Link
+                      href={`/c/${club.slug}`}
+                      className="aparece group relative isolate flex h-44 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 p-4 outline-none transition-transform hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+                    >
+                      {portada ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={portada} alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      ) : (
+                        <FondoGenerico className="absolute inset-0 -z-20 transition-transform duration-500 group-hover:scale-105" />
+                      )}
+                      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/60 to-transparent" />
+                      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
+                      <span className="absolute top-3 right-3 rounded-full bg-background/70 px-2.5 py-0.5 text-sm font-bold backdrop-blur">
+                        {club.tipo === "grupo" ? "Grupo" : "Motoclub"}
+                      </span>
+                      <span className="flex items-end gap-3">
+                        {logo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={logo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl border border-white/15 bg-background/70 object-contain p-0.5" />
+                        ) : null}
+                        <span className="min-w-0">
+                          <span className="titular block text-3xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{club.nombre}</span>
+                          {club.localidad || club.provincia ? (
+                            <span className="mt-1 flex items-center gap-1 font-medium text-foreground/90">
+                              <MapPin className="size-4 shrink-0 text-primary" />
+                              <span className="truncate">{[club.localidad, club.provincia].filter(Boolean).join(" · ")}</span>
+                            </span>
+                          ) : null}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Vacio>{q ? `No hay ningún club que coincida con «${q}».` : "Todavía no hay clubes."}</Vacio>
+          )}
+
+          {total > clubes.length ? (
+            <p className="mt-3 text-muted-foreground">
+              Se enseñan {clubes.length} de {total} clubes. Usa el buscador para encontrar el tuyo.
+            </p>
+          ) : null}
+          {q ? (
+            <Link href="/#clubes" className="mt-3 inline-block font-semibold text-primary">
+              Ver todos los clubes
+            </Link>
+          ) : null}
+        </section>
+
+        {/* Remate */}
+        <section className="canto asfalto rounded-3xl p-6 text-center">
+          <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
+          <p className="mt-3 text-lg text-foreground/85">Cuéntanos quiénes sois y en un día os la dejamos lista, con vuestro logo y vuestros colores.</p>
+          <div className="mt-5 flex flex-col gap-3">
+            <Button asChild size="lg">
+              <Link href="/crear">Crea tu club o grupo</Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/instalar">
+                <Smartphone />
+                Cómo se instala en el móvil
+              </Link>
+            </Button>
+          </div>
+        </section>
+
+        <footer className="mt-auto flex flex-col gap-2 pt-4 text-center text-muted-foreground">
+          <span>Jauría · la app de tu motoclub</span>
+          <Pie />
+        </footer>
+      </main>
+    </div>
   );
 }

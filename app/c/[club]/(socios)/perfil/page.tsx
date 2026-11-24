@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, CircleHelp, LifeBuoy, Lock, ShieldCheck, Smartphone, UserRound } from "lucide-react";
+import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ import { cambiarContrasena, guardarMiPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, type TipoMoto } from "@/lib/tipos";
+import { nombresDeRol, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -23,6 +23,7 @@ type Reservado = { telefono: string | null; telefono_visible: boolean; emergenci
 export default async function MiPerfil({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, miClub, usuario } = await exigirSocio(slug);
+  const NOMBRE_ROL = nombresDeRol(club.tipo);
   const admin = (await estadoAdmin()) !== null;
   // Quien está en más de un club pasa de uno a otro desde aquí.
   const otrosClubes = (await misClubes()).filter((c) => c.club_id !== club.id);
@@ -171,6 +172,27 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               </Link>
             </li>
           ) : null}
+          <li>
+            <Link href={`/c/${slug}/carne`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <IdCard className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Mi carné digital</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/cuotas`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <Wallet className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Mis cuotas</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/avisos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <Bell className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Mis avisos: qué quiero que me avise</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
           <li>
             <Link href={`/c/${slug}/avisar`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <LifeBuoy className="size-5 shrink-0 text-primary" />

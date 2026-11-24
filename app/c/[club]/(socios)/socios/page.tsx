@@ -7,7 +7,7 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, NOMBRE_TIPO_MOTO, nombreVisible, type Rol, type TipoMoto } from "@/lib/tipos";
+import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, type Rol, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Socios" };
 
@@ -25,6 +25,7 @@ const GRUPOS: { titulo: string; roles: Rol[] }[] = [
 export default async function Socios({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  const NOMBRE_ROL = nombresDeRol(club.tipo);
 
   if (!puede("privado.ver")) {
     return (

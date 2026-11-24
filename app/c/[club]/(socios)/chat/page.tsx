@@ -33,13 +33,17 @@ export default async function PantallaDeChat({
   }
 
   const supabase = await crearCliente();
-  const { data } = await supabase
-    .from("chat_mensajes")
-    .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
-    .eq("club_id", club.id)
-    .eq("canal", canal)
-    .order("creado_en", { ascending: false })
-    .limit(60);
+  const [{ data }] = await Promise.all([
+    supabase
+      .from("chat_mensajes")
+      .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
+      .eq("club_id", club.id)
+      .eq("canal", canal)
+      .order("creado_en", { ascending: false })
+      .limit(60),
+    // Abrir el chat lo da por visto (deja de avisar).
+    supabase.rpc("marcar_visto", { p_canal: canal, p_ref: club.id }),
+  ]);
   const iniciales = ((data ?? []) as unknown as Mensaje[]).reverse();
 
   const canales = [

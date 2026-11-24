@@ -48,7 +48,9 @@ export default async function Entrar({ searchParams }: Props) {
         <Marca />
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Entra en tu club</h1>
         <p className="mt-2 text-muted-foreground">Con el email y la contraseña que te dio la junta.</p>
-        <p className="mt-1 text-sm text-muted-foreground">¿No la recuerdas? Díselo a la junta de tu club: te pondremos una contraseña temporal.</p>
+        <Link href="/recuperar" className="mt-2 inline-flex min-h-11 items-center font-semibold text-primary">
+          ¿Se te ha olvidado la contraseña?
+        </Link>
       </div>
 
       {/* `key`: al elegir un usuario de ejemplo, los campos se rellenan de nuevo. */}

@@ -5,17 +5,17 @@ import { Bike, ChevronRight, Mail, Palette, Pencil, Phone } from "lucide-react";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
-import { CasillasDeTiposDeMoto } from "@/components/icono-moto";
+import { FormularioNuevaSalida } from "@/components/formulario-salida";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
-import { crearInvitacion, crearSalida, descartarSolicitud, publicarNoticia } from "@/lib/acciones";
+import { crearInvitacion, descartarSolicitud, publicarNoticia } from "@/lib/acciones";
 import { fechaCorta } from "@/lib/formato";
 import { entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, nombreVisible, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
+import { nombresDeRol, nombreVisible, ORDEN_ROL, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Panel de la junta" };
 
@@ -32,12 +32,12 @@ const ROLES_INVITABLES: { rol: Rol; ayuda: string }[] = [
   { rol: "junta", ayuda: "Además, lleva socios, noticias y salidas." },
 ];
 
-const ORDEN_ROL: Rol[] = ["presidente", "junta", "jefe_ruta", "socio", "aspirante", "simpatizante"];
 
 // Panel de la junta: cada bloque sale solo si el permiso del club lo permite (y la base de datos lo vuelve a comprobar).
 export default async function Panel({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, miClub, puede } = await exigirSocio(slug);
+  const NOMBRE_ROL = nombresDeRol(club.tipo);
   if (!entraEnElPanel(miClub)) redirect(`/c/${slug}/inicio`);
 
   const supabase = await crearCliente();
@@ -68,12 +68,14 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     gestionaSocios && { href: "#invitar", texto: "Invitar a un socio" },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `Socios (${socios.length})` },
+    gestionaSocios && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
+    (puede("noticias.publicar") || puede("salidas.organizar")) && { href: `/c/${slug}/encuestas#nueva`, texto: "Nueva encuesta" },
   ].filter(Boolean) as { href: string; texto: string }[];
 
   return (
     <>
       <div>
-        <h1 className="titular text-3xl">Panel de la junta</h1>
+        <h1 className="titular text-3xl">{club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}</h1>
         {puede("club.administrar") ? (
           <Link href={`/c/${slug}/junta/web`} className="mt-4 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
             <Palette className="size-6 shrink-0 text-primary" />
@@ -173,31 +175,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         <section>
           <TituloSeccion id="salida">Nueva salida</TituloSeccion>
           <Card>
-            <Formulario accion={crearSalida.bind(null, slug)} boton="Crear salida">
-              <Campo etiqueta="Nombre de la salida" htmlFor="salida-titulo">
-                <Input id="salida-titulo" name="titulo" required maxLength={140} />
-              </Campo>
-              <Campo etiqueta="Día y hora" htmlFor="salida-fecha">
-                <Input id="salida-fecha" name="fecha" type="datetime-local" required />
-              </Campo>
-              <Campo etiqueta="Punto de encuentro" htmlFor="salida-punto">
-                <Input id="salida-punto" name="punto_encuentro" required maxLength={200} />
-              </Campo>
-              <Campo etiqueta="Plazas" htmlFor="salida-plazas" ayuda="Déjalo vacío si no hay límite.">
-                <Input id="salida-plazas" name="plazas" type="number" inputMode="numeric" min={1} step={1} />
-              </Campo>
-              <CasillasDeTiposDeMoto />
-              <Campo etiqueta="Detalles (opcional)" htmlFor="salida-descripcion">
-                <Textarea id="salida-descripcion" name="descripcion" maxLength={10000} />
-              </Campo>
-              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-                <input type="checkbox" name="abierta" className="mt-1 size-4 accent-(--primary)" />
-                <span>
-                  <span className="block font-semibold">Salida abierta</span>
-                  <span className="text-sm text-muted-foreground">Sale en la web del club para quien quiera conocernos. Si no la marcas, solo la ven los socios.</span>
-                </span>
-              </label>
-            </Formulario>
+            <FormularioNuevaSalida slug={slug} />
           </Card>
         </section>
       ) : null}

@@ -5,7 +5,8 @@ project_id = "jauria"
 [api]
 enabled = true
 port = 56321
-schemas = ["public", "graphql_public"]
+# Sin GraphQL: la app no lo usa y así hay una puerta menos (auditoría de seguridad).
+schemas = ["public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
@@ -38,7 +39,7 @@ port = 56324
 [auth]
 enabled = true
 site_url = "http://localhost:3002"
-additional_redirect_urls = ["http://127.0.0.1:3002"]
+additional_redirect_urls = ["http://127.0.0.1:3002", "http://localhost:3002/auth/confirmar"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 # Nadie se registra por su cuenta: las cuentas las dará de alta la junta de cada club.
@@ -49,6 +50,40 @@ minimum_password_length = 8
 [auth.email]
 enable_signup = true
 enable_confirmations = false
+# Cambiar la contraseña con una sesión antigua pide confirmar que eres tú (código por correo).
+secure_password_change = true
+# Un correo de recuperar contraseña por minuto como mucho (contra el abuso).
+max_frequency = "60s"
+
+# Correos con la imagen de Jauría (supabase/templates). En la nube se suben con `supabase config push`
+# o pegándolos en Authentication > Emails. Los enlaces van a /auth/confirmar, que vale aunque se abran en otro móvil.
+[auth.email.template.recovery]
+subject = "Pon una contraseña nueva en Jauría"
+content_path = "./supabase/templates/recuperar.html"
+
+[auth.email.template.email_change]
+subject = "Confirma tu nuevo email en Jauría"
+content_path = "./supabase/templates/cambio-email.html"
+
+[auth.email.template.confirmation]
+subject = "Confirma tu email en Jauría"
+content_path = "./supabase/templates/confirmar.html"
+
+[auth.email.template.reauthentication]
+subject = "Tu código de Jauría"
+content_path = "./supabase/templates/codigo.html"
+
+# Servidor de correo propio para la nube (pruebas y real). En local no hace falta: los correos caen en el buzón de
+# pruebas (http://127.0.0.1:56324). Se enciende al montar el servicio de correo; la clave va en una variable de
+# entorno, nunca aquí.
+# [auth.email.smtp]
+# enabled = true
+# host = "smtp-relay.brevo.com"
+# port = 587
+# user = "<usuario SMTP>"
+# pass = "env(JAURIA_SMTP_CLAVE)"
+# admin_email = "no-responder@jauria.club"
+# sender_name = "Jauría"
 
 # Verificación en dos pasos con una app de códigos (Google Authenticator y similares).
 # La exige la administración de Jauría (migración 21); el resto de usuarios no la necesita.

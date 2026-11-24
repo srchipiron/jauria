@@ -1,0 +1,174 @@
+// Preguntas frecuentes de la ayuda. El buscador mira la pregunta, la respuesta y las palabras clave.
+// `donde` es la pantalla a la que lleva: relativa al club (sin `/c/<club>`), salvo que lleve `fuera`.
+
+export type Pregunta = {
+  pregunta: string;
+  respuesta: string;
+  palabras?: string;
+  donde?: { texto: string; ruta: string; fuera?: boolean };
+};
+
+export const PREGUNTAS: Pregunta[] = [
+  {
+    pregunta: "¿Cómo sé si hay mensajes o noticias nuevas?",
+    respuesta:
+      "La campana de arriba enseña cuántas cosas tienes sin ver y, al tocarla, te lleva a cada una. El menú de abajo también pone el número en Inicio, Salidas y Chat. En «Mis avisos» eliges de qué quieres que te avisemos.",
+    palabras: "notificaciones avisos campana sin leer nuevos mensajes configurar quitar apagar silenciar",
+    donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
+  },
+  {
+    pregunta: "¿Cómo hago una encuesta?",
+    respuesta:
+      "En «Inicio» → «Encuestas», abajo del todo tienes «Nueva encuesta»: escribe la pregunta y las opciones. Cada uno vota una vez (puede cambiar su voto) y el resultado se ve al momento.",
+    palabras: "votar votación decidir encuesta opciones elegir",
+    donde: { texto: "Ir a Encuestas", ruta: "/encuestas" },
+  },
+  {
+    pregunta: "¿Cómo llevo las cuotas del club?",
+    respuesta:
+      "Quien lleva a los socios entra en «Cuotas», crea la cuota (por ejemplo, «Cuota 2027», 40 €) y toca a cada socio cuando paga. Cada socio ve las suyas. La app no cobra: es el cuaderno del tesorero.",
+    palabras: "cuota pagar pago tesorero dinero recaudar deber",
+    donde: { texto: "Ir a Cuotas", ruta: "/cuotas" },
+  },
+  {
+    pregunta: "¿Para qué sirve el carné digital?",
+    respuesta:
+      "Para demostrar que eres del club en un bar, un taller con descuento o una concentración. Enseña el QR: quien lo escanea ve tu nombre, tu foto, tu club y si estás al día. No enseña tu teléfono.",
+    palabras: "carnet carné qr descuento socio identificar",
+    donde: { texto: "Ver mi carné", ruta: "/carne" },
+  },
+  {
+    pregunta: "Somos un grupo de amigos, no un motoclub. ¿Nos vale?",
+    respuesta:
+      "Sí. En «Web del club», quien lo lleva elige «Un grupo de amigos que sale en moto»: desaparecen los cargos y cualquiera del grupo puede proponer una salida desde «Salidas».",
+    palabras: "grupo amigos peña sin junta proponer salida",
+  },
+  {
+    pregunta: "¿Puedo comentar una noticia?",
+    respuesta: "Sí. Al final de cada noticia hay «Comentarios»: escribe y pulsa enviar. Solo los ven los socios del club.",
+    palabras: "comentar opinar responder escribir noticia",
+  },
+  {
+    pregunta: "¿Cómo me apunto a una salida?",
+    respuesta: "Entra en «Salidas», abre la que quieras y pulsa «Me apunto». Si al final no puedes ir, en la misma pantalla tienes «Ya no voy».",
+    palabras: "apuntarme inscribirme ruta quedada ir",
+    donde: { texto: "Ir a Salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "No me deja apuntarme a una salida",
+    respuesta:
+      "Puede que esté completa, cancelada o que ya haya pasado. Algunas salidas son solo para ciertos tipos de moto: pon el tipo de la tuya en «Perfil». Los simpatizantes no se apuntan desde la app.",
+    palabras: "error no puedo plazas completa tipo moto simpatizante",
+  },
+  {
+    pregunta: "¿Dónde es el punto de encuentro y cómo llego?",
+    respuesta: "En el detalle de la salida hay un mapa con el punto y botones para llegar con Google Maps, Waze o Apple Maps.",
+    palabras: "mapa ubicación quedar sitio google maps waze navegador",
+  },
+  {
+    pregunta: "¿Cómo descargo la ruta para mi GPS?",
+    respuesta: "En el detalle de la salida, si quien organiza subió la ruta, tienes «Descargar la ruta (GPX)». Se abre con casi cualquier GPS o app de rutas.",
+    palabras: "gpx gps track garmin calimoto wikiloc descargar",
+  },
+  {
+    pregunta: "¿Cómo comparto mi ubicación durante la salida?",
+    respuesta:
+      "Desde 2 horas antes de la salida, en su pantalla aparece «Compartir mi ubicación». El móvil te pide permiso y tu posición se ve en el mapa de la salida. Solo funciona con esa pantalla abierta.",
+    palabras: "directo en vivo localización gps seguir donde va cada uno",
+  },
+  {
+    pregunta: "¿Cómo subo fotos de una salida?",
+    respuesta: "Cuando la salida ya ha empezado, en su pantalla aparece «Fotos de la salida». Puedes subir 6 de cada vez. Las tuyas las puedes borrar tú.",
+    palabras: "galería imágenes fotos subir álbum",
+  },
+  {
+    pregunta: "¿Qué es la moto del día?",
+    respuesta: "Después de cada salida, quienes fueron votan la moto que más les gustó (la tuya no vale). Puedes cambiar tu voto tocando otra.",
+    palabras: "votar votación concurso moto bonita",
+  },
+  {
+    pregunta: "¿Cómo funciona el ranking?",
+    respuesta:
+      "Suma 10 puntos por cada salida a la que fuiste y 1 más por cada 10 km de ruta. Si quien organiza pasa lista, cuenta la lista; si no, estar apuntado. Está en «Socios» → «Ranking».",
+    palabras: "puntos clasificación quién va más",
+    donde: { texto: "Ver el ranking", ruta: "/ranking" },
+  },
+  {
+    pregunta: "¿Cómo se pasa lista en una salida?",
+    respuesta:
+      "Quien organiza salidas, cuando la salida ya ha empezado, ve «Pasar lista» en su pantalla. Quita la marca a quien no vino y pulsa «Guardar la lista». Se puede corregir después.",
+    palabras: "asistencia fue no vino lista jefe de ruta",
+  },
+  {
+    pregunta: "¿Cómo cambio mi foto, mi moto o mi mote?",
+    respuesta: "En «Perfil» pones tu foto, la de tu moto, su tipo, tu mote y unas líneas sobre ti. El mote es lo que verán los demás en vez de tu nombre.",
+    palabras: "perfil foto avatar moto mote apodo nombre datos",
+    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+  },
+  {
+    pregunta: "¿Quién ve mi teléfono y mi contacto de emergencia?",
+    respuesta:
+      "Tu teléfono lo ven los demás socios solo si lo marcas para enseñarlo; la junta y los jefes de ruta lo ven siempre. El contacto de emergencia solo lo ven la junta y los jefes de ruta.",
+    palabras: "privacidad teléfono emergencia datos personales quién ve",
+  },
+  {
+    pregunta: "¿Cómo cambio mi contraseña?",
+    respuesta: "En «Perfil» → «Cambiar la contraseña». Pide la actual y la nueva (8 caracteres como mínimo). Al cambiarla se cierra tu sesión en los demás dispositivos.",
+    palabras: "contraseña clave password cambiar",
+    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+  },
+  {
+    pregunta: "He olvidado mi contraseña",
+    respuesta:
+      "Por ahora la app no manda correos. Avisa desde «Avisar de un problema» (o a la junta de tu club) y te pondrán una contraseña temporal; luego cámbiala en «Perfil».",
+    palabras: "olvidé recuperar contraseña no puedo entrar acceso",
+    donde: { texto: "Avisar de un problema", ruta: "/avisar" },
+  },
+  {
+    pregunta: "¿Cómo instalo la app en el móvil?",
+    respuesta: "Tienes el paso a paso para iPhone y Android en «Cómo instalarla». Queda como una app más en tu pantalla de inicio.",
+    palabras: "instalar descargar icono pantalla inicio iphone android",
+    donde: { texto: "Cómo instalarla", ruta: "/instalar", fuera: true },
+  },
+  {
+    pregunta: "¿Qué significa «Lo he leído» en las noticias?",
+    respuesta: "Al final de cada noticia puedes marcar «Lo he leído». Así la junta sabe que el aviso te ha llegado. Las que no has marcado salen como «Sin leer» en el inicio.",
+    palabras: "noticias leído aviso sin leer",
+  },
+  {
+    pregunta: "¿Cómo uso el chat?",
+    respuesta:
+      "«Chat» está en el menú de abajo. Hay un canal general para todo el club y, en cada salida, «Dudas sobre la salida». Puedes borrar tus mensajes; la junta modera.",
+    palabras: "chat mensajes hablar escribir conversación grupo",
+    donde: { texto: "Ir al chat", ruta: "/chat" },
+  },
+  {
+    pregunta: "¿Dónde veo las salidas pasadas?",
+    respuesta: "En «Salidas» → «Calendario». Cada mes tiene sus salidas; desde ahí llegas a las fotos y a la moto del día de las ya celebradas.",
+    palabras: "calendario historial antiguas pasadas mes",
+    donde: { texto: "Ver el calendario", ruta: "/calendario" },
+  },
+  {
+    pregunta: "¿Cómo invito a alguien al club?",
+    respuesta:
+      "Quien gestiona socios (la junta) va a «Junta» → «Invitar». Sale un enlace para mandar por WhatsApp, copiar o enseñar con un QR. La persona lo abre, se crea la cuenta y entra.",
+    palabras: "invitar nuevo socio alta enlace whatsapp qr",
+  },
+  {
+    pregunta: "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
+    respuesta: "En «Perfil», donde pone tus clubes, toca el otro club.",
+    palabras: "varios clubes cambiar club otro",
+    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+  },
+  {
+    pregunta: "Algo no funciona, ¿a quién aviso?",
+    respuesta: "En «Perfil» → «Avisar de un problema o pedir ayuda». El aviso llega a quienes llevan Jauría y la respuesta la ves en esa misma pantalla.",
+    palabras: "error fallo problema bug soporte ayuda contacto",
+    donde: { texto: "Avisar de un problema", ruta: "/avisar" },
+  },
+];
+
+/** Minúsculas y sin tildes, para buscar sin preocuparse de cómo se escribe. */
+export function normalizar(texto: string) {
+  return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}

@@ -15,7 +15,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { mesYAnio } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, type FichaSocio } from "@/lib/tipos";
+import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, type FichaSocio } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Ficha de socio" };
@@ -31,6 +31,7 @@ function soloCifras(telefono: string) {
 export default async function Ficha({ params }: { params: Promise<{ club: string; id: string }> }) {
   const { club: slug, id } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  const NOMBRE_ROL = nombresDeRol(club.tipo);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();

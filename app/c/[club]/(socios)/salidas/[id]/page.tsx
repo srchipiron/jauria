@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CircleCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Trash2, Trophy, Users, Utensils, Backpack, Euro, Fuel, Gauge } from "lucide-react";
+import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Share2, Trash2, Trophy, Users, Utensils, Backpack, Euro, Fuel, Gauge } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
@@ -15,16 +15,16 @@ import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { apuntarse, borrarFotoDeSalida, desapuntarse, subirFotosDeSalida, votarMotoDelDia } from "@/lib/acciones";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, pasarLista, subirFotosDeSalida, votarMotoDelDia } from "@/lib/acciones";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
-import { exigirSocio } from "@/lib/sesion";
+import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, type Salida, type TipoMoto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Salida" };
 
-type Asistente = { usuario_id: string; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null; moto_foto_ruta: string | null } | null };
+type Asistente = { usuario_id: string; fue: boolean | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null; moto_foto_ruta: string | null } | null };
 
 
 /** «calimoto.com», para decir a dónde lleva el enlace de la ruta. */
@@ -51,21 +51,25 @@ export default async function DetalleDeSalida({
   const supabase = await crearCliente();
   const [{ data: fila }, { data: lista }] = await Promise.all([
     supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
-    supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
+    supabase.from("asistencias").select("usuario_id, fue, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
   ]);
   if (!fila) notFound();
   const salida = fila as Salida & { ruta: unknown; creado_por: string | null; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
 
   // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
   const conChat = puede("privado.ver");
-  const { data: mensajes } = conChat
-    ? await supabase
-        .from("chat_mensajes")
-        .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
-        .eq("salida_id", id)
-        .order("creado_en", { ascending: false })
-        .limit(60)
-    : { data: null };
+  const [{ data: mensajes }] = conChat
+    ? await Promise.all([
+        supabase
+          .from("chat_mensajes")
+          .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
+          .eq("salida_id", id)
+          .order("creado_en", { ascending: false })
+          .limit(60),
+        // Abrir la salida da sus dudas por vistas (dejan de avisar).
+        supabase.rpc("marcar_visto", { p_canal: "salida", p_ref: id }),
+      ])
+    : [{ data: null }];
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
@@ -74,6 +78,12 @@ export default async function DetalleDeSalida({
   const asistentes = (lista ?? []) as unknown as Asistente[];
 
   const voy = asistentes.some((a) => a.usuario_id === usuario.id);
+  // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
+  const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
+  // Pasar lista: mientras no se pase, estar apuntado cuenta como haber ido.
+  const listaPasada = asistentes.some((a) => a.fue !== null);
+  const fueron = asistentes.filter((a) => a.fue !== false);
+  const fui = fueron.some((a) => a.usuario_id === usuario.id);
   const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
   const pasada = new Date(salida.fecha) < new Date();
   const cancelada = salida.estado === "cancelada";
@@ -270,12 +280,37 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {puede("salidas.organizar") ? (
+      {llevoEsta ? (
         <Button asChild variant="outline">
           <Link href={`/c/${slug}/salidas/${salida.id}/editar`}>
             <Pencil />
             Editar o cancelar la salida
           </Link>
+        </Button>
+      ) : null}
+
+      {!pasada && !cancelada ? (
+        <Button asChild variant="outline">
+          <a href={`/c/${slug}/salidas/${salida.id}/salida.ics`} download>
+            <CalendarPlus />
+            Añadir a mi calendario
+          </a>
+        </Button>
+      ) : null}
+
+      {!pasada && !cancelada ? (
+        // Para avisar a quien todavía está en el grupo de WhatsApp: el enlace lleva a la salida en Jauría.
+        <Button asChild variant="outline">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(
+              `🏍️ ${salida.titulo}\n📅 ${fechaLarga(salida.fecha)} · ${hora(salida.fecha)} h\n📍 ${salida.punto_encuentro}\n\n¿Te vienes? Apúntate aquí: ${await direccionDelSitio()}/c/${slug}/salidas/${salida.id}`,
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Share2 />
+            Avisar por WhatsApp
+          </a>
         </Button>
       ) : null}
 
@@ -319,19 +354,20 @@ export default async function DetalleDeSalida({
       </section>
 
       <section>
-        <TituloSeccion>Quién va ({salida.apuntados})</TituloSeccion>
+        <TituloSeccion>{listaPasada ? `Quién fue (${fueron.length} de ${salida.apuntados})` : pasada ? `Quién iba (${salida.apuntados})` : `Quién va (${salida.apuntados})`}</TituloSeccion>
         {!puede("privado.ver") ? (
           <Vacio>La lista de quién va solo la ven los socios.</Vacio>
         ) : asistentes.length ? (
           <ul className="divide-y rounded-xl border bg-card">
             {asistentes.map((a) => (
               <li key={a.usuario_id}>
-               <Link href={`/c/${slug}/socios/${a.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+               <Link href={`/c/${slug}/socios/${a.usuario_id}`} className={`flex items-center gap-3 px-4 py-3 hover:bg-muted ${a.fue === false ? "opacity-50" : ""}`}>
                 <Avatar nombre={nombreVisible(a.perfiles)} foto={a.perfiles?.foto_ruta} className="size-10 text-base" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">
                     {nombreVisible(a.perfiles)}
                     {a.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
+                    {a.fue === false ? <span className="font-normal text-muted-foreground"> · no fue</span> : null}
                   </p>
                   {a.perfiles?.moto || a.perfiles?.moto_tipo ? (
                     <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -349,8 +385,39 @@ export default async function DetalleDeSalida({
         )}
       </section>
 
-      {conChat ? (
+      {pasada && !cancelada && asistentes.length > 0 && llevoEsta ? (
         <section>
+          <TituloSeccion>
+            <span className="inline-flex items-center gap-2">
+              <ClipboardCheck className="size-5 text-primary" />
+              Pasar lista
+            </span>
+          </TituloSeccion>
+          <p className="mb-3 text-sm text-muted-foreground">
+            {listaPasada
+              ? "Ya se pasó lista. Puedes corregirla cuando quieras."
+              : "Quita la marca a quien se apuntó y no vino. Así el ranking y la moto del día cuentan solo a quien fue."}
+          </p>
+          <Card>
+            <Formulario accion={pasarLista.bind(null, slug, salida.id)} boton="Guardar la lista" vaciar={false}>
+              <ul className="flex flex-col gap-1">
+                {asistentes.map((a) => (
+                  <li key={a.usuario_id}>
+                    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-muted has-checked:font-semibold">
+                      <input type="checkbox" name="fue" value={a.usuario_id} aria-label={`Fue ${nombreVisible(a.perfiles)}`} defaultChecked={a.fue !== false} className="size-5 accent-[var(--primary)]" />
+                      <Avatar nombre={nombreVisible(a.perfiles)} foto={a.perfiles?.foto_ruta} className="size-8 text-sm" />
+                      <span className="truncate">{nombreVisible(a.perfiles)}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </Formulario>
+          </Card>
+        </section>
+      ) : null}
+
+      {conChat ? (
+        <section id="dudas" className="scroll-mt-24">
           <TituloSeccion>Dudas sobre la salida</TituloSeccion>
           <p className="mb-3 text-sm text-muted-foreground">Pregunta aquí lo que quieras saber de esta salida. Lo ven los socios del club, vayan o no.</p>
           <Chat
@@ -367,7 +434,7 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {conRecuerdos && asistentes.length > 1 ? (
+      {conRecuerdos && fueron.length > 1 ? (
         <section>
           <TituloSeccion>La moto del día</TituloSeccion>
           {ganadora ? (
@@ -389,13 +456,13 @@ export default async function DetalleDeSalida({
           ) : (
             <p className="mb-3 text-sm text-muted-foreground">Todavía no ha votado nadie.</p>
           )}
-          {voy ? (
+          {fui ? (
             <>
               <p className="mb-2 text-sm text-muted-foreground">
                 {miVoto ? "Ya has votado. Si cambias de idea, toca otra moto." : "Toca la moto que más te gustó ese día (la tuya no vale)."}
               </p>
               <ul className="grid grid-cols-2 gap-2">
-                {asistentes
+                {fueron
                   .filter((a) => a.usuario_id !== usuario.id)
                   .map((a) => (
                     <li key={a.usuario_id}>

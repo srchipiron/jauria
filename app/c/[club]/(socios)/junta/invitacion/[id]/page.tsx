@@ -13,7 +13,7 @@ import { anularInvitacion } from "@/lib/acciones";
 import { fechaLarga } from "@/lib/formato";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+import { nombresDeRol, type Rol } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Invitación" };
@@ -25,6 +25,7 @@ type Invitacion = { id: string; token: string; nombre: string; email: string | n
 export default async function PantallaDeInvitacion({ params }: { params: Promise<{ club: string; id: string }> }) {
   const { club: slug, id } = await params;
   const { club, puede } = await exigirSocio(slug);
+  const NOMBRE_ROL = nombresDeRol(club.tipo);
   if (!puede("socios.gestionar")) redirect(`/c/${slug}/inicio`);
   if (!ES_UUID.test(id)) notFound();
 

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Camera, ChevronRight } from "lucide-react";
+import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Trophy, Vote, Wallet } from "lucide-react";
+import { TarjetaEncuesta } from "@/components/encuesta";
 import { FondoGenerico } from "@/components/fondo-generico";
+import { encuestasDelClub } from "@/lib/encuestas";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { urlDeFoto } from "@/lib/fotos";
@@ -34,9 +36,54 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     : { data: null };
   const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
 
+  // Encuestas abiertas (la primera sin votar se vota aquí mismo) y cuotas que me quedan por pagar.
+  const veoLoPrivado = puede("privado.ver");
+  const [abiertas, { data: cuotas }, { data: misPagos }] = await Promise.all([
+    veoLoPrivado ? encuestasDelClub(club.id, { soloAbiertas: true, tope: 5 }) : Promise.resolve([]),
+    supabase.from("cuotas").select("id").eq("club_id", club.id),
+    supabase.from("cuota_pagos").select("cuota_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
+  ]);
+  const sinVotar = abiertas.filter((e) => !e.resultados.some((r) => r.mio));
+  const cuotasPendientes = (cuotas ?? []).length - (misPagos ?? []).length;
+
+  const accesos = [
+    ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
+    { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
+    ...((cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
+    { href: "calendario", texto: "Calendario", Icono: CalendarDays, aviso: null },
+    { href: "ranking", texto: "Ranking", Icono: Trophy, aviso: null },
+    { href: "ayuda", texto: "Ayuda", Icono: CircleHelp, aviso: null },
+  ];
+
   return (
     <>
       <h1 className="titular text-4xl">Hola, {saludo}</h1>
+
+      <nav aria-label="Accesos rápidos" className="-mt-3">
+        <ul className="grid grid-cols-3 gap-2">
+          {accesos.map(({ href, texto, Icono, aviso }) => (
+            <li key={href}>
+              <Link
+                href={`/c/${slug}/${href}`}
+                className="relative flex h-24 flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-card/80 p-2 text-center font-bold transition-colors hover:border-primary/60 active:scale-[0.98]"
+              >
+                <Icono className="size-7 text-primary" />
+                <span className="leading-tight">{texto}</span>
+                {aviso ? (
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-destructive px-2 py-0.5 text-xs whitespace-nowrap text-white">{aviso}</span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {sinVotar[0] ? (
+        <section>
+          <TituloSeccion>Tu voto cuenta</TituloSeccion>
+          <TarjetaEncuesta slug={slug} encuesta={sinVotar[0].encuesta} resultados={sinVotar[0].resultados} puedeLlevarla={false} />
+        </section>
+      ) : null}
 
       {!foto || !fotoDeMoto ? (
         <Link href={`/c/${slug}/perfil`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">

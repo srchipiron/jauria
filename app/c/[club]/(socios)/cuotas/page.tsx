@@ -1,0 +1,152 @@
+import type { Metadata } from "next";
+import { CircleCheck, CircleDashed, Wallet } from "lucide-react";
+import { Avatar } from "@/components/avatar";
+import { Formulario } from "@/components/formulario";
+import { TituloSeccion, Vacio } from "@/components/tarjetas";
+import { Card } from "@/components/ui/card";
+import { Campo, Input } from "@/components/ui/input";
+import { borrarCuota, crearCuota, marcarPago } from "@/lib/acciones";
+import { fechaCorta } from "@/lib/formato";
+import { exigirSocio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import { nombreVisible } from "@/lib/tipos";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Cuotas" };
+
+type Cuota = { id: string; nombre: string; importe: number; vence: string | null };
+type Pago = { cuota_id: string; usuario_id: string; pagada_en: string };
+type Miembro = { usuario_id: string; perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+
+const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
+
+// Cuotas: el cuaderno del tesorero. La junta las crea y marca quién ha pagado; cada socio ve las suyas.
+// No se cobra nada desde la app.
+export default async function Cuotas({ params }: { params: Promise<{ club: string }> }) {
+  const { club: slug } = await params;
+  const { club, usuario, puede } = await exigirSocio(slug);
+  const lleva = puede("socios.gestionar");
+
+  const supabase = await crearCliente();
+  const [{ data: cuotasData }, { data: pagosData }, { data: miembrosData }] = await Promise.all([
+    supabase.from("cuotas").select("id, nombre, importe, vence").eq("club_id", club.id).order("creada_en", { ascending: false }),
+    supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id),
+    lleva
+      ? supabase.from("miembros").select("usuario_id, perfiles(nombre, mote, foto_ruta)").eq("club_id", club.id).eq("activo", true)
+      : Promise.resolve({ data: [] }),
+  ]);
+  const cuotas = (cuotasData ?? []) as Cuota[];
+  const pagos = (pagosData ?? []) as Pago[];
+  const miembros = ((miembrosData ?? []) as unknown as Miembro[]).sort((a, b) => nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"));
+  const pagado = (cuota: string, quien: string) => pagos.find((p) => p.cuota_id === cuota && p.usuario_id === quien);
+  const hoy = new Date().toISOString().slice(0, 10);
+
+  return (
+    <>
+      <div>
+        <h1 className="titular text-3xl">Cuotas</h1>
+        <p className="mt-1 text-lg text-muted-foreground">
+          {lleva ? "Toca a cada uno cuando pague, y olvídate de la libreta." : "Lo que te toca pagar y lo que ya has pagado."}
+        </p>
+      </div>
+
+      {/* Lo mío, para todos */}
+      <section>
+        <TituloSeccion>Mis cuotas</TituloSeccion>
+        {cuotas.length ? (
+          <ul className="flex flex-col gap-2">
+            {cuotas.map((c) => {
+              const mio = pagado(c.id, usuario.id);
+              const vencida = !mio && c.vence !== null && c.vence < hoy;
+              return (
+                <li
+                  key={c.id}
+                  className={cn(
+                    "flex items-center gap-4 rounded-2xl border p-4",
+                    mio ? "border-exito/40 bg-exito/10" : vencida ? "border-destructive/50 bg-destructive/10" : "bg-card",
+                  )}
+                >
+                  {mio ? <CircleCheck className="size-8 shrink-0 text-exito" /> : <CircleDashed className={cn("size-8 shrink-0", vencida ? "text-destructive" : "text-muted-foreground")} />}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-lg font-bold">{c.nombre}</p>
+                    <p className="text-muted-foreground">
+                      {mio ? `Pagada el ${fechaCorta(mio.pagada_en)}` : vencida ? `Venció el ${fechaCorta(c.vence!)}` : c.vence ? `Antes del ${fechaCorta(c.vence)}` : "Pendiente"}
+                    </p>
+                  </div>
+                  <p className="text-xl font-black tabular-nums">{euros.format(Number(c.importe))}</p>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <Vacio>No hay cuotas puestas en el club.</Vacio>
+        )}
+      </section>
+
+      {lleva ? (
+        <>
+          {cuotas.map((c) => {
+            const pagaron = miembros.filter((m) => pagado(c.id, m.usuario_id)).length;
+            return (
+              <section key={c.id}>
+                <TituloSeccion>
+                  {c.nombre} · {pagaron} de {miembros.length}
+                </TituloSeccion>
+                <div className="mb-3 h-3 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${miembros.length ? (pagaron / miembros.length) * 100 : 0}%` }} />
+                </div>
+                <p className="mb-3 text-muted-foreground">
+                  Recaudado: <strong className="text-foreground">{euros.format(pagaron * Number(c.importe))}</strong> de {euros.format(miembros.length * Number(c.importe))}
+                </p>
+                <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+                  {miembros.map((m) => {
+                    const pago = pagado(c.id, m.usuario_id);
+                    return (
+                      <li key={m.usuario_id} className="flex items-center gap-3 px-4 py-2">
+                        <Avatar nombre={nombreVisible(m.perfiles)} foto={m.perfiles?.foto_ruta ?? null} className="size-10" />
+                        <span className="min-w-0 flex-1 truncate text-lg font-semibold">{nombreVisible(m.perfiles)}</span>
+                        <Formulario
+                          accion={marcarPago.bind(null, slug, c.id, m.usuario_id, !pago)}
+                          boton={pago ? "✓ Pagada" : "Pendiente"}
+                          variante={pago ? "default" : "outline"}
+                          vaciar={false}
+                          className="w-32 shrink-0 gap-1"
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-3">
+                  <Formulario accion={borrarCuota.bind(null, slug, c.id)} boton="Borrar esta cuota" variante="ghost" />
+                </div>
+              </section>
+            );
+          })}
+
+          <section>
+            <TituloSeccion>Nueva cuota</TituloSeccion>
+            <Card>
+              <Formulario accion={crearCuota.bind(null, slug)} boton="Crear la cuota" tamano="lg">
+                <Campo etiqueta="Nombre" htmlFor="cuota-nombre">
+                  <Input id="cuota-nombre" name="nombre" required maxLength={80} placeholder={`Cuota ${new Date().getFullYear() + 1}`} />
+                </Campo>
+                <div className="grid grid-cols-2 gap-3">
+                  <Campo etiqueta="Importe (€)" htmlFor="cuota-importe">
+                    <Input id="cuota-importe" name="importe" inputMode="decimal" required maxLength={8} placeholder="40" />
+                  </Campo>
+                  <Campo etiqueta="Pagar antes de" htmlFor="cuota-vence">
+                    <Input id="cuota-vence" name="vence" type="date" />
+                  </Campo>
+                </div>
+              </Formulario>
+            </Card>
+            <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
+              <Wallet className="mt-0.5 size-4 shrink-0" />
+              La app no cobra: es vuestro cuaderno. Quien está al día lo enseña en su carné digital.
+            </p>
+          </section>
+        </>
+      ) : null}
+    </>
+  );
+}

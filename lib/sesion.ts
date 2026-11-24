@@ -3,6 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
+import { COLUMNAS_PREFERENCIAS, PREFERENCIAS_DE_PARTIDA, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
 import { COLUMNAS_CLUB, nombreVisible, type Club, type MiClub, type Permiso, type TipoMoto } from "@/lib/tipos";
 
 export const usuarioActual = cache(async () => {
@@ -28,6 +29,19 @@ export const clubPorSlug = cache(async (slug: string): Promise<Club | null> => {
     .maybeSingle();
   return data as Club | null;
 });
+
+/** Lo que hay sin ver en un club y qué avisos quiere el usuario (todo encendido si no ha dicho nada). */
+export async function misAvisos(clubId: string): Promise<{ avisos: Aviso[]; preferencias: PreferenciasAvisos }> {
+  const supabase = await crearCliente();
+  const [{ data: avisos }, { data: preferencias }] = await Promise.all([
+    supabase.rpc("mis_avisos", { p_club: clubId }),
+    supabase.from("preferencias_avisos").select(COLUMNAS_PREFERENCIAS).maybeSingle(),
+  ]);
+  return {
+    avisos: (avisos ?? []) as Aviso[],
+    preferencias: (preferencias as PreferenciasAvisos | null) ?? PREFERENCIAS_DE_PARTIDA,
+  };
+}
 
 /** Para las pantallas privadas: exige sesión y pertenecer al club. */
 export const exigirSocio = cache(async (slug: string) => {

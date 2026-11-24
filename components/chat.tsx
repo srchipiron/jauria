@@ -16,9 +16,13 @@ export type Mensaje = {
 
 type Props = {
   slug: string;
-  canal: "general" | "junta" | "salida";
+  canal: "general" | "junta" | "salida" | "noticia";
   /** En el canal `salida`: de qué salida es. */
   salidaId?: string;
+  /** En el canal `noticia`: de qué noticia son los comentarios. */
+  noticiaId?: string;
+  /** Qué decir cuando todavía no hay nada. */
+  vacio?: string;
   /** Texto de la caja de escribir. */
   invitacion?: string;
   /** Bajar a lo último nada más abrir (sí en la pantalla del chat; no dentro de otra pantalla). */
@@ -35,7 +39,20 @@ const hora = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour:
 const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" });
 
 /** Conversación de un canal: enseña los mensajes, pide los nuevos cada pocos segundos y deja escribir. */
-export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje", bajarAlAbrir = true, iniciales, yo, modero, baseDeFotos }: Props) {
+export function Chat({
+  slug,
+  canal,
+  salidaId,
+  noticiaId,
+  vacio = "Todavía no hay mensajes. Rompe el hielo.",
+  invitacion = "Escribe un mensaje",
+  bajarAlAbrir = true,
+  iniciales,
+  yo,
+  modero,
+  baseDeFotos,
+}: Props) {
+  const sobre = canal === "salida" ? salidaId : canal === "noticia" ? noticiaId : undefined;
   const [mensajes, setMensajes] = useState(iniciales);
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -45,7 +62,7 @@ export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje",
 
   const pedirNuevos = useCallback(async () => {
     try {
-      const respuesta = await fetch(`/c/${slug}/chat/mensajes?canal=${canal}${salidaId ? `&salida=${salidaId}` : ""}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`, { cache: "no-store" });
+      const respuesta = await fetch(`/c/${slug}/chat/mensajes?canal=${canal}${sobre ? `&sobre=${sobre}` : ""}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`, { cache: "no-store" });
       if (!respuesta.ok) return;
       const nuevos = (await respuesta.json()) as Mensaje[];
       if (!nuevos.length) return;
@@ -54,20 +71,21 @@ export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje",
     } catch {
       // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
     }
-  }, [slug, canal, salidaId]);
+  }, [slug, canal, sobre]);
 
-  // Cada pocos segundos, y al volver a la pantalla.
+  // Cada pocos segundos, y al volver a la pantalla. Las dudas de una salida y los comentarios de una noticia van
+  // más despacio: se escribe poco y esas pantallas se quedan abiertas mucho rato (gasta menos datos y batería).
   useEffect(() => {
     const reloj = setInterval(() => {
       if (document.visibilityState === "visible") void pedirNuevos();
-    }, 4000);
+    }, canal === "salida" || canal === "noticia" ? 15000 : 4000);
     const alVolver = () => document.visibilityState === "visible" && void pedirNuevos();
     document.addEventListener("visibilitychange", alVolver);
     return () => {
       clearInterval(reloj);
       document.removeEventListener("visibilitychange", alVolver);
     };
-  }, [pedirNuevos]);
+  }, [pedirNuevos, canal]);
 
   // Lo último, a la vista. En la pantalla del chat, también al abrirla; dentro de otra pantalla (una salida),
   // solo cuando llega algo nuevo, para no arrastrar la página hasta abajo nada más entrar.
@@ -86,7 +104,7 @@ export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje",
     if (!limpio || enviando) return;
     setEnviando(true);
     setAviso(null);
-    const resultado = await enviarMensaje(slug, canal, limpio, salidaId);
+    const resultado = await enviarMensaje(slug, canal, limpio, sobre);
     setEnviando(false);
     if (resultado.error) return setAviso(resultado.error);
     setTexto("");
@@ -140,7 +158,7 @@ export function Chat({ slug, canal, salidaId, invitacion = "Escribe un mensaje",
           })}
         </ol>
       ) : (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Todavía no hay mensajes. Rompe el hielo.</p>
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{vacio}</p>
       )}
       <div ref={fin} />
 

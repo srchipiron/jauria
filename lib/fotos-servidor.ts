@@ -29,7 +29,12 @@ const TOPE_DE_ENTRADA = 4 * 1024 * 1024;
 async function preparar(fichero: File, clase: ClaseDeImagen): Promise<Buffer | null> {
   const { lado, calidad } = AJUSTES[clase];
   try {
-    return await sharp(Buffer.from(await fichero.arrayBuffer()), { limitInputPixels: 50_000_000, failOn: "error" })
+    // 24 megapíxeles bastan para cualquier foto de móvil y no dejan agotar la memoria con imágenes gigantes.
+    const entrada = sharp(Buffer.from(await fichero.arrayBuffer()), { limitInputPixels: 24_000_000, failOn: "error" });
+    // Solo fotos de verdad: nada de SVG, PDF u otros formatos que la librería sabría abrir.
+    const { format } = await entrada.metadata();
+    if (!format || !["jpeg", "png", "webp", "heif", "avif"].includes(format)) return null;
+    return await entrada
       .rotate() // la endereza según venga del móvil, antes de quitarle los datos ocultos
       .resize({ width: lado, height: lado, fit: "inside", withoutEnlargement: true })
       .webp({ quality: calidad })

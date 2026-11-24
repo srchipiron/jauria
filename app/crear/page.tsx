@@ -1,0 +1,114 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft, Bike, ShieldCheck, Users } from "lucide-react";
+import { Formulario } from "@/components/formulario";
+import { Marca } from "@/components/marca";
+import { Pie } from "@/components/pie";
+import { Card } from "@/components/ui/card";
+import { Campo, Input, Textarea } from "@/components/ui/input";
+import { pedirAlta } from "@/lib/acciones";
+
+export const metadata: Metadata = {
+  title: "Crea tu club o grupo",
+  description: "Pide Jauría para tu motoclub o para tu grupo de amigos moteros. Te lo dejamos listo.",
+};
+
+// «Crea tu club o grupo»: cualquiera lo pide sin cuenta; la administración de Jauría lo da de alta y le manda
+// el enlace para entrar al mando.
+export default async function CrearClub({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
+  const tipo = (await searchParams).tipo === "grupo" ? "grupo" : "club";
+  const opciones = [
+    { valor: "club", Icono: ShieldCheck, titulo: "Un motoclub", detalle: "Con presidente, junta, socios y cuotas." },
+    { valor: "grupo", Icono: Users, titulo: "Un grupo de amigos", detalle: "Quedáis para rodar, tenéis nombre y logo, pero sin papeles." },
+  ] as const;
+
+  return (
+    <main className="fondo-club mx-auto flex min-h-dvh max-w-xl flex-col gap-8 px-5 py-8">
+      <header className="flex items-center justify-between">
+        <Link href="/" aria-label="Volver a la portada" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-5" />
+          <Marca />
+        </Link>
+      </header>
+
+      <section className="aparece">
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-bold text-primary">
+          <Bike className="size-4" />
+          Te lo dejamos listo
+        </p>
+        <h1 className="titular text-5xl">
+          Crea tu <span className="text-primary">club</span> o tu <span className="text-primary">grupo</span>
+        </h1>
+        <p className="mt-4 text-lg text-foreground/85">
+          Cuéntanos quiénes sois. En menos de un día te mandamos el enlace para entrar al mando: pones el logo, la foto y los colores, e invitas a tu gente por WhatsApp.
+        </p>
+      </section>
+
+      <Card className="p-5">
+        <Formulario accion={pedirAlta} boton="Quiero Jauría para los míos" tamano="lg">
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-lg font-bold">¿Qué sois?</legend>
+            {opciones.map(({ valor, Icono, titulo, detalle }) => (
+              <label
+                key={valor}
+                className="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-input p-4 transition-colors has-checked:border-primary has-checked:bg-primary/10"
+              >
+                <input type="radio" name="tipo" value={valor} defaultChecked={tipo === valor} className="sr-only" />
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <Icono className="size-6" />
+                </span>
+                <span>
+                  <span className="block text-lg font-bold">{titulo}</span>
+                  <span className="text-muted-foreground">{detalle}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
+          <Campo etiqueta="Nombre del club o grupo" htmlFor="nombre_club">
+            <Input id="nombre_club" name="nombre_club" required maxLength={80} placeholder="Moteros del Cabo" />
+          </Campo>
+          <div className="grid grid-cols-2 gap-3">
+            <Campo etiqueta="Localidad" htmlFor="localidad">
+              <Input id="localidad" name="localidad" maxLength={80} placeholder="Níjar" />
+            </Campo>
+            <Campo etiqueta="Provincia" htmlFor="provincia">
+              <Input id="provincia" name="provincia" maxLength={80} placeholder="Almería" />
+            </Campo>
+          </div>
+          <Campo etiqueta="¿Cuántos sois, más o menos?" htmlFor="miembros">
+            <Input id="miembros" name="miembros" inputMode="numeric" maxLength={40} placeholder="25" />
+          </Campo>
+          <Campo etiqueta="Tu nombre" htmlFor="contacto_nombre">
+            <Input id="contacto_nombre" name="contacto_nombre" required maxLength={80} autoComplete="name" />
+          </Campo>
+          <Campo etiqueta="Tu teléfono" htmlFor="contacto_telefono" ayuda="Te escribimos por WhatsApp. Si lo prefieres, deja solo el email.">
+            <Input id="contacto_telefono" name="contacto_telefono" type="tel" inputMode="tel" maxLength={30} autoComplete="tel" />
+          </Campo>
+          <Campo etiqueta="Tu email" htmlFor="contacto_email">
+            <Input id="contacto_email" name="contacto_email" type="email" maxLength={160} autoComplete="email" />
+          </Campo>
+          <Campo etiqueta="¿Algo más? (opcional)" htmlFor="mensaje">
+            <Textarea id="mensaje" name="mensaje" maxLength={1000} placeholder="Ahora nos organizamos por un grupo de WhatsApp de 40 personas…" />
+          </Campo>
+          {/* Campo trampa para programas que rellenan formularios solos: las personas no lo ven. */}
+          <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
+            <label htmlFor="web">No rellenar</label>
+            <input id="web" name="web" tabIndex={-1} autoComplete="off" />
+          </div>
+        </Formulario>
+      </Card>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Solo usamos estos datos para contestarte. ¿Ya estáis dentro?{" "}
+        <Link href="/entrar" className="font-semibold text-primary">
+          Entrar
+        </Link>
+      </p>
+
+      <footer className="mt-auto pt-4 text-center">
+        <Pie />
+      </footer>
+    </main>
+  );
+}

@@ -106,7 +106,24 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         <section>
           <TituloSeccion>Textos</TituloSeccion>
           <Card className="flex flex-col gap-4">
-            <Campo etiqueta="Nombre del club" htmlFor="nombre">
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 font-semibold">¿Qué sois?</legend>
+              {(
+                [
+                  { valor: "club", titulo: "Un motoclub", detalle: "Con presidente, junta y socios. Las salidas las organizan la junta y los jefes de ruta." },
+                  { valor: "grupo", titulo: "Un grupo de amigos que sale en moto", detalle: "Sin junta ni cargos. Cualquiera del grupo puede proponer una salida." },
+                ] as const
+              ).map((o) => (
+                <label key={o.valor} className="flex cursor-pointer items-start gap-3 rounded-xl border border-input p-4 has-checked:border-primary has-checked:bg-primary/10">
+                  <input type="radio" name="tipo" value={o.valor} defaultChecked={club.tipo === o.valor} className="mt-1 size-5 accent-(--primary)" />
+                  <span>
+                    <span className="block font-bold">{o.titulo}</span>
+                    <span className="text-sm text-muted-foreground">{o.detalle}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <Campo etiqueta="Nombre" htmlFor="nombre">
               <Input id="nombre" name="nombre" required maxLength={80} defaultValue={club.nombre} />
             </Campo>
             <Campo etiqueta="Lema" htmlFor="lema" ayuda="Una frase corta que os defina. Sale debajo del nombre.">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
 import { TarjetaSalida, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { exigirSocio } from "@/lib/sesion";
@@ -11,7 +11,8 @@ export const metadata: Metadata = { title: "Salidas" };
 
 export default async function Salidas({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { club, usuario } = await exigirSocio(slug);
+  const { club, usuario, puede } = await exigirSocio(slug);
+  const proponer = puede("salidas.organizar") || puede("salidas.proponer");
 
   const supabase = await crearCliente();
   const [{ data: salidas }, { data: mias }] = await Promise.all([
@@ -31,6 +32,14 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
           </Link>
         </Button>
       </div>
+      {proponer ? (
+        <Button asChild size="lg" className="brillo -mt-3">
+          <Link href={`/c/${slug}/salidas/nueva`}>
+            <Plus />
+            Proponer una salida
+          </Link>
+        </Button>
+      ) : null}
       <div className="flex flex-col gap-3">
         {salidas?.length ? (
           (salidas as Salida[]).map((salida) => (

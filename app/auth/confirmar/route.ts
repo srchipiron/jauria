@@ -1,0 +1,23 @@
+import type { EmailOtpType } from "@supabase/supabase-js";
+import { NextResponse } from "next/server";
+import { crearCliente } from "@/lib/supabase/server";
+
+const TIPOS: EmailOtpType[] = ["recovery", "email_change", "email", "signup", "invite"];
+
+// Aquí llevan los enlaces de los correos (recuperar contraseña, confirmar email…). Comprueba el enlace con la base de
+// datos, abre la sesión y manda a donde toque. Vale aunque el correo se abra en otro móvil que el que lo pidió.
+export async function GET(peticion: Request) {
+  const url = new URL(peticion.url);
+  const tokenHash = url.searchParams.get("token_hash") ?? "";
+  const tipo = url.searchParams.get("type") as EmailOtpType | null;
+  // Solo destinos dentro de la propia app (nada de «//otra-web.com»).
+  const pedido = url.searchParams.get("siguiente") ?? "/";
+  const siguiente = /^\/(?!\/)[\w\-/]*$/.test(pedido) ? pedido : "/";
+
+  if (tokenHash && tipo && TIPOS.includes(tipo)) {
+    const supabase = await crearCliente();
+    const { error } = await supabase.auth.verifyOtp({ type: tipo, token_hash: tokenHash });
+    if (!error) return NextResponse.redirect(new URL(siguiente, url.origin));
+  }
+  return NextResponse.redirect(new URL("/recuperar?caducado=1", url.origin));
+}

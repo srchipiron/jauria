@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Check } from "lucide-react";
+import { BuscadorAyuda } from "@/components/buscador-ayuda";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { exigirSocio } from "@/lib/sesion";
-import { NOMBRE_ROL, ORDEN_ROL, type Permiso, type Rol } from "@/lib/tipos";
+import { nombresDeRol, ORDEN_ROL, type Permiso, type Rol } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Ayuda" };
 
@@ -22,7 +23,7 @@ const ROLES: Record<Rol, { resumen: string; puede: string[] }> = {
   },
   jefe_ruta: {
     resumen: "Organiza las salidas.",
-    puede: ["Crear, editar y cancelar salidas", "Marcar el punto de encuentro y subir la ruta (GPX)", "Limitar una salida a ciertos tipos de moto", "Ver teléfonos y contactos de emergencia de quien va"],
+    puede: ["Crear, editar y cancelar salidas", "Pasar lista después de la salida", "Marcar el punto de encuentro y subir la ruta (GPX)", "Limitar una salida a ciertos tipos de moto", "Ver teléfonos y contactos de emergencia de quien va"],
   },
   socio: {
     resumen: "Miembro de pleno derecho.",
@@ -58,7 +59,8 @@ const CONSEJOS: { titulo: string; texto: string }[] = [
 
 export default async function Ayuda({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { miClub } = await exigirSocio(slug);
+  const { club, miClub } = await exigirSocio(slug);
+  const NOMBRE_ROL = nombresDeRol(club.tipo);
   const mios = LO_MIO.filter(({ permiso }) => miClub.permisos.includes(permiso));
 
   return (
@@ -70,8 +72,12 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
 
       <div>
         <h1 className="titular text-3xl">Ayuda</h1>
-        <p className="mt-2 text-muted-foreground">Qué puede hacer cada uno en el club y cómo sacarle partido a la app.</p>
+        <p className="mt-2 text-muted-foreground">Busca tu duda, mira qué puede hacer cada uno en el club y cómo sacarle partido a la app.</p>
       </div>
+
+      <section aria-label="Preguntas frecuentes">
+        <BuscadorAyuda slug={slug} />
+      </section>
 
       <section>
         <TituloSeccion>Tú, en este club</TituloSeccion>

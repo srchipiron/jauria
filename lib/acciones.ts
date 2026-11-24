@@ -10,7 +10,9 @@ import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { DIFICULTADES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
-import { ES_UUID } from "@/lib/tipos";
+import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
+import { canalDeAviso, type Aviso } from "@/lib/avisos";
+import { direccionDelSitio } from "@/lib/sesion";
 
 // La interfaz solo avisa rápido de lo evidente; quien manda es la base de datos (RLS y disparadores).
 
@@ -213,6 +215,8 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
       localidad: textoONada(datos, "localidad"),
       provincia: textoONada(datos, "provincia"),
       fundado_en: fundado ? Number(fundado) : null,
+      // Club con junta o grupo de amigos: cambia los nombres de los roles y quién propone salidas.
+      tipo: datos.get("tipo") === "grupo" ? "grupo" : "club",
       color,
       email_contacto: email || null,
       telefono_contacto: textoONada(datos, "telefono_contacto"),
@@ -402,11 +406,10 @@ export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos
   return { ok: "Perfil guardado." };
 }
 
-const ROLES = ["presidente", "junta", "jefe_ruta", "socio", "aspirante", "simpatizante"];
 
 export async function cambiarRol(slug: string, usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const rol = texto(datos, "rol");
-  if (!ROLES.includes(rol)) return { error: "Elige un rol." };
+  if (!(ORDEN_ROL as string[]).includes(rol)) return { error: "Elige un rol." };
 
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
@@ -512,7 +515,7 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
   // El registro libre está apagado: la cuenta la crea el servidor, y solo con una invitación válida delante.
   const servicio = crearClienteDeServicio();
   if (!servicio) return { error: "Este sitio todavía no está preparado para dar de alta socios. Avisa a quien te invitó." };
-  const { error: alCrear } = await servicio.auth.admin.createUser({
+  const { data: creada, error: alCrear } = await servicio.auth.admin.createUser({
     email,
     password: contrasena,
     email_confirm: true,
@@ -529,10 +532,22 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
     };
   }
 
+  // Si al final no entra en el club (la invitación la usó otro a la vez, por ejemplo), la cuenta recién creada se
+  // borra: no quedan cuentas sueltas con emails de otros.
+  const deshacer = async () => {
+    if (creada.user) await servicio.auth.admin.deleteUser(creada.user.id);
+  };
   const { error: alEntrar } = await supabase.auth.signInWithPassword({ email, password: contrasena });
-  if (alEntrar) return { error: "La cuenta está creada, pero no hemos podido entrar. Prueba desde «Entrar» y vuelve a abrir este enlace." };
+  if (alEntrar) {
+    await deshacer();
+    return { error: "No hemos podido crear tu cuenta. Inténtalo de nuevo." };
+  }
   const { data: slug, error: alAceptar } = await supabase.rpc("invitacion_aceptar", { p_token: token });
-  if (alAceptar) return { error: mensajeDeError(alAceptar) };
+  if (alAceptar) {
+    await supabase.auth.signOut();
+    await deshacer();
+    return { error: mensajeDeError(alAceptar) };
+  }
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }
@@ -542,17 +557,194 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
 // ---------------------------------------------------------------------------------------------
 
 /** Manda un mensaje al chat general o al de la junta. Quién puede escribir en cada canal lo decide la base de datos. */
-export async function enviarMensaje(slug: string, canal: "general" | "junta" | "salida", mensaje: string, salidaId?: string): Promise<EstadoAccion> {
+export async function enviarMensaje(
+  slug: string,
+  canal: "general" | "junta" | "salida" | "noticia",
+  mensaje: string,
+  /** De qué salida (canal `salida`) o de qué noticia (canal `noticia`) es. */
+  sobre?: string,
+): Promise<EstadoAccion> {
   const limpio = mensaje.trim().slice(0, 2000);
   if (!limpio) return { error: "Escribe algo antes de enviar." };
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
-  if (canal === "salida" && !(salidaId && ES_UUID.test(salidaId))) return { error: "No se encuentra la salida." };
-  const { error } = await supabase
-    .from("chat_mensajes")
-    .insert({ club_id: clubId, canal, salida_id: canal === "salida" ? salidaId : null, texto: limpio });
+  if ((canal === "salida" || canal === "noticia") && !(sobre && ES_UUID.test(sobre))) {
+    return { error: canal === "salida" ? "No se encuentra la salida." : "No se encuentra la noticia." };
+  }
+  const { error } = await supabase.from("chat_mensajes").insert({
+    club_id: clubId,
+    canal,
+    salida_id: canal === "salida" ? sobre : null,
+    noticia_id: canal === "noticia" ? sobre : null,
+    texto: limpio,
+  });
   if (error) return { error: mensajeDeError(error) };
+  // Quien escribe ya ha visto la conversación.
+  await supabase.rpc("marcar_visto", { p_canal: canal, p_ref: canal === "salida" || canal === "noticia" ? sobre : clubId });
   return {};
+}
+
+// ---------------------------------------------------------------------------------------------
+// Encuestas
+// ---------------------------------------------------------------------------------------------
+
+/** Nueva encuesta: pregunta, de 2 a 8 opciones y, si se quiere, hasta cuándo se vota. */
+export async function crearEncuesta(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const pregunta = texto(datos, "pregunta").slice(0, 200);
+  const opciones = datos
+    .getAll("opcion")
+    .map((o) => String(o).trim().slice(0, 80))
+    .filter(Boolean);
+  if (!pregunta) return { error: "Escribe la pregunta." };
+  if (opciones.length < 2) return { error: "Pon al menos dos opciones." };
+  if (opciones.length > 8) return { error: "Como mucho, ocho opciones." };
+  const cierra = texto(datos, "cierra");
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club." };
+  const { data: sesion } = await supabase.auth.getUser();
+  const { error } = await supabase.from("encuestas").insert({
+    club_id: clubId,
+    pregunta,
+    opciones,
+    varias: datos.get("varias") === "on",
+    cierra_en: cierra ? fechaLocalAIso(cierra) : null,
+    creada_por: sesion.user?.id,
+  });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Encuesta publicada. Ya pueden votar." };
+}
+
+export async function votarEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const opciones = datos
+    .getAll("opcion")
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n >= 1 && n <= 8);
+  if (!opciones.length) return { error: "Elige una opción." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("votar_encuesta", { p_encuesta: encuestaId, p_opciones: opciones });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "¡Voto guardado!" };
+}
+
+export async function cerrarEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("encuestas").update({ cierra_en: new Date().toISOString() }).eq("id", encuestaId).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "Solo la cierra quien la creó o la junta." };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Encuesta cerrada." };
+}
+
+export async function borrarEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("encuestas").delete().eq("id", encuestaId).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "Solo la borra quien la creó o la junta." };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Encuesta borrada." };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cuotas (el cuaderno del tesorero)
+// ---------------------------------------------------------------------------------------------
+
+export async function crearCuota(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const nombre = texto(datos, "nombre").slice(0, 80);
+  const importe = Number(texto(datos, "importe").replace(",", "."));
+  const vence = texto(datos, "vence");
+  if (!nombre) return { error: "Ponle nombre a la cuota, por ejemplo «Cuota 2027»." };
+  if (!Number.isFinite(importe) || importe < 0 || importe > 99999) return { error: "El importe no parece correcto." };
+  if (vence && !/^\d{4}-\d{2}-\d{2}$/.test(vence)) return { error: "La fecha no parece correcta." };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club." };
+  const { error } = await supabase.from("cuotas").insert({ club_id: clubId, nombre, importe, vence: vence || null });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}/cuotas`);
+  return { ok: "Cuota creada. Ahora marca quién va pagando." };
+}
+
+/** Marca o desmarca que un socio ha pagado una cuota. */
+export async function marcarPago(slug: string, cuotaId: string, usuarioId: string, pagada: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(cuotaId) || !ES_UUID.test(usuarioId)) return { error: "No se encuentra." };
+  const supabase = await crearCliente();
+  const { error } = pagada
+    ? await supabase.from("cuota_pagos").insert({ cuota_id: cuotaId, usuario_id: usuarioId })
+    : await supabase.from("cuota_pagos").delete().eq("cuota_id", cuotaId).eq("usuario_id", usuarioId);
+  if (error && error.code !== "23505") return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}/cuotas`);
+  return {};
+}
+
+export async function borrarCuota(slug: string, cuotaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("cuotas").delete().eq("id", cuotaId).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "Solo la junta borra cuotas." };
+  revalidatePath(`/c/${slug}/cuotas`);
+  return { ok: "Cuota borrada." };
+}
+
+/** «Crea tu club o grupo»: cualquiera, sin cuenta, pide el suyo. Lo atiende la administración de Jauría. */
+export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const nombreClub = texto(datos, "nombre_club").slice(0, 80);
+  const contactoNombre = texto(datos, "contacto_nombre").slice(0, 80);
+  const email = texto(datos, "contacto_email").slice(0, 160);
+  const telefono = texto(datos, "contacto_telefono").slice(0, 30);
+  if (!nombreClub) return { error: "Dinos cómo se llama vuestro club o grupo." };
+  if (!contactoNombre) return { error: "Dinos tu nombre." };
+  if (!email && !telefono) return { error: "Déjanos un email o un teléfono para contestarte." };
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Ese email no parece bien escrito." };
+  // Campo trampa: las personas no lo ven; los programas que rellenan todo, sí.
+  if (texto(datos, "web")) return { ok: "¡Recibido!" };
+  const supabase = await crearCliente();
+  const { error } = await supabase.from("peticiones_alta").insert({
+    tipo: datos.get("tipo") === "grupo" ? "grupo" : "club",
+    nombre_club: nombreClub,
+    localidad: textoONada(datos, "localidad")?.slice(0, 80) ?? null,
+    provincia: textoONada(datos, "provincia")?.slice(0, 80) ?? null,
+    miembros: textoONada(datos, "miembros")?.slice(0, 40) ?? null,
+    contacto_nombre: contactoNombre,
+    contacto_email: email || null,
+    contacto_telefono: telefono || null,
+    mensaje: textoONada(datos, "mensaje")?.slice(0, 1000) ?? null,
+  });
+  if (error) return { error: mensajeDeError(error) };
+  return { ok: "¡Recibido! Te escribimos en un día como mucho para dejaros la app lista." };
+}
+
+/** Qué avisos quiere cada uno: se guardan para todos sus clubes. */
+export async function guardarAvisos(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "Tienes que entrar otra vez." };
+  const si = (campo: string) => datos.get(campo) === "on";
+  const { error } = await supabase.from("preferencias_avisos").upsert({
+    usuario_id: sesion.user.id,
+    chat_general: si("chat_general"),
+    chat_junta: si("chat_junta"),
+    chat_salidas: si("chat_salidas"),
+    noticias: si("noticias"),
+    comentarios: si("comentarios"),
+    en_el_icono: si("en_el_icono"),
+    en_pantalla: si("en_pantalla"),
+    actualizado_en: new Date().toISOString(),
+  });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Guardado. Así te avisaremos a partir de ahora." };
+}
+
+/** Da por visto todo lo que hay pendiente en el club. */
+export async function marcarTodoVisto(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club." };
+  const { data } = await supabase.rpc("mis_avisos", { p_club: clubId });
+  const avisos = (data ?? []) as Aviso[];
+  await Promise.all(avisos.map((a) => supabase.rpc("marcar_visto", { p_canal: canalDeAviso(a), p_ref: a.ref })));
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Todo al día." };
 }
 
 /** Borra un mensaje: el propio, o cualquiera si se modera el chat. */
@@ -633,6 +825,17 @@ export async function votarMotoDelDia(slug: string, salidaId: string, elegidoId:
   if (error) avisoEnLaSalida(slug, salidaId, mensajeDeError(error));
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
 }
+/** Pasar lista: quien organiza marca quién de los apuntados fue. Los no marcados quedan como que no fueron. */
+export async function pasarLista(slug: string, salidaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const fueron = datos.getAll("fue").map(String).filter((id) => ES_UUID.test(id));
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("pasar_lista", { p_salida: salidaId, p_fueron: fueron });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  const n = Number(data ?? 0);
+  return { ok: n === 1 ? "Lista guardada: fue 1 persona." : `Lista guardada: fueron ${n}.` };
+}
+
 /** Deja (o renueva) mi posición en una salida. La llama la pantalla cada minuto mientras se comparte. */
 export async function compartirUbicacion(salidaId: string, lat: number, lon: number): Promise<EstadoAccion> {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { error: "No se ha podido saber dónde estás." };
@@ -672,6 +875,40 @@ export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData):
   if (error) return { error: "No se ha podido cambiar la contraseña. Prueba con otra más larga o distinta." };
   await supabase.auth.signOut({ scope: "others" });
   return { ok: "Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos." };
+}
+
+/**
+ * «He olvidado mi contraseña»: manda el correo con el enlace para poner una nueva. Contesta siempre lo mismo, exista
+ * o no la cuenta, para no revelar qué emails están dados de alta.
+ */
+export async function pedirRecuperacion(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const email = texto(datos, "email").toLowerCase().slice(0, 160);
+  if (!ES_EMAIL.test(email)) return { error: "Escribe el email con el que entras." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await direccionDelSitio()}/auth/confirmar` });
+  // Demasiadas peticiones seguidas: se dice, porque no revela nada de la cuenta.
+  if (error?.status === 429) return { error: "Ya te hemos mandado un correo hace un momento. Espera un minuto antes de pedir otro." };
+  return { ok: "Si ese email está dado de alta, te acabamos de mandar un correo con un enlace. Mira también en «Correo no deseado»." };
+}
+
+/** Pone la contraseña nueva después de abrir el enlace del correo (la sesión la abrió /auth/confirmar). */
+export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const nueva = String(datos.get("nueva") ?? "");
+  const repetida = String(datos.get("repetida") ?? "");
+  if (nueva.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
+  if (nueva !== repetida) return { error: "Las dos veces que la has escrito no coinciden." };
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "El enlace ha caducado. Pide otro correo desde «He olvidado mi contraseña»." };
+  const { error } = await supabase.auth.updateUser({ password: nueva });
+  if (error) {
+    return {
+      error: error.code === "same_password" ? "Esa es la contraseña que ya tenías. Pon otra." : "No se ha podido cambiar. Prueba con otra más larga o distinta.",
+    };
+  }
+  // Fuera de los demás dispositivos: si alguien más la sabía, deja de entrar.
+  await supabase.auth.signOut({ scope: "others" });
+  redirect("/");
 }
 
 /** Avisar de un problema o pedir ayuda a quien lleva Jauría. */

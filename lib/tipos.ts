@@ -38,7 +38,9 @@ export type Permiso =
   | "noticias.publicar"
   | "salidas.organizar"
   | "privado.ver"
-  | "salidas.apuntarse";
+  | "salidas.apuntarse"
+  /** En los grupos: proponer salidas y llevar las propias (sin los datos reservados que abre `salidas.organizar`). */
+  | "salidas.proponer";
 
 export type Club = {
   id: string;
@@ -57,11 +59,37 @@ export type Club = {
   enlace_web: string | null;
   email_contacto: string | null;
   telefono_contacto: string | null;
+  /** `club`: motoclub con junta y cargos. `grupo`: gente que queda para rodar, sin junta. */
+  tipo: TipoClub;
 };
+
+export type TipoClub = "club" | "grupo";
 
 /** Columnas de un club que hacen falta para pintar su web y sus pantallas. */
 export const COLUMNAS_CLUB =
-  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto";
+  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto, tipo";
+
+/** En un grupo los roles se llaman de forma más sencilla: no hay junta ni presidente, hay quien lo lleva. */
+export const NOMBRE_ROL_GRUPO: Record<Rol, string> = {
+  presidente: "Lo lleva",
+  junta: "Organiza",
+  jefe_ruta: "Guía de ruta",
+  socio: "Miembro",
+  aspirante: "Recién llegado",
+  simpatizante: "Amigo",
+};
+
+/** Los nombres de los roles según sea un club o un grupo. */
+export function nombresDeRol(tipo: TipoClub | null | undefined): Record<Rol, string> {
+  return tipo === "grupo" ? NOMBRE_ROL_GRUPO : NOMBRE_ROL;
+}
+
+/** Cómo se llama a la gente: socios en un club, miembros en un grupo. */
+export function palabras(tipo: TipoClub | null | undefined) {
+  return tipo === "grupo"
+    ? { socios: "miembros", Socios: "Miembros", socio: "miembro", club: "grupo", Club: "Grupo", junta: "quien lo lleva", Junta: "Organizar" }
+    : { socios: "socios", Socios: "Socios", socio: "socio", club: "club", Club: "Club", junta: "la junta", Junta: "Junta" };
+}
 
 /** Fila de la función `mis_clubes()`: un club del usuario, con su rol y lo que puede hacer en él. */
 export type MiClub = {

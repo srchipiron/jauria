@@ -119,7 +119,7 @@ export default async function Ranking({
         <Vacio>{desdeSiempre ? "Todavía no se ha celebrado ninguna salida con gente apuntada." : "Este año todavía no se ha celebrado ninguna salida con gente apuntada."}</Vacio>
       )}
 
-      <p className="text-sm text-muted-foreground">Cuentan las salidas ya celebradas a las que estabas apuntado. Las canceladas no suman.</p>
+      <p className="text-sm text-muted-foreground">Cuentan las salidas ya celebradas a las que fuiste: si quien organiza pasó lista, la lista; si no, estar apuntado. Las canceladas no suman.</p>
     </>
   );
 }

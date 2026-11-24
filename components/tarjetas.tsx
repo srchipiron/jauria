@@ -131,13 +131,13 @@ export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer }: { noticia:
 }
 
 export function Vacio({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">{children}</p>;
+  return <p className="asfalto rounded-2xl border border-dashed border-white/15 p-6 text-center text-muted-foreground">{children}</p>;
 }
 
 export function TituloSeccion({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
-    <h2 id={id} className="mb-3 flex scroll-mt-24 items-center gap-2 text-sm font-extrabold tracking-widest text-foreground/85 uppercase">
-      <span aria-hidden="true" className="h-4 w-1.5 -skew-x-12 rounded-sm bg-primary" />
+    <h2 id={id} className="titular mb-3 flex scroll-mt-24 items-center gap-2.5 text-2xl not-italic tracking-wide text-foreground">
+      <span aria-hidden="true" className="h-6 w-2 -skew-x-12 rounded-sm bg-primary" />
       {children}
     </h2>
   );

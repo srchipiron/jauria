@@ -595,10 +595,10 @@ test("la administración crea un club, le saca la invitación de presidente y lo
   await expect(page.getByRole("heading", { level: 1, name: "Administración de Jauría" })).toBeVisible();
 
   await page.getByRole("link", { name: "Nuevo club" }).click();
-  await page.getByLabel("Nombre del club").fill("Club de Recorrido");
+  await page.getByLabel("Nombre", { exact: true }).fill("Club de Recorrido");
   await page.getByLabel("Dirección").fill(direccion);
-  await page.getByLabel("Nombre de quien lo preside").fill("Presi de Recorrido");
-  await page.getByRole("button", { name: "Crear el club y su invitación" }).click();
+  await page.getByLabel("Nombre de quien lo lleva").fill("Presi de Recorrido");
+  await page.getByRole("button", { name: "Crear y sacar su invitación" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Club de Recorrido" })).toBeVisible();
   await expect(page.getByTestId("enlace-invitacion")).toContainText(`/c/${direccion}/unirse/`);
 
@@ -632,6 +632,44 @@ test("la salida dice quién la organiza y tiene su chat de dudas", async ({ page
   await expect(page.getByText(`${TITULO_DE_PRUEBA} duda`)).toHaveCount(0);
 });
 
+test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nueva", async ({ page }) => {
+  const EMAIL = "socio2@demo.test";
+  const BUZON = "http://127.0.0.1:56324/api/v1"; // buzón de pruebas del Supabase local
+  const antes = Date.now();
+
+  await page.goto("/entrar");
+  await page.getByRole("link", { name: "¿Se te ha olvidado la contraseña?" }).click();
+  await page.getByLabel("Tu email").fill(EMAIL);
+  await page.getByRole("button", { name: "Mandarme el enlace" }).click();
+  await expect(page.getByText(/te acabamos de mandar un correo/)).toBeVisible();
+
+  // El correo llega al buzón de pruebas: se saca de él el enlace.
+  let enlace = "";
+  await expect(async () => {
+    const lista = (await (await fetch(`${BUZON}/search?query=${encodeURIComponent(`to:${EMAIL}`)}`)).json()) as { messages: { ID: string; Created: string }[] };
+    const nuevo = lista.messages.find((m) => Date.parse(m.Created) >= antes - 5_000);
+    expect(nuevo).toBeTruthy();
+    const correo = (await (await fetch(`${BUZON}/message/${nuevo!.ID}`)).json()) as { HTML: string; Subject: string };
+    expect(correo.Subject).toBe("Pon una contraseña nueva en Jauría");
+    enlace = correo.HTML.match(/href="([^"]*\/auth\/confirmar[^"]*)"/)![1]!.replaceAll("&amp;", "&");
+  }).toPass({ timeout: 20_000 });
+
+  await page.goto(enlace);
+  await expect(page.getByRole("heading", { level: 1, name: "Pon tu contraseña nueva" })).toBeVisible();
+  await page.getByLabel("Contraseña nueva").fill("Recuperada-2026");
+  await page.getByLabel("Repítela").fill("Recuperada-2026");
+  await page.getByRole("button", { name: "Guardar y entrar" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+
+  // Se deja como estaba, para poder repetir la prueba.
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data } = await servicio.auth.admin.listUsers({ perPage: 200 });
+  const usuario = data.users.find((u) => u.email === EMAIL)!;
+  await servicio.auth.admin.updateUserById(usuario.id, { password: CONTRASENA });
+});
+
 test("la administración entra en un club que no es el suyo y puede editar sus salidas", async ({ page }) => {
   await entrarComoAdmin(page);
   await page.getByRole("link", { name: /Moto Club Cabo Mayor/ }).click();
@@ -640,7 +678,37 @@ test("la administración entra en un club que no es el suyo y puede editar sus s
   await expect(page.getByText("Administración de Jauría").first()).toBeVisible();
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await expect(page).toHaveURL(/\/c\/ejemplo-norte\/salidas$/);
-  await page.locator("main a[href*='/salidas/']").first().click();
+  // La primera salida de la lista (no el botón «Proponer una salida»).
+  await page.locator("main a[href*='/salidas/']:not([href$='/nueva'])").first().click();
   await expect(page.getByRole("link", { name: "Editar o cancelar la salida" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
+});
+
+// La última: mientras dura, el resto de la app está cerrada.
+test("la administración pone la app en boxes, un socio lo ve y luego se vuelve a abrir", async ({ page, browser, baseURL }) => {
+  // El servidor tarda hasta 15 s en enterarse al encender y otros tantos al apagar.
+  test.setTimeout(120_000);
+  await entrarComoAdmin(page);
+  await page.getByLabel("Mensaje (opcional)").fill("Prueba de recorrido: volvemos enseguida.");
+  await page.getByRole("button", { name: "Encender el modo actualización" }).click();
+  await expect(page.getByText(/Modo actualización encendido/)).toBeVisible();
+
+  const otro = await browser.newContext({ baseURL });
+  const socio = await otro.newPage();
+  try {
+    // El servidor lo mira cada 15 segundos como mucho.
+    await expect(async () => {
+      await socio.goto("/c/demo");
+      await expect(socio.getByRole("heading", { level: 1, name: /Estamos\s*en boxes/i })).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await expect(socio.getByText("Prueba de recorrido: volvemos enseguida.")).toBeVisible();
+  } finally {
+    await page.getByRole("button", { name: "Apagar: abrir la app a todos" }).click();
+    await expect(page.getByText(/Modo actualización apagado/)).toBeVisible();
+  }
+  await expect(async () => {
+    await socio.goto("/c/demo");
+    await expect(socio.getByRole("heading", { level: 1, name: /Estamos\s*en boxes/i })).toHaveCount(0, { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await otro.close();
 });

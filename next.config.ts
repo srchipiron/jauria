@@ -1,5 +1,23 @@
 import type { NextConfig } from "next";
 
+// De dónde puede cargar cosas la app (CSP). Lo propio, la base de datos (fotos y el segundo paso de la
+// administración) y las teselas del mapa. Si alguien colara código en una página, no podría mandar nada fuera.
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const enDesarrollo = process.env.NODE_ENV !== "production";
+const CSP = [
+  "default-src 'self'",
+  // Next mete scripts en línea al montar la página; en desarrollo, además, evalúa código.
+  `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabase} https://tile.openstreetmap.org`,
+  "font-src 'self' data:",
+  `connect-src 'self' ${supabase}${enDesarrollo ? " ws:" : ""}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
 const config: NextConfig = {
   reactStrictMode: true,
   // Sin el distintivo de desarrollo de Next: tapa el menú de abajo cuando se enseña la app en local.
@@ -19,6 +37,11 @@ const config: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Content-Security-Policy", value: CSP },
+          // Solo por https, también en las visitas siguientes (dos años).
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          // La ubicación solo para la propia app (salidas en directo); ni cámara ni micrófono.
+          { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=(), payment=()" },
         ],
       },
       { source: "/c/:club/unirse/:token", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },

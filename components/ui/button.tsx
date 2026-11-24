@@ -16,7 +16,8 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-12 px-5 text-base",
-        sm: "h-9 px-3 text-sm",
+        // Ni el pequeño baja de 44 px: se pulsa con el dedo gordo y a veces con guantes.
+        sm: "h-11 px-4 text-base",
         lg: "h-14 px-6 text-lg",
       },
     },
