@@ -13,6 +13,8 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""} https://tile.openstreetmap.org`,
   "font-src 'self' data:",
+  // Los mensajes de voz de la radio de la ruta, del mismo almacén que las fotos (y el sonido vacío que la enciende).
+  `media-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}`,
   `connect-src 'self' ${supabase}${enDesarrollo ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -42,8 +44,8 @@ const config: NextConfig = {
           { key: "Content-Security-Policy", value: CSP },
           // Solo por https, también en las visitas siguientes (dos años).
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-          // La ubicación solo para la propia app (salidas en directo); ni cámara ni micrófono.
-          { key: "Permissions-Policy", value: "geolocation=(self), camera=(), microphone=(), payment=()" },
+          // La ubicación (salidas en directo) y el micrófono (radio de la ruta) solo para la propia app; nada de cámara.
+          { key: "Permissions-Policy", value: "geolocation=(self), microphone=(self), camera=(), payment=()" },
         ],
       },
       { source: "/c/:club/unirse/:token", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },

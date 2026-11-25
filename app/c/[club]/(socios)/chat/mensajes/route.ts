@@ -19,7 +19,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   const supabase = await crearCliente();
   let consulta = supabase
     .from("chat_mensajes")
-    .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta), clubes!inner(slug)")
+    .select("id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles(nombre, mote, foto_ruta), clubes!inner(slug)")
     .eq("clubes.slug", slug)
     .eq("canal", canal)
     .order("creado_en", { ascending: false })
@@ -49,7 +49,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     }
   }
 
-  const mensajes = (data ?? []).reverse().map(({ id, texto, creado_en, autor_id, perfiles }) => ({ id, texto, creado_en, autor_id, perfiles }));
+  const mensajes = (data ?? []).reverse().map(({ id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles }) => ({ id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles }));
   const cabeceras = { headers: { "Cache-Control": "private, no-store" } };
   // Sin `vivos=1`, o si no se ha podido mirar qué sigue, `vivos` va vacío de verdad (null) y la pantalla no quita nada.
   return Response.json(

@@ -8,6 +8,7 @@ import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
 import { EstoyAqui } from "@/components/estoy-aqui";
 import { ProblemaEnRuta } from "@/components/problema-en-ruta";
+import { RadioDeRuta } from "@/components/radio-de-ruta";
 import { BloqueInscripcion } from "@/components/inscripcion";
 import { COLUMNAS_INSCRIPCION, type ConfigInscripcion, type EstadoInscripcion, type Inscripcion } from "@/lib/inscripciones";
 import { Denunciar, DenunciarRapido } from "@/components/denunciar";
@@ -64,7 +65,7 @@ export default async function DetalleDeSalida({
     supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
     supabase.from("asistencias").select("usuario_id, fue, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
     conChat
-      ? supabase.from("chat_mensajes").select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)").eq("salida_id", id).order("creado_en", { ascending: false }).limit(60)
+      ? supabase.from("chat_mensajes").select("id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles(nombre, mote, foto_ruta)").eq("salida_id", id).order("creado_en", { ascending: false }).limit(60)
       : Promise.resolve({ data: null }),
     // Abrir la salida da sus dudas por vistas (dejan de avisar).
     conChat ? supabase.rpc("marcar_visto", { p_canal: "salida", p_ref: id }) : Promise.resolve(null),
@@ -307,6 +308,14 @@ export default async function DetalleDeSalida({
       {conProblema ? (
         <section aria-label="Problema en ruta">
           <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} />
+        </section>
+      ) : null}
+
+      {/* La radio de la ruta: mensajes de voz que suenan solos (fase 1 de hablar en grupo). Para quien va. */}
+      {conProblema ? (
+        <section>
+          <TituloSeccion>Radio de la ruta</TituloSeccion>
+          <RadioDeRuta slug={slug} salidaId={salida.id} yo={usuario.id} ocultos={ocultos} />
         </section>
       ) : null}
 

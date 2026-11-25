@@ -14,6 +14,9 @@ export type Mensaje = {
   creado_en: string;
   autor_id: string;
   perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null;
+  /** Mensaje de voz de la ruta (solo en el chat de una salida). */
+  audio_ruta?: string | null;
+  audio_ms?: number | null;
 };
 
 type Props = {
@@ -182,7 +185,12 @@ export function Chat({
                         {nombreVisible(m.perfiles)}
                       </Link>
                     )}
-                    <p className="leading-snug break-words whitespace-pre-line">{m.texto}</p>
+                    {m.audio_ruta ? (
+                      // Mensaje de voz de la ruta: se escucha aquí (la radio de la salida los pone solos al llegar).
+                      <audio controls preload="none" src={urlDeFoto(m.audio_ruta) ?? undefined} aria-label={`Mensaje de voz de ${Math.round((m.audio_ms ?? 0) / 1000)} segundos`} className="my-1 h-10 w-56 max-w-full" />
+                    ) : (
+                      <p className="leading-snug break-words whitespace-pre-line">{m.texto}</p>
+                    )}
                     <p className={cn("mt-0.5 flex items-center justify-end gap-2 text-[0.7rem]", mio ? "text-primary-foreground/70" : "text-muted-foreground")}>
                       {hora.format(new Date(m.creado_en))}
                       {mio ? null : (

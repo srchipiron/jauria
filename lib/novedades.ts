@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.35.0",
+    fecha: "2026-11-25",
+    titulo: "Radio de la ruta: habla con el grupo",
+    cambios: [
+      "Durante la salida, mantén pulsado el botón grande, habla y suéltalo: a los que van y tienen la radio encendida les suena al momento, por el casco si el móvil está conectado al intercomunicador.",
+      "Con guantes: tócalo una vez para empezar y otra para mandar. Los mensajes quedan también en las dudas de la salida.",
+      "Funciona con la pantalla de la salida abierta en el soporte del manillar (mientras la radio está encendida, la pantalla no se apaga).",
+    ],
+  },
+  {
     version: "0.34.1",
     fecha: "2026-11-25",
     titulo: "Un enlace para que entren todos",
@@ -32,19 +42,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "El icono de la app, la web y los correos llevan ahora la cabeza de lobo de Jauría. Si la tienes instalada, el icono del móvil cambia solo en unos días.",
       "Síguenos en Instagram: @jauriamoto.",
-    ],
-  },
-  {
-    version: "0.33.0",
-    fecha: "2026-11-25",
-    titulo: "Inscripciones, comercios amigos y documentos",
-    cambios: [
-      "Concentraciones y eventos con inscripción: precio, plazas, talla de camiseta y comida. Se inscriben los socios y, si es abierta, cualquiera desde la web del club. La organización marca quién ha pagado y saca la lista a Excel.",
-      "Comercios amigos: talleres, tiendas y bares con descuento para socios, enseñando el carné. Los que el club quiera salen también en su web.",
-      "Documentos del club (estatutos, actas, seguro), que solo se abren desde la app.",
-      "Socios y cuotas a Excel, y recordar la cuota por WhatsApp con un toque.",
-      "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
-      "Resumen del año para la asamblea, listo para imprimir o guardar en PDF.",
     ],
   },
 ];
@@ -68,6 +65,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
       "Ubicación en directo durante la salida, para quien quiera compartirla.",
       "Calendario del club, añadir a tu calendario y avisar por WhatsApp.",
+      "Inscripciones a concentraciones y eventos (precio, plazas, camiseta y comida), también para gente de fuera, con los pagos a la vista.",
+      "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
       "Rutas libres propuestas por los socios y rutas abiertas de todos los clubes en un mapa.",
     ],
   },
@@ -79,6 +78,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Chat del club, chat de la junta y dudas de cada salida.",
       "Encuestas de hasta 12 opciones (se pueden añadir más mientras siga abierta), cuotas (el cuaderno del tesorero) y carné digital con QR.",
       "Denunciar, bloquear y retirar lo que no debe estar.",
+      "Para clubes: comercios amigos con descuento enseñando el carné, documentos (estatutos, actas, seguro), socios y cuotas a Excel, y el resumen del año para la asamblea.",
     ],
   },
   {

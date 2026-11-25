@@ -17,6 +17,8 @@ export default defineConfig({
     locale: "es-ES",
     timezoneId: "Europe/Madrid",
     trace: "retain-on-failure",
+    // Un micrófono de mentira (pita) para la prueba de la radio de la ruta. No da permiso: cada prueba lo pide.
+    launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
   },
   // Pensada primero para móvil: la prueba se hace con tamaño de teléfono.
   projects: [{ name: "movil", use: { ...devices["Pixel 7"] } }],

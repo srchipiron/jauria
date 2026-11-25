@@ -949,6 +949,42 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await expect(page.getByText("Este enlace ya no sirve")).toBeVisible();
 });
 
+test.describe("radio de la ruta", () => {
+  // Permiso de micrófono dado (el micrófono de mentira, que pita, está en playwright.config.ts): se graba sin nadie delante.
+  test.use({ permissions: ["microphone"] });
+
+  test("durante la salida, quien va mantiene pulsado para hablar y su mensaje de voz sale en la radio", async ({ page }) => {
+    const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    // Una salida que empieza en media hora (ya se puede hablar: desde 2 h antes) con Elena apuntada.
+    const { data: salida } = await servicio
+      .from("salidas")
+      .insert({ club_id: "c0000000-0000-4000-8000-000000000001", titulo: `${TITULO_DE_PRUEBA} radio`, fecha: new Date(Date.now() + 30 * 60_000).toISOString(), punto_encuentro: "Gasolinera" })
+      .select("id")
+      .single();
+    expect(salida).toBeTruthy();
+    await servicio.from("asistencias").insert({ club_id: "c0000000-0000-4000-8000-000000000001", salida_id: salida!.id, usuario_id: "10000000-0000-4000-8000-000000000006" });
+    try {
+      await entrar(page, "socio@demo.test");
+      await page.goto(`/c/demo/salidas/${salida!.id}`);
+      await expect(page.getByRole("heading", { name: "Radio de la ruta" })).toBeVisible();
+      await page.getByRole("button", { name: /Encender la radio/ }).click();
+      await expect(page.getByRole("button", { name: /Radio encendida/ })).toBeVisible();
+
+      const hablar = page.getByRole("button", { name: "Mantén pulsado para hablar" });
+      await hablar.hover();
+      await page.mouse.down();
+      await expect(page.getByRole("button", { name: /Grabando/ })).toBeVisible();
+      await page.waitForTimeout(1500);
+      await page.mouse.up();
+      await expect(page.getByRole("list", { name: "Últimos mensajes de voz" }).getByText("Tú")).toBeVisible();
+    } finally {
+      await servicio.from("salidas").delete().eq("id", salida!.id);
+    }
+  });
+});
+
 test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla de miembros", async ({ page }) => {
   // El segundo club de ejemplo pasa a ser un grupo mientras dura la prueba (con la clave de servicio local).
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
