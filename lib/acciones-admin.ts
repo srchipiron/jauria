@@ -165,7 +165,7 @@ export async function copiarFotosAdmin(_previo: EstadoAccion, _datos: FormData):
   const faltan = r.total - r.yaEstaban - r.copiadas;
   if (r.fallos.length) console.error("copiarFotosAdmin", r.fallos.slice(0, 10));
   const texto = `${r.yaEstaban + r.copiadas} de ${r.total} fotos ya están en el almacén nuevo (${r.copiadas} en esta tanda).`;
-  if (faltan > 0) return { ok: `${texto} Faltan ${faltan}: vuelve a pulsar.${r.fallos.length ? ` ${r.fallos.length} no se han podido copiar.` : ""}` };
+  if (faltan > 0) return { ok: `${texto} Faltan ${faltan}: vuelve a pulsar.${r.fallos.length ? ` ${r.fallos.length} no se han podido copiar. Motivo de la primera: ${r.fallos[0]!.split(": ").slice(1).join(": ")}` : ""}` };
   return { ok: `${texto} ¡Todas!` };
 }
 

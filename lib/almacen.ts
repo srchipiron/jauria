@@ -44,7 +44,12 @@ export async function guardar(clave: string, datos: Uint8Array, tipo = "image/we
     body: new Blob([new Uint8Array(datos)], { type: tipo }),
     headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=31536000, immutable" },
   });
-  if (!respuesta.ok) throw new Error(`No se ha podido guardar la foto (${respuesta.status}).`);
+  if (!respuesta.ok) {
+    // El almacén explica el motivo en su respuesta (código y mensaje; nunca lleva la clave).
+    const cuerpo = await respuesta.text().catch(() => "");
+    const motivo = [/<Code>([^<]*)<\/Code>/.exec(cuerpo)?.[1], /<Message>([^<]*)<\/Message>/.exec(cuerpo)?.[1]].filter(Boolean).join(": ");
+    throw new Error(`No se ha podido guardar la foto (${respuesta.status}${motivo ? ` · ${motivo.slice(0, 200)}` : ""}).`);
+  }
 }
 
 /** ¿Está ya guardado ese fichero? */
