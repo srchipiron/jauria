@@ -611,6 +611,31 @@ test("la administración cambia su contraseña y no pierde el segundo paso", asy
   await expect(page.getByLabel("Código de 6 cifras")).toHaveCount(0);
 });
 
+test("la junta crea una encuesta con más opciones, le añade otra después y la borra", async ({ page }) => {
+  const pregunta = `¿Dónde paramos a comer? ${Date.now()}`;
+  await entrar(page, "junta@demo.test");
+  await page.goto("/c/demo/encuestas");
+  await page.getByLabel("Pregunta").fill(pregunta);
+  await page.getByLabel("Opción 1", { exact: true }).fill("Venta El Pilar");
+  await page.getByLabel("Opción 2", { exact: true }).fill("Asador");
+  await page.getByRole("button", { name: "Añadir otra opción" }).click();
+  await page.getByLabel("Opción 3", { exact: true }).fill("Bocadillo");
+  await page.getByRole("button", { name: "Publicar la encuesta" }).click();
+  await expect(page.getByText("Encuesta publicada.")).toBeVisible();
+
+  const tarjeta = page.getByRole("article").filter({ hasText: pregunta });
+  await expect(tarjeta.getByText("Bocadillo")).toBeVisible();
+  await tarjeta.getByText("Añadir una opción").click();
+  await tarjeta.getByLabel("Opción nueva").fill("Gasolinera");
+  await tarjeta.getByRole("button", { name: "Añadir la opción" }).click();
+  await expect(tarjeta.getByText("Gasolinera")).toBeVisible();
+
+  // Se deja como estaba.
+  page.once("dialog", (d) => d.accept());
+  await tarjeta.getByRole("button", { name: "Borrarla" }).click();
+  await expect(page.getByText(pregunta)).toHaveCount(0);
+});
+
 test("la administración crea un club, le saca la invitación de presidente y lo borra", async ({ page }) => {
   const direccion = "club-recorrido";
   await entrarComoAdmin(page);

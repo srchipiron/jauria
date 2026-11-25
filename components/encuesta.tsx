@@ -1,7 +1,9 @@
-import { CircleCheck, Lock, Vote } from "lucide-react";
+import { CircleCheck, Lock, Plus, Vote } from "lucide-react";
 import { Formulario } from "@/components/formulario";
-import { borrarEncuesta, cerrarEncuesta, votarEncuesta } from "@/lib/acciones";
+import { Input } from "@/components/ui/input";
+import { anadirOpcionEncuesta, borrarEncuesta, cerrarEncuesta, votarEncuesta } from "@/lib/acciones";
 import { fechaCorta, hora } from "@/lib/formato";
+import { MAXIMO_DE_OPCIONES } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 export type Encuesta = {
@@ -30,7 +32,7 @@ export function TarjetaEncuesta({
   slug: string;
   encuesta: Encuesta;
   resultados: Resultado[];
-  /** Quien la creó o la junta: la cierra o la borra. */
+  /** Quien la creó o la junta: la cierra, la borra o le añade opciones. */
   puedeLlevarla: boolean;
 }) {
   const cerrada = encuesta.cierra_en !== null && new Date(encuesta.cierra_en).getTime() <= Date.now();
@@ -111,6 +113,19 @@ export function TarjetaEncuesta({
           <details className="mt-3">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-primary">Cambiar mi voto</summary>
             {votar}
+          </details>
+        ) : null}
+
+        {puedeLlevarla && !cerrada && encuesta.opciones.length < MAXIMO_DE_OPCIONES ? (
+          <details className="mt-3">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 font-semibold text-primary">
+              <Plus className="size-5" />
+              Añadir una opción
+            </summary>
+            <Formulario accion={anadirOpcionEncuesta.bind(null, slug, encuesta.id)} boton="Añadir la opción">
+              <Input name="opcion" required maxLength={80} aria-label="Opción nueva" placeholder="Otra opción" />
+              <p className="text-sm text-muted-foreground">Va al final. Los votos que ya hay no cambian.</p>
+            </Formulario>
           </details>
         ) : null}
 

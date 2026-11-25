@@ -10,7 +10,7 @@ import { fechaLocalAIso } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, rutasDe, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
-import { DIFICULTADES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
+import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
 import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
@@ -639,7 +639,7 @@ export async function crearEncuesta(slug: string, _previo: EstadoAccion, datos: 
     .filter(Boolean);
   if (!pregunta) return { error: "Escribe la pregunta." };
   if (opciones.length < 2) return { error: "Pon al menos dos opciones." };
-  if (opciones.length > 8) return { error: "Como mucho, ocho opciones." };
+  if (opciones.length > MAXIMO_DE_OPCIONES) return { error: `Como mucho, ${MAXIMO_DE_OPCIONES} opciones.` };
   const cierra = texto(datos, "cierra");
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
@@ -661,13 +661,24 @@ export async function votarEncuesta(slug: string, encuestaId: string, _previo: E
   const opciones = datos
     .getAll("opcion")
     .map(Number)
-    .filter((n) => Number.isInteger(n) && n >= 1 && n <= 8);
+    .filter((n) => Number.isInteger(n) && n >= 1 && n <= MAXIMO_DE_OPCIONES);
   if (!opciones.length) return { error: "Elige una opción." };
   const supabase = await crearCliente();
   const { error } = await supabase.rpc("votar_encuesta", { p_encuesta: encuestaId, p_opciones: opciones });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "¡Voto guardado!" };
+}
+
+/** Añadir una opción a una encuesta abierta (al final, para que los votos que hay no se muevan). */
+export async function anadirOpcionEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const opcion = texto(datos, "opcion").slice(0, 80);
+  if (!opcion) return { error: "Escribe la opción nueva." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("anadir_opcion_encuesta", { p_encuesta: encuestaId, p_texto: opcion });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Opción añadida. Ya se puede votar." };
 }
 
 export async function cerrarEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {

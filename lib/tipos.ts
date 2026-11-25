@@ -203,3 +203,6 @@ export type FichaSocio = {
 };
 
 export const ORDEN_ROL: Rol[] = ["presidente", "junta", "jefe_ruta", "socio", "aspirante", "simpatizante"];
+
+/** Opciones de una encuesta, como mucho (lo comprueba también la base de datos). */
+export const MAXIMO_DE_OPCIONES = 12;

@@ -4,6 +4,7 @@ import { Info, MessageCircle } from "lucide-react";
 import { Denunciar } from "@/components/denunciar";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { Formulario } from "@/components/formulario";
+import { OpcionesDeEncuesta } from "@/components/opciones-de-encuesta";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
@@ -60,12 +61,7 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
               <Campo etiqueta="Pregunta" htmlFor="pregunta">
                 <Input id="pregunta" name="pregunta" required maxLength={200} placeholder="¿Dónde comemos el domingo?" />
               </Campo>
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-1.5 text-sm font-medium">Opciones (rellena las que necesites)</legend>
-                {Array.from({ length: 6 }, (_, i) => (
-                  <Input key={i} name="opcion" maxLength={80} aria-label={`Opción ${i + 1}`} placeholder={i < 2 ? `Opción ${i + 1}` : `Opción ${i + 1} (si hace falta)`} required={i < 2} />
-                ))}
-              </fieldset>
+              <OpcionesDeEncuesta />
               <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
                 <input type="checkbox" name="varias" className="mt-1 size-5 accent-(--primary)" />
                 <span>
