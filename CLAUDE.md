@@ -478,7 +478,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - Datos de prueba siempre ficticios.
 - Pensar primero en el móvil: botones grandes, letra de 16 px en los campos, menú abajo.
 - Las fechas se enseñan siempre en hora peninsular (`lib/formato.ts`).
-- Al cerrar cada tanda de cambios: nueva entrada en `lib/novedades.ts` (en lenguaje llano) y el mismo número en `version` de `package.json`.
+- Al cerrar cada tanda de cambios: nueva entrada en `lib/novedades.ts` (en lenguaje llano) y el mismo número en `version` de `package.json`. **`/novedades` es pública** (pedido por el dueño el 25/11/2026): como mucho tres entradas, contadas para quien usa la app, sin detalles de cómo está hecha por dentro, de seguridad, de la administración ni del laboratorio; lo que sale por abajo, si se nota, pasa a `RESUMEN` (por temas, sin fechas). El historial de verdad está en git y aquí.
 - Actualizar este fichero al cerrar cada fase.
 
 ## Sin comprobar todavía

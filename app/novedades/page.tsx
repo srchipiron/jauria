@@ -6,11 +6,11 @@ import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fechaLarga } from "@/lib/formato";
-import { NOVEDADES } from "@/lib/novedades";
+import { NOVEDADES, RESUMEN } from "@/lib/novedades";
 
 export const metadata: Metadata = { title: "Novedades" };
 
-// Qué ha ido cambiando en la app, versión a versión. Los textos están en lib/novedades.ts.
+// Lo último que ha cambiado en la app y un resumen de lo que ya trae. Los textos están en lib/novedades.ts.
 export default function Novedades() {
   return (
     <main className="fondo-club mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-5 py-8">
@@ -22,7 +22,7 @@ export default function Novedades() {
       <div>
         <Marca />
         <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Novedades</h1>
-        <p className="mt-2 text-muted-foreground">Lo que va cambiando en la app, de lo más nuevo a lo más antiguo.</p>
+        <p className="mt-2 text-muted-foreground">Lo último que ha cambiado en la app y todo lo que ya trae.</p>
       </div>
 
       {NOVEDADES.map((novedad, i) => (
@@ -43,6 +43,25 @@ export default function Novedades() {
           </ul>
         </Card>
       ))}
+
+      <Card>
+        <h2 className="text-xl font-bold">Lo que ya trae Jauría</h2>
+        <div className="mt-3 flex flex-col gap-5">
+          {RESUMEN.map(({ tema, cosas }) => (
+            <section key={tema}>
+              <h3 className="font-bold text-primary">{tema}</h3>
+              <ul className="mt-2 flex flex-col gap-2">
+                {cosas.map((cosa) => (
+                  <li key={cosa} className="flex items-start gap-2 text-foreground/90">
+                    <Check className="mt-1 size-4 shrink-0 text-primary" />
+                    {cosa}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </Card>
 
       <Pie className="mt-auto pt-4" />
     </main>

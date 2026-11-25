@@ -436,6 +436,7 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   await page.getByRole("link", { name: "Novedades" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Novedades" })).toBeVisible();
   await expect(page.getByText("La que estás usando")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lo que ya trae Jauría" })).toBeVisible();
 
   // Un socio ve quién publicó una noticia.
   await entrar(page, "socio@demo.test");
