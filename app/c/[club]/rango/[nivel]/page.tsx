@@ -42,7 +42,7 @@ export async function generateMetadata(p: Params): Promise<Metadata> {
  */
 export default async function RangoCompartido(p: Params) {
   const { club, rango, rangos } = await cargar(p);
-  const logo = urlDeFoto(club.logo_ruta as string | null);
+  const logo = urlDeFoto(club.logo_ruta as string | null, "pequena");
   const grupo = club.tipo === "grupo";
 
   return (

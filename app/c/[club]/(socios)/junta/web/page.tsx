@@ -32,7 +32,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
   ]);
   const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };
   const colorPropio = !COLORES.some((c) => c.valor === club.color.toLowerCase());
-  const logo = urlDeFoto(club.logo_ruta);
+  const logo = urlDeFoto(club.logo_ruta, "pequena");
   const portada = urlDeFoto(club.portada_ruta);
 
   return (

@@ -48,7 +48,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const soySocio = mios.some((c) => c.club_id === club.id);
   const lugar = [club.localidad, club.provincia].filter(Boolean).join(", ");
   const portada = urlDeFoto(club.portada_ruta);
-  const logo = urlDeFoto(club.logo_ruta);
+  const logo = urlDeFoto(club.logo_ruta, "pequena");
   const contactos = [
     club.enlace_instagram && { href: club.enlace_instagram, texto: "Instagram", Icono: Camera },
     club.enlace_facebook && { href: club.enlace_facebook, texto: "Facebook", Icono: ThumbsUp },

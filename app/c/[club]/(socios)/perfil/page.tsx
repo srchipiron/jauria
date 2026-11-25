@@ -70,7 +70,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
                 maximo={1}
                 etiqueta="Subir mi foto"
                 lado={800}
-                actuales={p?.foto_ruta ? [{ ruta: p.foto_ruta, url: urlDeFoto(p.foto_ruta)! }] : []}
+                actuales={p?.foto_ruta ? [{ ruta: p.foto_ruta, url: urlDeFoto(p.foto_ruta, "pequena")! }] : []}
               />
               <p className="mt-1.5 text-sm text-muted-foreground">Para que en el club te pongan cara. Sale en redondo junto a tu nombre.</p>
             </div>
@@ -83,7 +83,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
                 etiqueta="Subir foto de mi moto"
                 lado={1600}
                 forma="apaisada"
-                actuales={p?.moto_foto_ruta ? [{ ruta: p.moto_foto_ruta, url: urlDeFoto(p.moto_foto_ruta)! }] : []}
+                actuales={p?.moto_foto_ruta ? [{ ruta: p.moto_foto_ruta, url: urlDeFoto(p.moto_foto_ruta, "pequena")! }] : []}
               />
               <p className="mt-1.5 text-sm text-muted-foreground">Mejor de lado y apaisada. Sale en tu ficha.</p>
             </div>

@@ -73,7 +73,7 @@ export default async function SalidaAbierta({ params }: Props) {
   if ((await misClubes()).some((c) => c.club_id === club.id)) redirect(`/c/${slug}/salidas/${id}`);
 
   const cartel = urlDeFoto(salida.cartel_ruta);
-  const logo = urlDeFoto(club.logo_ruta);
+  const logo = urlDeFoto(club.logo_ruta, "pequena");
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
   const llegar = punto ? enlacesParaLlegar(punto) : null;

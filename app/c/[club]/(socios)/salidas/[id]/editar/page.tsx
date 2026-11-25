@@ -122,7 +122,7 @@ export default async function EditarSalida({
               nombre="cartel"
               maximo={1}
               etiqueta="Subir cartel"
-              actuales={salida.cartel_ruta ? [{ ruta: salida.cartel_ruta, url: urlDeFoto(salida.cartel_ruta)! }] : []}
+              actuales={salida.cartel_ruta ? [{ ruta: salida.cartel_ruta, url: urlDeFoto(salida.cartel_ruta, "pequena")! }] : []}
             />
             <p className="mt-1.5 text-sm text-muted-foreground">Sale en grande en la salida y de fondo en el inicio de los socios.</p>
           </div>

@@ -49,11 +49,11 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
     <>
       <h1 className="titular text-3xl">Mi carné</h1>
       <CarneHolografico
-        club={{ nombre: carne.club_nombre, color: carne.club_color, logo: urlDeFoto(carne.club_logo), esGrupo: club.tipo === "grupo" }}
+        club={{ nombre: carne.club_nombre, color: carne.club_color, logo: urlDeFoto(carne.club_logo, "pequena"), esGrupo: club.tipo === "grupo" }}
         persona={{
           nombre: carne.nombre,
           mote: carne.mote,
-          foto: urlDeFoto(carne.foto_ruta),
+          foto: urlDeFoto(carne.foto_ruta, "pequena"),
           fotoMoto: urlDeFoto(fotoDeMoto),
           moto: carne.moto,
           rol: carne.cargo ?? nombresDeRol(club.tipo)[carne.rol],

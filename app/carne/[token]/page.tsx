@@ -31,7 +31,7 @@ export default async function ComprobarCarne({ params }: { params: Promise<{ tok
   const supabase = await crearCliente();
   const { data } = /^[0-9a-f]{64}$/.test(token) ? await supabase.rpc("ver_carne", { p_token: token }) : { data: null };
   const carne = ((data ?? []) as Carne[])[0];
-  const foto = carne ? urlDeFoto(carne.foto_ruta) : null;
+  const foto = carne ? urlDeFoto(carne.foto_ruta, "pequena") : null;
 
   return (
     <main

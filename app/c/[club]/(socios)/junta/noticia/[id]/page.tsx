@@ -52,7 +52,7 @@ export default async function EditarNoticia({ params }: { params: Promise<{ club
               nombre="fotos"
               maximo={MAXIMO_DE_FOTOS}
               etiqueta="Añadir fotos"
-              actuales={noticia.fotos.map((ruta) => ({ ruta, url: urlDeFoto(ruta)! }))}
+              actuales={noticia.fotos.map((ruta) => ({ ruta, url: urlDeFoto(ruta, "pequena")! }))}
             />
           </div>
           <fieldset>
