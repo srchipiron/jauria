@@ -25,15 +25,16 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
   const { club: slug } = await params;
   const { club, miClub, usuario } = await exigirSocio(slug);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
-  const admin = (await estadoAdmin()) !== null;
-  // Quien está en más de un club pasa de uno a otro desde aquí.
-  const otrosClubes = (await misClubes()).filter((c) => c.club_id !== club.id);
-
   const supabase = await crearCliente();
-  const [{ data: perfil }, { data: reservado }] = await Promise.all([
+  // Todo a la vez. Quien está en más de un club pasa de uno a otro desde aquí.
+  const [estado, clubes, { data: perfil }, { data: reservado }] = await Promise.all([
+    estadoAdmin(),
+    misClubes(),
     supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, localidad, sobre_mi, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
     supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono").eq("usuario_id", usuario.id).maybeSingle(),
   ]);
+  const admin = estado !== null;
+  const otrosClubes = clubes.filter((c) => c.club_id !== club.id);
   const p = perfil as Perfil | null;
   const r = reservado as Reservado | null;
 

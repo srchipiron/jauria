@@ -36,7 +36,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: id });
+  const [{ data }, bloqueados] = await Promise.all([supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: id }), misBloqueados()]);
   const ficha = (data as FichaSocio[] | null)?.[0];
   if (!ficha) notFound();
 
@@ -45,7 +45,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const apelativo = ficha.mote ?? ficha.nombre.split(" ")[0];
   const fotoDeMoto = urlDeFoto(ficha.moto_foto_ruta);
   const gestiono = puede("socios.gestionar") && !soyYo;
-  const bloqueado = soyYo ? false : (await misBloqueados()).includes(ficha.usuario_id);
+  const bloqueado = !soyYo && bloqueados.includes(ficha.usuario_id);
   // El cargo de presidente solo lo da o lo quita quien administra el club (lo comprueba también la base de datos).
   const roles = ORDEN_ROL.filter((rol) => rol !== "presidente" || puede("club.administrar"));
   const tocaPresidente = ficha.rol === "presidente" && !puede("club.administrar");

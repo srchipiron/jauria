@@ -43,20 +43,24 @@ export default async function Panel({ params }: { params: Promise<{ club: string
 
   const supabase = await crearCliente();
   const gestionaSocios = puede("socios.gestionar");
-  const [{ data: solicitudes }, { data: miembros }, { data: pendientes }] = gestionaSocios
-    ? await Promise.all([
-        supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en").eq("club_id", club.id)
-          .eq("estado", "pendiente").order("creado_en", { ascending: false }),
-        supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, foto_ruta)").eq("club_id", club.id).eq("activo", true),
-        supabase.from("invitaciones").select("id, nombre, rol, caduca_en").eq("club_id", club.id).eq("estado", "pendiente")
-          .gt("caduca_en", new Date().toISOString()).order("creada_en", { ascending: false }),
-      ])
-    : [{ data: null }, { data: null }, { data: null }];
+  const nada = Promise.resolve({ data: null });
+  // Todo a la vez: cada consulta es un viaje a la base de datos.
+  const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }] = await Promise.all([
+    gestionaSocios
+      ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en").eq("club_id", club.id)
+          .eq("estado", "pendiente").order("creado_en", { ascending: false })
+      : nada,
+    gestionaSocios ? supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, foto_ruta)").eq("club_id", club.id).eq("activo", true) : nada,
+    gestionaSocios
+      ? supabase.from("invitaciones").select("id, nombre, rol, caduca_en").eq("club_id", club.id).eq("estado", "pendiente")
+          .gt("caduca_en", new Date().toISOString()).order("creada_en", { ascending: false })
+      : nada,
+    puede("noticias.publicar")
+      ? supabase.from("noticias").select("id, titulo, visibilidad, publicada_en, fotos, fijada").eq("club_id", club.id)
+          .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(30)
+      : nada,
+  ]);
   const invitaciones = (pendientes ?? []) as Invitacion[];
-  const { data: listaDeNoticias } = puede("noticias.publicar")
-    ? await supabase.from("noticias").select("id, titulo, visibilidad, publicada_en, fotos, fijada").eq("club_id", club.id)
-        .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(30)
-    : { data: null };
   const publicadas = (listaDeNoticias ?? []) as Pick<Noticia, "id" | "titulo" | "visibilidad" | "publicada_en" | "fotos" | "fijada">[];
   const socios = ((miembros ?? []) as unknown as Miembro[]).sort(
     (a, b) => ORDEN_ROL.indexOf(a.rol) - ORDEN_ROL.indexOf(b.rol) || nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"),

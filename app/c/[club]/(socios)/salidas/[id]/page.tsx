@@ -117,29 +117,23 @@ export default async function DetalleDeSalida({
   // Fotos y moto del día: cuando la salida ya ha empezado, para los miembros del club.
   const conRecuerdos = pasada && !cancelada && puede("privado.ver");
   // Para pasar lista: el resto del club, por si vino alguien sin apuntarse.
-  const otrosDelClub =
+  // Lo que solo hace falta en ciertas salidas, todo a la vez en una segunda tanda.
+  const [delClub, fotos, votos, mio] = await Promise.all([
     pasada && !cancelada && llevoEsta
-      ? (
-          ((await supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)).data ?? []) as unknown as {
-            usuario_id: string;
-            rol: string;
-            perfiles: { nombre: string; mote: string | null } | null;
-          }[]
-        ).filter((m) => m.rol !== "simpatizante" && !asistentes.some((a) => a.usuario_id === m.usuario_id))
-      : [];
-  let galeria: { id: string; ruta: string; autor_id: string }[] = [];
-  let recuento: { usuario_id: string; votos: number }[] = [];
-  let miVoto: string | null = null;
-  if (conRecuerdos) {
-    const [fotos, votos, mio] = await Promise.all([
-      supabase.from("salida_fotos").select("id, ruta, autor_id").eq("salida_id", id).order("creada_en"),
-      supabase.rpc("moto_del_dia", { p_salida: id }),
-      supabase.from("votos_moto_del_dia").select("elegido_id").eq("salida_id", id).eq("votante_id", usuario.id).maybeSingle(),
-    ]);
-    galeria = ((fotos.data ?? []) as typeof galeria).filter((f) => !ocultos.includes(f.autor_id));
-    recuento = (votos.data ?? []) as typeof recuento;
-    miVoto = (mio.data?.elegido_id as string | undefined) ?? null;
-  }
+      ? supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)
+      : Promise.resolve({ data: null }),
+    conRecuerdos ? supabase.from("salida_fotos").select("id, ruta, autor_id").eq("salida_id", id).order("creada_en") : Promise.resolve({ data: null }),
+    conRecuerdos ? supabase.rpc("moto_del_dia", { p_salida: id }) : Promise.resolve({ data: null }),
+    conRecuerdos
+      ? supabase.from("votos_moto_del_dia").select("elegido_id").eq("salida_id", id).eq("votante_id", usuario.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const otrosDelClub = (
+    (delClub.data ?? []) as unknown as { usuario_id: string; rol: string; perfiles: { nombre: string; mote: string | null } | null }[]
+  ).filter((m) => m.rol !== "simpatizante" && !asistentes.some((a) => a.usuario_id === m.usuario_id));
+  const galeria = ((fotos.data ?? []) as { id: string; ruta: string; autor_id: string }[]).filter((f) => !ocultos.includes(f.autor_id));
+  const recuento = (votos.data ?? []) as { usuario_id: string; votos: number }[];
+  const miVoto = ((mio.data as { elegido_id?: string } | null)?.elegido_id as string | undefined) ?? null;
   const votosDe = new Map(recuento.map((r) => [r.usuario_id, r.votos]));
   // Gana con 2 votos o más y sin empate (la misma regla que da los puntos).
   const hayGanadora = (recuento[0]?.votos ?? 0) >= 2 && (recuento[0]?.votos ?? 0) > (recuento[1]?.votos ?? 0);
