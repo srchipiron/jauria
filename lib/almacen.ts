@@ -41,8 +41,9 @@ export async function guardar(clave: string, datos: Uint8Array, tipo = "image/we
   if (!a) throw new Error("El almacén de fotos no está configurado.");
   const respuesta = await a.cliente.fetch(direccion(a, clave), {
     method: "PUT",
-    body: new Blob([new Uint8Array(datos)], { type: tipo }),
-    headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=31536000, immutable" },
+    // De una pieza y diciendo cuánto pesa: R2 rechaza los envíos «a trozos» (sin Content-Length).
+    body: datos.slice().buffer as ArrayBuffer,
+    headers: { "Content-Type": tipo, "Content-Length": String(datos.byteLength), "Cache-Control": "public, max-age=31536000, immutable" },
   });
   if (!respuesta.ok) {
     // El almacén explica el motivo en su respuesta (código y mensaje; nunca lleva la clave).
