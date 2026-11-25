@@ -166,7 +166,7 @@ export async function quitarFicheros(rutas: string[]) {
 
 /**
  * Para pasar a R2 las fotos que ya había en el almacén de Supabase de un sitio: copia de cada una la grande tal cual y
- * hace la pequeña. Por tandas (las que ya tienen su pequeña en R2 se saltan), para no pasarse del tiempo del servidor.
+ * hace la pequeña. Por tandas (las que ya tienen sus dos tamaños en R2 se saltan), para no pasarse del tiempo del servidor.
  */
 export async function copiarFotosAntiguas(servicio: SupabaseClient, tanda = 40) {
   const origen = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/club`;
@@ -177,7 +177,7 @@ export async function copiarFotosAntiguas(servicio: SupabaseClient, tanda = 40) 
   const fallos: string[] = [];
   for (const ruta of rutas) {
     if (copiadas + fallos.length >= tanda) break;
-    if (await existe(clavePequena(ruta))) {
+    if ((await existe(ruta)) && (await existe(clavePequena(ruta)))) {
       yaEstaban++;
       continue;
     }
