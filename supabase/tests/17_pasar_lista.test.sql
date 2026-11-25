@@ -62,8 +62,10 @@ select is((select count(*) from public.asistencias where salida_id = '30000000-0
           4::bigint, 'los demás apuntados quedan como que no fueron');
 
 reset role;
-select is((select count(*) from public.votos_moto_del_dia where votante_id = '10000000-0000-4000-8000-000000000007'),
-          0::bigint, 'el voto de quien no fue deja de valer');
+select is((select count(*) from public.votos_moto_del_dia v
+           where v.votante_id = '10000000-0000-4000-8000-000000000007'
+             and exists (select 1 from public.asistencias a where a.salida_id = v.salida_id and a.usuario_id = v.votante_id and a.fue is not false)),
+          0::bigint, 'el voto de quien no fue deja de valer (se ignora; si se corrige la lista, vuelve)');
 
 select tests.como('10000000-0000-4000-8000-000000000007');
 select is(tests.error_de($$insert into public.votos_moto_del_dia (salida_id, votante_id, elegido_id)

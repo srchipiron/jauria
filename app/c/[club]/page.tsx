@@ -151,8 +151,8 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         <section>
           <TituloSeccion id="unirme">Quiero unirme</TituloSeccion>
           <div className="rounded-xl border bg-card p-4">
-            <p className="mb-4 text-muted-foreground">Déjanos tus datos y la junta te escribe. Sin compromiso.</p>
-            <Formulario accion={pedirUnirse.bind(null, club.slug)} boton="Enviar a la junta">
+            <p className="mb-4 text-muted-foreground">Déjanos tus datos y {club.tipo === "grupo" ? "quien lo lleva" : "la junta"} te escribe. Sin compromiso.</p>
+            <Formulario accion={pedirUnirse.bind(null, club.slug)} boton={club.tipo === "grupo" ? "Enviar" : "Enviar a la junta"}>
               {traidoPor ? <input type="hidden" name="traido_por" value={traidoPor} /> : null}
               <Campo etiqueta="Nombre" htmlFor="nombre">
                 <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} />

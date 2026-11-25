@@ -82,7 +82,7 @@ insert into public.chat_mensajes (club_id, canal, salida_id, texto) values ('c00
 insert into public.chat_mensajes (club_id, canal, noticia_id, texto) values ('c0000000-0000-4000-8000-000000000001', 'noticia', '20000000-0000-4000-8000-000000000004', 'Y otra M');
 
 select tests.como('10000000-0000-4000-8000-000000000007');
-select is((select array_agg(tipo || ':' || cuantos order by tipo) from public.mis_avisos('c0000000-0000-4000-8000-000000000001') where tipo <> 'noticia'),
+select is((select array_agg(tipo || ':' || cuantos order by tipo) from public.mis_avisos('c0000000-0000-4000-8000-000000000001') where tipo not in ('noticia', 'salida_nueva')),
           array['comentarios:2', 'general:1', 'salida:1'],
           'avisa del chat general, de la salida que sigue y de los comentarios de la noticia que abrió');
 select public.marcar_visto('general', 'c0000000-0000-4000-8000-000000000001');

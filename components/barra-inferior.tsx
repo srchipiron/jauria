@@ -28,28 +28,33 @@ import { cn } from "@/lib/utils";
 type Enlace = { href: string; texto: string; Icono: typeof House; avisos?: Aviso["tipo"][] };
 
 /** Lo principal del club, igual en el menú de abajo (móvil) que en el de la izquierda (ordenador). */
-function principales(slug: string, conPanel: boolean, tipo: TipoClub): Enlace[] {
+function principales(slug: string, conPanel: boolean, tipo: TipoClub, veoLoPrivado = true): Enlace[] {
   const p = palabras(tipo);
   const base = `/c/${slug}`;
   return [
     { href: `${base}/inicio`, texto: "Inicio", Icono: House, avisos: ["noticia", "comentarios"] },
-    { href: `${base}/salidas`, texto: "Salidas", Icono: CalendarDays, avisos: ["salida"] },
-    { href: `${base}/chat`, texto: "Chat", Icono: MessagesSquare, avisos: ["general", "junta"] },
-    { href: `${base}/socios`, texto: p.Socios, Icono: Users },
+    { href: `${base}/salidas`, texto: "Salidas", Icono: CalendarDays, avisos: ["salida", "salida_nueva", "cancelada"] },
+    // El chat y la lista de socios son de quien ve lo privado (el simpatizante no): no se enseñan si no se pueden usar.
+    ...(veoLoPrivado
+      ? [
+          { href: `${base}/chat`, texto: "Chat", Icono: MessagesSquare, avisos: ["general", "junta"] as Aviso["tipo"][] },
+          { href: `${base}/socios`, texto: p.Socios, Icono: Users },
+        ]
+      : []),
     ...(conPanel ? [{ href: `${base}/junta`, texto: p.Junta, Icono: ClipboardList }] : []),
     { href: `${base}/perfil`, texto: "Perfil", Icono: UserRound },
   ];
 }
 
 /** Menú de abajo de las pantallas del socio en el móvil: todo a un toque, nada escondido. Con el número de lo que hay sin ver. */
-export function BarraInferior({ slug, conPanel, tipo = "club" }: { slug: string; conPanel: boolean; tipo?: TipoClub }) {
+export function BarraInferior({ slug, conPanel, tipo = "club", veoLoPrivado = true }: { slug: string; conPanel: boolean; tipo?: TipoClub; veoLoPrivado?: boolean }) {
   const ruta = usePathname();
   const avisos = useAvisos();
 
   return (
     <nav aria-label="Menú del club" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),0.6rem)] lg:hidden">
       <ul className="pointer-events-auto mx-auto flex max-w-xl gap-1 rounded-2xl border border-white/10 bg-card/85 p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
-        {principales(slug, conPanel, tipo).map(({ href, texto, Icono, avisos: tipos }) => {
+        {principales(slug, conPanel, tipo, veoLoPrivado).map(({ href, texto, Icono, avisos: tipos }) => {
           const activo = ruta.startsWith(href);
           const sinVer = tipos ? cuantosDe(avisos, tipos) : 0;
           return (
@@ -87,10 +92,12 @@ export function BarraLateral({
   tipo = "club",
   club,
   persona,
+  veoLoPrivado = true,
 }: {
   slug: string;
   conPanel: boolean;
   tipo?: TipoClub;
+  veoLoPrivado?: boolean;
   club: { nombre: string; logo: string | null };
   persona: { nombre: string; foto: string | null; papel: string };
 }) {
@@ -98,9 +105,9 @@ export function BarraLateral({
   const avisos = useAvisos();
   const base = `/c/${slug}`;
   const mas: Enlace[] = [
-    { href: `${base}/ranking`, texto: "La Manada", Icono: Trophy },
+    ...(veoLoPrivado ? [{ href: `${base}/ranking`, texto: "La Manada", Icono: Trophy }] : []),
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
-    { href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote },
+    ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },
     ...(tipo === "grupo" ? [] : [{ href: `${base}/cuotas`, texto: "Cuotas", Icono: Wallet }]),
     { href: "/rutas", texto: "Rutas de otros clubes", Icono: IconoMapa },
@@ -145,7 +152,7 @@ export function BarraLateral({
       </div>
 
       <nav aria-label="Menú lateral del club" className="flex-1 overflow-y-auto px-3">
-        <ul className="flex flex-col gap-1">{principales(slug, conPanel, tipo).map((e) => fila(e, true))}</ul>
+        <ul className="flex flex-col gap-1">{principales(slug, conPanel, tipo, veoLoPrivado).map((e) => fila(e, true))}</ul>
         <p className="mt-6 mb-2 px-3 text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">Más</p>
         <ul className="flex flex-col gap-0.5">{mas.map((e) => fila(e, false))}</ul>
       </nav>

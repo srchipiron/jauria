@@ -25,10 +25,10 @@ const USUARIOS_DE_EJEMPLO = [
   { email: "admin@jauria.test", rol: "Administración de Jauría" },
 ];
 
-type Props = { searchParams: Promise<{ club?: string; usuario?: string }> };
+type Props = { searchParams: Promise<{ club?: string; usuario?: string; siguiente?: string }> };
 
 export default async function Entrar({ searchParams }: Props) {
-  const { club: slug, usuario } = await searchParams;
+  const { club: slug, usuario, siguiente } = await searchParams;
   const mios = await misClubes();
   const yaDentro = mios.find((c) => c.slug === slug) ?? mios[0];
   if (yaDentro) redirect(`/c/${yaDentro.slug}/inicio`);
@@ -56,6 +56,8 @@ export default async function Entrar({ searchParams }: Props) {
       {/* `key`: al elegir un usuario de ejemplo, los campos se rellenan de nuevo. */}
       <Formulario key={elegido?.email ?? "vacio"} accion={entrar} boton="Entrar" tamano="lg" vaciar={false}>
         <input type="hidden" name="club" value={club?.slug ?? ""} />
+        {/* Si viene de una invitación, al entrar vuelve a ella (lo comprueba la acción). */}
+        <input type="hidden" name="siguiente" value={siguiente ?? ""} />
         <Campo etiqueta="Email" htmlFor="email">
           <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required defaultValue={elegido?.email} />
         </Campo>

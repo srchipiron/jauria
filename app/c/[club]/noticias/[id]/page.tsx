@@ -14,7 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CUBO, urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, fechaLarga } from "@/lib/formato";
-import { clubPorSlug, direccionDelSitio, entraEnElPanel, misAvisos, misClubes, usuarioActual } from "@/lib/sesion";
+import { clubPorSlug, direccionDelSitio, entraEnElPanel, misAvisos, misBloqueados, misClubes, usuarioActual } from "@/lib/sesion";
+import { Denunciar } from "@/components/denunciar";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, type Noticia } from "@/lib/tipos";
@@ -67,6 +68,7 @@ export default async function NoticiaCompleta({ params }: Props) {
   let comentarios: Mensaje[] = [];
   let yo = "";
   let avisos: Awaited<ReturnType<typeof misAvisos>> | null = null;
+  let ocultos: string[] = [];
   if (miClub) {
     const supabase = await crearCliente();
     // Abrirla la da por vista (deja de avisar, ella y sus comentarios). Antes de contar los avisos.
@@ -84,6 +86,7 @@ export default async function NoticiaCompleta({ params }: Props) {
         : Promise.resolve({ data: null }),
       misAvisos(club.id),
     ]);
+    ocultos = await misBloqueados();
     firmas = ((firmado as Firmas[] | null) ?? [])[0] ?? null;
     comentarios = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
     avisos = cargados;
@@ -92,7 +95,8 @@ export default async function NoticiaCompleta({ params }: Props) {
     const [{ data: marcas }, { count }] = await Promise.all([
       supabase.from("noticias_leidas").select("usuario_id, leida_en, perfiles(nombre, mote)").eq("noticia_id", noticia.id).order("leida_en"),
       publico
-        ? supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", club.id).eq("activo", true)
+        ? // Quienes pueden leerla y marcarla: no cuentan los simpatizantes.
+          supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", club.id).eq("activo", true).neq("rol", "simpatizante")
         : Promise.resolve({ count: 0 }),
     ]);
     lecturas = (marcas ?? []) as unknown as Lectura[];
@@ -209,9 +213,12 @@ export default async function NoticiaCompleta({ params }: Props) {
               yo={yo}
               modero={Boolean(miClub?.permisos.includes("socios.gestionar")) || publico}
               baseDeFotos={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CUBO}`}
+              ocultos={ocultos}
             />
           </section>
         ) : null}
+
+        {conComentarios ? <Denunciar slug={slug} tipo="noticia" referencia={noticia.id} que="esta noticia" className="self-start" /> : null}
 
         {publico ? (
           <Button asChild variant="outline">
@@ -227,7 +234,7 @@ export default async function NoticiaCompleta({ params }: Props) {
         <HechoConJauria />
         <Pie className={miClub ? "pb-28" : "pb-6"} />
       </footer>
-      {miClub ? <BarraInferior slug={slug} conPanel={entraEnElPanel(miClub)} tipo={club.tipo} /> : null}
+      {miClub ? <BarraInferior slug={slug} conPanel={entraEnElPanel(miClub)} tipo={club.tipo} veoLoPrivado={miClub.permisos.includes("privado.ver")} /> : null}
     </div>
   );
 

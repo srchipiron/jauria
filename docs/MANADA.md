@@ -123,3 +123,18 @@ renueva cada temporada** para que siempre haya algo en juego y el nuevo pueda ga
 - El tope de km por salida (propuesto: 200).
 - Si la Liga de clubes es pública desde el principio o primero solo entre clubes que se apunten.
 - Si los retos los elige Jauría para todos o cada club pone los suyos.
+
+## Repaso contra trampas (v0.23.0, 25/11/2026)
+
+Lo que cuenta para los puntos, tal como quedó tras revisar cada truco posible:
+
+- **Una salida cuenta** si es oficial, o si es una ruta libre propuesta con al menos 24 h de antelación y la confirman con «Estoy aquí» 3 o más de quienes fueron. En un grupo, lo que propone un miembro ya nace oficial.
+- **Los kilómetros solo suman en las salidas oficiales** (ranking, meta del club, Liga de clubes y el reto de la ruta larga). Una ruta libre confirmada con «Estoy aquí» da los puntos de ir, pero no los de km: así tres amigos no se inventan 200 km desde un bar.
+- Una salida por persona y día: dos salidas el mismo día cuentan como una para «ir».
+- Una salida que ya ha empezado no se puede cambiar (fecha, ruta, punto, estado) ni borrar. El punto de encuentro no se mueve cuando alguien ya ha marcado «Estoy aquí».
+- Fotos, votos de la moto del día y pasar lista, solo hasta 14 días después.
+- Moto del día: gana con 2 votos o más y sin empate. Los votos de quien al final no fue no cuentan.
+- «Trae a un amigo» cuenta una vez por persona traída, aunque tenga varias invitaciones.
+- La Liga de clubes cuenta solo a los miembros actuales que no son simpatizantes.
+
+Pendiente: congelar el palmarés de cada temporada al cerrarla (hoy se recalcula con los puntos actuales) y guardar el rango más alto alcanzado.

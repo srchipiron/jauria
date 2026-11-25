@@ -6,6 +6,7 @@ import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
 import { FormularioNuevaSalida } from "@/components/formulario-salida";
+import { DenunciasDelClub } from "@/components/denuncias-del-club";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -65,10 +66,11 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     puede("noticias.publicar") && { href: "#noticia", texto: "Nueva noticia" },
     puede("noticias.publicar") && { href: "#noticias", texto: "Noticias publicadas" },
     puede("salidas.organizar") && { href: "#salida", texto: "Nueva salida" },
-    gestionaSocios && { href: "#invitar", texto: "Invitar a un socio" },
+    gestionaSocios && { href: "#denuncias", texto: "Denuncias" },
+    gestionaSocios && { href: "#invitar", texto: `Invitar a un ${club.tipo === "grupo" ? "miembro" : "socio"}` },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `Socios (${socios.length})` },
-    gestionaSocios && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
+    gestionaSocios && club.tipo !== "grupo" && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
     (puede("noticias.publicar") || puede("salidas.organizar")) && { href: `/c/${slug}/encuestas#nueva`, texto: "Nueva encuesta" },
   ].filter(Boolean) as { href: string; texto: string }[];
 
@@ -96,6 +98,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           ))}
         </ul>
       </div>
+
+      {gestionaSocios ? <DenunciasDelClub slug={slug} clubId={club.id} /> : null}
 
       {puede("noticias.publicar") ? (
         <section>
@@ -183,7 +187,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       {gestionaSocios ? (
         <>
           <section>
-            <TituloSeccion id="invitar">Invitar a un socio</TituloSeccion>
+            <TituloSeccion id="invitar">Invitar a un {club.tipo === "grupo" ? "miembro" : "socio"}</TituloSeccion>
             <Card>
               <p className="mb-4 text-muted-foreground">
                 Se crea un enlace para esa persona. Se lo pasas por WhatsApp o le enseñas el código, y ella misma se crea la cuenta.

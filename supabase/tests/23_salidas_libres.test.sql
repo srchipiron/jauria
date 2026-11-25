@@ -67,9 +67,9 @@ select is(tests.rutas('10000000-0000-4000-8000-000000000007'), (select n from te
 reset role;
 select set_config('request.jwt.claims', '', true);
 set local session_replication_role = replica;
-insert into public.salidas (id, club_id, titulo, fecha, punto_encuentro, creado_por, oficial)
+insert into public.salidas (id, club_id, titulo, fecha, punto_encuentro, creado_por, oficial, creado_en)
 values ('3c000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000001', 'Libre con llegadas', now() - interval '3 days', 'Aquí',
-        '10000000-0000-4000-8000-000000000008', false);
+        '10000000-0000-4000-8000-000000000008', false, now() - interval '5 days');
 insert into public.asistencias (salida_id, usuario_id, club_id)
 select '3c000000-0000-4000-8000-000000000003', u, 'c0000000-0000-4000-8000-000000000001'
 from unnest(array['10000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000008']::uuid[]) u;

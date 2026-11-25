@@ -7,7 +7,7 @@ import { Bell } from "lucide-react";
 import { cuantosDe, textoDeAviso, type Aviso } from "@/lib/avisos";
 import { cn } from "@/lib/utils";
 
-const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios"];
+const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios", "salida_nueva", "cancelada"];
 const Contexto = createContext<Aviso[]>([]);
 
 /** Lo que hay sin ver en el club (vacío fuera de las pantallas del socio). */

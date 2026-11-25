@@ -12,6 +12,22 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.23.0",
+    fecha: "2026-11-25",
+    titulo: "Repaso general: denunciar, bloquear, moderar y puntos sin trampas",
+    cambios: [
+      "Denunciar: una banderita en cada mensaje y cada foto de la galería, y «Denunciar» en perfiles, salidas y noticias. Le llega a la junta, que lo ve en «Junta» → «Denuncias» y lo borra con un toque.",
+      "Bloquear a alguien desde su ficha: dejas de ver sus mensajes y sus fotos, y no se entera.",
+      "La junta puede retirar la foto, la de la moto o el mote de un perfil desde su ficha. La administración de Jauría, además, suspender o borrar una cuenta.",
+      "«Dejar el club» y «Borrar mi cuenta» en «Perfil». Al irte, dejas de estar apuntado a las salidas que vienen y tu carné viejo deja de valer.",
+      "Puntos sin trampas: una salida que ya ha empezado no se cambia ni se borra; las rutas libres confirmadas con «Estoy aquí» dan puntos por ir, pero los kilómetros solo cuentan en las oficiales; la moto del día necesita al menos 2 votos y sin empate; fotos, votos y pasar lista, hasta 14 días después.",
+      "Aviso de salida nueva y de salida cancelada en la campana.",
+      "Al pasar lista se puede añadir a quien vino sin apuntarse.",
+      "La invitación que nace de un «Quiero unirme» se manda directa a su WhatsApp o a su correo.",
+      "La ayuda explica cómo denunciar, bloquear, irse del club y recuperar la contraseña.",
+    ],
+  },
+  {
     version: "0.22.0",
     fecha: "2026-11-25",
     titulo: "Comunidad: rutas abiertas y mapa de clubes",

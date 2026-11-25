@@ -13,12 +13,13 @@ export const metadata: Metadata = { title: "Socios" };
 
 type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; localidad: string | null; foto_ruta: string | null } | null };
 
-const GRUPOS: { titulo: string; roles: Rol[] }[] = [
-  { titulo: "Junta", roles: ["presidente", "junta"] },
-  { titulo: "Jefes de ruta", roles: ["jefe_ruta"] },
-  { titulo: "Socios", roles: ["socio"] },
-  { titulo: "Aspirantes", roles: ["aspirante"] },
-  { titulo: "Simpatizantes", roles: ["simpatizante"] },
+// En un grupo de amigos los nombres son más sencillos (no hay junta ni socios).
+const GRUPOS: { titulo: string; enGrupo: string; roles: Rol[] }[] = [
+  { titulo: "Junta", enGrupo: "Lo llevan", roles: ["presidente", "junta"] },
+  { titulo: "Jefes de ruta", enGrupo: "Organizan", roles: ["jefe_ruta"] },
+  { titulo: "Socios", enGrupo: "Miembros", roles: ["socio"] },
+  { titulo: "Aspirantes", enGrupo: "Recién llegados", roles: ["aspirante"] },
+  { titulo: "Simpatizantes", enGrupo: "Simpatizantes", roles: ["simpatizante"] },
 ];
 
 // Directorio del club: quién es quién, con su moto. Cada fila lleva a la ficha.
@@ -62,7 +63,8 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
       </Link>
 
-      {GRUPOS.map(({ titulo, roles }) => {
+      {GRUPOS.map(({ titulo: tituloClub, enGrupo, roles }) => {
+        const titulo = club.tipo === "grupo" ? enGrupo : tituloClub;
         // El presidente, el primero de su grupo.
         const grupo = miembros.filter((m) => roles.includes(m.rol)).sort((a, b) => roles.indexOf(a.rol) - roles.indexOf(b.rol));
         if (!grupo.length) return null;

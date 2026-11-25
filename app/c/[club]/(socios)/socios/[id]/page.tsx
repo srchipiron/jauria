@@ -10,10 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { cambiarRol, darDeBaja } from "@/lib/acciones";
+import { Denunciar } from "@/components/denunciar";
+import { bloquear, cambiarRol, darDeBaja, moderarPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { mesYAnio } from "@/lib/formato";
-import { exigirSocio } from "@/lib/sesion";
+import { exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, type FichaSocio } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
@@ -44,6 +45,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const apelativo = ficha.mote ?? ficha.nombre.split(" ")[0];
   const fotoDeMoto = urlDeFoto(ficha.moto_foto_ruta);
   const gestiono = puede("socios.gestionar") && !soyYo;
+  const bloqueado = soyYo ? false : (await misBloqueados()).includes(ficha.usuario_id);
   // El cargo de presidente solo lo da o lo quita quien administra el club (lo comprueba también la base de datos).
   const roles = ORDEN_ROL.filter((rol) => rol !== "presidente" || puede("club.administrar"));
   const tocaPresidente = ficha.rol === "presidente" && !puede("club.administrar");
@@ -194,6 +196,36 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
           )}
         </>
       ) : null}
+
+      {gestiono && (ficha.foto_ruta || ficha.moto_foto_ruta || ficha.mote || ficha.sobre_mi || ficha.moto) ? (
+        <section>
+          <TituloSeccion>Moderar su perfil</TituloSeccion>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Si ha puesto algo que no toca (una foto o un texto), retíralo. Queda anotado y la foto se borra. Él lo puede volver a poner, así que si se repite, dale de baja.
+          </p>
+          <div className="flex flex-col gap-2">
+            {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" /> : null}
+            {ficha.moto_foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "moto")} boton="Retirar la foto de su moto" variante="outline" /> : null}
+            {ficha.mote || ficha.sobre_mi || ficha.moto ? (
+              <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos (mote, moto y «sobre mí»)" variante="outline" />
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      {soyYo ? null : (
+        <section className="flex flex-col gap-3 border-t border-white/10 pt-4">
+          <Formulario
+            accion={bloquear.bind(null, slug, ficha.usuario_id, !bloqueado)}
+            boton={bloqueado ? `Desbloquear a ${apelativo}` : `Bloquear a ${apelativo}`}
+            variante="ghost"
+          />
+          <p className="-mt-2 text-sm text-muted-foreground">
+            {bloqueado ? "Lo tienes bloqueado: no ves sus mensajes ni sus fotos." : "Si lo bloqueas, dejas de ver sus mensajes y sus fotos. No se entera."}
+          </p>
+          <Denunciar slug={slug} tipo="perfil" referencia={ficha.usuario_id} denunciado={ficha.usuario_id} que="este perfil" />
+        </section>
+      )}
     </>
   );
 }

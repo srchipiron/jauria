@@ -138,7 +138,7 @@ export function insignias(p: Progreso, hoy = new Date()): Insignia[] {
     { clave: "fiel", emoji: "🔥", nombre: "Fiel", como: "Sal 3 meses seguidos", tiene: seguidos >= 3 },
     { clave: "incansable", emoji: "⚡", nombre: "Incansable", como: "Sal 6 meses seguidos", tiene: seguidos >= 6 },
     { clave: "guia", emoji: "🧭", nombre: "Guía", como: "Organiza 3 salidas que se celebren", tiene: p.organizadas >= 3 },
-    { clave: "fotografo", emoji: "📸", nombre: "Fotógrafo", como: "Sube 20 fotos a las galerías", tiene: p.fotos >= 20 },
+    { clave: "fotografo", emoji: "📸", nombre: "Fotógrafo", como: "Sube 20 fotos a las galerías (cuentan 5 por salida)", tiene: p.fotos >= 20 },
     { clave: "moto", emoji: "🏆", nombre: "Moto del día", como: "Que voten tu moto como la del día", tiene: p.motos_del_dia >= 1 },
   ];
 }

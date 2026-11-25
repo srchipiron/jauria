@@ -11,7 +11,7 @@ import { leerRuta } from "@/lib/gpx";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
-import { cambiarEstadoDeSalida, guardarSalida } from "@/lib/acciones";
+import { borrarSalida, cambiarEstadoDeSalida, guardarSalida } from "@/lib/acciones";
 import { isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -41,6 +41,8 @@ export default async function EditarSalida({
   if (!puede("salidas.organizar") && (data as { creado_por: string | null }).creado_por !== usuario.id) redirect(`/c/${slug}/salidas/${id}`);
   const salida = data as Salida & { ruta: unknown };
   const cancelada = salida.estado === "cancelada";
+  // Una salida que ya ha empezado no se cancela, ni se vuelve a poner en pie, ni se borra (lo que pasó, pasó).
+  const empezada = new Date(salida.fecha).getTime() < Date.now();
   const { nueva } = await searchParams;
 
   return (
@@ -142,6 +144,16 @@ export default async function EditarSalida({
         </Formulario>
       </Card>
 
+      {empezada ? (
+        <section>
+          <TituloSeccion>Ya ha empezado</TituloSeccion>
+          <p className="text-sm text-muted-foreground">
+            Una salida que ya ha empezado no se cancela ni se borra: los puntos de quien fue dependen de ella. Puedes corregir los textos de arriba; si hay algo
+            más grave, avisa a la administración desde «Perfil» → «Avisar de un problema».
+          </p>
+        </section>
+      ) : (
+      <>
       <section>
         <TituloSeccion>{cancelada ? "La salida está cancelada" : "¿Se suspende?"}</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">
@@ -154,7 +166,21 @@ export default async function EditarSalida({
         ) : (
           <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "cancelada")} boton="Cancelar la salida" variante="outline" />
         )}
+        <p className="mt-2 text-sm text-muted-foreground">Al cancelarla, a quien estaba apuntado le llega un aviso.</p>
       </section>
+
+      <section>
+        <TituloSeccion>Borrar la salida</TituloSeccion>
+        <p className="mb-3 text-sm text-muted-foreground">Para una salida puesta por error o de prueba. Se borra del todo, con quién iba y sus dudas.</p>
+        <Formulario accion={borrarSalida.bind(null, slug, id)} boton="Borrar la salida" variante="outline">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
+            <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
+            <span>Sí, quiero borrarla para siempre</span>
+          </label>
+        </Formulario>
+      </section>
+      </>
+      )}
     </>
   );
 }

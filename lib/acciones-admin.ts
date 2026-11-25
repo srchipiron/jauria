@@ -48,8 +48,8 @@ const ES_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 async function soyAdmin() {
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("soy_admin");
-  return { supabase, ok: data === true };
+  const [{ data }, { data: claims }] = await Promise.all([supabase.rpc("soy_admin"), supabase.auth.getClaims()]);
+  return { supabase, ok: data === true, yo: (claims?.claims?.sub as string | undefined) ?? null };
 }
 
 /** Comprueba la dirección de un club: minúsculas, números y guiones; de 2 a 40. */
@@ -170,6 +170,57 @@ export async function contrasenaTemporalAdmin(usuarioId: string, _previo: Estado
   return { ok: `Contraseña temporal: ${contrasena} — pásasela y que la cambie en «Perfil». No se vuelve a enseñar.` };
 }
 
+/** Retira la foto, la de la moto o los textos del perfil de cualquiera (la base de datos lo anota). */
+export async function retirarPerfilAdmin(usuarioId: string, que: "foto" | "moto" | "textos", _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const { supabase, ok } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  const { data, error } = await supabase.rpc("moderar_perfil", { p_usuario: usuarioId, p_foto: que === "foto", p_moto: que === "moto", p_textos: que === "textos" });
+  if (error) return { error: mensajeDeError(error) };
+  const fila = ((data ?? []) as { foto: string | null; moto_foto: string | null }[])[0];
+  const rutas = [fila?.foto, fila?.moto_foto].filter((r): r is string => Boolean(r) && r!.startsWith(`u/${usuarioId}/`));
+  if (rutas.length) await crearClienteDeServicio()?.storage.from(CUBO).remove(rutas);
+  revalidatePath("/", "layout");
+  return { ok: que === "textos" ? "Textos retirados." : "Foto retirada." };
+}
+
+/** Suspende (no puede entrar) o vuelve a dejar entrar a una cuenta. No borra nada. */
+export async function suspenderUsuarioAdmin(usuarioId: string, suspender: boolean, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (suspender && datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar." };
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const { supabase, ok, yo } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  if (usuarioId === yo) return { error: "No puedes suspender tu propia cuenta." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  // 100 años: en la práctica, hasta que se levante.
+  const { error } = await servicio.auth.admin.updateUserById(usuarioId, { ban_duration: suspender ? "876000h" : "none" });
+  if (error) return { error: "No se ha podido cambiar." };
+  await supabase.rpc("admin_anotar", { p_accion: suspender ? "Cuenta suspendida" : "Suspensión levantada", p_detalle: { usuario: usuarioId } });
+  revalidatePath("/admin/usuarios");
+  return { ok: suspender ? "Cuenta suspendida: ya no puede entrar (la sesión que tenga abierta caduca en menos de una hora)." : "Ya puede volver a entrar." };
+}
+
+/** Borra una cuenta entera, con sus fotos. Hay que escribir su email para confirmar. */
+export async function borrarUsuarioAdmin(usuarioId: string, email: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (texto(datos, "confirmar").toLowerCase() !== email.toLowerCase()) return { error: "Escribe su email exacto para confirmar." };
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const { supabase, ok, yo } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  if (usuarioId === yo) return { error: "Tu propia cuenta no se borra desde aquí." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  const { data: fotos } = await servicio.from("salida_fotos").select("ruta").eq("autor_id", usuarioId);
+  const { data: propias } = await servicio.storage.from(CUBO).list(`u/${usuarioId}`, { limit: 100 });
+  const rutas = [...(fotos ?? []).map((f) => f.ruta as string), ...(propias ?? []).map((f) => `u/${usuarioId}/${f.name}`)];
+  const { error } = await servicio.auth.admin.deleteUser(usuarioId);
+  if (error) return { error: "No se ha podido borrar. Si es el único presidente de un club, nombra antes a otro desde la ficha del club." };
+  if (rutas.length) await servicio.storage.from(CUBO).remove(rutas);
+  await supabase.rpc("admin_anotar", { p_accion: "Cuenta borrada", p_detalle: { usuario: usuarioId, email } });
+  revalidatePath("/admin", "layout");
+  return { ok: "Cuenta borrada, con sus fotos." };
+}
+
 export async function responderAvisoAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
   const { error } = await supabase.rpc("admin_responder_incidencia", {
@@ -186,12 +237,12 @@ export async function responderAvisoAdmin(id: string, _previo: EstadoAccion, dat
 export async function guardarManadaAdmin(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const rangos = Array.from({ length: 7 }, (_, i) => ({
     nombre: texto(datos, `rango_nombre_${i + 1}`),
-    desde: Number(texto(datos, `rango_desde_${i + 1}`).replace(/[.s]/g, "")),
+    desde: Number(texto(datos, `rango_desde_${i + 1}`).replace(/[.\s]/g, "")),
     lema: texto(datos, `rango_lema_${i + 1}`),
     color: texto(datos, `rango_color_${i + 1}`),
   }));
   const claves = ["salida", "km_tope", "organizar", "por_asistente", "tope_asistentes", "foto", "fotos_por_salida", "moto_del_dia", "reto", "puntual", "traer", "estrella"];
-  const puntos = Object.fromEntries(claves.map((k) => [k, Number(texto(datos, `puntos_${k}`).replace(/[.s]/g, ""))]));
+  const puntos = Object.fromEntries(claves.map((k) => [k, Number(texto(datos, `puntos_${k}`).replace(/[.\s]/g, ""))]));
   if (rangos.some((r) => !Number.isFinite(r.desde)) || Object.values(puntos).some((n) => !Number.isFinite(n))) {
     return { error: "Los puntos tienen que ser números enteros." };
   }

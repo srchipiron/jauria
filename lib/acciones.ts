@@ -39,6 +39,10 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
     return { error: "Email o contraseña incorrectos." };
   }
 
+  // Venía de una invitación (por ejemplo, quien vuelve a un club tras darse de baja): vuelve a ella.
+  const siguiente = texto(datos, "siguiente");
+  if (ES_ENLACE_DE_INVITACION.test(siguiente)) redirect(siguiente);
+
   const { data } = await supabase.rpc("mis_clubes");
   const clubes = (data ?? []) as MiClub[];
   const pedido = texto(datos, "club");
@@ -47,10 +51,20 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
     // Quien administra Jauría puede no ser de ningún club.
     const { data: admin } = await supabase.rpc("estado_admin");
     if (admin) redirect("/admin");
-    await supabase.auth.signOut();
-    return { error: "Tu cuenta todavía no pertenece a ningún club. Habla con la junta del tuyo." };
+    // Sin club (todavía o ya no): la sesión se queda abierta para que pueda aceptar una invitación.
+    return { error: "Tu cuenta no pertenece ahora a ningún club. Si te han invitado, abre el enlace de la invitación: ya estás dentro con tu cuenta." };
   }
   redirect(`/c/${destino.slug}/inicio`);
+}
+
+/** Un enlace de invitación de la propia app (`/c/<club>/unirse/<secreto>`). Solo a esos se vuelve tras entrar o salir. */
+const ES_ENLACE_DE_INVITACION = /^\/c\/[a-z0-9-]{2,60}\/unirse\/[0-9a-f]{64}$/;
+
+/** «¿No eres tú?» en una invitación: cierra la sesión y vuelve a la invitación para crear la cuenta propia. */
+export async function salirYVolver(destino: string) {
+  const supabase = await crearCliente();
+  await supabase.auth.signOut();
+  redirect(ES_ENLACE_DE_INVITACION.test(destino) ? destino : "/");
 }
 
 export async function salir() {
@@ -182,8 +196,8 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
     if (valor && !ES_HTTPS.test(valor)) return { error: `El enlace de ${etiqueta} no parece correcto.` };
     enlaces[campo] = valor || null;
   }
-  const meta = texto(datos, "meta_km").replace(/[.s]/g, "");
-  if (meta && (!/^d+$/.test(meta) || Number(meta) < 100 || Number(meta) > 10_000_000)) return { error: "La meta de km tiene que ser un número, de 100 para arriba." };
+  const meta = texto(datos, "meta_km").replace(/[.\s]/g, "");
+  if (meta && (!/^\d+$/.test(meta) || Number(meta) < 100 || Number(meta) > 10_000_000)) return { error: "La meta de km tiene que ser un número, de 100 para arriba." };
   const email = texto(datos, "email_contacto").toLowerCase();
   if (email && !ES_EMAIL.test(email)) return { error: "El email de contacto no parece correcto." };
 
@@ -423,9 +437,13 @@ export async function cambiarRol(slug: string, usuarioId: string, _previo: Estad
 
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
+  // Si cambia de rol y el cargo se deja como estaba, el cargo viejo se quita (un expresidente no sigue siendo «Presidente»).
+  const { data: antes } = await supabase.from("miembros").select("rol, cargo").eq("club_id", clubId).eq("usuario_id", usuarioId).maybeSingle();
+  const cargo = textoONada(datos, "cargo");
+  const cargoFinal = antes && antes.rol !== rol && cargo === (antes.cargo ?? null) ? null : cargo;
   const { data, error } = await supabase
     .from("miembros")
-    .update({ rol, cargo: textoONada(datos, "cargo") })
+    .update({ rol, cargo: cargoFinal })
     .eq("club_id", clubId)
     .eq("usuario_id", usuarioId)
     .select("usuario_id");
@@ -490,10 +508,12 @@ export async function anularInvitacion(slug: string, id: string, _previo: Estado
 
 export async function descartarSolicitud(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
-  const { error } = await supabase.from("solicitudes").update({ estado: "rechazada" }).eq("id", id);
+  // Se borra: lleva datos de alguien de fuera (email, teléfono) que ya no hacen falta.
+  // Solo las pendientes: una aceptada guarda quién trajo a esa persona (sus puntos).
+  const { error } = await supabase.from("solicitudes").delete().eq("id", id).eq("estado", "pendiente");
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: "Solicitud descartada." };
+  return { ok: "Solicitud descartada y borrada." };
 }
 
 /** Quien ya tiene cuenta en Jauría (por otro club) acepta la invitación con ella. */
@@ -699,7 +719,9 @@ export async function marcarPago(slug: string, cuotaId: string, usuarioId: strin
   return {};
 }
 
-export async function borrarCuota(slug: string, cuotaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+export async function borrarCuota(slug: string, cuotaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  // Se lleva con ella quién la había pagado: con confirmación.
+  if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar: se borran también los pagos apuntados." };
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("cuotas").delete().eq("id", cuotaId).select("id");
   if (error) return { error: mensajeDeError(error) };
@@ -968,4 +990,144 @@ export async function hacerOficial(slug: string, salidaId: string, _previo: Esta
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Ya es oficial: da puntos a quien fue." };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Moderación, denuncias, bloqueos y cuentas
+// ---------------------------------------------------------------------------------------------
+
+type QueDenunciar = "mensaje" | "foto" | "perfil" | "salida" | "noticia" | "encuesta";
+
+/** Denunciar algo a la junta del club (y a la administración de Jauría). */
+export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, denunciado: string | null, motivo = ""): Promise<{ error?: string; ok?: string }> {
+  if (!ES_UUID.test(ref) || (denunciado && !ES_UUID.test(denunciado))) return { error: "No se puede denunciar eso." };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club." };
+  const { error } = await supabase
+    .from("denuncias")
+    .insert({ club_id: clubId, tipo, ref, denunciado, motivo: motivo.trim().slice(0, 500) || null });
+  if (error) return { error: mensajeDeError(error) };
+  return { ok: "Denunciado. La junta del club lo revisará." };
+}
+
+/** Atender una denuncia (la junta): resuelta o descartada. */
+export async function atenderDenuncia(slug: string, id: string, estado: "resuelta" | "descartada", _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id)) return { error: "No se encuentra la denuncia." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("denuncias").update({ estado }).eq("id", id).select("id");
+  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No puedes atender esa denuncia." };
+  revalidatePath(`/c/${slug}/junta`);
+  revalidatePath("/admin/avisos");
+  return { ok: estado === "resuelta" ? "Hecho: denuncia resuelta." : "Denuncia descartada." };
+}
+
+/** Bloquear (o desbloquear) a alguien: dejas de ver sus mensajes y sus fotos. Solo lo sabes tú. */
+export async function bloquear(slug: string, usuarioId: string, si: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const supabase = await crearCliente();
+  const { error } = si
+    ? await supabase.from("bloqueos").upsert({ bloqueado_id: usuarioId }, { onConflict: "usuario_id,bloqueado_id", ignoreDuplicates: true })
+    : await supabase.from("bloqueos").delete().eq("bloqueado_id", usuarioId);
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: si ? "Bloqueado: ya no verás sus mensajes ni sus fotos." : "Desbloqueado." };
+}
+
+/** Retirar la foto, la de la moto o los textos de un perfil (la junta, o la administración). Las fotos se borran. */
+export async function moderarPerfil(slug: string, usuarioId: string, que: "foto" | "moto" | "textos", _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("moderar_perfil", {
+    p_usuario: usuarioId,
+    p_foto: que === "foto",
+    p_moto: que === "moto",
+    p_textos: que === "textos",
+  });
+  if (error) return { error: mensajeDeError(error) };
+  // Las fotos son de la carpeta de esa persona: solo se pueden borrar con la clave de servicio.
+  const fila = ((data ?? []) as { foto: string | null; moto_foto: string | null }[])[0];
+  const rutas = [fila?.foto, fila?.moto_foto].filter((r): r is string => Boolean(r) && r!.startsWith(`u/${usuarioId}/`));
+  if (rutas.length) await crearClienteDeServicio()?.storage.from("club").remove(rutas);
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: que === "textos" ? "Textos retirados." : "Foto retirada." };
+}
+
+/** Irse del club uno mismo. */
+export async function salirDelClub(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar que te vas." };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club." };
+  const { error } = await supabase.rpc("salir_del_club", { p_club: clubId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+/**
+ * Borrar mi cuenta (derecho de supresión): comprueba la contraseña, borra mis fotos del almacén (perfil y galerías) y la
+ * cuenta, con todo lo que cuelga de ella. El último presidente de un club tiene que pasar antes la presidencia.
+ */
+export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar que quieres borrar tu cuenta." };
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  const yo = sesion.user;
+  if (!yo?.email) return { error: "Vuelve a entrar para continuar." };
+  const { error: mal } = await supabase.auth.signInWithPassword({ email: yo.email, password: String(datos.get("contrasena") ?? "") });
+  if (mal) return { error: "La contraseña no es correcta." };
+
+  // ¿Es el único presidente de algún club?
+  const { data: mios } = await supabase.rpc("mis_clubes");
+  for (const c of (mios ?? []) as MiClub[]) {
+    if (c.rol !== "presidente") continue;
+    const { count } = await supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", c.club_id).eq("rol", "presidente").eq("activo", true);
+    if ((count ?? 0) <= 1) return { error: `Eres el único presidente de ${c.nombre}: antes nombra a otro presidente.` };
+  }
+
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Ahora mismo no se puede borrar la cuenta. Avisa a la administración." };
+  const { data: fotos } = await servicio.from("salida_fotos").select("ruta").eq("autor_id", yo.id);
+  const { data: propias } = await servicio.storage.from("club").list(`u/${yo.id}`, { limit: 100 });
+  const rutas = [...((fotos ?? []).map((f) => f.ruta as string)), ...((propias ?? []).map((f) => `u/${yo.id}/${f.name}`))];
+  if (rutas.length) await servicio.storage.from("club").remove(rutas);
+  const { error } = await servicio.auth.admin.deleteUser(yo.id);
+  if (error) return { error: "No se ha podido borrar la cuenta. Avisa a la administración." };
+  await supabase.auth.signOut();
+  redirect("/");
+}
+
+/** Borrar una salida que aún no ha empezado (quien la lleva). Se borran también su cartel y sus fotos. */
+export async function borrarSalida(slug: string, salidaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar que quieres borrarla." };
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { data: fotos } = await supabase.from("salida_fotos").select("ruta").eq("salida_id", salidaId);
+  const { data, error } = await supabase.from("salidas").delete().eq("id", salidaId).select("cartel_ruta");
+  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No puedes borrar esta salida." };
+  await borrarFotos(supabase, [data[0]!.cartel_ruta as string | null, ...((fotos ?? []).map((f) => f.ruta as string))]);
+  revalidatePath(`/c/${slug}`, "layout");
+  redirect(`/c/${slug}/salidas`);
+}
+
+/** Desde una denuncia: borrar el mensaje denunciado y darla por resuelta. */
+export async function borrarMensajeDenunciado(slug: string, mensajeId: string, denunciaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(mensajeId) || !ES_UUID.test(denunciaId)) return { error: "No se encuentra." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("chat_mensajes").delete().eq("id", mensajeId).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: data?.length ? "Mensaje borrado y denuncia resuelta." : "El mensaje ya no estaba. Denuncia resuelta." };
+}
+
+/** Desde una denuncia: borrar la foto de galería denunciada (y su fichero) y darla por resuelta. */
+export async function borrarFotoDenunciada(slug: string, fotoId: string, denunciaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(fotoId) || !ES_UUID.test(denunciaId)) return { error: "No se encuentra." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("salida_fotos").delete().eq("id", fotoId).select("ruta");
+  if (error) return { error: mensajeDeError(error) };
+  if (data?.[0]) await borrarFotos(supabase, [data[0].ruta as string]);
+  await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: data?.length ? "Foto borrada y denuncia resuelta." : "La foto ya no estaba. Denuncia resuelta." };
 }

@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
 import { EstoyAqui } from "@/components/estoy-aqui";
+import { Denunciar, DenunciarRapido } from "@/components/denunciar";
 import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
 import { CUBO, urlDeFoto } from "@/lib/fotos";
@@ -22,7 +23,7 @@ import { Compartir } from "@/components/compartir";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { puntosDeSalida } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
-import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
+import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, type Salida, type TipoMoto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
@@ -56,7 +57,7 @@ export default async function DetalleDeSalida({
   // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
   const conChat = puede("privado.ver");
   // Todo a la vez: la salida, quién va, sus dudas (y darlas por vistas) y a quién le interesa.
-  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }] = await Promise.all([
+  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }, ocultos] = await Promise.all([
     supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
     supabase.from("asistencias").select("usuario_id, fue, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
     conChat
@@ -68,6 +69,8 @@ export default async function DetalleDeSalida({
     supabase.from("salida_interesados").select("usuario_id, perfiles(nombre, mote)").eq("salida_id", id).order("creado_en"),
     // Quién ha llegado al punto de encuentro («Estoy aquí»).
     supabase.from("llegadas").select("usuario_id, llegado_en").eq("salida_id", id),
+    // Gente que he bloqueado: no se enseñan sus mensajes ni sus fotos.
+    misBloqueados(),
   ]);
   if (!fila) notFound();
   const salida = fila as Salida & { ruta: unknown; creado_por: string | null; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
@@ -113,6 +116,17 @@ export default async function DetalleDeSalida({
 
   // Fotos y moto del día: cuando la salida ya ha empezado, para los miembros del club.
   const conRecuerdos = pasada && !cancelada && puede("privado.ver");
+  // Para pasar lista: el resto del club, por si vino alguien sin apuntarse.
+  const otrosDelClub =
+    pasada && !cancelada && llevoEsta
+      ? (
+          ((await supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)).data ?? []) as unknown as {
+            usuario_id: string;
+            rol: string;
+            perfiles: { nombre: string; mote: string | null } | null;
+          }[]
+        ).filter((m) => m.rol !== "simpatizante" && !asistentes.some((a) => a.usuario_id === m.usuario_id))
+      : [];
   let galeria: { id: string; ruta: string; autor_id: string }[] = [];
   let recuento: { usuario_id: string; votos: number }[] = [];
   let miVoto: string | null = null;
@@ -122,12 +136,14 @@ export default async function DetalleDeSalida({
       supabase.rpc("moto_del_dia", { p_salida: id }),
       supabase.from("votos_moto_del_dia").select("elegido_id").eq("salida_id", id).eq("votante_id", usuario.id).maybeSingle(),
     ]);
-    galeria = (fotos.data ?? []) as typeof galeria;
+    galeria = ((fotos.data ?? []) as typeof galeria).filter((f) => !ocultos.includes(f.autor_id));
     recuento = (votos.data ?? []) as typeof recuento;
     miVoto = (mio.data?.elegido_id as string | undefined) ?? null;
   }
   const votosDe = new Map(recuento.map((r) => [r.usuario_id, r.votos]));
-  const ganadora = recuento[0] ? asistentes.find((a) => a.usuario_id === recuento[0]!.usuario_id) : undefined;
+  // Gana con 2 votos o más y sin empate (la misma regla que da los puntos).
+  const hayGanadora = (recuento[0]?.votos ?? 0) >= 2 && (recuento[0]?.votos ?? 0) > (recuento[1]?.votos ?? 0);
+  const ganadora = hayGanadora ? asistentes.find((a) => a.usuario_id === recuento[0]!.usuario_id) : undefined;
   const textoVotos = (n: number) => (n === 1 ? "1 voto" : `${n} votos`);
 
   // Ubicación en directo: desde 2 horas antes hasta 14 después, para quien va y para quien organiza.
@@ -387,7 +403,7 @@ export default async function DetalleDeSalida({
         ) : cancelada ? (
           <Vacio>La salida está cancelada.</Vacio>
         ) : !puedeApuntarse ? (
-          <Vacio>Con tu tipo de socio no puedes apuntarte desde la app. Habla con la junta.</Vacio>
+          <Vacio>Con tu papel en el {club.tipo === "grupo" ? "grupo" : "club"} no puedes apuntarte desde la app. Habla con {club.tipo === "grupo" ? "quien lo lleva" : "la junta"}.</Vacio>
         ) : !miMotoVale ? (
           <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
             <p>
@@ -484,6 +500,21 @@ export default async function DetalleDeSalida({
                   </li>
                 ))}
               </ul>
+              {otrosDelClub.length ? (
+                <fieldset className="mt-3 border-t pt-3">
+                  <legend className="mb-1 text-sm font-bold">¿Vino alguien sin apuntarse? Márcalo aquí</legend>
+                  <ul className="flex flex-col gap-1">
+                    {otrosDelClub.map((m) => (
+                      <li key={m.usuario_id}>
+                        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 hover:bg-muted has-checked:font-semibold">
+                          <input type="checkbox" name="fue" value={m.usuario_id} aria-label={`Fue ${nombreVisible(m.perfiles)}`} className="size-5 accent-[var(--primary)]" />
+                          <span className="truncate">{nombreVisible(m.perfiles)}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                </fieldset>
+              ) : null}
             </Formulario>
           </Card>
         </section>
@@ -517,6 +548,7 @@ export default async function DetalleDeSalida({
             yo={usuario.id}
             modero={puede("socios.gestionar") || puede("salidas.organizar")}
             baseDeFotos={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CUBO}`}
+            ocultos={ocultos}
           />
         </section>
       ) : null}
@@ -541,7 +573,9 @@ export default async function DetalleDeSalida({
               </div>
             </div>
           ) : (
-            <p className="mb-3 text-sm text-muted-foreground">Todavía no ha votado nadie.</p>
+            <p className="mb-3 text-sm text-muted-foreground">
+              {recuento.length ? "Aún no hay ganadora: hacen falta 2 votos o más y sin empate." : "Todavía no ha votado nadie."} Se vota en las dos semanas siguientes a la salida.
+            </p>
           )}
           {fui ? (
             <>
@@ -581,6 +615,10 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
+      {puede("privado.ver") && salida.creado_por !== usuario.id ? (
+        <Denunciar slug={slug} tipo="salida" referencia={salida.id} denunciado={salida.creado_por} que="esta salida" className="order-last self-start" />
+      ) : null}
+
       {conRecuerdos ? (
         <section>
           <TituloSeccion>Fotos de la salida ({galeria.length})</TituloSeccion>
@@ -592,6 +630,9 @@ export default async function DetalleDeSalida({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={urlDeFoto(foto.ruta)!} alt="Foto de la salida" loading="lazy" className="size-full object-cover" />
                   </a>
+                  {foto.autor_id === usuario.id ? null : (
+                    <DenunciarRapido slug={slug} tipo="foto" referencia={foto.id} denunciado={foto.autor_id} etiqueta="Denunciar esta foto" className="absolute top-1 left-1" />
+                  )}
                   {foto.autor_id === usuario.id || puede("salidas.organizar") ? (
                     <form action={borrarFotoDeSalida.bind(null, slug, salida.id, foto.id)} className="absolute top-1 right-1">
                       <button type="submit" aria-label="Borrar foto" className="flex size-8 items-center justify-center rounded-full bg-background/85 text-foreground">
@@ -605,11 +646,16 @@ export default async function DetalleDeSalida({
           ) : (
             <p className="mb-3 text-sm text-muted-foreground">Todavía no hay fotos. ¡Sube las tuyas!</p>
           )}
-          <Card>
-            <Formulario accion={subirFotosDeSalida.bind(null, slug, salida.id)} boton="Subir fotos">
-              <SelectorDeFotos nombre="fotos" maximo={6} etiqueta="Añadir fotos" />
-            </Formulario>
-          </Card>
+          {/* Suben fotos quienes fueron (o quien organiza), en las dos semanas siguientes. */}
+          {(fui || puede("salidas.organizar")) && new Date(salida.fecha).getTime() > Date.now() - 14 * 86_400_000 ? (
+            <Card>
+              <Formulario accion={subirFotosDeSalida.bind(null, slug, salida.id)} boton="Subir fotos">
+                <SelectorDeFotos nombre="fotos" maximo={6} etiqueta="Añadir fotos" />
+              </Formulario>
+            </Card>
+          ) : (
+            <p className="text-sm text-muted-foreground">Las fotos las suben quienes fueron, en las dos semanas siguientes a la salida.</p>
+          )}
         </section>
       ) : null}
     </>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { LoaderCircle, SendHorizontal, Trash2 } from "lucide-react";
-import { borrarMensaje, enviarMensaje } from "@/lib/acciones";
+import { Flag, LoaderCircle, SendHorizontal, Trash2 } from "lucide-react";
+import { borrarMensaje, denunciar, enviarMensaje } from "@/lib/acciones";
 import { nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +33,8 @@ type Props = {
   modero: boolean;
   /** Dirección base de las fotos del almacén. */
   baseDeFotos: string;
+  /** Gente que he bloqueado: sus mensajes no se enseñan. */
+  ocultos?: string[];
 };
 
 const hora = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -51,6 +53,7 @@ export function Chat({
   yo,
   modero,
   baseDeFotos,
+  ocultos = [],
 }: Props) {
   const sobre = canal === "salida" ? salidaId : canal === "noticia" ? noticiaId : undefined;
   const [mensajes, setMensajes] = useState(iniciales);
@@ -111,6 +114,13 @@ export function Chat({
     await pedirNuevos();
   }
 
+  // Denunciar un mensaje a la junta: con confirmación, que es fácil tocarlo sin querer.
+  async function alDenunciar(m: Mensaje) {
+    if (!window.confirm("¿Denunciar este mensaje a la junta del club?")) return;
+    const resultado = await denunciar(slug, "mensaje", m.id, m.autor_id);
+    setAviso(resultado.error ?? resultado.ok ?? null);
+  }
+
   async function alBorrar(id: string) {
     const resultado = await borrarMensaje(slug, id);
     if (resultado.error) return setAviso(resultado.error);
@@ -120,9 +130,9 @@ export function Chat({
   let diaAnterior = "";
   return (
     <div className="flex flex-col gap-3">
-      {mensajes.length ? (
+      {mensajes.some((m) => !ocultos.includes(m.autor_id)) ? (
         <ol aria-label="Mensajes" className="flex flex-col gap-2">
-          {mensajes.map((m) => {
+          {mensajes.filter((m) => !ocultos.includes(m.autor_id)).map((m) => {
             const mio = m.autor_id === yo;
             const suDia = dia.format(new Date(m.creado_en));
             const cambiaDeDia = suDia !== diaAnterior;
@@ -145,6 +155,11 @@ export function Chat({
                     <p className="leading-snug break-words whitespace-pre-line">{m.texto}</p>
                     <p className={cn("mt-0.5 flex items-center justify-end gap-2 text-[0.7rem]", mio ? "text-primary-foreground/70" : "text-muted-foreground")}>
                       {hora.format(new Date(m.creado_en))}
+                      {mio ? null : (
+                        <button type="button" onClick={() => void alDenunciar(m)} aria-label="Denunciar mensaje" className="-m-2 p-2 opacity-60 hover:opacity-100">
+                          <Flag className="size-3.5" />
+                        </button>
+                      )}
                       {mio || modero ? (
                         <button type="button" onClick={() => void alBorrar(m.id)} aria-label="Borrar mensaje" className="-m-2 p-2 opacity-70 hover:opacity-100">
                           <Trash2 className="size-3.5" />

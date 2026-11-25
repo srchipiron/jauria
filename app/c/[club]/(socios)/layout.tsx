@@ -60,6 +60,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           slug={club.slug}
           conPanel={entraEnElPanel(miClub)}
           tipo={club.tipo}
+          veoLoPrivado={miClub.permisos.includes("privado.ver")}
           club={{ nombre: club.nombre, logo }}
           persona={{ nombre, foto, papel: miClub.cargo ?? NOMBRE_ROL[miClub.rol] }}
         />
@@ -70,7 +71,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           </main>
         </div>
 
-        <BarraInferior slug={club.slug} conPanel={entraEnElPanel(miClub)} tipo={club.tipo} />
+        <BarraInferior slug={club.slug} conPanel={entraEnElPanel(miClub)} tipo={club.tipo} veoLoPrivado={miClub.permisos.includes("privado.ver")} />
       </div>
     </ProveedorDeAvisos>
   );

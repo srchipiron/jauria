@@ -7,7 +7,7 @@ import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
-import { registrarmeConInvitacion, unirmeConMiCuenta } from "@/lib/acciones";
+import { registrarmeConInvitacion, salirYVolver, unirmeConMiCuenta } from "@/lib/acciones";
 import { misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
@@ -42,6 +42,8 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
   }
 
   const usuario = await usuarioActual();
+  // Para entrar con la cuenta que ya tiene y volver aquí mismo.
+  const aqui = `/c/${slug}/unirse/${token}`;
   const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
 
   return (
@@ -67,6 +69,12 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
             Ya tienes cuenta en Jauría ({usuario.email}). Puedes entrar en este club con ella, sin crear otra.
           </p>
           <Formulario accion={unirmeConMiCuenta.bind(null, token)} boton={`Unirme a ${invitacion.club_nombre}`} tamano="lg" />
+          {/* En un móvil o tableta compartidos puede estar abierta la cuenta de otra persona. */}
+          <form action={salirYVolver.bind(null, aqui)}>
+            <button type="submit" className="w-full text-center font-semibold text-primary">
+              ¿No eres tú? Salir y entrar con tu cuenta
+            </button>
+          </form>
         </section>
       ) : (
         <section className="flex flex-col gap-4">
@@ -89,7 +97,7 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
             </Campo>
           </Formulario>
           <p className="text-sm text-muted-foreground">
-            ¿Ya tienes cuenta en Jauría por otro club? <Link href={`/entrar`} className="font-semibold text-primary">Entra con ella</Link> y vuelve a abrir este enlace.
+            ¿Ya tienes cuenta en Jauría por otro club? <Link href={`/entrar?siguiente=${encodeURIComponent(aqui)}`} className="font-semibold text-primary">Entra con ella</Link> y volverás aquí para unirte.
           </p>
         </section>
       )}

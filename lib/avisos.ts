@@ -2,7 +2,7 @@
 // Lo que hay sin ver lo calcula la base de datos (`public.mis_avisos`); aquí solo se le pone texto y enlace.
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -41,6 +41,9 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
       return `/c/${slug}/chat?canal=junta`;
     case "salida":
       return `/c/${slug}/salidas/${a.ref}#dudas`;
+    case "salida_nueva":
+    case "cancelada":
+      return `/c/${slug}/salidas/${a.ref}`;
     case "comentarios":
       return `/c/${slug}/noticias/${a.ref}#comentarios`;
     default:
@@ -59,6 +62,10 @@ export function textoDeAviso(a: Aviso) {
       return n === 1 ? "1 mensaje nuevo en las dudas" : `${n} mensajes nuevos en las dudas`;
     case "comentarios":
       return n === 1 ? "1 comentario nuevo" : `${n} comentarios nuevos`;
+    case "salida_nueva":
+      return "Salida nueva: ¿te apuntas?";
+    case "cancelada":
+      return "Se ha cancelado: ya no se hace";
     default:
       return "Noticia nueva";
   }
@@ -71,5 +78,8 @@ export function cuantosDe(avisos: Aviso[], tipos: Aviso["tipo"][]) {
 
 /** El canal del chat al que corresponde cada aviso (para marcarlo como visto). */
 export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" {
-  return a.tipo === "comentarios" ? "noticia" : a.tipo;
+  if (a.tipo === "comentarios") return "noticia";
+  // Abrir la salida da por vistas sus novedades (nueva o cancelada).
+  if (a.tipo === "salida_nueva" || a.tipo === "cancelada") return "salida";
+  return a.tipo;
 }

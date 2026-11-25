@@ -19,6 +19,7 @@ export function ChatConCanales({
   yo,
   modero,
   baseDeFotos,
+  ocultos = [],
 }: {
   slug: string;
   inicial: Canal;
@@ -28,6 +29,8 @@ export function ChatConCanales({
   yo: string;
   modero: boolean;
   baseDeFotos: string;
+  /** Gente que he bloqueado. */
+  ocultos?: string[];
 }) {
   const [canal, setCanal] = useState<Canal>(junta ? inicial : "general");
   const canales = [
@@ -76,6 +79,7 @@ export function ChatConCanales({
         yo={yo}
         modero={modero}
         baseDeFotos={baseDeFotos}
+        ocultos={ocultos}
       />
     </>
   );

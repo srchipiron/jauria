@@ -74,6 +74,8 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         .select("titulo, ruta_km")
         .eq("club_id", club.id)
         .eq("estado", "programada")
+        // Solo las oficiales dan km: la próxima que dé puntos de verdad.
+        .eq("oficial", true)
         .gt("fecha", ahora.toISOString())
         .order("fecha")
         .limit(1)

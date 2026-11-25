@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Lock, MessageCircle, MessagesSquare, Newspaper } from "lucide-react";
+import { CalendarDays, CalendarPlus, CalendarX, ChevronRight, Lock, MessageCircle, MessagesSquare, Newspaper } from "lucide-react";
 import { PermisoDePantalla } from "@/components/avisos";
 import { Formulario } from "@/components/formulario";
 import { Vacio } from "@/components/tarjetas";
@@ -17,6 +17,8 @@ const ICONO: Record<Aviso["tipo"], typeof MessagesSquare> = {
   salida: CalendarDays,
   noticia: Newspaper,
   comentarios: MessageCircle,
+  salida_nueva: CalendarPlus,
+  cancelada: CalendarX,
 };
 
 // Lo que hay sin ver en el club, cada cosa con su enlace, y qué avisos quiere uno.

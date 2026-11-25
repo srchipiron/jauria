@@ -5,9 +5,10 @@ import { Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { contrasenaTemporalAdmin } from "@/lib/acciones-admin";
+import { borrarUsuarioAdmin, contrasenaTemporalAdmin, retirarPerfilAdmin, suspenderUsuarioAdmin } from "@/lib/acciones-admin";
 import { fechaCorta } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 
 export const metadata: Metadata = { title: "Usuarios" };
 
@@ -17,10 +18,20 @@ type Usuario = { id: string; email: string; nombre: string | null; mote: string 
 export default async function Usuarios({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);
   let usuarios: Usuario[] = [];
+  const suspendidos = new Set<string>();
   if (q) {
     const supabase = await crearCliente();
     const { data } = await supabase.rpc("admin_usuarios", { p_texto: q });
     usuarios = (data ?? []) as Usuario[];
+    // Si están suspendidos (solo lo sabe el servicio de cuentas). `admin_usuarios` no devuelve nada a quien no administra.
+    const servicio = crearClienteDeServicio();
+    if (servicio) {
+      const cuentas = await Promise.all(usuarios.slice(0, 30).map((u) => servicio.auth.admin.getUserById(u.id)));
+      for (const { data: c } of cuentas) {
+        const hasta = (c.user as { banned_until?: string | null } | null)?.banned_until;
+        if (c.user && hasta && new Date(hasta) > new Date()) suspendidos.add(c.user.id);
+      }
+    }
   }
 
   return (
@@ -44,6 +55,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
               <p className="flex flex-wrap items-center gap-2 font-bold">
                 {u.mote ? `${u.mote} (${u.nombre})` : (u.nombre ?? "Sin nombre")}
                 {u.es_admin ? <Badge>Administración</Badge> : null}
+                {suspendidos.has(u.id) ? <Badge variant="aviso">Suspendida</Badge> : null}
               </p>
               <p className="text-sm break-all text-muted-foreground">{u.email}</p>
               <p className="mt-1 text-sm">{u.clubes ?? "No está en ningún club"}</p>
@@ -56,6 +68,34 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                   Sí, ha olvidado su contraseña y me lo ha pedido
                 </label>
               </Formulario>
+              {u.es_admin ? null : (
+                <div className="mt-3 rounded-lg border p-3">
+                  <p className="font-semibold">Moderar esta cuenta</p>
+                  <div className="mt-3 flex flex-col gap-3">
+                    <div className="flex flex-wrap gap-2">
+                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "foto")} boton="Retirar su foto" variante="outline" tamano="sm" />
+                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "moto")} boton="Retirar la foto de su moto" variante="outline" tamano="sm" />
+                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "textos")} boton="Retirar mote y textos" variante="outline" tamano="sm" />
+                    </div>
+                    {suspendidos.has(u.id) ? (
+                      <Formulario accion={suspenderUsuarioAdmin.bind(null, u.id, false)} boton="Levantar la suspensión" variante="outline" tamano="sm" />
+                    ) : (
+                      <Formulario accion={suspenderUsuarioAdmin.bind(null, u.id, true)} boton="Suspender (no podrá entrar)" variante="outline" tamano="sm">
+                        <label className="flex items-center gap-2 text-sm">
+                          <input type="checkbox" name="seguro" className="size-4 accent-(--primary)" />
+                          Sí, que no pueda entrar hasta que lo levante
+                        </label>
+                      </Formulario>
+                    )}
+                    <Formulario accion={borrarUsuarioAdmin.bind(null, u.id, u.email)} boton="Borrar la cuenta para siempre" variante="outline" tamano="sm">
+                      <label className="flex flex-col gap-1 text-sm">
+                        Para confirmar, escribe su email ({u.email}). Se borran su cuenta y sus fotos; no se puede deshacer.
+                        <Input name="confirmar" autoComplete="off" autoCapitalize="none" />
+                      </label>
+                    </Formulario>
+                  </div>
+                </div>
+              )}
             </li>
           ))}
         </ul>

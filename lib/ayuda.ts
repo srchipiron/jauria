@@ -183,7 +183,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo funciona el ranking?",
     respuesta:
-      "Suma 10 puntos por cada salida a la que fuiste y 1 más por cada 10 km de ruta. Si quien organiza pasa lista, cuenta la lista; si no, estar apuntado. Está en «Socios» → «Ranking».",
+      "El ranking es La Manada: puntos por salir a rodar, con una liga que empieza de cero cada año y tu rango de siempre. Cuentan las salidas oficiales y las rutas libres que se confirman (las hace oficiales un jefe de ruta que fue, o al menos 3 marcan «Estoy aquí»). Los kilómetros solo suman en las oficiales. Lo que vale cada cosa está en La Manada → «Cómo se ganan puntos».",
     palabras: "puntos clasificación quién va más",
     donde: { texto: "Ver el ranking", ruta: "/ranking" },
   },
@@ -214,9 +214,9 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "He olvidado mi contraseña",
     respuesta:
-      "Por ahora la app no manda correos. Avisa desde «Avisar de un problema» (o a la junta de tu club) y te pondrán una contraseña temporal; luego cámbiala en «Perfil».",
+      "En la pantalla de «Entrar», toca «¿Se te ha olvidado la contraseña?», escribe tu email y te llega un correo con un enlace para poner una nueva. Si no te llega, mira en «Correo no deseado» o pide ayuda a quien lleva tu club.",
     palabras: "olvidé recuperar contraseña no puedo entrar acceso",
-    donde: { texto: "Avisar de un problema", ruta: "/avisar" },
+    donde: { texto: "Recuperar la contraseña", ruta: "/recuperar", fuera: true },
   },
   {
     pregunta: "¿Cómo instalo la app en el móvil?",
@@ -259,6 +259,37 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta: "En «Perfil» → «Avisar de un problema o pedir ayuda». El aviso llega a quienes llevan Jauría y la respuesta la ves en esa misma pantalla.",
     palabras: "error fallo problema bug soporte ayuda contacto",
     donde: { texto: "Avisar de un problema", ruta: "/avisar" },
+  },
+  {
+    pregunta: "Alguien ha subido una foto o un mensaje que no toca, ¿qué hago?",
+    respuesta:
+      "Denúncialo: en el chat, toca la banderita del mensaje; en la galería, la banderita de la foto; en una ficha, una salida o una noticia, «Denunciar». Le llega a la junta, que lo ve en «Junta» → «Denuncias» y puede borrarlo al momento. Quien lo subió no sabe quién lo denunció.",
+    palabras: "denunciar foto obscena ofensivo mensaje insulto spam borrar moderar reportar",
+  },
+  {
+    pregunta: "¿Cómo dejo de ver a alguien que me molesta?",
+    respuesta:
+      "En su ficha (Socios → su nombre), toca «Bloquear». Dejas de ver sus mensajes y sus fotos, y esa persona no se entera. Se quita igual, con «Desbloquear».",
+    palabras: "bloquear molesta acoso no ver ignorar silenciar",
+    donde: { texto: "Ver socios", ruta: "/socios" },
+  },
+  {
+    pregunta: "¿Cómo retira la junta una foto o un mote de un perfil?",
+    respuesta:
+      "Quien gestiona socios abre la ficha de esa persona y tiene «Retirar su foto», «Retirar la foto de su moto» y «Retirar sus textos». Se borra al momento y queda anotado. Si hace falta, también puede darle de baja.",
+    palabras: "moderar retirar foto perfil mote junta quitar obscena",
+  },
+  {
+    pregunta: "¿Cómo me salgo del club o borro mi cuenta?",
+    respuesta:
+      "En «Perfil», abajo del todo: «Dejar el club» te saca de este club (y de las salidas que vienen) y «Borrar mi cuenta» lo borra todo, tus fotos incluidas, y no se puede deshacer. Si eres el único presidente, antes tienes que pasar el cargo a otro.",
+    palabras: "salir dejar club baja borrar cuenta eliminar datos privacidad",
+    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+  },
+  {
+    pregunta: "¿Hasta cuándo puedo subir fotos, votar o pasar lista?",
+    respuesta: "Desde que empieza la salida y durante los 14 días siguientes. Después, la salida queda cerrada tal como está.",
+    palabras: "plazo días fotos votar pasar lista tarde cerrada",
   },
 ];
 

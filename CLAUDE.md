@@ -220,6 +220,14 @@ Paso 3 (a medias, 23/11/2026):
   - `/mantenimiento`: `components/boxes-interactivo.tsx` (gas mantenido, marchas automáticas, chispas en `canvas`, rueda que se gira con el dedo, punta guardada en el móvil).
   - **Ajustes de La Manada (migración 34):** `ajustes_manada` (una fila: `rangos` jsonb con 7 rangos y `puntos` jsonb); la leen todos; solo la cambia `admin_guardar_ajustes_manada` (JAU094, anotado en el registro). `manada` y `mis_puntos` leen de ahí (CTE `aj`). En la app, `ajustesManada()` (`lib/ajustes-manada.ts`, con `cache`) y `rangoDe(puntos, aj)`, `puntosDeSalida(km, aj)`; `RANGOS` de `lib/manada.ts` es solo el valor de partida. Pantalla `/admin/manada`. **Ojo:** los retos del mes (catálogo y 75 → ahora `reto`) siguen fijos en `private.retos_del_mes`, y el número de rangos es fijo (7).
 
+- **Repaso general (v0.23.0, migración 35, 25/11/2026; pedido por el dueño: «que no encuentren ningún bug… ni trucos en los puntos»).** Tres revisiones (moderación, puntos y recorridos). Lo hecho:
+  - **Puntos:** `private.salida_cuenta(salida)` = oficial, o libre con 3 o más «Estoy aquí» de quienes fueron **y** propuesta 24 h antes. Las libres confirmadas así dan puntos por ir, **pero los km (ranking, meta del club, liga y reto «larga») solo cuentan en las oficiales** (si no, tres amigos en un bar con un GPX de 200 km). `fueron` cuenta una salida por persona y día. Moto del día: ganadora con 2 votos o más y sin empate (los votos de quien no fue se ignoran, ya no se borran; fuera `z_tras_lista`). Fotos y votos por fecha de creación. «Traído» cuenta una vez por persona. La liga solo cuenta miembros actuales que no sean simpatizantes.
+  - **Salidas:** una que ya ha empezado no cambia de estado, ruta ni punto (y el punto no se mueve si alguien ha llegado), ni se borra (JAU029, salvo la administración). Rutas con saltos de más de 30 km o más de 1500 km no valen (JAU024). En un **grupo**, lo que propone un miembro **nace oficial**; en un club, la ruta libre nunca es «abierta» (no sale en la web pública ni en `/rutas`). El cartel tiene que ser un fichero `cartel.` (JAU050). `cancelada_en`. Galería, votos y pasar lista: 14 días (JAU078); pasar lista añade a quien vino sin apuntarse y no desmarca a quien marcó «Estoy aquí».
+  - **Personas:** a la junta solo la cambia o da de baja quien administra el club (JAU032). `public.salir_del_club`; al irse o ser dado de baja se borran sus apuntes futuros y «me interesa» y cambia `carne_token`. Al volver se conserva el `alta_en` original. `ver_carne` no enseña foto ni mote de quien ya no es del club y «al día» cuenta en hora de Madrid y solo cuotas posteriores al alta.
+  - **Moderación:** `public.moderar_perfil` (junta del club o administración; JAU033; anotado en `registro_moderacion`) retira foto, foto de moto o textos y la app borra el fichero con la clave de servicio. `denuncias` (mensaje, foto, perfil, salida, noticia, encuesta; 20 abiertas por persona, JAU047): las ven la junta del club y la administración, nunca el denunciado. `bloqueos`: quien bloquea deja de ver los mensajes y fotos del otro, que no lo sabe. Solicitudes: la junta las borra al descartarlas (solo pendientes) y un cron (`jauria-borrar-solicitudes`) borra las cerradas de más de 90 días **menos las aceptadas con `traido_por`** (son los puntos de quien las trajo).
+  - **En la app:** banderita de denunciar en mensajes y fotos, «Denunciar» en ficha, salida y noticia; «Junta» → «Denuncias» (`components/denuncias-del-club.tsx`); en la ficha, «Retirar su foto / la de su moto / sus textos» y «Bloquear»; en «Perfil», «Dejar el club» y «Borrar mi cuenta» (contraseña + casilla; el único presidente no puede). `/admin/usuarios`: retirar, suspender (`ban_duration`) y borrar cuenta (escribiendo su email), todo anotado; `/admin/avisos`: denuncias abiertas de cada club. Avisos `salida_nueva` y `cancelada`. Invitación desde «Quiero unirme»: botones a su WhatsApp y a su correo. `entrar` acepta `siguiente` (solo enlaces de invitación). Menús sin Chat ni Socios para quien no ve lo privado. Ayuda: denunciar, bloquear, retirar fotos, irse, borrar la cuenta, plazos de 14 días y contraseña olvidada.
+  - **Queda:** el palmarés de temporadas se calcula al momento (si la administración cambia los puntos, cambia el pasado: congelarlo al cerrar el año); guardar el rango más alto alcanzado (hoy, si bajan los puntos de un rango, alguien puede «bajar»); denunciar encuestas desde su pantalla; borrar mensajes no se ve en pantallas ya abiertas de otros.
+
 **Club del dueño (dicho el 23/11/2026):** «Pá onde vamos? Tú tira!!» (Bikers Almería); enseñó el logo en la conversación (no está guardado como fichero: lo sube él en «Web del club»). Quiere que su club pruebe la app en el sitio de pruebas. Ojo: el sitio de pruebas es para datos ficticios; socios reales con teléfonos y ubicación piden el sitio real y la parte legal.
 
 Pedido por el dueño y sin empezar (23/11/2026):
@@ -250,7 +258,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida, refuerzos, segundo paso, pasar lista, avisos y comentarios, grupos, encuestas, cuotas, carné, refuerzos, «me interesa» y la manada): 409 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida, refuerzos, segundo paso, pasar lista, avisos y comentarios, grupos, encuestas, cuotas, carné, refuerzos, «me interesa», la manada, salidas libres, ajustes de La Manada y el repaso general): 429 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -329,7 +337,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad · 21: segundo paso y registro de la administración, lectura pública justa, carteles · 22: pasar lista · 23: avisos de lo no visto y comentarios en las noticias · 24: grupos y peticiones de alta · 25: encuestas, cuotas y carné · 26: refuerzos de la auditoría · 27: modo actualización («En boxes») · 28: «me interesa» · 29: la manada (puntos) · 30: manada competitiva (tope de km, retos del mes, historial de puntos) · 31: «Estoy aquí», traer a alguien, meta del club y Liga de clubes · 32: refuerzos de la auditoría del 25/11 · 33: salidas oficiales y rutas libres · 34: ajustes de La Manada
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad · 21: segundo paso y registro de la administración, lectura pública justa, carteles · 22: pasar lista · 23: avisos de lo no visto y comentarios en las noticias · 24: grupos y peticiones de alta · 25: encuestas, cuotas y carné · 26: refuerzos de la auditoría · 27: modo actualización («En boxes») · 28: «me interesa» · 29: la manada (puntos) · 30: manada competitiva (tope de km, retos del mes, historial de puntos) · 31: «Estoy aquí», traer a alguien, meta del club y Liga de clubes · 32: refuerzos de la auditoría del 25/11 · 33: salidas oficiales y rutas libres · 34: ajustes de La Manada · 35: repaso general (salidas cerradas, puntos sin trampas, moderación, denuncias, bloqueos, salir del club)
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -372,10 +380,13 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU084 | Solo marca su llegada quien va a la salida |
 | JAU104 | La pregunta de una encuesta no se cambia cuando ya hay votos |
 | JAU028 | Una salida libre se hace oficial con «Hacer oficial», no a mano |
+| JAU029 | Una salida que ya ha empezado no se borra (salvo la administración) |
 | JAU076 | Solo un jefe de ruta que fue a la salida la hace oficial |
 | JAU077 | Para hacerla oficial, la salida tiene que haberse celebrado y con la lista pasada |
 | JAU030 | Solo quien administra el club da o quita el cargo de presidente |
 | JAU031 | El club no puede quedarse sin presidente |
+| JAU032 | A alguien de la junta solo lo cambia o da de baja quien administra el club |
+| JAU033 | Solo la junta de su club o la administración retiran lo de un perfil |
 | JAU050 | Las imágenes tienen que ser de este club |
 | JAU051 | La dirección del club, su estado y sus límites no se cambian desde el club |
 | JAU052 | Las fotos del perfil tienen que ser tuyas |
@@ -386,6 +397,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU073 | La moto del día se vota entre quienes fueron, y no a uno mismo |
 | JAU074 | Solo quien organiza salidas pasa lista |
 | JAU075 | La lista se pasa cuando la salida ya ha empezado |
+| JAU078 | La lista se pasa en las dos semanas siguientes a la salida |
 | JAU080 | La ubicación solo se comparte alrededor de la hora de la salida |
 | JAU081 | Solo comparte su ubicación quien está apuntado a la salida |
 | JAU090 | Solo la administración de Jauría puede hacer esto |
@@ -395,6 +407,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU093 | Para borrar un club hay que escribir su dirección exacta |
 | JAU045 | Demasiadas peticiones de alta («Crea tu club o grupo») |
 | JAU046 | Demasiados mensajes seguidos (10 cada 30 s) |
+| JAU047 | Demasiadas denuncias abiertas (20) |
 | JAU100 | La encuesta está cerrada |
 | JAU101 | Esa opción no existe en la encuesta |
 | JAU102 | En esta encuesta solo se elige una opción |

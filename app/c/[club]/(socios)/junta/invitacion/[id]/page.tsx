@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
-import { ArrowLeft, CircleCheck, CircleX, MessageCircle } from "lucide-react";
+import { ArrowLeft, CircleCheck, CircleX, Mail, MessageCircle } from "lucide-react";
 import { CopiarEnlace } from "@/components/copiar-enlace";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -18,7 +18,16 @@ import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Invitación" };
 
-type Invitacion = { id: string; token: string; nombre: string; email: string | null; rol: Rol; estado: "pendiente" | "aceptada" | "anulada"; caduca_en: string };
+type Invitacion = {
+  id: string;
+  token: string;
+  nombre: string;
+  email: string | null;
+  rol: Rol;
+  estado: "pendiente" | "aceptada" | "anulada";
+  caduca_en: string;
+  solicitud: { email: string; telefono: string | null } | null;
+};
 
 
 // La invitación lista para pasarla: enlace, botones para compartir y QR para enseñarlo en persona.
@@ -32,12 +41,16 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
   const supabase = await crearCliente();
   const { data } = await supabase
     .from("invitaciones")
-    .select("id, token, nombre, email, rol, estado, caduca_en")
+    .select("id, token, nombre, email, rol, estado, caduca_en, solicitud:solicitudes(email, telefono)")
     .eq("id", id)
     .eq("club_id", club.id)
     .maybeSingle();
   if (!data) notFound();
-  const invitacion = data as Invitacion;
+  const invitacion = data as unknown as Invitacion;
+  // Si viene de un «Quiero unirme», su teléfono, para mandárselo directo a su WhatsApp.
+  const cifras = invitacion.solicitud?.telefono?.replace(/\D/g, "") ?? "";
+  const telefono = cifras.length === 9 ? `34${cifras}` : cifras.length >= 10 ? cifras : null;
+  const correo = invitacion.email ?? invitacion.solicitud?.email ?? null;
 
   const caducada = invitacion.estado === "pendiente" && new Date(invitacion.caduca_en) <= new Date();
   const abierta = invitacion.estado === "pendiente" && !caducada;
@@ -69,11 +82,19 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
             <TituloSeccion>Pásale el enlace</TituloSeccion>
             <div className="flex flex-col gap-3">
               <Button asChild size="lg" variant="outline">
-                <a href={`https://wa.me/?text=${encodeURIComponent(`${mensaje} ${enlace}`)}`} target="_blank" rel="noreferrer">
+                <a href={`https://wa.me/${telefono ?? ""}?text=${encodeURIComponent(`${mensaje} ${enlace}`)}`} target="_blank" rel="noreferrer">
                   <MessageCircle />
-                  Enviar por WhatsApp
+                  {telefono ? `Enviar a su WhatsApp (${invitacion.solicitud!.telefono})` : "Enviar por WhatsApp"}
                 </a>
               </Button>
+              {correo ? (
+                <Button asChild size="lg" variant="outline">
+                  <a href={`mailto:${correo}?subject=${encodeURIComponent(`Invitación a ${club.nombre}`)}&body=${encodeURIComponent(`${mensaje}\n\n${enlace}`)}`}>
+                    <Mail />
+                    Enviar por correo ({correo})
+                  </a>
+                </Button>
+              ) : null}
               <CopiarEnlace enlace={enlace} texto={mensaje} />
               <p data-testid="enlace-invitacion" className="rounded-lg border border-dashed p-3 text-sm break-all text-muted-foreground select-all">
                 {enlace}

@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { cambiarContrasena, guardarMiPerfil } from "@/lib/acciones";
+import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, salirDelClub } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { direccionDelSitio, estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -234,6 +234,37 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
             </Link>
           </li>
         </ul>
+      </section>
+
+      {/* Irse del club y borrar la cuenta: a la vista, pero al final y con confirmación. */}
+      <section>
+        <TituloSeccion>Dejar el {palabras(club.tipo).club}</TituloSeccion>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Dejas de ver lo interno de {club.nombre} y sales de las salidas que vienen. Tu cuenta sigue (para otros clubes); si quieres volver, te tienen que
+          invitar de nuevo.
+        </p>
+        <Formulario accion={salirDelClub.bind(null, slug)} boton={`Dejar ${club.nombre}`} variante="outline">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
+            <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
+            <span>Sí, quiero irme de {club.nombre}</span>
+          </label>
+        </Formulario>
+      </section>
+
+      <section>
+        <TituloSeccion>Borrar mi cuenta</TituloSeccion>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Se borra todo lo tuyo en Jauría, en todos tus clubes: tu perfil, tus fotos, tus puntos y tus apuntes. No se puede deshacer.
+        </p>
+        <Formulario accion={borrarMiCuenta} boton="Borrar mi cuenta para siempre" variante="outline">
+          <Campo etiqueta="Tu contraseña, para confirmar" htmlFor="contrasena-borrar">
+            <Input id="contrasena-borrar" name="contrasena" type="password" autoComplete="current-password" required />
+          </Campo>
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
+            <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
+            <span>Sí, quiero borrar mi cuenta y todo lo mío</span>
+          </label>
+        </Formulario>
       </section>
     </>
   );

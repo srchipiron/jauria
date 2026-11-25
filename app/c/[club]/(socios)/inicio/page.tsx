@@ -30,15 +30,15 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const veoLoPrivado = puede("privado.ver");
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
-  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }] =
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }] =
     await Promise.all([
       supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
-        .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(1),
+        .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(5),
       supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
       supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
       supabase.from("noticias_leidas").select("noticia_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
       veoLoPrivado ? encuestasDelClub(club.id, { soloAbiertas: true, tope: 5 }) : Promise.resolve([]),
-      supabase.from("cuotas").select("id").eq("club_id", club.id),
+      supabase.from("cuotas").select("id, vence").eq("club_id", club.id),
       supabase.from("cuota_pagos").select("cuota_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
       veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: null }) : Promise.resolve({ data: null }),
       veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
@@ -46,8 +46,12 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       // La meta de km del club para la temporada y lo que lleva.
       supabase.from("clubes").select("meta_km").eq("id", club.id).maybeSingle(),
       veoLoPrivado ? supabase.rpc("km_del_club", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
+      // Desde cuándo soy del club: las cuotas de antes no me tocan.
+      supabase.from("miembros").select("alta_en, rol").eq("club_id", club.id).eq("usuario_id", usuario.id).maybeSingle(),
     ]);
-  const proxima = (proximas?.[0] as Salida | undefined) ?? null;
+  // La próxima salida del club: la oficial que antes venga (una ruta libre no le quita el sitio a la del club).
+  const proximasSalidas = (proximas ?? []) as Salida[];
+  const proxima = proximasSalidas.find((s) => s.oficial) ?? proximasSalidas[0] ?? null;
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
   // Cuáles de las noticias he marcado ya como leídas, para señalar las que no.
   const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
@@ -60,7 +64,13 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const kmHechos = Number(((kmClub ?? []) as { km: number }[])[0]?.km ?? 0);
   const retosHechos = misRetos.filter((r) => r.n >= r.meta).length;
   const sinVotar = abiertas.filter((e) => !e.resultados.some((r) => r.mio));
-  const cuotasPendientes = (cuotas ?? []).length - (misPagos ?? []).length;
+  // Cuotas pendientes: las que me tocan (desde que entré; a los simpatizantes, ninguna) y no he pagado.
+  const pagadas = new Set((misPagos ?? []).map((p) => p.cuota_id as string));
+  const altaDia = miAlta?.alta_en ? (miAlta.alta_en as string).slice(0, 10) : "";
+  const cuotasPendientes =
+    miAlta?.rol === "simpatizante"
+      ? 0
+      : (cuotas ?? []).filter((c) => !pagadas.has(c.id as string) && (!c.vence || (c.vence as string) >= altaDia)).length;
 
 
   const accesos = [

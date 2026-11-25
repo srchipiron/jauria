@@ -125,3 +125,10 @@ export const estadoAdmin = cache(async (): Promise<"ok" | "falta_verificar" | nu
   const { data } = await supabase.rpc("estado_admin");
   return data === "ok" || data === "falta_verificar" ? data : null;
 });
+
+/** A quién he bloqueado (no se enseñan sus mensajes ni sus fotos). Una consulta por petición. */
+export const misBloqueados = cache(async (): Promise<string[]> => {
+  const supabase = await crearCliente();
+  const { data } = await supabase.from("bloqueos").select("bloqueado_id");
+  return (data ?? []).map((b) => b.bloqueado_id as string);
+});
