@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
-import { crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
+import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
 import { fechaLocalAIso } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
@@ -919,9 +919,10 @@ export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData):
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user?.email) return { error: "Vuelve a entrar para continuar." };
-  const { error: noCoincide } = await supabase.auth.signInWithPassword({ email: sesion.user.email, password: actual });
-  if (noCoincide) return { error: "La contraseña actual no es esa." };
+  if (!(await contrasenaCorrecta(sesion.user.email, actual))) return { error: "La contraseña actual no es esa." };
   const { error } = await supabase.auth.updateUser({ password: nueva });
+  if (error?.code === "insufficient_aal") return { error: "Antes de cambiarla, entra en la administración con el código del móvil." };
+  if (error?.code === "reauthentication_needed") return { error: "Por seguridad, sal, vuelve a entrar y cámbiala justo después." };
   if (error) return { error: "No se ha podido cambiar la contraseña. Prueba con otra más larga o distinta." };
   await supabase.auth.signOut({ scope: "others" });
   return { ok: "Contraseña cambiada. Se ha cerrado la sesión en tus otros dispositivos." };
@@ -1074,8 +1075,7 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   const { data: sesion } = await supabase.auth.getUser();
   const yo = sesion.user;
   if (!yo?.email) return { error: "Vuelve a entrar para continuar." };
-  const { error: mal } = await supabase.auth.signInWithPassword({ email: yo.email, password: String(datos.get("contrasena") ?? "") });
-  if (mal) return { error: "La contraseña no es correcta." };
+  if (!(await contrasenaCorrecta(yo.email, String(datos.get("contrasena") ?? "")))) return { error: "La contraseña no es correcta." };
 
   // ¿Es el único presidente de algún club?
   const { data: mios } = await supabase.rpc("mis_clubes");

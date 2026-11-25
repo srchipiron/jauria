@@ -33,3 +33,20 @@ export function crearClienteDeServicio() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+/**
+ * ¿Es esta la contraseña de esta cuenta? Se comprueba entrando en una sesión aparte, que no toca la de quien pregunta
+ * y se cierra al momento. Entrar con la sesión de verdad la sustituiría por una sin el segundo paso: la administración
+ * lo perdía y, además, Supabase no deja cambiar la contraseña a quien tiene el segundo paso sin haberlo hecho.
+ */
+export async function contrasenaCorrecta(email: string, contrasena: string): Promise<boolean> {
+  if (!contrasena) return false;
+  const aparte = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error } = await aparte.auth.signInWithPassword({ email, password: contrasena });
+  if (error) return false;
+  // Solo esta sesión de usar y tirar; las demás de la persona siguen abiertas.
+  await aparte.auth.signOut({ scope: "local" });
+  return true;
+}

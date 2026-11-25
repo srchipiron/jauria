@@ -1,5 +1,9 @@
+import type { AjustesManada } from "@/lib/manada";
+
 // Preguntas frecuentes de la ayuda. El buscador mira la pregunta, la respuesta y las palabras clave.
 // `donde` es la pantalla a la que lleva: relativa al club (sin `/c/<club>`), salvo que lleve `fuera`.
+// Lo que vale cada cosa en La Manada no se escribe a mano: va entre llaves (`{salida}`, `{rangos}`…) y lo rellena
+// `preguntasConAjustes` con los ajustes que tenga puestos la administración (`ajustes_manada`).
 
 export type Pregunta = {
   pregunta: string;
@@ -26,7 +30,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo subo de rango en La Manada?",
     respuesta:
-      "Rodando: cada salida a la que vas da 100 puntos, más 1 por kilómetro si es oficial (hasta 200 por salida); organizar una salida que se celebra, 150 y 10 más por cada uno que va; cada reto del mes, 75; que voten tu moto como la del día, 50, y cada foto en la galería, 10 (5 por salida). El rango es tuyo para siempre: nunca se pierde. Pasado Leyenda, ganas estrellas.",
+      "Rodando: cada salida a la que vas da {salida} puntos, más 1 por kilómetro si es oficial (hasta {km_tope} por salida); organizar una salida que se celebra, {organizar} y {por_asistente} más por cada uno que va; cada reto del mes, {reto}; que voten tu moto como la del día, {moto_del_dia}, y cada foto en la galería, {foto} ({fotos_por_salida} por salida). El rango es tuyo para siempre: nunca se pierde. Pasado {ultimo}, ganas estrellas.",
     palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas",
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
   },
@@ -67,7 +71,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Para qué sirve «Estoy aquí»?",
     respuesta:
-      "El día de la salida, al llegar al punto de encuentro, abre la salida y pulsa «Estoy aquí». El móvil comprueba que estás allí (a menos de 300 m) y los demás ven que has llegado. Si llegas antes de la hora, te llevas 25 puntos. Tu posición solo se usa para comprobarlo: no se guarda.",
+      "El día de la salida, al llegar al punto de encuentro, abre la salida y pulsa «Estoy aquí». El móvil comprueba que estás allí (a menos de 300 m) y los demás ven que has llegado. Si llegas antes de la hora, te llevas {puntual} puntos. Tu posición solo se usa para comprobarlo: no se guarda.",
     palabras: "estoy aqui llegada llegar punto encuentro puntual puntualidad hora",
   },
   {
@@ -80,14 +84,14 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué son los retos del mes?",
     respuesta:
-      "Cada mes hay tres retos, los mismos para todos (por ejemplo, ir a 2 salidas, salir antes de las 9 o votar la moto del día). Cada uno que cumples da 75 puntos. Los ves con su barra en La Manada, y en el inicio cuántos llevas.",
+      "Cada mes hay tres retos, los mismos para todos (por ejemplo, ir a 2 salidas, salir antes de las 9 o votar la moto del día). Cada uno que cumples da {reto} puntos. Los ves con su barra en La Manada, y en el inicio cuántos llevas.",
     palabras: "retos reto mes mensual objetivos desafio puntos extra",
     donde: { texto: "Ver los retos", ruta: "/ranking" },
   },
   {
     pregunta: "¿Cuántos rangos hay y cuántos puntos necesito?",
     respuesta:
-      "Hay 7: Cachorro (0 puntos), Rodador (300), Lobo (800), Lobo de ruta (1.600), Lobo veterano (3.000), Alfa (5.000) y Leyenda (8.000). En La Manada los ves todos como niveles de un juego: los que tienes, el tuyo con lo que te falta y cuántas salidas son, más o menos.",
+      "Hay {rangos}. En La Manada los ves todos como niveles de un juego: los que tienes, el tuyo con lo que te falta y cuántas salidas son, más o menos.",
     palabras: "rangos niveles cuantos puntos necesito falta siguiente cachorro rodador lobo veterano alfa leyenda",
     donde: { texto: "Ver los rangos", ruta: "/ranking" },
   },
@@ -301,6 +305,24 @@ export const PREGUNTAS: Pregunta[] = [
 ];
 
 /** Minúsculas y sin tildes, para buscar sin preocuparse de cómo se escribe. */
+/** Un número como se lee en España, con punto de miles también en los de cuatro cifras (1.600). */
+const conPuntos = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+/** Las preguntas con lo que vale cada cosa en La Manada según los ajustes de la administración. */
+export function preguntasConAjustes(ajustes: AjustesManada): Pregunta[] {
+  const { rangos, puntos } = ajustes;
+  const valores: Record<string, string> = {
+    ...Object.fromEntries(Object.entries(puntos).map(([clave, valor]) => [clave, conPuntos(valor)])),
+    ultimo: rangos.at(-1)?.nombre ?? "el último rango",
+    rangos: `${rangos.length}: ${rangos
+      .map((r, i) => `${r.nombre} (${conPuntos(r.desde)}${i === 0 ? " puntos" : ""})`)
+      .join(", ")
+      .replace(/, ([^,]*)$/, " y $1")}`,
+  };
+  const rellenar = (texto: string) => texto.replace(/\{(\w+)\}/g, (todo, clave: string) => valores[clave] ?? todo);
+  return PREGUNTAS.map((p) => ({ ...p, respuesta: rellenar(p.respuesta) }));
+}
+
 export function normalizar(texto: string) {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }

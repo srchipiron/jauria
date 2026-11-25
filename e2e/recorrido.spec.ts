@@ -593,6 +593,24 @@ test("un socio cambia su contraseña desde el perfil y la vuelve a dejar como es
   }
 });
 
+test("la administración cambia su contraseña y no pierde el segundo paso", async ({ page }) => {
+  const OTRA = "Otra-clave-admin-2026";
+  await entrarComoAdmin(page);
+  await page.goto("/c/demo/perfil");
+  for (const [actual, nueva] of [[CONTRASENA, OTRA], [OTRA, CONTRASENA]] as const) {
+    await page.getByLabel("Contraseña actual").fill(actual);
+    await page.getByLabel("Contraseña nueva").fill(nueva);
+    await page.getByLabel("Repítela").fill(nueva);
+    await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await expect(page.getByText("Contraseña cambiada.")).toBeVisible();
+    await page.reload();
+  }
+  // Sigue con el código del móvil hecho: entra en la administración sin que se lo vuelva a pedir.
+  await page.goto("/admin");
+  await expect(page.getByRole("link", { name: "Nuevo club" })).toBeVisible();
+  await expect(page.getByLabel("Código de 6 cifras")).toHaveCount(0);
+});
+
 test("la administración crea un club, le saca la invitación de presidente y lo borra", async ({ page }) => {
   const direccion = "club-recorrido";
   await entrarComoAdmin(page);
