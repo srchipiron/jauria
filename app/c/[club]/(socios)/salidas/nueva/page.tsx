@@ -14,7 +14,10 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
   const oficial = puede("salidas.organizar");
-  const quien = club.tipo === "grupo" ? "el grupo" : "el club";
+  const grupo = club.tipo === "grupo";
+  // En un grupo de amigos lo que propone un miembro nace oficial (lo pone la base de datos): no es una ruta libre.
+  const libre = !oficial && !grupo;
+  const quien = grupo ? "el grupo" : "el club";
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas`);
 
   return (
@@ -24,24 +27,24 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
         Salidas
       </Link>
       <div>
-        <h1 className="titular text-3xl">{oficial ? "Crear una salida oficial" : "Proponer una ruta libre"}</h1>
+        <h1 className="titular text-3xl">{grupo ? (oficial ? "Crear una salida" : "Proponer una salida") : oficial ? "Crear una salida oficial" : "Proponer una ruta libre"}</h1>
         <p className="mt-1 text-muted-foreground">Pon lo básico. Después podrás marcar el punto en el mapa, subir la ruta y el cartel.</p>
       </div>
-      {oficial ? null : (
+      {!libre ? null : (
         <section className="flex gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4">
           <TriangleAlert className="mt-0.5 size-6 shrink-0 text-amber-300" />
           <div className="flex flex-col gap-1.5">
             <p className="font-black text-amber-300">Será una ruta libre, no oficial</p>
             <p>La organizas tú por tu cuenta: {quien} no la organiza ni se hace responsable, y así se verá en la salida.</p>
             <p className="text-muted-foreground">
-              Quien organiza salidas la puede revisar, cambiar o cancelar. No da puntos para La Manada, salvo que vaya un jefe de ruta, pase lista y la
+              Quien organiza salidas la puede revisar, cambiar o cancelar. No da puntos para La Manada, salvo que vaya {club.tipo === "grupo" ? "un guía de ruta" : "un jefe de ruta"}, pase lista y la
               haga oficial, o que al menos 3 marquéis «Estoy aquí» en el punto de encuentro.
             </p>
           </div>
         </section>
       )}
       <Card>
-        <FormularioNuevaSalida slug={slug} boton={oficial ? "Crear la salida" : "Proponer la ruta libre"} />
+        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : "Crear la salida"} />
       </Card>
     </>
   );

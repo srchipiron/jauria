@@ -1,0 +1,114 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CircleX } from "lucide-react";
+import { Formulario } from "@/components/formulario";
+import { Simbolo } from "@/components/marca";
+import { Pie } from "@/components/pie";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Campo, Input } from "@/components/ui/input";
+import { salirYVolver } from "@/lib/acciones";
+import { registrarmeConEnlace, unirmeConEnlace } from "@/lib/acciones-entrada";
+import { misClubes, usuarioActual } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import { nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
+
+// Que los buscadores no guarden enlaces de entrada.
+export const metadata: Metadata = { title: "Únete", robots: { index: false, follow: false } };
+
+type Enlace = { club_slug: string; club_nombre: string; club_color: string; club_tipo: TipoClub; rol: Rol; valida: boolean };
+
+// Donde llega quien abre el enlace abierto de un club o grupo (o su QR): se crea la cuenta (o usa la suya) y entra.
+export default async function EntrarConEnlace({ params }: { params: Promise<{ club: string; token: string }> }) {
+  const { club: slug, token } = await params;
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("enlace_entrada_ver", { p_token: token });
+  const enlace = ((data as Enlace[] | null) ?? []).find((e) => e.club_slug === slug) ?? null;
+  const pal = palabras(enlace?.club_tipo);
+
+  if (!enlace?.valida) {
+    return (
+      <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
+        <p className="flex items-start gap-3 rounded-xl bg-destructive/10 p-4 text-destructive">
+          <CircleX className="mt-0.5 size-6 shrink-0" />
+          <span>
+            <span className="block text-lg font-bold">Este enlace ya no sirve</span>
+            <span className="text-sm">Lo han cerrado o lo han cambiado por otro. Pide el nuevo a quien te lo pasó.</span>
+          </span>
+        </p>
+        <Button asChild variant="outline">
+          <Link href={enlace ? `/c/${enlace.club_slug}` : "/"}>{enlace ? `Ir a la web de ${enlace.club_nombre}` : "Ir a Jauría"}</Link>
+        </Button>
+      </main>
+    );
+  }
+
+  const usuario = await usuarioActual();
+  // Para entrar con la cuenta que ya tiene y volver aquí mismo.
+  const aqui = `/c/${slug}/entra/${token}`;
+  const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
+
+  return (
+    <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": enlace.club_color } as React.CSSProperties}>
+      <header>
+        <p className="text-sm font-medium text-muted-foreground">Te han pasado el enlace de</p>
+        <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{enlace.club_nombre}</h1>
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
+          Entras como <Badge className="text-sm">{nombresDeRol(enlace.club_tipo)[enlace.rol]}</Badge>
+        </p>
+      </header>
+
+      {yaEsDelClub ? (
+        <section className="flex flex-col gap-4">
+          <p className="text-muted-foreground">Ya estás en este {pal.club} con la cuenta con la que has entrado.</p>
+          <Button asChild size="lg">
+            <Link href={`/c/${slug}/inicio`}>Ir a mi {pal.club}</Link>
+          </Button>
+        </section>
+      ) : usuario ? (
+        <section className="flex flex-col gap-4">
+          <p className="text-muted-foreground">Ya tienes cuenta en Jauría ({usuario.email}). Entra en este {pal.club} con ella, sin crear otra.</p>
+          <Formulario accion={unirmeConEnlace.bind(null, token)} boton={`Unirme a ${enlace.club_nombre}`} tamano="lg" />
+          {/* En un móvil o tableta compartidos puede estar abierta la cuenta de otra persona. */}
+          <form action={salirYVolver.bind(null, aqui)}>
+            <button type="submit" className="w-full text-center font-semibold text-primary">
+              ¿No eres tú? Salir y entrar con tu cuenta
+            </button>
+          </form>
+        </section>
+      ) : (
+        <section className="flex flex-col gap-4">
+          <div>
+            <h2 className="text-xl font-bold">Crea tu cuenta</h2>
+            <p className="mt-1 text-muted-foreground">Con este email y esta contraseña entrarás a partir de ahora.</p>
+          </div>
+          <Formulario accion={registrarmeConEnlace.bind(null, token)} boton="Crear mi cuenta y entrar" tamano="lg" vaciar={false}>
+            <Campo etiqueta="Nombre y apellidos" htmlFor="nombre">
+              <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} />
+            </Campo>
+            <Campo etiqueta="Email" htmlFor="email">
+              <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required maxLength={200} />
+            </Campo>
+            <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
+              <Input id="moto" name="moto" maxLength={120} />
+            </Campo>
+            <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres.">
+              <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required minLength={8} />
+            </Campo>
+          </Formulario>
+          <p className="text-sm text-muted-foreground">
+            ¿Ya tienes cuenta en Jauría? <Link href={`/entrar?siguiente=${encodeURIComponent(aqui)}`} className="font-semibold text-primary">Entra con ella</Link> y volverás aquí para unirte.
+          </p>
+        </section>
+      )}
+
+      <footer className="mt-auto flex flex-col items-center gap-2 pt-4 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2">
+          <Simbolo className="size-5" />
+          Jauría · la app para rodar en grupo
+        </span>
+        <Pie />
+      </footer>
+    </main>
+  );
+}

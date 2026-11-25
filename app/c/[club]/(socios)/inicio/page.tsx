@@ -15,7 +15,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { cuantoFalta, fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
+import { COLUMNAS_SALIDA, esClub, palabras, type Noticia, type Salida } from "@/lib/tipos";
 import { COLUMNAS_NOTICIA } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Inicio" };
@@ -28,6 +28,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const supabase = await crearCliente();
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
   const veoLoPrivado = puede("privado.ver");
+  const deClub = esClub(club.tipo);
+  const pal = palabras(club.tipo);
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
   const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }] =
@@ -77,8 +79,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const accesos = [
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
-    ...((cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
-    { href: "comercios", texto: "Descuentos", Icono: Store, aviso: null },
+    // Cuotas y descuentos de comercios son cosa de clubes, no de un grupo de amigos.
+    ...(deClub && (cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
+    ...(deClub ? [{ href: "comercios", texto: "Descuentos", Icono: Store, aviso: null }] : []),
     { href: "calendario", texto: "Calendario", Icono: CalendarDays, aviso: null },
     { href: "ranking", texto: "La Manada", Icono: Trophy, aviso: null },
     { href: "ayuda", texto: "Ayuda", Icono: CircleHelp, aviso: null },
@@ -106,7 +109,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               <p className="flex flex-wrap gap-1.5">
                 <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
                 {mia ? <Badge variant="exito">Vas</Badge> : proxima.oficial ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km, aj)} puntos</Badge> : <Badge variant="neutro">Libre · no oficial</Badge>}
-                {proxima.abierta ? null : <Badge variant="neutro">Solo socios</Badge>}
+                {proxima.abierta ? null : <Badge variant="neutro">Solo {pal.socios}</Badge>}
               </p>
               <h2 className="titular text-3xl">{proxima.titulo}</h2>
               <p className="font-semibold text-foreground/90">
@@ -174,7 +177,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               </span>
             </Link>
           ) : null}
-          {meta ? <MetaDelClub km={kmHechos} meta={meta} anio={ANIO()} /> : null}
+          {meta ? <MetaDelClub km={kmHechos} meta={meta} anio={ANIO()} tipo={club.tipo} /> : null}
         </>
       ) : null}
 
@@ -209,7 +212,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           <Camera className="size-6 shrink-0 text-primary" />
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
-            <span className="text-sm text-muted-foreground">Así en el club te ponen cara. Es un momento.</span>
+            <span className="text-sm text-muted-foreground">Así en el {pal.club} te ponen cara. Es un momento.</span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
         </Link>
@@ -219,7 +222,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         <TituloSeccion>Últimas noticias</TituloSeccion>
         <div className="flex flex-col gap-3">
           {noticias?.length ? (
-            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={slug} conAmbito sinLeer={!leidas.has(noticia.id)} />)
+            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={slug} conAmbito tipo={club.tipo} sinLeer={!leidas.has(noticia.id)} />)
           ) : (
             <Vacio>Todavía no hay noticias.</Vacio>
           )}

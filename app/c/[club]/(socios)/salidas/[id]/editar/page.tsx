@@ -18,7 +18,7 @@ import { borrarSalida, cambiarEstadoDeSalida, guardarSalida } from "@/lib/accion
 import { isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { DIFICULTADES, type Salida } from "@/lib/tipos";
+import { DIFICULTADES, palabras, type Salida } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Editar salida" };
@@ -127,7 +127,7 @@ export default async function EditarSalida({
               etiqueta="Subir cartel"
               actuales={salida.cartel_ruta ? [{ ruta: salida.cartel_ruta, url: urlDeFoto(salida.cartel_ruta, "pequena")! }] : []}
             />
-            <p className="mt-1.5 text-sm text-muted-foreground">Sale en grande en la salida y de fondo en el inicio de los socios.</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">Sale en grande en la salida y de fondo en el inicio de los {palabras(club.tipo).socios}.</p>
           </div>
           <div className="border-t pt-4">
             <EditorDeRuta
@@ -141,7 +141,7 @@ export default async function EditarSalida({
             <input type="checkbox" name="abierta" defaultChecked={salida.abierta} className="mt-1 size-4 accent-(--primary)" />
             <span>
               <span className="block font-semibold">Salida abierta</span>
-              <span className="text-sm text-muted-foreground">La ve cualquiera: sale en la web del club y, si es oficial, en «Rutas abiertas» de Jauría para moteros de otros clubes. Si no la marcas, solo la ven los socios.</span>
+              <span className="text-sm text-muted-foreground">La ve cualquiera: sale en la web del {palabras(club.tipo).club} y, si es oficial, en «Rutas abiertas» de Jauría para moteros de otros clubes y grupos. Si no la marcas, solo la ven los {palabras(club.tipo).socios}.</span>
             </span>
           </label>
         </Formulario>
@@ -152,7 +152,7 @@ export default async function EditarSalida({
           <TituloSeccion id="inscripcion">Inscripción</TituloSeccion>
           <Card>
             <Formulario accion={guardarInscripcionSalida.bind(null, slug, id)} boton="Guardar la inscripción" vaciar={false}>
-              <CamposConfigInscripcion config={salida as unknown as ConfigInscripcion} />
+              <CamposConfigInscripcion config={salida as unknown as ConfigInscripcion} tipo={club.tipo} />
             </Formulario>
           </Card>
         </section>

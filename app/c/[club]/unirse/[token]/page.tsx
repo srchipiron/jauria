@@ -8,12 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
 import { registrarmeConInvitacion, salirYVolver, unirmeConMiCuenta } from "@/lib/acciones";
-import { misClubes, usuarioActual } from "@/lib/sesion";
+import { clubPorSlug, misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+import { nombresDeRol, palabras, type Rol } from "@/lib/tipos";
 
 // Que los buscadores no guarden enlaces de invitación.
-export const metadata: Metadata = { title: "Invitación al club", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Invitación", robots: { index: false, follow: false } };
 
 type Invitacion = { club_slug: string; club_nombre: string; club_color: string; nombre: string; email: string | null; rol: Rol; valida: boolean };
 
@@ -23,6 +23,9 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
   const supabase = await crearCliente();
   const { data } = await supabase.rpc("invitacion_ver", { p_token: token });
   const invitacion = ((data as Invitacion[] | null) ?? []).find((i) => i.club_slug === slug) ?? null;
+  // Club o grupo de amigos, para hablarle con sus palabras.
+  const tipoClub = (await clubPorSlug(slug))?.tipo;
+  const pal = palabras(tipoClub);
 
   if (!invitacion?.valida) {
     return (
@@ -31,7 +34,7 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
           <CircleX className="mt-0.5 size-6 shrink-0" />
           <span>
             <span className="block text-lg font-bold">Esta invitación ya no sirve</span>
-            <span className="text-sm">Puede que ya se haya usado, que la hayan anulado o que haya caducado. Pide a la junta del club que te mande otra.</span>
+            <span className="text-sm">Puede que ya se haya usado, que la hayan anulado o que haya caducado. Pide a quien te invitó que te mande otra.</span>
           </span>
         </p>
         <Button asChild variant="outline">
@@ -52,21 +55,21 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
         <p className="text-sm font-medium text-muted-foreground">Te han invitado a</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{invitacion.club_nombre}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
-          Hola, {invitacion.nombre.split(" ")[0]}. Entras como <Badge className="text-sm">{NOMBRE_ROL[invitacion.rol]}</Badge>
+          Hola, {invitacion.nombre.split(" ")[0]}. Entras como <Badge className="text-sm">{nombresDeRol(tipoClub)[invitacion.rol]}</Badge>
         </p>
       </header>
 
       {yaEsDelClub ? (
         <section className="flex flex-col gap-4">
-          <p className="text-muted-foreground">Ya perteneces a este club con la cuenta con la que has entrado. No hace falta que uses la invitación.</p>
+          <p className="text-muted-foreground">Ya perteneces a este {pal.club} con la cuenta con la que has entrado. No hace falta que uses la invitación.</p>
           <Button asChild size="lg">
-            <Link href={`/c/${slug}/inicio`}>Ir a mi club</Link>
+            <Link href={`/c/${slug}/inicio`}>Ir a mi {pal.club}</Link>
           </Button>
         </section>
       ) : usuario ? (
         <section className="flex flex-col gap-4">
           <p className="text-muted-foreground">
-            Ya tienes cuenta en Jauría ({usuario.email}). Puedes entrar en este club con ella, sin crear otra.
+            Ya tienes cuenta en Jauría ({usuario.email}). Puedes entrar en este {pal.club} con ella, sin crear otra.
           </p>
           <Formulario accion={unirmeConMiCuenta.bind(null, token)} boton={`Unirme a ${invitacion.club_nombre}`} tamano="lg" />
           {/* En un móvil o tableta compartidos puede estar abierta la cuenta de otra persona. */}
@@ -97,7 +100,7 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
             </Campo>
           </Formulario>
           <p className="text-sm text-muted-foreground">
-            ¿Ya tienes cuenta en Jauría por otro club? <Link href={`/entrar?siguiente=${encodeURIComponent(aqui)}`} className="font-semibold text-primary">Entra con ella</Link> y volverás aquí para unirte.
+            ¿Ya tienes cuenta en Jauría por otro club o grupo? <Link href={`/entrar?siguiente=${encodeURIComponent(aqui)}`} className="font-semibold text-primary">Entra con ella</Link> y volverás aquí para unirte.
           </p>
         </section>
       )}

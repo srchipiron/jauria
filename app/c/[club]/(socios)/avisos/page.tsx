@@ -5,7 +5,7 @@ import { PermisoDePantalla } from "@/components/avisos";
 import { Formulario } from "@/components/formulario";
 import { Vacio } from "@/components/tarjetas";
 import { guardarAvisos, marcarTodoVisto } from "@/lib/acciones";
-import { enlaceDeAviso, textoDeAviso, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
+import { enlaceDeAviso, textoDeAviso, tituloDeAviso, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
 import { fechaCorta } from "@/lib/formato";
 import { exigirSocio, misAvisos } from "@/lib/sesion";
 
@@ -26,15 +26,24 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
   const { avisos, preferencias } = await misAvisos(club.id);
+  const grupo = club.tipo === "grupo";
 
   const opciones: { campo: keyof PreferenciasAvisos; titulo: string; detalle: string }[] = [
     ...(puede("privado.ver")
       ? [
-          { campo: "chat_general" as const, titulo: "Chat del club", detalle: "Mensajes nuevos en el chat de todos los socios." },
+          grupo
+            ? { campo: "chat_general" as const, titulo: "Chat del grupo", detalle: "Mensajes nuevos en el chat de todo el grupo." }
+            : { campo: "chat_general" as const, titulo: "Chat del club", detalle: "Mensajes nuevos en el chat de todos los socios." },
           { campo: "chat_salidas" as const, titulo: "Dudas de las salidas", detalle: "En las salidas a las que vas, las que organizas o en las que has escrito." },
         ]
       : []),
-    ...(puede("socios.gestionar") ? [{ campo: "chat_junta" as const, titulo: "Chat de la junta", detalle: "Mensajes nuevos en el chat de la junta." }] : []),
+    ...(puede("socios.gestionar")
+      ? [
+          grupo
+            ? { campo: "chat_junta" as const, titulo: "Chat de quienes organizan", detalle: "Mensajes nuevos en el chat de quienes llevan el grupo." }
+            : { campo: "chat_junta" as const, titulo: "Chat de la junta", detalle: "Mensajes nuevos en el chat de la junta." },
+        ]
+      : []),
     { campo: "noticias", titulo: "Noticias nuevas", detalle: "Cada noticia que se publica, hasta que la abres." },
     ...(puede("privado.ver")
       ? [{ campo: "comentarios" as const, titulo: "Comentarios en las noticias", detalle: "En las noticias que has abierto, escrito o comentado." }]
@@ -60,7 +69,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
                       <Icono className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold">{a.titulo}</span>
+                      <span className="block truncate font-bold">{tituloDeAviso(a, club.tipo)}</span>
                       <span className="block text-sm text-muted-foreground">
                         {textoDeAviso(a)} · {fechaCorta(a.ultimo)}
                       </span>
@@ -79,7 +88,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
 
       <section>
         <h2 className="mb-1 text-sm font-bold tracking-wider text-muted-foreground uppercase">Qué quieres que te avise</h2>
-        <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus clubes. Lo que apagues no sale en la campana ni en los números del menú.</p>
+        <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus {grupo ? "grupos" : "clubes"}. Lo que apagues no sale en la campana ni en los números del menú.</p>
         <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar mis avisos" vaciar={false}>
           {opciones.map(({ campo, titulo, detalle }) => (
             <Casilla key={campo} campo={campo} titulo={titulo} detalle={detalle} marcada={preferencias[campo]} />

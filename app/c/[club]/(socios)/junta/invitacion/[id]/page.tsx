@@ -55,14 +55,14 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
   const caducada = invitacion.estado === "pendiente" && new Date(invitacion.caduca_en) <= new Date();
   const abierta = invitacion.estado === "pendiente" && !caducada;
   const enlace = `${await direccionDelSitio()}/c/${slug}/unirse/${invitacion.token}`;
-  const mensaje = `Hola, ${invitacion.nombre.split(" ")[0]}. Te invitamos a ${club.nombre}. Abre este enlace para crear tu cuenta y entrar en el club:`;
+  const mensaje = `Hola, ${invitacion.nombre.split(" ")[0]}. Te invitamos a ${club.nombre}. Abre este enlace para crear tu cuenta y entrar en el ${club.tipo === "grupo" ? "grupo" : "club"}:`;
   const qr = abierta ? await QRCode.toString(enlace, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) : null;
 
   return (
     <>
       <Link href={`/c/${slug}/junta#invitaciones`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
-        Panel de la junta
+        {club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}
       </Link>
 
       <header>
@@ -119,7 +119,7 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
       ) : invitacion.estado === "aceptada" ? (
         <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 font-semibold text-exito">
           <CircleCheck className="size-6 shrink-0" />
-          {invitacion.nombre} ya ha entrado en el club.
+          {invitacion.nombre} ya ha entrado en el {club.tipo === "grupo" ? "grupo" : "club"}.
         </p>
       ) : (
         <p className="flex items-center gap-2 rounded-lg bg-destructive/10 p-4 font-semibold text-destructive">

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { FileText, Lock } from "lucide-react";
+import { esClub } from "@/lib/tipos";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
@@ -17,6 +19,8 @@ export const metadata: Metadata = { title: "Documentos" };
 export default async function Documentos({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
+  // Estatutos, actas y seguro son de clubes: un grupo de amigos no los tiene.
+  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("socios.gestionar") || puede("club.administrar");
 
   const supabase = await crearCliente();
@@ -29,7 +33,7 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
       <div>
         <h1 className="titular text-3xl">Documentos</h1>
         <p className="mt-1 text-lg text-muted-foreground">
-          Estatutos, actas, el seguro y lo que el {club.tipo === "grupo" ? "grupo" : "club"} quiera tener a mano. Solo se abren desde la app.
+          Estatutos, actas, el seguro y lo que el club quiera tener a mano. Solo se abren desde la app.
         </p>
       </div>
 

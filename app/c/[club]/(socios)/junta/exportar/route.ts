@@ -28,6 +28,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   const que = busqueda.get("que");
   const supabase = await crearCliente();
   const dia = isoAFechaLocal(new Date().toISOString()).slice(0, 10);
+  const grupo = club.tipo === "grupo";
 
   // Inscritos de una salida: también para quien organiza salidas (la base de datos decide qué filas ve).
   if (que === "inscritos") {
@@ -41,7 +42,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     return descargaCsv(
       `inscritos-${club.slug}-${dia}.csv`,
       csvParaExcel(
-        ["Nombre", "Acompañantes", "Socio", "Club de origen", "Teléfono", "Email", "Moto", "Talla", "Come", "Pagada", "Nota", "Inscrito el"],
+        ["Nombre", "Acompañantes", grupo ? "Miembro" : "Socio", "Club de origen", "Teléfono", "Email", "Moto", "Talla", "Come", "Pagada", "Nota", "Inscrito el"],
         ((lista ?? []) as Inscripcion[]).map((i) => [
           i.nombre,
           i.acompanantes,
@@ -67,9 +68,9 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
 
   if (que === "socios") {
     return descargaCsv(
-      `socios-${club.slug}-${dia}.csv`,
+      `${grupo ? "miembros" : "socios"}-${club.slug}-${dia}.csv`,
       csvParaExcel(
-        ["Nombre", "Mote", "Rol", "Cargo", "Teléfono", "Localidad", "Moto", "Tipo de moto", "Socio desde"],
+        ["Nombre", "Mote", "Rol", "Cargo", "Teléfono", "Localidad", "Moto", "Tipo de moto", grupo ? "Miembro desde" : "Socio desde"],
         socios.map((s) => [
           s.nombre,
           s.mote,

@@ -99,7 +99,7 @@ export default async function Inscritos({ params }: { params: Promise<{ club: st
                         {i.acompanantes ? <span className="font-semibold text-muted-foreground"> +{i.acompanantes}</span> : null}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        {[i.usuario_id ? "Socio" : i.club_de_origen || "De fuera", i.moto, i.talla ? `Talla ${i.talla}` : null, i.comida ? "Come" : null]
+                        {[i.usuario_id ? (club.tipo === "grupo" ? "Miembro" : "Socio") : i.club_de_origen || "De fuera", i.moto, i.talla ? `Talla ${i.talla}` : null, i.comida ? "Come" : null]
                           .filter(Boolean)
                           .join(" · ")}
                       </p>

@@ -12,7 +12,7 @@ import { guardarWebDelClub } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLORES_DE_CLUB } from "@/lib/tipos";
+import { COLORES_DE_CLUB, palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Web del club" };
 
@@ -23,6 +23,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
   if (!puede("club.administrar")) redirect(`/c/${slug}/junta`);
+  const pal = palabras(club.tipo);
 
   const supabase = await crearCliente();
   // Las imágenes usadas y lo de La Manada (meta de km y Liga de clubes), a la vez.
@@ -39,12 +40,12 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
     <>
       <Link href={`/c/${slug}/junta`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
-        Panel de la junta
+        {club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}
       </Link>
 
       <div>
-        <h1 className="titular text-3xl">Web del club</h1>
-        <p className="mt-1 text-muted-foreground">Lo que ve cualquiera que entre en la página del club, sea socio o no.</p>
+        <h1 className="titular text-3xl">Web del {pal.club}</h1>
+        <p className="mt-1 text-muted-foreground">Lo que ve cualquiera que entre en la página del {pal.club}, sea {pal.socio} o no.</p>
       </div>
 
       <Button asChild variant="outline">
@@ -54,7 +55,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         </a>
       </Button>
 
-      <Formulario accion={guardarWebDelClub.bind(null, slug)} boton="Guardar la web del club" tamano="lg" vaciar={false} className="gap-8">
+      <Formulario accion={guardarWebDelClub.bind(null, slug)} boton={`Guardar la web del ${pal.club}`} tamano="lg" vaciar={false} className="gap-8">
         <section>
           <TituloSeccion>Imagen</TituloSeccion>
           <Card className="flex flex-col gap-5">
@@ -84,11 +85,11 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
               <p className="mt-1.5 text-sm text-muted-foreground">Mejor apaisada: el grupo, las motos, una carretera vuestra.</p>
             </div>
             <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-              Sube las fotos tal como salen del móvil: la app las reduce sola antes de guardarlas. El club lleva{" "}
+              Sube las fotos tal como salen del móvil: la app las reduce sola antes de guardarlas. El {pal.club} lleva{" "}
               <strong className="text-foreground">{usadas} de {limite}</strong> imágenes (cuentan el logo, la portada y las fotos de las noticias).
             </p>
             <fieldset>
-              <legend className="mb-1.5 text-sm font-medium">Color del club</legend>
+              <legend className="mb-1.5 text-sm font-medium">Color del {pal.club}</legend>
               <div className="grid grid-cols-4 gap-2">
                 {COLORES.map(({ valor, nombre }) => (
                   <label key={valor} className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-input p-2 text-xs font-medium has-checked:border-foreground has-checked:bg-muted">
@@ -133,7 +134,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
             <Campo etiqueta="Lema" htmlFor="lema" ayuda="Una frase corta que os defina. Sale debajo del nombre.">
               <Input id="lema" name="lema" maxLength={120} defaultValue={club.lema ?? undefined} />
             </Campo>
-            <Campo etiqueta="Quiénes somos" htmlFor="descripcion" ayuda="Cómo es el club, cuándo salís, dónde os juntáis, a quién le gustaría venir.">
+            <Campo etiqueta="Quiénes somos" htmlFor="descripcion" ayuda={`Cómo es el ${pal.club}, cuándo salís, dónde os juntáis, a quién le gustaría venir.`}>
               <Textarea id="descripcion" name="descripcion" maxLength={3000} className="min-h-40" defaultValue={club.descripcion ?? undefined} />
             </Campo>
             <div className="grid grid-cols-2 gap-3">
@@ -153,7 +154,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         <section>
           <TituloSeccion>Contacto y redes</TituloSeccion>
           <Card className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">Lo que rellenes sale en la web del club. Lo que dejes vacío, no.</p>
+            <p className="text-sm text-muted-foreground">Lo que rellenes sale en la web del {pal.club}. Lo que dejes vacío, no.</p>
             <Campo etiqueta="Email del club" htmlFor="email_contacto">
               <Input id="email_contacto" name="email_contacto" type="email" inputMode="email" maxLength={200} defaultValue={club.email_contacto ?? undefined} />
             </Campo>

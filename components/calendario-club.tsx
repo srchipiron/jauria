@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { TarjetaSalida, Vacio } from "@/components/tarjetas";
 import { isoAFechaLocal } from "@/lib/formato";
-import type { Salida } from "@/lib/tipos";
+import type { Salida, TipoClub } from "@/lib/tipos";
 
 const DIAS = ["L", "M", "X", "J", "V", "S", "D"];
 const F_MES = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -31,8 +31,11 @@ export function CalendarioClub({
   inicial,
   desde,
   hasta,
+  tipo,
 }: {
   slug: string;
+  /** Club o grupo de amigos (para decir «Solo socios» o «Solo miembros»). */
+  tipo?: TipoClub;
   salidas: Salida[];
   voyA: string[];
   /** «AAAA-MM-DD» en hora peninsular. */
@@ -118,7 +121,7 @@ export function CalendarioClub({
         {delMes.length ? (
           delMes.map((salida) => (
             <div key={salida.id} id={porDia.get(diaDe(salida))![0] === salida ? `dia-${diaDe(salida)}` : undefined} className="scroll-mt-24">
-              <TarjetaSalida salida={salida} href={`/c/${slug}/salidas/${salida.id}`} voy={voy.has(salida.id)} conAmbito />
+              <TarjetaSalida salida={salida} href={`/c/${slug}/salidas/${salida.id}`} voy={voy.has(salida.id)} conAmbito tipo={tipo} />
             </div>
           ))
         ) : (

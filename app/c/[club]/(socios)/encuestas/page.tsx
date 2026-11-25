@@ -23,7 +23,7 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
     return (
       <>
         <h1 className="titular text-3xl">Encuestas</h1>
-        <Vacio>Las encuestas son para la gente del club.</Vacio>
+        <Vacio>Las encuestas son para la gente del {palabras(club.tipo).club}.</Vacio>
       </>
     );
   }

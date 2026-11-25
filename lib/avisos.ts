@@ -1,6 +1,8 @@
 // Avisos de lo que no has visto en un club (chat, dudas de salidas, noticias y sus comentarios).
 // Lo que hay sin ver lo calcula la base de datos (`public.mis_avisos`); aquí solo se le pone texto y enlace.
 
+import type { TipoClub } from "@/lib/tipos";
+
 export type Aviso = {
   tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada";
   ref: string;
@@ -49,6 +51,17 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
     default:
       return `/c/${slug}/noticias/${a.ref}`;
   }
+}
+
+/**
+ * Título del aviso. Los de los chats los pone la base de datos con palabras de club («Chat del club», «Chat de la
+ * junta»); en un grupo de amigos se cambian aquí.
+ */
+export function tituloDeAviso(a: Aviso, tipo: TipoClub | null | undefined) {
+  if (tipo !== "grupo") return a.titulo;
+  if (a.tipo === "general") return "Chat del grupo";
+  if (a.tipo === "junta") return "Chat de quienes organizan";
+  return a.titulo;
 }
 
 /** Qué ha pasado, en una línea. */

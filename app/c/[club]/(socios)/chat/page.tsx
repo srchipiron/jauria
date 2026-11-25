@@ -4,6 +4,7 @@ import { ChatConCanales } from "@/components/chat-con-canales";
 import { Vacio } from "@/components/tarjetas";
 import { exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Chat" };
 
@@ -25,7 +26,7 @@ export default async function PantallaDeChat({
     return (
       <>
         <h1 className="titular text-3xl">Chat</h1>
-        <Vacio>El chat del club es solo para los socios.</Vacio>
+        <Vacio>El chat del {palabras(club.tipo).club} es solo para los {palabras(club.tipo).socios}.</Vacio>
       </>
     );
   }
@@ -49,6 +50,7 @@ export default async function PantallaDeChat({
 
   return (
     <ChatConCanales
+      tipo={club.tipo}
       slug={slug}
       inicial={canal}
       ocultos={ocultos}

@@ -8,7 +8,32 @@ import { Card } from "@/components/ui/card";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { preguntasConAjustes } from "@/lib/ayuda";
 import { exigirSocio } from "@/lib/sesion";
-import { nombresDeRol, ORDEN_ROL, type Permiso, type Rol } from "@/lib/tipos";
+import { esClub, nombresDeRol, ORDEN_ROL, type Permiso, type Rol } from "@/lib/tipos";
+
+/** Pantallas que solo tienen los clubes (no los grupos de amigos): sus preguntas no salen en la ayuda de un grupo. */
+const SOLO_DE_CLUBES = ["/cuotas", "/comercios", "/documentos"];
+
+/**
+ * Las preguntas de la ayuda están escritas para un club. En un grupo de amigos se dicen con sus palabras: miembros en
+ * vez de socios, quien lo lleva en vez de la junta o el presidente, grupo en vez de club.
+ */
+const EN_GRUPO: [RegExp, string][] = [
+  [/\bla junta y los jefes de ruta\b/g, "quienes organizan"],
+  [/\bLa junta y los jefes de ruta\b/g, "Quienes organizan"],
+  [/\bjefes de ruta\b/g, "guías de ruta"],
+  [/\bjefe de ruta\b/g, "guía de ruta"],
+  [/\bla junta\b/g, "quien lleva el grupo"],
+  [/\bLa junta\b/g, "Quien lleva el grupo"],
+  [/«Junta»/g, "«Organizar»"],
+  [/\bel presidente\b/g, "quien lleva el grupo"],
+  [/\bpresidente\b/g, "quien lleva el grupo"],
+  [/\bsocios\b/g, "miembros"],
+  [/\bSocios\b/g, "Miembros"],
+  [/\bsocio\b/g, "miembro"],
+  // «clubes» se deja: «Liga de clubes», «rutas de otros clubes» y los precios hablan de clubes de verdad.
+  [/\bclub\b/g, "grupo"],
+];
+const paraGrupo = (texto: string) => EN_GRUPO.reduce((t, [antes, despues]) => t.replace(antes, despues), texto);
 
 export const metadata: Metadata = { title: "Ayuda" };
 
@@ -41,29 +66,66 @@ const ROLES: Record<Rol, { resumen: string; puede: string[] }> = {
   },
 };
 
-const LO_MIO: { permiso: Permiso; texto: string }[] = [
-  { permiso: "privado.ver", texto: "Ver las noticias y salidas de socios, el directorio y el ranking" },
-  { permiso: "salidas.apuntarse", texto: "Apuntarte a las salidas" },
-  { permiso: "salidas.organizar", texto: "Crear, editar y cancelar salidas" },
-  { permiso: "noticias.publicar", texto: "Publicar noticias y ver quién las ha leído" },
-  { permiso: "socios.gestionar", texto: "Invitar socios, cambiar roles y dar de baja" },
-  { permiso: "club.administrar", texto: "Personalizar la web del club" },
-];
+// Lo mismo para un grupo de amigos: sin junta, presidente ni socios.
+const ROLES_GRUPO: Record<Rol, { resumen: string; puede: string[] }> = {
+  presidente: {
+    resumen: "Lleva el grupo entero.",
+    puede: ["Todo lo de quienes organizan", "Personalizar la web del grupo: logo, portada, color y textos", "Pasar a otro el papel de llevar el grupo"],
+  },
+  junta: {
+    resumen: "Echa una mano a quien lleva el grupo.",
+    puede: ["Invitar gente, cambiar roles y dar de baja", "Publicar, corregir y borrar noticias", "Crear y editar salidas", "Ver quién ha leído cada noticia", "Ver teléfonos y contactos de emergencia"],
+  },
+  jefe_ruta: {
+    resumen: "Organiza las salidas.",
+    puede: ["Crear, editar y cancelar salidas", "Pasar lista después de la salida", "Marcar el punto de encuentro y subir la ruta (GPX)", "Limitar una salida a ciertos tipos de moto", "Ver teléfonos y contactos de emergencia de quien va"],
+  },
+  socio: {
+    resumen: "Uno más del grupo.",
+    puede: ["Ver todas las noticias y salidas del grupo", "Apuntarse a las salidas y ver quién va", "Proponer sus propias salidas", "Ver el directorio, las fichas y el ranking"],
+  },
+  aspirante: {
+    resumen: "Acaba de llegar.",
+    puede: ["Lo mismo que un miembro"],
+  },
+  simpatizante: {
+    resumen: "Amigo del grupo.",
+    puede: ["Ver las noticias públicas y las salidas abiertas", "No ve el directorio ni se apunta desde la app"],
+  },
+};
 
-const CONSEJOS: { titulo: string; texto: string }[] = [
-  { titulo: "Instálala en el móvil", texto: "Va más rápido y la tienes a mano. En «Perfil» está el paso a paso para iPhone y Android." },
-  { titulo: "Rellena tu perfil", texto: "Tu foto, tu moto y su tipo, y sobre todo tu contacto de emergencia: solo lo ven la junta y los jefes de ruta, y es lo que hace falta si pasa algo en una salida." },
-  { titulo: "Apúntate en cuanto sepas que vas", texto: "Quien organiza cuenta con los apuntados para reservar y para esperar en el punto de encuentro. Si al final no puedes, pulsa «Ya no voy»." },
-  { titulo: "Mira el punto de encuentro en el mapa", texto: "En cada salida tienes botones para llegar con Google Maps, Waze o Apple Maps, y la ruta para descargarla en tu GPS." },
-  { titulo: "Marca «Lo he leído»", texto: "Así la junta sabe que el aviso te ha llegado y no tiene que perseguirte por WhatsApp." },
-  { titulo: "Ponte un mote si te llaman por él", texto: "Es lo que saldrá en las listas en vez de tu nombre." },
-];
+function loMio(grupo: boolean): { permiso: Permiso; texto: string }[] {
+  return [
+    { permiso: "privado.ver", texto: grupo ? "Ver las noticias y salidas del grupo, el directorio y el ranking" : "Ver las noticias y salidas de socios, el directorio y el ranking" },
+    { permiso: "salidas.apuntarse", texto: "Apuntarte a las salidas" },
+    { permiso: "salidas.organizar", texto: "Crear, editar y cancelar salidas" },
+    { permiso: "noticias.publicar", texto: "Publicar noticias y ver quién las ha leído" },
+    { permiso: "socios.gestionar", texto: grupo ? "Invitar gente, cambiar roles y dar de baja" : "Invitar socios, cambiar roles y dar de baja" },
+    { permiso: "club.administrar", texto: grupo ? "Personalizar la web del grupo" : "Personalizar la web del club" },
+  ];
+}
+
+function consejos(grupo: boolean): { titulo: string; texto: string }[] {
+  return [
+    { titulo: "Instálala en el móvil", texto: "Va más rápido y la tienes a mano. En «Perfil» está el paso a paso para iPhone y Android." },
+    {
+      titulo: "Rellena tu perfil",
+      texto: `Tu foto, tu moto y su tipo, y sobre todo tu contacto de emergencia: solo lo ven ${grupo ? "quienes organizan" : "la junta y los jefes de ruta"}, y es lo que hace falta si pasa algo en una salida.`,
+    },
+    { titulo: "Apúntate en cuanto sepas que vas", texto: "Quien organiza cuenta con los apuntados para reservar y para esperar en el punto de encuentro. Si al final no puedes, pulsa «Ya no voy»." },
+    { titulo: "Mira el punto de encuentro en el mapa", texto: "En cada salida tienes botones para llegar con Google Maps, Waze o Apple Maps, y la ruta para descargarla en tu GPS." },
+    { titulo: "Marca «Lo he leído»", texto: `Así ${grupo ? "quien publica" : "la junta"} sabe que el aviso te ha llegado y no tiene que perseguirte por WhatsApp.` },
+    { titulo: "Ponte un mote si te llaman por él", texto: "Es lo que saldrá en las listas en vez de tu nombre." },
+  ];
+}
 
 export default async function Ayuda({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const [{ club, miClub }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
-  const mios = LO_MIO.filter(({ permiso }) => miClub.permisos.includes(permiso));
+  const grupo = club.tipo === "grupo";
+  const ROLES_TIPO = grupo ? ROLES_GRUPO : ROLES;
+  const mios = loMio(grupo).filter(({ permiso }) => miClub.permisos.includes(permiso));
 
   return (
     <>
@@ -74,15 +136,25 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
 
       <div>
         <h1 className="titular text-3xl">Ayuda</h1>
-        <p className="mt-2 text-muted-foreground">Busca tu duda, mira qué puede hacer cada uno en el club y cómo sacarle partido a la app.</p>
+        <p className="mt-2 text-muted-foreground">Busca tu duda, mira qué puede hacer cada uno en el {grupo ? "grupo" : "club"} y cómo sacarle partido a la app.</p>
       </div>
 
       <section aria-label="Preguntas frecuentes">
-        <BuscadorAyuda slug={slug} preguntas={preguntasConAjustes(aj)} />
+        <BuscadorAyuda
+          slug={slug}
+          // En un grupo de amigos no hay cuotas, comercios amigos ni documentos: sus preguntas no se enseñan.
+          preguntas={
+            esClub(club.tipo)
+              ? preguntasConAjustes(aj)
+              : preguntasConAjustes(aj)
+                  .filter((p) => !SOLO_DE_CLUBES.some((r) => p.donde?.ruta === r))
+                  .map((p) => ({ ...p, pregunta: paraGrupo(p.pregunta), respuesta: paraGrupo(p.respuesta) }))
+          }
+        />
       </section>
 
       <section>
-        <TituloSeccion>Tú, en este club</TituloSeccion>
+        <TituloSeccion>Tú, en este {grupo ? "grupo" : "club"}</TituloSeccion>
         <Card className="border-primary/40">
           <p className="flex flex-wrap items-center gap-2">
             Entras como <Badge>{miClub.cargo ?? NOMBRE_ROL[miClub.rol]}</Badge>
@@ -97,7 +169,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-muted-foreground">Ves las noticias públicas y las salidas abiertas del club. Si quieres apuntarte a las salidas, habla con la junta.</p>
+            <p className="mt-3 text-muted-foreground">Ves las noticias públicas y las salidas abiertas del {grupo ? "grupo" : "club"}. Si quieres apuntarte a las salidas, habla con {grupo ? "quien lo lleva" : "la junta"}.</p>
           )}
         </Card>
       </section>
@@ -111,9 +183,9 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
                 <span className="text-lg font-extrabold">{NOMBRE_ROL[rol]}</span>
                 {rol === miClub.rol ? <Badge>El tuyo</Badge> : null}
               </p>
-              <p className="text-sm text-muted-foreground">{ROLES[rol].resumen}</p>
+              <p className="text-sm text-muted-foreground">{ROLES_TIPO[rol].resumen}</p>
               <ul className="mt-2 flex flex-col gap-1.5">
-                {ROLES[rol].puede.map((cosa) => (
+                {ROLES_TIPO[rol].puede.map((cosa) => (
                   <li key={cosa} className="flex items-start gap-2 text-foreground/90">
                     <Check className="mt-1 size-4 shrink-0 text-primary" />
                     {cosa}
@@ -123,13 +195,13 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
             </Card>
           ))}
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">Este es el reparto de partida. Tu club puede haberlo ajustado; arriba tienes lo que puedes hacer tú.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Este es el reparto de partida. Tu {grupo ? "grupo" : "club"} puede haberlo ajustado; arriba tienes lo que puedes hacer tú.</p>
       </section>
 
       <section>
         <TituloSeccion>Para usarla bien</TituloSeccion>
         <ol className="flex flex-col gap-3">
-          {CONSEJOS.map(({ titulo, texto }, i) => (
+          {consejos(grupo).map(({ titulo, texto }, i) => (
             <li key={titulo}>
               <Card className="flex gap-3">
                 <span className="brillo flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-extrabold text-primary-foreground">{i + 1}</span>

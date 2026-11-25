@@ -19,7 +19,7 @@ import { clubPorSlug, direccionDelSitio, entraEnElPanel, misAvisos, misBloqueado
 import { Denunciar } from "@/components/denunciar";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLUMNAS_NOTICIA, ES_UUID, nombreVisible, type Noticia } from "@/lib/tipos";
+import { COLUMNAS_NOTICIA, ES_UUID, nombreVisible, palabras, type Noticia } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string; id: string }> };
 type Lectura = { usuario_id: string; leida_en: string; perfiles: { nombre: string; mote: string | null } | null };
@@ -121,7 +121,7 @@ export default async function NoticiaCompleta({ params }: Props) {
               noticia.visibilidad === "publica" ? (
                 <Badge variant="neutro"><Globe className="size-3" />Pública</Badge>
               ) : (
-                <Badge variant="neutro"><Lock className="size-3" />Solo socios</Badge>
+                <Badge variant="neutro"><Lock className="size-3" />Solo {palabras(club.tipo).socios}</Badge>
               )
             ) : null}
           </p>
@@ -198,9 +198,10 @@ export default async function NoticiaCompleta({ params }: Props) {
         {conComentarios ? (
           <section id="comentarios" className="scroll-mt-20">
             <h2 className="mb-1 text-sm font-bold tracking-wider text-muted-foreground uppercase">Comentarios</h2>
-            <p className="mb-3 text-sm text-muted-foreground">Lo ven los socios del club, no quien entra desde fuera.</p>
+            <p className="mb-3 text-sm text-muted-foreground">Lo ven los {palabras(club.tipo).socios} del {palabras(club.tipo).club}, no quien entra desde fuera.</p>
             <Chat
               slug={slug}
+              tipo={club.tipo}
               canal="noticia"
               noticiaId={noticia.id}
               invitacion="Escribe un comentario"

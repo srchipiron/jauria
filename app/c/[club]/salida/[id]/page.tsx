@@ -155,7 +155,7 @@ export default async function SalidaAbierta({ params }: Props) {
               </Button>
             )}
             <Button asChild variant="outline" size="lg">
-              <Link href={`/entrar?club=${slug}`}>Soy del club: entrar y apuntarme</Link>
+              <Link href={`/entrar?club=${slug}`}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
             </Button>
           </section>
         ) : null}

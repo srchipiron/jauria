@@ -910,6 +910,79 @@ test("un mensaje borrado desaparece también en la pantalla de quien tiene el ch
   await otro.close();
 });
 
+test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al cerrarla, el enlace deja de servir", async ({ page }) => {
+  await entrar(page, "junta@demo.test");
+  await page.goto("/c/demo/junta/entrada");
+  // Si una pasada anterior la dejó abierta, se cierra primero.
+  const cerrar = page.getByRole("button", { name: "Cerrar la entrada" });
+  if (await cerrar.isVisible()) {
+    await cerrar.click();
+    await expect(page.getByRole("button", { name: "Abrir la entrada con un enlace" })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Abrir la entrada con un enlace" }).click();
+  const enlace = (await page.getByTestId("enlace-entrada").innerText()).trim();
+  expect(enlace).toMatch(/\/c\/demo\/entra\/[0-9a-f]{64}$/);
+  const ruta = new URL(enlace).pathname;
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  // Alguien nuevo abre el enlace, se crea la cuenta y entra como aspirante (es un club).
+  await page.goto(ruta);
+  await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
+  await expect(page.getByText("Aspirante")).toBeVisible();
+  await page.getByLabel("Nombre y apellidos").fill("Entrada por Enlace");
+  await page.getByLabel("Email").fill(`enlace-${Date.now()}${DOMINIO_INVITADO}`);
+  await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
+  await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  // La junta cierra la entrada: el enlace ya no sirve.
+  await entrar(page, "junta@demo.test");
+  await page.goto("/c/demo/junta/entrada");
+  await page.getByRole("button", { name: "Cerrar la entrada" }).click();
+  await expect(page.getByRole("button", { name: "Abrir la entrada con un enlace" })).toBeVisible();
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto(ruta);
+  await expect(page.getByText("Este enlace ya no sirve")).toBeVisible();
+});
+
+test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla de miembros", async ({ page }) => {
+  // El segundo club de ejemplo pasa a ser un grupo mientras dura la prueba (con la clave de servicio local).
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await servicio.from("clubes").update({ tipo: "grupo" }).eq("slug", "ejemplo-norte");
+  try {
+    await page.goto("/entrar?club=ejemplo-norte");
+    await page.getByLabel("Email").fill("socio@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+    await expect(page.getByRole("link", { name: "Descuentos" })).toHaveCount(0);
+
+    await page.goto("/c/ejemplo-norte/perfil");
+    await expect(page.getByRole("heading", { level: 1, name: "Mi perfil" })).toBeVisible();
+    await expect(page.getByText("Mis cuotas")).toHaveCount(0);
+    await expect(page.getByText("Documentos del club")).toHaveCount(0);
+    await expect(page.getByText("Comercios amigos y descuentos")).toHaveCount(0);
+    await expect(page.getByText("Que lo vean también los demás miembros")).toBeVisible();
+
+    // Las pantallas de club, a mano, llevan al inicio.
+    for (const ruta of ["cuotas", "documentos", "comercios"]) {
+      await page.goto(`/c/ejemplo-norte/${ruta}`);
+      await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+    }
+
+    await page.goto("/c/ejemplo-norte/socios");
+    await expect(page.getByRole("heading", { level: 1, name: "Miembros" })).toBeVisible();
+  } finally {
+    await servicio.from("clubes").update({ tipo: "club" }).eq("slug", "ejemplo-norte");
+  }
+});
+
 test("en el chat, tocar la cara de quien escribe lleva a su ficha", async ({ page }) => {
   const mensaje = `¿Quién se viene el domingo? ${Date.now()}`;
   await entrar(page, "socio@demo.test");

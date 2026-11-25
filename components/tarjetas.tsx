@@ -7,7 +7,7 @@ import { enlacesParaLlegar } from "@/lib/gpx";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { fechaCorta, hora, textoPlazas, trozosFecha } from "@/lib/formato";
-import { listaDeTipos, type Noticia, type Salida } from "@/lib/tipos";
+import { listaDeTipos, palabras, type Noticia, type Salida, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 /** Recuadro con el día de la salida: «dom / 29 / nov». */
@@ -30,9 +30,11 @@ type PropsSalida = {
   voy?: boolean;
   /** Enseñar si es abierta o solo para socios (pantallas privadas). */
   conAmbito?: boolean;
+  /** Club o grupo de amigos: en un grupo se dice «Solo miembros». */
+  tipo?: TipoClub;
 };
 
-export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
+export function TarjetaSalida({ salida, href, voy, conAmbito, tipo }: PropsSalida) {
   const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
   const contenido = (
     <Card className={cn("aparece flex gap-4", href && "transition-colors hover:border-primary/60")}>
@@ -43,7 +45,7 @@ export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
           {voy ? <Badge variant="exito">Vas</Badge> : null}
           {salida.estado === "cancelada" ? <Badge variant="aviso">Cancelada</Badge> : null}
           {completa && !voy ? <Badge variant="aviso">Completa</Badge> : null}
-          {conAmbito && !salida.abierta ? <Badge variant="neutro"><Lock className="size-3" />Solo socios</Badge> : null}
+          {conAmbito && !salida.abierta ? <Badge variant="neutro"><Lock className="size-3" />Solo {palabras(tipo).socios}</Badge> : null}
         </div>
         <CardTitle className="text-xl font-extrabold tracking-tight">{salida.titulo}</CardTitle>
         <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -96,7 +98,7 @@ export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
 }
 
 /** Tarjeta de noticia: foto (si tiene), título y el principio del texto. Toda ella lleva a la noticia completa. */
-export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer }: { noticia: Noticia; slug: string; conAmbito?: boolean; sinLeer?: boolean }) {
+export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer, tipo }: { noticia: Noticia; slug: string; conAmbito?: boolean; sinLeer?: boolean; tipo?: TipoClub }) {
   const portada = urlDeFoto(noticia.fotos[0], "pequena");
   return (
     <Link href={`/c/${slug}/noticias/${noticia.id}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -114,7 +116,7 @@ export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer }: { noticia:
               noticia.visibilidad === "publica" ? (
                 <Badge variant="neutro"><Globe className="size-3" />Pública</Badge>
               ) : (
-                <Badge variant="neutro"><Lock className="size-3" />Solo socios</Badge>
+                <Badge variant="neutro"><Lock className="size-3" />Solo {palabras(tipo).socios}</Badge>
               )
             ) : null}
             {noticia.fotos.length > 1 ? <Badge variant="neutro"><Images className="size-3" />{noticia.fotos.length} fotos</Badge> : null}

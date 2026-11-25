@@ -33,7 +33,7 @@ export default async function EditarNoticia({ params }: { params: Promise<{ club
     <>
       <Link href={`/c/${slug}/junta#noticias`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
-        Panel de la junta
+        {club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}
       </Link>
 
       <h1 className="text-2xl font-extrabold tracking-tight">Editar noticia</h1>
@@ -61,15 +61,15 @@ export default async function EditarNoticia({ params }: { params: Promise<{ club
               <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
                 <input type="radio" name="visibilidad" value="socios" defaultChecked={noticia.visibilidad === "socios"} className="mt-1 size-4 accent-(--primary)" />
                 <span>
-                  <span className="block font-semibold">Solo socios</span>
-                  <span className="text-sm text-muted-foreground">Se ve al entrar en el club.</span>
+                  <span className="block font-semibold">Solo {club.tipo === "grupo" ? "miembros" : "socios"}</span>
+                  <span className="text-sm text-muted-foreground">Se ve al entrar en el {club.tipo === "grupo" ? "grupo" : "club"}.</span>
                 </span>
               </label>
               <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
                 <input type="radio" name="visibilidad" value="publica" defaultChecked={noticia.visibilidad === "publica"} className="mt-1 size-4 accent-(--primary)" />
                 <span>
                   <span className="block font-semibold">Pública</span>
-                  <span className="text-sm text-muted-foreground">Sale también en la web del club.</span>
+                  <span className="text-sm text-muted-foreground">Sale también en la web del {club.tipo === "grupo" ? "grupo" : "club"}.</span>
                 </span>
               </label>
             </div>

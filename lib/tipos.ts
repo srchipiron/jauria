@@ -91,6 +91,14 @@ export function palabras(tipo: TipoClub | null | undefined) {
     : { socios: "socios", Socios: "Socios", socio: "socio", club: "club", Club: "Club", junta: "la junta", Junta: "Junta" };
 }
 
+/**
+ * ¿Es un club (con junta, cuotas y papeles) y no un grupo de amigos? Cuotas, documentos y comercios amigos son solo de
+ * clubes: en un grupo no se enseñan en ningún menú y sus pantallas mandan al inicio.
+ */
+export function esClub(tipo: TipoClub | null | undefined) {
+  return tipo !== "grupo";
+}
+
 /** Fila de la función `mis_clubes()`: un club del usuario, con su rol y lo que puede hacer en él. */
 export type MiClub = {
   club_id: string;

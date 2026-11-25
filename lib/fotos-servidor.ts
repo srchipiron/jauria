@@ -103,10 +103,10 @@ export async function subirFotos(
   if (!deUnSocio) {
     const { data: uso } = await supabase.rpc("uso_de_imagenes", { p_club: carpeta });
     const fila = (uso as { usadas: number; limite: number }[] | null)?.[0];
-    if (!fila) return { error: "No puedes subir fotos a este club." };
+    if (!fila) return { error: "No puedes subir fotos aquí." };
     const { usadas, limite } = fila;
     if (usadas + preparadas.length > limite) {
-      return { error: `El club tiene ${usadas} imágenes guardadas y su tope es ${limite}. Borra noticias antiguas con fotos para hacer sitio.` };
+      return { error: `Ya hay ${usadas} imágenes guardadas y el tope es ${limite}. Borra noticias antiguas con fotos para hacer sitio.` };
     }
   }
 

@@ -47,6 +47,7 @@ const config: NextConfig = {
         ],
       },
       { source: "/c/:club/unirse/:token", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      { source: "/c/:club/entra/:token", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },
 };

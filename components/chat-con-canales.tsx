@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Lock, MessagesSquare } from "lucide-react";
 import { Chat, type Mensaje } from "@/components/chat";
+import { palabras, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 type Canal = "general" | "junta";
@@ -19,8 +20,11 @@ export function ChatConCanales({
   yo,
   modero,
   ocultos = [],
+  tipo,
 }: {
   slug: string;
+  /** Club o grupo de amigos: cambia cómo se llaman el canal de junta y la gente. */
+  tipo?: TipoClub;
   inicial: Canal;
   general: Mensaje[];
   /** Solo para quien gestiona socios; si no, no hay canal de junta. */
@@ -33,14 +37,19 @@ export function ChatConCanales({
   const [canal, setCanal] = useState<Canal>(junta ? inicial : "general");
   const canales = [
     { clave: "general" as const, texto: "General", Icono: MessagesSquare },
-    ...(junta ? [{ clave: "junta" as const, texto: "Junta", Icono: Lock }] : []),
+    ...(junta ? [{ clave: "junta" as const, texto: tipo === "grupo" ? "Organizan" : "Junta", Icono: Lock }] : []),
   ];
+  const pal = palabras(tipo);
 
   return (
     <>
       <div>
         <h1 className="titular text-3xl">Chat</h1>
-        <p className="mt-1 text-muted-foreground">{canal === "junta" ? "Solo lo ven el presidente y la junta." : "Lo ven todos los socios del club."}</p>
+        <p className="mt-1 text-muted-foreground">{canal === "junta"
+            ? tipo === "grupo"
+              ? "Solo lo ven quienes llevan el grupo."
+              : "Solo lo ven el presidente y la junta."
+            : `Lo ven todos los ${pal.socios} del ${pal.club}.`}</p>
       </div>
 
       {canales.length > 1 ? (
@@ -77,6 +86,7 @@ export function ChatConCanales({
         yo={yo}
         modero={modero}
         ocultos={ocultos}
+        tipo={tipo}
       />
     </>
   );

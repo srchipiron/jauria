@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bike, ChevronRight, FileSpreadsheet, Mail, Palette, Pencil, Phone, Wallet } from "lucide-react";
+import { Bike, ChevronRight, DoorOpen, FileSpreadsheet, Link2, Mail, Palette, Pencil, Phone, Wallet } from "lucide-react";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
@@ -14,11 +14,14 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { crearInvitacion, descartarSolicitud, publicarNoticia } from "@/lib/acciones";
 import { fechaCorta } from "@/lib/formato";
-import { entraEnElPanel, exigirSocio } from "@/lib/sesion";
+import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, nombreVisible, ORDEN_ROL, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
+import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Panel de la junta" };
+export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
+  const club = await clubPorSlug((await params).club);
+  return { title: club?.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta" };
+}
 
 type Solicitud = { id: string; nombre: string; email: string; telefono: string | null; moto: string | null; mensaje: string | null; creado_en: string };
 type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null } | null };
@@ -33,19 +36,30 @@ const ROLES_INVITABLES: { rol: Rol; ayuda: string }[] = [
   { rol: "junta", ayuda: "Además, lleva socios, noticias y salidas." },
 ];
 
+// Lo mismo, dicho para un grupo de amigos.
+const AYUDA_EN_GRUPO: Record<string, string> = {
+  socio: "Ve todo lo del grupo y se apunta a las salidas.",
+  aspirante: "Como un miembro, mientras se conocen.",
+  simpatizante: "Solo ve lo público.",
+  jefe_ruta: "Además, organiza salidas.",
+  junta: "Además, lleva la gente, las noticias y las salidas.",
+};
+
 
 // Panel de la junta: cada bloque sale solo si el permiso del club lo permite (y la base de datos lo vuelve a comprobar).
 export default async function Panel({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, miClub, puede } = await exigirSocio(slug);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
+  const pal = palabras(club.tipo);
+  const deClub = esClub(club.tipo);
   if (!entraEnElPanel(miClub)) redirect(`/c/${slug}/inicio`);
 
   const supabase = await crearCliente();
   const gestionaSocios = puede("socios.gestionar");
   const nada = Promise.resolve({ data: null });
   // Todo a la vez: cada consulta es un viaje a la base de datos.
-  const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }] = await Promise.all([
+  const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }] = await Promise.all([
     gestionaSocios
       ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en").eq("club_id", club.id)
           .eq("estado", "pendiente").order("creado_en", { ascending: false })
@@ -59,7 +73,10 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       ? supabase.from("noticias").select("id, titulo, visibilidad, publicada_en, fotos, fijada").eq("club_id", club.id)
           .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(30)
       : nada,
+    // ¿Está abierta la entrada con enlace?
+    gestionaSocios ? supabase.from("enlaces_entrada").select("activo, usos").eq("club_id", club.id).maybeSingle() : nada,
   ]);
+  const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);
   const invitaciones = (pendientes ?? []) as Invitacion[];
   const publicadas = (listaDeNoticias ?? []) as Pick<Noticia, "id" | "titulo" | "visibilidad" | "publicada_en" | "fotos" | "fijada">[];
   const socios = ((miembros ?? []) as unknown as Miembro[]).sort(
@@ -73,10 +90,11 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     gestionaSocios && { href: "#denuncias", texto: "Denuncias" },
     gestionaSocios && { href: "#invitar", texto: `Invitar a un ${club.tipo === "grupo" ? "miembro" : "socio"}` },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
-    gestionaSocios && { href: "#socios", texto: `Socios (${socios.length})` },
-    gestionaSocios && club.tipo !== "grupo" && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
-    gestionaSocios && { href: `/c/${slug}/documentos`, texto: "Documentos" },
-    (puede("noticias.publicar") || puede("club.administrar")) && { href: `/c/${slug}/comercios`, texto: "Comercios amigos" },
+    gestionaSocios && { href: "#socios", texto: `${pal.Socios} (${socios.length})` },
+    // Cuotas, documentos y comercios amigos son cosa de clubes, no de un grupo de amigos.
+    gestionaSocios && deClub && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
+    gestionaSocios && deClub && { href: `/c/${slug}/documentos`, texto: "Documentos" },
+    deClub && (puede("noticias.publicar") || puede("club.administrar")) && { href: `/c/${slug}/comercios`, texto: "Comercios amigos" },
     { href: `/c/${slug}/resumen`, texto: "Resumen del año" },
     (puede("noticias.publicar") || puede("salidas.organizar")) && { href: `/c/${slug}/encuestas#nueva`, texto: "Nueva encuesta" },
   ].filter(Boolean) as { href: string; texto: string }[];
@@ -89,7 +107,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           <Link href={`/c/${slug}/junta/web`} className="mt-4 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
             <Palette className="size-6 shrink-0 text-primary" />
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Web del club</span>
+              <span className="block font-semibold">Web del {pal.club}</span>
               <span className="text-sm text-muted-foreground">Logo, foto de portada, color, textos y contacto.</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
@@ -139,15 +157,15 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                   <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
                     <input type="radio" name="visibilidad" value="socios" defaultChecked className="mt-1 size-4 accent-(--primary)" />
                     <span>
-                      <span className="block font-semibold">Solo socios</span>
-                      <span className="text-sm text-muted-foreground">Se ve al entrar en el club.</span>
+                      <span className="block font-semibold">Solo {pal.socios}</span>
+                      <span className="text-sm text-muted-foreground">Se ve al entrar en el {pal.club}.</span>
                     </span>
                   </label>
                   <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
                     <input type="radio" name="visibilidad" value="publica" className="mt-1 size-4 accent-(--primary)" />
                     <span>
                       <span className="block font-semibold">Pública</span>
-                      <span className="text-sm text-muted-foreground">Sale también en la web del club.</span>
+                      <span className="text-sm text-muted-foreground">Sale también en la web del {pal.club}.</span>
                     </span>
                   </label>
                 </div>
@@ -175,7 +193,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{n.titulo}</p>
                       <p className="text-sm text-muted-foreground">
-                        {fechaCorta(n.publicada_en)} · {n.visibilidad === "publica" ? "Pública" : "Solo socios"}
+                        {fechaCorta(n.publicada_en)} · {n.visibilidad === "publica" ? "Pública" : `Solo ${pal.socios}`}
                         {n.fotos.length ? ` · ${n.fotos.length} ${n.fotos.length === 1 ? "foto" : "fotos"}` : ""}
                         {n.fijada ? " · fijada" : ""}
                       </p>
@@ -205,6 +223,22 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         <>
           <section>
             <TituloSeccion id="invitar">Invitar a un {club.tipo === "grupo" ? "miembro" : "socio"}</TituloSeccion>
+            {/* Entrada con enlace: un enlace único para todos (abierto) o solo invitaciones personales (cerrado). */}
+            <Link
+              href={`/c/${slug}/junta/entrada`}
+              className={`mb-3 flex items-center gap-3 rounded-xl border p-4 hover:bg-muted ${entradaAbierta ? "border-exito/50 bg-exito/10" : "border-primary/50 bg-primary/10"}`}
+            >
+              {entradaAbierta ? <DoorOpen className="size-6 shrink-0 text-exito" /> : <Link2 className="size-6 shrink-0 text-primary" />}
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{entradaAbierta ? "Entrada abierta con enlace" : "Un enlace para que entren todos"}</span>
+                <span className="text-sm text-muted-foreground">
+                  {entradaAbierta
+                    ? `Han entrado ${Number((entrada as { usos: number } | null)?.usos ?? 0)}. Ver el enlace, cambiarlo o cerrarlo.`
+                    : "Sin invitar uno a uno: un solo enlace para el grupo de WhatsApp."}
+                </span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
             <Card>
               <p className="mb-4 text-muted-foreground">
                 Se crea un enlace para esa persona. Se lo pasas por WhatsApp o le enseñas el código, y ella misma se crea la cuenta.
@@ -221,7 +255,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                         <input type="radio" name="rol" value={rol} defaultChecked={rol === "socio"} className="mt-1 size-4 accent-(--primary)" />
                         <span>
                           <span className="block font-semibold">{NOMBRE_ROL[rol]}</span>
-                          <span className="text-sm text-muted-foreground">{ayuda}</span>
+                          <span className="text-sm text-muted-foreground">{club.tipo === "grupo" ? AYUDA_EN_GRUPO[rol] : ayuda}</span>
                         </span>
                       </label>
                     ))}
@@ -293,8 +327,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           </section>
 
           <section>
-            <TituloSeccion id="socios">Socios</TituloSeccion>
-            <p className="mb-3 text-sm text-muted-foreground">Toca a un socio para ver su ficha, cambiarle el rol o darlo de baja.</p>
+            <TituloSeccion id="socios">{pal.Socios}</TituloSeccion>
+            <p className="mb-3 text-sm text-muted-foreground">Toca a un {pal.socio} para ver su ficha, cambiarle el rol o darlo de baja.</p>
             <a
               href={`/c/${slug}/junta/exportar?que=socios`}
               download

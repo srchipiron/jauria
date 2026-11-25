@@ -125,10 +125,10 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
           </div>
         </section>
 
-        {comercios.length ? (
+        {club.tipo !== "grupo" && comercios.length ? (
           <section>
             <TituloSeccion>Comercios amigos</TituloSeccion>
-            <p className="mb-3 text-muted-foreground">Colaboran con el {club.tipo === "grupo" ? "grupo" : "club"}. Los descuentos son para los socios, enseñando el carné.</p>
+            <p className="mb-3 text-muted-foreground">Colaboran con el club. Los descuentos son para los socios, enseñando el carné.</p>
             <ul className="flex flex-col gap-3">
               {comercios.map((c) => (
                 <TarjetaComercio key={c.id} comercio={c} />

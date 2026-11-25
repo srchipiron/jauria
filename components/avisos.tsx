@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell } from "lucide-react";
-import { cuantosDe, textoDeAviso, type Aviso } from "@/lib/avisos";
+import { cuantosDe, textoDeAviso, tituloDeAviso, type Aviso } from "@/lib/avisos";
+import type { TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios", "salida_nueva", "cancelada"];
@@ -24,6 +25,8 @@ type Props = {
   icono: boolean;
   /** Aviso en la pantalla del móvil cuando llega algo con la app abierta pero en segundo plano. */
   pantalla: boolean;
+  /** Club o grupo de amigos: cambia el título de los avisos del chat. */
+  tipo?: TipoClub;
   children: React.ReactNode;
 };
 
@@ -32,7 +35,7 @@ type Props = {
  * vista) y cada 30 segundos. Pone el número en el icono de la app y, si se ha pedido, avisa en la pantalla.
  * Sin avisos push todavía: con la app cerrada no llega nada.
  */
-export function ProveedorDeAvisos({ slug, clubId, iniciales, icono, pantalla, children }: Props) {
+export function ProveedorDeAvisos({ slug, clubId, iniciales, icono, pantalla, tipo, children }: Props) {
   const [avisos, setAvisos] = useState(iniciales);
   const [ajustes, setAjustes] = useState({ icono, pantalla });
   const ruta = usePathname();
@@ -81,14 +84,14 @@ export function ProveedorDeAvisos({ slug, clubId, iniciales, icono, pantalla, ch
     if (ajustes.pantalla && total > anterior.current && document.visibilityState === "hidden" && avisos[0]) {
       try {
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(avisos[0].titulo, { body: textoDeAviso(avisos[0]), icon: "/iconos/icono-192.png", tag: "jauria-avisos" });
+          new Notification(tituloDeAviso(avisos[0], tipo), { body: textoDeAviso(avisos[0]), icon: "/iconos/icono-192.png", tag: "jauria-avisos" });
         }
       } catch {
         // Algunos móviles solo avisan con la app de las tiendas o con avisos push: no pasa nada.
       }
     }
     anterior.current = total;
-  }, [total, avisos, ajustes]);
+  }, [total, avisos, ajustes, tipo]);
 
   return <Contexto.Provider value={avisos}>{children}</Contexto.Provider>;
 }

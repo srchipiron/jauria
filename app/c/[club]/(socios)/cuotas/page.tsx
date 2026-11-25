@@ -9,7 +9,8 @@ import { borrarCuota, crearCuota, marcarPago } from "@/lib/acciones";
 import { enlaceWhatsApp, fechaCorta, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombreVisible } from "@/lib/tipos";
+import { redirect } from "next/navigation";
+import { esClub, nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Cuotas" };
@@ -25,6 +26,8 @@ const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR
 export default async function Cuotas({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  // Las cuotas son de clubes: un grupo de amigos no las tiene.
+  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("socios.gestionar");
 
   const supabase = await crearCliente();

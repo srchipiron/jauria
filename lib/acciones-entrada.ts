@@ -1,0 +1,107 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { mensajeDeError } from "@/lib/errores";
+import { crearCliente } from "@/lib/supabase/server";
+import { crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
+import type { EstadoAccion } from "@/lib/tipos";
+
+// Entrada abierta con un enlace (migración 47): quien lleva a la gente abre, cambia o cierra el enlace; quien lo
+// recibe se crea la cuenta (o usa la suya) y entra. Las reglas las pone la base de datos (`enlace_entrada_*`).
+
+const texto = (datos: FormData, campo: string) => String(datos.get(campo) ?? "").trim();
+const ES_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const ES_TOKEN = /^[0-9a-f]{64}$/;
+
+async function idDelClub(slug: string) {
+  const supabase = await crearCliente();
+  const { data } = await supabase.from("clubes").select("id").eq("slug", slug).maybeSingle();
+  return { supabase, clubId: (data?.id as string | undefined) ?? null };
+}
+
+/** Abre la entrada con enlace (o la vuelve a abrir con el mismo enlace). Con `nuevo`, cambia el enlace: el viejo deja de valer. */
+export async function abrirEntrada(slug: string, nuevo: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club o grupo." };
+  const { error } = await supabase.rpc("enlace_entrada_abrir", { p_club: clubId, p_nuevo: nuevo });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: nuevo ? "Enlace cambiado: el de antes ya no sirve." : "Entrada abierta: ya puedes pasar el enlace." };
+}
+
+/** Cierra la entrada: el enlace deja de valer y solo se entra con invitación personal. */
+export async function cerrarEntrada(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club o grupo." };
+  const { error } = await supabase.rpc("enlace_entrada_cerrar", { p_club: clubId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Entrada cerrada: el enlace ya no sirve. Solo se entra con invitación." };
+}
+
+/** Quien ya tiene cuenta en Jauría entra con ella. */
+export async function unirmeConEnlace(token: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_TOKEN.test(token)) return { error: "Este enlace no es válido." };
+  const supabase = await crearCliente();
+  const { data: slug, error } = await supabase.rpc("enlace_entrada_aceptar", { p_token: token });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug as string}`, "layout");
+  redirect(`/c/${slug as string}/inicio`);
+}
+
+/** Quien llega con el enlace se crea su cuenta y entra. */
+export async function registrarmeConEnlace(token: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_TOKEN.test(token)) return { error: "Este enlace no es válido." };
+  const nombre = texto(datos, "nombre").slice(0, 120);
+  const email = texto(datos, "email").toLowerCase();
+  const contrasena = String(datos.get("contrasena") ?? "");
+  if (!nombre) return { error: "Dinos cómo te llamas." };
+  if (!ES_EMAIL.test(email) || email.length > 200) return { error: "Escribe un email válido: será tu usuario para entrar." };
+  if (contrasena.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
+
+  const supabase = await crearCliente();
+  const { data: filas } = await supabase.rpc("enlace_entrada_ver", { p_token: token });
+  if (!(filas as { valida: boolean }[] | null)?.[0]?.valida) {
+    return { error: "Este enlace ya no sirve: lo han cerrado o cambiado. Pide el nuevo a quien te lo pasó." };
+  }
+
+  // El registro libre está apagado: la cuenta la crea el servidor, y solo con un enlace válido delante.
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio todavía no está preparado para dar de alta. Avisa a quien te pasó el enlace." };
+  const moto = texto(datos, "moto").slice(0, 120) || null;
+  const { data: creada, error: alCrear } = await servicio.auth.admin.createUser({
+    email,
+    password: contrasena,
+    email_confirm: true,
+    user_metadata: { nombre, moto },
+  });
+  if (alCrear) {
+    console.error(`[alta por enlace] ${alCrear.status ?? "?"} ${alCrear.code ?? ""} ${alCrear.message} · clave de servicio: ${formaDeLaClaveDeServicio()}`);
+    if (alCrear.code === "weak_password") return { error: "Esa contraseña es demasiado fácil. Prueba con otra más larga o con números." };
+    return {
+      error:
+        alCrear.code === "email_exists"
+          ? "Ya hay una cuenta con ese email. Entra con ella y vuelve a abrir este enlace."
+          : "No se ha podido crear la cuenta. Inténtalo de nuevo.",
+    };
+  }
+
+  // Si al final no entra (el enlace se cerró justo ahora, por ejemplo), la cuenta recién creada se borra.
+  const deshacer = async () => {
+    if (creada.user) await servicio.auth.admin.deleteUser(creada.user.id);
+  };
+  const { error: alEntrar } = await supabase.auth.signInWithPassword({ email, password: contrasena });
+  if (alEntrar) {
+    await deshacer();
+    return { error: "No hemos podido crear tu cuenta. Inténtalo de nuevo." };
+  }
+  const { data: slug, error: alAceptar } = await supabase.rpc("enlace_entrada_aceptar", { p_token: token });
+  if (alAceptar) {
+    await supabase.auth.signOut();
+    await deshacer();
+    return { error: mensajeDeError(alAceptar) };
+  }
+  revalidatePath(`/c/${slug as string}`, "layout");
+  redirect(`/c/${slug as string}/inicio`);
+}

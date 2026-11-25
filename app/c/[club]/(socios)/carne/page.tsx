@@ -10,7 +10,7 @@ import { fechaConAnio } from "@/lib/formato";
 import { rangoDe, type Progreso } from "@/lib/manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, type Rol } from "@/lib/tipos";
+import { esClub, nombresDeRol, palabras, type Rol } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi carné" };
 
@@ -38,7 +38,7 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
     supabase.rpc("mi_carne", { p_club: club.id }),
     supabase.rpc("manada_con_rango", { p_club: club.id }),
   ]);
-  if (!token) return <Vacio>El carné es para la gente del club. Si administras Jauría, no tienes carné aquí.</Vacio>;
+  if (!token) return <Vacio>El carné es para la gente del {palabras(club.tipo).club}. Si administras Jauría, no tienes carné aquí.</Vacio>;
   const { data } = await supabase.rpc("ver_carne", { p_token: token as string });
   const carne = ((data ?? []) as Carne[])[0];
   if (!carne) return <Vacio>No se encuentra tu carné.</Vacio>;
@@ -71,13 +71,16 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
         teléfono ni nada más.
         {!carne.foto_ruta || !fotoDeMoto ? " Pon tu foto y la de tu moto en «Perfil» y lucirá mucho más." : ""}
       </p>
-      <Link
-        href={`/c/${slug}/comercios`}
-        className="flex h-12 items-center justify-center gap-2 self-center rounded-full border px-5 font-semibold hover:bg-muted"
-      >
-        <Store className="size-5 text-primary" />
-        Descuentos con el carné
-      </Link>
+      {/* Los descuentos con el carné (comercios amigos) son de clubes, no de un grupo de amigos. */}
+      {esClub(club.tipo) ? (
+        <Link
+          href={`/c/${slug}/comercios`}
+          className="flex h-12 items-center justify-center gap-2 self-center rounded-full border px-5 font-semibold hover:bg-muted"
+        >
+          <Store className="size-5 text-primary" />
+          Descuentos con el carné
+        </Link>
+      ) : null}
     </>
   );
 }

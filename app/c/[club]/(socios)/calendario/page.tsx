@@ -65,6 +65,7 @@ export default async function Calendario({
       <CalendarioClub
         key={clave(anio, mes)}
         slug={slug}
+        tipo={club.tipo}
         salidas={(data ?? []) as Salida[]}
         voyA={(mias ?? []).map((a) => a.salida_id as string)}
         hoy={hoy}

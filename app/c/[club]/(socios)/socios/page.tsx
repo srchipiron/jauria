@@ -7,7 +7,7 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, type Rol, type TipoMoto } from "@/lib/tipos";
+import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, palabras, type Rol, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Socios" };
 
@@ -27,12 +27,13 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
+  const pal = palabras(club.tipo);
 
   if (!puede("privado.ver")) {
     return (
       <>
-        <h1 className="titular text-3xl">Socios</h1>
-        <Vacio>La lista de socios solo la ven los socios del club.</Vacio>
+        <h1 className="titular text-3xl">{pal.Socios}</h1>
+        <Vacio>La lista de {pal.socios} solo la ven los {pal.socios} del {pal.club}.</Vacio>
       </>
     );
   }
@@ -50,8 +51,8 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
   return (
     <>
       <div>
-        <h1 className="titular text-3xl">Socios</h1>
-        <p className="mt-1 text-muted-foreground">{miembros.length} personas en el club</p>
+        <h1 className="titular text-3xl">{pal.Socios}</h1>
+        <p className="mt-1 text-muted-foreground">{miembros.length} personas en el {pal.club}</p>
       </div>
 
       <Link href={`/c/${slug}/ranking`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">

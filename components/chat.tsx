@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Flag, LoaderCircle, SendHorizontal, Trash2 } from "lucide-react";
 import { borrarMensaje, denunciar, enviarMensaje } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { nombreVisible } from "@/lib/tipos";
+import { nombreVisible, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 export type Mensaje = {
@@ -35,6 +35,8 @@ type Props = {
   modero: boolean;
   /** Gente que he bloqueado: sus mensajes no se enseñan. */
   ocultos?: string[];
+  /** Club o grupo de amigos: a quién se manda una denuncia. */
+  tipo?: TipoClub;
 };
 
 const hora = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -53,6 +55,7 @@ export function Chat({
   yo,
   modero,
   ocultos = [],
+  tipo,
 }: Props) {
   const sobre = canal === "salida" ? salidaId : canal === "noticia" ? noticiaId : undefined;
   const [mensajes, setMensajes] = useState(iniciales);
@@ -134,7 +137,7 @@ export function Chat({
 
   // Denunciar un mensaje a la junta: con confirmación, que es fácil tocarlo sin querer.
   async function alDenunciar(m: Mensaje) {
-    if (!window.confirm("¿Denunciar este mensaje a la junta del club?")) return;
+    if (!window.confirm(tipo === "grupo" ? "¿Denunciar este mensaje a quien lleva el grupo?" : "¿Denunciar este mensaje a la junta del club?")) return;
     const resultado = await denunciar(slug, "mensaje", m.id, m.autor_id);
     setAviso(resultado.error ?? resultado.ok ?? null);
   }

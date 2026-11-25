@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { IdCard } from "lucide-react";
+import { esClub } from "@/lib/tipos";
 import { CamposComercio, TarjetaComercio } from "@/components/comercios";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -17,6 +19,8 @@ export const metadata: Metadata = { title: "Comercios amigos" };
 export default async function Comercios({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
+  // Los comercios amigos (descuentos con el carné) son de clubes, no de un grupo de amigos.
+  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("noticias.publicar") || puede("club.administrar");
 
   const supabase = await crearCliente();
@@ -28,7 +32,7 @@ export default async function Comercios({ params }: { params: Promise<{ club: st
       <div>
         <h1 className="titular text-3xl">Comercios amigos</h1>
         <p className="mt-1 text-lg text-muted-foreground">
-          Talleres, tiendas y bares que colaboran con el {club.tipo === "grupo" ? "grupo" : "club"}. Para el descuento, enseña tu carné.
+          Talleres, tiendas y bares que colaboran con el club. Para el descuento, enseña tu carné.
         </p>
         {puede("privado.ver") ? (
           <Link href={`/c/${slug}/carne`} className="mt-3 inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold hover:bg-muted">

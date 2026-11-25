@@ -300,10 +300,13 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
               <div className="relative flex h-full flex-col items-center justify-center gap-4 p-5 text-center text-white">
                 <p className="titular text-lg">{club.nombre}</p>
                 <div className="w-48 rounded-2xl bg-white p-3 shadow-2xl" role="img" aria-label="Código QR del carné" dangerouslySetInnerHTML={{ __html: qr }} />
-                <p className={`flex items-center gap-2 rounded-xl px-3 py-1.5 font-bold ${alDia ? "bg-exito/25 text-exito" : "bg-destructive/25 text-destructive"}`}>
-                  {alDia ? <CircleCheck className="size-5" /> : <CircleAlert className="size-5" />}
-                  {alDia ? "Al día con el club" : "Tiene cuotas pendientes"}
-                </p>
+                {/* En un grupo de amigos no hay cuotas: «al día» no viene a cuento. */}
+                {club.esGrupo ? null : (
+                  <p className={`flex items-center gap-2 rounded-xl px-3 py-1.5 font-bold ${alDia ? "bg-exito/25 text-exito" : "bg-destructive/25 text-destructive"}`}>
+                    {alDia ? <CircleCheck className="size-5" /> : <CircleAlert className="size-5" />}
+                    {alDia ? "Al día con el club" : "Tiene cuotas pendientes"}
+                  </p>
+                )}
                 <p className="text-white/85">
                   {club.esGrupo ? "Miembro" : "Socio"} desde el <strong className="text-white">{desde}</strong>
                 </p>

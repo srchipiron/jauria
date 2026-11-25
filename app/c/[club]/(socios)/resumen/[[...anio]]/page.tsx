@@ -67,7 +67,7 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
         { valor: numero.format(r.socios), texto: `${esGrupo ? "miembros" : "socios"} (${r.altas} ${r.altas === 1 ? "nuevo" : "nuevos"} este año)` },
         { valor: numero.format(r.noticias), texto: r.noticias === 1 ? "noticia" : "noticias" },
         { valor: numero.format(r.fotos), texto: "fotos en las galerías" },
-        ...(r.recaudado !== null ? [{ valor: euros.format(Number(r.recaudado)), texto: "cobrado en cuotas (solo lo ve la junta)" }] : []),
+        ...(r.recaudado !== null && !esGrupo ? [{ valor: euros.format(Number(r.recaudado)), texto: "cobrado en cuotas (solo lo ve la junta)" }] : []),
       ]
     : [];
 
@@ -167,7 +167,7 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
 
       <div className="no-imprimir flex flex-col items-start gap-2">
         <BotonImprimir />
-        <p className="text-sm text-muted-foreground">Para leerlo en la asamblea o pasarlo por el grupo en PDF.</p>
+        <p className="text-sm text-muted-foreground">{esGrupo ? "Para guardarlo o pasarlo por WhatsApp en PDF." : "Para leerlo en la asamblea o pasarlo por el grupo en PDF."}</p>
       </div>
       <p className="hidden text-sm print:block">Hecho con Jauría · jauria.club</p>
     </div>

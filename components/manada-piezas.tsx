@@ -4,7 +4,7 @@ import { Avatar } from "@/components/avatar";
 import { fechaCorta } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
 import { type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
-import { nombreVisible } from "@/lib/tipos";
+import { nombreVisible, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 // Piezas de «La Manada» (y del inicio): tu rival, los retos del mes, tus últimos puntos y el palmarés del club.
@@ -236,11 +236,12 @@ export function LigaDeClubes({ clubes, mio }: { clubes: ClubDeLiga[]; mio?: stri
 }
 
 /** «Entre todos, 12.000 de 20.000 km»: la meta del club para la temporada. */
-export function MetaDelClub({ km, meta, anio }: { km: number; meta: number; anio: number }) {
+export function MetaDelClub({ km, meta, anio, tipo }: { km: number; meta: number; anio: number; tipo?: TipoClub }) {
   const avance = Math.min(1, km / meta);
+  const titulo = tipo === "grupo" ? "Meta del grupo" : "Meta del club";
   return (
-    <section aria-label="Meta del club" className="canto rounded-2xl p-4">
-      <p className="text-xs font-bold tracking-widest text-primary uppercase">Meta del club · {anio}</p>
+    <section aria-label={titulo} className="canto rounded-2xl p-4">
+      <p className="text-xs font-bold tracking-widest text-primary uppercase">{titulo} · {anio}</p>
       <p className="mt-1 text-lg">
         Entre todos, <strong>{km.toLocaleString("es-ES")}</strong> de {meta.toLocaleString("es-ES")} km
         {avance >= 1 ? " · ¡conseguida! 🎉" : ""}

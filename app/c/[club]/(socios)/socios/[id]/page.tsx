@@ -16,7 +16,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { mesYAnio } from "@/lib/formato";
 import { exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, type FichaSocio } from "@/lib/tipos";
+import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, type FichaSocio } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Ficha de socio" };
@@ -146,7 +146,13 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
             ) : null}
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Lock className="size-4 shrink-0" />
-              {soyYo ? "Solo lo veis tú, la junta y los jefes de ruta." : "Solo lo ven la junta y los jefes de ruta."}
+              {club.tipo === "grupo"
+                ? soyYo
+                  ? "Solo lo veis tú y quienes organizan."
+                  : "Solo lo ven quienes organizan."
+                : soyYo
+                  ? "Solo lo veis tú, la junta y los jefes de ruta."
+                  : "Solo lo ven la junta y los jefes de ruta."}
             </p>
           </Card>
         </section>
@@ -155,9 +161,9 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
       {gestiono ? (
         <>
           <section>
-            <TituloSeccion>Rol en el club</TituloSeccion>
+            <TituloSeccion>Rol en el {palabras(club.tipo).club}</TituloSeccion>
             {tocaPresidente ? (
-              <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">El cargo de presidente solo lo cambia quien administra el club.</p>
+              <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{club.tipo === "grupo" ? "Quién lleva el grupo solo lo cambia quien lo administra." : "El cargo de presidente solo lo cambia quien administra el club."}</p>
             ) : (
               <Card>
                 <Formulario accion={cambiarRol.bind(null, slug, ficha.usuario_id)} boton="Guardar rol" vaciar={false}>
@@ -182,9 +188,9 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
 
           {tocaPresidente ? null : (
             <section>
-              <TituloSeccion>Baja del club</TituloSeccion>
+              <TituloSeccion>Baja del {palabras(club.tipo).club}</TituloSeccion>
               <p className="mb-3 text-sm text-muted-foreground">
-                Deja de ver lo interno del club y de salir en la lista. Su cuenta no se borra: si vuelve, se le invita de nuevo.
+                Deja de ver lo interno del {palabras(club.tipo).club} y de salir en la lista. Su cuenta no se borra: si vuelve, se le invita de nuevo.
               </p>
               <Formulario accion={darDeBaja.bind(null, slug, ficha.usuario_id)} boton={`Dar de baja a ${apelativo}`} variante="outline">
               <label className="mb-1 flex items-center gap-2 text-sm">

@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.34.0",
+    fecha: "2026-11-25",
+    titulo: "Un enlace para que entren todos",
+    cambios: [
+      "Entrada abierta: quien lleva el grupo o el club saca un enlace único y lo pega en el WhatsApp de siempre. Quien lo abre se crea la cuenta y entra, sin invitar uno a uno. Se cierra o se cambia cuando quieras.",
+      "En un club se entra por el enlace como aspirante, y la junta decide luego si lo pasa a socio.",
+      "En un grupo de amigos ya no salen cuotas, documentos ni comercios amigos, y se habla de miembros y de quien lo lleva, no de socios ni de junta.",
+    ],
+  },
+  {
     version: "0.33.1",
     fecha: "2026-11-25",
     titulo: "Jauría estrena imagen: el lobo",
@@ -35,15 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "Socios y cuotas a Excel, y recordar la cuota por WhatsApp con un toque.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
       "Resumen del año para la asamblea, listo para imprimir o guardar en PDF.",
-    ],
-  },
-  {
-    version: "0.32.0",
-    fecha: "2026-11-25",
-    titulo: "Encuestas con más opciones",
-    cambios: [
-      "Al crear una encuesta salen dos opciones y el botón «Añadir otra opción», hasta 12.",
-      "Si se os olvidó alguna, quien creó la encuesta (o la junta) la añade después con «Añadir una opción» mientras siga abierta. Va al final y los votos que ya hay no cambian.",
     ],
   },
 ];
@@ -76,7 +77,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Invitaciones por enlace, WhatsApp o QR, y «Quiero unirme» desde la web.",
       "Directorio con ficha de cada uno, foto, moto y mote; teléfono y contacto de emergencia reservados.",
       "Chat del club, chat de la junta y dudas de cada salida.",
-      "Encuestas, cuotas (el cuaderno del tesorero) y carné digital con QR.",
+      "Encuestas de hasta 12 opciones (se pueden añadir más mientras siga abierta), cuotas (el cuaderno del tesorero) y carné digital con QR.",
       "Denunciar, bloquear y retirar lo que no debe estar.",
     ],
   },

@@ -44,14 +44,15 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
         <Button asChild size="lg" className="brillo -mt-3">
           <Link href={`/c/${slug}/salidas/nueva`}>
             <Plus />
-            {puede("salidas.organizar") ? "Crear una salida oficial" : "Proponer una ruta libre"}
+            {/* En un grupo, lo que propone un miembro ya es una salida de verdad (nace oficial). */}
+            {puede("salidas.organizar") ? (club.tipo === "grupo" ? "Crear una salida" : "Crear una salida oficial") : club.tipo === "grupo" ? "Proponer una salida" : "Proponer una ruta libre"}
           </Link>
         </Button>
       ) : null}
       <div className="flex flex-col gap-3">
         {salidas?.length ? (
           (salidas as Salida[]).map((salida) => (
-            <TarjetaSalida key={salida.id} salida={salida} href={`/c/${slug}/salidas/${salida.id}`} voy={voyA.has(salida.id)} conAmbito />
+            <TarjetaSalida key={salida.id} salida={salida} href={`/c/${slug}/salidas/${salida.id}`} voy={voyA.has(salida.id)} conAmbito tipo={club.tipo} />
           ))
         ) : (
           <Vacio>No hay salidas programadas.</Vacio>

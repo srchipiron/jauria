@@ -58,7 +58,8 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
 }
 
 /** Un enlace de invitación de la propia app (`/c/<club>/unirse/<secreto>`). Solo a esos se vuelve tras entrar o salir. */
-const ES_ENLACE_DE_INVITACION = /^\/c\/[a-z0-9-]{2,60}\/unirse\/[0-9a-f]{64}$/;
+// Invitación personal (`/unirse/`) o enlace abierto del club o grupo (`/entra/`).
+const ES_ENLACE_DE_INVITACION = /^\/c\/[a-z0-9-]{2,60}\/(unirse|entra)\/[0-9a-f]{64}$/;
 
 /** «¿No eres tú?» en una invitación: cierra la sesión y vuelve a la invitación para crear la cuenta propia. */
 export async function salirYVolver(destino: string) {
@@ -448,7 +449,7 @@ export async function cambiarRol(slug: string, usuarioId: string, _previo: Estad
     .eq("usuario_id", usuarioId)
     .select("usuario_id");
   if (error) return { error: mensajeDeError(error) };
-  if (!data?.length) return { error: "No tienes permiso para cambiar el rol de este socio." };
+  if (!data?.length) return { error: "No tienes permiso para cambiar el rol de esta persona." };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Rol cambiado." };
 }
@@ -465,7 +466,7 @@ export async function darDeBaja(slug: string, usuarioId: string, _previo: Estado
     .eq("usuario_id", usuarioId)
     .select("usuario_id");
   if (error) return { error: mensajeDeError(error) };
-  if (!data?.length) return { error: "No tienes permiso para dar de baja a este socio." };
+  if (!data?.length) return { error: "No tienes permiso para dar de baja a esta persona." };
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/socios`);
 }
@@ -538,13 +539,13 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
   const { data: filas } = await supabase.rpc("invitacion_ver", { p_token: token });
   const invitacion = (filas as { valida: boolean; email: string | null }[] | null)?.[0];
   if (invitacion?.valida && invitacion.email && invitacion.email.toLowerCase() !== email) {
-    return { error: "Esta invitación es para otro email. Usa el que te dio la junta o pídele otra invitación." };
+    return { error: "Esta invitación es para otro email. Usa el que te dio quien te invitó o pídele otra invitación." };
   }
-  if (!invitacion?.valida) return { error: "La invitación ya no es válida: está usada, anulada o caducada. Pide otra a la junta." };
+  if (!invitacion?.valida) return { error: "La invitación ya no es válida: está usada, anulada o caducada. Pide otra a quien te invitó." };
 
   // El registro libre está apagado: la cuenta la crea el servidor, y solo con una invitación válida delante.
   const servicio = crearClienteDeServicio();
-  if (!servicio) return { error: "Este sitio todavía no está preparado para dar de alta socios. Avisa a quien te invitó." };
+  if (!servicio) return { error: "Este sitio todavía no está preparado para dar de alta. Avisa a quien te invitó." };
   const { data: creada, error: alCrear } = await servicio.auth.admin.createUser({
     email,
     password: contrasena,
@@ -685,7 +686,7 @@ export async function cerrarEncuesta(slug: string, encuestaId: string, _previo: 
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("encuestas").update({ cierra_en: new Date().toISOString() }).eq("id", encuestaId).select("id");
   if (error) return { error: mensajeDeError(error) };
-  if (!data?.length) return { error: "Solo la cierra quien la creó o la junta." };
+  if (!data?.length) return { error: "Solo la cierra quien la creó o quien organiza." };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Encuesta cerrada." };
 }
@@ -694,7 +695,7 @@ export async function borrarEncuesta(slug: string, encuestaId: string, _previo: 
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("encuestas").delete().eq("id", encuestaId).select("id");
   if (error) return { error: mensajeDeError(error) };
-  if (!data?.length) return { error: "Solo la borra quien la creó o la junta." };
+  if (!data?.length) return { error: "Solo la borra quien la creó o quien organiza." };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Encuesta borrada." };
 }
@@ -829,7 +830,7 @@ export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: Fo
     traido_por: ES_UUID.test(texto(datos, "traido_por")) ? texto(datos, "traido_por") : null,
   });
   if (error) return { error: mensajeDeError(error) };
-  return { ok: "¡Recibido! La junta del club se pondrá en contacto contigo." };
+  return { ok: "¡Recibido! Se pondrán en contacto contigo." };
 }
 
 /** Fotos de una salida ya celebrada: cada socio sube las suyas a la galería. */
@@ -1019,7 +1020,7 @@ export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, d
     .from("denuncias")
     .insert({ club_id: clubId, tipo, ref, denunciado, motivo: motivo.trim().slice(0, 500) || null });
   if (error) return { error: mensajeDeError(error) };
-  return { ok: "Denunciado. La junta del club lo revisará." };
+  return { ok: "Denunciado. Lo revisará quien organiza." };
 }
 
 /** Atender una denuncia (la junta): resuelta o descartada. */
@@ -1093,7 +1094,7 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   for (const c of (mios ?? []) as MiClub[]) {
     if (c.rol !== "presidente") continue;
     const { count } = await supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", c.club_id).eq("rol", "presidente").eq("activo", true);
-    if ((count ?? 0) <= 1) return { error: `Eres el único presidente de ${c.nombre}: antes nombra a otro presidente.` };
+    if ((count ?? 0) <= 1) return { error: `Eres la única persona que lleva ${c.nombre}: antes nombra a otra para que lo lleve.` };
   }
 
   const servicio = crearClienteDeServicio();

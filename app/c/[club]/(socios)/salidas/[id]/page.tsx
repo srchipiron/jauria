@@ -28,7 +28,7 @@ import { puntosDeSalida } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, type Salida, type TipoMoto } from "@/lib/tipos";
+import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, palabras, type Salida, type TipoMoto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Salida" };
@@ -191,7 +191,7 @@ export default async function DetalleDeSalida({
         <RecuadroFecha iso={salida.fecha} className="h-20 self-start" />
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap gap-1.5">
-            {salida.abierta ? <Badge variant="neutro"><Globe className="size-3" />Abierta</Badge> : <Badge variant="neutro"><Lock className="size-3" />Solo socios</Badge>}
+            {salida.abierta ? <Badge variant="neutro"><Globe className="size-3" />Abierta</Badge> : <Badge variant="neutro"><Lock className="size-3" />Solo {palabras(club.tipo).socios}</Badge>}
             {cancelada ? <Badge variant="aviso">Cancelada</Badge> : null}
             {salida.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
           </div>
@@ -253,13 +253,13 @@ export default async function DetalleDeSalida({
         <section aria-label="Ruta libre" className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4">
           <p className="font-black text-amber-300">Ruta libre, no oficial</p>
           <p className="mt-1 text-foreground/90">
-            La propone {salida.organizador ? nombreVisible(salida.organizador) : "un socio"} por su cuenta: el {club.tipo === "grupo" ? "grupo" : "club"} no la organiza ni se hace
+            La propone {salida.organizador ? nombreVisible(salida.organizador) : club.tipo === "grupo" ? "un miembro" : "un socio"} por su cuenta: el {club.tipo === "grupo" ? "grupo" : "club"} no la organiza ni se hace
             responsable. Cada uno va bajo su propia responsabilidad.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             {cuenta
               ? "Cuenta para La Manada: se confirmó que se hizo."
-              : "No da puntos para La Manada, salvo que un jefe de ruta que vaya pase lista y la haga oficial, o que al menos 3 marquéis «Estoy aquí» en el punto de encuentro."}
+              : `No da puntos para La Manada, salvo que ${club.tipo === "grupo" ? "un guía de ruta" : "un jefe de ruta"} que vaya pase lista y la haga oficial, o que al menos 3 marquéis «Estoy aquí» en el punto de encuentro.`}
           </p>
         </section>
       )}
@@ -488,7 +488,7 @@ export default async function DetalleDeSalida({
       <section>
         <TituloSeccion>{listaPasada ? `Quién fue (${fueron.length} de ${salida.apuntados})` : pasada ? `Quién iba (${salida.apuntados})` : `Quién va (${salida.apuntados})`}</TituloSeccion>
         {!puede("privado.ver") ? (
-          <Vacio>La lista de quién va solo la ven los socios.</Vacio>
+          <Vacio>La lista de quién va solo la ven los {palabras(club.tipo).socios}.</Vacio>
         ) : asistentes.length ? (
           <ul className="divide-y rounded-xl border bg-card">
             {asistentes.map((a) => (
@@ -583,9 +583,10 @@ export default async function DetalleDeSalida({
       {conChat ? (
         <section id="dudas" className="scroll-mt-24">
           <TituloSeccion>Dudas sobre la salida</TituloSeccion>
-          <p className="mb-3 text-sm text-muted-foreground">Pregunta aquí lo que quieras saber de esta salida. Lo ven los socios del club, vayan o no.</p>
+          <p className="mb-3 text-sm text-muted-foreground">Pregunta aquí lo que quieras saber de esta salida. Lo ven los {palabras(club.tipo).socios} del {palabras(club.tipo).club}, vayan o no.</p>
           <Chat
             slug={slug}
+            tipo={club.tipo}
             canal="salida"
             salidaId={salida.id}
             invitacion="Escribe tu duda"

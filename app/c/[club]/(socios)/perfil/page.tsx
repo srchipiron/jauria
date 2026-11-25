@@ -13,7 +13,7 @@ import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, salirDelClub } from
 import { urlDeFoto } from "@/lib/fotos";
 import { direccionDelSitio, estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, palabras, type TipoMoto } from "@/lib/tipos";
+import { esClub, nombresDeRol, palabras, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -25,6 +25,8 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
   const { club: slug } = await params;
   const { club, miClub, usuario } = await exigirSocio(slug);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
+  const pal = palabras(club.tipo);
+  const deClub = esClub(club.tipo);
   const supabase = await crearCliente();
   // Todo a la vez. Quien está en más de un club pasa de uno a otro desde aquí.
   const [estado, clubes, { data: perfil }, { data: reservado }] = await Promise.all([
@@ -73,7 +75,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
                 lado={800}
                 actuales={p?.foto_ruta ? [{ ruta: p.foto_ruta, url: urlDeFoto(p.foto_ruta, "pequena")! }] : []}
               />
-              <p className="mt-1.5 text-sm text-muted-foreground">Para que en el club te pongan cara. Sale en redondo junto a tu nombre.</p>
+              <p className="mt-1.5 text-sm text-muted-foreground">Para que en el {pal.club} te pongan cara. Sale en redondo junto a tu nombre.</p>
             </div>
             <div>
               <p className="mb-1.5 text-sm font-medium">La foto de tu moto</p>
@@ -116,13 +118,13 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         <section>
           <TituloSeccion>Teléfono</TituloSeccion>
           <Card className="flex flex-col gap-4">
-            <Campo etiqueta="Tu teléfono" htmlFor="telefono" ayuda="La junta y los jefes de ruta lo ven siempre, para poder localizarte en una salida.">
+            <Campo etiqueta="Tu teléfono" htmlFor="telefono" ayuda={deClub ? "La junta y los jefes de ruta lo ven siempre, para poder localizarte en una salida." : "Quien lleva el grupo y quien organiza las salidas lo ven siempre, para poder localizarte en una salida."}>
               <Input id="telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} defaultValue={r?.telefono ?? undefined} />
             </Campo>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
               <input type="checkbox" name="telefono_visible" defaultChecked={r?.telefono_visible ?? false} className="mt-1 size-4 accent-(--primary)" />
               <span>
-                <span className="block font-semibold">Que lo vean también los demás socios</span>
+                <span className="block font-semibold">Que lo vean también los demás {pal.socios}</span>
                 <span className="text-sm text-muted-foreground">Si no lo marcas, tus compañeros no ven tu teléfono en tu ficha.</span>
               </span>
             </label>
@@ -134,7 +136,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
           <Card className="flex flex-col gap-4">
             <p className="flex items-start gap-2 text-sm text-muted-foreground">
               <Lock className="mt-0.5 size-4 shrink-0" />
-              A quién avisar si te pasa algo en una salida. Solo lo veis tú, la junta y los jefes de ruta.
+              A quién avisar si te pasa algo en una salida. Solo lo veis tú, {deClub ? "la junta y los jefes de ruta" : "quien lleva el grupo y quien organiza las salidas"}.
             </p>
             <Campo etiqueta="Persona de contacto" htmlFor="emergencia_nombre">
               <Input id="emergencia_nombre" name="emergencia_nombre" maxLength={120} placeholder="Nombre y parentesco" defaultValue={r?.emergencia_nombre ?? undefined} />
@@ -192,27 +194,32 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>
-          <li>
-            <Link href={`/c/${slug}/comercios`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <Store className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Comercios amigos y descuentos</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/c/${slug}/documentos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <FileText className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Documentos del club</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/c/${slug}/cuotas`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <Wallet className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Mis cuotas</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
+          {/* Comercios, documentos y cuotas son de clubes: en un grupo de amigos no salen. */}
+          {deClub ? (
+            <>
+              <li>
+                <Link href={`/c/${slug}/comercios`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                  <Store className="size-5 shrink-0 text-primary" />
+                  <span className="flex-1 font-semibold">Comercios amigos y descuentos</span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+              <li>
+                <Link href={`/c/${slug}/documentos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                  <FileText className="size-5 shrink-0 text-primary" />
+                  <span className="flex-1 font-semibold">Documentos del club</span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+              <li>
+                <Link href={`/c/${slug}/cuotas`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                  <Wallet className="size-5 shrink-0 text-primary" />
+                  <span className="flex-1 font-semibold">Mis cuotas</span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+            </>
+          ) : null}
           <li>
             <Link href={`/c/${slug}/avisos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <Bell className="size-5 shrink-0 text-primary" />

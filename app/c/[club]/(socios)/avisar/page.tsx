@@ -31,7 +31,7 @@ export default async function AvisarDeUnProblema({ params }: { params: Promise<{
       </Link>
       <h1 className="titular text-3xl">Avisar de un problema</h1>
       <p className="-mt-4 text-muted-foreground">
-        ¿Algo no funciona o no sabes cómo se hace? Cuéntalo aquí: le llega a quien lleva Jauría, no a la junta de {club.nombre}. La respuesta te sale abajo.
+        ¿Algo no funciona o no sabes cómo se hace? Cuéntalo aquí: le llega a quien lleva Jauría, no a {club.tipo === "grupo" ? "quien lleva" : "la junta de"} {club.nombre}. La respuesta te sale abajo.
       </p>
 
       <Card>

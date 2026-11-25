@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { CamposComercio } from "@/components/comercios";
 import { Formulario } from "@/components/formulario";
@@ -10,13 +10,14 @@ import { borrarComercio, guardarComercio } from "@/lib/acciones-comercios";
 import { COLUMNAS_COMERCIO, type Comercio } from "@/lib/comercios";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { ES_UUID } from "@/lib/tipos";
+import { ES_UUID, esClub } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Editar comercio" };
 
 export default async function EditarComercio({ params }: { params: Promise<{ club: string; id: string }> }) {
   const { club: slug, id } = await params;
   const { club, puede } = await exigirSocio(slug);
+  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   if (!ES_UUID.test(id) || !(puede("noticias.publicar") || puede("club.administrar"))) notFound();
   const supabase = await crearCliente();
   const { data } = await supabase.from("comercios").select(COLUMNAS_COMERCIO).eq("id", id).eq("club_id", club.id).maybeSingle();

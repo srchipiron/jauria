@@ -4,6 +4,7 @@ import { Campo, Input } from "@/components/ui/input";
 import { inscribirme, quitarInscripcion } from "@/lib/acciones-inscripciones";
 import { fechaLarga, hora, isoAFechaLocal } from "@/lib/formato";
 import { TALLAS, eurosInscripcion, textoPlazasInscripcion, type ConfigInscripcion, type EstadoInscripcion, type Inscripcion } from "@/lib/inscripciones";
+import type { TipoClub } from "@/lib/tipos";
 
 const opcion = "flex min-h-12 items-center justify-center gap-2 rounded-lg border px-2 font-bold has-checked:border-primary has-checked:bg-primary/15";
 
@@ -153,7 +154,8 @@ export function BloqueInscripcion({
 }
 
 /** Para quien organiza: abrir y ajustar la inscripción de una salida. */
-export function CamposConfigInscripcion({ config }: { config: ConfigInscripcion }) {
+export function CamposConfigInscripcion({ config, tipo }: { config: ConfigInscripcion; tipo?: TipoClub }) {
+  const grupo = tipo === "grupo";
   return (
     <>
       <label className="flex items-start gap-3 rounded-lg border p-3 has-checked:border-primary has-checked:bg-primary/10">
@@ -161,7 +163,7 @@ export function CamposConfigInscripcion({ config }: { config: ConfigInscripcion 
         <span>
           <span className="block font-semibold">Esta salida lleva inscripción</span>
           <span className="text-sm text-muted-foreground">
-            Para concentraciones, comidas o eventos con precio. Los socios se inscriben desde la app y, si la salida es abierta, cualquiera desde la web del club.
+            Para concentraciones, comidas o eventos con precio. Los {grupo ? "miembros" : "socios"} se inscriben desde la app y, si la salida es abierta, cualquiera desde la web del {grupo ? "grupo" : "club"}.
           </span>
         </span>
       </label>

@@ -64,7 +64,7 @@ export function Denunciar({
           onClick={() => empezar(async () => setResultado(await denunciar(slug, tipo, referencia, denunciado, motivo)))}
           className="h-11 rounded-lg bg-destructive px-4 font-bold text-white disabled:opacity-60"
         >
-          Mandar a la junta
+          Mandar la denuncia
         </button>
         <button type="button" onClick={() => setAbierto(false)} className="h-11 rounded-lg border px-4 font-semibold">
           Cancelar
@@ -98,7 +98,8 @@ export function DenunciarRapido({
       title={etiqueta}
       disabled={hecho}
       onClick={async () => {
-        if (!window.confirm(`¿${etiqueta} a la junta del club?`)) return;
+        // Texto que vale igual para un club (le llega a la junta) que para un grupo (a quien lo lleva).
+        if (!window.confirm(`¿${etiqueta}? Le llega a quien organiza.`)) return;
         const r = await denunciar(slug, tipo, referencia, denunciado);
         if (r.error) window.alert(r.error);
         else setHecho(true);

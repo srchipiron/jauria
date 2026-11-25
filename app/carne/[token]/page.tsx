@@ -41,7 +41,7 @@ export default async function ComprobarCarne({ params }: { params: Promise<{ tok
       {carne ? (
         <>
           {carne.activo ? <BadgeCheck className="size-16 text-exito" /> : <CircleX className="size-16 text-destructive" />}
-          <h1 className="titular text-3xl">{carne.activo ? "Carné válido" : "Ya no es del club"}</h1>
+          <h1 className="titular text-3xl">{carne.activo ? "Carné válido" : `Ya no es del ${carne.club_tipo === "grupo" ? "grupo" : "club"}`}</h1>
           {foto ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={foto} alt="" className="size-36 rounded-3xl border-2 border-primary object-cover" />
@@ -54,7 +54,8 @@ export default async function ComprobarCarne({ params }: { params: Promise<{ tok
             </p>
             <p className="text-muted-foreground">Desde el {fechaConAnio(carne.alta_en)}</p>
           </div>
-          {carne.activo ? (
+          {/* En un grupo de amigos no hay cuotas: «al día» no viene a cuento. */}
+          {carne.activo && carne.club_tipo !== "grupo" ? (
             <p className={`flex items-center gap-2 rounded-xl px-4 py-2 text-lg font-bold ${carne.al_dia ? "bg-exito/15 text-exito" : "bg-destructive/15 text-destructive"}`}>
               {carne.al_dia ? <BadgeCheck className="size-6" /> : <CircleAlert className="size-6" />}
               {carne.al_dia ? "Al día con el club" : "Tiene cuotas pendientes"}

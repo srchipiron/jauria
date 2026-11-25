@@ -25,7 +25,7 @@ import { Avatar } from "@/components/avatar";
 import { Campana, Contador, useAvisos } from "@/components/avisos";
 import { salir } from "@/lib/acciones";
 import { cuantosDe, type Aviso } from "@/lib/avisos";
-import { palabras, type TipoClub } from "@/lib/tipos";
+import { esClub, palabras, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 type Enlace = { href: string; texto: string; Icono: typeof House; avisos?: Aviso["tipo"][] };
@@ -112,9 +112,14 @@ export function BarraLateral({
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
     ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },
-    ...(tipo === "grupo" ? [] : [{ href: `${base}/cuotas`, texto: "Cuotas", Icono: Wallet }]),
-    { href: `${base}/comercios`, texto: "Comercios amigos", Icono: Store },
-    ...(veoLoPrivado ? [{ href: `${base}/documentos`, texto: "Documentos", Icono: FileText }] : []),
+    // Cuotas, comercios amigos y documentos son cosa de clubes: un grupo de amigos no los tiene.
+    ...(esClub(tipo)
+      ? [
+          { href: `${base}/cuotas`, texto: "Cuotas", Icono: Wallet },
+          { href: `${base}/comercios`, texto: "Comercios amigos", Icono: Store },
+          ...(veoLoPrivado ? [{ href: `${base}/documentos`, texto: "Documentos", Icono: FileText }] : []),
+        ]
+      : []),
     ...(veoLoPrivado ? [{ href: `${base}/resumen`, texto: "Resumen del año", Icono: BarChart3 }] : []),
     { href: "/rutas", texto: "Rutas de otros clubes", Icono: IconoMapa },
     { href: `${base}/ayuda`, texto: "Ayuda", Icono: CircleHelp },

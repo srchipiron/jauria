@@ -149,7 +149,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
             )}
             {revolut ? <p className="text-sm text-muted-foreground">En el pago, pon como concepto «{concepto}».</p> : null}
             <p className="text-sm text-muted-foreground">
-              Cuando lo recibimos, lo apuntamos y aquí sale «Pagado hasta…». Paga el club, no cada socio.
+              Cuando lo recibimos, lo apuntamos y aquí sale «Pagado hasta…». {club.tipo === "grupo" ? "Paga el grupo, no cada miembro." : "Paga el club, no cada socio."}
             </p>
           </Card>
         </section>
