@@ -7,7 +7,7 @@ import { InsigniaRango } from "@/components/insignia-rango";
 import { Marca } from "@/components/marca";
 import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
-import { RANGOS } from "@/lib/manada";
+import { ajustesManada } from "@/lib/ajustes-manada";
 import { crearCliente } from "@/lib/supabase/server";
 
 type Params = { params: Promise<{ club: string; nivel: string }> };
@@ -19,12 +19,13 @@ async function cargar({ params }: Params) {
 
 // Con `cache`: la página y su título piden lo mismo una sola vez.
 const cargarDe = cache(async (slug: string, nivel: string) => {
-  const rango = RANGOS.find((r) => String(r.nivel) === nivel);
+  const { rangos } = await ajustesManada();
+  const rango = rangos.find((r) => String(r.nivel) === nivel);
   if (!rango) notFound();
   const supabase = await crearCliente();
   const { data: club } = await supabase.from("clubes").select("slug, nombre, color, logo_ruta, tipo").eq("slug", slug).maybeSingle();
   if (!club) notFound();
-  return { club, rango };
+  return { club, rango, rangos };
 });
 
 export async function generateMetadata(p: Params): Promise<Metadata> {
@@ -40,7 +41,7 @@ export async function generateMetadata(p: Params): Promise<Metadata> {
  * el rango y el club), con lo que hace falta para que quien la vea quiera rodar también: unirse a ese club o crear el suyo.
  */
 export default async function RangoCompartido(p: Params) {
-  const { club, rango } = await cargar(p);
+  const { club, rango, rangos } = await cargar(p);
   const logo = urlDeFoto(club.logo_ruta as string | null);
   const grupo = club.tipo === "grupo";
 
@@ -62,7 +63,7 @@ export default async function RangoCompartido(p: Params) {
           />
           <InsigniaRango rango={rango} className="relative size-44" />
           <p className="relative mt-5 font-bold tracking-[0.25em] text-muted-foreground uppercase">
-            Rango {rango.nivel} de {RANGOS.length}
+            Rango {rango.nivel} de {rangos.length}
           </p>
           <h1 className="titular relative mt-1 text-6xl" style={{ color: rango.color }}>
             {rango.nombre}
@@ -85,7 +86,7 @@ export default async function RangoCompartido(p: Params) {
             Cada salida en moto suma 100 puntos y 1 más por kilómetro. Organizar, subir fotos y que voten tu moto también cuenta.
           </p>
           <ol className="mt-4 flex flex-col gap-2">
-            {RANGOS.map((r) => {
+            {rangos.map((r) => {
               const hasta = r.nivel <= rango.nivel;
               return (
                 <li key={r.nivel} className={`flex items-center gap-3 rounded-xl px-3 py-2 ${r.nivel === rango.nivel ? "bg-white/10" : ""}`}>

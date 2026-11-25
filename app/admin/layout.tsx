@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Building2, LifeBuoy, LogOut, Users } from "lucide-react";
+import { Building2, LifeBuoy, LogOut, Users, Trophy } from "lucide-react";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
     { href: "/admin", texto: "Clubes", Icono: Building2 },
     { href: "/admin/usuarios", texto: "Usuarios", Icono: Users },
     { href: "/admin/avisos", texto: "Avisos", Icono: LifeBuoy },
+    { href: "/admin/manada", texto: "La Manada", Icono: Trophy },
   ];
 
   return (
@@ -46,7 +47,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
           </form>
         </div>
         {verificado ? (
-        <nav aria-label="Secciones de la administración" className="mx-auto grid max-w-3xl grid-cols-3 gap-2 px-5 pb-3">
+        <nav aria-label="Secciones de la administración" className="mx-auto grid max-w-3xl grid-cols-2 gap-2 sm:grid-cols-4 px-5 pb-3">
           {secciones.map(({ href, texto, Icono }) => (
             <Button key={href} asChild variant="outline" size="sm" className="h-11">
               <Link href={href}>

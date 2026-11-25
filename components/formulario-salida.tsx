@@ -27,7 +27,7 @@ export function FormularioNuevaSalida({ slug, boton = "Crear salida" }: { slug: 
         <input type="checkbox" name="abierta" className="mt-1 size-5 accent-(--primary)" />
         <span>
           <span className="block font-semibold">Salida abierta</span>
-          <span className="text-sm text-muted-foreground">Sale en la web para quien quiera conoceros. Si no la marcas, solo la ve vuestra gente.</span>
+          <span className="text-sm text-muted-foreground">La ve cualquiera: sale en la web y, si es oficial, en «Rutas abiertas» de Jauría para que se apunten moteros de otros clubes. Si no la marcas, solo la ve vuestra gente.</span>
         </span>
       </label>
     </Formulario>

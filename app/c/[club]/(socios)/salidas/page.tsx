@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays, Map, Plus } from "lucide-react";
 import { TarjetaSalida, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { exigirSocio } from "@/lib/sesion";
@@ -25,12 +25,20 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
     <>
       <div className="flex items-center justify-between gap-3">
         <h1 className="titular text-3xl">Salidas</h1>
-        <Button asChild variant="outline" size="sm" className="h-11">
-          <Link href={`/c/${slug}/calendario`}>
-            <CalendarDays />
-            Calendario
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button asChild variant="outline" size="sm" className="h-11">
+            <Link href="/rutas">
+              <Map />
+              Otros clubes
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm" className="h-11">
+            <Link href={`/c/${slug}/calendario`}>
+              <CalendarDays />
+              Calendario
+            </Link>
+          </Button>
+        </div>
       </div>
       {proponer ? (
         <Button asChild size="lg" className="brillo -mt-3">

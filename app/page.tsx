@@ -121,6 +121,9 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             <Button asChild size="sm" className="hidden lg:inline-flex">
               <Link href="/crear">Crea tu club o grupo</Link>
             </Button>
+            <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
+              <Link href="/rutas">Rutas abiertas</Link>
+            </Button>
             <Button asChild size="sm" variant="outline">
               <Link href="/entrar">Entrar</Link>
             </Button>
@@ -293,6 +296,22 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Los clubes que ya están */}
         <section>
           <TituloSeccion id="clubes">Ya ruedan en Jauría</TituloSeccion>
+          <div className="mb-4 grid gap-3 sm:grid-cols-2">
+            <Link href="/rutas" className="canto group flex items-center gap-4 rounded-2xl p-4 hover:border-primary/60">
+              <Route className="size-9 shrink-0 text-primary" />
+              <span>
+                <span className="block text-lg font-black">Rutas abiertas</span>
+                <span className="block text-muted-foreground">Las salidas de todos los clubes, en el mapa y por provincia.</span>
+              </span>
+            </Link>
+            <Link href="/clubes" className="canto group flex items-center gap-4 rounded-2xl p-4 hover:border-primary/60">
+              <MapPin className="size-9 shrink-0 text-primary" />
+              <span>
+                <span className="block text-lg font-black">Mapa de clubes</span>
+                <span className="block text-muted-foreground">Busca los clubes y grupos de tu provincia.</span>
+              </span>
+            </Link>
+          </div>
 
           {total >= CON_BUSCADOR_DESDE || q ? (
             <form action="/#clubes" className="mb-3 flex gap-2">

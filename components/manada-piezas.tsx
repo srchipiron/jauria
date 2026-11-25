@@ -3,7 +3,7 @@ import { CalendarCheck, Camera, Check, Crown, Flag, Medal, Route, Swords, Target
 import { Avatar } from "@/components/avatar";
 import { fechaCorta } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
-import { PUNTOS_POR_RETO, type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
+import { type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
 import { nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -79,7 +79,7 @@ export function TuRival({
 }
 
 /** Los tres retos del mes con su barra. */
-export function RetosDelMes({ retos, mes, compacto = false }: { retos: Reto[]; mes: string; compacto?: boolean }) {
+export function RetosDelMes({ retos, mes, puntosPorReto, compacto = false }: { retos: Reto[]; mes: string; puntosPorReto: number; compacto?: boolean }) {
   const hechos = retos.filter((r) => r.n >= r.meta).length;
   return (
     <section aria-label={`Retos de ${mes}`} className="canto rounded-2xl p-4">
@@ -89,7 +89,7 @@ export function RetosDelMes({ retos, mes, compacto = false }: { retos: Reto[]; m
           {hechos} de {retos.length}
         </span>
       </div>
-      {!compacto ? <p className="text-muted-foreground">+{PUNTOS_POR_RETO} puntos cada uno. Cambian cada mes.</p> : null}
+      {!compacto ? <p className="text-muted-foreground">+{puntosPorReto} puntos cada uno. Cambian cada mes.</p> : null}
       <ul className="mt-3 flex flex-col gap-3">
         {retos.map((r) => {
           const hecho = r.n >= r.meta;

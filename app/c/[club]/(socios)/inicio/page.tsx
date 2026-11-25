@@ -6,6 +6,7 @@ import { FondoGenerico } from "@/components/fondo-generico";
 import { encuestasDelClub } from "@/lib/encuestas";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { SubidaDeRango } from "@/components/subida-de-rango";
+import { ajustesManada } from "@/lib/ajustes-manada";
 import { MetaDelClub, TuRival } from "@/components/manada-piezas";
 import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, type Progreso, type Reto } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -22,7 +23,7 @@ export const metadata: Metadata = { title: "Inicio" };
 // Inicio del socio: la próxima salida y las últimas noticias. La base de datos ya filtra lo que puede ver.
 export default async function Inicio({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { club, usuario, saludo, foto, fotoDeMoto, puede } = await exigirSocio(slug);
+  const [{ club, usuario, saludo, foto, fotoDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
 
   const supabase = await crearCliente();
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
@@ -51,7 +52,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   // Cuáles de las noticias he marcado ya como leídas, para señalar las que no.
   const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
   const misPuntos = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === usuario.id)?.puntos ?? 0;
-  const miRango = veoLoPrivado ? rangoDe(misPuntos) : null;
+  const miRango = veoLoPrivado ? rangoDe(misPuntos, aj) : null;
   // La liga de este año: a quién tienes delante. Y cómo vas en los retos del mes.
   const miRival = veoLoPrivado ? rival((liga ?? []) as Progreso[], usuario.id) : null;
   const misRetos = (retos ?? []) as Reto[];
@@ -92,7 +93,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             <div className="flex flex-col gap-2 p-5 pt-28">
               <p className="flex flex-wrap gap-1.5">
                 <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
-                {mia ? <Badge variant="exito">Vas</Badge> : proxima.oficial ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km)} puntos</Badge> : <Badge variant="neutro">Libre · no oficial</Badge>}
+                {mia ? <Badge variant="exito">Vas</Badge> : proxima.oficial ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km, aj)} puntos</Badge> : <Badge variant="neutro">Libre · no oficial</Badge>}
                 {proxima.abierta ? null : <Badge variant="neutro">Solo socios</Badge>}
               </p>
               <h2 className="titular text-3xl">{proxima.titulo}</h2>
@@ -146,7 +147,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               slug={slug}
               anio={ANIO()}
               r={miRival}
-              proxima={proxima && !mia && proxima.oficial ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km) } : null}
+              proxima={proxima && !mia && proxima.oficial ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km, aj) } : null}
               compacto
             />
           ) : null}

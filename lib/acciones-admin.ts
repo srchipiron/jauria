@@ -181,3 +181,23 @@ export async function responderAvisoAdmin(id: string, _previo: EstadoAccion, dat
   revalidatePath("/admin", "layout");
   return { ok: "Guardado. Quien avisó ya ve tu respuesta." };
 }
+
+/** Rangos y puntos de La Manada para todos los clubes. Lo comprueba y lo anota la base de datos. */
+export async function guardarManadaAdmin(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const rangos = Array.from({ length: 7 }, (_, i) => ({
+    nombre: texto(datos, `rango_nombre_${i + 1}`),
+    desde: Number(texto(datos, `rango_desde_${i + 1}`).replace(/[.s]/g, "")),
+    lema: texto(datos, `rango_lema_${i + 1}`),
+    color: texto(datos, `rango_color_${i + 1}`),
+  }));
+  const claves = ["salida", "km_tope", "organizar", "por_asistente", "tope_asistentes", "foto", "fotos_por_salida", "moto_del_dia", "reto", "puntual", "traer", "estrella"];
+  const puntos = Object.fromEntries(claves.map((k) => [k, Number(texto(datos, `puntos_${k}`).replace(/[.s]/g, ""))]));
+  if (rangos.some((r) => !Number.isFinite(r.desde)) || Object.values(puntos).some((n) => !Number.isFinite(n))) {
+    return { error: "Los puntos tienen que ser números enteros." };
+  }
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_guardar_ajustes_manada", { p_rangos: rangos, p_puntos: puntos });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Guardado. Los rangos y los puntos ya valen así en todos los clubes." };
+}

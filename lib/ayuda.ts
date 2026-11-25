@@ -31,6 +31,19 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Cómo veo las rutas de otros clubes?",
+    respuesta:
+      "En «Salidas» → «Otros clubes» (o en la portada de Jauría, «Rutas abiertas») tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas.",
+    palabras: "otros clubes rutas abiertas comunidad mapa provincia filtrar quedar conocer gente",
+    donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
+  },
+  {
+    pregunta: "¿Hay un mapa de clubes?",
+    respuesta: "Sí: «Mapa de clubes» en la portada de Jauría. Salen todos los clubes y grupos por provincia, con un buscador.",
+    palabras: "mapa clubes provincia buscar club cerca grupos",
+    donde: { texto: "Ver el mapa de clubes", ruta: "/clubes", fuera: true },
+  },
+  {
     pregunta: "¿Puedo proponer yo una ruta?",
     respuesta:
       "Sí: en «Salidas» → «Proponer una ruta libre». Sale marcada como ruta libre, no oficial: la organizas tú y el club no se hace responsable. Quien organiza salidas la puede revisar, cambiar o cancelar. Las salidas oficiales las crean los jefes de ruta y la junta.",

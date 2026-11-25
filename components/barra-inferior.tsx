@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CalendarRange,
   CircleHelp,
+  Map as IconoMapa,
   ClipboardList,
   House,
   IdCard,
@@ -102,6 +103,7 @@ export function BarraLateral({
     { href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote },
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },
     ...(tipo === "grupo" ? [] : [{ href: `${base}/cuotas`, texto: "Cuotas", Icono: Wallet }]),
+    { href: "/rutas", texto: "Rutas de otros clubes", Icono: IconoMapa },
     { href: `${base}/ayuda`, texto: "Ayuda", Icono: CircleHelp },
   ];
 

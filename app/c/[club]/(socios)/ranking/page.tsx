@@ -10,18 +10,17 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import {
   insignias,
   nombreConEstrellas,
-  PUNTOS_POR_RETO,
   puntosDeSalida,
   racha,
   rangoDe,
-  RANGOS,
   rival,
-  TOPE_KM,
+  type AjustesManada,
   type ClubDeLiga,
   type Movimiento,
   type Progreso,
   type Reto,
 } from "@/lib/manada";
+import { ajustesManada } from "@/lib/ajustes-manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { palabras } from "@/lib/tipos";
@@ -29,15 +28,16 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "La Manada" };
 
-const COMO_SE_GANAN = [
-  { puntos: "+100", que: "por cada salida a la que vas" },
-  { puntos: "+1", que: `por cada kilómetro de ruta (hasta ${TOPE_KM} por salida)` },
-  { puntos: "+150", que: "por organizar una salida que se celebra, y +10 por cada uno que va (hasta 100 más)" },
-  { puntos: `+${PUNTOS_POR_RETO}`, que: "por cada reto del mes cumplido" },
-  { puntos: "+200", que: "por traer a alguien («Trae a un amigo», en Perfil), cuando va a su primera salida" },
-  { puntos: "+50", que: "si tu moto es la moto del día" },
-  { puntos: "+25", que: "por llegar a la hora al punto de encuentro («Estoy aquí»)" },
-  { puntos: "+10", que: "por foto en la galería (5 por salida)" },
+// Cómo se ganan los puntos, con los valores que tenga puestos la administración de Jauría.
+const comoSeGanan = ({ puntos: p }: AjustesManada) => [
+  { puntos: `+${p.salida}`, que: "por cada salida a la que vas" },
+  { puntos: "+1", que: `por cada kilómetro de ruta (hasta ${p.km_tope} por salida)` },
+  { puntos: `+${p.organizar}`, que: `por organizar una salida que se celebra, y +${p.por_asistente} por cada uno que va (hasta ${p.tope_asistentes} más)` },
+  { puntos: `+${p.reto}`, que: "por cada reto del mes cumplido" },
+  { puntos: `+${p.traer}`, que: "por traer a alguien («Trae a un amigo», en Perfil), cuando va a su primera salida" },
+  { puntos: `+${p.moto_del_dia}`, que: "si tu moto es la moto del día" },
+  { puntos: `+${p.puntual}`, que: "por llegar a la hora al punto de encuentro («Estoy aquí»)" },
+  { puntos: `+${p.foto}`, que: `por foto en la galería (${p.fotos_por_salida} por salida)` },
 ];
 
 const ZONA = "Europe/Madrid";
@@ -47,7 +47,7 @@ const anioDe = (d: Date) => Number(new Intl.DateTimeFormat("es-ES", { timeZone: 
 // tus últimos puntos, el palmarés del club, los rangos y las insignias. Las cuentas las hace la base de datos.
 export default async function LaManada({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { club, usuario, puede } = await exigirSocio(slug);
+  const [{ club, usuario, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
 
   if (!puede("privado.ver")) {
     return (
@@ -102,13 +102,13 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
     })
     .filter((p) => p.puestos.length);
 
-  const progreso = yo ? rangoDe(yo.puntos) : null;
+  const progreso = yo ? rangoDe(yo.puntos, aj) : null;
   const meses = yo ? racha(yo.meses) : 0;
   const misInsignias = yo ? insignias(yo) : [];
   const miRival = rival(liga, usuario.id);
   const porRango = new Map<number, number>();
-  for (const p of todos) porRango.set(rangoDe(p.puntos).actual.nivel, (porRango.get(rangoDe(p.puntos).actual.nivel) ?? 0) + 1);
-  const kmMedios = yo && yo.rutas ? Math.min(TOPE_KM, yo.km / yo.rutas) : 60;
+  for (const p of todos) porRango.set(rangoDe(p.puntos, aj).actual.nivel, (porRango.get(rangoDe(p.puntos, aj).actual.nivel) ?? 0) + 1);
+  const kmMedios = yo && yo.rutas ? Math.min(aj.puntos.km_tope, yo.km / yo.rutas) : 60;
   const nombreMes = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, month: "long" }).format(ahora);
   // Lo que queda de temporada: hasta el 31 de diciembre.
   // Días que quedan después de hoy (en hora peninsular): el 31 de diciembre es «último día».
@@ -203,11 +203,11 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           slug={slug}
           anio={anio}
           r={miRival}
-          proxima={proxima ? { titulo: proxima.titulo as string, puntos: puntosDeSalida(proxima.ruta_km as number | null) } : null}
+          proxima={proxima ? { titulo: proxima.titulo as string, puntos: puntosDeSalida(proxima.ruta_km as number | null, aj) } : null}
         />
       ) : null}
 
-      {(retos ?? []).length ? <RetosDelMes retos={retos as Reto[]} mes={nombreMes} /> : null}
+      {(retos ?? []).length ? <RetosDelMes retos={retos as Reto[]} mes={nombreMes} puntosPorReto={aj.puntos.reto} /> : null}
 
       <section>
         <TituloSeccion>Liga {anio}</TituloSeccion>
@@ -217,7 +217,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
             ? `Quedan ${diasQuedan} ${diasQuedan === 1 ? "día" : "días"}. El 1 de enero empieza otra a cero y el podio se queda en el palmarés.`
             : "Último día de la temporada."}
         </p>
-        <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} />
+        <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} ajustes={aj} />
       </section>
 
       {(ligaDeClubes ?? []).length ? (
@@ -243,9 +243,9 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       ) : null}
 
       <section>
-        <TituloSeccion>Los {RANGOS.length} rangos de la manada</TituloSeccion>
-        <p className="-mt-2 mb-3 text-muted-foreground">Tuyos para siempre: nunca se pierden. Pasado Leyenda, una estrella cada 4.000 puntos.</p>
-        <CaminoRangos puntos={yo?.puntos ?? 0} porRango={porRango} kmMedios={kmMedios} />
+        <TituloSeccion>Los {aj.rangos.length} rangos de la manada</TituloSeccion>
+        <p className="-mt-2 mb-3 text-muted-foreground">Tuyos para siempre: nunca se pierden. Pasado Leyenda, una estrella cada {aj.puntos.estrella.toLocaleString("es-ES")} puntos.</p>
+        <CaminoRangos puntos={yo?.puntos ?? 0} porRango={porRango} kmMedios={kmMedios} ajustes={aj} />
       </section>
 
       {misInsignias.length ? (
@@ -273,7 +273,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       <section>
         <TituloSeccion>Cómo se ganan puntos</TituloSeccion>
         <ul className="canto divide-y divide-white/5 rounded-2xl">
-          {COMO_SE_GANAN.map((c) => (
+          {comoSeGanan(aj).map((c) => (
             <li key={c.que} className="flex items-center gap-4 px-4 py-3">
               <span className="w-16 shrink-0 text-xl font-black text-primary tabular-nums">{c.puntos}</span>
               <span>{c.que}</span>

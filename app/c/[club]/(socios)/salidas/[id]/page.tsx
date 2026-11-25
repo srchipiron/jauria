@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { apuntarse, borrarFotoDeSalida, desapuntarse, marcarInteres, pasarLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial } from "@/lib/acciones";
 import { Compartir } from "@/components/compartir";
+import { ajustesManada } from "@/lib/ajustes-manada";
 import { puntosDeSalida } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
@@ -48,7 +49,7 @@ export default async function DetalleDeSalida({
   const { club: slug, id } = await params;
   // El aviso de una acción que ha fallado (votar, borrar una foto) llega en una cookie de medio minuto.
   const aviso = ((await cookies()).get(`aviso-${id}`)?.value ?? "").slice(0, 300);
-  const { club, usuario, puede, tipoDeMoto } = await exigirSocio(slug);
+  const [{ club, usuario, puede, tipoDeMoto }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
@@ -403,7 +404,7 @@ export default async function DetalleDeSalida({
           <div className="flex flex-col gap-2">
             <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
             <p className="text-center font-semibold text-primary">
-              {cuenta ? `Si vas: +${puntosDeSalida(salida.ruta_km)} puntos para tu rango en la manada 🐺` : "Ruta libre: no da puntos mientras no se haga oficial."}
+              {cuenta ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj)} puntos para tu rango en la manada 🐺` : "Ruta libre: no da puntos mientras no se haga oficial."}
             </p>
             {/* Como en los eventos de Facebook: quien aún no lo sabe, avisa de que le interesa. */}
             {meInteresa ? (

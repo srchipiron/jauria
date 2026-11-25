@@ -54,14 +54,53 @@ export const RANGOS: Rango[] = [
 /** Pasado Leyenda, una estrella cada tantos puntos: siempre queda algo por delante. */
 export const PUNTOS_POR_ESTRELLA = 4000;
 
-export function rangoDe(puntos: number) {
-  const actual = [...RANGOS].reverse().find((r) => puntos >= r.desde) ?? RANGOS[0]!;
-  const siguiente = RANGOS.find((r) => r.desde > puntos) ?? null;
-  const ultimo = RANGOS[RANGOS.length - 1]!;
-  const estrellas = siguiente ? 0 : Math.floor((puntos - ultimo.desde) / PUNTOS_POR_ESTRELLA);
+/** Lo que vale cada cosa en La Manada. Lo cambia la administración de Jauría (`ajustes_manada`). */
+export type PuntosManada = {
+  salida: number;
+  km_tope: number;
+  organizar: number;
+  por_asistente: number;
+  tope_asistentes: number;
+  foto: number;
+  fotos_por_salida: number;
+  moto_del_dia: number;
+  reto: number;
+  puntual: number;
+  traer: number;
+  estrella: number;
+};
+
+/** Rangos y puntos. Los de verdad salen de la base de datos (`ajustesManada()`); estos son los de partida. */
+export type AjustesManada = { rangos: Rango[]; puntos: PuntosManada };
+
+export const AJUSTES_POR_DEFECTO: AjustesManada = {
+  rangos: RANGOS,
+  puntos: {
+    salida: 100,
+    km_tope: TOPE_KM,
+    organizar: 150,
+    por_asistente: 10,
+    tope_asistentes: 100,
+    foto: 10,
+    fotos_por_salida: 5,
+    moto_del_dia: 50,
+    reto: PUNTOS_POR_RETO,
+    puntual: 25,
+    traer: 200,
+    estrella: PUNTOS_POR_ESTRELLA,
+  },
+};
+
+export function rangoDe(puntos: number, ajustes: AjustesManada = AJUSTES_POR_DEFECTO) {
+  const rangos = ajustes.rangos;
+  const porEstrella = ajustes.puntos.estrella;
+  const actual = [...rangos].reverse().find((r) => puntos >= r.desde) ?? rangos[0]!;
+  const siguiente = rangos.find((r) => r.desde > puntos) ?? null;
+  const ultimo = rangos[rangos.length - 1]!;
+  const estrellas = siguiente ? 0 : Math.floor((puntos - ultimo.desde) / porEstrella);
   // En Leyenda, la barra va hacia la próxima estrella.
-  const desde = siguiente ? actual.desde : ultimo.desde + estrellas * PUNTOS_POR_ESTRELLA;
-  const hasta = siguiente ? siguiente.desde : desde + PUNTOS_POR_ESTRELLA;
+  const desde = siguiente ? actual.desde : ultimo.desde + estrellas * porEstrella;
+  const hasta = siguiente ? siguiente.desde : desde + porEstrella;
   const tramo = (puntos - desde) / (hasta - desde);
   return { actual, siguiente, estrellas, faltan: hasta - puntos, avance: Math.max(0, Math.min(1, tramo)) };
 }
@@ -105,8 +144,8 @@ export function insignias(p: Progreso, hoy = new Date()): Insignia[] {
 }
 
 /** Lo que da una salida a quien va: 100 por ir y 1 por km, con 200 como mucho por los km. */
-export function puntosDeSalida(km: number | null | undefined) {
-  return 100 + Math.min(TOPE_KM, Math.floor(Number(km ?? 0)));
+export function puntosDeSalida(km: number | null | undefined, ajustes: AjustesManada = AJUSTES_POR_DEFECTO) {
+  return ajustes.puntos.salida + Math.min(ajustes.puntos.km_tope, Math.floor(Number(km ?? 0)));
 }
 
 /** El de arriba en la clasificación: a quién tienes que adelantar y por cuánto. Si vas primero, quién te sigue. */

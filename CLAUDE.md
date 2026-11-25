@@ -213,6 +213,13 @@ Paso 3 (a medias, 23/11/2026):
 
 - **Salidas oficiales y rutas libres (v0.21.0, migración 33, pedido por el dueño el 25/11/2026).** `salidas.oficial` (por defecto true). Quien no tiene `salidas.organizar` solo crea salidas libres (`oficial = false`, lo fuerza el disparador `a3_oficial`); nadie cambia `oficial` a mano (JAU028). **El socio de un club tiene ahora `salidas.proponer`** (antes solo en grupos), así que propone rutas libres y lleva las suyas; las encuestas siguen sin ser para él (la regla de crear encuestas exige grupo para `proponer`). Moderación: quien organiza salidas edita o cancela cualquiera. Una libre da puntos (y km de club y de liga) solo si `oficial` o si tiene 3 o más `llegadas`: `public.oficializar_salida` la hace oficial si quien pulsa organiza salidas, fue (`fue is not false`) y ya se pasó lista. En la app: «Crear una salida oficial» / «Proponer una ruta libre», aviso ámbar en la salida, la nueva y la pública, insignia «Libre · no oficial» y «Hacer oficial (da puntos)». **También en los grupos**: lo que propone un miembro es libre hasta que lo haga oficial quien organiza o 3 «Estoy aquí».
 
+- **Comunidad, «En boxes» jugable y ajustes de La Manada (v0.22.0, 25/11/2026).**
+  - `/rutas` (pública): las salidas abiertas, oficiales y futuras de todos los clubes, con mapa (`components/mapa-puntos.tsx`, chinchetas del color de cada club) y filtros en la propia pantalla por provincia, tipo de moto y fecha (`components/rutas-abiertas.tsx`). Las libres no salen, para no poner el nombre de un club en algo que no organiza.
+  - `/clubes` (pública): mapa y lista de clubes con filtro por provincia y buscador (`components/directorio-clubes.tsx`). La provincia la escribe cada club a mano; `lib/provincias.ts` la reconoce (sin tildes, nombres en otras lenguas) y la pone en el centro de su provincia con un pequeño desplazamiento fijo por club. **Pendiente:** que cada club marque su punto exacto.
+  - Enlaces: portada (dos tarjetas y botón arriba), «Salidas» → «Otros clubes» y el menú lateral del ordenador.
+  - `/mantenimiento`: `components/boxes-interactivo.tsx` (gas mantenido, marchas automáticas, chispas en `canvas`, rueda que se gira con el dedo, punta guardada en el móvil).
+  - **Ajustes de La Manada (migración 34):** `ajustes_manada` (una fila: `rangos` jsonb con 7 rangos y `puntos` jsonb); la leen todos; solo la cambia `admin_guardar_ajustes_manada` (JAU094, anotado en el registro). `manada` y `mis_puntos` leen de ahí (CTE `aj`). En la app, `ajustesManada()` (`lib/ajustes-manada.ts`, con `cache`) y `rangoDe(puntos, aj)`, `puntosDeSalida(km, aj)`; `RANGOS` de `lib/manada.ts` es solo el valor de partida. Pantalla `/admin/manada`. **Ojo:** los retos del mes (catálogo y 75 → ahora `reto`) siguen fijos en `private.retos_del_mes`, y el número de rangos es fijo (7).
+
 **Club del dueño (dicho el 23/11/2026):** «Pá onde vamos? Tú tira!!» (Bikers Almería); enseñó el logo en la conversación (no está guardado como fichero: lo sube él en «Web del club»). Quiere que su club pruebe la app en el sitio de pruebas. Ojo: el sitio de pruebas es para datos ficticios; socios reales con teléfonos y ubicación piden el sitio real y la parte legal.
 
 Pedido por el dueño y sin empezar (23/11/2026):
@@ -243,7 +250,7 @@ npm run dev           # http://localhost:3002
 | `npm run db:start` / `db:stop` | Arranca / para el Supabase de Jauría (y solo ese) |
 | `npm run db:reset` | Borra la base local y la deja con los datos de ejemplo |
 | `npm run db:estado` | Direcciones y claves locales |
-| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida, refuerzos, segundo paso, pasar lista, avisos y comentarios, grupos, encuestas, cuotas, carné, refuerzos, «me interesa» y la manada): 402 comprobaciones |
+| `npm run test:db` | Pruebas de la base de datos (RLS, reglas, invitaciones, fichas, rutas, portada, fotos, lecturas, límites, fotos de perfil, tipos de moto, mote, firmas, ranking, chat, galería, moto del día, ubicación en directo, administración, avisos, chat de la salida, refuerzos, segundo paso, pasar lista, avisos y comentarios, grupos, encuestas, cuotas, carné, refuerzos, «me interesa» y la manada): 409 comprobaciones |
 | `npm run test:e2e` | Prueba del recorrido en tamaño móvil (arranca la app si no lo está; necesita `.env.local`) |
 | `npm run typecheck` | Comprueba los tipos |
 | `npm run build` | Construye la versión publicable (parar antes `npm run dev`: comparten la carpeta `.next`) |
@@ -322,7 +329,7 @@ lib/
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios
-  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad · 21: segundo paso y registro de la administración, lectura pública justa, carteles · 22: pasar lista · 23: avisos de lo no visto y comentarios en las noticias · 24: grupos y peticiones de alta · 25: encuestas, cuotas y carné · 26: refuerzos de la auditoría · 27: modo actualización («En boxes») · 28: «me interesa» · 29: la manada (puntos) · 30: manada competitiva (tope de km, retos del mes, historial de puntos) · 31: «Estoy aquí», traer a alguien, meta del club y Liga de clubes · 32: refuerzos de la auditoría del 25/11 · 33: salidas oficiales y rutas libres
+  migrations/                 1: tablas, funciones y reglas · 2: RLS y privilegios · 3: invitaciones · 4: fichas de socios · 5: punto de encuentro y ruta · 6: portada del club, fotos de noticias y almacén · 7: «lo he leído» · 8: límites de imágenes · 9: fotos de perfil y de moto · 10: tipos de moto · 11: mote, firmas de noticias y ranking · 12: chat · 13: cartel de la salida · 14: galería de la salida y moto del día · 15: datos prácticos de la salida · 16: ubicación en directo · 17: administración e incidencias · 18: chat de cada salida · 19: la administración puede en todos los clubes · 20: refuerzos de seguridad · 21: segundo paso y registro de la administración, lectura pública justa, carteles · 22: pasar lista · 23: avisos de lo no visto y comentarios en las noticias · 24: grupos y peticiones de alta · 25: encuestas, cuotas y carné · 26: refuerzos de la auditoría · 27: modo actualización («En boxes») · 28: «me interesa» · 29: la manada (puntos) · 30: manada competitiva (tope de km, retos del mes, historial de puntos) · 31: «Estoy aquí», traer a alguien, meta del club y Liga de clubes · 32: refuerzos de la auditoría del 25/11 · 33: salidas oficiales y rutas libres · 34: ajustes de La Manada
   seed.sql                    Datos de ejemplo (ficticios)
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
@@ -384,6 +391,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU090 | Solo la administración de Jauría puede hacer esto |
 | JAU091 | Esa dirección ya la usa otro club |
 | JAU092 | Demasiados avisos abiertos (10) |
+| JAU094 | Los ajustes de La Manada no son válidos (7 rangos de menos a más, desde 0) |
 | JAU093 | Para borrar un club hay que escribir su dirección exacta |
 | JAU045 | Demasiadas peticiones de alta («Crea tu club o grupo») |
 | JAU046 | Demasiados mensajes seguidos (10 cada 30 s) |

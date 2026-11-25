@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { Vacio } from "@/components/tarjetas";
-import { rangoDe, type Progreso } from "@/lib/manada";
+import { rangoDe, type AjustesManada, type Progreso } from "@/lib/manada";
 import { nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -21,16 +21,19 @@ export function Clasificacion({
   anio,
   temporada,
   siempre,
+  ajustes,
 }: {
   slug: string;
   yo: string;
   anio: number;
   temporada: Progreso[];
   siempre: Progreso[];
+  /** Rangos y puntos que tiene puestos la administración. */
+  ajustes: AjustesManada;
 }) {
   const [desdeSiempre, setDesdeSiempre] = useState(false);
   // El rango es el de toda la vida, se mire la temporada o no.
-  const rangoDeCada = new Map(siempre.map((p) => [p.usuario_id, rangoDe(p.puntos).actual]));
+  const rangoDeCada = new Map(siempre.map((p) => [p.usuario_id, rangoDe(p.puntos, ajustes).actual]));
   const filas = (desdeSiempre ? siempre : temporada).filter((f) => f.puntos > 0);
 
   return (
@@ -60,7 +63,7 @@ export function Clasificacion({
         <ol className="flex flex-col gap-2" aria-label={desdeSiempre ? "Clasificación desde siempre" : `Clasificación de la temporada ${anio}`}>
           {filas.map((f, i) => {
             const soyYo = f.usuario_id === yo;
-            const rango = rangoDeCada.get(f.usuario_id) ?? rangoDe(0).actual;
+            const rango = rangoDeCada.get(f.usuario_id) ?? rangoDe(0, ajustes).actual;
             return (
               <li key={f.usuario_id}>
                 <Link

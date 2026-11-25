@@ -12,6 +12,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.22.0",
+    fecha: "2026-11-25",
+    titulo: "Comunidad: rutas abiertas y mapa de clubes",
+    cambios: [
+      "Rutas abiertas: las salidas abiertas de todos los clubes de Jauría en un mapa, con filtros por provincia, tipo de moto y fecha. Para quedar a rodar con gente de otros clubes.",
+      "Mapa de clubes: todos los clubes y grupos por provincia, con buscador.",
+      "«Estamos en boxes» es ahora un juego: mantén «Dale gas» para subir de vueltas y meter marchas, con chispas y llamas en la zona roja, y gira la rueda con el dedo.",
+      "La administración de Jauría puede cambiar los nombres, colores y puntos de los rangos y lo que vale cada cosa en La Manada.",
+    ],
+  },
+  {
     version: "0.21.0",
     fecha: "2026-11-25",
     titulo: "Rutas oficiales y rutas libres",

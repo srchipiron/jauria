@@ -1,6 +1,6 @@
 import { Check, Lock } from "lucide-react";
 import { InsigniaRango } from "@/components/insignia-rango";
-import { RANGOS } from "@/lib/manada";
+import type { AjustesManada } from "@/lib/manada";
 import { cn } from "@/lib/utils";
 
 /**
@@ -8,8 +8,9 @@ import { cn } from "@/lib/utils";
  * conseguidos a color, el tuyo destacado con su barra y los que faltan bloqueados con lo que cuesta llegar. Al lado de
  * cada uno, cuánta gente del club está ahí.
  */
-export function CaminoRangos({ puntos, porRango, kmMedios }: { puntos: number; porRango: Map<number, number>; kmMedios: number }) {
-  const porSalida = 100 + Math.max(0, Math.round(kmMedios));
+export function CaminoRangos({ puntos, porRango, kmMedios, ajustes }: { puntos: number; porRango: Map<number, number>; kmMedios: number; ajustes: AjustesManada }) {
+  const RANGOS = ajustes.rangos;
+  const porSalida = ajustes.puntos.salida + Math.max(0, Math.round(kmMedios));
   return (
     <ol className="relative flex flex-col-reverse gap-3">
       {/* La carretera que une los niveles */}
