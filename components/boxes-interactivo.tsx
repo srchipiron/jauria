@@ -832,7 +832,13 @@ export function BoxesInteractivo() {
   const miles = Math.ceil(moto.corte / 1000);
 
   return (
-    <div ref={escena} className="relative flex w-full max-w-md flex-col items-center" style={{ transform: "translateX(var(--temblor, 0px))" }}>
+    // Dejar el dedo pulsado no saca la lupa, el menú del móvil ni la selección de texto (en el iPhone, sobre todo).
+    <div
+      ref={escena}
+      onContextMenu={(ev) => ev.preventDefault()}
+      className="relative flex w-full max-w-md flex-col items-center select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
+      style={{ transform: "translateX(var(--temblor, 0px))" }}
+    >
       <canvas ref={lienzo} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 size-full" />
 
       <div className="relative size-60">
@@ -918,17 +924,19 @@ export function BoxesInteractivo() {
       <button
         type="button"
         onPointerDown={(ev) => {
+          ev.preventDefault();
           ev.currentTarget.setPointerCapture(ev.pointerId);
           darGas();
         }}
         onPointerUp={soltarGas}
         onPointerCancel={soltarGas}
+        onLostPointerCapture={soltarGas}
         onKeyDown={(ev) => {
           if (ev.key === " " || ev.key === "Enter") darGas();
         }}
         onKeyUp={soltarGas}
         onContextMenu={(ev) => ev.preventDefault()}
-        className={`mt-5 flex h-20 w-full touch-none items-center justify-center gap-3 rounded-3xl text-2xl font-black uppercase select-none transition-colors ${
+        className={`mt-5 flex h-20 w-full touch-none items-center justify-center gap-3 rounded-3xl text-2xl font-black uppercase select-none [-webkit-touch-callout:none] transition-colors ${
           enRoja ? "bg-red-500 text-white shadow-[0_0_50px_-5px_#ef4444]" : "bg-primary text-primary-foreground shadow-[0_0_40px_-10px_var(--primary)]"
         }`}
       >

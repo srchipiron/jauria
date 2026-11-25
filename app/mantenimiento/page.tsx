@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 // administración en /admin). Se comprueba sola cada poco y, cuando la app vuelve, recarga.
 export default async function EnBoxes() {
   const supabase = await crearCliente();
-  const { data } = await supabase.from("estado_sitio").select("mensaje, vuelve_hacia").maybeSingle();
+  const { data } = await supabase.from("estado_sitio").select("mantenimiento, mensaje, vuelve_hacia").maybeSingle();
   const vuelve = data?.vuelve_hacia && new Date(data.vuelve_hacia as string).getTime() > Date.now() ? hora(data.vuelve_hacia as string) : null;
 
   return (
@@ -40,7 +40,7 @@ export default async function EnBoxes() {
         <BoxesInteractivo />
       </div>
 
-      <VueltaAutomatica />
+      <VueltaAutomatica enMantenimiento={Boolean(data?.mantenimiento)} />
 
       <p className="mt-12 inline-flex items-center gap-2 text-muted-foreground">
         <Simbolo className="size-5" />

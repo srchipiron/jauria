@@ -12,6 +12,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.25.1",
+    fecha: "2026-11-25",
+    titulo: "«En boxes» sin sustos",
+    cambios: [
+      "Mantener pulsado «Dale gas» ya no saca la lupa ni el menú del móvil.",
+      "La pantalla de «En boxes» ya no se recarga sola en mitad de la partida: si la app vuelve mientras juegas, sale un aviso «¡Ya hemos vuelto!» con un botón para entrar cuando quieras.",
+    ],
+  },
+  {
     version: "0.25.0",
     fecha: "2026-11-25",
     titulo: "Palmarés para siempre y nadie baja de rango",
