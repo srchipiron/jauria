@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Trophy, Vote, Wallet } from "lucide-react";
+import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, Vote, Wallet } from "lucide-react";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { encuestasDelClub } from "@/lib/encuestas";
@@ -78,6 +78,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
     ...((cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
+    { href: "comercios", texto: "Descuentos", Icono: Store, aviso: null },
     { href: "calendario", texto: "Calendario", Icono: CalendarDays, aviso: null },
     { href: "ranking", texto: "La Manada", Icono: Trophy, aviso: null },
     { href: "ayuda", texto: "Ayuda", Icono: CircleHelp, aviso: null },

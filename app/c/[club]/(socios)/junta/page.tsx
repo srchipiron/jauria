@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bike, ChevronRight, Mail, Palette, Pencil, Phone, Wallet } from "lucide-react";
+import { Bike, ChevronRight, FileSpreadsheet, Mail, Palette, Pencil, Phone, Wallet } from "lucide-react";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
@@ -75,6 +75,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `Socios (${socios.length})` },
     gestionaSocios && club.tipo !== "grupo" && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
+    gestionaSocios && { href: `/c/${slug}/documentos`, texto: "Documentos" },
+    (puede("noticias.publicar") || puede("club.administrar")) && { href: `/c/${slug}/comercios`, texto: "Comercios amigos" },
+    { href: `/c/${slug}/resumen`, texto: "Resumen del año" },
     (puede("noticias.publicar") || puede("salidas.organizar")) && { href: `/c/${slug}/encuestas#nueva`, texto: "Nueva encuesta" },
   ].filter(Boolean) as { href: string; texto: string }[];
 
@@ -292,6 +295,14 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           <section>
             <TituloSeccion id="socios">Socios</TituloSeccion>
             <p className="mb-3 text-sm text-muted-foreground">Toca a un socio para ver su ficha, cambiarle el rol o darlo de baja.</p>
+            <a
+              href={`/c/${slug}/junta/exportar?que=socios`}
+              download
+              className="mb-3 inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold hover:bg-muted"
+            >
+              <FileSpreadsheet className="size-5 text-primary" />
+              Sacar la lista a Excel
+            </a>
             <ul className="divide-y rounded-xl border bg-card">
               {socios.map((m) => (
                 <li key={m.usuario_id}>

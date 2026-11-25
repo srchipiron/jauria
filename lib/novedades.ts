@@ -16,6 +16,19 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.33.0",
+    fecha: "2026-11-25",
+    titulo: "Inscripciones, comercios amigos y documentos",
+    cambios: [
+      "Concentraciones y eventos con inscripción: precio, plazas, talla de camiseta y comida. Se inscriben los socios y, si es abierta, cualquiera desde la web del club. La organización marca quién ha pagado y saca la lista a Excel.",
+      "Comercios amigos: talleres, tiendas y bares con descuento para socios, enseñando el carné. Los que el club quiera salen también en su web.",
+      "Documentos del club (estatutos, actas, seguro), que solo se abren desde la app.",
+      "Socios y cuotas a Excel, y recordar la cuota por WhatsApp con un toque.",
+      "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
+      "Resumen del año para la asamblea, listo para imprimir o guardar en PDF.",
+    ],
+  },
+  {
     version: "0.32.0",
     fecha: "2026-11-25",
     titulo: "Encuestas con más opciones",

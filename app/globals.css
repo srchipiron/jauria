@@ -470,3 +470,26 @@
     scroll-behavior: auto;
   }
 }
+
+/* Imprimir (o guardar en PDF) una pantalla marcada con .imprimible: solo sale eso, en negro sobre blanco. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .imprimible,
+  .imprimible * {
+    visibility: visible;
+    color: #111 !important;
+    background: transparent !important;
+    border-color: #bbb !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .imprimible {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+  .no-imprimir {
+    display: none !important;
+  }
+}

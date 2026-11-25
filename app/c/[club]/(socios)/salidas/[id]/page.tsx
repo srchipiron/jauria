@@ -7,6 +7,9 @@ import { Avatar } from "@/components/avatar";
 import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
 import { EstoyAqui } from "@/components/estoy-aqui";
+import { ProblemaEnRuta } from "@/components/problema-en-ruta";
+import { BloqueInscripcion } from "@/components/inscripcion";
+import { COLUMNAS_INSCRIPCION, type ConfigInscripcion, type EstadoInscripcion, type Inscripcion } from "@/lib/inscripciones";
 import { Denunciar, DenunciarRapido } from "@/components/denunciar";
 import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
@@ -50,7 +53,7 @@ export default async function DetalleDeSalida({
   const { club: slug, id } = await params;
   // El aviso de una acción que ha fallado (votar, borrar una foto) llega en una cookie de medio minuto.
   const aviso = ((await cookies()).get(`aviso-${id}`)?.value ?? "").slice(0, 300);
-  const [{ club, usuario, puede, tipoDeMoto }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  const [{ club, usuario, puede, tipoDeMoto, nombre: miNombre }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
@@ -118,7 +121,8 @@ export default async function DetalleDeSalida({
   const conRecuerdos = pasada && !cancelada && puede("privado.ver");
   // Para pasar lista: el resto del club, por si vino alguien sin apuntarse.
   // Lo que solo hace falta en ciertas salidas, todo a la vez en una segunda tanda.
-  const [delClub, fotos, votos, mio] = await Promise.all([
+  const config = fila as unknown as ConfigInscripcion;
+  const [delClub, fotos, votos, mio, estadoIns, miaIns] = await Promise.all([
     pasada && !cancelada && llevoEsta
       ? supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)
       : Promise.resolve({ data: null }),
@@ -127,7 +131,14 @@ export default async function DetalleDeSalida({
     conRecuerdos
       ? supabase.from("votos_moto_del_dia").select("elegido_id").eq("salida_id", id).eq("votante_id", usuario.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    config.inscripcion ? supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle() : Promise.resolve({ data: null }),
+    config.inscripcion
+      ? supabase.from("inscripciones").select(COLUMNAS_INSCRIPCION).eq("salida_id", id).eq("usuario_id", usuario.id).maybeSingle()
+      : Promise.resolve({ data: null }),
   ]);
+  const estadoInscripcion = estadoIns.data as EstadoInscripcion | null;
+  const miInscripcion = miaIns.data as Inscripcion | null;
+  const llevoInscripciones = puede("salidas.organizar") || puede("socios.gestionar");
   const otrosDelClub = (
     (delClub.data ?? []) as unknown as { usuario_id: string; rol: string; perfiles: { nombre: string; mote: string | null } | null }[]
   ).filter((m) => m.rol !== "simpatizante" && !asistentes.some((a) => a.usuario_id === m.usuario_id));
@@ -144,6 +155,17 @@ export default async function DetalleDeSalida({
   const faltan = new Date(salida.fecha).getTime() - Date.now();
   const HORA = 60 * 60 * 1000;
   const enDirecto = !cancelada && faltan <= 2 * HORA && faltan >= -14 * HORA && (voy || puede("salidas.organizar"));
+  // «Tengo un problema en ruta»: en esas mismas horas, para quien va. El teléfono de quien organiza sale si lo enseña
+  // (o si quien mira también organiza): lo decide `ficha_socio`.
+  const conProblema = enDirecto && voy && conChat;
+  const organizaOtro = conProblema && salida.creado_por && salida.creado_por !== usuario.id ? salida.creado_por : null;
+  const { data: fichaOrganizador } = organizaOtro
+    ? await supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: organizaOtro }).maybeSingle()
+    : { data: null };
+  const organizadorParaAvisar =
+    organizaOtro && salida.organizador
+      ? { nombre: nombreVisible(salida.organizador), telefono: (fichaOrganizador as { telefono: string | null } | null)?.telefono ?? null }
+      : null;
 
   return (
     <>
@@ -255,6 +277,36 @@ export default async function DetalleDeSalida({
           ) : (
             <EstoyAqui slug={slug} salidaId={salida.id} />
           )}
+        </section>
+      ) : null}
+
+      {config.inscripcion && estadoInscripcion && !cancelada ? (
+        <section>
+          <TituloSeccion id="inscripcion">Inscripción</TituloSeccion>
+          {puede("privado.ver") ? (
+            <BloqueInscripcion
+              slug={slug}
+              salidaId={salida.id}
+              config={config}
+              estado={estadoInscripcion}
+              mia={miInscripcion}
+              nombre={miNombre}
+            />
+          ) : null}
+          {llevoInscripciones ? (
+            <Link
+              href={`/c/${slug}/salidas/${salida.id}/inscritos`}
+              className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full border font-semibold hover:bg-muted"
+            >
+              Ver los inscritos, pagos y camisetas
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
+
+      {conProblema ? (
+        <section aria-label="Problema en ruta">
+          <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} />
         </section>
       ) : null}
 

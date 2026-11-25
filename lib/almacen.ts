@@ -36,14 +36,14 @@ export function almacenListo() {
 const direccion = (a: Ajustes, clave: string) => `${a.url}/${a.cubo}/${clave.split("/").map(encodeURIComponent).join("/")}`;
 
 /** Guarda un fichero. Las fotos no cambian nunca (cada una tiene su nombre al azar): se guardan para un año en caché. */
-export async function guardar(clave: string, datos: Uint8Array, tipo = "image/webp") {
+export async function guardar(clave: string, datos: Uint8Array, tipo = "image/webp", cache = "public, max-age=31536000, immutable") {
   const a = leer();
   if (!a) throw new Error("El almacén de fotos no está configurado.");
   const respuesta = await a.cliente.fetch(direccion(a, clave), {
     method: "PUT",
     // De una pieza y diciendo cuánto pesa: R2 rechaza los envíos «a trozos» (sin Content-Length).
     body: datos.slice().buffer as ArrayBuffer,
-    headers: { "Content-Type": tipo, "Content-Length": String(datos.byteLength), "Cache-Control": "public, max-age=31536000, immutable" },
+    headers: { "Content-Type": tipo, "Content-Length": String(datos.byteLength), "Cache-Control": cache },
   });
   if (!respuesta.ok) {
     // El almacén explica el motivo en su respuesta (código y mensaje; nunca lleva la clave).
@@ -66,4 +66,12 @@ export async function quitar(claves: string[]) {
   const a = leer();
   if (!a || !claves.length) return;
   await Promise.all(claves.map((clave) => a.cliente.fetch(direccion(a, clave), { method: "DELETE" }).catch(() => undefined)));
+}
+
+/** Lee un fichero del almacén (para los documentos, que se sirven a través de la app). null si no está. */
+export async function leerFichero(clave: string): Promise<Response | null> {
+  const a = leer();
+  if (!a) return null;
+  const r = await a.cliente.fetch(direccion(a, clave), { method: "GET" }).catch(() => null);
+  return r?.ok ? r : null;
 }

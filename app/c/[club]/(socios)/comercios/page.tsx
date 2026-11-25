@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { IdCard } from "lucide-react";
+import { CamposComercio, TarjetaComercio } from "@/components/comercios";
+import { Formulario } from "@/components/formulario";
+import { TituloSeccion, Vacio } from "@/components/tarjetas";
+import { Card } from "@/components/ui/card";
+import { crearComercio } from "@/lib/acciones-comercios";
+import { COLUMNAS_COMERCIO, type Comercio } from "@/lib/comercios";
+import { exigirSocio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Comercios amigos" };
+
+// Comercios amigos: talleres, tiendas y bares que colaboran con el club y hacen descuento a los socios.
+// Los lleva quien publica noticias o administra el club (lo decide la base de datos).
+export default async function Comercios({ params }: { params: Promise<{ club: string }> }) {
+  const { club: slug } = await params;
+  const { club, puede } = await exigirSocio(slug);
+  const lleva = puede("noticias.publicar") || puede("club.administrar");
+
+  const supabase = await crearCliente();
+  const { data } = await supabase.from("comercios").select(COLUMNAS_COMERCIO).eq("club_id", club.id).order("nombre");
+  const comercios = (data ?? []) as Comercio[];
+
+  return (
+    <>
+      <div>
+        <h1 className="titular text-3xl">Comercios amigos</h1>
+        <p className="mt-1 text-lg text-muted-foreground">
+          Talleres, tiendas y bares que colaboran con el {club.tipo === "grupo" ? "grupo" : "club"}. Para el descuento, enseña tu carné.
+        </p>
+        {puede("privado.ver") ? (
+          <Link href={`/c/${slug}/carne`} className="mt-3 inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold hover:bg-muted">
+            <IdCard className="size-5 text-primary" />
+            Ver mi carné
+          </Link>
+        ) : null}
+      </div>
+
+      <section>
+        {comercios.length ? (
+          <ul className="flex flex-col gap-3">
+            {comercios.map((c) => (
+              <TarjetaComercio key={c.id} comercio={c} editar={lleva ? `/c/${slug}/comercios/${c.id}` : undefined} />
+            ))}
+          </ul>
+        ) : (
+          <Vacio>
+            {lleva
+              ? "Todavía no hay comercios. Añade el taller o la tienda que os hace descuento: anima a hacerse socio y ayuda a pagar el club."
+              : "Todavía no hay comercios amigos. Si conoces alguno que quiera colaborar, díselo a la junta."}
+          </Vacio>
+        )}
+      </section>
+
+      {lleva ? (
+        <section>
+          <TituloSeccion id="nuevo">Añadir un comercio</TituloSeccion>
+          <Card>
+            <Formulario accion={crearComercio.bind(null, slug)} boton="Añadir el comercio" tamano="lg">
+              <CamposComercio />
+            </Formulario>
+          </Card>
+        </section>
+      ) : null}
+    </>
+  );
+}

@@ -65,6 +65,15 @@ export default function Privacidad() {
             borran al descartarlos y, una vez atendidos, a los 90 días.
           </li>
           <li>
+            <strong>Si te inscribes en un evento</strong> (una concentración o una salida con inscripción): tu nombre y, si eres de fuera del club, el teléfono o
+            email, tu moto y tu club si los pones, la talla de camiseta, si te quedas a comer, cuántos vienen contigo, tu nota y si has pagado. Lo ve solo la
+            organización del club. Se borra solo seis meses después del evento.
+          </li>
+          <li>
+            <strong>«Tengo un problema en ruta»:</strong> si lo pulsas, se escribe un mensaje con tu ubicación en las dudas de esa salida, que ven los del club.
+            Tu posición no se guarda aparte.
+          </li>
+          <li>
             <strong>Avisos, denuncias y bloqueos:</strong> lo que escribes al avisar de un problema, las denuncias que haces o recibes (las ve la junta y la
             administración, nunca la persona denunciada) y a quién has bloqueado (solo lo sabes tú).
           </li>
@@ -99,7 +108,7 @@ export default function Privacidad() {
           <li>
             Si <strong>borras tu cuenta</strong> (en «Perfil» → «Borrar mi cuenta»), se borran tu cuenta, tu perfil, tus fotos y lo que depende de ellos, al momento.
           </li>
-          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes) están explicadas arriba.</li>
+          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones) están explicadas arriba.</li>
         </ul>
       </Apartado>
 

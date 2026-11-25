@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Store } from "lucide-react";
 import QRCode from "qrcode";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { CarneHolografico } from "@/components/carne-holografico";
@@ -69,6 +71,13 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
         teléfono ni nada más.
         {!carne.foto_ruta || !fotoDeMoto ? " Pon tu foto y la de tu moto en «Perfil» y lucirá mucho más." : ""}
       </p>
+      <Link
+        href={`/c/${slug}/comercios`}
+        className="flex h-12 items-center justify-center gap-2 self-center rounded-full border px-5 font-semibold hover:bg-muted"
+      >
+        <Store className="size-5 text-primary" />
+        Descuentos con el carné
+      </Link>
     </>
   );
 }

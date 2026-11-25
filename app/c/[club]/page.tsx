@@ -8,6 +8,8 @@ import { urlDeFoto } from "@/lib/fotos";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Formulario } from "@/components/formulario";
 import { Pie } from "@/components/pie";
+import { TarjetaComercio } from "@/components/comercios";
+import { COLUMNAS_COMERCIO, type Comercio } from "@/lib/comercios";
 import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Campo, Input, Textarea } from "@/components/ui/input";
@@ -38,13 +40,16 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   if (!club) notFound();
 
   const supabase = await crearCliente();
-  const [{ data: salidas }, { data: noticias }, mios] = await Promise.all([
+  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
     supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).eq("visibilidad", "publica")
       .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(6),
     misClubes(),
+    // Comercios amigos marcados como públicos (los demás, solo para los socios).
+    supabase.from("comercios").select(COLUMNAS_COMERCIO).eq("club_id", club.id).eq("publico", true).order("nombre").limit(40),
   ]);
+  const comercios = (comerciosData ?? []) as Comercio[];
   const soySocio = mios.some((c) => c.club_id === club.id);
   const lugar = [club.localidad, club.provincia].filter(Boolean).join(", ");
   const portada = urlDeFoto(club.portada_ruta);
@@ -119,6 +124,18 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
             )}
           </div>
         </section>
+
+        {comercios.length ? (
+          <section>
+            <TituloSeccion>Comercios amigos</TituloSeccion>
+            <p className="mb-3 text-muted-foreground">Colaboran con el {club.tipo === "grupo" ? "grupo" : "club"}. Los descuentos son para los socios, enseñando el carné.</p>
+            <ul className="flex flex-col gap-3">
+              {comercios.map((c) => (
+                <TarjetaComercio key={c.id} comercio={c} />
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {club.descripcion ? (
           <section>

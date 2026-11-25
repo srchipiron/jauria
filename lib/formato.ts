@@ -83,3 +83,13 @@ export function cuantoFalta(iso: string): string {
   if (dias === 1) return "Mañana";
   return `Faltan ${dias} días`;
 }
+
+/** Teléfono para un enlace de WhatsApp (`wa.me/…`): solo cifras, con el 34 delante si es un número español de 9. */
+export function telefonoWhatsApp(telefono: string | null | undefined): string {
+  const cifras = (telefono ?? "").replace(/\D/g, "");
+  return cifras.length === 9 ? `34${cifras}` : cifras.length >= 10 ? cifras : "";
+}
+
+/** Enlace para abrir WhatsApp con un mensaje ya escrito. Sin teléfono, WhatsApp deja elegir a quién. */
+export const enlaceWhatsApp = (telefono: string | null | undefined, texto: string) =>
+  `https://wa.me/${telefonoWhatsApp(telefono)}?text=${encodeURIComponent(texto)}`;

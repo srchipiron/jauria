@@ -302,6 +302,52 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta: "Desde que empieza la salida y durante los 14 días siguientes. Después, la salida queda cerrada tal como está.",
     palabras: "plazo días fotos votar pasar lista tarde cerrada",
   },
+  {
+    pregunta: "¿Cómo organizo una concentración o un evento con inscripción?",
+    respuesta:
+      "Crea la salida (oficial) y, en «Editar o cancelar la salida» → «Inscripción», marca «Esta salida lleva inscripción»: precio, cómo se paga (Bizum, transferencia…), plazas, fecha límite y si pides talla de camiseta o comida. Los socios se inscriben desde la salida y, si es abierta, cualquiera desde la web del club sin cuenta. En «Ver los inscritos» marcas quién ha pagado, ves las camisetas por talla y lo sacas a Excel. La app no cobra.",
+    palabras: "inscripcion inscribirse concentracion evento camiseta talla cena comida precio pagar pagado excel lista inscritos acompañante",
+  },
+  {
+    pregunta: "¿Cómo me inscribo en un evento del club?",
+    respuesta:
+      "Abre la salida y, en «Inscripción», rellena la talla o la comida si lo piden y pulsa «Inscribirme»: quedas también apuntado. Paga como diga la organización y ella lo marcará. Mientras no esté pagada, puedes quitar tu inscripción.",
+    palabras: "inscribirme inscripcion evento concentracion pagar camiseta quitar",
+  },
+  {
+    pregunta: "¿Qué son los comercios amigos?",
+    respuesta:
+      "Talleres, tiendas, bares o gasolineras que colaboran con el club y hacen descuento a los socios. Para conseguirlo, enseña tu carné digital (el comercio puede escanear el QR para ver que estás al día). Los añade la junta en «Comercios amigos»; los que marque, salen también en la web del club.",
+    palabras: "comercios amigos descuento patrocinador patrocinadores taller tienda bar carne colaboradores",
+    donde: { texto: "Ver los comercios", ruta: "/comercios" },
+  },
+  {
+    pregunta: "¿Dónde están los estatutos, las actas o el seguro del club?",
+    respuesta:
+      "En «Documentos» (en «Perfil» o en el menú). Los sube la junta y se abren solo desde la app; algunos pueden ser solo para la junta. Valen PDF, fotos, Word y Excel de hasta 4 MB.",
+    palabras: "documentos estatutos actas seguro poliza normas cuentas pdf fichero subir",
+    donde: { texto: "Ver los documentos", ruta: "/documentos" },
+  },
+  {
+    pregunta: "¿Cómo saco la lista de socios o las cuotas a Excel?",
+    respuesta:
+      "En «Junta» → «Socios», «Sacar la lista a Excel». En «Cuotas», «Sacar las cuotas a Excel». En «Cuotas», «Recordar» debajo de quien no ha pagado le manda un WhatsApp ya escrito.",
+    palabras: "excel lista socios exportar descargar cuotas recordar whatsapp deber pendiente",
+    donde: { texto: "Ir a cuotas", ruta: "/cuotas" },
+  },
+  {
+    pregunta: "Tengo un problema en ruta, ¿cómo aviso?",
+    respuesta:
+      "En la salida, desde 2 horas antes hasta 14 después, pulsa «Tengo un problema en ruta» y toca lo que pasa (avería, pinchazo, caída…). Se escribe en las dudas de la salida con tu ubicación y les llega el aviso. Tienes a mano WhatsApp y llamar a quien organiza (si enseña su teléfono) y el 112.",
+    palabras: "problema averia pinchazo caida accidente emergencia sos ayuda ruta perdido gasolina 112",
+  },
+  {
+    pregunta: "¿Hay un resumen del año para la asamblea?",
+    respuesta:
+      "Sí: «Resumen del año» (en el menú o en el panel de la junta). Salidas, km, cuánta gente fue, socios nuevos, noticias, fotos, la salida con más gente y el podio de La Manada; la junta ve también lo cobrado en cuotas. Se puede imprimir o guardar en PDF.",
+    palabras: "resumen año anual asamblea memoria estadisticas imprimir pdf balance",
+    donde: { texto: "Ver el resumen", ruta: "/resumen" },
+  },
 ];
 
 /** Minúsculas y sin tildes, para buscar sin preocuparse de cómo se escribe. */

@@ -34,7 +34,7 @@ export const PLANES: Record<Plan, DatosPlan> = {
     mes: 19,
     anio: 190,
     para: "Clubes de hasta 50 socios",
-    incluye: ["Todo lo del gratis", "Web pública del club", "Cuotas, carné y encuestas"],
+    incluye: ["Todo lo del gratis", "Web pública del club", "Cuotas, carné y encuestas", "Inscripciones a eventos y documentos", "Comercios amigos y resumen del año"],
   },
   grande: {
     nombre: "Club grande",

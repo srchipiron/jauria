@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { CircleCheck, CircleDashed, Wallet } from "lucide-react";
+import { CircleCheck, CircleDashed, FileSpreadsheet, MessageCircle, Wallet } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { borrarCuota, crearCuota, marcarPago } from "@/lib/acciones";
-import { fechaCorta, isoAFechaLocal } from "@/lib/formato";
+import { enlaceWhatsApp, fechaCorta, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible } from "@/lib/tipos";
@@ -28,13 +28,15 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
   const lleva = puede("socios.gestionar");
 
   const supabase = await crearCliente();
-  const [{ data: cuotasData }, { data: pagosData }, { data: miembrosData }] = await Promise.all([
+  const [{ data: cuotasData }, { data: pagosData }, { data: miembrosData }, { data: listado }] = await Promise.all([
     supabase.from("cuotas").select("id, nombre, importe, vence").eq("club_id", club.id).order("creada_en", { ascending: false }),
     supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id),
     lleva
       ? supabase.from("miembros").select("usuario_id, perfiles(nombre, mote, foto_ruta)").eq("club_id", club.id).eq("activo", true)
       : Promise.resolve({ data: [] }),
+    lleva ? supabase.rpc("listado_socios", { p_club: club.id }) : Promise.resolve({ data: [] }),
   ]);
+  const telefonos = new Map(((listado ?? []) as { usuario_id: string; telefono: string | null }[]).map((s) => [s.usuario_id, s.telefono]));
   const cuotas = (cuotasData ?? []) as Cuota[];
   const pagos = (pagosData ?? []) as Pago[];
   const miembros = ((miembrosData ?? []) as unknown as Miembro[]).sort((a, b) => nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"));
@@ -98,6 +100,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                 </div>
                 <p className="mb-3 text-muted-foreground">
                   Recaudado: <strong className="text-foreground">{euros.format(pagaron * Number(c.importe))}</strong> de {euros.format(miembros.length * Number(c.importe))}
+                  {pagaron < miembros.length ? ". Con «Recordar» le mandas un WhatsApp ya escrito." : null}
                 </p>
                 <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
                   {miembros.map((m) => {
@@ -105,7 +108,24 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                     return (
                       <li key={m.usuario_id} className="flex items-center gap-3 px-4 py-2">
                         <Avatar nombre={nombreVisible(m.perfiles)} foto={m.perfiles?.foto_ruta ?? null} className="size-10" />
-                        <span className="min-w-0 flex-1 truncate text-lg font-semibold">{nombreVisible(m.perfiles)}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-lg font-semibold">{nombreVisible(m.perfiles)}</span>
+                          {!pago ? (
+                            <a
+                              href={enlaceWhatsApp(
+                                telefonos.get(m.usuario_id),
+                                `Hola, ${nombreVisible(m.perfiles)}. Te recuerdo que está pendiente «${c.nombre}» del club ${club.nombre}: ${euros.format(Number(c.importe))}${c.vence ? `, antes del ${fechaCorta(c.vence)}` : ""}. ¡Gracias!`,
+                              )}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`Recordar la cuota a ${nombreVisible(m.perfiles)} por WhatsApp`}
+                              className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-[#1fa855]"
+                            >
+                              <MessageCircle className="size-4" />
+                              Recordar
+                            </a>
+                          ) : null}
+                        </span>
                         <Formulario
                           accion={marcarPago.bind(null, slug, c.id, m.usuario_id, !pago)}
                           boton={pago ? "✓ Pagada" : "Pendiente"}
@@ -128,6 +148,17 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
               </section>
             );
           })}
+
+          {cuotas.length ? (
+            <a
+              href={`/c/${slug}/junta/exportar?que=cuotas`}
+              download
+              className="inline-flex h-11 items-center gap-2 self-start rounded-full border px-4 font-semibold hover:bg-muted"
+            >
+              <FileSpreadsheet className="size-5 text-primary" />
+              Sacar las cuotas a Excel
+            </a>
+          ) : null}
 
           <section>
             <TituloSeccion>Nueva cuota</TituloSeccion>

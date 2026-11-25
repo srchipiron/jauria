@@ -206,5 +206,11 @@ export async function rutasDe(servicio: SupabaseClient, de: { usuario: string } 
   const consulta = servicio.from("imagenes").select("ruta").limit(10000);
   const { data } =
     "club" in de ? await consulta.like("ruta", `${de.club}/%`) : await consulta.or(`ruta.like.u/${de.usuario}/%,ruta.like.%/g.${de.usuario}.%`);
-  return (data ?? []).map((f) => f.ruta as string);
+  const rutas = (data ?? []).map((f) => f.ruta as string);
+  // Los documentos del club (migración 44) van al mismo almacén y se van con él.
+  if ("club" in de) {
+    const { data: documentos } = await servicio.from("documentos").select("ruta").eq("club_id", de.club).limit(1000);
+    rutas.push(...(documentos ?? []).map((d) => d.ruta as string));
+  }
+  return rutas;
 }

@@ -5,6 +5,9 @@ import { ArrowLeft, CircleCheck } from "lucide-react";
 import { EditorDeRuta } from "@/components/editor-de-ruta";
 import { CasillasDeTiposDeMoto } from "@/components/icono-moto";
 import { Formulario } from "@/components/formulario";
+import { CamposConfigInscripcion } from "@/components/inscripcion";
+import { guardarInscripcionSalida } from "@/lib/acciones-inscripciones";
+import type { ConfigInscripcion } from "@/lib/inscripciones";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { urlDeFoto } from "@/lib/fotos";
 import { leerRuta } from "@/lib/gpx";
@@ -143,6 +146,17 @@ export default async function EditarSalida({
           </label>
         </Formulario>
       </Card>
+
+      {puede("salidas.organizar") && salida.oficial && !cancelada ? (
+        <section>
+          <TituloSeccion id="inscripcion">Inscripción</TituloSeccion>
+          <Card>
+            <Formulario accion={guardarInscripcionSalida.bind(null, slug, id)} boton="Guardar la inscripción" vaciar={false}>
+              <CamposConfigInscripcion config={salida as unknown as ConfigInscripcion} />
+            </Formulario>
+          </Card>
+        </section>
+      ) : null}
 
       {empezada ? (
         <section>

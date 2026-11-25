@@ -3,6 +3,8 @@ import Link from "next/link";
 import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { BloqueInscripcion } from "@/components/inscripcion";
+import { COLUMNAS_CONFIG_INSCRIPCION, type ConfigInscripcion, type EstadoInscripcion } from "@/lib/inscripciones";
 import { ArrowLeft, CalendarDays, Clock, Euro, Gauge, MapPin, Route, Users, Utensils } from "lucide-react";
 import { Compartir } from "@/components/compartir";
 import { FondoGenerico } from "@/components/fondo-generico";
@@ -37,10 +39,10 @@ type SalidaPublica = {
   precio: string | null;
   dificultad: string | null;
   oficial: boolean;
-};
+} & ConfigInscripcion;
 
 const COLUMNAS =
-  "id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, estado, encuentro_lat, encuentro_lon, ruta, ruta_km, cartel_ruta, comida, precio, dificultad, oficial";
+  "id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, estado, encuentro_lat, encuentro_lon, ruta, ruta_km, cartel_ruta, comida, precio, dificultad, oficial, " + COLUMNAS_CONFIG_INSCRIPCION;
 
 // Solo las salidas abiertas tienen página pública (lo decide la base de datos: sin sesión no se lee ninguna otra).
 // Con `cache`: la página y su título piden lo mismo una sola vez.
@@ -72,6 +74,9 @@ export default async function SalidaAbierta({ params }: Props) {
   const { club, salida } = cargado;
   if ((await misClubes()).some((c) => c.club_id === club.id)) redirect(`/c/${slug}/salidas/${id}`);
 
+  const supabase = await crearCliente();
+  const { data: estadoData } = salida.inscripcion ? await supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle() : { data: null };
+  const estadoInscripcion = estadoData as EstadoInscripcion | null;
   const cartel = urlDeFoto(salida.cartel_ruta);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
@@ -135,11 +140,20 @@ export default async function SalidaAbierta({ params }: Props) {
           ))}
         </ul>
 
+        {salida.inscripcion && estadoInscripcion && !cancelada && !pasada ? (
+          <section id="inscripcion">
+            <h2 className="titular mb-3 text-2xl">Inscripción</h2>
+            <BloqueInscripcion slug={slug} salidaId={id} config={salida} estado={estadoInscripcion} deFuera />
+          </section>
+        ) : null}
+
         {!cancelada && !pasada ? (
           <section className="flex flex-col gap-3">
-            <Button asChild size="lg" className="h-16 text-xl">
-              <Link href={`/c/${slug}?vengo=${encodeURIComponent(salida.titulo)}#unirme`}>Quiero ir</Link>
-            </Button>
+            {salida.inscripcion ? null : (
+              <Button asChild size="lg" className="h-16 text-xl">
+                <Link href={`/c/${slug}?vengo=${encodeURIComponent(salida.titulo)}#unirme`}>Quiero ir</Link>
+              </Button>
+            )}
             <Button asChild variant="outline" size="lg">
               <Link href={`/entrar?club=${slug}`}>Soy del club: entrar y apuntarme</Link>
             </Button>

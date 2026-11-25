@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, UserRound } from "lucide-react";
+import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText } from "lucide-react";
 import { Compartir } from "@/components/compartir";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -189,6 +189,20 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
             <Link href={`/c/${slug}/carne`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <IdCard className="size-5 shrink-0 text-primary" />
               <span className="flex-1 font-semibold">Mi carné digital</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/comercios`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <Store className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Comercios amigos y descuentos</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/documentos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <FileText className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Documentos del club</span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>

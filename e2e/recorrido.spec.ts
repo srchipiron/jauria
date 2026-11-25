@@ -746,6 +746,96 @@ test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir
   await expect(page.getByLabel(/Algo que quieras contarnos/)).toHaveValue(new RegExp(`Me gustaría ir a la salida «${SALIDA}»`));
 });
 
+test("la jefa de ruta abre la inscripción, alguien de fuera se inscribe y la junta marca el pago", async ({ page, browser, baseURL }) => {
+  const SALIDA_ID = "30000000-0000-4000-8000-000000000003";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  try {
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${SALIDA_ID}/editar`);
+    await page.getByLabel("Esta salida lleva inscripción").check();
+    await page.getByLabel("Precio por persona (€)").fill("25");
+    await page.getByLabel("Cómo se paga").fill("Bizum al 600 000 000 con tu nombre");
+    await page.getByLabel("Pedir talla de camiseta").check();
+    await page.getByRole("button", { name: "Guardar la inscripción" }).click();
+    await expect(page.getByText("Inscripción guardada")).toBeVisible();
+
+    // Alguien de fuera, sin cuenta, desde la página pública de la salida.
+    const fuera = await (await browser.newContext({ baseURL })).newPage();
+    await fuera.goto(`/c/demo/salida/${SALIDA_ID}`);
+    await expect(fuera.getByText("Bizum al 600 000 000 con tu nombre")).toBeVisible();
+    await fuera.getByLabel("Nombre y apellidos").fill("Rafa de Recorrido");
+    await fuera.getByLabel("Teléfono").fill("611 222 333");
+    await fuera.getByText("XL", { exact: true }).click();
+    await fuera.getByRole("button", { name: "Inscribirme" }).click();
+    await expect(fuera.getByText("¡Inscripción hecha!")).toBeVisible();
+    await fuera.context().close();
+
+    // La organización lo ve, con su camiseta, y marca el pago.
+    await page.goto(`/c/demo/salidas/${SALIDA_ID}`);
+    await page.getByRole("link", { name: "Ver los inscritos, pagos y camisetas" }).click();
+    await expect(page.getByText("Rafa de Recorrido")).toBeVisible();
+    await expect(page.getByText("XL: 1")).toBeVisible();
+    await page.getByRole("button", { name: "Sin pagar" }).click();
+    await expect(page.getByRole("button", { name: "✓ Pagada" })).toBeVisible();
+    const excel = await page.request.get(`/c/demo/junta/exportar?que=inscritos&salida=${SALIDA_ID}`);
+    expect(await excel.text()).toContain("Rafa de Recorrido");
+    await expect(page.getByRole("heading", { level: 1, name: "Inscritos" })).toBeVisible();
+  } finally {
+    await servicio.from("inscripciones").delete().eq("salida_id", SALIDA_ID);
+    await servicio.from("salidas").update({ inscripcion: false, inscripcion_precio: null, inscripcion_pago: null, inscripcion_talla: false }).eq("id", SALIDA_ID);
+  }
+});
+
+test("la junta añade un comercio amigo, sale en la web del club, y hay documentos y resumen del año", async ({ page }) => {
+  const COMERCIO = "Taller Recorrido";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  try {
+    await entrar(page, "junta@demo.test");
+    await page.goto("/c/demo/comercios");
+    await page.getByLabel("Nombre", { exact: true }).fill(COMERCIO);
+    await page.getByLabel("Descuento para socios").fill("10 % en mano de obra");
+    await page.getByRole("button", { name: "Añadir el comercio" }).click();
+    await expect(page.getByText("Comercio añadido")).toBeVisible();
+    await expect(page.getByText("10 % en mano de obra")).toBeVisible();
+
+    await page.goto("/c/demo");
+    await expect(page.getByRole("heading", { name: "Comercios amigos" })).toBeVisible();
+    await expect(page.getByText(COMERCIO)).toBeVisible();
+
+    // Excel de socios para la junta.
+    const socios = await page.request.get("/c/demo/junta/exportar?que=socios");
+    expect(socios.headers()["content-type"]).toContain("text/csv");
+    expect(await socios.text()).toContain("Lucía Martín");
+
+    // Documentos: la junta sube un PDF, se abre desde la app y lo quita.
+    await page.goto("/c/demo/documentos");
+    await page.getByLabel("Fichero", { exact: true }).setInputFiles({ name: "estatutos.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 %recorrido") });
+    await page.getByLabel(/Título/).fill("Estatutos de recorrido");
+    await page.getByText("Estatutos", { exact: true }).click();
+    await page.getByRole("button", { name: "Subir el documento" }).click();
+    await expect(page.getByText("Documento subido.")).toBeVisible();
+    const enlace = page.getByRole("link", { name: /Estatutos de recorrido/ });
+    const pdf = await page.request.get((await enlace.getAttribute("href"))!);
+    expect(pdf.headers()["content-type"]).toBe("application/pdf");
+    expect(await pdf.text()).toContain("%recorrido");
+    const fila = page.locator("li", { has: enlace });
+    await fila.getByLabel("Sí, quitarlo").check();
+    await fila.getByRole("button", { name: "Quitar" }).click();
+    await expect(page.getByRole("link", { name: /Estatutos de recorrido/ })).toHaveCount(0);
+
+    await page.goto("/c/demo/resumen");
+    await expect(page.getByRole("heading", { level: 1, name: /El año \d{4}/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Imprimir o guardar en PDF" })).toBeVisible();
+  } finally {
+    await servicio.from("comercios").delete().eq("nombre", COMERCIO);
+    await servicio.from("documentos").delete().eq("titulo", "Estatutos de recorrido");
+  }
+});
+
 // La última: mientras dura, el resto de la app está cerrada.
 test("la administración pone la app en boxes, un socio lo ve y luego se vuelve a abrir", async ({ page, browser, baseURL }) => {
   // El servidor tarda hasta 15 s en enterarse al encender y otros tantos al apagar.
