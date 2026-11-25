@@ -3,15 +3,18 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Search, X } from "lucide-react";
-import { normalizar, PREGUNTAS } from "@/lib/ayuda";
+import { normalizar, type Pregunta } from "@/lib/ayuda";
 
-/** Preguntas frecuentes con buscador: filtra mientras se escribe, sin importar tildes ni mayúsculas. */
-export function BuscadorAyuda({ slug }: { slug: string }) {
+/**
+ * Preguntas frecuentes con buscador: filtra mientras se escribe, sin importar tildes ni mayúsculas. Las preguntas
+ * llegan ya con los puntos de La Manada rellenos (`preguntasConAjustes`).
+ */
+export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pregunta[] }) {
   const [busqueda, setBusqueda] = useState("");
 
   const indice = useMemo(
-    () => PREGUNTAS.map((p) => ({ ...p, texto: normalizar(`${p.pregunta} ${p.respuesta} ${p.palabras ?? ""}`) })),
-    [],
+    () => preguntas.map((p) => ({ ...p, texto: normalizar(`${p.pregunta} ${p.respuesta} ${p.palabras ?? ""}`) })),
+    [preguntas],
   );
   const palabras = normalizar(busqueda).split(/\s+/).filter(Boolean);
   const encontradas = palabras.length ? indice.filter((p) => palabras.every((w) => p.texto.includes(w))) : indice;
@@ -41,7 +44,7 @@ export function BuscadorAyuda({ slug }: { slug: string }) {
       </label>
 
       <p aria-live="polite" className="text-sm text-muted-foreground">
-        {palabras.length ? (encontradas.length === 1 ? "1 respuesta" : `${encontradas.length} respuestas`) : `${PREGUNTAS.length} preguntas frecuentes`}
+        {palabras.length ? (encontradas.length === 1 ? "1 respuesta" : `${encontradas.length} respuestas`) : `${preguntas.length} preguntas frecuentes`}
       </p>
 
       {encontradas.length ? (

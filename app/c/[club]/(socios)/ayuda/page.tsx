@@ -5,6 +5,8 @@ import { BuscadorAyuda } from "@/components/buscador-ayuda";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { ajustesManada } from "@/lib/ajustes-manada";
+import { preguntasConAjustes } from "@/lib/ayuda";
 import { exigirSocio } from "@/lib/sesion";
 import { nombresDeRol, ORDEN_ROL, type Permiso, type Rol } from "@/lib/tipos";
 
@@ -59,7 +61,7 @@ const CONSEJOS: { titulo: string; texto: string }[] = [
 
 export default async function Ayuda({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { club, miClub } = await exigirSocio(slug);
+  const [{ club, miClub }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
   const mios = LO_MIO.filter(({ permiso }) => miClub.permisos.includes(permiso));
 
@@ -76,7 +78,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
       </div>
 
       <section aria-label="Preguntas frecuentes">
-        <BuscadorAyuda slug={slug} />
+        <BuscadorAyuda slug={slug} preguntas={preguntasConAjustes(aj)} />
       </section>
 
       <section>
