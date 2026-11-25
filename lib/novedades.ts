@@ -12,6 +12,12 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.27.2",
+    fecha: "2026-11-25",
+    titulo: "Portada: el móvil de muestra, bien",
+    cambios: ["El móvil de muestra de la portada ya no sale estirado ni se monta encima de la tabla: tiene su tamaño en cualquier pantalla."],
+  },
+  {
     version: "0.27.1",
     fecha: "2026-11-25",
     titulo: "Portada: rutas abiertas y vista previa al compartir",

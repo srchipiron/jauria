@@ -14,7 +14,14 @@ export function MovilDeMuestra() {
       <div className="absolute -inset-10 -z-10 rounded-full bg-primary/25 blur-3xl" />
 
       <div className="rotate-[-4deg] rounded-[2.8rem] border border-white/15 bg-[#050403] p-2.5 shadow-[0_40px_90px_-30px_rgba(0,0,0,1)]">
-        <div className="fondo-club relative flex h-[36rem] flex-col gap-3 overflow-hidden rounded-[2.2rem] px-4 pt-9 pb-4">
+        {/* Fondo propio (no «fondo-club», que pide toda la pantalla de alto y pinta su resplandor fuera de las esquinas). */}
+        <div
+          className="relative flex h-[36rem] flex-col gap-3 overflow-hidden rounded-[2.2rem] px-4 pt-9 pb-4"
+          style={{
+            background:
+              "radial-gradient(26rem 14rem at 90% -8%, color-mix(in oklab, var(--primary) 28%, transparent), transparent 70%), radial-gradient(16rem 12rem at -10% 30%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 70%), var(--background)",
+          }}
+        >
           <span className="absolute top-2.5 left-1/2 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
           <p className="titular text-xl">Moteros del Sur</p>
 
