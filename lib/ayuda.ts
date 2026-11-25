@@ -124,7 +124,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo hago una encuesta?",
     respuesta:
-      "En «Inicio» → «Encuestas», abajo del todo tienes «Nueva encuesta»: escribe la pregunta y las opciones. Cada uno vota una vez (puede cambiar su voto) y el resultado se ve al momento.",
+      "En «Inicio» → «Encuestas», abajo del todo tienes «Nueva encuesta»: escribe la pregunta y las opciones (con «Añadir otra opción», hasta 12). Cada uno vota una vez (puede cambiar su voto) y el resultado se ve al momento. Si falta alguna, quien la creó la añade después con «Añadir una opción» mientras siga abierta: va al final y los votos que hay no cambian.",
     palabras: "votar votación decidir encuesta opciones elegir",
     donde: { texto: "Ir a Encuestas", ruta: "/encuestas" },
   },

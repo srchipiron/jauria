@@ -12,6 +12,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.32.0",
+    fecha: "2026-11-25",
+    titulo: "Encuestas con más opciones",
+    cambios: [
+      "Al crear una encuesta salen dos opciones y el botón «Añadir otra opción», hasta 12.",
+      "Si se os olvidó alguna, quien creó la encuesta (o la junta) la añade después con «Añadir una opción» mientras siga abierta. Va al final y los votos que ya hay no cambian.",
+      "Cambiar la contraseña ya funciona también para la administración de Jauría y no le pide otra vez el código del móvil.",
+      "La ayuda dice siempre lo que vale cada cosa en La Manada, aunque la administración cambie los puntos o los rangos.",
+    ],
+  },
+  {
     version: "0.31.0",
     fecha: "2026-11-25",
     titulo: "Repaso general: más ligera y más rápida",
