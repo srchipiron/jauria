@@ -29,7 +29,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   if (desde && !Number.isNaN(Date.parse(desde))) consulta = consulta.gt("creado_en", desde);
   const deSalidaONoticia = canal === "salida" || canal === "noticia";
   // Con `vivos=1`, también los mensajes que siguen existiendo entre los últimos 60: así la pantalla quita los que
-  // alguien ha borrado mientras la tenía abierta. La pantalla lo pide una vuelta de cada cuatro.
+  // alguien ha borrado mientras la tenía abierta. La pantalla lo pide una vuelta de cada dos.
   const conVivos = url.searchParams.get("vivos") === "1";
   let vivos = supabase.from("chat_mensajes").select("id, creado_en, clubes!inner(slug)").eq("clubes.slug", slug).eq("canal", canal).order("creado_en", { ascending: false }).limit(60);
   if (canal === "salida") vivos = vivos.eq("salida_id", sobre);

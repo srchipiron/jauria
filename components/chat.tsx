@@ -62,10 +62,10 @@ export function Chat({
   const fin = useRef<HTMLDivElement>(null);
   const ultimo = useRef(iniciales[iniciales.length - 1]?.creado_en ?? "");
 
-  // Mirar qué mensajes se han borrado cuesta una consulta más: se hace una vuelta de cada cuatro (y al volver).
+  // Mirar qué mensajes se han borrado cuesta una consulta más: se hace una vuelta de cada dos (y al volver).
   const vueltas = useRef(0);
   const pedirNuevos = useCallback(async (mirarBorrados = false) => {
-    const conVivos = mirarBorrados || vueltas.current++ % 4 === 0;
+    const conVivos = mirarBorrados || vueltas.current++ % 2 === 0;
     try {
       const respuesta = await fetch(
         `/c/${slug}/chat/mensajes?canal=${canal}${conVivos ? "&vivos=1" : ""}${sobre ? `&sobre=${sobre}` : ""}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`,
