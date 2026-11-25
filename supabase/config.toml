@@ -118,5 +118,5 @@ port = 56327
 project_id = "xaqslurfikonzbesmyru"
 
 [remotes.pruebas.auth]
-site_url = "https://jauria-pruebas.vercel.app"
-additional_redirect_urls = ["https://jauria-pruebas.vercel.app/auth/confirmar"]
+site_url = "https://pruebas.jauria.club"
+additional_redirect_urls = ["https://pruebas.jauria.club/auth/confirmar", "https://jauria-pruebas.vercel.app/auth/confirmar"]

@@ -34,7 +34,7 @@ Tres sitios separados; ningún cambio llega a los socios sin pasar antes por pru
 | Sitio | Para qué | Datos | Estado |
 |---|---|---|---|
 | Ordenador del dueño | Construir y probar | Ficticios | Montado |
-| Pruebas (internet, `https`) | Verla en el móvil, enseñarla, probar antes de publicar | Ficticios | Montado: `https://jauria-pruebas.vercel.app` |
+| Pruebas (internet, `https`) | Verla en el móvil, enseñarla, probar antes de publicar | Ficticios | Montado: `https://pruebas.jauria.club` (y `https://jauria-pruebas.vercel.app`) |
 | Real | Lo que usan los socios | Reales | Sin montar |
 
 Camino de un cambio: ordenador → GitHub (repositorio privado) → comprobaciones automáticas (`.github/workflows/comprobaciones.yml`: tipos, pruebas de base de datos, construcción y recorrido en móvil) → pruebas → visto bueno del dueño → real. Rama `desarrollo` para pruebas y `main` para real. Los cambios de base de datos van siempre por migraciones, nunca tocando la base real a mano.
@@ -239,6 +239,7 @@ Paso 3 (a medias, 23/11/2026):
   - La prueba de recorrido «un socio sube su foto…» falla a veces al pulsar «Quitar foto» (va y viene; repetirla sola).
 
 - **Sitio real, en marcha (25/11/2026).** El dueño decide seguir con el nombre **Jauría** aunque jauria.com (aparcado, «en venta»), .net, .dev (pentesting) y .co (distribuidora musical) estén cogidos: ninguno es de motos. Libres al comprobarlo: jauria.club, .es, .app, .bike, .eu, .io, jauriamoto.com. Compra en **Cloudflare** (el dueño crea la cuenta y paga; Claude hace el resto): `jauria.club` 15,20 $/año y `jauria.app` 8,20 $ el primer año (14,20 después). Cloudflare no vende `.es` (habría que comprarlo en otro sitio, p. ej. DonDominio). **Marca:** en TMview (25/11) hay 54 «Jauría» en el mundo, **ninguna en la OEPM ni en la EUIPO**; en Europa solo una francesa de bebidas vencida en los 80. Registrarla en la OEPM (clases 9 y 42, unos 150 € por clase) cuando se sepa el titular.
+  - **Comprados (25/11/2026, cuenta de Cloudflare del dueño):** `jauria.club` y `jauria.app`, activos y con renovación automática; DNS en Cloudflare. **`https://pruebas.jauria.club` ya sirve el sitio de pruebas** (CNAME `pruebas` → Vercel, sin proxy naranja; el certificado lo pone Vercel). En Supabase de pruebas, «Site URL» = `https://pruebas.jauria.club` y direcciones permitidas las dos `/auth/confirmar` (la nueva y la de vercel.app, que sigue funcionando). Pendiente: `jauria.club` (raíz) al sitio real cuando exista, y `jauria.app` → `jauria.club`.
   - **Titular: sin decidir** («aún no lo sé»). `lib/legal.ts` (`TITULAR`, `titularCompleto()`) y las páginas públicas `/aviso-legal`, `/privacidad` y `/cookies` (borradores escritos a partir de lo que guarda la app, con huecos marcados y aviso de borrador), enlazadas desde el pie de todas las pantallas. **En el sitio real `crearClubAdmin` se niega mientras falte el titular.** Si se añade una tabla con datos de personas, contarlo en `/privacidad`. Revisión por un profesional antes de Sabinal.
 
 **Club del dueño (dicho el 23/11/2026):** «Pá onde vamos? Tú tira!!» (Bikers Almería); enseñó el logo en la conversación (no está guardado como fichero: lo sube él en «Web del club»). Quiere que su club pruebe la app en el sitio de pruebas. Ojo: el sitio de pruebas es para datos ficticios; socios reales con teléfonos y ubicación piden el sitio real y la parte legal.
