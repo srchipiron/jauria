@@ -8,7 +8,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, hora } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
 import { Formulario } from "@/components/formulario";
-import { descartarPeticionAdmin, modoActualizacionAdmin } from "@/lib/acciones-admin";
+import { copiarFotosAdmin, descartarPeticionAdmin, modoActualizacionAdmin } from "@/lib/acciones-admin";
 import { Campo, Input } from "@/components/ui/input";
 import type { PeticionAlta } from "@/app/admin/clubes/nuevo/page";
 
@@ -112,6 +112,18 @@ export default async function Administracion({ searchParams }: { searchParams: P
           )}
         </div>
       </section>
+
+      {process.env.NEXT_PUBLIC_FOTOS_URL ? (
+        <section className="rounded-2xl border p-4">
+          <h2 className="text-lg font-bold">Fotos de antes al almacén nuevo</h2>
+          <p className="mt-1 text-muted-foreground">
+            Copia al almacén nuevo las fotos que se subieron antes del cambio y hace su versión pequeña. Va por tandas: pulsa hasta que diga «¡Todas!». Se puede repetir sin miedo.
+          </p>
+          <div className="mt-4">
+            <Formulario accion={copiarFotosAdmin} boton="Copiar fotos" variante="outline" tamano="lg" vaciar={false} />
+          </div>
+        </section>
+      ) : null}
 
       {pendientes.length ? (
         <section>

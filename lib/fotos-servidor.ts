@@ -1,7 +1,7 @@
 import "server-only";
 import sharp, { type Sharp } from "sharp";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { guardar, quitar, almacenListo } from "@/lib/almacen";
+import { existe, guardar, quitar, almacenListo } from "@/lib/almacen";
 import { clavePequena } from "@/lib/fotos";
 
 // Subida de imágenes. El servidor NUNCA guarda lo que le llega tal cual: lo abre, lo reduce y lo vuelve a escribir en
@@ -162,6 +162,40 @@ export async function borrarFotos(supabase: SupabaseClient, rutas: (string | nul
 /** Solo los ficheros (los dos tamaños), cuando su registro ya se ha ido (al borrar un club, por ejemplo). */
 export async function quitarFicheros(rutas: string[]) {
   await quitar(rutas.flatMap((r) => [r, clavePequena(r)]));
+}
+
+/**
+ * Para pasar a R2 las fotos que ya había en el almacén de Supabase de un sitio: copia de cada una la grande tal cual y
+ * hace la pequeña. Por tandas (las que ya tienen su pequeña en R2 se saltan), para no pasarse del tiempo del servidor.
+ */
+export async function copiarFotosAntiguas(servicio: SupabaseClient, tanda = 40) {
+  const origen = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/club`;
+  const { data } = await servicio.from("imagenes").select("ruta").order("ruta").limit(10000);
+  const rutas = (data ?? []).map((f) => f.ruta as string);
+  let copiadas = 0;
+  let yaEstaban = 0;
+  const fallos: string[] = [];
+  for (const ruta of rutas) {
+    if (copiadas + fallos.length >= tanda) break;
+    if (await existe(clavePequena(ruta))) {
+      yaEstaban++;
+      continue;
+    }
+    try {
+      const r = await fetch(`${origen}/${ruta}`);
+      if (!r.ok) throw new Error(`no se descarga (${r.status})`);
+      const original = Buffer.from(await r.arrayBuffer());
+      const pequena = await sharp(original)
+        .resize({ width: PEQUENA.lado, height: PEQUENA.lado, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: PEQUENA.calidad, ...WEBP })
+        .toBuffer();
+      await guardarVersiones(ruta, { grande: original, pequena });
+      copiadas++;
+    } catch (e) {
+      fallos.push(`${ruta}: ${(e as Error).message}`);
+    }
+  }
+  return { total: rutas.length, copiadas, yaEstaban, fallos };
 }
 
 /**

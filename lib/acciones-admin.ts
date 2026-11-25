@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mensajeDeError } from "@/lib/errores";
-import { borrarFotos, guardarImagenComoSistema, quitarFicheros, rutasDe } from "@/lib/fotos-servidor";
+import { borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFicheros, rutasDe } from "@/lib/fotos-servidor";
+import { almacenListo } from "@/lib/almacen";
 import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
 import { titularCompleto } from "@/lib/legal";
 import { entorno } from "@/lib/novedades";
@@ -151,6 +152,21 @@ export async function borrarClubAdmin(id: string, _previo: EstadoAccion, datos: 
   await quitarFicheros(rutas);
   revalidatePath("/", "layout");
   redirect("/admin?borrado=1");
+}
+
+/** Pasa al almacén nuevo (R2) las fotos que había antes en el de Supabase, por tandas. */
+export async function copiarFotosAdmin(_previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { ok } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  if (!almacenListo()) return { error: "El almacén de fotos no está configurado en este sitio." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  const r = await copiarFotosAntiguas(servicio);
+  const faltan = r.total - r.yaEstaban - r.copiadas;
+  if (r.fallos.length) console.error("copiarFotosAdmin", r.fallos.slice(0, 10));
+  const texto = `${r.yaEstaban + r.copiadas} de ${r.total} fotos ya están en el almacén nuevo (${r.copiadas} en esta tanda).`;
+  if (faltan > 0) return { ok: `${texto} Faltan ${faltan}: vuelve a pulsar.${r.fallos.length ? ` ${r.fallos.length} no se han podido copiar.` : ""}` };
+  return { ok: `${texto} ¡Todas!` };
 }
 
 /**

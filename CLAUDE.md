@@ -248,8 +248,8 @@ Paso 3 (a medias, 23/11/2026):
   - Enseñar: `urlDeFoto(ruta, "pequena")` en listas, tarjetas, avatares y logos pequeños; la grande al abrir o a lo ancho. Base: `NEXT_PUBLIC_FOTOS_URL` (dominio público del cubo de R2) o, si no está, el cubo público del Supabase de cada sitio.
   - Variables (servidor): `ALMACEN_URL`, `ALMACEN_CUBO`, `ALMACEN_REGION`, `ALMACEN_CLAVE_ID`, `ALMACEN_CLAVE_SECRETA`. En local salen de `npm run db:estado` (`STORAGE_S3_URL`, `S3_PROTOCOL_ACCESS_KEY_*`, cubo `club`, región `local`); las comprobaciones de GitHub las ponen igual. **Sin ellas no se puede subir ninguna foto.**
   - `/api/fotos` (POST formulario / DELETE JSON, con `Authorization: Bearer <token>`): para la simulación, mismas reglas.
-  - `scripts/copiar-fotos-a-r2.mjs`: copia una vez las fotos que ya había en un sitio y hace sus versiones pequeñas.
-  - **Para publicarlo en pruebas falta (lo hace el dueño o con él):** activar R2 en Cloudflare, crear el cubo y su dominio público (p. ej. `fotos-pruebas.jauria.club`), una clave de API de R2 y ponerla en el alojamiento con las `ALMACEN_*` y `NEXT_PUBLIC_FOTOS_URL`; después `db push` de la 38, copiar las fotos y subir el código. **No subir el código antes**: sin almacén no se sube ninguna foto.
+  - Las fotos de antes de pasar a R2 se copian desde `/admin` → «Copiar fotos» (`copiarFotosAntiguas`, por tandas de 40; sale cuando `NEXT_PUBLIC_FOTOS_URL` está puesta). Hasta copiarlas, en ese sitio no se ven.
+  - **Pruebas (25/11/2026):** cubo `jauria-fotos-pruebas` (Europa occidental) con dominio `fotos-pruebas.jauria.club`; en Vercel las `ALMACEN_*` (las dos claves, secretas, las pegó el dueño) y `NEXT_PUBLIC_FOTOS_URL`. Para el sitio real: otro cubo, otro dominio y otra clave.
 
 **Club del dueño (dicho el 23/11/2026):** «Pá onde vamos? Tú tira!!» (Bikers Almería); enseñó el logo en la conversación (no está guardado como fichero: lo sube él en «Web del club»). Quiere que su club pruebe la app en el sitio de pruebas. Ojo: el sitio de pruebas es para datos ficticios; socios reales con teléfonos y ubicación piden el sitio real y la parte legal.
 

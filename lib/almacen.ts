@@ -47,6 +47,14 @@ export async function guardar(clave: string, datos: Uint8Array, tipo = "image/we
   if (!respuesta.ok) throw new Error(`No se ha podido guardar la foto (${respuesta.status}).`);
 }
 
+/** ¿Está ya guardado ese fichero? */
+export async function existe(clave: string) {
+  const a = leer();
+  if (!a) return false;
+  const r = await a.cliente.fetch(direccion(a, clave), { method: "HEAD" }).catch(() => null);
+  return Boolean(r?.ok);
+}
+
 /** Borra ficheros. Si alguno ya no estaba, no pasa nada: como mucho queda un fichero suelto. */
 export async function quitar(claves: string[]) {
   const a = leer();
