@@ -3,13 +3,15 @@ import type { NextConfig } from "next";
 // De dónde puede cargar cosas la app (CSP). Lo propio, la base de datos (fotos y el segundo paso de la
 // administración) y las teselas del mapa. Si alguien colara código en una página, no podría mandar nada fuera.
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+// El almacén de las fotos (Cloudflare R2), si el sitio lo tiene.
+const fotos = (process.env.NEXT_PUBLIC_FOTOS_URL ?? "").replace(/\/+$/, "");
 const enDesarrollo = process.env.NODE_ENV !== "production";
 const CSP = [
   "default-src 'self'",
   // Next mete scripts en línea al montar la página; en desarrollo, además, evalúa código.
   `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabase} https://tile.openstreetmap.org`,
+  `img-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""} https://tile.openstreetmap.org`,
   "font-src 'self' data:",
   `connect-src 'self' ${supabase}${enDesarrollo ? " ws:" : ""}`,
   "frame-ancestors 'none'",
