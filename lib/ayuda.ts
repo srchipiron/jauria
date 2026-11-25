@@ -26,7 +26,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo subo de rango en La Manada?",
     respuesta:
-      "Rodando: cada salida a la que vas da 100 puntos más 1 por kilómetro (hasta 200 por salida); organizar una salida que se celebra, 150 y 10 más por cada uno que va; cada reto del mes, 75; que voten tu moto como la del día, 50, y cada foto en la galería, 10 (5 por salida). El rango es tuyo para siempre: nunca se pierde. Pasado Leyenda, ganas estrellas.",
+      "Rodando: cada salida a la que vas da 100 puntos, más 1 por kilómetro si es oficial (hasta 200 por salida); organizar una salida que se celebra, 150 y 10 más por cada uno que va; cada reto del mes, 75; que voten tu moto como la del día, 50, y cada foto en la galería, 10 (5 por salida). El rango es tuyo para siempre: nunca se pierde. Pasado Leyenda, ganas estrellas.",
     palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas",
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
   },
@@ -239,7 +239,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo uso el chat?",
     respuesta:
-      "«Chat» está en el menú de abajo. Hay un canal general para todo el club y, en cada salida, «Dudas sobre la salida». Puedes borrar tus mensajes; la junta modera.",
+      "«Chat» está en el menú de abajo. Hay un canal general para todo el club (y otro solo para la junta), en cada salida «Dudas sobre la salida» y, en cada noticia, sus comentarios. Puedes borrar tus mensajes; la junta modera.",
     palabras: "chat mensajes hablar escribir conversación grupo",
     donde: { texto: "Ir al chat", ruta: "/chat" },
   },
