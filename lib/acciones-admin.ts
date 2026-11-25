@@ -10,6 +10,7 @@ import { almacenListo } from "@/lib/almacen";
 import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
 import { titularCompleto } from "@/lib/legal";
 import { entorno } from "@/lib/novedades";
+import { ORDEN_PLANES } from "@/lib/planes";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { ES_UUID, ORDEN_ROL, type EstadoAccion, type Rol, type TipoMoto } from "@/lib/tipos";
@@ -116,6 +117,29 @@ export async function guardarClubAdmin(id: string, _previo: EstadoAccion, datos:
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/", "layout");
   return { ok: "Guardado." };
+}
+
+/** Plan del club: cuál tiene, si es fundador, precio pactado y hasta cuándo ha pagado (lo cobrado por Bizum). */
+export async function guardarPlanAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const plan = texto(datos, "plan");
+  if (!(ORDEN_PLANES as string[]).includes(plan)) return { error: "Elige un plan." };
+  const precio = texto(datos, "importe").replace(",", ".");
+  const importe = precio === "" ? null : Number(precio);
+  if (importe !== null && (!Number.isFinite(importe) || importe < 0 || importe > 100000)) return { error: "El precio pactado va de 0 a 100.000 €." };
+  const pagado = texto(datos, "pagado_hasta");
+  if (pagado && !/^\d{4}-\d{2}-\d{2}$/.test(pagado)) return { error: "La fecha de «pagado hasta» no es válida." };
+
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_guardar_suscripcion", {
+    p_club: id,
+    p_plan: plan,
+    p_fundador: datos.get("fundador") === "on",
+    p_importe: importe,
+    p_pagado_hasta: pagado || null,
+  });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Plan guardado." };
 }
 
 export async function invitarPresidenteAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {

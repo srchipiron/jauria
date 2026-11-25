@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/planes";
 import { fechaCorta } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -34,7 +35,17 @@ export default async function ClubEnAdministracion({
   const { id } = await params;
   if (!ES_UUID.test(id)) notFound();
   const supabase = await crearCliente();
-  const [{ data: clubes }, { data: gente }] = await Promise.all([supabase.rpc("admin_clubes"), supabase.rpc("admin_miembros", { p_club: id })]);
+  const [{ data: clubes }, { data: gente }, { data: suscripcion }] = await Promise.all([
+    supabase.rpc("admin_clubes"),
+    supabase.rpc("admin_miembros", { p_club: id }),
+    supabase.from("suscripciones").select("plan, fundador, importe_anual, pagado_hasta").eq("club_id", id).maybeSingle(),
+  ]);
+  const plan = (suscripcion as { plan: Plan; fundador: boolean; importe_anual: number | null; pagado_hasta: string | null } | null) ?? {
+    plan: "club" as Plan,
+    fundador: true,
+    importe_anual: null,
+    pagado_hasta: null,
+  };
   const club = ((clubes ?? []) as ClubAdmin[]).find((c) => c.id === id);
   if (!club) notFound();
   const miembros = (gente ?? []) as Miembro[];
@@ -110,6 +121,44 @@ export default async function ClubEnAdministracion({
                 <span className="text-sm text-muted-foreground">Desactivado, su web desaparece y nadie entra en él, pero no se borra nada.</span>
               </span>
             </label>
+          </Formulario>
+        </Card>
+      </section>
+
+      <section>
+        <TituloSeccion>Plan y pagos</TituloSeccion>
+        <Card>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Ahora le toca pagar{" "}
+            {(() => {
+              const i = importeAnual(plan.plan, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
+              return i === null ? "a medida" : `${euros(i)} al año`;
+            })()}
+            {plan.pagado_hasta ? ` · pagado hasta el ${plan.pagado_hasta}` : " · no ha pagado nunca"}. Cuando llegue su Bizum, pon aquí hasta qué día cubre.
+          </p>
+          <Formulario accion={guardarPlanAdmin.bind(null, club.id)} boton="Guardar el plan" vaciar={false}>
+            <Campo etiqueta="Plan" htmlFor="plan">
+              <select id="plan" name="plan" defaultValue={plan.plan} className="h-11 rounded-lg border border-input bg-background px-3 text-base">
+                {ORDEN_PLANES.map((p) => (
+                  <option key={p} value={p}>
+                    {PLANES[p].nombre} {PLANES[p].anio !== null ? `(${euros(PLANES[p].anio!)} al año)` : "(a medida)"}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+              <input type="checkbox" name="fundador" defaultChecked={plan.fundador} className="mt-1 size-4 accent-(--primary)" />
+              <span>
+                <span className="block font-semibold">Fundador</span>
+                <span className="text-sm text-muted-foreground">Entró antes del 1 de mayo de 2027: paga la mitad mientras siga.</span>
+              </span>
+            </label>
+            <Campo etiqueta="Precio pactado al año (€)" htmlFor="importe" ayuda="Vacío = el de la tarifa (a mitad si es fundador).">
+              <Input id="importe" name="importe" inputMode="decimal" maxLength={10} defaultValue={plan.importe_anual ?? ""} />
+            </Campo>
+            <Campo etiqueta="Pagado hasta" htmlFor="pagado_hasta" ayuda="Último día que cubre lo que ha pagado. Vacío = nada pagado.">
+              <Input id="pagado_hasta" name="pagado_hasta" type="date" defaultValue={plan.pagado_hasta ?? ""} />
+            </Campo>
           </Formulario>
         </Card>
       </section>

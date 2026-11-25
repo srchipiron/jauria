@@ -32,6 +32,7 @@ import { LigaDeClubes } from "@/components/manada-piezas";
 import { MovilDeMuestra } from "@/components/movil-de-muestra";
 import type { ClubDeLiga } from "@/lib/manada";
 import { Pie } from "@/components/pie";
+import { Precios } from "@/components/precios";
 import { TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,6 +106,7 @@ const PASOS = [
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
 const PREGUNTAS = [
+  { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan al año por Bizum o Revolut: 190 € hasta 50 socios (95 € si entrasteis antes, como fundadores)." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más." },
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos. Quien sabe usar WhatsApp sabe usar Jauría." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
@@ -166,6 +168,9 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             </a>
             <a href="#clubes" className="hover:text-primary">
               Clubes
+            </a>
+            <a href="#precios" className="hover:text-primary">
+              Precios
             </a>
             <a href="#preguntas" className="hover:text-primary">
               Preguntas
@@ -508,6 +513,12 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             </div>
           </section>
         ) : null}
+
+        {/* Precios: el año gratis y los planes, a la vista */}
+        <section id="precios" className="scroll-mt-6">
+          <TituloSeccion>Lo que cuesta</TituloSeccion>
+          <Precios />
+        </section>
 
         {/* Lo que pregunta todo el mundo */}
         <section id="preguntas" className="scroll-mt-6">

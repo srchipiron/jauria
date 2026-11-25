@@ -1,0 +1,81 @@
+# Copia de la base de datos cada noche (Supabase gratis no hace copias).
+#
+# Guarda tres ficheros (personas y permisos de la base, estructura y datos, incluidas las cuentas de los usuarios),
+# los empaqueta, los cifra con una contraseña y los deja en la pestaña «Actions» de GitHub 30 días.
+# Cómo recuperar una copia: docs/COPIAS.md.
+#
+# Necesita dos secretos en GitHub (Settings > Secrets and variables > Actions), que pone el dueño:
+#   COPIA_DB_URL  Dirección de la base de datos «Session pooler» de Supabase (botón «Connect»), con su contraseña.
+#   COPIA_CLAVE   Contraseña para cifrar la copia. Guardarla también fuera de GitHub: sin ella no se abre.
+# Sin ellos, la tarea termina sin hacer nada (y lo dice).
+
+name: Copia de la base de datos
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # 03:30 en invierno y 04:30 en verano, hora peninsular
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      COPIA_DB_URL: ${{ secrets.COPIA_DB_URL }}
+      COPIA_CLAVE: ${{ secrets.COPIA_CLAVE }}
+    steps:
+      - name: ¿Están puestos los secretos?
+        id: listo
+        run: |
+          if [ -z "$COPIA_DB_URL" ] || [ -z "$COPIA_CLAVE" ]; then
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Falta COPIA_DB_URL o COPIA_CLAVE en los secretos del repositorio: no se ha hecho copia."
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+            echo "fecha=$(TZ=Europe/Madrid date +%F)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.listo.outputs.listo == 'si'
+
+      - uses: supabase/setup-cli@v1
+        if: steps.listo.outputs.listo == 'si'
+        with:
+          version: 2.121.0
+
+      - name: Sacar la copia
+        if: steps.listo.outputs.listo == 'si'
+        run: |
+          set -euo pipefail
+          mkdir copia
+          supabase db dump --db-url "$COPIA_DB_URL" --role-only -f copia/roles.sql
+          supabase db dump --db-url "$COPIA_DB_URL" -f copia/esquema.sql
+          supabase db dump --db-url "$COPIA_DB_URL" --data-only --use-copy -f copia/datos.sql
+          # Que no salga una copia vacía sin avisar.
+          grep -q 'COPY "public"."clubes"' copia/datos.sql
+          grep -q 'COPY "auth"."users"' copia/datos.sql
+          ls -l copia
+
+      - name: Empaquetar y cifrar
+        if: steps.listo.outputs.listo == 'si'
+        run: |
+          set -euo pipefail
+          tar -czf - -C copia . | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+            --symmetric --cipher-algo AES256 -o "jauria-${{ steps.listo.outputs.fecha }}.tar.gz.gpg" 3<<<"$COPIA_CLAVE"
+          rm -rf copia
+          ls -l jauria-*.tar.gz.gpg
+
+      - uses: actions/upload-artifact@v4
+        if: steps.listo.outputs.listo == 'si'
+        with:
+          name: jauria-${{ steps.listo.outputs.fecha }}
+          path: jauria-*.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error

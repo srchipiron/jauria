@@ -6,6 +6,8 @@ Plan para tener, antes de que acabe 2026, el sitio **real** (el que usan los clu
 
 **Vercel Pro + Supabase Pro en Irlanda + correo con Brevo + dominio `jauria.club`.** Unos **47 $ al mes** al empezar y unos **55-70 $ al mes** con 100 clubes. Es lo que menos cambia respecto a lo que ya funciona en pruebas.
 
+**Decidido el 25/11/2026 (con el dueño):** la app se queda en **Vercel**. Se comparó con Fly.io, Railway, Render, Cloudflare Workers, Netlify, un servidor propio en Hetzner, DigitalOcean y Google Cloud Run. Fly.io ahorraría unos 10 $/mes, pero obliga a mudar la app, no tiene Dublín (lo más cerca: Londres o Ámsterdam), subió la memoria un 20 % el 1/10/2026 y tuvo caídas largas en 2026. Vercel gratuito vale mientras no se cobre a nadie; **Vercel Pro desde el primer cobro (mayo de 2027)**, con tope de gasto de 40 $. Supabase Pro en cuanto entren socios reales.
+
 ## Los tres sitios
 
 | Sitio | Para qué | Rama | Base de datos | Dirección | Datos |

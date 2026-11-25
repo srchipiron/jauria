@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Bike, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, Bike, Gift, ShieldCheck, Users } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirAlta } from "@/lib/acciones";
+import { euros, importeAnual } from "@/lib/planes";
 
 export const metadata: Metadata = {
   title: "Crea tu club o grupo",
@@ -43,6 +44,18 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           Cuéntanos quiénes sois. En menos de un día te mandamos el enlace para entrar al mando: pones el logo, la foto y los colores, e invitas a tu gente por WhatsApp.
         </p>
       </section>
+
+      {/* Lo que cuesta, antes de pedirlo: el año gratis y el precio de fundador. */}
+      <p className="canto flex items-start gap-3 rounded-2xl border-primary/50 bg-primary/10 p-4">
+        <Gift className="mt-0.5 size-6 shrink-0 text-primary" />
+        <span>
+          <strong>Gratis hasta el 30 de abril de 2027.</strong> Si entráis antes, sois <strong>fundadores</strong>: después pagáis la mitad
+          mientras sigáis ({euros(importeAnual("club", true) ?? 0)} al año un club de hasta 50). Los grupos de hasta 15, gratis siempre.{" "}
+          <Link href="/#precios" className="font-semibold text-primary">
+            Ver precios
+          </Link>
+        </span>
+      </p>
 
       <Card className="p-5">
         <Formulario accion={pedirAlta} boton="Quiero Jauría para los míos" tamano="lg">

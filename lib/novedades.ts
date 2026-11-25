@@ -12,6 +12,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.30.0",
+    fecha: "2026-11-25",
+    titulo: "Precios claros y el plan de cada club",
+    cambios: [
+      "Jauría es gratis para todos hasta el 30 de abril de 2027. La portada y «Crea tu club o grupo» enseñan ya lo que costará después.",
+      "Los grupos de hasta 15 siguen gratis siempre. Los clubes pagan una vez al año, por Bizum o Revolut: nada de tarjetas ni cobros automáticos.",
+      "Quien entra antes de mayo de 2027 es fundador y paga la mitad mientras siga.",
+      "Quien lleva el club tiene en el panel «Plan del club»: su plan, lo que costará, cómo se paga y hasta cuándo está pagado.",
+    ],
+  },
+  {
     version: "0.29.0",
     fecha: "2026-11-25",
     titulo: "Fotos más ligeras y en un almacén propio",
