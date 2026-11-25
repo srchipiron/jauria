@@ -212,5 +212,9 @@ export async function rutasDe(servicio: SupabaseClient, de: { usuario: string } 
     const { data: documentos } = await servicio.from("documentos").select("ruta").eq("club_id", de.club).limit(1000);
     rutas.push(...(documentos ?? []).map((d) => d.ruta as string));
   }
+  // Y los mensajes de voz de la radio de la ruta (migración 49): del club, o los que grabó la persona.
+  const voces = servicio.from("chat_mensajes").select("audio_ruta").not("audio_ruta", "is", null).limit(10000);
+  const { data: audios } = "club" in de ? await voces.eq("club_id", de.club) : await voces.eq("autor_id", de.usuario);
+  rutas.push(...(audios ?? []).map((a) => a.audio_ruta as string));
   return rutas;
 }

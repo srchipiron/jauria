@@ -336,6 +336,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a cuotas", ruta: "/cuotas" },
   },
   {
+    pregunta: "¿Cómo hablo con el grupo durante la ruta (la radio)?",
+    respuesta:
+      "En la salida, desde 2 horas antes hasta 14 después, quien va tiene la «Radio de la ruta». Conecta el móvil al intercomunicador del casco, ponlo en el soporte y pulsa «Encender la radio»: lo que digan los demás te suena solo. Para hablar, mantén pulsado el botón grande y suéltalo al acabar (con guantes, tócalo una vez para empezar y otra para mandar); como mucho 30 segundos. Funciona con la pantalla de la salida abierta: mientras la radio está encendida no se apaga. Los mensajes quedan también en las dudas de la salida.",
+    palabras: "radio hablar voz walkie intercomunicador casco auricular bluetooth mensaje de voz microfono grupo ruta escuchar",
+  },
+  {
     pregunta: "Tengo un problema en ruta, ¿cómo aviso?",
     respuesta:
       "En la salida, desde 2 horas antes hasta 14 después, pulsa «Tengo un problema en ruta» y toca lo que pasa (avería, pinchazo, caída…). Se escribe en las dudas de la salida con tu ubicación y les llega el aviso. Tienes a mano WhatsApp y llamar a quien organiza (si enseña su teléfono) y el 112.",

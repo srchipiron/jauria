@@ -8,7 +8,7 @@ import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } 
 import { mensajeDeError } from "@/lib/errores";
 import { fechaLocalAIso } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
-import { borrarFotos, carpetaDeUsuario, rutasDe, subirFotos } from "@/lib/fotos-servidor";
+import { borrarFotos, carpetaDeUsuario, quitarFicheros, rutasDe, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
 import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
@@ -806,9 +806,11 @@ export async function marcarTodoVisto(slug: string, _previo: EstadoAccion, _dato
 /** Borra un mensaje: el propio, o cualquiera si se modera el chat. */
 export async function borrarMensaje(_slug: string, id: string): Promise<EstadoAccion> {
   const supabase = await crearCliente();
-  const { data, error } = await supabase.from("chat_mensajes").delete().eq("id", id).select("id");
+  const { data, error } = await supabase.from("chat_mensajes").delete().eq("id", id).select("id, audio_ruta");
   if (error) return { error: mensajeDeError(error) };
   if (!data?.length) return { error: "No puedes borrar ese mensaje." };
+  // Si era un mensaje de voz, su audio se va con él.
+  await quitarFicheros(data.map((m) => m.audio_ruta as string | null).filter((r): r is string => Boolean(r)));
   return {};
 }
 
@@ -1123,8 +1125,9 @@ export async function borrarSalida(slug: string, salidaId: string, _previo: Esta
 export async function borrarMensajeDenunciado(slug: string, mensajeId: string, denunciaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(mensajeId) || !ES_UUID.test(denunciaId)) return { error: "No se encuentra." };
   const supabase = await crearCliente();
-  const { data, error } = await supabase.from("chat_mensajes").delete().eq("id", mensajeId).select("id");
+  const { data, error } = await supabase.from("chat_mensajes").delete().eq("id", mensajeId).select("id, audio_ruta");
   if (error) return { error: mensajeDeError(error) };
+  await quitarFicheros((data ?? []).map((m) => m.audio_ruta as string | null).filter((r): r is string => Boolean(r)));
   await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: data?.length ? "Mensaje borrado y denuncia resuelta." : "El mensaje ya no estaba. Denuncia resuelta." };

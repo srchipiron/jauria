@@ -16,13 +16,14 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.35.0",
+    version: "0.35.1",
     fecha: "2026-11-25",
     titulo: "Radio de la ruta: habla con el grupo",
     cambios: [
       "Durante la salida, mantén pulsado el botón grande, habla y suéltalo: a los que van y tienen la radio encendida les suena al momento, por el casco si el móvil está conectado al intercomunicador.",
       "Con guantes: tócalo una vez para empezar y otra para mandar. Los mensajes quedan también en las dudas de la salida.",
       "Funciona con la pantalla de la salida abierta en el soporte del manillar (mientras la radio está encendida, la pantalla no se apaga).",
+      "Sin cobertura, la app instalada enseña su propia pantalla («Sin cobertura», con «Volver a intentarlo») en vez del error del navegador.",
     ],
   },
   {

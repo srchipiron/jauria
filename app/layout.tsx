@@ -4,6 +4,7 @@ import { Barlow, Barlow_Condensed } from "next/font/google";
 // se queda esperándolos antes de enseñar la pantalla (hasta 13 s medidos). Son 11 KB.
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
+import { RegistrarSw } from "@/components/registrar-sw";
 
 // Letra de la app: Barlow para leer (clara y ancha, se lee bien con vista cansada) y Barlow Condensed para los
 // titulares, con aire de dorsal de carreras. Se sirven desde la propia app: nada se pide a Google al abrirla.
@@ -41,7 +42,10 @@ export const viewport: Viewport = {
 export default function Marco({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={`${texto.variable} ${titular.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        {children}
+        <RegistrarSw />
+      </body>
     </html>
   );
 }

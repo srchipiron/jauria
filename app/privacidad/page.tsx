@@ -74,6 +74,11 @@ export default function Privacidad() {
             Tu posición no se guarda aparte.
           </li>
           <li>
+            <strong>Mensajes de voz de la radio de la ruta:</strong> solo si mantienes pulsado el botón de hablar en una salida. Se graba tu voz mientras lo
+            pulsas (como mucho 30 segundos) y queda como un mensaje en las dudas de esa salida, que ven los del club. Puedes borrarlo tú; al borrarlo se borra
+            también el audio.
+          </li>
+          <li>
             <strong>Avisos, denuncias y bloqueos:</strong> lo que escribes al avisar de un problema, las denuncias que haces o recibes (las ve la junta y la
             administración, nunca la persona denunciada) y a quién has bloqueado (solo lo sabes tú).
           </li>
@@ -89,8 +94,8 @@ export default function Privacidad() {
             <strong>Prestarte el servicio</strong> (que tu club funcione en la app): es lo que pides al crear tu cuenta o aceptar la invitación de tu club.
           </li>
           <li>
-            <strong>La ubicación en directo y «Estoy aquí»</strong>: con tu consentimiento, que das al pulsarlos y el móvil te pide permiso. Puedes retirarlo cuando
-            quieras: deja de compartir o quita el permiso en tu móvil.
+            <strong>La ubicación en directo, «Estoy aquí» y los mensajes de voz</strong>: con tu consentimiento, que das al pulsarlos y el móvil te pide permiso
+            (de ubicación o de micrófono). Puedes retirarlo cuando quieras: deja de compartir o quita el permiso en tu móvil.
           </li>
           <li>
             <strong>La seguridad</strong> (evitar abusos, frenar robots, atender denuncias): por interés legítimo en que el servicio sea seguro para todos.
