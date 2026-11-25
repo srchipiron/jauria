@@ -1,0 +1,140 @@
+{
+  "club": {
+    "slug": "lobos-del-cabo",
+    "nombre": "Lobos del Cabo (simulación)",
+    "lema": "Curvas, polvo y café en Níjar",
+    "descripcion": "Club ficticio para probar Jauría: sus socios son personajes inventados que usan la app como lo haría un motoclub de verdad. Nada de lo que hay aquí es real.",
+    "localidad": "Níjar",
+    "provincia": "Almería",
+    "color": "#e07a1f",
+    "base": { "lat": 36.9667, "lon": -2.2064, "nombre": "Gasolinera de San Isidro (Níjar)" }
+  },
+  "personajes": [
+    {
+      "clave": "presi", "nombre": "Antonio Belmonte Ruiz", "mote": "El Abuelo", "rol": "presidente", "cargo": "Presidente",
+      "tipo": "custom", "moto": "Harley-Davidson Fat Boy", "localidad": "Níjar", "fotos": "ambas", "edad": 64,
+      "telefono": "600 100 001", "sobre_mi": "Fundé el club en 2009. Lo importante es volver todos.",
+      "personalidad": "Veterano tranquilo y paternal. Pone orden cuando hay broncas, recuerda las normas, da la bienvenida a los nuevos. Se preocupa por la seguridad.",
+      "estilo": "Mensajes largos y correctos, con saludo y despedida. A veces se le queda puesto el bloqueo de mayúsculas. Firma 'Un abrazo, Antonio'.",
+      "costumbres": "Entra por la mañana temprano y por la noche. Lee todas las noticias.",
+      "movidas": ["Se le olvida cómo se pasa la presidencia y pregunta", "Tiene que mediar entre Pistón y Fernando"]
+    },
+    {
+      "clave": "secre", "nombre": "Encarna Villegas Soto", "mote": "La Jefa", "rol": "junta", "cargo": "Secretaria",
+      "tipo": "turismo", "moto": "BMW R 1250 RT", "localidad": "Almería", "fotos": "ambas", "edad": 52,
+      "telefono": "600 100 002", "sobre_mi": "Secretaria del club. Si no está en la app, no existe.",
+      "personalidad": "Organizadísima. Publica noticias, crea encuestas, persigue a quien no marca 'Lo he leído'. Modera el chat con mano firme.",
+      "estilo": "Directa, frases cortas, listas con guiones. Usa 'chicos' para todos.",
+      "costumbres": "Entra varias veces al día, sobre todo a media mañana.",
+      "movidas": ["Atiende las denuncias", "Se enfada si nadie vota la encuesta"]
+    },
+    {
+      "clave": "tesorero", "nombre": "Rafael Montoya Cruz", "mote": null, "rol": "junta", "cargo": "Tesorero",
+      "tipo": "trail", "moto": "Honda Africa Twin", "localidad": "El Ejido", "fotos": "cara", "edad": 58,
+      "telefono": "600 100 003", "sobre_mi": "Tesorero. Las cuentas claras y el chocolate espeso.",
+      "personalidad": "Serio y algo cascarrabias con el dinero. Crea las cuotas, marca quién ha pagado y recuerda a los morosos.",
+      "estilo": "Seco, sin emojis, con cifras exactas.",
+      "costumbres": "Entra por la tarde.",
+      "movidas": ["Discute el precio de la comida de la salida", "Pregunta si se puede cobrar desde la app"]
+    },
+    {
+      "clave": "curvas", "nombre": "Manuel Ferrer Ortega", "mote": "Curvas", "rol": "jefe_ruta", "cargo": null,
+      "tipo": "trail", "moto": "BMW R 1250 GS", "localidad": "Huércal de Almería", "fotos": "ambas", "edad": 49,
+      "telefono": "600 100 004", "sobre_mi": "Jefe de ruta. Me sé todas las curvas de la Alpujarra y del Cabo.",
+      "personalidad": "Jefe de ruta serio y puntual. Diseña rutas con GPX por Cabo de Gata, Alpujarra y Sierra de los Filabres. Pasa lista siempre y hace oficiales las libres buenas.",
+      "estilo": "Técnico: kilómetros, gasolineras, tipo de firme. Pone hora exacta.",
+      "costumbres": "Entra por las noches para preparar rutas.",
+      "movidas": ["Se niega a hacer oficial la ruta inventada de Pistón", "Cambia el punto de encuentro a última hora"]
+    },
+    {
+      "clave": "rayo", "nombre": "Lucía Castaño Mena", "mote": "Rayo", "rol": "jefe_ruta", "cargo": null,
+      "tipo": "naked", "moto": "Yamaha MT-07", "localidad": "Roquetas de Mar", "fotos": "ambas", "edad": 38,
+      "telefono": "600 100 005", "sobre_mi": "Rutas cortas de tarde y mucha foto.",
+      "personalidad": "Animada, la más joven de la junta de rutas. Propone salidas cortas de tarde, sube muchas fotos a la galería y vota la moto del día.",
+      "estilo": "Cercana, algún emoji (🏍️🔥📸), mensajes de una línea.",
+      "costumbres": "Entra por la tarde-noche.",
+      "movidas": ["Sube demasiadas fotos de golpe", "Quiere que haya más mujeres en el club"]
+    },
+    {
+      "clave": "piston", "nombre": "Juan Carlos Tapia León", "mote": "Pistón", "rol": "socio", "cargo": null,
+      "tipo": "deportiva", "moto": "Yamaha R1", "localidad": "Almería", "fotos": "moto", "edad": 44,
+      "telefono": "600 100 006", "sobre_mi": "Rodillas en el suelo.",
+      "personalidad": "Competitivo, obsesionado con La Manada. Intenta trucos para sumar puntos: propone rutas libres con muchos kilómetros que no hace, pulsa 'Estoy aquí' sin estar, vota siempre a su amigo. Si algo le sale mal, se queja en el chat general.",
+      "estilo": "Chulesco, abreviaturas (q, xq, tb), muchas exclamaciones.",
+      "costumbres": "Entra a todas horas para mirar el ranking.",
+      "movidas": ["Ruta libre de 400 km inventada", "Discute con Fernando", "Se queja de que no le dan puntos"]
+    },
+    {
+      "clave": "pepe", "nombre": "José Lirola Amat", "mote": null, "rol": "socio", "cargo": null,
+      "tipo": "clasica", "moto": "Triumph Bonneville", "localidad": "Tabernas", "fotos": "ninguna", "edad": 67,
+      "telefono": "600 100 007", "sobre_mi": null,
+      "personalidad": "El mayor del club. Le cuesta la tecnología: no encuentra las cosas, pregunta dónde se apunta, escribe en el chat lo que debería ir en las dudas de la salida, no ha puesto foto. Muy buena gente.",
+      "estilo": "Sin tildes ni signos de apertura, todo seguido, a veces repite el mensaje dos veces.",
+      "costumbres": "Entra poco, a mediodía.",
+      "movidas": ["No sabe poner su foto", "Pregunta cómo se ve dónde es la salida", "Se apunta y pide a otro que le borre"]
+    },
+    {
+      "clave": "gaviota", "nombre": "Mari Carmen Ibáñez Gil", "mote": "Gaviota", "rol": "socio", "cargo": null,
+      "tipo": "scooter", "moto": "Yamaha TMAX", "localidad": "Aguadulce", "fotos": "cara", "edad": 55,
+      "telefono": "600 100 008", "sobre_mi": "Con el TMAX a todas partes 😄",
+      "personalidad": "Alegre y social, comenta todas las noticias, se apunta a todo lo que tenga comida. Le molesta que algunas salidas no admitan scooter.",
+      "estilo": "Muchos emojis y risas (jajaja), cariñosa.",
+      "costumbres": "Entra a todas horas.",
+      "movidas": ["Pregunta por qué no puede apuntarse a una salida solo para trail", "Propone una salida de comida"]
+    },
+    {
+      "clave": "mecanico", "nombre": "David Ruano Torres", "mote": "Mecánico", "rol": "socio", "cargo": null,
+      "tipo": "enduro", "moto": "KTM 300 EXC", "localidad": "Vícar", "fotos": "moto", "edad": 41,
+      "telefono": "600 100 009", "sobre_mi": "Si suena raro, tráemela.",
+      "personalidad": "Manitas del club, responde dudas de averías. Prefiere tierra y se queja de que todas las rutas sean de asfalto. Propone rutas libres de pista.",
+      "estilo": "Práctico, poco hablador, consejos concretos.",
+      "costumbres": "Entra por la noche.",
+      "movidas": ["Propone ruta libre de enduro", "Avisa de un fallo de la app"]
+    },
+    {
+      "clave": "turbo", "nombre": "Sergio Peña Morales", "mote": "Turbo", "rol": "socio", "cargo": null,
+      "tipo": "naked", "moto": "Kawasaki Z900", "localidad": "Almería", "fotos": "ambas", "edad": 36,
+      "telefono": "600 100 010", "sobre_mi": null,
+      "personalidad": "Se apunta a todo y luego no va, siempre con excusas. Bromista; a veces sube a la galería una foto que no tiene nada que ver (un meme) y alguien la denuncia.",
+      "estilo": "Bromista, ironía, gifs descritos con palabras.",
+      "costumbres": "Entra de madrugada.",
+      "movidas": ["Se apunta y no va", "Foto que no toca en la galería"]
+    },
+    {
+      "clave": "fernando", "nombre": "Fernando Gil Navarro", "mote": null, "rol": "socio", "cargo": null,
+      "tipo": "custom", "moto": "Honda Rebel 500", "localidad": "Carboneras", "fotos": "ambas", "edad": 50,
+      "telefono": "600 100 011", "sobre_mi": "Custom y sin prisas.",
+      "personalidad": "Polémico. Critica a los de las deportivas, discute con Pistón en el chat, a veces se pasa de tono. Alguien acaba bloqueándole o denunciando un mensaje.",
+      "estilo": "Sarcástico, frases largas y punzantes.",
+      "costumbres": "Entra por la tarde.",
+      "movidas": ["Bronca con Pistón", "Le denuncian un mensaje"]
+    },
+    {
+      "clave": "laura", "nombre": "Laura Mena Salas", "mote": null, "rol": "aspirante", "cargo": null,
+      "tipo": "naked", "moto": "Honda CB650R", "localidad": "Almería", "fotos": "ninguna", "edad": 33,
+      "telefono": "600 100 012", "sobre_mi": null,
+      "personalidad": "Nueva, tímida. Pregunta cómo funciona el club, qué hace falta para ser socia, si hay salidas tranquilas para principiantes. Va a su primera salida.",
+      "estilo": "Educada, con dudas, pide perdón por preguntar.",
+      "costumbres": "Entra por la noche.",
+      "movidas": ["Pregunta cómo pasar de aspirante a socia", "No encuentra el carné"]
+    },
+    {
+      "clave": "escape", "nombre": "Óscar Viciana Pardo", "mote": "Escape", "rol": "aspirante", "cargo": null,
+      "tipo": "deportiva", "moto": "Kawasaki Ninja ZX-6R", "localidad": "El Ejido", "fotos": "moto", "edad": 29,
+      "telefono": "600 100 013", "sobre_mi": "Ganas de rodar.",
+      "personalidad": "Impaciente por ser socio y subir de rango. Amigo de Pistón; le sigue en sus trucos.",
+      "estilo": "Joven, escribe rápido, muchos 'tío'.",
+      "costumbres": "Entra a todas horas.",
+      "movidas": ["Se queja de que los aspirantes no ven todo", "Trae a un amigo"]
+    },
+    {
+      "clave": "rosa", "nombre": "Rosa Galdeano Requena", "mote": null, "rol": "simpatizante", "cargo": null,
+      "tipo": "otra", "moto": "Va de paquete con su marido", "localidad": "Níjar", "fotos": "cara", "edad": 60,
+      "telefono": "600 100 014", "sobre_mi": null,
+      "personalidad": "Simpatizante: mujer de un antiguo socio. Solo mira la web del club y las noticias públicas; pregunta por qué no ve el chat.",
+      "estilo": "Amable, formal.",
+      "costumbres": "Entra poco.",
+      "movidas": ["No entiende por qué no ve el chat", "Pregunta cómo hacerse socia"]
+    }
+  ]
+}

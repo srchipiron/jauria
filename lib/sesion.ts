@@ -11,12 +11,14 @@ import { COLUMNAS_CLUB, nombreVisible, type Club, type MiClub, type Permiso, typ
  * que se guardan) en vez de preguntar al servidor de cuentas en cada pantalla: un viaje menos por página. Si el
  * proyecto aún firma con la clave antigua, `getClaims` pregunta al servidor como antes.
  */
-export const usuarioActual = cache(async (): Promise<{ id: string; email: string | undefined } | null> => {
+export const usuarioActual = cache(async (): Promise<{ id: string; email: string | undefined; laboratorio: boolean } | null> => {
   const supabase = await crearCliente();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub) return null;
-  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : undefined };
+  // `app_metadata` solo lo pone el servidor: el usuario no puede marcarse a sí mismo como de laboratorio.
+  const laboratorio = (claims.app_metadata as { laboratorio?: boolean } | undefined)?.laboratorio === true;
+  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : undefined, laboratorio };
 });
 
 /** Clubes del usuario con su rol y permisos. Vacío si no hay sesión. */

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos } from "@/lib/sesion";
+import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, usuarioActual } from "@/lib/sesion";
 import { nombresDeRol } from "@/lib/tipos";
 
 type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
@@ -17,9 +17,10 @@ type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
 export default async function MarcoDelSocio({ children, params }: Props) {
   const { club: slug } = await params;
   // A la vez: comprobar que es del club y pedir lo que tiene sin ver (el club ya está en memoria de esta petición).
-  const [{ club, miClub, nombre, foto }, avisosYPreferencias] = await Promise.all([
+  const [{ club, miClub, nombre, foto }, avisosYPreferencias, yo] = await Promise.all([
     exigirSocio(slug),
     clubPorSlug(slug).then((c) => (c ? misAvisos(c.id) : null)),
+    usuarioActual(),
   ]);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
   const logo = urlDeFoto(club.logo_ruta);
@@ -28,6 +29,14 @@ export default async function MarcoDelSocio({ children, params }: Props) {
   return (
     <ProveedorDeAvisos slug={club.slug} iniciales={avisos} icono={preferencias.en_el_icono} pantalla={preferencias.en_pantalla}>
       <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
+        {yo?.laboratorio ? (
+          <form action={salir} className="sticky top-0 z-30 flex items-center justify-center gap-3 bg-amber-400 px-3 py-1.5 text-sm font-bold text-black">
+            🧪 Usuario de prueba: {nombre}
+            <button type="submit" className="rounded-md bg-black/80 px-2 py-1 text-xs text-amber-300">
+              Salir y volver a la administración
+            </button>
+          </form>
+        ) : null}
         <header className="sticky top-0 z-20 border-b lg:hidden border-white/[0.07] bg-background/80 backdrop-blur-xl">
           <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-3">
             {logo ? (

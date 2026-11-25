@@ -3,11 +3,14 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { mensajeDeError } from "@/lib/errores";
 import { CUBO } from "@/lib/fotos";
+import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
+import { entorno } from "@/lib/novedades";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
-import { ES_UUID, ORDEN_ROL, type EstadoAccion } from "@/lib/tipos";
+import { ES_UUID, ORDEN_ROL, type EstadoAccion, type Rol, type TipoMoto } from "@/lib/tipos";
 
 /** Enciende o apaga el modo actualización («En boxes») para toda la app. */
 export async function modoActualizacionAdmin(activar: boolean, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
@@ -168,6 +171,160 @@ export async function contrasenaTemporalAdmin(usuarioId: string, _previo: Estado
   if (error) return { error: "No se ha podido cambiar la contraseña." };
   await supabase.rpc("admin_anotar", { p_accion: "Contraseña temporal", p_detalle: { usuario: usuarioId } });
   return { ok: `Contraseña temporal: ${contrasena} — pásasela y que la cambie en «Perfil». No se vuelve a enseñar.` };
+}
+
+// ------------------------------------------------------------------------------------------------ Laboratorio
+
+/** El laboratorio solo existe fuera del sitio real. */
+async function soyAdminDeLaboratorio() {
+  const admin = await soyAdmin();
+  if (entorno() === "real") return { ...admin, ok: false, motivo: "El laboratorio no existe en el sitio real." };
+  return { ...admin, motivo: admin.ok ? null : "Solo la administración de Jauría puede hacer esto." };
+}
+
+type DatosDePrueba = { nombre?: string; mote?: string; tipo?: TipoMoto | ""; fotos: FotosDePrueba; clubId: string | null; rol: Rol; puntos: number; notas?: string };
+
+/** Crea un usuario de prueba completo: cuenta, perfil, fotos dibujadas, club con su rol y puntos. */
+async function crearUnoDePrueba(supabase: SupabaseClient, d: DatosDePrueba, contrasena: string): Promise<{ email: string } | { error: string }> {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  const p = personaInventada({ nombre: d.nombre, mote: d.mote, tipo: d.tipo });
+  const email = emailDePrueba(p.nombre);
+  const { data: creado, error } = await servicio.auth.admin.createUser({
+    email,
+    password: contrasena,
+    email_confirm: true,
+    user_metadata: { nombre: p.nombre, moto: p.moto },
+    app_metadata: { laboratorio: true },
+  });
+  if (error || !creado.user) return { error: "No se ha podido crear la cuenta de prueba." };
+  const id = creado.user.id;
+  const { error: marca } = await supabase.rpc("admin_lab_marcar", { p_usuario: id, p_notas: d.notas ?? null });
+  if (marca) {
+    await servicio.auth.admin.deleteUser(id);
+    return { error: mensajeDeError(marca) };
+  }
+
+  // Fotos dibujadas en su carpeta.
+  const rutas: { foto_ruta?: string; moto_foto_ruta?: string } = {};
+  for (const que of ["cara", "moto"] as const) {
+    if (d.fotos === "ninguna" || (d.fotos === "cara" && que === "moto") || (d.fotos === "moto" && que === "cara")) continue;
+    const ruta = `u/${id}/${crypto.randomUUID()}.webp`;
+    const { error: sube } = await servicio.storage.from(CUBO).upload(ruta, await fotoDibujada(que, p.tipo), { contentType: "image/webp" });
+    if (!sube) rutas[que === "cara" ? "foto_ruta" : "moto_foto_ruta"] = ruta;
+  }
+  await servicio.from("perfiles").update({ mote: p.mote, moto: p.moto, moto_tipo: p.tipo, localidad: p.localidad, ...rutas }).eq("id", id);
+
+  if (d.clubId) {
+    const { error: entra } = await servicio.from("miembros").insert({ club_id: d.clubId, usuario_id: id, rol: d.rol });
+    if (entra) return { error: `Cuenta creada (${email}), pero no ha podido entrar en el club: ${mensajeDeError(entra)}` };
+    if (d.puntos) {
+      const { error: pts } = await supabase.rpc("admin_dar_puntos", { p_club: d.clubId, p_usuario: id, p_puntos: d.puntos, p_motivo: "Puntos de partida" });
+      if (pts) return { error: `Cuenta creada (${email}), pero sin puntos: ${mensajeDeError(pts)}` };
+    }
+  }
+  return { email };
+}
+
+function datosDePrueba(datos: FormData): DatosDePrueba {
+  const club = texto(datos, "club");
+  const rol = texto(datos, "rol") as Rol;
+  const fotos = texto(datos, "fotos") as FotosDePrueba;
+  const puntos = Math.trunc(Number(texto(datos, "puntos").replace(/[.\s]/g, "")) || 0);
+  return {
+    nombre: texto(datos, "nombre").slice(0, 120),
+    mote: texto(datos, "mote").slice(0, 40),
+    tipo: (texto(datos, "tipo") as TipoMoto | "") || "",
+    fotos: FOTOS_DE_PRUEBA.some((f) => f.valor === fotos) ? fotos : "ambas",
+    clubId: ES_UUID.test(club) ? club : null,
+    rol: ORDEN_ROL.includes(rol) ? rol : "socio",
+    puntos: Math.max(-100000, Math.min(100000, puntos)),
+    notas: texto(datos, "notas").slice(0, 500),
+  };
+}
+
+/** Un usuario de prueba, con lo que se diga en el formulario. */
+export async function crearUsuarioLabAdmin(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const { supabase, ok, motivo } = await soyAdminDeLaboratorio();
+  if (!ok) return { error: motivo! };
+  const contrasena = contrasenaDePrueba();
+  const r = await crearUnoDePrueba(supabase, datosDePrueba(datos), contrasena);
+  if ("error" in r) return { error: r.error };
+  revalidatePath("/admin/laboratorio");
+  return { ok: `Creado: ${r.email} · contraseña ${contrasena} (no se vuelve a enseñar; para entrar no hace falta: usa «Entrar como»).` };
+}
+
+/** Varios usuarios de prueba de golpe, todo al azar (con fotos de todas las clases y roles variados). */
+export async function crearVariosLabAdmin(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const { supabase, ok, motivo } = await soyAdminDeLaboratorio();
+  if (!ok) return { error: motivo! };
+  const base = datosDePrueba(datos);
+  const cuantos = Math.max(1, Math.min(20, Math.trunc(Number(texto(datos, "cuantos")) || 5)));
+  const contrasena = contrasenaDePrueba();
+  const roles: Rol[] = ["socio", "socio", "socio", "jefe_ruta", "aspirante", "socio", "junta", "simpatizante"];
+  const fotos: FotosDePrueba[] = ["ambas", "ambas", "moto", "cara", "ninguna"];
+  const hechos: string[] = [];
+  for (let i = 0; i < cuantos; i++) {
+    const r = await crearUnoDePrueba(supabase, { ...base, nombre: "", mote: "", tipo: "", rol: roles[i % roles.length]!, fotos: fotos[i % fotos.length]!, puntos: Math.floor(Math.random() * 3) * Math.floor(Math.random() * 1500) }, contrasena);
+    if ("error" in r) return { error: `${hechos.length} creados; el siguiente ha fallado: ${r.error}` };
+    hechos.push(r.email);
+  }
+  revalidatePath("/admin/laboratorio");
+  return { ok: `${hechos.length} usuarios creados, todos con la contraseña ${contrasena} (no se vuelve a enseñar).` };
+}
+
+/**
+ * «Entrar como»: cierra la sesión de la administración y abre la del usuario de prueba, para ver la app como él.
+ * Solo con usuarios del laboratorio, nunca con gente real. Para volver hay que entrar otra vez como administración.
+ */
+export async function entrarComoAdmin(usuarioId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const { supabase, ok, motivo } = await soyAdminDeLaboratorio();
+  if (!ok) return { error: motivo! };
+  const { data: esDeLab } = await supabase.rpc("admin_lab_es", { p_usuario: usuarioId });
+  if (esDeLab !== true) return { error: "Solo se entra como usuarios del laboratorio." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  const { data: cuenta } = await servicio.auth.admin.getUserById(usuarioId);
+  if (!cuenta.user?.email) return { error: "No se encuentra esa cuenta." };
+  const { data: enlace, error } = await servicio.auth.admin.generateLink({ type: "magiclink", email: cuenta.user.email });
+  if (error || !enlace.properties?.hashed_token) return { error: "No se ha podido abrir su sesión." };
+  await supabase.rpc("admin_anotar", { p_accion: "Entrar como", p_detalle: { usuario: usuarioId } });
+  await supabase.auth.signOut({ scope: "local" });
+  const { error: mal } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: enlace.properties.hashed_token });
+  if (mal) return { error: "No se ha podido abrir su sesión. Vuelve a entrar como administración." };
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+/** Dar o quitar puntos de La Manada a un usuario de prueba en uno de sus clubes. */
+export async function darPuntosLabAdmin(usuarioId: string, clubId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const { supabase, ok, motivo } = await soyAdminDeLaboratorio();
+  if (!ok) return { error: motivo! };
+  const puntos = Math.trunc(Number(texto(datos, "puntos").replace(/[.\s]/g, "")));
+  if (!Number.isFinite(puntos) || puntos === 0 || Math.abs(puntos) > 100000) return { error: "Escribe cuántos puntos (para quitar, en negativo)." };
+  const { error } = await supabase.rpc("admin_dar_puntos", { p_club: clubId, p_usuario: usuarioId, p_puntos: puntos, p_motivo: texto(datos, "motivo") || null });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/admin/laboratorio");
+  return { ok: puntos > 0 ? `+${puntos} puntos.` : `${puntos} puntos.` };
+}
+
+/** Borra un usuario de prueba con sus fotos. */
+export async function borrarUsuarioLabAdmin(usuarioId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { supabase, ok, motivo } = await soyAdminDeLaboratorio();
+  if (!ok) return { error: motivo! };
+  const { data: esDeLab } = await supabase.rpc("admin_lab_es", { p_usuario: usuarioId });
+  if (esDeLab !== true) return { error: "Aquí solo se borran usuarios del laboratorio." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  const { data: fotos } = await servicio.from("salida_fotos").select("ruta").eq("autor_id", usuarioId);
+  const { data: propias } = await servicio.storage.from(CUBO).list(`u/${usuarioId}`, { limit: 100 });
+  const { error } = await servicio.auth.admin.deleteUser(usuarioId);
+  if (error) return { error: "No se ha podido borrar (si es el único presidente de un club, nombra antes a otro)." };
+  const rutas = [...(fotos ?? []).map((f) => f.ruta as string), ...(propias ?? []).map((f) => `u/${usuarioId}/${f.name}`)];
+  if (rutas.length) await servicio.storage.from(CUBO).remove(rutas);
+  revalidatePath("/admin/laboratorio");
+  return { ok: "Usuario de prueba borrado." };
 }
 
 /** Retira la foto, la de la moto o los textos del perfil de cualquiera (la base de datos lo anota). */

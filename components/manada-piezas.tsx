@@ -126,6 +126,7 @@ const CONCEPTO: Record<Movimiento["concepto"], string> = {
   reto: "Reto cumplido:",
   puntual: "Llegaste puntual a",
   traido: "Trajiste a",
+  ajuste: "Puntos de la administración:",
 };
 
 /** De dónde salen tus puntos: lo último que has ganado, con su porqué. */
@@ -135,7 +136,9 @@ export function UltimosPuntos({ movimientos }: { movimientos: Movimiento[] }) {
     <ul className="canto divide-y divide-white/5 rounded-2xl">
       {movimientos.map((m, i) => (
         <li key={i} className="flex items-center gap-3 px-4 py-3">
-          <span className="w-16 shrink-0 text-lg font-black text-exito tabular-nums">+{m.puntos}</span>
+          <span className={`w-16 shrink-0 text-lg font-black tabular-nums ${m.puntos < 0 ? "text-destructive" : "text-exito"}`}>
+            {m.puntos < 0 ? m.puntos : `+${m.puntos}`}
+          </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate">
               <span className="text-muted-foreground">{CONCEPTO[m.concepto]} </span>

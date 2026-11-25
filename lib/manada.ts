@@ -31,7 +31,7 @@ export type ClubDeLiga = { slug: string; nombre: string; color: string; logo_rut
 export type Reto = { orden: number; codigo: string; titulo: string; meta: number; n: number };
 
 /** Una línea de «tus últimos puntos». Lo da `mis_puntos`. */
-export type Movimiento = { fecha: string; concepto: "salida" | "organizar" | "fotos" | "moto" | "reto" | "puntual" | "traido"; detalle: string; puntos: number };
+export type Movimiento = { fecha: string; concepto: "salida" | "organizar" | "fotos" | "moto" | "reto" | "puntual" | "traido" | "ajuste"; detalle: string; puntos: number };
 
 /** Lo que da cada reto cumplido. */
 export const PUNTOS_POR_RETO = 75;

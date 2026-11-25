@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Building2, LifeBuoy, LogOut, Users, Trophy } from "lucide-react";
+import { Building2, FlaskConical, LifeBuoy, LogOut, Users, Trophy } from "lucide-react";
+import { entorno } from "@/lib/novedades";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,8 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
     { href: "/admin/usuarios", texto: "Usuarios", Icono: Users },
     { href: "/admin/avisos", texto: "Avisos", Icono: LifeBuoy },
     { href: "/admin/manada", texto: "La Manada", Icono: Trophy },
+    // El laboratorio de pruebas no existe en el sitio real.
+    ...(entorno() === "real" ? [] : [{ href: "/admin/laboratorio", texto: "Laboratorio", Icono: FlaskConical }]),
   ];
 
   return (

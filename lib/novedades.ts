@@ -12,6 +12,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.24.0",
+    fecha: "2026-11-25",
+    titulo: "«En boxes» con sonido de motor y laboratorio de pruebas",
+    cambios: [
+      "El juego de «En boxes» suena como una moto de verdad y cada tipo suena distinto: deportiva de cuatro cilindros, custom en V que hace «potato», trail, naked, turismo, scooter automático, enduro de dos tiempos y clásica. Elige tu moto con un toque.",
+      "Al soltar gas para cambiar ya no se pierde casi velocidad: las marchas entran como en una moto de verdad, con petardeos al cortar gas arriba.",
+      "Botón «Sonido» para quitarlo, y la punta se guarda por cada moto.",
+      "Para quien lleva Jauría: un laboratorio para crear usuarios de prueba de cualquier tipo (con foto, sin foto, solo con la moto…), darles puntos de La Manada y entrar como ellos para probarlo todo. No existe en el sitio real.",
+    ],
+  },
+  {
     version: "0.23.0",
     fecha: "2026-11-25",
     titulo: "Repaso general: denunciar, bloquear, moderar y puntos sin trampas",
