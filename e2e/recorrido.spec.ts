@@ -752,3 +752,24 @@ test("el laboratorio crea un usuario de prueba solo con moto, le da puntos y ent
   await page.goto("/c/demo/ranking");
   await expect(page.getByText("Puntos de partida").first()).toBeVisible();
 });
+
+test("un mensaje borrado desaparece también en la pantalla de quien tiene el chat abierto", async ({ page, browser }) => {
+  const mensaje = `Me he equivocado de chat ${Date.now()}`;
+  // Otra persona tiene el chat abierto en su móvil.
+  const otro = await browser.newContext({ viewport: { width: 412, height: 915 }, baseURL: test.info().project.use.baseURL });
+  const suPagina = await otro.newPage();
+  await entrar(suPagina, "junta@demo.test");
+  await suPagina.goto("/c/demo/chat");
+
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/chat");
+  await page.getByLabel("Escribe un mensaje").fill(mensaje);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(suPagina.getByText(mensaje)).toBeVisible({ timeout: 15_000 });
+
+  // Quien lo escribió lo borra: en la pantalla abierta del otro se va solo, sin recargar.
+  await page.getByRole("listitem").filter({ hasText: mensaje }).getByRole("button", { name: "Borrar mensaje" }).click();
+  await expect(page.getByText(mensaje)).toHaveCount(0);
+  await expect(suPagina.getByText(mensaje)).toHaveCount(0, { timeout: 15_000 });
+  await otro.close();
+});

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Info, MessageCircle } from "lucide-react";
+import { Denunciar } from "@/components/denunciar";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -39,13 +40,12 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
       <section className="flex flex-col gap-4">
         {lista.length ? (
           lista.map(({ encuesta, resultados }) => (
-            <TarjetaEncuesta
-              key={encuesta.id}
-              slug={slug}
-              encuesta={encuesta}
-              resultados={resultados}
-              puedeLlevarla={encuesta.creada_por === usuario.id || puede("socios.gestionar")}
-            />
+            <div key={encuesta.id} className="flex flex-col gap-2">
+              <TarjetaEncuesta slug={slug} encuesta={encuesta} resultados={resultados} puedeLlevarla={encuesta.creada_por === usuario.id || puede("socios.gestionar")} />
+              {encuesta.creada_por !== usuario.id ? (
+                <Denunciar slug={slug} tipo="encuesta" referencia={encuesta.id} denunciado={encuesta.creada_por ?? null} que="esta encuesta" className="self-end" />
+              ) : null}
+            </div>
           ))
         ) : (
           <Vacio>Todavía no hay encuestas.</Vacio>

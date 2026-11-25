@@ -33,7 +33,7 @@ export function Clasificacion({
 }) {
   const [desdeSiempre, setDesdeSiempre] = useState(false);
   // El rango es el de toda la vida, se mire la temporada o no.
-  const rangoDeCada = new Map(siempre.map((p) => [p.usuario_id, rangoDe(p.puntos, ajustes).actual]));
+  const rangoDeCada = new Map(siempre.map((p) => [p.usuario_id, rangoDe(p.puntos, ajustes, p.rango_max).actual]));
   const filas = (desdeSiempre ? siempre : temporada).filter((f) => f.puntos > 0);
 
   return (

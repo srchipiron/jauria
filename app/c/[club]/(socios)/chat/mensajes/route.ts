@@ -28,9 +28,16 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   if (canal === "noticia") consulta = consulta.eq("noticia_id", sobre);
   if (desde && !Number.isNaN(Date.parse(desde))) consulta = consulta.gt("creado_en", desde);
   const deSalidaONoticia = canal === "salida" || canal === "noticia";
-  const [{ data }, club] = await Promise.all([
+  // Con `vivos=1`, también los mensajes que siguen existiendo entre los últimos 60: así la pantalla quita los que
+  // alguien ha borrado mientras la tenía abierta.
+  const conVivos = url.searchParams.get("vivos") === "1";
+  let vivos = supabase.from("chat_mensajes").select("id, creado_en, clubes!inner(slug)").eq("clubes.slug", slug).eq("canal", canal).order("creado_en", { ascending: false }).limit(60);
+  if (canal === "salida") vivos = vivos.eq("salida_id", sobre);
+  if (canal === "noticia") vivos = vivos.eq("noticia_id", sobre);
+  const [{ data }, club, siguen] = await Promise.all([
     consulta,
     deSalidaONoticia ? Promise.resolve(null) : supabase.from("clubes").select("id").eq("slug", slug).maybeSingle().then((r) => r.data),
+    conVivos ? vivos.then((r) => (r.error ? null : (r.data ?? []))) : Promise.resolve(null),
   ]);
 
   if (!desde || (data ?? []).length) {
@@ -39,5 +46,11 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   }
 
   const mensajes = (data ?? []).reverse().map(({ id, texto, creado_en, autor_id, perfiles }) => ({ id, texto, creado_en, autor_id, perfiles }));
-  return Response.json(mensajes, { headers: { "Cache-Control": "private, no-store" } });
+  const cabeceras = { headers: { "Cache-Control": "private, no-store" } };
+  if (!conVivos) return Response.json(mensajes, cabeceras);
+  // Si no se ha podido mirar qué sigue, `vivos` va vacío de verdad (null) y la pantalla no quita nada.
+  return Response.json(
+    { mensajes, vivos: siguen ? siguen.map((m) => m.id) : null, desdeVivos: siguen?.at(-1)?.creado_en ?? null, hastaVivos: siguen?.[0]?.creado_en ?? null },
+    cabeceras,
+  );
 }

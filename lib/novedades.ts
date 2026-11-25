@@ -12,6 +12,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.25.0",
+    fecha: "2026-11-25",
+    titulo: "Palmarés para siempre y nadie baja de rango",
+    cambios: [
+      "El palmarés de cada temporada se guarda al cerrar el año: el podio y el fichaje quedan como estaban, aunque luego cambie lo que vale cada cosa en La Manada.",
+      "Tu rango no baja nunca: se guarda el más alto que has alcanzado, aunque se cambien los puntos de los rangos.",
+      "Las encuestas también se pueden denunciar desde su pantalla.",
+      "Si alguien borra un mensaje, desaparece en unos segundos también en los móviles que tienen el chat abierto.",
+    ],
+  },
+  {
     version: "0.24.0",
     fecha: "2026-11-25",
     titulo: "«En boxes» con sonido de motor y laboratorio de pruebas",

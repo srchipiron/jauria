@@ -61,11 +61,11 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const ahora = new Date();
   const anio = anioDe(ahora);
   const supabase = await crearCliente();
-  // Todo a la vez: las dos clasificaciones, tus retos, tus puntos, la próxima salida, la primera salida (para el
-  // palmarés) y las altas (para el fichaje del año).
-  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proxima }, { data: primera }, { data: altas }, { data: ligaDeClubes }] =
+  // Todo a la vez: las dos clasificaciones, tus retos, tus puntos, la próxima salida, el palmarés (guardado al cerrar
+  // cada temporada) y la Liga de clubes.
+  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proxima }, { data: palmares }, { data: ligaDeClubes }] =
     await Promise.all([
-      supabase.rpc("manada", { p_club: club.id, p_anio: null }),
+      supabase.rpc("manada_con_rango", { p_club: club.id }),
       supabase.rpc("manada", { p_club: club.id, p_anio: anio }),
       supabase.rpc("mis_retos", { p_club: club.id }),
       supabase.rpc("mis_puntos", { p_club: club.id, p_limite: 8 }),
@@ -80,36 +80,31 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         .order("fecha")
         .limit(1)
         .maybeSingle(),
-      supabase.from("salidas").select("fecha").eq("club_id", club.id).lt("fecha", ahora.toISOString()).order("fecha").limit(1).maybeSingle(),
-      supabase.from("miembros").select("usuario_id, alta_en").eq("club_id", club.id),
+      supabase.rpc("palmares_del_club", { p_club: club.id }),
       supabase.rpc("liga_clubes", { p_mes: null }),
     ]);
   const todos = (siempre ?? []) as Progreso[];
   const liga = (temporada ?? []) as Progreso[];
   const yo = todos.find((p) => p.usuario_id === usuario.id);
 
-  // El palmarés: el podio de cada temporada ya cerrada (las 5 últimas) y el fichaje del año (el que más puntos hizo el
-  // año en que entró, si no está ya en el podio).
-  const altaDe = new Map((altas ?? []).map((a) => [a.usuario_id as string, anioDe(new Date(a.alta_en as string))]));
-  const desde = primera ? Math.max(anioDe(new Date(primera.fecha as string)), anio - 5) : anio;
-  const aniosCerrados = Array.from({ length: Math.max(0, anio - desde) }, (_, i) => anio - 1 - i);
-  const podios: Podio[] = (
-    await Promise.all(
-      aniosCerrados.map((a) => supabase.rpc("manada", { p_club: club.id, p_anio: a }).then(({ data }) => ({ a, lista: (data ?? []) as Progreso[] }))),
-    )
-  )
-    .map(({ a, lista }) => {
-      const conPuntos = lista.filter((p) => p.puntos > 0);
-      return { anio: a, puestos: conPuntos.slice(0, 3), fichaje: conPuntos.slice(3).find((p) => altaDe.get(p.usuario_id) === a) ?? null };
-    })
-    .filter((p) => p.puestos.length);
+  // El palmarés: el podio de cada temporada ya cerrada (las 5 últimas) y el fichaje del año. Lo guarda la base de datos
+  // al cerrar cada temporada, con los puntos de entonces: no cambia aunque luego cambien los puntos.
+  type FilaPalmares = { anio: number; puesto: number; usuario_id: string | null; nombre: string | null; mote: string | null; foto_ruta: string | null; puntos: number };
+  const podios: Podio[] = [];
+  for (const f of (palmares ?? []) as FilaPalmares[]) {
+    let podio = podios.find((p) => p.anio === f.anio);
+    if (!podio) podios.push((podio = { anio: f.anio, puestos: [], fichaje: null }));
+    const quien = { usuario_id: f.usuario_id ?? "", nombre: f.nombre ?? "Antiguo miembro", mote: f.nombre ? f.mote : null, foto_ruta: f.foto_ruta, puntos: f.puntos };
+    if (f.puesto === 0) podio.fichaje = quien;
+    else podio.puestos.push(quien);
+  }
 
-  const progreso = yo ? rangoDe(yo.puntos, aj) : null;
+  const progreso = yo ? rangoDe(yo.puntos, aj, yo.rango_max) : null;
   const meses = yo ? racha(yo.meses) : 0;
   const misInsignias = yo ? insignias(yo) : [];
   const miRival = rival(liga, usuario.id);
   const porRango = new Map<number, number>();
-  for (const p of todos) porRango.set(rangoDe(p.puntos, aj).actual.nivel, (porRango.get(rangoDe(p.puntos, aj).actual.nivel) ?? 0) + 1);
+  for (const p of todos) porRango.set(rangoDe(p.puntos, aj, p.rango_max).actual.nivel, (porRango.get(rangoDe(p.puntos, aj, p.rango_max).actual.nivel) ?? 0) + 1);
   const kmMedios = yo && yo.rutas ? Math.min(aj.puntos.km_tope, yo.km / yo.rutas) : 60;
   const nombreMes = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, month: "long" }).format(ahora);
   // Lo que queda de temporada: hasta el 31 de diciembre.

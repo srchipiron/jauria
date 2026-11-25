@@ -22,6 +22,8 @@ export type Progreso = {
   /** Llegadas puntuales al punto de encuentro y personas que trajo (ya han ido a una salida). */
   puntuales: number;
   traidos: number;
+  /** El rango más alto que llegó a tener en el club (solo en `manada_con_rango`, la clasificación de siempre). */
+  rango_max?: number;
 };
 
 /** Una fila de la Liga de clubes (`liga_clubes`): solo datos del club. */
@@ -91,18 +93,25 @@ export const AJUSTES_POR_DEFECTO: AjustesManada = {
   },
 };
 
-export function rangoDe(puntos: number, ajustes: AjustesManada = AJUSTES_POR_DEFECTO) {
+/**
+ * El rango con sus puntos. `rangoMax` es el más alto que llegó a tener (miembros.rango_max): nadie baja de rango si la
+ * administración cambia los puntos, así que se enseña el mayor de los dos.
+ */
+export function rangoDe(puntos: number, ajustes: AjustesManada = AJUSTES_POR_DEFECTO, rangoMax = 1) {
   const rangos = ajustes.rangos;
   const porEstrella = ajustes.puntos.estrella;
-  const actual = [...rangos].reverse().find((r) => puntos >= r.desde) ?? rangos[0]!;
-  const siguiente = rangos.find((r) => r.desde > puntos) ?? null;
+  const porPuntos = [...rangos].reverse().find((r) => puntos >= r.desde) ?? rangos[0]!;
+  const conservado = rangos[Math.min(Math.max(rangoMax, 1), rangos.length) - 1]!;
+  const actual = conservado.nivel > porPuntos.nivel ? conservado : porPuntos;
+  // El siguiente es el que va después del que se enseña (aunque sea uno conservado con menos puntos de los que pide).
+  const siguiente = rangos.find((r) => r.nivel > actual.nivel && r.desde > puntos) ?? null;
   const ultimo = rangos[rangos.length - 1]!;
-  const estrellas = siguiente ? 0 : Math.floor((puntos - ultimo.desde) / porEstrella);
+  const estrellas = siguiente ? 0 : Math.max(0, Math.floor((puntos - ultimo.desde) / porEstrella));
   // En Leyenda, la barra va hacia la próxima estrella.
   const desde = siguiente ? actual.desde : ultimo.desde + estrellas * porEstrella;
   const hasta = siguiente ? siguiente.desde : desde + porEstrella;
   const tramo = (puntos - desde) / (hasta - desde);
-  return { actual, siguiente, estrellas, faltan: hasta - puntos, avance: Math.max(0, Math.min(1, tramo)) };
+  return { actual, siguiente, estrellas, faltan: Math.max(0, hasta - puntos), avance: Math.max(0, Math.min(1, tramo)) };
 }
 
 /** El nombre del rango con sus estrellas: «Leyenda ★★». */

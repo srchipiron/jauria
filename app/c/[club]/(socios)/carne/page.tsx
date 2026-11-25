@@ -34,7 +34,7 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
   const supabase = await crearCliente();
   const [{ data: token }, { data: manada }] = await Promise.all([
     supabase.rpc("mi_carne", { p_club: club.id }),
-    supabase.rpc("manada", { p_club: club.id, p_anio: null }),
+    supabase.rpc("manada_con_rango", { p_club: club.id }),
   ]);
   if (!token) return <Vacio>El carné es para la gente del club. Si administras Jauría, no tienes carné aquí.</Vacio>;
   const { data } = await supabase.rpc("ver_carne", { p_token: token as string });
@@ -61,7 +61,7 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
         desde={fechaConAnio(carne.alta_en)}
         alDia={carne.al_dia}
         qr={qr}
-        rango={rangoDe(yo?.puntos ?? 0, aj).actual}
+        rango={rangoDe(yo?.puntos ?? 0, aj, yo?.rango_max).actual}
       />
       <p className="text-center text-muted-foreground">
         {/* Lo de moverlo lo dice el propio carné, y solo si el móvil manda el movimiento. */}

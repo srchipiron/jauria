@@ -40,7 +40,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       veoLoPrivado ? encuestasDelClub(club.id, { soloAbiertas: true, tope: 5 }) : Promise.resolve([]),
       supabase.from("cuotas").select("id, vence").eq("club_id", club.id),
       supabase.from("cuota_pagos").select("cuota_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
-      veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: null }) : Promise.resolve({ data: null }),
+      veoLoPrivado ? supabase.rpc("manada_con_rango", { p_club: club.id }) : Promise.resolve({ data: null }),
       veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
       veoLoPrivado ? supabase.rpc("mis_retos", { p_club: club.id }) : Promise.resolve({ data: null }),
       // La meta de km del club para la temporada y lo que lleva.
@@ -55,8 +55,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
   // Cuáles de las noticias he marcado ya como leídas, para señalar las que no.
   const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
-  const misPuntos = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === usuario.id)?.puntos ?? 0;
-  const miRango = veoLoPrivado ? rangoDe(misPuntos, aj) : null;
+  const yoEnLaManada = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === usuario.id);
+  const misPuntos = yoEnLaManada?.puntos ?? 0;
+  const miRango = veoLoPrivado ? rangoDe(misPuntos, aj, yoEnLaManada?.rango_max) : null;
   // La liga de este año: a quién tienes delante. Y cómo vas en los retos del mes.
   const miRival = veoLoPrivado ? rival((liga ?? []) as Progreso[], usuario.id) : null;
   const misRetos = (retos ?? []) as Reto[];

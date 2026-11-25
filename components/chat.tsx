@@ -65,12 +65,28 @@ export function Chat({
 
   const pedirNuevos = useCallback(async () => {
     try {
-      const respuesta = await fetch(`/c/${slug}/chat/mensajes?canal=${canal}${sobre ? `&sobre=${sobre}` : ""}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`, { cache: "no-store" });
+      const respuesta = await fetch(
+        `/c/${slug}/chat/mensajes?canal=${canal}&vivos=1${sobre ? `&sobre=${sobre}` : ""}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`,
+        { cache: "no-store" },
+      );
       if (!respuesta.ok) return;
-      const nuevos = (await respuesta.json()) as Mensaje[];
-      if (!nuevos.length) return;
-      ultimo.current = nuevos[nuevos.length - 1]!.creado_en;
-      setMensajes((antes) => [...antes, ...nuevos.filter((n) => !antes.some((a) => a.id === n.id))]);
+      const { mensajes: nuevos, vivos, desdeVivos, hastaVivos } = (await respuesta.json()) as {
+        mensajes: Mensaje[];
+        vivos: string[] | null;
+        desdeVivos: string | null;
+        hastaVivos: string | null;
+      };
+      if (nuevos.length) ultimo.current = nuevos[nuevos.length - 1]!.creado_en;
+      const siguen = vivos ? new Set(vivos) : null;
+      setMensajes((antes) => {
+        // Fuera los que se han borrado (de los últimos 60; los más antiguos y los recién escritos no se tocan) y dentro
+        // los nuevos. Si el servidor no ha podido mirarlo (`vivos` nulo), no se quita nada.
+        const quedan = siguen
+          ? antes.filter((a) => siguen.has(a.id) || (desdeVivos !== null && a.creado_en < desdeVivos) || (hastaVivos !== null && a.creado_en > hastaVivos))
+          : antes;
+        const anadir = nuevos.filter((n) => !quedan.some((a) => a.id === n.id));
+        return quedan.length === antes.length && !anadir.length ? antes : [...quedan, ...anadir];
+      });
     } catch {
       // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
     }

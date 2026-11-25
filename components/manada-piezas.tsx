@@ -152,7 +152,9 @@ export function UltimosPuntos({ movimientos }: { movimientos: Movimiento[] }) {
   );
 }
 
-export type Podio = { anio: number; puestos: Progreso[]; fichaje: Progreso | null };
+/** Alguien del palmarés, con los puntos que tenía al cerrar la temporada. */
+export type Puesto = Pick<Progreso, "usuario_id" | "nombre" | "mote" | "foto_ruta" | "puntos">;
+export type Podio = { anio: number; puestos: Puesto[]; fichaje: Puesto | null };
 
 const MEDALLA = ["🥇", "🥈", "🥉"];
 
