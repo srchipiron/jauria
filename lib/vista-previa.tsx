@@ -19,6 +19,12 @@ function colorSeguro(color: string | null | undefined) {
   return color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#f97316";
 }
 
+/** Mezcla dos colores #rrggbb: `cuanto` es lo que pone el primero (0 a 1). */
+function mezclar(a: string, b: string, cuanto: number) {
+  const n = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(n(a, i) * cuanto + n(b, i) * (1 - cuanto)).toString(16).padStart(2, "0")).join("")}`;
+}
+
 export function tarjetaVistaPrevia({
   color,
   arriba,
@@ -46,7 +52,8 @@ export function tarjetaVistaPrevia({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "56px 64px",
-          background: `linear-gradient(135deg, ${c}55 0%, #0b0908 55%, #0b0908 100%)`,
+          // Color del club mezclado con el fondo oscuro (opaco: con transparencia, la esquina salía casi blanca).
+          background: `linear-gradient(135deg, ${mezclar(c, "#0b0908", 0.38)} 0%, #0b0908 55%, #0b0908 100%)`,
           color: "#fbfaf9",
           fontFamily: "sans-serif",
           position: "relative",

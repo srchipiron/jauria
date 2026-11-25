@@ -386,6 +386,25 @@
   }
 }
 
+/* El móvil de muestra de la portada flota despacio. */
+.flota {
+  animation: flota 6s ease-in-out infinite;
+}
+@keyframes flota {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flota {
+    animation: none;
+  }
+}
+
 /* Pantalla «En boxes»: el taller (rueda en el caballete) y el cuadro de mandos del juego. */
 .boxes-taller {
   background:

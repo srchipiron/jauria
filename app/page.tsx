@@ -32,14 +32,14 @@ import { LigaDeClubes } from "@/components/manada-piezas";
 import { MovilDeMuestra } from "@/components/movil-de-muestra";
 import type { ClubDeLiga } from "@/lib/manada";
 import { Pie } from "@/components/pie";
-import { TituloSeccion, Vacio } from "@/components/tarjetas";
+import { TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { urlDeFoto } from "@/lib/fotos";
 import { estadoAdmin, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import type { Club } from "@/lib/tipos";
+import { COLUMNAS_SALIDA, type Club, type Salida } from "@/lib/tipos";
 
 type ClubDeLista = Pick<Club, "id" | "slug" | "nombre" | "lema" | "localidad" | "provincia" | "color" | "logo_ruta" | "portada_ruta" | "tipo">;
 
@@ -130,7 +130,24 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
     .limit(TOPE);
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);
   // A la vez: los clubes y la Liga de clubes del mes (solo datos de clubes).
-  const [{ data, count }, { data: liga }, aj] = await Promise.all([consulta, supabase.rpc("liga_clubes", { p_mes: null }), ajustesManada()]);
+  const [{ data, count }, { data: liga }, aj, { data: proximas }] = await Promise.all([
+    consulta,
+    supabase.rpc("liga_clubes", { p_mes: null }),
+    ajustesManada(),
+    supabase
+      .from("salidas")
+      .select(`${COLUMNAS_SALIDA}, clubes!inner(slug, nombre, color)`)
+      .eq("abierta", true)
+      .eq("oficial", true)
+      .eq("estado", "programada")
+      .gte("fecha", new Date().toISOString())
+      .order("fecha")
+      .limit(3),
+  ]);
+  const rutas = ((proximas ?? []) as unknown as (Salida & { clubes: { slug: string; nombre: string; color: string } })[]).map(({ clubes, ...salida }) => ({
+    salida: salida as Salida,
+    club: clubes,
+  }));
   const mes = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", month: "long" }).format(new Date());
   const clubes = (data ?? []) as ClubDeLista[];
   const total = count ?? clubes.length;
@@ -138,8 +155,22 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
   return (
     <div className="fondo-club">
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-14 px-5 py-6 lg:max-w-6xl lg:gap-24 lg:px-10">
-        <header className="flex items-center justify-between">
+        <header className="flex items-center justify-between gap-4">
           <Marca />
+          <nav aria-label="Secciones" className="hidden items-center gap-6 font-semibold text-foreground/80 lg:flex">
+            <a href="#como" className="hover:text-primary">
+              Cómo funciona
+            </a>
+            <a href="#manada" className="hover:text-primary">
+              La Manada
+            </a>
+            <a href="#clubes" className="hover:text-primary">
+              Clubes
+            </a>
+            <a href="#preguntas" className="hover:text-primary">
+              Preguntas
+            </a>
+          </nav>
           <div className="flex gap-2">
             <Button asChild size="sm" className="hidden lg:inline-flex">
               <Link href="/crear">Crea tu club o grupo</Link>
@@ -189,10 +220,12 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           {/* En el móvil, el mismo móvil de muestra, más pequeño, para que se vea cómo es antes de leer nada más. */}
           <div className="relative mt-8 h-[25rem] overflow-visible lg:hidden">
             <div className="origin-top scale-[0.66]">
-              <MovilDeMuestra />
+              <div className="flota">
+                <MovilDeMuestra />
+              </div>
             </div>
           </div>
-          <div className="hidden lg:block">
+          <div className="flota hidden lg:block">
             <MovilDeMuestra />
           </div>
         </section>
@@ -255,7 +288,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         </section>
 
         {/* Cómo se empieza */}
-        <section>
+        <section id="como" className="scroll-mt-6">
           <TituloSeccion>Empezar es así de fácil</TituloSeccion>
           <ol className="grid gap-3 lg:grid-cols-3 lg:gap-5">
             {PASOS.map(({ Icono, titulo, texto }, i) => (
@@ -279,7 +312,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         </section>
 
         {/* La Manada: lo que engancha. Los rangos como en un videojuego. */}
-        <section className="canto asfalto relative overflow-hidden rounded-3xl p-5 lg:p-10">
+        <section id="manada" className="canto asfalto relative scroll-mt-6 overflow-hidden rounded-3xl p-5 lg:p-10">
           <div aria-hidden="true" className="absolute -top-24 -right-24 size-72 rounded-full bg-primary/20 blur-3xl" />
           <div className="relative lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-10">
             <div>
@@ -364,6 +397,22 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Los clubes que ya están */}
         <section>
           <TituloSeccion id="clubes">Ya ruedan en Jauría</TituloSeccion>
+          {rutas.length ? (
+            <div className="mb-6">
+              <p className="mb-3 text-lg font-bold">Próximas rutas abiertas: puedes ir aunque no seas del club</p>
+              <ul className="grid gap-4 lg:grid-cols-3">
+                {rutas.map(({ salida, club }) => (
+                  <li key={salida.id} className="flex flex-col gap-1.5" style={{ "--primary": club.color } as React.CSSProperties}>
+                    <span className="flex items-center gap-2 font-semibold text-foreground/85">
+                      <span aria-hidden="true" className="size-2.5 rounded-full bg-primary" />
+                      {club.nombre}
+                    </span>
+                    <TarjetaSalida salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           <div className="mb-4 grid gap-3 sm:grid-cols-2">
             <Link href="/rutas" className="canto group flex items-center gap-4 rounded-2xl p-4 hover:border-primary/60">
               <Route className="size-9 shrink-0 text-primary" />
@@ -461,7 +510,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         ) : null}
 
         {/* Lo que pregunta todo el mundo */}
-        <section>
+        <section id="preguntas" className="scroll-mt-6">
           <TituloSeccion>Preguntas de siempre</TituloSeccion>
           <dl className="grid gap-3 lg:grid-cols-2 lg:gap-4">
             {PREGUNTAS.map(({ p, r }) => (

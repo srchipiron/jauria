@@ -12,6 +12,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.27.1",
+    fecha: "2026-11-25",
+    titulo: "Portada: rutas abiertas y vista previa al compartir",
+    cambios: [
+      "La portada enseña las tres próximas rutas abiertas de todos los clubes: cualquiera puede ir aunque no sea del club.",
+      "Al compartir la portada por WhatsApp, Telegram o Facebook sale una tarjeta con la imagen de Jauría. Las tarjetas de clubes, salidas y rangos se leen mejor (fondo más oscuro).",
+      "En el ordenador, la cabecera lleva a cada sección: Cómo funciona, La Manada, Clubes y Preguntas.",
+      "El móvil de muestra de la portada flota despacio (se queda quieto si el móvil pide menos movimiento).",
+    ],
+  },
+  {
     version: "0.27.0",
     fecha: "2026-11-25",
     titulo: "Portada nueva y motos que aceleran como deben",
