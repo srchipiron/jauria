@@ -203,7 +203,7 @@ export function LigaDeClubes({ clubes, mio }: { clubes: ClubDeLiga[]; mio?: stri
   return (
     <ol className="flex flex-col gap-2">
       {clubes.map((c, i) => {
-        const logo = urlDeFoto(c.logo_ruta);
+        const logo = urlDeFoto(c.logo_ruta, "pequena");
         return (
           <li key={c.slug} style={{ "--primary": c.color } as React.CSSProperties}>
             <Link

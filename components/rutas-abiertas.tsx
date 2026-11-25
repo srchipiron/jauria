@@ -119,7 +119,7 @@ export function RutasAbiertas({ rutas }: { rutas: RutaDeClub[] }) {
       {filtradas.length ? (
         <ul className="grid gap-3 lg:grid-cols-2">
           {filtradas.map(({ salida, club }) => {
-            const logo = urlDeFoto(club.logo_ruta);
+            const logo = urlDeFoto(club.logo_ruta, "pequena");
             return (
               <li key={salida.id} className="flex flex-col gap-1.5" style={{ "--primary": club.color } as React.CSSProperties}>
                 <Link href={`/c/${club.slug}`} className="flex items-center gap-2 self-start font-semibold text-foreground/85 hover:text-foreground">

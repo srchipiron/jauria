@@ -442,8 +442,8 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           {clubes.length ? (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {clubes.map((club) => {
-                const portada = urlDeFoto(club.portada_ruta);
-                const logo = urlDeFoto(club.logo_ruta);
+                const portada = urlDeFoto(club.portada_ruta, "pequena");
+                const logo = urlDeFoto(club.logo_ruta, "pequena");
                 return (
                   // Cada tarjeta lleva el color y la imagen de su club.
                   <li key={club.id} style={{ "--primary": club.color } as React.CSSProperties}>

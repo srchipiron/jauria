@@ -1,0 +1,55 @@
+import "server-only";
+import { AwsClient } from "aws4fetch";
+
+// El almacén de las fotos, por el protocolo S3: en la nube es Cloudflare R2 (guardar 10 GB, gratis; servirlas, gratis
+// siempre) y en el ordenador, el almacén S3 del Supabase local. El mismo código para los dos.
+//
+//   ALMACEN_URL            R2: https://<cuenta>.r2.cloudflarestorage.com · local: http://127.0.0.1:56321/storage/v1/s3
+//   ALMACEN_CUBO           el cubo (local: «club»)
+//   ALMACEN_REGION         R2: «auto» · local: «local»
+//   ALMACEN_CLAVE_ID / ALMACEN_CLAVE_SECRETA   las claves de acceso (solo en el servidor)
+//
+// Quién puede subir o borrar cada foto lo decide la base de datos (tabla `imagenes`): este módulo solo mueve ficheros.
+
+type Ajustes = { url: string; cubo: string; cliente: AwsClient };
+let ajustes: Ajustes | null | undefined;
+
+function leer(): Ajustes | null {
+  if (ajustes !== undefined) return ajustes;
+  const url = (process.env.ALMACEN_URL ?? "").trim().replace(/\/+$/, "");
+  const id = (process.env.ALMACEN_CLAVE_ID ?? "").trim();
+  const secreto = (process.env.ALMACEN_CLAVE_SECRETA ?? "").trim();
+  if (!url || !id || !secreto) return (ajustes = null);
+  ajustes = {
+    url,
+    cubo: (process.env.ALMACEN_CUBO ?? "club").trim(),
+    cliente: new AwsClient({ accessKeyId: id, secretAccessKey: secreto, service: "s3", region: (process.env.ALMACEN_REGION ?? "auto").trim() }),
+  };
+  return ajustes;
+}
+
+/** ¿Está configurado el almacén? Sin él no se pueden subir fotos. */
+export function almacenListo() {
+  return leer() !== null;
+}
+
+const direccion = (a: Ajustes, clave: string) => `${a.url}/${a.cubo}/${clave.split("/").map(encodeURIComponent).join("/")}`;
+
+/** Guarda un fichero. Las fotos no cambian nunca (cada una tiene su nombre al azar): se guardan para un año en caché. */
+export async function guardar(clave: string, datos: Uint8Array, tipo = "image/webp") {
+  const a = leer();
+  if (!a) throw new Error("El almacén de fotos no está configurado.");
+  const respuesta = await a.cliente.fetch(direccion(a, clave), {
+    method: "PUT",
+    body: new Blob([new Uint8Array(datos)], { type: tipo }),
+    headers: { "Content-Type": tipo, "Cache-Control": "public, max-age=31536000, immutable" },
+  });
+  if (!respuesta.ok) throw new Error(`No se ha podido guardar la foto (${respuesta.status}).`);
+}
+
+/** Borra ficheros. Si alguno ya no estaba, no pasa nada: como mucho queda un fichero suelto. */
+export async function quitar(claves: string[]) {
+  const a = leer();
+  if (!a || !claves.length) return;
+  await Promise.all(claves.map((clave) => a.cliente.fetch(direccion(a, clave), { method: "DELETE" }).catch(() => undefined)));
+}

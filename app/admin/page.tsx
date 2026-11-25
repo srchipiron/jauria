@@ -153,7 +153,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
         {clubes.length ? (
           <ul className="flex flex-col gap-2">
             {clubes.map((club) => {
-              const logo = urlDeFoto(club.logo_ruta);
+              const logo = urlDeFoto(club.logo_ruta, "pequena");
               return (
                 <li key={club.id}>
                   <Link href={`/admin/clubes/${club.id}`} className="flex items-center gap-3 rounded-xl border bg-card p-3 hover:bg-muted">

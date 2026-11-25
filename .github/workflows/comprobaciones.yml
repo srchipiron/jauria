@@ -51,6 +51,11 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_URL=$(grep '^API_URL=' estado.env | cut -d= -f2- | tr -d '"')"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(grep '^ANON_KEY=' estado.env | cut -d= -f2- | tr -d '"')"
             echo "SUPABASE_SERVICE_ROLE_KEY=$(grep '^SERVICE_ROLE_KEY=' estado.env | cut -d= -f2- | tr -d '"')"
+            echo "ALMACEN_URL=$(grep '^STORAGE_S3_URL=' estado.env | cut -d= -f2- | tr -d '"')"
+            echo "ALMACEN_CUBO=club"
+            echo "ALMACEN_REGION=local"
+            echo "ALMACEN_CLAVE_ID=$(grep '^S3_PROTOCOL_ACCESS_KEY_ID=' estado.env | cut -d= -f2- | tr -d '"')"
+            echo "ALMACEN_CLAVE_SECRETA=$(grep '^S3_PROTOCOL_ACCESS_KEY_SECRET=' estado.env | cut -d= -f2- | tr -d '"')"
           } > .env.local
           rm estado.env
 

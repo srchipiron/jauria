@@ -103,15 +103,15 @@ select is((select titulo from public.noticias where club_id = 'c0000000-0000-400
 -- ---------------------------------------------------------------------------------------------
 -- Almacén: quién sube y borra imágenes
 -- ---------------------------------------------------------------------------------------------
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/prueba-junta.jpg')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('c0000000-0000-4000-8000-000000000001/prueba-junta.jpg')$$),
           null, 'la junta sube una imagen a la carpeta de su club');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000002/prueba-junta.jpg')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('c0000000-0000-4000-8000-000000000002/prueba-junta.jpg')$$),
           '42501', 'pero no a la de otro club');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'suelto.jpg')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('suelto.jpg')$$),
           '42501', 'ni fuera de la carpeta de un club');
 
 select tests.como('10000000-0000-4000-8000-000000000006');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/prueba-socio.jpg')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('c0000000-0000-4000-8000-000000000001/prueba-socio.jpg')$$),
           '42501', 'un socio no sube imágenes');
 -- El borrado no se prueba aquí: el almacén no deja borrar por SQL, solo por su API (lo cubre la prueba de recorrido).
 
@@ -124,7 +124,7 @@ select set_config('request.jwt.claims', '', true);
 update public.clubes set limite_imagenes = private.imagenes_de_club(id) where slug = 'demo';
 
 select tests.como('10000000-0000-4000-8000-000000000002');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/una-de-mas.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('c0000000-0000-4000-8000-000000000001/una-de-mas.webp')$$),
           '42501', 'con el tope alcanzado no entra ni una imagen más');
 select ok((select usadas = limite and usadas >= 1 from public.uso_de_imagenes('c0000000-0000-4000-8000-000000000001')),
           'quien publica ve cuántas imágenes lleva el club y su tope');
@@ -145,7 +145,7 @@ select set_config('request.jwt.claims', '', true);
 update public.clubes set limite_imagenes = 300 where slug = 'demo';
 
 select tests.como('10000000-0000-4000-8000-000000000004');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/cartel.prueba.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('c0000000-0000-4000-8000-000000000001/cartel.prueba.webp')$$),
           null, 'quien organiza salidas sube el cartel a la carpeta del club');
 select is(tests.error_de($$update public.salidas set cartel_ruta = 'c0000000-0000-4000-8000-000000000001/cartel.prueba.webp'
                            where id = '30000000-0000-4000-8000-000000000003'$$),

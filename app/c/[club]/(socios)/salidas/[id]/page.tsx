@@ -10,7 +10,7 @@ import { EstoyAqui } from "@/components/estoy-aqui";
 import { Denunciar, DenunciarRapido } from "@/components/denunciar";
 import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
-import { CUBO, urlDeFoto } from "@/lib/fotos";
+import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
@@ -547,7 +547,6 @@ export default async function DetalleDeSalida({
             iniciales={iniciales}
             yo={usuario.id}
             modero={puede("socios.gestionar") || puede("salidas.organizar")}
-            baseDeFotos={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CUBO}`}
             ocultos={ocultos}
           />
         </section>
@@ -628,7 +627,7 @@ export default async function DetalleDeSalida({
                 <li key={foto.id} className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
                   <a href={urlDeFoto(foto.ruta)!} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={urlDeFoto(foto.ruta)!} alt="Foto de la salida" loading="lazy" className="size-full object-cover" />
+                    <img src={urlDeFoto(foto.ruta, "pequena")!} alt="Foto de la salida" loading="lazy" className="size-full object-cover" />
                   </a>
                   {foto.autor_id === usuario.id ? null : (
                     <DenunciarRapido slug={slug} tipo="foto" referencia={foto.id} denunciado={foto.autor_id} etiqueta="Denunciar esta foto" className="absolute top-1 left-1" />

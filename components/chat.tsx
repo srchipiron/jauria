@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Flag, LoaderCircle, SendHorizontal, Trash2 } from "lucide-react";
 import { borrarMensaje, denunciar, enviarMensaje } from "@/lib/acciones";
+import { urlDeFoto } from "@/lib/fotos";
 import { nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,6 @@ type Props = {
   /** Puede retirar mensajes de otros (quien gestiona socios). */
   modero: boolean;
   /** Dirección base de las fotos del almacén. */
-  baseDeFotos: string;
   /** Gente que he bloqueado: sus mensajes no se enseñan. */
   ocultos?: string[];
 };
@@ -53,7 +53,6 @@ export function Chat({
   iniciales,
   yo,
   modero,
-  baseDeFotos,
   ocultos = [],
 }: Props) {
   const sobre = canal === "salida" ? salidaId : canal === "noticia" ? noticiaId : undefined;
@@ -154,7 +153,7 @@ export function Chat({
             const suDia = dia.format(new Date(m.creado_en));
             const cambiaDeDia = suDia !== diaAnterior;
             diaAnterior = suDia;
-            const foto = m.perfiles?.foto_ruta ? `${baseDeFotos}/${m.perfiles.foto_ruta}` : null;
+            const foto = urlDeFoto(m.perfiles?.foto_ruta, "pequena");
             return (
               <li key={m.id} className="flex flex-col gap-2">
                 {cambiaDeDia ? <p className="my-1 self-center rounded-full bg-muted px-3 py-0.5 text-xs font-semibold text-muted-foreground first-letter:uppercase">{suDia}</p> : null}

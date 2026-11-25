@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mensajeDeError } from "@/lib/errores";
-import { CUBO } from "@/lib/fotos";
+import { borrarFotos, guardarImagenComoSistema, quitarFicheros, rutasDe } from "@/lib/fotos-servidor";
 import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
 import { titularCompleto } from "@/lib/legal";
 import { entorno } from "@/lib/novedades";
@@ -142,18 +142,13 @@ export async function cambiarMiembroAdmin(clubId: string, usuarioId: string, _pr
 /** Borra el club entero y, después, sus imágenes del almacén. */
 export async function borrarClubAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
+  // Las imágenes del club (carpeta con su id): la lista antes, porque al borrar el club se va su registro.
+  const servicio = crearClienteDeServicio();
+  const rutas = servicio && ES_UUID.test(id) ? await rutasDe(servicio, { club: id }) : [];
   const { error } = await supabase.rpc("admin_borrar_club", { p_club: id, p_confirmacion: texto(datos, "confirmacion") });
   if (error) return { error: mensajeDeError(error) };
-
-  // Las imágenes del club (carpeta con su id). Si algo falla, como mucho quedan ficheros sueltos.
-  const servicio = crearClienteDeServicio();
-  if (servicio) {
-    for (let vuelta = 0; vuelta < 20; vuelta++) {
-      const { data: ficheros } = await servicio.storage.from(CUBO).list(id, { limit: 1000 });
-      if (!ficheros?.length) break;
-      await servicio.storage.from(CUBO).remove(ficheros.map((f) => `${id}/${f.name}`));
-    }
-  }
+  // Si algo falla, como mucho quedan ficheros sueltos.
+  await quitarFicheros(rutas);
   revalidatePath("/", "layout");
   redirect("/admin?borrado=1");
 }
@@ -215,8 +210,12 @@ async function crearUnoDePrueba(supabase: SupabaseClient, d: DatosDePrueba, cont
   for (const que of ["cara", "moto"] as const) {
     if (d.fotos === "ninguna" || (d.fotos === "cara" && que === "moto") || (d.fotos === "moto" && que === "cara")) continue;
     const ruta = `u/${id}/${crypto.randomUUID()}.webp`;
-    const { error: sube } = await servicio.storage.from(CUBO).upload(ruta, await fotoDibujada(que, p.tipo), { contentType: "image/webp" });
-    if (!sube) rutas[que === "cara" ? "foto_ruta" : "moto_foto_ruta"] = ruta;
+    try {
+      await guardarImagenComoSistema(servicio, ruta, await fotoDibujada(que, p.tipo), que);
+      rutas[que === "cara" ? "foto_ruta" : "moto_foto_ruta"] = ruta;
+    } catch {
+      // sin foto: el usuario de prueba se crea igual
+    }
   }
   await servicio.from("perfiles").update({ mote: p.mote, moto: p.moto, moto_tipo: p.tipo, localidad: p.localidad, ...rutas }).eq("id", id);
 
@@ -322,12 +321,10 @@ export async function borrarUsuarioLabAdmin(usuarioId: string, _previo: EstadoAc
   if (esDeLab !== true) return { error: "Aquí solo se borran usuarios del laboratorio." };
   const servicio = crearClienteDeServicio();
   if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
-  const { data: fotos } = await servicio.from("salida_fotos").select("ruta").eq("autor_id", usuarioId);
-  const { data: propias } = await servicio.storage.from(CUBO).list(`u/${usuarioId}`, { limit: 100 });
+  const rutas = await rutasDe(servicio, { usuario: usuarioId });
   const { error } = await servicio.auth.admin.deleteUser(usuarioId);
   if (error) return { error: "No se ha podido borrar (si es el único presidente de un club, nombra antes a otro)." };
-  const rutas = [...(fotos ?? []).map((f) => f.ruta as string), ...(propias ?? []).map((f) => `u/${usuarioId}/${f.name}`)];
-  if (rutas.length) await servicio.storage.from(CUBO).remove(rutas);
+  await borrarFotos(servicio, rutas);
   revalidatePath("/admin/laboratorio");
   return { ok: "Usuario de prueba borrado." };
 }
@@ -341,7 +338,8 @@ export async function retirarPerfilAdmin(usuarioId: string, que: "foto" | "moto"
   if (error) return { error: mensajeDeError(error) };
   const fila = ((data ?? []) as { foto: string | null; moto_foto: string | null }[])[0];
   const rutas = [fila?.foto, fila?.moto_foto].filter((r): r is string => Boolean(r) && r!.startsWith(`u/${usuarioId}/`));
-  if (rutas.length) await crearClienteDeServicio()?.storage.from(CUBO).remove(rutas);
+  const servicio = crearClienteDeServicio();
+  if (servicio) await borrarFotos(servicio, rutas);
   revalidatePath("/", "layout");
   return { ok: que === "textos" ? "Textos retirados." : "Foto retirada." };
 }
@@ -372,12 +370,10 @@ export async function borrarUsuarioAdmin(usuarioId: string, email: string, _prev
   if (usuarioId === yo) return { error: "Tu propia cuenta no se borra desde aquí." };
   const servicio = crearClienteDeServicio();
   if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
-  const { data: fotos } = await servicio.from("salida_fotos").select("ruta").eq("autor_id", usuarioId);
-  const { data: propias } = await servicio.storage.from(CUBO).list(`u/${usuarioId}`, { limit: 100 });
-  const rutas = [...(fotos ?? []).map((f) => f.ruta as string), ...(propias ?? []).map((f) => `u/${usuarioId}/${f.name}`)];
+  const rutas = await rutasDe(servicio, { usuario: usuarioId });
   const { error } = await servicio.auth.admin.deleteUser(usuarioId);
   if (error) return { error: "No se ha podido borrar. Si es el único presidente de un club, nombra antes a otro desde la ficha del club." };
-  if (rutas.length) await servicio.storage.from(CUBO).remove(rutas);
+  await borrarFotos(servicio, rutas);
   await supabase.rpc("admin_anotar", { p_accion: "Cuenta borrada", p_detalle: { usuario: usuarioId, email } });
   revalidatePath("/admin", "layout");
   return { ok: "Cuenta borrada, con sus fotos." };

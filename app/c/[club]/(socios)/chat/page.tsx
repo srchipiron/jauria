@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { type Mensaje } from "@/components/chat";
 import { ChatConCanales } from "@/components/chat-con-canales";
 import { Vacio } from "@/components/tarjetas";
-import { CUBO } from "@/lib/fotos";
 import { exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 
@@ -57,7 +56,6 @@ export default async function PantallaDeChat({
       junta={esDeJunta ? ((junta ?? []) as unknown as Mensaje[]).reverse() : null}
       yo={usuario.id}
       modero={esDeJunta}
-      baseDeFotos={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CUBO}`}
     />
   );
 }

@@ -12,7 +12,7 @@ import { marcarLeida } from "@/lib/acciones";
 import { Texto } from "@/components/texto";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CUBO, urlDeFoto } from "@/lib/fotos";
+import { urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, fechaLarga } from "@/lib/formato";
 import { clubPorSlug, direccionDelSitio, entraEnElPanel, misAvisos, misBloqueados, misClubes, usuarioActual } from "@/lib/sesion";
 import { Denunciar } from "@/components/denunciar";
@@ -212,7 +212,6 @@ export default async function NoticiaCompleta({ params }: Props) {
               iniciales={comentarios}
               yo={yo}
               modero={Boolean(miClub?.permisos.includes("socios.gestionar")) || publico}
-              baseDeFotos={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${CUBO}`}
               ocultos={ocultos}
             />
           </section>

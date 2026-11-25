@@ -32,16 +32,16 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 select tests.como('10000000-0000-4000-8000-000000000006');
 
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'u/10000000-0000-4000-8000-000000000006/yo.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('u/10000000-0000-4000-8000-000000000006/yo.webp')$$),
           null, 'un socio sube una foto a su carpeta');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'u/10000000-0000-4000-8000-000000000007/colada.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('u/10000000-0000-4000-8000-000000000007/colada.webp')$$),
           '42501', 'pero no a la carpeta de otro');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/colada.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('c0000000-0000-4000-8000-000000000001/colada.webp')$$),
           '42501', 'ni a la del club (eso es de quien publica)');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name)
-                           select 'club', 'u/10000000-0000-4000-8000-000000000006/extra-' || n || '.webp' from generate_series(1, 5) n$$),
+select is(tests.error_de($$insert into public.imagenes (ruta)
+                           select 'u/10000000-0000-4000-8000-000000000006/extra-' || n || '.webp' from generate_series(1, 5) n$$),
           null, 'le caben 6 ficheros en total');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'u/10000000-0000-4000-8000-000000000006/la-septima.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('u/10000000-0000-4000-8000-000000000006/la-septima.webp')$$),
           '42501', 'y ni uno más');
 
 -- ---------------------------------------------------------------------------------------------

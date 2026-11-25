@@ -97,7 +97,7 @@ export function TarjetaSalida({ salida, href, voy, conAmbito }: PropsSalida) {
 
 /** Tarjeta de noticia: foto (si tiene), título y el principio del texto. Toda ella lleva a la noticia completa. */
 export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer }: { noticia: Noticia; slug: string; conAmbito?: boolean; sinLeer?: boolean }) {
-  const portada = urlDeFoto(noticia.fotos[0]);
+  const portada = urlDeFoto(noticia.fotos[0], "pequena");
   return (
     <Link href={`/c/${slug}/noticias/${noticia.id}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <Card className="aparece overflow-hidden p-0 transition-colors hover:border-primary/60">

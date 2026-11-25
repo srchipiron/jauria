@@ -18,7 +18,6 @@ export function ChatConCanales({
   junta,
   yo,
   modero,
-  baseDeFotos,
   ocultos = [],
 }: {
   slug: string;
@@ -28,7 +27,6 @@ export function ChatConCanales({
   junta: Mensaje[] | null;
   yo: string;
   modero: boolean;
-  baseDeFotos: string;
   /** Gente que he bloqueado. */
   ocultos?: string[];
 }) {
@@ -78,7 +76,6 @@ export function ChatConCanales({
         iniciales={canal === "junta" ? (junta ?? []) : general}
         yo={yo}
         modero={modero}
-        baseDeFotos={baseDeFotos}
         ocultos={ocultos}
       />
     </>

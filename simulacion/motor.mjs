@@ -113,11 +113,36 @@ function svgMeme() {
 <path d="M430 760 q110 90 220 0" stroke="#222" stroke-width="20" fill="none"/></svg>`;
 }
 
-/** Sube una imagen como esa persona. */
+/** La sesión de quien actúa, para la subida de fotos de la web. */
+async function tokenDe(cliente) {
+  const { data } = await cliente.auth.getSession();
+  if (!data.session) throw new Error("Sin sesión para subir la foto");
+  return data.session.access_token;
+}
+
+/**
+ * Sube una imagen como esa persona, por la web publicada (`/api/fotos`, con las mismas reglas que la app). `ruta` dice
+ * la carpeta y el principio del nombre; el nombre al azar lo pone el servidor y devuelve la ruta final.
+ */
 async function subir(cliente, ruta, svg) {
-  const { error } = await cliente.storage.from("club").upload(ruta, await aWebp(svg), { contentType: "image/webp" });
-  if (error) throw new Error(`No sube la imagen (${ruta.startsWith("u/") ? "perfil" : "club"}): ${error.message}`);
-  return ruta;
+  const corte = ruta.lastIndexOf("/");
+  const datos = new FormData();
+  datos.set("carpeta", ruta.slice(0, corte));
+  datos.set("prefijo", ruta.slice(corte + 1).replace(/[0-9a-f-]{36}\.webp$/, ""));
+  datos.set("fotos", new Blob([await aWebp(svg)], { type: "image/webp" }), "foto.webp");
+  const r = await fetch(`${SITIO}/api/fotos`, { method: "POST", headers: { Authorization: `Bearer ${await tokenDe(cliente)}` }, body: datos });
+  const cuerpo = await r.json().catch(() => ({}));
+  if (!r.ok || !cuerpo.rutas?.[0]) throw new Error(`No sube la imagen (${ruta.startsWith("u/") ? "perfil" : "club"}): ${cuerpo.error ?? r.status}`);
+  return cuerpo.rutas[0];
+}
+
+/** Borra imágenes como esa persona (registro y ficheros). */
+async function quitarFotos(cliente, rutas) {
+  await fetch(`${SITIO}/api/fotos`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${await tokenDe(cliente)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ rutas }),
+  }).catch(() => undefined);
 }
 
 // ---------------------------------------------------------------------------------------------- Rutas
@@ -390,7 +415,7 @@ const ACCIONES = {
       const ruta = await subir(c, `${estado.club_id}/g.${idDe(quien)}.${crypto.randomUUID()}.webp`, a.meme ? svgMeme() : svgPaisaje(a.pie ?? "", Math.random() < 0.7));
       const { data, error } = await c.from("salida_fotos").insert({ salida_id: ref(a.salida), ruta }).select("id").single();
       if (error) {
-        await c.storage.from("club").remove([ruta]);
+        await quitarFotos(c, [ruta]);
         throw error;
       }
       ids.push(data.id);
@@ -427,7 +452,7 @@ const ACCIONES = {
     const { data, error } = await c.from("salida_fotos").delete().eq("id", ref(a.foto)).select("ruta");
     if (error) throw error;
     if (!data?.length) throw new Error("No puede borrar esa foto");
-    await c.storage.from("club").remove([data[0].ruta]);
+    await quitarFotos(c, [data[0].ruta]);
   },
   async bloquear(c, a) {
     const { error } = await c.from("bloqueos").upsert({ bloqueado_id: idDe(a.a) }, { onConflict: "usuario_id,bloqueado_id", ignoreDuplicates: true });

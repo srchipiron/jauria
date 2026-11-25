@@ -23,7 +23,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
     usuarioActual(),
   ]);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
-  const logo = urlDeFoto(club.logo_ruta);
+  const logo = urlDeFoto(club.logo_ruta, "pequena");
   const { avisos, preferencias } = avisosYPreferencias ?? (await misAvisos(club.id));
 
   return (

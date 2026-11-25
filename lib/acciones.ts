@@ -8,7 +8,7 @@ import { crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase
 import { mensajeDeError } from "@/lib/errores";
 import { fechaLocalAIso } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
-import { borrarFotos, carpetaDeUsuario, subirFotos } from "@/lib/fotos-servidor";
+import { borrarFotos, carpetaDeUsuario, rutasDe, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { DIFICULTADES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
 import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
@@ -1047,7 +1047,8 @@ export async function moderarPerfil(slug: string, usuarioId: string, que: "foto"
   // Las fotos son de la carpeta de esa persona: solo se pueden borrar con la clave de servicio.
   const fila = ((data ?? []) as { foto: string | null; moto_foto: string | null }[])[0];
   const rutas = [fila?.foto, fila?.moto_foto].filter((r): r is string => Boolean(r) && r!.startsWith(`u/${usuarioId}/`));
-  if (rutas.length) await crearClienteDeServicio()?.storage.from("club").remove(rutas);
+  const servicio = crearClienteDeServicio();
+  if (servicio) await borrarFotos(servicio, rutas);
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: que === "textos" ? "Textos retirados." : "Foto retirada." };
 }
@@ -1086,10 +1087,7 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
 
   const servicio = crearClienteDeServicio();
   if (!servicio) return { error: "Ahora mismo no se puede borrar la cuenta. Avisa a la administración." };
-  const { data: fotos } = await servicio.from("salida_fotos").select("ruta").eq("autor_id", yo.id);
-  const { data: propias } = await servicio.storage.from("club").list(`u/${yo.id}`, { limit: 100 });
-  const rutas = [...((fotos ?? []).map((f) => f.ruta as string)), ...((propias ?? []).map((f) => `u/${yo.id}/${f.name}`))];
-  if (rutas.length) await servicio.storage.from("club").remove(rutas);
+  await borrarFotos(servicio, await rutasDe(servicio, { usuario: yo.id }));
   const { error } = await servicio.auth.admin.deleteUser(yo.id);
   if (error) return { error: "No se ha podido borrar la cuenta. Avisa a la administración." };
   await supabase.auth.signOut();

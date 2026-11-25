@@ -46,11 +46,11 @@ delete from public.votos_moto_del_dia;
 -- Galería
 -- ---------------------------------------------------------------------------------------------
 select tests.como('10000000-0000-4000-8000-000000000006');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name)
-                           values ('club', 'c0000000-0000-4000-8000-000000000001/g.10000000-0000-4000-8000-000000000006.aaaaaaaa.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta)
+                           values ('c0000000-0000-4000-8000-000000000001/g.10000000-0000-4000-8000-000000000006.aaaaaaaa.webp')$$),
           null, 'un socio sube su foto de galería a la carpeta del club');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name)
-                           values ('club', 'c0000000-0000-4000-8000-000000000001/g.10000000-0000-4000-8000-000000000007.aaaaaaaa.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta)
+                           values ('c0000000-0000-4000-8000-000000000001/g.10000000-0000-4000-8000-000000000007.aaaaaaaa.webp')$$),
           '42501', 'pero no con el nombre de otro socio');
 select is(tests.error_de($$insert into public.salida_fotos (salida_id, ruta)
                            values ('30000000-0000-4000-8000-000000000021', 'c0000000-0000-4000-8000-000000000001/g.10000000-0000-4000-8000-000000000006.aaaaaaaa.webp')$$),

@@ -96,8 +96,8 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
       {filtrados.length ? (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtrados.map((club) => {
-            const portada = urlDeFoto(club.portada_ruta);
-            const logo = urlDeFoto(club.logo_ruta);
+            const portada = urlDeFoto(club.portada_ruta, "pequena");
+            const logo = urlDeFoto(club.logo_ruta, "pequena");
             return (
               <li key={club.slug} style={{ "--primary": club.color } as React.CSSProperties}>
                 <Link

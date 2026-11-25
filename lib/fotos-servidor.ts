@@ -1,24 +1,32 @@
 import "server-only";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CUBO } from "@/lib/fotos";
+import { guardar, quitar, almacenListo } from "@/lib/almacen";
+import { clavePequena } from "@/lib/fotos";
 
-// Subida de imágenes al almacén. El servidor NUNCA guarda lo que le llega tal cual: lo abre, lo reduce y lo
-// vuelve a escribir en WebP. Así una foto de 8 MB se queda en unos 150-300 KB, un fichero que no sea una imagen
-// no pasa, y de paso se van los datos ocultos de la foto (entre ellos, dónde se hizo).
-// El almacén, por su parte, no admite más de 1 MB por fichero ni más imágenes que el tope del club (migración 8).
+// Subida de imágenes. El servidor NUNCA guarda lo que le llega tal cual: lo abre, lo reduce y lo vuelve a escribir en
+// WebP (con los ajustes que más comprimen sin que se note). Así una foto de 8 MB se queda en unos 150 KB, un fichero
+// que no sea una imagen no pasa, y de paso se van los datos ocultos de la foto (entre ellos, dónde se hizo).
+//
+// De cada foto se guardan dos tamaños en el almacén (Cloudflare R2): la grande y una pequeña (640 px, unos 30 KB) para
+// listas, tarjetas y avatares. Antes de guardar nada, la foto se registra en `imagenes` con la sesión de quien sube:
+// si la base de datos dice que no (sin permiso, o el club está lleno), no se guarda nada.
 
 /** Para qué es la imagen: decide a qué tamaño se queda. */
 export type ClaseDeImagen = "foto" | "portada" | "logo" | "cara" | "moto" | "cartel";
 
 const AJUSTES: Record<ClaseDeImagen, { lado: number; calidad: number }> = {
-  foto: { lado: 1600, calidad: 76 },
-  portada: { lado: 1920, calidad: 74 },
-  logo: { lado: 512, calidad: 88 },
-  cara: { lado: 512, calidad: 80 },
-  moto: { lado: 1280, calidad: 76 },
-  cartel: { lado: 1600, calidad: 78 },
+  foto: { lado: 1600, calidad: 72 },
+  portada: { lado: 1920, calidad: 70 },
+  logo: { lado: 512, calidad: 86 },
+  cara: { lado: 512, calidad: 78 },
+  moto: { lado: 1280, calidad: 72 },
+  cartel: { lado: 1600, calidad: 76 },
 };
+/** La versión pequeña: lo justo para que se vea nítida en una tarjeta o un avatar del móvil. */
+const PEQUENA = { lado: 640, calidad: 66 };
+/** «effort» 6 es lo que más comprime (tarda algo más en el servidor, no en el móvil). */
+const WEBP = { effort: 6, smartSubsample: true } as const;
 
 /** Carpeta del almacén donde cada socio guarda su foto y la de su moto. */
 export const carpetaDeUsuario = (usuarioId: string) => `u/${usuarioId}`;
@@ -26,71 +34,143 @@ export const carpetaDeUsuario = (usuarioId: string) => `u/${usuarioId}`;
 /** Lo máximo que se acepta de entrada por fichero (ya llega reducido desde el móvil; esto es por si no). */
 const TOPE_DE_ENTRADA = 4 * 1024 * 1024;
 
-async function preparar(fichero: File, clase: ClaseDeImagen): Promise<Buffer | null> {
+type Preparada = { grande: Buffer; pequena: Buffer };
+
+/** Las dos versiones de una imagen ya abierta. */
+async function versiones(entrada: Sharp, clase: ClaseDeImagen): Promise<Preparada> {
   const { lado, calidad } = AJUSTES[clase];
+  const derecha = entrada.rotate(); // la endereza según venga del móvil, antes de quitarle los datos ocultos
+  const [grande, pequena] = await Promise.all([
+    derecha.clone().resize({ width: lado, height: lado, fit: "inside", withoutEnlargement: true }).webp({ quality: calidad, ...WEBP }).toBuffer(),
+    derecha
+      .clone()
+      .resize({ width: PEQUENA.lado, height: PEQUENA.lado, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: PEQUENA.calidad, ...WEBP })
+      .toBuffer(),
+  ]);
+  return { grande, pequena };
+}
+
+async function preparar(fichero: File, clase: ClaseDeImagen): Promise<Preparada | null> {
   try {
     // 24 megapíxeles bastan para cualquier foto de móvil y no dejan agotar la memoria con imágenes gigantes.
     const entrada = sharp(Buffer.from(await fichero.arrayBuffer()), { limitInputPixels: 24_000_000, failOn: "error" });
     // Solo fotos de verdad: nada de SVG, PDF u otros formatos que la librería sabría abrir.
     const { format } = await entrada.metadata();
     if (!format || !["jpeg", "png", "webp", "heif", "avif"].includes(format)) return null;
-    return await entrada
-      .rotate() // la endereza según venga del móvil, antes de quitarle los datos ocultos
-      .resize({ width: lado, height: lado, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: calidad })
-      .toBuffer();
+    return await versiones(entrada, clase);
   } catch {
     return null; // no es una imagen que se pueda abrir
   }
 }
 
+/** Guarda las dos versiones en el almacén; si falla, no deja ninguna. */
+async function guardarVersiones(ruta: string, p: Preparada) {
+  try {
+    await Promise.all([guardar(ruta, p.grande), guardar(clavePequena(ruta), p.pequena)]);
+  } catch (e) {
+    await quitar([ruta, clavePequena(ruta)]);
+    throw e;
+  }
+}
+
 /**
- * Reduce y sube imágenes a una carpeta del almacén: la de un club (su id) o la de un socio (`carpetaDeUsuario`).
- * Devuelve sus rutas, o el motivo si algo no vale.
+ * Reduce, registra y guarda imágenes en una carpeta: la de un club (su id) o la de un socio (`carpetaDeUsuario`).
+ * `supabase` es el cliente con la sesión de quien sube (la base de datos decide si puede). Devuelve sus rutas, o el
+ * motivo si algo no vale.
  */
 export async function subirFotos(
   supabase: SupabaseClient,
   carpeta: string,
   ficheros: File[],
   clase: ClaseDeImagen = "foto",
-  /** Principio del nombre del fichero (las fotos de galería llevan «g.<id del socio>.»). */
+  /** Principio del nombre del fichero (las fotos de galería llevan «g.<id del socio>.», los carteles «cartel.»). */
   prefijo = "",
 ): Promise<{ rutas: string[] } | { error: string }> {
   const deUnSocio = carpeta.startsWith("u/");
   if (!ficheros.length) return { rutas: [] };
+  if (!almacenListo()) return { error: "Ahora mismo no se pueden subir fotos. Avisa a la administración de Jauría." };
   if (ficheros.some((f) => f.size > TOPE_DE_ENTRADA)) return { error: "Alguna imagen pesa demasiado. Prueba con otra o hazle una captura." };
 
-  const preparadas: Buffer[] = [];
+  const preparadas: Preparada[] = [];
   for (const fichero of ficheros) {
     const lista = await preparar(fichero, clase);
     if (!lista) return { error: "Alguno de los ficheros no es una foto que se pueda abrir (vale JPG, PNG o WebP)." };
     preparadas.push(lista);
   }
 
-  // Antes de subir nada al club: ¿caben? (El almacén lo vuelve a comprobar fichero a fichero, también para los socios.)
+  // Antes de subir nada al club: ¿caben? (La base de datos lo vuelve a comprobar foto a foto, también para los socios.)
   if (!deUnSocio) {
     const { data: uso } = await supabase.rpc("uso_de_imagenes", { p_club: carpeta });
-    const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };
+    const fila = (uso as { usadas: number; limite: number }[] | null)?.[0];
+    if (!fila) return { error: "No puedes subir fotos a este club." };
+    const { usadas, limite } = fila;
     if (usadas + preparadas.length > limite) {
       return { error: `El club tiene ${usadas} imágenes guardadas y su tope es ${limite}. Borra noticias antiguas con fotos para hacer sitio.` };
     }
   }
 
   const rutas: string[] = [];
-  for (const datos of preparadas) {
+  for (const p of preparadas) {
     const ruta = `${carpeta}/${prefijo}${crypto.randomUUID()}.webp`;
-    const { error } = await supabase.storage.from(CUBO).upload(ruta, datos, { contentType: "image/webp", cacheControl: "31536000" });
-    if (error) {
+    // Primero se registra con la sesión de quien sube: si no puede (o no cabe), aquí se para.
+    const { error: noPuede } = await supabase.from("imagenes").insert({ ruta });
+    if (noPuede) {
       await borrarFotos(supabase, rutas);
-      return { error: "No se han podido subir las imágenes. Comprueba que tienes permiso e inténtalo de nuevo." };
+      return { error: "No se han podido subir las imágenes. Comprueba que tienes permiso y que queda sitio, e inténtalo de nuevo." };
+    }
+    try {
+      await guardarVersiones(ruta, p);
+    } catch {
+      await supabase.from("imagenes").delete().eq("ruta", ruta);
+      await borrarFotos(supabase, rutas);
+      return { error: "No se han podido guardar las imágenes. Inténtalo de nuevo en un momento." };
     }
     rutas.push(ruta);
   }
   return { rutas };
 }
 
-/** Quita imágenes del almacén. Si falla no se corta nada: como mucho queda un fichero suelto. */
+/**
+ * Para la administración y el laboratorio (con la clave de servicio): registra y guarda una imagen ya hecha en una
+ * ruta concreta, sin pasar por las reglas de los socios.
+ */
+export async function guardarImagenComoSistema(servicio: SupabaseClient, ruta: string, imagen: Buffer, clase: ClaseDeImagen = "foto") {
+  const p = await versiones(sharp(imagen, { limitInputPixels: 24_000_000 }), clase);
+  const { error } = await servicio.from("imagenes").insert({ ruta });
+  if (error) throw new Error(error.message);
+  try {
+    await guardarVersiones(ruta, p);
+  } catch (e) {
+    await servicio.from("imagenes").delete().eq("ruta", ruta);
+    throw e;
+  }
+}
+
+/**
+ * Quita imágenes: las borra del registro con la sesión de quien lo pide (solo las que puede borrar) y después sus
+ * ficheros, los dos tamaños. Con el cliente de servicio, las borra todas. Si algo falla no se corta nada: como mucho
+ * queda un fichero suelto.
+ */
 export async function borrarFotos(supabase: SupabaseClient, rutas: (string | null | undefined)[]) {
-  const validas = rutas.filter((r): r is string => Boolean(r));
-  if (validas.length) await supabase.storage.from(CUBO).remove(validas);
+  const validas = [...new Set(rutas.filter((r): r is string => Boolean(r)))];
+  if (!validas.length) return;
+  const { data } = await supabase.from("imagenes").delete().in("ruta", validas).select("ruta");
+  await quitarFicheros((data ?? []).map((f) => f.ruta as string));
+}
+
+/** Solo los ficheros (los dos tamaños), cuando su registro ya se ha ido (al borrar un club, por ejemplo). */
+export async function quitarFicheros(rutas: string[]) {
+  await quitar(rutas.flatMap((r) => [r, clavePequena(r)]));
+}
+
+/**
+ * Las rutas que son de una persona (su foto, la de su moto y sus fotos de galería) o de un club, para borrarlas con la
+ * cuenta o con el club. Las fotos que alguien subió a las noticias de su club son del club: se quedan.
+ */
+export async function rutasDe(servicio: SupabaseClient, de: { usuario: string } | { club: string }): Promise<string[]> {
+  const consulta = servicio.from("imagenes").select("ruta").limit(10000);
+  const { data } =
+    "club" in de ? await consulta.like("ruta", `${de.club}/%`) : await consulta.or(`ruta.like.u/${de.usuario}/%,ruta.like.%/g.${de.usuario}.%`);
+  return (data ?? []).map((f) => f.ruta as string);
 }

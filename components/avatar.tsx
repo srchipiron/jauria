@@ -11,7 +11,7 @@ type Props = {
 
 /** La cara del socio: su foto, o su inicial sobre el color del club si aún no ha subido ninguna. */
 export function Avatar({ nombre, foto, className }: Props) {
-  const url = urlDeFoto(foto);
+  const url = urlDeFoto(foto, "pequena");
   const caja = cn("size-11 shrink-0 rounded-full text-lg", className);
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element

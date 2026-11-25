@@ -69,7 +69,7 @@ reset role;
 -- Quien organiza salidas: solo carteles
 -- ---------------------------------------------------------------------------------------------
 select tests.como('10000000-0000-4000-8000-000000000004');
-select is(tests.error_de($$insert into storage.objects (bucket_id, name) values ('club', 'c0000000-0000-4000-8000-000000000001/foto-cualquiera.webp')$$),
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('c0000000-0000-4000-8000-000000000001/foto-cualquiera.webp')$$),
           '42501', 'quien organiza salidas no sube otras imágenes del club (y por lo mismo no las borra)');
 
 select * from finish();

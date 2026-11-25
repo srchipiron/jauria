@@ -12,6 +12,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.29.0",
+    fecha: "2026-11-25",
+    titulo: "Fotos más ligeras y en un almacén propio",
+    cambios: [
+      "Las fotos se guardan ahora en un almacén aparte, pensado para que no se quede corto aunque haya muchos clubes y muchas fotos.",
+      "De cada foto se guarda además una versión pequeña: las listas, las tarjetas y las caras del chat cargan mucho antes y gastan menos datos del móvil.",
+      "Las fotos se comprimen más (con los ajustes que más reducen sin que se note) y la de la moto y la cara tienen su tamaño justo.",
+    ],
+  },
+  {
     version: "0.28.0",
     fecha: "2026-11-25",
     titulo: "Aviso legal, privacidad y cookies",
