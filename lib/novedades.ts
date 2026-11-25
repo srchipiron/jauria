@@ -16,13 +16,13 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.34.0",
+    version: "0.34.1",
     fecha: "2026-11-25",
     titulo: "Un enlace para que entren todos",
     cambios: [
       "Entrada abierta: quien lleva el grupo o el club saca un enlace único y lo pega en el WhatsApp de siempre. Quien lo abre se crea la cuenta y entra, sin invitar uno a uno. Se cierra o se cambia cuando quieras.",
       "En un club se entra por el enlace como aspirante, y la junta decide luego si lo pasa a socio.",
-      "En un grupo de amigos ya no salen cuotas, documentos ni comercios amigos, y se habla de miembros y de quien lo lleva, no de socios ni de junta.",
+      "En un grupo de amigos ya no salen cuotas, documentos ni comercios amigos, y en todas partes (pantallas, avisos, correos y mensajes) se habla de miembros y de quien lo lleva, no de socios ni de junta.",
     ],
   },
   {

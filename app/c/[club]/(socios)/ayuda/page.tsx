@@ -35,6 +35,41 @@ const EN_GRUPO: [RegExp, string][] = [
 ];
 const paraGrupo = (texto: string) => EN_GRUPO.reduce((t, [antes, despues]) => t.replace(antes, despues), texto);
 
+/**
+ * Preguntas que en un grupo de amigos no valen tal cual (se buscan por su texto en `lib/ayuda.ts`):
+ * `null` = no se enseña; si no, se cambia por lo que va aquí, ya dicho para un grupo.
+ * En un grupo no hay rutas libres (lo que propone un miembro nace oficial), ni cuotas («al día»), ni simpatizantes, ni presidente.
+ */
+const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string } | null> = {
+  "¿Las rutas libres dan puntos?": null,
+  "¿Puedo proponer yo una ruta?": {
+    respuesta:
+      "Sí: en «Salidas» → «Proponer una salida». Sale como una salida más del grupo y la llevas tú: la puedes editar, cancelar y pasar lista. Quien organiza salidas también la puede cambiar o cancelar.",
+  },
+  "¿Cómo funciona el ranking?": {
+    respuesta:
+      "El ranking es La Manada: puntos por salir a rodar, con una liga que empieza de cero cada año y tu rango de siempre. Lo que vale cada cosa está en La Manada → «Cómo se ganan puntos».",
+  },
+  "¿Para qué sirve el carné digital?": {
+    respuesta:
+      "Para demostrar que eres del grupo en un bar, un taller o una concentración. Enseña el QR: quien lo escanea ve tu nombre, tu foto y tu grupo. No enseña tu teléfono.",
+  },
+  "No me deja apuntarme a una salida": {
+    respuesta:
+      "Puede que esté completa, cancelada o que ya haya pasado. Algunas salidas son solo para ciertos tipos de moto: pon el tipo de la tuya en «Perfil».",
+  },
+  "¿Cómo me salgo del club o borro mi cuenta?": {
+    pregunta: "¿Cómo me salgo del grupo o borro mi cuenta?",
+    respuesta:
+      "En «Perfil», abajo del todo: «Dejar el grupo» te saca de este grupo (y de las salidas que vienen) y «Borrar mi cuenta» lo borra todo, tus fotos incluidas, y no se puede deshacer. Si eres quien lleva el grupo, antes tienes que pasárselo a otro.",
+  },
+  "¿Hay un resumen del año para la asamblea?": {
+    pregunta: "¿Hay un resumen del año?",
+    respuesta:
+      "Sí: «Resumen del año» (en el menú o en «Organizar»). Salidas, km, cuánta gente fue, gente nueva, noticias, fotos, la salida con más gente y el podio de La Manada. Se puede imprimir o guardar en PDF.",
+  },
+};
+
 export const metadata: Metadata = { title: "Ayuda" };
 
 // Lo que hace cada rol con el reparto de partida. Cada club puede tener el suyo, así que arriba se enseña
@@ -147,8 +182,16 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
             esClub(club.tipo)
               ? preguntasConAjustes(aj)
               : preguntasConAjustes(aj)
-                  .filter((p) => !SOLO_DE_CLUBES.some((r) => p.donde?.ruta === r))
-                  .map((p) => ({ ...p, pregunta: paraGrupo(p.pregunta), respuesta: paraGrupo(p.respuesta) }))
+                  .filter((p) => !SOLO_DE_CLUBES.some((r) => p.donde?.ruta === r) && EN_GRUPO_DISTINTAS[p.pregunta] !== null)
+                  .map((p) => {
+                    const distinta = EN_GRUPO_DISTINTAS[p.pregunta];
+                    return {
+                      ...p,
+                      pregunta: distinta?.pregunta ?? paraGrupo(p.pregunta),
+                      respuesta: distinta?.respuesta ?? paraGrupo(p.respuesta),
+                      donde: p.donde ? { ...p.donde, texto: paraGrupo(p.donde.texto) } : undefined,
+                    };
+                  })
           }
         />
       </section>

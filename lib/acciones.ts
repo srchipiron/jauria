@@ -114,7 +114,7 @@ export async function publicarNoticia(slug: string, _previo: EstadoAccion, datos
     return { error: mensajeDeError(error) };
   }
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: visibilidad === "publica" ? "Noticia publicada. Ya sale en la web del club." : "Noticia publicada para los socios." };
+  return { ok: visibilidad === "publica" ? "Noticia publicada. Ya sale en la web pública." : "Noticia publicada. Solo la ve la gente de dentro." };
 }
 
 /** «Lo he leído»: el socio deja constancia de que ha visto la noticia. */
@@ -181,10 +181,10 @@ const ES_HTTPS = /^https:\/\/\S+$/;
 /** Quien administra el club personaliza su portada: textos, color, logo, foto grande y contacto. */
 export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombre = texto(datos, "nombre");
-  if (!nombre) return { error: "El club tiene que tener nombre." };
+  if (!nombre) return { error: "Ponle un nombre." };
   const elegido = texto(datos, "color");
   const color = elegido === "otro" ? texto(datos, "color_otro") : elegido;
-  if (!ES_COLOR.test(color)) return { error: "Elige un color para el club." };
+  if (!ES_COLOR.test(color)) return { error: "Elige un color." };
   const fundado = texto(datos, "fundado_en");
   if (fundado && !/^(19|20)\d\d$/.test(fundado)) return { error: "El año de fundación tiene que ser un año, como 2009." };
 
@@ -252,12 +252,12 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
     .select("id");
   if (error || !data?.length) {
     await borrarFotos(supabase, nuevas);
-    return { error: error ? mensajeDeError(error) : "Solo quien administra el club puede cambiar su web." };
+    return { error: error ? mensajeDeError(error) : "Solo quien lo administra puede cambiar su web." };
   }
   await borrarFotos(supabase, sobran);
   revalidatePath(`/c/${slug}`, "layout");
   revalidatePath("/");
-  return { ok: "Guardado. Ya se ve en la web del club." };
+  return { ok: "Guardado. Ya se ve en la web pública." };
 }
 
 /** Lee y repasa los campos del formulario de una salida (el de crear y el de editar son el mismo). */

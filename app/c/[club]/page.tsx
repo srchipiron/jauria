@@ -18,7 +18,7 @@ import { clubPorSlug, direccionDelSitio, misClubes } from "@/lib/sesion";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
-import { COLUMNAS_NOTICIA } from "@/lib/tipos";
+import { COLUMNAS_NOTICIA, palabras } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string }> };
 
@@ -90,7 +90,11 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
               <a href="#unirme">Quiero unirme</a>
             </Button>
             <Button asChild size="lg" variant="outline" className="sm:flex-1">
-              {soySocio ? <Link href={`/c/${club.slug}/inicio`}>Ir a mi club</Link> : <Link href={`/entrar?club=${club.slug}`}>Soy socio: entrar</Link>}
+              {soySocio ? (
+                <Link href={`/c/${club.slug}/inicio`}>Ir a mi {palabras(club.tipo).club}</Link>
+              ) : (
+                <Link href={`/entrar?club=${club.slug}`}>{club.tipo === "grupo" ? "Soy del grupo: entrar" : "Soy socio: entrar"}</Link>
+              )}
             </Button>
           </div>
         </div>

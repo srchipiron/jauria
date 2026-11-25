@@ -7,10 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fechaConAnio } from "@/lib/formato";
 import { enAnioGratis, enlaceRevolut, euros, importeAnual, PLANES, planPorTamano, telefonoBizum, type Plan } from "@/lib/planes";
-import { exigirSocio } from "@/lib/sesion";
+import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Plan del club" };
+export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
+  const club = await clubPorSlug((await params).club);
+  return { title: club?.tipo === "grupo" ? "Plan del grupo" : "Plan del club" };
+}
 
 type Suscripcion = { plan: Plan; fundador: boolean; importe_anual: number | null; pagado_hasta: string | null };
 

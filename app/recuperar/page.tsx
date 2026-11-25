@@ -37,7 +37,7 @@ export default async function Recuperar({ searchParams }: { searchParams: Promis
       </Card>
       <p className="flex items-start gap-2 text-muted-foreground">
         <Mail className="mt-0.5 size-5 shrink-0" />
-        ¿No te llega? Mira en «Correo no deseado» o pide a la junta de tu club una contraseña temporal.
+        ¿No te llega? Mira en «Correo no deseado» o pide a quien lleva tu club o grupo una contraseña temporal.
       </p>
     </main>
   );

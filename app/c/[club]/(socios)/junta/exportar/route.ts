@@ -86,7 +86,8 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     );
   }
 
-  if (que === "cuotas") {
+  // Un grupo de amigos no lleva cuotas.
+  if (que === "cuotas" && !grupo) {
     const [{ data: cuotasData }, { data: pagosData }] = await Promise.all([
       supabase.from("cuotas").select("id, nombre, importe").eq("club_id", club.id).order("creada_en"),
       supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id),

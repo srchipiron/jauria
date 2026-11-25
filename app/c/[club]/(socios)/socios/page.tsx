@@ -16,10 +16,10 @@ type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: {
 // En un grupo de amigos los nombres son más sencillos (no hay junta ni socios).
 const GRUPOS: { titulo: string; enGrupo: string; roles: Rol[] }[] = [
   { titulo: "Junta", enGrupo: "Lo llevan", roles: ["presidente", "junta"] },
-  { titulo: "Jefes de ruta", enGrupo: "Organizan", roles: ["jefe_ruta"] },
+  { titulo: "Jefes de ruta", enGrupo: "Guías de ruta", roles: ["jefe_ruta"] },
   { titulo: "Socios", enGrupo: "Miembros", roles: ["socio"] },
   { titulo: "Aspirantes", enGrupo: "Recién llegados", roles: ["aspirante"] },
-  { titulo: "Simpatizantes", enGrupo: "Simpatizantes", roles: ["simpatizante"] },
+  { titulo: "Simpatizantes", enGrupo: "Amigos", roles: ["simpatizante"] },
 ];
 
 // Directorio del club: quién es quién, con su moto. Cada fila lleva a la ficha.

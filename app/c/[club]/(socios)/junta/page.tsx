@@ -250,7 +250,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                 <fieldset>
                   <legend className="mb-1.5 text-sm font-medium">¿Cómo entra?</legend>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    {ROLES_INVITABLES.map(({ rol, ayuda }) => (
+                    {/* En un grupo de amigos no hay aspirantes ni simpatizantes: se entra como miembro. */}
+                    {ROLES_INVITABLES.filter(({ rol }) => deClub || (rol !== "aspirante" && rol !== "simpatizante")).map(({ rol, ayuda }) => (
                       <label key={rol} className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
                         <input type="radio" name="rol" value={rol} defaultChecked={rol === "socio"} className="mt-1 size-4 accent-(--primary)" />
                         <span>
@@ -311,12 +312,12 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                         <Formulario accion={crearInvitacion.bind(null, slug)} boton="Invitar">
                           <input type="hidden" name="nombre" value={s.nombre} />
                           <input type="hidden" name="email" value={s.email} />
-                          <input type="hidden" name="rol" value="aspirante" />
+                          <input type="hidden" name="rol" value={deClub ? "aspirante" : "socio"} />
                           <input type="hidden" name="solicitud" value={s.id} />
                         </Formulario>
                         <Formulario accion={descartarSolicitud.bind(null, slug, s.id)} boton="Descartar" variante="outline" />
                       </div>
-                      <p className="mt-2 text-sm text-muted-foreground">«Invitar» crea su invitación como aspirante y te lleva al enlace para pasárselo.</p>
+                      <p className="mt-2 text-sm text-muted-foreground">«Invitar» crea su invitación como {deClub ? "aspirante" : "miembro"} y te lleva al enlace para pasárselo.</p>
                     </Card>
                   </li>
                 ))}

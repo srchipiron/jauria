@@ -10,11 +10,14 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { guardarWebDelClub } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { exigirSocio } from "@/lib/sesion";
+import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLORES_DE_CLUB, palabras } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Web del club" };
+export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
+  const club = await clubPorSlug((await params).club);
+  return { title: `Web del ${palabras(club?.tipo).club}` };
+}
 
 const COLORES = COLORES_DE_CLUB;
 
@@ -155,10 +158,10 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
           <TituloSeccion>Contacto y redes</TituloSeccion>
           <Card className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">Lo que rellenes sale en la web del {pal.club}. Lo que dejes vacío, no.</p>
-            <Campo etiqueta="Email del club" htmlFor="email_contacto">
+            <Campo etiqueta={`Email del ${pal.club}`} htmlFor="email_contacto">
               <Input id="email_contacto" name="email_contacto" type="email" inputMode="email" maxLength={200} defaultValue={club.email_contacto ?? undefined} />
             </Campo>
-            <Campo etiqueta="Teléfono del club" htmlFor="telefono_contacto">
+            <Campo etiqueta={`Teléfono del ${pal.club}`} htmlFor="telefono_contacto">
               <Input id="telefono_contacto" name="telefono_contacto" type="tel" inputMode="tel" maxLength={30} defaultValue={club.telefono_contacto ?? undefined} />
             </Campo>
             <Campo etiqueta="Instagram" htmlFor="enlace_instagram">
@@ -174,7 +177,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         </section>
 
         <section>
-          <TituloSeccion>La Manada del club</TituloSeccion>
+          <TituloSeccion>La Manada del {pal.club}</TituloSeccion>
           <Card className="flex flex-col gap-4">
             <Campo etiqueta="Meta de km para este año, entre todos (opcional)" htmlFor="meta_km" ayuda="Sale en el inicio con su barra: «Entre todos, 12.000 de 20.000 km». Cuenta cada salida por cada uno que va.">
               <Input id="meta_km" name="meta_km" inputMode="numeric" maxLength={9} placeholder="20000" defaultValue={manada?.meta_km ?? undefined} />
@@ -183,7 +186,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
               <input type="checkbox" name="en_liga" defaultChecked={manada?.en_liga ?? true} className="mt-1 size-5 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">Salir en la Liga de clubes de Jauría</span>
-                <span className="text-sm text-muted-foreground">Los clubes ordenados por km por miembro cada mes. Solo sale el club (nombre, logo y km), nunca nadie del club.</span>
+                <span className="text-sm text-muted-foreground">Los clubes ordenados por km por miembro cada mes. Solo sale el {pal.club} (nombre, logo y km), nunca nadie del {pal.club}.</span>
               </span>
             </label>
           </Card>

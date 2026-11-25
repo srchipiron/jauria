@@ -14,7 +14,7 @@ import { euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/plan
 import { fechaCorta } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_ROL, type Rol } from "@/lib/tipos";
+import { nombresDeRol, type Rol, type TipoClub } from "@/lib/tipos";
 import type { ClubAdmin } from "../../page";
 import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
 
@@ -49,6 +49,10 @@ export default async function ClubEnAdministracion({
   const club = ((clubes ?? []) as ClubAdmin[]).find((c) => c.id === id);
   if (!club) notFound();
   const miembros = (gente ?? []) as Miembro[];
+  // Club o grupo de amigos: cambia cómo se llaman los roles (si no se puede leer, como un club).
+  const { data: deTipo } = await supabase.from("clubes").select("tipo").eq("id", id).maybeSingle();
+  const tipo = (deTipo as { tipo: TipoClub } | null)?.tipo ?? "club";
+  const NOMBRE_ROL = nombresDeRol(tipo);
 
   const { invitacion } = await searchParams;
   const sitio = await direccionDelSitio();
@@ -97,7 +101,7 @@ export default async function ClubEnAdministracion({
         <section>
           <TituloSeccion>Invitación de presidente</TituloSeccion>
           <p className="mb-3 text-sm text-muted-foreground">Pásasela a quien preside el club. Vale 14 días y para una sola persona; al entrar, ya es presidente.</p>
-          <EnlaceDeInvitacion enlace={enlace} mensaje={`Hola. Ya tienes ${club.nombre} en Jauría. Abre este enlace para crear tu cuenta y entrar como presidente:`} />
+          <EnlaceDeInvitacion enlace={enlace} mensaje={`Hola. Ya tienes ${club.nombre} en Jauría. Abre este enlace para crear tu cuenta y entrar como ${tipo === "grupo" ? "quien lo lleva" : "presidente"}:`} />
         </section>
       ) : null}
 

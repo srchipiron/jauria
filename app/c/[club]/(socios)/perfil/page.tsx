@@ -99,7 +99,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
             <Campo etiqueta="Nombre y apellidos" htmlFor="nombre">
               <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} defaultValue={p?.nombre} />
             </Campo>
-            <Campo etiqueta="Mote (opcional)" htmlFor="mote" ayuda="Cómo te llaman en el club. Si lo pones, es lo que sale en las listas en vez de tu nombre.">
+            <Campo etiqueta="Mote (opcional)" htmlFor="mote" ayuda={`Cómo te llaman en el ${pal.club}. Si lo pones, es lo que sale en las listas en vez de tu nombre.`}>
               <Input id="mote" name="mote" maxLength={40} defaultValue={p?.mote ?? undefined} />
             </Campo>
             <Campo etiqueta="Tu moto" htmlFor="moto">
@@ -262,7 +262,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       <section>
         <TituloSeccion>Dejar el {palabras(club.tipo).club}</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">
-          Dejas de ver lo interno de {club.nombre} y sales de las salidas que vienen. Tu cuenta sigue (para otros clubes); si quieres volver, te tienen que
+          Dejas de ver lo interno de {club.nombre} y sales de las salidas que vienen. Tu cuenta sigue (para otros clubes o grupos); si quieres volver, te tienen que
           invitar de nuevo.
         </p>
         <Formulario accion={salirDelClub.bind(null, slug)} boton={`Dejar ${club.nombre}`} variante="outline">

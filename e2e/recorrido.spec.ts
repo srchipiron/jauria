@@ -129,7 +129,7 @@ test("la junta publica una noticia y el socio raso no tiene panel", async ({ pag
   await page.getByLabel("Título").fill(titulo);
   await page.getByLabel("Texto").fill("Noticia escrita por la prueba automática.");
   await page.getByRole("button", { name: "Publicar noticia" }).click();
-  await expect(page.getByText("Noticia publicada para los socios.")).toBeVisible();
+  await expect(page.getByText("Noticia publicada. Solo la ve la gente de dentro.")).toBeVisible();
 
   await page.getByRole("link", { name: "Inicio", exact: true }).click();
   await expect(page.getByText(titulo)).toBeVisible();
@@ -302,7 +302,7 @@ test("la junta publica una noticia con foto, la corrige y la borra", async ({ pa
   await expect(page.getByRole("button", { name: "Quitar foto" })).toBeVisible(); // la miniatura ya está
   await page.getByRole("radio", { name: /Pública/ }).check();
   await page.getByRole("button", { name: "Publicar noticia" }).click();
-  await expect(page.getByText("Noticia publicada. Ya sale en la web del club.")).toBeVisible();
+  await expect(page.getByText("Noticia publicada. Ya sale en la web pública.")).toBeVisible();
 
   // En la web del club sale la tarjeta con su foto, y dentro la noticia entera con el enlace que se puede tocar.
   await page.goto("/c/demo");
@@ -337,7 +337,7 @@ test("el presidente personaliza la web del club", async ({ page }) => {
   await page.getByLabel("Subir logo").setInputFiles(FOTO);
   await page.getByLabel("Instagram").fill("instagram.test/motoclubdemo");
   await page.getByRole("button", { name: "Guardar la web del club" }).click();
-  await expect(page.getByText("Guardado. Ya se ve en la web del club.")).toBeVisible();
+  await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
 
   // Se ve en la web pública, sin sesión de por medio.
   await page.goto("/c/demo");
@@ -351,7 +351,7 @@ test("el presidente personaliza la web del club", async ({ page }) => {
   await page.getByLabel("Instagram").fill("");
   await page.getByRole("button", { name: "Quitar foto" }).click();
   await page.getByRole("button", { name: "Guardar la web del club" }).click();
-  await expect(page.getByText("Guardado. Ya se ve en la web del club.")).toBeVisible();
+  await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
   await page.goto("/c/demo");
   await expect(page.getByText(LEMA_ORIGINAL)).toBeVisible();
   await expect(page.getByRole("img", { name: "Logo de Motoclub Viento Sur" })).toHaveCount(0);
@@ -371,7 +371,7 @@ test("un socio marca una noticia como leída y la junta ve quién la ha leído",
   await page.getByLabel("Título").fill(titulo);
   await page.getByLabel("Texto").fill("Aviso para comprobar el «Lo he leído».");
   await page.getByRole("button", { name: "Publicar noticia" }).click();
-  await expect(page.getByText("Noticia publicada para los socios.")).toBeVisible();
+  await expect(page.getByText("Noticia publicada. Solo la ve la gente de dentro.")).toBeVisible();
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL(/\/$/);
 

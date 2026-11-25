@@ -4,8 +4,24 @@ type ErrorDeBase = { message: string; hint?: string | null; code?: string | null
  * Traduce un error de la base de datos a algo que se pueda enseñar.
  * Las reglas de negocio llegan con HINT `JAUxxx` y su mensaje ya está escrito en español (ver la migración base).
  */
+/**
+ * Mensajes de la base de datos escritos para un club (hablan de socios, junta o presidente) que también le salen a un
+ * grupo de amigos: se dicen de forma que valgan para los dos. La regla la sigue poniendo la base de datos.
+ */
+const NEUTROS: Record<string, string> = {
+  JAU031: "Tiene que quedar alguien al frente: antes nombra a otra persona para que lo lleve.",
+  JAU032: "A quien organiza solo lo cambia o lo da de baja quien lo administra.",
+  JAU042: "Ya estás dentro.",
+  JAU043: "Para entrar hace falta una invitación o el enlace de entrada.",
+  JAU044: "Ya has pedido entrar varias veces. Te contestarán pronto.",
+  JAU047: "Tienes muchas denuncias abiertas: espera a que las revisen.",
+  JAU060: "Solo la gente de dentro marca las noticias como leídas.",
+  JAU076: "Solo quien organiza salidas y fue a esta la hace oficial.",
+  JAU103: "Solo vota la gente de dentro.",
+};
+
 export function mensajeDeError(error: ErrorDeBase): string {
-  if (error.hint?.startsWith("JAU")) return error.message;
+  if (error.hint?.startsWith("JAU")) return NEUTROS[error.hint] ?? error.message;
   switch (error.code) {
     case "42501":
       return "No tienes permiso para hacer esto.";

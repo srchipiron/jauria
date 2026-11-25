@@ -46,7 +46,9 @@ export default async function Entrar({ searchParams }: Props) {
 
       <div>
         <Marca />
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Entra en tu club</h1>
+        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">
+          {club ? `Entra en tu ${club.tipo === "grupo" ? "grupo" : "club"}` : "Entra en tu club o grupo"}
+        </h1>
         <p className="mt-2 text-muted-foreground">Con tu email y tu contraseña de Jauría.</p>
         <Link href="/recuperar" className="mt-2 inline-flex min-h-11 items-center font-semibold text-primary">
           ¿Se te ha olvidado la contraseña?

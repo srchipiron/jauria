@@ -3,7 +3,7 @@ import { clienteAnonimo, TAMANO_VISTA_PREVIA, tarjetaVistaPrevia } from "@/lib/v
 // La imagen que sale al compartir la web de un club (o cualquier pantalla suya que no tenga la suya propia).
 export const size = TAMANO_VISTA_PREVIA;
 export const contentType = "image/png";
-export const alt = "Club en Jauría";
+export const alt = "Club o grupo en Jauría";
 
 export default async function Imagen({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;

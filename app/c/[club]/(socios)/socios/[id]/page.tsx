@@ -14,12 +14,15 @@ import { Denunciar } from "@/components/denunciar";
 import { bloquear, cambiarRol, darDeBaja, moderarPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { mesYAnio } from "@/lib/formato";
-import { exigirSocio, misBloqueados } from "@/lib/sesion";
+import { clubPorSlug, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, type FichaSocio } from "@/lib/tipos";
+import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, type FichaSocio } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Ficha de socio" };
+export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
+  const club = await clubPorSlug((await params).club);
+  return { title: `Ficha de ${palabras(club?.tipo).socio}` };
+}
 
 
 /** Para los enlaces de llamar y de WhatsApp: solo cifras, con el 34 delante si es un móvil español sin prefijo. */
@@ -33,6 +36,8 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const { club: slug, id } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
+  const pal = palabras(club.tipo);
+  const deClub = esClub(club.tipo);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
@@ -47,14 +52,17 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const gestiono = puede("socios.gestionar") && !soyYo;
   const bloqueado = !soyYo && bloqueados.includes(ficha.usuario_id);
   // El cargo de presidente solo lo da o lo quita quien administra el club (lo comprueba también la base de datos).
-  const roles = ORDEN_ROL.filter((rol) => rol !== "presidente" || puede("club.administrar"));
+  // En un grupo de amigos no hay aspirantes ni simpatizantes (salvo que ya lo sea, para no dejarlo sin rol marcado).
+  const roles = ORDEN_ROL.filter((rol) => rol !== "presidente" || puede("club.administrar")).filter(
+    (rol) => deClub || (rol !== "aspirante" && rol !== "simpatizante") || rol === ficha.rol,
+  );
   const tocaPresidente = ficha.rol === "presidente" && !puede("club.administrar");
 
   return (
     <>
       <Link href={`/c/${slug}/socios`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
-        Todos los socios
+        Todos los {pal.socios}
       </Link>
 
       <header className="flex items-center gap-4">
@@ -98,7 +106,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
         ) : null}
         <p className="flex items-center gap-3">
           <CalendarDays className="size-5 shrink-0 text-primary" />
-          En el club desde {mesYAnio(ficha.alta_en)}
+          En el {pal.club} desde {mesYAnio(ficha.alta_en)}
         </p>
       </Card>
 
@@ -178,9 +186,11 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
                       ))}
                     </div>
                   </fieldset>
-                  <Campo etiqueta="Cargo (opcional)" htmlFor="cargo" ayuda="Lo que sale junto a su nombre: Secretaria, Tesorero, Vocal…">
-                    <Input id="cargo" name="cargo" maxLength={60} defaultValue={ficha.cargo ?? undefined} />
-                  </Campo>
+                  {deClub ? (
+                    <Campo etiqueta="Cargo (opcional)" htmlFor="cargo" ayuda="Lo que sale junto a su nombre: Secretaria, Tesorero, Vocal…">
+                      <Input id="cargo" name="cargo" maxLength={60} defaultValue={ficha.cargo ?? undefined} />
+                    </Campo>
+                  ) : null}
                 </Formulario>
               </Card>
             )}

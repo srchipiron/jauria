@@ -191,7 +191,7 @@ export default async function NoticiaCompleta({ params }: Props) {
             ) : (
               <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">Todavía no la ha marcado nadie.</p>
             )}
-            <p className="mt-2 text-sm text-muted-foreground">Solo lo ve quien publica noticias en el club.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Solo lo ve quien publica noticias en el {palabras(club.tipo).club}.</p>
           </section>
         ) : null}
 
