@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { notFound } from "next/navigation";
@@ -18,23 +19,21 @@ import { clubPorSlug, direccionDelSitio, entraEnElPanel, misAvisos, misBloqueado
 import { Denunciar } from "@/components/denunciar";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombreVisible, type Noticia } from "@/lib/tipos";
-import { COLUMNAS_NOTICIA } from "@/lib/tipos";
-import { ES_UUID } from "@/lib/tipos";
+import { COLUMNAS_NOTICIA, ES_UUID, nombreVisible, type Noticia } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string; id: string }> };
 type Lectura = { usuario_id: string; leida_en: string; perfiles: { nombre: string; mote: string | null } | null };
 type Firmas = { autor: string | null; editor: string | null; editada_en: string | null };
 
-
-async function cargar(slug: string, id: string) {
+// Una vez por petición: la piden los datos de la vista previa y la pantalla.
+const cargar = cache(async (slug: string, id: string) => {
   if (!ES_UUID.test(id)) return null;
   const club = await clubPorSlug(slug);
   if (!club) return null;
   const supabase = await crearCliente();
   const { data } = await supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("id", id).eq("club_id", club.id).maybeSingle();
   return data ? { club, noticia: data as Noticia } : null;
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { club, id } = await params;
@@ -50,11 +49,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // la pide puede verla (las de socios, solo con sesión de un socio del club).
 export default async function NoticiaCompleta({ params }: Props) {
   const { club: slug, id } = await params;
-  const cargado = await cargar(slug, id);
+  const [cargado, clubes] = await Promise.all([cargar(slug, id), misClubes()]);
   if (!cargado) notFound();
   const { club, noticia } = cargado;
 
-  const miClub = (await misClubes()).find((c) => c.club_id === club.id);
+  const miClub = clubes.find((c) => c.club_id === club.id);
   const [portada, ...resto] = noticia.fotos.map((ruta) => urlDeFoto(ruta)!);
 
   // «Lo he leído»: cada socio ve la suya; quien publica noticias ve las de todos (lo decide la base de datos).
@@ -71,10 +70,12 @@ export default async function NoticiaCompleta({ params }: Props) {
   let ocultos: string[] = [];
   if (miClub) {
     const supabase = await crearCliente();
-    // Abrirla la da por vista (deja de avisar, ella y sus comentarios). Antes de contar los avisos.
-    await supabase.rpc("marcar_visto", { p_canal: "noticia", p_ref: noticia.id });
-    // Quién la publicó y quién la tocó por última vez: lo ven los miembros del club, no quien entra desde fuera.
-    const [{ data: firmado }, { data: mensajes }, cargados] = await Promise.all([
+    const usuario = await usuarioActual();
+    yo = usuario?.id ?? "";
+    // Todo a la vez. Abrirla la da por vista (deja de avisar, ella y sus comentarios): por eso los avisos se cuentan
+    // después de marcarla. Quién la publicó y quién la tocó por última vez lo ven los miembros, no quien entra de fuera.
+    const [cargados, { data: firmado }, { data: mensajes }, bloqueados, { data: marcas }, { count }] = await Promise.all([
+      supabase.rpc("marcar_visto", { p_canal: "noticia", p_ref: noticia.id }).then(() => misAvisos(club.id)),
       supabase.rpc("noticia_firmas", { p_noticia: noticia.id }),
       conComentarios
         ? supabase
@@ -84,21 +85,17 @@ export default async function NoticiaCompleta({ params }: Props) {
             .order("creado_en", { ascending: false })
             .limit(60)
         : Promise.resolve({ data: null }),
-      misAvisos(club.id),
-    ]);
-    ocultos = await misBloqueados();
-    firmas = ((firmado as Firmas[] | null) ?? [])[0] ?? null;
-    comentarios = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
-    avisos = cargados;
-    const usuario = await usuarioActual();
-    yo = usuario?.id ?? "";
-    const [{ data: marcas }, { count }] = await Promise.all([
+      misBloqueados(),
       supabase.from("noticias_leidas").select("usuario_id, leida_en, perfiles(nombre, mote)").eq("noticia_id", noticia.id).order("leida_en"),
       publico
         ? // Quienes pueden leerla y marcarla: no cuentan los simpatizantes.
           supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", club.id).eq("activo", true).neq("rol", "simpatizante")
         : Promise.resolve({ count: 0 }),
     ]);
+    ocultos = bloqueados;
+    firmas = ((firmado as Firmas[] | null) ?? [])[0] ?? null;
+    comentarios = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
+    avisos = cargados;
     lecturas = (marcas ?? []) as unknown as Lectura[];
     yaLeida = lecturas.some((l) => l.usuario_id === usuario?.id);
     totalDeSocios = count ?? 0;
@@ -239,7 +236,7 @@ export default async function NoticiaCompleta({ params }: Props) {
 
   // Los socios ven aquí también los números de lo que tienen sin ver en el menú de abajo.
   return avisos ? (
-    <ProveedorDeAvisos slug={slug} iniciales={avisos.avisos} icono={avisos.preferencias.en_el_icono} pantalla={avisos.preferencias.en_pantalla}>
+    <ProveedorDeAvisos slug={slug} clubId={club.id} iniciales={avisos.avisos} icono={avisos.preferencias.en_el_icono} pantalla={avisos.preferencias.en_pantalla}>
       {pagina}
     </ProveedorDeAvisos>
   ) : (

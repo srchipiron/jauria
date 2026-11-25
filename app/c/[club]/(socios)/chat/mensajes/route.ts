@@ -29,26 +29,29 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   if (desde && !Number.isNaN(Date.parse(desde))) consulta = consulta.gt("creado_en", desde);
   const deSalidaONoticia = canal === "salida" || canal === "noticia";
   // Con `vivos=1`, también los mensajes que siguen existiendo entre los últimos 60: así la pantalla quita los que
-  // alguien ha borrado mientras la tenía abierta.
+  // alguien ha borrado mientras la tenía abierta. La pantalla lo pide una vuelta de cada cuatro.
   const conVivos = url.searchParams.get("vivos") === "1";
   let vivos = supabase.from("chat_mensajes").select("id, creado_en, clubes!inner(slug)").eq("clubes.slug", slug).eq("canal", canal).order("creado_en", { ascending: false }).limit(60);
   if (canal === "salida") vivos = vivos.eq("salida_id", sobre);
   if (canal === "noticia") vivos = vivos.eq("noticia_id", sobre);
-  const [{ data }, club, siguen] = await Promise.all([
+  const [{ data }, siguen] = await Promise.all([
     consulta,
-    deSalidaONoticia ? Promise.resolve(null) : supabase.from("clubes").select("id").eq("slug", slug).maybeSingle().then((r) => r.data),
     conVivos ? vivos.then((r) => (r.error ? null : (r.data ?? []))) : Promise.resolve(null),
   ]);
 
+  // El id del club solo hace falta para marcar visto, y eso solo pasa al abrir o cuando llega algo: así la vuelta
+  // normal (nada nuevo) es una sola consulta.
   if (!desde || (data ?? []).length) {
     if (deSalidaONoticia) await supabase.rpc("marcar_visto", { p_canal: canal, p_ref: sobre });
-    else if (club) await supabase.rpc("marcar_visto", { p_canal: canal, p_ref: club.id });
+    else {
+      const { data: club } = await supabase.from("clubes").select("id").eq("slug", slug).maybeSingle();
+      if (club) await supabase.rpc("marcar_visto", { p_canal: canal, p_ref: club.id });
+    }
   }
 
   const mensajes = (data ?? []).reverse().map(({ id, texto, creado_en, autor_id, perfiles }) => ({ id, texto, creado_en, autor_id, perfiles }));
   const cabeceras = { headers: { "Cache-Control": "private, no-store" } };
-  if (!conVivos) return Response.json(mensajes, cabeceras);
-  // Si no se ha podido mirar qué sigue, `vivos` va vacío de verdad (null) y la pantalla no quita nada.
+  // Sin `vivos=1`, o si no se ha podido mirar qué sigue, `vivos` va vacío de verdad (null) y la pantalla no quita nada.
   return Response.json(
     { mensajes, vivos: siguen ? siguen.map((m) => m.id) : null, desdeVivos: siguen?.at(-1)?.creado_en ?? null, hastaVivos: siguen?.[0]?.creado_en ?? null },
     cabeceras,

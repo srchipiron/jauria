@@ -33,7 +33,6 @@ type Props = {
   yo: string;
   /** Puede retirar mensajes de otros (quien gestiona socios). */
   modero: boolean;
-  /** Dirección base de las fotos del almacén. */
   /** Gente que he bloqueado: sus mensajes no se enseñan. */
   ocultos?: string[];
 };
@@ -63,10 +62,13 @@ export function Chat({
   const fin = useRef<HTMLDivElement>(null);
   const ultimo = useRef(iniciales[iniciales.length - 1]?.creado_en ?? "");
 
-  const pedirNuevos = useCallback(async () => {
+  // Mirar qué mensajes se han borrado cuesta una consulta más: se hace una vuelta de cada cuatro (y al volver).
+  const vueltas = useRef(0);
+  const pedirNuevos = useCallback(async (mirarBorrados = false) => {
+    const conVivos = mirarBorrados || vueltas.current++ % 4 === 0;
     try {
       const respuesta = await fetch(
-        `/c/${slug}/chat/mensajes?canal=${canal}&vivos=1${sobre ? `&sobre=${sobre}` : ""}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`,
+        `/c/${slug}/chat/mensajes?canal=${canal}${conVivos ? "&vivos=1" : ""}${sobre ? `&sobre=${sobre}` : ""}${ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : ""}`,
         { cache: "no-store" },
       );
       if (!respuesta.ok) return;
@@ -98,7 +100,7 @@ export function Chat({
     const reloj = setInterval(() => {
       if (document.visibilityState === "visible") void pedirNuevos();
     }, canal === "salida" || canal === "noticia" ? 15000 : 4000);
-    const alVolver = () => document.visibilityState === "visible" && void pedirNuevos();
+    const alVolver = () => document.visibilityState === "visible" && void pedirNuevos(true);
     document.addEventListener("visibilitychange", alVolver);
     return () => {
       clearInterval(reloj);

@@ -17,6 +17,8 @@ export function useAvisos() {
 
 type Props = {
   slug: string;
+  /** Id del club: se manda al pedir los avisos para no buscarlo cada vez. */
+  clubId: string;
   iniciales: Aviso[];
   /** Poner el número en el icono de la app instalada. */
   icono: boolean;
@@ -30,7 +32,7 @@ type Props = {
  * vista) y cada 30 segundos. Pone el número en el icono de la app y, si se ha pedido, avisa en la pantalla.
  * Sin avisos push todavía: con la app cerrada no llega nada.
  */
-export function ProveedorDeAvisos({ slug, iniciales, icono, pantalla, children }: Props) {
+export function ProveedorDeAvisos({ slug, clubId, iniciales, icono, pantalla, children }: Props) {
   const [avisos, setAvisos] = useState(iniciales);
   const [ajustes, setAjustes] = useState({ icono, pantalla });
   const ruta = usePathname();
@@ -40,7 +42,7 @@ export function ProveedorDeAvisos({ slug, iniciales, icono, pantalla, children }
 
   const pedir = useCallback(async () => {
     try {
-      const respuesta = await fetch(`/c/${slug}/avisos/lista`, { cache: "no-store" });
+      const respuesta = await fetch(`/c/${slug}/avisos/lista?club=${clubId}`, { cache: "no-store" });
       if (!respuesta.ok) return;
       const datos = (await respuesta.json()) as { avisos: Aviso[]; icono: boolean; pantalla: boolean };
       setAvisos(datos.avisos);
@@ -48,7 +50,7 @@ export function ProveedorDeAvisos({ slug, iniciales, icono, pantalla, children }
     } catch {
       // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
     }
-  }, [slug]);
+  }, [slug, clubId]);
 
   // También al abrir: el marco y la pantalla se preparan a la vez, así que lo que trae el marco puede contar como
   // sin ver la conversación que se acaba de abrir.

@@ -27,7 +27,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
   const { avisos, preferencias } = avisosYPreferencias ?? (await misAvisos(club.id));
 
   return (
-    <ProveedorDeAvisos slug={club.slug} iniciales={avisos} icono={preferencias.en_el_icono} pantalla={preferencias.en_pantalla}>
+    <ProveedorDeAvisos slug={club.slug} clubId={club.id} iniciales={avisos} icono={preferencias.en_el_icono} pantalla={preferencias.en_pantalla}>
       <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
         {yo?.laboratorio ? (
           <form action={salir} className="sticky top-0 z-30 flex items-center justify-center gap-3 bg-amber-400 px-3 py-1.5 text-sm font-bold text-black">
