@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { mensajeDeError } from "@/lib/errores";
 import { CUBO } from "@/lib/fotos";
 import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
+import { titularCompleto } from "@/lib/legal";
 import { entorno } from "@/lib/novedades";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
@@ -64,6 +65,10 @@ function errorDeDireccion(direccion: string) {
 }
 
 export async function crearClubAdmin(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  // En el sitio real no entra ningún club hasta que el aviso legal y la privacidad digan quién presta el servicio.
+  if (entorno() === "real" && !titularCompleto()) {
+    return { error: "Antes de dar de alta clubes en el sitio real hay que completar los datos del titular (aviso legal y privacidad)." };
+  }
   const nombre = texto(datos, "nombre");
   const direccion = texto(datos, "direccion").toLowerCase();
   const color = texto(datos, "color");

@@ -1,0 +1,167 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Apartado, PaginaLegal } from "@/components/pagina-legal";
+import { dato, TITULAR } from "@/lib/legal";
+
+export const metadata: Metadata = { title: "Privacidad", description: "Qué datos guarda Jauría, para qué, quién los ve, cuánto tiempo y cómo borrarlos." };
+
+// Política de privacidad (RGPD y LOPDGDD), escrita a partir de lo que de verdad guarda la app. Borrador: lo revisa un
+// profesional. Si cambia lo que se guarda (una tabla nueva con datos de personas), hay que contarlo aquí.
+export default function Privacidad() {
+  return (
+    <PaginaLegal titulo="Privacidad">
+      <p className="text-xl leading-relaxed">
+        En corto: guardamos lo justo para que tu club funcione, cada club ve solo lo suyo, no vendemos nada a nadie, no hay publicidad ni seguimiento, y puedes
+        borrar tu cuenta tú mismo desde «Perfil».
+      </p>
+
+      <Apartado titulo="Quién es responsable de tus datos">
+        <ul>
+          <li>
+            <strong>Tu cuenta de Jauría</strong> (email, contraseña y perfil): {dato(TITULAR.nombre)}, NIF {dato(TITULAR.nif)}, {dato(TITULAR.domicilio)}. Contacto:{" "}
+            {dato(TITULAR.email)}.
+          </li>
+          <li>
+            <strong>Lo que pasa dentro de tu club</strong> (quién es socio, salidas, cuotas, chat, fotos): el responsable es <strong>tu club</strong>, que usa Jauría
+            para llevarlo. Jauría trata esos datos por encargo del club y solo para prestarle el servicio, con un contrato de encargado del tratamiento firmado con
+            cada club.
+          </li>
+        </ul>
+      </Apartado>
+
+      <Apartado titulo="Qué datos guardamos">
+        <ul>
+          <li>
+            <strong>Cuenta:</strong> email, nombre y contraseña (guardada cifrada: nadie puede leerla, tampoco nosotros).
+          </li>
+          <li>
+            <strong>Perfil</strong>, que ven los compañeros de tus clubes: nombre, mote, moto y su tipo, localidad, «sobre mí», tu foto y la de tu moto. Todo es
+            opcional menos el nombre.
+          </li>
+          <li>
+            <strong>Datos reservados:</strong> tu teléfono y un contacto de emergencia. El teléfono solo lo ven quienes organizan el club (junta y jefes de ruta), y
+            el resto solo si tú decides enseñarlo. El contacto de emergencia solo lo ven quienes organizan.
+          </li>
+          <li>
+            <strong>Tu actividad en el club:</strong> tu cargo, las salidas a las que te apuntas y si fuiste, lo que escribes en el chat y en los comentarios, las
+            fotos que subes, tus votos en encuestas y en la moto del día, las noticias que marcas como leídas y si estás al día en las cuotas (lo marca el tesorero:
+            en Jauría no se cobra ni se guardan datos del banco). Con todo ello se calculan tus puntos de La Manada.
+          </li>
+          <li>
+            <strong>Carné de socio:</strong> un enlace con QR que enseña tu nombre, mote, foto, club, cargo, desde cuándo eres socio y si estás al día. Nada más (ni
+            teléfono ni email). Si dejas el club, el enlace deja de valer.
+          </li>
+          <li>
+            <strong>Ubicación en directo</strong>, solo si pulsas «Compartir mi ubicación» en una salida: tu última posición, mientras tengas la pantalla de la
+            salida abierta y solo alrededor de la hora de la salida. La ven quienes van a esa salida y quienes la organizan. Se deja de enseñar a las 3 horas, se
+            borra en cuanto dejas de compartir y, en cualquier caso, a las 6 horas como mucho.
+          </li>
+          <li>
+            <strong>«Estoy aquí»:</strong> al pulsarlo, el móvil comprueba con tu posición que estás en el punto de encuentro. <strong>La posición no se guarda</strong>
+            : solo queda que llegaste y a qué hora.
+          </li>
+          <li>
+            <strong>Si pides entrar en un club</strong> («Quiero unirme»): tu nombre, email y, si los pones, teléfono, moto y mensaje. Los ve la junta de ese club. Se
+            borran al descartarlos y, una vez atendidos, a los 90 días.
+          </li>
+          <li>
+            <strong>Avisos, denuncias y bloqueos:</strong> lo que escribes al avisar de un problema, las denuncias que haces o recibes (las ve la junta y la
+            administración, nunca la persona denunciada) y a quién has bloqueado (solo lo sabes tú).
+          </li>
+          <li>
+            <strong>Datos técnicos:</strong> los que se registran al usar cualquier web (dirección IP, tipo de navegador, fecha), para la seguridad del servicio.
+          </li>
+        </ul>
+      </Apartado>
+
+      <Apartado titulo="Para qué y con qué base">
+        <ul>
+          <li>
+            <strong>Prestarte el servicio</strong> (que tu club funcione en la app): es lo que pides al crear tu cuenta o aceptar la invitación de tu club.
+          </li>
+          <li>
+            <strong>La ubicación en directo y «Estoy aquí»</strong>: con tu consentimiento, que das al pulsarlos y el móvil te pide permiso. Puedes retirarlo cuando
+            quieras: deja de compartir o quita el permiso en tu móvil.
+          </li>
+          <li>
+            <strong>La seguridad</strong> (evitar abusos, frenar robots, atender denuncias): por interés legítimo en que el servicio sea seguro para todos.
+          </li>
+          <li>
+            <strong>Cumplir la ley</strong> cuando nos lo pida una autoridad competente.
+          </li>
+        </ul>
+        <p>No usamos tus datos para publicidad, no hacemos perfiles comerciales y no se los vendemos ni cedemos a nadie.</p>
+      </Apartado>
+
+      <Apartado titulo="Cuánto tiempo">
+        <ul>
+          <li>Mientras tengas tu cuenta. Si dejas un club, dejas de salir en él y quedas fuera de sus próximas salidas.</li>
+          <li>
+            Si <strong>borras tu cuenta</strong> (en «Perfil» → «Borrar mi cuenta»), se borran tu cuenta, tu perfil, tus fotos y lo que depende de ellos, al momento.
+          </li>
+          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes) están explicadas arriba.</li>
+        </ul>
+      </Apartado>
+
+      <Apartado titulo="Quién nos ayuda a prestar el servicio">
+        <p>Empresas que tratan los datos por nuestra cuenta, con contrato y solo para esto:</p>
+        <ul>
+          <li>
+            <strong>Supabase</strong>: base de datos y fotos, en servidores de Irlanda (Unión Europea).
+          </li>
+          <li>
+            <strong>Vercel</strong>: aloja la web, que funciona en Dublín (Unión Europea). Es una empresa de Estados Unidos: si hubiera algún envío fuera de la UE,
+            está cubierto por las garantías del RGPD (cláusulas contractuales tipo y Marco de Privacidad de Datos UE-EE. UU.).
+          </li>
+          <li>
+            <strong>Brevo</strong>: envía los correos (recuperar la contraseña, cambiar el email). Francia (Unión Europea).
+          </li>
+          <li>
+            <strong>Cloudflare</strong>: gestiona el dominio de Jauría.
+          </li>
+          <li>
+            <strong>OpenStreetMap</strong>: los mapas. Al ver un mapa, tu navegador pide las imágenes del mapa a sus servidores, que reciben tu dirección IP como en
+            cualquier web.
+          </li>
+        </ul>
+      </Apartado>
+
+      <Apartado titulo="Cómo lo protegemos">
+        <ul>
+          <li>Todas las conexiones van cifradas.</li>
+          <li>Cada club solo puede ver sus propios datos: lo comprueba la propia base de datos, no solo la pantalla.</li>
+          <li>Quien administra Jauría entra con verificación en dos pasos (código del móvil) y lo que cambia queda anotado.</li>
+        </ul>
+      </Apartado>
+
+      <Apartado titulo="Tus derechos">
+        <p>
+          Puedes pedir ver tus datos, corregirlos, borrarlos, llevártelos, limitar su uso u oponerte a él. Casi todo lo puedes hacer tú desde «Perfil» (corregir y
+          borrar la cuenta). Para lo demás, escribe a {dato(TITULAR.email)}. Si algo es de tu club (por ejemplo, tu cargo o tus cuotas), también puedes pedírselo a su
+          junta.
+        </p>
+        <p>
+          Si crees que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (
+          <a href="https://www.aepd.es" className="font-semibold text-primary underline" rel="noreferrer" target="_blank">
+            aepd.es
+          </a>
+          ).
+        </p>
+      </Apartado>
+
+      <Apartado titulo="Menores">
+        <p>Jauría no está pensada para menores de 14 años. Si eres menor de 14, no la uses sin el permiso de tus padres o tutores.</p>
+      </Apartado>
+
+      <Apartado titulo="Cookies">
+        <p>
+          Solo usamos las imprescindibles para que funcione (por ejemplo, la de tu sesión). Están en la{" "}
+          <Link href="/cookies" className="font-semibold text-primary underline">
+            política de cookies
+          </Link>
+          .
+        </p>
+      </Apartado>
+    </PaginaLegal>
+  );
+}

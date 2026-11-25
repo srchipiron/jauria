@@ -1,0 +1,45 @@
+import type { Metadata } from "next";
+import { Apartado, PaginaLegal } from "@/components/pagina-legal";
+
+export const metadata: Metadata = { title: "Cookies", description: "Las cookies y datos que guarda Jauría en tu navegador: solo las imprescindibles." };
+
+// Política de cookies. Jauría solo usa lo imprescindible para funcionar (sesión y preferencias), sin analítica ni
+// publicidad: por eso no hay aviso de cookies que aceptar. Si algún día se añade analítica, hará falta el aviso.
+export default function Cookies() {
+  return (
+    <PaginaLegal titulo="Cookies">
+      <p className="text-xl leading-relaxed">
+        Jauría solo guarda en tu navegador lo imprescindible para funcionar. No hay cookies de publicidad, de analítica ni de redes sociales, así que no hace falta
+        que aceptes nada.
+      </p>
+
+      <Apartado titulo="Las que usamos">
+        <ul>
+          <li>
+            <strong>Sesión</strong> (las que empiezan por «sb-»): mantienen tu sesión abierta para que no tengas que entrar cada vez. Duran hasta que sales o caduca
+            la sesión.
+          </li>
+          <li>
+            <strong>Aviso de una salida</strong>: si algo no ha salido bien en una salida (por ejemplo, al votar o borrar una foto), se guarda el aviso unos segundos
+            para enseñártelo al volver a la pantalla. Se borra a los 30 segundos.
+          </li>
+        </ul>
+      </Apartado>
+
+      <Apartado titulo="Lo que se guarda en tu propio móvil">
+        <p>Además de las cookies, la app recuerda algunas cosas solo en tu móvil (no se mandan a ningún sitio):</p>
+        <ul>
+          <li>Tus preferencias de avisos y si ya has visto la celebración de tu último rango.</li>
+          <li>En el juego de «En boxes»: la moto elegida, si quieres sonido, tu punta y tu mejor tiempo de 0 a 100.</li>
+        </ul>
+      </Apartado>
+
+      <Apartado titulo="Cómo quitarlas">
+        <p>
+          Puedes borrar las cookies y los datos guardados desde los ajustes de tu navegador. Si borras las de sesión, tendrás que volver a entrar con tu email y tu
+          contraseña.
+        </p>
+      </Apartado>
+    </PaginaLegal>
+  );
+}

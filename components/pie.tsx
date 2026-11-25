@@ -26,6 +26,16 @@ export function Pie({ className }: { className?: string }) {
       <Link href="/novedades" className="font-semibold underline underline-offset-2 hover:text-foreground">
         Novedades
       </Link>
+      {/* Los textos legales, a un toque desde cualquier pantalla (lo pide la ley). */}
+      <Link href="/aviso-legal" className="underline underline-offset-2 hover:text-foreground">
+        Aviso legal
+      </Link>
+      <Link href="/privacidad" className="underline underline-offset-2 hover:text-foreground">
+        Privacidad
+      </Link>
+      <Link href="/cookies" className="underline underline-offset-2 hover:text-foreground">
+        Cookies
+      </Link>
     </p>
   );
 }

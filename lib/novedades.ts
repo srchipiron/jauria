@@ -12,6 +12,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.28.0",
+    fecha: "2026-11-25",
+    titulo: "Aviso legal, privacidad y cookies",
+    cambios: [
+      "Nuevas páginas de aviso legal, privacidad y cookies, a un toque desde el pie de todas las pantallas. Explican en llano qué datos se guardan, quién los ve, cuánto tiempo y cómo borrarlos.",
+      "Son un borrador: faltan los datos de quien presta el servicio y la revisión de un profesional antes de que entren clubes reales.",
+    ],
+  },
+  {
     version: "0.27.2",
     fecha: "2026-11-25",
     titulo: "Portada: el móvil de muestra, bien",
