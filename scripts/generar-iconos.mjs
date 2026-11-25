@@ -1,17 +1,20 @@
-// Genera los iconos de la app (PNG) a partir de public/icono.svg. Uso: npm run iconos
-import { mkdir, readFile } from "node:fs/promises";
+// Genera el icono de la app (public/icono.svg y los PNG de public/iconos) a partir del lobo de lib/lobo.ts.
+// Uso: npm run iconos (Node lee el .ts directamente).
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { iconoSvg } from "../lib/lobo.ts";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const destino = path.join(raiz, "public", "iconos");
-const svg = await readFile(path.join(raiz, "public", "icono.svg"), "utf8");
+const svg = iconoSvg();
+await writeFile(path.join(raiz, "public", "icono.svg"), svg + "\n");
 
-// Para iPhone y para el icono «adaptable» de Android: cuadrado entero de color (el sistema recorta las
-// esquinas) y el dibujo más pequeño, dentro de la zona segura.
-const cuadrado = svg.replace('rx="112"', 'rx="0"');
-const naranja = "#f97316";
+// Para iPhone y para el icono «adaptable» de Android: cuadrado entero (el sistema recorta las esquinas) y el
+// dibujo más pequeño, dentro de la zona segura.
+const cuadrado = iconoSvg({ redondeo: 0 });
+const fondo = "#0c0a09";
 
 async function normal(nombre, lado) {
   await sharp(Buffer.from(svg), { density: 300 }).resize(lado, lado).png().toFile(path.join(destino, nombre));
@@ -20,7 +23,7 @@ async function normal(nombre, lado) {
 async function conMargen(nombre, lado, proporcion) {
   const dentro = Math.round(lado * proporcion);
   const dibujo = await sharp(Buffer.from(cuadrado), { density: 300 }).resize(dentro, dentro).png().toBuffer();
-  await sharp({ create: { width: lado, height: lado, channels: 4, background: naranja } })
+  await sharp({ create: { width: lado, height: lado, channels: 4, background: fondo } })
     .composite([{ input: dibujo, gravity: "centre" }])
     .png()
     .toFile(path.join(destino, nombre));

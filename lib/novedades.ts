@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.33.1",
+    fecha: "2026-11-25",
+    titulo: "Jauría estrena imagen: el lobo",
+    cambios: [
+      "El icono de la app, la web y los correos llevan ahora la cabeza de lobo de Jauría. Si la tienes instalada, el icono del móvil cambia solo en unos días.",
+      "Síguenos en Instagram: @jauriamoto.",
+    ],
+  },
+  {
     version: "0.33.0",
     fecha: "2026-11-25",
     titulo: "Inscripciones, comercios amigos y documentos",
@@ -35,15 +44,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Al crear una encuesta salen dos opciones y el botón «Añadir otra opción», hasta 12.",
       "Si se os olvidó alguna, quien creó la encuesta (o la junta) la añade después con «Añadir una opción» mientras siga abierta. Va al final y los votos que ya hay no cambian.",
-    ],
-  },
-  {
-    version: "0.31.0",
-    fecha: "2026-11-25",
-    titulo: "Más ligera y más rápida",
-    cambios: [
-      "Las pantallas abren antes y las fotos pequeñas cargan en su tamaño justo: menos datos del móvil.",
-      "El chat y los avisos gastan menos batería con la pantalla abierta.",
     ],
   },
 ];
@@ -91,6 +91,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil",
     cosas: [
       "Se instala como una app, con avisos de lo que hay sin ver y el número en el icono.",
+      "Ligera: las fotos cargan en su tamaño justo y el chat y los avisos gastan poca batería.",
       "Ayuda con buscador y «Avisar de un problema».",
       "Gratis hasta el 30 de abril de 2027, con los precios a la vista desde el principio.",
     ],

@@ -1,5 +1,9 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@supabase/supabase-js";
+import { iconoSvg } from "@/lib/lobo";
+
+/** El lobo de Jauría, para el pie de la tarjeta. */
+const ICONO = `data:image/svg+xml;utf8,${encodeURIComponent(iconoSvg())}`;
 
 // Vistas previas (Open Graph) de los enlaces que se comparten en Facebook, WhatsApp y demás: una tarjeta de 1200×630
 // con el color del club, como un cartel de carrera. Las fotos del almacén son WebP y el generador no lo admite, así
@@ -104,7 +108,8 @@ export function tarjetaVistaPrevia({
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, color: "#cdc6bf" }}>
-          <div style={{ background: c, color: "#0b0908", fontWeight: 900, fontSize: 30, borderRadius: 12, padding: "2px 14px" }}>J</div>
+          {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+          <img src={ICONO} width={52} height={52} />
           Jauría · la app para rodar en grupo
         </div>
       </div>

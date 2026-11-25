@@ -918,6 +918,8 @@ test("en el chat, tocar la cara de quien escribe lleva a su ficha", async ({ pag
   await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText(mensaje)).toBeVisible();
   await page.getByRole("button", { name: "Salir" }).click();
+  // Que la sesión se haya cerrado antes de volver a entrar (si no, «Entrar» la ve abierta y manda al inicio).
+  await expect(page).toHaveURL(/\/$/);
 
   await entrar(page, "junta@demo.test");
   await page.goto("/c/demo/chat");
