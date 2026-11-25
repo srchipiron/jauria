@@ -9,8 +9,12 @@ export async function encuestasDelClub(clubId: string, { soloAbiertas = false, t
   if (soloAbiertas) consulta = consulta.or(`cierra_en.is.null,cierra_en.gt.${new Date().toISOString()}`);
   const { data } = await consulta;
   const encuestas = (data ?? []) as Encuesta[];
-  const resultados = await Promise.all(
-    encuestas.map(async (e) => ((await supabase.rpc("resultados_encuesta", { p_encuesta: e.id })).data ?? []) as Resultado[]),
-  );
-  return encuestas.map((encuesta, i) => ({ encuesta, resultados: resultados[i]! }));
+  if (!encuestas.length) return [];
+  // El recuento de todas de una vez (antes, una consulta por encuesta).
+  const { data: filas } = await supabase.rpc("resultados_encuestas", { p_encuestas: encuestas.map((e) => e.id) });
+  const porEncuesta = new Map<string, Resultado[]>();
+  for (const { encuesta_id, ...resultado } of (filas ?? []) as (Resultado & { encuesta_id: string })[]) {
+    porEncuesta.set(encuesta_id, [...(porEncuesta.get(encuesta_id) ?? []), resultado]);
+  }
+  return encuestas.map((encuesta) => ({ encuesta, resultados: porEncuesta.get(encuesta.id) ?? [] }));
 }
