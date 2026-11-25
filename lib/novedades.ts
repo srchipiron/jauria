@@ -12,6 +12,19 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.31.0",
+    fecha: "2026-11-25",
+    titulo: "Repaso general: más ligera y más rápida",
+    cambios: [
+      "Los logos, el carné y las miniaturas de las fotos cargan la versión pequeña: menos datos del móvil.",
+      "El chat y la campana preguntan con menos viajes a la base de datos: gastan menos batería y datos con la pantalla abierta.",
+      "La salida, la noticia, la ficha de un socio, el perfil y el panel de la junta piden sus datos a la vez en vez de uno detrás de otro: abren antes.",
+      "Las encuestas traen todos los recuentos de una vez (antes, uno por encuesta).",
+      "La base de datos tiene los índices que le faltaban, para que siga rápida cuando haya muchos clubes.",
+      "La ayuda, al día: los kilómetros solo suman en las salidas oficiales, y el chat también tiene canal de la junta y comentarios en las noticias.",
+    ],
+  },
+  {
     version: "0.30.0",
     fecha: "2026-11-25",
     titulo: "Precios claros y el plan de cada club",
