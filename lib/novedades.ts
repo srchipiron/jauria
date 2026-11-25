@@ -12,6 +12,12 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.25.2",
+    fecha: "2026-11-25",
+    titulo: "Del chat a la ficha de cada uno",
+    cambios: ["En el chat (y en las dudas de una salida y los comentarios de una noticia), toca la cara o el nombre de quien escribe para ver su ficha."],
+  },
+  {
     version: "0.25.1",
     fecha: "2026-11-25",
     titulo: "«En boxes» sin sustos",
