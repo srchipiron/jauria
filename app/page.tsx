@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import {
   ArrowRight,
   Bell,
+  Bike,
   CalendarDays,
   Camera,
   Check,
@@ -11,8 +12,10 @@ import {
   LocateFixed,
   MapPin,
   MessagesSquare,
+  PenLine,
   Route,
   Search,
+  Send,
   ShieldCheck,
   Smartphone,
   Trophy,
@@ -22,6 +25,8 @@ import {
   X,
 } from "lucide-react";
 import { FondoGenerico } from "@/components/fondo-generico";
+import { InsigniaRango } from "@/components/insignia-rango";
+import { LlamadaFija } from "@/components/llamada-fija";
 import { Marca } from "@/components/marca";
 import { LigaDeClubes } from "@/components/manada-piezas";
 import { MovilDeMuestra } from "@/components/movil-de-muestra";
@@ -30,6 +35,7 @@ import { Pie } from "@/components/pie";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ajustesManada } from "@/lib/ajustes-manada";
 import { urlDeFoto } from "@/lib/fotos";
 import { estadoAdmin, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -90,6 +96,23 @@ const FUNCIONES = [
   { Icono: ShieldCheck, titulo: "Privado de verdad", texto: "Cada club ve lo suyo y nada más." },
 ];
 
+// Cómo se empieza: de pedir el club a salir a rodar.
+const PASOS = [
+  { Icono: PenLine, titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. En un día lo tenéis listo, con vuestro logo y vuestros colores." },
+  { Icono: Send, titulo: "Invita por WhatsApp", texto: "Cada invitación es un enlace: se manda por WhatsApp y la persona entra en un minuto, sin tiendas de aplicaciones." },
+  { Icono: Bike, titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para La Manada." },
+];
+
+// Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
+const PREGUNTAS = [
+  { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más." },
+  { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos. Quien sabe usar WhatsApp sabe usar Jauría." },
+  { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
+  { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },
+  { p: "¿Y nuestros datos?", r: "Guardados en Europa. Cada club ve lo suyo y nada más, y cualquiera puede irse del club o borrar su cuenta desde «Perfil»." },
+  { p: "¿Sirve para un grupo de amigos sin junta?", r: "Sí: elegid «grupo» al crearlo. Sin cargos ni cuotas, y cualquiera puede proponer una salida." },
+];
+
 // Portada de Jauría. Quien ya ha entrado va directo a su club (es la pantalla que abre la app instalada).
 export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const mios = await misClubes();
@@ -107,7 +130,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
     .limit(TOPE);
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);
   // A la vez: los clubes y la Liga de clubes del mes (solo datos de clubes).
-  const [{ data, count }, { data: liga }] = await Promise.all([consulta, supabase.rpc("liga_clubes", { p_mes: null })]);
+  const [{ data, count }, { data: liga }, aj] = await Promise.all([consulta, supabase.rpc("liga_clubes", { p_mes: null }), ajustesManada()]);
   const mes = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", month: "long" }).format(new Date());
   const clubes = (data ?? []) as ClubDeLista[];
   const total = count ?? clubes.length;
@@ -143,7 +166,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <p className="mt-5 text-xl leading-relaxed text-foreground/90">
             Salidas, encuestas, cuotas, carné y chat en una app hecha para moteros. Fácil como WhatsApp, pero con todo en su sitio.
           </p>
-          <div className="mt-7 flex flex-col gap-3 lg:flex-row">
+          <div id="cta-principal" className="mt-7 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="h-16 text-xl lg:px-8">
               <Link href="/crear">
                 Crea tu club o grupo
@@ -163,6 +186,12 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             ))}
           </ul>
           </div>
+          {/* En el móvil, el mismo móvil de muestra, más pequeño, para que se vea cómo es antes de leer nada más. */}
+          <div className="relative mt-8 h-[25rem] overflow-visible lg:hidden">
+            <div className="origin-top scale-[0.66]">
+              <MovilDeMuestra />
+            </div>
+          </div>
           <div className="hidden lg:block">
             <MovilDeMuestra />
           </div>
@@ -174,61 +203,42 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <p className="mb-4 text-lg text-foreground/85">
             WhatsApp, Telegram y Facebook están bien para charlar. Para llevar un club o un grupo de rutas, se quedan cortos.
           </p>
-          {/* En el móvil, una tarjeta por cosa: lo que es, a lo ancho, y debajo cómo lo hace cada uno. */}
-          <table className="mb-6 hidden w-full overflow-hidden rounded-2xl text-lg lg:table">
-            <thead>
-              <tr className="text-left text-muted-foreground">
-                <th className="py-3 pl-5 font-bold">Qué necesita un club o un grupo</th>
-                {["WhatsApp", "Telegram", "Facebook"].map((app) => (
-                  <th key={app} className="w-36 py-3 text-center font-bold">
-                    {app}
-                  </th>
-                ))}
-                <th className="w-36 rounded-t-2xl bg-primary/15 py-3 text-center font-black text-primary">Jauría</th>
-              </tr>
-            </thead>
-            <tbody>
-              {TABLA.map(({ que, wa, tg, fb }) => (
-                <tr key={que} className="border-t border-white/[0.06] odd:bg-white/[0.02]">
-                  <td className="py-3 pl-5 font-semibold">{que}</td>
-                  {[wa, tg, fb].map((v, i) => (
-                    <td key={i} className="py-3 text-center">
-                      <Marca3 v={v} />
-                    </td>
+          {/* Una sola tabla, que en el móvil también cabe: la cosa a la izquierda y cómo lo hace cada uno. */}
+          <div className="mb-6 overflow-hidden rounded-2xl border border-white/[0.06]">
+            <table className="w-full text-base lg:text-lg">
+              <thead>
+                <tr className="text-left text-muted-foreground">
+                  <th className="py-3 pl-3 font-bold lg:pl-5">Qué necesita un club o un grupo</th>
+                  {["WhatsApp", "Telegram", "Facebook"].map((app) => (
+                    <th key={app} className="w-[3.3rem] px-0.5 py-3 text-center text-[0.68rem] font-bold sm:w-28 sm:text-base lg:w-36">
+                      {app}
+                    </th>
                   ))}
-                  <td className="bg-primary/10 py-3 text-center">
-                    <Marca3 v="si" />
-                  </td>
+                  <th className="w-[3.5rem] bg-primary/15 px-0.5 py-3 text-center text-[0.8rem] font-black text-primary sm:w-28 sm:text-base lg:w-36">Jauría</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <ul className="mb-6 flex flex-col gap-2 lg:hidden" aria-label="Qué tiene cada uno">
-            {TABLA.map(({ que, wa, tg, fb }) => (
-              <li key={que} className="canto rounded-2xl p-3">
-                <p className="text-lg leading-snug font-bold">{que}</p>
-                <dl className="mt-2 grid grid-cols-4 gap-1 text-center text-xs">
-                  {[
-                    { app: "WhatsApp", v: wa },
-                    { app: "Telegram", v: tg },
-                    { app: "Facebook", v: fb },
-                    { app: "Jauría", v: "si" as Valor },
-                  ].map(({ app, v }) => (
-                    <div key={app} className={`flex flex-col items-center gap-0.5 rounded-lg py-1.5 ${app === "Jauría" ? "bg-primary/15" : "bg-background/40"}`}>
-                      <dt className={app === "Jauría" ? "font-black text-primary" : "text-muted-foreground"}>{app}</dt>
-                      <dd className="flex h-6 items-center">
+              </thead>
+              <tbody>
+                {TABLA.map(({ que, wa, tg, fb }) => (
+                  <tr key={que} className="border-t border-white/[0.06] odd:bg-white/[0.02]">
+                    <td className="py-2.5 pr-1 pl-3 leading-snug font-semibold lg:py-3 lg:pl-5">{que}</td>
+                    {[wa, tg, fb].map((v, i) => (
+                      <td key={i} className="py-2.5 text-center lg:py-3">
                         <Marca3 v={v} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </li>
-            ))}
-          </ul>
-          <p className="-mt-4 mb-6 text-sm text-muted-foreground">
+                      </td>
+                    ))}
+                    <td className="bg-primary/10 py-2.5 text-center lg:py-3">
+                      <Marca3 v="si" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="-mt-3 mb-6 text-sm text-muted-foreground">
             <Check className="inline size-4 text-exito" /> sí · <span className="font-bold text-amber-400">~</span> a medias · <X className="inline size-4 text-destructive" /> no
           </p>
-          <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-2">
+          {/* El antes y el ahora: en el ordenador, debajo de la tabla (en el móvil la tabla ya lo dice). */}
+          <ul className="hidden gap-3 lg:grid lg:grid-cols-2">
             {COMPARATIVA.map(({ antes, ahora }) => (
               <li key={antes} className="canto overflow-hidden rounded-2xl">
                 <p className="flex items-start gap-3 border-b border-white/5 px-4 py-3 text-muted-foreground">
@@ -242,6 +252,64 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* Cómo se empieza */}
+        <section>
+          <TituloSeccion>Empezar es así de fácil</TituloSeccion>
+          <ol className="grid gap-3 lg:grid-cols-3 lg:gap-5">
+            {PASOS.map(({ Icono, titulo, texto }, i) => (
+              <li key={titulo} className="canto relative flex gap-4 overflow-hidden rounded-2xl p-4 lg:block lg:p-5">
+                <span aria-hidden="true" className="titular absolute -top-2 right-3 text-8xl text-white/[0.06]">
+                  {i + 1}
+                </span>
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[0_0_25px_-8px_var(--primary)]">
+                  <Icono className="size-6" />
+                </span>
+                <div className="relative min-w-0">
+                  <p className="text-xl font-black lg:mt-3">
+                    <span className="sr-only">Paso {i + 1}: </span>
+                    {titulo}
+                  </p>
+                  <p className="mt-1 text-foreground/85">{texto}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* La Manada: lo que engancha. Los rangos como en un videojuego. */}
+        <section className="canto asfalto relative overflow-hidden rounded-3xl p-5 lg:p-10">
+          <div aria-hidden="true" className="absolute -top-24 -right-24 size-72 rounded-full bg-primary/20 blur-3xl" />
+          <div className="relative lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-10">
+            <div>
+              <p className="text-sm font-bold tracking-widest text-primary uppercase">La Manada</p>
+              <h2 className="titular mt-1 text-4xl lg:text-6xl">Cada salida suma</h2>
+              <p className="mt-3 text-lg text-foreground/85">
+                Puntos por ir, por los kilómetros, por organizar y por llegar a la hora. Siete rangos, de {aj.rangos[0]?.nombre} a {aj.rangos.at(-1)?.nombre}, una liga cada
+                temporada y un carné de socio que brilla al moverlo.
+              </p>
+              <ul className="mt-4 flex flex-col gap-2 text-foreground/90">
+                {["Sin trampas: las rutas inventadas no puntúan", "Retos del mes y tu rival a la vista", "Liga entre clubes por kilómetros"].map((x) => (
+                  <li key={x} className="flex items-center gap-2">
+                    <Check className="size-5 shrink-0 text-primary" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <ul className="mt-6 grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-7 lg:mt-0 lg:grid-cols-4 xl:grid-cols-7" aria-label="Los rangos de La Manada">
+              {aj.rangos.map((r) => (
+                <li key={r.nivel} className="flex flex-col items-center gap-1 text-center">
+                  <InsigniaRango rango={r} className="size-16 drop-shadow-[0_6px_14px_rgba(0,0,0,0.6)]" />
+                  <span className="text-xs leading-tight font-bold" style={{ color: r.color }}>
+                    {r.nombre}
+                  </span>
+                  <span className="text-[0.7rem] text-muted-foreground tabular-nums">{r.desde.toLocaleString("es-ES")}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* Club o grupo */}
@@ -392,8 +460,21 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           </section>
         ) : null}
 
+        {/* Lo que pregunta todo el mundo */}
+        <section>
+          <TituloSeccion>Preguntas de siempre</TituloSeccion>
+          <dl className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+            {PREGUNTAS.map(({ p, r }) => (
+              <div key={p} className="canto rounded-2xl p-5">
+                <dt className="text-lg font-black">{p}</dt>
+                <dd className="mt-1 text-foreground/85">{r}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
         {/* Remate */}
-        <section className="canto asfalto rounded-3xl p-6 text-center lg:p-14">
+        <section id="remate" className="canto asfalto rounded-3xl p-6 text-center lg:p-14">
           <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
           <p className="mt-3 text-lg text-foreground/85">Cuéntanos quiénes sois y en un día os la dejamos lista, con vuestro logo y vuestros colores.</p>
           <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:justify-center">
@@ -414,6 +495,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <Pie />
         </footer>
       </main>
+      <LlamadaFija arriba="cta-principal" abajo="remate" />
     </div>
   );
 }

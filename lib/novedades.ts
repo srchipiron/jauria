@@ -12,6 +12,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.27.0",
+    fecha: "2026-11-25",
+    titulo: "Portada nueva y motos que aceleran como deben",
+    cambios: [
+      "Portada: en el móvil se ve el móvil de muestra desde el principio, la tabla «frente a tu grupo de siempre» cabe en la pantalla y, al bajar, un botón «Crea tu club o grupo» te acompaña abajo.",
+      "Portada: nuevas secciones «Empezar es así de fácil» (tres pasos), «La Manada» con los siete rangos y «Preguntas de siempre».",
+      "«En boxes»: cada moto acelera como le toca. De 0 a 100: deportiva 2,8 s, naked 3,2 s, trail 4 s, enduro y turismo 4,2 s, custom 5 s, scooter 7,1 s y clásica 7,5 s. El scooter llega ahora a 160 km/h.",
+    ],
+  },
+  {
     version: "0.26.0",
     fecha: "2026-11-25",
     titulo: "«En boxes» de lujo y carné que brilla solo",

@@ -732,10 +732,12 @@ test("la administración pone la app en boxes, un socio lo ve y luego se vuelve 
 });
 
 test("el laboratorio crea un usuario de prueba solo con moto, le da puntos y entra como él", async ({ page }) => {
+  // Nombre distinto cada vez, para poder repetir la prueba sin borrar la base de datos.
+  const n = String(Date.now() % 100000);
   await entrarComoAdmin(page);
   await page.goto("/admin/laboratorio");
-  await page.getByLabel("Nombre (vacío = al azar)").fill("Probador Recorrido");
-  await page.getByLabel("Mote (vacío = al azar o ninguno)").fill("Probeta");
+  await page.getByLabel("Nombre (vacío = al azar)").fill(`Probador Recorrido ${n}`);
+  await page.getByLabel("Mote (vacío = al azar o ninguno)").fill(`Probeta ${n}`);
   await page.getByRole("radio", { name: "Motoclub Viento Sur" }).first().check();
   await page.getByRole("radio", { name: "Solo la moto" }).check();
   await page.getByLabel("Puntos de La Manada para empezar").fill("2000");
@@ -743,12 +745,12 @@ test("el laboratorio crea un usuario de prueba solo con moto, le da puntos y ent
   await expect(page.getByText(/Creado: probador\.recorrido\./)).toBeVisible({ timeout: 20_000 });
 
   await page.reload();
-  const ficha = page.locator("li").filter({ hasText: "Probeta (Probador Recorrido)" });
+  const ficha = page.locator("li").filter({ hasText: `Probeta ${n} (Probador Recorrido ${n})` });
   await expect(ficha.getByText("sin foto · con foto de moto", { exact: false })).toBeVisible();
   await expect(ficha.getByText("+2000 puntos puestos a mano")).toBeVisible();
 
-  await ficha.getByRole("button", { name: "Entrar como Probeta" }).click();
-  await expect(page.getByText("🧪 Usuario de prueba: Probeta")).toBeVisible({ timeout: 20_000 });
+  await ficha.getByRole("button", { name: `Entrar como Probeta ${n}` }).click();
+  await expect(page.getByText(`🧪 Usuario de prueba: Probeta ${n}`)).toBeVisible({ timeout: 20_000 });
   await page.goto("/c/demo/ranking");
   await expect(page.getByText("Puntos de partida").first()).toBeVisible();
 });
