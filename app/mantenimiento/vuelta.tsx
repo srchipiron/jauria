@@ -51,7 +51,7 @@ export function VueltaAutomatica({ enMantenimiento }: { enMantenimiento: boolean
   }, [enMantenimiento]);
 
   return (
-    <div className="mt-8 flex max-w-sm flex-col items-center gap-2">
+    <div className="mt-2 flex max-w-sm flex-col items-center gap-2 lg:mt-4 lg:items-start">
       {hemosVuelto ? (
         <div className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-md flex-col items-center gap-2 rounded-2xl border border-exito/50 bg-background/95 p-4 shadow-2xl backdrop-blur">
           <p className="text-lg font-bold">¡Ya hemos vuelto!</p>

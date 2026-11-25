@@ -386,35 +386,55 @@
   }
 }
 
-/* Pantalla «En boxes»: la rueda gira en el caballete, la llave se mueve y la carretera avanza. */
-.boxes-rueda {
-  animation: boxes-gira 1.6s linear infinite;
+/* Pantalla «En boxes»: el taller (rueda en el caballete) y el cuadro de mandos del juego. */
+.boxes-taller {
+  background:
+    radial-gradient(ellipse at 50% -10%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 28px),
+    linear-gradient(180deg, #1a1614 0%, #0d0b0a 100%);
 }
-.boxes-llave {
-  transform-origin: 20% 80%;
-  animation: boxes-aprieta 1.2s ease-in-out infinite;
+.boxes-cuadro {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%),
+    #0b0a09;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px -25px rgba(0, 0, 0, 0.9);
 }
-.boxes-carretera {
-  animation: boxes-avanza 1.1s linear infinite;
+/* Barra de vueltas: de verde a ámbar y rojo, troceada en segmentos como un cuadro TFT. */
+.boxes-barra {
+  background: linear-gradient(90deg, #22c55e 0%, #a3e635 45%, #facc15 70%, #f97316 85%, #ef4444 100%);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
 }
-@keyframes boxes-gira {
-  to {
-    transform: rotate(360deg);
-  }
+.boxes-rejilla {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / var(--segmentos) - 3px),
+    #0b0a09 calc(100% / var(--segmentos) - 3px) calc(100% / var(--segmentos))
+  );
 }
-@keyframes boxes-aprieta {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(-28deg);
-  }
+/* Luces de cambio: se encienden de dos en dos hacia el corte (data-n = cuántas) y parpadean al llegar. */
+.boxes-luces > span {
+  background: rgba(255, 255, 255, 0.08);
+  transition: background-color 60ms, box-shadow 60ms;
 }
-@keyframes boxes-avanza {
-  to {
-    transform: translateX(-48px);
-  }
+.boxes-luces[data-n="1"] > span[data-i="1"],
+.boxes-luces[data-n="2"] > span:is([data-i="1"], [data-i="2"]),
+.boxes-luces[data-n="3"] > span:is([data-i="1"], [data-i="2"], [data-i="3"]),
+.boxes-luces[data-n="4"] > span:not([data-i="5"]),
+.boxes-luces[data-n="5"] > span {
+  background: #22c55e;
+  box-shadow: 0 0 10px #22c55e;
+}
+.boxes-luces[data-n="3"] > span[data-i="3"],
+.boxes-luces[data-n="4"] > span:is([data-i="3"], [data-i="4"]),
+.boxes-luces[data-n="5"] > span:is([data-i="3"], [data-i="4"]) {
+  background: #f59e0b;
+  box-shadow: 0 0 10px #f59e0b;
+}
+.boxes-luces[data-n="5"] > span[data-i="5"] {
+  background: #ef4444;
+  box-shadow: 0 0 14px #ef4444;
 }
 
 @media (prefers-reduced-motion: reduce) {

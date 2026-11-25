@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleAlert, CircleCheck, Hand, RotateCw, Smartphone, Sparkles } from "lucide-react";
+import { CircleAlert, CircleCheck, Hand, RotateCw, Smartphone } from "lucide-react";
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { Rango } from "@/lib/manada";
 
@@ -43,7 +43,6 @@ const RECORRIDO = 14;
 export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Props) {
   const tarjeta = useRef<HTMLDivElement>(null);
   const [vuelta, setVuelta] = useState(false);
-  const [pidePermiso, setPidePermiso] = useState(false);
   const [conSensor, setConSensor] = useState(false);
   const activar = useRef<() => void>(() => {});
   // Fuerza de los ojos del lobo según el rango: un brillo tenue en Cachorro y a tope en Leyenda.
@@ -76,7 +75,6 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
       if (!avisado) {
         avisado = true;
         setConSensor(true);
-        setPidePermiso(false);
       }
     };
     const alOrientar = (e: DeviceOrientationEvent) => {
@@ -98,12 +96,27 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
       window.addEventListener("devicemotion", alAcelerar);
     };
 
-    // Se escucha siempre desde el principio: los Chrome nuevos también tienen «pedir permiso», pero mandan el movimiento
-    // sin pedirlo. Solo si al rato no llega nada y el móvil lo pide (el iPhone), se ofrece el botón.
+    // Se escucha siempre desde el principio, sin botones: donde el móvil manda el movimiento sin más, brilla al moverlo
+    // directamente. El iPhone solo da permiso desde un toque: se pide con el primer toque en cualquier sitio de la
+    // pantalla (sale su aviso de «permitir»). Si no hay sensor o se niega, brilla con el dedo y con la luz que pasea sola.
     activar.current();
     const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
-    const espera =
-      DOE && typeof DOE.requestPermission === "function" ? window.setTimeout(() => !avisado && setPidePermiso(true), 900) : undefined;
+    const DME = window.DeviceMotionEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
+    const quitarPrimerToque = () => {
+      document.removeEventListener("click", alPrimerToque, true);
+      document.removeEventListener("touchend", alPrimerToque, true);
+    };
+    function alPrimerToque() {
+      quitarPrimerToque();
+      if (avisado || typeof DOE?.requestPermission !== "function") return;
+      Promise.all([DOE.requestPermission(), DME?.requestPermission?.().catch(() => null)])
+        .then(([orientacion]) => orientacion === "granted" && activar.current())
+        .catch(() => undefined);
+    }
+    if (typeof DOE?.requestPermission === "function") {
+      document.addEventListener("click", alPrimerToque, true);
+      document.addEventListener("touchend", alPrimerToque, true);
+    }
 
     // El bucle: lleva la luz hacia donde apunta el gesto con suavidad y, tras 3 s sin gesto, la deja pasear sola.
     const actual = { x: 0.5, y: 0.4 };
@@ -151,25 +164,12 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
     id = requestAnimationFrame(paso);
 
     return () => {
-      window.clearTimeout(espera);
+      quitarPrimerToque();
       cancelAnimationFrame(id);
       window.removeEventListener("deviceorientation", alOrientar);
       window.removeEventListener("devicemotion", alAcelerar);
     };
   }, []);
-
-  // En el iPhone el permiso del movimiento solo se puede pedir con un toque.
-  async function pedirPermiso() {
-    const pedir = async (ev: unknown) => (ev as { requestPermission?: () => Promise<string> } | undefined)?.requestPermission?.();
-    try {
-      const [orientacion] = await Promise.all([pedir(window.DeviceOrientationEvent), pedir(window.DeviceMotionEvent).catch(() => null)]);
-      if (orientacion === "granted") activar.current();
-    } catch {
-      // Sin permiso sigue brillando con el dedo y la luz que pasea sola.
-    } finally {
-      setPidePermiso(false);
-    }
-  }
 
   function darLaVuelta() {
     setVuelta((v) => !v);
@@ -220,10 +220,8 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
           onPointerUp={() => {
             const a = gesto.current.arrastre;
             gesto.current.arrastre = null;
-            if (a && !a.movido && !pidePermiso) darLaVuelta();
+            if (a && !a.movido) darLaVuelta();
           }}
-          // El iPhone solo da el permiso desde un «click» de verdad.
-          onClick={() => pidePermiso && void pedirPermiso()}
           onPointerCancel={() => (gesto.current.arrastre = null)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -321,12 +319,6 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
       </p>
 
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {pidePermiso ? (
-          <button type="button" onClick={() => void pedirPermiso()} className="brillo flex h-14 items-center gap-2 rounded-xl bg-primary px-6 text-lg font-black text-primary-foreground">
-            <Sparkles className="size-6" />
-            Que brille al moverlo
-          </button>
-        ) : null}
         <button
           type="button"
           onClick={darLaVuelta}

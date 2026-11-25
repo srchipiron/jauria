@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Flame, Volume2, VolumeX } from "lucide-react";
+import { Flame, Timer, Trophy, Volume2, VolumeX } from "lucide-react";
 import { IconoMoto } from "@/components/icono-moto";
 
 type Tipo = "deportiva" | "naked" | "trail" | "custom" | "turismo" | "scooter" | "enduro" | "clasica";
@@ -494,28 +494,31 @@ class MotorSonoro {
 
 type Particula = { x: number; y: number; vx: number; vy: number; vida: number; color: string; tam: number };
 
-// Arco del cuentavueltas: f va de 0 (aguja a -120º) a 1 (+120º).
-function punto(f: number, r: number) {
-  const a = ((-120 + f * 240 - 90) * Math.PI) / 180;
-  return [100 + Math.cos(a) * r, 100 + Math.sin(a) * r] as const;
-}
-function arco(f0: number, f1: number, r: number) {
-  const [x0, y0] = punto(f0, r);
-  const [x1, y1] = punto(f1, r);
-  return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${(f1 - f0) * 240 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-}
+const clave0100 = (t: Tipo) => `jauria-boxes-0100-${t}`;
+/** Dónde está la punta del escape dentro de la escena (fracción del ancho y del alto): de ahí salen las llamas. */
+const ESCAPE = { x: 0.9, y: 0.67 };
+const SEGMENTOS = 24;
+
+const segundos = (s: number) => s.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /**
  * El juego de «En boxes» para hacer tiempo. Elige tu moto, mantén «Dale gas» y acelera: la velocidad es lo que manda
  * y las vueltas salen de la velocidad y la marcha (con el embrague patinando al salir). El cambio es automático y al
  * subir de marcha caen las vueltas, no la velocidad. Al soltar gas solo frena el motor y el aire, poco a poco. En la
- * zona roja escupe chispas y llamas, y en la marcha más larga rebota en el corte. Suena (sintetizado en el móvil) y
- * vibra distinto con cada tipo de moto. La rueda del caballete se puede girar con el dedo. Guarda tu punta por moto.
+ * zona roja escupe chispas y llamas por el escape, y en la marcha más larga rebota en el corte. Suena (sintetizado en
+ * el móvil) y vibra distinto con cada tipo de moto. La rueda se puede girar con el dedo. Reto: de 0 a 100 km/h, con el
+ * mejor tiempo y la punta guardados por moto en el propio móvil.
  */
 export function BoxesInteractivo() {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const rueda = useRef<SVGGElement>(null);
-  const aguja = useRef<SVGGElement>(null);
+  const radios = useRef<SVGGElement>(null);
+  const borron = useRef<SVGCircleElement>(null);
+  const piloto = useRef<SVGRectElement>(null);
+  const barra = useRef<HTMLDivElement>(null);
+  const luces = useRef<HTMLDivElement>(null);
+  const puno = useRef<HTMLSpanElement>(null);
+  const rpmTexto = useRef<HTMLSpanElement>(null);
   const escena = useRef<HTMLDivElement>(null);
   const gas = useRef(false);
   const estado = useRef({
@@ -529,10 +532,14 @@ export function BoxesInteractivo() {
     particulas: [] as Particula[],
     cambio: 0,
     limitador: 0,
+    crono: null as null | number,
+    cronoHecho: false,
+    puntaAlDar: 0,
   });
   const tipoRef = useRef<Tipo>("deportiva");
   const arrastreRef = useRef(arrastreDe(MOTOS.deportiva));
   const mejores = useRef<Partial<Record<Tipo, number>>>({});
+  const mejores0100 = useRef<Partial<Record<Tipo, number>>>({});
   const sonidoRef = useRef(true);
   const motorRef = useRef<MotorSonoro | null>(null);
   const [tipo, setTipo] = useState<Tipo>("deportiva");
@@ -541,13 +548,27 @@ export function BoxesInteractivo() {
   const [kmh, setKmh] = useState(0);
   const [record, setRecord] = useState(0);
   const [enRoja, setEnRoja] = useState(false);
+  const [crono, setCrono] = useState<number | null>(null);
+  const [ultimo0100, setUltimo0100] = useState<number | null>(null);
+  const [mejor0100, setMejor0100] = useState<number | null>(null);
+  const [aviso, setAviso] = useState<{ texto: string; id: number } | null>(null);
 
   const moto = MOTOS[tipo];
 
   useEffect(() => {
-    // Lo guardado en el móvil: la moto elegida, el sonido y la punta de cada moto.
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(null), 2600);
+    return () => clearTimeout(t);
+  }, [aviso]);
+
+  useEffect(() => {
+    // Lo guardado en el móvil: la moto elegida, el sonido, la punta y el mejor 0-100 de cada moto.
     try {
-      for (const t of ORDEN) mejores.current[t] = Number(localStorage.getItem(claveRecord(t)) ?? "0") || 0;
+      for (const t of ORDEN) {
+        mejores.current[t] = Number(localStorage.getItem(claveRecord(t)) ?? "0") || 0;
+        const m = Number(localStorage.getItem(clave0100(t)) ?? "0");
+        if (m > 0) mejores0100.current[t] = m;
+      }
       const antiguo = Number(localStorage.getItem("jauria-boxes-record") ?? "0") || 0;
       if (antiguo && !mejores.current.deportiva) mejores.current.deportiva = antiguo;
       const guardada = localStorage.getItem(CLAVE_MOTO) as Tipo | null;
@@ -565,6 +586,7 @@ export function BoxesInteractivo() {
       // Sin almacenamiento: no se recuerda nada.
     }
     setRecord(mejores.current[tipoRef.current] ?? 0);
+    setMejor0100(mejores0100.current[tipoRef.current] ?? null);
 
     const sinMovimiento = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const ctx = lienzo.current?.getContext("2d");
@@ -574,12 +596,14 @@ export function BoxesInteractivo() {
     let ultimoAviso = 0;
     let gasAntes = false;
     let soltado = -Infinity;
+    let ancho = 0;
+    let alto = 0;
 
+    const escape = () => ({ x: ancho * ESCAPE.x, y: alto * ESCAPE.y });
     const llamarada = (n: number) => {
-      const c = lienzo.current;
-      if (!c) return;
+      const { x, y } = escape();
       for (let i = 0; i < n * 6; i++) {
-        e.particulas.push({ x: c.width * 0.08, y: c.height * 0.72, vx: -(80 + Math.random() * 200), vy: -30 + Math.random() * 60, vida: 0.8, color: Math.random() < 0.5 ? "#ff7a1a" : "#ffd23f", tam: 3 + Math.random() * 5 });
+        e.particulas.push({ x, y, vx: 80 + Math.random() * 200, vy: -30 + Math.random() * 50, vida: 0.8, color: Math.random() < 0.5 ? "#ff7a1a" : "#ffd23f", tam: 3 + Math.random() * 5 });
       }
     };
 
@@ -633,7 +657,8 @@ export function BoxesInteractivo() {
       // Cambio automático: sube al llegar al corte; baja cuando las vueltas se caen.
       if (!m.cvt) {
         const n = m.desarrollo.length;
-        if (dando && e.rpm >= m.corte - 60 && e.marcha < n && ahora - e.cambio > 250) {
+        // Sube en cuanto toca el corte (el limitador baja las vueltas un pelo: no hay que esperar a que pase justo del corte).
+        if (dando && (e.rpm >= m.corte - 150 || cortando) && e.marcha < n && ahora - e.cambio > 250) {
           e.marcha += 1;
           e.cambio = ahora;
           vibrar(m.vibra.cambio);
@@ -651,6 +676,36 @@ export function BoxesInteractivo() {
         if (!dando && e.v < 3) e.marcha = 1;
       }
 
+      // Reto 0-100: el reloj arranca al salir parado con gas y se para a 100. Soltar antes lo anula.
+      const t = tipoRef.current;
+      if (e.v < 0.5 && !dando) {
+        e.crono = null;
+        e.cronoHecho = false;
+      }
+      if (dando && e.crono === null && !e.cronoHecho && e.v < 1) e.crono = ahora;
+      if (e.crono !== null && !e.cronoHecho) {
+        if (!dando) e.crono = null;
+        else if (e.v >= 100) {
+          const s = Math.round((ahora - e.crono) / 100) / 10;
+          e.cronoHecho = true;
+          e.crono = null;
+          setUltimo0100(s);
+          const antes0100 = mejores0100.current[t];
+          if (!antes0100 || s < antes0100) {
+            mejores0100.current[t] = s;
+            setMejor0100(s);
+            setAviso({ texto: antes0100 ? `¡Récord! De 0 a 100 en ${segundos(s)} s` : `De 0 a 100 en ${segundos(s)} s`, id: ahora });
+            vibrar([30, 40, 30]);
+            try {
+              localStorage.setItem(clave0100(t), String(s));
+            } catch {
+              // Sin almacenamiento.
+            }
+          }
+        }
+      }
+      setCrono(e.crono !== null ? Math.round((ahora - e.crono) / 100) / 10 : null);
+
       const velocidad = Math.round(e.v);
       const roja = e.rpm > m.roja;
       if (roja && dando && ahora - ultimoAviso > m.vibra.rojaCada) {
@@ -666,28 +721,45 @@ export function BoxesInteractivo() {
         if (gasAntes && !dando && rpmN > 0.5) llamarada(motor.petardeo(rpmN));
         else if (!dando && ahora - soltado < 1500 && rpmN > 0.45 && Math.random() < dt * 4 * m.timbre.petardeo) llamarada(motor.petardeo(rpmN * 0.5));
       }
-      if (gasAntes && !dando) soltado = ahora;
+      if (gasAntes && !dando) {
+        soltado = ahora;
+        // Al soltar, si ha batido su punta en este tirón, se le cuenta.
+        if ((mejores.current[t] ?? 0) > e.puntaAlDar && e.puntaAlDar > 0) setAviso({ texto: `¡Nueva punta! ${mejores.current[t]} km/h`, id: ahora });
+      }
+      if (!gasAntes && dando) e.puntaAlDar = Math.max(1, mejores.current[t] ?? 0);
       gasAntes = dando;
 
-      // La rueda: gira con la moto y con lo que le dé el dedo, que se va frenando poco a poco.
+      // La rueda: gira con la moto y con lo que le dé el dedo, que se va frenando poco a poco. Deprisa, se emborrona.
       if (!e.arrastre) e.giro *= Math.pow(0.35, dt);
       e.angulo += (e.giro + e.v * 9) * dt;
-      rueda.current?.setAttribute("transform", `rotate(${(e.angulo % 360).toFixed(1)} 100 92)`);
-      const maxRpm = Math.ceil(m.corte / 1000) * 1000;
-      aguja.current?.setAttribute("transform", `rotate(${(-120 + (e.rpm / maxRpm) * 240).toFixed(1)} 100 100)`);
+      rueda.current?.setAttribute("transform", `rotate(${(e.angulo % 360).toFixed(1)} 150 112)`);
+      const giroVisto = Math.min(1, (e.v * 9 + Math.abs(e.giro)) / 900);
+      radios.current?.setAttribute("opacity", (1 - giroVisto * 0.75).toFixed(2));
+      borron.current?.setAttribute("opacity", (giroVisto * 0.9).toFixed(2));
+      // Piloto de freno: se enciende al soltar gas con la moto rodando.
+      piloto.current?.setAttribute("opacity", !dando && e.v > 2 ? "1" : "0.25");
+
+      // Cuadro: barra de vueltas, luces de cambio, vueltas en cifras y cuánto puño.
+      if (barra.current) barra.current.style.clipPath = `inset(0 ${(100 - Math.min(1, e.rpm / m.corte) * 100).toFixed(1)}% 0 0)`;
+      if (luces.current) {
+        const desde = m.roja * 0.86;
+        const encendidas = e.rpm < desde ? 0 : Math.min(5, Math.ceil(((e.rpm - desde) / (m.corte - desde)) * 5));
+        const parpadea = e.rpm >= m.corte - 300 && Math.floor(ahora / 70) % 2 === 0;
+        luces.current.dataset.n = parpadea ? "0" : String(encendidas);
+      }
+      if (rpmTexto.current) rpmTexto.current.textContent = (Math.round(e.rpm / 50) * 50).toLocaleString("es-ES");
+      if (puno.current) puno.current.style.transform = `scaleY(${e.thr.toFixed(3)})`;
 
       // Chispas y llamas por el escape en la zona roja (o al dar gas fuerte), y chispas si se gira la rueda muy rápido.
-      const c = lienzo.current;
-      if (ctx && c) {
-        const ancho = c.width;
-        const alto = c.height;
+      if (ctx && ancho) {
+        const sale = escape();
         if (dando && (roja || Math.random() < 0.3 * e.thr)) {
           for (let i = 0; i < (roja ? 7 : 2); i++) {
             e.particulas.push({
-              x: ancho * 0.08,
-              y: alto * 0.72,
-              vx: -(120 + Math.random() * 260),
-              vy: -40 + Math.random() * 80,
+              x: sale.x,
+              y: sale.y,
+              vx: 120 + Math.random() * 260,
+              vy: -40 + Math.random() * 70,
               vida: 1,
               color: Math.random() < 0.5 ? "#ffb03c" : roja ? "#ff3c3c" : "#ffd23f",
               tam: 2 + Math.random() * (roja ? 6 : 3),
@@ -696,8 +768,7 @@ export function BoxesInteractivo() {
         }
         if (Math.abs(e.giro) > 500) {
           for (let i = 0; i < 3; i++) {
-            const a = Math.random() * Math.PI * 2;
-            e.particulas.push({ x: ancho / 2, y: alto * 0.42, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240 - 60, vida: 0.7, color: "#fff3c4", tam: 1.5 + Math.random() * 2 });
+            e.particulas.push({ x: ancho * 0.5, y: alto * 0.95, vx: -60 + Math.random() * 120, vy: -(120 + Math.random() * 160), vida: 0.7, color: "#fff3c4", tam: 1.5 + Math.random() * 2 });
           }
         }
         ctx.clearRect(0, 0, ancho, alto);
@@ -723,7 +794,6 @@ export function BoxesInteractivo() {
       setMarcha(m.cvt ? "A" : String(e.marcha));
       setKmh(velocidad);
       setEnRoja(roja);
-      const t = tipoRef.current;
       if (velocidad > (mejores.current[t] ?? 0)) {
         mejores.current[t] = velocidad;
         setRecord(velocidad);
@@ -737,12 +807,16 @@ export function BoxesInteractivo() {
     };
     id = requestAnimationFrame(paso);
 
+    // El lienzo de las llamas, a la resolución de la pantalla (nítido en los móviles).
     const ajustar = () => {
       const c = lienzo.current;
-      if (c) {
-        c.width = c.clientWidth;
-        c.height = c.clientHeight;
-      }
+      if (!c || !ctx) return;
+      const ppp = Math.min(2, window.devicePixelRatio || 1);
+      ancho = c.clientWidth;
+      alto = c.clientHeight;
+      c.width = Math.round(ancho * ppp);
+      c.height = Math.round(alto * ppp);
+      ctx.setTransform(ppp, 0, 0, ppp, 0, 0);
     };
     // Con la pestaña oculta no se mueve nada: que tampoco suene.
     const visibilidad = () => {
@@ -752,11 +826,12 @@ export function BoxesInteractivo() {
       else if (sonidoRef.current) motor.encender();
     };
     ajustar();
-    window.addEventListener("resize", ajustar);
+    const observador = new ResizeObserver(ajustar);
+    if (lienzo.current) observador.observe(lienzo.current);
     document.addEventListener("visibilitychange", visibilidad);
     return () => {
       cancelAnimationFrame(id);
-      window.removeEventListener("resize", ajustar);
+      observador.disconnect();
       document.removeEventListener("visibilitychange", visibilidad);
       motorRef.current?.cerrar();
       motorRef.current = null;
@@ -804,8 +879,12 @@ export function BoxesInteractivo() {
     e.rpm = m.ralenti;
     e.thr = 0;
     e.marcha = 1;
+    e.crono = null;
+    e.cronoHecho = false;
     setTipo(t);
     setRecord(mejores.current[t] ?? 0);
+    setMejor0100(mejores0100.current[t] ?? null);
+    setUltimo0100(null);
     try {
       localStorage.setItem(CLAVE_MOTO, t);
     } catch {
@@ -819,7 +898,7 @@ export function BoxesInteractivo() {
   // Girar la rueda con el dedo: el ángulo del dedo respecto al centro, y al soltar sigue con la velocidad que llevaba.
   const anguloDe = (ev: React.PointerEvent<SVGSVGElement>) => {
     const r = ev.currentTarget.getBoundingClientRect();
-    return (Math.atan2(ev.clientY - (r.top + r.height * 0.46), ev.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
+    return (Math.atan2(ev.clientY - (r.top + r.height * 0.476), ev.clientX - (r.left + r.width * 0.55)) * 180) / Math.PI;
   };
 
   const darGas = () => {
@@ -829,27 +908,30 @@ export function BoxesInteractivo() {
   };
   const soltarGas = () => (gas.current = false);
 
-  const miles = Math.ceil(moto.corte / 1000);
+  const rojaFraccion = moto.roja / moto.corte;
 
   return (
     // Dejar el dedo pulsado no saca la lupa, el menú del móvil ni la selección de texto (en el iPhone, sobre todo).
     <div
       ref={escena}
       onContextMenu={(ev) => ev.preventDefault()}
-      className="relative flex w-full max-w-md flex-col items-center select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
+      className="relative flex w-full max-w-md flex-col gap-3 text-left select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
       style={{ transform: "translateX(var(--temblor, 0px))" }}
     >
-      <canvas ref={lienzo} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 size-full" />
-
-      <div className="relative size-60">
-        <div className={`absolute inset-0 rounded-full blur-3xl transition-colors duration-300 ${enRoja ? "bg-red-500/40" : "bg-primary/20"}`} />
+      {/* El taller: la rueda trasera en el caballete, con su disco, la cadena y el escape. */}
+      <div className="boxes-taller relative overflow-hidden rounded-3xl border border-white/10">
+        <div className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${enRoja ? "opacity-100" : "opacity-0"} bg-[radial-gradient(circle_at_88%_66%,rgba(239,68,68,0.35),transparent_55%)]`} />
         <svg
-          viewBox="0 0 200 200"
-          className="relative size-full touch-none select-none"
+          viewBox="0 0 300 210"
+          className="relative block w-full touch-none select-none"
           role="img"
-          aria-label="Rueda en el caballete: gírala con el dedo"
+          aria-label="Rueda trasera en el caballete: gírala con el dedo"
           onPointerDown={(ev) => {
+            try {
             ev.currentTarget.setPointerCapture(ev.pointerId);
+          } catch {
+            // Si el navegador no deja capturar el dedo, se sigue igual.
+          }
             estado.current.arrastre = { a: anguloDe(ev), t: performance.now() };
             estado.current.giro = 0;
           }}
@@ -868,64 +950,142 @@ export function BoxesInteractivo() {
           onPointerUp={() => (estado.current.arrastre = null)}
           onPointerCancel={() => (estado.current.arrastre = null)}
         >
+          <defs>
+            <radialGradient id="boxes-foco" cx="50%" cy="0%" r="90%">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="boxes-borron" cx="50%" cy="50%" r="50%">
+              <stop offset="0.25" stopColor="#3a3330" stopOpacity="0" />
+              <stop offset="0.55" stopColor="#cdc6bf" stopOpacity="0.5" />
+              <stop offset="0.72" stopColor="#8a817a" stopOpacity="0.3" />
+              <stop offset="0.74" stopColor="#000" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="boxes-cromado" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#f5f5f4" />
+              <stop offset="0.5" stopColor="#78716c" />
+              <stop offset="1" stopColor="#d6d3d1" />
+            </linearGradient>
+          </defs>
+          {/* Foco del taller y suelo */}
+          <rect width="300" height="210" fill="url(#boxes-foco)" />
+          <ellipse cx="150" cy="201" rx="120" ry="8" fill="#000" opacity="0.55" />
+          <line x1="0" y1="202" x2="300" y2="202" stroke="#ffffff14" strokeWidth="2" />
+
+          {/* Colín y piloto de freno (encima de la rueda) */}
+          <path d="M60 30 L150 24 L240 4 L250 16 L170 48 L76 56 Z" fill="var(--primary)" opacity="0.92" />
+          <path d="M76 56 L170 48 L160 60 L88 66 Z" fill="#1c1917" />
+          <rect ref={piloto} x="236" y="8" width="16" height="7" rx="2" fill="#ef4444" opacity="0.25" />
+
+          {/* Caballete de taller: por detrás, levantando el basculante */}
+          <path d="M66 112 V195 M66 150 L128 196 M34 197 H252" stroke="#d6d3d1" strokeWidth="7" strokeLinecap="round" fill="none" />
+          <circle cx="40" cy="199" r="4" fill="#a8a29e" />
+          <circle cx="246" cy="199" r="4" fill="#a8a29e" />
+
+          <g transform="translate(15 -12)">
+          {/* Basculante y cadena hacia el piñón */}
+          <path d="M18 104 L150 110 L150 118 L18 116 Z" fill="#292524" />
+          <path d="M26 98 L150 101 M26 122 L150 121" stroke="#a8a29e" strokeWidth="2.5" strokeDasharray="3 2" />
+          <circle cx="26" cy="110" r="13" fill="#44403c" stroke="#a8a29e" strokeWidth="2" />
+
+          {/* La rueda */}
           <g ref={rueda}>
-            <circle cx="100" cy="92" r="74" fill="#1a1613" stroke="#2a2421" strokeWidth="14" />
-            <circle cx="100" cy="92" r="74" fill="none" stroke="var(--primary)" strokeWidth="3" strokeDasharray="10 14" />
-            <circle cx="100" cy="92" r="52" fill="none" stroke="#3a322d" strokeWidth="3" />
-            {Array.from({ length: 6 }, (_, i) => (
-              <line key={i} x1="100" y1="92" x2={100 + 50 * Math.cos((i * Math.PI) / 3)} y2={92 + 50 * Math.sin((i * Math.PI) / 3)} stroke="#cdc6bf" strokeWidth="6" strokeLinecap="round" />
-            ))}
-            <circle cx="100" cy="92" r="14" fill="var(--primary)" />
-            <circle cx="100" cy="92" r="5" fill="#0b0908" />
+            <circle cx="150" cy="112" r="84" fill="#0c0a09" />
+            <circle cx="150" cy="112" r="79" fill="none" stroke="#1c1917" strokeWidth="10" strokeDasharray="7 5" />
+            <circle cx="150" cy="112" r="62" fill="none" stroke="var(--primary)" strokeWidth="5" />
+            <g ref={radios}>
+              {Array.from({ length: 5 }, (_, i) => {
+                const a = (i * 2 * Math.PI) / 5;
+                const b = a + 0.22;
+                const p = (ang: number, r: number) => `${(150 + r * Math.cos(ang)).toFixed(1)} ${(112 + r * Math.sin(ang)).toFixed(1)}`;
+                return <path key={i} d={`M${p(a, 14)} L${p(a - 0.05, 60)} M${p(b, 14)} L${p(b + 0.05, 60)}`} stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" />;
+              })}
+            </g>
+            {/* Disco de freno perforado */}
+            <circle cx="150" cy="112" r="38" fill="none" stroke="url(#boxes-cromado)" strokeWidth="10" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (i * Math.PI) / 6;
+              return <circle key={i} cx={(150 + 38 * Math.cos(a)).toFixed(1)} cy={(112 + 38 * Math.sin(a)).toFixed(1)} r="2.2" fill="#0c0a09" />;
+            })}
+            <circle cx="150" cy="112" r="13" fill="#1c1917" stroke="#a8a29e" strokeWidth="3" />
           </g>
-          <path d="M62 190 L90 150 M138 190 L110 150 M50 190 H150" stroke="#cdc6bf" strokeWidth="6" strokeLinecap="round" fill="none" />
+          <circle ref={borron} cx="150" cy="112" r="84" fill="url(#boxes-borron)" opacity="0" pointerEvents="none" />
+          {/* Pinza de freno (no gira) y eje */}
+          <path d="M176 70 Q196 84 194 104 L182 104 Q182 88 168 78 Z" fill="#b91c1c" />
+          <circle cx="150" cy="112" r="5" fill="url(#boxes-cromado)" />
+          </g>
+          {/* Escape: sale por la derecha (por ahí salen las llamas) */}
+          <path d="M120 152 Q190 152 230 132 L262 132 L262 150 L234 150 Q198 170 124 168 Z" fill="url(#boxes-cromado)" />
+          <rect x="258" y="130" width="12" height="22" rx="4" fill="#1c1917" stroke="#a8a29e" strokeWidth="2" />
         </svg>
-      </div>
+        <canvas ref={lienzo} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 size-full" />
 
-      {/* Cuentavueltas (con la escala de cada moto), marcha y velocidad */}
-      <div className="relative -mt-4 flex items-center gap-4">
-        <svg viewBox="0 0 200 150" className="w-52" aria-hidden="true">
-          <path d={arco(0, 1, 70)} fill="none" stroke="#2a2421" strokeWidth="14" strokeLinecap="round" />
-          <path d={arco(moto.roja / (miles * 1000), 1, 70)} fill="none" stroke="#ef4444" strokeWidth="14" strokeLinecap="round" />
-          {Array.from({ length: miles + 1 }, (_, i) => {
-            const f = i / miles;
-            const [x1, y1] = punto(f, 54);
-            const [x2, y2] = punto(f, 61);
-            const [xt, yt] = punto(f, 43);
-            const rojo = i * 1000 >= moto.roja;
-            return (
-              <g key={i}>
-                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={rojo ? "#ef4444" : "#cdc6bf"} strokeWidth="2.5" />
-                {miles <= 10 || i % 2 === 0 ? (
-                  <text x={xt} y={yt + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={rojo ? "#f87171" : "#a8a29e"}>
-                    {i}
-                  </text>
-                ) : null}
-              </g>
-            );
-          })}
-          <g ref={aguja}>
-            <line x1="100" y1="100" x2="100" y2="40" stroke="var(--primary)" strokeWidth="4" strokeLinecap="round" />
-          </g>
-          <circle cx="100" cy="100" r="8" fill="#cdc6bf" />
-          <text x="100" y="140" textAnchor="middle" fontSize="11" fill="#a8a29e" fontWeight="700">
-            ×1000 rpm
-          </text>
-        </svg>
-        <div className="text-left" aria-live="off">
-          <p className="text-sm font-bold tracking-widest text-muted-foreground uppercase">{moto.cvt ? "Automático" : "Marcha"}</p>
-          <p className={`titular text-6xl leading-none ${enRoja ? "text-red-400" : "text-primary"}`}>{marcha}</p>
-          <p className="mt-1 text-2xl font-black tabular-nums">
-            {kmh} <span className="text-base text-muted-foreground">km/h</span>
+        {/* Aviso de récord, encima de la escena */}
+        {aviso ? (
+          <p key={aviso.id} role="status" className="aparece absolute inset-x-3 top-3 z-20 rounded-2xl bg-black/75 px-4 py-2 text-center text-lg font-black text-amber-300 backdrop-blur">
+            {aviso.texto}
           </p>
-        </div>
+        ) : null}
       </div>
 
+      {/* El cuadro de mandos, como la pantalla de una moto de ahora */}
+      <div className="boxes-cuadro rounded-3xl border border-white/10 p-4" aria-live="off">
+        <div className="flex items-center justify-between gap-2 text-xs font-bold tracking-widest text-muted-foreground uppercase">
+          <span className="truncate">{moto.nombre}</span>
+          <span className="shrink-0">
+            <span ref={rpmTexto} className="tabular-nums">
+              0
+            </span>{" "}
+            rpm
+          </span>
+        </div>
+        {/* Luces de cambio y barra de vueltas por segmentos, con la zona roja de cada moto */}
+        <div ref={luces} data-n="0" className="boxes-luces mt-2 flex justify-center gap-2" aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <span key={i} data-i={i} className="size-3 rounded-full" />
+          ))}
+        </div>
+        <div className="relative mt-2 h-5 overflow-hidden rounded-md bg-white/[0.06]" aria-hidden="true">
+          <div ref={barra} className="boxes-barra absolute inset-0" style={{ clipPath: "inset(0 100% 0 0)" }} />
+          <div className="absolute inset-y-0 right-0 border-l-2 border-red-500/80 bg-red-500/15" style={{ width: `${((1 - rojaFraccion) * 100).toFixed(1)}%` }} />
+          <div className="boxes-rejilla absolute inset-0" style={{ "--segmentos": SEGMENTOS } as React.CSSProperties} />
+        </div>
+        <div className="mt-3 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">{crono !== null ? "0 a 100" : "Punta"}</p>
+            <p className="text-2xl font-black tabular-nums">{crono !== null ? `${segundos(crono)} s` : `${record}`}</p>
+          </div>
+          <p className={`text-center leading-none font-black tabular-nums ${enRoja ? "text-red-400" : "text-foreground"}`}>
+            <span className="text-7xl">{kmh}</span>
+            <span className="ml-1 text-lg text-muted-foreground">km/h</span>
+          </p>
+          <div className="text-right">
+            <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">{moto.cvt ? "Auto" : "Marcha"}</p>
+            <p className={`titular text-5xl leading-none ${enRoja ? "text-red-400" : "text-primary"}`}>{marcha}</p>
+          </div>
+        </div>
+        <p className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-2 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <Timer className="size-4" />
+            0 a 100: <strong className="text-foreground tabular-nums">{ultimo0100 !== null ? `${segundos(ultimo0100)} s` : "—"}</strong>
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Trophy className="size-4 text-amber-400" />
+            Mejor: <strong className="text-amber-300 tabular-nums">{mejor0100 !== null ? `${segundos(mejor0100)} s` : "—"}</strong>
+          </span>
+        </p>
+      </div>
+
+      {/* El puño: mantener pulsado. Se llena según cuánto gas lleva. */}
       <button
         type="button"
         onPointerDown={(ev) => {
           ev.preventDefault();
-          ev.currentTarget.setPointerCapture(ev.pointerId);
+          try {
+            ev.currentTarget.setPointerCapture(ev.pointerId);
+          } catch {
+            // Si el navegador no deja capturar el dedo, se sigue igual.
+          }
           darGas();
         }}
         onPointerUp={soltarGas}
@@ -936,50 +1096,48 @@ export function BoxesInteractivo() {
         }}
         onKeyUp={soltarGas}
         onContextMenu={(ev) => ev.preventDefault()}
-        className={`mt-5 flex h-20 w-full touch-none items-center justify-center gap-3 rounded-3xl text-2xl font-black uppercase select-none [-webkit-touch-callout:none] transition-colors ${
-          enRoja ? "bg-red-500 text-white shadow-[0_0_50px_-5px_#ef4444]" : "bg-primary text-primary-foreground shadow-[0_0_40px_-10px_var(--primary)]"
+        className={`relative flex h-24 w-full touch-none items-center justify-center gap-3 overflow-hidden rounded-3xl text-3xl font-black uppercase select-none [-webkit-touch-callout:none] transition-shadow ${
+          enRoja ? "bg-red-600 text-white shadow-[0_0_60px_-5px_#ef4444]" : "bg-primary text-primary-foreground shadow-[0_0_45px_-10px_var(--primary)]"
         }`}
       >
-        <Flame className="size-8" />
-        Dale gas
+        <span ref={puno} aria-hidden="true" className="absolute inset-0 origin-bottom bg-white/25" style={{ transform: "scaleY(0)" }} />
+        <Flame className="relative size-9" />
+        <span className="relative">Dale gas</span>
       </button>
-      <p className="mt-2 text-muted-foreground">Mantén pulsado para acelerar. Gira la rueda con el dedo.</p>
-
-      <div className="mt-3 flex w-full items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-muted-foreground">Mantén pulsado para acelerar. Suelta y la moto sigue rodando. Gira la rueda con el dedo.</p>
         <button
           type="button"
           onClick={cambiarSonido}
           aria-pressed={sonido}
-          className="flex min-h-12 items-center gap-2 rounded-2xl border border-input px-4 text-lg font-bold"
+          aria-label={sonido ? "Quitar el sonido" : "Poner el sonido"}
+          className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-input"
         >
-          {sonido ? <Volume2 className="size-6 text-primary" /> : <VolumeX className="size-6 text-muted-foreground" />}
-          Sonido: {sonido ? "sí" : "no"}
+          {sonido ? <Volume2 className="size-7 text-primary" /> : <VolumeX className="size-7 text-muted-foreground" />}
         </button>
-        <p className="font-semibold">
-          Tu punta: <span className="text-primary">{record} km/h</span>
-        </p>
       </div>
 
-      <fieldset className="mt-5 w-full">
+      {/* Elegir moto: todas a la vista */}
+      <fieldset>
         <legend className="mb-2 text-lg font-bold">Elige tu moto</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-4 gap-2">
           {ORDEN.map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => elegir(t)}
               aria-pressed={t === tipo}
-              className={`flex min-h-14 items-center gap-2 rounded-2xl border-2 px-3 text-left text-base font-bold transition-colors ${
-                t === tipo ? "border-primary bg-primary/15 text-primary" : "border-input"
+              className={`flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-1 text-sm font-bold transition-colors ${
+                t === tipo ? "border-primary bg-primary/15 text-primary" : "border-white/10 bg-white/[0.03]"
               }`}
             >
-              <IconoMoto tipo={t} className="size-8 shrink-0" />
+              <IconoMoto tipo={t} className="size-8" />
               {MOTOS[t].nombre}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-muted-foreground">
-          {moto.nombre}: {moto.motor}, corta a {moto.corte.toLocaleString("es-ES")} rpm{moto.cvt ? ", sin marchas" : `, ${moto.desarrollo.length} marchas`}.
+        <p className="mt-2 text-sm text-muted-foreground">
+          {moto.motor}, corta a {moto.corte.toLocaleString("es-ES")} rpm{moto.cvt ? ", sin marchas" : `, ${moto.desarrollo.length} marchas`} · punta de fábrica {moto.punta} km/h.
         </p>
       </fieldset>
     </div>

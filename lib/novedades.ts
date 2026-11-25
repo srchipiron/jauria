@@ -12,6 +12,18 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.26.0",
+    fecha: "2026-11-25",
+    titulo: "«En boxes» de lujo y carné que brilla solo",
+    cambios: [
+      "«En boxes» rehecho: la rueda trasera en el caballete del taller, con disco de freno, cadena, escape que escupe llamas y piloto que se enciende al soltar gas. A mucha velocidad, la rueda se emborrona como de verdad.",
+      "Cuadro de mandos como el de una moto de ahora: barra de vueltas por segmentos, luces de cambio que parpadean al llegar al corte, velocidad en grande y marcha.",
+      "Reto nuevo: de 0 a 100 km/h. Se guarda tu mejor tiempo con cada moto, y avisa cuando bates tu punta o tu récord.",
+      "En el móvil todo cabe en una pantalla, con «Dale gas» a mano; en el ordenador, a dos columnas.",
+      "Carné: fuera el botón «Que brille al moverlo». Si el móvil manda el movimiento, brilla al moverlo directamente; en el iPhone, pide permiso con el primer toque.",
+    ],
+  },
+  {
     version: "0.25.2",
     fecha: "2026-11-25",
     titulo: "Del chat a la ficha de cada uno",
