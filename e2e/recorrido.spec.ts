@@ -773,3 +773,25 @@ test("un mensaje borrado desaparece también en la pantalla de quien tiene el ch
   await expect(suPagina.getByText(mensaje)).toHaveCount(0, { timeout: 15_000 });
   await otro.close();
 });
+
+test("en el chat, tocar la cara de quien escribe lleva a su ficha", async ({ page }) => {
+  const mensaje = `¿Quién se viene el domingo? ${Date.now()}`;
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/chat");
+  await page.getByLabel("Escribe un mensaje").fill(mensaje);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText(mensaje)).toBeVisible();
+  await page.getByRole("button", { name: "Salir" }).click();
+
+  await entrar(page, "junta@demo.test");
+  await page.goto("/c/demo/chat");
+  const suMensaje = page.getByRole("listitem").filter({ hasText: mensaje });
+  await suMensaje.getByRole("link", { name: /^Ver la ficha de / }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/socios\/10000000-0000-4000-8000-000000000006$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  // Se deja como estaba.
+  await page.goto("/c/demo/chat");
+  await page.getByRole("listitem").filter({ hasText: mensaje }).getByRole("button", { name: "Borrar mensaje" }).click();
+  await expect(page.getByText(mensaje)).toHaveCount(0);
+});

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Flag, LoaderCircle, SendHorizontal, Trash2 } from "lucide-react";
 import { borrarMensaje, denunciar, enviarMensaje } from "@/lib/acciones";
@@ -158,16 +159,25 @@ export function Chat({
               <li key={m.id} className="flex flex-col gap-2">
                 {cambiaDeDia ? <p className="my-1 self-center rounded-full bg-muted px-3 py-0.5 text-xs font-semibold text-muted-foreground first-letter:uppercase">{suDia}</p> : null}
                 <div className={cn("flex items-end gap-2", mio && "flex-row-reverse")}>
-                  {mio ? null : foto ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={foto} alt="" className="size-8 shrink-0 rounded-full border object-cover" />
-                  ) : (
-                    <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
-                      {nombreVisible(m.perfiles).charAt(0).toUpperCase()}
-                    </span>
+                  {/* Su cara (o su inicial) lleva a su ficha. El toque es más grande que el dibujo, para el dedo. */}
+                  {mio ? null : (
+                    <Link href={`/c/${slug}/socios/${m.autor_id}`} aria-label={`Ver la ficha de ${nombreVisible(m.perfiles)}`} className="-m-1.5 shrink-0 rounded-full p-1.5">
+                      {foto ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={foto} alt="" className="size-9 rounded-full border object-cover" />
+                      ) : (
+                        <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
+                          {nombreVisible(m.perfiles).charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </Link>
                   )}
                   <div className={cn("max-w-[80%] rounded-2xl px-3.5 py-2", mio ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-white/[0.07] bg-card")}>
-                    {mio ? null : <p className="text-xs font-bold text-primary">{nombreVisible(m.perfiles)}</p>}
+                    {mio ? null : (
+                      <Link href={`/c/${slug}/socios/${m.autor_id}`} tabIndex={-1} className="block text-xs font-bold text-primary hover:underline">
+                        {nombreVisible(m.perfiles)}
+                      </Link>
+                    )}
                     <p className="leading-snug break-words whitespace-pre-line">{m.texto}</p>
                     <p className={cn("mt-0.5 flex items-center justify-end gap-2 text-[0.7rem]", mio ? "text-primary-foreground/70" : "text-muted-foreground")}>
                       {hora.format(new Date(m.creado_en))}
