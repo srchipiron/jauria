@@ -75,7 +75,10 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
     const { data: admin } = await supabase.rpc("estado_admin");
     if (admin) redirect("/admin");
     // Sin club (todavía o ya no): la sesión se queda abierta para que pueda aceptar una invitación.
-    return { error: "Tu cuenta no pertenece ahora a ningún club. Si te han invitado, abre el enlace de la invitación: ya estás dentro con tu cuenta." };
+    return {
+      error:
+        "Tu cuenta no está ahora en ningún club ni grupo. Si te invitan, abre el enlace que te pasen y entrarás con esta misma cuenta.",
+    };
   }
   redirect(`/c/${destino.slug}/inicio`);
 }
@@ -530,6 +533,19 @@ export async function crearInvitacion(slug: string, _previo: EstadoAccion, datos
 
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
+  // Si ya hay una invitación sin usar para ese email, no se manda otra (le llegarían dos correos).
+  if (email) {
+    const { data: pendiente } = await supabase
+      .from("invitaciones")
+      .select("id")
+      .eq("club_id", clubId)
+      .eq("estado", "pendiente")
+      .ilike("email", email)
+      .gt("caduca_en", new Date().toISOString())
+      .limit(1)
+      .maybeSingle();
+    if (pendiente) return { error: "Ya hay una invitación sin usar para ese email. Mírala en «Invitaciones sin usar»: desde ahí puedes volver a pasarla o anularla." };
+  }
   const { data, error } = await supabase
     .from("invitaciones")
     .insert({ club_id: clubId, nombre, email, rol, cargo: textoONada(datos, "cargo"), solicitud_id: ES_UUID.test(solicitud) ? solicitud : null })
@@ -1134,7 +1150,7 @@ export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, d
       ruta: "/admin/avisos",
     }),
   );
-  return { ok: "Denunciado. Lo revisará quien organiza." };
+  return { ok: club?.tipo === "grupo" ? "Denunciado. Lo revisará quien lleva el grupo." : "Denunciado. Lo revisará la junta del club." };
 }
 
 /** Atender una denuncia (la junta): resuelta o descartada. */
@@ -1188,7 +1204,7 @@ export async function salirDelClub(slug: string, _previo: EstadoAccion, datos: F
   const { error } = await supabase.rpc("salir_del_club", { p_club: clubId });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(`/hasta-pronto?club=${encodeURIComponent(slug)}`);
 }
 
 /**

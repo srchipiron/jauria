@@ -46,7 +46,7 @@ export default async function RangoCompartido(p: Params) {
   const grupo = club.tipo === "grupo";
 
   return (
-    <div className="fondo-club min-h-dvh" style={{ "--primary": club.color } as React.CSSProperties}>
+    <div className="fondo-club min-h-dvh overflow-x-clip" style={{ "--primary": club.color } as React.CSSProperties}>
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-5 py-6">
         <header className="flex items-center justify-between">
           <Marca />

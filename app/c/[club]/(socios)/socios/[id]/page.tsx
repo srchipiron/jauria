@@ -16,7 +16,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { mesYAnio } from "@/lib/formato";
 import { clubPorSlug, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, type FichaSocio } from "@/lib/tipos";
+import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type FichaSocio } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
@@ -56,7 +56,9 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const roles = ORDEN_ROL.filter((rol) => rol !== "presidente" || puede("club.administrar")).filter(
     (rol) => deClub || (rol !== "aspirante" && rol !== "simpatizante") || rol === ficha.rol,
   );
-  const tocaPresidente = ficha.rol === "presidente" && !puede("club.administrar");
+  // A la junta (y a la presidencia) solo la cambia o la da de baja quien administra el club (regla JAU030/JAU032 de la
+  // base): a los demás no se les enseñan botones que luego no podrían usar.
+  const tocaPresidente = (ficha.rol === "presidente" || ficha.rol === "junta") && !puede("club.administrar");
 
   return (
     <>
@@ -71,8 +73,8 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{nombreVisible(ficha)}</h1>
           {ficha.mote ? <p className="text-muted-foreground">{ficha.nombre}</p> : null}
           <p className="mt-1.5 flex flex-wrap gap-1.5">
-            <Badge>{ficha.cargo ?? NOMBRE_ROL[ficha.rol]}</Badge>
-            {ficha.cargo && ficha.cargo !== NOMBRE_ROL[ficha.rol] ? <Badge variant="neutro">{NOMBRE_ROL[ficha.rol]}</Badge> : null}
+            <Badge>{papelEnElClub(ficha, club.tipo)}</Badge>
+            {club.tipo !== "grupo" && ficha.cargo && ficha.cargo !== NOMBRE_ROL[ficha.rol] ? <Badge variant="neutro">{NOMBRE_ROL[ficha.rol]}</Badge> : null}
           </p>
         </div>
       </header>
@@ -171,7 +173,11 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
           <section>
             <TituloSeccion>Rol en el {palabras(club.tipo).club}</TituloSeccion>
             {tocaPresidente ? (
-              <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{club.tipo === "grupo" ? "Quién lleva el grupo solo lo cambia quien lo administra." : "El cargo de presidente solo lo cambia quien administra el club."}</p>
+              <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{club.tipo === "grupo"
+                ? "A quien lleva u organiza el grupo solo le cambia el papel o le da de baja quien lo lleva."
+                : ficha.rol === "presidente"
+                  ? "El cargo de presidente solo lo cambia quien administra el club."
+                  : "A alguien de la junta solo lo cambia o da de baja quien administra el club (la presidencia)."}</p>
             ) : (
               <Card>
                 <Formulario accion={cambiarRol.bind(null, slug, ficha.usuario_id)} boton="Guardar rol" vaciar={false}>
@@ -217,7 +223,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
         <section>
           <TituloSeccion>Moderar su perfil</TituloSeccion>
           <p className="mb-3 text-sm text-muted-foreground">
-            Si ha puesto algo que no toca (una foto o un texto), retíralo. Queda anotado y la foto se borra. Él lo puede volver a poner, así que si se repite, dale de baja.
+            Si ha puesto algo que no toca (una foto o un texto), retíralo. Queda anotado y la foto se borra. Lo puede volver a poner, así que si se repite, dale de baja.
           </p>
           <div className="flex flex-col gap-2">
             {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" /> : null}

@@ -182,7 +182,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
                   <a href={llegar.waze} target="_blank" rel="noreferrer">Waze</a>
                 </Button>
                 <Button asChild variant="outline" className="h-12">
-                  <a href={llegar.apple} target="_blank" rel="noreferrer">Apple</a>
+                  <a href={llegar.apple} target="_blank" rel="noreferrer">Apple Maps</a>
                 </Button>
               </div>
             </>

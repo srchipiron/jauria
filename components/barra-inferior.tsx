@@ -122,7 +122,7 @@ export function BarraLateral({
         ]
       : []),
     ...(veoLoPrivado ? [{ href: `${base}/resumen`, texto: "Resumen del año", Icono: BarChart3 }] : []),
-    { href: "/rutas", texto: "Rutas de otros clubes", Icono: IconoMapa },
+    { href: "/rutas", texto: "Rutas abiertas", Icono: IconoMapa },
     { href: `${base}/ayuda`, texto: "Ayuda", Icono: CircleHelp },
   ];
 

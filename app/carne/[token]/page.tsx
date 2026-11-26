@@ -5,7 +5,7 @@ import { Simbolo } from "@/components/marca";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaConAnio } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, type Rol, type TipoClub } from "@/lib/tipos";
+import { nombresDeRol, papelEnElClub, type Rol, type TipoClub } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Comprobar carné", robots: { index: false, follow: false } };
 
@@ -50,7 +50,7 @@ export default async function ComprobarCarne({ params }: { params: Promise<{ tok
             <p className="text-3xl font-black">{carne.nombre}</p>
             {carne.mote ? <p className="text-xl text-muted-foreground">«{carne.mote}»</p> : null}
             <p className="mt-2 text-xl">
-              {carne.cargo ?? nombresDeRol(carne.club_tipo)[carne.rol]} de <strong>{carne.club_nombre}</strong>
+              {papelEnElClub(carne, carne.club_tipo)} de <strong>{carne.club_nombre}</strong>
             </p>
             <p className="text-muted-foreground">Desde el {fechaConAnio(carne.alta_en)}</p>
           </div>

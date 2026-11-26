@@ -67,11 +67,15 @@ export async function guardarMisCorreos(_previo: EstadoAccion, datos: FormData):
   const yo = sesion?.claims.sub as string | undefined;
   if (!yo) return { error: "Tienes que entrar otra vez." };
   const si = (campo: string) => datos.get(campo) === "on";
-  const { error } = await supabase.from("preferencias_correo").upsert(
-    { usuario_id: yo, salidas: si("salidas"), recordatorios: si("recordatorios"), club: si("club"), todo: si("todo"), cambiado_en: new Date().toISOString() },
-    { onConflict: "usuario_id" },
-  );
-  if (error) return { error: mensajeDeError(error) };
+  const preferencias = { salidas: si("salidas"), recordatorios: si("recordatorios"), club: si("club"), todo: si("todo"), cambiado_en: new Date().toISOString() };
+  // Primero se cambia la fila (la base solo deja tocar estas columnas, no `usuario_id`: por eso no vale un upsert);
+  // si todavía no existe, se crea.
+  const { data: cambiada, error: alCambiar } = await supabase.from("preferencias_correo").update(preferencias).eq("usuario_id", yo).select("usuario_id");
+  if (alCambiar) return { error: mensajeDeError(alCambiar) };
+  if (!cambiada?.length) {
+    const { error } = await supabase.from("preferencias_correo").insert({ usuario_id: yo, ...preferencias });
+    if (error) return { error: mensajeDeError(error) };
+  }
   revalidatePath("/c", "layout");
   return { ok: "Guardado." };
 }

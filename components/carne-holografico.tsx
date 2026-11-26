@@ -260,7 +260,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
                     <img src={club.logo} alt="" draggable={false} className="size-12 rounded-xl border border-white/25 bg-black/30 object-contain p-0.5" />
                   ) : null}
                   <div className="min-w-0 flex-1">
-                    <p className="text-[0.7rem] font-bold tracking-[0.25em] text-white/75 uppercase">{club.esGrupo ? "Miembro de" : "Carné de socio"}</p>
+                    <p className="text-[0.7rem] font-bold tracking-[0.25em] text-white/75 uppercase">{club.esGrupo ? "Miembro de" : `Carné de ${/^(simpatizante|aspirante)$/i.test(persona.rol) ? persona.rol.toLowerCase() : "socio"}`}</p>
                     <p className="titular truncate text-xl text-white">{club.nombre}</p>
                   </div>
                   <span className="carne-escudo shrink-0">
@@ -319,7 +319,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
                   </p>
                 )}
                 <p className="text-white/85">
-                  {club.esGrupo ? "Miembro" : "Socio"} desde el <strong className="text-white">{desde}</strong>
+                  {club.esGrupo ? "Miembro" : /^(simpatizante|aspirante)$/i.test(persona.rol) ? persona.rol : "Socio"} desde el <strong className="text-white">{desde}</strong>
                 </p>
               </div>
             </div>

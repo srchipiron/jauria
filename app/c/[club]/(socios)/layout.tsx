@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, usuarioActual } from "@/lib/sesion";
-import { nombresDeRol } from "@/lib/tipos";
+import { nombresDeRol, papelEnElClub } from "@/lib/tipos";
 
 type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
 
@@ -50,7 +50,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
               <Link href={`/c/${club.slug}/perfil`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <Avatar nombre={nombre} foto={foto} className="size-6 text-xs" />
                 <span className="truncate">{nombre}</span>
-                <Badge>{miClub.cargo ?? NOMBRE_ROL[miClub.rol]}</Badge>
+                <Badge>{papelEnElClub(miClub, club.tipo)}</Badge>
               </Link>
             </div>
             <Campana slug={club.slug} />
@@ -71,7 +71,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           tipo={club.tipo}
           veoLoPrivado={miClub.permisos.includes("privado.ver")}
           club={{ nombre: club.nombre, logo }}
-          persona={{ nombre, foto, papel: miClub.cargo ?? NOMBRE_ROL[miClub.rol] }}
+          persona={{ nombre, foto, papel: papelEnElClub(miClub, club.tipo) }}
         />
         <div className="lg:pl-72">
           {/* Formularios y chat se leen mejor estrechos (max-w-3xl). Las pantallas de tarjetas y listas que marcan

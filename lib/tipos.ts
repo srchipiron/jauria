@@ -115,6 +115,14 @@ export function nombresDeRol(tipo: TipoClub | null | undefined): Record<Rol, str
   return tipo === "grupo" ? NOMBRE_ROL_GRUPO : NOMBRE_ROL;
 }
 
+/**
+ * El rótulo de alguien en su club o grupo: en un club, su cargo si lo tiene («Tesorero») o su rol; en un grupo de
+ * amigos, siempre el nombre del rol del grupo («Lo lleva», «Miembro»), aunque le quede un cargo de cuando era club.
+ */
+export function papelEnElClub(p: { cargo?: string | null; rol: Rol }, tipo: TipoClub | null | undefined) {
+  return (tipo !== "grupo" && p.cargo?.trim()) || nombresDeRol(tipo)[p.rol];
+}
+
 /** Cómo se llama a la gente: socios en un club, miembros en un grupo. */
 export function palabras(tipo: TipoClub | null | undefined) {
   return tipo === "grupo"

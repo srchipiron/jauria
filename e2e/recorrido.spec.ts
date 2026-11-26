@@ -221,6 +221,22 @@ test("la invitación con email llega por correo, al entrar llega la bienvenida y
   await expect(page.getByText(/Ya no recibes correos del club/)).toBeVisible();
 });
 
+test("un socio cambia qué correos quiere y se guarda", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/avisos#correo");
+  const recordatorios = page.getByRole("checkbox", { name: /Recordatorio del día antes/ });
+  const antes = await recordatorios.isChecked();
+  await recordatorios.setChecked(!antes);
+  await page.getByRole("button", { name: "Guardar mis correos" }).click();
+  await expect(page.getByText("Guardado.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: /Recordatorio del día antes/ })).toBeChecked({ checked: !antes });
+  // Se deja como estaba.
+  await page.getByRole("checkbox", { name: /Recordatorio del día antes/ }).setChecked(antes);
+  await page.getByRole("button", { name: "Guardar mis correos" }).click();
+  await expect(page.getByText("Guardado.")).toBeVisible();
+});
+
 test("un socio rellena su perfil y cada cual ve en su ficha lo que le toca", async ({ page }) => {
   await entrar(page, "socio3@demo.test");
   await page.getByRole("link", { name: "Perfil", exact: true }).click();
@@ -1202,7 +1218,7 @@ test("quien administra el club ve los pasos para ponerlo en marcha y el socio ra
   // Viento Sur ya tiene socios, salidas y noticias: esos pasos salen hechos.
   await expect(pasos.getByRole("link", { name: /Crea la primera salida \(hecho\)/ })).toBeVisible();
   await expect(pasos.getByRole("link", { name: /Mete a tu gente \(hecho\)/ })).toBeVisible();
-  await pasos.getByRole("link", { name: /Pon la radio del grupo/ }).click();
+  await pasos.getByRole("link", { name: /Pon la radio del club/ }).click();
   await expect(page).toHaveURL(/\/c\/demo\/junta\/radio$/);
   await page.context().clearCookies();
 

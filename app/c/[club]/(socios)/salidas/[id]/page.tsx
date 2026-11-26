@@ -480,7 +480,7 @@ export default async function DetalleDeSalida({
           <div className="flex flex-col gap-3">
             <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 text-lg font-semibold text-exito">
               <CircleCheck className="size-6 shrink-0" />
-              Vas a esta salida
+              {pasada ? (fui ? "Fuiste a esta salida" : "Estabas apuntado") : "Vas a esta salida"}
             </p>
             {pasada ? null : (
               <Formulario accion={desapuntarse.bind(null, slug, salida.id)} boton="Ya no voy" variante="outline" />
@@ -578,7 +578,7 @@ export default async function DetalleDeSalida({
           </TituloSeccion>
           <p className="mb-3 text-sm text-muted-foreground">
             {listaPasada
-              ? "Ya se pasó lista. Puedes corregirla cuando quieras."
+              ? "Ya se pasó lista. Puedes corregirla durante las dos semanas siguientes a la salida."
               : "Quita la marca a quien se apuntó y no vino. Así el ranking y la moto del día cuentan solo a quien fue."}
           </p>
           <Card>

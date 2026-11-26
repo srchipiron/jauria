@@ -47,9 +47,11 @@ function fichaDeSalida(s: SalidaEnCorreo): FilaFicha[] {
     { icono: "🕘", titulo: "Cuándo", valor: `${diaLargo(s.fecha)}, a las ${hora(s.fecha)} h` },
     { icono: "📍", titulo: "Punto de encuentro", valor: s.punto_encuentro },
     ...(s.ruta_km ? [{ icono: "🛣️", titulo: "Ruta", valor: `${Number(s.ruta_km).toLocaleString("es-ES")} km` }] : []),
-    s.plazas
-      ? { icono: "👥", titulo: "Plazas", valor: `${s.apuntados} de ${s.plazas} apuntados` }
-      : { icono: "👥", titulo: "Van", valor: s.apuntados === 1 ? "1 apuntado" : `${s.apuntados} apuntados` },
+    s.apuntados === 0
+      ? { icono: "👥", titulo: s.plazas ? `${s.plazas} plazas` : "Van", valor: "Todavía nadie: ¡sé el primero!" }
+      : s.plazas
+        ? { icono: "👥", titulo: "Plazas", valor: `${s.apuntados} de ${s.plazas} apuntados` }
+        : { icono: "👥", titulo: "Van", valor: s.apuntados === 1 ? "1 apuntado" : `${s.apuntados} apuntados` },
   ];
 }
 

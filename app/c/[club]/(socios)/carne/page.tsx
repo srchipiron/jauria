@@ -10,7 +10,7 @@ import { fechaConAnio } from "@/lib/formato";
 import { rangoDe, type Progreso } from "@/lib/manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, palabras, type Rol } from "@/lib/tipos";
+import { esClub, nombresDeRol, palabras, papelEnElClub, type Rol } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi carné" };
 
@@ -58,7 +58,7 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
           foto: urlDeFoto(carne.foto_ruta, "pequena"),
           fotoMoto: urlDeFoto(fotoDeMoto),
           moto: carne.moto,
-          rol: carne.cargo ?? nombresDeRol(club.tipo)[carne.rol],
+          rol: papelEnElClub(carne, club.tipo),
         }}
         desde={fechaConAnio(carne.alta_en)}
         alDia={carne.al_dia}

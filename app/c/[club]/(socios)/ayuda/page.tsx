@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { preguntasConAjustes } from "@/lib/ayuda";
 import { exigirSocio } from "@/lib/sesion";
-import { esClub, nombresDeRol, ORDEN_ROL, type Permiso, type Rol } from "@/lib/tipos";
+import { esClub, nombresDeRol, ORDEN_ROL, papelEnElClub, type Permiso, type Rol } from "@/lib/tipos";
 
 /** Pantallas que solo tienen los clubes (no los grupos de amigos): sus preguntas no salen en la ayuda de un grupo. */
 const SOLO_DE_CLUBES = ["/cuotas", "/comercios", "/documentos"];
@@ -42,6 +42,20 @@ const paraGrupo = (texto: string) => EN_GRUPO.reduce((t, [antes, despues]) => t.
  */
 const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string } | null> = {
   "¿Las rutas libres dan puntos?": null,
+  // Un grupo de amigos de hasta 15 no paga: sin precios de club ni «plan del grupo».
+  "¿Cuánto cuesta Jauría?": {
+    respuesta:
+      "Para un grupo de amigos de hasta 15 personas, Jauría es gratis, también después de abril de 2027. Si el grupo crece mucho, quien lo lleva verá en «Organizar» qué le tocaría.",
+  },
+  "Estoy en varios clubes, ¿cómo cambio de uno a otro?": {
+    pregunta: "Estoy en varios grupos o clubes, ¿cómo cambio de uno a otro?",
+    respuesta: "En «Perfil», donde salen tus grupos y clubes, toca al que quieras ir.",
+  },
+  "¿Cómo veo las rutas de otros clubes?": {
+    pregunta: "¿Cómo veo las rutas de otros clubes y grupos?",
+    respuesta:
+      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes en un mapa todas las salidas abiertas de los clubes y grupos de Jauría, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas.",
+  },
   "¿Puedo proponer yo una ruta?": {
     respuesta:
       "Sí: en «Salidas» → «Proponer una salida». Sale como una salida más del grupo y la llevas tú: la puedes editar, cancelar y pasar lista. Quien organiza salidas también la puede cambiar o cancelar.",
@@ -201,7 +215,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
         <TituloSeccion>Tú, en este {grupo ? "grupo" : "club"}</TituloSeccion>
         <Card className="border-primary/40">
           <p className="flex flex-wrap items-center gap-2">
-            Entras como <Badge>{miClub.cargo ?? NOMBRE_ROL[miClub.rol]}</Badge>
+            Entras como <Badge>{papelEnElClub(miClub, club.tipo)}</Badge>
           </p>
           {mios.length ? (
             <ul className="mt-3 flex flex-col gap-2">

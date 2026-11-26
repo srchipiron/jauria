@@ -14,7 +14,7 @@ import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, salirDelClub } from
 import { urlDeFoto } from "@/lib/fotos";
 import { direccionDelSitio, estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, palabras, type TipoMoto } from "@/lib/tipos";
+import { esClub, nombresDeRol, palabras, papelEnElClub, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -46,12 +46,14 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       <div>
         <h1 className="titular text-3xl">Mi perfil</h1>
         <p className="mt-1.5 flex flex-wrap items-center gap-2 text-muted-foreground">
-          {club.nombre} <Badge>{miClub.cargo ?? NOMBRE_ROL[miClub.rol]}</Badge>
+          {club.nombre} <Badge>{papelEnElClub(miClub, club.tipo)}</Badge>
         </p>
         <p className="mt-1 text-sm text-muted-foreground">Entras con {usuario.email}</p>
       </div>
 
-      {/* Trae a un amigo: la web del club con «Quiero unirme». Así crece el club (y Jauría) de boca en boca. */}
+      {/* Trae a un amigo: la web del club con «Quiero unirme». Así crece el club (y Jauría) de boca en boca.
+          No al simpatizante: no está en La Manada, así que los puntos no le cuentan. */}
+      {miClub.permisos.includes("privado.ver") ? (
       <section className="canto asfalto rounded-3xl p-5">
         <h2 className="titular text-3xl">Trae a un amigo</h2>
         <p className="mt-2 text-lg text-foreground/85">
@@ -61,6 +63,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
           <Compartir url={`${await direccionDelSitio()}/c/${slug}?de=${usuario.id}#unirme`} texto={`🏍️ Vente a rodar con ${club.nombre}. Pide entrar aquí:`} titulo="Pásale el enlace" />
         </div>
       </section>
+      ) : null}
 
       <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" tamano="lg" vaciar={false} className="gap-8">
         <section>
@@ -286,7 +289,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       <section>
         <TituloSeccion>Borrar mi cuenta</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">
-          Se borra todo lo tuyo en Jauría, en todos tus clubes: tu perfil, tus fotos, tus puntos y tus apuntes. No se puede deshacer.
+          Se borra todo lo tuyo en Jauría, en todos tus clubes y grupos: tu perfil, tus fotos, tus puntos y tus apuntes. No se puede deshacer.
         </p>
         <Formulario accion={borrarMiCuenta} boton="Borrar mi cuenta para siempre" variante="outline">
           <Campo etiqueta="Tu contraseña, para confirmar" htmlFor="contrasena-borrar">

@@ -16,7 +16,7 @@ import { crearInvitacion, descartarSolicitud, publicarNoticia } from "@/lib/acci
 import { fechaCorta } from "@/lib/formato";
 import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
+import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
 import { PLANES } from "@/lib/planes";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
@@ -376,7 +376,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                       <p className="truncate font-semibold">{nombreVisible(m.perfiles)}</p>
                       {m.perfiles?.moto ? <p className="text-sm text-muted-foreground">{m.perfiles.moto}</p> : null}
                     </div>
-                    <Badge variant={m.rol === "simpatizante" || m.rol === "aspirante" ? "neutro" : "default"}>{m.cargo ?? NOMBRE_ROL[m.rol]}</Badge>
+                    <Badge variant={m.rol === "simpatizante" || m.rol === "aspirante" ? "neutro" : "default"}>{papelEnElClub(m, club.tipo)}</Badge>
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
                   </Link>
                 </li>

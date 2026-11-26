@@ -6,7 +6,7 @@ import { FormularioNuevaSalida } from "@/components/formulario-salida";
 import { Card } from "@/components/ui/card";
 import { exigirSocio } from "@/lib/sesion";
 
-export const metadata: Metadata = { title: "Proponer una salida" };
+export const metadata: Metadata = { title: "Nueva salida" };
 
 // Crear una salida desde «Salidas». Quien organiza salidas (jefes de ruta, junta) crea salidas oficiales; cualquier otro
 // socio propone rutas libres: no oficiales, sin responsabilidad del club y sin puntos hasta que se hagan oficiales.
@@ -44,7 +44,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
         </section>
       )}
       <Card>
-        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : "Crear la salida"} />
+        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : "Crear la salida"} sinAbierta={libre} />
       </Card>
     </>
   );

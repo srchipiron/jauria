@@ -37,7 +37,7 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
           <Button asChild variant="outline" className="h-12 lg:px-5">
             <Link href="/rutas">
               <Map />
-              Otros clubes
+              Rutas abiertas
             </Link>
           </Button>
         </div>

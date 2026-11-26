@@ -16,10 +16,12 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.41.0",
+    version: "0.41.1",
     fecha: "2026-11-26",
-    titulo: "A lo grande en el ordenador",
+    titulo: "A lo grande en el ordenador, y repaso a fondo",
     cambios: [
+      "Hemos probado la app como cada uno (presidente, junta, jefe de ruta, socio, aspirante, simpatizante y en un grupo de amigos) y arreglado lo que fallaba: por ejemplo, ya se guarda bien qué correos quieres recibir.",
+      "En los grupos de amigos se habla siempre de grupo y miembros, también en los rótulos de cada persona; y al dejar un club o grupo sale una despedida clara.",
       "En el ordenador, Jauría aprovecha toda la pantalla: el inicio, La Manada y el panel de la junta van en dos columnas, y las salidas y los socios en rejilla.",
       "La salida se ve más grande, con el mapa más alto y quién va en fichas; el calendario enseña el nombre de cada salida en su día.",
       "Menú de la izquierda más claro, con el color de tu club, y que cabe entero en pantallas pequeñas de portátil.",
