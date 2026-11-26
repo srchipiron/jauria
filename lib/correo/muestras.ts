@@ -19,7 +19,17 @@ function rellenar(correo: Correo, sitio: string): Correo {
 export type Muestra = { clave: string; nombre: string; cuando: string; asunto: string; correo: Correo };
 
 export function muestrasDeCorreo(sitio: string): Muestra[] {
-  const club: C.ClubEnCorreo = { nombre: "Motoclub Viento Sur", slug: "demo", color: "#f97316", logo: null, tipo: "club" };
+  const club: C.ClubEnCorreo = {
+    nombre: "Motoclub Viento Sur",
+    slug: "demo",
+    color: "#f97316",
+    logo: null,
+    tipo: "club",
+    redes: [
+      { texto: "Instagram", url: "https://instagram.com/jauriamoto" },
+      { texto: "Web", url: `${sitio}/c/demo` },
+    ],
+  };
   const grupo: C.ClubEnCorreo = { nombre: "Los del Domingo", slug: "demo", color: "#0ea5e9", logo: null, tipo: "grupo" };
   const manana = new Date(Date.now() + 24 * 3600_000);
   manana.setUTCHours(7, 30, 0, 0);
@@ -33,6 +43,7 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     ruta_km: 190,
     plazas: 20,
     apuntados: 7,
+    gente: { nombres: ["Martuki", "Paco", "El Presi", "Lucía", "Andrés", "Nuria", "Toni"], total: 7 },
   };
   const baja = `${sitio}/correo/baja/ejemplo?tipo=salidas`;
   const m = (clave: string, nombre: string, cuando: string, c: C.Contenido): Muestra => ({ clave, nombre, cuando, ...c });

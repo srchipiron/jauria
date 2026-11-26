@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CalendarDays, CalendarPlus, CalendarX, ChevronRight, Lock, MessageCircle, MessagesSquare, Newspaper } from "lucide-react";
 import { PermisoDePantalla } from "@/components/avisos";
 import { Formulario } from "@/components/formulario";
-import { Vacio } from "@/components/tarjetas";
+import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { guardarAvisos, marcarTodoVisto } from "@/lib/acciones";
 import { guardarMisCorreos } from "@/lib/acciones-correo";
 import { crearCliente } from "@/lib/supabase/server";
@@ -72,14 +72,14 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
               const Icono = ICONO[a.tipo];
               return (
                 <li key={`${a.tipo}-${a.ref}`}>
-                  <Link href={enlaceDeAviso(slug, a)} className="flex items-center gap-3 rounded-xl border bg-card p-4 hover:border-primary">
+                  <Link href={enlaceDeAviso(slug, a)} className="aparece flex min-h-16 items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary">
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                       <Icono className="size-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold">{tituloDeAviso(a, club.tipo)}</span>
+                      <span className="line-clamp-2 block font-bold leading-snug">{tituloDeAviso(a, club.tipo)}</span>
                       <span className="block text-sm text-muted-foreground">
-                        {textoDeAviso(a)} · {fechaCorta(a.ultimo)}
+                        {textoDeAviso(a)} · <span className="whitespace-nowrap">{fechaCorta(a.ultimo)}</span>
                       </span>
                     </span>
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
@@ -95,13 +95,13 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
       )}
 
       <section>
-        <h2 className="mb-1 text-sm font-bold tracking-wider text-muted-foreground uppercase">Qué quieres que te avise</h2>
+        <TituloSeccion>Qué quieres que te avise</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus {grupo ? "grupos" : "clubes"}. Lo que apagues no sale en la campana ni en los números del menú.</p>
         <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar mis avisos" vaciar={false}>
           {opciones.map(({ campo, titulo, detalle }) => (
             <Casilla key={campo} campo={campo} titulo={titulo} detalle={detalle} marcada={preferencias[campo]} />
           ))}
-          <h3 className="mt-2 font-bold">Cómo avisarte</h3>
+          <h3 className="mt-3 text-sm font-bold tracking-wider text-muted-foreground uppercase">Cómo avisarte</h3>
           <Casilla campo="en_el_icono" titulo="Número en el icono de la app" detalle="Con la app instalada, el icono enseña cuántas cosas tienes sin ver." marcada={preferencias.en_el_icono} />
           <Casilla
             campo="en_pantalla"
@@ -122,7 +122,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
       </section>
 
       <section id="correo">
-        <h2 className="mb-1 text-sm font-bold tracking-wider text-muted-foreground uppercase">Por correo</h2>
+        <TituloSeccion>Por correo</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">
           Lo importante también te llega al email, aunque no abras la app. Vale para todos tus {grupo ? "grupos" : "clubes"}. Los correos de tu cuenta
           (recuperar la contraseña) llegan siempre.

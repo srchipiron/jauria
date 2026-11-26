@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.40.0",
+    fecha: "2026-11-26",
+    titulo: "Más cuidada en el móvil",
+    cambios: [
+      "Salidas, calendario, socios, La Manada, avisos y el panel se ven más claros en el móvil: nada se sale de la pantalla, los nombres y las motos caben enteros y los botones son más fáciles de acertar.",
+      "Los correos de salidas llevan el cartel de la salida, quién va (con sus iniciales) y «Añadir a mi calendario», y al pie las redes de tu club.",
+      "Si alguien borra un mensaje del chat, ahora desaparece también en la pantalla de los demás aunque fuera el último.",
+    ],
+  },
+  {
     version: "0.39.0",
     fecha: "2026-11-26",
     titulo: "Lo importante, también en tu correo",
@@ -33,16 +43,6 @@ export const NOVEDADES: Novedad[] = [
       "Quien lleva un club o grupo nuevo ve en el inicio «Pon en marcha tu club»: logo, meter a la gente, la primera salida, la web pública y la radio del grupo, cada paso con su botón. Desaparece al tenerlo todo.",
       "Radio más clara: si el grupo tiene llamada de WhatsApp, en la salida manda el botón verde y los mensajes de voz de Jauría quedan plegados debajo, para quien no esté en la llamada.",
       "La app vigila lo que tarda en cargar y en responder en tu móvil, para ir quitando lo que vaya lento (se apaga en Perfil, en «Ayudar a mejorar Jauría»).",
-    ],
-  },
-  {
-    version: "0.37.1",
-    fecha: "2026-11-26",
-    titulo: "Hablar en ruta con el móvil bloqueado",
-    cambios: [
-      "El carné vuelve a brillar al mover el móvil aunque el sensor mande algún dato raro (antes la luz se podía quedar congelada).",
-      "Radio del grupo: quien lo lleva pega una vez el enlace de una llamada de WhatsApp (o un canal de Zello) y en cada salida sale el botón «Entrar en la radio». La llamada sigue con el móvil bloqueado o con Maps delante, suena por el intercomunicador y es gratis.",
-      "«Ayudar a mejorar Jauría» en Perfil: la app apunta qué pantallas se usan, cuánto tardan y qué errores salen (nunca mensajes, fotos ni dónde estás) para mejorarla cada día. Se apaga con un toque.",
     ],
   },
 ];
@@ -68,6 +68,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",
       "Radio de la ruta: mantén pulsado, habla y a los que van les suena al momento (también con guantes, un toque para empezar y otro para mandar).",
+      "Radio del grupo con una llamada de WhatsApp (o Zello): sigue con el móvil bloqueado y suena por el intercomunicador, gratis.",
       "Calendario del club, añadir a tu calendario y avisar por WhatsApp.",
       "Inscripciones a concentraciones y eventos (precio, plazas, camiseta y comida), también para gente de fuera, con los pagos a la vista.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
@@ -99,6 +100,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Se instala como una app, con avisos de lo que hay sin ver y el número en el icono.",
       "Sin cobertura, la app enseña su propia pantalla con «Volver a intentarlo».",
+      "Carné holográfico que brilla al mover el móvil.",
+      "«Ayudar a mejorar Jauría»: la app apunta qué pantallas se usan y qué falla (nunca mensajes, fotos ni dónde estás). Se apaga en Perfil.",
       "Ligera: las fotos cargan en su tamaño justo y el chat y los avisos gastan poca batería.",
       "Ayuda con buscador y «Avisar de un problema».",
       "Gratis hasta el 30 de abril de 2027, con los precios a la vista desde el principio.",

@@ -23,25 +23,26 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
+      {/* Título arriba y los dos accesos debajo, a partes iguales: en 375 px no caben en una sola fila. */}
+      <div className="flex flex-col gap-3">
         <h1 className="titular text-3xl">Salidas</h1>
-        <div className="flex gap-2">
-          <Button asChild variant="outline" size="sm" className="h-11">
-            <Link href="/rutas">
-              <Map />
-              Otros clubes
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm" className="h-11">
+        <div className="grid grid-cols-2 gap-2">
+          <Button asChild variant="outline" className="h-12">
             <Link href={`/c/${slug}/calendario`}>
               <CalendarDays />
               Calendario
             </Link>
           </Button>
+          <Button asChild variant="outline" className="h-12">
+            <Link href="/rutas">
+              <Map />
+              Otros clubes
+            </Link>
+          </Button>
         </div>
       </div>
       {proponer ? (
-        <Button asChild size="lg" className="brillo -mt-3">
+        <Button asChild size="lg" className="brillo">
           <Link href={`/c/${slug}/salidas/nueva`}>
             <Plus />
             {/* En un grupo, lo que propone un miembro ya es una salida de verdad (nace oficial). */}

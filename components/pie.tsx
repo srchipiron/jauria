@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export function Pie({ className }: { className?: string }) {
   const sitio = entorno();
   return (
-    <p className={cn("flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground", className)}>
+    <p className={cn("flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-4 text-center text-xs text-muted-foreground", className)}>
       <span>
         Jauría <span data-testid="version">v{VERSION}</span>
       </span>

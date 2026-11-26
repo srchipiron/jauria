@@ -5,7 +5,17 @@ import { enlacesParaLlegar } from "@/lib/gpx";
 import { nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
 import type { Correo, FilaFicha } from "./diseno";
 
-export type ClubEnCorreo = { nombre: string; slug: string; color: string | null; logo: string | null; tipo: TipoClub };
+export type ClubEnCorreo = {
+  nombre: string;
+  slug: string;
+  color: string | null;
+  logo: string | null;
+  tipo: TipoClub;
+  /** Dirección de la foto de portada del club (para la cabecera de la bienvenida y la invitación). */
+  portada?: string | null;
+  /** Instagram, Facebook y web del club, para el pie. */
+  redes?: { texto: string; url: string }[];
+};
 export type SalidaEnCorreo = {
   id: string;
   titulo: string;
@@ -16,6 +26,10 @@ export type SalidaEnCorreo = {
   ruta_km: number | null;
   plazas: number | null;
   apuntados: number;
+  /** Dirección del cartel de la salida (si tiene). */
+  cartel?: string | null;
+  /** Quién va (nombres visibles) y cuántos son. */
+  gente?: { nombres: string[]; total: number };
 };
 export type Contenido = { asunto: string; correo: Correo };
 
@@ -24,6 +38,9 @@ export const diaLargo = (iso: string) =>
   new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
 
 const marca = (club: ClubEnCorreo) => ({ nombre: club.nombre, color: club.color, logo: club.logo });
+
+/** Lo que va con todos los correos de un club: su portada arriba y sus redes al pie. */
+const delClub = (club: ClubEnCorreo) => ({ club: marca(club), portada: club.portada ?? null, redes: club.redes });
 
 function fichaDeSalida(s: SalidaEnCorreo): FilaFicha[] {
   return [
@@ -36,10 +53,13 @@ function fichaDeSalida(s: SalidaEnCorreo): FilaFicha[] {
   ];
 }
 
-const comoLlegar = (s: SalidaEnCorreo) =>
-  s.encuentro_lat !== null && s.encuentro_lon !== null
-    ? { enlace: { texto: "Cómo llegar al punto de encuentro", url: enlacesParaLlegar([s.encuentro_lat, s.encuentro_lon]).google } }
-    : {};
+/** Debajo del botón de una salida: cómo llegar (si tiene punto en el mapa) y añadirla al calendario del móvil. */
+const enlacesDeSalida = (sitio: string, club: ClubEnCorreo, s: SalidaEnCorreo) => [
+  ...(s.encuentro_lat !== null && s.encuentro_lon !== null
+    ? [{ texto: "Cómo llegar", url: enlacesParaLlegar([s.encuentro_lat, s.encuentro_lon]).google }]
+    : []),
+  { texto: "Añadir a mi calendario", url: `${sitio}/c/${club.slug}/salidas/${s.id}/salida.ics` },
+];
 
 export function invitacion(p: { sitio: string; club: ClubEnCorreo; nombre: string; rol: Rol; quienInvita: string | null; enlace: string; caduca: string }): Contenido {
   const pal = palabras(p.club.tipo);
@@ -47,7 +67,7 @@ export function invitacion(p: { sitio: string; club: ClubEnCorreo; nombre: strin
     asunto: `${p.quienInvita ?? p.club.nombre} te invita a ${p.club.nombre} en Jauría`,
     correo: {
       sitio: p.sitio,
-      club: marca(p.club),
+      ...delClub(p.club),
       etiqueta: "Invitación",
       previo: `Te esperan en ${p.club.nombre}: crea tu cuenta en un minuto y entra.`,
       titulo: `¡Te esperan en el ${pal.club}!`,
@@ -68,7 +88,7 @@ export function bienvenida(p: { sitio: string; club: ClubEnCorreo; nombre: strin
     asunto: `Bienvenido a ${p.club.nombre} 🏍️`,
     correo: {
       sitio: p.sitio,
-      club: marca(p.club),
+      ...delClub(p.club),
       etiqueta: "Bienvenida",
       previo: `Ya eres de ${p.club.nombre}. Tres cosas para empezar con buen pie.`,
       titulo: `Ya eres de la jauría, ${p.nombre}`,
@@ -93,15 +113,17 @@ export function salidaNueva(p: { sitio: string; club: ClubEnCorreo; salida: Sali
     asunto: `Nueva salida: ${s.titulo}`,
     correo: {
       sitio: p.sitio,
-      club: marca(p.club),
+      ...delClub(p.club),
+      portada: s.cartel ?? p.club.portada ?? null,
       etiqueta: "Nueva salida",
       previo: `${diaLargo(s.fecha)} · ${s.punto_encuentro}. ¿Te apuntas?`,
       titulo: s.titulo,
       fecha: s.fecha,
       parrafos: [`Hola, ${p.nombre}. Hay salida nueva en el ${pal.club}. ¿Te vienes?`],
       ficha: fichaDeSalida(s),
+      gente: s.gente,
       boton: { texto: "Ver la salida y apuntarme", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
-      ...comoLlegar(s),
+      enlaces: enlacesDeSalida(p.sitio, p.club, s),
       motivo: `Te escribimos porque eres de ${p.club.nombre} y tienes encendidos los correos de salidas nuevas.`,
       baja: p.baja,
     },
@@ -114,7 +136,9 @@ export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: 
     asunto: `Cancelada: ${s.titulo}`,
     correo: {
       sitio: p.sitio,
+      ...delClub(p.club),
       club: { ...marca(p.club), color: "#dc2626" },
+      portada: null,
       etiqueta: "Salida cancelada",
       previo: `La salida del ${diaLargo(s.fecha)} no se hace.`,
       titulo: `Se cancela: ${s.titulo}`,
@@ -133,7 +157,9 @@ export function recordatorio(p: { sitio: string; club: ClubEnCorreo; salida: Sal
     asunto: `Mañana: ${s.titulo} a las ${hora(s.fecha)}`,
     correo: {
       sitio: p.sitio,
-      club: marca(p.club),
+      ...delClub(p.club),
+      portada: s.cartel ?? p.club.portada ?? null,
+      gente: s.gente,
       etiqueta: "Mañana se rueda",
       previo: `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Gasolina, casco y a disfrutar.`,
       titulo: `Mañana: ${s.titulo}`,
@@ -145,7 +171,7 @@ export function recordatorio(p: { sitio: string; club: ClubEnCorreo; salida: Sal
         ...(p.conRadio ? [{ icono: "🎧", titulo: "Radio del grupo", valor: "En la salida tienes el botón para entrar en la llamada." }] : []),
       ],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
-      ...comoLlegar(s),
+      enlaces: enlacesDeSalida(p.sitio, p.club, s),
       nota: "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para La Manada.",
       motivo: `Te escribimos porque estás apuntado a esta salida de ${p.club.nombre}.`,
       baja: p.baja,

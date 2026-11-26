@@ -38,6 +38,14 @@ export type Correo = {
   boton?: { texto: string; url: string };
   /** Enlace secundario debajo del botón. */
   enlace?: { texto: string; url: string };
+  /** Más enlaces secundarios, en fila (cómo llegar, añadir al calendario…). */
+  enlaces?: { texto: string; url: string }[];
+  /** Foto grande debajo de la franja (el cartel de la salida, la portada del club). */
+  portada?: string | null;
+  /** Quién va: sus nombres (se enseñan las iniciales en círculos) y cuántos son en total. */
+  gente?: { nombres: string[]; total: number };
+  /** Redes y web del club, al pie. */
+  redes?: { texto: string; url: string }[];
   /** Letra pequeña bajo el botón. */
   nota?: string;
   /** El club que lo manda: su color y su nombre en la franja de arriba. */
@@ -109,7 +117,16 @@ export function correoHtml(c: Correo): string {
             </tr>
             <tr>
               <td height="6" style="height:6px;line-height:6px;font-size:0;background:${COLORES.fondo};background-image:repeating-linear-gradient(135deg,${color} 0 10px,${COLORES.fondo} 10px 20px);" bgcolor="${COLORES.fondo}">&nbsp;</td>
-            </tr>`;
+            </tr>${
+              c.portada
+                ? `
+            <tr>
+              <td style="padding:0;line-height:0;font-size:0;background:${COLORES.tarjeta};border-left:1px solid ${COLORES.borde};border-right:1px solid ${COLORES.borde};" bgcolor="${COLORES.tarjeta}">
+                <img src="${e(c.portada)}" width="560" alt="" style="display:block;width:100%;max-width:560px;height:auto;max-height:320px;object-fit:cover;border:0;" />
+              </td>
+            </tr>`
+                : ""
+            }`;
 
   const cabeceraConFecha = fecha
     ? `
@@ -130,7 +147,9 @@ export function correoHtml(c: Correo): string {
                   ${c.ficha
                     .map(
                       (f, i) => `<tr>
-                    <td width="40" valign="top" style="padding:14px 0 14px 16px;font-size:20px;${i ? `border-top:1px solid ${COLORES.borde};` : ""}">${f.icono}</td>
+                    <td width="52" valign="top" style="padding:14px 0 14px 14px;${i ? `border-top:1px solid ${COLORES.borde};` : ""}">
+                      <div style="width:38px;height:38px;line-height:38px;text-align:center;font-size:19px;border-radius:12px;background:${color}26;border:1px solid ${color}55;">${f.icono}</div>
+                    </td>
                     <td valign="top" style="padding:14px 16px 14px 8px;font-family:${fuente};${i ? `border-top:1px solid ${COLORES.borde};` : ""}">
                       <div style="font-size:12px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase;color:${COLORES.apagado};">${e(f.titulo)}</div>
                       <div style="font-size:17px;line-height:1.4;font-weight:600;color:${COLORES.texto};">${e(f.valor)}</div>
@@ -140,6 +159,37 @@ export function correoHtml(c: Correo): string {
                     .join("")}
                 </table>`
     : "";
+
+  // Quién va: iniciales en círculos de colores y «Van Marta, Paco y 5 más».
+  const TONOS = [color, "#38bdf8", "#a3e635", "#f472b6", "#facc15", "#c084fc", "#2dd4bf"];
+  const iniciales = (n: string) =>
+    n
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]!.toUpperCase())
+      .join("");
+  const gente =
+    c.gente && c.gente.total > 0
+      ? `
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px 0;">
+                  <tr>
+                    ${c.gente.nombres
+                      .slice(0, 6)
+                      .map(
+                        (n, i) =>
+                          `<td style="padding-right:6px;"><div style="width:38px;height:38px;line-height:38px;border-radius:50%;text-align:center;font-family:${titular};font-size:15px;font-weight:800;color:${COLORES.fondo};background:${TONOS[i % TONOS.length]};border:2px solid ${COLORES.tarjeta};">${e(iniciales(n))}</div></td>`,
+                      )
+                      .join("")}
+                    ${c.gente.total > 6 ? `<td style="padding-right:6px;"><div style="width:38px;height:38px;line-height:38px;border-radius:50%;text-align:center;font-family:${titular};font-size:14px;font-weight:800;color:${COLORES.texto};background:${COLORES.borde};">+${c.gente.total - 6}</div></td>` : ""}
+                  </tr>
+                </table>
+                <p style="margin:-14px 0 24px 0;font-family:${fuente};font-size:15px;line-height:1.5;color:${COLORES.suave};">${(() => {
+                  const vistos = c.gente.nombres.slice(0, 2).map((n) => `<strong style="color:${COLORES.texto};">${e(n)}</strong>`);
+                  const resto = c.gente.total - vistos.length;
+                  return `${c.gente.total === 1 ? "Va" : "Van"} ${vistos.join(", ")}${resto > 0 ? ` y ${resto} más` : ""}`;
+                })()}</p>`
+      : "";
 
   const codigo = c.codigo
     ? `
@@ -159,6 +209,18 @@ export function correoHtml(c: Correo): string {
 
   const enlace = c.enlace
     ? `<p style="margin:16px 0 0 0;text-align:center;font-family:${fuente};font-size:16px;"><a href="${c.sinEscapar ? c.enlace.url : e(c.enlace.url)}" style="color:${color};font-weight:700;text-decoration:underline;">${e(c.enlace.texto)}</a></p>`
+    : "";
+
+  const enlaces = c.enlaces?.length
+    ? `<p style="margin:16px 0 0 0;text-align:center;font-family:${fuente};font-size:16px;line-height:1.9;">${c.enlaces
+        .map((l) => `<a href="${c.sinEscapar ? l.url : e(l.url)}" style="color:${color};font-weight:700;text-decoration:underline;white-space:nowrap;">${e(l.texto)}</a>`)
+        .join(`<span style="color:${COLORES.borde};">&nbsp;&nbsp;·&nbsp;&nbsp;</span>`)}</p>`
+    : "";
+
+  const redes = c.redes?.length
+    ? `<p style="margin:12px 0 0 0;font-size:13px;line-height:1.6;">${c.redes
+        .map((r) => `<a href="${e(r.url)}" style="color:${color};font-weight:700;text-decoration:none;">${e(r.texto)}</a>`)
+        .join(`<span style="color:#5f5852;">&nbsp;·&nbsp;</span>`)}</p>`
     : "";
 
   const nota = c.nota ? `<p style="margin:22px 0 0 0;font-family:${fuente};font-size:15px;line-height:1.55;color:${COLORES.apagado};">${negritas(c.nota)}</p>` : "";
@@ -181,13 +243,14 @@ export function correoHtml(c: Correo): string {
             <tr>
               <td bgcolor="${COLORES.tarjeta}" style="background:${COLORES.tarjeta};border:1px solid ${COLORES.borde};border-top:0;border-radius:0 0 22px 22px;padding:30px 26px 32px 26px;">${cabeceraConFecha}
                 <h1 style="margin:0 0 16px 0;font-family:${titular};font-size:34px;line-height:1.02;font-weight:900;font-style:italic;text-transform:uppercase;color:${COLORES.texto};">${e(c.titulo)}</h1>
-                ${c.parrafos.map((p) => `<p style="margin:0 0 16px 0;font-family:${fuente};font-size:18px;line-height:1.55;color:${COLORES.suave};">${negritas(p)}</p>`).join("\n                ")}${ficha}${codigo}${boton}${enlace}${nota}
+                ${c.parrafos.map((p) => `<p style="margin:0 0 16px 0;font-family:${fuente};font-size:18px;line-height:1.55;color:${COLORES.suave};">${negritas(p)}</p>`).join("\n                ")}${ficha}${gente}${codigo}${boton}${enlace}${enlaces}${nota}
               </td>
             </tr>
             <tr>
               <td align="center" style="padding:26px 10px 0 10px;font-family:${fuente};">
                 <img src="${c.sitio}/iconos/icono-192.png" width="28" height="28" alt="" style="display:inline-block;border-radius:8px;vertical-align:middle;" />
                 <span style="font-family:${titular};font-size:16px;font-weight:800;font-style:italic;text-transform:uppercase;vertical-align:middle;color:${COLORES.texto};margin-left:6px;">Jaur<span style="color:${COLORES.naranja};">ía</span></span>
+                ${redes}
                 <p style="margin:10px 0 0 0;font-size:13px;line-height:1.6;color:${COLORES.apagado};">${e(c.motivo)}</p>
                 ${c.baja ? `<p style="margin:8px 0 0 0;font-size:13px;line-height:1.6;"><a href="${c.sinEscapar ? c.baja : e(c.baja)}" style="color:${COLORES.apagado};text-decoration:underline;">No quiero recibir estos correos</a></p>` : ""}
                 <p style="margin:8px 0 0 0;font-size:12px;color:#5f5852;">La app para rodar en grupo · <a href="${c.sitio}" style="color:#5f5852;">jauria.club</a></p>
@@ -214,9 +277,12 @@ export function correoTexto(c: Correo): string {
     ...(c.fecha ? [new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", dateStyle: "full", timeStyle: "short" }).format(new Date(c.fecha)), ""] : []),
     ...(c.ficha ?? []).map((f) => `${f.titulo}: ${f.valor}`),
     ...(c.ficha?.length ? [""] : []),
+    ...(c.gente && c.gente.total > 0 ? [`Van: ${c.gente.nombres.slice(0, 6).join(", ")}${c.gente.total > 6 ? ` y ${c.gente.total - 6} más` : ""}`, ""] : []),
     ...(c.codigo ? [`Código: ${c.codigo}`, ""] : []),
     ...(c.boton ? [`${c.boton.texto}: ${c.boton.url}`, ""] : []),
     ...(c.enlace ? [`${c.enlace.texto}: ${c.enlace.url}`, ""] : []),
+    ...(c.enlaces ?? []).map((l) => `${l.texto}: ${l.url}`),
+    ...(c.enlaces?.length ? [""] : []),
     ...(c.nota ? [limpio(c.nota), ""] : []),
     "—",
     c.motivo,

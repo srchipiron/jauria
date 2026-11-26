@@ -101,11 +101,14 @@ export function CalendarioClub({
                   <Link
                     href={delDia.length === 1 ? `/c/${slug}/salidas/${delDia[0]!.id}` : `#dia-${dia}`}
                     aria-label={`Día ${dia}: ${delDia.map((s) => s.titulo).join(", ")}`}
-                    className={`${caja} bg-primary font-extrabold text-primary-foreground`}
+                    className={`${caja} brillo bg-primary font-extrabold text-primary-foreground`}
                   >
-                    {dia}
-                    <span aria-hidden="true" className="text-xs leading-none font-semibold">
-                      {delDia.length === 1 ? "salida" : `${delDia.length} salidas`}
+                    <span className="leading-none">{dia}</span>
+                    {/* Un punto por salida (hasta 3): la palabra «salida» no cabía en la casilla de un móvil. */}
+                    <span aria-hidden="true" className="mt-1 flex gap-0.5">
+                      {delDia.slice(0, 3).map((s) => (
+                        <span key={s.id} className="size-1.5 rounded-full bg-primary-foreground" />
+                      ))}
                     </span>
                   </Link>
                 ) : (

@@ -12,10 +12,34 @@ import { enviarCorreo, sitioDeCorreos } from "./enviar";
 
 type TipoBaja = "salidas" | "recordatorios" | "club" | "todo";
 type Destinatario = { usuario_id: string; email: string; nombre: string; salidas: boolean; recordatorios: boolean; club: boolean; todo: boolean; token: string };
-type FilaClub = { id: string; slug: string; nombre: string; color: string | null; logo_ruta: string | null; tipo: TipoClub };
-type FilaSalida = C.SalidaEnCorreo & { club_id: string; oficial: boolean; estado: string; creado_por: string | null };
+type FilaClub = {
+  id: string;
+  slug: string;
+  nombre: string;
+  color: string | null;
+  logo_ruta: string | null;
+  portada_ruta: string | null;
+  enlace_instagram: string | null;
+  enlace_facebook: string | null;
+  enlace_web: string | null;
+  tipo: TipoClub;
+};
+type FilaSalida = C.SalidaEnCorreo & { club_id: string; oficial: boolean; estado: string; creado_por: string | null; cartel_ruta: string | null };
 
-const COLUMNAS_SALIDA = "id, club_id, titulo, fecha, punto_encuentro, encuentro_lat, encuentro_lon, ruta_km, plazas, apuntados, oficial, estado, creado_por";
+const COLUMNAS_SALIDA =
+  "id, club_id, titulo, fecha, punto_encuentro, encuentro_lat, encuentro_lon, ruta_km, plazas, apuntados, oficial, estado, creado_por, cartel_ruta";
+
+/** El cartel (en tamaño de correo) y quién va, con su nombre visible (mote si lo tiene). */
+async function conCartelYGente(salida: FilaSalida): Promise<FilaSalida> {
+  const servicio = crearClienteDeServicio();
+  const cartel = urlDeFoto(salida.cartel_ruta, "pequena");
+  if (!servicio) return { ...salida, cartel };
+  const { data } = await servicio.from("asistencias").select("perfiles(nombre, mote)").eq("salida_id", salida.id).order("apuntado_en").limit(50);
+  const nombres = ((data ?? []) as unknown as { perfiles: { nombre: string; mote: string | null } | null }[])
+    .map((a) => a.perfiles?.mote?.trim() || a.perfiles?.nombre?.split(" ")[0] || "")
+    .filter(Boolean);
+  return { ...salida, cartel, gente: { nombres, total: Math.max(salida.apuntados, nombres.length) } };
+}
 
 function enlacesDeBaja(sitio: string, token: string, tipo: TipoBaja) {
   return {
@@ -36,10 +60,28 @@ async function destinatarios(ids: string[]): Promise<Destinatario[]> {
 async function elClub(id: string): Promise<(C.ClubEnCorreo & { id: string }) | null> {
   const servicio = crearClienteDeServicio();
   if (!servicio) return null;
-  const { data } = await servicio.from("clubes").select("id, slug, nombre, color, logo_ruta, tipo").eq("id", id).maybeSingle();
+  const { data } = await servicio
+    .from("clubes")
+    .select("id, slug, nombre, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, tipo")
+    .eq("id", id)
+    .maybeSingle();
   if (!data) return null;
   const c = data as FilaClub;
-  return { id: c.id, slug: c.slug, nombre: c.nombre, color: c.color, tipo: c.tipo, logo: urlDeFoto(c.logo_ruta, "pequena") };
+  const redes = [
+    c.enlace_instagram && { texto: "Instagram", url: c.enlace_instagram },
+    c.enlace_facebook && { texto: "Facebook", url: c.enlace_facebook },
+    c.enlace_web && { texto: "Web", url: c.enlace_web },
+  ].filter((r): r is { texto: string; url: string } => Boolean(r) && /^https:\/\//.test((r as { url: string }).url));
+  return {
+    id: c.id,
+    slug: c.slug,
+    nombre: c.nombre,
+    color: c.color,
+    tipo: c.tipo,
+    logo: urlDeFoto(c.logo_ruta, "pequena"),
+    portada: urlDeFoto(c.portada_ruta, "pequena"),
+    redes,
+  };
 }
 
 async function laSalida(id: string) {
@@ -47,8 +89,7 @@ async function laSalida(id: string) {
   if (!servicio) return null;
   const { data } = await servicio.from("salidas").select(COLUMNAS_SALIDA).eq("id", id).maybeSingle();
   if (!data) return null;
-  const salida = data as FilaSalida;
-  const club = await elClub(salida.club_id);
+  const [salida, club] = await Promise.all([conCartelYGente(data as FilaSalida), elClub((data as FilaSalida).club_id)]);
   return club ? { salida, club, servicio } : null;
 }
 
@@ -137,8 +178,8 @@ export async function recordatoriosDeManana(sitioDado?: string) {
   const { data } = await servicio.from("salidas").select(COLUMNAS_SALIDA).eq("estado", "programada").gte("fecha", desde).lt("fecha", hasta);
   let correos = 0;
   const salidas = (data ?? []) as FilaSalida[];
-  for (const salida of salidas) {
-    const club = await elClub(salida.club_id);
+  for (const fila of salidas) {
+    const [salida, club] = await Promise.all([conCartelYGente(fila), elClub(fila.club_id)]);
     if (!club) continue;
     const [{ data: apuntados }, { data: radio }] = await Promise.all([
       servicio.from("asistencias").select("usuario_id").eq("salida_id", salida.id),

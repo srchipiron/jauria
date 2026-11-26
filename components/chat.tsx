@@ -7,6 +7,7 @@ import { borrarMensaje, denunciar, enviarMensaje } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { nombreVisible, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
+import { Vacio } from "@/components/tarjetas";
 
 export type Mensaje = {
   id: string;
@@ -211,7 +212,7 @@ export function Chat({
           })}
         </ol>
       ) : (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{vacio}</p>
+        <Vacio>{vacio}</Vacio>
       )}
       <div ref={fin} />
 

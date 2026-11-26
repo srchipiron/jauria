@@ -917,6 +917,16 @@ test("la junta añade un comercio amigo, sale en la web del club, y hay document
 });
 
 // La última: mientras dura, el resto de la app está cerrada.
+test.describe("modo boxes", () => {
+  // Red de seguridad: pase lo que pase (también si se acaba el tiempo), la app no se queda en boxes para las pruebas
+  // que vienen detrás.
+  test.afterEach(async () => {
+    const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await servicio.from("estado_sitio").update({ mantenimiento: false }).eq("id", true);
+  });
+
 test("la administración pone la app en boxes, un socio lo ve y luego se vuelve a abrir", async ({ page, browser, baseURL }) => {
   // El servidor tarda hasta 15 s en enterarse al encender y otros tantos al apagar.
   test.setTimeout(120_000);
@@ -943,6 +953,7 @@ test("la administración pone la app en boxes, un socio lo ve y luego se vuelve 
     await expect(socio.getByRole("heading", { level: 1, name: /Estamos\s*en boxes/i })).toHaveCount(0, { timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
   await otro.close();
+});
 });
 
 test("el laboratorio crea un usuario de prueba solo con moto, le da puntos y entra como él", async ({ page }) => {

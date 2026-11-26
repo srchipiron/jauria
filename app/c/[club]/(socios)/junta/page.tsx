@@ -17,6 +17,7 @@ import { fechaCorta } from "@/lib/formato";
 import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
+import { PLANES } from "@/lib/planes";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
@@ -113,7 +114,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>
         ) : null}
-        {puede("club.administrar") ? (
+        {/* El plan: en un club, siempre. En un grupo de amigos, solo si pasa del tope del plan gratis (si no, no le afecta). */}
+        {puede("club.administrar") && (deClub || socios.length > (PLANES.gratis.hasta ?? 15)) ? (
           <Link href={`/c/${slug}/junta/plan`} className="mt-2 flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
             <Wallet className="size-6 shrink-0 text-primary" />
             <span className="min-w-0 flex-1">
@@ -133,10 +135,12 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>
         ) : null}
-        <ul className="mt-4 flex flex-wrap gap-2">
+        {/* Atajos en dos columnas iguales (y 44 px de alto): se encuentran de un vistazo y se aciertan con el dedo. */}
+        <p className="mt-5 mb-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">Ir directo a</p>
+        <ul className="grid grid-cols-2 gap-2">
           {atajos.map((a) => (
             <li key={a.href}>
-              <a href={a.href} className="inline-flex h-10 items-center rounded-full border px-4 text-sm font-semibold hover:bg-muted">
+              <a href={a.href} className="flex h-full min-h-12 items-center justify-center rounded-xl border bg-card px-3 py-2 text-center text-sm leading-tight font-semibold transition-colors hover:border-primary/60 hover:bg-muted">
                 {a.texto}
               </a>
             </li>

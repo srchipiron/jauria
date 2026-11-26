@@ -84,14 +84,15 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
                         {nombreVisible(m.perfiles)}
                         {m.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
                       </p>
+                      {/* El cargo va debajo del nombre, no a la derecha: así no le come el sitio a la moto. */}
+                      {m.cargo || roles.length > 1 ? <Badge className="mt-1">{m.cargo ?? NOMBRE_ROL[m.rol]}</Badge> : null}
                       {m.perfiles?.moto || m.perfiles?.moto_tipo ? (
-                        <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground">
-                          <IconoMoto tipo={m.perfiles.moto_tipo} className="size-5" />
-                          {m.perfiles.moto ?? NOMBRE_TIPO_MOTO[m.perfiles.moto_tipo!]}
+                        <p className="mt-0.5 flex items-start gap-1.5 text-sm text-muted-foreground">
+                          <IconoMoto tipo={m.perfiles.moto_tipo} className="size-5 shrink-0" />
+                          <span className="min-w-0">{m.perfiles.moto ?? NOMBRE_TIPO_MOTO[m.perfiles.moto_tipo!]}</span>
                         </p>
                       ) : null}
                     </div>
-                    {m.cargo || roles.length > 1 ? <Badge>{m.cargo ?? NOMBRE_ROL[m.rol]}</Badge> : null}
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
                   </Link>
                 </li>

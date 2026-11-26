@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Clock, Globe, Images, Lock, MapPin, Navigation, Pin, Route, Users } from "lucide-react";
 import { IconoMoto } from "@/components/icono-moto";
+import { Simbolo } from "@/components/marca";
 import { resumen } from "@/components/texto";
 import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar } from "@/lib/gpx";
@@ -37,9 +38,10 @@ type PropsSalida = {
 export function TarjetaSalida({ salida, href, voy, conAmbito, tipo }: PropsSalida) {
   const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
   const contenido = (
-    <Card className={cn("aparece flex gap-4", href && "transition-colors hover:border-primary/60")}>
+    <Card className={cn("aparece flex gap-3.5", href && "transition-colors hover:border-primary/60")}>
       <RecuadroFecha iso={salida.fecha} />
-      <div className="min-w-0 flex-1">
+      {/* Los iconos de los datos (hora, sitio, plazas…) en el color del club: se leen de un vistazo. */}
+      <div className="min-w-0 flex-1 [&>p>svg]:text-primary/85">
         <div className="mb-1 flex flex-wrap gap-1.5 empty:hidden">
           {salida.oficial === false ? <Badge variant="neutro">Libre · no oficial</Badge> : null}
           {voy ? <Badge variant="exito">Vas</Badge> : null}
@@ -48,26 +50,26 @@ export function TarjetaSalida({ salida, href, voy, conAmbito, tipo }: PropsSalid
           {conAmbito && !salida.abierta ? <Badge variant="neutro"><Lock className="size-3" />Solo {palabras(tipo).socios}</Badge> : null}
         </div>
         <CardTitle className="text-xl font-extrabold tracking-tight">{salida.titulo}</CardTitle>
-        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-foreground/75">
           <Clock className="size-4 shrink-0" />
           {hora(salida.fecha)} h
         </p>
-        <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
+        <p className="mt-1 flex items-start gap-1.5 text-sm text-foreground/75">
           <MapPin className="mt-0.5 size-4 shrink-0" />
           {salida.punto_encuentro}
         </p>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground/75">
           <Users className="size-4 shrink-0" />
           {textoPlazas(salida.apuntados, salida.plazas)}
         </p>
         {salida.tipos_moto?.length ? (
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground/75">
             <IconoMoto tipo={salida.tipos_moto[0]} className="size-4" />
             Solo {listaDeTipos(salida.tipos_moto)}
           </p>
         ) : null}
         {salida.ruta_km ? (
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground/75">
             <Route className="size-4 shrink-0" />
             Ruta de {Number(salida.ruta_km).toLocaleString("es-ES")} km
           </p>
@@ -133,8 +135,14 @@ export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer, tipo }: { no
   );
 }
 
+/** Estado vacío: el lobo apagado encima y el texto, para que no parezca que algo ha fallado. */
 export function Vacio({ children }: { children: React.ReactNode }) {
-  return <p className="asfalto rounded-2xl border border-dashed border-white/15 p-6 text-center text-muted-foreground">{children}</p>;
+  return (
+    <div className="asfalto flex flex-col items-center gap-2 rounded-2xl border border-dashed border-white/15 px-6 py-7 text-center text-muted-foreground">
+      <Simbolo className="size-10 opacity-40 grayscale" />
+      <p className="max-w-xs leading-relaxed">{children}</p>
+    </div>
+  );
 }
 
 export function TituloSeccion({ children, id }: { children: React.ReactNode; id?: string }) {

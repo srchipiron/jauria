@@ -34,6 +34,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   let vivos = supabase.from("chat_mensajes").select("id, creado_en, clubes!inner(slug)").eq("clubes.slug", slug).eq("canal", canal).order("creado_en", { ascending: false }).limit(60);
   if (canal === "salida") vivos = vivos.eq("salida_id", sobre);
   if (canal === "noticia") vivos = vivos.eq("noticia_id", sobre);
+  const comprobado = new Date().toISOString();
   const [{ data }, siguen] = await Promise.all([
     consulta,
     conVivos ? vivos.then((r) => (r.error ? null : (r.data ?? []))) : Promise.resolve(null),
@@ -52,8 +53,10 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   const mensajes = (data ?? []).reverse().map(({ id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles }) => ({ id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles }));
   const cabeceras = { headers: { "Cache-Control": "private, no-store" } };
   // Sin `vivos=1`, o si no se ha podido mirar qué sigue, `vivos` va vacío de verdad (null) y la pantalla no quita nada.
+  // `hastaVivos` es la hora de la comprobación (no la del último que queda): si alguien borra el mensaje más reciente,
+  // también se tiene que ir de las pantallas abiertas; solo se respeta lo escrito después de mirar.
   return Response.json(
-    { mensajes, vivos: siguen ? siguen.map((m) => m.id) : null, desdeVivos: siguen?.at(-1)?.creado_en ?? null, hastaVivos: siguen?.[0]?.creado_en ?? null },
+    { mensajes, vivos: siguen ? siguen.map((m) => m.id) : null, desdeVivos: siguen?.at(-1)?.creado_en ?? null, hastaVivos: siguen ? comprobado : null },
     cabeceras,
   );
 }

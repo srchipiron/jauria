@@ -68,7 +68,7 @@ export function Clasificacion({
               <li key={f.usuario_id}>
                 <Link
                   href={`/c/${slug}/socios/${f.usuario_id}`}
-                  className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-3 hover:bg-muted", soyYo && "border-primary/70 bg-primary/10")}
+                  className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-3 transition-colors hover:bg-muted", soyYo && "border-primary/70 bg-primary/10")}
                 >
                   {/* En la liga de la temporada, el podio lleva su medalla. */}
                   {!desdeSiempre && i < 3 ? (
@@ -80,7 +80,11 @@ export function Clasificacion({
                       {i + 1}
                     </span>
                   )}
-                  <Avatar nombre={nombreVisible(f)} foto={f.foto_ruta} className={i === 0 ? "size-12 text-xl" : undefined} />
+                  {/* El escudo del rango va pegado a la cara: como columna aparte, en un móvil dejaba el nombre en «Probet…». */}
+                  <span className="relative shrink-0">
+                    <Avatar nombre={nombreVisible(f)} foto={f.foto_ruta} className={i === 0 ? "size-12 text-xl" : undefined} />
+                    <InsigniaRango rango={rango} className="absolute -right-2 -bottom-1.5 size-6 drop-shadow" />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">
                       {nombreVisible(f)}
@@ -95,8 +99,7 @@ export function Clasificacion({
                       {f.km > 0 ? ` · ${f.km.toLocaleString("es-ES")} km` : ""}
                     </span>
                   </span>
-                  <InsigniaRango rango={rango} className="size-9 shrink-0" />
-                  <span className="w-14 shrink-0 text-right">
+                  <span className="min-w-14 shrink-0 pl-1 text-right">
                     <span className={cn("block leading-none font-extrabold", i === 0 ? "text-2xl text-primary" : "text-xl")}>{f.puntos.toLocaleString("es-ES")}</span>
                     <span className="text-xs text-muted-foreground">puntos</span>
                   </span>
