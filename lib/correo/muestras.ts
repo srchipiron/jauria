@@ -2,7 +2,19 @@
 // (/admin/correos) y mandarse una prueba. Usa los mismos textos que los envíos de verdad (contenidos.ts).
 
 import * as C from "./contenidos";
+import { PLANTILLAS_CUENTA } from "./cuenta";
 import type { Correo } from "./diseno";
+
+/** Las plantillas de la cuenta con las llaves de Supabase rellenas con valores de ejemplo. */
+function rellenar(correo: Correo, sitio: string): Correo {
+  const texto = JSON.stringify(correo)
+    .replaceAll("{{ .SiteURL }}", sitio)
+    .replaceAll("{{ .Email }}", "tu@email.com")
+    .replaceAll("{{ .NewEmail }}", "nuevo@email.com")
+    .replaceAll("{{ .TokenHash }}", "ejemplo")
+    .replaceAll("{{ .Token }}", "482913");
+  return { ...(JSON.parse(texto) as Correo), sinEscapar: false };
+}
 
 export type Muestra = { clave: string; nombre: string; cuando: string; asunto: string; correo: Correo };
 
@@ -56,6 +68,14 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     m("admin_denuncia", "Para ti: denuncia", "Alguien denuncia un mensaje, foto, perfil…", C.paraLaAdministracion({
       sitio, tipo: "denuncia", asunto: "Denuncia de un mensaje en /c/demo", titulo: "Han denunciado algo",
       parrafos: ["En **/c/demo** han denunciado un mensaje. Lo ve también quien lleva ese club, en su panel.", "Motivo: «Insultos»"], ruta: "/admin/avisos",
+    })),
+    // Los de la cuenta los manda Supabase con estas mismas plantillas (supabase/templates).
+    ...PLANTILLAS_CUENTA.map((p) => ({
+      clave: `cuenta_${p.fichero.replace(".html", "")}`,
+      nombre: p.nombre,
+      cuando: "Lo manda Supabase (la cuenta): misma plantilla que supabase/templates.",
+      asunto: p.asunto,
+      correo: rellenar(p.correo, sitio),
     })),
   ];
 }

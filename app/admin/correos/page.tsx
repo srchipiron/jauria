@@ -4,7 +4,8 @@ import { CircleAlert, CircleCheck } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
-import { probarCorreo } from "@/lib/acciones-correo";
+import { probarCorreo, probarTodos } from "@/lib/acciones-correo";
+import { Campo, Input } from "@/components/ui/input";
 import { correoHtml } from "@/lib/correo/diseno";
 import { TOPE_DIARIO } from "@/lib/correo/enviar";
 import { muestrasDeCorreo } from "@/lib/correo/muestras";
@@ -21,8 +22,9 @@ type Fila = { tipo: string; estado: string; detalle: string | null; creado_en: s
 // está bien configurado; y lo que se ha mandado (sin enseñar a quién).
 export default async function Correos() {
   const supabase = await crearCliente();
-  const { data: soyAdmin } = await supabase.rpc("soy_admin");
+  const [{ data: soyAdmin }, { data: sesion }] = await Promise.all([supabase.rpc("soy_admin"), supabase.auth.getClaims()]);
   if (!soyAdmin) redirect("/admin");
+  const miEmail = (sesion?.claims.email as string | undefined) ?? "";
   const sitio = await direccionDelSitio();
   const muestras = muestrasDeCorreo(sitio);
 
@@ -70,6 +72,17 @@ export default async function Correos() {
           <p className="mt-2 text-sm text-muted-foreground">
             Hoy: <strong className="text-foreground">{hoy}</strong> de {TOPE_DIARIO} (el plan gratuito de Brevo da 300 al día; el resto queda para los de la cuenta).
           </p>
+        </Card>
+      </section>
+
+      <section>
+        <TituloSeccion>Mandarlos todos de prueba</TituloSeccion>
+        <Card>
+          <Formulario accion={probarTodos} boton={`Mandar los ${muestras.length} correos`} vaciar={false}>
+            <Campo etiqueta="A este email" htmlFor="prueba-para" ayuda="Llegan con «[Prueba]» delante, uno de cada tipo.">
+              <Input id="prueba-para" name="para" type="email" inputMode="email" required maxLength={200} defaultValue={miEmail} />
+            </Campo>
+          </Formulario>
         </Card>
       </section>
 

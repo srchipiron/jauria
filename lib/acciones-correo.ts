@@ -39,6 +39,27 @@ export async function probarCorreo(clave: string, _previo: EstadoAccion, _datos:
   return { error: r === "omitido" ? "No se ha mandado: falta el servidor de correo (CORREO_SMTP_*) o se ha llegado al tope del día." : "No se ha podido mandar. Mira el registro del servidor." };
 }
 
+/** Administración: todos los correos de la galería, uno detrás de otro, a un email (para ver cómo se ven en Gmail…). */
+export async function probarTodos(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data: soyAdmin } = await supabase.rpc("soy_admin");
+  if (!soyAdmin) return { error: "Solo la administración de Jauría puede hacer esto." };
+  const para = String(datos.get("para") ?? "").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(para) || para.length > 200) return { error: "Escribe un email válido." };
+  const muestras = muestrasDeCorreo(await direccionDelSitio());
+  const marca = Date.now();
+  let enviados = 0;
+  let omitidos = 0;
+  for (const m of muestras) {
+    const r = await enviarCorreo({ para, tipo: "prueba", ref: `${m.clave}:${marca}`, asunto: `[Prueba] ${m.asunto}`, correo: m.correo });
+    if (r === "enviado") enviados++;
+    else if (r === "omitido") omitidos++;
+  }
+  if (enviados === muestras.length) return { ok: `Mandados los ${enviados} a ${para}. Mira la bandeja (y la de spam, la primera vez).` };
+  if (!enviados && omitidos) return { error: "No se ha mandado ninguno: falta el servidor de correo (CORREO_SMTP_*) o se ha llegado al tope del día." };
+  return { error: `Mandados ${enviados} de ${muestras.length}. Los demás han fallado: mira el registro del servidor.` };
+}
+
 /** Desde la app: qué correos quiero. */
 export async function guardarMisCorreos(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
