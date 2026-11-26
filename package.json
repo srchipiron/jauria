@@ -17,7 +17,8 @@
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
     "iconos": "node scripts/generar-iconos.mjs",
-    "correos": "node scripts/generar-plantillas-correo.mjs"
+    "correos": "node scripts/generar-plantillas-correo.mjs",
+    "publicar": "node scripts/publicar.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
