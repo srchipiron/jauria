@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bike, ChevronRight, DoorOpen, FileSpreadsheet, Link2, Mail, Palette, Pencil, Phone, Wallet } from "lucide-react";
+import { Bike, ChevronRight, DoorOpen, Headphones, FileSpreadsheet, Link2, Mail, Palette, Pencil, Phone, Wallet } from "lucide-react";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
@@ -119,6 +119,16 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Plan del {club.tipo === "grupo" ? "grupo" : "club"}</span>
               <span className="text-sm text-muted-foreground">Gratis hasta el 30 de abril de 2027. Lo que costará después y cómo se paga.</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+          </Link>
+        ) : null}
+        {gestionaSocios || puede("salidas.organizar") ? (
+          <Link href={`/c/${slug}/junta/radio`} className="mt-2 flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
+            <Headphones className="size-6 shrink-0 text-primary" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Radio del {pal.club}</span>
+              <span className="text-sm text-muted-foreground">Una llamada de WhatsApp para hablar en ruta, gratis y con el móvil bloqueado.</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>

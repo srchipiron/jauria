@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText } from "lucide-react";
+import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
 import { Compartir } from "@/components/compartir";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -164,6 +165,13 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
           </Formulario>
         </Card>
         <p className="mt-2 text-sm text-muted-foreground">Al cambiarla se cierra la sesión en tus otros dispositivos; en este sigues dentro.</p>
+      </section>
+
+      <section>
+        <TituloSeccion>Ayudar a mejorar Jauría</TituloSeccion>
+        <Card>
+          <AyudarAMejorar />
+        </Card>
       </section>
 
       <section>

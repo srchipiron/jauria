@@ -5,6 +5,7 @@ import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { Button, type buttonVariants } from "@/components/ui/button";
 import type { VariantProps } from "class-variance-authority";
 import type { EstadoAccion } from "@/lib/tipos";
+import { medir, normalizarRuta } from "@/lib/medir";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -29,6 +30,11 @@ export function Formulario({ accion, boton, children, className, variante, taman
   useEffect(() => {
     if (estado.ok && vaciar) formulario.current?.reset();
   }, [estado, vaciar]);
+
+  // Para saber qué formularios dan problemas: la pantalla y el texto del error (un mensaje genérico, sin datos de nadie).
+  useEffect(() => {
+    if (estado.error) medir("formulario_error", `${normalizarRuta(window.location.pathname).ruta} · ${estado.error}`);
+  }, [estado]);
 
   function alEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();

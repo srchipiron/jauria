@@ -1,0 +1,100 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { anotar, configurarMedidor, limpiarTexto, normalizarRuta, vaciarCola } from "@/lib/medir";
+
+const CADA_CUANTO_MANDO = 10_000;
+/** Un error igual no se apunta más de estas veces por visita (para no llenar la cola con el mismo). */
+const MISMO_ERROR = 3;
+
+/** Lo que tarda la primera pantalla en cargar, del propio navegador. */
+function tiempoDeCarga() {
+  const entrada = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (!entrada) return undefined;
+  const fin = entrada.loadEventEnd || entrada.domContentLoadedEventEnd || entrada.responseEnd;
+  return fin > 0 ? Math.round(fin) : undefined;
+}
+
+/**
+ * Métricas de uso propias: apunta cada pantalla que se abre (con lo que ha tardado) y los errores, y lo manda todo
+ * junto cada ~10 s y al esconder la app. No pinta nada. Ver `lib/medir.ts`.
+ */
+export function Medidor({ version, entorno }: { version: string; entorno: string }) {
+  const ruta = usePathname();
+  const primera = useRef(true);
+  const ultima = useRef<string | null>(null);
+  const inicio = useRef<number | null>(null);
+
+  useEffect(() => {
+    configurarMedidor({ version, local: entorno === "local" });
+  }, [version, entorno]);
+
+  useEffect(() => {
+    const vistos = new Map<string, number>();
+    function error(nombre: string, mensaje: string) {
+      const detalle = limpiarTexto(mensaje || "sin mensaje");
+      const veces = (vistos.get(detalle) ?? 0) + 1;
+      vistos.set(detalle, veces);
+      if (veces <= MISMO_ERROR) anotar({ tipo: "error", nombre, detalle });
+    }
+    const alError = (e: ErrorEvent) => error("js", e.message);
+    const alRechazo = (e: PromiseRejectionEvent) => {
+      const razon = e.reason as unknown;
+      error("promesa", razon instanceof Error ? razon.message : typeof razon === "string" ? razon : "");
+    };
+    // El momento en que se toca un enlace de la app: desde ahí se cuenta lo que tarda la pantalla siguiente.
+    const alTocar = (e: MouseEvent) => {
+      const enlace = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!enlace || enlace.target === "_blank" || enlace.origin !== window.location.origin) return;
+      if (enlace.pathname !== window.location.pathname) inicio.current = performance.now();
+    };
+    const alVolverAtras = () => {
+      inicio.current = performance.now();
+    };
+    const alEsconder = () => {
+      if (document.visibilityState === "hidden") vaciarCola();
+    };
+
+    window.addEventListener("error", alError);
+    window.addEventListener("unhandledrejection", alRechazo);
+    document.addEventListener("click", alTocar, true);
+    window.addEventListener("popstate", alVolverAtras);
+    document.addEventListener("visibilitychange", alEsconder);
+    window.addEventListener("pagehide", vaciarCola);
+    const reloj = setInterval(vaciarCola, CADA_CUANTO_MANDO);
+    return () => {
+      window.removeEventListener("error", alError);
+      window.removeEventListener("unhandledrejection", alRechazo);
+      document.removeEventListener("click", alTocar, true);
+      window.removeEventListener("popstate", alVolverAtras);
+      document.removeEventListener("visibilitychange", alEsconder);
+      window.removeEventListener("pagehide", vaciarCola);
+      clearInterval(reloj);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Una pantalla se apunta una vez (en desarrollo React repite los efectos al montar).
+    if (ultima.current === ruta) return;
+    ultima.current = ruta;
+    const { ruta: nombre, club } = normalizarRuta(ruta);
+
+    if (primera.current) {
+      primera.current = false;
+      const apuntar = () => anotar({ tipo: "vista", nombre, club, duracion_ms: tiempoDeCarga() });
+      if (document.readyState === "complete") apuntar();
+      else window.addEventListener("load", apuntar, { once: true });
+      return;
+    }
+
+    // Navegación dentro de la app: desde el toque (o desde ahora, si no lo hubo) hasta que se pinta la pantalla.
+    const desde = inicio.current !== null && performance.now() - inicio.current < 30_000 ? inicio.current : performance.now();
+    inicio.current = null;
+    requestAnimationFrame(() =>
+      setTimeout(() => anotar({ tipo: "vista", nombre, club, duracion_ms: Math.round(performance.now() - desde) }), 0),
+    );
+  }, [ruta]);
+
+  return null;
+}

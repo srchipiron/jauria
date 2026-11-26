@@ -342,6 +342,13 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "radio hablar voz walkie intercomunicador casco auricular bluetooth mensaje de voz microfono grupo ruta escuchar",
   },
   {
+    pregunta: "¿Podemos hablar en ruta con el móvil bloqueado (llamada de WhatsApp)?",
+    respuesta:
+      "Sí, y gratis. Quien lleva el club crea una vez en WhatsApp un enlace de llamada (pestaña «Llamadas» → «Crear enlace de llamada» → «Voz») y lo pega en «Junta» → «Radio del club». Desde entonces, en cada salida, a quien va le sale el botón «Entrar en la radio del club»: abre la llamada de WhatsApp, que sigue aunque bloquees el móvil o abras Google Maps y suena por el intercomunicador. Caben hasta 32. También vale un canal de Zello (pulsar para hablar), Telegram, Discord o Google Meet.",
+    palabras: "radio llamada whatsapp zello telegram discord meet bloqueado bolsillo segundo plano gratis hablar intercomunicador casco walkie",
+    donde: { texto: "Ir al panel", ruta: "/junta" },
+  },
+  {
     pregunta: "Tengo un problema en ruta, ¿cómo aviso?",
     respuesta:
       "En la salida, desde 2 horas antes hasta 14 después, pulsa «Tengo un problema en ruta» y toca lo que pasa (avería, pinchazo, caída…). Se escribe en las dudas de la salida con tu ubicación y les llega el aviso. Tienes a mano WhatsApp y llamar a quien organiza (si enseña su teléfono) y el 112.",

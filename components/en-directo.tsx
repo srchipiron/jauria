@@ -8,6 +8,7 @@ import { Mapa } from "@/components/mapa";
 import { Button } from "@/components/ui/button";
 import { compartirUbicacion, dejarDeCompartirUbicacion } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
+import { medir } from "@/lib/medir";
 import { enlacesParaLlegar, kilometros, type Punto } from "@/lib/gpx";
 
 export type Persona = { usuario_id: string; nombre: string; foto: string | null; moto: string | null; lat: number; lon: number; actualizada_en: string };
@@ -127,6 +128,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
     if (vigilancia.current !== null) return;
     setAviso(null);
     setCompartiendo(true);
+    medir("ubicacion_compartir");
     recordar(recordado, true);
     vigilancia.current = navigator.geolocation.watchPosition(
       (posicion) => {
@@ -208,7 +210,10 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
 
   return (
     <div className="flex flex-col gap-3">
-      <Mapa punto={punto} ruta={ruta} personas={enElMapa} alTocarPersona={setElegido} vista={vista} className="h-96" />
+      <Mapa punto={punto} ruta={ruta} personas={enElMapa} alTocarPersona={(id) => {
+          medir("ubicacion_tocar_persona", "mapa");
+          setElegido(id);
+        }} vista={vista} className="h-96" />
 
       {personas.length ? (
         <div className="grid grid-cols-2 gap-2">
@@ -309,6 +314,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
               <button
                 type="button"
                 onClick={() => {
+                  medir("ubicacion_tocar_persona", "lista");
                   setElegido(p.usuario_id);
                   setVista({ puntos: [[p.lat, p.lon]], ts: Date.now() });
                 }}

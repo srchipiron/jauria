@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.37.0",
+    fecha: "2026-11-26",
+    titulo: "Hablar en ruta con el móvil bloqueado",
+    cambios: [
+      "Radio del grupo: quien lo lleva pega una vez el enlace de una llamada de WhatsApp (o un canal de Zello) y en cada salida sale el botón «Entrar en la radio». La llamada sigue con el móvil bloqueado o con Maps delante, suena por el intercomunicador y es gratis.",
+      "«Ayudar a mejorar Jauría» en Perfil: la app apunta qué pantallas se usan, cuánto tardan y qué errores salen (nunca mensajes, fotos ni dónde estás) para mejorarla cada día. Se apaga con un toque.",
+    ],
+  },
+  {
     version: "0.36.2",
     fecha: "2026-11-26",
     titulo: "La web de tu club a tu gusto, y el mapa en directo",
@@ -36,16 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "Con guantes: tócalo una vez para empezar y otra para mandar. Los mensajes quedan también en las dudas de la salida.",
       "Funciona con la pantalla de la salida abierta en el soporte del manillar (mientras la radio está encendida, la pantalla no se apaga).",
       "Sin cobertura, la app instalada enseña su propia pantalla («Sin cobertura», con «Volver a intentarlo») en vez del error del navegador.",
-    ],
-  },
-  {
-    version: "0.34.1",
-    fecha: "2026-11-25",
-    titulo: "Un enlace para que entren todos",
-    cambios: [
-      "Entrada abierta: quien lleva el grupo o el club saca un enlace único y lo pega en el WhatsApp de siempre. Quien lo abre se crea la cuenta y entra, sin invitar uno a uno. Se cierra o se cambia cuando quieras.",
-      "En un club se entra por el enlace como aspirante, y la junta decide luego si lo pasa a socio.",
-      "En un grupo de amigos ya no salen cuotas, documentos ni comercios amigos, y en todas partes (pantallas, avisos, correos y mensajes) se habla de miembros y de quien lo lleva, no de socios ni de junta.",
     ],
   },
 ];
@@ -79,6 +78,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "La gente del club",
     cosas: [
       "Invitaciones por enlace, WhatsApp o QR, y «Quiero unirme» desde la web.",
+      "Entrada abierta: un solo enlace para el grupo de WhatsApp y cada uno se crea su cuenta, sin invitar uno a uno.",
+      "Para grupos de amigos, sin cuotas ni junta: se habla de miembros y de quien lo lleva.",
       "Directorio con ficha de cada uno, foto, moto y mote; teléfono y contacto de emergencia reservados.",
       "Chat del club, chat de la junta y dudas de cada salida.",
       "Encuestas de hasta 12 opciones (se pueden añadir más mientras siga abierta), cuotas (el cuaderno del tesorero) y carné digital con QR.",

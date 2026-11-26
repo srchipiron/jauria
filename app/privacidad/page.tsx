@@ -83,6 +83,11 @@ export default function Privacidad() {
             administración, nunca la persona denunciada) y a quién has bloqueado (solo lo sabes tú).
           </li>
           <li>
+            <strong>Uso de la app:</strong> qué pantallas abres y cuánto tardan en cargar, los fallos que salen, cuánto se usan la radio y la ubicación en
+            directo, la versión de la app y el tipo de dispositivo (móvil Android, iPhone u ordenador, y si la tienes instalada). Nunca tus mensajes, tus
+            fotos ni dónde estás. Se guarda 90 días y lo puedes apagar en «Perfil» → «Ayudar a mejorar Jauría».
+          </li>
+          <li>
             <strong>Datos técnicos:</strong> los que se registran al usar cualquier web (dirección IP, tipo de navegador, fecha), para la seguridad del servicio.
           </li>
         </ul>
@@ -101,6 +106,10 @@ export default function Privacidad() {
             <strong>La seguridad</strong> (evitar abusos, frenar robots, atender denuncias): por interés legítimo en que el servicio sea seguro para todos.
           </li>
           <li>
+            <strong>Mejorar la app</strong> (saber qué pantallas se usan, cuáles van lentas y qué falla): por interés legítimo en mejorar el servicio. Se
+            guarda 90 días y puedes apagarlo cuando quieras en «Perfil» → «Ayudar a mejorar Jauría». Se mide con la propia app, sin servicios de fuera.
+          </li>
+          <li>
             <strong>Cumplir la ley</strong> cuando nos lo pida una autoridad competente.
           </li>
         </ul>
@@ -113,7 +122,7 @@ export default function Privacidad() {
           <li>
             Si <strong>borras tu cuenta</strong> (en «Perfil» → «Borrar mi cuenta»), se borran tu cuenta, tu perfil, tus fotos y lo que depende de ellos, al momento.
           </li>
-          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones) están explicadas arriba.</li>
+          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones, uso de la app) están explicadas arriba.</li>
         </ul>
       </Apartado>
 

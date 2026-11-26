@@ -5,6 +5,8 @@ import { Barlow, Barlow_Condensed } from "next/font/google";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { RegistrarSw } from "@/components/registrar-sw";
+import { Medidor } from "@/components/medidor";
+import { entorno, VERSION } from "@/lib/novedades";
 
 // Letra de la app: Barlow para leer (clara y ancha, se lee bien con vista cansada) y Barlow Condensed para los
 // titulares, con aire de dorsal de carreras. Se sirven desde la propia app: nada se pide a Google al abrirla.
@@ -45,6 +47,7 @@ export default function Marco({ children }: { children: React.ReactNode }) {
       <body className="min-h-dvh">
         {children}
         <RegistrarSw />
+        <Medidor version={VERSION} entorno={entorno()} />
       </body>
     </html>
   );

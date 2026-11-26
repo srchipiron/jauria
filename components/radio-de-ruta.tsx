@@ -5,6 +5,7 @@ import { LoaderCircle, Mic, Radio, RadioTower, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Mensaje } from "@/components/chat";
 import { urlDeFoto } from "@/lib/fotos";
+import { medir } from "@/lib/medir";
 import { nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -124,6 +125,7 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
     void audio.play().catch(() => undefined);
     setAviso(null);
     setEncendida(true);
+    medir("radio_encender");
     void noApagar();
     void mirar(true);
   }
@@ -178,6 +180,7 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
           setAviso(error ?? "No se ha podido mandar. Inténtalo otra vez.");
         } else {
           setAviso(null);
+          medir("radio_hablar", `${Math.round(ms / 1000)} s`);
           void mirar(true);
         }
       } catch {

@@ -1024,6 +1024,39 @@ test.describe("radio de la ruta", () => {
   });
 });
 
+test("la junta pone la llamada de WhatsApp del club y en la salida sale el botón para entrar", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const ENLACE = "https://call.whatsapp.com/voice/PruebaDeJauria123";
+  const { data: salida } = await servicio
+    .from("salidas")
+    .insert({ club_id: "c0000000-0000-4000-8000-000000000001", titulo: `${TITULO_DE_PRUEBA} llamada`, fecha: new Date(Date.now() + 30 * 60_000).toISOString(), punto_encuentro: "Gasolinera" })
+    .select("id")
+    .single();
+  await servicio.from("asistencias").insert({ club_id: "c0000000-0000-4000-8000-000000000001", salida_id: salida!.id, usuario_id: "10000000-0000-4000-8000-000000000006" });
+  try {
+    await entrar(page, "junta@demo.test");
+    await page.goto("/c/demo/junta");
+    await expect(page.locator(`a[href="/c/demo/junta/radio"]`)).toBeVisible();
+    await page.goto("/c/demo/junta/radio");
+    await page.getByLabel("Enlace de la llamada").fill("https://ejemplo.com/no-vale");
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/no es de una llamada de WhatsApp/)).toBeVisible();
+    await page.getByLabel("Enlace de la llamada").fill(ENLACE);
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/Guardado: en cada salida/)).toBeVisible();
+    await page.context().clearCookies();
+
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${salida!.id}`);
+    await expect(page.getByRole("link", { name: "Entrar en la radio del club" })).toHaveAttribute("href", ENLACE);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", salida!.id);
+    await servicio.from("radio_del_club").delete().eq("club_id", "c0000000-0000-4000-8000-000000000001");
+  }
+});
+
 test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla de miembros", async ({ page }) => {
   // El segundo club de ejemplo pasa a ser un grupo mientras dura la prueba (con la clave de servicio local).
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -1056,6 +1089,34 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
   } finally {
     await servicio.from("clubes").update({ tipo: "club" }).eq("slug", "ejemplo-norte");
   }
+});
+
+test("las métricas de uso apuntan las pantallas que abre un socio", async ({ page }) => {
+  test.setTimeout(60_000);
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const elena = "10000000-0000-4000-8000-000000000006";
+  const desde = new Date().toISOString();
+  // En el ordenador de desarrollo no se mide salvo que se pida.
+  await page.addInitScript(() => window.localStorage.setItem("jauria:medir-en-local", "1"));
+
+  await entrar(page, "socio@demo.test");
+  await page.getByRole("link", { name: "Salidas" }).first().click();
+  await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
+  await page.waitForTimeout(12_000);
+
+  await expect
+    .poll(
+      async () => {
+        const { data } = await servicio.from("metricas").select("nombre, club_id").eq("usuario_id", elena).eq("tipo", "vista").gte("creado_en", desde);
+        return (data ?? []).map((m) => m.nombre);
+      },
+      { timeout: 15_000 },
+    )
+    .toEqual(expect.arrayContaining(["/c/:club/inicio", "/c/:club/salidas"]));
+
+  await servicio.from("metricas").delete().eq("usuario_id", elena).gte("creado_en", desde);
 });
 
 test("en el chat, tocar la cara de quien escribe lleva a su ficha", async ({ page }) => {
