@@ -3,7 +3,10 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { correoDeRespuesta } from "@/lib/correo/avisos";
+import { direccionDelSitio } from "@/lib/sesion";
 import { mensajeDeError } from "@/lib/errores";
 import { borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFicheros, rutasDe } from "@/lib/fotos-servidor";
 import { almacenListo } from "@/lib/almacen";
@@ -427,6 +430,11 @@ export async function responderAvisoAdmin(id: string, _previo: EstadoAccion, dat
     p_resuelta: datos.get("resuelta") === "on",
   });
   if (error) return { error: mensajeDeError(error) };
+  // Quien avisó se entera también por correo (si lo quiere).
+  if (texto(datos, "respuesta")) {
+    const sitio = await direccionDelSitio();
+    after(() => correoDeRespuesta({ sitio, incidenciaId: id }));
+  }
   revalidatePath("/admin", "layout");
   return { ok: "Guardado. Quien avisó ya ve tu respuesta." };
 }

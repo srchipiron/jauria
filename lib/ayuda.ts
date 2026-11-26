@@ -342,6 +342,13 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "radio hablar voz walkie intercomunicador casco auricular bluetooth mensaje de voz microfono grupo ruta escuchar",
   },
   {
+    pregunta: "¿Qué correos me manda Jauría y cómo los quito?",
+    respuesta:
+      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas y las respuestas a tus avisos. Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
+    palabras: "correo email mail emails correos avisos recordatorio baja darse de baja spam no me llegan notificaciones",
+    donde: { texto: "Ir a los avisos", ruta: "/avisos#correo" },
+  },
+  {
     pregunta: "¿Podemos hablar en ruta con el móvil bloqueado (llamada de WhatsApp)?",
     respuesta:
       "Sí, y gratis. Quien lleva el club crea una vez en WhatsApp un enlace de llamada (pestaña «Llamadas» → «Crear enlace de llamada» → «Voz») y lo pega en «Junta» → «Radio del club». Desde entonces, en cada salida, a quien va le sale el botón «Entrar en la radio del club»: abre la llamada de WhatsApp, que sigue aunque bloquees el móvil o abras Google Maps y suena por el intercomunicador. Caben hasta 32. También vale un canal de Zello (pulsar para hablar), Telegram, Discord o Google Meet.",

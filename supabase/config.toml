@@ -35,6 +35,8 @@ api_url = "http://127.0.0.1"
 [local_smtp]
 enabled = true
 port = 56324
+# Por aquí entran los correos que manda la propia app en local (lib/correo): CORREO_SMTP_HOST=127.0.0.1, puerto 56325.
+smtp_port = 56325
 
 [auth]
 enabled = true

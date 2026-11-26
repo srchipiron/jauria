@@ -1,0 +1,189 @@
+// Qué dice cada correo de Jauría. Funciones puras (sin base de datos): las usan los envíos de verdad
+// (lib/correo/avisos.ts) y la galería de la administración (/admin/correos), que así enseña exactamente lo que se manda.
+
+import { enlacesParaLlegar } from "@/lib/gpx";
+import { nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
+import type { Correo, FilaFicha } from "./diseno";
+
+export type ClubEnCorreo = { nombre: string; slug: string; color: string | null; logo: string | null; tipo: TipoClub };
+export type SalidaEnCorreo = {
+  id: string;
+  titulo: string;
+  fecha: string;
+  punto_encuentro: string;
+  encuentro_lat: number | null;
+  encuentro_lon: number | null;
+  ruta_km: number | null;
+  plazas: number | null;
+  apuntados: number;
+};
+export type Contenido = { asunto: string; correo: Correo };
+
+const hora = (iso: string) => new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+export const diaLargo = (iso: string) =>
+  new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" }).format(new Date(iso));
+
+const marca = (club: ClubEnCorreo) => ({ nombre: club.nombre, color: club.color, logo: club.logo });
+
+function fichaDeSalida(s: SalidaEnCorreo): FilaFicha[] {
+  return [
+    { icono: "🕘", titulo: "Cuándo", valor: `${diaLargo(s.fecha)}, a las ${hora(s.fecha)} h` },
+    { icono: "📍", titulo: "Punto de encuentro", valor: s.punto_encuentro },
+    ...(s.ruta_km ? [{ icono: "🛣️", titulo: "Ruta", valor: `${Number(s.ruta_km).toLocaleString("es-ES")} km` }] : []),
+    s.plazas
+      ? { icono: "👥", titulo: "Plazas", valor: `${s.apuntados} de ${s.plazas} apuntados` }
+      : { icono: "👥", titulo: "Van", valor: s.apuntados === 1 ? "1 apuntado" : `${s.apuntados} apuntados` },
+  ];
+}
+
+const comoLlegar = (s: SalidaEnCorreo) =>
+  s.encuentro_lat !== null && s.encuentro_lon !== null
+    ? { enlace: { texto: "Cómo llegar al punto de encuentro", url: enlacesParaLlegar([s.encuentro_lat, s.encuentro_lon]).google } }
+    : {};
+
+export function invitacion(p: { sitio: string; club: ClubEnCorreo; nombre: string; rol: Rol; quienInvita: string | null; enlace: string; caduca: string }): Contenido {
+  const pal = palabras(p.club.tipo);
+  return {
+    asunto: `${p.quienInvita ?? p.club.nombre} te invita a ${p.club.nombre} en Jauría`,
+    correo: {
+      sitio: p.sitio,
+      club: marca(p.club),
+      etiqueta: "Invitación",
+      previo: `Te esperan en ${p.club.nombre}: crea tu cuenta en un minuto y entra.`,
+      titulo: `¡Te esperan en el ${pal.club}!`,
+      parrafos: [
+        `Hola, **${p.nombre}**. ${p.quienInvita ? `**${p.quienInvita}** te` : "Te"} invita a entrar en **${p.club.nombre}** como ${nombresDeRol(p.club.tipo)[p.rol].toLowerCase()}.`,
+        "En Jauría está todo lo del grupo en un solo sitio: las salidas con su ruta y «me apunto», el chat, la radio para hablar en ruta, las fotos y La Manada.",
+      ],
+      boton: { texto: "Crear mi cuenta y entrar", url: p.enlace },
+      nota: `El enlace es solo para ti y vale hasta el **${diaLargo(p.caduca)}**. Si ya tienes cuenta en Jauría, entra con ella al abrirlo.`,
+      motivo: `Te escribimos porque ${p.club.nombre} te ha invitado con este email.`,
+    },
+  };
+}
+
+export function bienvenida(p: { sitio: string; club: ClubEnCorreo; nombre: string; baja?: string }): Contenido {
+  const pal = palabras(p.club.tipo);
+  return {
+    asunto: `Bienvenido a ${p.club.nombre} 🏍️`,
+    correo: {
+      sitio: p.sitio,
+      club: marca(p.club),
+      etiqueta: "Bienvenida",
+      previo: `Ya eres de ${p.club.nombre}. Tres cosas para empezar con buen pie.`,
+      titulo: `Ya eres de la jauría, ${p.nombre}`,
+      parrafos: [`Bienvenido a **${p.club.nombre}**. Para empezar con buen pie:`],
+      ficha: [
+        { icono: "📸", titulo: "Pon tu foto y la de tu moto", valor: `Así en el ${pal.club} te ponen cara.` },
+        { icono: "🗓️", titulo: "Apúntate a la próxima salida", valor: "Con su ruta, punto de encuentro y quién va." },
+        { icono: "📲", titulo: "Instálala en el móvil", valor: "Como una app más, con avisos de lo nuevo." },
+      ],
+      boton: { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
+      enlace: { texto: "Cómo instalarla en el móvil", url: `${p.sitio}/instalar` },
+      motivo: `Te escribimos porque acabas de entrar en ${p.club.nombre} en Jauría.`,
+      baja: p.baja,
+    },
+  };
+}
+
+export function salidaNueva(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
+  const pal = palabras(p.club.tipo);
+  const s = p.salida;
+  return {
+    asunto: `Nueva salida: ${s.titulo}`,
+    correo: {
+      sitio: p.sitio,
+      club: marca(p.club),
+      etiqueta: "Nueva salida",
+      previo: `${diaLargo(s.fecha)} · ${s.punto_encuentro}. ¿Te apuntas?`,
+      titulo: s.titulo,
+      fecha: s.fecha,
+      parrafos: [`Hola, ${p.nombre}. Hay salida nueva en el ${pal.club}. ¿Te vienes?`],
+      ficha: fichaDeSalida(s),
+      boton: { texto: "Ver la salida y apuntarme", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
+      ...comoLlegar(s),
+      motivo: `Te escribimos porque eres de ${p.club.nombre} y tienes encendidos los correos de salidas nuevas.`,
+      baja: p.baja,
+    },
+  };
+}
+
+export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
+  const s = p.salida;
+  return {
+    asunto: `Cancelada: ${s.titulo}`,
+    correo: {
+      sitio: p.sitio,
+      club: { ...marca(p.club), color: "#dc2626" },
+      etiqueta: "Salida cancelada",
+      previo: `La salida del ${diaLargo(s.fecha)} no se hace.`,
+      titulo: `Se cancela: ${s.titulo}`,
+      fecha: s.fecha,
+      parrafos: [`Hola, ${p.nombre}. La salida a la que te habías apuntado **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
+      boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
+      motivo: `Te escribimos porque estabas apuntado a esta salida de ${p.club.nombre}.`,
+      baja: p.baja,
+    },
+  };
+}
+
+export function recordatorio(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; conRadio: boolean; baja?: string }): Contenido {
+  const s = p.salida;
+  return {
+    asunto: `Mañana: ${s.titulo} a las ${hora(s.fecha)}`,
+    correo: {
+      sitio: p.sitio,
+      club: marca(p.club),
+      etiqueta: "Mañana se rueda",
+      previo: `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Gasolina, casco y a disfrutar.`,
+      titulo: `Mañana: ${s.titulo}`,
+      fecha: s.fecha,
+      parrafos: [`¡${p.nombre}, mañana hay salida y vas! Lo que necesitas:`],
+      ficha: [
+        ...fichaDeSalida(s),
+        { icono: "⛽", titulo: "Antes de salir", valor: "Depósito lleno, ruedas, documentación y el móvil cargado." },
+        ...(p.conRadio ? [{ icono: "🎧", titulo: "Radio del grupo", valor: "En la salida tienes el botón para entrar en la llamada." }] : []),
+      ],
+      boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
+      ...comoLlegar(s),
+      nota: "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para La Manada.",
+      motivo: `Te escribimos porque estás apuntado a esta salida de ${p.club.nombre}.`,
+      baja: p.baja,
+    },
+  };
+}
+
+export function respuesta(p: { sitio: string; nombre: string; respuesta: string; enlace: string; baja?: string }): Contenido {
+  return {
+    asunto: "Te hemos contestado en Jauría",
+    correo: {
+      sitio: p.sitio,
+      etiqueta: "Tu aviso",
+      previo: "Ya tienes respuesta a lo que nos contaste.",
+      titulo: "Te hemos contestado",
+      parrafos: [`Hola, ${p.nombre}. Gracias por avisarnos. Esto es lo que te decimos:`, `«${p.respuesta.slice(0, 1500)}»`],
+      boton: { texto: "Verlo en la app", url: p.enlace },
+      motivo: "Te escribimos porque nos mandaste un aviso desde la app.",
+      baja: p.baja,
+    },
+  };
+}
+
+export type TipoAdmin = "peticion" | "incidencia" | "denuncia";
+
+export function paraLaAdministracion(p: { sitio: string; tipo: TipoAdmin; asunto: string; titulo: string; parrafos: string[]; ficha?: FilaFicha[]; ruta: string }): Contenido {
+  const etiqueta = { peticion: "Quieren entrar en Jauría", incidencia: "Aviso de un problema", denuncia: "Denuncia en un club" }[p.tipo];
+  return {
+    asunto: `[Jauría] ${p.asunto}`,
+    correo: {
+      sitio: p.sitio,
+      etiqueta,
+      previo: p.parrafos[0] ?? p.titulo,
+      titulo: p.titulo,
+      parrafos: p.parrafos,
+      ficha: p.ficha,
+      boton: { texto: "Abrir la administración", url: `${p.sitio}${p.ruta}` },
+      motivo: "Te escribimos porque administras Jauría (ADMIN_CORREO).",
+    },
+  };
+}

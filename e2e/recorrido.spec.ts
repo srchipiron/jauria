@@ -180,6 +180,47 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   await expect(page.getByText("Esta invitación ya no sirve")).toBeVisible();
 });
 
+test("la invitación con email llega por correo, al entrar llega la bienvenida y uno se da de baja con un toque", async ({ page }) => {
+  const BUZON = "http://127.0.0.1:56324/api/v1"; // buzón de pruebas del Supabase local
+  const EMAIL = `correo-${Date.now()}${DOMINIO_INVITADO}`;
+  const correoCon = async (asunto: RegExp) => {
+    let html = "";
+    await expect(async () => {
+      // (El buscador del buzón se lía con los guiones del email: se mira la lista de los últimos.)
+      const lista = (await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { ID: string; Subject: string; To: { Address: string }[] }[] };
+      const m = lista.messages.find((x) => asunto.test(x.Subject) && x.To.some((t) => t.Address.toLowerCase() === EMAIL));
+      expect(m).toBeTruthy();
+      html = ((await (await fetch(`${BUZON}/message/${m!.ID}`)).json()) as { HTML: string }).HTML;
+    }).toPass({ timeout: 20_000 });
+    return html;
+  };
+
+  await entrar(page, "junta@demo.test");
+  await page.goto("/c/demo/junta");
+  await page.getByLabel("Nombre de la persona").fill("Correo Invitado");
+  await page.getByLabel("Email (opcional)").fill(EMAIL);
+  await page.getByRole("button", { name: "Crear invitación" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Invitación para Correo Invitado" })).toBeVisible();
+  await page.context().clearCookies();
+
+  // La invitación llega por correo con el botón para entrar.
+  const invitacion = await correoCon(/te invita a Motoclub Viento Sur/);
+  const enlace = invitacion.match(/href="([^"]*\/c\/demo\/unirse\/[^"]*)"/)![1]!.replaceAll("&amp;", "&");
+  await page.goto(new URL(enlace).pathname);
+  await page.getByLabel("Email").fill(EMAIL);
+  await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
+  await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+
+  // Llega la bienvenida, con su enlace para darse de baja.
+  const bienvenida = await correoCon(/Bienvenido a Motoclub Viento Sur/);
+  const baja = bienvenida.match(/href="([^"]*\/correo\/baja\/[^"]*)"/)![1]!.replaceAll("&amp;", "&");
+  await page.context().clearCookies();
+  await page.goto(new URL(baja).pathname + new URL(baja).search);
+  await page.getByRole("button", { name: "No quiero correos del club" }).click();
+  await expect(page.getByText(/Ya no recibes correos del club/)).toBeVisible();
+});
+
 test("un socio rellena su perfil y cada cual ve en su ficha lo que le toca", async ({ page }) => {
   await entrar(page, "socio3@demo.test");
   await page.getByRole("link", { name: "Perfil", exact: true }).click();
@@ -1156,6 +1197,16 @@ test("quien administra el club ve los pasos para ponerlo en marcha y el socio ra
 
   await entrar(page, "socio@demo.test");
   await expect(page.getByRole("region", { name: "Pon en marcha tu club" })).toHaveCount(0);
+});
+
+test("la administración ve todos los diseños de correo y se manda uno de prueba", async ({ page }) => {
+  await entrarComoAdmin(page);
+  await page.goto("/admin/correos");
+  await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(9);
+  const bienvenida = page.getByRole("article", { name: "Bienvenida" });
+  await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
+  await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {

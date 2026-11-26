@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { correoDeBienvenida } from "@/lib/correo/avisos";
 import { mensajeDeError } from "@/lib/errores";
+import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import type { EstadoAccion } from "@/lib/tipos";
@@ -46,8 +49,19 @@ export async function unirmeConEnlace(token: string, _previo: EstadoAccion, _dat
   const supabase = await crearCliente();
   const { data: slug, error } = await supabase.rpc("enlace_entrada_aceptar", { p_token: token });
   if (error) return { error: mensajeDeError(error) };
+  await bienvenida(slug as string);
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
+}
+
+/** Correo de bienvenida a quien acaba de entrar (sale después de contestar). Sin exportar: no se llama desde fuera. */
+async function bienvenida(slug: string, quien?: string) {
+  const { supabase, clubId } = await idDelClub(slug);
+  // Recién creada la cuenta, la sesión nueva aún no se lee en esta misma petición: se pasa quién es.
+  const { data } = quien ? { data: null } : await supabase.auth.getClaims();
+  const usuarioId = quien ?? (data?.claims.sub as string | undefined) ?? null;
+  const sitio = await direccionDelSitio();
+  if (clubId && usuarioId) after(() => correoDeBienvenida({ sitio, clubId, usuarioId }));
 }
 
 /** Quien llega con el enlace se crea su cuenta y entra. */
@@ -102,6 +116,7 @@ export async function registrarmeConEnlace(token: string, _previo: EstadoAccion,
     await deshacer();
     return { error: mensajeDeError(alAceptar) };
   }
+  await bienvenida(slug as string, creada.user?.id);
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }

@@ -88,6 +88,11 @@ export default function Privacidad() {
             fotos ni dónde estás. Se guarda 90 días y lo puedes apagar en «Perfil» → «Ayudar a mejorar Jauría».
           </li>
           <li>
+            <strong>Correos que te mandamos:</strong> tu email se usa para mandarte la invitación de tu club, la bienvenida, las salidas nuevas y canceladas,
+            el recordatorio del día antes y las respuestas a tus avisos. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
+            quieres en «Avisos» → «Por correo» o con el enlace «No quiero recibir estos correos» de cada uno. Se mandan por Brevo (Sendinblue SAS, Francia).
+          </li>
+          <li>
             <strong>Datos técnicos:</strong> los que se registran al usar cualquier web (dirección IP, tipo de navegador, fecha), para la seguridad del servicio.
           </li>
         </ul>
@@ -108,6 +113,10 @@ export default function Privacidad() {
           <li>
             <strong>Mejorar la app</strong> (saber qué pantallas se usan, cuáles van lentas y qué falla): por interés legítimo en mejorar el servicio. Se
             guarda 90 días y puedes apagarlo cuando quieras en «Perfil» → «Ayudar a mejorar Jauría». Se mide con la propia app, sin servicios de fuera.
+          </li>
+          <li>
+            <strong>Los correos de avisos</strong> (salidas, recordatorios, bienvenida): parte del servicio que pides al entrar en tu club; los puedes apagar
+            uno a uno o todos cuando quieras, desde la app o desde cada correo.
           </li>
           <li>
             <strong>Cumplir la ley</strong> cuando nos lo pida una autoridad competente.

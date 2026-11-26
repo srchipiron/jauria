@@ -5,6 +5,8 @@ import { PermisoDePantalla } from "@/components/avisos";
 import { Formulario } from "@/components/formulario";
 import { Vacio } from "@/components/tarjetas";
 import { guardarAvisos, marcarTodoVisto } from "@/lib/acciones";
+import { guardarMisCorreos } from "@/lib/acciones-correo";
+import { crearCliente } from "@/lib/supabase/server";
 import { enlaceDeAviso, textoDeAviso, tituloDeAviso, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
 import { fechaCorta } from "@/lib/formato";
 import { exigirSocio, misAvisos } from "@/lib/sesion";
@@ -25,7 +27,13 @@ const ICONO: Record<Aviso["tipo"], typeof MessagesSquare> = {
 export default async function PantallaDeAvisos({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
-  const { avisos, preferencias } = await misAvisos(club.id);
+  const supabase = await crearCliente();
+  const [{ avisos, preferencias }, { data: misCorreos }] = await Promise.all([
+    misAvisos(club.id),
+    supabase.from("preferencias_correo").select("salidas, recordatorios, club, todo").maybeSingle(),
+  ]);
+  // Sin fila, todo encendido.
+  const correo = (misCorreos as { salidas: boolean; recordatorios: boolean; club: boolean; todo: boolean } | null) ?? { salidas: true, recordatorios: true, club: true, todo: true };
   const grupo = club.tipo === "grupo";
 
   const opciones: { campo: keyof PreferenciasAvisos; titulo: string; detalle: string }[] = [
@@ -111,6 +119,20 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
         <div className="mt-3">
           <PermisoDePantalla />
         </div>
+      </section>
+
+      <section id="correo">
+        <h2 className="mb-1 text-sm font-bold tracking-wider text-muted-foreground uppercase">Por correo</h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Lo importante también te llega al email, aunque no abras la app. Vale para todos tus {grupo ? "grupos" : "clubes"}. Los correos de tu cuenta
+          (recuperar la contraseña) llegan siempre.
+        </p>
+        <Formulario accion={guardarMisCorreos} boton="Guardar mis correos" vaciar={false}>
+          <Casilla campo="todo" titulo="Quiero correos de Jauría" detalle="Si lo apagas, no te llega ninguno de estos." marcada={correo.todo} />
+          <Casilla campo="salidas" titulo="Salidas nuevas y canceladas" detalle="Cuando se crea una salida oficial y si se cancela una a la que vas." marcada={correo.salidas} />
+          <Casilla campo="recordatorios" titulo="Recordatorio del día antes" detalle="La tarde antes de cada salida a la que vas: hora, sitio y cómo llegar." marcada={correo.recordatorios} />
+          <Casilla campo="club" titulo={`Cosas del ${grupo ? "grupo" : "club"}`} detalle="La bienvenida y las respuestas a tus avisos." marcada={correo.club} />
+        </Formulario>
       </section>
     </>
   );

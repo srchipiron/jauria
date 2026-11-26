@@ -3,6 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import {
+  correoDeBienvenida,
+  correoDeInvitacion,
+  correoDeSalidaCancelada,
+  correoDeSalidaNueva,
+  correoParaLaAdministracion,
+} from "@/lib/correo/avisos";
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
@@ -24,6 +32,21 @@ async function idDelClub(slug: string) {
   const supabase = await crearCliente();
   const { data } = await supabase.from("clubes").select("id").eq("slug", slug).maybeSingle();
   return { supabase, clubId: (data?.id as string | undefined) ?? null };
+}
+
+/** Quién tiene la sesión abierta (sin preguntar al servidor de cuentas). */
+async function miId(supabase: Awaited<ReturnType<typeof crearCliente>>) {
+  const { data } = await supabase.auth.getClaims();
+  return (data?.claims.sub as string | undefined) ?? null;
+}
+
+/** Correo de bienvenida a quien acaba de entrar en un club (sale después de contestar: no hace esperar). */
+async function programarBienvenida(slug: string, quien?: string) {
+  const { supabase, clubId } = await idDelClub(slug);
+  // Recién creada la cuenta, la sesión nueva aún no se lee en esta misma petición: se pasa quién es.
+  const usuarioId = quien ?? (await miId(supabase));
+  const sitio = await direccionDelSitio();
+  if (clubId && usuarioId) after(() => correoDeBienvenida({ sitio, clubId, usuarioId }));
 }
 
 export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
@@ -327,6 +350,9 @@ export async function crearSalida(slug: string, _previo: EstadoAccion, datos: Fo
   if (!clubId) return { error: "No se encuentra el club." };
   const { data, error } = await supabase.from("salidas").insert({ club_id: clubId, ...leido.campos }).select("id").single();
   if (error) return { error: mensajeDeError(error) };
+  // Correo a la gente del club (solo si es oficial; lo decide el aviso).
+  const sitio = await direccionDelSitio();
+  after(() => correoDeSalidaNueva({ sitio, salidaId: data.id as string }));
   revalidatePath(`/c/${slug}`, "layout");
   // A la pantalla de editar, por si quiere marcar el punto en el mapa o subir la ruta.
   redirect(`/c/${slug}/salidas/${data.id as string}/editar?nueva=1`);
@@ -370,6 +396,10 @@ export async function cambiarEstadoDeSalida(slug: string, id: string, estado: "p
   const { data, error } = await supabase.from("salidas").update({ estado }).eq("id", id).select("id");
   if (error) return { error: mensajeDeError(error) };
   if (!data?.length) return { error: "No tienes permiso para cambiar esta salida." };
+  if (estado === "cancelada") {
+    const [sitio, quien] = await Promise.all([direccionDelSitio(), miId(supabase)]);
+    after(() => correoDeSalidaCancelada({ sitio, salidaId: id, quien }));
+  }
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/salidas/${id}`);
 }
@@ -506,6 +536,16 @@ export async function crearInvitacion(slug: string, _previo: EstadoAccion, datos
     .select("id")
     .single();
   if (error) return { error: mensajeDeError(error) };
+  // Con email, la invitación le llega también por correo (con el nombre de quien invita).
+  if (email) {
+    const yo = await miId(supabase);
+    const [sitio, { data: perfil }] = await Promise.all([
+      direccionDelSitio(),
+      yo ? supabase.from("perfiles").select("nombre, mote").eq("id", yo).maybeSingle() : Promise.resolve({ data: null }),
+    ]);
+    const quienInvita = perfil ? ((perfil.mote as string | null)?.trim() || (perfil.nombre as string)) : null;
+    after(() => correoDeInvitacion({ sitio, invitacionId: data.id as string, quienInvita }));
+  }
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/junta/invitacion/${data.id as string}`);
 }
@@ -533,6 +573,7 @@ export async function unirmeConMiCuenta(token: string, _previo: EstadoAccion, _d
   const supabase = await crearCliente();
   const { data: slug, error } = await supabase.rpc("invitacion_aceptar", { p_token: token });
   if (error) return { error: mensajeDeError(error) };
+  await programarBienvenida(slug as string);
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }
@@ -590,6 +631,7 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
     await deshacer();
     return { error: mensajeDeError(alAceptar) };
   }
+  await programarBienvenida(slug as string, creada.user?.id);
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }
@@ -778,6 +820,29 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
     mensaje: textoONada(datos, "mensaje")?.slice(0, 1000) ?? null,
   });
   if (error) return { error: mensajeDeError(error) };
+  // A la administración de Jauría, al momento.
+  const sitio = await direccionDelSitio();
+  const esGrupo = datos.get("tipo") === "grupo";
+  const lugar = [textoONada(datos, "localidad"), textoONada(datos, "provincia")].filter(Boolean).join(", ");
+  after(() =>
+    correoParaLaAdministracion({
+      sitio,
+      tipo: "peticion",
+      ref: `${nombreClub}:${Date.now()}`,
+      asunto: `${esGrupo ? "Un grupo" : "Un club"} quiere entrar: ${nombreClub}`,
+      titulo: `${nombreClub} quiere Jauría`,
+      parrafos: [`**${contactoNombre}** pide dar de alta ${esGrupo ? "su grupo" : "su club"}. Contéstale cuanto antes: es un posible fundador.`],
+      ficha: [
+        { icono: esGrupo ? "👥" : "🏁", titulo: esGrupo ? "Grupo" : "Club", valor: nombreClub },
+        ...(lugar ? [{ icono: "📍", titulo: "Dónde", valor: lugar }] : []),
+        ...(textoONada(datos, "miembros") ? [{ icono: "🏍️", titulo: "Cuántos son", valor: texto(datos, "miembros") }] : []),
+        ...(email ? [{ icono: "✉️", titulo: "Email", valor: email }] : []),
+        ...(telefono ? [{ icono: "📞", titulo: "Teléfono", valor: telefono }] : []),
+        ...(textoONada(datos, "mensaje") ? [{ icono: "💬", titulo: "Mensaje", valor: texto(datos, "mensaje").slice(0, 600) }] : []),
+      ],
+      ruta: "/admin",
+    }),
+  );
   return { ok: "¡Recibido! Te escribimos en un día como mucho para dejaros la app lista." };
 }
 
@@ -994,8 +1059,20 @@ export async function avisarDeUnProblema(clubId: string, _previo: EstadoAccion, 
   const mensaje = texto(datos, "texto");
   if (!mensaje) return { error: "Cuéntanos qué pasa." };
   const supabase = await crearCliente();
-  const { error } = await supabase.from("incidencias").insert({ club_id: clubId, texto: mensaje.slice(0, 4000) });
+  const { data: nueva, error } = await supabase.from("incidencias").insert({ club_id: clubId, texto: mensaje.slice(0, 4000) }).select("id").single();
   if (error) return { error: mensajeDeError(error) };
+  const [sitio, { data: club }] = await Promise.all([direccionDelSitio(), supabase.from("clubes").select("nombre").eq("id", clubId).maybeSingle()]);
+  after(() =>
+    correoParaLaAdministracion({
+      sitio,
+      tipo: "incidencia",
+      ref: nueva.id as string,
+      asunto: `Aviso de un problema${club?.nombre ? ` en ${club.nombre as string}` : ""}`,
+      titulo: "Te han mandado un aviso",
+      parrafos: [`Desde **${(club?.nombre as string | undefined) ?? "un club"}**:`, `«${mensaje.slice(0, 1500)}»`],
+      ruta: "/admin/avisos",
+    }),
+  );
   revalidatePath("/c", "layout");
   return { ok: "Aviso enviado. Te contestaremos aquí mismo." };
 }
@@ -1035,6 +1112,20 @@ export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, d
     .from("denuncias")
     .insert({ club_id: clubId, tipo, ref, denunciado, motivo: motivo.trim().slice(0, 500) || null });
   if (error) return { error: mensajeDeError(error) };
+  // La administración se entera también (la junta lo ve en su panel). Sin nombres: solo qué y dónde.
+  const sitio = await direccionDelSitio();
+  const que = { mensaje: "un mensaje", foto: "una foto", perfil: "un perfil", salida: "una salida", noticia: "una noticia", encuesta: "una encuesta" }[tipo];
+  after(() =>
+    correoParaLaAdministracion({
+      sitio,
+      tipo: "denuncia",
+      ref: `${tipo}:${ref}`,
+      asunto: `Denuncia de ${que} en /c/${slug}`,
+      titulo: "Han denunciado algo",
+      parrafos: [`En **/c/${slug}** han denunciado ${que}. Lo ve también quien lleva ese club, en su panel.`, ...(motivo.trim() ? [`Motivo: «${motivo.trim().slice(0, 500)}»`] : [])],
+      ruta: "/admin/avisos",
+    }),
+  );
   return { ok: "Denunciado. Lo revisará quien organiza." };
 }
 

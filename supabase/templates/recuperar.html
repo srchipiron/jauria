@@ -3,47 +3,55 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <title>Pon una contraseña nueva</title>
+    <meta name="color-scheme" content="dark" />
+    <meta name="supported-color-schemes" content="dark" />
+    <title>¿Se te ha olvidado la contraseña?</title>
   </head>
-  <!-- Correo de «He olvidado mi contraseña». Lo manda Supabase Auth; lo que va entre llaves dobles lo rellena él. -->
-  <body style="margin:0;padding:0;background:#0b0908;font-family:Helvetica,Arial,sans-serif;color:#fbfaf9;">
-    <div style="display:none;max-height:0;overflow:hidden;">Toca el botón para poner una contraseña nueva en Jauría. El enlace caduca en una hora.</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0908;">
+  <!-- Plantilla de Supabase Auth generada por scripts/generar-plantillas-correo.mjs: no tocar a mano. -->
+  <body style="margin:0;padding:0;background:#0b0908;color:#fbfaf9;-webkit-text-size-adjust:100%;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Toca el botón para poner una contraseña nueva en Jauría. El enlace caduca en una hora.&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b0908" style="background:#0b0908;">
       <tr>
-        <td align="center" style="padding:32px 16px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+        <td align="center" style="padding:28px 12px 36px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
             <tr>
-              <td style="padding:0 0 24px 0;">
-                <img src="{{ .SiteURL }}/iconos/icono-192.png" width="40" height="40" alt="" style="display:inline-block;vertical-align:middle;border-radius:10px;border:0;" />
-                <span style="font-weight:800;font-size:20px;vertical-align:middle;margin-left:8px;">Jaur<span style="color:#f97316;">ía</span></span>
-              </td>
-            </tr>
-            <tr>
-              <td style="background:#1a1613;border:1px solid #332c28;border-top:4px solid #f97316;border-radius:18px;padding:32px 28px;">
-                <h1 style="margin:0 0 12px 0;font-size:30px;line-height:1.1;font-weight:900;font-style:italic;text-transform:uppercase;">¿Se te ha olvidado la contraseña?</h1>
-                <p style="margin:0 0 24px 0;font-size:18px;line-height:1.5;color:#e7e1dc;">
-                  No pasa nada. Toca el botón y pon una nueva. Es para la cuenta <strong style="color:#fbfaf9;">{{ .Email }}</strong>.
-                </p>
-                <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+              <td style="background:#f97316;background-image:linear-gradient(135deg,#f97316 0%,#70340a 100%);border-radius:22px 22px 0 0;padding:22px 26px;" bgcolor="#f97316">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                   <tr>
-                    <td align="center" style="border-radius:14px;background:#f97316;">
-                      <a
-                        href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery&siguiente=/nueva-contrasena"
-                        style="display:block;padding:18px 24px;font-size:20px;font-weight:800;color:#0b0908;text-decoration:none;border-radius:14px;"
-                        >Poner una contraseña nueva</a
-                      >
+                    <td width="52" valign="middle">
+                      <img src="{{ .SiteURL }}/iconos/icono-192.png" width="48" height="48" alt="" style="display:block;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:#0b0908;" />
+                    </td>
+                    <td valign="middle" style="padding-left:12px;font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;color:#0b0908;">
+                      <div style="font-size:12px;letter-spacing:3px;font-weight:700;opacity:.85;text-transform:uppercase;">Tu cuenta</div>
+                      <div style="font-size:20px;line-height:1.15;font-weight:800;font-style:italic;text-transform:uppercase;">La app para rodar en grupo</div>
                     </td>
                   </tr>
                 </table>
-                <p style="margin:24px 0 0 0;font-size:16px;line-height:1.5;color:#cdc6bf;">
-                  El enlace vale durante una hora y una sola vez. Si no lo has pedido tú, no hagas nada: tu contraseña sigue igual.
-                </p>
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 8px 0 8px;font-size:13px;line-height:1.5;color:#8f8780;text-align:center;">
-                Jauría · la app para rodar en grupo<br />Te escribimos porque alguien pidió cambiar la contraseña de esta cuenta.
+              <td height="6" style="height:6px;line-height:6px;font-size:0;background:#0b0908;background-image:repeating-linear-gradient(135deg,#f97316 0 10px,#0b0908 10px 20px);" bgcolor="#0b0908">&nbsp;</td>
+            </tr>
+            <tr>
+              <td bgcolor="#1a1613" style="background:#1a1613;border:1px solid #332c28;border-top:0;border-radius:0 0 22px 22px;padding:30px 26px 32px 26px;">
+                <h1 style="margin:0 0 16px 0;font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:34px;line-height:1.02;font-weight:900;font-style:italic;text-transform:uppercase;color:#fbfaf9;">¿Se te ha olvidado la contraseña?</h1>
+                <p style="margin:0 0 16px 0;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.55;color:#d6cfc8;">No pasa nada, nos pasa a todos. Toca el botón y pon una nueva para la cuenta <strong style="color:#fbfaf9;">{{ .Email }}</strong>.</p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 0 0;">
+                  <tr>
+                    <td align="center" bgcolor="#f97316" style="border-radius:16px;background:#f97316;box-shadow:0 8px 24px #f9731655;">
+                      <a href="{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery&siguiente=/nueva-contrasena" style="display:block;padding:19px 24px;font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:22px;font-weight:800;font-style:italic;letter-spacing:.5px;text-transform:uppercase;color:#0b0908;text-decoration:none;border-radius:16px;">Poner una contraseña nueva &rarr;</a>
+                    </td>
+                  </tr>
+                </table><p style="margin:22px 0 0 0;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#8f8780;">El enlace vale <strong style="color:#fbfaf9;">una hora</strong> y una sola vez. Si no lo has pedido tú, no hagas nada: tu contraseña sigue igual.</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:26px 10px 0 10px;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;">
+                <img src="{{ .SiteURL }}/iconos/icono-192.png" width="28" height="28" alt="" style="display:inline-block;border-radius:8px;vertical-align:middle;" />
+                <span style="font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;font-style:italic;text-transform:uppercase;vertical-align:middle;color:#fbfaf9;margin-left:6px;">Jaur<span style="color:#f97316;">ía</span></span>
+                <p style="margin:10px 0 0 0;font-size:13px;line-height:1.6;color:#8f8780;">Te escribimos porque alguien pidió cambiar la contraseña de esta cuenta de Jauría.</p>
+                
+                <p style="margin:8px 0 0 0;font-size:12px;color:#5f5852;">La app para rodar en grupo · <a href="{{ .SiteURL }}" style="color:#5f5852;">jauria.club</a></p>
               </td>
             </tr>
           </table>

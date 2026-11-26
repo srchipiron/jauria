@@ -3,47 +3,49 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <title>Tu código de Jauría</title>
+    <meta name="color-scheme" content="dark" />
+    <meta name="supported-color-schemes" content="dark" />
+    <title>Tu código</title>
   </head>
-  <!-- Correo con código de un solo uso (confirmar que eres tú). Lo manda Supabase Auth; lo que va entre llaves dobles lo rellena él. -->
-  <body style="margin:0;padding:0;background:#0b0908;font-family:Helvetica,Arial,sans-serif;color:#fbfaf9;">
-    <div style="display:none;max-height:0;overflow:hidden;">Tu código para confirmar que eres tú: {{ .Token }}</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0908;">
+  <!-- Plantilla de Supabase Auth generada por scripts/generar-plantillas-correo.mjs: no tocar a mano. -->
+  <body style="margin:0;padding:0;background:#0b0908;color:#fbfaf9;-webkit-text-size-adjust:100%;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Tu código para confirmar que eres tú: {{ .Token }}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b0908" style="background:#0b0908;">
       <tr>
-        <td align="center" style="padding:32px 16px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+        <td align="center" style="padding:28px 12px 36px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
             <tr>
-              <td style="padding:0 0 24px 0;">
-                <img src="{{ .SiteURL }}/iconos/icono-192.png" width="40" height="40" alt="" style="display:inline-block;vertical-align:middle;border-radius:10px;border:0;" />
-                <span style="font-weight:800;font-size:20px;vertical-align:middle;margin-left:8px;">Jaur<span style="color:#f97316;">ía</span></span>
-              </td>
-            </tr>
-            <tr>
-              <td style="background:#1a1613;border:1px solid #332c28;border-top:4px solid #f97316;border-radius:18px;padding:32px 28px;">
-                <h1 style="margin:0 0 12px 0;font-size:30px;line-height:1.1;font-weight:900;font-style:italic;text-transform:uppercase;">Tu código</h1>
-                <p style="margin:0 0 24px 0;font-size:18px;line-height:1.5;color:#e7e1dc;">
-                  Escribe este código en la app para confirmar que eres tú:</p><p style="margin:0 0 24px 0;font-size:40px;font-weight:900;letter-spacing:8px;color:#f97316;text-align:center;">{{ .Token }}
-                </p>
-                <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+              <td style="background:#f97316;background-image:linear-gradient(135deg,#f97316 0%,#70340a 100%);border-radius:22px 22px 0 0;padding:22px 26px;" bgcolor="#f97316">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                   <tr>
-                    <td align="center" style="border-radius:14px;background:#f97316;">
-                      <a
-                        href="{{ .SiteURL }}"
-                        style="display:block;padding:18px 24px;font-size:20px;font-weight:800;color:#0b0908;text-decoration:none;border-radius:14px;"
-                        >Abrir Jauría</a
-                      >
+                    <td width="52" valign="middle">
+                      <img src="{{ .SiteURL }}/iconos/icono-192.png" width="48" height="48" alt="" style="display:block;border-radius:12px;border:2px solid rgba(255,255,255,.35);background:#0b0908;" />
+                    </td>
+                    <td valign="middle" style="padding-left:12px;font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;color:#0b0908;">
+                      <div style="font-size:12px;letter-spacing:3px;font-weight:700;opacity:.85;text-transform:uppercase;">Tu cuenta</div>
+                      <div style="font-size:20px;line-height:1.15;font-weight:800;font-style:italic;text-transform:uppercase;">La app para rodar en grupo</div>
                     </td>
                   </tr>
                 </table>
-                <p style="margin:24px 0 0 0;font-size:16px;line-height:1.5;color:#cdc6bf;">
-                  El código caduca en unos minutos. No se lo des a nadie: nadie de Jauría ni de tu club o grupo te lo va a pedir.
-                </p>
               </td>
             </tr>
             <tr>
-              <td style="padding:20px 8px 0 8px;font-size:13px;line-height:1.5;color:#8f8780;text-align:center;">
-                Jauría · la app para rodar en grupo<br />Te escribimos porque alguien pidió un código para esta cuenta.
+              <td height="6" style="height:6px;line-height:6px;font-size:0;background:#0b0908;background-image:repeating-linear-gradient(135deg,#f97316 0 10px,#0b0908 10px 20px);" bgcolor="#0b0908">&nbsp;</td>
+            </tr>
+            <tr>
+              <td bgcolor="#1a1613" style="background:#1a1613;border:1px solid #332c28;border-top:0;border-radius:0 0 22px 22px;padding:30px 26px 32px 26px;">
+                <h1 style="margin:0 0 16px 0;font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:34px;line-height:1.02;font-weight:900;font-style:italic;text-transform:uppercase;color:#fbfaf9;">Tu código</h1>
+                <p style="margin:0 0 16px 0;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:18px;line-height:1.55;color:#d6cfc8;">Escribe este código en la app para confirmar que eres tú:</p>
+                <div style="margin:4px 0 24px 0;padding:18px;background:#0b0908;border:2px dashed #f97316;border-radius:16px;text-align:center;font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:40px;letter-spacing:10px;font-weight:900;color:#fbfaf9;">{{ .Token }}</div><p style="margin:16px 0 0 0;text-align:center;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;"><a href="{{ .SiteURL }}" style="color:#f97316;font-weight:700;text-decoration:underline;">Abrir Jauría</a></p><p style="margin:22px 0 0 0;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;color:#8f8780;">Si no lo has pedido tú, no se lo des a nadie y no hagas nada.</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:26px 10px 0 10px;font-family:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;">
+                <img src="{{ .SiteURL }}/iconos/icono-192.png" width="28" height="28" alt="" style="display:inline-block;border-radius:8px;vertical-align:middle;" />
+                <span style="font-family:'Barlow Condensed','Arial Narrow','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;font-style:italic;text-transform:uppercase;vertical-align:middle;color:#fbfaf9;margin-left:6px;">Jaur<span style="color:#f97316;">ía</span></span>
+                <p style="margin:10px 0 0 0;font-size:13px;line-height:1.6;color:#8f8780;">Te escribimos porque alguien pidió un código para esta cuenta de Jauría.</p>
+                
+                <p style="margin:8px 0 0 0;font-size:12px;color:#5f5852;">La app para rodar en grupo · <a href="{{ .SiteURL }}" style="color:#5f5852;">jauria.club</a></p>
               </td>
             </tr>
           </table>

@@ -1,0 +1,56 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { enviarCorreo } from "@/lib/correo/enviar";
+import { muestrasDeCorreo } from "@/lib/correo/muestras";
+import { mensajeDeError } from "@/lib/errores";
+import { direccionDelSitio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import type { EstadoAccion } from "@/lib/tipos";
+
+// Qué correos quiere cada uno (migración 55): desde la app (con sesión) o desde el enlace del propio correo (sin ella).
+
+const TIPOS = ["salidas", "recordatorios", "club", "todo"] as const;
+type TipoBaja = (typeof TIPOS)[number];
+const ES_TOKEN = /^[0-9a-f]{48}$/;
+
+/** Desde el enlace del correo, sin entrar: apaga ese tipo de correo (o todos). */
+export async function darmeDeBaja(token: string, tipo: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_TOKEN.test(token) || !TIPOS.includes(tipo as TipoBaja)) return { error: "Este enlace no es válido." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("correo_baja", { p_token: token, p_tipo: tipo });
+  if (error) return { error: mensajeDeError(error) };
+  if (!data) return { error: "Este enlace ya no sirve. Puedes cambiar tus correos desde la app, en «Avisos»." };
+  revalidatePath(`/correo/baja/${token}`);
+  return { ok: tipo === "todo" ? "Hecho: ya no te mandaremos correos de avisos." : "Hecho: ya no te llegarán estos correos." };
+}
+
+/** Administración: mandarse a uno mismo un correo de la galería, para verlo en el móvil o en Gmail. */
+export async function probarCorreo(clave: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const [{ data: soyAdmin }, { data: sesion }] = await Promise.all([supabase.rpc("soy_admin"), supabase.auth.getClaims()]);
+  if (!soyAdmin) return { error: "Solo la administración de Jauría puede hacer esto." };
+  const para = (sesion?.claims.email as string | undefined) ?? process.env.ADMIN_CORREO?.split(",")[0]?.trim();
+  if (!para) return { error: "No sé a qué email mandarlo." };
+  const muestra = muestrasDeCorreo(await direccionDelSitio()).find((m) => m.clave === clave);
+  if (!muestra) return { error: "Ese correo no existe." };
+  const r = await enviarCorreo({ para, tipo: "prueba", ref: `${clave}:${Date.now()}`, asunto: `[Prueba] ${muestra.asunto}`, correo: muestra.correo });
+  if (r === "enviado") return { ok: `Mandado a ${para}. Mira tu bandeja (y la de spam, la primera vez).` };
+  return { error: r === "omitido" ? "No se ha mandado: falta el servidor de correo (CORREO_SMTP_*) o se ha llegado al tope del día." : "No se ha podido mandar. Mira el registro del servidor." };
+}
+
+/** Desde la app: qué correos quiero. */
+export async function guardarMisCorreos(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getClaims();
+  const yo = sesion?.claims.sub as string | undefined;
+  if (!yo) return { error: "Tienes que entrar otra vez." };
+  const si = (campo: string) => datos.get(campo) === "on";
+  const { error } = await supabase.from("preferencias_correo").upsert(
+    { usuario_id: yo, salidas: si("salidas"), recordatorios: si("recordatorios"), club: si("club"), todo: si("todo"), cambiado_en: new Date().toISOString() },
+    { onConflict: "usuario_id" },
+  );
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/c", "layout");
+  return { ok: "Guardado." };
+}

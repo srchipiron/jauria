@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.39.0",
+    fecha: "2026-11-26",
+    titulo: "Lo importante, también en tu correo",
+    cambios: [
+      "Correos nuevos, con la cara de tu club: la invitación llega sola al email que pongas, la bienvenida al entrar, cada salida nueva o cancelada y un recordatorio la tarde antes de cada salida a la que vas (hora, sitio y cómo llegar).",
+      "Tú eliges qué te llega en «Avisos» → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera.",
+      "Los correos de tu cuenta (recuperar la contraseña, cambiar el email) estrenan diseño.",
+    ],
+  },
+  {
     version: "0.38.0",
     fecha: "2026-11-26",
     titulo: "Arranca tu club en cinco pasos",
@@ -35,18 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "«Ayudar a mejorar Jauría» en Perfil: la app apunta qué pantallas se usan, cuánto tardan y qué errores salen (nunca mensajes, fotos ni dónde estás) para mejorarla cada día. Se apaga con un toque.",
     ],
   },
-  {
-    version: "0.36.2",
-    fecha: "2026-11-26",
-    titulo: "La web de tu club a tu gusto, y el mapa en directo",
-    cambios: [
-      "En «Web del club» elige qué sale en vuestra web y en qué orden: salidas, noticias, quiénes somos, galería, dónde estamos, contacto…",
-      "Apartados propios con título, texto y foto (vuestra historia, las normas para rodar, la concentración) y una galería de hasta 12 fotos.",
-      "«Dónde estamos»: marca la sede o el bar donde quedáis y sale en un mapa con botones para llegar. Y el botón grande de la portada dice lo que queráis.",
-      "Puntos más justos: si al pasar lista alguien no fue, ni su voto ni el voto a su moto cuentan para el reto del mes, y sus fotos de esa salida no dan puntos.",
-      "En la salida, un solo mapa: la ruta y cada uno moviéndose encima, casi en directo, con su cara. Toca a alguien para ver quién es, a qué distancia está, su ficha (y su teléfono) o ir hasta él. Quien lleva un rato sin dar señal sale en gris.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -55,6 +53,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "El club, a la vista",
     cosas: [
       "Web pública del club con su logo, foto de portada, color, textos, contacto y redes.",
+      "La web, a vuestro gusto: qué secciones salen y en qué orden, apartados propios, galería de fotos y «Dónde estamos» con mapa.",
       "Jauría tiene imagen propia: el lobo. Síguenos en Instagram: @jauriamoto.",
       "Noticias con fotos, públicas o solo para socios, con «Lo he leído» y comentarios.",
       "Para motoclubes con junta y cargos, y para grupos de amigos que salen juntos.",
@@ -67,7 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Punto de encuentro y ruta en el mapa, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
-      "Ubicación en directo durante la salida, para quien quiera compartirla.",
+      "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",
       "Radio de la ruta: mantén pulsado, habla y a los que van les suena al momento (también con guantes, un toque para empezar y otro para mandar).",
       "Calendario del club, añadir a tu calendario y avisar por WhatsApp.",
       "Inscripciones a concentraciones y eventos (precio, plazas, camiseta y comida), también para gente de fuera, con los pagos a la vista.",

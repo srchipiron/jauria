@@ -1,0 +1,61 @@
+// Cada correo de Jauría con datos de ejemplo (ficticios), para verlos en la galería de la administración
+// (/admin/correos) y mandarse una prueba. Usa los mismos textos que los envíos de verdad (contenidos.ts).
+
+import * as C from "./contenidos";
+import type { Correo } from "./diseno";
+
+export type Muestra = { clave: string; nombre: string; cuando: string; asunto: string; correo: Correo };
+
+export function muestrasDeCorreo(sitio: string): Muestra[] {
+  const club: C.ClubEnCorreo = { nombre: "Motoclub Viento Sur", slug: "demo", color: "#f97316", logo: null, tipo: "club" };
+  const grupo: C.ClubEnCorreo = { nombre: "Los del Domingo", slug: "demo", color: "#0ea5e9", logo: null, tipo: "grupo" };
+  const manana = new Date(Date.now() + 24 * 3600_000);
+  manana.setUTCHours(7, 30, 0, 0);
+  const salida: C.SalidaEnCorreo = {
+    id: "00000000-0000-4000-8000-000000000000",
+    titulo: "Ruta de los pueblos blancos",
+    fecha: new Date(Date.now() + 6 * 24 * 3600_000).toISOString(),
+    punto_encuentro: "Gasolinera de la rotonda de entrada a Berja",
+    encuentro_lat: 36.846,
+    encuentro_lon: -2.948,
+    ruta_km: 190,
+    plazas: 20,
+    apuntados: 7,
+  };
+  const baja = `${sitio}/correo/baja/ejemplo?tipo=salidas`;
+  const m = (clave: string, nombre: string, cuando: string, c: C.Contenido): Muestra => ({ clave, nombre, cuando, ...c });
+
+  return [
+    m("invitacion", "Invitación", "La junta invita a alguien poniendo su email.", C.invitacion({
+      sitio, club, nombre: "Carmen", rol: "socio", quienInvita: "El Presi", enlace: `${sitio}/c/demo/unirse/ejemplo`, caduca: new Date(Date.now() + 14 * 24 * 3600_000).toISOString(),
+    })),
+    m("bienvenida", "Bienvenida", "Alguien entra en un club o grupo (invitación o enlace abierto).", C.bienvenida({ sitio, club: grupo, nombre: "Wolf", baja })),
+    m("salida_nueva", "Salida nueva", "Se crea una salida oficial: a toda la gente del club que lo quiera.", C.salidaNueva({ sitio, club, salida, nombre: "Carmen", baja })),
+    m("recordatorio", "Recordatorio del día antes", "La tarde antes de cada salida, a quien va.", C.recordatorio({
+      sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: true, baja,
+    })),
+    m("salida_cancelada", "Salida cancelada", "Se cancela una salida: a quien estaba apuntado.", C.salidaCancelada({ sitio, club, salida, nombre: "Carmen", baja })),
+    m("respuesta", "Respuesta a un aviso", "La administración contesta a «Avisar de un problema».", C.respuesta({
+      sitio, nombre: "Carmen", respuesta: "Ya está arreglado: la foto de tu moto se ve bien en el directorio. ¡Gracias por avisar!", enlace: `${sitio}/c/demo/avisar`, baja,
+    })),
+    m("admin_peticion", "Para ti: quieren entrar", "Alguien rellena «Crea tu club o grupo».", C.paraLaAdministracion({
+      sitio, tipo: "peticion", asunto: "Un club quiere entrar: Moteros del Poniente", titulo: "Moteros del Poniente quiere Jauría",
+      parrafos: ["**Antonio García** pide dar de alta su club. Contéstale cuanto antes: es un posible fundador."],
+      ficha: [
+        { icono: "🏁", titulo: "Club", valor: "Moteros del Poniente" },
+        { icono: "📍", titulo: "Dónde", valor: "El Ejido, Almería" },
+        { icono: "🏍️", titulo: "Cuántos son", valor: "25-50" },
+        { icono: "✉️", titulo: "Email", valor: "antonio@ejemplo.test" },
+      ],
+      ruta: "/admin",
+    })),
+    m("admin_incidencia", "Para ti: aviso de un problema", "Alguien usa «Avisar de un problema».", C.paraLaAdministracion({
+      sitio, tipo: "incidencia", asunto: "Aviso de un problema en Motoclub Viento Sur", titulo: "Te han mandado un aviso",
+      parrafos: ["Desde **Motoclub Viento Sur**:", "«No me deja subir la foto de mi moto desde el móvil.»"], ruta: "/admin/avisos",
+    })),
+    m("admin_denuncia", "Para ti: denuncia", "Alguien denuncia un mensaje, foto, perfil…", C.paraLaAdministracion({
+      sitio, tipo: "denuncia", asunto: "Denuncia de un mensaje en /c/demo", titulo: "Han denunciado algo",
+      parrafos: ["En **/c/demo** han denunciado un mensaje. Lo ve también quien lleva ese club, en su panel.", "Motivo: «Insultos»"], ruta: "/admin/avisos",
+    })),
+  ];
+}
