@@ -197,6 +197,7 @@ export async function correoParaLaAdministracion(p: {
   parrafos: string[];
   ficha?: FilaFicha[];
   ruta: string;
+  club?: { nombre: string; color?: string | null } | null;
 }) {
   const para = (process.env.ADMIN_CORREO ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   if (!para.length) return;

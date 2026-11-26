@@ -171,13 +171,24 @@ export function respuesta(p: { sitio: string; nombre: string; respuesta: string;
 
 export type TipoAdmin = "peticion" | "incidencia" | "denuncia";
 
-export function paraLaAdministracion(p: { sitio: string; tipo: TipoAdmin; asunto: string; titulo: string; parrafos: string[]; ficha?: FilaFicha[]; ruta: string }): Contenido {
-  const etiqueta = { peticion: "Quieren entrar en Jauría", incidencia: "Aviso de un problema", denuncia: "Denuncia en un club" }[p.tipo];
+export function paraLaAdministracion(p: {
+  sitio: string;
+  tipo: TipoAdmin;
+  asunto: string;
+  titulo: string;
+  parrafos: string[];
+  ficha?: FilaFicha[];
+  ruta: string;
+  /** El club del que viene (su nombre y su color en la franja de arriba). */
+  club?: { nombre: string; color?: string | null } | null;
+}): Contenido {
+  const etiqueta = { peticion: "Quieren entrar en Jauría", incidencia: "Aviso de un problema", denuncia: "Denuncia" }[p.tipo];
   return {
     asunto: `[Jauría] ${p.asunto}`,
     correo: {
       sitio: p.sitio,
       etiqueta,
+      club: p.club ? { nombre: p.club.nombre, color: p.club.color ?? null } : undefined,
       previo: p.parrafos[0] ?? p.titulo,
       titulo: p.titulo,
       parrafos: p.parrafos,

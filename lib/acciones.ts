@@ -1061,15 +1061,17 @@ export async function avisarDeUnProblema(clubId: string, _previo: EstadoAccion, 
   const supabase = await crearCliente();
   const { data: nueva, error } = await supabase.from("incidencias").insert({ club_id: clubId, texto: mensaje.slice(0, 4000) }).select("id").single();
   if (error) return { error: mensajeDeError(error) };
-  const [sitio, { data: club }] = await Promise.all([direccionDelSitio(), supabase.from("clubes").select("nombre").eq("id", clubId).maybeSingle()]);
+  const [sitio, { data: club }] = await Promise.all([direccionDelSitio(), supabase.from("clubes").select("nombre, color").eq("id", clubId).maybeSingle()]);
+  const nombreClub = (club?.nombre as string | undefined) ?? null;
   after(() =>
     correoParaLaAdministracion({
       sitio,
       tipo: "incidencia",
       ref: nueva.id as string,
-      asunto: `Aviso de un problema${club?.nombre ? ` en ${club.nombre as string}` : ""}`,
+      asunto: `Aviso de un problema${nombreClub ? ` en ${nombreClub}` : ""}`,
       titulo: "Te han mandado un aviso",
-      parrafos: [`Desde **${(club?.nombre as string | undefined) ?? "un club"}**:`, `«${mensaje.slice(0, 1500)}»`],
+      parrafos: [`Desde **${nombreClub ?? "un club"}**:`, `«${mensaje.slice(0, 1500)}»`],
+      club: nombreClub ? { nombre: nombreClub, color: club?.color as string | null } : null,
       ruta: "/admin/avisos",
     }),
   );
@@ -1113,16 +1115,22 @@ export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, d
     .insert({ club_id: clubId, tipo, ref, denunciado, motivo: motivo.trim().slice(0, 500) || null });
   if (error) return { error: mensajeDeError(error) };
   // La administración se entera también (la junta lo ve en su panel). Sin nombres: solo qué y dónde.
-  const sitio = await direccionDelSitio();
+  const [sitio, { data: club }] = await Promise.all([direccionDelSitio(), supabase.from("clubes").select("nombre, color, tipo").eq("id", clubId).maybeSingle()]);
+  const nombreClub = (club?.nombre as string | undefined) ?? "un club";
+  const quienLleva = club?.tipo === "grupo" ? "quien lleva ese grupo" : "la junta de ese club";
   const que = { mensaje: "un mensaje", foto: "una foto", perfil: "un perfil", salida: "una salida", noticia: "una noticia", encuesta: "una encuesta" }[tipo];
   after(() =>
     correoParaLaAdministracion({
       sitio,
       tipo: "denuncia",
       ref: `${tipo}:${ref}`,
-      asunto: `Denuncia de ${que} en /c/${slug}`,
-      titulo: "Han denunciado algo",
-      parrafos: [`En **/c/${slug}** han denunciado ${que}. Lo ve también quien lleva ese club, en su panel.`, ...(motivo.trim() ? [`Motivo: «${motivo.trim().slice(0, 500)}»`] : [])],
+      asunto: `Denuncia de ${que} en ${nombreClub}`,
+      titulo: `Han denunciado ${que}`,
+      parrafos: [
+        `En **${nombreClub}** alguien ha denunciado ${que}. Lo ve también ${quienLleva}, en su panel.`,
+        ...(motivo.trim() ? [`Motivo: «${motivo.trim().slice(0, 500)}»`] : []),
+      ],
+      club: club ? { nombre: nombreClub, color: club.color as string | null } : null,
       ruta: "/admin/avisos",
     }),
   );
