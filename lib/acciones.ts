@@ -201,6 +201,12 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   if (meta && (!/^\d+$/.test(meta) || Number(meta) < 100 || Number(meta) > 10_000_000)) return { error: "La meta de km tiene que ser un número, de 100 para arriba." };
   const email = texto(datos, "email_contacto").toLowerCase();
   if (email && !ES_EMAIL.test(email)) return { error: "El email de contacto no parece correcto." };
+  const boton = texto(datos, "web_boton");
+  if (boton.length > 40) return { error: "El texto del botón grande no puede pasar de 40 letras." };
+  // La sede: un nombre o dirección y su punto en el mapa (los dos números van juntos).
+  const sedeLat = Number(texto(datos, "sede_lat"));
+  const sedeLon = Number(texto(datos, "sede_lon"));
+  const conPunto = texto(datos, "sede_lat") !== "" && texto(datos, "sede_lon") !== "" && Math.abs(sedeLat) <= 90 && Math.abs(sedeLon) <= 180;
 
   const supabase = await crearCliente();
   const { data: club } = await supabase.from("clubes").select("id, logo_ruta, portada_ruta").eq("slug", slug).maybeSingle();
@@ -245,6 +251,11 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
       // Meta de km entre todos para la temporada (vacía: sin meta) y si sale en la Liga de clubes.
       meta_km: meta ? Number(meta) : null,
       en_liga: datos.get("en_liga") === "on",
+      // El botón grande de la portada (vacío: «Quiero unirme») y dónde está la sede.
+      web_boton: boton || null,
+      sede_nombre: textoONada(datos, "sede_nombre")?.slice(0, 120) ?? null,
+      sede_lat: conPunto ? sedeLat : null,
+      sede_lon: conPunto ? sedeLon : null,
       ...enlaces,
       ...imagenes,
     })

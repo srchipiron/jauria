@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, FileText, Pencil } from "lucide-react";
+import { ElegirPunto } from "@/components/elegir-punto";
 import { Formulario } from "@/components/formulario";
+import { OrdenDeLaWeb } from "@/components/orden-de-la-web";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { guardarWebDelClub } from "@/lib/acciones";
+import { crearBloque, guardarGaleria } from "@/lib/acciones-web";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLORES_DE_CLUB, palabras } from "@/lib/tipos";
+import { COLORES_DE_CLUB, esClub, palabras, SECCIONES_WEB, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
@@ -29,15 +32,27 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
   const pal = palabras(club.tipo);
 
   const supabase = await crearCliente();
-  // Las imágenes usadas y lo de La Manada (meta de km y Liga de clubes), a la vez.
-  const [{ data: uso }, { data: manada }] = await Promise.all([
+  // Las imágenes usadas, lo de La Manada (meta de km y Liga de clubes) y los apartados propios, a la vez.
+  const [{ data: uso }, { data: manada }, { data: bloquesData }] = await Promise.all([
     supabase.rpc("uso_de_imagenes", { p_club: club.id }),
     supabase.from("clubes").select("meta_km, en_liga").eq("id", club.id).maybeSingle(),
+    supabase.from("web_bloques").select("id, titulo, texto, foto_ruta").eq("club_id", club.id).order("orden").order("creado_en"),
   ]);
   const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };
   const colorPropio = !COLORES.some((c) => c.valor === club.color.toLowerCase());
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const portada = urlDeFoto(club.portada_ruta);
+  const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
+  const galeria = club.web_galeria ?? [];
+  // Los apartados que puede tener esta web (comercios, solo en un club) y los que salen ahora.
+  const apartados = SECCIONES_WEB.filter((s) => !s.soloClub || esClub(club.tipo)).map(({ clave, nombre }) => ({ clave, nombre }));
+  const visibles = seccionesDeLaWeb(club);
+  const escondido = (clave: SeccionWeb) =>
+    visibles.includes(clave) ? null : (
+      <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+        Ahora está escondido: enciéndelo arriba, en «Cómo se ve tu web», para que salga.
+      </p>
+    );
 
   return (
     <>
@@ -48,7 +63,9 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
 
       <div>
         <h1 className="titular text-3xl">Web del {pal.club}</h1>
-        <p className="mt-1 text-muted-foreground">Lo que ve cualquiera que entre en la página del {pal.club}, sea {pal.socio} o no.</p>
+        <p className="mt-1 text-muted-foreground">
+          Lo que ve cualquiera que entre en la página del {pal.club}, sea {pal.socio} o no. Es vuestra web: podéis darla en vez de otra.
+        </p>
       </div>
 
       <Button asChild variant="outline">
@@ -57,6 +74,16 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
           Ver cómo queda la web
         </a>
       </Button>
+
+      <section>
+        <TituloSeccion>Cómo se ve tu web</TituloSeccion>
+        <Card className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">
+            Enciende o apaga cada apartado y súbelo o bájalo con las flechas. Los que estén vacíos no salen aunque estén encendidos.
+          </p>
+          <OrdenDeLaWeb slug={slug} apartados={apartados} visibles={visibles} />
+        </Card>
+      </section>
 
       <Formulario accion={guardarWebDelClub.bind(null, slug)} boton={`Guardar la web del ${pal.club}`} tamano="lg" vaciar={false} className="gap-8">
         <section>
@@ -89,7 +116,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
             </div>
             <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
               Sube las fotos tal como salen del móvil: la app las reduce sola antes de guardarlas. El {pal.club} lleva{" "}
-              <strong className="text-foreground">{usadas} de {limite}</strong> imágenes (cuentan el logo, la portada y las fotos de las noticias).
+              <strong className="text-foreground">{usadas} de {limite}</strong> imágenes (cuentan el logo, la portada, la galería, los apartados y las fotos de las noticias).
             </p>
             <fieldset>
               <legend className="mb-1.5 text-sm font-medium">Color del {pal.club}</legend>
@@ -137,6 +164,9 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
             <Campo etiqueta="Lema" htmlFor="lema" ayuda="Una frase corta que os defina. Sale debajo del nombre.">
               <Input id="lema" name="lema" maxLength={120} defaultValue={club.lema ?? undefined} />
             </Campo>
+            <Campo etiqueta="Texto del botón grande" htmlFor="web_boton" ayuda="El botón principal de la portada. Si lo dejas vacío, pone «Quiero unirme».">
+              <Input id="web_boton" name="web_boton" maxLength={40} placeholder="Quiero unirme" defaultValue={club.web_boton ?? undefined} />
+            </Campo>
             <Campo etiqueta="Quiénes somos" htmlFor="descripcion" ayuda={`Cómo es el ${pal.club}, cuándo salís, dónde os juntáis, a quién le gustaría venir.`}>
               <Textarea id="descripcion" name="descripcion" maxLength={3000} className="min-h-40" defaultValue={club.descripcion ?? undefined} />
             </Campo>
@@ -151,6 +181,20 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
             <Campo etiqueta="Año de fundación" htmlFor="fundado_en">
               <Input id="fundado_en" name="fundado_en" inputMode="numeric" maxLength={4} placeholder="2009" defaultValue={club.fundado_en ?? undefined} />
             </Campo>
+          </Card>
+        </section>
+
+        <section>
+          <TituloSeccion>Dónde estamos</TituloSeccion>
+          <Card className="flex flex-col gap-4">
+            <p className="text-sm text-muted-foreground">
+              La sede, el bar donde quedáis o el sitio de siempre. En la web sale con su mapa y los botones para llegar.
+            </p>
+            <Campo etiqueta="Nombre o dirección del sitio" htmlFor="sede_nombre">
+              <Input id="sede_nombre" name="sede_nombre" maxLength={120} placeholder="Bar La Curva, Av. del Mar 12" defaultValue={club.sede_nombre ?? undefined} />
+            </Campo>
+            <ElegirPunto prefijo="sede" punto={club.sede_lat !== null && club.sede_lon !== null ? [club.sede_lat, club.sede_lon] : null} />
+            {escondido("sede")}
           </Card>
         </section>
 
@@ -192,6 +236,79 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
           </Card>
         </section>
       </Formulario>
+
+      <section>
+        <TituloSeccion id="apartados">Apartados propios</TituloSeccion>
+        <Card className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">
+            Lo que queráis contar además: la historia del {pal.club}, la concentración anual, cómo hacerse {pal.socio}, normas de las salidas… Cada uno con su
+            título, su texto y una foto si queréis. Hasta 10.
+          </p>
+          {bloques.length ? (
+            <ul className="flex flex-col gap-2">
+              {bloques.map((b) => {
+                const foto = urlDeFoto(b.foto_ruta, "pequena");
+                return (
+                  <li key={b.id} className="flex items-center gap-3 rounded-xl border p-2">
+                    {foto ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={foto} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
+                    ) : (
+                      <span className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-muted">
+                        <FileText className="size-6 text-muted-foreground" />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{b.titulo}</span>
+                      {b.texto ? <span className="block truncate text-sm text-muted-foreground">{b.texto}</span> : null}
+                    </span>
+                    <Button asChild variant="outline" size="sm">
+                      <Link href={`/c/${slug}/junta/web/bloque/${b.id}`} aria-label={`Editar «${b.titulo}»`}>
+                        <Pencil />
+                        Editar
+                      </Link>
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          {escondido("bloques")}
+          {bloques.length < 10 ? (
+            <div className="rounded-xl border border-dashed p-4">
+              <p className="mb-3 font-semibold">Añadir un apartado</p>
+              <Formulario accion={crearBloque.bind(null, slug)} boton="Añadir el apartado">
+                <Campo etiqueta="Título del apartado" htmlFor="bloque_titulo">
+                  <Input id="bloque_titulo" name="titulo" required maxLength={80} placeholder="Nuestra historia" />
+                </Campo>
+                <Campo etiqueta="Texto del apartado" htmlFor="bloque_texto" ayuda="Deja una línea en blanco para empezar otro párrafo. Los enlaces se pueden tocar.">
+                  <Textarea id="bloque_texto" name="texto" maxLength={4000} className="min-h-32" />
+                </Campo>
+                <SelectorDeFotos nombre="foto" maximo={1} etiqueta="Subir foto del apartado" forma="apaisada" />
+              </Formulario>
+            </div>
+          ) : (
+            <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Ya hay 10 apartados, el máximo. Borra alguno para añadir otro.</p>
+          )}
+        </Card>
+      </section>
+
+      <section>
+        <TituloSeccion>Galería de la web</TituloSeccion>
+        <Card className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">Hasta 12 fotos del {pal.club}: salidas, concentraciones, las motos. En la web salen en cuadrícula y se abren en grande.</p>
+          <Formulario accion={guardarGaleria.bind(null, slug)} boton="Guardar la galería" vaciar={false}>
+            <SelectorDeFotos
+              key={`galeria-${galeria.join(",")}`}
+              nombre="galeria"
+              maximo={12}
+              etiqueta="Añadir fotos a la galería"
+              actuales={galeria.map((ruta) => ({ ruta, url: urlDeFoto(ruta, "pequena") ?? "" }))}
+            />
+          </Formulario>
+          {escondido("galeria")}
+        </Card>
+      </section>
     </>
   );
 }

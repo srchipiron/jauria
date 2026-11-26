@@ -61,13 +61,44 @@ export type Club = {
   telefono_contacto: string | null;
   /** `club`: motoclub con junta y cargos. `grupo`: gente que queda para rodar, sin junta. */
   tipo: TipoClub;
+  /** Apartados de la web pública que se enseñan, en su orden (nulo: el orden de siempre). */
+  web_secciones: SeccionWeb[] | null;
+  /** Texto del botón grande de la portada (nulo: «Quiero unirme»). */
+  web_boton: string | null;
+  /** Fotos de la galería de la web (rutas del almacén). */
+  web_galeria: string[];
+  sede_nombre: string | null;
+  sede_lat: number | null;
+  sede_lon: number | null;
 };
 
 export type TipoClub = "club" | "grupo";
 
 /** Columnas de un club que hacen falta para pintar su web y sus pantallas. */
 export const COLUMNAS_CLUB =
-  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto, tipo";
+  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto, tipo, web_secciones, web_boton, web_galeria, sede_nombre, sede_lat, sede_lon";
+
+/** Los apartados que puede tener la web pública de un club (los mismos que admite la base de datos). */
+export type SeccionWeb = "salidas" | "noticias" | "quienes" | "bloques" | "galeria" | "sede" | "contacto" | "unirme" | "comercios";
+
+/** Nombre de cada apartado, en el orden de siempre. Los nuevos (apartados propios, galería, sede) no se ven si están vacíos. */
+export const SECCIONES_WEB: { clave: SeccionWeb; nombre: string; soloClub?: boolean }[] = [
+  { clave: "salidas", nombre: "Próximas salidas" },
+  { clave: "noticias", nombre: "Noticias" },
+  { clave: "comercios", nombre: "Comercios amigos", soloClub: true },
+  { clave: "quienes", nombre: "Quiénes somos" },
+  { clave: "bloques", nombre: "Apartados propios" },
+  { clave: "galeria", nombre: "Galería de fotos" },
+  { clave: "sede", nombre: "Dónde estamos" },
+  { clave: "contacto", nombre: "Contacto y redes" },
+  { clave: "unirme", nombre: "Quiero unirme" },
+];
+
+/** Qué apartados salen en la web, en su orden. Sin orden guardado: todos, en el de siempre. */
+export function seccionesDeLaWeb(club: Pick<Club, "web_secciones" | "tipo">): SeccionWeb[] {
+  const validas = SECCIONES_WEB.filter((s) => !s.soloClub || esClub(club.tipo)).map((s) => s.clave);
+  return club.web_secciones ? club.web_secciones.filter((s) => validas.includes(s)) : validas;
+}
 
 /** En un grupo los roles se llaman de forma más sencilla: no hay junta ni presidente, hay quien lo lleva. */
 export const NOMBRE_ROL_GRUPO: Record<Rol, string> = {

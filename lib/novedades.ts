@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.36.0",
+    fecha: "2026-11-26",
+    titulo: "La web de tu club, a tu gusto",
+    cambios: [
+      "En «Web del club» elige qué sale en vuestra web y en qué orden: salidas, noticias, quiénes somos, galería, dónde estamos, contacto…",
+      "Apartados propios con título, texto y foto (vuestra historia, las normas para rodar, la concentración) y una galería de hasta 12 fotos.",
+      "«Dónde estamos»: marca la sede o el bar donde quedáis y sale en un mapa con botones para llegar. Y el botón grande de la portada dice lo que queráis.",
+    ],
+  },
+  {
     version: "0.35.1",
     fecha: "2026-11-25",
     titulo: "Radio de la ruta: habla con el grupo",
@@ -36,15 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "En un grupo de amigos ya no salen cuotas, documentos ni comercios amigos, y en todas partes (pantallas, avisos, correos y mensajes) se habla de miembros y de quien lo lleva, no de socios ni de junta.",
     ],
   },
-  {
-    version: "0.33.1",
-    fecha: "2026-11-25",
-    titulo: "Jauría estrena imagen: el lobo",
-    cambios: [
-      "El icono de la app, la web y los correos llevan ahora la cabeza de lobo de Jauría. Si la tienes instalada, el icono del móvil cambia solo en unos días.",
-      "Síguenos en Instagram: @jauriamoto.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -53,6 +54,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "El club, a la vista",
     cosas: [
       "Web pública del club con su logo, foto de portada, color, textos, contacto y redes.",
+      "Jauría tiene imagen propia: el lobo. Síguenos en Instagram: @jauriamoto.",
       "Noticias con fotos, públicas o solo para socios, con «Lo he leído» y comentarios.",
       "Para motoclubes con junta y cargos, y para grupos de amigos que salen juntos.",
     ],

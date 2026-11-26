@@ -1,6 +1,9 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HechoConJauria } from "@/components/hecho-con-jauria";
+import { Mapa } from "@/components/mapa";
+import { enlacesParaLlegar, type Punto } from "@/lib/gpx";
 import { notFound } from "next/navigation";
 import { Camera, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react";
 import { Texto } from "@/components/texto";
@@ -18,7 +21,7 @@ import { clubPorSlug, direccionDelSitio, misClubes } from "@/lib/sesion";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
-import { COLUMNAS_NOTICIA, palabras } from "@/lib/tipos";
+import { COLUMNAS_NOTICIA, palabras, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string }> };
 
@@ -39,18 +42,32 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const club = await clubPorSlug(slug);
   if (!club) notFound();
 
+  // Qué apartados salen y en qué orden: lo decide quien administra el club en «Web del club».
+  const secciones = seccionesDeLaWeb(club);
+  const sale = (s: SeccionWeb) => secciones.includes(s);
+
   const supabase = await crearCliente();
-  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }] = await Promise.all([
+  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
-    supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).eq("visibilidad", "publica")
-      .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(6),
+    sale("noticias")
+      ? supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).eq("visibilidad", "publica")
+          .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(6)
+      : { data: [] },
     misClubes(),
     // Comercios amigos marcados como públicos (los demás, solo para los socios).
-    supabase.from("comercios").select(COLUMNAS_COMERCIO).eq("club_id", club.id).eq("publico", true).order("nombre").limit(40),
+    sale("comercios")
+      ? supabase.from("comercios").select(COLUMNAS_COMERCIO).eq("club_id", club.id).eq("publico", true).order("nombre").limit(40)
+      : { data: [] },
+    sale("bloques")
+      ? supabase.from("web_bloques").select("id, titulo, texto, foto_ruta").eq("club_id", club.id).order("orden").order("creado_en")
+      : { data: [] },
   ]);
   const comercios = (comerciosData ?? []) as Comercio[];
+  const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
   const soySocio = mios.some((c) => c.club_id === club.id);
+  const sede: Punto | null = club.sede_lat !== null && club.sede_lon !== null ? [club.sede_lat, club.sede_lon] : null;
+  const llegar = sede ? enlacesParaLlegar(sede) : null;
   const lugar = [club.localidad, club.provincia].filter(Boolean).join(", ");
   const portada = urlDeFoto(club.portada_ruta);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
@@ -61,6 +78,164 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     club.email_contacto && { href: `mailto:${club.email_contacto}`, texto: club.email_contacto, Icono: Mail },
     club.telefono_contacto && { href: `tel:${club.telefono_contacto.replace(/\s/g, "")}`, texto: club.telefono_contacto, Icono: Phone },
   ].filter(Boolean) as { href: string; texto: string; Icono: typeof Mail }[];
+  // El botón grande lleva a «Quiero unirme»; si está escondido, al contacto; si tampoco hay, no sale.
+  const destinoDelBoton = sale("unirme") ? "#unirme" : sale("contacto") && contactos.length ? "#contacto" : null;
+
+  // Cada apartado de la web, listo para ponerlo donde toque. Los vacíos no salen.
+  const apartados: Record<SeccionWeb, React.ReactNode> = {
+    salidas: (
+      <section>
+        <TituloSeccion>Próximas salidas abiertas</TituloSeccion>
+        <div className="flex flex-col gap-3">
+          {salidas?.length ? (
+            (salidas as Salida[]).map((salida) => <TarjetaSalida key={salida.id} salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />)
+          ) : (
+            <Vacio>Ahora mismo no hay salidas abiertas anunciadas.</Vacio>
+          )}
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">
+          A las salidas abiertas puede venir quien quiera conocernos.{sale("unirme") ? " Para apuntarte, escríbenos más abajo." : ""}
+        </p>
+      </section>
+    ),
+    noticias: (
+      <section>
+        <TituloSeccion>Noticias</TituloSeccion>
+        <div className="flex flex-col gap-3">
+          {noticias?.length ? (
+            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={club.slug} />)
+          ) : (
+            <Vacio>Todavía no hay noticias publicadas.</Vacio>
+          )}
+        </div>
+      </section>
+    ),
+    comercios:
+      club.tipo !== "grupo" && comercios.length ? (
+        <section>
+          <TituloSeccion>Comercios amigos</TituloSeccion>
+          <p className="mb-3 text-muted-foreground">Colaboran con el club. Los descuentos son para los socios, enseñando el carné.</p>
+          <ul className="flex flex-col gap-3">
+            {comercios.map((c) => (
+              <TarjetaComercio key={c.id} comercio={c} />
+            ))}
+          </ul>
+        </section>
+      ) : null,
+    quienes: club.descripcion ? (
+      <section>
+        <TituloSeccion>Quiénes somos</TituloSeccion>
+        <Texto className="text-lg">{club.descripcion}</Texto>
+      </section>
+    ) : null,
+    bloques: bloques.length ? (
+      <>
+        {bloques.map((b) => {
+          const foto = urlDeFoto(b.foto_ruta);
+          return (
+            <section key={b.id} data-testid="apartado-propio">
+              <TituloSeccion>{b.titulo}</TituloSeccion>
+              {foto ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={foto} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-xl border object-cover" />
+              ) : null}
+              {b.texto ? <Texto className="text-lg">{b.texto}</Texto> : null}
+            </section>
+          );
+        })}
+      </>
+    ) : null,
+    galeria: club.web_galeria?.length ? (
+      <section>
+        <TituloSeccion>Fotos</TituloSeccion>
+        <ul className="grid grid-cols-3 gap-2">
+          {club.web_galeria.map((ruta, i) => (
+            <li key={ruta}>
+              <a href={urlDeFoto(ruta) ?? undefined} target="_blank" rel="noreferrer" aria-label={`Ver la foto ${i + 1} en grande`} className="block overflow-hidden rounded-lg border">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={urlDeFoto(ruta, "pequena") ?? undefined} alt="" loading="lazy" className="aspect-square w-full object-cover transition-transform hover:scale-105" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null,
+    sede:
+      sede || club.sede_nombre ? (
+        <section className="flex flex-col gap-3">
+          <TituloSeccion>Dónde estamos</TituloSeccion>
+          {club.sede_nombre ? (
+            <p className="flex items-start gap-2 text-lg font-semibold">
+              <MapPin className="mt-1 size-5 shrink-0 text-primary" />
+              {club.sede_nombre}
+            </p>
+          ) : null}
+          {sede ? <Mapa punto={sede} /> : null}
+          {llegar ? (
+            <>
+              <p className="text-sm font-medium text-muted-foreground">Cómo llegar:</p>
+              <div className="grid grid-cols-3 gap-2">
+                <Button asChild variant="outline" className="h-12">
+                  <a href={llegar.google} target="_blank" rel="noreferrer">Google Maps</a>
+                </Button>
+                <Button asChild variant="outline" className="h-12">
+                  <a href={llegar.waze} target="_blank" rel="noreferrer">Waze</a>
+                </Button>
+                <Button asChild variant="outline" className="h-12">
+                  <a href={llegar.apple} target="_blank" rel="noreferrer">Apple</a>
+                </Button>
+              </div>
+            </>
+          ) : null}
+        </section>
+      ) : null,
+    contacto: contactos.length ? (
+      <section>
+        <TituloSeccion id="contacto">Contacto</TituloSeccion>
+        <ul className="flex flex-wrap gap-2">
+          {contactos.map(({ href, texto, Icono }) => (
+            <li key={href}>
+              <a
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel="noreferrer"
+                className="inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold hover:bg-muted"
+              >
+                <Icono className="size-5 text-primary" />
+                {texto}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null,
+    unirme: (
+      <section>
+        <TituloSeccion id="unirme">Quiero unirme</TituloSeccion>
+        <div className="rounded-xl border bg-card p-4">
+          <p className="mb-4 text-muted-foreground">Déjanos tus datos y {club.tipo === "grupo" ? "quien lo lleva" : "la junta"} te escribe. Sin compromiso.</p>
+          <Formulario accion={pedirUnirse.bind(null, club.slug)} boton={club.tipo === "grupo" ? "Enviar" : "Enviar a la junta"}>
+            {traidoPor ? <input type="hidden" name="traido_por" value={traidoPor} /> : null}
+            <Campo etiqueta="Nombre" htmlFor="nombre">
+              <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} />
+            </Campo>
+            <Campo etiqueta="Email" htmlFor="email">
+              <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} />
+            </Campo>
+            <Campo etiqueta="Teléfono (opcional)" htmlFor="telefono">
+              <Input id="telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} />
+            </Campo>
+            <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
+              <Input id="moto" name="moto" maxLength={120} />
+            </Campo>
+            <Campo etiqueta="¿Algo que quieras contarnos? (opcional)" htmlFor="mensaje">
+              <Textarea id="mensaje" name="mensaje" maxLength={2000} defaultValue={vengo ? `Me gustaría ir a la salida «${vengo}».` : undefined} />
+            </Campo>
+          </Formulario>
+        </div>
+      </section>
+    ),
+  };
 
   return (
     <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
@@ -86,9 +261,11 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
           <h1 className="titular mt-3 text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-7xl">{club.nombre}</h1>
           {club.lema ? <p className="mt-3 text-xl font-semibold text-primary drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">{club.lema}</p> : null}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="sm:flex-1">
-              <a href="#unirme">Quiero unirme</a>
-            </Button>
+            {destinoDelBoton ? (
+              <Button asChild size="lg" className="sm:flex-1">
+                <a href={destinoDelBoton}>{club.web_boton ?? "Quiero unirme"}</a>
+              </Button>
+            ) : null}
             <Button asChild size="lg" variant="outline" className="sm:flex-1">
               {soySocio ? (
                 <Link href={`/c/${club.slug}/inicio`}>Ir a mi {palabras(club.tipo).club}</Link>
@@ -102,102 +279,9 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       <div aria-hidden="true" className="franjas h-2 opacity-90" />
 
       <main className="mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8">
-        <section>
-          <TituloSeccion>Próximas salidas abiertas</TituloSeccion>
-          <div className="flex flex-col gap-3">
-            {salidas?.length ? (
-              (salidas as Salida[]).map((salida) => <TarjetaSalida key={salida.id} salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />)
-            ) : (
-              <Vacio>Ahora mismo no hay salidas abiertas anunciadas.</Vacio>
-            )}
-          </div>
-          <p className="mt-3 text-sm text-muted-foreground">
-            A las salidas abiertas puede venir quien quiera conocernos. Para apuntarte, escríbenos más abajo.
-          </p>
-        </section>
+        {secciones.map((s) => (apartados[s] ? <Fragment key={s}>{apartados[s]}</Fragment> : null))}
 
         <Compartir url={`${await direccionDelSitio()}/c/${club.slug}`} texto={`🏍️ ${club.nombre}${club.lema ? ` · ${club.lema}` : ""}`} titulo={`Comparte ${club.nombre}`} />
-
-        <section>
-          <TituloSeccion>Noticias</TituloSeccion>
-          <div className="flex flex-col gap-3">
-            {noticias?.length ? (
-              (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={club.slug} />)
-            ) : (
-              <Vacio>Todavía no hay noticias publicadas.</Vacio>
-            )}
-          </div>
-        </section>
-
-        {club.tipo !== "grupo" && comercios.length ? (
-          <section>
-            <TituloSeccion>Comercios amigos</TituloSeccion>
-            <p className="mb-3 text-muted-foreground">Colaboran con el club. Los descuentos son para los socios, enseñando el carné.</p>
-            <ul className="flex flex-col gap-3">
-              {comercios.map((c) => (
-                <TarjetaComercio key={c.id} comercio={c} />
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {club.descripcion ? (
-          <section>
-            <TituloSeccion>Quiénes somos</TituloSeccion>
-            <Texto className="text-lg">{club.descripcion}</Texto>
-          </section>
-        ) : null}
-
-        {contactos.length ? (
-          <section>
-            <TituloSeccion>Contacto</TituloSeccion>
-            <ul className="flex flex-wrap gap-2">
-              {contactos.map(({ href, texto, Icono }) => (
-                <li key={href}>
-                  <a
-                    href={href}
-                    target={href.startsWith("http") ? "_blank" : undefined}
-                    rel="noreferrer"
-                    className="inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold hover:bg-muted"
-                  >
-                    <Icono className="size-5 text-primary" />
-                    {texto}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <section>
-          <TituloSeccion id="unirme">Quiero unirme</TituloSeccion>
-          <div className="rounded-xl border bg-card p-4">
-            <p className="mb-4 text-muted-foreground">Déjanos tus datos y {club.tipo === "grupo" ? "quien lo lleva" : "la junta"} te escribe. Sin compromiso.</p>
-            <Formulario accion={pedirUnirse.bind(null, club.slug)} boton={club.tipo === "grupo" ? "Enviar" : "Enviar a la junta"}>
-              {traidoPor ? <input type="hidden" name="traido_por" value={traidoPor} /> : null}
-              <Campo etiqueta="Nombre" htmlFor="nombre">
-                <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} />
-              </Campo>
-              <Campo etiqueta="Email" htmlFor="email">
-                <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} />
-              </Campo>
-              <Campo etiqueta="Teléfono (opcional)" htmlFor="telefono">
-                <Input id="telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} />
-              </Campo>
-              <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
-                <Input id="moto" name="moto" maxLength={120} />
-              </Campo>
-              <Campo etiqueta="¿Algo que quieras contarnos? (opcional)" htmlFor="mensaje">
-                <Textarea
-                  id="mensaje"
-                  name="mensaje"
-                  maxLength={2000}
-                  defaultValue={vengo ? `Me gustaría ir a la salida «${vengo}».` : undefined}
-                />
-              </Campo>
-            </Formulario>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t">

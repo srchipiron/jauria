@@ -357,6 +357,45 @@ test("el presidente personaliza la web del club", async ({ page }) => {
   await expect(page.getByRole("img", { name: "Logo de Motoclub Viento Sur" })).toHaveCount(0);
 });
 
+test("el presidente añade un apartado a la web, esconde las noticias y sube «Quiénes somos» arriba", async ({ page }) => {
+  const titulo = `Nuestra concentración ${Date.now()}`;
+
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/junta/web");
+  await page.getByLabel("Título del apartado").fill(titulo);
+  await page.getByLabel("Texto del apartado").fill("Cada mayo, en la Alpujarra. Más en https://ejemplo.test/concentracion");
+  await page.getByRole("button", { name: "Añadir el apartado" }).click();
+  await expect(page.getByText("Apartado añadido. Ya sale en la web.")).toBeVisible();
+
+  // Noticias, fuera; «Quiénes somos», arriba del todo (por defecto va cuarto: salidas, noticias, comercios, quiénes).
+  await page.getByRole("switch", { name: "Enseñar «Noticias»" }).uncheck();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Subir «Quiénes somos»" }).click();
+  await page.getByRole("button", { name: "Guardar el orden" }).click();
+  await expect(page.getByText("Guardado. La web ya sale en este orden.")).toBeVisible();
+
+  await page.goto("/c/demo");
+  await expect(page.getByRole("heading", { level: 2, name: titulo })).toBeVisible();
+  await expect(page.getByRole("link", { name: "ejemplo.test/concentracion" })).toBeVisible();
+  await expect(page.locator("main h2").first()).toHaveText("Quiénes somos");
+  await expect(page.getByRole("heading", { level: 2, name: "Noticias" })).toHaveCount(0);
+  await expect(page.getByText("Ya hay fecha para la concentración de primavera")).toHaveCount(0);
+
+  // Se deja como estaba: fuera el apartado y la web al orden de siempre.
+  await page.goto("/c/demo/junta/web");
+  await page.getByRole("link", { name: `Editar «${titulo}»` }).click();
+  await page.getByLabel("Sí, quiero borrarlo para siempre").check();
+  await page.getByRole("button", { name: "Borrar este apartado" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/junta\/web/);
+  await expect(page.getByRole("link", { name: `Editar «${titulo}»` })).toHaveCount(0);
+  await page.getByRole("button", { name: "Volver al orden de siempre" }).click();
+  await expect(page.getByText("Hecho: la web vuelve al orden de siempre.")).toBeVisible();
+
+  await page.goto("/c/demo");
+  await expect(page.getByRole("heading", { level: 2, name: "Noticias" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: titulo })).toHaveCount(0);
+  await expect(page.locator("main h2").first()).toHaveText("Próximas salidas abiertas");
+});
+
 test("el socio raso no entra en la web del club ni en la edición de noticias", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   await page.goto("/c/demo/junta/web");
