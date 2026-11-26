@@ -69,7 +69,9 @@ export function CalendarioClub({
 
   return (
     <>
-      <section aria-label={`Calendario de ${titulo}`} className="rounded-2xl border bg-card p-3">
+      {/* En un ordenador ancho, el mes a lo ancho (con el nombre de cada salida en su casilla) y debajo sus salidas en dos columnas. */}
+      <div data-pantalla-ancha className="flex flex-col gap-8">
+      <section aria-label={`Calendario de ${titulo}`} className="rounded-2xl border bg-card p-3 lg:p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
           <button type="button" onClick={() => ir(-1)} aria-label="Mes anterior" className="flex size-12 items-center justify-center rounded-full border hover:bg-muted">
             <ChevronLeft className="size-6" />
@@ -94,18 +96,28 @@ export function CalendarioClub({
           {Array.from({ length: diasDelMes }, (_, i) => {
             const dia = i + 1;
             const delDia = porDia.get(dia) ?? [];
-            const caja = `flex aspect-square flex-col items-center justify-center rounded-xl text-base ${esHoy(dia) ? "ring-2 ring-foreground/60" : ""}`;
+            // En el ordenador la casilla es más baja que ancha y deja sitio para el nombre de la salida.
+            const caja = `flex aspect-square flex-col items-center justify-center rounded-xl text-base lg:aspect-auto lg:h-24 lg:items-start lg:justify-start lg:p-2 ${esHoy(dia) ? "ring-2 ring-foreground/60" : ""}`;
             return (
               <li key={dia}>
                 {delDia.length ? (
                   <Link
                     href={delDia.length === 1 ? `/c/${slug}/salidas/${delDia[0]!.id}` : `#dia-${dia}`}
                     aria-label={`Día ${dia}: ${delDia.map((s) => s.titulo).join(", ")}`}
-                    className={`${caja} brillo bg-primary font-extrabold text-primary-foreground`}
+                    className={`${caja} brillo bg-primary font-extrabold text-primary-foreground transition-[filter] hover:brightness-110`}
                   >
                     <span className="leading-none">{dia}</span>
+                    {/* En el ordenador sí cabe el nombre de la salida (hasta dos). */}
+                    <span aria-hidden="true" className="mt-1.5 hidden w-full flex-col gap-0.5 text-left lg:flex">
+                      {delDia.slice(0, 2).map((s) => (
+                        <span key={s.id} className="truncate text-xs leading-tight font-bold">
+                          {s.titulo}
+                        </span>
+                      ))}
+                      {delDia.length > 2 ? <span className="text-xs opacity-80">+{delDia.length - 2} más</span> : null}
+                    </span>
                     {/* Un punto por salida (hasta 3): la palabra «salida» no cabía en la casilla de un móvil. */}
-                    <span aria-hidden="true" className="mt-1 flex gap-0.5">
+                    <span aria-hidden="true" className="mt-1 flex gap-0.5 lg:hidden">
                       {delDia.slice(0, 3).map((s) => (
                         <span key={s.id} className="size-1.5 rounded-full bg-primary-foreground" />
                       ))}
@@ -120,7 +132,7 @@ export function CalendarioClub({
         </ol>
       </section>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 xl:grid xl:grid-cols-2 xl:[&>div>a]:h-full xl:[&>div>a>*]:h-full xl:[&>*:only-child]:col-span-2">
         {delMes.length ? (
           delMes.map((salida) => (
             <div key={salida.id} id={porDia.get(diaDe(salida))![0] === salida ? `dia-${diaDe(salida)}` : undefined} className="scroll-mt-24">
@@ -130,6 +142,7 @@ export function CalendarioClub({
         ) : (
           <Vacio>Este mes no hay salidas.</Vacio>
         )}
+      </div>
       </div>
 
       {!esteMes ? (

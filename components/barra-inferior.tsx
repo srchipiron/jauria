@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Campana, Contador, useAvisos } from "@/components/avisos";
+import { Simbolo } from "@/components/marca";
 import { salir } from "@/lib/acciones";
 import { cuantosDe, type Aviso } from "@/lib/avisos";
 import { esClub, palabras, type TipoClub } from "@/lib/tipos";
@@ -134,13 +135,13 @@ export function BarraLateral({
           href={href}
           aria-current={activo ? "page" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-xl px-3 font-bold transition-colors",
-            grande ? "h-12 text-base" : "h-10 text-[0.95rem]",
+            "group flex items-center gap-3 rounded-xl px-3 font-bold transition-colors",
+            grande ? "h-11 text-base" : "h-[2.15rem] text-[0.95rem]",
             activo ? "bg-primary text-primary-foreground shadow-[0_8px_24px_-10px_var(--primary)]" : "text-foreground/75 hover:bg-white/5 hover:text-foreground",
           )}
         >
           <span className="relative">
-            <Icono className={grande ? "size-5" : "size-[1.1rem]"} />
+            <Icono className={cn(grande ? "size-5" : "size-[1.1rem]", !activo && "text-primary/80 transition-colors group-hover:text-primary")} />
             <Contador n={sinVer} />
           </span>
           {texto}
@@ -151,24 +152,33 @@ export function BarraLateral({
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col border-r border-white/[0.07] bg-background/70 backdrop-blur-xl lg:flex">
-      <div className="flex items-center gap-3 px-5 pt-6 pb-5">
-        {club.logo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={club.logo} alt="" className="size-12 shrink-0 rounded-xl border border-white/10 bg-background/60 object-contain p-0.5" />
-        ) : null}
-        <Link href={`${base}/inicio`} className="titular min-w-0 flex-1 text-2xl leading-tight">
-          {club.nombre}
+      {/* El club arriba, con su logo (o el lobo en su color si aún no ha subido uno) y una franja de su color debajo. */}
+      <div className="relative flex items-center gap-3 px-5 pt-5 pb-4">
+        <Link href={`${base}/inicio`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {club.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={club.logo} alt="" className="size-12 shrink-0 rounded-xl border border-white/10 bg-background/60 object-contain p-0.5" />
+          ) : (
+            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15">
+              <Simbolo className="size-9" />
+            </span>
+          )}
+          <span className="titular min-w-0 flex-1 text-xl leading-tight [overflow-wrap:anywhere]">{club.nombre}</span>
         </Link>
         <Campana slug={slug} />
+        <span aria-hidden="true" className="absolute inset-x-5 bottom-0 h-px bg-gradient-to-r from-primary/70 via-primary/20 to-transparent" />
       </div>
 
-      <nav aria-label="Menú lateral del club" className="flex-1 overflow-y-auto px-3">
-        <ul className="flex flex-col gap-1">{principales(slug, conPanel, tipo, veoLoPrivado).map((e) => fila(e, true))}</ul>
-        <p className="mt-6 mb-2 px-3 text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">Más</p>
+      <nav aria-label="Menú lateral del club" className="flex-1 overflow-y-auto px-3 pt-3 pb-3">
+        <ul className="flex flex-col gap-0.5">{principales(slug, conPanel, tipo, veoLoPrivado).map((e) => fila(e, true))}</ul>
+        <p className="mt-4 mb-1.5 flex items-center gap-2 px-3 text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
+          Más
+          <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
+        </p>
         <ul className="flex flex-col gap-0.5">{mas.map((e) => fila(e, false))}</ul>
       </nav>
 
-      <div className="flex items-center gap-3 border-t border-white/[0.07] p-4">
+      <div className="flex items-center gap-3 border-t border-white/[0.07] px-4 py-3">
         <Link href={`${base}/perfil`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1 hover:bg-white/5">
           <Avatar nombre={persona.nombre} foto={persona.foto} className="size-10 text-sm" />
           <span className="min-w-0">

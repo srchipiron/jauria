@@ -200,11 +200,12 @@ export default async function DetalleDeSalida({
             {cancelada ? <Badge variant="aviso">Cancelada</Badge> : null}
             {salida.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
           </div>
-          <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{salida.titulo}</h1>
+          <h1 className="text-2xl leading-tight font-extrabold tracking-tight lg:text-4xl">{salida.titulo}</h1>
         </div>
       </header>
 
-      <Card className="flex flex-col gap-3">
+      {/* En el ordenador, los datos en dos columnas: se leen de un vistazo sin una tira larga. */}
+      <Card className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
         <p className="flex items-start gap-3">
           <Clock className="mt-0.5 size-5 shrink-0 text-primary" />
           <span>
@@ -383,7 +384,7 @@ export default async function DetalleDeSalida({
             {enDirecto ? (
               <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy} punto={punto} ruta={ruta} />
             ) : punto || ruta ? (
-              <Mapa punto={punto} ruta={ruta} />
+              <Mapa punto={punto} ruta={ruta} className="lg:h-[28rem]" />
             ) : null}
 
             {llegar ? (
@@ -536,10 +537,11 @@ export default async function DetalleDeSalida({
         {!puede("privado.ver") ? (
           <Vacio>La lista de quién va solo la ven los {palabras(club.tipo).socios}.</Vacio>
         ) : asistentes.length ? (
-          <ul className="divide-y rounded-xl border bg-card">
+          // En el móvil, una lista; en el ordenador, fichas sueltas en dos columnas.
+          <ul className="divide-y rounded-xl border bg-card lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:bg-transparent">
             {asistentes.map((a) => (
               <li key={a.usuario_id}>
-               <Link href={`/c/${slug}/socios/${a.usuario_id}`} className={`flex items-center gap-3 px-4 py-3 hover:bg-muted ${a.fue === false ? "opacity-50" : ""}`}>
+               <Link href={`/c/${slug}/socios/${a.usuario_id}`} className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted lg:h-full lg:rounded-xl lg:border lg:bg-card lg:hover:border-primary/60 ${a.fue === false ? "opacity-50" : ""}`}>
                 <Avatar nombre={nombreVisible(a.perfiles)} foto={a.perfiles?.foto_ruta} className="size-10 text-base" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">

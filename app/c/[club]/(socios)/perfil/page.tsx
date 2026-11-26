@@ -176,7 +176,9 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
 
       <section>
         <TituloSeccion>Más</TituloSeccion>
-        <ul className="divide-y rounded-xl border bg-card">
+        {/* En el móvil, una lista; en el ordenador, botones sueltos en dos columnas. */}
+        <ul className="divide-y rounded-xl border bg-card lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:bg-transparent lg:[&>li>a]:h-full lg:[&>li>a]:rounded-xl lg:[&>li>a]:border lg:[&>li>a]:bg-card lg:[&>li>a]:transition-colors lg:[&>li>a:hover]:border-primary/60">
+
           {otrosClubes.map((otro) => (
             <li key={otro.club_id}>
               <Link href={`/c/${otro.slug}/inicio`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">

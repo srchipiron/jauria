@@ -102,10 +102,12 @@ export default async function Panel({ params }: { params: Promise<{ club: string
 
   return (
     <>
-      <div>
-        <h1 className="titular text-3xl">{club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}</h1>
+      <div data-pantalla-ancha>
+        <h1 className="titular text-3xl lg:text-4xl">{club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}</h1>
+        {/* Las tres puertas grandes: una debajo de otra en el móvil, en fila en el ordenador. */}
+        <div className="mt-4 flex flex-col gap-2 empty:hidden lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-3">
         {puede("club.administrar") ? (
-          <Link href={`/c/${slug}/junta/web`} className="mt-4 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
+          <Link href={`/c/${slug}/junta/web`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
             <Palette className="size-6 shrink-0 text-primary" />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Web del {pal.club}</span>
@@ -116,7 +118,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         ) : null}
         {/* El plan: en un club, siempre. En un grupo de amigos, solo si pasa del tope del plan gratis (si no, no le afecta). */}
         {puede("club.administrar") && (deClub || socios.length > (PLANES.gratis.hasta ?? 15)) ? (
-          <Link href={`/c/${slug}/junta/plan`} className="mt-2 flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
+          <Link href={`/c/${slug}/junta/plan`} className="flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
             <Wallet className="size-6 shrink-0 text-primary" />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Plan del {club.tipo === "grupo" ? "grupo" : "club"}</span>
@@ -126,7 +128,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           </Link>
         ) : null}
         {gestionaSocios || puede("salidas.organizar") ? (
-          <Link href={`/c/${slug}/junta/radio`} className="mt-2 flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
+          <Link href={`/c/${slug}/junta/radio`} className="flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
             <Headphones className="size-6 shrink-0 text-primary" />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Radio del {pal.club}</span>
@@ -135,9 +137,10 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>
         ) : null}
-        {/* Atajos en dos columnas iguales (y 44 px de alto): se encuentran de un vistazo y se aciertan con el dedo. */}
+        </div>
+        {/* Atajos en dos columnas iguales (y 44 px de alto): se encuentran de un vistazo y se aciertan con el dedo. En el ordenador, 3-4. */}
         <p className="mt-5 mb-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">Ir directo a</p>
-        <ul className="grid grid-cols-2 gap-2">
+        <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-4">
           {atajos.map((a) => (
             <li key={a.href}>
               <a href={a.href} className="flex h-full min-h-12 items-center justify-center rounded-xl border bg-card px-3 py-2 text-center text-sm leading-tight font-semibold transition-colors hover:border-primary/60 hover:bg-muted">
@@ -148,10 +151,12 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         </ul>
       </div>
 
-      {gestionaSocios ? <DenunciasDelClub slug={slug} clubId={club.id} /> : null}
-
+      {/* En el móvil, todo en una columna en el orden de siempre (los `order-*`). En un ordenador ancho, dos columnas:
+          a la izquierda lo que se crea (noticia, salida, invitación) y a la derecha lo que se revisa. */}
+      <div className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-8">
+      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
       {puede("noticias.publicar") ? (
-        <section>
+        <section className="order-2 xl:order-none">
           <TituloSeccion id="noticia">Nueva noticia</TituloSeccion>
           <Card>
             <Formulario accion={publicarNoticia.bind(null, slug)} boton="Publicar noticia">
@@ -196,36 +201,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         </section>
       ) : null}
 
-      {puede("noticias.publicar") ? (
-        <section>
-          <TituloSeccion id="noticias">Noticias publicadas ({publicadas.length})</TituloSeccion>
-          {publicadas.length ? (
-            <ul className="divide-y rounded-xl border bg-card">
-              {publicadas.map((n) => (
-                <li key={n.id}>
-                  <Link href={`/c/${slug}/junta/noticia/${n.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{n.titulo}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {fechaCorta(n.publicada_en)} · {n.visibilidad === "publica" ? "Pública" : `Solo ${pal.socios}`}
-                        {n.fotos.length ? ` · ${n.fotos.length} ${n.fotos.length === 1 ? "foto" : "fotos"}` : ""}
-                        {n.fijada ? " · fijada" : ""}
-                      </p>
-                    </div>
-                    <Pencil className="size-4 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Vacio>Todavía no hay noticias.</Vacio>
-          )}
-          <p className="mt-2 text-sm text-muted-foreground">Toca una noticia para corregirla, cambiarle las fotos o borrarla.</p>
-        </section>
-      ) : null}
-
       {puede("salidas.organizar") ? (
-        <section>
+        <section className="order-4 xl:order-none">
           <TituloSeccion id="salida">Nueva salida</TituloSeccion>
           <Card>
             <FormularioNuevaSalida slug={slug} />
@@ -234,8 +211,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       ) : null}
 
       {gestionaSocios ? (
-        <>
-          <section>
+          <section className="order-5 xl:order-none">
             <TituloSeccion id="invitar">Invitar a un {club.tipo === "grupo" ? "miembro" : "socio"}</TituloSeccion>
             {/* Entrada con enlace: un enlace único para todos (abierto) o solo invitaciones personales (cerrado). */}
             <Link
@@ -282,8 +258,47 @@ export default async function Panel({ params }: { params: Promise<{ club: string
               </Formulario>
             </Card>
           </section>
+      ) : null}
+      </div>
 
-          <section>
+      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
+      {gestionaSocios ? (
+        <div className="order-1 xl:order-none">
+          <DenunciasDelClub slug={slug} clubId={club.id} />
+        </div>
+      ) : null}
+
+      {puede("noticias.publicar") ? (
+        <section className="order-3 xl:order-none">
+          <TituloSeccion id="noticias">Noticias publicadas ({publicadas.length})</TituloSeccion>
+          {publicadas.length ? (
+            <ul className="divide-y rounded-xl border bg-card">
+              {publicadas.map((n) => (
+                <li key={n.id}>
+                  <Link href={`/c/${slug}/junta/noticia/${n.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold">{n.titulo}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {fechaCorta(n.publicada_en)} · {n.visibilidad === "publica" ? "Pública" : `Solo ${pal.socios}`}
+                        {n.fotos.length ? ` · ${n.fotos.length} ${n.fotos.length === 1 ? "foto" : "fotos"}` : ""}
+                        {n.fijada ? " · fijada" : ""}
+                      </p>
+                    </div>
+                    <Pencil className="size-4 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Vacio>Todavía no hay noticias.</Vacio>
+          )}
+          <p className="mt-2 text-sm text-muted-foreground">Toca una noticia para corregirla, cambiarle las fotos o borrarla.</p>
+        </section>
+      ) : null}
+
+      {gestionaSocios ? (
+        <>
+          <section className="order-6 xl:order-none">
             <TituloSeccion id="invitaciones">Invitaciones sin usar ({invitaciones.length})</TituloSeccion>
             {invitaciones.length ? (
               <ul className="divide-y rounded-xl border bg-card">
@@ -305,7 +320,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             )}
           </section>
 
-          <section>
+          <section className="order-7 xl:order-none">
             <TituloSeccion id="solicitudes">Solicitudes de la web</TituloSeccion>
             {solicitudes?.length ? (
               <ul className="flex flex-col gap-3">
@@ -341,7 +356,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             )}
           </section>
 
-          <section>
+          <section className="order-8 xl:order-none">
             <TituloSeccion id="socios">{pal.Socios}</TituloSeccion>
             <p className="mb-3 text-sm text-muted-foreground">Toca a un {pal.socio} para ver su ficha, cambiarle el rol o darlo de baja.</p>
             <a
@@ -370,6 +385,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           </section>
         </>
       ) : null}
+      </div>
+      </div>
     </>
   );
 }

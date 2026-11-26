@@ -24,16 +24,17 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
   return (
     <>
       {/* Título arriba y los dos accesos debajo, a partes iguales: en 375 px no caben en una sola fila. */}
-      <div className="flex flex-col gap-3">
-        <h1 className="titular text-3xl">Salidas</h1>
-        <div className="grid grid-cols-2 gap-2">
-          <Button asChild variant="outline" className="h-12">
+      {/* En el ordenador, título a la izquierda y los accesos a la derecha, en la misma fila. */}
+      <div data-pantalla-ancha className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <h1 className="titular text-3xl lg:text-4xl">Salidas</h1>
+        <div className="grid grid-cols-2 gap-2 lg:flex">
+          <Button asChild variant="outline" className="h-12 lg:px-5">
             <Link href={`/c/${slug}/calendario`}>
               <CalendarDays />
               Calendario
             </Link>
           </Button>
-          <Button asChild variant="outline" className="h-12">
+          <Button asChild variant="outline" className="h-12 lg:px-5">
             <Link href="/rutas">
               <Map />
               Otros clubes
@@ -42,7 +43,7 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
         </div>
       </div>
       {proponer ? (
-        <Button asChild size="lg" className="brillo">
+        <Button asChild size="lg" className="brillo lg:self-start lg:px-8">
           <Link href={`/c/${slug}/salidas/nueva`}>
             <Plus />
             {/* En un grupo, lo que propone un miembro ya es una salida de verdad (nace oficial). */}
@@ -50,7 +51,8 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
           </Link>
         </Button>
       ) : null}
-      <div className="flex flex-col gap-3">
+      {/* Dos columnas en un ordenador ancho, con las tarjetas de cada fila a la misma altura. */}
+      <div className="flex flex-col gap-3 xl:grid xl:grid-cols-2 xl:[&>a]:h-full xl:[&>a>*]:h-full">
         {salidas?.length ? (
           (salidas as Salida[]).map((salida) => (
             <TarjetaSalida key={salida.id} salida={salida} href={`/c/${slug}/salidas/${salida.id}`} voy={voyA.has(salida.id)} conAmbito tipo={club.tipo} />

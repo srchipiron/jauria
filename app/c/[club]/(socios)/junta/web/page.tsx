@@ -120,7 +120,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
             </p>
             <fieldset>
               <legend className="mb-1.5 text-sm font-medium">Color del {pal.club}</legend>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-4 gap-2 lg:grid-cols-8">
                 {COLORES.map(({ valor, nombre }) => (
                   <label key={valor} className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-input p-2 text-xs font-medium has-checked:border-foreground has-checked:bg-muted">
                     <input type="radio" name="color" value={valor} defaultChecked={club.color.toLowerCase() === valor} className="sr-only" />
@@ -200,8 +200,9 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
 
         <section>
           <TituloSeccion>Contacto y redes</TituloSeccion>
-          <Card className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">Lo que rellenes sale en la web del {pal.club}. Lo que dejes vacío, no.</p>
+          {/* En el ordenador, los campos cortos de dos en dos. */}
+          <Card className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-x-4">
+            <p className="text-sm text-muted-foreground lg:col-span-2">Lo que rellenes sale en la web del {pal.club}. Lo que dejes vacío, no.</p>
             <Campo etiqueta={`Email del ${pal.club}`} htmlFor="email_contacto">
               <Input id="email_contacto" name="email_contacto" type="email" inputMode="email" maxLength={200} defaultValue={club.email_contacto ?? undefined} />
             </Campo>

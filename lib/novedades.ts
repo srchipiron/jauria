@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.41.0",
+    fecha: "2026-11-26",
+    titulo: "A lo grande en el ordenador",
+    cambios: [
+      "En el ordenador, Jauría aprovecha toda la pantalla: el inicio, La Manada y el panel de la junta van en dos columnas, y las salidas y los socios en rejilla.",
+      "La salida se ve más grande, con el mapa más alto y quién va en fichas; el calendario enseña el nombre de cada salida en su día.",
+      "Menú de la izquierda más claro, con el color de tu club, y que cabe entero en pantallas pequeñas de portátil.",
+    ],
+  },
+  {
     version: "0.40.0",
     fecha: "2026-11-26",
     titulo: "Más cuidada en el móvil",
@@ -35,16 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "Los correos de tu cuenta (recuperar la contraseña, cambiar el email) estrenan diseño.",
     ],
   },
-  {
-    version: "0.38.0",
-    fecha: "2026-11-26",
-    titulo: "Arranca tu club en cinco pasos",
-    cambios: [
-      "Quien lleva un club o grupo nuevo ve en el inicio «Pon en marcha tu club»: logo, meter a la gente, la primera salida, la web pública y la radio del grupo, cada paso con su botón. Desaparece al tenerlo todo.",
-      "Radio más clara: si el grupo tiene llamada de WhatsApp, en la salida manda el botón verde y los mensajes de voz de Jauría quedan plegados debajo, para quien no esté en la llamada.",
-      "La app vigila lo que tarda en cargar y en responder en tu móvil, para ir quitando lo que vaya lento (se apaga en Perfil, en «Ayudar a mejorar Jauría»).",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -57,6 +57,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Jauría tiene imagen propia: el lobo. Síguenos en Instagram: @jauriamoto.",
       "Noticias con fotos, públicas o solo para socios, con «Lo he leído» y comentarios.",
       "Para motoclubes con junta y cargos, y para grupos de amigos que salen juntos.",
+      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para que un club nuevo arranque en un rato.",
     ],
   },
   {

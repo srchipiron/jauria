@@ -50,12 +50,14 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
 
   return (
     <>
+      {/* En el ordenador, el acceso a La Manada se pone a la derecha del título y las listas pasan a rejilla. */}
+      <div data-pantalla-ancha className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
       <div>
-        <h1 className="titular text-3xl">{pal.Socios}</h1>
+        <h1 className="titular text-3xl lg:text-4xl">{pal.Socios}</h1>
         <p className="mt-1 text-muted-foreground">{miembros.length} personas en el {pal.club}</p>
       </div>
 
-      <Link href={`/c/${slug}/ranking`} className="-mt-3 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
+      <Link href={`/c/${slug}/ranking`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15 lg:max-w-md lg:flex-1">
         <Trophy className="size-6 shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">La Manada: rangos y ranking de salidas</span>
@@ -63,6 +65,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
         </span>
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
       </Link>
+      </div>
 
       {GRUPOS.map(({ titulo: tituloClub, enGrupo, roles }) => {
         const titulo = club.tipo === "grupo" ? enGrupo : tituloClub;
@@ -74,10 +77,11 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
             <TituloSeccion>
               {titulo} ({grupo.length})
             </TituloSeccion>
-            <ul className="divide-y rounded-xl border bg-card">
+            {/* En el móvil, una lista; en el ordenador, fichas sueltas en rejilla de 2 o 3 columnas. */}
+            <ul className="divide-y rounded-xl border bg-card lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:bg-transparent xl:grid-cols-3">
               {grupo.map((m) => (
                 <li key={m.usuario_id}>
-                  <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                  <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted lg:h-full lg:rounded-xl lg:border lg:bg-card lg:hover:border-primary/60">
                     <Avatar nombre={nombreVisible(m.perfiles)} foto={m.perfiles?.foto_ruta} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">

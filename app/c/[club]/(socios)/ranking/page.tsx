@@ -121,6 +121,10 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
       <h1 className="titular text-4xl">La Manada</h1>
 
+      {/* En el móvil, una columna. En un ordenador ancho, dos: a la izquierda lo tuyo y la liga; a la derecha tus
+          puntos, el palmarés, los rangos, las insignias y las reglas (el orden de lectura es el mismo). */}
+      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start">
+      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
       {yo && progreso ? (
         <section
           className="aparece relative overflow-hidden rounded-3xl border border-white/10 p-5"
@@ -224,6 +228,9 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           <LigaDeClubes clubes={ligaDeClubes as ClubDeLiga[]} mio={slug} />
         </section>
       ) : null}
+      </div>
+
+      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
 
       {(movimientos ?? []).length ? (
         <section>
@@ -248,7 +255,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       {misInsignias.length ? (
         <section>
           <TituloSeccion>Tus insignias</TituloSeccion>
-          <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-2">
             {misInsignias.map((i) => (
               <li
                 key={i.clave}
@@ -281,6 +288,8 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           Cuentan las salidas oficiales ya celebradas (y las rutas libres que se hacen oficiales o donde 3 marcan «Estoy aquí»); si se pasa lista, solo quien fue de verdad. Aquí nunca se premia la velocidad: se premia salir.
         </p>
       </section>
+      </div>
+      </div>
     </>
   );
 }

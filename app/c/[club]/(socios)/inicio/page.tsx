@@ -96,12 +96,16 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       {/* Para quien lo administra: los pasos para que el club o grupo arranque. Desaparece al completarlos. */}
       {puede("club.administrar") ? <PuestaEnMarcha slug={slug} club={club} /> : null}
 
-      <section>
+      {/* En el móvil, una sola columna en este orden: salida, rango, voto, accesos, foto y noticias (los `order-*`).
+          En un ordenador ancho (xl), dos columnas: la salida y las noticias a la izquierda; lo tuyo, a la derecha. */}
+      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-8">
+      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
+      <section className="order-1 xl:order-none">
         <TituloSeccion>Próxima salida</TituloSeccion>
         {proxima ? (
           <Link
             href={`/c/${slug}/salidas/${proxima.id}`}
-            className="aparece brillo relative isolate block overflow-hidden rounded-2xl border border-primary/40 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="aparece brillo relative isolate block overflow-hidden rounded-2xl border border-primary/40 outline-none transition-[border-color] hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
           >
             {proxima.cartel_ruta ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -110,13 +114,13 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               <FondoGenerico className="absolute inset-0 -z-20 opacity-80" />
             )}
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/85 to-background/10" />
-            <div className="flex flex-col gap-2 p-5 pt-28">
+            <div className="flex flex-col gap-2 p-5 pt-28 lg:p-7 lg:pt-44">
               <p className="flex flex-wrap gap-1.5">
                 <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
                 {mia ? <Badge variant="exito">Vas</Badge> : proxima.oficial ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km, aj)} puntos</Badge> : <Badge variant="neutro">Libre · no oficial</Badge>}
                 {proxima.abierta ? null : <Badge variant="neutro">Solo {pal.socios}</Badge>}
               </p>
-              <h2 className="titular text-3xl">{proxima.titulo}</h2>
+              <h2 className="titular text-3xl lg:text-4xl">{proxima.titulo}</h2>
               <p className="font-semibold text-foreground/90">
                 {fechaLarga(proxima.fecha)} · {hora(proxima.fecha)} h
               </p>
@@ -125,7 +129,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 {textoPlazas(proxima.apuntados, proxima.plazas)}
                 {proxima.ruta_km ? ` · ruta de ${Number(proxima.ruta_km).toLocaleString("es-ES")} km` : ""}
               </p>
-              <span className="mt-2 inline-flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">
+              <span className="mt-2 inline-flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground lg:self-start lg:px-10">
                 {mia ? "Ver quién va" : puede("salidas.apuntarse") ? "Ver y apuntarme" : "Ver la salida"}
               </span>
             </div>
@@ -135,8 +139,33 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         )}
       </section>
 
+      {!foto || !fotoDeMoto ? (
+        <Link href={`/c/${slug}/perfil`} className="order-4 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15 xl:order-none">
+          <Camera className="size-6 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
+            <span className="text-sm text-muted-foreground">Así en el {pal.club} te ponen cara. Es un momento.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
+      ) : null}
+
+      <section className="order-5 xl:order-none">
+        <TituloSeccion>Últimas noticias</TituloSeccion>
+        <div className="flex flex-col gap-3">
+          {noticias?.length ? (
+            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={slug} conAmbito tipo={club.tipo} sinLeer={!leidas.has(noticia.id)} />)
+          ) : (
+            <Vacio>Todavía no hay noticias.</Vacio>
+          )}
+        </div>
+      </section>
+      </div>
+
+      {/* La columna de la derecha en el ordenador: tu rango, tu rival, los retos, tu voto y los accesos. */}
+      <div className="contents xl:flex xl:flex-col xl:gap-8 xl:pt-11">
       {miRango ? (
-        <>
+        <div className="order-2 flex flex-col gap-8 xl:order-none">
           <SubidaDeRango slug={slug} usuario={usuario.id} rango={miRango.actual} />
           <Link
             href={`/c/${slug}/ranking`}
@@ -183,17 +212,17 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             </Link>
           ) : null}
           {meta ? <MetaDelClub km={kmHechos} meta={meta} anio={ANIO()} tipo={club.tipo} /> : null}
-        </>
+        </div>
       ) : null}
 
       {sinVotar[0] ? (
-        <section>
+        <section className="order-2 xl:order-none">
           <TituloSeccion>Tu voto cuenta</TituloSeccion>
           <TarjetaEncuesta slug={slug} encuesta={sinVotar[0].encuesta} resultados={sinVotar[0].resultados} puedeLlevarla={false} />
         </section>
       ) : null}
 
-      <nav aria-label="Accesos rápidos" className="-mt-3">
+      <nav aria-label="Accesos rápidos" className="order-3 -mt-3 xl:order-none">
         <ul className="grid grid-cols-3 gap-2">
           {accesos.map(({ href, texto, Icono, aviso }) => (
             <li key={href}>
@@ -211,28 +240,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           ))}
         </ul>
       </nav>
-
-      {!foto || !fotoDeMoto ? (
-        <Link href={`/c/${slug}/perfil`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
-          <Camera className="size-6 shrink-0 text-primary" />
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
-            <span className="text-sm text-muted-foreground">Así en el {pal.club} te ponen cara. Es un momento.</span>
-          </span>
-          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-        </Link>
-      ) : null}
-
-      <section>
-        <TituloSeccion>Últimas noticias</TituloSeccion>
-        <div className="flex flex-col gap-3">
-          {noticias?.length ? (
-            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={slug} conAmbito tipo={club.tipo} sinLeer={!leidas.has(noticia.id)} />)
-          ) : (
-            <Vacio>Todavía no hay noticias.</Vacio>
-          )}
-        </div>
-      </section>
+      </div>
+      </div>
     </>
   );
 }
