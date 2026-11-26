@@ -9,7 +9,9 @@
 // Hay que haber hecho commit antes: esto no guarda nada, solo publica lo que ya está en la rama.
 
 import { execSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 const SITIO = process.env.PUBLICAR_SITIO ?? "https://pruebas.jauria.club";
 const RAMA = "desarrollo";
@@ -19,9 +21,17 @@ const version = JSON.parse(readFileSync("package.json", "utf8")).version;
 
 const decir = (texto) => console.log(`[publicar] ${texto}`);
 const ejecutar = (orden) => execSync(orden, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-// SQL contra la base de pruebas (la carpeta está enlazada con `supabase link`). Sin tildes en los textos: la consola de
-// Windows las estropea al pasarlas como argumento.
-const sql = (consulta) => ejecutar(`npx supabase db query --linked "${consulta}"`);
+// SQL contra la base de pruebas (la carpeta está enlazada con `supabase link`). Va en un fichero, no como argumento: así
+// la consola de Windows no estropea las tildes.
+const sql = (consulta) => {
+  const fichero = path.join(tmpdir(), `jauria-publicar-${process.pid}.sql`);
+  writeFileSync(fichero, consulta, "utf8");
+  try {
+    return ejecutar(`npx supabase db query --linked --file "${fichero}"`);
+  } finally {
+    rmSync(fichero, { force: true });
+  }
+};
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function versionPublicada() {
@@ -45,7 +55,7 @@ decir(pendientes.length ? `migraciones nuevas: ${pendientes.join(", ")}` : "sin 
 let encendido = false;
 const encender = () => {
   sql(
-    "update public.estado_sitio set mantenimiento = true, mensaje = 'Estamos poniendo la app al dia: vuelve en unos minutos.', vuelve_hacia = now() + interval '6 minutes', cambiado_en = now() where id",
+    "update public.estado_sitio set mantenimiento = true, mensaje = 'Estamos poniendo la app al día: vuelve en unos minutos.', vuelve_hacia = now() + interval '6 minutes', cambiado_en = now() where id",
   );
   encendido = true;
 };
