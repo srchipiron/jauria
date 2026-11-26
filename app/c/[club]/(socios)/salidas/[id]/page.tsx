@@ -332,7 +332,7 @@ export default async function DetalleDeSalida({
               </a>
               <p className="text-sm text-muted-foreground">
                 Abre la llamada de {nombreDeLaApp(radioExterna)} del {palabras(club.tipo).club}: sigue con el móvil bloqueado o con Maps delante y suena
-                por el intercomunicador. Los mensajes de voz de aquí abajo son para quien no esté en la llamada.
+                por el intercomunicador.
               </p>
             </div>
           ) : puede("salidas.organizar") || puede("socios.gestionar") ? (
@@ -341,7 +341,20 @@ export default async function DetalleDeSalida({
               <Link href={`/c/${slug}/junta/radio`} className="underline">Radio del {palabras(club.tipo).club}</Link> y saldrá aquí un botón para entrar.
             </p>
           ) : null}
-          <RadioDeRuta slug={slug} salidaId={salida.id} yo={usuario.id} ocultos={ocultos} />
+          {/* Con llamada de grupo, los mensajes de voz de Jauría quedan plegados: son de reserva (quien no esté en la llamada). */}
+          {radioExterna ? (
+            <details className="group rounded-2xl border">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold">
+                ¿No estás en la llamada? Mensajes de voz
+                <span className="text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true">›</span>
+              </summary>
+              <div className="px-2 pb-2">
+                <RadioDeRuta slug={slug} salidaId={salida.id} yo={usuario.id} ocultos={ocultos} />
+              </div>
+            </details>
+          ) : (
+            <RadioDeRuta slug={slug} salidaId={salida.id} yo={usuario.id} ocultos={ocultos} />
+          )}
         </section>
       ) : null}
 

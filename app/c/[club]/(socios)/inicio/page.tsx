@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, Vote, Wallet } from "lucide-react";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { FondoGenerico } from "@/components/fondo-generico";
+import { PuestaEnMarcha } from "@/components/puesta-en-marcha";
 import { encuestasDelClub } from "@/lib/encuestas";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { SubidaDeRango } from "@/components/subida-de-rango";
@@ -91,6 +92,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   return (
     <>
       <h1 className="titular text-4xl">Hola, {saludo}</h1>
+
+      {/* Para quien lo administra: los pasos para que el club o grupo arranque. Desaparece al completarlos. */}
+      {puede("club.administrar") ? <PuestaEnMarcha slug={slug} club={club} /> : null}
 
       <section>
         <TituloSeccion>Próxima salida</TituloSeccion>

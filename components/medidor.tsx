@@ -52,8 +52,57 @@ export function Medidor({ version, entorno }: { version: string; entorno: string
     const alVolverAtras = () => {
       inicio.current = performance.now();
     };
+    // Rendimiento de verdad en el móvil (lo da el propio navegador): cuándo se ve lo principal de la primera pantalla
+    // (`lcp`) y el toque que más ha tardado en responder en cada pantalla (`toque`). El nombre lleva la pantalla, para
+    // saber cuál va lenta.
+    let lcp: number | null = null;
+    let lcpApuntado = false;
+    let peorToque = 0;
+    const pantalla = () => normalizarRuta(window.location.pathname).ruta;
+    let pantallaDelToque = pantalla();
+    const apuntarRendimiento = () => {
+      if (lcp !== null && !lcpApuntado) {
+        lcpApuntado = true;
+        anotar({ tipo: "rendimiento", nombre: `lcp ${pantalla()}`.slice(0, 120), duracion_ms: Math.round(lcp) });
+      }
+      if (peorToque > 0) {
+        anotar({ tipo: "rendimiento", nombre: `toque ${pantallaDelToque}`.slice(0, 120), duracion_ms: Math.round(peorToque) });
+        peorToque = 0;
+      }
+    };
+    const observadores: PerformanceObserver[] = [];
+    const observar = (tipo: string, alVer: (e: PerformanceEntry) => void, extra: Record<string, unknown> = {}) => {
+      try {
+        if (!PerformanceObserver.supportedEntryTypes?.includes(tipo)) return;
+        const o = new PerformanceObserver((lista) => lista.getEntries().forEach(alVer));
+        o.observe({ type: tipo, buffered: true, ...extra } as PerformanceObserverInit);
+        observadores.push(o);
+      } catch {
+        // Navegadores sin esto: no se mide y ya está.
+      }
+    };
+    observar("largest-contentful-paint", (e) => {
+      if (!lcpApuntado) lcp = e.startTime;
+    });
+    observar(
+      "event",
+      (e) => {
+        const ahora = pantalla();
+        if (ahora !== pantallaDelToque) {
+          apuntarRendimiento();
+          pantallaDelToque = ahora;
+        }
+        // Solo los toques de verdad (los que el navegador agrupa como interacción), no el paso del ratón.
+        if ((e as PerformanceEventTiming & { interactionId?: number }).interactionId) peorToque = Math.max(peorToque, e.duration);
+      },
+      { durationThreshold: 40 },
+    );
+
     const alEsconder = () => {
-      if (document.visibilityState === "hidden") vaciarCola();
+      if (document.visibilityState === "hidden") {
+        apuntarRendimiento();
+        vaciarCola();
+      }
     };
 
     window.addEventListener("error", alError);
@@ -71,6 +120,7 @@ export function Medidor({ version, entorno }: { version: string; entorno: string
       document.removeEventListener("visibilitychange", alEsconder);
       window.removeEventListener("pagehide", vaciarCola);
       clearInterval(reloj);
+      observadores.forEach((o) => o.disconnect());
     };
   }, []);
 

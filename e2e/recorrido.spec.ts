@@ -1142,3 +1142,26 @@ test("en el chat, tocar la cara de quien escribe lleva a su ficha", async ({ pag
   await page.getByRole("listitem").filter({ hasText: mensaje }).getByRole("button", { name: "Borrar mensaje" }).click();
   await expect(page.getByText(mensaje)).toHaveCount(0);
 });
+
+test("quien administra el club ve los pasos para ponerlo en marcha y el socio raso no", async ({ page }) => {
+  await entrar(page, "presidente@demo.test");
+  const pasos = page.getByRole("region", { name: "Pon en marcha tu club" });
+  await expect(pasos).toBeVisible();
+  // Viento Sur ya tiene socios, salidas y noticias: esos pasos salen hechos.
+  await expect(pasos.getByRole("link", { name: /Crea la primera salida \(hecho\)/ })).toBeVisible();
+  await expect(pasos.getByRole("link", { name: /Mete a tu gente \(hecho\)/ })).toBeVisible();
+  await pasos.getByRole("link", { name: /Pon la radio del grupo/ }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/junta\/radio$/);
+  await page.context().clearCookies();
+
+  await entrar(page, "socio@demo.test");
+  await expect(page.getByRole("region", { name: "Pon en marcha tu club" })).toHaveCount(0);
+});
+
+test("la administración ve la salud de los clubes", async ({ page }) => {
+  await entrarComoAdmin(page);
+  await page.goto("/admin/salud");
+  await expect(page.getByRole("heading", { level: 1, name: "Salud de los clubes" })).toBeVisible();
+  await expect(page.getByText("Camino a mayo de 2027")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Motoclub Viento Sur/ })).toBeVisible();
+});

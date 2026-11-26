@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.38.0",
+    fecha: "2026-11-26",
+    titulo: "Arranca tu club en cinco pasos",
+    cambios: [
+      "Quien lleva un club o grupo nuevo ve en el inicio «Pon en marcha tu club»: logo, meter a la gente, la primera salida, la web pública y la radio del grupo, cada paso con su botón. Desaparece al tenerlo todo.",
+      "Radio más clara: si el grupo tiene llamada de WhatsApp, en la salida manda el botón verde y los mensajes de voz de Jauría quedan plegados debajo, para quien no esté en la llamada.",
+      "La app vigila lo que tarda en cargar y en responder en tu móvil, para ir quitando lo que vaya lento (se apaga en Perfil, en «Ayudar a mejorar Jauría»).",
+    ],
+  },
+  {
     version: "0.37.1",
     fecha: "2026-11-26",
     titulo: "Hablar en ruta con el móvil bloqueado",
@@ -35,17 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "«Dónde estamos»: marca la sede o el bar donde quedáis y sale en un mapa con botones para llegar. Y el botón grande de la portada dice lo que queráis.",
       "Puntos más justos: si al pasar lista alguien no fue, ni su voto ni el voto a su moto cuentan para el reto del mes, y sus fotos de esa salida no dan puntos.",
       "En la salida, un solo mapa: la ruta y cada uno moviéndose encima, casi en directo, con su cara. Toca a alguien para ver quién es, a qué distancia está, su ficha (y su teléfono) o ir hasta él. Quien lleva un rato sin dar señal sale en gris.",
-    ],
-  },
-  {
-    version: "0.35.1",
-    fecha: "2026-11-25",
-    titulo: "Radio de la ruta: habla con el grupo",
-    cambios: [
-      "Durante la salida, mantén pulsado el botón grande, habla y suéltalo: a los que van y tienen la radio encendida les suena al momento, por el casco si el móvil está conectado al intercomunicador.",
-      "Con guantes: tócalo una vez para empezar y otra para mandar. Los mensajes quedan también en las dudas de la salida.",
-      "Funciona con la pantalla de la salida abierta en el soporte del manillar (mientras la radio está encendida, la pantalla no se apaga).",
-      "Sin cobertura, la app instalada enseña su propia pantalla («Sin cobertura», con «Volver a intentarlo») en vez del error del navegador.",
     ],
   },
 ];
@@ -69,6 +68,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
       "Ubicación en directo durante la salida, para quien quiera compartirla.",
+      "Radio de la ruta: mantén pulsado, habla y a los que van les suena al momento (también con guantes, un toque para empezar y otro para mandar).",
       "Calendario del club, añadir a tu calendario y avisar por WhatsApp.",
       "Inscripciones a concentraciones y eventos (precio, plazas, camiseta y comida), también para gente de fuera, con los pagos a la vista.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
@@ -99,6 +99,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil",
     cosas: [
       "Se instala como una app, con avisos de lo que hay sin ver y el número en el icono.",
+      "Sin cobertura, la app enseña su propia pantalla con «Volver a intentarlo».",
       "Ligera: las fotos cargan en su tamaño justo y el chat y los avisos gastan poca batería.",
       "Ayuda con buscador y «Avisar de un problema».",
       "Gratis hasta el 30 de abril de 2027, con los precios a la vista desde el principio.",
