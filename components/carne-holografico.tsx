@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CircleAlert, CircleCheck, Hand, RotateCw, Smartphone } from "lucide-react";
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { Rango } from "@/lib/manada";
+import { medir } from "@/lib/medir";
 
 type Props = {
   club: { nombre: string; color: string; logo: string | null; esGrupo: boolean };
@@ -64,6 +65,8 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
     // Inclinación del móvil (a: a los lados, b: hacia delante o atrás). Se mide respecto a cómo lo sostiene cada uno, y
     // esa postura de partida se ajusta despacio: da igual que lo tenga tumbado o de pie.
     const inclinar = (a: number, b: number) => {
+      // Un dato raro del sensor (vacío o «no es un número») dejaría la luz congelada para siempre: se ignora.
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return;
       const giro = window.screen.orientation?.angle ?? 0;
       const [ga, gb] = giro === 90 ? [b, -a] : giro === 270 ? [-b, a] : giro === 180 ? [-a, -b] : [a, b];
       if (!base || Math.abs(ga - base.a) > 45 || Math.abs(gb - base.b) > 45) base = { a: ga, b: gb };
@@ -75,6 +78,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
       if (!avisado) {
         avisado = true;
         setConSensor(true);
+        medir("carne_sensor", performance.now() - ultimaOrientacion < 50 ? "orientacion" : "aceleracion");
       }
     };
     const alOrientar = (e: DeviceOrientationEvent) => {
@@ -138,6 +142,13 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
       const k = 1 - Math.exp(-dt * 9);
       actual.x += (x - actual.x) * k;
       actual.y += (y - actual.y) * k;
+      // Si algo se hubiera colado como «no es un número», se vuelve al centro en vez de quedarse quieto.
+      if (!Number.isFinite(actual.x) || !Number.isFinite(actual.y)) {
+        actual.x = 0.5;
+        actual.y = 0.4;
+        g.objetivo = { x: 0.5, y: 0.4 };
+        base = null;
+      }
 
       const clave = `${actual.x.toFixed(3)}${actual.y.toFixed(3)}`;
       if (clave !== pintado) {

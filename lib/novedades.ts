@@ -16,10 +16,11 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.37.0",
+    version: "0.37.1",
     fecha: "2026-11-26",
     titulo: "Hablar en ruta con el móvil bloqueado",
     cambios: [
+      "El carné vuelve a brillar al mover el móvil aunque el sensor mande algún dato raro (antes la luz se podía quedar congelada).",
       "Radio del grupo: quien lo lleva pega una vez el enlace de una llamada de WhatsApp (o un canal de Zello) y en cada salida sale el botón «Entrar en la radio». La llamada sigue con el móvil bloqueado o con Maps delante, suena por el intercomunicador y es gratis.",
       "«Ayudar a mejorar Jauría» en Perfil: la app apunta qué pantallas se usan, cuánto tardan y qué errores salen (nunca mensajes, fotos ni dónde estás) para mejorarla cada día. Se apaga con un toque.",
     ],
