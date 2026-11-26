@@ -915,11 +915,13 @@ export async function pasarLista(slug: string, salidaId: string, _previo: Estado
 export async function compartirUbicacion(salidaId: string, lat: number, lon: number): Promise<EstadoAccion> {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { error: "No se ha podido saber dónde estás." };
   const supabase = await crearCliente();
-  const { data: sesion } = await supabase.auth.getUser();
-  if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  // Se llama cada 15 segundos durante la salida: la sesión se comprueba aquí mismo, sin preguntar al servidor de cuentas.
+  const { data: sesion } = await supabase.auth.getClaims();
+  const yo = sesion?.claims?.sub;
+  if (!yo) return { error: "Vuelve a entrar para continuar." };
   const { error } = await supabase
     .from("ubicaciones")
-    .upsert({ salida_id: salidaId, usuario_id: sesion.user.id, lat, lon }, { onConflict: "salida_id,usuario_id" });
+    .upsert({ salida_id: salidaId, usuario_id: yo, lat, lon }, { onConflict: "salida_id,usuario_id" });
   return error ? { error: mensajeDeError(error) } : {};
 }
 

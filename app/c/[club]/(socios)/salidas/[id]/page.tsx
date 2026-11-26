@@ -319,13 +319,6 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {enDirecto ? (
-        <section>
-          <TituloSeccion>En directo: por dónde va cada uno</TituloSeccion>
-          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy} punto={punto} ruta={ruta} />
-        </section>
-      ) : null}
-
       {practicos.length ? (
         <section>
           <TituloSeccion>Datos prácticos</TituloSeccion>
@@ -343,11 +336,16 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {punto || ruta || salida.ruta_enlace ? (
+      {/* Un solo mapa: el punto y la ruta y, durante la salida, cada uno moviéndose sobre el track (ubicación en directo). */}
+      {punto || ruta || salida.ruta_enlace || enDirecto ? (
         <section>
-          <TituloSeccion>{ruta ? "Punto de encuentro y ruta" : "Punto de encuentro"}</TituloSeccion>
+          <TituloSeccion>{enDirecto ? "En directo: la ruta y dónde va cada uno" : ruta ? "Punto de encuentro y ruta" : "Punto de encuentro"}</TituloSeccion>
           <div className="flex flex-col gap-3">
-            {punto || ruta ? <Mapa punto={punto} ruta={ruta} /> : null}
+            {enDirecto ? (
+              <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy} punto={punto} ruta={ruta} />
+            ) : punto || ruta ? (
+              <Mapa punto={punto} ruta={ruta} />
+            ) : null}
 
             {llegar ? (
               <div>

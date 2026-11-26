@@ -1,13 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LocateFixed, LocateOff } from "lucide-react";
+import { Crosshair, LocateFixed, LocateOff, Navigation, UserRound, Users, X } from "lucide-react";
+import { Avatar } from "@/components/avatar";
 import { Mapa } from "@/components/mapa";
 import { Button } from "@/components/ui/button";
 import { compartirUbicacion, dejarDeCompartirUbicacion } from "@/lib/acciones";
-import type { Punto } from "@/lib/gpx";
+import { urlDeFoto } from "@/lib/fotos";
+import { enlacesParaLlegar, kilometros, type Punto } from "@/lib/gpx";
 
-export type Persona = { usuario_id: string; nombre: string; lat: number; lon: number; actualizada_en: string };
+export type Persona = { usuario_id: string; nombre: string; foto: string | null; moto: string | null; lat: number; lon: number; actualizada_en: string };
 
 type Props = {
   slug: string;
@@ -20,8 +23,18 @@ type Props = {
   ruta: Punto[] | null;
 };
 
-const CADA_CUANTO_ENVIO = 60_000;
-const CADA_CUANTO_MIRO = 30_000;
+// Casi en directo: tu posición sale cada 15 segundos y el mapa mira las de los demás cada 10.
+const CADA_CUANTO_ENVIO = 15_000;
+const CADA_CUANTO_MIRO = 10_000;
+/** Sin señal desde hace más de esto, se pinta en gris (se ha quedado sin cobertura, ha cerrado la app o se ha perdido). */
+const SIN_SENAL_MS = 5 * 60_000;
+const sinSenal = (iso: string) => Date.now() - new Date(iso).getTime() > SIN_SENAL_MS;
+
+/** Distancia en línea recta, para decir «a 2,3 km de ti». */
+function distancia(a: Punto, b: Punto) {
+  const km = kilometros([a, b]);
+  return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toLocaleString("es-ES", { maximumFractionDigits: 1 })} km`;
+}
 
 function hace(iso: string) {
   const minutos = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -47,6 +60,9 @@ function recordar(clave: string, si: boolean) {
 
 export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
+  // A quién se ha tocado (su tarjeta) y el encuadre pedido con «Centrar en mí» / «Ver a todos».
+  const [elegido, setElegido] = useState<string | null>(null);
+  const [vista, setVista] = useState<{ puntos: Punto[]; ts: number } | null>(null);
   const [compartiendo, setCompartiendo] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const vigilancia = useRef<number | null>(null);
@@ -171,12 +187,94 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // El mapa solo se repinta cuando cambia alguien, no en cada vuelta de la pantalla.
-  const enElMapa = useMemo(() => personas.map((p) => ({ nombre: p.nombre, lat: p.lat, lon: p.lon, yo: p.usuario_id === yo })), [personas, yo]);
+  // El mapa solo se repinta cuando cambia alguien (o a quién se ha tocado), no en cada vuelta de la pantalla.
+  const enElMapa = useMemo(
+    () =>
+      personas.map((p) => ({
+        id: p.usuario_id,
+        nombre: p.nombre,
+        lat: p.lat,
+        lon: p.lon,
+        foto: urlDeFoto(p.foto, "pequena"),
+        yo: p.usuario_id === yo,
+        apagado: sinSenal(p.actualizada_en),
+        elegido: p.usuario_id === elegido,
+      })),
+    [personas, yo, elegido],
+  );
+  const yoEnElMapa = personas.find((p) => p.usuario_id === yo);
+  const miPunto: Punto | null = yoEnElMapa ? [yoEnElMapa.lat, yoEnElMapa.lon] : ultima.current;
+  const persona = personas.find((p) => p.usuario_id === elegido) ?? null;
 
   return (
     <div className="flex flex-col gap-3">
-      <Mapa punto={punto} ruta={ruta} personas={enElMapa} />
+      <Mapa punto={punto} ruta={ruta} personas={enElMapa} alTocarPersona={setElegido} vista={vista} className="h-96" />
+
+      {personas.length ? (
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" variant="outline" className="h-11" disabled={!miPunto} onClick={() => miPunto && setVista({ puntos: [miPunto], ts: Date.now() })}>
+            <Crosshair />
+            Centrar en mí
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11"
+            onClick={() => setVista({ puntos: [...personas.map((p) => [p.lat, p.lon] as Punto), ...(punto ? [punto] : [])], ts: Date.now() })}
+          >
+            <Users />
+            Ver a todos
+          </Button>
+        </div>
+      ) : null}
+
+      {persona ? (
+        // Quién es la persona tocada, cuándo dio señal, a qué distancia y cómo llegar hasta ella o ver su ficha (su teléfono).
+        <div className="flex flex-col gap-3 rounded-2xl border border-primary/50 bg-primary/[0.06] p-4">
+          <div className="flex items-center gap-3">
+            <Avatar nombre={persona.nombre} foto={persona.foto} className="size-14 text-lg" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-lg font-bold">
+                {persona.nombre}
+                {persona.usuario_id === yo ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
+              </p>
+              {persona.moto ? <p className="truncate text-sm text-muted-foreground">{persona.moto}</p> : null}
+              <p className={sinSenal(persona.actualizada_en) ? "text-sm font-semibold text-amber-300" : "text-sm text-muted-foreground"}>
+                Señal {hace(persona.actualizada_en)}
+                {miPunto && persona.usuario_id !== yo ? ` · a ${distancia(miPunto, [persona.lat, persona.lon])} de ti` : ""}
+              </p>
+            </div>
+            <button type="button" onClick={() => setElegido(null)} aria-label="Cerrar" className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-muted">
+              <X className="size-5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button asChild variant="outline" className="h-11">
+              <Link href={`/c/${slug}/socios/${persona.usuario_id}`}>
+                <UserRound />
+                Ver su ficha
+              </Link>
+            </Button>
+            {persona.usuario_id !== yo ? (
+              <Button asChild className="h-11">
+                <a href={enlacesParaLlegar([persona.lat, persona.lon]).google} target="_blank" rel="noreferrer">
+                  <Navigation />
+                  Ir hasta él
+                </a>
+              </Button>
+            ) : null}
+          </div>
+          {persona.usuario_id !== yo ? (
+            <p className="text-sm text-muted-foreground">
+              Su teléfono sale en su ficha si lo enseña (y siempre a quien organiza). «Ir hasta él» abre Google Maps; también{" "}
+              <a href={enlacesParaLlegar([persona.lat, persona.lon]).waze} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">
+                con Waze
+              </a>
+              .
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {puedoCompartir ? (
         compartiendo ? (
@@ -199,19 +297,32 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
       ) : null}
       {compartiendo ? (
         <p role="status" className="rounded-lg bg-exito/10 p-3 text-sm text-exito">
-          Estás compartiendo tu ubicación. Se renueva cada minuto mientras tengas esta pantalla abierta; si cierras la app o bloqueas el móvil, se para.
+          Estás compartiendo tu ubicación. Se renueva cada 15 segundos mientras tengas esta pantalla abierta; si cierras la app o bloqueas el móvil, se para.
         </p>
       ) : null}
 
       {personas.length ? (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul aria-label="Quién comparte su ubicación" className="divide-y rounded-xl border bg-card">
           {personas.map((p) => (
-            <li key={p.usuario_id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <span className="truncate font-semibold">
-                {p.nombre}
-                {p.usuario_id === yo ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
-              </span>
-              <span className="shrink-0 text-sm text-muted-foreground">{hace(p.actualizada_en)}</span>
+            <li key={p.usuario_id}>
+              {/* Tocar a alguien lo centra en el mapa y abre su tarjeta. */}
+              <button
+                type="button"
+                onClick={() => {
+                  setElegido(p.usuario_id);
+                  setVista({ puntos: [[p.lat, p.lon]], ts: Date.now() });
+                }}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted"
+              >
+                <Avatar nombre={p.nombre} foto={p.foto} className={sinSenal(p.actualizada_en) ? "size-9 text-sm opacity-50 grayscale" : "size-9 text-sm"} />
+                <span className="min-w-0 flex-1 truncate font-semibold">
+                  {p.nombre}
+                  {p.usuario_id === yo ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
+                </span>
+                <span className={sinSenal(p.actualizada_en) ? "shrink-0 text-sm font-semibold text-amber-300" : "shrink-0 text-sm text-muted-foreground"}>
+                  {hace(p.actualizada_en)}
+                </span>
+              </button>
             </li>
           ))}
         </ul>

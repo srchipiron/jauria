@@ -16,13 +16,14 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.36.0",
+    version: "0.36.1",
     fecha: "2026-11-26",
-    titulo: "La web de tu club, a tu gusto",
+    titulo: "La web de tu club a tu gusto, y el mapa en directo",
     cambios: [
       "En «Web del club» elige qué sale en vuestra web y en qué orden: salidas, noticias, quiénes somos, galería, dónde estamos, contacto…",
       "Apartados propios con título, texto y foto (vuestra historia, las normas para rodar, la concentración) y una galería de hasta 12 fotos.",
       "«Dónde estamos»: marca la sede o el bar donde quedáis y sale en un mapa con botones para llegar. Y el botón grande de la portada dice lo que queráis.",
+      "En la salida, un solo mapa: la ruta y cada uno moviéndose encima, casi en directo, con su cara. Toca a alguien para ver quién es, a qué distancia está, su ficha (y su teléfono) o ir hasta él. Quien lleva un rato sin dar señal sale en gris.",
     ],
   },
   {
