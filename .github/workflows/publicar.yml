@@ -3,7 +3,7 @@
 #   Lo hace scripts/publicar.mjs (el mismo de `npm run publicar`):
 #   1. Si hay migraciones nuevas, enciende «En boxes» y espera 20 s.
 #   2. Aplica las migraciones a la base de datos de ese sitio (`supabase db push`).
-#   3. Publica la app en Vercel (con su clave) y espera a que la versión nueva esté en el aire.
+#   3. Pide a Vercel que construya y publique la app (con su clave) y espera a que la versión nueva esté en el aire.
 #   4. Apaga «En boxes». Si algo falla, lo apaga igual y el trabajo sale en rojo.
 # Así la base de datos siempre va por delante de la app, y nada se publica si las comprobaciones fallan.
 # También se puede lanzar a mano (Actions > Publicar > Run workflow), por ejemplo para repetir una publicación.
@@ -105,9 +105,9 @@ jobs:
           [ "$BOXES" = "si" ] && OPCIONES="--mantenimiento"
           [ "$BOXES" = "no" ] && OPCIONES="--sin-mantenimiento"
           if [ "$CON_VERCEL" = "si" ]; then
-            export PUBLICAR_DESPLEGAR="npx --yes vercel@latest pull --yes --environment=production --token \"\$VERCEL_TOKEN\" \
-              && COMMIT_PUBLICADO=$SHA npx --yes vercel@latest build --prod --token \"\$VERCEL_TOKEN\" \
-              && npx --yes vercel@latest deploy --prebuilt --prod --env COMMIT_PUBLICADO=$SHA --token \"\$VERCEL_TOKEN\""
+            # Que construya Vercel en sus servidores, con todas sus variables (las «Sensitive» no se pueden descargar,
+            # así que construir aquí con `vercel pull` + `vercel build` dejaba la app sin ellas y rota).
+            export PUBLICAR_DESPLEGAR="npx --yes vercel@latest deploy --prod --yes --token \"\$VERCEL_TOKEN\" --build-env COMMIT_PUBLICADO=$SHA --build-env PUBLICA_DESDE_GITHUB=1 --env COMMIT_PUBLICADO=$SHA"
           else
             OPCIONES="$OPCIONES --sin-subir"
           fi

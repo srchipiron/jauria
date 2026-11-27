@@ -17,7 +17,7 @@ export async function GET(peticion: Request) {
   if (tokenHash && tipo && TIPOS.includes(tipo)) {
     const supabase = await crearCliente();
     const { error } = await supabase.auth.verifyOtp({ type: tipo, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL(siguiente, url.origin));
+    if (!error) return tipo === "recovery" ? conPermisoParaCambiar(new URL(siguiente, url.origin)) : NextResponse.redirect(new URL(siguiente, url.origin));
   }
 
   // Con el correo de serie de Supabase (mientras no esté el correo propio con las plantillas de Jauría), el enlace
@@ -27,7 +27,16 @@ export async function GET(peticion: Request) {
   if (codigo) {
     const supabase = await crearCliente();
     const { error } = await supabase.auth.exchangeCodeForSession(codigo);
-    if (!error) return NextResponse.redirect(new URL(pedido === "/" ? "/nueva-contrasena" : siguiente, url.origin));
+    if (!error) return conPermisoParaCambiar(new URL(pedido === "/" ? "/nueva-contrasena" : siguiente, url.origin));
   }
   return NextResponse.redirect(new URL("/recuperar?caducado=1", url.origin));
+}
+
+// Quien llega por el enlace de «He olvidado mi contraseña» puede poner una nueva sin la actual durante 15 minutos.
+// Sin esta marca, «/nueva-contrasena» no deja cambiarla (si no, cualquiera con una sesión abierta en tu móvil podría).
+const MARCA_RECUPERAR = "jauria_recuperar";
+function conPermisoParaCambiar(destino: URL) {
+  const respuesta = NextResponse.redirect(destino);
+  respuesta.cookies.set(MARCA_RECUPERAR, "1", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 15 * 60 });
+  return respuesta;
 }

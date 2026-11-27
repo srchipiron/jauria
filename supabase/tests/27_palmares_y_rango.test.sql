@@ -67,7 +67,10 @@ select ok((select rango_max from public.manada_con_rango('c0000000-0000-4000-800
 reset role;
 select set_config('tests.rango', (select rango_max from public.miembros where usuario_id = '10000000-0000-4000-8000-000000000009' and club_id = 'c0000000-0000-4000-8000-000000000001')::text, true);
 select tests.como('10000000-0000-4000-8000-000000000002');
-update public.miembros set rango_max = 7 where usuario_id = '10000000-0000-4000-8000-000000000009' and club_id = 'c0000000-0000-4000-8000-000000000001';
+do $$ begin
+  update public.miembros set rango_max = 7 where usuario_id = '10000000-0000-4000-8000-000000000009' and club_id = 'c0000000-0000-4000-8000-000000000001';
+exception when insufficient_privilege then null;
+end $$;
 reset role;
 select is((select rango_max from public.miembros where usuario_id = '10000000-0000-4000-8000-000000000009' and club_id = 'c0000000-0000-4000-8000-000000000001')::text,
           current_setting('tests.rango'), 'el rango no se cambia a mano');

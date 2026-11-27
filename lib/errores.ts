@@ -11,6 +11,7 @@ type ErrorDeBase = { message: string; hint?: string | null; code?: string | null
 const NEUTROS: Record<string, string> = {
   JAU031: "Tiene que quedar alguien al frente: antes nombra a otra persona para que lo lleve.",
   JAU032: "A alguien de la junta (o que organiza el grupo) solo lo cambia o lo da de baja quien lleva el club o el grupo.",
+  JAU034: "Para volver hace falta una invitación nueva.",
   JAU042: "Ya estás dentro.",
   JAU043: "Para entrar hace falta una invitación o el enlace de entrada.",
   JAU044: "Ya has pedido entrar varias veces. Te contestarán pronto.",

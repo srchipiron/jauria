@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Building2, ChartColumn, FlaskConical, HeartPulse, LifeBuoy, Mail, LogOut, Users, Trophy } from "lucide-react";
-import { entorno } from "@/lib/novedades";
+import { laboratorioPermitido } from "@/lib/novedades";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
     { href: "/admin/metricas", texto: "Métricas", Icono: ChartColumn },
     { href: "/admin/correos", texto: "Correos", Icono: Mail },
     // El laboratorio de pruebas no existe en el sitio real.
-    ...(entorno() === "real" ? [] : [{ href: "/admin/laboratorio", texto: "Laboratorio", Icono: FlaskConical }]),
+    ...(!laboratorioPermitido() ? [] : [{ href: "/admin/laboratorio", texto: "Laboratorio", Icono: FlaskConical }]),
   ];
 
   return (
