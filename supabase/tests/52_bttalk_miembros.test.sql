@@ -4,6 +4,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(6);
 
 create schema tests;
+grant usage on schema tests to anon, authenticated;
 create function tests.como(p_usuario uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_usuario, 'role', 'authenticated')::text, true);
