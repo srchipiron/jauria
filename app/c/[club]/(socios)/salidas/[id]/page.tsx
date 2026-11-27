@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Share2, Trash2, Trophy, Users, Utensils, Backpack, Euro, Fuel, Gauge, Headphones } from "lucide-react";
-import { nombreDeLaApp } from "@/lib/radio";
+import { COLUMNAS_RADIO, leerRadio, nombreDeLaApp } from "@/lib/radio";
+import { BotonBtTalk } from "@/components/boton-bttalk";
 import { Avatar } from "@/components/avatar";
 import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
@@ -161,12 +162,13 @@ export default async function DetalleDeSalida({
   // (o si quien mira también organiza): lo decide `ficha_socio`.
   const conProblema = enDirecto && voy && conChat;
   const organizaOtro = conProblema && salida.creado_por && salida.creado_por !== usuario.id ? salida.creado_por : null;
-  // La radio del grupo en otra app (WhatsApp, Zello…): se lee solo durante la salida y para quien va.
+  // La radio del grupo en otra app (WhatsApp, Zello…, o un grupo de BT Talk): se lee solo durante la salida y para quien va.
   const [{ data: fichaOrganizador }, { data: radio }] = await Promise.all([
     organizaOtro ? supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: organizaOtro }).maybeSingle() : Promise.resolve({ data: null }),
-    conProblema ? supabase.from("radio_del_club").select("enlace").eq("club_id", club.id).maybeSingle() : Promise.resolve({ data: null }),
+    conProblema ? supabase.from("radio_del_club").select(COLUMNAS_RADIO).eq("club_id", club.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  const radioExterna = ((radio as { enlace: string } | null)?.enlace as string | undefined) ?? null;
+  const radioDelClub = leerRadio(radio);
+  const radioExterna = radioDelClub?.app === "enlace" ? radioDelClub.enlace : null;
   const organizadorParaAvisar =
     organizaOtro && salida.organizador
       ? { nombre: nombreVisible(salida.organizador), telefono: (fichaOrganizador as { telefono: string | null } | null)?.telefono ?? null }
@@ -320,7 +322,9 @@ export default async function DetalleDeSalida({
       {conProblema ? (
         <section>
           <TituloSeccion>Radio de la ruta</TituloSeccion>
-          {radioExterna ? (
+          {radioDelClub?.app === "bttalk" ? (
+            <BotonBtTalk grupo={radioDelClub.grupo} nota={radioDelClub.nota} club={palabras(club.tipo).club} />
+          ) : radioExterna ? (
             <div className="mb-4 flex flex-col gap-2">
               <a
                 href={radioExterna}
@@ -338,12 +342,12 @@ export default async function DetalleDeSalida({
             </div>
           ) : puede("salidas.organizar") || puede("socios.gestionar") ? (
             <p className="mb-3 text-sm text-muted-foreground">
-              ¿Queréis hablar con el móvil bloqueado? Pon una llamada de WhatsApp del {palabras(club.tipo).club} en{" "}
+              ¿Queréis hablar con el móvil bloqueado? Pon una llamada de WhatsApp o un grupo de BT Talk del {palabras(club.tipo).club} en{" "}
               <Link href={`/c/${slug}/junta/radio`} className="underline">Radio del {palabras(club.tipo).club}</Link> y saldrá aquí un botón para entrar.
             </p>
           ) : null}
           {/* Con llamada de grupo, los mensajes de voz de Jauría quedan plegados: son de reserva (quien no esté en la llamada). */}
-          {radioExterna ? (
+          {radioDelClub ? (
             <details className="group rounded-2xl border">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold">
                 ¿No estás en la llamada? Mensajes de voz

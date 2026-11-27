@@ -170,7 +170,7 @@ export function recordatorio(p: { sitio: string; club: ClubEnCorreo; salida: Sal
       ficha: [
         ...fichaDeSalida(s),
         { icono: "⛽", titulo: "Antes de salir", valor: "Depósito lleno, ruedas, documentación y el móvil cargado." },
-        ...(p.conRadio ? [{ icono: "🎧", titulo: "Radio del grupo", valor: "En la salida tienes el botón para entrar en la llamada." }] : []),
+        ...(p.conRadio ? [{ icono: "🎧", titulo: "Radio del grupo", valor: "En la salida tienes el botón para entrar en la radio del grupo." }] : []),
       ],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       enlaces: enlacesDeSalida(p.sitio, p.club, s),

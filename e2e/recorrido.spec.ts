@@ -1161,16 +1161,32 @@ test("la junta pone la llamada de WhatsApp del club y en la salida sale el botó
     await expect(page.locator(`a[href="/c/demo/junta/radio"]`)).toBeVisible();
     await page.goto("/c/demo/junta/radio");
     await page.getByLabel("Enlace de la llamada").fill("https://ejemplo.com/no-vale");
-    await page.getByRole("button", { name: "Guardar" }).click();
+    await page.getByRole("button", { name: "Guardar el enlace" }).click();
     await expect(page.getByText(/no es de una llamada de WhatsApp/)).toBeVisible();
     await page.getByLabel("Enlace de la llamada").fill(ENLACE);
-    await page.getByRole("button", { name: "Guardar" }).click();
+    await page.getByRole("button", { name: "Guardar el enlace" }).click();
     await expect(page.getByText(/Guardado: en cada salida/)).toBeVisible();
     await page.context().clearCookies();
 
     await entrar(page, "socio@demo.test");
     await page.goto(`/c/demo/salidas/${salida!.id}`);
     await expect(page.getByRole("link", { name: "Entrar en la radio del club" })).toHaveAttribute("href", ENLACE);
+    await page.context().clearCookies();
+
+    // Con BT Talk: sin enlace, se guarda el nombre del grupo y en la salida sale con él.
+    await entrar(page, "junta@demo.test");
+    await page.goto("/c/demo/junta/radio");
+    await page.getByLabel("Nombre del grupo en BT Talk").fill("Viento Sur en ruta");
+    await page.getByLabel("Cómo entrar (opcional)").fill("Pide a Lucía que te añada");
+    await page.getByRole("button", { name: "Guardar BT Talk" }).click();
+    await expect(page.getByText(/Guardado: en cada salida saldrá el botón para abrir BT Talk/)).toBeVisible();
+    await page.context().clearCookies();
+
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${salida!.id}`);
+    await expect(page.getByText("Viento Sur en ruta")).toBeVisible();
+    await expect(page.getByText("Pide a Lucía que te añada")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Entrar en la radio del club" })).toHaveCount(0);
   } finally {
     await servicio.from("salidas").delete().eq("id", salida!.id);
     await servicio.from("radio_del_club").delete().eq("club_id", "c0000000-0000-4000-8000-000000000001");

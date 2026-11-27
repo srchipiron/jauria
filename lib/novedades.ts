@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.44.0",
+    fecha: "2026-11-27",
+    titulo: "La radio del club, también con BT Talk",
+    cambios: [
+      "En «Radio del club», además de la llamada de WhatsApp, se puede poner un grupo de BT Talk (Midland): se escribe el nombre del grupo y cómo se entra.",
+      "En cada salida, a quien va le sale «Abrir BT Talk» con el nombre del grupo. En Android abre la app directamente.",
+    ],
+  },
+  {
     version: "0.43.1",
     fecha: "2026-11-27",
     titulo: "El cartel de la salida, entero",
@@ -31,15 +40,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En La Manada, «Ver todo tu historial de puntos»: cuántos llevas desde siempre, de dónde salen (salidas, retos, fotos…) y cada línea con su porqué, por temporadas.",
       "Si algo no te cuadra, desde ahí mismo sabes qué contarnos.",
-    ],
-  },
-  {
-    version: "0.42.0",
-    fecha: "2026-11-27",
-    titulo: "Tus puntos, con su porqué",
-    cambios: [
-      "En La Manada, «de dónde salen tus puntos» enseña entero el porqué de cada línea.",
-      "Si alguna vez te corregimos puntos (por ejemplo, fuiste a la ruta y el móvil no marcó tu llegada), lo verás ahí con el motivo.",
     ],
   },
 ];
@@ -66,7 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",
       "Radio de la ruta: mantén pulsado, habla y a los que van les suena al momento (también con guantes, un toque para empezar y otro para mandar).",
-      "Radio del grupo con una llamada de WhatsApp (o Zello): sigue con el móvil bloqueado y suena por el intercomunicador, gratis.",
+      "Radio del grupo con una llamada de WhatsApp (o Zello) o un grupo de BT Talk: sigue con el móvil bloqueado y suena por el intercomunicador.",
       "Calendario del club, añadir a tu calendario y avisar por WhatsApp.",
       "Inscripciones a concentraciones y eventos (precio, plazas, camiseta y comida), también para gente de fuera, con los pagos a la vista.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
