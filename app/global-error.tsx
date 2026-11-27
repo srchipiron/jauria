@@ -1,0 +1,18 @@
+"use client";
+
+// Último recurso: si falla hasta el marco de la app. Lleva su propio html y estilos mínimos (aquí no hay nada cargado).
+export default function ErrorGlobal({ reset }: { error: Error; reset: () => void }) {
+  return (
+    <html lang="es">
+      <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeItems: "center", background: "#0b0908", color: "#fbfaf9", fontFamily: "system-ui, sans-serif", textAlign: "center", padding: 24 }}>
+        <div>
+          <h1 style={{ fontSize: 28 }}>Jauría no responde ahora mismo</h1>
+          <p style={{ opacity: 0.8 }}>Estamos en ello. Prueba otra vez en un momento.</p>
+          <button onClick={reset} style={{ marginTop: 16, minHeight: 48, padding: "0 24px", borderRadius: 12, border: 0, background: "#f97316", color: "#0b0908", fontWeight: 700, fontSize: 16 }}>
+            Reintentar
+          </button>
+        </div>
+      </body>
+    </html>
+  );
+}
