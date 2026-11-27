@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.46.0",
+    fecha: "2026-11-27",
+    titulo: "Fotos más nítidas y a pantalla completa",
+    cambios: [
+      "Toca cualquier foto (galería de una salida, noticias, carteles, la web del club, la moto de un compañero) y se abre a pantalla completa. Pasa de una a otra con el dedo; desde ahí puedes compartirla o guardarla.",
+      "Las fotos que subas a partir de ahora se guardan con más calidad: se ven nítidas también en tabletas y ordenadores.",
+      "Si algo falla al cargar una pantalla, sale un aviso en español con «Reintentar».",
+    ],
+  },
+  {
     version: "0.45.1",
     fecha: "2026-11-27",
     titulo: "Más fina por dentro",
@@ -28,15 +38,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En tu Perfil (y en la salida) puedes marcar «Tengo BT Talk»: así quien lleva la radio sabe que puede meterte en el grupo.",
       "Quien lleva la radio tiene los pasos en «Radio del club»: mandar las instrucciones por WhatsApp, ver quién tiene ya la app y descargar sus contactos de una vez para crear el grupo en BT Talk.",
-    ],
-  },
-  {
-    version: "0.44.0",
-    fecha: "2026-11-27",
-    titulo: "La radio del club, también con BT Talk",
-    cambios: [
-      "En «Radio del club», además de la llamada de WhatsApp, se puede poner un grupo de BT Talk (Midland): se escribe el nombre del grupo y cómo se entra.",
-      "En cada salida, a quien va le sale «Abrir BT Talk» con el nombre del grupo. En Android abre la app directamente.",
     ],
   },
 ];

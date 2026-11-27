@@ -1,3 +1,4 @@
+import { Visor } from "@/components/visor-de-fotos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -86,10 +87,12 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
       ) : null}
 
       {fotoDeMoto ? (
-        <a href={fotoDeMoto} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border bg-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={fotoDeMoto} alt={ficha.moto ? `La moto de ${apelativo}: ${ficha.moto}` : `La moto de ${apelativo}`} className="aspect-video w-full object-cover" />
-        </a>
+        <Visor>
+          <a data-foto href={fotoDeMoto} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border bg-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={fotoDeMoto} alt={ficha.moto ? `La moto de ${apelativo}: ${ficha.moto}` : `La moto de ${apelativo}`} className="aspect-video w-full object-cover" />
+          </a>
+        </Visor>
       ) : null}
 
       <Card className="flex flex-col gap-3">

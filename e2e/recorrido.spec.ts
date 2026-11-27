@@ -515,6 +515,10 @@ test("un socio sube su foto y la de su moto, y salen en su ficha y en el directo
 
   // Se deja como estaba, para poder repetir la prueba.
   await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  // La pantalla termina de llegar (y de repintar sus miniaturas) antes de tocar: si no, el botón cambia bajo el dedo.
+  await page.waitForURL(/\/perfil$/);
+  await expect(page.getByRole("button", { name: "Quitar foto" })).toHaveCount(2);
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Quitar foto" }).first().click();
   await page.getByRole("button", { name: "Quitar foto" }).first().click();
   await expect(page.getByRole("button", { name: "Quitar foto" })).toHaveCount(0);
@@ -641,6 +645,12 @@ test("un socio sube una foto a la galería de una salida celebrada y vota la mot
   await page.getByLabel("Añadir fotos").setInputFiles(FOTO);
   await page.getByRole("button", { name: "Subir fotos" }).click();
   await expect(page.getByRole("img", { name: "Foto de la salida" })).toHaveCount(1);
+  // Al tocarla se abre a pantalla completa, y se cierra con su botón.
+  await page.getByRole("img", { name: "Foto de la salida" }).click();
+  await expect(page.getByRole("dialog", { name: "Fotos" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Fotos" }).getByText("1 / 1")).toBeVisible();
+  await page.getByRole("button", { name: "Cerrar" }).click();
+  await expect(page.getByRole("dialog", { name: "Fotos" })).toHaveCount(0);
   await page.getByRole("button", { name: "Borrar foto" }).click();
   await expect(page.getByRole("img", { name: "Foto de la salida" })).toHaveCount(0);
 

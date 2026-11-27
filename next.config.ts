@@ -6,6 +6,13 @@ const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 // El almacén de las fotos (Cloudflare R2), si el sitio lo tiene.
 const fotos = (process.env.NEXT_PUBLIC_FOTOS_URL ?? "").replace(/\/+$/, "");
 const enDesarrollo = process.env.NODE_ENV !== "production";
+
+// Una versión publicable sin las claves de la base de datos sale rota entera (pasó el 27/11/2026: la app se construyó
+// fuera de Vercel y todas las páginas dieron MIDDLEWARE_INVOCATION_FAILED). Mejor que la construcción falle y no se
+// publique nada.
+if (!enDesarrollo && (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) {
+  throw new Error("Faltan NEXT_PUBLIC_SUPABASE_URL o NEXT_PUBLIC_SUPABASE_ANON_KEY: no se construye una app que saldría rota.");
+}
 const CSP = [
   "default-src 'self'",
   // Next mete scripts en línea al montar la página; en desarrollo, además, evalúa código.

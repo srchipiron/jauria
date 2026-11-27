@@ -88,7 +88,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
                 nombre="moto_foto"
                 maximo={1}
                 etiqueta="Subir foto de mi moto"
-                lado={1600}
+                lado={1920}
                 forma="apaisada"
                 actuales={p?.moto_foto_ruta ? [{ ruta: p.moto_foto_ruta, url: urlDeFoto(p.moto_foto_ruta, "pequena")! }] : []}
               />

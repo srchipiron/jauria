@@ -1,3 +1,4 @@
+import { Visor } from "@/components/visor-de-fotos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HechoConJauria } from "@/components/hecho-con-jauria";
@@ -127,11 +128,13 @@ export default async function SalidaAbierta({ params }: Props) {
       <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-8">
         {cartel ? (
           // El cartel entero y a la vista: de fondo de la cabecera apenas se ve (va tapado y recortado).
-          <a href={cartel} target="_blank" rel="noreferrer" className="aparece block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
-            <span className="block py-2 text-center text-sm text-muted-foreground">Toca el cartel para verlo en grande</span>
-          </a>
+          <Visor>
+            <a data-foto href={cartel} target="_blank" rel="noreferrer" className="aparece block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
+              <span className="block py-2 text-center text-sm text-muted-foreground">Toca el cartel para verlo en grande</span>
+            </a>
+          </Visor>
         ) : null}
         {salida.oficial ? null : (
           <p className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-lg">

@@ -108,7 +108,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
                 nombre="portada"
                 maximo={1}
                 etiqueta="Subir foto de portada"
-                lado={1920}
+                lado={2200}
                 forma="apaisada"
                 actuales={club.portada_ruta && portada ? [{ ruta: club.portada_ruta, url: portada }] : []}
               />

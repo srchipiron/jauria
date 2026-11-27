@@ -1,7 +1,7 @@
 -- Pruebas de la migración 63: arreglos de la auditoría de seguridad. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -55,6 +55,12 @@ select is(tests.error_de($$insert into public.asistencias (salida_id, usuario_id
 reset role;
 select is((select count(*)::int from private.laboratorio l join auth.users u on u.id = l.usuario_id where u.email not like '%@lab.jauria.test'),
   0, 'en el laboratorio solo hay cuentas de prueba');
+
+-- La administración (con su segundo paso) sí vuelve a dar de alta a quien se fue (migración 64).
+select set_config('request.jwt.claims', json_build_object('sub', '10000000-0000-4000-8000-000000000099', 'role', 'authenticated', 'aal', 'aal2')::text, true);
+set local role authenticated;
+select lives_ok($$select public.admin_cambiar_miembro('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000009', 'socio', true)$$,
+  'la administración reactiva a un miembro');
 
 select * from finish();
 rollback;

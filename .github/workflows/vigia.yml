@@ -1,0 +1,38 @@
+# Vigía: cada hora mira si el sitio de pruebas responde y llega a su base de datos. Si no, este trabajo falla y GitHub
+# manda un correo al dueño (Settings > Notifications > Actions: «Send notifications for failed workflows only»).
+# De paso, la visita de cada hora evita que Supabase pause el proyecto gratuito por falta de uso.
+# Cuando exista el sitio real: añadir su dirección a la lista.
+name: Vigía
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirar:
+    name: ¿Responde el sitio?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mirar
+        run: |
+          mal=0
+          for sitio in https://pruebas.jauria.club; do
+            for intento in 1 2 3; do
+              estado=$(curl -s --max-time 20 "$sitio/mantenimiento/estado" || true)
+              entrar=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "$sitio/entrar" || true)
+              if echo "$estado" | grep -q '"version"' && ! echo "$estado" | grep -q '"bd":false' && [ "$entrar" = "200" ]; then
+                echo "$sitio responde: $estado"
+                continue 2
+              fi
+              echo "$sitio no responde bien (intento $intento): estado=«$estado» entrar=$entrar"
+              sleep 20
+            done
+            echo "::error::$sitio no responde bien. Mira Vercel (Deployments) y Supabase (¿proyecto pausado?)."
+            mal=1
+          done
+          exit $mal

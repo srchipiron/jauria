@@ -10,11 +10,33 @@ let estado: Estado = { mantenimiento: false, hasta: 0 };
 // comprobar los cambios antes de abrir), y lo que necesita el navegador.
 const SIEMPRE_ABIERTO = /^\/(mantenimiento|entrar|admin|manifest\.webmanifest|icono)/;
 
-/** Renueva la sesión en cada petición para que no caduque mientras se usa la app; y aplica el modo actualización. */
+/**
+ * Renueva la sesión en cada petición para que no caduque mientras se usa la app; y aplica el modo actualización.
+ * Esto corre delante de TODAS las páginas: si aquí algo falla o se cuelga, se deja pasar la petición tal cual (cada
+ * pantalla vuelve a comprobar la sesión por su cuenta). El 27/11/2026 un fallo aquí tiró el sitio entero.
+ */
 export async function actualizarSesion(peticion: NextRequest) {
+  const paso = () => NextResponse.next({ request: peticion });
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return paso();
+  try {
+    return await Promise.race([
+      conSesion(peticion),
+      new Promise<NextResponse>((resolver) => setTimeout(() => resolver(paso()), 5000)),
+    ]);
+  } catch (error) {
+    console.error("[middleware] se deja pasar la petición:", error);
+    return paso();
+  }
+}
+
+// Ninguna consulta de aquí espera más de 4 segundos a la base de datos.
+const conPrisa: typeof fetch = (entrada, opciones) => fetch(entrada, { ...opciones, signal: opciones?.signal ?? AbortSignal.timeout(4000) });
+
+async function conSesion(peticion: NextRequest) {
   let respuesta = NextResponse.next({ request: peticion });
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    global: { fetch: conPrisa },
     cookies: {
       getAll: () => peticion.cookies.getAll(),
       setAll: (lista) => {
@@ -30,6 +52,8 @@ export async function actualizarSesion(peticion: NextRequest) {
   await supabase.auth.getClaims();
 
   if (Date.now() > estado.hasta) {
+    // Se apunta ya la próxima vez: si la base tarda, las demás peticiones no se ponen todas a preguntar.
+    estado = { ...estado, hasta: Date.now() + 15_000 };
     const { data, error } = await supabase.from("estado_sitio").select("mantenimiento").maybeSingle();
     estado = { mantenimiento: !error && Boolean(data?.mantenimiento), hasta: Date.now() + 15_000 };
   }

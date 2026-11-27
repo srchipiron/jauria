@@ -1,10 +1,15 @@
-import { VERSION } from "@/lib/novedades";
+import { COMMIT, VERSION } from "@/lib/novedades";
 import { crearCliente } from "@/lib/supabase/server";
 
 // La pantalla «En boxes» pregunta aquí si la app ya ha vuelto. Dice también qué versión está publicada: así
 // `npm run publicar` sabe cuándo ha terminado de publicarse la nueva aunque la app esté en boxes (esto sigue abierto).
 export async function GET() {
   const supabase = await crearCliente();
-  const { data } = await supabase.from("estado_sitio").select("mantenimiento").maybeSingle();
-  return Response.json({ mantenimiento: Boolean(data?.mantenimiento), version: VERSION }, { headers: { "Cache-Control": "no-store" } });
+  const { data, error } = await supabase.from("estado_sitio").select("mantenimiento").maybeSingle();
+  // `bd`: la app ha llegado a la base de datos (con unas claves equivocadas o la base parada, sale false). `commit`: el
+  // código exacto que está en el aire. Lo miran la publicación (para saber si la nueva ha salido bien) y el vigía.
+  return Response.json(
+    { mantenimiento: Boolean(data?.mantenimiento), version: VERSION, commit: COMMIT, bd: !error && data !== null },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

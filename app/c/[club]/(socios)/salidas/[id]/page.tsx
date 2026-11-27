@@ -1,3 +1,4 @@
+import { Visor } from "@/components/visor-de-fotos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -190,10 +191,12 @@ export default async function DetalleDeSalida({
       ) : null}
 
       {cartel ? (
-        <a href={cartel} target="_blank" rel="noreferrer" className="aparece brillo block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
-        </a>
+        <Visor>
+          <a data-foto href={cartel} target="_blank" rel="noreferrer" className="aparece brillo block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
+          </a>
+        </Visor>
       ) : null}
 
       <header className="flex gap-4">
@@ -739,12 +742,13 @@ export default async function DetalleDeSalida({
         <section>
           <TituloSeccion>Fotos de la salida ({galeria.length})</TituloSeccion>
           {galeria.length ? (
-            <ul className="mb-3 grid grid-cols-3 gap-2">
+            <Visor>
+            <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
               {galeria.map((foto) => (
                 <li key={foto.id} className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
-                  <a href={urlDeFoto(foto.ruta)!} target="_blank" rel="noreferrer">
+                  <a data-foto href={urlDeFoto(foto.ruta)!} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={urlDeFoto(foto.ruta, "pequena")!} alt="Foto de la salida" loading="lazy" className="size-full object-cover" />
+                    <img src={urlDeFoto(foto.ruta, "pequena")!} alt="Foto de la salida" loading="lazy" decoding="async" className="size-full object-cover" />
                   </a>
                   {foto.autor_id === usuario.id ? null : (
                     <DenunciarRapido slug={slug} tipo="foto" referencia={foto.id} denunciado={foto.autor_id} etiqueta="Denunciar esta foto" className="absolute top-1 left-1" />
@@ -759,6 +763,7 @@ export default async function DetalleDeSalida({
                 </li>
               ))}
             </ul>
+            </Visor>
           ) : (
             <p className="mb-3 text-sm text-muted-foreground">Todavía no hay fotos. ¡Sube las tuyas!</p>
           )}

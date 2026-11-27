@@ -97,6 +97,7 @@ jobs:
 
       - name: Publicar en ${{ env.SITIO }} (base de datos, «En boxes» y app)
         if: steps.listo.outputs.base == 'si'
+        timeout-minutes: 24
         env:
           BOXES: ${{ github.event.inputs.boxes || 'auto' }}
           CON_VERCEL: ${{ steps.listo.outputs.vercel }}
@@ -107,8 +108,14 @@ jobs:
           if [ "$CON_VERCEL" = "si" ]; then
             # Que construya Vercel en sus servidores, con todas sus variables (las «Sensitive» no se pueden descargar,
             # así que construir aquí con `vercel pull` + `vercel build` dejaba la app sin ellas y rota).
-            export PUBLICAR_DESPLEGAR="npx --yes vercel@latest deploy --prod --yes --token \"\$VERCEL_TOKEN\" --build-env COMMIT_PUBLICADO=$SHA --build-env PUBLICA_DESDE_GITHUB=1 --env COMMIT_PUBLICADO=$SHA"
+            export PUBLICAR_DESPLEGAR="npx --yes vercel@68.0.0 deploy --prod --yes --token \"\$VERCEL_TOKEN\" --build-env COMMIT_PUBLICADO=$SHA --build-env PUBLICA_DESDE_GITHUB=1 --env COMMIT_PUBLICADO=$SHA"
           else
             OPCIONES="$OPCIONES --sin-subir"
           fi
-          node scripts/publicar.mjs $OPCIONES
+          PUBLICAR_COMMIT=$SHA node scripts/publicar.mjs $OPCIONES
+
+      # Pase lo que pase (fallo, cancelación, tiempo agotado): «En boxes» no se queda puesto por una publicación.
+      - name: Apagar «En boxes» si quedó puesto
+        if: always() && steps.listo.outputs.base == 'si'
+        timeout-minutes: 3
+        run: node scripts/publicar.mjs --solo-apagar
