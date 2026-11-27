@@ -9,6 +9,8 @@
 --    `activo = false`), ni tocar el alta, el carné o el rango: solo rol, cargo y activo.
 -- 5. Fechas que pone la base de datos: `salidas.creado_en`, `invitaciones.caduca_en`; y una salida nueva no puede
 --    nacer en el pasado (trampa de puntos). `asistencias.fue` solo lo pone pasar_lista().
+-- Las reglas de fechas y de volver solo valen para la app (papel `authenticated`): las tareas del sistema y la
+-- administración siguen como siempre.
 -- Errores nuevos (HINT): JAU034 (volver al club sin invitación), JAU035 (salida nueva en el pasado).
 
 -- 1. Rutas ----------------------------------------------------------------------------------------
@@ -44,7 +46,7 @@ grant update (rol, cargo, activo) on public.miembros to authenticated;
 create function private.miembros_sin_volver()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if not old.activo and new.activo and (select auth.uid()) is not null
+  if not old.activo and new.activo and current_setting('role', true) = 'authenticated'
      and coalesce(current_setting('jauria.canje', true), '') <> '1' and not private.es_admin() then
     raise exception 'Para volver al club hace falta una invitación nueva.' using hint = 'JAU034';
   end if;
@@ -59,7 +61,7 @@ create function private.salidas_sellos()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   -- Sin sesión (tareas del sistema, datos de ejemplo) o la administración: como siempre.
-  if (select auth.uid()) is null or private.es_admin() then
+  if coalesce(current_setting('role', true), '') <> 'authenticated' or private.es_admin() then
     return new;
   end if;
   if tg_op = 'INSERT' then
@@ -79,7 +81,7 @@ create trigger a00_sellos before insert or update on public.salidas
 create function private.invitaciones_caducidad()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if (select auth.uid()) is not null and not private.es_admin() then
+  if current_setting('role', true) = 'authenticated' and not private.es_admin() then
     if tg_op = 'INSERT' then
       new.caduca_en := now() + interval '14 days';
     else

@@ -1,7 +1,7 @@
 -- Pruebas del laboratorio (migración 36): usuarios de prueba y puntos puestos a mano. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(9);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -27,7 +27,8 @@ create function tests.puntos(p_usuario uuid) returns int language sql as $$
   select m.puntos from public.manada('c0000000-0000-4000-8000-000000000001') m where m.usuario_id = p_usuario
 $$;
 
--- 99 administra Jauría · 09 es socio de Viento Sur (c…01) · 07 es otro socio.
+-- 99 administra Jauría · 09 es socio de Viento Sur (c…01) con cuenta de laboratorio · 07 es otro socio (persona real).
+update auth.users set email = 'toni@lab.jauria.test' where id = '10000000-0000-4000-8000-000000000009';
 select tests.como('10000000-0000-4000-8000-000000000007');
 select is(tests.error_de($$select public.admin_lab_marcar('10000000-0000-4000-8000-000000000009')$$), 'JAU090', 'un socio no marca usuarios de laboratorio');
 
@@ -35,6 +36,8 @@ select tests.como('10000000-0000-4000-8000-000000000099', 'aal2');
 select is(tests.error_de($$select public.admin_dar_puntos('c0000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000009', 500)$$),
           'JAU095', 'a una persona real no se le dan puntos a mano');
 
+select tests.como('10000000-0000-4000-8000-000000000099', 'aal2');
+select is(tests.error_de($$select public.admin_lab_marcar('10000000-0000-4000-8000-000000000007')$$), 'JAU095', 'una persona real no se marca como de prueba');
 select tests.como('10000000-0000-4000-8000-000000000099', 'aal2');
 select lives_ok($$select public.admin_lab_marcar('10000000-0000-4000-8000-000000000009', 'Para probar rangos')$$, 'la administración marca un usuario de laboratorio');
 select tests.como('10000000-0000-4000-8000-000000000099', 'aal2');
