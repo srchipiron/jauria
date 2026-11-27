@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { borrarUsuarioLabAdmin, crearUsuarioLabAdmin, crearVariosLabAdmin, darPuntosLabAdmin, entrarComoAdmin } from "@/lib/acciones-admin";
 import { fechaCorta } from "@/lib/formato";
 import { FOTOS_DE_PRUEBA } from "@/lib/laboratorio";
-import { entorno } from "@/lib/novedades";
+import { laboratorioPermitido } from "@/lib/novedades";
 import { crearCliente } from "@/lib/supabase/server";
 import { NOMBRE_TIPO_MOTO, nombresDeRol, ORDEN_ROL, TIPOS_DE_MOTO, type Rol, type TipoMoto } from "@/lib/tipos";
 
@@ -46,7 +46,7 @@ function Opciones({ nombre, opciones, marcada }: { nombre: string; opciones: { v
 
 // Laboratorio de pruebas: usuarios de mentira para probarlo todo, entrar como ellos y darles puntos. No existe en el sitio real.
 export default async function Laboratorio() {
-  if (entorno() === "real") notFound();
+  if (!laboratorioPermitido()) notFound();
   const supabase = await crearCliente();
   const [{ data: usuarios }, { data: clubes }] = await Promise.all([supabase.rpc("admin_lab_usuarios"), supabase.rpc("admin_clubes")]);
   const lista = (usuarios ?? []) as UsuarioDeLab[];

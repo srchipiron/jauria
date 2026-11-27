@@ -16,6 +16,12 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.45.1",
+    fecha: "2026-11-27",
+    titulo: "Más fina por dentro",
+    cambios: ["Pequeños arreglos para que todo vaya más seguro. Nada cambia en lo que ves."],
+  },
+  {
     version: "0.45.0",
     fecha: "2026-11-27",
     titulo: "BT Talk, paso a paso",
@@ -31,15 +37,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En «Radio del club», además de la llamada de WhatsApp, se puede poner un grupo de BT Talk (Midland): se escribe el nombre del grupo y cómo se entra.",
       "En cada salida, a quien va le sale «Abrir BT Talk» con el nombre del grupo. En Android abre la app directamente.",
-    ],
-  },
-  {
-    version: "0.43.1",
-    fecha: "2026-11-27",
-    titulo: "El cartel de la salida, entero",
-    cambios: [
-      "En la página de una salida abierta (la que se comparte por WhatsApp), el cartel sale ahora entero y en grande, justo debajo del título. Tócalo para verlo a pantalla completa.",
-      "Dentro de la app, el cartel ya no se recorta: se ve de arriba abajo.",
     ],
   },
 ];
@@ -122,6 +119,16 @@ export function entorno(): Entorno {
   const dicho = process.env.NEXT_PUBLIC_ENTORNO;
   if (dicho === "local" || dicho === "pruebas" || dicho === "real") return dicho;
   return /127\.0\.0\.1|localhost/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "") ? "local" : "pruebas";
+}
+
+/**
+ * ¿Puede existir el laboratorio (usuarios de prueba y «Entrar como»)? Solo con la base de datos local o la del sitio de
+ * pruebas: si algún día se monta el sitio real y se olvida NEXT_PUBLIC_ENTORNO, el laboratorio sigue cerrado.
+ */
+export function laboratorioPermitido(): boolean {
+  if (entorno() === "real") return false;
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  return /127\.0\.0\.1|localhost/.test(base) || base.includes("xaqslurfikonzbesmyru.supabase.co");
 }
 
 export const NOMBRE_ENTORNO: Record<Entorno, string> = { local: "desarrollo", pruebas: "pruebas", real: "final" };

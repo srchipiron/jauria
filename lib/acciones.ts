@@ -1060,6 +1060,11 @@ export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormDat
   const repetida = String(datos.get("repetida") ?? "");
   if (nueva.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
   if (nueva !== repetida) return { error: "Las dos veces que la has escrito no coinciden." };
+  // Solo quien acaba de llegar por el enlace del correo (lo marca /auth/confirmar durante 15 minutos).
+  const galletas = await cookies();
+  if (galletas.get("jauria_recuperar")?.value !== "1") {
+    return { error: "El enlace ha caducado. Pide otro correo desde «He olvidado mi contraseña» (o cámbiala desde tu Perfil)." };
+  }
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user) return { error: "El enlace ha caducado. Pide otro correo desde «He olvidado mi contraseña»." };
@@ -1069,6 +1074,7 @@ export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormDat
       error: error.code === "same_password" ? "Esa es la contraseña que ya tenías. Pon otra." : "No se ha podido cambiar. Prueba con otra más larga o distinta.",
     };
   }
+  galletas.delete("jauria_recuperar");
   // Fuera de los demás dispositivos: si alguien más la sabía, deja de entrar.
   await supabase.auth.signOut({ scope: "others" });
   redirect("/");

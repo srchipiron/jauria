@@ -12,7 +12,7 @@ import { borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFiche
 import { almacenListo } from "@/lib/almacen";
 import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
 import { titularCompleto } from "@/lib/legal";
-import { entorno } from "@/lib/novedades";
+import { entorno, laboratorioPermitido } from "@/lib/novedades";
 import { ORDEN_PLANES } from "@/lib/planes";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
@@ -221,7 +221,7 @@ export async function contrasenaTemporalAdmin(usuarioId: string, _previo: Estado
 /** El laboratorio solo existe fuera del sitio real. */
 async function soyAdminDeLaboratorio() {
   const admin = await soyAdmin();
-  if (entorno() === "real") return { ...admin, ok: false, motivo: "El laboratorio no existe en el sitio real." };
+  if (!laboratorioPermitido()) return { ...admin, ok: false, motivo: "El laboratorio no existe en este sitio." };
   return { ...admin, motivo: admin.ok ? null : "Solo la administración de Jauría puede hacer esto." };
 }
 
@@ -334,6 +334,10 @@ export async function entrarComoAdmin(usuarioId: string, _previo: EstadoAccion, 
   if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
   const { data: cuenta } = await servicio.auth.admin.getUserById(usuarioId);
   if (!cuenta.user?.email) return { error: "No se encuentra esa cuenta." };
+  // Doble cerrojo: solo cuentas creadas por el laboratorio, nunca una persona real.
+  if (!cuenta.user.email.endsWith("@lab.jauria.test") || cuenta.user.app_metadata?.laboratorio !== true) {
+    return { error: "Solo se entra como usuarios del laboratorio." };
+  }
   const { data: enlace, error } = await servicio.auth.admin.generateLink({ type: "magiclink", email: cuenta.user.email });
   if (error || !enlace.properties?.hashed_token) return { error: "No se ha podido abrir su sesión." };
   await supabase.rpc("admin_anotar", { p_accion: "Entrar como", p_detalle: { usuario: usuarioId } });

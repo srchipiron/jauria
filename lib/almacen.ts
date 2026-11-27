@@ -33,7 +33,12 @@ export function almacenListo() {
   return leer() !== null;
 }
 
-const direccion = (a: Ajustes, clave: string) => `${a.url}/${a.cubo}/${clave.split("/").map(encodeURIComponent).join("/")}`;
+// Ninguna clave con trozos vacíos, «.» o «..»: así no se puede salir de la carpeta de un club (ni del cubo).
+const direccion = (a: Ajustes, clave: string) => {
+  const trozos = clave.split("/");
+  if (!clave || trozos.some((t) => t === "" || t.startsWith("."))) throw new Error("Ruta de fichero no válida.");
+  return `${a.url}/${a.cubo}/${trozos.map(encodeURIComponent).join("/")}`;
+};
 
 /** Guarda un fichero. Las fotos no cambian nunca (cada una tiene su nombre al azar): se guardan para un año en caché. */
 export async function guardar(clave: string, datos: Uint8Array, tipo = "image/webp", cache = "public, max-age=31536000, immutable") {
