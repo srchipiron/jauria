@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.41.3",
+    fecha: "2026-11-27",
+    titulo: "Avisos justos",
+    cambios: [
+      "Si ya vas a una salida (por ejemplo, te apuntaste desde el enlace del WhatsApp), la campana ya no te la enseña como «salida nueva».",
+      "Un club que pasa a ser grupo de amigos pasa también al plan gratis, como los grupos que nacen así.",
+    ],
+  },
+  {
     version: "0.41.2",
     fecha: "2026-11-27",
     titulo: "Más claro al apuntarse y al votar",
@@ -36,16 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "En el ordenador, Jauría aprovecha toda la pantalla: el inicio, La Manada y el panel de la junta van en dos columnas, y las salidas y los socios en rejilla.",
       "La salida se ve más grande, con el mapa más alto y quién va en fichas; el calendario enseña el nombre de cada salida en su día.",
       "Menú de la izquierda más claro, con el color de tu club, y que cabe entero en pantallas pequeñas de portátil.",
-    ],
-  },
-  {
-    version: "0.40.0",
-    fecha: "2026-11-26",
-    titulo: "Más cuidada en el móvil",
-    cambios: [
-      "Salidas, calendario, socios, La Manada, avisos y el panel se ven más claros en el móvil: nada se sale de la pantalla, los nombres y las motos caben enteros y los botones son más fáciles de acertar.",
-      "Los correos de salidas llevan el cartel de la salida, quién va (con sus iniciales) y «Añadir a mi calendario», y al pie las redes de tu club.",
-      "Si alguien borra un mensaje del chat, ahora desaparece también en la pantalla de los demás aunque fuera el último.",
     ],
   },
 ];
