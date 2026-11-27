@@ -21,7 +21,7 @@ export const NOVEDADES: Novedad[] = [
     titulo: "Fotos más nítidas y a pantalla completa",
     cambios: [
       "Toca cualquier foto (galería de una salida, noticias, carteles, la web del club, la moto de un compañero) y se abre a pantalla completa. Pasa de una a otra con el dedo; desde ahí puedes compartirla o guardarla.",
-      "Las fotos que subas a partir de ahora se guardan más grandes y con más calidad: se ven nítidas también en tabletas y ordenadores.",
+      "Las fotos que subas a partir de ahora se guardan con más calidad: se ven nítidas también en tabletas y ordenadores.",
       "Si algo falla al cargar una pantalla, sale un aviso en español con «Reintentar».",
     ],
   },

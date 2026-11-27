@@ -34,7 +34,7 @@ async function reducir(fichero: File, lado: number, formato: string, tope: numbe
     if (!pintor) return fichero;
     pintor.imageSmoothingQuality = "high";
     let datos: Blob | null = null;
-    for (const [achique, calidad] of [[1, 0.92], [1, 0.86], [1, 0.8], [0.85, 0.8], [0.7, 0.78], [0.6, 0.72]] as const) {
+    for (const [achique, calidad] of [[1, 0.9], [1, 0.84], [1, 0.78], [0.85, 0.78], [0.7, 0.76], [0.6, 0.72]] as const) {
       const escala = Math.min(1, (lado * achique) / Math.max(imagen.width, imagen.height));
       lienzo.width = Math.round(imagen.width * escala);
       lienzo.height = Math.round(imagen.height * escala);
@@ -56,7 +56,7 @@ async function reducir(fichero: File, lado: number, formato: string, tope: numbe
 const TOPE_DEL_ENVIO = 3.5 * 1024 * 1024;
 
 /** Elegir fotos para un formulario: las reduce, enseña miniaturas y deja quitar las nuevas y las ya guardadas. */
-export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado = 2048, formato = "image/jpeg", forma = "cuadrada" }: Props) {
+export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado = 1920, formato = "image/jpeg", forma = "cuadrada" }: Props) {
   const [conservadas, setConservadas] = useState(actuales);
   const [nuevas, setNuevas] = useState<{ fichero: File; vista: string }[]>([]);
   const [trabajando, setTrabajando] = useState(false);
@@ -88,8 +88,8 @@ export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado 
     if (!elegidas.length) return;
     setTrabajando(true);
     // El peso se reparte entre todas las que caben en este formulario: con una sola, toda la calidad.
-    // Las sueltas (logo, portada, cara, moto) comparten formulario con otra: como mucho 1,6 MB cada una.
-    const tope = unica ? 1.6 * 1024 * 1024 : Math.floor(TOPE_DEL_ENVIO / Math.max(1, maximo));
+    // Las sueltas (logo, portada, cara, moto) comparten formulario con otra: como mucho 1,2 MB cada una.
+    const tope = unica ? 1.2 * 1024 * 1024 : Math.floor(TOPE_DEL_ENVIO / Math.max(1, maximo));
     const listas = await Promise.all(elegidas.map((f) => reducir(f, lado, formato, tope)));
     const preparadas = listas.map((fichero) => ({ fichero, vista: URL.createObjectURL(fichero) }));
     if (unica) {

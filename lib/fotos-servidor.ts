@@ -15,19 +15,25 @@ import { clavePequena } from "@/lib/fotos";
 /** Para qué es la imagen: decide a qué tamaño se queda. */
 export type ClaseDeImagen = "foto" | "portada" | "logo" | "cara" | "moto" | "cartel";
 
+// El equilibrio (v0.46.0): nítidas a pantalla completa en un móvil y en un portátil, sin guardar más de lo que se ve.
+// Una foto queda en unos 200-250 KB más 40 KB de la pequeña (antes, 150 + 30). El almacén (Cloudflare R2) regala 10 GB y
+// no cobra por enseñarlas: caben unas 35.000 fotos; pasado eso son unos 0,015 $ por GB y mes. Subir de 1920 px apenas
+// se nota y dobla el peso, así que no compensa.
 const AJUSTES: Record<ClaseDeImagen, { lado: number; calidad: number }> = {
-  // Desde la v0.46.0: más grandes y con menos compresión, para que se vean nítidas a pantalla completa (también en
-  // tabletas y ordenadores). Una foto queda en unos 250-400 KB; las de antes se quedan como estaban.
-  foto: { lado: 2048, calidad: 82 },
-  portada: { lado: 2400, calidad: 80 },
-  logo: { lado: 512, calidad: 90 },
-  cara: { lado: 640, calidad: 84 },
-  moto: { lado: 2048, calidad: 82 },
+  foto: { lado: 1920, calidad: 78 },
+  portada: { lado: 2200, calidad: 78 },
+  logo: { lado: 512, calidad: 88 },
+  cara: { lado: 512, calidad: 82 },
+  moto: { lado: 1920, calidad: 78 },
   // Los carteles llevan letra: con menos compresión no salen bordes sucios alrededor del texto.
-  cartel: { lado: 2048, calidad: 88 },
+  cartel: { lado: 2048, calidad: 84 },
 };
 /** La versión pequeña: nítida en una tarjeta o un avatar también en móviles de pantalla muy densa. */
-const PEQUENA = { lado: 800, calidad: 74 };
+const PEQUENA = { lado: 720, calidad: 72 };
+/** Lo que ocupa de media una foto guardada con sus dos tamaños, para las cuentas del almacén. */
+export const PESO_MEDIO_MB = 0.27;
+/** Lo que el almacén regala (Cloudflare R2). */
+export const ALMACEN_GRATIS_GB = 10;
 /** «effort» 6 es lo que más comprime (tarda algo más en el servidor, no en el móvil). */
 const WEBP = { effort: 6, smartSubsample: true } as const;
 

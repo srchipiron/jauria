@@ -1,3 +1,4 @@
+import { ALMACEN_GRATIS_GB, PESO_MEDIO_MB } from "@/lib/fotos-servidor";
 import Link from "next/link";
 import { ChevronRight, CircleCheck, Plus, Wrench } from "lucide-react";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -47,6 +48,9 @@ export default async function Administracion({ searchParams }: { searchParams: P
   const abiertos = ((avisos ?? []) as { estado: string }[]).filter((a) => a.estado === "abierta").length;
   const socios = clubes.reduce((suma, c) => suma + c.socios, 0);
   const { borrado } = await searchParams;
+  // Cuánto llevan los clubes del almacén de fotos (a ojo: no se guarda el peso de cada una; las de los perfiles van aparte).
+  const fotos = clubes.reduce((suma, c) => suma + c.imagenes, 0);
+  const gigas = (fotos * PESO_MEDIO_MB) / 1024;
 
   return (
     <>
@@ -80,6 +84,12 @@ export default async function Administracion({ searchParams }: { searchParams: P
           );
         })}
       </section>
+
+      <p className="-mt-2 text-sm text-muted-foreground">
+        Fotos de los clubes: <strong className="text-foreground">{fotos}</strong> · unos {gigas < 0.1 ? "0,1" : gigas.toFixed(1).replace(".", ",")} GB de los{" "}
+        {ALMACEN_GRATIS_GB} GB gratis del almacén ({Math.max(1, Math.round((gigas / ALMACEN_GRATIS_GB) * 100))} %).
+        {gigas > ALMACEN_GRATIS_GB * 0.8 ? <strong className="text-amber-300"> Se acerca al tope gratuito: pasado, cuesta unos 0,015 $ por GB y mes.</strong> : null}
+      </p>
 
       {/* Modo actualización: lo que ve todo el mundo mientras se publican cambios. */}
       <section className={`rounded-2xl border-2 p-4 ${enBoxes ? "border-primary bg-primary/10" : "border-white/10 bg-card"}`}>
