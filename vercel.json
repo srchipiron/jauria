@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["dub1"],
-  "crons": [{ "path": "/api/cron/correos", "schedule": "0 17 * * *" }]
+  "regions": [
+    "dub1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/correos",
+      "schedule": "0 17 * * *"
+    }
+  ],
+  "ignoreCommand": "node scripts/vercel-git.mjs"
 }
