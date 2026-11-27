@@ -183,13 +183,13 @@ export async function recordatoriosDeManana(sitioDado?: string) {
     if (!club) continue;
     const [{ data: apuntados }, { data: radio }] = await Promise.all([
       servicio.from("asistencias").select("usuario_id").eq("salida_id", salida.id),
-      servicio.from("radio_del_club").select("enlace").eq("club_id", club.id).maybeSingle(),
+      servicio.from("radio_del_club").select("club_id").eq("club_id", club.id).maybeSingle(),
     ]);
     const ids = ((apuntados ?? []) as { usuario_id: string }[]).map((a) => a.usuario_id);
     for (const d of await destinatarios(ids)) {
       if (!quiere(d, "recordatorios")) continue;
       const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
-      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio: Boolean(radio?.enlace), baja: bajas.baja });
+      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio: Boolean(radio), baja: bajas.baja });
       const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "recordatorio", ref: salida.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
       if (r === "enviado") correos++;
     }

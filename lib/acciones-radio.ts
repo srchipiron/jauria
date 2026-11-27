@@ -7,7 +7,7 @@ import { crearCliente } from "@/lib/supabase/server";
 import type { EstadoAccion } from "@/lib/tipos";
 
 // La radio del grupo en otra app (migración 52): quien lleva a la gente o las salidas pega el enlace de una llamada de
-// WhatsApp (o un canal de Zello, Telegram, Discord o Meet) y en cada salida sale un botón que la abre.
+// WhatsApp (o un canal de Zello, Telegram, Discord o Meet), o el grupo de BT Talk, y en cada salida sale un botón que la abre.
 
 async function idDelClub(slug: string) {
   const supabase = await crearCliente();
@@ -22,10 +22,29 @@ export async function guardarRadio(slug: string, _previo: EstadoAccion, datos: F
   }
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club o grupo." };
-  const { error } = await supabase.from("radio_del_club").upsert({ club_id: clubId, enlace }, { onConflict: "club_id" });
+  const { error } = await supabase
+    .from("radio_del_club")
+    .upsert({ club_id: clubId, app: "enlace", enlace, grupo: null, nota: null }, { onConflict: "club_id" });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Guardado: en cada salida saldrá el botón para entrar en la radio." };
+}
+
+// BT Talk (Midland) no da enlace para entrar en un grupo: se guarda el nombre del grupo y cómo entrar (migración 61).
+export async function guardarBtTalk(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const grupo = String(datos.get("grupo") ?? "").trim();
+  const nota = String(datos.get("nota") ?? "").trim();
+  if (!grupo) return { error: "Escribe el nombre del grupo de BT Talk, tal como sale en la app." };
+  if (grupo.length > 80) return { error: "El nombre del grupo es demasiado largo (80 letras como mucho)." };
+  if (nota.length > 300) return { error: "La nota es demasiado larga (300 letras como mucho)." };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club o grupo." };
+  const { error } = await supabase
+    .from("radio_del_club")
+    .upsert({ club_id: clubId, app: "bttalk", enlace: null, grupo, nota: nota || null }, { onConflict: "club_id" });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Guardado: en cada salida saldrá el botón para abrir BT Talk." };
 }
 
 export async function quitarRadio(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {

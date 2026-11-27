@@ -1,11 +1,15 @@
-// Publicar en el sitio de pruebas con el modo «En boxes» automático. Uso: npm run publicar
+// Publicar en un sitio (pruebas o real) con el modo «En boxes» automático.
+// Uso en el ordenador: npm run publicar · En GitHub lo llama .github/workflows/publicar.yml tras las comprobaciones.
 //
 // - Si hay migraciones nuevas (la base de datos cambia): enciende «En boxes», espera a que la app se entere, aplica las
-//   migraciones (supabase db push), sube el código (git push a desarrollo), espera a que Vercel tenga la versión nueva en
-//   el aire (la de package.json, mirando /mantenimiento/estado) y lo apaga.
-// - Si solo cambia el código: lo sube sin «En boxes» (Vercel cambia de versión de golpe, sin cortes).
+//   migraciones (supabase db push), publica el código, espera a que la versión de package.json esté en el aire (mirando
+//   /mantenimiento/estado) y lo apaga.
+// - Si solo cambia el código: lo publica sin «En boxes» (Vercel cambia de versión de golpe, sin cortes).
 // - Si algo falla por el camino, apaga «En boxes» y avisa. Si ya estaba encendido a mano antes de empezar, lo deja encendido.
-// Opciones: --mantenimiento (ponerlo aunque no haya migraciones), --sin-mantenimiento (no ponerlo nunca).
+// Opciones: --mantenimiento (ponerlo aunque no haya migraciones), --sin-mantenimiento (no ponerlo nunca),
+//           --sin-subir (el código ya está subido y Vercel lo publica por su cuenta: solo base de datos y esperar).
+// Variables: PUBLICAR_SITIO (dirección del sitio), SUPABASE_REF (proyecto; si no, el enlazado con `supabase link`),
+//            PUBLICAR_DESPLEGAR (orden que publica la app, en vez de `git push`; la usa GitHub con la clave de Vercel).
 // Hay que haber hecho commit antes: esto no guarda nada, solo publica lo que ya está en la rama.
 
 import { execSync } from "node:child_process";
@@ -17,17 +21,21 @@ const SITIO = process.env.PUBLICAR_SITIO ?? "https://pruebas.jauria.club";
 const RAMA = "desarrollo";
 const ESPERA_MAXIMA_MS = 12 * 60_000;
 const args = process.argv.slice(2);
+const REF = process.env.SUPABASE_REF ?? "";
+const DESPLEGAR = process.env.PUBLICAR_DESPLEGAR ?? "";
+const sinSubir = args.includes("--sin-subir");
 const version = JSON.parse(readFileSync("package.json", "utf8")).version;
 
 const decir = (texto) => console.log(`[publicar] ${texto}`);
 const ejecutar = (orden) => execSync(orden, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-// SQL contra la base de pruebas (la carpeta está enlazada con `supabase link`). Va en un fichero, no como argumento: así
+// SQL contra la base del sitio (por la API de Supabase: basta la clave SUPABASE_ACCESS_TOKEN; sin SUPABASE_REF, el proyecto
+// enlazado con `supabase link`). Va en un fichero, no como argumento: así
 // la consola de Windows no estropea las tildes.
 const sql = (consulta) => {
   const fichero = path.join(tmpdir(), `jauria-publicar-${process.pid}.sql`);
   writeFileSync(fichero, consulta, "utf8");
   try {
-    return ejecutar(`npx supabase db query --linked --file "${fichero}"`);
+    return ejecutar(`npx supabase db query --linked${REF ? ` --project-ref ${REF}` : ""} --file "${fichero}"`);
   } finally {
     rmSync(fichero, { force: true });
   }
@@ -47,9 +55,9 @@ const locales = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sq
 const remotas = [...sql("select version from supabase_migrations.schema_migrations").matchAll(/"version":\s*"(\d+)"/g)].map((m) => m[1]);
 const pendientes = locales.filter((v) => !remotas.includes(v));
 const yaEstaba = /"mantenimiento":\s*true/.test(sql("select mantenimiento from public.estado_sitio"));
-const conMantenimiento = !args.includes("--sin-mantenimiento") && (args.includes("--mantenimiento") || pendientes.length > 0);
+let conMantenimiento = !args.includes("--sin-mantenimiento") && (args.includes("--mantenimiento") || pendientes.length > 0);
 
-decir(`versión ${version} → ${SITIO} (rama ${RAMA})`);
+decir(`versión ${version} → ${SITIO}${DESPLEGAR ? " (publica GitHub con Vercel)" : sinSubir ? " (código ya subido)" : ` (rama ${RAMA})`}`);
 decir(pendientes.length ? `migraciones nuevas: ${pendientes.join(", ")}` : "sin migraciones nuevas");
 
 let encendido = false;
@@ -67,6 +75,12 @@ const apagar = () => {
 };
 
 // Para saber cuándo está la nueva en el aire, la versión tiene que cambiar (package.json y lib/novedades.ts).
+// Desde GitHub (--sin-subir o PUBLICAR_DESPLEGAR), Vercel puede haberla publicado ya por su cuenta al subir (si no está
+// puesta PUBLICA_GITHUB=1): entonces solo quedan las migraciones, sin «En boxes».
+if (conMantenimiento && (sinSubir || DESPLEGAR) && (await versionPublicada()) === version) {
+  decir(`la ${version} ya estaba en el aire (la publicó Vercel al subir): aplico las migraciones sin «En boxes»`);
+  conMantenimiento = false;
+}
 if (conMantenimiento && (await versionPublicada()) === version) {
   console.error(`[publicar] La ${version} ya está publicada: sube la versión (package.json y lib/novedades.ts) antes de publicar con «En boxes».`);
   process.exit(1);
@@ -85,8 +99,13 @@ try {
     decir("aplicando las migraciones…");
     process.stdout.write(ejecutar("npx supabase db push --linked --yes"));
   }
-  decir("subiendo el código…");
-  execSync(`git push origin ${RAMA}`, { stdio: "inherit" });
+  if (DESPLEGAR) {
+    decir("publicando la app en Vercel…");
+    execSync(DESPLEGAR, { stdio: "inherit", shell: "/bin/bash" });
+  } else if (!sinSubir) {
+    decir("subiendo el código…");
+    execSync(`git push origin ${RAMA}`, { stdio: "inherit" });
+  }
 
   decir(`esperando a que Vercel publique la ${version}…`);
   const inicio = Date.now();

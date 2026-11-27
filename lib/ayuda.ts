@@ -363,6 +363,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir al panel", ruta: "/junta" },
   },
   {
+    pregunta: "¿Podemos usar BT Talk (Midland) como radio del club?",
+    respuesta:
+      "Sí. Todos instalan BT Talk en el móvil y quien lleva la radio crea un grupo en la app y mete a los demás. Después, en «Junta» → «Radio del club», escribe el nombre del grupo y cómo se entra. En cada salida, a quien va le sale «Abrir BT Talk» (en Android abre la app directamente; en iPhone, ábrela tú) con el nombre del grupo. Se usa BT Talk o la llamada de WhatsApp, no las dos a la vez.",
+    palabras: "bttalk bt talk midland radio intercomunicador casco grupo bloqueado hablar ruta",
+    donde: { texto: "Ir al panel", ruta: "/junta" },
+  },
+  {
     pregunta: "Tengo un problema en ruta, ¿cómo aviso?",
     respuesta:
       "En la salida, desde 2 horas antes hasta 14 después, pulsa «Tengo un problema en ruta» y toca lo que pasa (avería, pinchazo, caída…). Se escribe en las dudas de la salida con tu ubicación y les llega el aviso. Tienes a mano WhatsApp y llamar a quien organiza (si enseña su teléfono) y el 112.",
