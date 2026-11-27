@@ -35,7 +35,7 @@ const sql = (consulta) => {
   const fichero = path.join(tmpdir(), `jauria-publicar-${process.pid}.sql`);
   writeFileSync(fichero, consulta, "utf8");
   try {
-    return ejecutar(`npx supabase db query ${REF ? `--project-ref ${REF}` : "--linked"} --file "${fichero}"`);
+    return ejecutar(`npx supabase db query --linked${REF ? ` --project-ref ${REF}` : ""} --file "${fichero}"`);
   } finally {
     rmSync(fichero, { force: true });
   }
