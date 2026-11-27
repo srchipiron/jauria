@@ -5,6 +5,7 @@
 //   migraciones (supabase db push), publica el código, espera a que la versión de package.json esté en el aire (mirando
 //   /mantenimiento/estado) y lo apaga.
 // - Si solo cambia el código: lo publica sin «En boxes» (Vercel cambia de versión de golpe, sin cortes).
+// - Si la app nueva no responde bien (publicando GitHub con Vercel), vuelve sola a la versión anterior («rollback»).
 // - Si algo falla por el camino, apaga «En boxes» y avisa. Si ya estaba encendido a mano antes de empezar, lo deja encendido.
 // Opciones: --mantenimiento (ponerlo aunque no haya migraciones), --sin-mantenimiento (no ponerlo nunca),
 //           --sin-subir (el código ya está subido y Vercel lo publica por su cuenta: solo base de datos y esperar).
@@ -50,6 +51,45 @@ async function versionPublicada() {
     return null;
   }
 }
+
+// ¿Responde el sitio? «Entrar» sigue abierta también con «En boxes» y pasa por el middleware y por la base de datos.
+async function sana() {
+  try {
+    const [estado, entrar] = await Promise.all([
+      fetch(`${SITIO}/mantenimiento/estado`, { cache: "no-store" }),
+      fetch(`${SITIO}/entrar`, { cache: "no-store", redirect: "manual" }),
+    ]);
+    return estado.ok && entrar.status < 500;
+  } catch {
+    return false;
+  }
+}
+
+// La versión de la app que Vercel tiene ahora mismo en el aire (para volver a ella). Necesita la clave de Vercel.
+async function despliegueActual() {
+  const { VERCEL_TOKEN: token, VERCEL_PROJECT_ID: proyecto, VERCEL_ORG_ID: equipo } = process.env;
+  if (!token || !proyecto) return null;
+  const cabeceras = { headers: { Authorization: `Bearer ${token}` } };
+  const equipoQ = equipo?.startsWith("team_") ? `teamId=${equipo}` : "";
+  try {
+    // La que sirve la dirección del sitio ahora mismo.
+    const porDireccion = await fetch(`https://api.vercel.com/v13/deployments/${new URL(SITIO).host}?${equipoQ}`, cabeceras);
+    if (porDireccion.ok) {
+      const d = await porDireccion.json();
+      if (d.url && d.readyState === "READY") return `https://${d.url}`;
+    }
+    // Si no se puede saber así: la última de producción que quedó lista.
+    const r = await fetch(`https://api.vercel.com/v6/deployments?projectId=${proyecto}&target=production&state=READY&limit=1&${equipoQ}`, cabeceras);
+    if (!r.ok) return null;
+    const ultima = ((await r.json()).deployments ?? [])[0];
+    return ultima?.url ? `https://${ultima.url}` : null;
+  } catch {
+    return null;
+  }
+}
+const vercel = (orden) => execSync(`npx --yes vercel@latest ${orden} --token "$VERCEL_TOKEN"`, { stdio: "inherit", shell: "/bin/bash" });
+let anterior = null;
+let nuevo = null;
 
 const locales = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).map((f) => f.split("_")[0]);
 const remotas = [...sql("select version from supabase_migrations.schema_migrations").matchAll(/"version":\s*"(\d+)"/g)].map((m) => m[1]);
@@ -100,8 +140,12 @@ try {
     process.stdout.write(ejecutar("npx supabase db push --linked --yes"));
   }
   if (DESPLEGAR) {
+    // Antes de tocar nada: cuál es la versión que funciona ahora, para volver a ella si la nueva sale rota.
+    anterior = (await sana()) ? await despliegueActual() : null;
+    decir(anterior ? `si la nueva falla, se vuelve a ${anterior}` : "no hay una versión sana a la que volver (o no se puede saber cuál es)");
     decir("publicando la app en Vercel…");
-    execSync(DESPLEGAR, { stdio: "inherit", shell: "/bin/bash" });
+    const salida = execSync(DESPLEGAR, { stdio: ["ignore", "pipe", "inherit"], shell: "/bin/bash", encoding: "utf8" });
+    nuevo = (salida.match(/https:\/\/[a-z0-9-]+\.vercel\.app/g) ?? []).pop() ?? null;
   } else if (!sinSubir) {
     decir("subiendo el código…");
     execSync(`git push origin ${RAMA}`, { stdio: "inherit" });
@@ -109,17 +153,42 @@ try {
 
   decir(`esperando a que Vercel publique la ${version}…`);
   const inicio = Date.now();
-  let publicada = await versionPublicada();
-  while (publicada !== version && Date.now() - inicio < ESPERA_MAXIMA_MS) {
-    await dormir(15_000);
-    publicada = await versionPublicada();
+  // Con GitHub publicando, Vercel ya ha terminado al llegar aquí: 4 minutos sobran. Si tras un «rollback» Vercel dejó
+  // de poner sola la versión nueva en la dirección del sitio, se le pide («promote») y se espera otro poco.
+  const esperar = async (ms) => {
+    const desde = Date.now();
+    let v = await versionPublicada();
+    while (v !== version && Date.now() - desde < ms) {
+      await dormir(10_000);
+      v = await versionPublicada();
+    }
+    return v;
+  };
+  let publicada = await esperar(DESPLEGAR ? 4 * 60_000 : ESPERA_MAXIMA_MS);
+  if (publicada !== version && DESPLEGAR && nuevo && (await sana())) {
+    decir("la dirección del sitio sigue en la versión anterior: pido a Vercel que ponga la nueva");
+    vercel(`promote ${nuevo} --yes`);
+    publicada = await esperar(3 * 60_000);
   }
-  if (publicada !== version) throw new Error(`Vercel no tiene la ${version} en ${Math.round(ESPERA_MAXIMA_MS / 60_000)} minutos (está la ${publicada ?? "desconocida"}). Mira el panel de Vercel.`);
-  decir(`la ${version} ya está en el aire (${Math.round((Date.now() - inicio) / 1000)} s)`);
+  if (publicada !== version || !(await sana())) {
+    throw new Error(`la ${version} no responde bien en ${SITIO} (está la ${publicada ?? "desconocida"}).`);
+  }
+  decir(`la ${version} ya está en el aire y responde (${Math.round((Date.now() - inicio) / 1000)} s)`);
   apagar();
   decir("hecho");
 } catch (error) {
   console.error(`[publicar] FALLO: ${error instanceof Error ? error.message : error}`);
+  // La app nueva no ha salido bien: se vuelve sola a la que funcionaba, antes de quitar «En boxes».
+  if (DESPLEGAR && anterior && !((await versionPublicada()) !== null && (await sana()))) {
+    try {
+      decir(`vuelvo a la versión anterior (${anterior})…`);
+      vercel(`rollback ${anterior} --yes`);
+      for (let i = 0; i < 12 && !(await sana()); i++) await dormir(10_000);
+      decir((await sana()) ? "la versión anterior vuelve a estar en el aire" : "ATENCIÓN: el sitio sigue sin responder tras volver atrás. Mira el panel de Vercel.");
+    } catch (e) {
+      console.error(`[publicar] No he podido volver a la versión anterior: hazlo en Vercel (Deployments > Instant Rollback). (${e instanceof Error ? e.message : e})`);
+    }
+  }
   try {
     apagar();
   } catch (e) {
