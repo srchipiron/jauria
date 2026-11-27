@@ -15,7 +15,8 @@
 #   SUPABASE_DB_PASSWORD_PRUEBAS / _REAL        contraseña de la base de datos de cada proyecto
 #   VERCEL_TOKEN, VERCEL_ORG_ID                 para que la app la publique este trabajo (después de la base)
 #   VERCEL_PROJECT_ID / VERCEL_PROJECT_ID_REAL  el proyecto de Vercel de pruebas / del sitio real
-# Y estas variables (no secretas): SUPABASE_REF_PRUEBAS = xaqslurfikonzbesmyru · SUPABASE_REF_REAL = la del proyecto real
+# Y estas variables (no secretas; valen también como secreto): SUPABASE_REF_PRUEBAS (si falta, xaqslurfikonzbesmyru)
+#   · SUPABASE_REF_REAL = la del proyecto real
 #   · SITIO_REAL (opcional, por defecto https://jauria.club).
 # Para que Vercel no publique por su cuenta al subir (y espere a este trabajo): variable PUBLICA_GITHUB=1 en el proyecto
 # de Vercel (lo mira scripts/vercel-git.mjs). Sin la clave de Vercel aquí, NO poner esa variable: no publicaría nadie.
@@ -56,7 +57,7 @@ jobs:
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && secrets.SUPABASE_DB_PASSWORD_REAL || secrets.SUPABASE_DB_PASSWORD_PRUEBAS }}
-      SUPABASE_REF: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && vars.SUPABASE_REF_REAL || vars.SUPABASE_REF_PRUEBAS }}
+      SUPABASE_REF: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && (vars.SUPABASE_REF_REAL || secrets.SUPABASE_REF_REAL) || (vars.SUPABASE_REF_PRUEBAS || secrets.SUPABASE_REF_PRUEBAS || 'xaqslurfikonzbesmyru') }}
       PUBLICAR_SITIO: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && (vars.SITIO_REAL || 'https://jauria.club') || 'https://pruebas.jauria.club' }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}

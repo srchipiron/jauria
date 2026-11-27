@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { mensajeDeError } from "@/lib/errores";
 import { ES_ENLACE_DE_RADIO } from "@/lib/radio";
+import { usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import type { EstadoAccion } from "@/lib/tipos";
 
@@ -54,4 +55,16 @@ export async function quitarRadio(slug: string, _previo: EstadoAccion, _datos: F
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Quitado: en las salidas ya no sale el botón." };
+}
+
+// «Ya tengo BT Talk» (migración 62): cada uno lo marca desde la salida o desde su perfil.
+export async function marcarBtTalk(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const yo = await usuarioActual();
+  if (!yo) return { error: "Tienes que entrar con tu cuenta." };
+  const tengo = datos.get("bttalk") === "si";
+  const supabase = await crearCliente();
+  const { error } = await supabase.from("perfiles_reservados").upsert({ usuario_id: yo.id, bttalk: tengo }, { onConflict: "usuario_id" });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: tengo ? "Apuntado: quien lleva la radio ya sabe que tienes BT Talk." : "Quitado." };
 }

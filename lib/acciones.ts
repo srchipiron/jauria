@@ -469,6 +469,7 @@ export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos
     telefono_visible: datos.get("telefono_visible") === "on",
     emergencia_nombre: textoONada(datos, "emergencia_nombre"),
     emergencia_telefono: textoONada(datos, "emergencia_telefono"),
+    bttalk: datos.get("bttalk") === "on",
   });
   if (alGuardarReservado) return { error: mensajeDeError(alGuardarReservado) };
 

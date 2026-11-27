@@ -163,10 +163,12 @@ export default async function DetalleDeSalida({
   const conProblema = enDirecto && voy && conChat;
   const organizaOtro = conProblema && salida.creado_por && salida.creado_por !== usuario.id ? salida.creado_por : null;
   // La radio del grupo en otra app (WhatsApp, Zello…, o un grupo de BT Talk): se lee solo durante la salida y para quien va.
-  const [{ data: fichaOrganizador }, { data: radio }] = await Promise.all([
+  const [{ data: fichaOrganizador }, { data: radio }, { data: misReservados }] = await Promise.all([
     organizaOtro ? supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: organizaOtro }).maybeSingle() : Promise.resolve({ data: null }),
     conProblema ? supabase.from("radio_del_club").select(COLUMNAS_RADIO).eq("club_id", club.id).maybeSingle() : Promise.resolve({ data: null }),
+    conProblema ? supabase.from("perfiles_reservados").select("bttalk").eq("usuario_id", usuario.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  const tengoBtTalk = Boolean((misReservados as { bttalk: boolean } | null)?.bttalk);
   const radioDelClub = leerRadio(radio);
   const radioExterna = radioDelClub?.app === "enlace" ? radioDelClub.enlace : null;
   const organizadorParaAvisar =
@@ -323,7 +325,7 @@ export default async function DetalleDeSalida({
         <section>
           <TituloSeccion>Radio de la ruta</TituloSeccion>
           {radioDelClub?.app === "bttalk" ? (
-            <BotonBtTalk grupo={radioDelClub.grupo} nota={radioDelClub.nota} club={palabras(club.tipo).club} />
+            <BotonBtTalk slug={slug} grupo={radioDelClub.grupo} nota={radioDelClub.nota} club={palabras(club.tipo).club} tengo={tengoBtTalk} />
           ) : radioExterna ? (
             <div className="mb-4 flex flex-col gap-2">
               <a

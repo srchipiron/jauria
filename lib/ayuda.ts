@@ -365,8 +365,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Podemos usar BT Talk (Midland) como radio del club?",
     respuesta:
-      "Sí. Todos instalan BT Talk en el móvil y quien lleva la radio crea un grupo en la app y mete a los demás. Después, en «Junta» → «Radio del club», escribe el nombre del grupo y cómo se entra. En cada salida, a quien va le sale «Abrir BT Talk» (en Android abre la app directamente; en iPhone, ábrela tú) con el nombre del grupo. Se usa BT Talk o la llamada de WhatsApp, no las dos a la vez.",
-    palabras: "bttalk bt talk midland radio intercomunicador casco grupo bloqueado hablar ruta",
+      "Sí. BT Talk no tiene enlace para entrar: cada uno la instala, se registra con su email y su teléfono (el mismo que tiene en Jauría) y marca en su Perfil «Tengo BT Talk». Quien lleva la radio va a «Junta» → «Radio del club», descarga los contactos de quien la tiene, los guarda en su móvil y crea el grupo en BT Talk eligiéndolos (solo salen los que tienen la app); a cada uno le llega un aviso para entrar. Después escribe el nombre del grupo en Jauría. En cada salida, a quien va le sale «Abrir BT Talk» (en Android abre la app; en iPhone, ábrela tú).",
+    palabras: "bttalk bt talk midland radio intercomunicador casco grupo bloqueado hablar ruta tengo instalar contactos",
     donde: { texto: "Ir al panel", ruta: "/junta" },
   },
   {

@@ -1187,9 +1187,17 @@ test("la junta pone la llamada de WhatsApp del club y en la salida sale el botó
     await expect(page.getByText("Viento Sur en ruta")).toBeVisible();
     await expect(page.getByText("Pide a Lucía que te añada")).toBeVisible();
     await expect(page.getByRole("link", { name: "Entrar en la radio del club" })).toHaveCount(0);
+    // «Ya tengo BT Talk» desde la salida; la junta lo ve en «Radio del club».
+    await page.getByRole("button", { name: "Ya tengo BT Talk" }).click();
+    await expect(page.getByText(/✓ Tienes BT Talk/)).toBeVisible();
+    await page.context().clearCookies();
+    await entrar(page, "junta@demo.test");
+    await page.goto("/c/demo/junta/radio");
+    await expect(page.locator("#bttalk").getByText("Elena Vargas")).toBeVisible();
   } finally {
     await servicio.from("salidas").delete().eq("id", salida!.id);
     await servicio.from("radio_del_club").delete().eq("club_id", "c0000000-0000-4000-8000-000000000001");
+    await servicio.from("perfiles_reservados").update({ bttalk: false }).eq("usuario_id", "10000000-0000-4000-8000-000000000006");
   }
 });
 
