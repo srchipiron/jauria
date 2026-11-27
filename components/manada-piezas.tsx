@@ -152,6 +152,56 @@ export function UltimosPuntos({ movimientos }: { movimientos: Movimiento[] }) {
   );
 }
 
+const RESUMEN_CONCEPTO: Record<Movimiento["concepto"], string> = {
+  salida: "Salidas",
+  organizar: "Organizar",
+  fotos: "Fotos",
+  moto: "Moto del día",
+  reto: "Retos",
+  puntual: "Puntual",
+  traido: "Traer gente",
+  ajuste: "Ajustes",
+};
+
+const anioDeMovimiento = (fecha: string) => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date(fecha)));
+
+/** El historial entero: total, de dónde sale (por tipo) y cada línea, por temporadas. Suma lo mismo que La Manada. */
+export function HistorialDePuntos({ movimientos }: { movimientos: Movimiento[] }) {
+  if (!movimientos.length) return <p className="text-muted-foreground">Todavía no hay puntos.</p>;
+  const total = movimientos.reduce((s, m) => s + m.puntos, 0);
+  const porConcepto = new Map<Movimiento["concepto"], number>();
+  for (const m of movimientos) porConcepto.set(m.concepto, (porConcepto.get(m.concepto) ?? 0) + m.puntos);
+  const porAnio = new Map<number, Movimiento[]>();
+  for (const m of movimientos) {
+    const a = anioDeMovimiento(m.fecha);
+    porAnio.set(a, [...(porAnio.get(a) ?? []), m]);
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="canto rounded-2xl p-4">
+        <p className="text-sm text-muted-foreground">Desde siempre</p>
+        <p className="titular text-4xl not-italic tabular-nums">{total.toLocaleString("es-ES")} puntos</p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {[...porConcepto].map(([c, n]) => (
+            <li key={c} className="rounded-full border px-3 py-1 text-sm">
+              {RESUMEN_CONCEPTO[c]} <strong className={n < 0 ? "text-destructive" : undefined}>{n > 0 ? `+${n}` : n}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {[...porAnio].map(([anio, lista]) => (
+        <section key={anio}>
+          <h3 className="mb-2 flex items-baseline justify-between font-bold">
+            Temporada {anio}
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">{lista.reduce((s, m) => s + m.puntos, 0).toLocaleString("es-ES")} puntos</span>
+          </h3>
+          <UltimosPuntos movimientos={lista} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
 /** Alguien del palmarés, con los puntos que tenía al cerrar la temporada. */
 export type Puesto = Pick<Progreso, "usuario_id" | "nombre" | "mote" | "foto_ruta" | "puntos">;
 export type Podio = { anio: number; puestos: Puesto[]; fichaje: Puesto | null };

@@ -96,6 +96,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver los rangos", ruta: "/ranking" },
   },
   {
+    pregunta: "¿De dónde salen mis puntos?",
+    respuesta:
+      "En La Manada, «Ver todo tu historial de puntos»: cuántos llevas desde siempre, cuánto viene de cada cosa (salidas, retos, fotos…) y cada línea con su porqué, por temporadas. Si algo no te cuadra, avísanos desde «Perfil» → «Avisar de un problema».",
+    palabras: "historial puntos de donde salen como los he ganado no cuadra error mis puntos",
+    donde: { texto: "Ver mi historial", ruta: "/ranking/historial" },
+  },
+  {
     pregunta: "¿Cómo presumo de rango?",
     respuesta:
       "En La Manada, debajo de tu rango, tienes «Presume de rango»: lo mandas por WhatsApp, Telegram o Facebook. Sale tu escudo y tu club, sin tu nombre ni tus datos, y quien lo vea puede pedir unirse.",

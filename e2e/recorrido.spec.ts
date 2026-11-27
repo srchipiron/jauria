@@ -848,10 +848,19 @@ test("la administración ajusta los puntos de un socio con motivo, él lo ve en 
   await entrar(nuria, "socio3@demo.test");
   await nuria.goto("/c/demo/ranking");
   await expect(nuria.getByText(MOTIVO)).toBeVisible();
+  // Y en su historial entero, con el resumen por tipo.
+  await nuria.getByRole("link", { name: "Ver todo tu historial de puntos" }).click();
+  await expect(nuria.getByRole("heading", { level: 1, name: "Tu historial de puntos" })).toBeVisible();
+  await expect(nuria.getByText(MOTIVO)).toBeVisible();
+  await expect(nuria.getByText("Ajustes +40")).toBeVisible();
   await suya.close();
 
-  // La administración lo deshace.
+  // La administración ve también su historial.
   await page.reload();
+  await page.getByText(/Su historial de puntos/).first().click();
+  await expect(page.getByText("Ajustes +40").first()).toBeVisible();
+
+  // La administración lo deshace.
   await page.locator("li", { hasText: MOTIVO }).getByRole("button", { name: "Deshacer" }).click();
   // Al deshacerlo, la línea desaparece (y con ella su botón).
   await expect(page.getByText(MOTIVO)).toHaveCount(0);

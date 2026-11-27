@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
 import { Formulario } from "@/components/formulario";
+import { HistorialDePuntos } from "@/components/manada-piezas";
+import type { Movimiento } from "@/lib/manada";
 import { Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
   let usuarios: Usuario[] = [];
   const suspendidos = new Set<string>();
   const puntosDe = new Map<string, ClubConAjustes[]>();
+  const historialDe = new Map<string, Movimiento[]>();
   if (q) {
     const supabase = await crearCliente();
     const { data } = await supabase.rpc("admin_usuarios", { p_texto: q });
@@ -31,6 +34,10 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
     // Sus clubes con los ajustes de puntos de La Manada que tenga.
     const ajustes = await Promise.all(usuarios.slice(0, 30).map((u) => supabase.rpc("admin_ajustes_de", { p_usuario: u.id })));
     usuarios.slice(0, 30).forEach((u, i) => puntosDe.set(u.id, (ajustes[i]?.data ?? []) as ClubConAjustes[]));
+    // Y su historial de puntos entero en cada uno (lo mismo que ve en «Tu historial de puntos»).
+    const pares = [...puntosDe].flatMap(([u, clubes]) => clubes.map((c) => ({ u, c: c.club_id })));
+    const historiales = await Promise.all(pares.map((p) => supabase.rpc("admin_puntos_de", { p_club: p.c, p_usuario: p.u })));
+    pares.forEach((p, i) => historialDe.set(`${p.u}:${p.c}`, (historiales[i]?.data ?? []) as Movimiento[]));
     // Si están suspendidos (solo lo sabe el servicio de cuentas). `admin_usuarios` no devuelve nada a quien no administra.
     const servicio = crearClienteDeServicio();
     if (servicio) {
@@ -101,6 +108,14 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                           ))}
                         </ul>
                       ) : null}
+                      <details className="rounded-lg border px-3 py-2">
+                        <summary className="cursor-pointer text-sm font-semibold">
+                          Su historial de puntos ({(historialDe.get(`${u.id}:${c.club_id}`) ?? []).reduce((s, m) => s + m.puntos, 0).toLocaleString("es-ES")} en total)
+                        </summary>
+                        <div className="mt-3">
+                          <HistorialDePuntos movimientos={historialDe.get(`${u.id}:${c.club_id}`) ?? []} />
+                        </div>
+                      </details>
                       <Formulario accion={ajustarPuntosAdmin.bind(null, u.id, c.club_id)} boton="Ajustar puntos" variante="outline" tamano="sm">
                         <div className="grid grid-cols-[6rem_1fr] gap-2">
                           <Input name="puntos" inputMode="numeric" placeholder="+100" aria-label={`Puntos en ${c.nombre}`} maxLength={6} required />

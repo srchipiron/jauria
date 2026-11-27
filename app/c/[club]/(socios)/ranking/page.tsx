@@ -236,6 +236,9 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         <section>
           <TituloSeccion>Tus últimos puntos</TituloSeccion>
           <UltimosPuntos movimientos={movimientos as Movimiento[]} />
+          <Link href={`/c/${slug}/ranking/historial`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary">
+            Ver todo tu historial de puntos
+          </Link>
         </section>
       ) : null}
 

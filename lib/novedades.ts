@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.43.0",
+    fecha: "2026-11-27",
+    titulo: "Todo tu historial de puntos",
+    cambios: [
+      "En La Manada, «Ver todo tu historial de puntos»: cuántos llevas desde siempre, de dónde salen (salidas, retos, fotos…) y cada línea con su porqué, por temporadas.",
+      "Si algo no te cuadra, desde ahí mismo sabes qué contarnos.",
+    ],
+  },
+  {
     version: "0.42.0",
     fecha: "2026-11-27",
     titulo: "Tus puntos, con su porqué",
@@ -31,17 +40,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si ya vas a una salida (por ejemplo, te apuntaste desde el enlace del WhatsApp), la campana ya no te la enseña como «salida nueva».",
       "Un club que pasa a ser grupo de amigos pasa también al plan gratis, como los grupos que nacen así.",
-    ],
-  },
-  {
-    version: "0.41.2",
-    fecha: "2026-11-27",
-    titulo: "Más claro al apuntarse y al votar",
-    cambios: [
-      "Si una salida lleva inscripción, se va inscribiéndose: ya no hay a la vez «Me apunto» e «Inscribirme» con plazas distintas.",
-      "La moto del día: cuántos votos lleva cada moto lo ves después de votar, para que votes la que te gustó y no la que va ganando.",
-      "Al marcar el punto de encuentro, el mapa empieza en la zona de tu club en vez de en media España.",
-      "Las cuotas ya no cuentan a los simpatizantes, y los botones de guardar los avisos dicen claro qué guardan.",
     ],
   },
 ];
