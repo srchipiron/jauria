@@ -75,8 +75,9 @@ const apagar = () => {
 };
 
 // Para saber cuándo está la nueva en el aire, la versión tiene que cambiar (package.json y lib/novedades.ts).
-// Con --sin-subir, Vercel puede haberla publicado ya por su cuenta: entonces solo quedan las migraciones, sin «En boxes».
-if (conMantenimiento && sinSubir && (await versionPublicada()) === version) {
+// Desde GitHub (--sin-subir o PUBLICAR_DESPLEGAR), Vercel puede haberla publicado ya por su cuenta al subir (si no está
+// puesta PUBLICA_GITHUB=1): entonces solo quedan las migraciones, sin «En boxes».
+if (conMantenimiento && (sinSubir || DESPLEGAR) && (await versionPublicada()) === version) {
   decir(`la ${version} ya estaba en el aire (la publicó Vercel al subir): aplico las migraciones sin «En boxes»`);
   conMantenimiento = false;
 }
