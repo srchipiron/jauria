@@ -56,6 +56,10 @@ jobs:
             echo "ALMACEN_REGION=local"
             echo "ALMACEN_CLAVE_ID=$(grep '^S3_PROTOCOL_ACCESS_KEY_ID=' estado.env | cut -d= -f2- | tr -d '"')"
             echo "ALMACEN_CLAVE_SECRETA=$(grep '^S3_PROTOCOL_ACCESS_KEY_SECRET=' estado.env | cut -d= -f2- | tr -d '"')"
+            # Correos al buzón de pruebas del Supabase local (las pruebas de recorrido los leen en el 56324).
+            echo "CORREO_SMTP_HOST=127.0.0.1"
+            echo "CORREO_SMTP_PUERTO=56325"
+            echo "ADMIN_CORREO=admin@jauria.test"
           } > .env.local
           rm estado.env
 
