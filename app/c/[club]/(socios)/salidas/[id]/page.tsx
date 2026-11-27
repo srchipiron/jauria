@@ -616,7 +616,7 @@ export default async function DetalleDeSalida({
                   </li>
                 ))}
               </ul>
-              {otrosDelClub.length ? (
+              {otrosDelClub.length && puede("salidas.organizar") ? (
                 <fieldset className="mt-3 border-t pt-3">
                   <legend className="mb-1 text-sm font-bold">¿Vino alguien sin apuntarse? Márcalo aquí</legend>
                   <ul className="flex flex-col gap-1">

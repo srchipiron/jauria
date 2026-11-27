@@ -218,10 +218,25 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   const enlaces: Record<string, string | null> = {};
   for (const [campo, etiqueta] of [["enlace_instagram", "Instagram"], ["enlace_facebook", "Facebook"], ["enlace_web", "la web"]] as const) {
     let valor = texto(datos, campo);
+    // En Instagram y Facebook lo normal es escribir solo el nombre («@miclub» o «miclub»): se completa la dirección.
+    const soloNombre = /^@?[\w.]{1,60}$/.test(valor) && !valor.includes("..");
+    if (valor && soloNombre && campo !== "enlace_web") {
+      valor = `https://www.${campo === "enlace_instagram" ? "instagram" : "facebook"}.com/${valor.replace(/^@/, "")}`;
+    }
     // Lo normal es pegarlo sin el «https://»: se lo ponemos.
     if (valor && !/^https?:\/\//i.test(valor)) valor = `https://${valor}`;
     valor = valor.replace(/^http:\/\//i, "https://");
-    if (valor && !ES_HTTPS.test(valor)) return { error: `El enlace de ${etiqueta} no parece correcto.` };
+    // Tiene que ser una dirección de verdad: con su punto y sin cosas raras delante.
+    const direccion = (() => {
+      try {
+        return new URL(valor);
+      } catch {
+        return null;
+      }
+    })();
+    if (valor && (!ES_HTTPS.test(valor) || !direccion || direccion.username || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(direccion.hostname))) {
+      return { error: `El enlace de ${etiqueta} no parece correcto. Pega la dirección entera, como https://www.instagram.com/tuclub` };
+    }
     enlaces[campo] = valor || null;
   }
   const meta = texto(datos, "meta_km").replace(/[.\s]/g, "");
