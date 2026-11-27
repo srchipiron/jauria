@@ -1189,7 +1189,7 @@ test("la junta pone la llamada de WhatsApp del club y en la salida sale el botó
     await expect(page.getByRole("link", { name: "Entrar en la radio del club" })).toHaveCount(0);
     // «Ya tengo BT Talk» desde la salida; la junta lo ve en «Radio del club».
     await page.getByRole("button", { name: "Ya tengo BT Talk" }).click();
-    await expect(page.getByText(/Apuntado: quien lleva la radio ya sabe/)).toBeVisible();
+    await expect(page.getByText(/✓ Tienes BT Talk/)).toBeVisible();
     await page.context().clearCookies();
     await entrar(page, "junta@demo.test");
     await page.goto("/c/demo/junta/radio");
