@@ -188,7 +188,7 @@ export default async function DetalleDeSalida({
       {cartel ? (
         <a href={cartel} target="_blank" rel="noreferrer" className="aparece brillo block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="max-h-[75vh] w-full object-cover" />
+          <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
         </a>
       ) : null}
 

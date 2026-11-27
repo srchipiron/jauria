@@ -102,7 +102,7 @@ export default async function SalidaAbierta({ params }: Props) {
       <header className="relative isolate overflow-hidden">
         {cartel ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cartel} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+          <img src={cartel} alt="" className="absolute inset-0 -z-20 size-full scale-110 object-cover blur-md" />
         ) : (
           <FondoGenerico className="absolute inset-0 -z-20" />
         )}
@@ -125,6 +125,14 @@ export default async function SalidaAbierta({ params }: Props) {
       <div aria-hidden="true" className="franjas h-2 opacity-90" />
 
       <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-8">
+        {cartel ? (
+          // El cartel entero y a la vista: de fondo de la cabecera apenas se ve (va tapado y recortado).
+          <a href={cartel} target="_blank" rel="noreferrer" className="aparece block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
+            <span className="block py-2 text-center text-sm text-muted-foreground">Toca el cartel para verlo en grande</span>
+          </a>
+        ) : null}
         {salida.oficial ? null : (
           <p className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-lg">
             <strong className="text-amber-300">Ruta libre, no oficial.</strong> La propone un {club.tipo === "grupo" ? "miembro" : "socio"} por su cuenta: {club.nombre} no la organiza ni se hace

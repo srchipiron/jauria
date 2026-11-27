@@ -594,7 +594,7 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
   await expect(page.getByText(mensaje)).toHaveCount(0);
 });
 
-test("el jefe de ruta sube el cartel de una salida y sale en la salida", async ({ page }) => {
+test("el jefe de ruta sube el cartel de una salida y sale en la salida", async ({ page, browser, baseURL }) => {
   const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
 
   await entrar(page, "ruta@demo.test");
@@ -604,6 +604,16 @@ test("el jefe de ruta sube el cartel de una salida y sale en la salida", async (
   await page.getByLabel("Subir cartel").setInputFiles(FOTO);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByRole("img", { name: "Cartel de Vuelta al cabo con paella" })).toHaveAttribute("src", /\/storage\/v1\/object\/public\/club\/c0000000-0000-4000-8000-000000000001\/.+\.webp$/);
+
+  // En la página pública de la salida (la que se comparte), el cartel sale entero y grande, no solo de fondo.
+  const salidaId = page.url().match(/\/salidas\/([0-9a-f-]{36})/)![1];
+  const fuera = await browser.newContext({ baseURL });
+  const publica = await fuera.newPage();
+  await publica.goto(`/c/demo/salida/${salidaId}`);
+  const cartelPublico = publica.getByRole("img", { name: "Cartel de Vuelta al cabo con paella" });
+  await expect(cartelPublico).toBeVisible();
+  expect((await cartelPublico.boundingBox())!.width).toBeGreaterThan(250);
+  await fuera.close();
 
   // Se deja como estaba, para poder repetir la prueba.
   await irAEditar();

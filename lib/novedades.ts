@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.43.1",
+    fecha: "2026-11-27",
+    titulo: "El cartel de la salida, entero",
+    cambios: [
+      "En la página de una salida abierta (la que se comparte por WhatsApp), el cartel sale ahora entero y en grande, justo debajo del título. Tócalo para verlo a pantalla completa.",
+      "Dentro de la app, el cartel ya no se recorta: se ve de arriba abajo.",
+    ],
+  },
+  {
     version: "0.43.0",
     fecha: "2026-11-27",
     titulo: "Todo tu historial de puntos",
@@ -31,15 +40,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En La Manada, «de dónde salen tus puntos» enseña entero el porqué de cada línea.",
       "Si alguna vez te corregimos puntos (por ejemplo, fuiste a la ruta y el móvil no marcó tu llegada), lo verás ahí con el motivo.",
-    ],
-  },
-  {
-    version: "0.41.3",
-    fecha: "2026-11-27",
-    titulo: "Avisos justos",
-    cambios: [
-      "Si ya vas a una salida (por ejemplo, te apuntaste desde el enlace del WhatsApp), la campana ya no te la enseña como «salida nueva».",
-      "Un club que pasa a ser grupo de amigos pasa también al plan gratis, como los grupos que nacen así.",
     ],
   },
 ];
