@@ -140,7 +140,7 @@ export function UltimosPuntos({ movimientos }: { movimientos: Movimiento[] }) {
             {m.puntos < 0 ? m.puntos : `+${m.puntos}`}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate">
+            <span className="line-clamp-2">
               <span className="text-muted-foreground">{CONCEPTO[m.concepto]} </span>
               <strong>{m.detalle}</strong>
             </span>

@@ -387,6 +387,30 @@ export async function retirarPerfilAdmin(usuarioId: string, que: "foto" | "moto"
   return { ok: que === "textos" ? "Textos retirados." : "Foto retirada." };
 }
 
+/** Suma o quita puntos de La Manada a alguien de verdad en uno de sus clubes, con motivo (la base de datos lo anota). */
+export async function ajustarPuntosAdmin(usuarioId: string, clubId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId) || !ES_UUID.test(clubId)) return { error: "No se encuentra a esa persona." };
+  const puntos = Math.trunc(Number(texto(datos, "puntos").replace(/[.\s]/g, "").replace(/^\+/, "")));
+  if (!Number.isFinite(puntos) || puntos === 0 || Math.abs(puntos) > 1000) return { error: "Escribe de 1 a 1.000 puntos (para quitar, con un menos delante: -50)." };
+  const motivo = texto(datos, "motivo");
+  if (motivo.length < 5) return { error: "Escribe el motivo: lo verá la persona en su historial." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_ajustar_puntos", { p_club: clubId, p_usuario: usuarioId, p_puntos: puntos, p_motivo: motivo.slice(0, 120) });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/admin/usuarios");
+  return { ok: puntos > 0 ? `+${puntos} puntos, con el motivo «${motivo}».` : `${puntos} puntos, con el motivo «${motivo}».` };
+}
+
+/** Deshace un ajuste de puntos. */
+export async function quitarAjusteAdmin(id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id)) return { error: "No se encuentra ese ajuste." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_quitar_ajuste", { p_id: id });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/admin/usuarios");
+  return { ok: "Ajuste deshecho." };
+}
+
 /** Suspende (no puede entrar) o vuelve a dejar entrar a una cuenta. No borra nada. */
 export async function suspenderUsuarioAdmin(usuarioId: string, suspender: boolean, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   if (suspender && datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar." };

@@ -5,7 +5,7 @@ import { Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { borrarUsuarioAdmin, contrasenaTemporalAdmin, retirarPerfilAdmin, suspenderUsuarioAdmin } from "@/lib/acciones-admin";
+import { ajustarPuntosAdmin, borrarUsuarioAdmin, contrasenaTemporalAdmin, quitarAjusteAdmin, retirarPerfilAdmin, suspenderUsuarioAdmin } from "@/lib/acciones-admin";
 import { fechaCorta } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
@@ -13,16 +13,24 @@ import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 export const metadata: Metadata = { title: "Usuarios" };
 
 type Usuario = { id: string; email: string; nombre: string | null; mote: string | null; creado_en: string; ultimo_acceso: string | null; clubes: string | null; es_admin: boolean };
+type Ajuste = { id: string; puntos: number; motivo: string; creado_en: string };
+type ClubConAjustes = { club_id: string; nombre: string; slug: string; suma: number; ajustes: Ajuste[] };
+
+const conSigno = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 // Buscar a cualquiera por email o nombre: en qué clubes está, cuándo entró por última vez, y contraseña temporal.
 export default async function Usuarios({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);
   let usuarios: Usuario[] = [];
   const suspendidos = new Set<string>();
+  const puntosDe = new Map<string, ClubConAjustes[]>();
   if (q) {
     const supabase = await crearCliente();
     const { data } = await supabase.rpc("admin_usuarios", { p_texto: q });
     usuarios = (data ?? []) as Usuario[];
+    // Sus clubes con los ajustes de puntos de La Manada que tenga.
+    const ajustes = await Promise.all(usuarios.slice(0, 30).map((u) => supabase.rpc("admin_ajustes_de", { p_usuario: u.id })));
+    usuarios.slice(0, 30).forEach((u, i) => puntosDe.set(u.id, (ajustes[i]?.data ?? []) as ClubConAjustes[]));
     // Si están suspendidos (solo lo sabe el servicio de cuentas). `admin_usuarios` no devuelve nada a quien no administra.
     const servicio = crearClienteDeServicio();
     if (servicio) {
@@ -68,6 +76,41 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                   Sí, ha olvidado su contraseña y me lo ha pedido
                 </label>
               </Formulario>
+              {puntosDe.get(u.id)?.length ? (
+                <div className="mt-3 rounded-lg border p-3">
+                  <p className="font-semibold">Puntos de La Manada</p>
+                  <p className="text-sm text-muted-foreground">
+                    Para corregir lo que la app no ve: fue y el móvil no marcó, un premio del club, una trampa. Hasta 1.000 de una vez; para quitar, con un menos delante (-50). El motivo lo verá en su historial.
+                  </p>
+                  {puntosDe.get(u.id)!.map((c) => (
+                    <div key={c.club_id} className="mt-3 flex flex-col gap-2 border-t pt-3">
+                      <p className="text-sm font-semibold">
+                        {c.nombre}
+                        {c.suma ? <span className="font-normal text-muted-foreground"> · ajustes: {conSigno(c.suma)} puntos</span> : null}
+                      </p>
+                      {c.ajustes.length ? (
+                        <ul className="flex flex-col gap-1">
+                          {c.ajustes.map((a) => (
+                            <li key={a.id} className="flex flex-wrap items-center gap-2 text-sm">
+                              <span className={a.puntos > 0 ? "font-bold text-exito" : "font-bold text-destructive"}>{conSigno(a.puntos)}</span>
+                              <span className="min-w-0 flex-1">
+                                {a.motivo} <span className="text-muted-foreground">· {fechaCorta(a.creado_en)}</span>
+                              </span>
+                              <Formulario accion={quitarAjusteAdmin.bind(null, a.id)} boton="Deshacer" variante="ghost" tamano="sm" />
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      <Formulario accion={ajustarPuntosAdmin.bind(null, u.id, c.club_id)} boton="Ajustar puntos" variante="outline" tamano="sm">
+                        <div className="grid grid-cols-[6rem_1fr] gap-2">
+                          <Input name="puntos" inputMode="numeric" placeholder="+100" aria-label={`Puntos en ${c.nombre}`} maxLength={6} required />
+                          <Input name="motivo" placeholder="Motivo (lo verá)" aria-label={`Motivo del ajuste en ${c.nombre}`} maxLength={120} required />
+                        </div>
+                      </Formulario>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
               {u.es_admin ? null : (
                 <div className="mt-3 rounded-lg border p-3">
                   <p className="font-semibold">Moderar esta cuenta</p>

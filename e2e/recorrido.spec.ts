@@ -828,6 +828,37 @@ test("la administración entra en un club que no es el suyo y puede editar sus s
   await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
 });
 
+test("la administración ajusta los puntos de un socio con motivo, él lo ve en La Manada y se deshace", async ({ page, browser, baseURL }) => {
+  const MOTIVO = "Fue a la ruta y el móvil no marcó (recorrido)";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await servicio.from("puntos_extra").delete().eq("motivo", MOTIVO);
+
+  await entrarComoAdmin(page);
+  await page.goto("/admin/usuarios?q=socio3%40demo.test");
+  await page.getByLabel("Puntos en Motoclub Viento Sur").fill("+40");
+  await page.getByLabel("Motivo del ajuste en Motoclub Viento Sur").fill(MOTIVO);
+  await page.getByRole("button", { name: "Ajustar puntos" }).first().click();
+  await expect(page.getByText(`+40 puntos, con el motivo «${MOTIVO}».`)).toBeVisible();
+
+  // Nuria lo ve en su historial de La Manada.
+  const suya = await browser.newContext({ baseURL });
+  const nuria = await suya.newPage();
+  await entrar(nuria, "socio3@demo.test");
+  await nuria.goto("/c/demo/ranking");
+  await expect(nuria.getByText(MOTIVO)).toBeVisible();
+  await suya.close();
+
+  // La administración lo deshace.
+  await page.reload();
+  await page.locator("li", { hasText: MOTIVO }).getByRole("button", { name: "Deshacer" }).click();
+  // Al deshacerlo, la línea desaparece (y con ella su botón).
+  await expect(page.getByText(MOTIVO)).toHaveCount(0);
+  const { count } = await servicio.from("puntos_extra").select("id", { count: "exact", head: true }).eq("motivo", MOTIVO);
+  expect(count).toBe(0);
+});
+
 test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir", async ({ page }) => {
   await page.goto("/c/demo");
   await page.getByRole("link", { name: new RegExp(SALIDA) }).first().click();

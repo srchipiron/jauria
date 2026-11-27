@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.42.0",
+    fecha: "2026-11-27",
+    titulo: "Tus puntos, con su porqué",
+    cambios: [
+      "En La Manada, «de dónde salen tus puntos» enseña entero el porqué de cada línea.",
+      "Si alguna vez te corregimos puntos (por ejemplo, fuiste a la ruta y el móvil no marcó tu llegada), lo verás ahí con el motivo.",
+    ],
+  },
+  {
     version: "0.41.3",
     fecha: "2026-11-27",
     titulo: "Avisos justos",
@@ -33,18 +42,6 @@ export const NOVEDADES: Novedad[] = [
       "La moto del día: cuántos votos lleva cada moto lo ves después de votar, para que votes la que te gustó y no la que va ganando.",
       "Al marcar el punto de encuentro, el mapa empieza en la zona de tu club en vez de en media España.",
       "Las cuotas ya no cuentan a los simpatizantes, y los botones de guardar los avisos dicen claro qué guardan.",
-    ],
-  },
-  {
-    version: "0.41.1",
-    fecha: "2026-11-26",
-    titulo: "A lo grande en el ordenador, y repaso a fondo",
-    cambios: [
-      "Hemos probado la app como cada uno (presidente, junta, jefe de ruta, socio, aspirante, simpatizante y en un grupo de amigos) y arreglado lo que fallaba: por ejemplo, ya se guarda bien qué correos quieres recibir.",
-      "En los grupos de amigos se habla siempre de grupo y miembros, también en los rótulos de cada persona; y al dejar un club o grupo sale una despedida clara.",
-      "En el ordenador, Jauría aprovecha toda la pantalla: el inicio, La Manada y el panel de la junta van en dos columnas, y las salidas y los socios en rejilla.",
-      "La salida se ve más grande, con el mapa más alto y quién va en fichas; el calendario enseña el nombre de cada salida en su día.",
-      "Menú de la izquierda más claro, con el color de tu club, y que cabe entero en pantallas pequeñas de portátil.",
     ],
   },
 ];
@@ -102,6 +99,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil",
     cosas: [
       "Se instala como una app, con avisos de lo que hay sin ver y el número en el icono.",
+      "En el ordenador, a lo grande: dos columnas, rejillas y el menú a la izquierda con el color de tu club.",
       "Lo importante también por correo, con la cara de tu club: invitación, bienvenida, salidas nuevas y canceladas y un recordatorio la tarde antes. Tú eliges cuáles te llegan.",
       "Sin cobertura, la app enseña su propia pantalla con «Volver a intentarlo».",
       "Carné holográfico que brilla al mover el móvil.",
