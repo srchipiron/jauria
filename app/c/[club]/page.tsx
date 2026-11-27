@@ -17,6 +17,7 @@ import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/component
 import { Button } from "@/components/ui/button";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirUnirse } from "@/lib/acciones";
+import { Antirrobots } from "@/components/antirrobots";
 import { clubPorSlug, direccionDelSitio, misClubes } from "@/lib/sesion";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
@@ -231,6 +232,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
             <Campo etiqueta="¿Algo que quieras contarnos? (opcional)" htmlFor="mensaje">
               <Textarea id="mensaje" name="mensaje" maxLength={2000} defaultValue={vengo ? `Me gustaría ir a la salida «${vengo}».` : undefined} />
             </Campo>
+            <Antirrobots />
           </Formulario>
         </div>
       </section>

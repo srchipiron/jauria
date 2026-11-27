@@ -7,6 +7,7 @@ import { Pie } from "@/components/pie";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirAlta } from "@/lib/acciones";
+import { Antirrobots } from "@/components/antirrobots";
 import { euros, importeAnual } from "@/lib/planes";
 
 export const metadata: Metadata = {
@@ -109,6 +110,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
             <label htmlFor="web">No rellenar</label>
             <input id="web" name="web" tabIndex={-1} autoComplete="off" />
           </div>
+          <Antirrobots />
         </Formulario>
       </Card>
 

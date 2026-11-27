@@ -9,13 +9,15 @@ const enDesarrollo = process.env.NODE_ENV !== "production";
 const CSP = [
   "default-src 'self'",
   // Next mete scripts en línea al montar la página; en desarrollo, además, evalúa código.
-  `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval'" : ""}`,
+  // Cloudflare Turnstile: el control antirrobots de «Quiero unirme» y «Crea tu club» (script y su recuadro).
+  `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
+  "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""} https://tile.openstreetmap.org`,
   "font-src 'self' data:",
   // Los mensajes de voz de la radio de la ruta, del mismo almacén que las fotos (y el sonido vacío que la enciende).
   `media-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}`,
-  `connect-src 'self' ${supabase}${enDesarrollo ? " ws:" : ""}`,
+  `connect-src 'self' ${supabase}${enDesarrollo ? " ws:" : ""} https://challenges.cloudflare.com`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

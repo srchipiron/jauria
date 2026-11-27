@@ -22,6 +22,7 @@ import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, typ
 import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
+import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
 
 // La interfaz solo avisa rápido de lo evidente; quien manda es la base de datos (RLS y disparadores).
 
@@ -823,6 +824,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Ese email no parece bien escrito." };
   // Campo trampa: las personas no lo ven; los programas que rellenan todo, sí.
   if (texto(datos, "web")) return { ok: "¡Recibido!" };
+  if (!(await esUnaPersona(datos))) return { error: MENSAJE_ANTIRROBOTS };
   const supabase = await crearCliente();
   const { error } = await supabase.from("peticiones_alta").insert({
     tipo: datos.get("tipo") === "grupo" ? "grupo" : "club",
@@ -910,6 +912,7 @@ export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: Fo
   const nombre = texto(datos, "nombre");
   const email = texto(datos, "email");
   if (!nombre || !email) return { error: "Dinos tu nombre y un email para contestarte." };
+  if (!(await esUnaPersona(datos))) return { error: MENSAJE_ANTIRROBOTS };
 
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
