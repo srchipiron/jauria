@@ -6,7 +6,7 @@ import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fechaConAnio } from "@/lib/formato";
-import { enAnioGratis, enlaceRevolut, euros, importeAnual, PLANES, planPorTamano, telefonoBizum, type Plan } from "@/lib/planes";
+import { descuentoDeFundador, enAnioGratis, enlaceRevolut, euros, importeAnual, PLANES, planPorTamano, telefonoBizum, type Plan } from "@/lib/planes";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 
@@ -83,7 +83,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
               ? "No tenéis que pagar nada."
               : importe === null
                 ? "Precio a medida: os lo diremos nosotros."
-                : `${euros(importe)} al año${s.fundador && s.importe_anual === null ? " (la mitad, por ser fundadores)" : ""}.`}
+                : `${euros(importe)} al año${descuentoDeFundador(s.fundador) && s.importe_anual === null ? " (la mitad, por ser fundadores, hasta el 30 de abril de 2029)" : ""}.`}
           </span>
         </p>
       </Card>

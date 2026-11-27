@@ -154,7 +154,7 @@ export default async function ClubEnAdministracion({
               <input type="checkbox" name="fundador" defaultChecked={plan.fundador} className="mt-1 size-4 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">Fundador</span>
-                <span className="text-sm text-muted-foreground">Entró antes del 1 de mayo de 2027: paga la mitad mientras siga.</span>
+                <span className="text-sm text-muted-foreground">Entró antes del 1 de mayo de 2027: paga la mitad hasta el 30 de abril de 2029.</span>
               </span>
             </label>
             <Campo etiqueta="Precio pactado al año (€)" htmlFor="importe" ayuda="Vacío = el de la tarifa (a mitad si es fundador).">

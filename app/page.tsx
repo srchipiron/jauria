@@ -106,7 +106,7 @@ const PASOS = [
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
 const PREGUNTAS = [
-  { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan al año por Bizum o Revolut: 190 € hasta 50 socios (95 € si entrasteis antes, como fundadores)." },
+  { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan al año por Bizum o Revolut: 190 € hasta 50 socios. Si entráis antes, como fundadores, la mitad los dos primeros años (95 €)." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más." },
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos. Quien sabe usar WhatsApp sabe usar Jauría." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },

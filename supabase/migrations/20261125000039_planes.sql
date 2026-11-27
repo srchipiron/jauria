@@ -1,7 +1,7 @@
 -- Migración 39: el plan de cada club (plan de negocio del 25/11/2026).
 --
 -- Todo es gratis hasta el 30/04/2027. Desde el 1/05/2027 se cobra a cada club al año, por Bizum, y la administración
--- de Jauría apunta aquí hasta cuándo ha pagado. Quien entra antes de esa fecha es «fundador» y paga la mitad.
+-- de Jauría apunta aquí hasta cuándo ha pagado. Quien entra antes de esa fecha es «fundador» y paga la mitad los dos primeros años de cobro (hasta el 30/04/2029; la cuenta la hace la app).
 --
 -- `suscripciones`: una fila por club, que nace sola al crear el club (los grupos, en el plan gratis; los clubes, en
 -- el plan Club). La ven quien administra el club y la administración de Jauría; solo la cambia la administración

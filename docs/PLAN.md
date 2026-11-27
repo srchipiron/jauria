@@ -123,7 +123,7 @@ Cuesta dinero por uso: solo en planes de pago o con tope mensual. No entra en la
 
 Con cobros en línea, más adelante, una comisión pequeña por operación.
 
-**Actualizado el 25/11/2026 (plan de negocio aprobado):** gratis para todos hasta el 30/04/2027. Desde el 1/05/2027 se cobra al club una vez al año por Bizum (190 € / 390 €), sin alta de autónomo el primer año. Los clubes que entren antes son fundadores y pagan la mitad mientras sigan. Detalle en el documento «Jauría · Proyecto de negocio» y en `lib/planes.ts`.
+**Actualizado el 25/11/2026 (plan de negocio aprobado):** gratis para todos hasta el 30/04/2027. Desde el 1/05/2027 se cobra al club una vez al año por Bizum (190 € / 390 €), sin alta de autónomo el primer año. Los clubes que entren antes son fundadores y pagan la mitad los dos primeros años de cobro (hasta el 30/04/2029). Detalle en el documento «Jauría · Proyecto de negocio» y en `lib/planes.ts`.
 
 ## Tecnología propuesta
 

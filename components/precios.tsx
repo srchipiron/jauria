@@ -12,7 +12,7 @@ export function Precios({ destacado = "club" }: { destacado?: Plan }) {
         <Gift className="mt-0.5 size-7 shrink-0 text-primary" />
         <span>
           <strong>Gratis para todos hasta el 30 de abril de 2027.</strong> Los clubes que entren antes son <strong>fundadores</strong> y pagan la
-          mitad mientras sigan.
+          mitad los dos primeros años.
         </span>
       </p>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

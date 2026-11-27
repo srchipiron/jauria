@@ -3,7 +3,8 @@
 //
 // - Todo es gratis hasta el 30/04/2027 (año de pruebas). Se cobra desde el 1/05/2027.
 // - Se cobra al club, al año, por Bizum o con un enlace de Revolut (sin tarjeta todavía).
-// - Precio de fundador: quien entra antes del 1/05/2027 paga la mitad mientras siga.
+// - Precio de fundador: quien entra antes del 1/05/2027 paga la mitad los dos primeros años de cobro
+//   (mayo 2027 - abril 2029). Desde el 1/05/2029, el precio normal.
 // - De momento no se corta nada a nadie por pasarse de socios: los topes se enseñan, no se aplican.
 
 export type Plan = "gratis" | "club" | "grande" | "medida";
@@ -60,11 +61,22 @@ export const ORDEN_PLANES: Plan[] = ["gratis", "club", "grande", "medida"];
 export const INICIO_COBRO = "2027-05-01";
 /** Lo que paga un fundador: la mitad. */
 export const PARTE_FUNDADOR = 0.5;
+/** Primer día en que el fundador ya paga el precio normal (dos años después de empezar a cobrar). */
+export const FIN_FUNDADOR = "2029-05-01";
+
+/** El día de hoy en hora peninsular, AAAA-MM-DD. */
+export function diaDeHoy(hoy = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(hoy);
+}
 
 /** ¿Seguimos en el año gratis? (hora peninsular, día entero). */
 export function enAnioGratis(hoy = new Date()) {
-  const dia = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(hoy);
-  return dia < INICIO_COBRO;
+  return diaDeHoy(hoy) < INICIO_COBRO;
+}
+
+/** ¿Un fundador sigue pagando la mitad? (los dos primeros años de cobro). */
+export function descuentoDeFundador(fundador: boolean, hoy = new Date()) {
+  return fundador && diaDeHoy(hoy) < FIN_FUNDADOR;
 }
 
 /** El plan que le toca a un club por su número de personas. */
@@ -76,14 +88,14 @@ export function planPorTamano(personas: number): Plan {
 }
 
 /**
- * Lo que paga al año un club: el precio pactado si lo hay; si no, el de su plan, a mitad si es fundador.
- * null = a medida sin precio pactado.
+ * Lo que paga al año un club: el precio pactado si lo hay; si no, el de su plan, a mitad si es fundador y aún
+ * está en sus dos primeros años de cobro. null = a medida sin precio pactado.
  */
-export function importeAnual(plan: Plan, fundador: boolean, pactado: number | null = null): number | null {
+export function importeAnual(plan: Plan, fundador: boolean, pactado: number | null = null, hoy = new Date()): number | null {
   if (pactado !== null) return pactado;
   const anio = PLANES[plan].anio;
   if (anio === null) return null;
-  return Math.round(anio * (fundador ? PARTE_FUNDADOR : 1));
+  return Math.round(anio * (descuentoDeFundador(fundador, hoy) ? PARTE_FUNDADOR : 1));
 }
 
 export function euros(n: number) {
