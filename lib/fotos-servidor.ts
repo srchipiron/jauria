@@ -16,15 +16,18 @@ import { clavePequena } from "@/lib/fotos";
 export type ClaseDeImagen = "foto" | "portada" | "logo" | "cara" | "moto" | "cartel";
 
 const AJUSTES: Record<ClaseDeImagen, { lado: number; calidad: number }> = {
-  foto: { lado: 1600, calidad: 72 },
-  portada: { lado: 1920, calidad: 70 },
-  logo: { lado: 512, calidad: 86 },
-  cara: { lado: 512, calidad: 78 },
-  moto: { lado: 1280, calidad: 72 },
-  cartel: { lado: 1600, calidad: 76 },
+  // Desde la v0.46.0: más grandes y con menos compresión, para que se vean nítidas a pantalla completa (también en
+  // tabletas y ordenadores). Una foto queda en unos 250-400 KB; las de antes se quedan como estaban.
+  foto: { lado: 2048, calidad: 82 },
+  portada: { lado: 2400, calidad: 80 },
+  logo: { lado: 512, calidad: 90 },
+  cara: { lado: 640, calidad: 84 },
+  moto: { lado: 2048, calidad: 82 },
+  // Los carteles llevan letra: con menos compresión no salen bordes sucios alrededor del texto.
+  cartel: { lado: 2048, calidad: 88 },
 };
-/** La versión pequeña: lo justo para que se vea nítida en una tarjeta o un avatar del móvil. */
-const PEQUENA = { lado: 640, calidad: 66 };
+/** La versión pequeña: nítida en una tarjeta o un avatar también en móviles de pantalla muy densa. */
+const PEQUENA = { lado: 800, calidad: 74 };
 /** «effort» 6 es lo que más comprime (tarda algo más en el servidor, no en el móvil). */
 const WEBP = { effort: 6, smartSubsample: true } as const;
 

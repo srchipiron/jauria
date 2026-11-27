@@ -1,3 +1,4 @@
+import { Visor } from "@/components/visor-de-fotos";
 import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
@@ -112,7 +113,8 @@ export default async function NoticiaCompleta({ params }: Props) {
         </div>
       </header>
 
-      <main className={`mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6 ${miClub ? "pb-28" : ""}`}>
+      <main>
+        <Visor className={`mx-auto flex max-w-2xl flex-col gap-6 px-5 py-6 ${miClub ? "pb-28" : ""}`}>
         <div>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <time dateTime={noticia.publicada_en}>{fechaLarga(noticia.publicada_en)}</time>
@@ -136,7 +138,7 @@ export default async function NoticiaCompleta({ params }: Props) {
         </div>
 
         {portada ? (
-          <a href={portada} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border bg-muted">
+          <a data-foto href={portada} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={portada} alt="" className="max-h-[70vh] w-full object-cover" />
           </a>
@@ -148,7 +150,7 @@ export default async function NoticiaCompleta({ params }: Props) {
           <ul className="grid grid-cols-2 gap-2">
             {resto.map((url) => (
               <li key={url}>
-                <a href={url} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-xl border bg-muted">
+                <a data-foto href={url} target="_blank" rel="noreferrer" className="block aspect-square overflow-hidden rounded-xl border bg-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={url} alt="" loading="lazy" className="size-full object-cover" />
                 </a>
@@ -225,6 +227,7 @@ export default async function NoticiaCompleta({ params }: Props) {
             </Link>
           </Button>
         ) : null}
+        </Visor>
       </main>
 
       <footer className="border-t">

@@ -21,17 +21,29 @@ type Props = {
   forma?: "cuadrada" | "apaisada";
 };
 
-/** Reduce la foto en el propio móvil: las de cámara pesan varios megas y así suben en un momento. */
-async function reducir(fichero: File, lado: number, formato: string): Promise<File> {
+/**
+ * Reduce la foto en el propio móvil: las de cámara pesan varios megas y así suben en un momento. Se queda con la mejor
+ * calidad que quepa en `tope` bytes (el envío entero no puede pasar de 4 MB): primero baja la compresión y, si aún no
+ * cabe, el tamaño.
+ */
+async function reducir(fichero: File, lado: number, formato: string, tope: number): Promise<File> {
   try {
     const imagen = await createImageBitmap(fichero, { imageOrientation: "from-image" });
-    const escala = Math.min(1, lado / Math.max(imagen.width, imagen.height));
     const lienzo = document.createElement("canvas");
-    lienzo.width = Math.round(imagen.width * escala);
-    lienzo.height = Math.round(imagen.height * escala);
-    lienzo.getContext("2d")?.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+    const pintor = lienzo.getContext("2d");
+    if (!pintor) return fichero;
+    pintor.imageSmoothingQuality = "high";
+    let datos: Blob | null = null;
+    for (const [achique, calidad] of [[1, 0.92], [1, 0.86], [1, 0.8], [0.85, 0.8], [0.7, 0.78], [0.6, 0.72]] as const) {
+      const escala = Math.min(1, (lado * achique) / Math.max(imagen.width, imagen.height));
+      lienzo.width = Math.round(imagen.width * escala);
+      lienzo.height = Math.round(imagen.height * escala);
+      pintor.imageSmoothingQuality = "high";
+      pintor.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+      datos = await new Promise<Blob | null>((listo) => lienzo.toBlob(listo, formato, calidad));
+      if (datos && datos.size <= tope) break;
+    }
     imagen.close();
-    const datos = await new Promise<Blob | null>((listo) => lienzo.toBlob(listo, formato, 0.82));
     if (!datos) return fichero;
     const extension = datos.type === "image/webp" ? "webp" : datos.type === "image/png" ? "png" : "jpg";
     return new File([datos], `${fichero.name.replace(/\.[^.]+$/, "")}.${extension}`, { type: datos.type });
@@ -40,8 +52,11 @@ async function reducir(fichero: File, lado: number, formato: string): Promise<Fi
   }
 }
 
+/** Lo que puede pesar el envío entero (el servidor admite 4 MB por formulario; se deja sitio para los textos). */
+const TOPE_DEL_ENVIO = 3.5 * 1024 * 1024;
+
 /** Elegir fotos para un formulario: las reduce, enseña miniaturas y deja quitar las nuevas y las ya guardadas. */
-export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado = 1600, formato = "image/jpeg", forma = "cuadrada" }: Props) {
+export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado = 2048, formato = "image/jpeg", forma = "cuadrada" }: Props) {
   const [conservadas, setConservadas] = useState(actuales);
   const [nuevas, setNuevas] = useState<{ fichero: File; vista: string }[]>([]);
   const [trabajando, setTrabajando] = useState(false);
@@ -72,7 +87,10 @@ export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado 
     evento.target.value = "";
     if (!elegidas.length) return;
     setTrabajando(true);
-    const listas = await Promise.all(elegidas.map((f) => reducir(f, lado, formato)));
+    // El peso se reparte entre todas las que caben en este formulario: con una sola, toda la calidad.
+    // Las sueltas (logo, portada, cara, moto) comparten formulario con otra: como mucho 1,6 MB cada una.
+    const tope = unica ? 1.6 * 1024 * 1024 : Math.floor(TOPE_DEL_ENVIO / Math.max(1, maximo));
+    const listas = await Promise.all(elegidas.map((f) => reducir(f, lado, formato, tope)));
     const preparadas = listas.map((fichero) => ({ fichero, vista: URL.createObjectURL(fichero) }));
     if (unica) {
       setConservadas([]);

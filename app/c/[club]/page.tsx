@@ -1,3 +1,4 @@
+import { Visor } from "@/components/visor-de-fotos";
 import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -149,16 +150,18 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     galeria: club.web_galeria?.length ? (
       <section>
         <TituloSeccion>Fotos</TituloSeccion>
+        <Visor>
         <ul className="grid grid-cols-3 gap-2">
           {club.web_galeria.map((ruta, i) => (
             <li key={ruta}>
-              <a href={urlDeFoto(ruta) ?? undefined} target="_blank" rel="noreferrer" aria-label={`Ver la foto ${i + 1} en grande`} className="block overflow-hidden rounded-lg border">
+              <a data-foto href={urlDeFoto(ruta) ?? undefined} target="_blank" rel="noreferrer" aria-label={`Ver la foto ${i + 1} en grande`} className="block overflow-hidden rounded-lg border">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={urlDeFoto(ruta, "pequena") ?? undefined} alt="" loading="lazy" className="aspect-square w-full object-cover transition-transform hover:scale-105" />
               </a>
             </li>
           ))}
         </ul>
+        </Visor>
       </section>
     ) : null,
     sede:
