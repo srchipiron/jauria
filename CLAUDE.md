@@ -2,7 +2,9 @@
 
 **Jauría · la app para rodar en grupo.** (Antes «la app de tu motoclub»; el dueño la quiere para el mayor número de gente: clubes, grupos y amigos.) Herramienta para que un motoclub lleve el club desde un solo sitio: web pública, espacio privado de los socios, roles, noticias, chat y salidas. Cada club la administra por su cuenta; una sola instalación para todos los clubes.
 
-El plan completo, la competencia y las decisiones están en `docs/PLAN.md`. Léelo antes de proponer o construir nada.
+El plan completo, la competencia y las decisiones están en `docs/PLAN.md`. Léelo antes de proponer o construir nada. **Manual de negocio:** el documento «Jauría · Proyecto de negocio» (`https://claude.ai/artifact/4BitaxkXDtJHQJC9dMeSzf`); todo lo que se haga lo sigue (regla de la hucha, calendario, precios).
+
+**Gestionar desde la nube** (sesiones de Claude en la app o la web, sin el ordenador del dueño): seguir `.claude/skills/gestionar-jauria/SKILL.md`. La herramienta de Supabase de Claude ya alcanza al proyecto `jauria-pruebas` (comprobado el 27/11/2026).
 
 ## Estado
 
@@ -52,7 +54,7 @@ Paso 2, sitio de pruebas (23/11/2026):
 - La carga se hizo pegando el SQL en el editor de Supabase, así que **el proyecto no tiene historial de migraciones**. Cuando se automatice con `supabase db push`, antes hay que marcar las dos migraciones como aplicadas (`supabase migration repair --status applied …`).
 - La contraseña de la base de datos la generó Supabase y no está guardada en ningún sitio; se cambia en los ajustes del proyecto si hace falta.
 - El plan gratuito pausa el proyecto tras una semana sin uso: se reactiva desde el panel de Supabase.
-- La conexión directa de Claude con Supabase (MCP) solo alcanza a la organización «Mbl-test», no a «Jauría».
+- La conexión directa de Claude con Supabase (MCP) alcanza ya a `jauria-pruebas` (27/11/2026; antes solo a «Mbl-test»).
 - **Alojamiento, hecho.** Vercel, cuenta del dueño «ramix10-6319» (plan Hobby, gratuito: no admite uso comercial, vale solo mientras sean pruebas). Proyecto `jauria-pruebas`, conectado a GitHub con acceso solo al repositorio `jauria`. Dirección: **`https://jauria-pruebas.vercel.app`**. Variables puestas en Vercel: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la clave pública). Esa dirección está puesta como «Site URL» en Supabase.
 - Cada subida a la rama `desarrollo` se publica sola en pruebas. **Vercel no espera a las comprobaciones de GitHub**: publica aunque fallen. Pendiente de decidir si se encadena (publicar solo si pasan).
 - Comprobado desde fuera (23/11/2026): portada, web de los dos clubes, entrar, instalar, manifest e iconos responden; lo de socios no sale sin sesión; las pantallas privadas mandan a entrar; en la versión publicada no salen los botones de usuarios de ejemplo. **Sin comprobar:** entrar con un usuario y la instalación en un móvil real (lo prueba el dueño).
@@ -294,7 +296,7 @@ Paso 3 (a medias, 23/11/2026):
   - Las fotos de antes de pasar a R2 se copian desde `/admin` → «Copiar fotos» (`copiarFotosAntiguas`, por tandas de 40; sale cuando `NEXT_PUBLIC_FOTOS_URL` está puesta). Hasta copiarlas, en ese sitio no se ven.
   - **Pruebas (25/11/2026):** cubo `jauria-fotos-pruebas` (Europa occidental) con dominio `fotos-pruebas.jauria.club`; en Vercel las `ALMACEN_*` (las dos claves, secretas, las pegó el dueño) y `NEXT_PUBLIC_FOTOS_URL`. Las 50 fotos que había, copiadas y comprobadas (las dos versiones) el 25/11. **R2 exige `Content-Length`**: `guardar` manda los bytes de una pieza. Para el sitio real: otro cubo, otro dominio y otra clave.
 
-- **Plan de negocio y planes en la app (v0.30.0, migración 39, 25/11/2026; aprobado por el dueño).** Documento: «Jauría · Proyecto de negocio» (Claude Docs, `https://claude.ai/artifact/P88cMp42ZzteJz47TciSPY`). Gratis para todos hasta el 30/04/2027; desde el 1/05/2027 se cobra **al club, al año, por Bizum o enlace de Revolut**, **sin alta de autónomo** el primer o segundo año (alta cuando el dinero entre fijo). Planes: Gratis (hasta 15, sin web pública), Club (hasta 50, 190 €/año), Club grande (hasta 150, 390 €/año), A medida. **Fundador** = entró antes del 1/05/2027: paga la mitad mientras siga. Prueba de mayo: si pagan 3-4 de cada 10 clubes, adelante.
+- **Plan de negocio y planes en la app (v0.30.0, migración 39, 25/11/2026; aprobado por el dueño).** Documento: «Jauría · Proyecto de negocio» (Claude Docs, `https://claude.ai/artifact/4BitaxkXDtJHQJC9dMeSzf`; es **el manual de negocio**: todo lo que se haga lo sigue, pedido por el dueño el 27/11/2026). Gratis para todos hasta el 30/04/2027; desde el 1/05/2027 se cobra **al club, al año, por Bizum o enlace de Revolut**, **sin alta de autónomo** el primer o segundo año (alta cuando el dinero entre fijo). Planes: Gratis (hasta 15, sin web pública), Club (hasta 50, 190 €/año), Club grande (hasta 150, 390 €/año), A medida. **Fundador** = entró antes del 1/05/2027: paga la mitad mientras siga. Prueba de mayo: si pagan 3-4 de cada 10 clubes, adelante.
   - `lib/planes.ts` es la única fuente de precios y fechas (`PLANES`, `INICIO_COBRO`, `importeAnual`, `enAnioGratis`, `telefonoBizum`).
   - `suscripciones` (una fila por club, nace sola al crear el club; grupos en `gratis`, clubes en `club`): plan, `fundador`, `importe_anual` pactado y `pagado_hasta`. La leen quien administra el club y la administración; solo la cambia `admin_guardar_suscripcion` (JAU096, anotado en el registro).
   - Pantallas: sección «Lo que cuesta» en la portada (`components/precios.tsx`, `#precios`), aviso en `/crear`, «Plan del club» (`/c/<club>/junta/plan`, enlazado desde el panel para `club.administrar`) y «Plan y pagos» en la ficha del club de `/admin` (cuando llega un Bizum, se pone «pagado hasta»).
