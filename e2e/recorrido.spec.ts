@@ -227,13 +227,13 @@ test("un socio cambia qué correos quiere y se guarda", async ({ page }) => {
   const recordatorios = page.getByRole("checkbox", { name: /Recordatorio del día antes/ });
   const antes = await recordatorios.isChecked();
   await recordatorios.setChecked(!antes);
-  await page.getByRole("button", { name: "Guardar mis correos" }).click();
+  await page.getByRole("button", { name: "Guardar avisos por correo" }).click();
   await expect(page.getByText("Guardado.")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("checkbox", { name: /Recordatorio del día antes/ })).toBeChecked({ checked: !antes });
   // Se deja como estaba.
   await page.getByRole("checkbox", { name: /Recordatorio del día antes/ }).setChecked(antes);
-  await page.getByRole("button", { name: "Guardar mis correos" }).click();
+  await page.getByRole("button", { name: "Guardar avisos por correo" }).click();
   await expect(page.getByText("Guardado.")).toBeVisible();
 });
 
@@ -870,6 +870,8 @@ test("la jefa de ruta abre la inscripción, alguien de fuera se inscribe y la ju
 
     // La organización lo ve, con su camiseta, y marca el pago.
     await page.goto(`/c/demo/salidas/${SALIDA_ID}`);
+    // Con inscripción solo hay una forma de ir: inscribirse.
+    await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
     await page.getByRole("link", { name: "Ver los inscritos, pagos y camisetas" }).click();
     await expect(page.getByText("Rafa de Recorrido")).toBeVisible();
     await expect(page.getByText("XL: 1")).toBeVisible();

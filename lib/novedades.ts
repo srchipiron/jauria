@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.41.2",
+    fecha: "2026-11-27",
+    titulo: "Más claro al apuntarse y al votar",
+    cambios: [
+      "Si una salida lleva inscripción, se va inscribiéndose: ya no hay a la vez «Me apunto» e «Inscribirme» con plazas distintas.",
+      "La moto del día: cuántos votos lleva cada moto lo ves después de votar, para que votes la que te gustó y no la que va ganando.",
+      "Al marcar el punto de encuentro, el mapa empieza en la zona de tu club en vez de en media España.",
+      "Las cuotas ya no cuentan a los simpatizantes, y los botones de guardar los avisos dicen claro qué guardan.",
+    ],
+  },
+  {
     version: "0.41.1",
     fecha: "2026-11-26",
     titulo: "A lo grande en el ordenador, y repaso a fondo",
@@ -35,16 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "Salidas, calendario, socios, La Manada, avisos y el panel se ven más claros en el móvil: nada se sale de la pantalla, los nombres y las motos caben enteros y los botones son más fáciles de acertar.",
       "Los correos de salidas llevan el cartel de la salida, quién va (con sus iniciales) y «Añadir a mi calendario», y al pie las redes de tu club.",
       "Si alguien borra un mensaje del chat, ahora desaparece también en la pantalla de los demás aunque fuera el último.",
-    ],
-  },
-  {
-    version: "0.39.0",
-    fecha: "2026-11-26",
-    titulo: "Lo importante, también en tu correo",
-    cambios: [
-      "Correos nuevos, con la cara de tu club: la invitación llega sola al email que pongas, la bienvenida al entrar, cada salida nueva o cancelada y un recordatorio la tarde antes de cada salida a la que vas (hora, sitio y cómo llegar).",
-      "Tú eliges qué te llega en «Avisos» → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera.",
-      "Los correos de tu cuenta (recuperar la contraseña, cambiar el email) estrenan diseño.",
     ],
   },
 ];
@@ -102,6 +103,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil",
     cosas: [
       "Se instala como una app, con avisos de lo que hay sin ver y el número en el icono.",
+      "Lo importante también por correo, con la cara de tu club: invitación, bienvenida, salidas nuevas y canceladas y un recordatorio la tarde antes. Tú eliges cuáles te llegan.",
       "Sin cobertura, la app enseña su propia pantalla con «Volver a intentarlo».",
       "Carné holográfico que brilla al mover el móvil.",
       "«Ayudar a mejorar Jauría»: la app apunta qué pantallas se usan y qué falla (nunca mensajes, fotos ni dónde estás). Se apaga en Perfil.",

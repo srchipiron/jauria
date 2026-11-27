@@ -12,13 +12,15 @@ type Props = {
   ruta: Punto[] | null;
   rutaNombre: string | null;
   rutaEnlace: string | null;
+  /** Dónde empieza el mapa si la salida aún no tiene punto: la zona del club. */
+  inicio?: { punto: Punto; zoom: number } | null;
 };
 
 /**
  * Bloque del formulario de una salida para el mapa: punto de encuentro, ruta desde un GPX y enlace a otra app.
  * Lo elegido viaja en campos ocultos con el resto del formulario.
  */
-export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombre, rutaEnlace }: Props) {
+export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombre, rutaEnlace, inicio }: Props) {
   const [punto, setPunto] = useState<Punto | null>(puntoInicial);
   const [ruta, setRuta] = useState<Punto[] | null>(rutaInicial);
   const [nombre, setNombre] = useState(rutaNombre ?? "");
@@ -74,7 +76,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
 
       <div>
         <p className="mb-1.5 text-sm font-medium">Punto de encuentro en el mapa</p>
-        <Mapa punto={punto} ruta={ruta} alElegir={setPunto} />
+        <Mapa punto={punto} ruta={ruta} alElegir={setPunto} inicio={inicio} />
         <p data-testid="estado-punto" className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
           <MapPin className="size-4 shrink-0" />
           {punto ? `Marcado en ${punto[0]}, ${punto[1]}. Toca el mapa para cambiarlo.` : "Toca el mapa donde quedáis."}

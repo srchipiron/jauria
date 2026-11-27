@@ -507,6 +507,19 @@ export default async function DetalleDeSalida({
               {tipoDeMoto ? "Cambiar el tipo de mi moto" : "Poner el tipo de mi moto"}
             </Link>
           </div>
+        ) : config.inscripcion && estadoInscripcion ? (
+          // Con inscripción hay una sola forma de ir: inscribirse (quien se inscribe queda apuntado). Así no hay dos
+          // listas ni dos cuentas de plazas, y nadie va sin haber dado su talla o pagado.
+          estadoInscripcion.abierta ? (
+            <a
+              href="#inscripcion"
+              className="flex h-14 items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground"
+            >
+              Para ir, inscríbete
+            </a>
+          ) : (
+            <Vacio>La inscripción de esta salida está cerrada.</Vacio>
+          )
         ) : completa ? (
           <Vacio>Está completa. Si alguien se borra, podrás apuntarte.</Vacio>
         ) : (
@@ -650,7 +663,10 @@ export default async function DetalleDeSalida({
       {conRecuerdos && fueron.length > 1 ? (
         <section>
           <TituloSeccion>La moto del día</TituloSeccion>
-          {ganadora ? (
+          {/* Quien fue y aún no ha votado no ve cómo va: así vota la que le gustó, no la que va ganando (como una encuesta de WhatsApp). */}
+          {fui && !miVoto ? (
+            <p className="mb-3 text-sm text-muted-foreground">Vota y verás cómo va. Se vota en las dos semanas siguientes a la salida.</p>
+          ) : ganadora ? (
             <div className="aparece mb-3 overflow-hidden rounded-2xl border border-primary/40 bg-card">
               {ganadora.perfiles?.moto_foto_ruta ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -694,8 +710,8 @@ export default async function DetalleDeSalida({
                           </span>
                           <span className="w-full truncate text-sm text-muted-foreground">{nombreVisible(a.perfiles)}</span>
                           <span className="text-xs font-semibold text-primary">
-                            {miVoto === a.usuario_id ? "Tu voto · " : ""}
-                            {textoVotos(votosDe.get(a.usuario_id) ?? 0)}
+                            {miVoto === a.usuario_id ? "Tu voto" : ""}
+                            {miVoto ? `${miVoto === a.usuario_id ? " · " : ""}${textoVotos(votosDe.get(a.usuario_id) ?? 0)}` : ""}
                           </span>
                         </button>
                       </form>

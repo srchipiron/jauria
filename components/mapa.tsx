@@ -18,6 +18,8 @@ type Props = {
   alTocarPersona?: (id: string) => void;
   /** Encuadre pedido desde fuera («centrar en mí», «ver a todos»): se aplica cada vez que cambia `ts`. */
   vista?: { puntos: Punto[]; ts: number } | null;
+  /** Dónde empezar si todavía no hay punto ni ruta (la zona del club), con su zoom. Sin él, la península. */
+  inicio?: { punto: Punto; zoom: number } | null;
   className?: string;
 };
 
@@ -42,7 +44,7 @@ const sinHtml = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)
 const CENTRO: Punto = [40.2, -3.7];
 
 /** Mapa (OpenStreetMap) con el punto de encuentro y la ruta. */
-export function Mapa({ punto, ruta, alElegir, personas, alTocarPersona, vista, className }: Props) {
+export function Mapa({ punto, ruta, alElegir, personas, alTocarPersona, vista, inicio, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
   const capa = useRef<LayerGroup | null>(null);
@@ -58,7 +60,7 @@ export function Mapa({ punto, ruta, alElegir, personas, alTocarPersona, vista, c
     let vivo = true;
     void import("leaflet").then((L) => {
       if (!vivo || !caja.current || mapa.current) return;
-      const m = L.map(caja.current, { zoomControl: true, attributionControl: true }).setView(CENTRO, 6);
+      const m = L.map(caja.current, { zoomControl: true, attributionControl: true }).setView(inicio?.punto ?? CENTRO, inicio?.zoom ?? 6);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

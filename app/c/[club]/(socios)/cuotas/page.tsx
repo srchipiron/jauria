@@ -35,7 +35,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
     supabase.from("cuotas").select("id, nombre, importe, vence").eq("club_id", club.id).order("creada_en", { ascending: false }),
     supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id),
     lleva
-      ? supabase.from("miembros").select("usuario_id, perfiles(nombre, mote, foto_ruta)").eq("club_id", club.id).eq("activo", true)
+      ? supabase.from("miembros").select("usuario_id, perfiles(nombre, mote, foto_ruta)").eq("club_id", club.id).eq("activo", true).neq("rol", "simpatizante")
       : Promise.resolve({ data: [] }),
     lleva ? supabase.rpc("listado_socios", { p_club: club.id }) : Promise.resolve({ data: [] }),
   ]);

@@ -188,7 +188,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "¿Qué es la moto del día?",
-    respuesta: "Después de cada salida, quienes fueron votan la moto que más les gustó (la tuya no vale). Puedes cambiar tu voto tocando otra.",
+    respuesta: "Después de cada salida, quienes fueron votan la moto que más les gustó (la tuya no vale). Puedes cambiar tu voto tocando otra. Cuántos votos lleva cada moto lo ves después de votar.",
     palabras: "votar votación concurso moto bonita",
   },
   {

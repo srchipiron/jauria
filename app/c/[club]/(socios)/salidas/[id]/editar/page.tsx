@@ -10,7 +10,8 @@ import { guardarInscripcionSalida } from "@/lib/acciones-inscripciones";
 import type { ConfigInscripcion } from "@/lib/inscripciones";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { urlDeFoto } from "@/lib/fotos";
-import { leerRuta } from "@/lib/gpx";
+import { leerRuta, type Punto } from "@/lib/gpx";
+import { provinciaDe } from "@/lib/provincias";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
@@ -47,6 +48,29 @@ export default async function EditarSalida({
   // Una salida que ya ha empezado no se cancela, ni se vuelve a poner en pie, ni se borra (lo que pasó, pasó).
   const empezada = new Date(salida.fecha).getTime() < Date.now();
   const { nueva } = await searchParams;
+
+  // Si la salida aún no tiene punto, el mapa empieza en la zona del club, no en media España: su sede, si no el
+  // punto de su última salida y, si tampoco, el centro de su provincia.
+  let inicio: { punto: Punto; zoom: number } | null = null;
+  if (salida.encuentro_lat === null || salida.encuentro_lon === null) {
+    const [{ data: zona }, { data: ultima }] = await Promise.all([
+      supabase.from("clubes").select("sede_lat, sede_lon, provincia").eq("id", club.id).maybeSingle(),
+      supabase
+        .from("salidas")
+        .select("encuentro_lat, encuentro_lon")
+        .eq("club_id", club.id)
+        .not("encuentro_lat", "is", null)
+        .order("fecha", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    const z = zona as { sede_lat: number | null; sede_lon: number | null; provincia: string | null } | null;
+    const u = ultima as { encuentro_lat: number; encuentro_lon: number } | null;
+    const provincia = provinciaDe(z?.provincia);
+    if (z?.sede_lat != null && z.sede_lon != null) inicio = { punto: [z.sede_lat, z.sede_lon], zoom: 12 };
+    else if (u) inicio = { punto: [u.encuentro_lat, u.encuentro_lon], zoom: 11 };
+    else if (provincia) inicio = { punto: [provincia.lat, provincia.lon], zoom: 9 };
+  }
 
   return (
     <>
@@ -135,6 +159,7 @@ export default async function EditarSalida({
               ruta={leerRuta(salida.ruta)}
               rutaNombre={salida.ruta_nombre}
               rutaEnlace={salida.ruta_enlace}
+              inicio={inicio}
             />
           </div>
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
