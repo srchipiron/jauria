@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Headphones } from "lucide-react";
+import { ArrowLeft, CircleCheck, Download, Headphones, MessageCircle } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { guardarBtTalk, guardarRadio, quitarRadio } from "@/lib/acciones-radio";
-import { BTTALK_PLAY, COLUMNAS_RADIO, leerRadio, nombreDeLaRadio } from "@/lib/radio";
-import { exigirSocio } from "@/lib/sesion";
+import { COLUMNAS_RADIO, leerRadio, mensajeInstalarBtTalk, nombreDeLaRadio } from "@/lib/radio";
+import { enlaceWhatsApp } from "@/lib/formato";
+import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { palabras } from "@/lib/tipos";
+import { nombreVisible, palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Radio en ruta" };
 
@@ -24,7 +25,16 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
   const esGrupo = club.tipo === "grupo";
 
   const supabase = await crearCliente();
-  const { data } = await supabase.from("radio_del_club").select(COLUMNAS_RADIO).eq("club_id", club.id).maybeSingle();
+  const [{ data }, { data: gente }, sitio] = await Promise.all([
+    supabase.from("radio_del_club").select(COLUMNAS_RADIO).eq("club_id", club.id).maybeSingle(),
+    supabase.rpc("radio_bttalk", { p_club: club.id }),
+    direccionDelSitio(),
+  ]);
+  type ConBtTalk = { usuario_id: string; nombre: string; mote: string | null; bttalk: boolean; telefono: string | null };
+  const lista = (gente ?? []) as ConBtTalk[];
+  const conBtTalk = lista.filter((g) => g.bttalk);
+  const sinBtTalk = lista.filter((g) => !g.bttalk);
+  const conTelefono = conBtTalk.filter((g) => (g.telefono ?? "").replace(/\D/g, "").length >= 9).length;
   const radio = leerRadio(data);
   const enlace = radio?.app === "enlace" ? radio.enlace : null;
   const bttalk = radio?.app === "bttalk" ? radio : null;
@@ -79,28 +89,101 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
         </Card>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <TituloSeccion>{bttalk ? "Cambiar el grupo de BT Talk" : "O con BT Talk (Midland)"}</TituloSeccion>
-        <Card>
-          <ol className="mb-4 flex list-decimal flex-col gap-2 pl-5">
-            <li>
-              Todos instalan <strong>BT Talk</strong> ({" "}
-              <a href={BTTALK_PLAY} target="_blank" rel="noreferrer" className="underline">Google Play</a> o App Store) y se dan de alta.
-            </li>
-            <li>Quien lleva la radio crea un grupo en BT Talk y mete a los demás.</li>
-            <li>Escribe aquí el nombre del grupo y cómo se entra. En cada salida saldrá el botón «Abrir BT Talk» con esos datos.</li>
+      <section id="bttalk" className="flex flex-col gap-3">
+        <TituloSeccion>O con BT Talk (Midland)</TituloSeccion>
+        <p className="-mt-1 text-muted-foreground">
+          BT Talk no tiene enlace para entrar: cada uno se registra con su teléfono y tú los metes en el grupo desde los
+          contactos de tu móvil. Jauría te ayuda en cada paso.
+        </p>
+
+        <Card className="flex flex-col gap-3">
+          <h3 className="font-bold">1. Que todos la instalen</h3>
+          <p className="text-sm text-muted-foreground">
+            Manda al WhatsApp del {pal.club} las instrucciones: instalar BT Talk, registrarse con su teléfono y marcar en su
+            Perfil de Jauría «Tengo BT Talk».
+          </p>
+          <a
+            href={enlaceWhatsApp(null, mensajeInstalarBtTalk(club.nombre, sitio, slug))}
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 font-bold text-black hover:opacity-90"
+          >
+            <MessageCircle className="size-5" />
+            Mandar las instrucciones por WhatsApp
+          </a>
+        </Card>
+
+        <Card className="flex flex-col gap-3">
+          <h3 className="font-bold">2. Quién la tiene ya</h3>
+          {conBtTalk.length ? (
+            <ul className="flex flex-col gap-1">
+              {conBtTalk.map((g) => (
+                <li key={g.usuario_id} className="flex items-center justify-between gap-3 border-b border-border/60 py-1.5 last:border-0">
+                  <span className="flex items-center gap-2 font-semibold">
+                    <CircleCheck className="size-4 shrink-0 text-exito" />
+                    {nombreVisible(g)}
+                  </span>
+                  <span className={g.telefono ? "text-sm text-muted-foreground" : "text-sm text-amber-300"}>{g.telefono ?? "sin teléfono en Jauría"}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Todavía nadie ha marcado «Tengo BT Talk».</p>
+          )}
+          {sinBtTalk.length ? (
+            <p className="text-sm text-muted-foreground">
+              <strong>Todavía no ({sinBtTalk.length}):</strong> {sinBtTalk.map((g) => nombreVisible(g)).join(", ")}.
+            </p>
+          ) : null}
+        </Card>
+
+        <Card className="flex flex-col gap-3">
+          <h3 className="font-bold">3. Guarda sus teléfonos en tu móvil</h3>
+          <p className="text-sm text-muted-foreground">
+            Un fichero con los contactos de quien tiene BT Talk. Ábrelo en el móvil y elige «Importar» o «Guardar
+            contactos». Si ya los tienes, el móvil los junta.
+          </p>
+          {conTelefono ? (
+            <a
+              href={`/c/${slug}/junta/radio/contactos`}
+              download
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-input px-4 font-bold hover:bg-muted"
+            >
+              <Download className="size-5" />
+              Descargar contactos ({conTelefono})
+            </a>
+          ) : (
+            <p className="text-sm text-amber-300">Cuando alguien marque «Tengo BT Talk» con su teléfono puesto, saldrá aquí.</p>
+          )}
+        </Card>
+
+        <Card className="flex flex-col gap-3">
+          <h3 className="font-bold">4. Crea el grupo en BT Talk</h3>
+          <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm">
+            <li>Abre BT Talk y ve a los <strong>grupos</strong>.</li>
+            <li>Crea un grupo nuevo y ponle nombre (por ejemplo, el del {pal.club}).</li>
+            <li>Elige a los miembros entre tus contactos: solo salen los que ya tienen BT Talk.</li>
+            <li>Guarda. A cada uno le llega un aviso de BT Talk para entrar: tienen que aceptarlo.</li>
           </ol>
+          <p className="text-sm text-muted-foreground">
+            Cuando entre alguien nuevo en el {pal.club}: que marque «Tengo BT Talk», descargas otra vez los contactos y lo
+            añades al grupo desde BT Talk.
+          </p>
+        </Card>
+
+        <Card className="flex flex-col gap-3">
+          <h3 className="font-bold">5. {bttalk ? "El grupo puesto en Jauría" : "Pon aquí el nombre del grupo"}</h3>
           <Formulario accion={guardarBtTalk.bind(null, slug)} boton="Guardar BT Talk" vaciar={false}>
             <Campo etiqueta="Nombre del grupo en BT Talk" htmlFor="radio-grupo">
-              <Input id="radio-grupo" name="grupo" required maxLength={80} defaultValue={bttalk?.grupo ?? ""} placeholder="Pá onde vamos" />
+              <Input id="radio-grupo" name="grupo" required maxLength={80} defaultValue={bttalk?.grupo ?? ""} placeholder={club.nombre.slice(0, 80)} />
             </Campo>
-            <Campo etiqueta="Cómo entrar (opcional)" htmlFor="radio-nota" ayuda="Por ejemplo: «Pide a Mariano que te añada» o el código del grupo.">
+            <Campo etiqueta="Cómo entrar (opcional)" htmlFor="radio-nota" ayuda="Por ejemplo: «Si no te ha llegado la invitación, escribe a Mariano».">
               <Textarea id="radio-nota" name="nota" maxLength={300} rows={2} defaultValue={bttalk?.nota ?? ""} />
             </Campo>
           </Formulario>
-          <p className="mt-3 text-sm text-muted-foreground">
-            BT Talk sigue con el móvil bloqueado y suena por el intercomunicador del casco. Si guardáis
-            BT Talk, sustituye a la llamada de WhatsApp, y al revés.
+          <p className="text-sm text-muted-foreground">
+            En cada salida, a quien va le sale «Abrir BT Talk» con el nombre del grupo. Guardar BT Talk sustituye a la
+            llamada de WhatsApp, y al revés.
           </p>
         </Card>
       </section>

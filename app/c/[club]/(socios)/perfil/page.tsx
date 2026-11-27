@@ -19,7 +19,7 @@ import { esClub, nombresDeRol, palabras, papelEnElClub, type TipoMoto } from "@/
 export const metadata: Metadata = { title: "Mi perfil" };
 
 type Perfil = { nombre: string; mote: string | null; moto: string | null; localidad: string | null; sobre_mi: string | null; foto_ruta: string | null; moto_foto_ruta: string | null; moto_tipo: TipoMoto | null };
-type Reservado = { telefono: string | null; telefono_visible: boolean; emergencia_nombre: string | null; emergencia_telefono: string | null };
+type Reservado = { telefono: string | null; telefono_visible: boolean; emergencia_nombre: string | null; emergencia_telefono: string | null; bttalk: boolean };
 
 // Mi perfil: lo que ven los compañeros y lo reservado. Cada uno solo puede guardar el suyo.
 export default async function MiPerfil({ params }: { params: Promise<{ club: string }> }) {
@@ -34,7 +34,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
     estadoAdmin(),
     misClubes(),
     supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, localidad, sobre_mi, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
-    supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono").eq("usuario_id", usuario.id).maybeSingle(),
+    supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono, bttalk").eq("usuario_id", usuario.id).maybeSingle(),
   ]);
   const admin = estado !== null;
   const otrosClubes = clubes.filter((c) => c.club_id !== club.id);
@@ -130,6 +130,13 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <span>
                 <span className="block font-semibold">Que lo vean también los demás {pal.socios}</span>
                 <span className="text-sm text-muted-foreground">Si no lo marcas, tus compañeros no ven tu teléfono en tu ficha.</span>
+              </span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+              <input type="checkbox" name="bttalk" defaultChecked={r?.bttalk ?? false} className="mt-1 size-4 accent-(--primary)" />
+              <span>
+                <span className="block font-semibold">Tengo BT Talk (la app de Midland)</span>
+                <span className="text-sm text-muted-foreground">Regístrate en BT Talk con este mismo teléfono: así quien lleva la radio te puede meter en el grupo.</span>
               </span>
             </label>
           </Card>

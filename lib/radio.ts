@@ -45,3 +45,30 @@ export function nombreDeLaApp(enlace: string): string {
   if (host === "meet.google.com") return "Google Meet";
   return "la otra app";
 }
+
+// Fichero de contactos (vCard) con quien tiene BT Talk, para guardarlos de una vez en el móvil de quien crea el grupo:
+// BT Talk solo deja elegir miembros entre los contactos del móvil que ya tienen la app.
+const vcfTexto = (t: string) => t.replace(/[\r\n]+/g, " ").replace(/([\\,;])/g, "\\$1").trim();
+export function contactosVcf(gente: { nombre: string; mote: string | null; telefono: string | null }[], club: string): string {
+  return gente
+    .filter((g) => (g.telefono ?? "").replace(/\D/g, "").length >= 9)
+    .map((g) => {
+      const cifras = g.telefono!.replace(/[^\d+]/g, "");
+      const tel = cifras.startsWith("+") ? cifras : cifras.length === 9 ? `+34${cifras}` : `+${cifras}`;
+      const nombre = vcfTexto(g.mote ? `${g.nombre} (${g.mote})` : g.nombre);
+      return ["BEGIN:VCARD", "VERSION:3.0", `FN:${nombre}`, `N:;${nombre};;;`, `ORG:${vcfTexto(club)}`, `TEL;TYPE=CELL:${tel}`, "END:VCARD"].join("\r\n");
+    })
+    .join("\r\n");
+}
+
+/** Mensaje para el WhatsApp del club o grupo: qué hacer para entrar en la radio de BT Talk. */
+export function mensajeInstalarBtTalk(club: string, sitio: string, slug: string): string {
+  return [
+    `Radio de ${club} en ruta: usamos BT Talk (de Midland), que suena por el casco y sigue con el móvil bloqueado.`,
+    "",
+    "1. Instala BT Talk: Android https://play.google.com/store/apps/details?id=com.midlandeurope.bttalk · iPhone: búscala en la App Store como «BT Talk».",
+    "2. Regístrate con tu email y tu teléfono, y acepta los permisos de micrófono, contactos y notificaciones.",
+    `3. En Jauría, en tu Perfil, marca «Tengo BT Talk» (y comprueba que tu teléfono está bien): ${sitio}/c/${slug}/perfil`,
+    "4. Te llegará un aviso de BT Talk para entrar en el grupo: acéptalo.",
+  ].join("\n");
+}

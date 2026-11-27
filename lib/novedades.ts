@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.45.0",
+    fecha: "2026-11-27",
+    titulo: "BT Talk, paso a paso",
+    cambios: [
+      "En tu Perfil (y en la salida) puedes marcar «Tengo BT Talk»: así quien lleva la radio sabe que puede meterte en el grupo.",
+      "Quien lleva la radio tiene los pasos en «Radio del club»: mandar las instrucciones por WhatsApp, ver quién tiene ya la app y descargar sus contactos de una vez para crear el grupo en BT Talk.",
+    ],
+  },
+  {
     version: "0.44.0",
     fecha: "2026-11-27",
     titulo: "La radio del club, también con BT Talk",
@@ -31,15 +40,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En la página de una salida abierta (la que se comparte por WhatsApp), el cartel sale ahora entero y en grande, justo debajo del título. Tócalo para verlo a pantalla completa.",
       "Dentro de la app, el cartel ya no se recorta: se ve de arriba abajo.",
-    ],
-  },
-  {
-    version: "0.43.0",
-    fecha: "2026-11-27",
-    titulo: "Todo tu historial de puntos",
-    cambios: [
-      "En La Manada, «Ver todo tu historial de puntos»: cuántos llevas desde siempre, de dónde salen (salidas, retos, fotos…) y cada línea con su porqué, por temporadas.",
-      "Si algo no te cuadra, desde ahí mismo sabes qué contarnos.",
     ],
   },
 ];
