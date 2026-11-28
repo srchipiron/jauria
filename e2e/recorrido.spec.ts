@@ -568,6 +568,49 @@ test("un socio con dos motos: añade otra, la hace principal y sale en su ficha"
   await expect(page.getByText("Vespa Primavera 125")).toHaveCount(0);
 });
 
+test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sale en su inicio y nadie más lo ve", async ({ page, browser, baseURL }) => {
+  await entrar(page, "socio2@demo.test");
+  await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  await page.getByRole("link", { name: "Mi taller" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Mi taller" })).toBeVisible();
+  await page.getByRole("link", { name: /Honda CBR650R/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Honda CBR650R" })).toBeVisible();
+  const direccion = page.url();
+
+  // Un apunte en el cuaderno.
+  await page.getByLabel("¿Qué se le hizo?").fill("Cambio de aceite y filtro");
+  await page.getByText("Aceite y filtros", { exact: true }).click();
+  await page.getByLabel("Kilómetros").fill("23000");
+  await page.getByLabel("Costó (€)").fill("89,50");
+  await page.getByRole("button", { name: "Apuntar en el cuaderno" }).click();
+  await expect(page.getByText("Apuntado en el cuaderno.")).toBeVisible();
+  await expect(page.getByText("23.000 km")).toBeVisible();
+  await expect(page.getByText(/89,50/).first()).toBeVisible();
+
+  // La ITV vence dentro de 10 días: sale como «Pronto» y en el inicio.
+  const en10 = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+  await page.getByLabel("Vence el").fill(en10);
+  await page.getByRole("button", { name: "Guardar la fecha" }).click();
+  await expect(page.getByText("Pronto")).toBeVisible();
+  await page.goto("/c/demo/inicio");
+  await expect(page.getByText(/ITV de Honda CBR650R: vence en/)).toBeVisible();
+
+  // Otra persona del club, aunque sea de la junta, no entra en el taller de esa moto.
+  const otra = await browser.newContext({ baseURL });
+  const junta = await otra.newPage();
+  await entrar(junta, "junta@demo.test");
+  const respuesta = await junta.goto(direccion);
+  expect(respuesta?.status()).toBe(404);
+  await otra.close();
+
+  // Se deja como estaba.
+  await page.goto(direccion);
+  await page.getByRole("button", { name: "Quitar", exact: true }).click();
+  await expect(page.getByText("Pronto")).toHaveCount(0);
+  await page.getByRole("button", { name: "Borrar", exact: true }).click();
+  await expect(page.getByText("Cambio de aceite y filtro")).toHaveCount(0);
+});
+
 test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ page }) => {
   // Al pie de la web pública: versión, entorno y enlace a las novedades.
   await page.goto("/c/demo");

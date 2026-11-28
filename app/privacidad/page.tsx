@@ -39,6 +39,10 @@ export default function Privacidad() {
             opcional menos el nombre.
           </li>
           <li>
+            <strong>Mi taller</strong>, que solo ves tú: lo que apuntas del mantenimiento de tus motos (qué, cuándo, kilómetros, taller y coste) y las fechas que vencen (ITV, seguro, impuesto). No
+            lo ve nadie de tu club ni se usa para nada más. Se borra al quitar la moto o al borrar tu cuenta.
+          </li>
+          <li>
             <strong>Datos reservados:</strong> tu teléfono y un contacto de emergencia. El teléfono solo lo ven quienes organizan el club (junta y jefes de ruta), y
             el resto solo si tú decides enseñarlo. El contacto de emergencia solo lo ven quienes organizan.
           </li>

@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.48.0",
+    fecha: "2026-11-28",
+    titulo: "Mi taller",
+    cambios: [
+      "Un cuaderno para cada una de tus motos: apunta lo que le haces (aceite, ruedas, revisiones), con el día, los kilómetros, el taller y lo que costó.",
+      "Apunta cuándo vencen la ITV, el seguro o el impuesto: un mes antes te lo recordamos en el inicio.",
+      "Es privado del todo: solo lo ves tú.",
+      "Está en «Perfil» → «Mi taller» y en los accesos del inicio.",
+    ],
+  },
+  {
     version: "0.47.0",
     fecha: "2026-11-28",
     titulo: "Tu garaje: varias motos",
@@ -36,17 +47,6 @@ export const NOVEDADES: Novedad[] = [
       "Los teléfonos se comprueban al escribirlos, para que los botones de llamar y de WhatsApp funcionen siempre.",
       "Si un fichero pesa demasiado, se avisa antes de enviarlo. Y ya no se puede invitar por correo a quien ya está dentro.",
       "Textos corregidos: «1 punto», «1 mes seguido», distancias en kilómetros.",
-    ],
-  },
-  {
-    version: "0.46.1",
-    fecha: "2026-11-28",
-    titulo: "Puntos más justos en los grupos",
-    cambios: [
-      "En un grupo, una salida propuesta por un miembro da puntos si se propone con al menos un día de antelación. Las de última hora se pueden hacer igual, pero no puntúan.",
-      "Al pasar lista, solo quien organiza las salidas añade a quien vino sin apuntarse.",
-      "En «Web del club», Instagram y Facebook se pueden escribir solo con el nombre (por ejemplo, @miclub).",
-      "Un texto larguísimo sin espacios ya no descoloca ninguna pantalla.",
     ],
   },
 ];
