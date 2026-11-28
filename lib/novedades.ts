@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.49.0",
+    fecha: "2026-11-28",
+    titulo: "Matrícula privada y recordatorios por correo",
+    cambios: [
+      "Puedes apuntar la matrícula de cada moto (es opcional). Solo la ves tú y quien organiza las salidas a las que te apuntas.",
+      "«Mi taller» te avisa también por correo un mes y una semana antes de que venza la ITV, el seguro o lo que hayas apuntado.",
+      "Si llevas días sin entrar y hay salida a la vista o noticias, te llega un correo con lo nuevo. Como mucho uno al mes, y se apaga en «Avisos».",
+      "El enlace de una salida solo para la gente del grupo ya te lleva a ella si has entrado.",
+    ],
+  },
+  {
     version: "0.48.0",
     fecha: "2026-11-28",
     titulo: "Mi taller",
@@ -35,18 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "Una es la principal: la que sale junto a tu nombre. La cambias cuando quieras con un toque.",
       "Las demás salen en tu ficha, con sus fotos a pantalla completa.",
       "En las salidas que son solo para ciertos tipos de moto vale cualquiera de las tuyas.",
-    ],
-  },
-  {
-    version: "0.46.2",
-    fecha: "2026-11-28",
-    titulo: "Menos sustos y textos más cuidados",
-    cambios: [
-      "Antes de cancelar una salida, borrar una encuesta, quitar la radio, cambiar entre club y grupo o nombrar a otra persona al frente, la app pregunta si estás seguro.",
-      "Si abres un enlace de la app sin haber entrado, después de entrar te lleva a esa pantalla y no al inicio.",
-      "Los teléfonos se comprueban al escribirlos, para que los botones de llamar y de WhatsApp funcionen siempre.",
-      "Si un fichero pesa demasiado, se avisa antes de enviarlo. Y ya no se puede invitar por correo a quien ya está dentro.",
-      "Textos corregidos: «1 punto», «1 mes seguido», distancias en kilómetros.",
     ],
   },
 ];

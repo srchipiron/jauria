@@ -25,6 +25,9 @@ export default async function MisMotos({ params }: { params: Promise<{ club: str
   const supabase = await crearCliente();
   const { data } = await supabase.from("motos").select(COLUMNAS_MOTO).eq("usuario_id", usuario.id).order("principal", { ascending: false }).order("creado_en");
   const motos = (data ?? []) as Moto[];
+  // Las matrículas van aparte (solo las lee su dueño).
+  const { data: reservado } = await supabase.from("motos_reservado").select("moto_id, matricula").eq("usuario_id", usuario.id);
+  const matriculaDe = new Map(((reservado ?? []) as { moto_id: string; matricula: string }[]).map((r) => [r.moto_id, r.matricula]));
 
   return (
     <>
@@ -56,7 +59,10 @@ export default async function MisMotos({ params }: { params: Promise<{ club: str
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{m.nombre ?? "Moto sin nombre"}</p>
-                      <p className="text-sm text-muted-foreground">{m.tipo ? NOMBRE_TIPO_MOTO[m.tipo] : "Sin tipo"}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {m.tipo ? NOMBRE_TIPO_MOTO[m.tipo] : "Sin tipo"}
+                        {matriculaDe.get(m.id) ? ` · ${matriculaDe.get(m.id)}` : ""}
+                      </p>
                       {m.principal ? (
                         <Badge className="mt-1">
                           <Star className="size-3.5" /> Principal
@@ -102,6 +108,9 @@ export default async function MisMotos({ params }: { params: Promise<{ club: str
                 <Input id="nombre" name="nombre" required maxLength={120} placeholder="Por ejemplo, Honda Africa Twin" />
               </Campo>
               <OpcionesDeTipoDeMoto elegido={null} />
+              <Campo etiqueta="Matrícula (opcional)" htmlFor="matricula" ayuda="Solo la ves tú y quien organiza las salidas a las que te apuntas. Nadie más.">
+                <Input id="matricula" name="matricula" maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder="1234 BCD" />
+              </Campo>
               <div>
                 <p className="mb-1.5 text-sm font-medium">Su foto (opcional)</p>
                 <SelectorDeFotos nombre="moto_foto" maximo={1} etiqueta="Subir foto de la moto" lado={1920} forma="apaisada" actuales={[]} />

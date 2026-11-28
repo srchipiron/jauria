@@ -71,7 +71,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SalidaAbierta({ params }: Props) {
   const { club: slug, id } = await params;
   const cargado = await cargar(slug, id);
-  if (!cargado) notFound();
+  if (!cargado) {
+    // No es una salida abierta (o no existe). Si quien mira es del club, pasa a la de dentro, que decide si la ve.
+    const suClub = ES_UUID.test(id) ? await clubPorSlug(slug) : null;
+    if (suClub && (await misClubes()).some((c) => c.club_id === suClub.id)) redirect(`/c/${slug}/salidas/${id}`);
+    notFound();
+  }
   const { club, salida } = cargado;
   if ((await misClubes()).some((c) => c.club_id === club.id)) redirect(`/c/${slug}/salidas/${id}`);
 

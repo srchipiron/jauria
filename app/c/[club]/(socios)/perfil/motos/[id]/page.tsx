@@ -24,6 +24,8 @@ export default async function CambiarMoto({ params }: { params: Promise<{ club: 
   const { data } = await supabase.from("motos").select(COLUMNAS_MOTO).eq("id", id).eq("usuario_id", usuario.id).maybeSingle();
   if (!data) notFound();
   const m = data as Moto;
+  const { data: reservado } = await supabase.from("motos_reservado").select("matricula").eq("moto_id", m.id).maybeSingle();
+  const matricula = (reservado?.matricula as string | undefined) ?? null;
 
   return (
     <>
@@ -40,6 +42,9 @@ export default async function CambiarMoto({ params }: { params: Promise<{ club: 
             <Input id="nombre" name="nombre" required maxLength={120} defaultValue={m.nombre ?? undefined} />
           </Campo>
           <OpcionesDeTipoDeMoto elegido={m.tipo} />
+          <Campo etiqueta="Matrícula (opcional)" htmlFor="matricula" ayuda="Solo la ves tú y quien organiza las salidas a las que te apuntas. Nadie más.">
+            <Input id="matricula" name="matricula" maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder="1234 BCD" defaultValue={matricula ?? undefined} />
+          </Campo>
           <div>
             <p className="mb-1.5 text-sm font-medium">Su foto</p>
             <SelectorDeFotos

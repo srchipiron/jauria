@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { recordatoriosDeManana } from "@/lib/correo/avisos";
+import { recordatoriosDelTaller, recordatoriosDeManana, resumenesDelClub } from "@/lib/correo/avisos";
 
 // El recordatorio del día antes: Vercel lo llama una vez al día (vercel.json, «crons») con la cabecera
 // `Authorization: Bearer <CRON_SECRET>`. Sin CRON_SECRET puesto, no hace nada (así nadie de fuera lo dispara).
@@ -11,6 +11,9 @@ export async function GET(peticion: NextRequest) {
   if (!secreto || peticion.headers.get("authorization") !== `Bearer ${secreto}`) {
     return NextResponse.json({ error: "no" }, { status: 401 });
   }
-  const resultado = await recordatoriosDeManana();
-  return NextResponse.json(resultado);
+  // Las salidas de mañana y, de «Mi taller», lo que vence en un mes o en una semana.
+  const [salidas, taller] = await Promise.all([recordatoriosDeManana(), recordatoriosDelTaller()]);
+  // Y, solo los jueves, «lo que se mueve en tu club» para quien lleva días sin entrar (`?resumen=1` lo fuerza, para probar).
+  const resumen = await resumenesDelClub({ forzar: peticion.nextUrl.searchParams.get("resumen") === "1" });
+  return NextResponse.json({ ...salidas, taller, resumen });
 }

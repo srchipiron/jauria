@@ -81,17 +81,20 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
           <section>
             <TituloSeccion>Pásale el enlace</TituloSeccion>
             <div className="flex flex-col gap-3">
-              <Button asChild size="lg" variant="outline">
+              <Button asChild size="lg" variant="outline" className="h-auto min-h-12 py-2 whitespace-normal">
                 <a href={`https://wa.me/${telefono ?? ""}?text=${encodeURIComponent(`${mensaje} ${enlace}`)}`} target="_blank" rel="noreferrer">
                   <MessageCircle />
                   {telefono ? `Enviar a su WhatsApp (${invitacion.solicitud!.telefono})` : "Enviar por WhatsApp"}
                 </a>
               </Button>
               {correo ? (
-                <Button asChild size="lg" variant="outline">
+                <Button asChild size="lg" variant="outline" className="h-auto min-h-12 py-2 whitespace-normal">
                   <a href={`mailto:${correo}?subject=${encodeURIComponent(`Invitación a ${club.nombre}`)}&body=${encodeURIComponent(`${mensaje}\n\n${enlace}`)}`}>
                     <Mail />
-                    Enviar por correo ({correo})
+                    <span className="min-w-0 text-center">
+                      Enviar por correo
+                      <span className="block text-sm font-normal break-all text-muted-foreground">{correo}</span>
+                    </span>
                   </a>
                 </Button>
               ) : null}

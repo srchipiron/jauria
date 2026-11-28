@@ -54,7 +54,7 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
   const { error } = await supabase.from("taller_fechas").insert({ moto_id: motoId, tipo, titulo, vence, nota: texto(datos, "nota", 300) || null });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: "Fecha guardada. Te avisaremos en el inicio cuando falte un mes." };
+  return { ok: "Fecha guardada. Te avisaremos en el inicio y por correo cuando falte un mes." };
 }
 
 export async function quitarDelTaller(slug: string, que: "apunte" | "fecha", id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
