@@ -10,6 +10,7 @@ import {
   ClipboardList,
   House,
   IdCard,
+  Wrench,
   LogOut,
   MessagesSquare,
   Trophy,
@@ -113,6 +114,7 @@ export function BarraLateral({
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
     ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },
+    { href: `${base}/taller`, texto: "Mi taller", Icono: Wrench },
     // Cuotas, comercios amigos y documentos son cosa de clubes: un grupo de amigos no los tiene.
     ...(esClub(tipo)
       ? [

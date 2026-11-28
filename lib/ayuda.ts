@@ -167,6 +167,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿Qué es «Mi taller»?",
+    respuesta:
+      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes antes de que venza algo, te lo recordamos en el inicio. Está en «Perfil» → «Mi taller» y en los accesos del inicio. Es privado del todo: solo lo ves tú.",
+    palabras: "taller mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto",
+  },
+  {
     pregunta: "Tengo más de una moto. ¿Puedo ponerlas todas?",
     respuesta:
       "Sí, hasta 6. En «Perfil» → «Mis motos» añades cada una con su nombre, su tipo y su foto. Una es la principal: la que sale junto a tu nombre en las salidas y en el carné. Las demás salen en tu ficha. Cambias de principal cuando quieras con «Hacerla mi moto principal». En las salidas que son solo para ciertos tipos de moto vale cualquiera de las tuyas.",

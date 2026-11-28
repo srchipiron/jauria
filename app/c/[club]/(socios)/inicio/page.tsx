@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, Vote, Wallet } from "lucide-react";
+import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, Vote, Wallet, Wrench } from "lucide-react";
+import { cuandoVence, DIAS_DE_AVISO, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { PuestaEnMarcha } from "@/components/puesta-en-marcha";
@@ -13,7 +14,7 @@ import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, type Progreso, type
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { urlDeFoto } from "@/lib/fotos";
-import { cuantoFalta, fechaLarga, hora, textoPlazas } from "@/lib/formato";
+import { cuantos, cuantoFalta, fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, esClub, palabras, type Noticia, type Salida } from "@/lib/tipos";
@@ -29,11 +30,13 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const supabase = await crearCliente();
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
   const veoLoPrivado = puede("privado.ver");
+  const hoy = hoyPeninsular();
+  const enUnMes = new Date(Date.parse(`${hoy}T00:00:00Z`) + DIAS_DE_AVISO * 86400000).toISOString().slice(0, 10);
   const deClub = esClub(club.tipo);
   const pal = palabras(club.tipo);
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
-  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }] =
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: porVencer }] =
     await Promise.all([
       supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(5),
@@ -52,6 +55,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       veoLoPrivado ? supabase.rpc("km_del_club", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
       // Desde cuándo soy del club: las cuotas de antes no me tocan.
       supabase.from("miembros").select("alta_en, rol").eq("club_id", club.id).eq("usuario_id", usuario.id).maybeSingle(),
+      // Mi taller: lo que vence de aquí a un mes (o ya ha vencido), con el nombre de la moto.
+      supabase.from("taller_fechas").select("id, tipo, titulo, vence, motos(nombre)").eq("usuario_id", usuario.id).lte("vence", enUnMes).order("vence").limit(4),
     ]);
   // La próxima salida del club: la oficial que antes venga (una ruta libre no le quita el sitio a la del club).
   const proximasSalidas = (proximas ?? []) as Salida[];
@@ -81,6 +86,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const accesos = [
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
+    { href: "taller", texto: "Mi taller", Icono: Wrench, aviso: (porVencer ?? []).length ? cuantos((porVencer ?? []).length, "fecha cerca", "fechas cerca") : null },
     // Cuotas y descuentos de comercios son cosa de clubes, no de un grupo de amigos.
     ...(deClub && (cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
     ...(deClub ? [{ href: "comercios", texto: "Descuentos", Icono: Store, aviso: null }] : []),
@@ -139,6 +145,23 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           <Vacio>No hay ninguna salida a la vista.</Vacio>
         )}
       </section>
+
+      {/* Mi taller: lo que está a punto de vencer (solo lo ve su dueño). */}
+      {((porVencer ?? []) as unknown as { id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; motos: { nombre: string | null } | null }[]).length ? (
+        <Link href={`/c/${slug}/taller`} className="order-4 flex items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4 hover:bg-destructive/15 xl:order-none">
+          <Wrench className="size-6 shrink-0 text-destructive" />
+          <span className="min-w-0 flex-1">
+            {((porVencer ?? []) as unknown as { id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; motos: { nombre: string | null } | null }[]).map((x) => (
+              <span key={x.id} className="block font-semibold">
+                {nombreDeFecha(x)}
+                {x.motos?.nombre ? ` de ${x.motos.nombre}` : ""}: {cuandoVence(x.vence, hoy)}
+              </span>
+            ))}
+            <span className="text-sm text-muted-foreground">Está en «Mi taller». Solo lo ves tú.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
+      ) : null}
 
       {!foto || !fotoDeMoto ? (
         <Link href={`/c/${slug}/perfil`} className="order-4 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15 xl:order-none">
