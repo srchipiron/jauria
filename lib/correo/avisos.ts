@@ -179,7 +179,10 @@ export async function correoDeHueco(p: { sitio?: string; salidaId: string }) {
   if (salida.estado !== "programada" || new Date(salida.fecha) < new Date()) return;
   if (salida.plazas !== null && salida.apuntados >= salida.plazas) return;
   const { data: esperan } = await servicio.from("salida_espera").select("usuario_id").eq("salida_id", salida.id).order("creado_en").limit(40);
-  const ids = ((esperan ?? []) as { usuario_id: string }[]).map((e) => e.usuario_id);
+  // Solo a quien sigue en el club (quien se fue o fue dado de baja no recibe los datos de la salida).
+  const { data: siguen } = await servicio.from("miembros").select("usuario_id").eq("club_id", club.id).eq("activo", true)
+    .in("usuario_id", ((esperan ?? []) as { usuario_id: string }[]).map((e) => e.usuario_id));
+  const ids = ((siguen ?? []) as { usuario_id: string }[]).map((e) => e.usuario_id);
   const sitio = sitioDeCorreos(p.sitio);
   for (const d of await destinatarios(ids)) {
     if (!quiere(d, "salidas")) continue;
@@ -194,8 +197,10 @@ export async function correoDeSolicitud(p: { sitio?: string; clubId: string; ema
   const servicio = crearClienteDeServicio();
   if (!servicio) return;
   // La solicitud de hace un momento (si era repetida, la base de datos no guardó otra y aquí sale la de antes, que ya avisó).
+  // `ilike` para no distinguir mayúsculas, con los comodines escapados (un «_» del email no vale por cualquier letra).
+  const email = p.email.replace(/[\\%_]/g, (c) => `\\${c}`);
   const { data: sol } = await servicio.from("solicitudes").select("id, nombre, moto, mensaje, creado_en").eq("club_id", p.clubId)
-    .ilike("email", p.email).eq("estado", "pendiente").order("creado_en", { ascending: false }).limit(1).maybeSingle();
+    .ilike("email", email).eq("estado", "pendiente").order("creado_en", { ascending: false }).limit(1).maybeSingle();
   if (!sol || new Date(sol.creado_en as string).getTime() < Date.now() - 10 * 60_000) return;
   const club = await elClub(p.clubId);
   if (!club) return;
@@ -217,7 +222,9 @@ export async function correoDeSolicitud(p: { sitio?: string; clubId: string; ema
       mensaje: sol.mensaje as string | null,
       baja: bajas.baja,
     });
-    await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "solicitud", ref: sol.id as string, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+    // Como mucho uno por hora y club a cada persona: si llegan varias, el resto se ve en la campana y en el panel.
+    const hora = new Date().toISOString().slice(0, 13);
+    await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "solicitud", ref: `${p.clubId}:${hora}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
   }
 }
 

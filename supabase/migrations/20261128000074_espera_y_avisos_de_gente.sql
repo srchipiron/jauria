@@ -18,9 +18,11 @@ create table public.salida_espera (
   usuario_id uuid not null default auth.uid() references public.perfiles (id) on delete cascade,
   club_id uuid not null references public.clubes (id) on delete cascade,
   creado_en timestamptz not null default now(),
+  -- Cuándo quedó sitio por última vez desde que espera (lo pone la base de datos al borrarse alguien).
+  hueco_en timestamptz,
   primary key (salida_id, usuario_id)
 );
-comment on table public.salida_espera is 'Lista de espera de las salidas completas. El club lo pone la base de datos; al apuntarse se quita solo.';
+comment on table public.salida_espera is 'Lista de espera de las salidas completas. El club y `hueco_en` los pone la base de datos; al apuntarse se quita solo.';
 create index salida_espera_usuario_idx on public.salida_espera (usuario_id);
 create index salida_espera_club_idx on public.salida_espera (club_id);
 
@@ -41,6 +43,7 @@ begin
   end if;
   new.club_id := v_salida.club_id;
   new.creado_en := now();
+  new.hueco_en := null;
   return new;
 end
 $$;
@@ -55,6 +58,29 @@ begin
 end
 $$;
 create trigger z_quita_espera after insert on public.asistencias for each row execute function private.asistencias_quita_espera();
+
+-- Alguien se borra: a quien espera se le apunta que ha quedado sitio (de ahí sale el aviso, hasta que lo vea).
+create function private.asistencias_hueco()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  update public.salida_espera e set hueco_en = now() where e.salida_id = old.salida_id;
+  return null;
+end
+$$;
+create trigger z_hueco after delete on public.asistencias for each row execute function private.asistencias_hueco();
+
+-- Y si quien organiza sube las plazas (o las quita), también queda sitio.
+create function private.salidas_hueco()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.plazas is null or new.plazas > old.plazas then
+    update public.salida_espera e set hueco_en = now() where e.salida_id = new.id;
+  end if;
+  return null;
+end
+$$;
+create trigger z_hueco after update of plazas on public.salidas
+  for each row when (new.plazas is distinct from old.plazas) execute function private.salidas_hueco();
 
 alter table public.salida_espera enable row level security;
 revoke all on public.salida_espera from anon, authenticated;
@@ -189,12 +215,14 @@ language sql stable set search_path = '' as $$
       and m.alta_en > g.desde
     having count(*) > 0
   ),
-  -- Salidas en las que espero y en las que ha quedado sitio.
+  -- Salidas en las que espero y en las que ha quedado sitio después de la última vez que abrí la salida.
   huecos as (
-    select 'hueco'::text, s.id, s.titulo, 1, e.creado_en
+    select 'hueco'::text, s.id, s.titulo, 1, e.hueco_en
     from public.salida_espera e join public.salidas s on s.id = e.salida_id, yo
     where e.usuario_id = yo.id and s.club_id = p_club and s.estado = 'programada' and s.fecha > now()
+      and e.hueco_en is not null
       and (s.plazas is null or s.apuntados < s.plazas)
+      and e.hueco_en > coalesce((select v.visto_en from vistos v where v.canal = 'salida' and v.ref = s.id), '-infinity')
   )
   select * from (
     select * from club
@@ -219,11 +247,20 @@ create or replace function private.solicitudes_freno()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   -- La misma persona (mismo email) que ya está esperando respuesta: no se guarda otra, y quien la manda no lo nota.
+  -- Si esta vez llega con quién la trajo y la primera no, se le apunta a la primera (son sus puntos).
   if exists (select 1 from public.solicitudes s
              where s.club_id = new.club_id and lower(s.email) = lower(new.email) and s.estado = 'pendiente') then
+    -- (Este freno va antes que `a_traido_por`, que comprueba que quien la trajo es del club: se mira aquí también.)
+    if new.traido_por is not null
+       and exists (select 1 from public.miembros m where m.club_id = new.club_id and m.usuario_id = new.traido_por and m.activo) then
+      update public.solicitudes s set traido_por = new.traido_por
+       where s.club_id = new.club_id and lower(s.email) = lower(new.email) and s.estado = 'pendiente' and s.traido_por is null;
+    end if;
     return null;
   end if;
-  if (select count(*) from public.solicitudes s where s.club_id = new.club_id and s.estado = 'pendiente') >= 200 then
+  -- Freno por club: muchas de golpe son un abuso (y cada una avisa a quien lleva la gente).
+  if (select count(*) from public.solicitudes s where s.club_id = new.club_id and s.estado = 'pendiente') >= 200
+     or (select count(*) from public.solicitudes s where s.club_id = new.club_id and s.creado_en > now() - interval '1 hour') >= 20 then
     raise exception 'Ya hemos recibido tu solicitud. La junta del club te contestará.' using hint = 'JAU044';
   end if;
   return new;

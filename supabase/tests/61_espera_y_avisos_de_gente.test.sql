@@ -1,7 +1,7 @@
 -- Pruebas de la migración 74: lista de espera, avisos de gente nueva y «Quiero unirme» sin repetidos. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(14);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -54,6 +54,9 @@ delete from public.asistencias where salida_id = '3f000000-0000-4000-8000-000000
 select tests.como('10000000-0000-4000-8000-000000000007');
 select is((select count(*)::int from public.mis_avisos('c0000000-0000-4000-8000-000000000001') where tipo = 'hueco'), 1,
   'al quedar sitio, quien espera tiene el aviso de hueco');
+select public.marcar_visto('salida', '3f000000-0000-4000-8000-000000000001');
+select is((select count(*)::int from public.mis_avisos('c0000000-0000-4000-8000-000000000001') where tipo = 'hueco'), 0,
+  'al abrir la salida, el aviso de hueco se da por visto');
 insert into public.asistencias (salida_id, usuario_id) values ('3f000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000007');
 select is((select count(*)::int from public.salida_espera where usuario_id = '10000000-0000-4000-8000-000000000007'), 0,
   'al apuntarse sale solo de la lista de espera');
@@ -71,6 +74,11 @@ insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4
 insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Nueva', 'NUEVA@correo.test');
 reset role;
 select is((select count(*)::int from public.solicitudes where lower(email) = 'nueva@correo.test'), 1, 'la solicitud repetida no se guarda dos veces');
+set local role anon;
+select is(tests.error_de($$insert into public.solicitudes (club_id, nombre, email)
+  select 'c0000000-0000-4000-8000-000000000001', 'Robot', 'robot' || g || '@correo.test' from generate_series(1, 25) g$$), 'JAU044',
+  'muchas solicitudes de golpe en el mismo club se frenan');
+reset role;
 
 select tests.como('10000000-0000-4000-8000-000000000002');
 select ok((select cuantos from public.mis_avisos('c0000000-0000-4000-8000-000000000001') where tipo = 'solicitud') >= 1,

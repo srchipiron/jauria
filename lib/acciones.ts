@@ -439,6 +439,9 @@ export async function guardarSalida(slug: string, id: string, _previo: EstadoAcc
     return { error: error ? mensajeDeError(error) : "No tienes permiso para cambiar esta salida." };
   }
   if (anterior && "cartel_ruta" in cartel) await borrarFotos(supabase, [anterior]);
+  // Si se han subido las plazas, a quien estaba en la lista de espera le llega el aviso (solo si de verdad hay sitio).
+  const sitioDeCorreo = await direccionDelSitio();
+  after(() => correoDeHueco({ sitio: sitioDeCorreo, salidaId: id }));
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/salidas/${id}`);
 }
