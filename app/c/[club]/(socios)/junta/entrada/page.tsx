@@ -86,9 +86,9 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
 
           <section className="flex flex-col gap-3">
             <TituloSeccion>Si el enlace ha llegado a quien no debía</TituloSeccion>
-            <Formulario accion={abrirEntrada.bind(null, slug, true)} boton="Cambiar el enlace" variante="outline" />
+            <Formulario accion={abrirEntrada.bind(null, slug, true)} boton="Cambiar el enlace" variante="outline" confirmar="¿Cambiar el enlace? El que ya hayas pasado dejará de servir." />
             <p className="text-sm text-muted-foreground">Se crea otro y el de ahora deja de valer. Quien ya ha entrado sigue dentro.</p>
-            <Formulario accion={cerrarEntrada.bind(null, slug)} boton="Cerrar la entrada" variante="outline" />
+            <Formulario accion={cerrarEntrada.bind(null, slug)} boton="Cerrar la entrada" variante="outline" confirmar="¿Cerrar la entrada? El enlace dejará de servir y solo se entrará con invitación personal." />
             <p className="text-sm text-muted-foreground">El enlace deja de valer y solo se entra con invitación personal. Puedes volver a abrirla cuando quieras.</p>
           </section>
         </>

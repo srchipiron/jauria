@@ -277,10 +277,10 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
             Si ha puesto algo que no toca (una foto o un texto), retíralo. Queda anotado y la foto se borra. Lo puede volver a poner, así que si se repite, dale de baja.
           </p>
           <div className="flex flex-col gap-2">
-            {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" /> : null}
-            {ficha.moto_foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "moto")} boton="Retirar la foto de su moto" variante="outline" /> : null}
+            {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" confirmar="¿Retirar su foto? Se borra y tendrá que subir otra." /> : null}
+            {ficha.moto_foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "moto")} boton="Retirar la foto de su moto" variante="outline" confirmar="¿Retirar la foto de su moto? Se borra y tendrá que subir otra." /> : null}
             {ficha.mote || ficha.sobre_mi || ficha.moto ? (
-              <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos (mote, moto y «sobre mí»)" variante="outline" />
+              <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos (mote, moto y «sobre mí»)" variante="outline" confirmar="¿Retirar su mote, el nombre de sus motos y su «sobre mí»? Se borran y tendrá que escribirlos otra vez." />
             ) : null}
           </div>
         </section>

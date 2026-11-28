@@ -17,7 +17,8 @@ export async function apuntarMantenimiento(slug: string, motoId: string, _previo
   if (!que) return { error: "Escribe qué se le hizo a la moto." };
   const fecha = texto(datos, "fecha", 10);
   if (!ES_DIA.test(fecha) || Number.isNaN(Date.parse(fecha))) return { error: "Pon el día en que se hizo." };
-  const kmTexto = texto(datos, "km", 9).replace(/[.\s]/g, "");
+  if (fecha < "1950-01-01" || Date.parse(fecha) > Date.now() + 86400000) return { error: "Ese día no puede ser: revisa el año (el cuaderno es para lo ya hecho)." };
+  const kmTexto = texto(datos, "km", 14).replace(/km/i, "").replace(/[.\s]/g, "");
   const km = kmTexto ? Number(kmTexto) : null;
   if (km !== null && (!Number.isInteger(km) || km < 0 || km > 2000000)) return { error: "Los kilómetros tienen que ser un número, sin letras." };
   // «1.200» y «1.200,50» son mil doscientos (el punto separa los miles); «89,50» y «89.5» son ochenta y nueve y pico.
@@ -49,6 +50,7 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
   if (!TIPOS_DE_FECHA.some((t) => t.tipo === tipo)) return { error: "Elige de qué es la fecha: ITV, seguro…" };
   const vence = texto(datos, "vence", 10);
   if (!ES_DIA.test(vence) || Number.isNaN(Date.parse(vence))) return { error: "Pon el día en que vence." };
+  if (vence < "2000-01-01" || Date.parse(vence) > Date.now() + 15 * 365 * 86400000) return { error: "Esa fecha no puede ser: revisa el año." };
   const titulo = texto(datos, "titulo", 80) || null;
   if (tipo === "otro" && !titulo) return { error: "Di de qué es esa fecha (por ejemplo, «Cambio de ruedas»)." };
 

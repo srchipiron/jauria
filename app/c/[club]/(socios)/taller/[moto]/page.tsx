@@ -170,10 +170,10 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
             </Campo>
             <div className="grid grid-cols-2 gap-3">
               <Campo etiqueta="Kilómetros" htmlFor="km">
-                <Input id="km" name="km" inputMode="numeric" maxLength={9} placeholder="23000" />
+                <Input id="km" name="km" inputMode="numeric" maxLength={14} placeholder="23000" />
               </Campo>
               <Campo etiqueta="Costó (€)" htmlFor="coste">
-                <Input id="coste" name="coste" inputMode="decimal" maxLength={10} placeholder="89,50" />
+                <Input id="coste" name="coste" inputMode="decimal" maxLength={12} placeholder="89,50" />
               </Campo>
             </div>
             <Campo etiqueta="Taller (opcional)" htmlFor="taller">
