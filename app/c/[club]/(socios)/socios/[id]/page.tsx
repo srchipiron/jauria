@@ -230,7 +230,9 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
                   accion={cambiarRol.bind(null, slug, ficha.usuario_id)}
                   boton="Guardar rol"
                   vaciar={false}
-                  confirmarSi={{ campo: "rol", igualA: "presidente", texto: `¿Seguro? ${apelativo} tendrá todo el poder: podrá cambiar roles, dar de baja y administrar todo.` }}
+                  confirmarSi={ficha.rol === "presidente"
+                    ? { campo: "rol", distintoDe: "presidente", texto: `¿Seguro? ${apelativo} dejará de estar al frente y perderá el poder de cambiar roles, dar de baja y administrar todo.` }
+                    : { campo: "rol", igualA: "presidente", texto: `¿Seguro? ${apelativo} tendrá todo el poder: podrá cambiar roles, dar de baja y administrar todo.` }}
                 >
                   <fieldset>
                     <legend className="sr-only">Rol</legend>

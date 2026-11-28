@@ -16,10 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.49.1",
+    version: "0.49.2",
     fecha: "2026-11-28",
-    titulo: "Más fina por dentro",
-    cambios: ["Mejoras para que tus datos y los documentos de tu club estén todavía mejor guardados. Nada cambia en lo que ves."],
+    titulo: "Repaso a fondo",
+    cambios: [
+      "Los puntos de La Manada y la Liga de clubes, más justos: una salida tiene que tener su fecha puesta con un día de antelación (o organizarla quien organiza) para puntuar.",
+      "Si tu salida es solo para ciertos tipos de moto, vale cualquiera de las tuyas.",
+      "«Mi taller» entiende «1.200 €» y «38.000 km», y no deja fechas imposibles.",
+      "Más preguntas de «¿Seguro?» antes de lo que no tiene vuelta atrás, y si te borras de una salida con inscripción, se borra también la inscripción.",
+    ],
   },
   {
     version: "0.49.0",
@@ -32,17 +37,6 @@ export const NOVEDADES: Novedad[] = [
       "El enlace de una salida solo para la gente del grupo ya te lleva a ella si has entrado.",
     ],
   },
-  {
-    version: "0.48.0",
-    fecha: "2026-11-28",
-    titulo: "Mi taller",
-    cambios: [
-      "Un cuaderno para cada una de tus motos: apunta lo que le haces (aceite, ruedas, revisiones), con el día, los kilómetros, el taller y lo que costó.",
-      "Apunta cuándo vencen la ITV, el seguro o el impuesto: un mes antes te lo recordamos en el inicio.",
-      "Es privado del todo: solo lo ves tú.",
-      "Está en «Perfil» → «Mi taller» y en los accesos del inicio.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -51,6 +45,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "El club, a la vista",
     cosas: [
       "Tu garaje: hasta 6 motos por persona, cada una con su nombre, su tipo y su foto, y una principal que sale junto a tu nombre.",
+      "«Mi taller»: el cuaderno de cada moto (lo que le haces, cuánto cuesta) y las fechas que vencen, con aviso un mes antes. Privado: solo lo ves tú.",
       "Web pública del club con su logo, foto de portada, color, textos, contacto y redes.",
       "La web, a vuestro gusto: qué secciones salen y en qué orden, apartados propios, galería de fotos y «Dónde estamos» con mapa.",
       "Jauría tiene imagen propia: el lobo. Síguenos en Instagram: @jauriamoto.",

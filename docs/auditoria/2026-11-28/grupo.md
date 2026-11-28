@@ -2,12 +2,14 @@
 
 Grupo de amigos de prueba en `/c/auditoria-grupo`. He usado la app como **quien lo lleva** (Quique), **quien organiza / guía de ruta** (Bea), **miembros rasos** (Rafa, Noelia, Tomás y tres cuentas nuevas) y **visitante sin cuenta**, en tamaño móvil (390×844) y una pasada en ordenador (1440×900). He aceptado y rechazado cada pregunta de confirmación, y he mirado los errores de la consola y las respuestas de error del servidor.
 
+Todo lo que cuento lo vi en la versión que estaba en marcha en `localhost:3002` durante la prueba (entre las 15:05 y las 16:00, hora peninsular). Si mientras tanto se ha arreglado algo en el código (por ejemplo, las confirmaciones que faltaban), aquí no está comprobado.
+
 Cómo leer la gravedad: **grave** = rompe la confianza (puntos, privacidad, datos); **media** = alguien se queda atascado o engañado; **leve** = detalle.
 
 ## Resumen en una pantalla
 
 - **Privacidad de lo nuevo, bien**: la matrícula solo la ven su dueño y quien organiza; el miembro que propone una salida **no** la ve. «Mi taller» no lo ve nadie más, ni por las pantallas ni pidiéndolo por detrás. Varias motos, principal y tope de 6 funcionan.
-- **Graves (3), los tres de puntos**:
+- **Graves (3), los tres de puntos** (y uno medio más: al quitarle el papel a quien organiza, sus salidas de última hora dejan de contar y la gente pierde puntos ya ganados):
   1. **La «salida comodín»**: un miembro raso deja una salida creada con un día de margen y después le cambia la fecha a «dentro de 6 minutos». Cuenta como propuesta con antelación: en 2 minutos, 558 puntos para él y 368 para cada uno, sin moverse del sofá.
   2. **La Liga de clubes (pública) no aplica la regla del día de antelación**: las salidas de última hora de un miembro, que no dan puntos a nadie, **sí suman kilómetros al grupo** en la Liga, sin pasar lista y sin tope por día. El grupo acabó primero de Jauría con 386 km «por cabeza» en una tarde.
   3. **Una salida de última hora que no puntuaba pasa a puntuar** cuando quien la propuso borra su cuenta (lo vi: +293 puntos a Tomás por «Vermú de última hora»).
@@ -85,8 +87,11 @@ Cómo leer la gravedad: **grave** = rompe la confianza (puntos, privacidad, dato
 
 ## Errores
 
-### GRAVE — Si quien organiza deja de serlo, sus salidas de última hora dejan de contar para todos
-*(Resultado en «Trampas de puntos», punto 5: se rellena con lo visto.)*
+### MEDIA — Si quien organiza deja de serlo, sus salidas de última hora dejan de contar para todos
+- Pasos: Bea (guía de ruta) crea «Vuelta rápida de hoy» una hora antes; van 7. Empieza la salida: Marta y Luis, que solo fueron a esa, tienen 368 puntos y rango Rodador. Quien lo lleva abre la ficha de Bea y la pasa a «Miembro».
+- Esperaba: que lo ya ganado se quedara como estaba.
+- Pasó: Marta y Luis pasan a **0 puntos** («Todavía no hay puntos», aunque siguen viéndose «Rodador · 0 pts») y Rafa pierde los 200 de «Trajiste a Marta Amiga» y los 25 de «Puntual». Al devolverle a Bea «Guía de ruta», vuelven todos. Lo mismo pasaría si Bea dejara el grupo.
+- Por qué: la app mira si quien creó la salida organiza **hoy**, no si organizaba el día de la salida. (Para esta prueba adelanté con la base de datos la hora de esa salida 15 minutos, para no esperar.)
 
 ### LEVE
 - **«Ir hasta él»** y **«Si lo bloqueas… No se entera»** siempre en masculino, también con Noelia y Bea.
@@ -219,7 +224,7 @@ Textos que nombran «club» con razón (no los cuento como fallo): «Tu cuenta s
 
 # Trampas de puntos que intenté
 
-Para no esperar días, en un caso cambié a mano en la base de datos la fecha en que se creó una salida (lo digo en su punto). Lo demás pasó en tiempo real: las salidas empezaron de verdad mientras probaba.
+Para no esperar días, toqué la base de datos dos veces y solo en fechas: la fecha en que se creó la salida del punto 1 (como si llevara 2 días creada) y la hora de la salida del punto 5 (15 minutos antes). Lo demás pasó en tiempo real: las salidas empezaron de verdad mientras probaba.
 
 ### 1. La salida comodín — FUNCIONA (grave)
 - Rafa (miembro raso) propone «Comodín guardado» para dentro de 5 días. **Simulé con la base de datos que la había creado hace 2 días** (cambié solo su fecha de creación).
@@ -232,7 +237,7 @@ Para no esperar días, en un caso cambié a mano en la base de datos la fecha en
 
 ### 2. La Liga de clubes no tiene la regla — FUNCIONA (grave, y es público)
 - «Vermú de última hora» (propuesta por un miembro 7 minutos antes) y «Café exprés ahora» (30 minutos antes) **no dieron puntos a nadie**, como debe ser.
-- Pero la Liga de clubes pasó de 966 a 2.124 km al empezar la primera y a 2.703 km al empezar la segunda, **sin que nadie pasara lista**. El grupo quedó primero de Jauría («386,1 km por cabeza», frente a 83,5 del segundo).
+- Pero la Liga de clubes pasó de 966 a 2.124 km al empezar la primera y a 2.703 km al empezar la segunda, **sin que nadie pasara lista**. El grupo quedó primero de Jauría («386,1 km por cabeza», frente a 83,5 del segundo); al final de la tarde iba por 4.055 km y 579,3 por cabeza.
 - La meta de km del grupo («Entre todos…») usa la misma cuenta.
 - Por qué: la Liga y la meta suman cualquier salida oficial ya empezada con ruta, y en un grupo todo lo que propone un miembro es oficial. Tampoco tienen el tope de una salida por persona y día.
 - Arreglo propuesto: que la Liga y la meta usen la misma regla que los puntos.
@@ -246,8 +251,13 @@ Para no esperar días, en un caso cambié a mano en la base de datos la fecha en
 ### 4. Añadir en la lista a quien no se apuntó — NO funciona (bien)
 - Como miembro que propone, la pantalla solo me deja marcar a los apuntados. Llamando por detrás a «pasar lista» con Marta (no apuntada), no la añade.
 
-### 5. Que quien organiza deje de serlo
-*(Se rellena abajo con lo visto.)*
+### 5. Cambiar el rol de quien creó la salida — cambia los puntos de todos hacia atrás (media)
+- Al quitarle «Guía de ruta» a Bea, su salida de última hora dejó de contar y dos personas se quedaron a cero (detalle en el apartado de quien organiza).
+- Al revés también vale como trampa, pero necesita a quien lo lleva: nombrar «Guía de ruta» a un miembro hace que **todas sus salidas de última hora pasadas** empiecen a contar de golpe.
+- Arreglo propuesto: apuntar en la propia salida, al crearla, si puntúa o no, y no volver a calcularlo.
+
+### 5 bis. «Trae a un amigo» — funciona como debe
+Marta pidió entrar desde el enlace de Rafa, quien lo lleva la invitó desde la solicitud y, cuando fue a su primera salida que contaba, Rafa recibió «+200 · Trajiste a Marta Amiga». (Se presta a traer cuentas de mentira, pero hace falta que quien lo lleva las invite.)
 
 ### 6. Tocar los datos por detrás con la sesión de un miembro — NO funciona (bien)
 Probé, con la sesión de Rafa y sin pasar por las pantallas: apuntar a otra persona, pasar lista en la salida de otro, cambiar la fecha de creación de mi salida, ponerme de autor a quien organiza, marcarme «fue», apuntarme una llegada, darme puntos a mano, subirme el rango, hacerme «lo lleva», poner 9.999 km a mi salida y cambiar la fecha de una salida ya empezada. **Todo rechazado o ignorado.**
@@ -267,11 +277,10 @@ Un miembro que propone con su día de margen una quedada para tomar café puede 
 # Lo que NO pude probar
 
 - **Los mapas**: en esta máquina no hay salida a internet para las imágenes del mapa (el mapa sale gris), así que no he visto el fondo ni he podido marcar el punto «tocando el mapa»; sí pegando coordenadas y con «Estoy aquí» simulando la posición.
-- **Mensajes de voz de la radio** (hace falta micrófono) y la **llamada real** de WhatsApp o BT Talk.
+- **Mensajes de voz de la radio**: mandé uno con un micrófono de mentira («Tú · 3 s», guardado bien), pero no he podido **oírlo** ni probarlo con dos móviles. Tampoco la **llamada real** de WhatsApp o BT Talk.
 - **Avisos en la pantalla del móvil** y el número en el icono (el navegador de pruebas los tiene bloqueados).
 - **Instalarla en un móvil de verdad** y el carné moviendo el móvil.
 - **El recordatorio de la tarde antes** por correo: no tenía ninguna salida entre 12 y 36 horas vista cuando lancé el envío.
-- **El punto 3 de las trampas (traer a un amigo, +200)**: ver abajo lo que dio tiempo.
 - **Administración de Jauría** (no era mi papel) y la respuesta al aviso que mandé desde «Avisar de un problema».
 - Otros probadores usaban la misma instalación a la vez: durante unos segundos la app estuvo «En boxes» (respuesta 503) porque alguien lo encendió; no es un fallo.
 
@@ -281,6 +290,6 @@ Un miembro que propone con su día de margen una quedada para tomar café puede 
 - **Personas**: las 5 de partida más **Luis Nuevo** (`nuevo.grupo@aud.test`) y **Marta Amiga** (`marta.amiga@aud.test`), contraseña la de todos. Pili Trampas borró su cuenta. Tomás y Luis salieron y volvieron.
 - **Perfiles tocados**: Rafa tiene 5 motos **sin nombre** (por «Retirar sus textos»), 3 matrículas, 3 apuntes y 5 fechas en «Mi taller»; Noelia perdió mote y «sobre mí» por la misma prueba y conserva teléfono, emergencia y «Tengo BT Talk».
 - **Salidas**: «Comodín guardado», «Vermú de última hora», «Café exprés ahora» y «Vuelta rápida de hoy» (hoy, ya empezadas, con ruta de 193 km); «Domingo a Cabo de Gata» (abierta, 1 dic), «Ruta de las Alpujarras» (2 dic, cancelada y vuelta a poner) y «Adelantada el mismo día (Tomás)» (2 dic).
-- **Puntos y rangos inflados por las trampas**: Rafa 733 y los demás entre 368 y 443, todos «Rodador» (el rango no baja). La Liga de clubes de noviembre tiene al grupo primero con kilómetros falsos.
-- Además: 1 encuesta cerrada, 2 noticias, 3 mensajes en el chat general y 1 en «Organizan», 10 fotos en la galería de «Comodín», 1 denuncia sin resolver, 1 aviso a la administración, 1 solicitud aceptada.
+- **Puntos y rangos inflados por las trampas**: Rafa 958 y los demás entre 368 y 443, todos «Rodador» (el rango no baja). La Liga de clubes de noviembre tiene al grupo primero con kilómetros falsos.
+- Además: 1 encuesta cerrada, 2 noticias, 3 mensajes en el chat general y 1 en «Organizan», 1 mensaje de voz, 10 fotos en la galería de «Comodín», 1 denuncia sin resolver, 1 aviso a la administración, 1 solicitud aceptada.
 - Guiones y capturas de la prueba: `/tmp/claude-0/-home-user-jauria/4c497409-2cf6-5076-b3b6-173eaf375730/scratchpad/aud-gru/`.

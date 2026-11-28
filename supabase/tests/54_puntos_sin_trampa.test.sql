@@ -16,10 +16,10 @@ $$;
 update public.clubes set tipo = 'grupo' where id = 'c0000000-0000-4000-8000-000000000002';
 -- El miembro 22 propone una salida «para ahora» (nace oficial) y se apunta solo él.
 set local session_replication_role = replica;
-insert into public.salidas (id, club_id, titulo, fecha, punto_encuentro, creado_por, oficial, creado_en) values
-  ('3d000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', 'Café exprés', now() - interval '1 hour', 'Bar', '10000000-0000-4000-8000-000000000022', true, now() - interval '2 hours'),
-  ('3d000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000002', 'Con un día de aviso', now() - interval '1 hour', 'Bar', '10000000-0000-4000-8000-000000000022', true, now() - interval '2 days'),
-  ('3d000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000002', 'De quien lo lleva', now() - interval '1 hour', 'Bar', '10000000-0000-4000-8000-000000000021', true, now() - interval '2 hours');
+insert into public.salidas (id, club_id, titulo, fecha, punto_encuentro, creado_por, oficial, creado_en, fecha_puesta_en, con_organizador) values
+  ('3d000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000002', 'Café exprés', now() - interval '1 hour', 'Bar', '10000000-0000-4000-8000-000000000022', true, now() - interval '2 hours', now() - interval '2 hours', false),
+  ('3d000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000002', 'Con un día de aviso', now() - interval '1 hour', 'Bar', '10000000-0000-4000-8000-000000000022', true, now() - interval '2 days', now() - interval '2 days', false),
+  ('3d000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-000000000002', 'De quien lo lleva', now() - interval '1 hour', 'Bar', '10000000-0000-4000-8000-000000000021', true, now() - interval '2 hours', now() - interval '2 hours', true);
 insert into public.asistencias (salida_id, usuario_id, club_id) values
   ('3d000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000022', 'c0000000-0000-4000-8000-000000000002');
 set local session_replication_role = origin;
