@@ -18,7 +18,7 @@ export async function middleware(peticion: NextRequest) {
   }
   // Para que, si hace falta entrar, después se vuelva a donde se iba (lo lee `exigirSocio`). Se pisa siempre: no vale
   // lo que mande el navegador.
-  peticion.headers.set("x-jauria-ruta", peticion.nextUrl.pathname);
+  peticion.headers.set("x-jauria-ruta", peticion.nextUrl.pathname + peticion.nextUrl.search);
   return actualizarSesion(peticion);
 }
 

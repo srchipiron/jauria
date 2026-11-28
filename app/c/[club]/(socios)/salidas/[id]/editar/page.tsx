@@ -208,6 +208,8 @@ export default async function EditarSalida({
         <p className="mt-2 text-sm text-muted-foreground">Al cancelarla, a quien estaba apuntado le llega un aviso.</p>
       </section>
 
+      {/* Borrar del todo solo lo puede quien organiza las salidas (la base de datos no deja a nadie más). */}
+      {puede("salidas.organizar") ? (
       <section>
         <TituloSeccion>Borrar la salida</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">Para una salida puesta por error o de prueba. Se borra del todo, con quién iba y sus dudas.</p>
@@ -218,6 +220,7 @@ export default async function EditarSalida({
           </label>
         </Formulario>
       </section>
+      ) : null}
       </>
       )}
     </>

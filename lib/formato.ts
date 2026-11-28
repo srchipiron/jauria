@@ -90,9 +90,10 @@ export const cuantos = (n: number, uno: string, varios: string) => `${n.toLocale
 /** ¿Parece un teléfono? De 9 a 15 cifras, con espacios, guiones, paréntesis o un + delante. Vacío no lo es. */
 export function esTelefono(texto: string | null | undefined): boolean {
   const t = (texto ?? "").trim();
-  if (!/^\+?[\d\s().-]+$/.test(t)) return false;
-  const cifras = t.replace(/\D/g, "").length;
-  return cifras >= 9 && cifras <= 15;
+  if (!/^\+?\(?\d[\d\s().-]*$/.test(t) || /[().-]{2}/.test(t)) return false;
+  const cifras = t.replace(/\D/g, "");
+  if (/^(\d)\1+$/.test(cifras)) return false;
+  return cifras.length >= 9 && cifras.length <= 15;
 }
 export const TELEFONO_MAL = "Ese teléfono no parece correcto: escribe solo el número, como 600 123 456.";
 

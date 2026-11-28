@@ -145,7 +145,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           <div className="mt-5">
             <div className="flex items-baseline justify-between">
               <p className="text-3xl font-black tabular-nums">
-                {yo.puntos.toLocaleString("es-ES")} <span className="text-base font-semibold text-muted-foreground">puntos</span>
+                {yo.puntos.toLocaleString("es-ES")} <span className="text-base font-semibold text-muted-foreground">{yo.puntos === 1 ? "punto" : "puntos"}</span>
               </p>
               {meses ? (
                 <p className="flex items-center gap-1 font-bold text-primary">
