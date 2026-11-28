@@ -39,9 +39,9 @@ select is(tests.error_de($$insert into public.imagenes (ruta) values ('u/1000000
 select is(tests.error_de($$insert into public.imagenes (ruta) values ('c0000000-0000-4000-8000-000000000001/colada.webp')$$),
           '42501', 'ni a la del club (eso es de quien publica)');
 select is(tests.error_de($$insert into public.imagenes (ruta)
-                           select 'u/10000000-0000-4000-8000-000000000006/extra-' || n || '.webp' from generate_series(1, 5) n$$),
-          null, 'le caben 6 ficheros en total');
-select is(tests.error_de($$insert into public.imagenes (ruta) values ('u/10000000-0000-4000-8000-000000000006/la-septima.webp')$$),
+                           select 'u/10000000-0000-4000-8000-000000000006/extra-' || n || '.webp' from generate_series(1, 13) n$$),
+          null, 'le caben 14 ficheros en total (la cara y sus motos, con margen)');
+select is(tests.error_de($$insert into public.imagenes (ruta) values ('u/10000000-0000-4000-8000-000000000006/la-de-mas.webp')$$),
           '42501', 'y ni uno más');
 
 -- ---------------------------------------------------------------------------------------------

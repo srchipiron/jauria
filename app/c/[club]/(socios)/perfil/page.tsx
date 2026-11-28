@@ -110,6 +110,12 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Input id="moto" name="moto" maxLength={120} placeholder="Marca y modelo" defaultValue={p?.moto ?? undefined} />
             </Campo>
             <OpcionesDeTipoDeMoto elegido={p?.moto_tipo ?? null} />
+            <Link href={`/c/${slug}/perfil/motos`} className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-input px-3 font-medium">
+              <span>
+                ¿Tienes más de una? <span className="text-primary">Mis motos</span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
             <Campo etiqueta="Localidad" htmlFor="localidad">
               <Input id="localidad" name="localidad" autoComplete="address-level2" maxLength={80} defaultValue={p?.localidad ?? undefined} />
             </Campo>
