@@ -70,12 +70,13 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     return descargaCsv(
       `${grupo ? "miembros" : "socios"}-${club.slug}-${dia}.csv`,
       csvParaExcel(
-        ["Nombre", "Mote", "Rol", "Cargo", "Teléfono", "Localidad", "Moto", "Tipo de moto", grupo ? "Miembro desde" : "Socio desde"],
+        // En un grupo no hay cargos: esa columna no sale.
+        ["Nombre", "Mote", "Rol", ...(grupo ? [] : ["Cargo"]), "Teléfono", "Localidad", "Moto", "Tipo de moto", grupo ? "Miembro desde" : "Socio desde"],
         socios.map((s) => [
           s.nombre,
           s.mote,
           roles[s.rol],
-          s.cargo,
+          ...(grupo ? [] : [s.cargo]),
           s.telefono,
           s.localidad,
           s.moto,

@@ -7,7 +7,7 @@ import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
-import { apuntarMantenimiento, ponerFecha, quitarDelTaller } from "@/lib/acciones-taller";
+import { apuntarMantenimiento, ponerFecha, quitarDelTaller, renovarFecha } from "@/lib/acciones-taller";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import {
@@ -60,8 +60,8 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
               const d = diasHasta(x.vence, hoy);
               return (
                 <li key={x.id}>
-                  <Card className="flex items-center gap-3">
-                    <div className="min-w-0 flex-1">
+                  <Card className="flex flex-wrap items-center gap-3">
+                    <div className="min-w-0 flex-1 basis-48">
                       <p className="flex flex-wrap items-center gap-2 font-semibold">
                         {nombreDeFecha(x)}
                         {d <= DIAS_DE_AVISO ? <Badge variant="aviso">{d < 0 ? "Vencida" : "Pronto"}</Badge> : null}
@@ -71,14 +71,24 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
                       </p>
                       {x.nota ? <p className="mt-1 text-sm text-muted-foreground">{x.nota}</p> : null}
                     </div>
-                    <Formulario
-                      accion={quitarDelTaller.bind(null, slug, "fecha", x.id)}
-                      boton="Quitar"
-                      variante="outline"
-                      tamano="sm"
-                      className="shrink-0"
-                      confirmar={`¿Quitar la fecha de «${nombreDeFecha(x)}»?`}
-                    />
+                    <div className="flex w-full flex-wrap gap-2">
+                      <Formulario
+                        accion={renovarFecha.bind(null, slug, x.id, 1)}
+                        boton={d <= DIAS_DE_AVISO ? "Hecha: renovar un año" : "Renovar un año"}
+                        tamano="sm"
+                        variante={d <= DIAS_DE_AVISO ? "default" : "outline"}
+                      />
+                      {x.tipo === "itv" ? (
+                        <Formulario accion={renovarFecha.bind(null, slug, x.id, 2)} boton="Dos años" tamano="sm" variante="outline" />
+                      ) : null}
+                      <Formulario
+                        accion={quitarDelTaller.bind(null, slug, "fecha", x.id)}
+                        boton="Quitar"
+                        variante="ghost"
+                        tamano="sm"
+                        confirmar={`¿Quitar la fecha de «${nombreDeFecha(x)}»?`}
+                      />
+                    </div>
                   </Card>
                 </li>
               );
@@ -176,6 +186,10 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
                 <Input id="coste" name="coste" inputMode="decimal" maxLength={12} placeholder="89,50" />
               </Campo>
             </div>
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
+              La cifra está bien aunque sea menor que en otro apunte
+            </label>
             <Campo etiqueta="Taller (opcional)" htmlFor="taller">
               <Input id="taller" name="taller" maxLength={120} placeholder="Dónde se hizo, o «en casa»" />
             </Campo>

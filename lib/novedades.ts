@@ -16,6 +16,28 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.50.1",
+    fecha: "2026-11-29",
+    titulo: "Pulido",
+    cambios: [
+      "Las encuestas cerradas se pueden volver a abrir.",
+      "Si eliges más fotos de las que caben, te dice cuántas se han quedado fuera.",
+      "«Mi taller» avisa si apuntas menos kilómetros que la vez anterior (por si se escapó un cero).",
+      "La web del club ya no enseña apartados vacíos, y quien publica una noticia no tiene que marcar «Lo he leído».",
+    ],
+  },
+  {
+    version: "0.50.0",
+    fecha: "2026-11-28",
+    titulo: "Lista de espera y «Hecha: renovar»",
+    cambios: [
+      "¿Salida completa? Pulsa «Avísame si queda sitio»: si alguien se borra, te avisamos en la campana y por correo.",
+      "Quien lleva el club o grupo ve en la campana cuando alguien pide entrar (y le llega un correo) o entra con el enlace.",
+      "En «Mi taller», «Hecha: renovar un año» lleva la ITV, el seguro o lo que sea al año siguiente con un toque.",
+      "Las salidas que no dan puntos ya no los prometen, y una salida cancelada lo dice claro.",
+    ],
+  },
+  {
     version: "0.49.2",
     fecha: "2026-11-28",
     titulo: "Repaso a fondo",
@@ -26,17 +48,6 @@ export const NOVEDADES: Novedad[] = [
       "Más preguntas de «¿Seguro?» antes de lo que no tiene vuelta atrás, y si te borras de una salida con inscripción, se borra también la inscripción.",
     ],
   },
-  {
-    version: "0.49.0",
-    fecha: "2026-11-28",
-    titulo: "Matrícula privada y recordatorios por correo",
-    cambios: [
-      "Puedes apuntar la matrícula de cada moto (es opcional). Solo la ves tú y quien organiza las salidas a las que te apuntas.",
-      "«Mi taller» te avisa también por correo un mes y una semana antes de que venza la ITV, el seguro o lo que hayas apuntado.",
-      "Si llevas días sin entrar y hay salida a la vista o noticias, te llega un correo con lo nuevo. Como mucho uno al mes, y se apaga en «Avisos».",
-      "El enlace de una salida solo para la gente del grupo ya te lleva a ella si has entrado.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -45,6 +56,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "El club, a la vista",
     cosas: [
       "Tu garaje: hasta 6 motos por persona, cada una con su nombre, su tipo y su foto, y una principal que sale junto a tu nombre.",
+      "La matrícula de cada moto, opcional y privada: solo la ves tú y quien organiza las salidas a las que vas.",
       "«Mi taller»: el cuaderno de cada moto (lo que le haces, cuánto cuesta) y las fechas que vencen, con aviso un mes antes. Privado: solo lo ves tú.",
       "Web pública del club con su logo, foto de portada, color, textos, contacto y redes.",
       "La web, a vuestro gusto: qué secciones salen y en qué orden, apartados propios, galería de fotos y «Dónde estamos» con mapa.",

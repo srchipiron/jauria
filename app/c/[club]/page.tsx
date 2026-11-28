@@ -14,7 +14,7 @@ import { Formulario } from "@/components/formulario";
 import { Pie } from "@/components/pie";
 import { TarjetaComercio } from "@/components/comercios";
 import { COLUMNAS_COMERCIO, type Comercio } from "@/lib/comercios";
-import { TarjetaNoticia, TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
+import { TarjetaNoticia, TarjetaSalida, TituloSeccion } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirUnirse } from "@/lib/acciones";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // Web pública del club: se ve sin sesión. Aquí solo se piden noticias públicas y salidas abiertas
 // (y aunque se pidiera más, la base de datos no lo daría).
-export default async function WebDelClub({ params, searchParams }: Props & { searchParams: Promise<{ vengo?: string; de?: string }> }) {
+export default async function WebDelClub({ params, searchParams }: Props & { searchParams: Promise<{ vengo?: string; de?: string; fuera?: string }> }) {
   const { club: slug } = await params;
   // Viene de «Quiero ir» en una salida abierta: el mensaje ya lleva cuál.
   const pedido = await searchParams;
@@ -85,33 +85,25 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
 
   // Cada apartado de la web, listo para ponerlo donde toque. Los vacíos no salen.
   const apartados: Record<SeccionWeb, React.ReactNode> = {
-    salidas: (
+    salidas: salidas?.length ? (
       <section>
         <TituloSeccion>Próximas salidas abiertas</TituloSeccion>
         <div className="flex flex-col gap-3">
-          {salidas?.length ? (
-            (salidas as Salida[]).map((salida) => <TarjetaSalida key={salida.id} salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />)
-          ) : (
-            <Vacio>Ahora mismo no hay salidas abiertas anunciadas.</Vacio>
-          )}
+          {(salidas as Salida[]).map((salida) => <TarjetaSalida key={salida.id} salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />)}
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
           A las salidas abiertas puede venir quien quiera conocernos.{sale("unirme") ? " Para apuntarte, escríbenos más abajo." : ""}
         </p>
       </section>
-    ),
-    noticias: (
+    ) : null,
+    noticias: noticias?.length ? (
       <section>
         <TituloSeccion>Noticias</TituloSeccion>
         <div className="flex flex-col gap-3">
-          {noticias?.length ? (
-            (noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={club.slug} />)
-          ) : (
-            <Vacio>Todavía no hay noticias publicadas.</Vacio>
-          )}
+          {(noticias as Noticia[]).map((noticia) => <TarjetaNoticia key={noticia.id} noticia={noticia} slug={club.slug} />)}
         </div>
       </section>
-    ),
+    ) : null,
     comercios:
       club.tipo !== "grupo" && comercios.length ? (
         <section>
@@ -284,6 +276,13 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       <div aria-hidden="true" className="franjas h-2 opacity-90" />
 
       <main className="mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8">
+        {/* Quien tenía la app abierta y ya no es de aquí (se fue o le dieron de baja) llega con ?fuera=1: se le explica. */}
+        {pedido.fuera ? (
+          <p role="status" className="rounded-xl border border-dashed p-4 text-muted-foreground">
+            Con tu cuenta ya no estás dentro de {club.nombre}: o lo dejaste o te dieron de baja. Si quieres volver, pide a{" "}
+            {club.tipo === "grupo" ? "quien lleva el grupo" : "la junta"} una invitación: con tu misma cuenta entras en un momento.
+          </p>
+        ) : null}
         {secciones.map((s) => (apartados[s] ? <Fragment key={s}>{apartados[s]}</Fragment> : null))}
 
         <Compartir url={`${await direccionDelSitio()}/c/${club.slug}`} texto={`🏍️ ${club.nombre}${club.lema ? ` · ${club.lema}` : ""}`} titulo={`Comparte ${club.nombre}`} />

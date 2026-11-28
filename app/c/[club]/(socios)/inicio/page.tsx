@@ -10,7 +10,7 @@ import { InsigniaRango } from "@/components/insignia-rango";
 import { SubidaDeRango } from "@/components/subida-de-rango";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { MetaDelClub, TuRival } from "@/components/manada-piezas";
-import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, type Progreso, type Reto } from "@/lib/manada";
+import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { urlDeFoto } from "@/lib/fotos";
@@ -38,7 +38,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
   const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: porVencer }] =
     await Promise.all([
-      supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("estado", "programada")
+      supabase.from("salidas").select(`${COLUMNAS_SALIDA}, con_organizador, fecha_puesta_en`).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(5),
       supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
       supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
@@ -124,7 +124,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             <div className="flex flex-col gap-2 p-5 pt-28 lg:p-7 lg:pt-44">
               <p className="flex flex-wrap gap-1.5">
                 <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
-                {mia ? <Badge variant="exito">Vas</Badge> : proxima.oficial && puede("salidas.apuntarse") ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km, aj)} puntos</Badge> : proxima.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
+                {mia ? <Badge variant="exito">Vas</Badge> : salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km, aj)} puntos</Badge> : proxima.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
                 {proxima.abierta ? null : <Badge variant="neutro">Solo {pal.socios}</Badge>}
               </p>
               <h2 className="titular text-3xl lg:text-4xl">{proxima.titulo}</h2>
@@ -220,7 +220,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               slug={slug}
               anio={ANIO()}
               r={miRival}
-              proxima={proxima && !mia && proxima.oficial ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km, aj) } : null}
+              proxima={proxima && !mia && salidaDaPuntos(proxima, club.tipo) ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km, aj) } : null}
               compacto
             />
           ) : null}

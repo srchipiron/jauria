@@ -43,7 +43,7 @@ export default async function CambiarMoto({ params }: { params: Promise<{ club: 
           </Campo>
           <OpcionesDeTipoDeMoto elegido={m.tipo} />
           <Campo etiqueta="Matrícula (opcional)" htmlFor="matricula" ayuda="Solo la ves tú y quien organiza las salidas a las que te apuntas. Nadie más.">
-            <Input id="matricula" name="matricula" maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder="1234 BCD" defaultValue={matricula ?? undefined} />
+            <Input id="matricula" name="matricula" maxLength={40} autoCapitalize="characters" autoComplete="off" placeholder="1234 BCD" defaultValue={matricula ?? undefined} />
           </Campo>
           <div>
             <p className="mb-1.5 text-sm font-medium">Su foto</p>

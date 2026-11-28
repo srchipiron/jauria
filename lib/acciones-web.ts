@@ -45,6 +45,9 @@ function leerBloque(datos: FormData) {
   if (!titulo) return { error: "Ponle un título al apartado." };
   if (titulo.length > 80) return { error: "El título no puede pasar de 80 letras." };
   if (cuerpo.length > 4000) return { error: "El texto no puede pasar de 4.000 letras." };
+  // Un apartado solo con título se queda en un titular suelto en la web: hace falta texto o una foto.
+  const conFoto = ficherosDe(datos, "foto").length > 0 || texto(datos, "foto_conservar") !== "";
+  if (!cuerpo && !conFoto) return { error: "Escribe algo en el apartado o ponle una foto: solo con el título queda un titular suelto." };
   return { titulo, texto: cuerpo || null };
 }
 

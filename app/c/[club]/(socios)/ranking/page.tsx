@@ -15,6 +15,7 @@ import {
   racha,
   rangoDe,
   rival,
+  salidaDaPuntos,
   type AjustesManada,
   type ClubDeLiga,
   type Movimiento,
@@ -64,7 +65,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const supabase = await crearCliente();
   // Todo a la vez: las dos clasificaciones, tus retos, tus puntos, la próxima salida, el palmarés (guardado al cerrar
   // cada temporada) y la Liga de clubes.
-  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proxima }, { data: palmares }, { data: ligaDeClubes }] =
+  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proximas }, { data: palmares }, { data: ligaDeClubes }] =
     await Promise.all([
       supabase.rpc("manada_con_rango", { p_club: club.id }),
       supabase.rpc("manada", { p_club: club.id, p_anio: anio }),
@@ -72,21 +73,23 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       supabase.rpc("mis_puntos", { p_club: club.id, p_limite: 8 }),
       supabase
         .from("salidas")
-        .select("titulo, ruta_km")
+        .select("titulo, ruta_km, fecha, oficial, con_organizador, fecha_puesta_en")
         .eq("club_id", club.id)
         .eq("estado", "programada")
         // Solo las oficiales dan km: la próxima que dé puntos de verdad.
         .eq("oficial", true)
         .gt("fecha", ahora.toISOString())
         .order("fecha")
-        .limit(1)
-        .maybeSingle(),
+        .limit(5),
       supabase.rpc("palmares_del_club", { p_club: club.id }),
       supabase.rpc("liga_clubes", { p_mes: null }),
     ]);
   const todos = (siempre ?? []) as Progreso[];
   const liga = (temporada ?? []) as Progreso[];
   const yo = todos.find((p) => p.usuario_id === usuario.id);
+  // La próxima salida que dará puntos de verdad (en un grupo, la oficial de última hora de un miembro no los da).
+  type SalidaProxima = { titulo: string; ruta_km: number | null; fecha: string; oficial: boolean; con_organizador: boolean; fecha_puesta_en: string };
+  const proxima = ((proximas ?? []) as SalidaProxima[]).find((s) => salidaDaPuntos(s, club.tipo)) ?? null;
 
   // El palmarés: el podio de cada temporada ya cerrada (las 5 últimas) y el fichaje del año. Lo guarda la base de datos
   // al cerrar cada temporada, con los puntos de entonces: no cambia aunque luego cambien los puntos.
@@ -224,7 +227,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
       {(ligaDeClubes ?? []).length ? (
         <section>
-          <TituloSeccion>Liga de clubes de {nombreMes}</TituloSeccion>
+          <TituloSeccion>{club.tipo === "grupo" ? "Liga de clubes y grupos" : "Liga de clubes"} de {nombreMes}</TituloSeccion>
           <p className="-mt-2 mb-3 text-muted-foreground">Los clubes de Jauría por kilómetros por cabeza este mes. Cada salida suma para el tuyo.</p>
           <LigaDeClubes clubes={ligaDeClubes as ClubDeLiga[]} mio={slug} />
         </section>

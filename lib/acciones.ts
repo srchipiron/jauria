@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
   correoDeBienvenida,
+  correoDeHueco,
+  correoDeSolicitud,
   correoDeInvitacion,
   correoDeSalidaCancelada,
   correoDeSalidaNueva,
@@ -127,8 +129,25 @@ export async function desapuntarse(slug: string, salidaId: string, _previo: Esta
   }
   const { error } = await supabase.from("asistencias").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
   if (error) return { error: mensajeDeError(error) };
+  // Ha quedado sitio: a quien estaba en la lista de espera le llega un correo (en la campana ya lo ve solo).
+  const sitio = await direccionDelSitio();
+  after(() => correoDeHueco({ sitio, salidaId }));
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Hecho: ya no estás en la lista." };
+}
+
+/** «Avísame si queda sitio» en una salida completa (o salir de esa lista). */
+export async function esperarSitio(slug: string, salidaId: string, quiero: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  const { error } = quiero
+    ? await supabase.from("salida_espera").insert({ salida_id: salidaId })
+    : await supabase.from("salida_espera").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
+  if (error && error.code !== "23505") return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: quiero ? "Hecho: si queda sitio, te avisamos." : "Ya no estás en la lista de espera." };
 }
 
 export async function publicarNoticia(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
@@ -225,6 +244,7 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   if (!ES_COLOR.test(color)) return { error: "Elige un color." };
   const fundado = texto(datos, "fundado_en");
   if (fundado && !/^(19|20)\d\d$/.test(fundado)) return { error: "El año de fundación tiene que ser un año, como 2009." };
+  if (fundado && Number(fundado) > new Date().getFullYear()) return { error: "El año de fundación no puede ser de un año que aún no ha llegado." };
 
   const enlaces: Record<string, string | null> = {};
   for (const [campo, etiqueta] of [["enlace_instagram", "Instagram"], ["enlace_facebook", "Facebook"], ["enlace_web", "la web"]] as const) {
@@ -246,7 +266,7 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
       }
     })();
     if (valor && (!ES_HTTPS.test(valor) || !direccion || direccion.username || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(direccion.hostname))) {
-      return { error: `El enlace de ${etiqueta} no parece correcto. Pega la dirección entera, como https://www.instagram.com/tuclub` };
+      return { error: `El enlace de ${etiqueta} no parece correcto. Pega la dirección entera, como ${campo === "enlace_instagram" ? "https://www.instagram.com/vuestronombre" : campo === "enlace_facebook" ? "https://www.facebook.com/vuestronombre" : "https://www.vuestraweb.es"}` };
     }
     enlaces[campo] = valor || null;
   }
@@ -261,6 +281,10 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   const sedeLat = Number(texto(datos, "sede_lat"));
   const sedeLon = Number(texto(datos, "sede_lon"));
   const conPunto = texto(datos, "sede_lat") !== "" && texto(datos, "sede_lon") !== "" && Math.abs(sedeLat) <= 90 && Math.abs(sedeLon) <= 180;
+  // Si se escribió algo y no es un punto válido, se dice (antes se ignoraba sin avisar).
+  if ((texto(datos, "sede_lat") !== "" || texto(datos, "sede_lon") !== "") && (!conPunto || Number.isNaN(sedeLat) || Number.isNaN(sedeLon))) {
+    return { error: "El punto de «Dónde estamos» no es válido. Márcalo tocando el mapa o pega las coordenadas como 36.84, -2.95." };
+  }
 
   const supabase = await crearCliente();
   const { data: club } = await supabase.from("clubes").select("id, logo_ruta, portada_ruta").eq("slug", slug).maybeSingle();
@@ -419,6 +443,9 @@ export async function guardarSalida(slug: string, id: string, _previo: EstadoAcc
     return { error: error ? mensajeDeError(error) : "No tienes permiso para cambiar esta salida." };
   }
   if (anterior && "cartel_ruta" in cartel) await borrarFotos(supabase, [anterior]);
+  // Si se han subido las plazas, a quien estaba en la lista de espera le llega el aviso (solo si de verdad hay sitio).
+  const sitioDeCorreo = await direccionDelSitio();
+  after(() => correoDeHueco({ sitio: sitioDeCorreo, salidaId: id }));
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/salidas/${id}`);
 }
@@ -795,6 +822,17 @@ export async function cerrarEncuesta(slug: string, encuestaId: string, _previo: 
   return { ok: "Encuesta cerrada." };
 }
 
+/** Volver a abrir una encuesta cerrada (sin fecha de cierre: hasta que se cierre otra vez a mano). Los votos siguen. */
+export async function reabrirEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(encuestaId)) return { error: "No se encuentra la encuesta." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("encuestas").update({ cierra_en: null }).eq("id", encuestaId).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "Solo la abre quien la creó o quien organiza." };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Encuesta abierta otra vez: se puede votar." };
+}
+
 export async function borrarEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("encuestas").delete().eq("id", encuestaId).select("id");
@@ -820,6 +858,11 @@ export async function crearCuota(slug: string, _previo: EstadoAccion, datos: For
   const { error } = await supabase.from("cuotas").insert({ club_id: clubId, nombre, importe, vence: vence || null });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}/cuotas`);
+  // Con la fecha ya pasada, el carné de quien no esté marcado dice «cuotas pendientes» desde ya: se avisa.
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+  if (vence && vence < hoy) {
+    return { ok: "Cuota creada. Ojo: su fecha ya ha pasado, así que el carné de quien no esté marcado como pagado dirá «cuotas pendientes» desde ya. Marca a quien ya ha pagado." };
+  }
   return { ok: "Cuota creada. Ahora marca quién va pagando." };
 }
 
@@ -963,6 +1006,9 @@ export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: Fo
     traido_por: ES_UUID.test(texto(datos, "traido_por")) ? texto(datos, "traido_por") : null,
   });
   if (error) return { error: mensajeDeError(error) };
+  // A quien lleva la gente del club le llega un correo (y lo ve en la campana). Si era repetida, no sale otro.
+  const sitio = await direccionDelSitio();
+  after(() => correoDeSolicitud({ sitio, clubId, email }));
   return { ok: "¡Recibido! Se pondrán en contacto contigo." };
 }
 

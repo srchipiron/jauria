@@ -181,8 +181,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es «Mi taller»?",
     respuesta:
-      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Está en «Perfil» → «Mi taller» y en los accesos del inicio. Es privado del todo: solo lo ves tú.",
-    palabras: "taller mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto",
+      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Está en «Perfil» → «Mi taller» y en los accesos del inicio. Es privado del todo: solo lo ves tú.",
+    palabras: "taller mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto renovar pasada",
   },
   {
     pregunta: "Tengo más de una moto. ¿Puedo ponerlas todas?",
@@ -193,8 +193,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "No me deja apuntarme a una salida",
     respuesta:
-      "Puede que esté completa, cancelada o que ya haya pasado. Algunas salidas son solo para ciertos tipos de moto: pon el tipo de la tuya en «Perfil». Los simpatizantes no se apuntan desde la app.",
-    palabras: "error no puedo plazas completa tipo moto simpatizante",
+      "Puede que esté completa, cancelada o que ya haya pasado. Si está completa, pulsa «Avísame si queda sitio»: si alguien se borra, te avisamos en la campana y por correo, y el primero que se apunte se lo queda. Algunas salidas son solo para ciertos tipos de moto: pon el tipo de la tuya en «Perfil» → «Mis motos». Los simpatizantes no se apuntan desde la app.",
+    palabras: "error no puedo plazas completa tipo moto simpatizante lista espera sitio hueco avisame",
   },
   {
     pregunta: "¿Dónde es el punto de encuentro y cómo llego?",

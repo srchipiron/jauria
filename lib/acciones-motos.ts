@@ -15,6 +15,21 @@ const tipoDe = (datos: FormData) => (TIPOS_DE_MOTO.some((x) => x.tipo === texto(
 /** La matrícula, en limpio: mayúsculas, sin espacios ni guiones. Vacía = no la pone. */
 const matriculaDe = (datos: FormData) => texto(datos, "matricula").toUpperCase().replace(/[\s.-]/g, "");
 const MATRICULA_MAL = "Esa matrícula no parece correcta: solo letras y números, como 1234 BCD.";
+/** Lo que no vale de una matrícula, o null si vale. Escrita larguísima no se recorta: se dice. */
+function problemaDeMatricula(datos: FormData, matricula: string) {
+  if (!matricula) return null;
+  if (texto(datos, "matricula").length > 14 || !/^[A-Z0-9]{4,10}$/.test(matricula)) return MATRICULA_MAL;
+  return null;
+}
+/** La misma matrícula en otra de tus motos: casi seguro un error al escribirla. */
+async function matriculaRepetida(supabase: Awaited<ReturnType<typeof crearCliente>>, matricula: string, motoId?: string) {
+  if (!matricula) return false;
+  let consulta = supabase.from("motos_reservado").select("moto_id").eq("matricula", matricula);
+  if (motoId) consulta = consulta.neq("moto_id", motoId);
+  const { data } = await consulta.limit(1);
+  return Boolean(data?.length);
+}
+const MATRICULA_REPETIDA = "Esa matrícula ya la tiene otra de tus motos. Revisa cuál es cuál.";
 
 /** Guarda o quita la matrícula de una moto (va aparte: solo la ve su dueño y quien organiza las salidas a las que va). */
 async function guardarMatricula(supabase: Awaited<ReturnType<typeof crearCliente>>, motoId: string, matricula: string) {
@@ -31,10 +46,12 @@ export async function anadirMoto(slug: string, _previo: EstadoAccion, datos: For
   const nombre = texto(datos, "nombre").slice(0, 120);
   if (!nombre) return { error: "Escribe la marca y el modelo de la moto." };
   const matricula = matriculaDe(datos);
-  if (matricula && !/^[A-Z0-9]{4,10}$/.test(matricula)) return { error: MATRICULA_MAL };
+  const malMatricula = problemaDeMatricula(datos, matricula);
+  if (malMatricula) return { error: malMatricula };
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  if (await matriculaRepetida(supabase, matricula)) return { error: MATRICULA_REPETIDA };
 
   let foto: string | null = null;
   const fichero = fotoDe(datos);
@@ -66,7 +83,9 @@ export async function guardarMoto(slug: string, id: string, _previo: EstadoAccio
   const { data: actual } = await supabase.from("motos").select("foto_ruta").eq("id", id).eq("usuario_id", sesion.user.id).maybeSingle();
   if (!actual) return { error: "No se encuentra la moto." };
   const matricula = matriculaDe(datos);
-  if (matricula && !/^[A-Z0-9]{4,10}$/.test(matricula)) return { error: MATRICULA_MAL };
+  const malMatricula = problemaDeMatricula(datos, matricula);
+  if (malMatricula) return { error: malMatricula };
+  if (await matriculaRepetida(supabase, matricula, id)) return { error: MATRICULA_REPETIDA };
 
   // Una foto nueva sustituye a la anterior; si se ha quitado en el formulario, se queda sin ella.
   const anterior = (actual.foto_ruta as string | null) ?? null;

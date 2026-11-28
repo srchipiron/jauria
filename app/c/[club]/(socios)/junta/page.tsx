@@ -76,6 +76,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       : nada,
     // ¿Está abierta la entrada con enlace?
     gestionaSocios ? supabase.from("enlaces_entrada").select("activo, usos").eq("club_id", club.id).maybeSingle() : nada,
+    // Abrir el panel da por vistos los avisos de gente nueva (quién ha pedido entrar o ha entrado).
+    gestionaSocios ? supabase.rpc("marcar_visto", { p_canal: "gente", p_ref: club.id }) : nada,
   ]);
   const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);
   const invitaciones = (pendientes ?? []) as Invitacion[];

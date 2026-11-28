@@ -87,14 +87,14 @@ export function invitacion(p: { sitio: string; club: ClubEnCorreo; nombre: strin
 export function bienvenida(p: { sitio: string; club: ClubEnCorreo; nombre: string; baja?: string }): Contenido {
   const pal = palabras(p.club.tipo);
   return {
-    asunto: `Bienvenido a ${p.club.nombre} 🏍️`,
+    asunto: `Te damos la bienvenida a ${p.club.nombre} 🏍️`,
     correo: {
       sitio: p.sitio,
       ...delClub(p.club),
       etiqueta: "Bienvenida",
       previo: `Ya eres de ${p.club.nombre}. Tres cosas para empezar con buen pie.`,
       titulo: `Ya eres de la jauría, ${p.nombre}`,
-      parrafos: [`Bienvenido a **${p.club.nombre}**. Para empezar con buen pie:`],
+      parrafos: [`Te damos la bienvenida a **${p.club.nombre}**. Para empezar con buen pie:`],
       ficha: [
         { icono: "📸", titulo: "Pon tu foto y la de tu moto", valor: `Así en el ${pal.club} te ponen cara.` },
         { icono: "🗓️", titulo: "Apúntate a la próxima salida", valor: "Con su ruta, punto de encuentro y quién va." },
@@ -148,6 +148,55 @@ export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: 
       parrafos: [`Hola, ${p.nombre}. La salida a la que te habías apuntado **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       motivo: `Te escribimos porque estabas apuntado a esta salida de ${p.club.nombre}.`,
+      baja: p.baja,
+    },
+  };
+}
+
+/** Lista de espera: ha quedado sitio en una salida que estaba completa. */
+export function hueco(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
+  const s = p.salida;
+  return {
+    asunto: `¡Ha quedado sitio! ${s.titulo}`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      portada: s.cartel ?? p.club.portada ?? null,
+      etiqueta: "Lista de espera",
+      previo: `Alguien se ha borrado de la salida del ${diaLargo(s.fecha)}: hay sitio.`,
+      titulo: "Ha quedado sitio",
+      fecha: s.fecha,
+      parrafos: [
+        `Hola, ${p.nombre}. Alguien se ha borrado de **${s.titulo}** y ha quedado sitio. Como estabas en la lista de espera, te avisamos a ti y a quien también esperaba: **el primero que se apunte, se lo queda**.`,
+      ],
+      boton: { texto: "Apuntarme", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
+      motivo: `Te escribimos porque pediste que te avisáramos si quedaba sitio en esta salida de ${p.club.nombre}.`,
+      baja: p.baja,
+    },
+  };
+}
+
+/** Para quien lleva la gente: alguien ha pedido entrar desde la web del club o grupo. */
+export function solicitud(p: { sitio: string; club: ClubEnCorreo; nombre: string; quien: string; mensaje?: string | null; moto?: string | null; baja?: string }): Contenido {
+  const pal = palabras(p.club.tipo);
+  return {
+    asunto: `${p.quien} quiere entrar en ${p.club.nombre}`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      portada: null,
+      etiqueta: "Quiere unirse",
+      previo: `${p.quien} ha pedido entrar desde la web. Contéstale pronto: es cuando más ganas tiene.`,
+      titulo: `${p.quien} quiere unirse`,
+      parrafos: [
+        `Hola, ${p.nombre}. **${p.quien}** ha pedido entrar en el ${pal.club} desde vuestra web de Jauría. En el panel puedes invitarle con un toque (le llega el enlace por WhatsApp o por correo) o descartarlo.`,
+      ],
+      ficha: [
+        ...(p.moto ? [{ icono: "🏍️", titulo: "Su moto", valor: p.moto }] : []),
+        ...(p.mensaje ? [{ icono: "💬", titulo: "Su mensaje", valor: p.mensaje.slice(0, 400) }] : []),
+      ],
+      boton: { texto: "Verlo en el panel", url: `${p.sitio}/c/${p.club.slug}/junta#solicitudes` },
+      motivo: `Te escribimos porque llevas la gente de ${p.club.nombre}.`,
       baja: p.baja,
     },
   };

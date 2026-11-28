@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { Button, type buttonVariants } from "@/components/ui/button";
 import type { VariantProps } from "class-variance-authority";
@@ -32,6 +32,17 @@ export function Formulario({ accion, boton, children, className, variante, taman
   const formulario = useRef<HTMLFormElement>(null);
   // Lo que se ve antes de llegar al servidor (por ejemplo, ficheros que no caben en el envío).
   const [pesado, setPesado] = useState<string | null>(null);
+  // El «hecho» de un formulario se quita cuando se envía otro de la misma pantalla: si no, se quedaba pegado y
+  // parecía que lo nuevo también se había guardado.
+  const yo = useId();
+  const [hechoVisto, setHechoVisto] = useState<EstadoAccion | null>(null);
+  useEffect(() => {
+    const alEnviarOtro = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== yo) setHechoVisto(estado);
+    };
+    window.addEventListener("jauria:formulario", alEnviarOtro);
+    return () => window.removeEventListener("jauria:formulario", alEnviarOtro);
+  }, [yo, estado]);
 
   useEffect(() => {
     if (estado.ok && vaciar) formulario.current?.reset();
@@ -59,6 +70,7 @@ export function Formulario({ accion, boton, children, className, variante, taman
       const toca = (confirmarSi.igualA !== undefined && valor === confirmarSi.igualA) || (confirmarSi.distintoDe !== undefined && valor !== confirmarSi.distintoDe);
       if (toca && !window.confirm(confirmarSi.texto)) return;
     }
+    window.dispatchEvent(new CustomEvent("jauria:formulario", { detail: yo }));
     startTransition(() => enviar(datos));
   }
 
@@ -71,7 +83,7 @@ export function Formulario({ accion, boton, children, className, variante, taman
           {pesado ?? estado.error}
         </p>
       ) : null}
-      {estado.ok && !pesado ? (
+      {estado.ok && !pesado && hechoVisto !== estado ? (
         <p role="status" className="flex items-start gap-2 rounded-lg bg-exito/10 p-3 text-sm text-exito">
           <CircleCheck className="mt-0.5 size-4 shrink-0" />
           {estado.ok}

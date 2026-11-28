@@ -69,7 +69,13 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
         {/* Lo de moverlo lo dice el propio carné, y solo si el móvil manda el movimiento. */}
         Toca el carné para darle la vuelta y enseñar el QR: quien lo escanee verá que eres de {carne.club_nombre}, sin tu
         teléfono ni nada más.
-        {!carne.foto_ruta || !fotoDeMoto ? " Pon tu foto y la de tu moto en «Perfil» y lucirá mucho más." : ""}
+        {!carne.foto_ruta && !fotoDeMoto
+          ? " Pon tu foto y la de tu moto en «Perfil» y lucirá mucho más."
+          : !carne.foto_ruta
+            ? " Pon tu foto en «Perfil» y lucirá mucho más."
+            : !fotoDeMoto
+              ? " Pon la foto de tu moto en «Mis motos» y lucirá mucho más."
+              : ""}
       </p>
       {/* Los descuentos con el carné (comercios amigos) son de clubes, no de un grupo de amigos. */}
       {esClub(club.tipo) ? (

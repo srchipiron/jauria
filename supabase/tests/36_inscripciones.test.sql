@@ -1,7 +1,7 @@
 -- Pruebas de la migración 46: inscripciones a eventos. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -43,6 +43,8 @@ select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-00
   'BMW R 1250 GS', 'MC Otro', 'L', true, 1, null)$$), null, 'alguien de fuera se inscribe con un acompañante');
 select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-000000000003', 'Rafa otra vez', null, 'RAFA@ejemplo.test',
   null, null, 'M', false, 0, null)$$), 'JAU112', 'no se repite el email');
+select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-000000000003', 'Rafa sin email', '+34 611-222-333', null,
+  null, null, 'M', false, 0, null)$$), 'JAU112', 'ni el teléfono, aunque se escriba distinto (migración 75)');
 select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-000000000003', 'Sin contacto', null, null,
   null, null, 'M', false, 0, null)$$), 'JAU113', 'de fuera hace falta un teléfono o un email');
 select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-000000000003', 'Sin talla', '600', null,

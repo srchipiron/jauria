@@ -124,8 +124,10 @@ export async function correoDeBienvenida(p: { sitio?: string; clubId: string; us
   const servicio = crearClienteDeServicio();
   if (!servicio) return;
   // Solo a quien de verdad está dentro de ese club.
-  const { data: dentro } = await servicio.from("miembros").select("usuario_id").eq("club_id", p.clubId).eq("usuario_id", p.usuarioId).eq("activo", true).maybeSingle();
+  const { data: dentro } = await servicio.from("miembros").select("usuario_id, alta_en").eq("club_id", p.clubId).eq("usuario_id", p.usuarioId).eq("activo", true).maybeSingle();
   if (!dentro) return;
+  // Quien vuelve conserva su alta de siempre: a esa persona no se le da la bienvenida otra vez.
+  if (new Date(dentro.alta_en as string).getTime() < Date.now() - 24 * 3600_000) return;
   const [club, [d]] = await Promise.all([elClub(p.clubId), destinatarios([p.usuarioId])]);
   if (!club || !d || !quiere(d, "club")) return;
   const sitio = sitioDeCorreos(p.sitio);
@@ -166,6 +168,63 @@ export async function correoDeSalidaCancelada(p: { sitio?: string; salidaId: str
     const bajas = enlacesDeBaja(sitio, d.token, "todo");
     const { asunto, correo } = C.salidaCancelada({ sitio, club, salida, nombre: d.nombre, baja: bajas.baja });
     await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "salida_cancelada", ref: salida.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+  }
+}
+
+/** Ha quedado sitio en una salida completa: a quien estaba en la lista de espera (una vez por salida y persona). */
+export async function correoDeHueco(p: { sitio?: string; salidaId: string }) {
+  const datos = await laSalida(p.salidaId);
+  if (!datos) return;
+  const { salida, club, servicio } = datos;
+  if (salida.estado !== "programada" || new Date(salida.fecha) < new Date()) return;
+  if (salida.plazas !== null && salida.apuntados >= salida.plazas) return;
+  const { data: esperan } = await servicio.from("salida_espera").select("usuario_id").eq("salida_id", salida.id).order("creado_en").limit(40);
+  // Solo a quien sigue en el club (quien se fue o fue dado de baja no recibe los datos de la salida).
+  const { data: siguen } = await servicio.from("miembros").select("usuario_id").eq("club_id", club.id).eq("activo", true)
+    .in("usuario_id", ((esperan ?? []) as { usuario_id: string }[]).map((e) => e.usuario_id));
+  const ids = ((siguen ?? []) as { usuario_id: string }[]).map((e) => e.usuario_id);
+  const sitio = sitioDeCorreos(p.sitio);
+  for (const d of await destinatarios(ids)) {
+    if (!quiere(d, "salidas")) continue;
+    const bajas = enlacesDeBaja(sitio, d.token, "salidas");
+    const { asunto, correo } = C.hueco({ sitio, club, salida, nombre: d.nombre, baja: bajas.baja });
+    await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "hueco", ref: salida.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+  }
+}
+
+/** Alguien ha pedido entrar desde la web: a quien lleva la gente del club (no a la administración de Jauría). */
+export async function correoDeSolicitud(p: { sitio?: string; clubId: string; email: string }) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  // La solicitud de hace un momento (si era repetida, la base de datos no guardó otra y aquí sale la de antes, que ya avisó).
+  // `ilike` para no distinguir mayúsculas, con los comodines escapados (un «_» del email no vale por cualquier letra).
+  const email = p.email.replace(/[\\%_]/g, (c) => `\\${c}`);
+  const { data: sol } = await servicio.from("solicitudes").select("id, nombre, moto, mensaje, creado_en").eq("club_id", p.clubId)
+    .ilike("email", email).eq("estado", "pendiente").order("creado_en", { ascending: false }).limit(1).maybeSingle();
+  if (!sol || new Date(sol.creado_en as string).getTime() < Date.now() - 10 * 60_000) return;
+  const club = await elClub(p.clubId);
+  if (!club) return;
+  // Quien tiene «socios.gestionar» en ese club (el reparto de permisos es por club).
+  const { data: roles } = await servicio.from("permisos_rol").select("rol").eq("club_id", p.clubId).eq("permiso", "socios.gestionar");
+  const conPermiso = ((roles ?? []) as { rol: string }[]).map((r) => r.rol);
+  if (!conPermiso.length) return;
+  const { data: gente } = await servicio.from("miembros").select("usuario_id").eq("club_id", p.clubId).eq("activo", true).in("rol", conPermiso);
+  const sitio = sitioDeCorreos(p.sitio);
+  for (const d of await destinatarios(((gente ?? []) as { usuario_id: string }[]).map((g) => g.usuario_id))) {
+    if (!quiere(d, "club")) continue;
+    const bajas = enlacesDeBaja(sitio, d.token, "club");
+    const { asunto, correo } = C.solicitud({
+      sitio,
+      club,
+      nombre: d.nombre,
+      quien: sol.nombre as string,
+      moto: sol.moto as string | null,
+      mensaje: sol.mensaje as string | null,
+      baja: bajas.baja,
+    });
+    // Como mucho uno por hora y club a cada persona: si llegan varias, el resto se ve en la campana y en el panel.
+    const hora = new Date().toISOString().slice(0, 13);
+    await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "solicitud", ref: `${p.clubId}:${hora}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
   }
 }
 

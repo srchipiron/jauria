@@ -60,6 +60,8 @@ export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado 
   const [conservadas, setConservadas] = useState(actuales);
   const [nuevas, setNuevas] = useState<{ fichero: File; vista: string }[]>([]);
   const [trabajando, setTrabajando] = useState(false);
+  // Si se eligen más de las que caben, se dice cuántas se han quedado fuera (antes se quedaban sin avisar).
+  const [fuera, setFuera] = useState(0);
   const campo = useRef<HTMLInputElement>(null);
   const selector = useRef<HTMLInputElement>(null);
   const unica = maximo === 1;
@@ -83,7 +85,9 @@ export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado 
   }, []);
 
   async function alElegir(evento: ChangeEvent<HTMLInputElement>) {
-    const elegidas = Array.from(evento.target.files ?? []).slice(0, unica ? 1 : Math.max(0, hueco));
+    const todas = Array.from(evento.target.files ?? []);
+    const elegidas = todas.slice(0, unica ? 1 : Math.max(0, hueco));
+    setFuera(unica ? 0 : todas.length - elegidas.length);
     evento.target.value = "";
     if (!elegidas.length) return;
     setTrabajando(true);
@@ -139,6 +143,11 @@ export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado 
           {unica && conservadas.length + nuevas.length ? "Cambiar por otra" : etiqueta}
           <input ref={selector} type="file" accept="image/jpeg,image/png,image/webp" multiple={!unica} className="sr-only" onChange={alElegir} aria-label={etiqueta} />
         </label>
+      ) : null}
+      {fuera > 0 ? (
+        <p role="status" className="text-sm font-medium text-amber-400">
+          {fuera === 1 ? "1 foto se ha quedado fuera" : `${fuera} fotos se han quedado fuera`}: caben {maximo} como mucho. Quita alguna para poner otras.
+        </p>
       ) : null}
       {unica ? null : <p className="text-sm text-muted-foreground">Hasta {maximo} fotos. La primera es la que sale en grande.</p>}
     </div>

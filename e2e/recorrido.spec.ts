@@ -223,12 +223,12 @@ test("la invitación con email llega por correo, al entrar llega la bienvenida y
   await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
 
   // Llega la bienvenida, con su enlace para darse de baja.
-  const bienvenida = await correoCon(/Bienvenido a Motoclub Viento Sur/);
+  const bienvenida = await correoCon(/Te damos la bienvenida a Motoclub Viento Sur/);
   const baja = bienvenida.match(/href="([^"]*\/correo\/baja\/[^"]*)"/)![1]!.replaceAll("&amp;", "&");
   await page.context().clearCookies();
   await page.goto(new URL(baja).pathname + new URL(baja).search);
-  await page.getByRole("button", { name: "No quiero correos del club" }).click();
-  await expect(page.getByText(/Ya no recibes correos del club/)).toBeVisible();
+  await page.getByRole("button", { name: "No quiero correos de tu club o grupo" }).click();
+  await expect(page.getByText(/Ya no recibes correos de tu club o grupo/)).toBeVisible();
 });
 
 test("un socio cambia qué correos quiere y se guarda", async ({ page }) => {
@@ -601,6 +601,10 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   await page.getByLabel("Vence el").fill(en10);
   await page.getByRole("button", { name: "Guardar la fecha" }).click();
   await expect(page.getByText("Pronto")).toBeVisible();
+  // Una segunda ITV para la misma moto no: se renueva la que hay.
+  await page.getByLabel("Vence el").fill(en10);
+  await page.getByRole("button", { name: "Guardar la fecha" }).click();
+  await expect(page.getByText(/ya tiene apuntada esa fecha/)).toBeVisible();
   await page.goto("/c/demo/inicio");
   await expect(page.getByText(/ITV de Honda CBR650R: vence en/)).toBeVisible();
 
@@ -612,10 +616,15 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   expect(respuesta?.status()).toBe(404);
   await otra.close();
 
-  // Se deja como estaba.
+  // Pasada la ITV: «Hecha: renovar un año» la lleva al año siguiente y deja de estar «Pronto».
   await page.goto(direccion);
-  await page.getByRole("button", { name: "Quitar", exact: true }).click();
+  await page.getByRole("button", { name: "Hecha: renovar un año" }).click();
+  await expect(page.getByText(/Renovada hasta el/)).toBeVisible();
   await expect(page.getByText("Pronto")).toHaveCount(0);
+
+  // Se deja como estaba.
+  await page.getByRole("button", { name: "Quitar", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Renovar un año" })).toHaveCount(0);
   await page.getByRole("button", { name: "Borrar", exact: true }).click();
   await expect(page.getByText("Cambio de aceite y filtro")).toHaveCount(0);
 });
@@ -1407,14 +1416,14 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(15);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(17);
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 15 correos" }).click();
-  await expect(page.getByText(/Mandados los 15 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 17 correos" }).click();
+  await expect(page.getByText(/Mandados los 17 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {

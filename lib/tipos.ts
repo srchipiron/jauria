@@ -260,3 +260,11 @@ export const MAXIMO_DE_OPCIONES = 12;
 export type Moto = { id: string; usuario_id: string; nombre: string | null; tipo: TipoMoto | null; foto_ruta: string | null; principal: boolean };
 export const COLUMNAS_MOTO = "id, usuario_id, nombre, tipo, foto_ruta, principal";
 export const MAXIMO_DE_MOTOS = 6;
+
+/** Si un cargo es el mismo papel dicho de otra forma («Presidenta» y «Presidente», «Jefa de ruta» y «Jefe de ruta»):
+ *  entonces no se enseñan los dos. Compara sin tildes ni mayúsculas y sin la última vocal de cada palabra. */
+export function mismoPapel(a: string, b: string) {
+  const raiz = (t: string) =>
+    t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim().split(/\s+/).map((p) => p.replace(/[aeo]s?$/, "")).join(" ");
+  return raiz(a) === raiz(b);
+}

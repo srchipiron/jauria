@@ -61,6 +61,7 @@ export default async function NoticiaCompleta({ params }: Props) {
   const publico = Boolean(miClub?.permisos.includes("noticias.publicar"));
   let lecturas: Lectura[] = [];
   let yaLeida = false;
+  let esMia = false;
   let totalDeSocios = 0;
   let firmas: Firmas | null = null;
   // Comentarios: un chat de la noticia, para quien ve lo privado del club.
@@ -75,7 +76,7 @@ export default async function NoticiaCompleta({ params }: Props) {
     yo = usuario?.id ?? "";
     // Todo a la vez. Abrirla la da por vista (deja de avisar, ella y sus comentarios): por eso los avisos se cuentan
     // después de marcarla. Quién la publicó y quién la tocó por última vez lo ven los miembros, no quien entra de fuera.
-    const [cargados, { data: firmado }, { data: mensajes }, bloqueados, { data: marcas }, { count }] = await Promise.all([
+    const [cargados, { data: firmado }, { data: mensajes }, bloqueados, { data: marcas }, { count }, { data: autoria }] = await Promise.all([
       supabase.rpc("marcar_visto", { p_canal: "noticia", p_ref: noticia.id }).then(() => misAvisos(club.id)),
       supabase.rpc("noticia_firmas", { p_noticia: noticia.id }),
       conComentarios
@@ -92,7 +93,10 @@ export default async function NoticiaCompleta({ params }: Props) {
         ? // Quienes pueden leerla y marcarla: no cuentan los simpatizantes.
           supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", club.id).eq("activo", true).neq("rol", "simpatizante")
         : Promise.resolve({ count: 0 }),
+      // Quién la escribió (quien entra de fuera no lo lee): a su autor no se le pide «Lo he leído».
+      supabase.from("noticias").select("autor_id").eq("id", noticia.id).maybeSingle(),
     ]);
+    esMia = Boolean(usuario?.id) && (autoria as { autor_id: string | null } | null)?.autor_id === usuario?.id;
     ocultos = bloqueados;
     firmas = ((firmado as Firmas[] | null) ?? [])[0] ?? null;
     comentarios = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
@@ -163,7 +167,7 @@ export default async function NoticiaCompleta({ params }: Props) {
           <Compartir url={`${await direccionDelSitio()}/c/${slug}/noticias/${noticia.id}`} texto={`${club.nombre}: ${noticia.titulo}`} titulo="Compártela" />
         ) : null}
 
-        {miClub ? (
+        {miClub && !esMia ? (
           <section aria-label="Lectura">
             {yaLeida ? (
               <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 font-semibold text-exito">

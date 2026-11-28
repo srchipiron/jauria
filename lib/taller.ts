@@ -57,3 +57,11 @@ const F_DIA = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short",
 export const diaCorto = (dia: string) => F_DIA.format(new Date(`${dia}T00:00:00Z`)).replace(".", "");
 
 export const euros = (n: number) => n.toLocaleString("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: n % 1 ? 2 : 0 });
+
+/** Un día (AAAA-MM-DD) n años después. El 29 de febrero pasa al 28 si el año de destino no es bisiesto. */
+export function sumarAnios(dia: string, n: number) {
+  const [a, m, d] = dia.split("-").map(Number) as [number, number, number];
+  const destino = a + n;
+  const ultimo = new Date(Date.UTC(destino, m, 0)).getUTCDate();
+  return `${destino}-${String(m).padStart(2, "0")}-${String(Math.min(d, ultimo)).padStart(2, "0")}`;
+}
