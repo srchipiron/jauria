@@ -521,6 +521,11 @@ test("un socio sube su foto y la de su moto, y salen en su ficha y en el directo
   await page.getByRole("link", { name: "Socios", exact: true }).click();
   await expect(page.getByRole("link", { name: /Nuria Campos/ }).locator("img")).toHaveAttribute("src", SUYAS);
   await page.getByRole("link", { name: "Inicio", exact: true }).click();
+  // Hay que esperar a que el inicio llegue de verdad: si no, la comprobación de abajo pasa sobre la pantalla anterior
+  // y, con el servidor lento, el inicio termina de cargar después y se pone encima de «Perfil» (el botón «Quitar foto»
+  // desaparecía y la prueba se quedaba esperándolo).
+  await page.waitForURL(/\/inicio$/);
+  await expect(page.getByRole("heading", { level: 1, name: /^Hola/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Pon tu foto|Te falta/ })).toHaveCount(0);
 
   // Se deja como estaba, para poder repetir la prueba.
