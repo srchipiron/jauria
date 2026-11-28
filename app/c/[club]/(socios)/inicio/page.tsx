@@ -118,7 +118,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             <div className="flex flex-col gap-2 p-5 pt-28 lg:p-7 lg:pt-44">
               <p className="flex flex-wrap gap-1.5">
                 <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
-                {mia ? <Badge variant="exito">Vas</Badge> : proxima.oficial && puede("salidas.apuntarse") ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km, aj)} puntos</Badge> : <Badge variant="neutro">Libre · no oficial</Badge>}
+                {mia ? <Badge variant="exito">Vas</Badge> : proxima.oficial && puede("salidas.apuntarse") ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km, aj)} puntos</Badge> : proxima.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
                 {proxima.abierta ? null : <Badge variant="neutro">Solo {pal.socios}</Badge>}
               </p>
               <h2 className="titular text-3xl lg:text-4xl">{proxima.titulo}</h2>

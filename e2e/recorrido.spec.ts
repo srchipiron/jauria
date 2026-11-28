@@ -64,6 +64,11 @@ async function entrarComoAdmin(pagina: Page) {
   await expect(pagina.getByRole("link", { name: "Nuevo club" })).toBeVisible();
 }
 
+// Las confirmaciones («¿Seguro que…?») se aceptan: sin esto, Playwright las rechaza y la acción no se hace.
+test.beforeEach(async ({ page }) => {
+  page.on("dialog", (d) => void d.accept().catch(() => {}));
+});
+
 async function entrar(pagina: Page, email: string) {
   await pagina.goto("/entrar?club=demo");
   await pagina.getByLabel("Email").fill(email);

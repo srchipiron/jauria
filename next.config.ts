@@ -32,6 +32,8 @@ const CSP = [
 ].join("; ");
 
 const config: NextConfig = {
+  // Sin anunciar con qué está hecha la app.
+  poweredByHeader: false,
   reactStrictMode: true,
   // Sin el distintivo de desarrollo de Next: tapa el menú de abajo cuando se enseña la app en local.
   devIndicators: false,

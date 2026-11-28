@@ -165,6 +165,8 @@ export type Noticia = {
 export const COLUMNAS_NOTICIA = "id, club_id, titulo, cuerpo, visibilidad, publicada_en, fotos, fijada";
 
 /** Un identificador de la base de datos (uuid). Para no consultar nada con lo que no lo es. */
+/** Una pantalla de dentro de un club (`/c/<club>/…`), para volver a ella después de entrar. Sin puntos ni dobles barras. */
+export const ES_RUTA_DEL_CLUB = /^\/c\/[a-z0-9-]{2,60}(\/[a-z0-9-]{1,80}){1,6}$/i;
 export const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Colores que se proponen para un club. */

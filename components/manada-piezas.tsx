@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarCheck, Camera, Check, Crown, Flag, Medal, Route, Swords, Target, Trophy, Vote } from "lucide-react";
 import { Avatar } from "@/components/avatar";
-import { fechaCorta } from "@/lib/formato";
+import { cuantos, fechaCorta } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
 import { type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
 import { nombreVisible, type TipoClub } from "@/lib/tipos";
@@ -51,7 +51,7 @@ export function TuRival({
         </p>
         {r.delante ? (
           <p className="text-lg leading-snug">
-            Te faltan <strong>{r.distancia.toLocaleString("es-ES")} puntos</strong> para adelantar a <strong>{nombreVisible(r.delante)}</strong>.
+            {r.distancia === 1 ? "Te falta" : "Te faltan"} <strong>{cuantos(r.distancia, "punto", "puntos")}</strong> para adelantar a <strong>{nombreVisible(r.delante)}</strong>.
             {proxima ? (
               <span className="block text-base text-foreground/80">
                 «{proxima.titulo}» da {proxima.puntos}

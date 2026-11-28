@@ -1,3 +1,4 @@
+import { cuantos } from "@/lib/formato";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Flame, Hourglass } from "lucide-react";
@@ -149,7 +150,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
               {meses ? (
                 <p className="flex items-center gap-1 font-bold text-primary">
                   <Flame className="size-5" />
-                  {meses === 1 ? "1 mes" : `${meses} meses`} seguidos
+                  {meses === 1 ? "1 mes seguido" : `${meses} meses seguidos`}
                 </p>
               ) : null}
             </div>
@@ -162,12 +163,12 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
             <p className="mt-2 text-foreground/85">
               {progreso.siguiente ? (
                 <>
-                  Te faltan <strong>{progreso.faltan.toLocaleString("es-ES")} puntos</strong> para ser{" "}
+                  {progreso.faltan === 1 ? "Te falta" : "Te faltan"} <strong>{cuantos(progreso.faltan, "punto", "puntos")}</strong> para ser{" "}
                   <strong style={{ color: progreso.siguiente.color }}>{progreso.siguiente.nombre}</strong>.
                 </>
               ) : (
                 <>
-                  Eres Leyenda. Te faltan <strong>{progreso.faltan.toLocaleString("es-ES")} puntos</strong> para tu{" "}
+                  Eres Leyenda. {progreso.faltan === 1 ? "Te falta" : "Te faltan"} <strong>{cuantos(progreso.faltan, "punto", "puntos")}</strong> para tu{" "}
                   {progreso.estrellas ? "siguiente" : "primera"} estrella ★.
                 </>
               )}

@@ -32,7 +32,7 @@ export function BotonBtTalk({ slug, grupo, nota, club, tengo }: { slug: string; 
         </div>
       )}
       <p className="rounded-xl border p-3">
-        Grupo del {club} en BT Talk: <strong className="break-words">{grupo}</strong>
+        Nuestro grupo en BT Talk: <strong className="break-words">{grupo}</strong>
         {nota ? <span className="mt-1 block text-sm text-muted-foreground">{nota}</span> : null}
       </p>
       {tengo ? (

@@ -16,6 +16,18 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.46.2",
+    fecha: "2026-11-28",
+    titulo: "Menos sustos y textos más cuidados",
+    cambios: [
+      "Antes de cancelar una salida, borrar una encuesta, quitar la radio, cambiar entre club y grupo o nombrar a otra persona al frente, la app pregunta si estás seguro.",
+      "Si abres un enlace de la app sin haber entrado, después de entrar te lleva a esa pantalla y no al inicio.",
+      "Los teléfonos se comprueban al escribirlos, para que los botones de llamar y de WhatsApp funcionen siempre.",
+      "Si un fichero pesa demasiado, se avisa antes de enviarlo. Y ya no se puede invitar por correo a quien ya está dentro.",
+      "Textos corregidos: «1 punto», «1 mes seguido», distancias en kilómetros.",
+    ],
+  },
+  {
     version: "0.46.1",
     fecha: "2026-11-28",
     titulo: "Puntos más justos en los grupos",
@@ -35,12 +47,6 @@ export const NOVEDADES: Novedad[] = [
       "Las fotos que subas a partir de ahora se guardan con más calidad: se ven nítidas también en tabletas y ordenadores.",
       "Si algo falla al cargar una pantalla, sale un aviso en español con «Reintentar».",
     ],
-  },
-  {
-    version: "0.45.1",
-    fecha: "2026-11-27",
-    titulo: "Más fina por dentro",
-    cambios: ["Pequeños arreglos para que todo vaya más seguro. Nada cambia en lo que ves."],
   },
 ];
 

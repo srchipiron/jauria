@@ -16,6 +16,9 @@ export async function middleware(peticion: NextRequest) {
     if (ABIERTO_EN_ESPERA.test(pathname)) return NextResponse.next();
     return NextResponse.redirect(`${PRUEBAS}${pathname}${search}`, 307);
   }
+  // Para que, si hace falta entrar, después se vuelva a donde se iba (lo lee `exigirSocio`). Se pisa siempre: no vale
+  // lo que mande el navegador.
+  peticion.headers.set("x-jauria-ruta", peticion.nextUrl.pathname);
   return actualizarSesion(peticion);
 }
 

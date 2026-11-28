@@ -191,7 +191,7 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
       <section className="flex flex-col gap-3">
         {radio ? (
           <>
-            <Formulario accion={quitarRadio.bind(null, slug)} boton="Quitar la radio" variante="outline" />
+            <Formulario accion={quitarRadio.bind(null, slug)} boton="Quitar la radio" variante="outline" confirmar="¿Quitar la radio? En las salidas dejará de salir el botón." />
             <p className="text-sm text-muted-foreground">
               {enlace
                 ? "Si el enlace ha llegado a quien no debía: en WhatsApp crea otro, pégalo aquí y borra el viejo desde «Llamadas»."
