@@ -355,7 +355,7 @@ export default async function DetalleDeSalida({
           {radioDelClub ? (
             <details className="group rounded-2xl border">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold">
-                ¿No estás en la llamada? Mensajes de voz
+                {radioDelClub.app === "bttalk" ? "¿No tienes BT Talk a mano? Mensajes de voz" : "¿No estás en la llamada? Mensajes de voz"}
                 <span className="text-muted-foreground transition-transform group-open:rotate-90" aria-hidden="true">›</span>
               </summary>
               <div className="px-2 pb-2">

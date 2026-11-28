@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarCheck, Camera, Check, Crown, Flag, Medal, Route, Swords, Target, Trophy, Vote } from "lucide-react";
 import { Avatar } from "@/components/avatar";
-import { fechaCorta } from "@/lib/formato";
+import { cuantos, fechaCorta } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
 import { type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
 import { nombreVisible, type TipoClub } from "@/lib/tipos";
@@ -51,7 +51,7 @@ export function TuRival({
         </p>
         {r.delante ? (
           <p className="text-lg leading-snug">
-            Te faltan <strong>{r.distancia.toLocaleString("es-ES")} puntos</strong> para adelantar a <strong>{nombreVisible(r.delante)}</strong>.
+            {r.distancia === 1 ? "Te falta" : "Te faltan"} <strong>{cuantos(r.distancia, "punto", "puntos")}</strong> para adelantar a <strong>{nombreVisible(r.delante)}</strong>.
             {proxima ? (
               <span className="block text-base text-foreground/80">
                 «{proxima.titulo}» da {proxima.puntos}
@@ -180,7 +180,7 @@ export function HistorialDePuntos({ movimientos }: { movimientos: Movimiento[] }
     <div className="flex flex-col gap-5">
       <div className="canto rounded-2xl p-4">
         <p className="text-sm text-muted-foreground">Desde siempre</p>
-        <p className="titular text-4xl not-italic tabular-nums">{total.toLocaleString("es-ES")} puntos</p>
+        <p className="titular text-4xl not-italic tabular-nums">{cuantos(total, "punto", "puntos")}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {[...porConcepto].map(([c, n]) => (
             <li key={c} className="rounded-full border px-3 py-1 text-sm">
@@ -193,7 +193,7 @@ export function HistorialDePuntos({ movimientos }: { movimientos: Movimiento[] }
         <section key={anio}>
           <h3 className="mb-2 flex items-baseline justify-between font-bold">
             Temporada {anio}
-            <span className="text-sm font-normal text-muted-foreground tabular-nums">{lista.reduce((s, m) => s + m.puntos, 0).toLocaleString("es-ES")} puntos</span>
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">{cuantos(lista.reduce((s, m) => s + m.puntos, 0), "punto", "puntos")}</span>
           </h3>
           <UltimosPuntos movimientos={lista} />
         </section>

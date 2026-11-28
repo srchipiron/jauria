@@ -85,7 +85,21 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         </Card>
       </section>
 
-      <Formulario accion={guardarWebDelClub.bind(null, slug)} boton={`Guardar la web del ${pal.club}`} tamano="lg" vaciar={false} className="gap-8">
+      <Formulario
+        accion={guardarWebDelClub.bind(null, slug)}
+        boton={`Guardar la web del ${pal.club}`}
+        tamano="lg"
+        vaciar={false}
+        className="gap-8"
+        confirmarSi={{
+          campo: "tipo",
+          distintoDe: club.tipo,
+          texto:
+            club.tipo === "grupo"
+              ? "Vais a pasar de grupo a club: cambian los nombres (socios, junta…), aparecen cuotas, documentos y descuentos, y el plan pasa a ser el de club. ¿Seguro?"
+              : "Vais a pasar de club a grupo: cambian los nombres (miembros, quien lo lleva…), desaparecen cuotas, documentos y descuentos, y las rutas libres pasan a oficiales. ¿Seguro?",
+        }}
+      >
         <section>
           <TituloSeccion>Imagen</TituloSeccion>
           <Card className="flex flex-col gap-5">

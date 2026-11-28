@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_PREFERENCIAS, PREFERENCIAS_DE_PARTIDA, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
-import { COLUMNAS_CLUB, nombreVisible, type Club, type MiClub, type Permiso, type TipoMoto } from "@/lib/tipos";
+import { COLUMNAS_CLUB, ES_RUTA_DEL_CLUB, nombreVisible, type Club, type MiClub, type Permiso, type TipoMoto } from "@/lib/tipos";
 
 /**
  * Quién ha entrado. Con `getClaims` la firma de la sesión se comprueba aquí mismo (con las claves públicas del proyecto,
@@ -57,7 +57,11 @@ export const exigirSocio = cache(async (slug: string) => {
   // A la vez, no una detrás de otra: cada consulta es un viaje a la base de datos.
   const [club, usuario] = await Promise.all([clubPorSlug(slug), usuarioActual()]);
   if (!club) notFound();
-  if (!usuario) redirect(`/entrar?club=${slug}`);
+  if (!usuario) {
+    const ruta = (await headers()).get("x-jauria-ruta") ?? "";
+    const vuelta = ES_RUTA_DEL_CLUB.test(ruta) && ruta.startsWith(`/c/${slug}/`) ? `&siguiente=${encodeURIComponent(ruta)}` : "";
+    redirect(`/entrar?club=${slug}${vuelta}`);
+  }
   const supabase = await crearCliente();
   const [clubes, { data: perfil }] = await Promise.all([
     misClubes(),

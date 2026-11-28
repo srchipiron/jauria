@@ -14,12 +14,12 @@ import {
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
-import { fechaLocalAIso } from "@/lib/formato";
+import { esTelefono, fechaLocalAIso, TELEFONO_MAL } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, quitarFicheros, rutasDe, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
-import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
+import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
 import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
@@ -66,6 +66,8 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   // Venía de una invitación (por ejemplo, quien vuelve a un club tras darse de baja): vuelve a ella.
   const siguiente = texto(datos, "siguiente");
   if (ES_ENLACE_DE_INVITACION.test(siguiente)) redirect(siguiente);
+  // Venía de un enlace a una pantalla de su club (una salida que le pasaron por WhatsApp): vuelve a ella.
+  if (ES_RUTA_DEL_CLUB.test(siguiente)) redirect(siguiente);
 
   const { data } = await supabase.rpc("mis_clubes");
   const clubes = (data ?? []) as MiClub[];
@@ -241,6 +243,7 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   }
   const meta = texto(datos, "meta_km").replace(/[.\s]/g, "");
   if (meta && (!/^\d+$/.test(meta) || Number(meta) < 100 || Number(meta) > 10_000_000)) return { error: "La meta de km tiene que ser un número, de 100 para arriba." };
+  if (textoONada(datos, "telefono_contacto") && !esTelefono(texto(datos, "telefono_contacto"))) return { error: TELEFONO_MAL };
   const email = texto(datos, "email_contacto").toLowerCase();
   if (email && !ES_EMAIL.test(email)) return { error: "El email de contacto no parece correcto." };
   const boton = texto(datos, "web_boton");
@@ -460,6 +463,10 @@ export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos
     }
   }
 
+  for (const campo of ["telefono", "emergencia_telefono"]) {
+    const valor = textoONada(datos, campo);
+    if (valor && !esTelefono(valor)) return { error: campo === "telefono" ? TELEFONO_MAL : `El teléfono de emergencia no parece correcto: escribe solo el número, como 600 123 456.` };
+  }
   const { error: alGuardar } = await supabase
     .from("perfiles")
     .update({
@@ -838,6 +845,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   if (!contactoNombre) return { error: "Dinos tu nombre." };
   if (!email && !telefono) return { error: "Déjanos un email o un teléfono para contestarte." };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Ese email no parece bien escrito." };
+  if (telefono && !esTelefono(telefono)) return { error: TELEFONO_MAL };
   // Campo trampa: las personas no lo ven; los programas que rellenan todo, sí.
   if (texto(datos, "web")) return { ok: "¡Recibido!" };
   if (!(await esUnaPersona(datos))) return { error: MENSAJE_ANTIRROBOTS };
@@ -928,6 +936,7 @@ export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: Fo
   const nombre = texto(datos, "nombre");
   const email = texto(datos, "email");
   if (!nombre || !email) return { error: "Dinos tu nombre y un email para contestarte." };
+  if (textoONada(datos, "telefono") && !esTelefono(texto(datos, "telefono"))) return { error: TELEFONO_MAL };
   if (!(await esUnaPersona(datos))) return { error: MENSAJE_ANTIRROBOTS };
 
   const { supabase, clubId } = await idDelClub(slug);

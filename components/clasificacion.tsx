@@ -101,7 +101,7 @@ export function Clasificacion({
                   </span>
                   <span className="min-w-14 shrink-0 pl-1 text-right">
                     <span className={cn("block leading-none font-extrabold", i === 0 ? "text-2xl text-primary" : "text-xl")}>{f.puntos.toLocaleString("es-ES")}</span>
-                    <span className="text-xs text-muted-foreground">puntos</span>
+                    <span className="text-xs text-muted-foreground">{f.puntos === 1 ? "punto" : "puntos"}</span>
                   </span>
                 </Link>
               </li>

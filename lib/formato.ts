@@ -84,6 +84,19 @@ export function cuantoFalta(iso: string): string {
   return `Faltan ${dias} días`;
 }
 
+/** «1 punto», «2 puntos»: el número (con puntos de millar) y la palabra que toca. */
+export const cuantos = (n: number, uno: string, varios: string) => `${n.toLocaleString("es-ES")} ${n === 1 ? uno : varios}`;
+
+/** ¿Parece un teléfono? De 9 a 15 cifras, con espacios, guiones, paréntesis o un + delante. Vacío no lo es. */
+export function esTelefono(texto: string | null | undefined): boolean {
+  const t = (texto ?? "").trim();
+  if (!/^\+?\(?\d[\d\s().-]*$/.test(t) || /[().-]{2}/.test(t)) return false;
+  const cifras = t.replace(/\D/g, "");
+  if (/^(\d)\1+$/.test(cifras)) return false;
+  return cifras.length >= 9 && cifras.length <= 15;
+}
+export const TELEFONO_MAL = "Ese teléfono no parece correcto: escribe solo el número, como 600 123 456.";
+
 /** Teléfono para un enlace de WhatsApp (`wa.me/…`): solo cifras, con el 34 delante si es un número español de 9. */
 export function telefonoWhatsApp(telefono: string | null | undefined): string {
   const cifras = (telefono ?? "").replace(/\D/g, "");

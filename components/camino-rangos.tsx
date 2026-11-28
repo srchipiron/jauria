@@ -1,3 +1,4 @@
+import { cuantos } from "@/lib/formato";
 import { Check, Lock } from "lucide-react";
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { AjustesManada } from "@/lib/manada";
@@ -65,7 +66,7 @@ export function CaminoRangos({ puntos, porRango, kmMedios, ajustes }: { puntos: 
               ) : null}
               {!conseguido ? (
                 <span className="mt-1 block text-sm font-semibold text-foreground/85">
-                  Te faltan {faltan.toLocaleString("es-ES")} puntos · unas {salidas} {salidas === 1 ? "salida" : "salidas"}
+                  {faltan === 1 ? "Te falta" : "Te faltan"} {cuantos(faltan, "punto", "puntos")} · {salidas === 1 ? "una salida" : `unas ${salidas} salidas`}
                 </span>
               ) : null}
             </span>

@@ -183,7 +183,12 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
                   : "A alguien de la junta solo lo cambia o da de baja quien administra el club (la presidencia)."}</p>
             ) : (
               <Card>
-                <Formulario accion={cambiarRol.bind(null, slug, ficha.usuario_id)} boton="Guardar rol" vaciar={false}>
+                <Formulario
+                  accion={cambiarRol.bind(null, slug, ficha.usuario_id)}
+                  boton="Guardar rol"
+                  vaciar={false}
+                  confirmarSi={{ campo: "rol", igualA: "presidente", texto: `¿Seguro? ${apelativo} tendrá todo el poder: podrá cambiar roles, dar de baja y administrar todo.` }}
+                >
                   <fieldset>
                     <legend className="sr-only">Rol</legend>
                     <div className="grid grid-cols-2 gap-2">

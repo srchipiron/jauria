@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, startTransition, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { Button, type buttonVariants } from "@/components/ui/button";
 import type { VariantProps } from "class-variance-authority";
@@ -17,15 +17,21 @@ type Props = {
   tamano?: VariantProps<typeof buttonVariants>["size"];
   /** Vaciar los campos cuando ha ido bien (por defecto, sí). */
   vaciar?: boolean;
+  /** Pregunta antes de enviar (para lo que avisa a gente o cuesta deshacer). */
+  confirmar?: string;
+  /** Pregunta solo si un campo vale (o deja de valer) algo: p. ej. al cambiar de club a grupo o al nombrar presidente. */
+  confirmarSi?: { campo: string; igualA?: string; distintoDe?: string; texto: string };
 };
 
 /**
  * Formulario que llama a una acción del servidor y enseña su respuesta (error o «hecho»).
  * Si hay error, lo escrito no se pierde.
  */
-export function Formulario({ accion, boton, children, className, variante, tamano, vaciar = true }: Props) {
+export function Formulario({ accion, boton, children, className, variante, tamano, vaciar = true, confirmar, confirmarSi }: Props) {
   const [estado, enviar, enviando] = useActionState(accion, {});
   const formulario = useRef<HTMLFormElement>(null);
+  // Lo que se ve antes de llegar al servidor (por ejemplo, ficheros que no caben en el envío).
+  const [pesado, setPesado] = useState<string | null>(null);
 
   useEffect(() => {
     if (estado.ok && vaciar) formulario.current?.reset();
@@ -39,19 +45,33 @@ export function Formulario({ accion, boton, children, className, variante, taman
   function alEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
+    // El servidor no admite envíos de más de 4 MB: mejor decirlo aquí que dejar que falle sin explicación.
+    let peso = 0;
+    for (const valor of datos.values()) if (valor instanceof File) peso += valor.size;
+    if (peso > 4 * 1024 * 1024) {
+      setPesado(`Lo que quieres subir pesa ${(peso / 1024 / 1024).toFixed(1).replace(".", ",")} MB y el tope es 4 MB. Prueba con un fichero más pequeño (un PDF escaneado, con menos calidad).`);
+      return;
+    }
+    setPesado(null);
+    if (confirmar && !window.confirm(confirmar)) return;
+    if (confirmarSi) {
+      const valor = String(datos.get(confirmarSi.campo) ?? "");
+      const toca = (confirmarSi.igualA !== undefined && valor === confirmarSi.igualA) || (confirmarSi.distintoDe !== undefined && valor !== confirmarSi.distintoDe);
+      if (toca && !window.confirm(confirmarSi.texto)) return;
+    }
     startTransition(() => enviar(datos));
   }
 
   return (
     <form ref={formulario} onSubmit={alEnviar} className={cn("flex flex-col gap-4", className)}>
       {children}
-      {estado.error ? (
+      {pesado || estado.error ? (
         <p role="alert" className="flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
           <CircleAlert className="mt-0.5 size-4 shrink-0" />
-          {estado.error}
+          {pesado ?? estado.error}
         </p>
       ) : null}
-      {estado.ok ? (
+      {estado.ok && !pesado ? (
         <p role="status" className="flex items-start gap-2 rounded-lg bg-exito/10 p-3 text-sm text-exito">
           <CircleCheck className="mt-0.5 size-4 shrink-0" />
           {estado.ok}

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { crearCliente } from "@/lib/supabase/server";
 import { mensajeDeError } from "@/lib/errores";
-import { fechaLocalAIso } from "@/lib/formato";
+import { esTelefono, fechaLocalAIso, TELEFONO_MAL } from "@/lib/formato";
 import { TALLAS } from "@/lib/inscripciones";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 
@@ -50,6 +50,7 @@ export async function inscribirme(slug: string, salidaId: string, _previo: Estad
   if (texto(datos, "web", 200)) return { ok: "¡Inscripción hecha!" };
   const talla = texto(datos, "talla", 4);
   const acompanantes = Number(texto(datos, "acompanantes", 1) || "0");
+  if (texto(datos, "telefono", 30) && !esTelefono(texto(datos, "telefono", 30))) return { error: TELEFONO_MAL };
   const supabase = await crearCliente();
   const { error } = await supabase.rpc("inscribirse", {
     p_salida: salidaId,
