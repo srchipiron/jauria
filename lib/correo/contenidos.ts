@@ -197,6 +197,70 @@ export function respuesta(p: { sitio: string; nombre: string; respuesta: string;
   };
 }
 
+/** De vez en cuando, a quien lleva un tiempo sin entrar: lo que se mueve en su club. Solo si hay algo que contar. */
+export function resumenDelClub(p: {
+  sitio: string;
+  club: ClubEnCorreo;
+  nombre: string;
+  salidas: { titulo: string; fecha: string; apuntados: number }[];
+  noticias: { cuantas: number; ultima: string | null };
+  mensajes: number;
+  baja?: string;
+}): Contenido {
+  const pal = palabras(p.club.tipo);
+  const proxima = p.salidas[0] ?? null;
+  const ficha: FilaFicha[] = [
+    ...p.salidas.slice(0, 3).map((s) => ({
+      icono: "🗓️",
+      titulo: s.titulo,
+      valor: `${diaLargo(s.fecha)}, a las ${hora(s.fecha)} h${s.apuntados > 0 ? ` · ${s.apuntados === 1 ? "va 1" : `van ${s.apuntados}`}` : ""}`,
+    })),
+    ...(p.noticias.cuantas > 0
+      ? [{ icono: "📰", titulo: p.noticias.cuantas === 1 ? "1 noticia nueva" : `${p.noticias.cuantas} noticias nuevas`, valor: p.noticias.ultima ? `«${p.noticias.ultima.slice(0, 90)}»` : "Están en el inicio." }]
+      : []),
+    ...(p.mensajes >= 5 ? [{ icono: "💬", titulo: "El chat se mueve", valor: `${p.mensajes} mensajes en las dos últimas semanas.` }] : []),
+  ];
+  return {
+    asunto: proxima ? `${p.club.nombre}: ${proxima.titulo}, el ${diaLargo(proxima.fecha)}` : `Novedades en ${p.club.nombre}`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: `Tu ${pal.club}`,
+      previo: proxima ? `Hay salida a la vista: ${proxima.titulo}. ¿Te apuntas?` : `Esto es lo último de ${p.club.nombre}.`,
+      titulo: proxima ? "Hay salida a la vista" : `Lo último de ${p.club.nombre}`,
+      parrafos: [`Hola, ${p.nombre}. Hace días que no te vemos por **${p.club.nombre}** y hay cosas nuevas:`],
+      fecha: proxima?.fecha,
+      ficha,
+      boton: proxima ? { texto: "Ver las salidas y apuntarme", url: `${p.sitio}/c/${p.club.slug}/salidas` } : { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
+      motivo: `Te escribimos de vez en cuando (como mucho una vez al mes) si llevas un tiempo sin entrar y hay novedades en ${p.club.nombre}.`,
+      baja: p.baja,
+    },
+  };
+}
+
+/** «Mi taller»: algo de una moto vence pronto (ITV, seguro…). Solo a su dueño. */
+export function vencimientoDelTaller(p: { sitio: string; nombre: string; que: string; moto: string | null; dia: string; dias: number; enlace: string; baja?: string }): Contenido {
+  const cuando = p.dias <= 0 ? "hoy" : p.dias === 1 ? "mañana" : `en ${p.dias} días`;
+  const deLaMoto = p.moto ? ` de tu ${p.moto}` : "";
+  return {
+    asunto: `${p.que}${deLaMoto}: vence ${cuando}`,
+    correo: {
+      sitio: p.sitio,
+      etiqueta: "Mi taller",
+      previo: `Vence ${cuando}. Te lo recordamos para que no se te pase.`,
+      titulo: `${p.que}: vence ${cuando}`,
+      parrafos: [`Hola, ${p.nombre}. Lo apuntaste en «Mi taller» y se acerca la fecha.`],
+      ficha: [
+        ...(p.moto ? [{ icono: "🏍️", titulo: "Moto", valor: p.moto }] : []),
+        { icono: "📅", titulo: "Vence", valor: p.dia },
+      ],
+      boton: { texto: "Abrir Mi taller", url: p.enlace },
+      motivo: "Te escribimos porque apuntaste esta fecha en «Mi taller». Solo la ves tú.",
+      baja: p.baja,
+    },
+  };
+}
+
 export type TipoAdmin = "peticion" | "incidencia" | "denuncia";
 
 export function paraLaAdministracion(p: {

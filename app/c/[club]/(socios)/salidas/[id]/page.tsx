@@ -143,6 +143,12 @@ export default async function DetalleDeSalida({
   const estadoInscripcion = estadoIns.data as EstadoInscripcion | null;
   const miInscripcion = miaIns.data as Inscripcion | null;
   const llevoInscripciones = puede("salidas.organizar") || puede("socios.gestionar");
+  // Matrículas: solo para quien organiza las salidas, y solo las de quienes van y la han puesto.
+  const matriculas = new Map<string, string>(
+    puede("salidas.organizar")
+      ? (((await supabase.rpc("matriculas_de_salida", { p_salida: id })).data ?? []) as { usuario_id: string; matricula: string }[]).map((r) => [r.usuario_id, r.matricula])
+      : [],
+  );
   const otrosDelClub = (
     (delClub.data ?? []) as unknown as { usuario_id: string; rol: string; perfiles: { nombre: string; mote: string | null } | null }[]
   ).filter((m) => m.rol !== "simpatizante" && !asistentes.some((a) => a.usuario_id === m.usuario_id));
@@ -578,6 +584,11 @@ export default async function DetalleDeSalida({
                     <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                       <IconoMoto tipo={a.perfiles.moto_tipo} className="size-5" />
                       {a.perfiles.moto ?? NOMBRE_TIPO_MOTO[a.perfiles.moto_tipo!]}
+                    </p>
+                  ) : null}
+                  {matriculas.get(a.usuario_id) ? (
+                    <p className="text-sm text-muted-foreground" title="La matrícula solo la ve quien organiza las salidas">
+                      Matrícula: <span className="font-semibold tracking-wider text-foreground">{matriculas.get(a.usuario_id)}</span>
                     </p>
                   ) : null}
                 </div>

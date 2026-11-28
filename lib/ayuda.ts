@@ -167,9 +167,21 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿Quién ve la matrícula de mi moto?",
+    respuesta:
+      "Ponerla es opcional (en «Perfil» → «Mis motos»). Si la pones, la ves tú y quien organiza las salidas a las que te apuntas, por si hace falta para una reserva, un aparcamiento o un percance en ruta. No la ven el resto de compañeros, no sale en tu ficha ni en la web pública, y la quitas cuando quieras dejando el campo vacío.",
+    palabras: "matricula placa privacidad quien ve moto datos",
+  },
+  {
+    pregunta: "¿Qué correos me manda Jauría?",
+    respuesta:
+      "Pocos y con motivo: cuando hay una salida nueva, la tarde antes de una a la que vas, si se cancela, cuando vence algo que apuntaste en «Mi taller» y, como mucho una vez al mes, las novedades de tu club si llevas días sin entrar. En «Avisos» → «Por correo» apagas los que no quieras, y cada correo trae abajo un enlace para dejar de recibirlos.",
+    palabras: "correo email mail spam recibir baja dejar novedades resumen",
+  },
+  {
     pregunta: "¿Qué es «Mi taller»?",
     respuesta:
-      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes antes de que venza algo, te lo recordamos en el inicio. Está en «Perfil» → «Mi taller» y en los accesos del inicio. Es privado del todo: solo lo ves tú.",
+      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Está en «Perfil» → «Mi taller» y en los accesos del inicio. Es privado del todo: solo lo ves tú.",
     palabras: "taller mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto",
   },
   {

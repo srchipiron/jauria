@@ -130,8 +130,8 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
         <Formulario accion={guardarMisCorreos} boton="Guardar avisos por correo" vaciar={false}>
           <Casilla campo="todo" titulo="Quiero correos de Jauría" detalle="Si lo apagas, no te llega ninguno de estos." marcada={correo.todo} />
           <Casilla campo="salidas" titulo="Salidas nuevas y canceladas" detalle="Cuando se crea una salida oficial y si se cancela una a la que vas." marcada={correo.salidas} />
-          <Casilla campo="recordatorios" titulo="Recordatorio del día antes" detalle="La tarde antes de cada salida a la que vas: hora, sitio y cómo llegar." marcada={correo.recordatorios} />
-          <Casilla campo="club" titulo={`Cosas del ${grupo ? "grupo" : "club"}`} detalle="La bienvenida y las respuestas a tus avisos." marcada={correo.club} />
+          <Casilla campo="recordatorios" titulo="Recordatorios" detalle="La tarde antes de cada salida a la que vas, y lo que vence en «Mi taller» (ITV, seguro…)." marcada={correo.recordatorios} />
+          <Casilla campo="club" titulo={`Cosas del ${grupo ? "grupo" : "club"}`} detalle="La bienvenida, las respuestas a tus avisos y, como mucho una vez al mes, las novedades si llevas días sin entrar." marcada={correo.club} />
         </Formulario>
       </section>
     </>

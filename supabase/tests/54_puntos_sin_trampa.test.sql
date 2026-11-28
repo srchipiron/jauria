@@ -1,7 +1,7 @@
 -- Pruebas de la migración 65: la trampa de puntos de los grupos. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(6);
+select plan(9);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -39,6 +39,14 @@ select is(private.salida_cuenta('3d000000-0000-4000-8000-000000000003'), true, '
 select tests.como('10000000-0000-4000-8000-000000000021');
 select is(public.pasar_lista('3d000000-0000-4000-8000-000000000003',
   array['10000000-0000-4000-8000-000000000021','10000000-0000-4000-8000-000000000023']::uuid[]), 2, 'quien organiza añade a quien vino');
+
+-- Migración 69: si el grupo pasa a ser club, la improvisada del miembro pasa a ruta libre y sigue sin puntuar.
+reset role;
+update public.clubes set tipo = 'club' where id = 'c0000000-0000-4000-8000-000000000002';
+select is((select oficial from public.salidas where id = '3d000000-0000-4000-8000-000000000001'), false, 'al pasar a club, la improvisada del miembro queda como ruta libre');
+select is(private.salida_cuenta('3d000000-0000-4000-8000-000000000001'), false, 'y sigue sin dar puntos');
+select is((select count(*)::int from public.salidas where id in ('3d000000-0000-4000-8000-000000000002', '3d000000-0000-4000-8000-000000000003') and oficial), 2,
+  'las otras dos siguen siendo oficiales');
 
 select * from finish();
 rollback;

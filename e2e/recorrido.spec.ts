@@ -234,15 +234,15 @@ test("la invitación con email llega por correo, al entrar llega la bienvenida y
 test("un socio cambia qué correos quiere y se guarda", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   await page.goto("/c/demo/avisos#correo");
-  const recordatorios = page.getByRole("checkbox", { name: /Recordatorio del día antes/ });
+  const recordatorios = page.getByRole("checkbox", { name: /^Recordatorios/ });
   const antes = await recordatorios.isChecked();
   await recordatorios.setChecked(!antes);
   await page.getByRole("button", { name: "Guardar avisos por correo" }).click();
   await expect(page.getByText("Guardado.")).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("checkbox", { name: /Recordatorio del día antes/ })).toBeChecked({ checked: !antes });
+  await expect(page.getByRole("checkbox", { name: /^Recordatorios/ })).toBeChecked({ checked: !antes });
   // Se deja como estaba.
-  await page.getByRole("checkbox", { name: /Recordatorio del día antes/ }).setChecked(antes);
+  await page.getByRole("checkbox", { name: /^Recordatorios/ }).setChecked(antes);
   await page.getByRole("button", { name: "Guardar avisos por correo" }).click();
   await expect(page.getByText("Guardado.")).toBeVisible();
 });
@@ -547,10 +547,13 @@ test("un socio con dos motos: añade otra, la hace principal y sale en su ficha"
 
   await page.getByLabel("Marca y modelo").fill("Vespa Primavera 125");
   await page.getByText("Scooter", { exact: true }).click();
+  // La matrícula es opcional y se guarda en limpio; solo la ve su dueño (y quien organiza las salidas a las que va).
+  await page.getByLabel("Matrícula (opcional)").fill("1234 bcd");
   await page.getByRole("button", { name: "Añadir a mi garaje" }).click();
   await expect(page.getByText("Moto añadida a tu garaje.")).toBeVisible();
   const vespa = page.getByRole("listitem").filter({ hasText: "Vespa Primavera 125" });
   await expect(vespa).toBeVisible();
+  await expect(vespa.getByText("1234BCD")).toBeVisible();
 
   // La hace principal: es la que sale junto a su nombre; la otra pasa a «otras motos» de su ficha.
   await vespa.getByRole("button", { name: "Hacerla mi moto principal" }).click();
@@ -558,6 +561,7 @@ test("un socio con dos motos: añade otra, la hace principal y sale en su ficha"
   await page.goto("/c/demo/socios/10000000-0000-4000-8000-000000000007");
   await expect(page.getByText("Vespa Primavera 125")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Mis otras motos" })).toBeVisible();
+  await expect(page.getByText("1234BCD")).toHaveCount(0);
   await expect(page.getByText("Honda CBR650R")).toBeVisible();
 
   // Se deja como estaba.
@@ -1398,14 +1402,14 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(13);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(15);
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 13 correos" }).click();
-  await expect(page.getByText(/Mandados los 13 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 15 correos" }).click();
+  await expect(page.getByText(/Mandados los 15 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {

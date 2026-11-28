@@ -39,6 +39,10 @@ export default function Privacidad() {
             opcional menos el nombre.
           </li>
           <li>
+            <strong>La matrícula de tu moto</strong>, si la pones (es opcional): la ves tú y quien organiza las salidas a las que te apuntas, por si hace falta para una reserva, un
+            aparcamiento o un percance. No la ven tus compañeros ni sale en ningún sitio público.
+          </li>
+          <li>
             <strong>Mi taller</strong>, que solo ves tú: lo que apuntas del mantenimiento de tus motos (qué, cuándo, kilómetros, taller y coste) y las fechas que vencen (ITV, seguro, impuesto). No
             lo ve nadie de tu club ni se usa para nada más. Se borra al quitar la moto o al borrar tu cuenta.
           </li>
@@ -93,7 +97,7 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Correos que te mandamos:</strong> tu email se usa para mandarte la invitación de tu club, la bienvenida, las salidas nuevas y canceladas,
-            el recordatorio del día antes y las respuestas a tus avisos. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
+            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
             quieres en «Avisos» → «Por correo» o con el enlace «No quiero recibir estos correos» de cada uno. Se mandan por Brevo (Sendinblue SAS, Francia).
           </li>
           <li>

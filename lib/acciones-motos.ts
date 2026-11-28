@@ -12,11 +12,26 @@ import { ES_UUID, TIPOS_DE_MOTO, type EstadoAccion } from "@/lib/tipos";
 
 const texto = (datos: FormData, campo: string) => String(datos.get(campo) ?? "").trim();
 const tipoDe = (datos: FormData) => (TIPOS_DE_MOTO.some((x) => x.tipo === texto(datos, "moto_tipo")) ? texto(datos, "moto_tipo") : null);
+/** La matrícula, en limpio: mayúsculas, sin espacios ni guiones. Vacía = no la pone. */
+const matriculaDe = (datos: FormData) => texto(datos, "matricula").toUpperCase().replace(/[\s.-]/g, "");
+const MATRICULA_MAL = "Esa matrícula no parece correcta: solo letras y números, como 1234 BCD.";
+
+/** Guarda o quita la matrícula de una moto (va aparte: solo la ve su dueño y quien organiza las salidas a las que va). */
+async function guardarMatricula(supabase: Awaited<ReturnType<typeof crearCliente>>, motoId: string, matricula: string) {
+  if (!matricula) return (await supabase.from("motos_reservado").delete().eq("moto_id", motoId)).error;
+  // Cambiarla si ya había; si no, ponerla (la base de datos solo deja tocar la columna de la matrícula).
+  const { data, error } = await supabase.from("motos_reservado").update({ matricula }).eq("moto_id", motoId).select("moto_id");
+  if (error || data?.length) return error;
+  return (await supabase.from("motos_reservado").insert({ moto_id: motoId, matricula })).error;
+}
+
 const fotoDe = (datos: FormData) => datos.getAll("moto_foto").find((f): f is File => f instanceof File && f.size > 0) ?? null;
 
 export async function anadirMoto(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombre = texto(datos, "nombre").slice(0, 120);
   if (!nombre) return { error: "Escribe la marca y el modelo de la moto." };
+  const matricula = matriculaDe(datos);
+  if (matricula && !/^[A-Z0-9]{4,10}$/.test(matricula)) return { error: MATRICULA_MAL };
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
@@ -28,10 +43,14 @@ export async function anadirMoto(slug: string, _previo: EstadoAccion, datos: For
     if ("error" in subida) return { error: subida.error };
     foto = subida.rutas[0]!;
   }
-  const { error } = await supabase.from("motos").insert({ usuario_id: sesion.user.id, nombre, tipo: tipoDe(datos), foto_ruta: foto });
-  if (error) {
+  const { data: nueva, error } = await supabase.from("motos").insert({ usuario_id: sesion.user.id, nombre, tipo: tipoDe(datos), foto_ruta: foto }).select("id").maybeSingle();
+  if (error || !nueva) {
     await borrarFotos(supabase, [foto]);
-    return { error: mensajeDeError(error) };
+    return { error: error ? mensajeDeError(error) : "No se ha podido añadir la moto." };
+  }
+  if (matricula) {
+    const alGuardarMatricula = await guardarMatricula(supabase, nueva.id as string, matricula);
+    if (alGuardarMatricula) return { error: `La moto está añadida, pero la matrícula no se ha guardado: ${mensajeDeError(alGuardarMatricula)}` };
   }
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Moto añadida a tu garaje." };
@@ -46,6 +65,8 @@ export async function guardarMoto(slug: string, id: string, _previo: EstadoAccio
   if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
   const { data: actual } = await supabase.from("motos").select("foto_ruta").eq("id", id).eq("usuario_id", sesion.user.id).maybeSingle();
   if (!actual) return { error: "No se encuentra la moto." };
+  const matricula = matriculaDe(datos);
+  if (matricula && !/^[A-Z0-9]{4,10}$/.test(matricula)) return { error: MATRICULA_MAL };
 
   // Una foto nueva sustituye a la anterior; si se ha quitado en el formulario, se queda sin ella.
   const anterior = (actual.foto_ruta as string | null) ?? null;
@@ -64,6 +85,8 @@ export async function guardarMoto(slug: string, id: string, _previo: EstadoAccio
     return { error: mensajeDeError(error) };
   }
   if (anterior && foto !== anterior) await borrarFotos(supabase, [anterior]);
+  const alGuardarMatricula = await guardarMatricula(supabase, id, matricula);
+  if (alGuardarMatricula) return { error: mensajeDeError(alGuardarMatricula) };
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/perfil/motos`);
 }

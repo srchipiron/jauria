@@ -5,6 +5,7 @@ import type { Rol, TipoClub } from "@/lib/tipos";
 import * as C from "./contenidos";
 import type { FilaFicha } from "./diseno";
 import { enviarCorreo, sitioDeCorreos } from "./enviar";
+import { diasHasta, DIAS_DE_AVISO, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
 
 // Quién recibe cada correo de Jauría y cuándo. Lo que dice cada uno está en `contenidos.ts`.
 // Se llaman con `after()` desde las acciones (la persona no espera a que salga el correo) y desde el recordatorio
@@ -195,6 +196,107 @@ export async function recordatoriosDeManana(sitioDado?: string) {
     }
   }
   return { salidas: salidas.length, correos };
+}
+
+/**
+ * «Lo que se mueve en tu club»: para que quien lleva un tiempo sin entrar vea que la app está viva, sin resultar pesado.
+ * Reglas: solo los jueves (antes del fin de semana), solo clubes con algo que contar (salida a la vista o noticia
+ * reciente), solo a quien lleva más de 10 días sin entrar, como mucho uno cada 28 días por persona y 60 por tanda.
+ * Respeta «No quiero correos del club». `forzar` salta lo del jueves (para probarlo).
+ */
+export async function resumenesDelClub(opciones: { sitio?: string; forzar?: boolean } = {}) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { clubes: 0, correos: 0 };
+  const diaDeLaSemana = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Madrid", weekday: "short" }).format(new Date());
+  if (!opciones.forzar && diaDeLaSemana !== "Thu") return { clubes: 0, correos: 0 };
+  const sitio = sitioDeCorreos(opciones.sitio);
+  const ahora = Date.now();
+  const hace = (dias: number) => new Date(ahora - dias * 86400000).toISOString();
+  const TOPE_POR_TANDA = 60;
+
+  // A quién no: quien ya recibió uno hace poco y quien ha entrado estos días (abrió pantallas o miró el chat).
+  const [{ data: yaMandados }, { data: vistas }, { data: chats }, { data: clubes }] = await Promise.all([
+    servicio.from("correos_enviados").select("usuario_id").eq("tipo", "resumen").eq("estado", "enviado").gte("creado_en", hace(28)).limit(5000),
+    servicio.from("metricas").select("usuario_id").not("usuario_id", "is", null).gte("creado_en", hace(10)).limit(20000),
+    servicio.from("chat_vistos").select("usuario_id").gte("visto_en", hace(10)).limit(20000),
+    servicio.from("clubes").select("id").eq("activo", true).limit(500),
+  ]);
+  const fuera = new Set<string>();
+  for (const fila of [...(yaMandados ?? []), ...(vistas ?? []), ...(chats ?? [])] as { usuario_id: string | null }[]) if (fila.usuario_id) fuera.add(fila.usuario_id);
+
+  let correos = 0;
+  let conNovedades = 0;
+  for (const { id: clubId } of (clubes ?? []) as { id: string }[]) {
+    if (correos >= TOPE_POR_TANDA) break;
+    const [{ data: salidas }, { data: noticias }, { count: mensajes }] = await Promise.all([
+      servicio.from("salidas").select("titulo, fecha, apuntados").eq("club_id", clubId).eq("estado", "programada").eq("oficial", true)
+        .gte("fecha", new Date(ahora).toISOString()).lte("fecha", new Date(ahora + 21 * 86400000).toISOString()).order("fecha").limit(3),
+      servicio.from("noticias").select("titulo").eq("club_id", clubId).gte("publicada_en", hace(14)).order("publicada_en", { ascending: false }).limit(5),
+      servicio.from("chat_mensajes").select("id", { count: "exact", head: true }).eq("club_id", clubId).eq("canal", "general").gte("creado_en", hace(14)),
+    ]);
+    const proximas = (salidas ?? []) as { titulo: string; fecha: string; apuntados: number }[];
+    const nuevas = (noticias ?? []) as { titulo: string }[];
+    // Sin salida a la vista ni noticia reciente no hay nada que contar: no se escribe.
+    if (!proximas.length && !nuevas.length) continue;
+    const club = await elClub(clubId);
+    if (!club) continue;
+    conNovedades++;
+    const { data: miembros } = await servicio.from("miembros").select("usuario_id").eq("club_id", clubId).eq("activo", true).neq("rol", "simpatizante").limit(1000);
+    const ids = ((miembros ?? []) as { usuario_id: string }[]).map((m) => m.usuario_id).filter((u) => !fuera.has(u));
+    for (const d of await destinatarios(ids)) {
+      if (correos >= TOPE_POR_TANDA) break;
+      if (!quiere(d, "club")) continue;
+      const bajas = enlacesDeBaja(sitio, d.token, "club");
+      const { asunto, correo } = C.resumenDelClub({ sitio, club, nombre: d.nombre, salidas: proximas, noticias: { cuantas: nuevas.length, ultima: nuevas[0]?.titulo ?? null }, mensajes: mensajes ?? 0, baja: bajas.baja });
+      const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "resumen", ref: `${clubId}:${hoyPeninsular()}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+      if (r === "enviado") correos++;
+      // Quien está en varios clubes recibe uno solo.
+      fuera.add(d.usuario_id);
+    }
+  }
+  return { clubes: conNovedades, correos };
+}
+
+/** «Mi taller»: recordatorio de lo que vence en un mes y en una semana, a su dueño (lo lanza el recordatorio diario). */
+export async function recordatoriosDelTaller(sitioDado?: string) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { fechas: 0, correos: 0 };
+  const sitio = sitioDeCorreos(sitioDado);
+  const hoy = hoyPeninsular();
+  const dia = (n: number) => new Date(Date.parse(`${hoy}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const { data } = await servicio.from("taller_fechas").select("id, usuario_id, tipo, titulo, vence, motos(nombre)").gte("vence", hoy).lte("vence", dia(DIAS_DE_AVISO)).limit(500);
+  const fechas = (data ?? []) as unknown as { id: string; usuario_id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; motos: { nombre: string | null } | null }[];
+  if (!fechas.length) return { fechas: 0, correos: 0 };
+  const ids = [...new Set(fechas.map((f) => f.usuario_id))];
+  // Para el botón: uno de sus clubes o grupos (el taller es el mismo en todos).
+  const [gente, { data: suyos }] = await Promise.all([destinatarios(ids), servicio.from("miembros").select("usuario_id, clubes(slug, activo)").in("usuario_id", ids).eq("activo", true)]);
+  const slugDe = new Map<string, string>();
+  for (const m of (suyos ?? []) as unknown as { usuario_id: string; clubes: { slug: string; activo: boolean } | null }[]) {
+    if (m.clubes?.activo && !slugDe.has(m.usuario_id)) slugDe.set(m.usuario_id, m.clubes.slug);
+  }
+  const F = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  let correos = 0;
+  for (const f of fechas) {
+    const d = gente.find((g) => g.usuario_id === f.usuario_id);
+    if (!d || !quiere(d, "recordatorios")) continue;
+    const dias = diasHasta(f.vence, hoy);
+    const slug = slugDe.get(f.usuario_id);
+    const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
+    const { asunto, correo } = C.vencimientoDelTaller({
+      sitio,
+      nombre: d.nombre,
+      que: nombreDeFecha(f),
+      moto: f.motos?.nombre ?? null,
+      dia: F.format(new Date(`${f.vence}T00:00:00Z`)),
+      dias,
+      enlace: slug ? `${sitio}/c/${slug}/taller` : sitio,
+      baja: bajas.baja,
+    });
+    // Uno al entrar en el último mes y otro en la última semana (cada uno, una sola vez por fecha).
+    const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: dias <= 7 ? "taller_semana" : "taller_mes", ref: `${f.id}:${f.vence}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+    if (r === "enviado") correos++;
+  }
+  return { fechas: fechas.length, correos };
 }
 
 /** La administración ha contestado a un aviso de problema. */

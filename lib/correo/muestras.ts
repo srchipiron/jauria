@@ -58,6 +58,12 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
       sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: true, baja,
     })),
     m("salida_cancelada", "Salida cancelada", "Se cancela una salida: a quien estaba apuntado.", C.salidaCancelada({ sitio, club, salida, nombre: "Carmen", baja })),
+    m("resumen", "Lo que se mueve en tu club", "Algún jueves, como mucho una vez al mes, a quien lleva días sin entrar y solo si hay novedades.", C.resumenDelClub({
+      sitio, club, nombre: "Carmen", salidas: [{ titulo: salida.titulo, fecha: salida.fecha, apuntados: 8 }], noticias: { cuantas: 2, ultima: "Cena de Navidad: apúntate antes del día 10" }, mensajes: 34, baja,
+    })),
+    m("taller", "Mi taller: algo vence", "Una semana y un mes antes de que venza la ITV, el seguro… Solo a su dueño.", C.vencimientoDelTaller({
+      sitio, nombre: "Carmen", que: "ITV", moto: "Honda Africa Twin", dia: "15 de diciembre de 2026", dias: 7, enlace: `${sitio}/c/demo/taller`, baja,
+    })),
     m("respuesta", "Respuesta a un aviso", "La administración contesta a «Avisar de un problema».", C.respuesta({
       sitio, nombre: "Carmen", respuesta: "Ya está arreglado: la foto de tu moto se ve bien en el directorio. ¡Gracias por avisar!", enlace: `${sitio}/c/demo/avisar`, baja,
     })),
