@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.50.0",
+    fecha: "2026-11-28",
+    titulo: "Lista de espera y «Hecha: renovar»",
+    cambios: [
+      "¿Salida completa? Pulsa «Avísame si queda sitio»: si alguien se borra, te avisamos en la campana y por correo.",
+      "Quien lleva el club o grupo ve en la campana cuando alguien pide entrar (y le llega un correo) o entra con el enlace.",
+      "En «Mi taller», «Hecha: renovar un año» lleva la ITV, el seguro o lo que sea al año siguiente con un toque.",
+      "Las salidas que no dan puntos ya no los prometen, y una salida cancelada lo dice claro.",
+    ],
+  },
+  {
     version: "0.49.2",
     fecha: "2026-11-28",
     titulo: "Repaso a fondo",

@@ -152,6 +152,19 @@ export function insignias(p: Progreso, hoy = new Date()): Insignia[] {
   ];
 }
 
+/** Si una salida oficial dará puntos a quien vaya (la misma regla que `private.salida_cuenta` en la base de datos):
+ *  en un club, toda oficial; en un grupo, la que creó quien organiza o la que tenía su fecha puesta con un día de
+ *  antelación. Las libres solo dan puntos si al final se confirman, así que aquí no se prometen. */
+export function salidaDaPuntos(
+  s: { oficial: boolean; fecha: string; con_organizador?: boolean | null; fecha_puesta_en?: string | null },
+  tipoClub: string | null | undefined,
+) {
+  if (!s.oficial) return false;
+  if (tipoClub !== "grupo" || s.con_organizador !== false) return true;
+  if (!s.fecha_puesta_en) return false;
+  return new Date(s.fecha_puesta_en).getTime() <= new Date(s.fecha).getTime() - 24 * 60 * 60 * 1000;
+}
+
 /** Lo que da una salida a quien va: 100 por ir y 1 por km, con 200 como mucho por los km. */
 export function puntosDeSalida(km: number | null | undefined, ajustes: AjustesManada = AJUSTES_POR_DEFECTO) {
   return ajustes.puntos.salida + Math.min(ajustes.puntos.km_tope, Math.floor(Number(km ?? 0)));

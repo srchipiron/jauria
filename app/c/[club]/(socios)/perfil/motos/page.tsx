@@ -109,7 +109,7 @@ export default async function MisMotos({ params }: { params: Promise<{ club: str
               </Campo>
               <OpcionesDeTipoDeMoto elegido={null} />
               <Campo etiqueta="Matrícula (opcional)" htmlFor="matricula" ayuda="Solo la ves tú y quien organiza las salidas a las que te apuntas. Nadie más.">
-                <Input id="matricula" name="matricula" maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder="1234 BCD" />
+                <Input id="matricula" name="matricula" maxLength={40} autoCapitalize="characters" autoComplete="off" placeholder="1234 BCD" />
               </Campo>
               <div>
                 <p className="mb-1.5 text-sm font-medium">Su foto (opcional)</p>

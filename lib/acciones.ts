@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
   correoDeBienvenida,
+  correoDeHueco,
+  correoDeSolicitud,
   correoDeInvitacion,
   correoDeSalidaCancelada,
   correoDeSalidaNueva,
@@ -127,8 +129,25 @@ export async function desapuntarse(slug: string, salidaId: string, _previo: Esta
   }
   const { error } = await supabase.from("asistencias").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
   if (error) return { error: mensajeDeError(error) };
+  // Ha quedado sitio: a quien estaba en la lista de espera le llega un correo (en la campana ya lo ve solo).
+  const sitio = await direccionDelSitio();
+  after(() => correoDeHueco({ sitio, salidaId }));
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Hecho: ya no estás en la lista." };
+}
+
+/** «Avísame si queda sitio» en una salida completa (o salir de esa lista). */
+export async function esperarSitio(slug: string, salidaId: string, quiero: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  const { error } = quiero
+    ? await supabase.from("salida_espera").insert({ salida_id: salidaId })
+    : await supabase.from("salida_espera").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
+  if (error && error.code !== "23505") return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: quiero ? "Hecho: si queda sitio, te avisamos." : "Ya no estás en la lista de espera." };
 }
 
 export async function publicarNoticia(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
@@ -225,6 +244,7 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   if (!ES_COLOR.test(color)) return { error: "Elige un color." };
   const fundado = texto(datos, "fundado_en");
   if (fundado && !/^(19|20)\d\d$/.test(fundado)) return { error: "El año de fundación tiene que ser un año, como 2009." };
+  if (fundado && Number(fundado) > new Date().getFullYear()) return { error: "El año de fundación no puede ser de un año que aún no ha llegado." };
 
   const enlaces: Record<string, string | null> = {};
   for (const [campo, etiqueta] of [["enlace_instagram", "Instagram"], ["enlace_facebook", "Facebook"], ["enlace_web", "la web"]] as const) {
@@ -246,7 +266,7 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
       }
     })();
     if (valor && (!ES_HTTPS.test(valor) || !direccion || direccion.username || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(direccion.hostname))) {
-      return { error: `El enlace de ${etiqueta} no parece correcto. Pega la dirección entera, como https://www.instagram.com/tuclub` };
+      return { error: `El enlace de ${etiqueta} no parece correcto. Pega la dirección entera, como ${campo === "enlace_instagram" ? "https://www.instagram.com/vuestronombre" : campo === "enlace_facebook" ? "https://www.facebook.com/vuestronombre" : "https://www.vuestraweb.es"}` };
     }
     enlaces[campo] = valor || null;
   }
@@ -963,6 +983,9 @@ export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: Fo
     traido_por: ES_UUID.test(texto(datos, "traido_por")) ? texto(datos, "traido_por") : null,
   });
   if (error) return { error: mensajeDeError(error) };
+  // A quien lleva la gente del club le llega un correo (y lo ve en la campana). Si era repetida, no sale otro.
+  const sitio = await direccionDelSitio();
+  after(() => correoDeSolicitud({ sitio, clubId, email }));
   return { ok: "¡Recibido! Se pondrán en contacto contigo." };
 }
 

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { mensajeDeError } from "@/lib/errores";
 import { crearCliente } from "@/lib/supabase/server";
-import { CLASES_DE_APUNTE, TIPOS_DE_FECHA } from "@/lib/taller";
+import { CLASES_DE_APUNTE, hoyPeninsular, sumarAnios, TIPOS_DE_FECHA } from "@/lib/taller";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 
 // «Mi taller» (migración 68). Todo es de quien lo apunta: la base de datos no deja ver ni tocar lo de otro.
@@ -55,10 +55,33 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
   if (tipo === "otro" && !titulo) return { error: "Di de qué es esa fecha (por ejemplo, «Cambio de ruedas»)." };
 
   const supabase = await crearCliente();
+  // Una sola ITV, un solo seguro… por moto: la vieja se renueva con «Hecha: renovar», no se apunta otra.
+  if (tipo !== "otro") {
+    const { data: ya } = await supabase.from("taller_fechas").select("id").eq("moto_id", motoId).eq("tipo", tipo).limit(1);
+    if (ya?.length) {
+      return { error: "Esta moto ya tiene apuntada esa fecha. Cuando la pases, pulsa «Hecha: renovar» en ella; si la apuntaste mal, quítala y ponla de nuevo." };
+    }
+  }
   const { error } = await supabase.from("taller_fechas").insert({ moto_id: motoId, tipo, titulo, vence, nota: texto(datos, "nota", 300) || null });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Fecha guardada. Te avisaremos en el inicio y por correo cuando falte un mes." };
+}
+
+/** «Hecha: renovar»: la ITV, el seguro o lo que sea ya se ha pasado o pagado, y la fecha salta al año que toca
+ *  (1 año, o 2 para la ITV de una moto con más de 4 años). Desde la fecha que tenía; si venció hace tiempo, desde hoy. */
+export async function renovarFecha(slug: string, id: string, anios: number, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id) || ![1, 2].includes(anios)) return { error: "No se encuentra." };
+  const supabase = await crearCliente();
+  const { data: fila } = await supabase.from("taller_fechas").select("vence").eq("id", id).maybeSingle();
+  if (!fila) return { error: "No se encuentra." };
+  const hoy = hoyPeninsular();
+  const base = (fila.vence as string) < hoy ? hoy : (fila.vence as string);
+  const vence = sumarAnios(base, anios);
+  const { data, error } = await supabase.from("taller_fechas").update({ vence }).eq("id", id).select("id");
+  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se encuentra." };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: `Renovada hasta el ${new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${vence}T00:00:00Z`))}.` };
 }
 
 export async function quitarDelTaller(slug: string, que: "apunte" | "fecha", id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {

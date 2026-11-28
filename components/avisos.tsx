@@ -8,7 +8,7 @@ import { cuantosDe, textoDeAviso, tituloDeAviso, type Aviso } from "@/lib/avisos
 import type { TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
-const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios", "salida_nueva", "cancelada"];
+const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios", "salida_nueva", "cancelada", "solicitud", "altas", "hueco"];
 const Contexto = createContext<Aviso[]>([]);
 
 /** Lo que hay sin ver en el club (vacío fuera de las pantallas del socio). */

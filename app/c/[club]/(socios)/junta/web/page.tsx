@@ -244,7 +244,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
               <input type="checkbox" name="en_liga" defaultChecked={manada?.en_liga ?? true} className="mt-1 size-5 accent-(--primary)" />
               <span>
-                <span className="block font-semibold">Salir en la Liga de clubes de Jauría</span>
+                <span className="block font-semibold">Salir en la Liga {club.tipo === "grupo" ? "de clubes y grupos" : "de clubes"} de Jauría</span>
                 <span className="text-sm text-muted-foreground">Los clubes ordenados por km por miembro cada mes. Solo sale el {pal.club} (nombre, logo y km), nunca nadie del {pal.club}.</span>
               </span>
             </label>

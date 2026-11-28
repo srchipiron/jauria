@@ -25,10 +25,10 @@ import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { apuntarse, borrarFotoDeSalida, desapuntarse, marcarInteres, pasarLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial } from "@/lib/acciones";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial } from "@/lib/acciones";
 import { Compartir } from "@/components/compartir";
 import { ajustesManada } from "@/lib/ajustes-manada";
-import { puntosDeSalida } from "@/lib/manada";
+import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -64,7 +64,7 @@ export default async function DetalleDeSalida({
   // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
   const conChat = puede("privado.ver");
   // Todo a la vez: la salida, quién va, sus dudas (y darlas por vistas) y a quién le interesa.
-  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }, ocultos] = await Promise.all([
+  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }, ocultos, { data: esperaData }] = await Promise.all([
     supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
     supabase.from("asistencias").select("usuario_id, fue, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
     conChat
@@ -78,9 +78,11 @@ export default async function DetalleDeSalida({
     supabase.from("llegadas").select("usuario_id, llegado_en").eq("salida_id", id),
     // Gente que he bloqueado: no se enseñan sus mensajes ni sus fotos.
     misBloqueados(),
+    // Lista de espera: la mía y, para quien organiza, la de todos (la base de datos decide).
+    supabase.from("salida_espera").select("usuario_id").eq("salida_id", id),
   ]);
   if (!fila) notFound();
-  const salida = fila as Salida & { ruta: unknown; creado_por: string | null; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+  const salida = fila as Salida & { ruta: unknown; creado_por: string | null; con_organizador: boolean; fecha_puesta_en: string; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
@@ -98,13 +100,17 @@ export default async function DetalleDeSalida({
   const fueron = asistentes.filter((a) => a.fue !== false);
   const fui = fueron.some((a) => a.usuario_id === usuario.id);
   const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
+  const enEspera = ((esperaData ?? []) as { usuario_id: string }[]);
+  const espero = enEspera.some((e) => e.usuario_id === usuario.id);
   const pasada = new Date(salida.fecha) < new Date();
   const cancelada = salida.estado === "cancelada";
   const puedeApuntarse = puede("salidas.apuntarse");
   const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string }[]).map((l) => [l.usuario_id, l.llegado_en]));
   const miLlegada = llegadas.get(usuario.id) ?? null;
   // Una salida libre (la propone un socio) solo da puntos si se hace oficial o si 3 marcan «Estoy aquí».
-  const cuenta = salida.oficial || llegadas.size >= 3;
+  // En un grupo, la oficial de última hora de un miembro tampoco da puntos (ver `salidaDaPuntos`).
+  const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
+  const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
   const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
   // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
   const msHasta = new Date(salida.fecha).getTime() - Date.now();
@@ -501,7 +507,9 @@ export default async function DetalleDeSalida({
       ) : null}
 
       <section aria-label="Tu asistencia">
-        {voy ? (
+        {cancelada ? (
+          <Vacio>{voy ? "La salida está cancelada. Estabas apuntado: no hace falta que hagas nada." : "La salida está cancelada."}</Vacio>
+        ) : voy ? (
           <div className="flex flex-col gap-3">
             <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 text-lg font-semibold text-exito">
               <CircleCheck className="size-6 shrink-0" />
@@ -518,8 +526,6 @@ export default async function DetalleDeSalida({
           </div>
         ) : pasada ? (
           <Vacio>Esta salida ya ha pasado.</Vacio>
-        ) : cancelada ? (
-          <Vacio>La salida está cancelada.</Vacio>
         ) : !puedeApuntarse ? (
           <Vacio>Con tu papel en el {club.tipo === "grupo" ? "grupo" : "club"} no puedes apuntarte desde la app. Habla con {club.tipo === "grupo" ? "quien lo lleva" : "la junta"}.</Vacio>
         ) : !miMotoVale ? (
@@ -548,12 +554,30 @@ export default async function DetalleDeSalida({
             <Vacio>La inscripción de esta salida está cerrada.</Vacio>
           )
         ) : completa ? (
-          <Vacio>Está completa. Si alguien se borra, podrás apuntarte.</Vacio>
+          // Lista de espera: si alguien se borra, a quien espera le llega el aviso (en la campana y por correo).
+          <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4 text-center">
+            <p className="font-semibold">Está completa.</p>
+            {espero ? (
+              <>
+                <p className="text-sm text-muted-foreground">Estás en la lista de espera: si queda sitio, te avisamos en la campana y por correo.</p>
+                <Formulario accion={esperarSitio.bind(null, slug, salida.id, false)} boton="Salir de la lista de espera" variante="ghost" />
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">Si alguien se borra, te avisamos para que te apuntes.</p>
+                <Formulario accion={esperarSitio.bind(null, slug, salida.id, true)} boton="Avísame si queda sitio" variante="outline" />
+              </>
+            )}
+          </div>
         ) : (
           <div className="flex flex-col gap-2">
             <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
             <p className="text-center font-semibold text-primary">
-              {cuenta ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj)} puntos para tu rango en la manada 🐺` : "Ruta libre: no da puntos mientras no se haga oficial."}
+              {cuenta
+                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj)} puntos para tu rango en la manada 🐺`
+                : salida.oficial
+                  ? "Se propuso con menos de un día: no da puntos para La Manada."
+                  : "Ruta libre: no da puntos mientras no se haga oficial."}
             </p>
             {/* Como en los eventos de Facebook: quien aún no lo sabe, avisa de que le interesa. */}
             {meInteresa ? (

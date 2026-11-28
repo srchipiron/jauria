@@ -57,6 +57,10 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     m("recordatorio", "Recordatorio del día antes", "La tarde antes de cada salida, a quien va.", C.recordatorio({
       sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: true, baja,
     })),
+    m("hueco", "Ha quedado sitio", "Alguien se borra de una salida completa: a quien estaba en la lista de espera.", C.hueco({ sitio, club, salida, nombre: "Carmen", baja })),
+    m("solicitud", "Quiere unirse", "Alguien rellena «Quiero unirme» en la web: a quien lleva la gente del club.", C.solicitud({
+      sitio, club, nombre: "El Presi", quien: "Antonio García", moto: "Yamaha Ténéré 700", mensaje: "Hola, os vi en la salida de Berja y me gustaría rodar con vosotros.", baja,
+    })),
     m("salida_cancelada", "Salida cancelada", "Se cancela una salida: a quien estaba apuntado.", C.salidaCancelada({ sitio, club, salida, nombre: "Carmen", baja })),
     m("resumen", "Lo que se mueve en tu club", "Algún jueves, como mucho una vez al mes, a quien lleva días sin entrar y solo si hay novedades.", C.resumenDelClub({
       sitio, club, nombre: "Carmen", salidas: [{ titulo: salida.titulo, fecha: salida.fecha, apuntados: 8 }], noticias: { cuantas: 2, ultima: "Cena de Navidad: apúntate antes del día 10" }, mensajes: 34, baja,

@@ -47,7 +47,7 @@ insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4
 insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Insistente', 'pesado@correo.test');
 insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Insistente', 'pesado@correo.test');
 select is(tests.error_de($$insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Insistente', 'PESADO@correo.test')$$),
-          'JAU044', 'la cuarta solicitud pendiente del mismo email se frena');
+          null, 'la solicitud repetida del mismo email no da error (migración 74: no se guarda, sin avisar)');
 select is(tests.error_de($$select private.es_admin()$$), '42501', 'sin sesión no se llega al esquema privado');
 reset role;
 

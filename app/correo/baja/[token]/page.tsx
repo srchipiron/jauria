@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Dejar de recibir correos", robots: {
 const QUE: Record<string, { titulo: string; texto: string }> = {
   salidas: { titulo: "salidas nuevas y canceladas", texto: "Dejarás de recibir los correos de salidas nuevas y canceladas." },
   recordatorios: { titulo: "recordatorios", texto: "Dejarás de recibir el recordatorio del día antes de cada salida." },
-  club: { titulo: "correos del club", texto: "Dejarás de recibir la bienvenida y las respuestas a tus avisos." },
+  club: { titulo: "correos de tu club o grupo", texto: "Dejarás de recibir la bienvenida y las respuestas a tus avisos." },
   todo: { titulo: "todos los correos de avisos", texto: "No te mandaremos ningún correo de avisos. Los de tu cuenta (recuperar la contraseña) seguirán llegando." },
 };
 
@@ -52,7 +52,7 @@ export default async function BajaDeCorreo({ params, searchParams }: { params: P
           ) : null}
         </Card>
       )}
-      <p className="text-sm text-muted-foreground">Todo lo demás sigue igual: tu cuenta, tu club y los avisos dentro de la app.</p>
+      <p className="text-sm text-muted-foreground">Todo lo demás sigue igual: tu cuenta, tu club o grupo y los avisos dentro de la app.</p>
     </main>
   );
 }

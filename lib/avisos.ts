@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -45,7 +45,12 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
       return `/c/${slug}/salidas/${a.ref}#dudas`;
     case "salida_nueva":
     case "cancelada":
+    case "hueco":
       return `/c/${slug}/salidas/${a.ref}`;
+    case "solicitud":
+      return `/c/${slug}/junta#solicitudes`;
+    case "altas":
+      return `/c/${slug}/junta#socios`;
     case "comentarios":
       return `/c/${slug}/noticias/${a.ref}#comentarios`;
     default:
@@ -79,6 +84,12 @@ export function textoDeAviso(a: Aviso) {
       return "Salida nueva: ¿te apuntas?";
     case "cancelada":
       return "Se ha cancelado: ya no se hace";
+    case "hueco":
+      return "¡Ha quedado sitio! Apúntate antes de que vuele";
+    case "solicitud":
+      return n === 1 ? "1 persona ha pedido entrar" : `${n} personas han pedido entrar`;
+    case "altas":
+      return n === 1 ? "Ha entrado 1 persona" : `Han entrado ${n} personas`;
     default:
       return "Noticia nueva";
   }
@@ -90,8 +101,11 @@ export function cuantosDe(avisos: Aviso[], tipos: Aviso["tipo"][]) {
 }
 
 /** El canal del chat al que corresponde cada aviso (para marcarlo como visto). */
-export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" {
+export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" | "gente" {
   if (a.tipo === "comentarios") return "noticia";
+  // La gente nueva se da por vista al abrir el panel; el hueco se va al apuntarse o al salir de la lista de espera.
+  if (a.tipo === "solicitud" || a.tipo === "altas") return "gente";
+  if (a.tipo === "hueco") return "salida";
   // Abrir la salida da por vistas sus novedades (nueva o cancelada).
   if (a.tipo === "salida_nueva" || a.tipo === "cancelada") return "salida";
   return a.tipo;
