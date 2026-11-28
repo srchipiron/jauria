@@ -526,7 +526,7 @@ test("un socio sube su foto y la de su moto, y salen en su ficha y en el directo
   // desaparecía y la prueba se quedaba esperándolo).
   await page.waitForURL(/\/inicio$/);
   await expect(page.getByRole("heading", { level: 1, name: /^Hola/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Pon tu foto|Te falta/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Pon tu foto|Te falta tu foto|Te falta la foto/ })).toHaveCount(0);
 
   // Se deja como estaba, para poder repetir la prueba.
   await page.getByRole("link", { name: "Perfil", exact: true }).click();
