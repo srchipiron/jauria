@@ -30,6 +30,12 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
         <h1 className="titular text-3xl">{grupo ? (oficial ? "Crear una salida" : "Proponer una salida") : oficial ? "Crear una salida oficial" : "Proponer una ruta libre"}</h1>
         <p className="mt-1 text-muted-foreground">Pon lo básico. Después podrás marcar el punto en el mapa, subir la ruta y el cartel.</p>
       </div>
+      {grupo && !oficial ? (
+        <p className="rounded-xl border p-3 text-sm text-muted-foreground">
+          Para que dé puntos en La Manada, proponla con al menos <strong className="text-foreground">un día de antelación</strong>. Las de última hora se
+          pueden hacer igual, pero no puntúan (salvo las que crea quien organiza).
+        </p>
+      ) : null}
       {!libre ? null : (
         <section className="flex gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4">
           <TriangleAlert className="mt-0.5 size-6 shrink-0 text-amber-300" />

@@ -54,6 +54,8 @@
     font-size: 106.25%;
   }
   body {
+    /* Una palabra larguísima sin espacios (un enlace, o alguien con mala idea) se parte en vez de ensanchar la pantalla. */
+    overflow-wrap: anywhere;
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);

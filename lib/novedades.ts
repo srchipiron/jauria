@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.46.1",
+    fecha: "2026-11-28",
+    titulo: "Puntos más justos en los grupos",
+    cambios: [
+      "En un grupo, una salida propuesta por un miembro da puntos si se propone con al menos un día de antelación. Las de última hora se pueden hacer igual, pero no puntúan.",
+      "Al pasar lista, solo quien organiza las salidas añade a quien vino sin apuntarse.",
+      "En «Web del club», Instagram y Facebook se pueden escribir solo con el nombre (por ejemplo, @miclub).",
+      "Un texto larguísimo sin espacios ya no descoloca ninguna pantalla.",
+    ],
+  },
+  {
     version: "0.46.0",
     fecha: "2026-11-27",
     titulo: "Fotos más nítidas y a pantalla completa",
@@ -30,15 +41,6 @@ export const NOVEDADES: Novedad[] = [
     fecha: "2026-11-27",
     titulo: "Más fina por dentro",
     cambios: ["Pequeños arreglos para que todo vaya más seguro. Nada cambia en lo que ves."],
-  },
-  {
-    version: "0.45.0",
-    fecha: "2026-11-27",
-    titulo: "BT Talk, paso a paso",
-    cambios: [
-      "En tu Perfil (y en la salida) puedes marcar «Tengo BT Talk»: así quien lleva la radio sabe que puede meterte en el grupo.",
-      "Quien lleva la radio tiene los pasos en «Radio del club»: mandar las instrucciones por WhatsApp, ver quién tiene ya la app y descargar sus contactos de una vez para crear el grupo en BT Talk.",
-    ],
   },
 ];
 
