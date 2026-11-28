@@ -35,7 +35,7 @@ export async function apuntarMantenimiento(slug: string, motoId: string, _previo
       .lte("fecha", fecha).order("fecha", { ascending: false }).order("km", { ascending: false }).limit(1);
     const ultimo = (antes?.[0]?.km as number | undefined) ?? null;
     if (ultimo !== null && km < ultimo) {
-      return { error: `Tenías apuntados ${ultimo.toLocaleString("es-ES")} km antes de esa fecha y ahora pones ${km.toLocaleString("es-ES")}. Revisa la cifra; si está bien (por ejemplo, cambiaste el cuentakilómetros), marca «Los kilómetros están bien» y vuelve a guardar.` };
+      return { error: `Tenías apuntados ${ultimo.toLocaleString("es-ES")} km antes de esa fecha y ahora pones ${km.toLocaleString("es-ES")}. Revisa la cifra; si está bien (por ejemplo, cambiaste el cuentakilómetros), marca «La cifra está bien» y vuelve a guardar.` };
     }
   }
   const { error } = await supabase.from("taller_apuntes").insert({

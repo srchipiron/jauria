@@ -188,7 +188,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
             </div>
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
               <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
-              Los kilómetros están bien aunque sean menos que en otro apunte
+              La cifra está bien aunque sea menor que en otro apunte
             </label>
             <Campo etiqueta="Taller (opcional)" htmlFor="taller">
               <Input id="taller" name="taller" maxLength={120} placeholder="Dónde se hizo, o «en casa»" />
