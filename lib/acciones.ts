@@ -116,6 +116,13 @@ export async function desapuntarse(slug: string, salidaId: string, _previo: Esta
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  // Si además estaba inscrito, la inscripción se va con él (si no, seguiría ocupando plaza). Pagada no se quita sola.
+  const { data: inscripcion } = await supabase.from("inscripciones").select("id, pagada").eq("salida_id", salidaId).eq("usuario_id", sesion.user.id).maybeSingle();
+  if (inscripcion?.pagada) return { error: "Tu inscripción ya está pagada: para darte de baja, habla con quien organiza la salida." };
+  if (inscripcion) {
+    const { error: alQuitar } = await supabase.from("inscripciones").delete().eq("id", inscripcion.id as string);
+    if (alQuitar) return { error: mensajeDeError(alQuitar) };
+  }
   const { error } = await supabase.from("asistencias").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
@@ -325,6 +332,8 @@ function leerSalida(datos: FormData) {
   const plazas = plazasTexto ? Number(plazasTexto) : null;
   if (!titulo || !punto) return { error: "Pon un título y el punto de encuentro." };
   if (!fecha) return { error: "Elige el día y la hora de la salida." };
+  // Un año mal escrito (2206, 9999) deja la salida perdida en el calendario.
+  if (new Date(fecha).getTime() > Date.now() + 3 * 365 * 86400000) return { error: "Esa fecha queda a más de tres años. Revisa el año." };
   if (plazas !== null && (!Number.isInteger(plazas) || plazas < 1)) return { error: "Las plazas tienen que ser un número (o déjalo vacío si no hay límite)." };
   const tipos_moto = datos.getAll("tipos_moto").map(String).filter((t) => TIPOS_DE_MOTO.some((x) => x.tipo === t));
   const campos = { titulo, punto_encuentro: punto, fecha, plazas, descripcion: textoONada(datos, "descripcion"), abierta: datos.get("abierta") === "on", tipos_moto };

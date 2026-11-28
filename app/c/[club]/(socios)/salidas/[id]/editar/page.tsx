@@ -142,6 +142,8 @@ export default async function EditarSalida({
               </div>
             </fieldset>
           </div>
+          {/* El cartel lo sube quien organiza las salidas (es una imagen del club): a quien lleva solo su ruta no se le ofrece. */}
+          {puede("salidas.organizar") ? (
           <div className="border-t pt-4">
             <p className="mb-1.5 text-sm font-medium">Cartel de la salida (opcional)</p>
             <SelectorDeFotos
@@ -153,6 +155,7 @@ export default async function EditarSalida({
             />
             <p className="mt-1.5 text-sm text-muted-foreground">Sale en grande en la salida y de fondo en el inicio de los {palabras(club.tipo).socios}.</p>
           </div>
+          ) : null}
           <div className="border-t pt-4">
             <EditorDeRuta
               punto={salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null}

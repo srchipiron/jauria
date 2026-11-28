@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ club: str
 
 /** Para los enlaces de llamar y de WhatsApp: solo cifras, con el 34 delante si es un móvil español sin prefijo. */
 function soloCifras(telefono: string) {
-  const cifras = telefono.replace(/\D/g, "");
+  const cifras = telefono.replace(/\D/g, "").replace(/^00/, "");
   return cifras.length === 9 ? `34${cifras}` : cifras;
 }
 

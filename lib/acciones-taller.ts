@@ -20,7 +20,9 @@ export async function apuntarMantenimiento(slug: string, motoId: string, _previo
   const kmTexto = texto(datos, "km", 9).replace(/[.\s]/g, "");
   const km = kmTexto ? Number(kmTexto) : null;
   if (km !== null && (!Number.isInteger(km) || km < 0 || km > 2000000)) return { error: "Los kilómetros tienen que ser un número, sin letras." };
-  const costeTexto = texto(datos, "coste", 10).replace(",", ".");
+  // «1.200» y «1.200,50» son mil doscientos (el punto separa los miles); «89,50» y «89.5» son ochenta y nueve y pico.
+  const escrito = texto(datos, "coste", 12).replace(/[€\s]/g, "");
+  const costeTexto = escrito.includes(",") ? escrito.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(escrito) ? escrito.replace(/\./g, "") : escrito;
   const coste = costeTexto ? Number(costeTexto) : null;
   if (coste !== null && (!Number.isFinite(coste) || coste < 0 || coste > 100000)) return { error: "Lo que costó tiene que ser un número (por ejemplo, 89,50)." };
   const clase = texto(datos, "clase", 20);

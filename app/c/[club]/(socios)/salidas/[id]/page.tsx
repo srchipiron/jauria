@@ -110,7 +110,11 @@ export default async function DetalleDeSalida({
   const msHasta = new Date(salida.fecha).getTime() - Date.now();
   const horaDeLlegar = voy && !cancelada && punto !== null && msHasta < 2 * 3600_000 && msHasta > -3600_000;
   const soloCiertasMotos = salida.tipos_moto.length > 0;
-  const miMotoVale = !soloCiertasMotos || (tipoDeMoto !== null && salida.tipos_moto.includes(tipoDeMoto));
+  // Vale cualquiera de mis motos, no solo la principal (lo mismo que comprueba la base de datos).
+  const tiposDeMisMotos = soloCiertasMotos
+    ? ((await supabase.from("motos").select("tipo").eq("usuario_id", usuario.id)).data ?? []).map((m) => m.tipo as TipoMoto | null).filter((t): t is TipoMoto => t !== null)
+    : [];
+  const miMotoVale = !soloCiertasMotos || tiposDeMisMotos.some((t) => salida.tipos_moto.includes(t));
 
   const practicos = [
     { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida },
@@ -311,7 +315,13 @@ export default async function DetalleDeSalida({
               mia={miInscripcion}
               nombre={miNombre}
             />
-          ) : null}
+          ) : (
+            // Quien no ve lo privado (el simpatizante) no se inscribe desde la app: se le dice cómo, en vez de un título vacío.
+            <Vacio>
+              Esta salida tiene inscripción. Con tu papel en el {palabras(club.tipo).club} no puedes inscribirte desde la app: díselo a{" "}
+              {palabras(club.tipo).junta} y te apuntan.
+            </Vacio>
+          )}
           {llevoInscripciones ? (
             <Link
               href={`/c/${slug}/salidas/${salida.id}/inscritos`}
@@ -516,10 +526,12 @@ export default async function DetalleDeSalida({
           <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
             <p>
               Esta salida es solo para motos {listaDeTipos(salida.tipos_moto)}.{" "}
-              {tipoDeMoto ? `La tuya figura como ${NOMBRE_TIPO_MOTO[tipoDeMoto]}.` : "Todavía no has dicho de qué tipo es la tuya."}
+              {tiposDeMisMotos.length
+                ? `${tiposDeMisMotos.length === 1 ? "La tuya figura" : "Las tuyas figuran"} como ${listaDeTipos([...new Set(tiposDeMisMotos)])}.`
+                : "Todavía no has dicho de qué tipo es la tuya."}
             </p>
-            <Link href={`/c/${slug}/perfil`} className="mt-2 inline-block font-semibold text-primary">
-              {tipoDeMoto ? "Cambiar el tipo de mi moto" : "Poner el tipo de mi moto"}
+            <Link href={`/c/${slug}/perfil/motos`} className="mt-2 inline-block font-semibold text-primary">
+              {tiposDeMisMotos.length ? "Ver mis motos" : "Poner el tipo de mi moto"}
             </Link>
           </div>
         ) : config.inscripcion && estadoInscripcion ? (
