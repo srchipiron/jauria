@@ -35,15 +35,13 @@ select is(tests.error_de($$insert into public.documentos (id, club_id, titulo, c
 select is(tests.error_de($$insert into public.documentos (club_id, titulo, ruta, nombre_fichero, tipo, bytes) values
   ('c0000000-0000-4000-8000-000000000001', 'Fuera', 'c0000000-0000-4000-8000-000000000002/d.00000000-0000-4000-8000-000000000003.pdf', 'x.pdf', 'application/pdf', 10)$$),
   'JAU056', 'el fichero tiene que estar en la carpeta del club');
-select is((select ruta from public.documento_ruta('f0000000-0000-4000-8000-000000000002')),
-  'c0000000-0000-4000-8000-000000000001/d.00000000-0000-4000-8000-000000000002.pdf', 'la junta saca la ruta de los de junta');
+select is((select count(*)::int from public.documentos), 2, 'la junta ve los dos documentos');
 
 select tests.como('10000000-0000-4000-8000-000000000006');
 select is((select count(*)::int from public.documentos), 1, 'un socio ve solo los de socios');
-select is((select ruta from public.documento_ruta('f0000000-0000-4000-8000-000000000001')),
-  'c0000000-0000-4000-8000-000000000001/d.00000000-0000-4000-8000-000000000001.pdf', 'y saca su ruta para descargarlo');
-select is((select count(*)::int from public.documento_ruta('f0000000-0000-4000-8000-000000000002')), 0,
-  'pero no la de uno de junta');
+select is((select titulo from public.documentos), 'Estatutos', 'el de socios, no el de la junta');
+select is(tests.error_de($$select * from public.documento_ruta('f0000000-0000-4000-8000-000000000001')$$), '42501',
+  'la ruta del fichero no la saca ni quien puede verlo: solo el servidor (migración 71)');
 select is(tests.error_de($$select ruta from public.documentos$$), '42501', 'la ruta no se lee de la tabla');
 select is(public.quitar_documento('f0000000-0000-4000-8000-000000000001'), null, 'un socio no quita documentos');
 select is(tests.error_de($$insert into public.documentos (club_id, titulo, ruta, nombre_fichero, tipo, bytes, subido_por) values
@@ -53,7 +51,7 @@ select is(tests.error_de($$insert into public.documentos (club_id, titulo, ruta,
 
 -- De otro club: nada.
 select tests.como('10000000-0000-4000-8000-000000000022');
-select is((select count(*)::int from public.documento_ruta('f0000000-0000-4000-8000-000000000001')), 0, 'de otro club no se descarga');
+select is((select count(*)::int from public.documentos where id = 'f0000000-0000-4000-8000-000000000001'), 0, 'de otro club no se ve');
 
 select tests.como('10000000-0000-4000-8000-000000000002');
 select is(public.quitar_documento('f0000000-0000-4000-8000-000000000001'),

@@ -16,6 +16,12 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.49.1",
+    fecha: "2026-11-28",
+    titulo: "Más fina por dentro",
+    cambios: ["Mejoras para que tus datos y los documentos de tu club estén todavía mejor guardados. Nada cambia en lo que ves."],
+  },
+  {
     version: "0.49.0",
     fecha: "2026-11-28",
     titulo: "Matrícula privada y recordatorios por correo",
@@ -37,17 +43,6 @@ export const NOVEDADES: Novedad[] = [
       "Está en «Perfil» → «Mi taller» y en los accesos del inicio.",
     ],
   },
-  {
-    version: "0.47.0",
-    fecha: "2026-11-28",
-    titulo: "Tu garaje: varias motos",
-    cambios: [
-      "En «Perfil» → «Mis motos» puedes apuntar todas tus motos (hasta 6), cada una con su nombre, su tipo y su foto.",
-      "Una es la principal: la que sale junto a tu nombre. La cambias cuando quieras con un toque.",
-      "Las demás salen en tu ficha, con sus fotos a pantalla completa.",
-      "En las salidas que son solo para ciertos tipos de moto vale cualquiera de las tuyas.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -55,6 +50,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "El club, a la vista",
     cosas: [
+      "Tu garaje: hasta 6 motos por persona, cada una con su nombre, su tipo y su foto, y una principal que sale junto a tu nombre.",
       "Web pública del club con su logo, foto de portada, color, textos, contacto y redes.",
       "La web, a vuestro gusto: qué secciones salen y en qué orden, apartados propios, galería de fotos y «Dónde estamos» con mapa.",
       "Jauría tiene imagen propia: el lobo. Síguenos en Instagram: @jauriamoto.",

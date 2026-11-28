@@ -1092,6 +1092,15 @@ export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormDat
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user) return { error: "El enlace ha caducado. Pide otro correo desde «He olvidado mi contraseña»." };
+  // La marca de arriba la pone el servidor, pero una galleta se puede fabricar. Lo que no se fabrica es la sesión:
+  // tiene que haberse abierto con el enlace del correo (no con la contraseña) y hace poco.
+  const { data: firmado } = await supabase.auth.getClaims();
+  const pasos = ((firmado?.claims as { amr?: { method?: string; timestamp?: number }[] } | undefined)?.amr ?? []) as { method?: string; timestamp?: number }[];
+  const hace20 = Date.now() / 1000 - 20 * 60;
+  const porCorreo = pasos.some((p) => ["recovery", "otp", "magiclink"].includes(p.method ?? "") && (p.timestamp ?? 0) >= hace20);
+  if (!porCorreo) {
+    return { error: "El enlace ha caducado. Pide otro correo desde «He olvidado mi contraseña» (o cámbiala desde tu Perfil)." };
+  }
   const { error } = await supabase.auth.updateUser({ password: nueva });
   if (error) {
     return {
