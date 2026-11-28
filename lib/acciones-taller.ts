@@ -29,6 +29,15 @@ export async function apuntarMantenimiento(slug: string, motoId: string, _previo
   const clase = texto(datos, "clase", 20);
 
   const supabase = await crearCliente();
+  // Menos kilómetros que un apunte anterior: casi seguro una errata (un cero de menos). Se avisa, salvo que se confirme.
+  if (km !== null && texto(datos, "km_seguro", 2) !== "si") {
+    const { data: antes } = await supabase.from("taller_apuntes").select("km, fecha").eq("moto_id", motoId).not("km", "is", null)
+      .lte("fecha", fecha).order("fecha", { ascending: false }).order("km", { ascending: false }).limit(1);
+    const ultimo = (antes?.[0]?.km as number | undefined) ?? null;
+    if (ultimo !== null && km < ultimo) {
+      return { error: `Tenías apuntados ${ultimo.toLocaleString("es-ES")} km antes de esa fecha y ahora pones ${km.toLocaleString("es-ES")}. Revisa la cifra; si está bien (por ejemplo, cambiaste el cuentakilómetros), marca «Los kilómetros están bien» y vuelve a guardar.` };
+    }
+  }
   const { error } = await supabase.from("taller_apuntes").insert({
     moto_id: motoId,
     fecha,

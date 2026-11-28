@@ -7,17 +7,7 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 De los informes del 28/11/2026 (`2026-11-28/`). Ninguno grave abierto.
 
-- Quien es dado de baja con la app abierta acaba en la web pública sin explicación; el club desactivado y la cuenta
-  suspendida tampoco dan un mensaje propio.
-- Quien publica una noticia tiene su propio «Lo he leído».
-- Fotos de más en galería, noticias y apartados: se guardan las que caben sin decir cuántas quedan fuera.
-- La web pública enseña «Próximas salidas abiertas» y «Noticias» vacías aunque el editor dice que no salen.
-- Mensajes verdes de «Guardado» que se quedan pegados al hacer otra cosa.
-- Ficha: «Presidenta» y debajo «Presidente»; carné «Pon tu foto y la de tu moto» con la moto ya puesta.
-- Inscripción de fuera duplicada por teléfono; coordenadas mal escritas en «Dónde estamos» y apartado propio solo con título, sin aviso.
-- Mi taller: km del cuaderno por debajo del último, sin aviso.
-- Cuota creada con fecha pasada pone a todos «Tiene cuotas pendientes» al momento.
-- Contraseña corta al entrar por enlace: el aviso lo da el navegador, no la app.
+- El club desactivado no da un mensaje propio (da «no existe»).
 - Nombres de los papeles en un grupo que confunden («Guía de ruta» y «Organiza»).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
@@ -29,7 +19,7 @@ De los informes del 28/11/2026 (`2026-11-28/`). Ninguno grave abierto.
 - Simpatizante: inscribirse en salidas abiertas con inscripción y botón «Quiero ser socio».
 - Administración: registro legible con nombres, una tabla de clubes en el ordenador, cerrar el círculo de la petición
   de alta, ver usuarios sin buscar, denuncias con enlace directo al club.
-- Volver a abrir una encuesta cerrada; enlaces que se puedan tocar en las salidas y el chat; ayuda que encuentre
+- Enlaces que se puedan tocar en las salidas y el chat; ayuda que encuentre
   palabras parecidas; marca «Con inscripción» en las tarjetas.
 - Al simpatizante le llega «Salida nueva: ¿te apuntas?» aunque no puede apuntarse.
 - De informes anteriores: quitar de la lista a quien se añadió por error; puntos negativos; el registro de la
@@ -45,6 +35,11 @@ De los informes del 28/11/2026 (`2026-11-28/`). Ninguno grave abierto.
   tope diario; normas de contenido del navegador más estrictas.
 
 ## Arreglado
+
+- v0.50.1: inscripción repetida por teléfono; encuestas que se vuelven a abrir; fotos que no caben, con aviso; «hecho»
+  que se quedaba pegado; km del taller por debajo del anterior; web sin apartados vacíos; coordenadas y apartados sin
+  texto, con aviso; ficha sin «Presidenta/Presidente» repetido; «Lo he leído» del autor; carné y cuota con fecha pasada;
+  quien ya no es del club ve por qué; contraseña corta avisada por la app, no por el navegador.
 
 - v0.50.0: «+N puntos» solo en salidas que los dan; salida cancelada sin «Vas a esta salida»; «Quiero unirme» repetido
   no se guarda; bienvenida sin repetir al volver y sin género; año de fundación en el futuro, matrícula larguísima o

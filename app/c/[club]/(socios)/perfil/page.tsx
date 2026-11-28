@@ -173,10 +173,10 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Input id="actual" name="actual" type="password" autoComplete="current-password" required />
             </Campo>
             <Campo etiqueta="Contraseña nueva" htmlFor="nueva" ayuda="Al menos 8 caracteres.">
-              <Input id="nueva" name="nueva" type="password" autoComplete="new-password" minLength={8} required />
+              <Input id="nueva" name="nueva" type="password" autoComplete="new-password" required />
             </Campo>
             <Campo etiqueta="Repítela" htmlFor="repetida">
-              <Input id="repetida" name="repetida" type="password" autoComplete="new-password" minLength={8} required />
+              <Input id="repetida" name="repetida" type="password" autoComplete="new-password" required />
             </Campo>
           </Formulario>
         </Card>

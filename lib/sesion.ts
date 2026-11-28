@@ -81,7 +81,8 @@ export const exigirSocio = cache(async (slug: string) => {
       permisos: ["club.administrar", "socios.gestionar", "noticias.publicar", "salidas.organizar", "privado.ver"],
     };
   }
-  if (!miClub) redirect(`/c/${slug}`);
+  // Quien no es de aquí (o ha dejado de serlo con la app abierta) va a la web pública, con una explicación.
+  if (!miClub) redirect(`/c/${slug}?fuera=1`);
   const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);
   return {
     club,

@@ -93,7 +93,7 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
               <Input id="moto" name="moto" maxLength={120} />
             </Campo>
             <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres.">
-              <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required minLength={8} />
+              <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required />
             </Campo>
           </Formulario>
           <p className="text-sm text-muted-foreground">

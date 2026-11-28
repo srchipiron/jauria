@@ -281,6 +281,10 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   const sedeLat = Number(texto(datos, "sede_lat"));
   const sedeLon = Number(texto(datos, "sede_lon"));
   const conPunto = texto(datos, "sede_lat") !== "" && texto(datos, "sede_lon") !== "" && Math.abs(sedeLat) <= 90 && Math.abs(sedeLon) <= 180;
+  // Si se escribió algo y no es un punto válido, se dice (antes se ignoraba sin avisar).
+  if ((texto(datos, "sede_lat") !== "" || texto(datos, "sede_lon") !== "") && (!conPunto || Number.isNaN(sedeLat) || Number.isNaN(sedeLon))) {
+    return { error: "El punto de «Dónde estamos» no es válido. Márcalo tocando el mapa o pega las coordenadas como 36.84, -2.95." };
+  }
 
   const supabase = await crearCliente();
   const { data: club } = await supabase.from("clubes").select("id, logo_ruta, portada_ruta").eq("slug", slug).maybeSingle();
@@ -818,6 +822,17 @@ export async function cerrarEncuesta(slug: string, encuestaId: string, _previo: 
   return { ok: "Encuesta cerrada." };
 }
 
+/** Volver a abrir una encuesta cerrada (sin fecha de cierre: hasta que se cierre otra vez a mano). Los votos siguen. */
+export async function reabrirEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(encuestaId)) return { error: "No se encuentra la encuesta." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("encuestas").update({ cierra_en: null }).eq("id", encuestaId).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "Solo la abre quien la creó o quien organiza." };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Encuesta abierta otra vez: se puede votar." };
+}
+
 export async function borrarEncuesta(slug: string, encuestaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("encuestas").delete().eq("id", encuestaId).select("id");
@@ -843,6 +858,11 @@ export async function crearCuota(slug: string, _previo: EstadoAccion, datos: For
   const { error } = await supabase.from("cuotas").insert({ club_id: clubId, nombre, importe, vence: vence || null });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}/cuotas`);
+  // Con la fecha ya pasada, el carné de quien no esté marcado dice «cuotas pendientes» desde ya: se avisa.
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+  if (vence && vence < hoy) {
+    return { ok: "Cuota creada. Ojo: su fecha ya ha pasado, así que el carné de quien no esté marcado como pagado dirá «cuotas pendientes» desde ya. Marca a quien ya ha pagado." };
+  }
   return { ok: "Cuota creada. Ahora marca quién va pagando." };
 }
 

@@ -17,7 +17,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { mesYAnio } from "@/lib/formato";
 import { clubPorSlug, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type FichaSocio, COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
+import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, mismoPapel, papelEnElClub, type FichaSocio, COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
@@ -81,7 +81,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
           {ficha.mote ? <p className="text-muted-foreground">{ficha.nombre}</p> : null}
           <p className="mt-1.5 flex flex-wrap gap-1.5">
             <Badge>{papelEnElClub(ficha, club.tipo)}</Badge>
-            {club.tipo !== "grupo" && ficha.cargo && ficha.cargo !== NOMBRE_ROL[ficha.rol] ? <Badge variant="neutro">{NOMBRE_ROL[ficha.rol]}</Badge> : null}
+            {club.tipo !== "grupo" && ficha.cargo && !mismoPapel(ficha.cargo, NOMBRE_ROL[ficha.rol]) ? <Badge variant="neutro">{NOMBRE_ROL[ficha.rol]}</Badge> : null}
           </p>
         </div>
       </header>

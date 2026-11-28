@@ -1,7 +1,7 @@
 import { CircleCheck, Lock, Plus, Vote } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Input } from "@/components/ui/input";
-import { anadirOpcionEncuesta, borrarEncuesta, cerrarEncuesta, votarEncuesta } from "@/lib/acciones";
+import { anadirOpcionEncuesta, borrarEncuesta, cerrarEncuesta, reabrirEncuesta, votarEncuesta } from "@/lib/acciones";
 import { fechaCorta, hora } from "@/lib/formato";
 import { MAXIMO_DE_OPCIONES } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
@@ -131,7 +131,11 @@ export function TarjetaEncuesta({
 
         {puedeLlevarla ? (
           <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/5 pt-4">
-            {!cerrada ? <Formulario accion={cerrarEncuesta.bind(null, slug, encuesta.id)} boton="Cerrarla ya" variante="outline" confirmar="¿Cerrar la encuesta? Ya no se podrá votar ni volver a abrirla." /> : <span />}
+            {!cerrada ? (
+              <Formulario accion={cerrarEncuesta.bind(null, slug, encuesta.id)} boton="Cerrarla ya" variante="outline" confirmar="¿Cerrar la encuesta? Ya no se podrá votar (podrás volver a abrirla)." />
+            ) : (
+              <Formulario accion={reabrirEncuesta.bind(null, slug, encuesta.id)} boton="Volver a abrirla" variante="outline" />
+            )}
             <Formulario accion={borrarEncuesta.bind(null, slug, encuesta.id)} boton="Borrarla" variante="outline" confirmar="¿Borrar la encuesta? Se pierden también sus votos." />
           </div>
         ) : null}

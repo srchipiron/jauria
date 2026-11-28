@@ -28,10 +28,10 @@ export default async function NuevaContrasena() {
       <Card className="p-5">
         <Formulario accion={ponerContrasenaNueva} boton="Guardar y entrar" tamano="lg">
           <Campo etiqueta="Contraseña nueva" htmlFor="nueva">
-            <Input id="nueva" name="nueva" type="password" required minLength={8} autoComplete="new-password" />
+            <Input id="nueva" name="nueva" type="password" required autoComplete="new-password" />
           </Campo>
           <Campo etiqueta="Repítela" htmlFor="repetida">
-            <Input id="repetida" name="repetida" type="password" required minLength={8} autoComplete="new-password" />
+            <Input id="repetida" name="repetida" type="password" required autoComplete="new-password" />
           </Campo>
         </Formulario>
       </Card>
