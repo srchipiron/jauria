@@ -167,6 +167,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "Tengo más de una moto. ¿Puedo ponerlas todas?",
+    respuesta:
+      "Sí, hasta 6. En «Perfil» → «Mis motos» añades cada una con su nombre, su tipo y su foto. Una es la principal: la que sale junto a tu nombre en las salidas y en el carné. Las demás salen en tu ficha. Cambias de principal cuando quieras con «Hacerla mi moto principal». En las salidas que son solo para ciertos tipos de moto vale cualquiera de las tuyas.",
+    palabras: "motos varias garaje segunda otra moto principal cambiar añadir quitar",
+  },
+  {
     pregunta: "No me deja apuntarme a una salida",
     respuesta:
       "Puede que esté completa, cancelada o que ya haya pasado. Algunas salidas son solo para ciertos tipos de moto: pon el tipo de la tuya en «Perfil». Los simpatizantes no se apuntan desde la app.",

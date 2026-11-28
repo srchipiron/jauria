@@ -255,3 +255,8 @@ export const ORDEN_ROL: Rol[] = ["presidente", "junta", "jefe_ruta", "socio", "a
 
 /** Opciones de una encuesta, como mucho (lo comprueba también la base de datos). */
 export const MAXIMO_DE_OPCIONES = 12;
+
+/** Una moto del garaje de alguien (migración 67). La principal es la que se copia al perfil. */
+export type Moto = { id: string; usuario_id: string; nombre: string | null; tipo: TipoMoto | null; foto_ruta: string | null; principal: boolean };
+export const COLUMNAS_MOTO = "id, usuario_id, nombre, tipo, foto_ruta, principal";
+export const MAXIMO_DE_MOTOS = 6;

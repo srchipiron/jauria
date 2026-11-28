@@ -35,7 +35,7 @@ export default function Privacidad() {
             <strong>Cuenta:</strong> email, nombre y contraseña (guardada cifrada: nadie puede leerla, tampoco nosotros).
           </li>
           <li>
-            <strong>Perfil</strong>, que ven los compañeros de tus clubes: nombre, mote, moto y su tipo, localidad, «sobre mí», tu foto y la de tu moto. Todo es
+            <strong>Perfil</strong>, que ven los compañeros de tus clubes: nombre, mote, moto y su tipo, localidad, «sobre mí», tu foto y tus motos (nombre, tipo y foto de cada una). Todo es
             opcional menos el nombre.
           </li>
           <li>

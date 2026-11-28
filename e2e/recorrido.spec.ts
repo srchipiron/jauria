@@ -538,6 +538,36 @@ test("un socio sube su foto y la de su moto, y salen en su ficha y en el directo
   await expect(page.getByRole("img", { name: /La moto de Nuria/ })).toHaveCount(0);
 });
 
+test("un socio con dos motos: añade otra, la hace principal y sale en su ficha", async ({ page }) => {
+  await entrar(page, "socio2@demo.test");
+  await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  await page.getByRole("link", { name: /Mis motos/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Mis motos" })).toBeVisible();
+  await expect(page.getByText("Honda CBR650R")).toBeVisible();
+
+  await page.getByLabel("Marca y modelo").fill("Vespa Primavera 125");
+  await page.getByText("Scooter", { exact: true }).click();
+  await page.getByRole("button", { name: "Añadir a mi garaje" }).click();
+  await expect(page.getByText("Moto añadida a tu garaje.")).toBeVisible();
+  const vespa = page.getByRole("listitem").filter({ hasText: "Vespa Primavera 125" });
+  await expect(vespa).toBeVisible();
+
+  // La hace principal: es la que sale junto a su nombre; la otra pasa a «otras motos» de su ficha.
+  await vespa.getByRole("button", { name: "Hacerla mi moto principal" }).click();
+  await expect(vespa.getByText("Principal")).toBeVisible();
+  await page.goto("/c/demo/socios/10000000-0000-4000-8000-000000000007");
+  await expect(page.getByText("Vespa Primavera 125")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mis otras motos" })).toBeVisible();
+  await expect(page.getByText("Honda CBR650R")).toBeVisible();
+
+  // Se deja como estaba.
+  await page.goto("/c/demo/perfil/motos");
+  await page.getByRole("listitem").filter({ hasText: "Honda CBR650R" }).getByRole("button", { name: "Hacerla mi moto principal" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Honda CBR650R" }).getByText("Principal")).toBeVisible();
+  await page.getByRole("listitem").filter({ hasText: "Vespa Primavera 125" }).getByRole("button", { name: "Quitarla" }).click();
+  await expect(page.getByText("Vespa Primavera 125")).toHaveCount(0);
+});
+
 test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ page }) => {
   // Al pie de la web pública: versión, entorno y enlace a las novedades.
   await page.goto("/c/demo");

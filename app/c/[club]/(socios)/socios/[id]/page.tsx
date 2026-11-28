@@ -17,7 +17,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { mesYAnio } from "@/lib/formato";
 import { clubPorSlug, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type FichaSocio } from "@/lib/tipos";
+import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type FichaSocio, COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
@@ -42,7 +42,13 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
-  const [{ data }, bloqueados] = await Promise.all([supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: id }), misBloqueados()]);
+  const [{ data }, bloqueados, { data: susMotos }] = await Promise.all([
+    supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: id }),
+    misBloqueados(),
+    // Sus otras motos (la principal ya viene en la ficha).
+    supabase.from("motos").select(COLUMNAS_MOTO).eq("usuario_id", id).eq("principal", false).order("creado_en"),
+  ]);
+  const otrasMotos = ((susMotos ?? []) as Moto[]).filter((m) => m.nombre || m.foto_ruta);
   const ficha = (data as FichaSocio[] | null)?.[0];
   if (!ficha) notFound();
 
@@ -116,6 +122,43 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
       </Card>
 
       {ficha.sobre_mi ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{ficha.sobre_mi}</p> : null}
+
+      {otrasMotos.length ? (
+        <section>
+          <TituloSeccion>{soyYo ? "Mis otras motos" : "Sus otras motos"}</TituloSeccion>
+          <Visor>
+            <ul className="grid grid-cols-2 gap-3">
+              {otrasMotos.map((m) => {
+                const grande = urlDeFoto(m.foto_ruta);
+                const pequena = urlDeFoto(m.foto_ruta, "pequena");
+                return (
+                  <li key={m.id} className="overflow-hidden rounded-xl border bg-card">
+                    {grande && pequena ? (
+                      <a data-foto href={grande} target="_blank" rel="noreferrer" className="block">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={pequena} alt={m.nombre ?? "Otra moto"} className="aspect-video w-full object-cover" />
+                      </a>
+                    ) : (
+                      <span className="flex aspect-video items-center justify-center bg-muted">
+                        <IconoMoto tipo={m.tipo} className="size-10 text-primary" />
+                      </span>
+                    )}
+                    <p className="p-2.5 text-sm leading-snug font-medium">
+                      {m.nombre ?? "Moto"}
+                      {m.tipo ? <span className="block font-normal text-muted-foreground">{NOMBRE_TIPO_MOTO[m.tipo]}</span> : null}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </Visor>
+          {soyYo ? (
+            <Link href={`/c/${slug}/perfil/motos`} className="mt-2 inline-block text-sm font-medium text-primary">
+              Cambiar mis motos
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
 
       {ficha.telefono ? (
         <section>

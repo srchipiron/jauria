@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.47.0",
+    fecha: "2026-11-28",
+    titulo: "Tu garaje: varias motos",
+    cambios: [
+      "En «Perfil» → «Mis motos» puedes apuntar todas tus motos (hasta 6), cada una con su nombre, su tipo y su foto.",
+      "Una es la principal: la que sale junto a tu nombre. La cambias cuando quieras con un toque.",
+      "Las demás salen en tu ficha, con sus fotos a pantalla completa.",
+      "En las salidas que son solo para ciertos tipos de moto vale cualquiera de las tuyas.",
+    ],
+  },
+  {
     version: "0.46.2",
     fecha: "2026-11-28",
     titulo: "Menos sustos y textos más cuidados",
@@ -36,16 +47,6 @@ export const NOVEDADES: Novedad[] = [
       "Al pasar lista, solo quien organiza las salidas añade a quien vino sin apuntarse.",
       "En «Web del club», Instagram y Facebook se pueden escribir solo con el nombre (por ejemplo, @miclub).",
       "Un texto larguísimo sin espacios ya no descoloca ninguna pantalla.",
-    ],
-  },
-  {
-    version: "0.46.0",
-    fecha: "2026-11-27",
-    titulo: "Fotos más nítidas y a pantalla completa",
-    cambios: [
-      "Toca cualquier foto (galería de una salida, noticias, carteles, la web del club, la moto de un compañero) y se abre a pantalla completa. Pasa de una a otra con el dedo; desde ahí puedes compartirla o guardarla.",
-      "Las fotos que subas a partir de ahora se guardan con más calidad: se ven nítidas también en tabletas y ordenadores.",
-      "Si algo falla al cargar una pantalla, sale un aviso en español con «Reintentar».",
     ],
   },
 ];
