@@ -89,8 +89,13 @@ test("la web pública del club se ve sin entrar y no enseña lo de los socios", 
 });
 
 test("sin sesión, las pantallas del socio mandan a entrar", async ({ page }) => {
-  await page.goto("/c/demo/inicio");
-  await expect(page).toHaveURL(/\/entrar\?club=demo$/);
+  await page.goto("/c/demo/salidas");
+  await expect(page).toHaveURL(/\/entrar\?club=demo&siguiente=/);
+  // Y al entrar se vuelve a la pantalla que se había pedido, no al inicio.
+  await page.getByLabel("Email").fill("socio@demo.test");
+  await page.getByLabel("Contraseña").fill(CONTRASENA);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
 });
 
 test("entrar → ver salida → apuntarse", async ({ page }) => {
@@ -753,7 +758,6 @@ test("la junta crea una encuesta con más opciones, le añade otra después y la
   await expect(tarjeta.getByText("Gasolinera")).toBeVisible();
 
   // Se deja como estaba.
-  page.once("dialog", (d) => d.accept());
   await tarjeta.getByRole("button", { name: "Borrarla" }).click();
   await expect(page.getByText(pregunta)).toHaveCount(0);
 });
