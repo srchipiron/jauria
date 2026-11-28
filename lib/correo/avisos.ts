@@ -161,8 +161,9 @@ export async function correoDeSalidaCancelada(p: { sitio?: string; salidaId: str
   const ids = ((apuntados ?? []) as { usuario_id: string }[]).map((a) => a.usuario_id).filter((u) => u !== p.quien);
   const sitio = sitioDeCorreos(p.sitio);
   for (const d of await destinatarios(ids)) {
-    if (!quiere(d, "salidas")) continue;
-    const bajas = enlacesDeBaja(sitio, d.token, "salidas");
+    // A quien iba se le avisa siempre (salvo que haya apagado todos los correos): no es una novedad, es que ya no hay salida.
+    if (!d.todo) continue;
+    const bajas = enlacesDeBaja(sitio, d.token, "todo");
     const { asunto, correo } = C.salidaCancelada({ sitio, club, salida, nombre: d.nombre, baja: bajas.baja });
     await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "salida_cancelada", ref: salida.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
   }
@@ -241,8 +242,14 @@ export async function resumenesDelClub(opciones: { sitio?: string; forzar?: bool
     const club = await elClub(clubId);
     if (!club) continue;
     conNovedades++;
-    const { data: miembros } = await servicio.from("miembros").select("usuario_id").eq("club_id", clubId).eq("activo", true).neq("rol", "simpatizante").limit(1000);
-    const ids = ((miembros ?? []) as { usuario_id: string }[]).map((m) => m.usuario_id).filter((u) => !fuera.has(u));
+    // Ni a quien acaba de llegar al club (lleva menos de 10 días) ni a quien ha entrado estos días.
+    const { data: miembros } = await servicio.from("miembros").select("usuario_id").eq("club_id", clubId).eq("activo", true).neq("rol", "simpatizante").lt("alta_en", hace(10)).limit(1000);
+    const candidatos = ((miembros ?? []) as { usuario_id: string }[]).map((m) => m.usuario_id).filter((u) => !fuera.has(u));
+    const { data: accesos, error: sinAccesos } = candidatos.length ? await servicio.rpc("correo_ultimos_accesos", { p_usuarios: candidatos }) : { data: [], error: null };
+    // Si no se puede saber cuándo entraron, no se escribe a nadie: mejor callar que molestar.
+    if (sinAccesos) continue;
+    const recientes = new Set(((accesos ?? []) as { usuario_id: string; ultimo_acceso: string | null }[]).filter((a) => a.ultimo_acceso && a.ultimo_acceso >= hace(10)).map((a) => a.usuario_id));
+    const ids = candidatos.filter((u) => !recientes.has(u));
     for (const d of await destinatarios(ids)) {
       if (correos >= TOPE_POR_TANDA) break;
       if (!quiere(d, "club")) continue;

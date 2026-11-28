@@ -60,6 +60,8 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   if (error) {
     // Demasiados intentos seguidos (el límite de Supabase): que no parezca que la contraseña está mal.
     if (error.status === 429) return { error: "Demasiados intentos seguidos. Espera un minuto y vuelve a probar." };
+    // Una cuenta suspendida por la administración: decirlo, en vez de hacerle creer que ha escrito mal la contraseña.
+    if (error.code === "user_banned") return { error: "Esta cuenta está suspendida. Si crees que es un error, escribe a hola@jauria.club." };
     return { error: "Email o contraseña incorrectos." };
   }
 
