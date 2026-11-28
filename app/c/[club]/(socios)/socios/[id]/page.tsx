@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ club: str
 
 /** Para los enlaces de llamar y de WhatsApp: solo cifras, con el 34 delante si es un móvil español sin prefijo. */
 function soloCifras(telefono: string) {
-  const cifras = telefono.replace(/\D/g, "");
+  const cifras = telefono.replace(/\D/g, "").replace(/^00/, "");
   return cifras.length === 9 ? `34${cifras}` : cifras;
 }
 
@@ -230,7 +230,9 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
                   accion={cambiarRol.bind(null, slug, ficha.usuario_id)}
                   boton="Guardar rol"
                   vaciar={false}
-                  confirmarSi={{ campo: "rol", igualA: "presidente", texto: `¿Seguro? ${apelativo} tendrá todo el poder: podrá cambiar roles, dar de baja y administrar todo.` }}
+                  confirmarSi={ficha.rol === "presidente"
+                    ? { campo: "rol", distintoDe: "presidente", texto: `¿Seguro? ${apelativo} dejará de estar al frente y perderá el poder de cambiar roles, dar de baja y administrar todo.` }
+                    : { campo: "rol", igualA: "presidente", texto: `¿Seguro? ${apelativo} tendrá todo el poder: podrá cambiar roles, dar de baja y administrar todo.` }}
                 >
                   <fieldset>
                     <legend className="sr-only">Rol</legend>
@@ -277,10 +279,10 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
             Si ha puesto algo que no toca (una foto o un texto), retíralo. Queda anotado y la foto se borra. Lo puede volver a poner, así que si se repite, dale de baja.
           </p>
           <div className="flex flex-col gap-2">
-            {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" /> : null}
-            {ficha.moto_foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "moto")} boton="Retirar la foto de su moto" variante="outline" /> : null}
+            {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" confirmar="¿Retirar su foto? Se borra y tendrá que subir otra." /> : null}
+            {ficha.moto_foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "moto")} boton="Retirar la foto de su moto" variante="outline" confirmar="¿Retirar la foto de su moto? Se borra y tendrá que subir otra." /> : null}
             {ficha.mote || ficha.sobre_mi || ficha.moto ? (
-              <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos (mote, moto y «sobre mí»)" variante="outline" />
+              <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos (mote, moto y «sobre mí»)" variante="outline" confirmar="¿Retirar su mote, el nombre de sus motos y su «sobre mí»? Se borran y tendrá que escribirlos otra vez." />
             ) : null}
           </div>
         </section>

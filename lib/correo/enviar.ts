@@ -7,7 +7,7 @@ import { correoHtml, correoTexto, type Correo } from "./diseno";
 // en http://127.0.0.1:56324); en la nube, por Brevo (smtp-relay.brevo.com:587, la misma clave SMTP que usa Supabase).
 //
 // Variables (servidor): CORREO_SMTP_HOST, CORREO_SMTP_PUERTO, CORREO_SMTP_USUARIO, CORREO_SMTP_CLAVE y
-// CORREO_REMITENTE («Jauría <no-responder@jauria.club>»). Sin CORREO_SMTP_HOST no se manda nada (se anota «omitido»).
+// CORREO_REMITENTE («Jauría <no-responder@jauria.club>») y CORREO_RESPONDER (a quién van las respuestas: hola@jauria.club). Sin CORREO_SMTP_HOST no se manda nada (se anota «omitido»).
 //
 // Cada correo se anota en `correos_enviados`: el mismo (tipo + referencia + email) no se manda dos veces, y no se pasa
 // del tope del día (Brevo gratis da 300; se deja margen para los de la cuenta, que manda Supabase).
@@ -88,6 +88,8 @@ export async function enviarCorreo(e: Envio): Promise<Resultado> {
     }
     await t.sendMail({
       from: process.env.CORREO_REMITENTE ?? "Jauría <no-responder@jauria.club>",
+      // Quien responde a un correo de la app escribe a la única dirección que se atiende (si no, se perdía).
+      replyTo: process.env.CORREO_RESPONDER ?? "hola@jauria.club",
       to: email,
       subject: e.asunto,
       html: correoHtml(e.correo),

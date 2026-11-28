@@ -131,7 +131,7 @@ export function TarjetaEncuesta({
 
         {puedeLlevarla ? (
           <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/5 pt-4">
-            {!cerrada ? <Formulario accion={cerrarEncuesta.bind(null, slug, encuesta.id)} boton="Cerrarla ya" variante="outline" /> : <span />}
+            {!cerrada ? <Formulario accion={cerrarEncuesta.bind(null, slug, encuesta.id)} boton="Cerrarla ya" variante="outline" confirmar="¿Cerrar la encuesta? Ya no se podrá votar ni volver a abrirla." /> : <span />}
             <Formulario accion={borrarEncuesta.bind(null, slug, encuesta.id)} boton="Borrarla" variante="outline" confirmar="¿Borrar la encuesta? Se pierden también sus votos." />
           </div>
         ) : null}

@@ -344,7 +344,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                           <input type="hidden" name="rol" value={deClub ? "aspirante" : "socio"} />
                           <input type="hidden" name="solicitud" value={s.id} />
                         </Formulario>
-                        <Formulario accion={descartarSolicitud.bind(null, slug, s.id)} boton="Descartar" variante="outline" />
+                        <Formulario accion={descartarSolicitud.bind(null, slug, s.id)} boton="Descartar" variante="outline" confirmar="¿Descartar esta solicitud? Se borra y no se puede recuperar." />
                       </div>
                       <p className="mt-2 text-sm text-muted-foreground">«Invitar» crea su invitación como {deClub ? "aspirante" : "miembro"} y te lleva al enlace para pasárselo.</p>
                     </Card>

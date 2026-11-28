@@ -99,7 +99,8 @@ export const TELEFONO_MAL = "Ese teléfono no parece correcto: escribe solo el n
 
 /** Teléfono para un enlace de WhatsApp (`wa.me/…`): solo cifras, con el 34 delante si es un número español de 9. */
 export function telefonoWhatsApp(telefono: string | null | undefined): string {
-  const cifras = (telefono ?? "").replace(/\D/g, "");
+  // «0034 600…» es lo mismo que «+34 600…»: los dos ceros de delante no van en el enlace.
+  const cifras = (telefono ?? "").replace(/\D/g, "").replace(/^00/, "");
   return cifras.length === 9 ? `34${cifras}` : cifras.length >= 10 ? cifras : "";
 }
 
