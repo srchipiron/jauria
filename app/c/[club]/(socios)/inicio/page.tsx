@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, Vote, Wallet, Wrench } from "lucide-react";
+import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, UserPlus, Vote, Wallet, Wrench } from "lucide-react";
+import { Formulario } from "@/components/formulario";
+import { Campo, Textarea } from "@/components/ui/input";
+import { pedirSerSocio } from "@/lib/acciones";
 import { cuandoVence, DIAS_DE_AVISO, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { FondoGenerico } from "@/components/fondo-generico";
@@ -36,7 +39,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const pal = palabras(club.tipo);
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
-  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: porVencer }] =
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: porVencer }, { data: yaPedido }] =
     await Promise.all([
       supabase.from("salidas").select(`${COLUMNAS_SALIDA}, con_organizador, fecha_puesta_en`).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(5),
@@ -57,6 +60,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       supabase.from("miembros").select("alta_en, rol").eq("club_id", club.id).eq("usuario_id", usuario.id).maybeSingle(),
       // Mi taller: lo que vence de aquí a un mes (o ya ha vencido), con el nombre de la moto.
       supabase.from("taller_fechas").select("id, tipo, titulo, vence, motos(nombre)").eq("usuario_id", usuario.id).lte("vence", enUnMes).order("vence").limit(4),
+      // El simpatizante de un club: si ya ha pedido ser socio.
+      !veoLoPrivado && deClub ? supabase.rpc("he_pedido_ser_socio", { p_club: club.id }) : Promise.resolve({ data: null }),
     ]);
   // La próxima salida del club: la oficial que antes venga (una ruta libre no le quita el sitio a la del club).
   const proximasSalidas = (proximas ?? []) as Salida[];
@@ -102,6 +107,25 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
       {/* Para quien lo administra: los pasos para que el club o grupo arranque. Desaparece al completarlos. */}
       {puede("club.administrar") ? <PuestaEnMarcha slug={slug} club={club} /> : null}
+
+      {/* El simpatizante de un club: pasar a socio con un toque (le llega a la junta). */}
+      {deClub && miAlta?.rol === "simpatizante" ? (
+        <section className="rounded-2xl border border-primary/50 bg-primary/10 p-5">
+          <h2 className="flex items-center gap-2 text-xl font-bold"><UserPlus className="size-6 text-primary" />¿Quieres ser socio?</h2>
+          {yaPedido ? (
+            <p className="mt-2 text-foreground/85">Ya se lo has pedido a la junta. Te dirán algo pronto.</p>
+          ) : (
+            <>
+              <p className="mt-2 text-foreground/85">Como socio te apuntas a las salidas, entras en el chat y en La Manada. Pídeselo a la junta con un toque.</p>
+              <Formulario accion={pedirSerSocio.bind(null, slug)} boton="Quiero ser socio" className="mt-3">
+                <Campo etiqueta="Cuéntales algo (si quieres)" htmlFor="mensaje-socio">
+                  <Textarea id="mensaje-socio" name="mensaje" maxLength={1000} rows={2} />
+                </Campo>
+              </Formulario>
+            </>
+          )}
+        </section>
+      ) : null}
 
       {/* En el móvil, una sola columna en este orden: salida, rango, voto, accesos, foto y noticias (los `order-*`).
           En un ordenador ancho (xl), dos columnas: la salida y las noticias a la izquierda; lo tuyo, a la derecha. */}

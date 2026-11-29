@@ -12,11 +12,6 @@ Ninguno abierto de los informes del 28/11/2026 (`2026-11-28/`).
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 - Que la junta pueda retirar las fotos de las otras motos de alguien (hoy solo la de la principal).
 - Aviso por kilómetros en «Mi taller» («cada 6.000 km») y cuaderno en PDF para vender la moto.
-- Simpatizante: botón «Quiero ser socio».
-- Administración: cerrar el círculo de la petición
-  de alta, ver usuarios sin buscar, denuncias con enlace directo al club.
-- Enlaces que se puedan tocar en las salidas y el chat; ayuda que encuentre
-  palabras parecidas; marca «Con inscripción» en las tarjetas.
 
 ## Seguridad
 
@@ -26,6 +21,9 @@ Ninguno abierto de los informes del 28/11/2026 (`2026-11-28/`).
 
 ## Arreglado
 
+- v0.54.0: «Quiero ser socio» del simpatizante; enlaces que se tocan en las salidas y el chat; marca «Con inscripción»
+  en las tarjetas; ayuda que encuentra palabras con faltas; en la administración, lista de los últimos usuarios sin
+  buscar y la invitación de presidente por correo a quien pidió el club (las denuncias ya llevaban a su club).
 - v0.53.0: freno propio en «Entrar»; formularios sin cuenta solo por el servidor (con el control antirrobots);
   correo comprobado para quien entra por el enlace abierto; métricas limpias; la galería no gasta el cupo del club;
   Liga con tope diario; `script-src-attr 'none'`; quitar de la lista; sin puntos negativos; el rango se recalcula al

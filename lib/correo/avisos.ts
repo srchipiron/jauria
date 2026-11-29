@@ -99,11 +99,13 @@ async function laSalida(id: string) {
 // ---------------------------------------------------------------------------------------------
 
 /** Invitación personal con email: le llega el enlace para crearse la cuenta. */
-export async function correoDeInvitacion(p: { sitio?: string; invitacionId: string; quienInvita?: string | null }) {
+export async function correoDeInvitacion(p: { sitio?: string; invitacionId: string; quienInvita?: string | null; para?: string | null }) {
   const servicio = crearClienteDeServicio();
   if (!servicio) return;
   const { data: inv } = await servicio.from("invitaciones").select("id, club_id, nombre, email, rol, token, caduca_en").eq("id", p.invitacionId).maybeSingle();
-  if (!inv?.email) return;
+  // `para`: a quien se manda si la invitación no lleva email (la de presidente de quien pidió el club en «Crea tu club»).
+  const para = (inv?.email as string | null) || p.para;
+  if (!inv || !para) return;
   const club = await elClub(inv.club_id as string);
   if (!club) return;
   const sitio = sitioDeCorreos(p.sitio);
@@ -116,7 +118,7 @@ export async function correoDeInvitacion(p: { sitio?: string; invitacionId: stri
     enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}`,
     caduca: inv.caduca_en as string,
   });
-  await enviarCorreo({ para: inv.email as string, tipo: "invitacion", ref: inv.id as string, asunto, correo });
+  await enviarCorreo({ para, tipo: "invitacion", ref: inv.id as string, asunto, correo });
 }
 
 /** Bienvenida al entrar en un club o grupo. */

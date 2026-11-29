@@ -30,6 +30,7 @@ import { Compartir } from "@/components/compartir";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
+import { ConEnlaces, Texto } from "@/components/texto";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, palabras, type Salida, type TipoMoto } from "@/lib/tipos";
@@ -276,7 +277,7 @@ export default async function DetalleDeSalida({
         ) : null}
       </Card>
 
-      {salida.descripcion ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{salida.descripcion}</p> : null}
+      {salida.descripcion ? <Texto>{salida.descripcion}</Texto> : null}
 
       {salida.oficial ? null : (
         <section aria-label="Ruta libre" className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4">
@@ -400,7 +401,9 @@ export default async function DetalleDeSalida({
                 <Icono className="mt-0.5 size-5 shrink-0 text-primary" />
                 <span>
                   <span className="block font-semibold">{titulo}</span>
-                  <span className="whitespace-pre-line text-muted-foreground">{valor}</span>
+                  <span className="whitespace-pre-line text-muted-foreground">
+                    <ConEnlaces>{valor ?? ""}</ConEnlaces>
+                  </span>
                 </span>
               </p>
             ))}

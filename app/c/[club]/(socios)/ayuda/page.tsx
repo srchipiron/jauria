@@ -42,6 +42,7 @@ const paraGrupo = (texto: string) => EN_GRUPO.reduce((t, [antes, despues]) => t.
  */
 const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string } | null> = {
   "¿Las rutas libres dan puntos?": null,
+  "Soy simpatizante: ¿cómo paso a ser socio?": null,
   // Un grupo de amigos de hasta 15 no paga: sin precios de club ni «plan del grupo».
   "¿Cuánto cuesta Jauría?": {
     respuesta:

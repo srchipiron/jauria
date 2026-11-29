@@ -44,6 +44,7 @@ export function TarjetaSalida({ salida, href, voy, conAmbito, tipo }: PropsSalid
       <div className="min-w-0 flex-1 [&>p>svg]:text-primary/85">
         <div className="mb-1 flex flex-wrap gap-1.5 empty:hidden">
           {salida.oficial === false ? <Badge variant="neutro">Libre · no oficial</Badge> : null}
+          {salida.inscripcion && salida.estado !== "cancelada" ? <Badge variant="neutro">Con inscripción</Badge> : null}
           {voy ? <Badge variant="exito">Vas</Badge> : null}
           {salida.estado === "cancelada" ? <Badge variant="aviso">Cancelada</Badge> : null}
           {completa && !voy ? <Badge variant="aviso">Completa</Badge> : null}

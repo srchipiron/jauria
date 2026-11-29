@@ -8,6 +8,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { nombreVisible, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { Vacio } from "@/components/tarjetas";
+import { ConEnlaces } from "@/components/texto";
 
 export type Mensaje = {
   id: string;
@@ -190,7 +191,9 @@ export function Chat({
                       // Mensaje de voz de la ruta: se escucha aquí (la radio de la salida los pone solos al llegar).
                       <audio controls preload="none" src={urlDeFoto(m.audio_ruta) ?? undefined} aria-label={`Mensaje de voz de ${Math.round((m.audio_ms ?? 0) / 1000)} segundos`} className="my-1 h-10 w-56 max-w-full" />
                     ) : (
-                      <p className="leading-snug break-words whitespace-pre-line">{m.texto}</p>
+                      <p className="leading-snug break-words whitespace-pre-line">
+                        <ConEnlaces>{m.texto}</ConEnlaces>
+                      </p>
                     )}
                     <p className={cn("mt-0.5 flex items-center justify-end gap-2 text-[0.7rem]", mio ? "text-primary-foreground/70" : "text-muted-foreground")}>
                       {hora.format(new Date(m.creado_en))}

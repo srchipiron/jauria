@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "Soy simpatizante: ¿cómo paso a ser socio?",
+    respuesta:
+      "En el inicio tienes «¿Quieres ser socio?»: pulsa «Quiero ser socio» y le llega a la junta, que te cambia el rol. No hace falta rellenar nada ni crear otra cuenta.",
+    palabras: "simpatizante socio hacerme pasar cambiar rol apuntarme pedir junta",
+    donde: { texto: "Ir al inicio", ruta: "/inicio" },
+  },
+  {
     pregunta: "¿Cuánto cuesta Jauría?",
     respuesta:
       "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan una vez al año por Bizum o Revolut: 190 € hasta 50 socios y 390 € hasta 150. Los que entran antes de mayo de 2027 son fundadores y pagan la mitad mientras sigan. Paga el club, no cada socio. Quien lleva el club lo ve todo en «Junta» → «Plan del club».",
@@ -429,4 +436,38 @@ export function preguntasConAjustes(ajustes: AjustesManada): Pregunta[] {
 
 export function normalizar(texto: string) {
   return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+/** Distancia entre dos palabras (letras que cambiar, quitar o poner), cortando en cuanto pasa de `tope`. */
+function distancia(a: string, b: string, tope: number) {
+  if (Math.abs(a.length - b.length) > tope) return tope + 1;
+  let previa = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const fila = [i];
+    let menor = i;
+    for (let j = 1; j <= b.length; j++) {
+      fila[j] = Math.min(previa[j]! + 1, fila[j - 1]! + 1, previa[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+      menor = Math.min(menor, fila[j]!);
+    }
+    if (menor > tope) return tope + 1;
+    previa = fila;
+  }
+  return previa[b.length]!;
+}
+
+/**
+ * Cuánto se parece una palabra buscada a un texto (ya normalizado, con sus palabras en `palabras`):
+ * 2 = sale tal cual; 1 = sale con alguna falta («contrasena» → «contraseña», «gpz» → no); 0 = no sale.
+ * Así quien escribe con prisa o con faltas también encuentra la respuesta.
+ */
+export function parecido(texto: string, palabras: string[], buscada: string): number {
+  if (texto.includes(buscada)) return 2;
+  if (buscada.length < 4) return 0;
+  const tope = buscada.length >= 7 ? 2 : 1;
+  for (const p of palabras) {
+    // Contra la palabra entera y contra su principio (mientras se escribe, la palabra está a medias).
+    if (distancia(buscada, p, tope) <= tope) return 1;
+    if (p.length > buscada.length && distancia(buscada, p.slice(0, buscada.length), tope) <= tope) return 1;
+  }
+  return 0;
 }

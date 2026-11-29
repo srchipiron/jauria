@@ -27,6 +27,8 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
   const suspendidos = new Set<string>();
   const puntosDe = new Map<string, ClubConAjustes[]>();
   const historialDe = new Map<string, Movimiento[]>();
+  // Sin buscar: los 50 que han entrado más recientemente, en una lista corta (cada uno lleva a su ficha completa).
+  const recientes: Usuario[] = q ? [] : (((await (await crearCliente()).rpc("admin_usuarios", { p_texto: "" })).data ?? []) as Usuario[]);
   if (q) {
     const supabase = await crearCliente();
     const { data } = await supabase.rpc("admin_usuarios", { p_texto: q });
@@ -62,7 +64,32 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
       </form>
 
       {!q ? (
-        <Vacio>Escribe un email, un nombre o un mote. Sirve para ver en qué club está alguien o ponerle una contraseña temporal si la ha olvidado.</Vacio>
+        <>
+          <p className="text-sm text-muted-foreground">Escribe un email, un nombre o un mote, o toca a alguien de la lista: ves en qué club está, sus puntos, y le pones una contraseña temporal si la ha olvidado.</p>
+          {recientes.length ? (
+            <section>
+              <h2 className="mb-2 font-bold">Los últimos que han entrado</h2>
+              <ul className="divide-y rounded-xl border bg-card">
+                {recientes.map((u) => (
+                  <li key={u.id}>
+                    <a href={`?q=${encodeURIComponent(u.email)}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">
+                          {u.nombre ?? u.email}
+                          {u.mote ? <span className="font-normal text-muted-foreground"> · {u.mote}</span> : null}
+                        </span>
+                        <span className="block truncate text-sm text-muted-foreground">{u.clubes ?? "Sin club"}</span>
+                      </span>
+                      <span className="shrink-0 text-right text-xs text-muted-foreground">
+                        {u.ultimo_acceso ? fechaCorta(u.ultimo_acceso) : "Nunca"}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </>
       ) : usuarios.length ? (
         <ul className="flex flex-col gap-3">
           {usuarios.map((u) => (
