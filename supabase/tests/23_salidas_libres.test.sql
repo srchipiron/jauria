@@ -36,10 +36,11 @@ select is((select oficial from public.salidas where id = '3c000000-0000-4000-800
 reset role;
 select set_config('request.jwt.claims', '', true);
 set local session_replication_role = replica;
-update public.salidas set fecha = now() - interval '1 day', ruta_km = 100 where id = '3c000000-0000-4000-8000-000000000001';
+-- (Una salida de antes de la migración 81: sin la obligación de abrirla, la lista se pasa a mano.)
+update public.salidas set fecha = now() - interval '1 day', ruta_km = 100, abrir_obligatorio = false where id = '3c000000-0000-4000-8000-000000000001';
 insert into public.asistencias (salida_id, usuario_id, club_id)
 select '3c000000-0000-4000-8000-000000000001', u, 'c0000000-0000-4000-8000-000000000001'
-from unnest(array['10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000008']::uuid[]) u;
+from unnest(array['10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000008']::uuid[]) u on conflict do nothing;
 set local session_replication_role = origin;
 
 select tests.como('10000000-0000-4000-8000-000000000007');
@@ -72,7 +73,7 @@ values ('3c000000-0000-4000-8000-000000000003', 'c0000000-0000-4000-8000-0000000
         '10000000-0000-4000-8000-000000000008', false, now() - interval '5 days', now() - interval '5 days');
 insert into public.asistencias (salida_id, usuario_id, club_id)
 select '3c000000-0000-4000-8000-000000000003', u, 'c0000000-0000-4000-8000-000000000001'
-from unnest(array['10000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000008']::uuid[]) u;
+from unnest(array['10000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000008']::uuid[]) u on conflict do nothing;
 insert into public.llegadas (salida_id, usuario_id, club_id, llegado_en)
 select '3c000000-0000-4000-8000-000000000003', u, 'c0000000-0000-4000-8000-000000000001', now() - interval '3 days'
 from unnest(array['10000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000008']::uuid[]) u;

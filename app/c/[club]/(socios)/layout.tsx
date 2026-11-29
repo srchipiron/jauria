@@ -10,6 +10,9 @@ import { salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, usuarioActual } from "@/lib/sesion";
 import { nombresDeRol, papelEnElClub } from "@/lib/tipos";
+import { TutorialAlAbrir } from "@/components/guia-paso-a-paso";
+import { guiaPara, guiasPendientes } from "@/lib/guias";
+import { crearCliente } from "@/lib/supabase/server";
 
 type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
 
@@ -17,11 +20,14 @@ type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
 export default async function MarcoDelSocio({ children, params }: Props) {
   const { club: slug } = await params;
   // A la vez: comprobar que es del club y pedir lo que tiene sin ver (el club ya está en memoria de esta petición).
-  const [{ club, miClub, nombre, foto }, avisosYPreferencias, yo] = await Promise.all([
+  const [{ club, miClub, nombre, foto }, avisosYPreferencias, yo, vistas] = await Promise.all([
     exigirSocio(slug),
     clubPorSlug(slug).then((c) => (c ? misAvisos(c.id) : null)),
     usuarioActual(),
+    // Qué guías paso a paso ha visto (para enseñarle la bienvenida o lo nuevo al abrir).
+    crearCliente().then((s) => s.from("guias_vistas").select("guia")),
   ]);
+  const guiasAlAbrir = vistas.error ? [] : guiasPendientes(miClub.permisos, (vistas.data ?? []).map((v) => v.guia as string)).map((g) => guiaPara(g, club.tipo));
   const NOMBRE_ROL = nombresDeRol(club.tipo);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const { avisos, preferencias } = avisosYPreferencias ?? (await misAvisos(club.id));
@@ -29,6 +35,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
   return (
     <ProveedorDeAvisos slug={club.slug} clubId={club.id} iniciales={avisos} icono={preferencias.en_el_icono} pantalla={preferencias.en_pantalla} tipo={club.tipo}>
       <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
+        {guiasAlAbrir.length ? <TutorialAlAbrir guias={guiasAlAbrir} slug={club.slug} /> : null}
         {yo?.laboratorio ? (
           <form action={salir} className="sticky top-0 z-30 flex items-center justify-center gap-3 bg-amber-400 px-3 py-1.5 text-sm font-bold text-black">
             🧪 Usuario de prueba: {nombre}

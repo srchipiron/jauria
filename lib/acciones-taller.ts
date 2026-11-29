@@ -4,13 +4,27 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { mensajeDeError } from "@/lib/errores";
 import { crearCliente } from "@/lib/supabase/server";
-import { CLASES_DE_APUNTE, hoyPeninsular, sumarAnios, TIPOS_DE_FECHA } from "@/lib/taller";
+import { CLASES_DE_APUNTE, hoyPeninsular, kmDeLaMoto, sumarAnios, TIPOS_DE_FECHA } from "@/lib/taller";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 
 // «Mi taller» (migración 68). Todo es de quien lo apunta: la base de datos no deja ver ni tocar lo de otro.
 
 const texto = (datos: FormData, campo: string, largo: number) => String(datos.get(campo) ?? "").trim().slice(0, largo);
 const ES_DIA = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Unos kilómetros escritos como sea («38.000», «38000 km»): el número, null si está vacío, o NaN si no vale. */
+function leerKm(datos: FormData, campo: string): number | null {
+  const t = texto(datos, campo, 14).replace(/km/i, "").replace(/[.\s]/g, "");
+  if (!t) return null;
+  const km = Number(t);
+  return Number.isInteger(km) && km >= 0 && km <= 2000000 ? km : NaN;
+}
+
+/** Los km que lleva la moto según su cuaderno. */
+async function kmActuales(supabase: Awaited<ReturnType<typeof crearCliente>>, motoId: string) {
+  const { data } = await supabase.from("taller_apuntes").select("km").eq("moto_id", motoId).not("km", "is", null).order("km", { ascending: false }).limit(1);
+  return kmDeLaMoto((data ?? []) as { km: number | null }[]);
+}
 
 type DatosDeApunte = { fecha: string; clase: string; que: string; km: number | null; taller: string | null; coste: number | null; nota: string | null };
 
@@ -48,7 +62,7 @@ async function leerApunte(
   }
   return {
     fecha,
-    clase: CLASES_DE_APUNTE.some((c) => c.clase === clase) ? clase : "otro",
+    clase: clase === "km" || CLASES_DE_APUNTE.some((c) => c.clase === clase) ? clase : "otro",
     que,
     km,
     taller: texto(datos, "taller", 120) || null,
@@ -98,7 +112,19 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
       return { error: "Esta moto ya tiene apuntada esa fecha. Cuando la pases, pulsa «Hecha: renovar» en ella; si la apuntaste mal, quítala y ponla de nuevo." };
     }
   }
-  const { error } = await supabase.from("taller_fechas").insert({ moto_id: motoId, tipo, titulo, vence, nota: texto(datos, "nota", 300) || null });
+  const venceKm = leerKm(datos, "vence_km");
+  const cadaKm = leerKm(datos, "cada_km");
+  if (Number.isNaN(venceKm) || Number.isNaN(cadaKm)) return { error: "Los kilómetros tienen que ser un número, sin letras." };
+  if (cadaKm !== null && (cadaKm < 100 || cadaKm > 200000)) return { error: "«Cada cuántos km» va de 100 a 200.000." };
+  // Si dice cada cuántos km pero no a cuántos vence, se cuenta desde los km que lleva ahora.
+  let vence_km = venceKm;
+  if (vence_km === null && cadaKm !== null) {
+    const ahora = await kmActuales(supabase, motoId);
+    if (ahora === null) return { error: "Para avisarte cada tantos km, di también a cuántos km toca la próxima (o apunta antes los km de la moto)." };
+    vence_km = ahora + cadaKm;
+  }
+  if (vence_km !== null && vence_km < 1) return { error: "Los kilómetros tienen que ser más de cero." };
+  const { error } = await supabase.from("taller_fechas").insert({ moto_id: motoId, tipo, titulo, vence, nota: texto(datos, "nota", 300) || null, vence_km, cada_km: cadaKm });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Fecha guardada. Te avisaremos en el inicio y por correo cuando falte un mes." };
@@ -109,15 +135,20 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
 export async function renovarFecha(slug: string, id: string, anios: number, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(id) || ![1, 2].includes(anios)) return { error: "No se encuentra." };
   const supabase = await crearCliente();
-  const { data: fila } = await supabase.from("taller_fechas").select("vence").eq("id", id).maybeSingle();
+  const { data: fila } = await supabase.from("taller_fechas").select("vence, moto_id, vence_km, cada_km").eq("id", id).maybeSingle();
   if (!fila) return { error: "No se encuentra." };
   const hoy = hoyPeninsular();
   const base = (fila.vence as string) < hoy ? hoy : (fila.vence as string);
   const vence = sumarAnios(base, anios);
-  const { data, error } = await supabase.from("taller_fechas").update({ vence }).eq("id", id).select("id");
+  // Por km: si se repite cada tantos, la próxima es desde los km de ahora (o desde la anterior si no se sabe); si no, se quita.
+  const cada = fila.cada_km as number | null;
+  const ahora = cada !== null ? await kmActuales(supabase, fila.moto_id as string) : null;
+  const vence_km = cada !== null ? Math.min(2000000, (ahora ?? (fila.vence_km as number | null) ?? 0) + cada) : null;
+  const { data, error } = await supabase.from("taller_fechas").update({ vence, vence_km }).eq("id", id).select("id");
   if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se encuentra." };
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: `Renovada hasta el ${new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${vence}T00:00:00Z`))}.` };
+  const dia = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${vence}T00:00:00Z`));
+  return { ok: vence_km !== null ? `Renovada: hasta el ${dia} o los ${vence_km.toLocaleString("es-ES")} km.` : `Renovada hasta el ${dia}.` };
 }
 
 export async function quitarDelTaller(slug: string, que: "apunte" | "fecha", id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
@@ -127,4 +158,20 @@ export async function quitarDelTaller(slug: string, que: "apunte" | "fecha", id:
   if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se encuentra." };
   revalidatePath(`/c/${slug}`, "layout");
   return {};
+}
+
+/** «Kilómetros de hoy»: un apunte rápido con los km que marca la moto (para los avisos por km). */
+export async function apuntarKm(slug: string, motoId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(motoId)) return { error: "No se encuentra la moto." };
+  const km = leerKm(datos, "km");
+  if (km === null || Number.isNaN(km) || km < 1) return { error: "Escribe los kilómetros que marca la moto, solo el número." };
+  const supabase = await crearCliente();
+  const antes = await kmActuales(supabase, motoId);
+  if (antes !== null && km < antes && texto(datos, "km_seguro", 2) !== "si") {
+    return { error: `Tenías apuntados ${antes.toLocaleString("es-ES")} km y ahora pones ${km.toLocaleString("es-ES")}. Revisa la cifra; si está bien, marca «La cifra está bien» y vuelve a guardar.` };
+  }
+  const { error } = await supabase.from("taller_apuntes").insert({ moto_id: motoId, fecha: hoyPeninsular(), clase: "km", que: "Kilómetros", km });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: `Apuntados: ${km.toLocaleString("es-ES")} km.` };
 }

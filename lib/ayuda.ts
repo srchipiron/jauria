@@ -14,6 +14,24 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Por qué se ha cancelado sola una salida?",
+    respuesta:
+      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron.",
+    palabras: "cancelada sola abrir ruta estoy aqui creador organizar punto encuentro automatica",
+  },
+  {
+    pregunta: "Me uno a la ruta por el camino: ¿cuenta?",
+    respuesta:
+      "Sí. Apúntate antes y, cuando te juntes con el grupo, pulsa «Estoy aquí»: vale si estás a menos de 500 metros de la ruta cargada, desde la hora de salida hasta que termina. Solo cuenta quien marca «Estoy aquí», en el punto de encuentro o por el camino; quien se apunta y no lo marca, no suma esa salida.",
+    palabras: "unirme camino ruta mitad acoplarme recoger luego mas adelante estoy aqui cuenta puntos",
+  },
+  {
+    pregunta: "¿Para qué sirve «Ya estoy en casa»?",
+    respuesta:
+      "Al volver de una salida, púlsalo: el grupo sabe que has llegado bien y dejas de compartir tu ubicación. Quien se queda antes en su pueblo lo pulsa al llegar y no pierde nada. Cuando han vuelto todos (o a las 14 horas de la salida) la ruta termina y sale su resumen: quién fue y los puntos que se llevó cada uno.",
+    palabras: "casa llegado volver terminar finalizar ruta resumen ubicacion dejar compartir",
+  },
+  {
     pregunta: "Soy simpatizante: ¿cómo paso a ser socio?",
     respuesta:
       "En el inicio tienes «¿Quieres ser socio?»: pulsa «Quiero ser socio» y le llega a la junta, que te cambia el rol. No hace falta rellenar nada ni crear otra cuenta.",

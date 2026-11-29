@@ -11,7 +11,6 @@ Ninguno abierto de los informes del 28/11/2026 (`2026-11-28/`).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 - Que la junta pueda retirar las fotos de las otras motos de alguien (hoy solo la de la principal).
-- Aviso por kilómetros en «Mi taller» («cada 6.000 km») y cuaderno en PDF para vender la moto.
 
 ## Seguridad
 
@@ -21,6 +20,9 @@ Ninguno abierto de los informes del 28/11/2026 (`2026-11-28/`).
 
 ## Arreglado
 
+- v0.55.0: salidas que se quedaban como hechas sin hacerse (abrir la ruta en el punto de encuentro, cancelación sola,
+  solo cuenta quien llegó, unirse por el camino); «Ya estoy en casa» y resumen de la ruta; Mi taller por km y cuaderno
+  para imprimir.
 - v0.54.0: «Quiero ser socio» del simpatizante; enlaces que se tocan en las salidas y el chat; marca «Con inscripción»
   en las tarjetas; ayuda que encuentra palabras con faltas; en la administración, lista de los últimos usuarios sin
   buscar y la invitación de presidente por correo a quien pidió el club (las denuncias ya llevaban a su club).

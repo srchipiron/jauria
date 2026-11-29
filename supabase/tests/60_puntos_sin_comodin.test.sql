@@ -43,7 +43,7 @@ update public.salidas set fecha = now() - interval '1 hour', ruta_km = 150 where
 insert into public.asistencias (salida_id, usuario_id, club_id) values
   ('3e000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000021', 'c0000000-0000-4000-8000-000000000002'),
   ('3e000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000022', 'c0000000-0000-4000-8000-000000000002'),
-  ('3e000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000023', 'c0000000-0000-4000-8000-000000000002');
+  ('3e000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000023', 'c0000000-0000-4000-8000-000000000002') on conflict do nothing;
 set local session_replication_role = origin;
 select is((select count(*)::int from public.liga_clubes() where slug = 'ejemplo-norte'), 0, 'la Liga no suma los km de la salida comodín');
 select tests.como('10000000-0000-4000-8000-000000000021');

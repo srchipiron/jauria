@@ -9,7 +9,7 @@ import { estoyAqui } from "@/lib/acciones";
  * «Estoy aquí»: al llegar al punto de encuentro, un toque. El móvil da la posición, la base de datos mira que estés a
  * menos de 300 m y lo apunta (la posición no se guarda). Si llegas antes de la hora, +25 puntos de puntualidad.
  */
-export function EstoyAqui({ slug, salidaId }: { slug: string; salidaId: string }) {
+export function EstoyAqui({ slug, salidaId, abrir, conRuta }: { slug: string; salidaId: string; /** Quien la creó: así abre la ruta. */ abrir?: boolean; /** Lleva la ruta cargada: se puede unir por el camino. */ conRuta?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [buscando, setBuscando] = useState(false);
@@ -46,14 +46,18 @@ export function EstoyAqui({ slug, salidaId }: { slug: string; salidaId: string }
         className="brillo flex h-16 items-center justify-center gap-3 rounded-2xl bg-primary text-xl font-black text-primary-foreground disabled:opacity-70"
       >
         {ocupado ? <LoaderCircle className="size-6 animate-spin" /> : <MapPinCheck className="size-7" />}
-        {buscando ? "Mirando dónde estás…" : enviando ? "Apuntando…" : "Estoy aquí"}
+        {buscando ? "Mirando dónde estás…" : enviando ? "Apuntando…" : abrir ? "Estoy aquí: abrir la ruta" : "Estoy aquí"}
       </button>
       {error ? (
         <p role="alert" className="text-center font-semibold text-destructive">
           {error}
         </p>
       ) : (
-        <p className="text-center text-muted-foreground">Púlsalo al llegar al punto de encuentro. Antes de la hora: +25 puntos.</p>
+        <p className="text-center text-muted-foreground">
+          {abrir ? "Púlsalo al llegar al punto de encuentro: si no, la salida se cancela sola. " : "Púlsalo al llegar al punto de encuentro. "}
+          Antes de la hora: +25 puntos.
+          {conRuta && !abrir ? " ¿Te unes por el camino? Púlsalo cuando te juntes con el grupo." : ""}
+        </p>
       )}
     </div>
   );

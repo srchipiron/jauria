@@ -12,8 +12,9 @@ export const CLASES_DE_APUNTE = [
   { clase: "bateria", nombre: "Batería" },
   { clase: "otro", nombre: "Otra cosa" },
 ] as const;
-export type ClaseDeApunte = (typeof CLASES_DE_APUNTE)[number]["clase"];
-export const NOMBRE_DE_CLASE = Object.fromEntries(CLASES_DE_APUNTE.map((c) => [c.clase, c.nombre])) as Record<ClaseDeApunte, string>;
+// «km» es el apunte rápido de «Kilómetros de hoy»: no sale entre las clases del formulario del cuaderno.
+export type ClaseDeApunte = (typeof CLASES_DE_APUNTE)[number]["clase"] | "km";
+export const NOMBRE_DE_CLASE = { ...Object.fromEntries(CLASES_DE_APUNTE.map((c) => [c.clase, c.nombre])), km: "Kilómetros" } as Record<ClaseDeApunte, string>;
 
 export const TIPOS_DE_FECHA = [
   { tipo: "itv", nombre: "ITV" },
@@ -26,9 +27,39 @@ export type TipoDeFecha = (typeof TIPOS_DE_FECHA)[number]["tipo"];
 export const NOMBRE_DE_FECHA = Object.fromEntries(TIPOS_DE_FECHA.map((c) => [c.tipo, c.nombre])) as Record<TipoDeFecha, string>;
 
 export type Apunte = { id: string; moto_id: string; fecha: string; clase: ClaseDeApunte; que: string; km: number | null; taller: string | null; coste: number | null; nota: string | null };
-export type FechaDelTaller = { id: string; moto_id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; nota: string | null };
+export type FechaDelTaller = {
+  id: string; moto_id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; nota: string | null;
+  /** Vence también a estos km (lo que llegue antes) y, si se pone, se repite cada `cada_km`. */
+  vence_km: number | null; cada_km: number | null;
+};
 export const COLUMNAS_APUNTE = "id, moto_id, fecha, clase, que, km, taller, coste, nota";
-export const COLUMNAS_FECHA = "id, moto_id, tipo, titulo, vence, nota";
+export const COLUMNAS_FECHA = "id, moto_id, tipo, titulo, vence, nota, vence_km, cada_km";
+
+/** Con cuántos km de antelación se empieza a avisar. */
+export const KM_DE_AVISO = 1000;
+
+/** Los km que lleva una moto: los más altos apuntados en su cuaderno (null si no hay ninguno). */
+export function kmDeLaMoto(apuntes: { km: number | null }[]): number | null {
+  const km = apuntes.map((a) => a.km).filter((k): k is number => k !== null);
+  return km.length ? Math.max(...km) : null;
+}
+
+/** Cuántos km faltan para una fecha que vence por km (negativo si ya se pasó), o null si no se sabe. */
+export const kmHasta = (venceKm: number | null, km: number | null) => (venceKm !== null && km !== null ? venceKm - km : null);
+
+/** «a los 38.000 km (faltan 1.200)», «a los 38.000 km (te has pasado 300)». */
+export function cuandoVenceKm(venceKm: number, km: number | null): string {
+  const a = `a los ${venceKm.toLocaleString("es-ES")} km`;
+  const falta = kmHasta(venceKm, km);
+  if (falta === null) return a;
+  return falta >= 0 ? `${a} (faltan ${falta.toLocaleString("es-ES")})` : `${a} (te has pasado ${(-falta).toLocaleString("es-ES")})`;
+}
+
+/** Si una fecha del taller está cerca: por días o por km, lo que llegue antes. */
+export function estaCerca(f: Pick<FechaDelTaller, "vence" | "vence_km">, km: number | null, hoy = hoyPeninsular()) {
+  const falta = kmHasta(f.vence_km, km);
+  return diasHasta(f.vence, hoy) <= DIAS_DE_AVISO || (falta !== null && falta <= KM_DE_AVISO);
+}
 
 /** Con cuántos días de antelación se empieza a avisar. */
 export const DIAS_DE_AVISO = 30;

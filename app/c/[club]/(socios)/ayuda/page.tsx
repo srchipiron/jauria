@@ -188,6 +188,13 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
         <h1 className="titular text-3xl">Ayuda</h1>
         <p className="mt-2 text-muted-foreground">Busca tu duda, mira qué puede hacer cada uno en el {grupo ? "grupo" : "club"} y cómo sacarle partido a la app.</p>
       </div>
+      <Link href={`/c/${slug}/guias`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
+        <span className="text-3xl" aria-hidden="true">🎓</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Guías paso a paso</span>
+          <span className="text-sm text-muted-foreground">Cómo se usa la app, poco a poco y con letra grande.</span>
+        </span>
+      </Link>
 
       <section aria-label="Preguntas frecuentes">
         <BuscadorAyuda

@@ -13,17 +13,22 @@ export function CamposDeApunte({ hoy, apunte }: { hoy: string; apunte?: Apunte }
       <Campo etiqueta="¿Qué se le hizo?" htmlFor="que">
         <Input id="que" name="que" required maxLength={160} placeholder="Por ejemplo, cambio de aceite y filtro" defaultValue={apunte?.que} />
       </Campo>
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-medium">Tipo</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {CLASES_DE_APUNTE.map(({ clase, nombre }) => (
-            <label key={clase} className={CASILLA}>
-              <input type="radio" name="clase" value={clase} defaultChecked={clase === (apunte?.clase ?? "otro")} className="sr-only" />
-              {nombre}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {/* Un apunte rápido de «Kilómetros de hoy» se queda como tal al corregirlo. */}
+      {apunte?.clase === "km" ? (
+        <input type="hidden" name="clase" value="km" />
+      ) : (
+        <fieldset>
+          <legend className="mb-1.5 text-sm font-medium">Tipo</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {CLASES_DE_APUNTE.map(({ clase, nombre }) => (
+              <label key={clase} className={CASILLA}>
+                <input type="radio" name="clase" value={clase} defaultChecked={clase === (apunte?.clase ?? "otro")} className="sr-only" />
+                {nombre}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <Campo etiqueta="Día" htmlFor="fecha">
         <Input id="fecha" name="fecha" type="date" required defaultValue={apunte?.fecha ?? hoy} max={hoy} />
       </Campo>

@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Lock } from "lucide-react";
+import { ChevronLeft, Gauge, Lock, Printer } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { CamposDeApunte } from "@/components/campos-de-apunte";
-import { apuntarMantenimiento, ponerFecha, quitarDelTaller, renovarFecha } from "@/lib/acciones-taller";
+import { apuntarKm, apuntarMantenimiento, ponerFecha, quitarDelTaller, renovarFecha } from "@/lib/acciones-taller";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import {
-  COLUMNAS_APUNTE, COLUMNAS_FECHA, cuandoVence, diaCorto, diasHasta, DIAS_DE_AVISO, euros, hoyPeninsular, NOMBRE_DE_CLASE, nombreDeFecha, TIPOS_DE_FECHA,
+  COLUMNAS_APUNTE, COLUMNAS_FECHA, cuandoVence, cuandoVenceKm, diaCorto, diasHasta, estaCerca, euros, hoyPeninsular, kmDeLaMoto, kmHasta, KM_DE_AVISO, NOMBRE_DE_CLASE, nombreDeFecha, TIPOS_DE_FECHA,
   type Apunte, type FechaDelTaller,
 } from "@/lib/taller";
 import { COLUMNAS_MOTO, ES_UUID, type Moto } from "@/lib/tipos";
@@ -39,7 +39,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
   const apuntes = (a ?? []) as Apunte[];
   const hoy = hoyPeninsular();
   const total = apuntes.reduce((s, x) => s + Number(x.coste ?? 0), 0);
-  const ultimosKm = apuntes.find((x) => x.km !== null)?.km ?? null;
+  const kmMoto = kmDeLaMoto(apuntes);
 
   return (
     <>
@@ -53,31 +53,56 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
         </p>
       </div>
 
+      {/* Los km que lleva: con ellos avisamos de lo que vence por kilómetros. */}
+      <Card className="flex flex-col gap-3">
+        <p className="flex items-center gap-2 font-semibold">
+          <Gauge className="size-5 text-primary" />
+          {kmMoto !== null ? `Lleva ${kmMoto.toLocaleString("es-ES")} km` : "¿Cuántos km lleva?"}
+        </p>
+        <Formulario accion={apuntarKm.bind(null, slug, moto.id)} boton="Apuntar los km de hoy" tamano="sm" variante="outline">
+          <div className="flex flex-col gap-2">
+            <Input name="km" inputMode="numeric" maxLength={14} required placeholder="Los km que marca hoy, por ejemplo 38200" aria-label="Los km que marca hoy" />
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
+              Sí, esa cifra es correcta aunque sea menor
+            </label>
+          </div>
+        </Formulario>
+      </Card>
+
       <section>
         <TituloSeccion>Fechas que vencen</TituloSeccion>
         {fechas.length ? (
           <ul className="mb-4 flex flex-col gap-2">
             {fechas.map((x) => {
               const d = diasHasta(x.vence, hoy);
+              const cerca = estaCerca(x, kmMoto, hoy);
+              const faltanKm = kmHasta(x.vence_km, kmMoto);
               return (
                 <li key={x.id}>
                   <Card className="flex flex-wrap items-center gap-3">
                     <div className="min-w-0 flex-1 basis-48">
                       <p className="flex flex-wrap items-center gap-2 font-semibold">
                         {nombreDeFecha(x)}
-                        {d <= DIAS_DE_AVISO ? <Badge variant="aviso">{d < 0 ? "Vencida" : "Pronto"}</Badge> : null}
+                        {cerca ? <Badge variant="aviso">{d < 0 || (faltanKm !== null && faltanKm < 0) ? "Vencida" : "Pronto"}</Badge> : null}
                       </p>
-                      <p className={d <= DIAS_DE_AVISO ? "text-sm font-medium text-destructive" : "text-sm text-muted-foreground"}>
+                      <p className={cerca ? "text-sm font-medium text-destructive" : "text-sm text-muted-foreground"}>
                         {diaCorto(x.vence)} · {cuandoVence(x.vence, hoy)}
                       </p>
+                      {x.vence_km !== null ? (
+                        <p className={faltanKm !== null && faltanKm <= KM_DE_AVISO ? "text-sm font-medium text-destructive" : "text-sm text-muted-foreground"}>
+                          o {cuandoVenceKm(x.vence_km, kmMoto)}
+                          {x.cada_km ? ` · cada ${x.cada_km.toLocaleString("es-ES")} km` : ""}
+                        </p>
+                      ) : null}
                       {x.nota ? <p className="mt-1 text-sm text-muted-foreground">{x.nota}</p> : null}
                     </div>
                     <div className="flex w-full flex-wrap gap-2">
                       <Formulario
                         accion={renovarFecha.bind(null, slug, x.id, 1)}
-                        boton={d <= DIAS_DE_AVISO ? "Hecha: renovar un año" : "Renovar un año"}
+                        boton={cerca ? "Hecha: renovar un año" : "Renovar un año"}
                         tamano="sm"
-                        variante={d <= DIAS_DE_AVISO ? "default" : "outline"}
+                        variante={cerca ? "default" : "outline"}
                       />
                       {x.tipo === "itv" ? (
                         <Formulario accion={renovarFecha.bind(null, slug, x.id, 2)} boton="Dos años" tamano="sm" variante="outline" />
@@ -96,7 +121,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
             })}
           </ul>
         ) : (
-          <p className="mb-4 text-muted-foreground">Apunta cuándo vencen la ITV y el seguro: un mes antes te lo recordamos en el inicio.</p>
+          <p className="mb-4 text-muted-foreground">Apunta cuándo vencen la ITV y el seguro: un mes antes te lo recordamos en el inicio. La revisión puede ir también por km.</p>
         )}
         <Formulario accion={ponerFecha.bind(null, slug, moto.id)} boton="Guardar la fecha">
           <Card className="flex flex-col gap-4">
@@ -114,6 +139,14 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
             <Campo etiqueta="Vence el" htmlFor="vence">
               <Input id="vence" name="vence" type="date" required />
             </Campo>
+            <div className="grid grid-cols-2 gap-3">
+              <Campo etiqueta="O a los km (si quieres)" htmlFor="vence_km" ayuda="Lo que llegue antes.">
+                <Input id="vence_km" name="vence_km" inputMode="numeric" maxLength={14} placeholder="38000" />
+              </Campo>
+              <Campo etiqueta="Se repite cada (km)" htmlFor="cada_km" ayuda="Al renovarla, salta sola.">
+                <Input id="cada_km" name="cada_km" inputMode="numeric" maxLength={14} placeholder="6000" />
+              </Campo>
+            </div>
             <Campo etiqueta="Detalle (opcional)" htmlFor="titulo" ayuda="Por ejemplo, la compañía del seguro. Si has elegido «Otra», di de qué es.">
               <Input id="titulo" name="titulo" maxLength={80} />
             </Campo>
@@ -128,8 +161,10 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
             <p className="mb-3 text-sm text-muted-foreground">
               {apuntes.length === 1 ? "1 apunte" : `${apuntes.length} apuntes`}
               {total > 0 ? ` · ${euros(total)} en total` : ""}
-              {ultimosKm !== null ? ` · últimos km apuntados: ${ultimosKm.toLocaleString("es-ES")}` : ""}
             </p>
+            <Link href={`/c/${slug}/taller/${moto.id}/cuaderno`} className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary">
+              <Printer className="size-4" /> El cuaderno para imprimir o guardar en PDF (por si vendes la moto)
+            </Link>
             <ul className="mb-4 flex flex-col gap-2">
               {apuntes.map((x) => (
                 <li key={x.id}>
@@ -137,7 +172,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{x.que}</p>
                       <p className="text-sm text-muted-foreground">
-                        {diaCorto(x.fecha)} · {NOMBRE_DE_CLASE[x.clase]}
+                        {diaCorto(x.fecha)}{x.clase === "km" ? "" : ` · ${NOMBRE_DE_CLASE[x.clase]}`}
                         {x.km !== null ? ` · ${x.km.toLocaleString("es-ES")} km` : ""}
                         {x.coste !== null ? ` · ${euros(Number(x.coste))}` : ""}
                       </p>

@@ -21,6 +21,10 @@ export function FormularioNuevaSalida({ slug, boton = "Crear salida", sinAbierta
         <Input id="salida-plazas" name="plazas" type="number" inputMode="numeric" min={1} step={1} />
       </Campo>
       <CasillasDeTiposDeMoto />
+      <p className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm">
+        <strong>Tú abres la ruta:</strong> quedas apuntado y, el día de la salida, en el punto de encuentro, pulsas «Estoy aquí».
+        Si no la abres, o si solo vas tú, se cancela sola. Después de crearla, marca el punto en el mapa.
+      </p>
       <Campo etiqueta="Detalles (opcional)" htmlFor="salida-descripcion">
         <Textarea id="salida-descripcion" name="descripcion" maxLength={10000} />
       </Campo>
