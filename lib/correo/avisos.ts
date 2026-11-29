@@ -171,6 +171,32 @@ export async function correoDeSalidaCancelada(p: { sitio?: string; salidaId: str
   }
 }
 
+/**
+ * Una cuenta nueva sin comprobar el correo (entró por el enlace abierto o con una invitación sin email): se apunta
+ * como «sin confirmar» y se le manda el enlace para confirmarlo. Hasta entonces, Jauría no le manda nada más.
+ * También sirve para reenviarlo (como mucho uno cada 10 minutos).
+ */
+export async function correoParaConfirmar(p: { sitio?: string; usuarioId: string; clubId?: string | null; nueva?: boolean }) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  if (p.nueva) await servicio.from("correo_verificado").upsert({ usuario_id: p.usuarioId }, { onConflict: "usuario_id", ignoreDuplicates: true });
+  const { data: fila } = await servicio.from("correo_verificado").select("token, verificado_en, mandado_en").eq("usuario_id", p.usuarioId).maybeSingle();
+  if (!fila || fila.verificado_en) return;
+  if (fila.mandado_en && new Date(fila.mandado_en as string).getTime() > Date.now() - 10 * 60_000) return;
+  const [{ data: cuenta }, { data: perfil }, club] = await Promise.all([
+    servicio.auth.admin.getUserById(p.usuarioId),
+    servicio.from("perfiles").select("nombre, mote").eq("id", p.usuarioId).maybeSingle(),
+    p.clubId ? elClub(p.clubId) : Promise.resolve(null),
+  ]);
+  const email = cuenta?.user?.email;
+  if (!email) return;
+  const sitio = sitioDeCorreos(p.sitio);
+  const nombre = ((perfil?.mote as string | null)?.trim() || (perfil?.nombre as string | undefined) || "").split(" ")[0] || "";
+  const { asunto, correo } = C.confirmarCorreo({ sitio, club, nombre, enlace: `${sitio}/correo/confirmar/${fila.token as string}` });
+  await servicio.from("correo_verificado").update({ mandado_en: new Date().toISOString() }).eq("usuario_id", p.usuarioId);
+  await enviarCorreo({ para: email, usuarioId: p.usuarioId, tipo: "confirmar_correo", ref: `${fila.token as string}:${Date.now()}`, asunto, correo });
+}
+
 /** Ha quedado sitio en una salida completa: a quien estaba en la lista de espera (una vez por salida y persona). */
 export async function correoDeHueco(p: { sitio?: string; salidaId: string }) {
   const datos = await laSalida(p.salidaId);

@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(8);
 
 create schema tests;
-grant usage on schema tests to anon, authenticated;
+grant usage on schema tests to anon, authenticated, service_role;
 
 create function tests.como(p_usuario uuid) returns void language plpgsql as $$
 begin
@@ -42,12 +42,14 @@ select is((select count(*) from public.invitaciones where rol = 'presidente'), 1
 -- «Quiero unirme» con freno, sin sesión.
 reset role;
 select set_config('request.jwt.claims', '', true);
-set local role anon;
+-- (Desde la migración 78, «quiero unirme» lo manda el servidor con su clave.)
+set local role service_role;
 insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Insistente', 'pesado@correo.test');
 insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Insistente', 'pesado@correo.test');
 insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Insistente', 'pesado@correo.test');
 select is(tests.error_de($$insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Insistente', 'PESADO@correo.test')$$),
           null, 'la solicitud repetida del mismo email no da error (migración 74: no se guarda, sin avisar)');
+set local role anon;
 select is(tests.error_de($$select private.es_admin()$$), '42501', 'sin sesión no se llega al esquema privado');
 reset role;
 

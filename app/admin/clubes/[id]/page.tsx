@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { anularInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
 import { euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/planes";
 import { fechaCorta } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
@@ -35,11 +35,13 @@ export default async function ClubEnAdministracion({
   const { id } = await params;
   if (!ES_UUID.test(id)) notFound();
   const supabase = await crearCliente();
-  const [{ data: clubes }, { data: gente }, { data: suscripcion }] = await Promise.all([
+  const [{ data: clubes }, { data: gente }, { data: suscripcion }, { data: pendientes }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_miembros", { p_club: id }),
     supabase.from("suscripciones").select("plan, fundador, importe_anual, pagado_hasta").eq("club_id", id).maybeSingle(),
+    supabase.rpc("admin_invitaciones_presidente", { p_club: id }),
   ]);
+  const invitacionesDePresidente = (pendientes ?? []) as { id: string; nombre: string | null; email: string | null; creada_en: string; caduca_en: string }[];
   const plan = (suscripcion as { plan: Plan; fundador: boolean; importe_anual: number | null; pagado_hasta: string | null } | null) ?? {
     plan: "club" as Plan,
     fundador: true,
@@ -166,6 +168,35 @@ export default async function ClubEnAdministracion({
           </Formulario>
         </Card>
       </section>
+
+      {invitacionesDePresidente.length ? (
+        <section>
+          <TituloSeccion>Invitaciones de presidente sin usar ({invitacionesDePresidente.length})</TituloSeccion>
+          <p className="mb-3 text-sm text-muted-foreground">Si una se mandó a quien no era o se ha perdido, anúlala: ese enlace deja de servir.</p>
+          <ul className="flex flex-col gap-2">
+            {invitacionesDePresidente.map((i) => (
+              <li key={i.id}>
+                <Card className="flex flex-wrap items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{i.nombre || "Sin nombre"}</p>
+                    <p className="text-sm text-muted-foreground">
+                      Creada el {fechaCorta(i.creada_en)} · caduca el {fechaCorta(i.caduca_en)}
+                      {i.email ? ` · ${i.email}` : ""}
+                    </p>
+                  </div>
+                  <Formulario
+                    accion={anularInvitacionAdmin.bind(null, club.id, i.id)}
+                    boton="Anular"
+                    variante="outline"
+                    tamano="sm"
+                    confirmar="¿Anular esta invitación? Su enlace dejará de servir."
+                  />
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section>
         <TituloSeccion>Nueva invitación de presidente</TituloSeccion>

@@ -57,6 +57,9 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     m("recordatorio", "Recordatorio del día antes", "La tarde antes de cada salida, a quien va.", C.recordatorio({
       sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: true, baja,
     })),
+    m("confirmar_correo", "Confirma tu correo", "Alguien entra por el enlace abierto o con una invitación sin email: hasta que confirme, no le llega nada más.", C.confirmarCorreo({
+      sitio, club, nombre: "Carmen", enlace: `${sitio}/correo/confirmar/ejemplo`,
+    })),
     m("hueco", "Ha quedado sitio", "Alguien se borra de una salida completa: a quien estaba en la lista de espera.", C.hueco({ sitio, club, salida, nombre: "Carmen", baja })),
     m("solicitud", "Quiere unirse", "Alguien rellena «Quiero unirme» en la web: a quien lleva la gente del club.", C.solicitud({
       sitio, club, nombre: "El Presi", quien: "Antonio García", moto: "Yamaha Ténéré 700", mensaje: "Hola, os vi en la salida de Berja y me gustaría rodar con vosotros.", baja,

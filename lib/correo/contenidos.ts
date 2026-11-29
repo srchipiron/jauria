@@ -153,6 +153,29 @@ export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: 
   };
 }
 
+/** Confirmar el correo de una cuenta nueva (enlace abierto o invitación sin email). Hace también de bienvenida. */
+export function confirmarCorreo(p: { sitio: string; club: ClubEnCorreo | null; nombre: string; enlace: string }): Contenido {
+  return {
+    asunto: p.club ? `Confirma tu correo para ${p.club.nombre}` : "Confirma tu correo de Jauría",
+    correo: {
+      sitio: p.sitio,
+      ...(p.club ? delClub(p.club) : {}),
+      portada: null,
+      etiqueta: "Confirma tu correo",
+      previo: "Un toque y listo: así sabemos que este correo es tuyo.",
+      titulo: `Hola, ${p.nombre}`,
+      parrafos: [
+        p.club
+          ? `Ya estás dentro de **${p.club.nombre}**. Falta una cosa: confirma que este correo es tuyo. Hasta entonces no te mandaremos avisos de salidas ni recordatorios.`
+          : "Confirma que este correo es tuyo. Hasta entonces no te mandaremos avisos de salidas ni recordatorios.",
+        "Si no has sido tú quien se ha dado de alta, no hagas nada: sin confirmar, este correo no recibirá nada más de Jauría.",
+      ],
+      boton: { texto: "Confirmar mi correo", url: p.enlace },
+      motivo: "Te escribimos porque alguien se ha dado de alta en Jauría con este correo.",
+    },
+  };
+}
+
 /** Lista de espera: ha quedado sitio en una salida que estaba completa. */
 export function hueco(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
   const s = p.salida;

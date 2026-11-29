@@ -1,10 +1,10 @@
 -- Pruebas de grupos, peticiones de alta, encuestas, cuotas, carné digital y refuerzos. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(35);
+select plan(36);
 
 create schema tests;
-grant usage on schema tests to anon, authenticated;
+grant usage on schema tests to anon, authenticated, service_role;
 
 create function tests.como(p_usuario uuid) returns void language plpgsql as $$
 begin
@@ -69,11 +69,14 @@ select is((select count(*) from public.permisos_rol where club_id = 'c0000000-00
           1::bigint, 'al volver a ser club, el miembro sigue proponiendo salidas (libres)');
 
 -- ------------------------------------------------------------------ Peticiones de alta
+-- (Desde la migración 78, la petición la manda el servidor con su clave; sin sesión no llega directo.)
 set local role anon;
+select is(tests.error_de($$insert into public.peticiones_alta (nombre_club, contacto_nombre, contacto_email) values ('Directo', 'Ana', 'a@b.es')$$), '42501', 'sin sesión no se manda directo a la base de datos');
+select is(tests.error_de($$select 1 from public.peticiones_alta$$), '42501', 'y las peticiones no se pueden leer');
+set local role service_role;
 select is(tests.error_de($$insert into public.peticiones_alta (tipo, nombre_club, contacto_nombre, contacto_email)
                            values ('grupo', 'Moteros del Cabo', 'Pepe', 'pepe@ejemplo.test')$$),
-          null, 'sin cuenta se pide el alta de un grupo');
-select is(tests.error_de($$select 1 from public.peticiones_alta$$), '42501', 'y las peticiones no se pueden leer');
+          null, 'sin cuenta se pide el alta de un grupo (a través del servidor)');
 select is(tests.error_de($$insert into public.peticiones_alta (nombre_club, contacto_nombre) values ('Sin contacto', 'Ana')$$),
           '23514', 'sin email ni teléfono no vale');
 insert into public.peticiones_alta (nombre_club, contacto_nombre, contacto_email) values ('Otra', 'Pepe', 'pepe@ejemplo.test');
