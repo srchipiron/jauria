@@ -752,7 +752,10 @@ test("el jefe de ruta sube el cartel de una salida y sale en la salida", async (
 test("el calendario del club enseña el mes y deja pasar a otro", async ({ page }) => {
   await entrar(page, "socio2@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
+  // Esperar a la pantalla de salidas antes de seguir: si no, el inicio puede llegar tarde y ponerse encima.
+  await page.waitForURL(/\/c\/demo\/salidas$/);
   await page.getByRole("link", { name: "Calendario" }).click();
+  await page.waitForURL(/\/calendario/);
   await expect(page.getByRole("heading", { level: 1, name: "Calendario" })).toBeVisible();
   await page.getByRole("button", { name: "Mes siguiente" }).click();
   await expect(page.getByRole("button", { name: "Volver al mes de hoy" })).toBeVisible();
