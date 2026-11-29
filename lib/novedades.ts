@@ -23,6 +23,7 @@ export const NOVEDADES: Novedad[] = [
       "Quien crea una salida la abre pulsando «Estoy aquí» en el punto de encuentro. Si no la abre, o si solo va una persona, se cancela sola.",
       "Solo cuenta quien estuvo: el que se apunta y no marca «Estoy aquí» no suma esa salida. ¿Te unes por el camino? Púlsalo al juntarte con el grupo, cerca de la ruta.",
       "«Ya estoy en casa»: avisa al grupo y deja de compartir tu ubicación. Cuando vuelven todos, la ruta termina y sale su resumen, con quién fue y los puntos de cada uno.",
+      "Guías paso a paso: la primera vez y cuando haya algo nuevo te enseñamos cómo va, con letra grande. Repásalas en «Perfil» o léelas en jauria.club/guia.",
       "Mi taller avisa también por kilómetros (por ejemplo, la revisión a los 38.000 km) y el cuaderno de la moto se imprime o se guarda en PDF.",
     ],
   },

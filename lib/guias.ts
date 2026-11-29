@@ -1,0 +1,271 @@
+// Guías paso a paso de Jauría: el tutorial de la primera vez, los de las novedades y la wiki pública (/guia).
+// Pedido por el dueño el 29/11/2026: «un tutorial para personas torpes… y si metemos algo nuevo, que tengan que pasar
+// ese tutorial al abrir la app… y una wiki que se vaya actualizando sola».
+//
+// Cómo funciona:
+//   · La primera vez que alguien entra en su club ve «bienvenida»; al acabarla se dan por vistas todas las demás que
+//     salen solas (`nueva`), porque la bienvenida ya lo cuenta.
+//   · Una guía con `nueva` sale sola al abrir la app a quien ya estaba y no la ha visto (una cosa nueva importante).
+//   · Todas se pueden repasar en «Perfil» → «Guías paso a paso», y salen en la wiki pública (/guia).
+// AL AÑADIR UNA FUNCIÓN QUE LA GENTE TENGA QUE APRENDER: añadir aquí su guía (con `nueva` = la versión, si hay que
+// enseñarla al abrir) y su pregunta en `lib/ayuda.ts`. La wiki y el tutorial se ponen al día solos.
+//
+// Los textos llevan {club}, {socios}, {Junta}… y `textoDeGuia` los cambia por las palabras de un club o de un grupo.
+
+import { palabras, type Permiso, type TipoClub } from "@/lib/tipos";
+
+export type PasoDeGuia = {
+  /** Un emoji grande que se entienda de un vistazo. */
+  icono: string;
+  titulo: string;
+  texto: string;
+  /** A dónde lleva el botón «Ir allí» (relativo al club, sin `/c/<club>`). */
+  ir?: { texto: string; ruta: string };
+};
+
+export type Guia = {
+  id: string;
+  titulo: string;
+  resumen: string;
+  /** Quién la ve: todos o quien tenga alguno de estos permisos. */
+  para: "todos" | Permiso[];
+  /** Versión en la que salió: se enseña sola al abrir la app a quien ya estaba y no la ha visto. */
+  nueva?: string;
+  pasos: PasoDeGuia[];
+};
+
+export const GUIAS: Guia[] = [
+  {
+    id: "bienvenida",
+    titulo: "Jauría en un minuto",
+    resumen: "Lo básico para empezar: salidas, el día de la ruta, el chat y los puntos.",
+    para: "todos",
+    pasos: [
+      {
+        icono: "👋",
+        titulo: "¡Bienvenido a Jauría!",
+        texto: "Aquí tienes todo lo de tu {club}: las salidas, el chat, las noticias y tus puntos. Te lo enseñamos en un minuto. Puedes saltarlo y repasarlo cuando quieras en «Perfil».",
+      },
+      {
+        icono: "🏠",
+        titulo: "El inicio",
+        texto: "Es lo primero que ves: la próxima salida, las noticias y lo que tienes pendiente. La campana de arriba te dice lo que tienes sin ver.",
+      },
+      {
+        icono: "🏍️",
+        titulo: "Apuntarte a una salida",
+        texto: "En «Salidas» están todas. Entra en una y pulsa «Me apunto». Ahí ves quién va, el mapa, cómo llegar y el chat de dudas.",
+        ir: { texto: "Ver las salidas", ruta: "/salidas" },
+      },
+      {
+        icono: "📍",
+        titulo: "El día de la salida: «Estoy aquí»",
+        texto: "Al llegar al punto de encuentro, pulsa «Estoy aquí». Si te unes por el camino, púlsalo cuando te juntes con el grupo. Solo cuenta quien lo marca.",
+      },
+      {
+        icono: "🏡",
+        titulo: "Al volver: «Ya estoy en casa»",
+        texto: "Cuando llegues a casa, púlsalo: el grupo se queda tranquilo y dejas de compartir tu ubicación. Cuando vuelven todos, sale el resumen de la ruta.",
+      },
+      {
+        icono: "💬",
+        titulo: "El chat",
+        texto: "Para hablar con todo el {club}. Cada salida tiene además su propio chat de dudas.",
+      },
+      {
+        icono: "🏆",
+        titulo: "La Manada: tus puntos",
+        texto: "Cada salida a la que vas suma puntos y vas subiendo de rango, de Cachorro a Leyenda. Mira cómo vas en «La Manada».",
+      },
+      {
+        icono: "🙂",
+        titulo: "Tu perfil",
+        texto: "Pon tu foto y la de tu moto para que te pongan cara. En «Perfil» tienes también la ayuda y estas guías, para repasarlas cuando quieras.",
+        ir: { texto: "Ir a mi perfil", ruta: "/perfil" },
+      },
+    ],
+  },
+  {
+    id: "rutas-de-verdad",
+    titulo: "Novedad: así funcionan ahora las salidas",
+    resumen: "Abrir la ruta, unirse por el camino, «Ya estoy en casa» y el resumen de la ruta.",
+    para: ["privado.ver"],
+    nueva: "0.55.0",
+    pasos: [
+      {
+        icono: "🔓",
+        titulo: "Quien crea la salida, la abre",
+        texto: "El día de la salida, en el punto de encuentro, quien la creó pulsa «Estoy aquí». Si no la abre, o si al final solo va una persona, la salida se cancela sola.",
+      },
+      {
+        icono: "📍",
+        titulo: "Solo cuenta quien está",
+        texto: "Apuntarse no basta: para que la salida te cuente (y te dé puntos), pulsa «Estoy aquí» al llegar al punto de encuentro.",
+      },
+      {
+        icono: "🛣️",
+        titulo: "¿Te unes por el camino?",
+        texto: "Apúntate antes y, cuando te juntes con el grupo, pulsa «Estoy aquí». Vale si estás cerca de la ruta.",
+      },
+      {
+        icono: "🏡",
+        titulo: "«Ya estoy en casa»",
+        texto: "Al volver, púlsalo. Si te quedas antes en tu pueblo, también: no pierdes nada. Cuando vuelven todos, la ruta termina y sale su resumen con los puntos de cada uno.",
+      },
+    ],
+  },
+  {
+    id: "crear-ruta",
+    titulo: "Cómo crear una ruta",
+    resumen: "Ponerla en la app, marcar el punto y la ruta, avisar a la gente y abrirla el día de la salida.",
+    para: ["salidas.organizar", "salidas.proponer"],
+    nueva: "0.55.0",
+    pasos: [
+      {
+        icono: "➕",
+        titulo: "Créala",
+        texto: "En «Salidas», pulsa «Crear una salida» (o «Proponer una ruta libre»). Pon el nombre, el día, la hora y dónde se queda. Quedas apuntado tú.",
+        ir: { texto: "Ir a salidas", ruta: "/salidas" },
+      },
+      {
+        icono: "🗺️",
+        titulo: "Marca el punto y la ruta",
+        texto: "Después, en «Editar la salida», toca el mapa para marcar el punto de encuentro y carga la ruta (el fichero GPX) si la tienes. Con la ruta, quien se une por el camino también cuenta.",
+      },
+      {
+        icono: "📣",
+        titulo: "Avisa a la gente",
+        texto: "Desde la salida, «Avisar por WhatsApp» ya escribe el mensaje con el día, la hora y el enlace. A los {socios} les llega también un aviso en la app.",
+      },
+      {
+        icono: "🔓",
+        titulo: "Ábrela el día de la salida",
+        texto: "En el punto de encuentro, pulsa «Estoy aquí». Si no la abres, o si solo vas tú, se cancela sola a la hora y pico.",
+      },
+      {
+        icono: "🏁",
+        titulo: "Al terminar",
+        texto: "Cada uno pulsa «Ya estoy en casa». Cuando vuelven todos, sale el resumen de la ruta. La lista se pasa sola: cuenta quien marcó «Estoy aquí».",
+      },
+    ],
+  },
+  {
+    id: "invitar",
+    titulo: "Cómo meter gente en el {club}",
+    resumen: "Invitar a una persona, un enlace para el grupo de WhatsApp y las solicitudes de la web.",
+    para: ["socios.gestionar"],
+    pasos: [
+      {
+        icono: "✉️",
+        titulo: "Invitar a una persona",
+        texto: "En «{Junta}» → «Invitar», pon su nombre y, si quieres, su email. Te sale su enlace personal.",
+        ir: { texto: "Ir a invitar", ruta: "/junta#invitar" },
+      },
+      {
+        icono: "📲",
+        titulo: "Mándaselo",
+        texto: "Con un toque se lo mandas por WhatsApp, o le enseñas el código QR desde tu móvil. Abre el enlace, se crea la cuenta y ya está dentro.",
+      },
+      {
+        icono: "🔗",
+        titulo: "¿Un grupo de WhatsApp entero?",
+        texto: "Abre la «Entrada con enlace»: un solo enlace para todos. Lo cierras cuando quieras.",
+      },
+      {
+        icono: "✅",
+        titulo: "Las solicitudes de la web",
+        texto: "Quien pide unirse desde la web del {club} sale en «Solicitudes». Pulsa «Invitar» y le mandas su enlace.",
+      },
+    ],
+  },
+  {
+    id: "puntos",
+    titulo: "Cómo funcionan los puntos",
+    resumen: "Qué da puntos en La Manada, los rangos y los retos del mes.",
+    para: ["privado.ver"],
+    pasos: [
+      {
+        icono: "🏍️",
+        titulo: "Ir a las salidas",
+        texto: "Cada salida a la que vas (y en la que marcas «Estoy aquí») suma puntos. Si es oficial, suma además por los kilómetros.",
+      },
+      {
+        icono: "⏰",
+        titulo: "Llegar a tiempo",
+        texto: "Si marcas «Estoy aquí» antes de la hora de salida, te llevas unos puntos extra de puntualidad.",
+      },
+      {
+        icono: "🧭",
+        titulo: "Organizar",
+        texto: "Quien organiza una salida que se celebra con más gente se lleva puntos, y más cuanta más gente va.",
+      },
+      {
+        icono: "📸",
+        titulo: "Fotos y moto del día",
+        texto: "Sube las fotos de la salida a su galería y vota la moto del día: la más votada se lleva un premio.",
+      },
+      {
+        icono: "🎯",
+        titulo: "Retos del mes y rangos",
+        texto: "Cada mes hay retos que dan puntos. Con los puntos subes de rango, de Cachorro a Leyenda. Todo está en «La Manada».",
+        ir: { texto: "Ir a La Manada", ruta: "/ranking" },
+      },
+    ],
+  },
+  {
+    id: "mi-taller",
+    titulo: "Mi taller",
+    resumen: "El cuaderno de tu moto y las fechas que vencen (ITV, seguro, revisiones).",
+    para: "todos",
+    pasos: [
+      {
+        icono: "🔧",
+        titulo: "El cuaderno de tu moto",
+        texto: "Apunta lo que le haces a la moto (aceite, ruedas, revisión…) con los km y lo que costó. Solo lo ves tú.",
+        ir: { texto: "Ir a Mi taller", ruta: "/taller" },
+      },
+      {
+        icono: "📅",
+        titulo: "Lo que vence",
+        texto: "Pon cuándo vencen la ITV y el seguro, o la revisión a tantos km: te avisamos un mes antes (o 1.000 km antes).",
+      },
+      {
+        icono: "🖨️",
+        titulo: "Para vender la moto",
+        texto: "El cuaderno se imprime o se guarda en PDF con todo lo que se le ha hecho.",
+      },
+    ],
+  },
+];
+
+/** Cambia {club}, {socios}, {Junta}… por las palabras de un club o de un grupo. */
+export function textoDeGuia(texto: string, tipo: TipoClub | null | undefined) {
+  const p = palabras(tipo) as Record<string, string>;
+  return texto.replace(/\{(\w+)\}/g, (_, clave: string) => p[clave] ?? clave);
+}
+
+/** Las guías que le tocan a alguien según lo que puede hacer en su club. */
+export function guiasPara(permisos: Permiso[]) {
+  return GUIAS.filter((g) => g.para === "todos" || g.para.some((p) => permisos.includes(p)));
+}
+
+/**
+ * Qué guías hay que enseñarle al abrir la app: la bienvenida si nunca ha visto ninguna; si no, las nuevas que le toquen
+ * y no haya visto.
+ */
+export function guiasPendientes(permisos: Permiso[], vistas: string[]) {
+  const suyas = guiasPara(permisos);
+  if (!vistas.length) return suyas.filter((g) => g.id === "bienvenida");
+  return suyas.filter((g) => g.nueva && !vistas.includes(g.id));
+}
+
+/** Al acabar la bienvenida, las nuevas se dan también por vistas: la bienvenida ya lo cuenta. */
+export function guiasQueSeDanPorVistas(id: string) {
+  return id === "bienvenida" ? GUIAS.filter((g) => g.nueva).map((g) => g.id).concat("bienvenida") : [id];
+}
+
+/** Una guía con sus textos ya dichos para un club o un grupo. */
+export function guiaPara(g: Guia, tipo: TipoClub | null | undefined): Guia {
+  const t = (x: string) => textoDeGuia(x, tipo);
+  return { ...g, titulo: t(g.titulo), resumen: t(g.resumen), pasos: g.pasos.map((p) => ({ ...p, titulo: t(p.titulo), texto: t(p.texto) })) };
+}

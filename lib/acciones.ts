@@ -1461,3 +1461,11 @@ export async function yaEnCasa(slug: string, salidaId: string, _previo: EstadoAc
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
   return { ok: "¡Bien! Ya saben que estás en casa." };
 }
+
+/** Da por vista una guía paso a paso (al acabarla o saltarla). La bienvenida da por vistas también las de novedades. */
+export async function marcarGuiaVista(id: string): Promise<void> {
+  const { GUIAS, guiasQueSeDanPorVistas } = await import("@/lib/guias");
+  if (!GUIAS.some((g) => g.id === id)) return;
+  const supabase = await crearCliente();
+  await supabase.from("guias_vistas").upsert(guiasQueSeDanPorVistas(id).map((guia) => ({ guia })), { onConflict: "usuario_id,guia", ignoreDuplicates: true });
+}

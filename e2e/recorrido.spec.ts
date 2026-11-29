@@ -46,6 +46,7 @@ function codigoDelMovil(clave: string) {
 
 // La administración de ejemplo, con el segundo paso: se le quita el que tuviera y se da de alta otra vez.
 async function entrarComoAdmin(pagina: Page) {
+  await sinTutorial(pagina);
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -67,9 +68,20 @@ async function entrarComoAdmin(pagina: Page) {
 // Las confirmaciones («¿Seguro que…?») se aceptan: sin esto, Playwright las rechaza y la acción no se hace.
 test.beforeEach(async ({ page }) => {
   page.on("dialog", (d) => void d.accept().catch(() => {}));
+  await sinTutorial(page);
 });
 
+// El tutorial de la primera vez (y el de las novedades) taparía las pantallas: en las pruebas se apaga, salvo en la suya.
+async function sinTutorial(pagina: Page) {
+  await pagina.context().addInitScript(() => {
+    try {
+      localStorage.setItem("jauria:sin-tutorial", "1");
+    } catch {}
+  });
+}
+
 async function entrar(pagina: Page, email: string) {
+  await sinTutorial(pagina);
   await pagina.goto("/entrar?club=demo");
   await pagina.getByLabel("Email").fill(email);
   await pagina.getByLabel("Contraseña").fill(CONTRASENA);
@@ -1574,4 +1586,33 @@ test("una salida terminada enseña su resumen: quién fue y los puntos de cada u
   await expect(page.getByRole("heading", { name: "Resumen de la ruta" })).toBeVisible();
   await expect(page.getByText(/^Fueron \d+/)).toBeVisible();
   await expect(page.getByText(/^\+\d+/).first()).toBeVisible();
+});
+
+test("la primera vez sale la guía de bienvenida, se pasa paso a paso y se puede repasar", async ({ page }) => {
+  // Esta prueba sí quiere el tutorial (las demás lo apagan).
+  await page.addInitScript(() => localStorage.removeItem("jauria:sin-tutorial"));
+  await page.goto("/entrar?club=demo");
+  await page.getByLabel("Email").fill("socio4@demo.test");
+  await page.getByLabel("Contraseña").fill(CONTRASENA);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  const guia = page.getByRole("dialog", { name: "Jauría en un minuto" });
+  await expect(guia).toBeVisible();
+  await expect(guia.getByRole("heading", { name: "¡Bienvenido a Jauría!" })).toBeVisible();
+  await guia.getByRole("button", { name: "Siguiente" }).click();
+  await expect(guia.getByRole("heading", { name: "El inicio" })).toBeVisible();
+  for (let i = 0; i < 6; i++) await guia.getByRole("button", { name: "Siguiente" }).click();
+  await guia.getByRole("button", { name: "¡Entendido!" }).click();
+  await expect(guia).toHaveCount(0);
+  // Ya vista: al volver a entrar no sale, ni la de las novedades.
+  await page.reload();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Se repasa desde «Guías paso a paso».
+  await page.goto("/c/demo/guias");
+  await page.getByRole("button", { name: "Ver la guía" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Jauría en un minuto" })).toBeVisible();
+  await page.getByRole("button", { name: /Saltar/ }).click();
+  // Y la guía completa es pública.
+  await page.goto("/guia");
+  await expect(page.getByRole("heading", { level: 1, name: "Guía de Jauría" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cómo crear una ruta" })).toBeVisible();
 });
