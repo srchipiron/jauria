@@ -66,7 +66,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       {/* Trae a un amigo: la web del club con «Quiero unirme». Así crece el club (y Jauría) de boca en boca.
           No al simpatizante: no está en La Manada, así que los puntos no le cuentan. */}
       {miClub.permisos.includes("privado.ver") ? (
-      <section className="canto asfalto rounded-3xl p-5">
+      <section id="trae" className="canto asfalto scroll-mt-20 rounded-3xl p-5">
         <h2 className="titular text-3xl">Trae a un amigo</h2>
         <p className="mt-2 text-lg text-foreground/85">
           ¿Conoces a alguien que salga en moto? Pásale la web del {palabras(club.tipo).club}: desde ahí pide entrar y {palabras(club.tipo).junta} le invita. Cuando vaya a su primera salida, te llevas 200 puntos.

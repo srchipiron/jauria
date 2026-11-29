@@ -133,22 +133,31 @@ export function racha(meses: string[], hoy = new Date()) {
   return n;
 }
 
-export type Insignia = { clave: string; emoji: string; nombre: string; como: string; tiene: boolean };
+export type Insignia = {
+  clave: string;
+  emoji: string;
+  nombre: string;
+  como: string;
+  tiene: boolean;
+  /** Cuánto lleva y cuánto hace falta (para la barra de las que faltan). */
+  n?: number;
+  meta?: number;
+};
 
 /** Las insignias: las conseguidas, a color; las que faltan, apagadas y con lo que hay que hacer. */
 export function insignias(p: Progreso, hoy = new Date()): Insignia[] {
   const seguidos = racha(p.meses, hoy);
   return [
-    { clave: "primera", emoji: "🛣️", nombre: "Primera ruta", como: "Ve a tu primera salida", tiene: p.rutas >= 1 },
-    { clave: "diez", emoji: "🔟", nombre: "Diez salidas", como: "Ve a 10 salidas", tiene: p.rutas >= 10 },
-    { clave: "madrugador", emoji: "🌅", nombre: "Madrugador", como: "3 salidas que empiezan antes de las 9", tiene: p.madrugadas >= 3 },
-    { clave: "mil", emoji: "🏁", nombre: "Mil kilómetros", como: "Suma 1.000 km de rutas", tiene: p.km >= 1000 },
-    { clave: "cincomil", emoji: "🌍", nombre: "Cinco mil", como: "Suma 5.000 km de rutas", tiene: p.km >= 5000 },
-    { clave: "fiel", emoji: "🔥", nombre: "Fiel", como: "Sal 3 meses seguidos", tiene: seguidos >= 3 },
-    { clave: "incansable", emoji: "⚡", nombre: "Incansable", como: "Sal 6 meses seguidos", tiene: seguidos >= 6 },
-    { clave: "guia", emoji: "🧭", nombre: "Guía", como: "Organiza 3 salidas que se celebren", tiene: p.organizadas >= 3 },
-    { clave: "fotografo", emoji: "📸", nombre: "Fotógrafo", como: "Sube 20 fotos a las galerías (cuentan 5 por salida)", tiene: p.fotos >= 20 },
-    { clave: "moto", emoji: "🏆", nombre: "Moto del día", como: "Que voten tu moto como la del día", tiene: p.motos_del_dia >= 1 },
+    { clave: "primera", emoji: "🛣️", nombre: "Primera ruta", como: "Ve a tu primera salida", tiene: p.rutas >= 1, n: p.rutas, meta: 1 },
+    { clave: "diez", emoji: "🔟", nombre: "Diez salidas", como: "Ve a 10 salidas", tiene: p.rutas >= 10, n: p.rutas, meta: 10 },
+    { clave: "madrugador", emoji: "🌅", nombre: "Madrugador", como: "3 salidas que empiezan antes de las 9", tiene: p.madrugadas >= 3, n: p.madrugadas, meta: 3 },
+    { clave: "mil", emoji: "🏁", nombre: "Mil kilómetros", como: "Suma 1.000 km de rutas", tiene: p.km >= 1000, n: p.km, meta: 1000 },
+    { clave: "cincomil", emoji: "🌍", nombre: "Cinco mil", como: "Suma 5.000 km de rutas", tiene: p.km >= 5000, n: p.km, meta: 5000 },
+    { clave: "fiel", emoji: "🔥", nombre: "Fiel", como: "Sal 3 meses seguidos", tiene: seguidos >= 3, n: seguidos, meta: 3 },
+    { clave: "incansable", emoji: "⚡", nombre: "Incansable", como: "Sal 6 meses seguidos", tiene: seguidos >= 6, n: seguidos, meta: 6 },
+    { clave: "guia", emoji: "🧭", nombre: "Guía", como: "Organiza 3 salidas que se celebren", tiene: p.organizadas >= 3, n: p.organizadas, meta: 3 },
+    { clave: "fotografo", emoji: "📸", nombre: "Fotógrafo", como: "Sube 20 fotos a las galerías (cuentan 5 por salida)", tiene: p.fotos >= 20, n: p.fotos, meta: 20 },
+    { clave: "moto", emoji: "🏆", nombre: "Moto del día", como: "Que voten tu moto como la del día", tiene: p.motos_del_dia >= 1, n: p.motos_del_dia, meta: 1 },
   ];
 }
 

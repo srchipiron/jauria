@@ -80,8 +80,14 @@ export const GUIAS: Guia[] = [
       {
         icono: "🙂",
         titulo: "Tu perfil",
-        texto: "Pon tu foto y la de tu moto para que te pongan cara. En «Perfil» tienes también la ayuda y estas guías, para repasarlas cuando quieras.",
+        texto: "Pon tu foto y la de tu moto para que te pongan cara. En «Perfil» tienes también estas guías, para repasarlas cuando quieras.",
         ir: { texto: "Ir a mi perfil", ruta: "/perfil" },
+      },
+      {
+        icono: "📖",
+        titulo: "Antes de empezar: la ayuda",
+        texto: "Arriba tienes siempre el botón «Ayuda», con todas las dudas resueltas y un buscador. Échale un vistazo ahora: son dos minutos.",
+        ir: { texto: "Leer la ayuda ahora", ruta: "/ayuda" },
       },
     ],
   },

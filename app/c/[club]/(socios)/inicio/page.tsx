@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, UserPlus, Vote, Wallet, Wrench } from "lucide-react";
 import { Formulario } from "@/components/formulario";
+import { MovimientoEnLaLiga } from "@/components/manada-viva";
+import { PrimerosPasos } from "@/components/primeros-pasos";
 import { Campo, Textarea } from "@/components/ui/input";
 import { pedirSerSocio } from "@/lib/acciones";
 import { cuandoVence, cuandoVenceKm, diasHasta, DIAS_DE_AVISO, estaCerca, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
@@ -86,6 +88,10 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const miRango = veoLoPrivado ? rangoDe(misPuntos, aj, yoEnLaManada?.rango_max) : null;
   // La liga de este año: a quién tienes delante. Y cómo vas en los retos del mes.
   const miRival = veoLoPrivado ? rival((liga ?? []) as Progreso[], usuario.id) : null;
+  // Cómo te has movido en la liga desde la última vez (te han adelantado o has adelantado).
+  const ligaConPuntos = ((liga ?? []) as Progreso[]).filter((p) => p.puntos > 0 || p.usuario_id === usuario.id);
+  const miPuesto = ligaConPuntos.findIndex((p) => p.usuario_id === usuario.id) + 1;
+  const delanteEnLiga = ligaConPuntos.slice(0, Math.max(0, miPuesto - 1)).map((p) => ({ id: p.usuario_id, nombre: p.mote?.trim() || p.nombre, puntos: p.puntos }));
   const misRetos = (retos ?? []) as Reto[];
   const meta = (metaClub?.meta_km as number | null) ?? null;
   const kmHechos = Number(((kmClub ?? []) as { km: number }[])[0]?.km ?? 0);
@@ -116,6 +122,19 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   return (
     <>
       <h1 className="titular text-4xl">Hola, {saludo}</h1>
+
+      {/* Sus primeras dos semanas: invitación a leer la ayuda antes de usar la app. */}
+      {miAlta?.alta_en && Date.now() - Date.parse(miAlta.alta_en as string) < 14 * 86_400_000 ? <PrimerosPasos slug={slug} /> : null}
+
+      {veoLoPrivado && miPuesto > 0 ? (
+        <MovimientoEnLaLiga
+          clave={`${club.id}:${ANIO()}`}
+          puesto={miPuesto}
+          delante={delanteEnLiga}
+          misPuntos={ligaConPuntos[miPuesto - 1]?.puntos ?? 0}
+          enlace={`/c/${slug}/ranking`}
+        />
+      ) : null}
 
       {/* Para quien lo administra: los pasos para que el club o grupo arranque. Desaparece al completarlos. */}
       {puede("club.administrar") ? <PuestaEnMarcha slug={slug} club={club} /> : null}
