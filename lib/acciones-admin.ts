@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { correoDeRespuesta } from "@/lib/correo/avisos";
+import { correoDeInvitacion, correoDeRespuesta } from "@/lib/correo/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
 import { mensajeDeError } from "@/lib/errores";
 import { borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFicheros, rutasDe } from "@/lib/fotos-servidor";
@@ -95,7 +95,18 @@ export async function crearClubAdmin(_previo: EstadoAccion, datos: FormData): Pr
   const fila = (data as { club_id: string; token: string }[])[0]!;
   // Si venía de una petición de «Crea tu club o grupo», queda atendida.
   const peticion = texto(datos, "peticion");
-  if (ES_UUID.test(peticion)) await supabase.rpc("admin_cerrar_peticion", { p_id: peticion, p_estado: "hecha" });
+  if (ES_UUID.test(peticion)) {
+    await supabase.rpc("admin_cerrar_peticion", { p_id: peticion, p_estado: "hecha" });
+    // Y a quien lo pidió le llega por correo su invitación de presidente: así se entera sin esperar a que le escribamos.
+    const { data: peticiones } = await supabase.rpc("admin_peticiones_alta");
+    const email = ((peticiones ?? []) as { id: string; contacto_email: string | null }[]).find((x) => x.id === peticion)?.contacto_email;
+    const servicio = crearClienteDeServicio();
+    if (email && servicio) {
+      const { data: inv } = await servicio.from("invitaciones").select("id").eq("token", fila.token).maybeSingle();
+      const sitio = await direccionDelSitio();
+      if (inv) after(() => correoDeInvitacion({ sitio, invitacionId: inv.id as string, quienInvita: "Jauría", para: email }));
+    }
+  }
   revalidatePath("/", "layout");
   redirect(`/admin/clubes/${fila.club_id}?invitacion=${fila.token}`);
 }

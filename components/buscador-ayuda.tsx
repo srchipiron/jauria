@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Search, X } from "lucide-react";
-import { normalizar, type Pregunta } from "@/lib/ayuda";
+import { normalizar, parecido, type Pregunta } from "@/lib/ayuda";
 
 /**
  * Preguntas frecuentes con buscador: filtra mientras se escribe, sin importar tildes ni mayúsculas. Las preguntas
@@ -13,11 +13,22 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
   const [busqueda, setBusqueda] = useState("");
 
   const indice = useMemo(
-    () => preguntas.map((p) => ({ ...p, texto: normalizar(`${p.pregunta} ${p.respuesta} ${p.palabras ?? ""}`) })),
+    () =>
+      preguntas.map((p) => {
+        const texto = normalizar(`${p.pregunta} ${p.respuesta} ${p.palabras ?? ""}`);
+        return { ...p, texto, palabras: [...new Set(texto.split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3))] };
+      }),
     [preguntas],
   );
   const palabras = normalizar(busqueda).split(/\s+/).filter(Boolean);
-  const encontradas = palabras.length ? indice.filter((p) => palabras.every((w) => p.texto.includes(w))) : indice;
+  // Todas las palabras tienen que salir (tal cual o con alguna falta); primero las que salen tal cual.
+  const encontradas = palabras.length
+    ? indice
+        .map((p) => ({ p, notas: palabras.map((w) => parecido(p.texto, p.palabras, w)) }))
+        .filter((x) => x.notas.every((n) => n > 0))
+        .sort((a, b) => b.notas.reduce((s, n) => s + n, 0) - a.notas.reduce((s, n) => s + n, 0))
+        .map((x) => x.p)
+    : indice;
 
   return (
     <div className="flex flex-col gap-3">

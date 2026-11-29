@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ club: str
   return { title: club?.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta" };
 }
 
-type Solicitud = { id: string; nombre: string; email: string; telefono: string | null; moto: string | null; mensaje: string | null; creado_en: string };
+type Solicitud = { id: string; nombre: string; email: string; telefono: string | null; moto: string | null; mensaje: string | null; creado_en: string; usuario_id: string | null };
 type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null } | null };
 type Invitacion = { id: string; nombre: string; rol: Rol; caduca_en: string };
 
@@ -62,7 +62,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   // Todo a la vez: cada consulta es un viaje a la base de datos.
   const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }] = await Promise.all([
     gestionaSocios
-      ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en").eq("club_id", club.id)
+      ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en, usuario_id").eq("club_id", club.id)
           .eq("estado", "pendiente").order("creado_en", { ascending: false })
       : nada,
     gestionaSocios ? supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, foto_ruta)").eq("club_id", club.id).eq("activo", true) : nada,
@@ -339,6 +339,18 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                         {s.telefono ? <a href={`tel:${s.telefono.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 text-primary"><Phone className="size-4" />{s.telefono}</a> : null}
                         {s.moto ? <span className="inline-flex items-center gap-2 text-muted-foreground"><Bike className="size-4" />{s.moto}</span> : null}
                       </div>
+                      {s.usuario_id ? (
+                        <>
+                          <div className="mt-4 grid grid-cols-2 gap-2">
+                            <Link href={`/c/${slug}/socios/${s.usuario_id}`} className="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-3 text-center font-bold text-primary-foreground">
+                              Ver su ficha
+                            </Link>
+                            <Formulario accion={descartarSolicitud.bind(null, slug, s.id)} boton="Descartar" variante="outline" confirmar="¿Descartar esta petición? Se borra y seguirá como simpatizante." />
+                          </div>
+                          <p className="mt-2 text-sm text-muted-foreground">Ya es simpatizante y tiene cuenta: para hacerlo socio, cámbiale el rol en su ficha. La petición se cierra sola.</p>
+                        </>
+                      ) : (
+                      <>
                       <div className="mt-4 grid grid-cols-2 gap-2">
                         <Formulario accion={crearInvitacion.bind(null, slug)} boton="Invitar">
                           <input type="hidden" name="nombre" value={s.nombre} />
@@ -349,6 +361,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                         <Formulario accion={descartarSolicitud.bind(null, slug, s.id)} boton="Descartar" variante="outline" confirmar="¿Descartar esta solicitud? Se borra y no se puede recuperar." />
                       </div>
                       <p className="mt-2 text-sm text-muted-foreground">«Invitar» crea su invitación como {deClub ? "aspirante" : "miembro"} y te lleva al enlace para pasárselo.</p>
+                      </>
+                      )}
                     </Card>
                   </li>
                 ))}

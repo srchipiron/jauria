@@ -1480,3 +1480,40 @@ test("la administración ve todos los clubes en una tabla, los busca y los filtr
   await tabla.getByRole("link", { name: /Motoclub Viento Sur/ }).click();
   await expect(page).toHaveURL(/\/admin\/clubes\/[0-9a-f-]{36}$/);
 });
+
+test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha", async ({ page, browser, baseURL }) => {
+  await entrar(page, "simpatizante@demo.test");
+  await expect(page.getByRole("heading", { name: "¿Quieres ser socio?" })).toBeVisible();
+  await page.getByRole("button", { name: "Quiero ser socio" }).click();
+  // La pantalla cambia sola: ya no sale el botón, sino que está pedido (y sigue así al volver).
+  await expect(page.getByText("Ya se lo has pedido a la junta")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Ya se lo has pedido a la junta")).toBeVisible();
+
+  const contexto = await browser.newContext({ baseURL });
+  const junta = await contexto.newPage();
+  junta.on("dialog", (d) => void d.accept().catch(() => {}));
+  await entrar(junta, "presidente@demo.test");
+  await junta.goto("/c/demo/junta#solicitudes");
+  const tarjeta = junta.locator("li", { hasText: "Ya es simpatizante y quiere ser socio" });
+  await expect(tarjeta.getByRole("link", { name: "Ver su ficha" })).toBeVisible();
+  // La deja como estaba (descartada) para no tocar el resto de pruebas.
+  await tarjeta.getByRole("button", { name: "Descartar" }).click();
+  await expect(junta.getByText("Ya es simpatizante y quiere ser socio")).toHaveCount(0);
+  await contexto.close();
+});
+
+test("la ayuda encuentra respuestas aunque se escriba con faltas", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/ayuda");
+  await page.getByPlaceholder(/Escribe lo que buscas/).fill("contrasea olvidada");
+  await expect(page.getByText("He olvidado mi contraseña")).toBeVisible();
+});
+
+test("la administración ve los últimos usuarios sin tener que buscar", async ({ page }) => {
+  await entrarComoAdmin(page);
+  await page.goto("/admin/usuarios");
+  await expect(page.getByRole("heading", { name: "Los últimos que han entrado" })).toBeVisible();
+  await page.locator("section", { has: page.getByRole("heading", { name: "Los últimos que han entrado" }) }).getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/admin\/usuarios\?q=/);
+});

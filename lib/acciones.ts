@@ -1426,3 +1426,28 @@ export async function borrarFotoDenunciada(slug: string, fotoId: string, denunci
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: data?.length ? "Foto borrada y denuncia resuelta." : "La foto ya no estaba. Denuncia resuelta." };
 }
+
+/** «Quiero ser socio»: el simpatizante lo pide con un toque. Le llega a la junta como una solicitud (con su cuenta). */
+export async function pedirSerSocio(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  const yo = sesion.user;
+  if (!yo?.email) return { error: "Vuelve a entrar para continuar." };
+  const { clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club." };
+  const { data: perfil } = await supabase.from("perfiles").select("nombre, mote").eq("id", yo.id).maybeSingle();
+  const nombre = ((perfil?.nombre as string | null) || (perfil?.mote as string | null) || yo.email.split("@")[0]!).slice(0, 120);
+  const mensaje = texto(datos, "mensaje").slice(0, 1000);
+  const { error } = await supabase.from("solicitudes").insert({
+    club_id: clubId,
+    usuario_id: yo.id,
+    nombre,
+    email: yo.email,
+    mensaje: `Ya es simpatizante y quiere ser socio.${mensaje ? ` ${mensaje}` : ""}`,
+  });
+  if (error) return { error: mensajeDeError(error) };
+  const sitio = await direccionDelSitio();
+  after(() => correoDeSolicitud({ sitio, clubId, email: yo.email! }));
+  revalidatePath(`/c/${slug}/inicio`);
+  return { ok: "Hecho: se lo hemos pasado a la junta. Te dirán algo pronto." };
+}

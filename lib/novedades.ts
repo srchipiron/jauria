@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.54.0",
+    fecha: "2026-11-29",
+    titulo: "Más cómoda",
+    cambios: [
+      "Las direcciones que se escriben en el chat y en las salidas se pueden tocar.",
+      "Las salidas con inscripción lo dicen en su tarjeta.",
+      "El simpatizante de un club pide ser socio con un toque desde el inicio, y a la junta le llega con su ficha.",
+      "La ayuda encuentra la respuesta aunque escribas con alguna falta.",
+    ],
+  },
+  {
     version: "0.53.0",
     fecha: "2026-11-29",
     titulo: "Más segura",

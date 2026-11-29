@@ -102,7 +102,7 @@ export default async function ClubEnAdministracion({
       {enlace ? (
         <section>
           <TituloSeccion>Invitación de presidente</TituloSeccion>
-          <p className="mb-3 text-sm text-muted-foreground">Pásasela a quien preside el club. Vale 14 días y para una sola persona; al entrar, ya es presidente.</p>
+          <p className="mb-3 text-sm text-muted-foreground">Pásasela a quien preside el club. Vale 14 días y para una sola persona; al entrar, ya es presidente. Si el club venía de una petición de «Crea tu club o grupo» con email, ya le ha llegado por correo.</p>
           <EnlaceDeInvitacion enlace={enlace} mensaje={`Hola. Ya tienes ${club.nombre} en Jauría. Abre este enlace para crear tu cuenta y entrar como ${tipo === "grupo" ? "quien lo lleva" : "presidente"}:`} />
         </section>
       ) : null}
