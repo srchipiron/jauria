@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.55.0",
+    fecha: "2026-11-29",
+    titulo: "Rutas de verdad",
+    cambios: [
+      "Quien crea una salida la abre pulsando «Estoy aquí» en el punto de encuentro. Si no la abre, o si solo va una persona, se cancela sola.",
+      "Solo cuenta quien estuvo: el que se apunta y no marca «Estoy aquí» no suma esa salida. ¿Te unes por el camino? Púlsalo al juntarte con el grupo, cerca de la ruta.",
+      "«Ya estoy en casa»: avisa al grupo y deja de compartir tu ubicación. Cuando vuelven todos, la ruta termina y sale su resumen, con quién fue y los puntos de cada uno.",
+      "Mi taller avisa también por kilómetros (por ejemplo, la revisión a los 38.000 km) y el cuaderno de la moto se imprime o se guarda en PDF.",
+    ],
+  },
+  {
     version: "0.54.0",
     fecha: "2026-11-29",
     titulo: "Más cómoda",
@@ -35,17 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "Quien organiza puede quitar de la lista de una salida a quien añadió por error.",
       "Al simpatizante ya no le sale «Salida nueva: ¿te apuntas?», porque no se apunta desde la app.",
       "Y varias mejoras por dentro para que tus datos estén mejor guardados.",
-    ],
-  },
-  {
-    version: "0.52.0",
-    fecha: "2026-11-29",
-    titulo: "Mapas nuevos",
-    cambios: [
-      "Los mapas son oscuros, a juego con la app (con un botón para verlos claros), y se abren a pantalla completa con un toque.",
-      "La ruta enseña la salida, la llegada y los kilómetros cada tramo, y el punto de encuentro lleva su banderín.",
-      "En el directo, cada uno sale con su cara en una chincheta del color del club; tú, con un halo. Si hay mucha gente junta, los nombres salen al acercar el mapa.",
-      "En el mapa de clubes, cada club con su logo; en el de rutas, cada salida con su día. Los que están juntos se agrupan, y «Cerca de mí» te lleva a tu zona.",
     ],
   },
 ];
@@ -73,6 +73,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "«Me apunto», «Me interesa», plazas, quién va y quién organiza.",
       "Punto de encuentro y ruta en el mapa, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
+      "Mapas oscuros a juego con la app y a pantalla completa, con la salida, la llegada y los kilómetros de la ruta, cada persona con su cara en el directo y cada club con su logo.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",

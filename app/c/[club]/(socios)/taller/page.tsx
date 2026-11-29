@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLUMNAS_APUNTE, COLUMNAS_FECHA, cuandoVence, diaCorto, diasHasta, DIAS_DE_AVISO, euros, hoyPeninsular, nombreDeFecha, type Apunte, type FechaDelTaller } from "@/lib/taller";
+import { COLUMNAS_APUNTE, COLUMNAS_FECHA, cuandoVence, cuandoVenceKm, diaCorto, diasHasta, DIAS_DE_AVISO, estaCerca, euros, hoyPeninsular, kmDeLaMoto, nombreDeFecha, type Apunte, type FechaDelTaller } from "@/lib/taller";
 import { COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi taller" };
@@ -44,9 +44,11 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
           {motos.map((moto) => {
             const foto = urlDeFoto(moto.foto_ruta, "pequena");
             const suyas = fechas.filter((x) => x.moto_id === moto.id);
-            const proximas = suyas.filter((x) => diasHasta(x.vence, hoy) <= DIAS_DE_AVISO);
-            const siguiente = suyas.find((x) => diasHasta(x.vence, hoy) > DIAS_DE_AVISO);
             const suCuaderno = apuntes.filter((x) => x.moto_id === moto.id);
+            const km = kmDeLaMoto(suCuaderno);
+            // Cerca por días o por km, lo que llegue antes.
+            const proximas = suyas.filter((x) => estaCerca(x, km, hoy));
+            const siguiente = suyas.find((x) => !estaCerca(x, km, hoy));
             const gastado = suCuaderno.filter((x) => x.fecha.startsWith(anio)).reduce((s, x) => s + Number(x.coste ?? 0), 0);
             return (
               <li key={moto.id}>
@@ -66,6 +68,7 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
                         <p className="text-sm text-muted-foreground">
                           {suCuaderno.length ? `Último apunte: ${diaCorto(suCuaderno[0]!.fecha)}` : "Cuaderno vacío"}
                           {gastado > 0 ? ` · ${euros(gastado)} este año` : ""}
+                          {km !== null ? ` · ${km.toLocaleString("es-ES")} km` : ""}
                         </p>
                       </div>
                       <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
@@ -75,7 +78,9 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
                         {proximas.map((x) => (
                           <li key={x.id} className="flex flex-wrap items-center gap-2">
                             <Badge variant="aviso">{nombreDeFecha(x)}</Badge>
-                            <span className="text-sm font-medium text-destructive">{cuandoVence(x.vence, hoy)}</span>
+                            <span className="text-sm font-medium text-destructive">
+                              {diasHasta(x.vence, hoy) > DIAS_DE_AVISO && x.vence_km !== null ? cuandoVenceKm(x.vence_km, km) : cuandoVence(x.vence, hoy)}
+                            </span>
                           </li>
                         ))}
                       </ul>

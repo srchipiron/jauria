@@ -1451,3 +1451,13 @@ export async function pedirSerSocio(slug: string, _previo: EstadoAccion, datos: 
   revalidatePath(`/c/${slug}/inicio`);
   return { ok: "Hecho: se lo hemos pasado a la junta. Te dirán algo pronto." };
 }
+
+/** «Ya estoy en casa»: deja de compartir la ubicación y los demás lo ven. Cuando vuelven todos, la ruta termina. */
+export async function yaEnCasa(slug: string, salidaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("ya_en_casa", { p_salida: salidaId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}/salidas/${salidaId}`);
+  return { ok: "¡Bien! Ya saben que estás en casa." };
+}

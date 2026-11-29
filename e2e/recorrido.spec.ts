@@ -593,7 +593,7 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   await page.getByLabel("Costó (€)").fill("89,50");
   await page.getByRole("button", { name: "Apuntar en el cuaderno" }).click();
   await expect(page.getByText("Apuntado en el cuaderno.")).toBeVisible();
-  await expect(page.getByText("23.000 km")).toBeVisible();
+  await expect(page.getByText(/· 23\.000 km/)).toBeVisible();
   await expect(page.getByText(/89,50/).first()).toBeVisible();
 
   // Se corrige sin borrarlo: los kilómetros eran 23.500.
@@ -603,7 +603,7 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   await page.getByLabel("Kilómetros").fill("23500");
   await page.getByRole("button", { name: "Guardar los cambios" }).click();
   await page.waitForURL(direccion);
-  await expect(page.getByText("23.500 km")).toBeVisible();
+  await expect(page.getByText(/· 23\.500 km/)).toBeVisible();
 
   // La ITV vence dentro de 10 días: sale como «Pronto» y en el inicio.
   const en10 = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
@@ -1516,4 +1516,62 @@ test("la administración ve los últimos usuarios sin tener que buscar", async (
   await expect(page.getByRole("heading", { name: "Los últimos que han entrado" })).toBeVisible();
   await page.locator("section", { has: page.getByRole("heading", { name: "Los últimos que han entrado" }) }).getByRole("link").first().click();
   await expect(page).toHaveURL(/\/admin\/usuarios\?q=/);
+});
+
+test("mi taller por kilómetros: apunta los km, una revisión a los km avisa y el cuaderno se imprime", async ({ page }) => {
+  await entrar(page, "socio3@demo.test");
+  await page.goto("/c/demo/taller");
+  await page.getByRole("link", { name: /Ducati Scrambler 800/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Ducati Scrambler 800" })).toBeVisible();
+
+  await page.getByLabel("Los km que marca hoy").fill("31.200");
+  await page.getByRole("button", { name: "Apuntar los km de hoy" }).click();
+  await expect(page.getByText("Lleva 31.200 km")).toBeVisible();
+
+  // La revisión vence dentro de un año… o a los 31.800 km: por km ya está cerca.
+  await page.getByText("Revisión", { exact: true }).first().click();
+  await page.getByLabel("Vence el").fill(new Date(Date.now() + 300 * 86400000).toISOString().slice(0, 10));
+  await page.getByLabel("O a los km (si quieres)").fill("31800");
+  await page.getByLabel("Se repite cada (km)").fill("6000");
+  await page.getByRole("button", { name: "Guardar la fecha" }).click();
+  await expect(page.getByText(/a los 31\.800 km \(faltan 600\)/)).toBeVisible();
+  await expect(page.getByText("Pronto")).toBeVisible();
+
+  // Hecha: la próxima, 6.000 km más allá de los que lleva.
+  await page.getByRole("button", { name: "Hecha: renovar un año" }).click();
+  await expect(page.getByText(/los 37\.200 km/).first()).toBeVisible();
+
+  await page.getByRole("link", { name: /El cuaderno para imprimir/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cuaderno de mantenimiento" })).toBeVisible();
+  await expect(page.getByText("31.200 km apuntados")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Imprimir o guardar en PDF" })).toBeVisible();
+});
+
+test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punto de encuentro", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await expect(page.getByText(/Tú abres la ruta/)).toBeVisible();
+  await page.getByLabel("Nombre de la salida").fill("Ruta para abrir");
+  await page.getByLabel("Día y hora").fill(new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 16));
+  await page.getByLabel("Punto de encuentro").fill("La gasolinera");
+  await page.getByRole("button", { name: /Crear la salida|Proponer/ }).click();
+  await page.waitForURL(/\/salidas\/[0-9a-f-]{36}\/editar/);
+  const salida = page.url().replace(/\/editar.*$/, "");
+  await page.goto(salida);
+  await expect(page.getByText("Tienes que abrir la ruta")).toBeVisible();
+  await expect(page.getByText(/marca el punto de encuentro en el mapa/)).toBeVisible();
+  await expect(page.getByText("Vas a esta salida")).toBeVisible();
+  // Se deja como estaba.
+  await page.goto(salida + "/editar");
+  await page.getByLabel("Sí, quiero borrarla para siempre").check();
+  await page.getByRole("button", { name: "Borrar la salida" }).click();
+  await page.waitForURL(/\/salidas$/);
+});
+
+test("una salida terminada enseña su resumen: quién fue y los puntos de cada uno", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000021");
+  await expect(page.getByRole("heading", { name: "Resumen de la ruta" })).toBeVisible();
+  await expect(page.getByText(/^Fueron \d+/)).toBeVisible();
+  await expect(page.getByText(/^\+\d+/).first()).toBeVisible();
 });

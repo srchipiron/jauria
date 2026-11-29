@@ -25,7 +25,7 @@ import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial } from "@/lib/acciones";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, yaEnCasa } from "@/lib/acciones";
 import { Compartir } from "@/components/compartir";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
@@ -65,7 +65,7 @@ export default async function DetalleDeSalida({
   // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
   const conChat = puede("privado.ver");
   // Todo a la vez: la salida, quién va, sus dudas (y darlas por vistas) y a quién le interesa.
-  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }, ocultos, { data: esperaData }] = await Promise.all([
+  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }, ocultos, { data: esperaData }, { data: vueltasData }, { data: terminadaData }] = await Promise.all([
     supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
     supabase.from("asistencias").select("usuario_id, fue, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
     conChat
@@ -76,14 +76,17 @@ export default async function DetalleDeSalida({
     // «Me interesa»: lo ven los del club (la base de datos decide).
     supabase.from("salida_interesados").select("usuario_id, perfiles(nombre, mote)").eq("salida_id", id).order("creado_en"),
     // Quién ha llegado al punto de encuentro («Estoy aquí»).
-    supabase.from("llegadas").select("usuario_id, llegado_en").eq("salida_id", id),
+    supabase.from("llegadas").select("usuario_id, llegado_en, donde").eq("salida_id", id),
     // Gente que he bloqueado: no se enseñan sus mensajes ni sus fotos.
     misBloqueados(),
     // Lista de espera: la mía y, para quien organiza, la de todos (la base de datos decide).
     supabase.from("salida_espera").select("usuario_id").eq("salida_id", id),
+    // Quién ya está en casa, y si la ruta ha terminado (todos en casa o 14 h después).
+    supabase.from("vueltas").select("usuario_id, vuelto_en").eq("salida_id", id),
+    supabase.rpc("salida_terminada", { p_salida: id }),
   ]);
   if (!fila) notFound();
-  const salida = fila as Salida & { ruta: unknown; creado_por: string | null; con_organizador: boolean; fecha_puesta_en: string; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+  const salida = fila as Salida & { ruta: unknown; creado_por: string | null; abrir_obligatorio: boolean; cancelada_en: string | null; con_organizador: boolean; fecha_puesta_en: string; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
@@ -107,7 +110,17 @@ export default async function DetalleDeSalida({
   const cancelada = salida.estado === "cancelada";
   const puedeApuntarse = puede("salidas.apuntarse");
   const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string }[]).map((l) => [l.usuario_id, l.llegado_en]));
+  // Quien se unió por el camino (cerca de la ruta) en vez de en el punto de encuentro.
+  const enRuta = new Set(((llegadasData ?? []) as { usuario_id: string; donde: string }[]).filter((l) => l.donde === "ruta").map((l) => l.usuario_id));
   const miLlegada = llegadas.get(usuario.id) ?? null;
+  const vueltas = new Map(((vueltasData ?? []) as { usuario_id: string; vuelto_en: string }[]).map((v) => [v.usuario_id, v.vuelto_en]));
+  const miVuelta = vueltas.get(usuario.id) ?? null;
+  const terminada = terminadaData === true;
+  // Resumen de la ruta: cuando ha terminado, quién fue y cuántos puntos se llevó cada uno (lo ve la gente del club).
+  const resumen =
+    terminada && salida.estado === "programada" && conChat
+      ? (((await supabase.rpc("resumen_de_salida", { p_salida: id })).data ?? []) as { usuario_id: string; donde: string; puntos: number; organiza: boolean; moto_del_dia: boolean }[])
+      : [];
   // Una salida libre (la propone un socio) solo da puntos si se hace oficial o si 3 marcan «Estoy aquí».
   // En un grupo, la oficial de última hora de un miembro tampoco da puntos (ver `salidaDaPuntos`).
   const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
@@ -115,7 +128,15 @@ export default async function DetalleDeSalida({
   const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
   // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
   const msHasta = new Date(salida.fecha).getTime() - Date.now();
-  const horaDeLlegar = voy && !cancelada && punto !== null && msHasta < 2 * 3600_000 && msHasta > -3600_000;
+  // Con la ruta cargada, quien se une por el camino también lo marca (cerca de la ruta, hasta 14 h después).
+  const horaDeLlegar =
+    voy && !cancelada && msHasta < 2 * 3600_000 && ((punto !== null && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
+  // Abrir la ruta (migración 81): quien la crea marca «Estoy aquí» en el punto de encuentro; si no, o si va una sola
+  // persona, a la hora y pico se cancela sola.
+  const soyCreador = salida.creado_por === usuario.id;
+  const rutaAbierta = salida.creado_por ? llegadas.has(salida.creado_por) && !enRuta.has(salida.creado_por) : llegadas.size > 0;
+  const faltaAbrirla = salida.abrir_obligatorio && !cancelada && !rutaAbierta && msHasta > -3600_000;
+  const seCanceloSola = cancelada && salida.abrir_obligatorio && !!salida.cancelada_en && new Date(salida.cancelada_en) > new Date(salida.fecha);
   const soloCiertasMotos = salida.tipos_moto.length > 0;
   // Vale cualquiera de mis motos, no solo la principal (lo mismo que comprueba la base de datos).
   const tiposDeMisMotos = soloCiertasMotos
@@ -175,10 +196,10 @@ export default async function DetalleDeSalida({
   // Ubicación en directo: desde 2 horas antes hasta 14 después, para quien va y para quien organiza.
   const faltan = new Date(salida.fecha).getTime() - Date.now();
   const HORA = 60 * 60 * 1000;
-  const enDirecto = !cancelada && faltan <= 2 * HORA && faltan >= -14 * HORA && (voy || puede("salidas.organizar"));
+  const enDirecto = !cancelada && !terminada && faltan <= 2 * HORA && faltan >= -14 * HORA && (voy || puede("salidas.organizar"));
   // «Tengo un problema en ruta»: en esas mismas horas, para quien va. El teléfono de quien organiza sale si lo enseña
   // (o si quien mira también organiza): lo decide `ficha_socio`.
-  const conProblema = enDirecto && voy && conChat;
+  const conProblema = enDirecto && voy && conChat && !miVuelta;
   const organizaOtro = conProblema && salida.creado_por && salida.creado_por !== usuario.id ? salida.creado_por : null;
   // La radio del grupo en otra app (WhatsApp, Zello…, o un grupo de BT Talk): se lee solo durante la salida y para quien va.
   const [{ data: fichaOrganizador }, { data: radio }, { data: misReservados }] = await Promise.all([
@@ -294,20 +315,64 @@ export default async function DetalleDeSalida({
         </section>
       )}
 
+      {seCanceloSola ? (
+        <p className="rounded-2xl border border-destructive/50 bg-destructive/10 p-4">
+          <strong>Se canceló sola.</strong> Quien la organizaba no la abrió en el punto de encuentro, o iba una sola persona. No da puntos.
+        </p>
+      ) : faltaAbrirla && soyCreador ? (
+        <section aria-label="Abrir la ruta" className="rounded-2xl border border-primary/50 bg-primary/10 p-4">
+          <p className="text-lg font-bold">Tienes que abrir la ruta</p>
+          <p className="mt-1 text-foreground/85">
+            El día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora).
+            Si no la abres, o si solo vas tú, la salida se cancela sola y no da puntos.
+          </p>
+          {punto === null ? (
+            <p className="mt-2 font-semibold text-destructive">
+              Antes, marca el punto de encuentro en el mapa en{" "}
+              <Link href={`/c/${slug}/salidas/${salida.id}/editar`} className="underline underline-offset-2">Editar la salida</Link>: sin él no se puede abrir.
+            </p>
+          ) : null}
+          {!voy ? <p className="mt-2 font-semibold text-destructive">Y apúntate: para abrirla tienes que ir.</p> : null}
+        </section>
+      ) : faltaAbrirla ? (
+        <p className="text-sm text-muted-foreground">
+          La salida se confirma cuando quien la organiza la abre en el punto de encuentro. Si no la abre, o si va una sola persona, se cancela sola.
+        </p>
+      ) : null}
+
       {horaDeLlegar || miLlegada ? (
         <section aria-label="Llegada al punto de encuentro">
           {miLlegada ? (
             <p className="flex items-center gap-3 rounded-2xl border border-exito/50 bg-exito/10 p-4 text-lg">
               <span className="text-2xl" aria-hidden="true">📍</span>
               <span>
-                <strong>Has llegado</strong> a las {hora(miLlegada)}.
+                <strong>{enRuta.has(usuario.id) ? "Te has unido por el camino" : "Has llegado"}</strong> a las {hora(miLlegada)}.
                 {new Date(miLlegada) <= new Date(salida.fecha) ? " ¡Puntual! +25 puntos." : ""}
               </span>
             </p>
           ) : (
-            <EstoyAqui slug={slug} salidaId={salida.id} />
+            <EstoyAqui slug={slug} salidaId={salida.id} abrir={soyCreador && salida.abrir_obligatorio} conRuta={salida.ruta !== null} />
           )}
         </section>
+      ) : null}
+
+      {/* Terminar la ruta: cada uno dice que ya está en casa. Cuando están todos (o a las 14 h), la ruta termina. */}
+      {voy && pasada && !cancelada && (miVuelta || (!terminada && faltan > -24 * HORA)) ? (
+        <section aria-label="Ya en casa">
+          {miVuelta ? (
+            <p className="flex items-center gap-3 rounded-2xl border border-exito/50 bg-exito/10 p-4 text-lg">
+              <span className="text-2xl" aria-hidden="true">🏠</span>
+              <span><strong>En casa</strong> desde las {hora(miVuelta)}. Tu ubicación ya no se comparte.</span>
+            </p>
+          ) : (
+            <Formulario accion={yaEnCasa.bind(null, slug, salida.id)} boton="🏠 Ya estoy en casa" variante="outline" tamano="lg" confirmar="¿Ya estás en casa? Dejas de compartir tu ubicación en esta salida.">
+              <p className="text-sm text-muted-foreground">Púlsalo al llegar a casa: el grupo se queda tranquilo y dejas de compartir tu ubicación. Cuando estén todos, la ruta termina.</p>
+            </Formulario>
+          )}
+        </section>
+      ) : null}
+      {terminada && pasada && !cancelada && vueltas.size > 0 && new Date(salida.fecha).getTime() + 14 * HORA > Date.now() ? (
+        <p className="rounded-2xl border border-exito/50 bg-exito/10 p-4 font-semibold">Ruta terminada: todos en casa. 🏁</p>
       ) : null}
 
       {config.inscripcion && estadoInscripcion && !cancelada ? (
@@ -417,7 +482,7 @@ export default async function DetalleDeSalida({
           <TituloSeccion>{enDirecto ? "En directo: la ruta y dónde va cada uno" : ruta ? "Punto de encuentro y ruta" : "Punto de encuentro"}</TituloSeccion>
           <div className="flex flex-col gap-3">
             {enDirecto ? (
-              <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy} punto={punto} ruta={ruta} />
+              <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} />
             ) : punto || ruta ? (
               <Mapa punto={punto} ruta={ruta} className="lg:h-[28rem]" />
             ) : null}
@@ -617,7 +682,12 @@ export default async function DetalleDeSalida({
                     {a.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
                     {a.fue === false ? <span className="font-normal text-muted-foreground"> · no fue</span> : null}
                     {llegadas.has(a.usuario_id) ? (
-                      <span className="font-normal text-exito"> · 📍 llegó a las {hora(llegadas.get(a.usuario_id)!)}</span>
+                      <span className="font-normal text-exito">
+                        {" "}· 📍 {enRuta.has(a.usuario_id) ? "se unió por el camino" : "llegó"} a las {hora(llegadas.get(a.usuario_id)!)}
+                      </span>
+                    ) : null}
+                    {vueltas.has(a.usuario_id) ? (
+                      <span className="font-normal text-exito"> · 🏠 en casa a las {hora(vueltas.get(a.usuario_id)!)}</span>
                     ) : null}
                   </p>
                   {a.perfiles?.moto || a.perfiles?.moto_tipo ? (
@@ -641,7 +711,51 @@ export default async function DetalleDeSalida({
         )}
       </section>
 
-      {pasada && !cancelada && asistentes.length > 0 && llevoEsta ? (
+      {resumen.length ? (
+        <section>
+          <TituloSeccion>
+            <span className="inline-flex items-center gap-2">
+              <Trophy className="size-5 text-primary" />
+              Resumen de la ruta
+            </span>
+          </TituloSeccion>
+          <Card className="flex flex-col gap-3">
+            <p className="text-lg font-semibold">
+              {resumen.length === 1 ? "Fue 1 persona" : `Fueron ${resumen.length}`}
+              {salida.ruta_km ? ` · ${Number(salida.ruta_km).toLocaleString("es-ES")} km` : ""}
+              {` · ${resumen.reduce((t, r) => t + r.puntos, 0).toLocaleString("es-ES")} puntos entre todos`}
+            </p>
+            <ol className="flex flex-col gap-2">
+              {resumen.map((r, i) => {
+                const p = asistentes.find((a) => a.usuario_id === r.usuario_id)?.perfiles ?? null;
+                return (
+                  <li key={r.usuario_id} className="flex items-center gap-3">
+                    <span className="w-6 shrink-0 text-center font-bold text-muted-foreground">{i + 1}</span>
+                    <Avatar nombre={nombreVisible(p)} foto={p?.foto_ruta} className="size-9 shrink-0 text-sm" />
+                    <span className="min-w-0 flex-1">
+                      <Link href={`/c/${slug}/socios/${r.usuario_id}`} className="block truncate font-semibold hover:underline">{nombreVisible(p)}</Link>
+                      <span className="block text-sm text-muted-foreground">
+                        {[r.organiza ? "la organizó" : null, r.moto_del_dia ? "🏍️ moto del día" : null, r.donde === "ruta" ? "se unió por el camino" : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-bold text-primary">{r.puntos > 0 ? `+${r.puntos.toLocaleString("es-ES")}` : "0"}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            {!cuenta ? <p className="text-sm text-muted-foreground">Esta salida no da puntos para La Manada.</p> : null}
+          </Card>
+        </section>
+      ) : null}
+
+      {pasada && !cancelada && salida.abrir_obligatorio ? (
+        <p className="flex items-start gap-2 text-sm text-muted-foreground">
+          <ClipboardCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+          En esta salida la lista se pasa sola: solo cuenta quien marcó «Estoy aquí» en el punto de encuentro.
+        </p>
+      ) : pasada && !cancelada && asistentes.length > 0 && llevoEsta ? (
         <section>
           <TituloSeccion>
             <span className="inline-flex items-center gap-2">
