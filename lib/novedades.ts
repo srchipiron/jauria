@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.58.1",
+    fecha: "2026-11-29",
+    titulo: "El día, en un calendario",
+    cambios: [
+      "Al crear o cambiar una salida, el día se elige en un calendario del mes, con los fines de semana resaltados, y no en la rueda del móvil.",
+      "Botones directos para «Este sábado», «Este domingo» y los de la semana siguiente, y la hora con un toque (8:00, 8:30, 9:00…).",
+      "Arriba se lee bien claro lo elegido: «Domingo 6 de diciembre, a las 9:00 · Faltan 7 días». También al cerrar una encuesta o una inscripción.",
+    ],
+  },
+  {
     version: "0.58.0",
     fecha: "2026-11-29",
     titulo: "Más clara y más a mano",
@@ -35,17 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "Las insignias que te faltan llevan su barra («7 de 10 salidas») y el podio de la temporada sale en grande.",
       "Te avisamos cuando adelantas a alguien en la liga… o cuando te adelantan a ti.",
       "La ayuda, siempre a un toque arriba, y una invitación a leerla en tus primeros días.",
-    ],
-  },
-  {
-    version: "0.56.0",
-    fecha: "2026-11-29",
-    titulo: "Un chat más cómodo y unos boxes de traca",
-    cambios: [
-      "En el chat se responde a un mensaje concreto: sale citado y, al tocar la cita, te lleva al original.",
-      "Tu mensaje sale al momento, los seguidos de la misma persona van juntos y puedes ver los mensajes anteriores.",
-      "Si estás leyendo más arriba, el chat no te mueve: te avisa con «↓ mensajes nuevos».",
-      "Mientras actualizamos la app, «En boxes» tiene cuentavueltas, mejor sonido de motor, petardeos y más espectáculo.",
     ],
   },
 ];
@@ -76,6 +75,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Mapas oscuros a juego con la app y a pantalla completa, con la salida, la llegada y los kilómetros de la ruta, cada persona con su cara en el directo y cada club con su logo.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
+      "Chat con respuestas a un mensaje concreto, envío al momento y «↓ mensajes nuevos» si lees más arriba; y «En boxes», con cuentavueltas y sonido de motor, mientras actualizamos.",
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",
       "Radio de la ruta: mantén pulsado, habla y a los que van les suena al momento (también con guantes, un toque para empezar y otro para mandar).",
       "Radio del grupo con una llamada de WhatsApp (o Zello) o un grupo de BT Talk: sigue con el móvil bloqueado y suena por el intercomunicador.",

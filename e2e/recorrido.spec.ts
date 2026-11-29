@@ -312,7 +312,8 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
 
   await irAEditar();
   await expect(page.getByLabel("Nombre de la salida")).toHaveValue(SALIDA_EDITADA);
-  await expect(page.getByLabel("Día y hora")).toHaveValue(/T08:30$/); // la hora se enseña tal como se puso
+  await expect(page.getByLabel("Día y hora")).toHaveValue("08:30"); // la hora se enseña tal como se puso
+  await expect(page.locator('[data-dia][aria-pressed="true"]')).toHaveCount(1); // y el día, marcado en el calendario
   await page.getByLabel("Punto de encuentro", { exact: true }).fill(PUNTO_NUEVO);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText(PUNTO_NUEVO)).toBeVisible();
@@ -1577,7 +1578,12 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   await page.goto("/c/demo/salidas/nueva");
   await expect(page.getByText(/Tú abres la ruta/)).toBeVisible();
   await page.getByLabel("Nombre de la salida").fill("Ruta para abrir");
-  await page.getByLabel("Día y hora").fill(new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 16));
+  // El día se elige en el calendario; la hora, con sus botones.
+  const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+  await page.locator(`[data-dia="${dia}"]`).click();
+  await page.getByRole("button", { name: "9:30", exact: true }).click();
+  await expect(page.getByText(/a las 9:30/)).toBeVisible();
   await page.getByLabel("Punto de encuentro").fill("La gasolinera");
   await page.getByRole("button", { name: /Crear la salida|Proponer/ }).click();
   await page.waitForURL(/\/salidas\/[0-9a-f-]{36}\/editar/);

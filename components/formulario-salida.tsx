@@ -1,4 +1,5 @@
 import { CasillasDeTiposDeMoto } from "@/components/icono-moto";
+import { ElegirFecha } from "@/components/elegir-fecha";
 import { Formulario } from "@/components/formulario";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { crearSalida } from "@/lib/acciones";
@@ -12,7 +13,7 @@ export function FormularioNuevaSalida({ slug, boton = "Crear salida", sinAbierta
         <Input id="salida-titulo" name="titulo" required maxLength={140} placeholder="Ruta de los pueblos blancos" />
       </Campo>
       <Campo etiqueta="Día y hora" htmlFor="salida-fecha">
-        <Input id="salida-fecha" name="fecha" type="datetime-local" required />
+        <ElegirFecha id="salida-fecha" name="fecha" requerido />
       </Campo>
       <Campo etiqueta="Punto de encuentro" htmlFor="salida-punto">
         <Input id="salida-punto" name="punto_encuentro" required maxLength={200} placeholder="Gasolinera de la rotonda" />
