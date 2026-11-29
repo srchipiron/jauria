@@ -6,12 +6,13 @@ import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Campo, Input, Textarea } from "@/components/ui/input";
+import { Campo, Input } from "@/components/ui/input";
+import { CamposDeApunte } from "@/components/campos-de-apunte";
 import { apuntarMantenimiento, ponerFecha, quitarDelTaller, renovarFecha } from "@/lib/acciones-taller";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import {
-  CLASES_DE_APUNTE, COLUMNAS_APUNTE, COLUMNAS_FECHA, cuandoVence, diaCorto, diasHasta, DIAS_DE_AVISO, euros, hoyPeninsular, NOMBRE_DE_CLASE, nombreDeFecha, TIPOS_DE_FECHA,
+  COLUMNAS_APUNTE, COLUMNAS_FECHA, cuandoVence, diaCorto, diasHasta, DIAS_DE_AVISO, euros, hoyPeninsular, NOMBRE_DE_CLASE, nombreDeFecha, TIPOS_DE_FECHA,
   type Apunte, type FechaDelTaller,
 } from "@/lib/taller";
 import { COLUMNAS_MOTO, ES_UUID, type Moto } from "@/lib/tipos";
@@ -143,14 +144,21 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
                       {x.taller ? <p className="text-sm text-muted-foreground">En {x.taller}</p> : null}
                       {x.nota ? <p className="mt-1 text-sm whitespace-pre-line text-foreground/90">{x.nota}</p> : null}
                     </div>
-                    <Formulario
-                      accion={quitarDelTaller.bind(null, slug, "apunte", x.id)}
-                      boton="Borrar"
-                      variante="outline"
-                      tamano="sm"
-                      className="shrink-0"
-                      confirmar={`¿Borrar el apunte «${x.que}»?`}
-                    />
+                    <div className="flex shrink-0 flex-col gap-2">
+                      <Link
+                        href={`/c/${slug}/taller/${moto.id}/apunte/${x.id}`}
+                        className="inline-flex h-11 items-center justify-center rounded-full border px-4 text-sm font-semibold hover:bg-muted"
+                      >
+                        Corregir
+                      </Link>
+                      <Formulario
+                        accion={quitarDelTaller.bind(null, slug, "apunte", x.id)}
+                        boton="Borrar"
+                        variante="ghost"
+                        tamano="sm"
+                        confirmar={`¿Borrar el apunte «${x.que}»?`}
+                      />
+                    </div>
                   </Card>
                 </li>
               ))}
@@ -160,43 +168,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
           <p className="mb-4 text-muted-foreground">Todavía no hay nada apuntado. Empieza por lo último que le hiciste.</p>
         )}
         <Formulario accion={apuntarMantenimiento.bind(null, slug, moto.id)} boton="Apuntar en el cuaderno">
-          <Card className="flex flex-col gap-4">
-            <Campo etiqueta="¿Qué se le hizo?" htmlFor="que">
-              <Input id="que" name="que" required maxLength={160} placeholder="Por ejemplo, cambio de aceite y filtro" />
-            </Campo>
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-medium">Tipo</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {CLASES_DE_APUNTE.map(({ clase, nombre }) => (
-                  <label key={clase} className={CASILLA}>
-                    <input type="radio" name="clase" value={clase} defaultChecked={clase === "otro"} className="sr-only" />
-                    {nombre}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <Campo etiqueta="Día" htmlFor="fecha">
-              <Input id="fecha" name="fecha" type="date" required defaultValue={hoy} max={hoy} />
-            </Campo>
-            <div className="grid grid-cols-2 gap-3">
-              <Campo etiqueta="Kilómetros" htmlFor="km">
-                <Input id="km" name="km" inputMode="numeric" maxLength={14} placeholder="23000" />
-              </Campo>
-              <Campo etiqueta="Costó (€)" htmlFor="coste">
-                <Input id="coste" name="coste" inputMode="decimal" maxLength={12} placeholder="89,50" />
-              </Campo>
-            </div>
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
-              La cifra está bien aunque sea menor que en otro apunte
-            </label>
-            <Campo etiqueta="Taller (opcional)" htmlFor="taller">
-              <Input id="taller" name="taller" maxLength={120} placeholder="Dónde se hizo, o «en casa»" />
-            </Campo>
-            <Campo etiqueta="Nota (opcional)" htmlFor="nota">
-              <Textarea id="nota" name="nota" maxLength={500} placeholder="Marca del aceite, medida de las ruedas…" />
-            </Campo>
-          </Card>
+          <CamposDeApunte hoy={hoy} />
         </Formulario>
       </section>
     </>

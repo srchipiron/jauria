@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.51.0",
+    fecha: "2026-11-29",
+    titulo: "Corregir apuntes y más claro en los grupos",
+    cambios: [
+      "En «Mi taller» puedes corregir un apunte del cuaderno con «Corregir», sin borrarlo.",
+      "Si eres simpatizante, ya puedes inscribirte tú en las salidas abiertas con inscripción.",
+      "En los grupos, los papeles se llaman «Lo lleva», «Ayuda a llevarlo», «Guía de ruta» y «Miembro», y una salida propuesta por un miembro dice «La propone».",
+      "Si un club o grupo deja de estar activo, su web lo dice en vez de dar «no existe».",
+    ],
+  },
+  {
     version: "0.50.1",
     fecha: "2026-11-29",
     titulo: "Pulido",
@@ -35,17 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "Quien lleva el club o grupo ve en la campana cuando alguien pide entrar (y le llega un correo) o entra con el enlace.",
       "En «Mi taller», «Hecha: renovar un año» lleva la ITV, el seguro o lo que sea al año siguiente con un toque.",
       "Las salidas que no dan puntos ya no los prometen, y una salida cancelada lo dice claro.",
-    ],
-  },
-  {
-    version: "0.49.2",
-    fecha: "2026-11-28",
-    titulo: "Repaso a fondo",
-    cambios: [
-      "Los puntos de La Manada y la Liga de clubes, más justos: una salida tiene que tener su fecha puesta con un día de antelación (o organizarla quien organiza) para puntuar.",
-      "Si tu salida es solo para ciertos tipos de moto, vale cualquiera de las tuyas.",
-      "«Mi taller» entiende «1.200 €» y «38.000 km», y no deja fechas imposibles.",
-      "Más preguntas de «¿Seguro?» antes de lo que no tiene vuelta atrás, y si te borras de una salida con inscripción, se borra también la inscripción.",
     ],
   },
 ];

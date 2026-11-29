@@ -5,19 +5,15 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 ## Errores abiertos
 
-De los informes del 28/11/2026 (`2026-11-28/`). Ninguno grave abierto.
-
-- El club desactivado no da un mensaje propio (da «no existe»).
-- Nombres de los papeles en un grupo que confunden («Guía de ruta» y «Organiza»).
+Ninguno abierto de los informes del 28/11/2026 (`2026-11-28/`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 - Que la junta pueda retirar las fotos de las otras motos de alguien (hoy solo la de la principal).
-- Editar un apunte de «Mi taller» (hoy se borra y se apunta otro).
 - Aviso por kilómetros en «Mi taller» («cada 6.000 km») y cuaderno en PDF para vender la moto.
-- Simpatizante: inscribirse en salidas abiertas con inscripción y botón «Quiero ser socio».
-- Administración: registro legible con nombres, una tabla de clubes en el ordenador, cerrar el círculo de la petición
+- Simpatizante: botón «Quiero ser socio».
+- Administración: registro legible con nombres, cerrar el círculo de la petición
   de alta, ver usuarios sin buscar, denuncias con enlace directo al club.
 - Enlaces que se puedan tocar en las salidas y el chat; ayuda que encuentre
   palabras parecidas; marca «Con inscripción» en las tarjetas.
@@ -35,6 +31,9 @@ De los informes del 28/11/2026 (`2026-11-28/`). Ninguno grave abierto.
   tope diario; normas de contenido del navegador más estrictas.
 
 ## Arreglado
+
+- v0.51.0: club desactivado con su mensaje; papeles de un grupo sin confusión («Ayuda a llevarlo», «La propone»);
+  tabla de clubes en la administración; corregir apuntes de Mi taller; el simpatizante se inscribe en salidas abiertas.
 
 - v0.50.1: inscripción repetida por teléfono; encuestas que se vuelven a abrir; fotos que no caben, con aviso; «hecho»
   que se quedaba pegado; km del taller por debajo del anterior; web sin apartados vacíos; coordenadas y apartados sin

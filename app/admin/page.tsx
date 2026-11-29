@@ -165,6 +165,9 @@ export default async function Administracion({ searchParams }: { searchParams: P
       <section>
         <div className="mb-3 flex items-center justify-between gap-3">
           <TituloSeccion>Clubes</TituloSeccion>
+          <Button asChild size="sm" variant="outline" className="ml-auto h-11">
+            <Link href="/admin/clubes">Ver en tabla</Link>
+          </Button>
           <Button asChild size="sm" className="h-11">
             <Link href="/admin/clubes/nuevo">
               <Plus />

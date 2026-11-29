@@ -65,7 +65,7 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
 export function tituloDeAviso(a: Aviso, tipo: TipoClub | null | undefined) {
   if (tipo !== "grupo") return a.titulo;
   if (a.tipo === "general") return "Chat del grupo";
-  if (a.tipo === "junta") return "Chat de quienes organizan";
+  if (a.tipo === "junta") return "Chat de quienes lo llevan";
   return a.titulo;
 }
 
