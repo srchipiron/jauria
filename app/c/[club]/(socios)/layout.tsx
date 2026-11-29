@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { CircleHelp, LogOut } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Campana, ProveedorDeAvisos } from "@/components/avisos";
 import { BarraInferior, BarraLateral } from "@/components/barra-inferior";
@@ -56,10 +56,19 @@ export default async function MarcoDelSocio({ children, params }: Props) {
               </Link>
               <Link href={`/c/${club.slug}/perfil`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <Avatar nombre={nombre} foto={foto} className="size-6 text-xs" />
-                <span className="truncate">{nombre}</span>
-                <Badge>{papelEnElClub(miClub, club.tipo)}</Badge>
+                {/* Con la ayuda, los avisos y «Salir» a la derecha, el nombre y el cargo se recortan los dos (ninguno desaparece). */}
+                <span className="min-w-10 truncate">{nombre}</span>
+                <Badge className="max-w-[55%] min-w-0 shrink truncate">{papelEnElClub(miClub, club.tipo)}</Badge>
               </Link>
             </div>
+            {/* La ayuda siempre a un toque, junto a los avisos (pedido por el dueño: que invite a leerla). */}
+            <Link
+              href={`/c/${club.slug}/ayuda`}
+              className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-white/5 hover:text-foreground"
+            >
+              <CircleHelp className="size-5" />
+              Ayuda
+            </Link>
             <Campana slug={club.slug} />
             {/* El icono con su palabra debajo, como el menú de abajo: ocupa poco y se entiende. */}
             <form action={salir}>

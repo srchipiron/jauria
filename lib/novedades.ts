@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.57.0",
+    fecha: "2026-11-29",
+    titulo: "La Manada engancha",
+    cambios: [
+      "«Gana puntos ahora»: La Manada te dice qué puedes hacer ya y cuánto te da (apuntarte a la próxima, llegar antes, subir tus fotos, los retos…).",
+      "Las insignias que te faltan llevan su barra («7 de 10 salidas») y el podio de la temporada sale en grande.",
+      "Te avisamos cuando adelantas a alguien en la liga… o cuando te adelantan a ti.",
+      "La ayuda, siempre a un toque arriba, y una invitación a leerla en tus primeros días.",
+    ],
+  },
+  {
     version: "0.56.0",
     fecha: "2026-11-29",
     titulo: "Un chat más cómodo y unos boxes de traca",
@@ -36,17 +47,6 @@ export const NOVEDADES: Novedad[] = [
       "«Ya estoy en casa»: avisa al grupo y deja de compartir tu ubicación. Cuando vuelven todos, la ruta termina y sale su resumen, con quién fue y los puntos de cada uno.",
       "Guías paso a paso: la primera vez y cuando haya algo nuevo te enseñamos cómo va, con letra grande. Repásalas en «Perfil» o léelas en jauria.club/guia.",
       "Mi taller avisa también por kilómetros (por ejemplo, la revisión a los 38.000 km) y el cuaderno de la moto se imprime o se guarda en PDF.",
-    ],
-  },
-  {
-    version: "0.54.0",
-    fecha: "2026-11-29",
-    titulo: "Más cómoda",
-    cambios: [
-      "Las direcciones que se escriben en el chat y en las salidas se pueden tocar.",
-      "Las salidas con inscripción lo dicen en su tarjeta.",
-      "El simpatizante de un club pide ser socio con un toque desde el inicio, y a la junta le llega con su ficha.",
-      "La ayuda encuentra la respuesta aunque escribas con alguna falta.",
     ],
   },
 ];

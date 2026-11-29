@@ -35,6 +35,7 @@ export function Clasificacion({
   // El rango es el de toda la vida, se mire la temporada o no.
   const rangoDeCada = new Map(siempre.map((p) => [p.usuario_id, rangoDe(p.puntos, ajustes, p.rango_max).actual]));
   const filas = (desdeSiempre ? siempre : temporada).filter((f) => f.puntos > 0);
+  const podio = !desdeSiempre && filas.length >= 3;
 
   return (
     <>
@@ -59,9 +60,39 @@ export function Clasificacion({
         ))}
       </div>
 
+      {/* En la temporada, con tres o más, el podio en grande: 2º, 1º y 3º, a distintas alturas. */}
+      {podio ? (
+        <div className="mb-3 grid grid-cols-3 items-end gap-2" aria-label="Podio de la temporada">
+          {[1, 0, 2].map((i) => {
+            const f = filas[i]!;
+            const rango = rangoDeCada.get(f.usuario_id) ?? rangoDe(0, ajustes).actual;
+            return (
+              <Link
+                key={f.usuario_id}
+                href={`/c/${slug}/socios/${f.usuario_id}`}
+                className={cn(
+                  "aparece flex flex-col items-center gap-1.5 rounded-2xl border px-2 pt-3 text-center",
+                  i === 0 ? "border-primary/70 bg-primary/15 pb-6" : i === 1 ? "border-white/15 bg-card pb-4" : "border-white/10 bg-card pb-2",
+                  f.usuario_id === yo && "ring-2 ring-primary",
+                )}
+              >
+                <span className="text-3xl leading-none" aria-hidden="true">{["🥇", "🥈", "🥉"][i]}</span>
+                <span className="relative">
+                  <Avatar nombre={nombreVisible(f)} foto={f.foto_ruta} className={i === 0 ? "size-16 text-2xl" : "size-12 text-lg"} />
+                  <InsigniaRango rango={rango} className="absolute -right-2 -bottom-1.5 size-6 drop-shadow" />
+                </span>
+                <span className="w-full truncate text-sm font-bold">{nombreVisible(f)}</span>
+                <span className={cn("font-black tabular-nums", i === 0 ? "text-2xl text-primary" : "text-lg")}>{f.puntos.toLocaleString("es-ES")}</span>
+              </Link>
+            );
+          })}
+        </div>
+      ) : null}
+
       {filas.length ? (
         <ol className="flex flex-col gap-2" aria-label={desdeSiempre ? "Clasificación desde siempre" : `Clasificación de la temporada ${anio}`}>
           {filas.map((f, i) => {
+            if (podio && i < 3) return null;
             const soyYo = f.usuario_id === yo;
             const rango = rangoDeCada.get(f.usuario_id) ?? rangoDe(0, ajustes).actual;
             return (

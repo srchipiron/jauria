@@ -1603,7 +1603,7 @@ test("la primera vez sale la guía de bienvenida, se pasa paso a paso y se puede
   await expect(guia.getByRole("heading", { name: "¡Bienvenido a Jauría!" })).toBeVisible();
   await guia.getByRole("button", { name: "Siguiente" }).click();
   await expect(guia.getByRole("heading", { name: "El inicio" })).toBeVisible();
-  for (let i = 0; i < 6; i++) await guia.getByRole("button", { name: "Siguiente" }).click();
+  for (let i = 0; i < 7; i++) await guia.getByRole("button", { name: "Siguiente" }).click();
   await guia.getByRole("button", { name: "¡Entendido!" }).click();
   await expect(guia).toHaveCount(0);
   // Ya vista: al volver a entrar no sale, ni la de las novedades.
@@ -1639,4 +1639,15 @@ test("en el chat se responde a un mensaje y la respuesta lo cita", async ({ page
   await respuesta.getByRole("button", { name: "Borrar mensaje" }).click();
   await original.getByRole("button", { name: "Borrar mensaje" }).click();
   await expect(page.getByText("¿Quién se viene el domingo?")).toHaveCount(0);
+});
+
+test("La Manada dice cómo ganar puntos ahora y la ayuda está siempre a un toque", async ({ page }) => {
+  await entrar(page, "presidente@demo.test");
+  await page.getByRole("link", { name: "Ayuda", exact: true }).first().click();
+  await page.waitForURL(/\/c\/demo\/ayuda$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Ayuda" })).toBeVisible();
+  await page.goto("/c/demo/ranking");
+  await expect(page.getByRole("heading", { name: "Gana puntos ahora" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /\+\d+/ }).first()).toBeVisible();
+  await expect(page.getByText(/\d+ de 10 conseguidas/)).toBeVisible();
 });

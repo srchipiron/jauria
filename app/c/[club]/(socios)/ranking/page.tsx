@@ -1,7 +1,8 @@
 import { cuantos } from "@/lib/formato";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Flame, Hourglass } from "lucide-react";
+import { ArrowLeft, Camera, ChevronRight, Flame, Hourglass, MapPinCheck, Route, Target, Trophy, UserPlus, Users } from "lucide-react";
+import { ContadorDePuntos, MovimientoEnLaLiga } from "@/components/manada-viva";
 import { CaminoRangos } from "@/components/camino-rangos";
 import { Clasificacion } from "@/components/clasificacion";
 import { Compartir } from "@/components/compartir";
@@ -73,7 +74,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       supabase.rpc("mis_puntos", { p_club: club.id, p_limite: 8 }),
       supabase
         .from("salidas")
-        .select("titulo, ruta_km, fecha, oficial, con_organizador, fecha_puesta_en")
+        .select("id, titulo, ruta_km, fecha, oficial, con_organizador, fecha_puesta_en")
         .eq("club_id", club.id)
         .eq("estado", "programada")
         // Solo las oficiales dan km: la próxima que dé puntos de verdad.
@@ -84,12 +85,39 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       supabase.rpc("palmares_del_club", { p_club: club.id }),
       supabase.rpc("liga_clubes", { p_mes: null }),
     ]);
+  const proximasIds = proximas;
+  // Para «Gana puntos ahora»: a cuáles de las próximas voy, y mi última salida (para sus fotos y la moto del día).
+  const hace14 = new Date(ahora.getTime() - 14 * 86_400_000).toISOString();
+  const [{ data: misApuntes }, { data: ultimas }] = await Promise.all([
+    supabase.from("asistencias").select("salida_id").eq("usuario_id", usuario.id).in("salida_id", ((proximasIds ?? []) as { id: string }[]).map((x) => x.id)),
+    supabase
+      .from("asistencias")
+      .select("salida_id, fue, salidas!inner(id, titulo, fecha, estado)")
+      .eq("usuario_id", usuario.id)
+      .eq("club_id", club.id)
+      .gte("salidas.fecha", hace14)
+      .lt("salidas.fecha", ahora.toISOString())
+      .eq("salidas.estado", "programada")
+      .order("fecha", { referencedTable: "salidas", ascending: false })
+      .limit(3),
+  ]);
+  type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
+  const ultima = ((ultimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
+  const [{ count: misFotos }, { count: miVoto }] = ultima
+    ? await Promise.all([
+        supabase.from("salida_fotos").select("id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("autor_id", usuario.id),
+        supabase.from("votos_moto_del_dia").select("salida_id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("votante_id", usuario.id),
+      ])
+    : [{ count: 0 }, { count: 0 }];
+  const voyA = new Set(((misApuntes ?? []) as { salida_id: string }[]).map((a) => a.salida_id));
+
   const todos = (siempre ?? []) as Progreso[];
   const liga = (temporada ?? []) as Progreso[];
   const yo = todos.find((p) => p.usuario_id === usuario.id);
   // La próxima salida que dará puntos de verdad (en un grupo, la oficial de última hora de un miembro no los da).
-  type SalidaProxima = { titulo: string; ruta_km: number | null; fecha: string; oficial: boolean; con_organizador: boolean; fecha_puesta_en: string };
-  const proxima = ((proximas ?? []) as SalidaProxima[]).find((s) => salidaDaPuntos(s, club.tipo)) ?? null;
+  type SalidaProxima = { id: string; titulo: string; ruta_km: number | null; fecha: string; oficial: boolean; con_organizador: boolean; fecha_puesta_en: string };
+  const conPuntos = ((proximas ?? []) as SalidaProxima[]).filter((s) => salidaDaPuntos(s, club.tipo));
+  const proxima = conPuntos[0] ?? null;
 
   // El palmarés: el podio de cada temporada ya cerrada (las 5 últimas) y el fichaje del año. Lo guarda la base de datos
   // al cerrar cada temporada, con los puntos de entonces: no cambia aunque luego cambien los puntos.
@@ -105,7 +133,10 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
   const progreso = yo ? rangoDe(yo.puntos, aj, yo.rango_max) : null;
   const meses = yo ? racha(yo.meses) : 0;
-  const misInsignias = yo ? insignias(yo) : [];
+  // Primero las conseguidas; después las que faltan, de la más cerca a la más lejos (la meta a la vista engancha).
+  const misInsignias = (yo ? insignias(yo) : []).sort((a, b) =>
+    a.tiene !== b.tiene ? (a.tiene ? -1 : 1) : (b.n ?? 0) / (b.meta ?? 1) - (a.n ?? 0) / (a.meta ?? 1),
+  );
   const miRival = rival(liga, usuario.id);
   const porRango = new Map<number, number>();
   for (const p of todos) porRango.set(rangoDe(p.puntos, aj, p.rango_max).actual.nivel, (porRango.get(rangoDe(p.puntos, aj, p.rango_max).actual.nivel) ?? 0) + 1);
@@ -116,6 +147,36 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const [, mesHoy, diaHoy] = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(ahora).split("-").map(Number) as [number, number, number];
   const diasQuedan = Math.round((Date.UTC(anio, 11, 31) - Date.UTC(anio, mesHoy - 1, diaHoy)) / 86_400_000);
 
+  // «Gana puntos ahora»: lo que puedes hacer ya, con lo que da cada cosa y el botón para hacerlo.
+  const dia = new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, weekday: "short", day: "numeric" });
+  const retosPendientes = ((retos ?? []) as Reto[]).filter((r) => r.n < r.meta).length;
+  const acciones: { Icono: typeof Route; texto: string; puntos: string; href: string }[] = [];
+  for (const s of conPuntos.filter((x) => !voyA.has(x.id)).slice(0, 2)) {
+    acciones.push({ Icono: Route, texto: `Apúntate a «${s.titulo}» (${dia.format(new Date(s.fecha))})`, puntos: `+${puntosDeSalida(s.ruta_km, aj)}`, href: `/c/${slug}/salidas/${s.id}` });
+  }
+  const voyALaProxima = conPuntos.find((x) => voyA.has(x.id));
+  if (voyALaProxima) {
+    acciones.push({ Icono: MapPinCheck, texto: `Llega antes de la hora a «${voyALaProxima.titulo}» y pulsa «Estoy aquí»`, puntos: `+${aj.puntos.puntual}`, href: `/c/${slug}/salidas/${voyALaProxima.id}` });
+  }
+  if (ultima && (misFotos ?? 0) < aj.puntos.fotos_por_salida) {
+    acciones.push({ Icono: Camera, texto: `Sube tus fotos de «${ultima.salidas.titulo}»`, puntos: `+${aj.puntos.foto} c/u`, href: `/c/${slug}/salidas/${ultima.salida_id}` });
+  }
+  if (ultima && !miVoto) {
+    acciones.push({ Icono: Trophy, texto: `Vota la moto del día de «${ultima.salidas.titulo}»`, puntos: "reto", href: `/c/${slug}/salidas/${ultima.salida_id}` });
+  }
+  if (retosPendientes) {
+    acciones.push({ Icono: Target, texto: retosPendientes === 1 ? "Te queda 1 reto del mes" : `Te quedan ${retosPendientes} retos del mes`, puntos: `+${aj.puntos.reto} c/u`, href: "#retos" });
+  }
+  if (puede("salidas.organizar") || puede("salidas.proponer")) {
+    acciones.push({ Icono: Users, texto: "Organiza una salida y que vaya gente", puntos: `+${aj.puntos.organizar}`, href: `/c/${slug}/salidas/nueva` });
+  }
+  acciones.push({ Icono: UserPlus, texto: "Trae a un amigo: cuando vaya a su primera salida", puntos: `+${aj.puntos.traer}`, href: `/c/${slug}/perfil#trae` });
+  // Quienes te llevan ventaja en la liga de este año (para «te ha adelantado…»).
+  const conPuntosLiga = liga.filter((p) => p.puntos > 0 || p.usuario_id === usuario.id);
+  const miPuesto = conPuntosLiga.findIndex((p) => p.usuario_id === usuario.id) + 1;
+  const misPuntosLiga = conPuntosLiga[miPuesto - 1]?.puntos ?? 0;
+  const delanteEnLiga = conPuntosLiga.slice(0, Math.max(0, miPuesto - 1)).map((p) => ({ id: p.usuario_id, nombre: p.mote?.trim() || p.nombre, puntos: p.puntos }));
+
   return (
     <>
       <Link href={`/c/${slug}/socios`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-muted-foreground hover:text-foreground">
@@ -124,6 +185,8 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       </Link>
 
       <h1 className="titular text-4xl">La Manada</h1>
+
+      {miPuesto > 0 ? <MovimientoEnLaLiga clave={`${club.id}:${anio}`} puesto={miPuesto} delante={delanteEnLiga} misPuntos={misPuntosLiga} /> : null}
 
       {/* En el móvil, una columna. En un ordenador ancho, dos: a la izquierda lo tuyo y la liga; a la derecha tus
           puntos, el palmarés, los rangos, las insignias y las reglas (el orden de lectura es el mismo). */}
@@ -148,7 +211,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           <div className="mt-5">
             <div className="flex items-baseline justify-between">
               <p className="text-3xl font-black tabular-nums">
-                {yo.puntos.toLocaleString("es-ES")} <span className="text-base font-semibold text-muted-foreground">{yo.puntos === 1 ? "punto" : "puntos"}</span>
+                <ContadorDePuntos valor={yo.puntos} /> <span className="text-base font-semibold text-muted-foreground">{yo.puntos === 1 ? "punto" : "puntos"}</span>
               </p>
               {meses ? (
                 <p className="flex items-center gap-1 font-bold text-primary">
@@ -203,6 +266,24 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         </section>
       ) : null}
 
+      <section>
+        <TituloSeccion>Gana puntos ahora</TituloSeccion>
+        <ul className="flex flex-col gap-2">
+          {acciones.slice(0, 5).map((a) => (
+            <li key={a.texto}>
+              <Link href={a.href} className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-3.5 transition-colors hover:bg-primary/10">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                  <a.Icono className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1 font-semibold leading-snug">{a.texto}</span>
+                <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-sm font-black whitespace-nowrap text-primary-foreground">{a.puntos}</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {miRival ? (
         <TuRival
           slug={slug}
@@ -212,7 +293,11 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         />
       ) : null}
 
-      {(retos ?? []).length ? <RetosDelMes retos={retos as Reto[]} mes={nombreMes} puntosPorReto={aj.puntos.reto} /> : null}
+      {(retos ?? []).length ? (
+        <div id="retos" className="scroll-mt-20">
+          <RetosDelMes retos={retos as Reto[]} mes={nombreMes} puntosPorReto={aj.puntos.reto} />
+        </div>
+      ) : null}
 
       <section>
         <TituloSeccion>Liga {anio}</TituloSeccion>
@@ -262,6 +347,9 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       {misInsignias.length ? (
         <section>
           <TituloSeccion>Tus insignias</TituloSeccion>
+          <p className="-mt-2 mb-3 text-muted-foreground">
+            {misInsignias.filter((i) => i.tiene).length} de {misInsignias.length} conseguidas.
+          </p>
           <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-2">
             {misInsignias.map((i) => (
               <li
@@ -274,6 +362,16 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
                 <span className="min-w-0">
                   <span className="block leading-tight font-bold">{i.nombre}</span>
                   <span className="text-sm text-muted-foreground">{i.tiene ? "¡Conseguida!" : i.como}</span>
+                  {!i.tiene && i.meta && i.meta > 1 ? (
+                    <span className="mt-1.5 flex items-center gap-2">
+                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                        <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round(((i.n ?? 0) / i.meta) * 100))}%` }} />
+                      </span>
+                      <span className="text-xs font-bold tabular-nums">
+                        {(i.n ?? 0).toLocaleString("es-ES")}/{i.meta.toLocaleString("es-ES")}
+                      </span>
+                    </span>
+                  ) : null}
                 </span>
               </li>
             ))}
