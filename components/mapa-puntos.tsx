@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { LayerGroup, Map as MapaLeaflet } from "leaflet";
+import { boton, colorSeguro, crearMapa, ICONO_CERCA, iniciales, sinHtml } from "@/lib/mapa-base";
 import { cn } from "@/lib/utils";
 
 export type PuntoEnMapa = {
@@ -13,32 +14,61 @@ export type PuntoEnMapa = {
   titulo: string;
   detalle?: string;
   href: string;
+  /** Logo del club (pequeño). Sin él, sus iniciales sobre su color. */
+  logo?: string | null;
+  /** Nombre del club, para las iniciales y el cartel (si el título es el de una salida). */
+  club?: string;
+  /** Si es una salida: su día, que sale en la chincheta como un dorsal. */
+  fecha?: string;
 };
 
 const CENTRO: [number, number] = [40.2, -3.7];
+// Dos chinchetas a menos de esto (en píxeles de pantalla) se juntan en una burbuja con el número.
+const JUNTAR_A = 46;
+const dia = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric" });
+const mes = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", month: "short" });
 
 /**
- * Mapa (OpenStreetMap) con muchos puntos: clubes o salidas. Cada chincheta lleva el color de su club y, al tocarla,
- * un cartelito con el nombre y un enlace. Se encuadra solo para que se vean todas.
+ * Mapa con muchos puntos: clubes o salidas. Cada club con su logo (o sus iniciales) sobre su color; cada salida con su
+ * día como un dorsal. Las que caen muy juntas se agrupan en una burbuja con el número (al tocarla, se acerca).
+ * Al tocar una, un cartel con su nombre y el botón para verla. «Cerca de mí» centra el mapa donde estás.
  */
 export function MapaPuntos({ puntos, etiqueta, className }: { puntos: PuntoEnMapa[]; etiqueta: string; className?: string }) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
   const capa = useRef<LayerGroup | null>(null);
+  const actuales = useRef(puntos);
+  actuales.current = puntos;
   const firma = puntos.map((p) => p.id).join(",");
 
   useEffect(() => {
     let vivo = true;
     void import("leaflet").then((L) => {
       if (!vivo || !caja.current || mapa.current) return;
-      const m = L.map(caja.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView(CENTRO, 5);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      const m = crearMapa(L, caja.current, { centro: CENTRO, zoom: 5, ruedaDelRaton: false });
+      boton(L, {
+        titulo: "Cerca de mí",
+        icono: ICONO_CERCA,
+        alPulsar: (b) => {
+          if (!navigator.geolocation) return;
+          b.classList.add("buscando");
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              b.classList.remove("buscando");
+              m.setView([pos.coords.latitude, pos.coords.longitude], 9);
+              L.circleMarker([pos.coords.latitude, pos.coords.longitude], { radius: 8, color: "#fafaf9", weight: 3, fillColor: "#3b82f6", fillOpacity: 1 })
+                .addTo(m)
+                .bindTooltip("Estás aquí", { className: "rotulo-mapa", direction: "top" });
+            },
+            () => b.classList.remove("buscando"),
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+          );
+        },
       }).addTo(m);
       capa.current = L.layerGroup().addTo(m);
       mapa.current = m;
-      pintar(L);
+      m.on("zoomend", () => pintar(L, false));
+      pintar(L, true);
     });
     return () => {
       vivo = false;
@@ -49,49 +79,111 @@ export function MapaPuntos({ puntos, etiqueta, className }: { puntos: PuntoEnMap
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function pintar(L: typeof import("leaflet")) {
+  function cartelDe(p: PuntoEnMapa) {
+    // Se arma con texto, no con HTML: los nombres los escribe cada club.
+    const cartel = document.createElement("a");
+    cartel.href = p.href;
+    cartel.className = "mapa-cartel";
+    if (p.logo) {
+      const img = document.createElement("img");
+      img.src = p.logo;
+      img.alt = "";
+      cartel.appendChild(img);
+    }
+    const texto = document.createElement("span");
+    const titulo = document.createElement("strong");
+    titulo.textContent = p.titulo;
+    texto.appendChild(titulo);
+    if (p.detalle) {
+      const detalle = document.createElement("small");
+      detalle.textContent = p.detalle;
+      texto.appendChild(detalle);
+    }
+    const ver = document.createElement("em");
+    ver.textContent = p.fecha ? "Ver la salida →" : "Ver su web →";
+    texto.appendChild(ver);
+    cartel.appendChild(texto);
+    return cartel;
+  }
+
+  function iconoDe(L: typeof import("leaflet"), p: PuntoEnMapa) {
+    const color = colorSeguro(p.color);
+    if (p.fecha) {
+      const f = new Date(p.fecha);
+      return L.divIcon({
+        className: "",
+        iconSize: [46, 56],
+        iconAnchor: [23, 54],
+        html: `<div class="mapa-dorsal" style="--color:${color}"><b>${sinHtml(dia.format(f))}</b><span>${sinHtml(mes.format(f).replace(".", ""))}</span></div>`,
+      });
+    }
+    const dentro = p.logo ? `<img src="${sinHtml(p.logo)}" alt="" />` : `<span>${sinHtml(iniciales(p.club ?? p.titulo))}</span>`;
+    return L.divIcon({
+      className: "",
+      iconSize: [48, 58],
+      iconAnchor: [24, 56],
+      html: `<div class="mapa-club" style="--color:${color}"><div class="cara">${dentro}</div></div>`,
+    });
+  }
+
+  function pintar(L: typeof import("leaflet"), encuadrar: boolean) {
     const m = mapa.current;
     const c = capa.current;
     if (!m || !c) return;
     c.clearLayers();
-    for (const p of puntos) {
-      const color = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#f97316";
-      const chincheta = L.divIcon({
-        className: "",
-        iconSize: [32, 40],
-        iconAnchor: [16, 38],
-        html: `<svg viewBox="0 0 36 44" width="32" height="40" aria-hidden="true"><path d="M18 43C18 43 33 27 33 16A15 15 0 0 0 3 16C3 27 18 43 18 43Z" fill="${color}" stroke="#0c0a09" stroke-width="2.5"/><circle cx="18" cy="16" r="5.5" fill="#0c0a09"/></svg>`,
-      });
-      // El cartelito se arma con texto, no con HTML: los nombres los escribe cada club.
-      const cartel = document.createElement("a");
-      cartel.href = p.href;
-      cartel.style.cssText = "display:block;color:#0c0a09;text-decoration:none;min-width:150px";
-      const titulo = document.createElement("strong");
-      titulo.textContent = p.titulo;
-      titulo.style.cssText = "display:block;font-size:15px";
-      cartel.appendChild(titulo);
-      if (p.detalle) {
-        const detalle = document.createElement("span");
-        detalle.textContent = p.detalle;
-        detalle.style.cssText = "display:block;font-size:13px;color:#57534e";
-        cartel.appendChild(detalle);
-      }
-      const ver = document.createElement("span");
-      ver.textContent = "Ver →";
-      ver.style.cssText = "display:block;margin-top:4px;font-weight:700;color:#c2410c";
-      cartel.appendChild(ver);
-      L.marker([p.lat, p.lon], { icon: chincheta, title: p.titulo }).addTo(c).bindPopup(cartel);
+    const lista = actuales.current;
+
+    // Agrupa por cercanía en la pantalla, con el zoom de ahora (sencillo y sin librerías: hay pocas decenas).
+    const grupos: { centro: { x: number; y: number }; puntos: PuntoEnMapa[] }[] = [];
+    for (const p of lista) {
+      const px = m.latLngToLayerPoint([p.lat, p.lon]);
+      const g = grupos.find((x) => Math.hypot(x.centro.x - px.x, x.centro.y - px.y) < JUNTAR_A);
+      if (g) g.puntos.push(p);
+      else grupos.push({ centro: { x: px.x, y: px.y }, puntos: [p] });
     }
-    if (puntos.length === 1) m.setView([puntos[0]!.lat, puntos[0]!.lon], 9);
-    else if (puntos.length) m.fitBounds(L.latLngBounds(puntos.map((p) => [p.lat, p.lon] as [number, number])), { padding: [30, 30], maxZoom: 9 });
+    for (const g of grupos) {
+      if (g.puntos.length === 1 || m.getZoom() >= 13) {
+        for (const p of g.puntos) {
+          L.marker([p.lat, p.lon], { icon: iconoDe(L, p), title: p.titulo, riseOnHover: true })
+            .addTo(c)
+            .bindPopup(cartelDe(p), { className: "mapa-popup", closeButton: false, offset: [0, -48] });
+        }
+        continue;
+      }
+      const limites = L.latLngBounds(g.puntos.map((p) => [p.lat, p.lon] as [number, number]));
+      const n = g.puntos.length;
+      const lado = n < 10 ? 44 : n < 50 ? 52 : 60;
+      L.marker(limites.getCenter(), {
+        icon: L.divIcon({
+          className: "",
+          iconSize: [lado, lado],
+          iconAnchor: [lado / 2, lado / 2],
+          html: `<div class="mapa-grupo" style="--lado:${lado}px;--color:${colorSeguro(g.puntos[0]!.color)}">${n}</div>`,
+        }),
+        title: `${n} juntos: toca para acercarte`,
+      })
+        .addTo(c)
+        .on("click", () => m.fitBounds(limites.pad(0.4), { maxZoom: 13 }));
+    }
+
+    if (!encuadrar) return;
+    if (lista.length === 1) m.setView([lista[0]!.lat, lista[0]!.lon], 9);
+    else if (lista.length) m.fitBounds(L.latLngBounds(lista.map((p) => [p.lat, p.lon] as [number, number])), { padding: [40, 40], maxZoom: 9 });
     else m.setView(CENTRO, 5);
   }
 
   useEffect(() => {
     if (!mapa.current) return;
-    void import("leaflet").then(pintar);
+    void import("leaflet").then((L) => pintar(L, true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firma]);
 
-  return <div ref={caja} role="application" aria-label={etiqueta} className={cn("isolate z-0 h-80 w-full overflow-hidden rounded-2xl border bg-muted lg:h-[28rem]", className)} />;
+  return (
+    <div
+      ref={caja}
+      role="application"
+      aria-label={etiqueta}
+      className={cn("mapa-jauria isolate z-0 h-80 w-full overflow-hidden rounded-2xl border bg-muted lg:h-[28rem]", className)}
+    />
+  );
 }

@@ -495,3 +495,338 @@
     display: none !important;
   }
 }
+
+/* ------------------------------------------------------------------------------------------------
+   Mapas (Leaflet). Base común en `lib/mapa-base.ts`; aquí, su cara.
+   ------------------------------------------------------------------------------------------------ */
+.mapa-jauria {
+  background: #1c1917;
+  font-family: inherit;
+}
+/* Fondo oscuro: las mismas teselas de OpenStreetMap, invertidas (sin servicios nuevos). */
+.mapa-oscuro .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+}
+.mapa-jauria .leaflet-control-zoom,
+.mapa-jauria .leaflet-bar {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
+.mapa-jauria .leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  background: rgb(28 25 23 / 0.92);
+  color: #fafaf9;
+  border-bottom-color: rgb(255 255 255 / 0.1);
+  font-size: 20px;
+}
+.mapa-jauria .leaflet-bar a:hover {
+  background: #292524;
+}
+.mapa-boton {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(28 25 23 / 0.92);
+  color: #fafaf9;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+}
+.mapa-boton:hover {
+  color: var(--primary);
+}
+.mapa-boton.buscando svg {
+  animation: girar 1s linear infinite;
+}
+.mapa-jauria .leaflet-control-attribution {
+  background: rgb(12 10 9 / 0.7);
+  color: #a8a29e;
+  font-size: 10px;
+  border-top-left-radius: 8px;
+}
+.mapa-jauria .leaflet-control-attribution a {
+  color: #d6d3d1;
+}
+/* Pantalla completa (por CSS: así vale también en el iPhone). */
+.mapa-completo {
+  position: fixed !important;
+  inset: 0;
+  z-index: 70 !important;
+  height: 100dvh !important;
+  width: 100vw !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+html.con-mapa-completo,
+html.con-mapa-completo body {
+  overflow: hidden;
+}
+/* Rótulos (nombres, «Punto de encuentro»…): pastilla oscura en vez del recuadro blanco de Leaflet. */
+.leaflet-tooltip.rotulo-mapa {
+  background: rgb(12 10 9 / 0.88);
+  color: #fafaf9;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 9999px;
+  padding: 2px 10px;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.5);
+  white-space: nowrap;
+}
+.leaflet-tooltip.rotulo-mapa::before {
+  display: none;
+}
+.mapa-sombra {
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.55));
+}
+/* Salida, llegada y km de la ruta. */
+.mapa-extremo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 3px solid #0c0a09;
+  font-weight: 900;
+  font-size: 12px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+}
+.mapa-salida {
+  background: #22c55e;
+  color: #052e16;
+}
+.mapa-llegada {
+  background: repeating-conic-gradient(#0c0a09 0 25%, #fafaf9 0 50%) 50% / 10px 10px;
+}
+.mapa-km {
+  display: block;
+  text-align: center;
+  border-radius: 9999px;
+  background: #fafaf9;
+  color: #0c0a09;
+  border: 2px solid #0c0a09;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 16px;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.45);
+}
+/* Personas en directo: su cara en una chincheta redonda; la punta marca dónde está. */
+.mapa-persona {
+  position: relative;
+  width: var(--lado);
+  height: calc(var(--lado) + 10px);
+}
+.mapa-persona .cara {
+  position: relative;
+  z-index: 1;
+  width: var(--lado);
+  height: var(--lado);
+  border-radius: 9999px;
+  border: 3px solid var(--borde);
+  background: #0c0a09;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.6);
+}
+.mapa-persona::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  border: 7px solid transparent;
+  border-top: 11px solid var(--borde);
+  border-bottom: 0;
+}
+.mapa-persona img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mapa-inicial {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  background: #292524;
+  color: #fafaf9;
+  font-weight: 800;
+}
+.mapa-persona.es-yo::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--lado) / 2);
+  width: var(--lado);
+  height: var(--lado);
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: rgb(250 250 249 / 0.35);
+  animation: latido 1.8s ease-out infinite;
+}
+.mapa-persona.apagada {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+@keyframes latido {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapa-persona.es-yo::before {
+    animation: none;
+  }
+}
+/* Clubes: su logo (o sus iniciales) en una chincheta con su color. */
+.mapa-club {
+  position: relative;
+  width: 48px;
+  height: 58px;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.55));
+}
+.mapa-club .cara {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  border: 3px solid var(--color);
+  background: #0c0a09;
+  overflow: hidden;
+  color: #fafaf9;
+  font-weight: 900;
+  font-size: 15px;
+}
+.mapa-club .cara img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+  background: #fafaf9;
+}
+.mapa-club::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  border: 8px solid transparent;
+  border-top: 12px solid var(--color);
+  border-bottom: 0;
+}
+/* Salidas: el día como un dorsal, del color del club. */
+.mapa-dorsal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 3px solid #0c0a09;
+  background: var(--color);
+  color: #0c0a09;
+  line-height: 1;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.55));
+}
+.mapa-dorsal b {
+  font-size: 18px;
+  font-weight: 900;
+}
+.mapa-dorsal span {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.mapa-dorsal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  translate: -50% 0;
+  border: 7px solid transparent;
+  border-top: 9px solid #0c0a09;
+  border-bottom: 0;
+}
+/* Varios juntos: una burbuja con el número. */
+.mapa-grupo {
+  display: grid;
+  place-items: center;
+  width: var(--lado);
+  height: var(--lado);
+  border-radius: 9999px;
+  background: #0c0a09;
+  color: #fafaf9;
+  border: 3px solid var(--color);
+  box-shadow: 0 0 0 6px rgb(12 10 9 / 0.35), 0 6px 14px rgb(0 0 0 / 0.5);
+  font-weight: 900;
+  font-size: 16px;
+  cursor: pointer;
+}
+/* El cartel al tocar un club o una salida. */
+.mapa-popup .leaflet-popup-content-wrapper {
+  background: #1c1917;
+  color: #fafaf9;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.6);
+}
+.mapa-popup .leaflet-popup-tip {
+  background: #1c1917;
+}
+.mapa-popup .leaflet-popup-content {
+  margin: 10px 12px;
+}
+.mapa-cartel {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 190px;
+  color: #fafaf9 !important;
+  text-decoration: none;
+}
+.mapa-cartel img {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #fafaf9;
+  padding: 2px;
+}
+.mapa-cartel strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.mapa-cartel small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #a8a29e;
+}
+.mapa-cartel em {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-weight: 800;
+  color: #fb923c;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

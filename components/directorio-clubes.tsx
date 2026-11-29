@@ -54,7 +54,7 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
     const p = provinciaDe(c.provincia);
     if (!p) return [];
     const [dLat, dLon] = desplazamiento(c.slug);
-    return [{ id: c.slug, lat: p.lat + dLat, lon: p.lon + dLon, color: c.color, titulo: c.nombre, detalle: c.localidad ?? p.nombre, href: `/c/${c.slug}` }];
+    return [{ id: c.slug, lat: p.lat + dLat, lon: p.lon + dLon, color: c.color, titulo: c.nombre, detalle: [c.localidad, p.nombre].filter(Boolean).join(" · "), href: `/c/${c.slug}`, logo: urlDeFoto(c.logo_ruta, "pequena"), club: c.nombre }];
   });
 
   return (

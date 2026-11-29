@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.52.0",
+    fecha: "2026-11-29",
+    titulo: "Mapas nuevos",
+    cambios: [
+      "Los mapas son oscuros, a juego con la app (con un botón para verlos claros), y se abren a pantalla completa con un toque.",
+      "La ruta enseña la salida, la llegada y los kilómetros cada tramo, y el punto de encuentro lleva su banderín.",
+      "En el directo, cada uno sale con su cara en una chincheta del color del club; tú, con un halo. Si hay mucha gente junta, los nombres salen al acercar el mapa.",
+      "En el mapa de clubes, cada club con su logo; en el de rutas, cada salida con su día. Los que están juntos se agrupan, y «Cerca de mí» te lleva a tu zona.",
+    ],
+  },
+  {
     version: "0.51.0",
     fecha: "2026-11-29",
     titulo: "Corregir apuntes y más claro en los grupos",
@@ -24,28 +35,6 @@ export const NOVEDADES: Novedad[] = [
       "Si eres simpatizante, ya puedes inscribirte tú en las salidas abiertas con inscripción.",
       "En los grupos, los papeles se llaman «Lo lleva», «Ayuda a llevarlo», «Guía de ruta» y «Miembro», y una salida propuesta por un miembro dice «La propone».",
       "Si un club o grupo deja de estar activo, su web lo dice en vez de dar «no existe».",
-    ],
-  },
-  {
-    version: "0.50.1",
-    fecha: "2026-11-29",
-    titulo: "Pulido",
-    cambios: [
-      "Las encuestas cerradas se pueden volver a abrir.",
-      "Si eliges más fotos de las que caben, te dice cuántas se han quedado fuera.",
-      "«Mi taller» avisa si apuntas menos kilómetros que la vez anterior (por si se escapó un cero).",
-      "La web del club ya no enseña apartados vacíos, y quien publica una noticia no tiene que marcar «Lo he leído».",
-    ],
-  },
-  {
-    version: "0.50.0",
-    fecha: "2026-11-28",
-    titulo: "Lista de espera y «Hecha: renovar»",
-    cambios: [
-      "¿Salida completa? Pulsa «Avísame si queda sitio»: si alguien se borra, te avisamos en la campana y por correo.",
-      "Quien lleva el club o grupo ve en la campana cuando alguien pide entrar (y le llega un correo) o entra con el enlace.",
-      "En «Mi taller», «Hecha: renovar un año» lleva la ITV, el seguro o lo que sea al año siguiente con un toque.",
-      "Las salidas que no dan puntos ya no los prometen, y una salida cancelada lo dice claro.",
     ],
   },
 ];
@@ -57,6 +46,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Tu garaje: hasta 6 motos por persona, cada una con su nombre, su tipo y su foto, y una principal que sale junto a tu nombre.",
       "La matrícula de cada moto, opcional y privada: solo la ves tú y quien organiza las salidas a las que vas.",
+      "Lista de espera en las salidas completas, avisos de gente nueva para quien lleva el club y, en «Mi taller», «Hecha: renovar» y «Corregir».",
       "«Mi taller»: el cuaderno de cada moto (lo que le haces, cuánto cuesta) y las fechas que vencen, con aviso un mes antes. Privado: solo lo ves tú.",
       "Web pública del club con su logo, foto de portada, color, textos, contacto y redes.",
       "La web, a vuestro gusto: qué secciones salen y en qué orden, apartados propios, galería de fotos y «Dónde estamos» con mapa.",
