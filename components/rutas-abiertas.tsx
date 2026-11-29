@@ -72,6 +72,9 @@ export function RutasAbiertas({ rutas }: { rutas: RutaDeClub[] }) {
       titulo: salida.titulo,
       detalle: `${club.nombre} · ${new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "numeric", month: "short" }).format(new Date(salida.fecha))}`,
       href: `/c/${club.slug}/salida/${salida.id}`,
+      logo: urlDeFoto(club.logo_ruta, "pequena"),
+      club: club.nombre,
+      fecha: salida.fecha,
     }));
 
   return (
