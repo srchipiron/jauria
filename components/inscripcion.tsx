@@ -1,4 +1,5 @@
 import { Antirrobots } from "@/components/antirrobots";
+import { ElegirFecha } from "@/components/elegir-fecha";
 import { Euro, Ticket } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Campo, Input } from "@/components/ui/input";
@@ -181,7 +182,7 @@ export function CamposConfigInscripcion({ config, tipo }: { config: ConfigInscri
         <Input id="ins-pago" name="pago" maxLength={300} defaultValue={config.inscripcion_pago ?? ""} placeholder="Bizum al 600 000 000 con tu nombre" />
       </Campo>
       <Campo etiqueta="Inscripción hasta (opcional)" htmlFor="ins-hasta">
-        <Input id="ins-hasta" name="hasta" type="datetime-local" defaultValue={config.inscripcion_hasta ? isoAFechaLocal(config.inscripcion_hasta) : ""} />
+        <ElegirFecha id="ins-hasta" name="hasta" horaPorDefecto="22:00" horas={["12:00", "14:00", "20:00", "22:00"]} defaultValue={config.inscripcion_hasta ? isoAFechaLocal(config.inscripcion_hasta) : ""} />
       </Campo>
       <label className="flex min-h-12 items-center gap-3 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
         <input type="checkbox" name="talla" defaultChecked={config.inscripcion_talla} className="size-5 accent-(--primary)" />

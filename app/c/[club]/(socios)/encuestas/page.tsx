@@ -1,3 +1,4 @@
+import { ElegirFecha } from "@/components/elegir-fecha";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Info, MessageCircle } from "lucide-react";
@@ -70,7 +71,7 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
                 </span>
               </label>
               <Campo etiqueta="Se vota hasta (opcional)" htmlFor="cierra" ayuda="Si lo dejas vacío, sigue abierta hasta que la cierres.">
-                <Input id="cierra" name="cierra" type="datetime-local" />
+                <ElegirFecha id="cierra" name="cierra" horaPorDefecto="22:00" horas={["12:00", "14:00", "20:00", "22:00"]} />
               </Campo>
             </Formulario>
           </Card>

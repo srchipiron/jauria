@@ -1,3 +1,4 @@
+import { ElegirFecha } from "@/components/elegir-fecha";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -94,7 +95,7 @@ export default async function EditarSalida({
             <Input id="titulo" name="titulo" required maxLength={140} defaultValue={salida.titulo} />
           </Campo>
           <Campo etiqueta="Día y hora" htmlFor="fecha">
-            <Input id="fecha" name="fecha" type="datetime-local" required defaultValue={isoAFechaLocal(salida.fecha)} />
+            <ElegirFecha id="fecha" name="fecha" requerido defaultValue={isoAFechaLocal(salida.fecha)} />
           </Campo>
           <Campo etiqueta="Punto de encuentro" htmlFor="punto">
             <Input id="punto" name="punto_encuentro" required maxLength={200} defaultValue={salida.punto_encuentro} />
