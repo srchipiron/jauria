@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(14);
 
 create schema tests;
-grant usage on schema tests to anon, authenticated;
+grant usage on schema tests to anon, authenticated, service_role;
 create function tests.como(p_usuario uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_usuario, 'role', 'authenticated')::text, true);
@@ -22,7 +22,7 @@ exception when others then
   return case when v_pista like 'JAU%' then v_pista else sqlstate end;
 end
 $$;
-grant execute on all functions in schema tests to anon, authenticated;
+grant execute on all functions in schema tests to anon, authenticated, service_role;
 
 -- Una salida de Viento Sur (c…01) con 1 plaza, ya cogida por la socia 06.
 set local session_replication_role = replica;
@@ -68,13 +68,13 @@ select is(tests.error_de($$insert into public.salida_espera (salida_id) select i
 -- 2. Avisos de gente nueva para quien gestiona.
 reset role;
 select set_config('request.jwt.claims', '', true);
-set local role anon;
+set local role service_role;
 insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Nueva', 'nueva@correo.test');
 -- 3. La misma persona otra vez: no se guarda.
 insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Nueva', 'NUEVA@correo.test');
 reset role;
 select is((select count(*)::int from public.solicitudes where lower(email) = 'nueva@correo.test'), 1, 'la solicitud repetida no se guarda dos veces');
-set local role anon;
+set local role service_role;
 select is(tests.error_de($$insert into public.solicitudes (club_id, nombre, email)
   select 'c0000000-0000-4000-8000-000000000001', 'Robot', 'robot' || g || '@correo.test' from generate_series(1, 25) g$$), 'JAU044',
   'muchas solicitudes de golpe en el mismo club se frenan');

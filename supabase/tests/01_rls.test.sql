@@ -72,7 +72,7 @@ select is(tests.error_de('select 1 from public.miembros'), '42501', 'sin sesión
 select is(tests.error_de('select 1 from public.perfiles'), '42501', 'sin sesión no se leen perfiles');
 select is(tests.error_de($$insert into public.solicitudes (club_id, nombre, email)
                            values ('c0000000-0000-4000-8000-000000000001', 'Prueba Anónima', 'prueba@correo.test')$$),
-          null, 'sin sesión se puede mandar «quiero unirme»');
+          '42501', 'sin sesión «quiero unirme» no llega directo a la base de datos: pasa por el servidor (migración 78)');
 select is(tests.error_de('select 1 from public.solicitudes'), '42501', 'sin sesión no se leen las solicitudes');
 select is(tests.error_de($$insert into public.solicitudes (club_id, nombre, email, estado)
                            values ('c0000000-0000-4000-8000-000000000001', 'Tramposo', 'trampa@correo.test', 'aceptada')$$),
@@ -169,7 +169,7 @@ select is(tests.error_de($$insert into public.noticias (club_id, titulo, cuerpo,
 select is(tests.error_de($$update public.noticias set club_id = 'c0000000-0000-4000-8000-000000000002'
                            where id = '20000000-0000-4000-8000-000000000001'$$),
           'JAU010', 'una noticia no pasa a otro club');
-select is((select count(*) from public.solicitudes), 2::bigint, 'la junta ve las solicitudes de su club');
+select is((select count(*) from public.solicitudes), 1::bigint, 'la junta ve las solicitudes de su club');
 select is(tests.error_de($$update public.miembros set rol = 'presidente' where usuario_id = '10000000-0000-4000-8000-000000000006'$$),
           'JAU030', 'la junta no nombra presidente');
 

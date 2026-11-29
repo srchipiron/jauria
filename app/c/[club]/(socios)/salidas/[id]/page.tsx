@@ -25,7 +25,7 @@ import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial } from "@/lib/acciones";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial } from "@/lib/acciones";
 import { Compartir } from "@/components/compartir";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
@@ -681,6 +681,26 @@ export default async function DetalleDeSalida({
               ) : null}
             </Formulario>
           </Card>
+          {/* Quien se añadió por error (en vez de marcar «no fue», que lo deja en la lista): solo quien organiza salidas. */}
+          {puede("salidas.organizar") ? (
+            <details className="mt-3 rounded-xl border p-3">
+              <summary className="cursor-pointer text-sm font-semibold">¿Añadiste a alguien por error? Quítalo de la lista</summary>
+              <ul className="mt-2 flex flex-col gap-2">
+                {asistentes.map((a) => (
+                  <li key={a.usuario_id} className="flex items-center gap-3">
+                    <span className="min-w-0 flex-1 truncate">{nombreVisible(a.perfiles)}</span>
+                    <Formulario
+                      accion={quitarDeLaLista.bind(null, slug, salida.id, a.usuario_id)}
+                      boton="Quitar"
+                      variante="outline"
+                      tamano="sm"
+                      confirmar={`¿Quitar a ${nombreVisible(a.perfiles)} de la lista de esta salida?`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
         </section>
       ) : null}
 

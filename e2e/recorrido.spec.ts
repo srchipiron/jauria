@@ -1208,11 +1208,30 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await page.goto(ruta);
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Aspirante")).toBeVisible();
+  const correoNuevo = `enlace-${Date.now()}${DOMINIO_INVITADO}`;
   await page.getByLabel("Nombre y apellidos").fill("Entrada por Enlace");
-  await page.getByLabel("Email").fill(`enlace-${Date.now()}${DOMINIO_INVITADO}`);
+  await page.getByLabel("Email").fill(correoNuevo);
   await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
   await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
   await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+
+  // Por el enlace abierto el correo no está comprobado: Perfil lo dice y llega «Confirma tu correo»; al confirmarlo, se va el aviso.
+  await page.goto("/c/demo/perfil");
+  await expect(page.getByRole("heading", { name: "Confirma tu correo" })).toBeVisible();
+  const BUZON = "http://127.0.0.1:56324/api/v1";
+  let enlaceDeConfirmar = "";
+  await expect(async () => {
+    const lista = (await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { ID: string; Subject: string; To: { Address: string }[] }[] };
+    const m = lista.messages.find((x) => /Confirma tu correo/.test(x.Subject) && x.To.some((t) => t.Address.toLowerCase() === correoNuevo));
+    expect(m).toBeTruthy();
+    const html = ((await (await fetch(`${BUZON}/message/${m!.ID}`)).json()) as { HTML: string }).HTML;
+    enlaceDeConfirmar = html.match(/href="([^"]*\/correo\/confirmar\/[0-9a-f]{48})"/)![1]!;
+  }).toPass({ timeout: 20_000 });
+  await page.goto(new URL(enlaceDeConfirmar).pathname);
+  await page.getByRole("button", { name: "Confirmar mi correo" }).click();
+  await expect(page.getByText(/Tu correo está confirmado/)).toBeVisible();
+  await page.goto("/c/demo/perfil");
+  await expect(page.getByRole("heading", { name: "Confirma tu correo" })).toHaveCount(0);
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page).toHaveURL(/\/$/);
 
@@ -1425,14 +1444,14 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(17);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(18);
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 17 correos" }).click();
-  await expect(page.getByText(/Mandados los 17 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 18 correos" }).click();
+  await expect(page.getByText(/Mandados los 18 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {

@@ -1,3 +1,4 @@
+import { Antirrobots } from "@/components/antirrobots";
 import { Euro, Ticket } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Campo, Input } from "@/components/ui/input";
@@ -147,6 +148,7 @@ export function BloqueInscripcion({
               Tus datos solo los ve la organización de esta salida y se borran solos seis meses después.
             </p>
           ) : null}
+                  {deFuera ? <Antirrobots /> : null}
         </Formulario>
       )}
     </div>

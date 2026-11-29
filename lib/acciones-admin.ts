@@ -152,6 +152,16 @@ export async function invitarPresidenteAdmin(id: string, _previo: EstadoAccion, 
   redirect(`/admin/clubes/${id}?invitacion=${data as string}`);
 }
 
+/** Anular una invitación de presidente que no se ha usado (se mandó a quien no era, se perdió…). */
+export async function anularInvitacionAdmin(clubId: string, invitacionId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(invitacionId)) return { error: "No se encuentra la invitación." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_anular_invitacion", { p_id: invitacionId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/admin/clubes/${clubId}`);
+  return { ok: "Invitación anulada: ese enlace ya no sirve." };
+}
+
 export async function cambiarMiembroAdmin(clubId: string, usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const rol = texto(datos, "rol");
   if (!(ORDEN_ROL as string[]).includes(rol)) return { error: "Elige un rol." };

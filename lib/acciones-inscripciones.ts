@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { crearCliente } from "@/lib/supabase/server";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
+import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
 import { mensajeDeError } from "@/lib/errores";
 import { esTelefono, fechaLocalAIso, TELEFONO_MAL } from "@/lib/formato";
 import { TALLAS } from "@/lib/inscripciones";
@@ -51,7 +53,17 @@ export async function inscribirme(slug: string, salidaId: string, _previo: Estad
   const talla = texto(datos, "talla", 4);
   const acompanantes = Number(texto(datos, "acompanantes", 1) || "0");
   if (texto(datos, "telefono", 30) && !esTelefono(texto(datos, "telefono", 30))) return { error: TELEFONO_MAL };
-  const supabase = await crearCliente();
+  // Con sesión, con la suya (la base de datos sabe si es del club). Sin sesión (alguien de fuera): primero el control
+  // antirrobots y después el servidor, con su clave; la base de datos ya no deja inscribirse directamente sin cuenta.
+  const conSesion = await crearCliente();
+  const { data: claims } = await conSesion.auth.getClaims();
+  let supabase = conSesion;
+  if (!claims?.claims?.sub) {
+    if (!(await esUnaPersona(datos))) return { error: MENSAJE_ANTIRROBOTS };
+    const servicio = crearClienteDeServicio();
+    if (!servicio) return { error: "Ahora mismo no se puede inscribir desde aquí. Avisa a la organización." };
+    supabase = servicio as unknown as typeof conSesion;
+  }
   const { error } = await supabase.rpc("inscribirse", {
     p_salida: salidaId,
     p_nombre: texto(datos, "nombre", 100),

@@ -13,24 +13,24 @@ Ninguno abierto de los informes del 28/11/2026 (`2026-11-28/`).
 - Que la junta pueda retirar las fotos de las otras motos de alguien (hoy solo la de la principal).
 - Aviso por kilómetros en «Mi taller» («cada 6.000 km») y cuaderno en PDF para vender la moto.
 - Simpatizante: botón «Quiero ser socio».
-- Administración: registro legible con nombres, cerrar el círculo de la petición
+- Administración: cerrar el círculo de la petición
   de alta, ver usuarios sin buscar, denuncias con enlace directo al club.
 - Enlaces que se puedan tocar en las salidas y el chat; ayuda que encuentre
   palabras parecidas; marca «Con inscripción» en las tarjetas.
-- Al simpatizante le llega «Salida nueva: ¿te apuntas?» aunque no puede apuntarse.
-- De informes anteriores: quitar de la lista a quien se añadió por error; puntos negativos; el registro de la
-  administración enseña códigos en vez de nombres; invitaciones de presidente sin lista ni anular; el rango no baja al
-  deshacer puntos.
 
-## Seguridad (segunda tanda de la auditoría del 27/11/2026)
+## Seguridad
 
-- ~~La ruta de un documento salía del servidor~~ · ~~cambiar la contraseña olvidada con una galleta fabricada~~
-  (arreglado en v0.49.1).
-- Freno propio de intentos en «Entrar»; formularios sin cuenta llamados sin pasar por el control antirrobots; cuentas
-  creadas con un email ajeno sin verificar; texto libre en las métricas; cupo de fotos agotable con la galería; Liga sin
-  tope diario; normas de contenido del navegador más estrictas.
+- Quitar `'unsafe-inline'` de las normas de contenido del navegador: exige nonces y que todas las páginas se generen
+  al momento (más lentas). Decidir antes del sitio real.
+- Del dueño: claves del control antirrobots de Cloudflare en Vercel (sin ellas no comprueba nada).
 
 ## Arreglado
+
+- v0.53.0: freno propio en «Entrar»; formularios sin cuenta solo por el servidor (con el control antirrobots);
+  correo comprobado para quien entra por el enlace abierto; métricas limpias; la galería no gasta el cupo del club;
+  Liga con tope diario; `script-src-attr 'none'`; quitar de la lista; sin puntos negativos; el rango se recalcula al
+  deshacer; registro con nombres; invitaciones de presidente con lista y «Anular»; sin «Salida nueva» al simpatizante.
+- v0.52.0: mapas nuevos.
 
 - v0.51.0: club desactivado con su mensaje; papeles de un grupo sin confusión («Ayuda a llevarlo», «La propone»);
   tabla de clubes en la administración; corregir apuntes de Mi taller; el simpatizante se inscribe en salidas abiertas.

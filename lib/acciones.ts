@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
   correoDeBienvenida,
+  correoParaConfirmar,
   correoDeHueco,
   correoDeSolicitud,
   correoDeInvitacion,
@@ -57,8 +59,25 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   const contrasena = String(datos.get("contrasena") ?? "");
   if (!email || !contrasena) return { error: "Escribe tu email y tu contraseña." };
 
+  // Freno propio (además del de Supabase): 5 fallos con la misma cuenta o 20 desde la misma conexión en 15 minutos.
+  // Se guardan huellas, nunca el email ni la conexión en claro.
+  const servicio = crearClienteDeServicio();
+  const huella = (t: string) => createHash("sha256").update(`jauria:${t}`).digest("hex");
+  const cabeceras = await headers();
+  const ip = (cabeceras.get("x-forwarded-for") ?? cabeceras.get("x-real-ip") ?? "").split(",")[0]!.trim();
+  const huellaEmail = huella(email.toLowerCase());
+  const huellaIp = ip ? huella(ip) : null;
+  if (servicio) {
+    const { data: permitida } = await servicio.rpc("entrada_permitida", { p_email: huellaEmail, p_ip: huellaIp });
+    if (permitida === false) return { error: "Demasiados intentos fallidos. Espera unos 15 minutos y vuelve a probar, o usa «¿Se te ha olvidado la contraseña?»." };
+  }
+
   const supabase = await crearCliente();
   const { error } = await supabase.auth.signInWithPassword({ email, password: contrasena });
+  if (servicio) {
+    if (error && error.status !== 429) await servicio.rpc("entrada_fallida", { p_email: huellaEmail, p_ip: huellaIp });
+    else if (!error) await servicio.rpc("entrada_correcta", { p_email: huellaEmail });
+  }
   if (error) {
     // Demasiados intentos seguidos (el límite de Supabase): que no parezca que la contraseña está mal.
     if (error.status === 429) return { error: "Demasiados intentos seguidos. Espera un minuto y vuelve a probar." };
@@ -134,6 +153,16 @@ export async function desapuntarse(slug: string, salidaId: string, _previo: Esta
   after(() => correoDeHueco({ sitio, salidaId }));
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Hecho: ya no estás en la lista." };
+}
+
+/** Quitar de la lista de una salida ya celebrada a quien se añadió por error (quien organiza salidas). */
+export async function quitarDeLaLista(slug: string, salidaId: string, usuarioId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId) || !ES_UUID.test(usuarioId)) return { error: "No se encuentra." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("quitar_de_la_lista", { p_salida: salidaId, p_usuario: usuarioId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Quitado de la lista." };
 }
 
 /** «Avísame si queda sitio» en una salida completa (o salir de esa lista). */
@@ -709,9 +738,29 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
     await deshacer();
     return { error: mensajeDeError(alAceptar) };
   }
-  await programarBienvenida(slug as string, creada.user?.id);
+  if (invitacion.email) {
+    // La invitación iba a ese correo y la abrió desde él: el correo es suyo.
+    await programarBienvenida(slug as string, creada.user?.id);
+  } else if (creada.user) {
+    // Invitación sin correo: el que ha escrito no está comprobado. Hasta que lo confirme, solo le llega ese enlace.
+    const { clubId } = await idDelClub(slug as string);
+    const sitio = await direccionDelSitio();
+    const usuarioId = creada.user.id;
+    after(() => correoParaConfirmar({ sitio, usuarioId, clubId, nueva: true }));
+  }
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
+}
+
+/** Volver a mandar el enlace para confirmar el correo (desde el aviso de «Perfil»). */
+export async function reenviarConfirmacion(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const usuarioId = await miId(supabase);
+  if (!usuarioId) return { error: "Vuelve a entrar para continuar." };
+  const { clubId } = await idDelClub(slug);
+  const sitio = await direccionDelSitio();
+  after(() => correoParaConfirmar({ sitio, usuarioId, clubId }));
+  return { ok: "Te lo hemos vuelto a mandar. Mira también en «Spam» o «Promociones»." };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -903,7 +952,9 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   // Campo trampa: las personas no lo ven; los programas que rellenan todo, sí.
   if (texto(datos, "web")) return { ok: "¡Recibido!" };
   if (!(await esUnaPersona(datos))) return { error: MENSAJE_ANTIRROBOTS };
-  const supabase = await crearCliente();
+  // Se guarda desde el servidor (la base de datos ya no deja mandarla directamente sin pasar el control antirrobots).
+  const supabase = crearClienteDeServicio();
+  if (!supabase) return { error: "Ahora mismo no se puede mandar. Inténtalo más tarde." };
   const { error } = await supabase.from("peticiones_alta").insert({
     tipo: datos.get("tipo") === "grupo" ? "grupo" : "club",
     nombre_club: nombreClub,
@@ -993,9 +1044,12 @@ export async function pedirUnirse(slug: string, _previo: EstadoAccion, datos: Fo
   if (textoONada(datos, "telefono") && !esTelefono(texto(datos, "telefono"))) return { error: TELEFONO_MAL };
   if (!(await esUnaPersona(datos))) return { error: MENSAJE_ANTIRROBOTS };
 
-  const { supabase, clubId } = await idDelClub(slug);
+  const { clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
-  const { error } = await supabase.from("solicitudes").insert({
+  // Se guarda desde el servidor (la base de datos ya no deja mandarla directamente sin pasar el control antirrobots).
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Ahora mismo no se puede mandar. Inténtalo más tarde." };
+  const { error } = await servicio.from("solicitudes").insert({
     club_id: clubId,
     nombre,
     email,

@@ -29,6 +29,8 @@ const CSP = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
+  // Nada de código metido en atributos («onclick=», «onerror=»…): si alguien colara HTML, no se ejecutaría.
+  "script-src-attr 'none'",
 ].join("; ");
 
 const config: NextConfig = {

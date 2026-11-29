@@ -79,3 +79,12 @@ export async function guardarMisCorreos(_previo: EstadoAccion, datos: FormData):
   revalidatePath("/c", "layout");
   return { ok: "Guardado." };
 }
+
+/** Confirmar el correo con el enlace que le llegó (sin sesión: basta el enlace, que solo llega a ese correo). */
+export async function confirmarMiCorreo(token: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!/^[0-9a-f]{48}$/.test(token)) return { error: "Este enlace no es válido." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("correo_confirmar", { p_token: token });
+  if (error || !data) return { error: "Este enlace no es válido o ya no sirve. Pide otro desde «Perfil» en la app." };
+  return { ok: "¡Hecho! Tu correo está confirmado: ya te llegarán los avisos." };
+}

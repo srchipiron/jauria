@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { correoDeBienvenida } from "@/lib/correo/avisos";
+import { correoDeBienvenida, correoParaConfirmar } from "@/lib/correo/avisos";
 import { mensajeDeError } from "@/lib/errores";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -116,7 +116,14 @@ export async function registrarmeConEnlace(token: string, _previo: EstadoAccion,
     await deshacer();
     return { error: mensajeDeError(alAceptar) };
   }
-  await bienvenida(slug as string, creada.user?.id);
+  // Por el enlace abierto cualquiera puede escribir cualquier correo: hasta que lo confirme, Jauría no le manda nada
+  // (en vez de la bienvenida, le llega el enlace para confirmarlo).
+  if (creada.user) {
+    const { clubId } = await idDelClub(slug as string);
+    const sitio = await direccionDelSitio();
+    const usuarioId = creada.user.id;
+    after(() => correoParaConfirmar({ sitio, usuarioId, clubId, nueva: true }));
+  }
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }

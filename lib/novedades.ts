@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.53.0",
+    fecha: "2026-11-29",
+    titulo: "Más segura",
+    cambios: [
+      "Quien entra con el enlace abierto confirma su correo con un toque: así nadie da de alta el correo de otro.",
+      "Quien organiza puede quitar de la lista de una salida a quien añadió por error.",
+      "Al simpatizante ya no le sale «Salida nueva: ¿te apuntas?», porque no se apunta desde la app.",
+      "Y varias mejoras por dentro para que tus datos estén mejor guardados.",
+    ],
+  },
+  {
     version: "0.52.0",
     fecha: "2026-11-29",
     titulo: "Mapas nuevos",
@@ -24,17 +35,6 @@ export const NOVEDADES: Novedad[] = [
       "La ruta enseña la salida, la llegada y los kilómetros cada tramo, y el punto de encuentro lleva su banderín.",
       "En el directo, cada uno sale con su cara en una chincheta del color del club; tú, con un halo. Si hay mucha gente junta, los nombres salen al acercar el mapa.",
       "En el mapa de clubes, cada club con su logo; en el de rutas, cada salida con su día. Los que están juntos se agrupan, y «Cerca de mí» te lleva a tu zona.",
-    ],
-  },
-  {
-    version: "0.51.0",
-    fecha: "2026-11-29",
-    titulo: "Corregir apuntes y más claro en los grupos",
-    cambios: [
-      "En «Mi taller» puedes corregir un apunte del cuaderno con «Corregir», sin borrarlo.",
-      "Si eres simpatizante, ya puedes inscribirte tú en las salidas abiertas con inscripción.",
-      "En los grupos, los papeles se llaman «Lo lleva», «Ayuda a llevarlo», «Guía de ruta» y «Miembro», y una salida propuesta por un miembro dice «La propone».",
-      "Si un club o grupo deja de estar activo, su web lo dice en vez de dar «no existe».",
     ],
   },
 ];
@@ -46,6 +46,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Tu garaje: hasta 6 motos por persona, cada una con su nombre, su tipo y su foto, y una principal que sale junto a tu nombre.",
       "La matrícula de cada moto, opcional y privada: solo la ves tú y quien organiza las salidas a las que vas.",
+      "«Corregir» los apuntes de «Mi taller», el simpatizante se inscribe en las salidas abiertas y los grupos con papeles claros («Lo lleva», «Ayuda a llevarlo», «Guía de ruta»).",
       "Lista de espera en las salidas completas, avisos de gente nueva para quien lleva el club y, en «Mi taller», «Hecha: renovar» y «Corregir».",
       "«Mi taller»: el cuaderno de cada moto (lo que le haces, cuánto cuesta) y las fechas que vencen, con aviso un mes antes. Privado: solo lo ves tú.",
       "Web pública del club con su logo, foto de portada, color, textos, contacto y redes.",

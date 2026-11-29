@@ -57,7 +57,7 @@ select results_eq(
   $$ select usuario_id, club_id, duracion_ms, char_length(nombre), char_length(detalle) from public.metricas
      where usuario_id = '10000000-0000-4000-8000-000000000006' and tipo in ('vista', 'accion') order by tipo desc $$,
   $$ values ('10000000-0000-4000-8000-000000000006'::uuid, 'c0000000-0000-4000-8000-000000000001'::uuid, 812, 15, null::int),
-            ('10000000-0000-4000-8000-000000000006'::uuid, 'c0000000-0000-4000-8000-000000000001'::uuid, null::int, 120, 500) $$,
+            ('10000000-0000-4000-8000-000000000006'::uuid, 'c0000000-0000-4000-8000-000000000001'::uuid, null::int, 120, 300) $$,
   'guarda quién, el club (por dirección o por id), redondea el tiempo y recorta los textos'
 );
 select is((select row(club_id, duracion_ms, char_length(version))::text from public.metricas where tipo = 'error' and usuario_id = '10000000-0000-4000-8000-000000000006'),

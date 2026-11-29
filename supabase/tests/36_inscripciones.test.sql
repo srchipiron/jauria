@@ -1,10 +1,10 @@
 -- Pruebas de la migración 46: inscripciones a eventos. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 create schema tests;
-grant usage on schema tests to anon, authenticated;
+grant usage on schema tests to anon, authenticated, service_role;
 create function tests.como(p_usuario uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_usuario, 'role', 'authenticated')::text, true);
@@ -38,7 +38,9 @@ select is(tests.error_de($$update public.salidas set inscripcion = true, inscrip
 reset role;
 select set_config('request.jwt.claims', '', true);
 set local role anon;
+select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-000000000003', 'Directo', '600', null, null, null, 'M', false, 0, null)$$), '42501', 'sin sesión no se inscribe directo: pasa por el servidor (migración 78)');
 select is((select abierta from public.inscripcion_estado('30000000-0000-4000-8000-000000000003')), true, 'sin sesión se ve que está abierta');
+set local role service_role;
 select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-000000000003', 'Rafa de Fuera', '611 222 333', 'rafa@ejemplo.test',
   'BMW R 1250 GS', 'MC Otro', 'L', true, 1, null)$$), null, 'alguien de fuera se inscribe con un acompañante');
 select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-000000000003', 'Rafa otra vez', null, 'RAFA@ejemplo.test',
@@ -51,6 +53,7 @@ select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-00
   null, null, null, false, 0, null)$$), 'JAU113', 'si se pide talla, hace falta');
 select is(tests.error_de($$select public.inscribirse('30000000-0000-4000-8000-000000000002', 'Cerrada', '600', null,
   null, null, 'M', false, 0, null)$$), 'JAU110', 'en una salida solo de socios no entra nadie de fuera');
+set local role anon;
 select is(tests.error_de($$select count(*) from public.inscripciones$$), '42501', 'sin sesión no se leen las inscripciones');
 
 -- Un socio se inscribe desde la app: queda también apuntado.

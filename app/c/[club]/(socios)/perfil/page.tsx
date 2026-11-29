@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, salirDelClub } from "@/lib/acciones";
+import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, reenviarConfirmacion, salirDelClub } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { direccionDelSitio, estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -30,11 +30,12 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
   const deClub = esClub(club.tipo);
   const supabase = await crearCliente();
   // Todo a la vez. Quien está en más de un club pasa de uno a otro desde aquí.
-  const [estado, clubes, { data: perfil }, { data: reservado }] = await Promise.all([
+  const [estado, clubes, { data: perfil }, { data: reservado }, { data: sinConfirmar }] = await Promise.all([
     estadoAdmin(),
     misClubes(),
     supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, localidad, sobre_mi, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
     supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono, bttalk").eq("usuario_id", usuario.id).maybeSingle(),
+    supabase.rpc("mi_correo_sin_confirmar"),
   ]);
   const admin = estado !== null;
   const otrosClubes = clubes.filter((c) => c.club_id !== club.id);
@@ -50,6 +51,17 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         </p>
         <p className="mt-1 text-sm text-muted-foreground">Entras con {usuario.email}</p>
       </div>
+
+      {sinConfirmar ? (
+        <section className="rounded-2xl border-2 border-amber-400/60 bg-amber-400/10 p-4">
+          <h2 className="font-bold text-amber-300">Confirma tu correo</h2>
+          <p className="mt-1 text-sm text-foreground/90">
+            Te mandamos un enlace a {usuario.email}. Hasta que lo confirmes no te llegarán por correo los avisos de las salidas ni los
+            recordatorios.
+          </p>
+          <Formulario accion={reenviarConfirmacion.bind(null, slug)} boton="Volver a mandármelo" variante="outline" tamano="sm" className="mt-3" />
+        </section>
+      ) : null}
 
       {/* Trae a un amigo: la web del club con «Quiero unirme». Así crece el club (y Jauría) de boca en boca.
           No al simpatizante: no está en La Manada, así que los puntos no le cuentan. */}

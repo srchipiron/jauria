@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(15);
 
 create schema tests;
-grant usage on schema tests to anon, authenticated;
+grant usage on schema tests to anon, authenticated, service_role;
 
 create function tests.como(p_usuario uuid) returns void language plpgsql as $$
 begin
@@ -42,7 +42,9 @@ select tests.como('10000000-0000-4000-8000-000000000022');
 select is((select count(*) from public.llegadas where salida_id = '3b000000-0000-4000-8000-000000000001'), 0::bigint, 'desde otro club no');
 
 -- Traer a alguien: desde fuera se puede decir quién te trajo, pero solo cuenta si es del club.
-select tests.anonimo();
+reset role;
+select set_config('request.jwt.claims', '', true);
+set local role service_role;
 insert into public.solicitudes (club_id, nombre, email, traido_por)
 values ('c0000000-0000-4000-8000-000000000001', 'Amigo de Javi', 'amigo@demo.test', '10000000-0000-4000-8000-000000000007'),
        ('c0000000-0000-4000-8000-000000000001', 'Amigo de fuera', 'otro@demo.test', '10000000-0000-4000-8000-000000000022');
