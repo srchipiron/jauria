@@ -30,7 +30,7 @@ export default async function EditarApartado({ params }: { params: Promise<{ clu
 
   return (
     <>
-      <Link href={`/c/${slug}/junta/web#apartados`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+      <Link href={`/c/${slug}/junta/web#apartados`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Web del {palabras(club.tipo).club}
       </Link>

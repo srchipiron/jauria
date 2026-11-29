@@ -51,7 +51,7 @@ export default async function NuevoClub({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Link href="/admin" className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/admin" className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Clubes
       </Link>

@@ -70,7 +70,7 @@ export function TuRival({
         )}
       </div>
       {compacto ? (
-        <Link href={`/c/${slug}/ranking`} className="shrink-0 self-center text-sm font-bold text-primary">
+        <Link href={`/c/${slug}/ranking`} className="inline-flex min-h-11 shrink-0 items-center self-center px-1 text-sm font-bold text-primary">
           Ver liga
         </Link>
       ) : null}

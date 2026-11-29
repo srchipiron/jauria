@@ -44,7 +44,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
   return (
     <>
       <div>
-        <Link href={`/c/${slug}/taller`} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground">
+        <Link href={`/c/${slug}/taller`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground">
           <ChevronLeft className="size-4" /> Mi taller
         </Link>
         <h1 className="titular text-3xl">{moto.nombre ?? "Mi moto"}</h1>

@@ -60,7 +60,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   const gestionaSocios = puede("socios.gestionar");
   const nada = Promise.resolve({ data: null });
   // Todo a la vez: cada consulta es un viaje a la base de datos.
-  const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }] = await Promise.all([
+  const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }, , { count: denunciasAbiertas }] = await Promise.all([
     gestionaSocios
       ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en, usuario_id").eq("club_id", club.id)
           .eq("estado", "pendiente").order("creado_en", { ascending: false })
@@ -78,7 +78,16 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     gestionaSocios ? supabase.from("enlaces_entrada").select("activo, usos").eq("club_id", club.id).maybeSingle() : nada,
     // Abrir el panel da por vistos los avisos de gente nueva (quién ha pedido entrar o ha entrado).
     gestionaSocios ? supabase.rpc("marcar_visto", { p_canal: "gente", p_ref: club.id }) : nada,
+    // Para «Te espera»: cuántas denuncias hay sin atender.
+    gestionaSocios
+      ? supabase.from("denuncias").select("id", { count: "exact", head: true }).eq("club_id", club.id).eq("estado", "abierta")
+      : Promise.resolve({ count: 0 }),
   ]);
+  // Lo pendiente, arriba del todo: antes la solicitud de alguien quedaba a miles de píxeles, bajo los formularios.
+  const teEspera = [
+    (solicitudes?.length ?? 0) > 0 && { href: "#solicitudes", texto: solicitudes!.length === 1 ? "1 persona quiere entrar" : `${solicitudes!.length} personas quieren entrar` },
+    (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: denunciasAbiertas === 1 ? "1 denuncia por revisar" : `${denunciasAbiertas} denuncias por revisar` },
+  ].filter(Boolean) as { href: string; texto: string }[];
   const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);
   const invitaciones = (pendientes ?? []) as Invitacion[];
   const publicadas = (listaDeNoticias ?? []) as Pick<Noticia, "id" | "titulo" | "visibilidad" | "publicada_en" | "fotos" | "fijada">[];
@@ -90,7 +99,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     puede("noticias.publicar") && { href: "#noticia", texto: "Nueva noticia" },
     puede("noticias.publicar") && { href: "#noticias", texto: "Noticias publicadas" },
     puede("salidas.organizar") && { href: "#salida", texto: "Nueva salida" },
-    gestionaSocios && { href: "#denuncias", texto: "Denuncias" },
+    gestionaSocios && (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: `Denuncias (${denunciasAbiertas})` },
     gestionaSocios && { href: "#invitar", texto: `Invitar a un ${club.tipo === "grupo" ? "miembro" : "socio"}` },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `${pal.Socios} (${socios.length})` },
@@ -106,6 +115,25 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     <>
       <div data-pantalla-ancha>
         <h1 className="titular text-3xl lg:text-4xl">{club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}</h1>
+        {gestionaSocios ? (
+          teEspera.length ? (
+            <section aria-label="Te espera" className="mt-4 rounded-2xl border border-primary/60 bg-primary/10 p-4">
+              <p className="mb-2 text-sm font-bold tracking-wider text-primary uppercase">Te espera</p>
+              <ul className="flex flex-col gap-1">
+                {teEspera.map((t) => (
+                  <li key={t.href}>
+                    <a href={t.href} className="flex min-h-11 items-center justify-between gap-2 font-semibold">
+                      {t.texto}
+                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : (
+            <p className="mt-3 text-muted-foreground">✓ Nada pendiente: ni solicitudes ni denuncias.</p>
+          )
+        ) : null}
         {/* Las tres puertas grandes: una debajo de otra en el móvil, en fila en el ordenador. */}
         <div className="mt-4 flex flex-col gap-2 empty:hidden lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-3">
         {puede("club.administrar") ? (
@@ -264,7 +292,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       </div>
 
       <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
-      {gestionaSocios ? (
+      {gestionaSocios && (denunciasAbiertas ?? 0) > 0 ? (
         <div className="order-1 xl:order-none">
           <DenunciasDelClub slug={slug} clubId={club.id} />
         </div>
@@ -328,7 +356,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
               <ul className="flex flex-col gap-3">
                 {(solicitudes as Solicitud[]).map((s) => (
                   <li key={s.id}>
-                    <Card>
+                    <Card className="texto-libre">
                       <div className="flex items-baseline justify-between gap-3">
                         <p className="text-lg font-semibold">{s.nombre}</p>
                         <time className="shrink-0 text-sm text-muted-foreground" dateTime={s.creado_en}>{fechaCorta(s.creado_en)}</time>

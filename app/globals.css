@@ -54,8 +54,10 @@
     font-size: 106.25%;
   }
   body {
-    /* Una palabra larguísima sin espacios (un enlace, o alguien con mala idea) se parte en vez de ensanchar la pantalla. */
-    overflow-wrap: anywhere;
+    /* Una palabra larguísima sin espacios (un enlace, o alguien con mala idea) se parte en vez de ensanchar la pantalla.
+       `break-word` y no `anywhere`: así las palabras normales no se parten en cajas estrechas («Descuento / s»). Donde
+       entra texto libre de gente de fuera (solicitudes, administración), `.texto-libre` sí parte por donde sea. */
+    overflow-wrap: break-word;
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
@@ -857,4 +859,9 @@ html.con-mapa-completo body {
 /* Chat: el mensaje al que se salta desde una cita se ilumina un momento. */
 .resaltado {
   background: color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+/* Texto que escribe cualquiera (solicitudes, peticiones, avisos): se parte por donde haga falta. */
+.texto-libre {
+  overflow-wrap: anywhere;
 }

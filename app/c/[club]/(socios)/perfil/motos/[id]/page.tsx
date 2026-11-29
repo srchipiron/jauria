@@ -30,7 +30,7 @@ export default async function CambiarMoto({ params }: { params: Promise<{ club: 
   return (
     <>
       <div>
-        <Link href={`/c/${slug}/perfil/motos`} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground">
+        <Link href={`/c/${slug}/perfil/motos`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground">
           <ChevronLeft className="size-4" /> Mis motos
         </Link>
         <h1 className="titular text-3xl">{m.nombre ?? "Tu moto"}</h1>

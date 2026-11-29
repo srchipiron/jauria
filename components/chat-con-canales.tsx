@@ -43,7 +43,7 @@ export function ChatConCanales({
 
   return (
     <>
-      <div>
+      <div data-sin-pie>
         <h1 className="titular text-3xl">Chat</h1>
         <p className="mt-1 text-muted-foreground">{canal === "junta"
             ? tipo === "grupo"

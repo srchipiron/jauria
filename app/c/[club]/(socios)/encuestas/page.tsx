@@ -81,8 +81,7 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
           <Info className="mt-0.5 size-6 shrink-0 text-primary" />
           <div className="flex flex-col gap-3">
             <p className="text-lg">
-              <strong>Tú no puedes crear encuestas</strong> en este {palabras(club.tipo).club}: las crean {club.tipo === "grupo" ? "quienes organizan" : "la junta y los jefes de ruta"}. Si quieres
-              preguntar algo a todos, pídeselo por el chat.
+              <strong>¿Quieres preguntar algo a todos?</strong> Las encuestas las ponen {club.tipo === "grupo" ? "quienes organizan" : "la junta y los jefes de ruta"}: pídeselo por el chat.
             </p>
             <Link href={`/c/${slug}/chat`} className="inline-flex h-12 items-center gap-2 self-start rounded-xl bg-primary px-5 font-bold text-primary-foreground">
               <MessageCircle className="size-5" />

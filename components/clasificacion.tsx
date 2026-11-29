@@ -36,6 +36,9 @@ export function Clasificacion({
   const rangoDeCada = new Map(siempre.map((p) => [p.usuario_id, rangoDe(p.puntos, ajustes, p.rango_max).actual]));
   const filas = (desdeSiempre ? siempre : temporada).filter((f) => f.puntos > 0);
   const podio = !desdeSiempre && filas.length >= 3;
+  // Con los mismos puntos, el mismo puesto (antes el podio ponía 2.º y 3.º a dos empatados).
+  const puesto = filas.map((f) => filas.findIndex((g) => g.puntos === f.puntos) + 1);
+  const empatado = (i: number) => filas.some((g, j) => j !== i && g.puntos === filas[i]!.puntos);
 
   return (
     <>
@@ -76,7 +79,8 @@ export function Clasificacion({
                   f.usuario_id === yo && "ring-2 ring-primary",
                 )}
               >
-                <span className="text-3xl leading-none" aria-hidden="true">{["🥇", "🥈", "🥉"][i]}</span>
+                <span className="text-3xl leading-none" aria-hidden="true">{["🥇", "🥈", "🥉"][puesto[i]! - 1]}</span>
+                {empatado(i) ? <span className="text-xs font-bold text-muted-foreground">empate</span> : null}
                 <span className="relative">
                   <Avatar nombre={nombreVisible(f)} foto={f.foto_ruta} className={i === 0 ? "size-16 text-2xl" : "size-12 text-lg"} />
                   <InsigniaRango rango={rango} className="absolute -right-2 -bottom-1.5 size-6 drop-shadow" />
@@ -104,11 +108,12 @@ export function Clasificacion({
                   {/* En la liga de la temporada, el podio lleva su medalla. */}
                   {!desdeSiempre && i < 3 ? (
                     <span className="flex size-8 shrink-0 items-center justify-center text-2xl" aria-label={`${i + 1}º`}>
-                      {["🥇", "🥈", "🥉"][i]}
+                      {["🥇", "🥈", "🥉"][puesto[i]! - 1] ?? puesto[i]}
                     </span>
                   ) : (
-                    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold", COLOR_DEL_PUESTO[i] ?? "bg-muted text-muted-foreground")}>
-                      {i + 1}
+                    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold", COLOR_DEL_PUESTO[puesto[i]! - 1] ?? "bg-muted text-muted-foreground")}>
+                      {puesto[i]}
+                      {empatado(i) ? "=" : ""}
                     </span>
                   )}
                   {/* El escudo del rango va pegado a la cara: como columna aparte, en un móvil dejaba el nombre en «Probet…». */}

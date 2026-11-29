@@ -69,7 +69,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
 
   return (
     <>
-      <Link href={`/c/${slug}/socios`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+      <Link href={`/c/${slug}/socios`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Todos los {pal.socios}
       </Link>
@@ -282,7 +282,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
             {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" confirmar="¿Retirar su foto? Se borra y tendrá que subir otra." /> : null}
             {ficha.moto_foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "moto")} boton="Retirar la foto de su moto" variante="outline" confirmar="¿Retirar la foto de su moto? Se borra y tendrá que subir otra." /> : null}
             {ficha.mote || ficha.sobre_mi || ficha.moto ? (
-              <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos (mote, moto y «sobre mí»)" variante="outline" confirmar="¿Retirar su mote, el nombre de sus motos y su «sobre mí»? Se borran y tendrá que escribirlos otra vez." />
+              <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos" variante="outline" confirmar="¿Retirar su mote, el nombre de sus motos y su «sobre mí»? Se borran y tendrá que escribirlos otra vez." />
             ) : null}
           </div>
         </section>

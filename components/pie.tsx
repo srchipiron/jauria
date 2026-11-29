@@ -23,17 +23,17 @@ export function Pie({ className }: { className?: string }) {
         {NOMBRE_ENTORNO[sitio]}
       </span>
       {COMMIT ? <span>{COMMIT}</span> : null}
-      <Link href="/novedades" className="font-semibold underline underline-offset-2 hover:text-foreground">
+      <Link href="/novedades" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2 hover:text-foreground">
         Novedades
       </Link>
       {/* Los textos legales, a un toque desde cualquier pantalla (lo pide la ley). */}
-      <Link href="/aviso-legal" className="underline underline-offset-2 hover:text-foreground">
+      <Link href="/aviso-legal" className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-foreground">
         Aviso legal
       </Link>
-      <Link href="/privacidad" className="underline underline-offset-2 hover:text-foreground">
+      <Link href="/privacidad" className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-foreground">
         Privacidad
       </Link>
-      <Link href="/cookies" className="underline underline-offset-2 hover:text-foreground">
+      <Link href="/cookies" className="inline-flex min-h-11 items-center underline underline-offset-2 hover:text-foreground">
         Cookies
       </Link>
     </p>

@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { CircleHelp, LogOut } from "lucide-react";
+import { CircleHelp } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Campana, ProveedorDeAvisos } from "@/components/avisos";
 import { BarraInferior, BarraLateral } from "@/components/barra-inferior";
 import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, usuarioActual } from "@/lib/sesion";
@@ -51,12 +50,12 @@ export default async function MarcoDelSocio({ children, params }: Props) {
               <img src={logo} alt="" className="size-11 shrink-0 rounded-xl border border-white/10 bg-background/60 object-contain p-0.5" />
             ) : null}
             <div className="min-w-0 flex-1">
-              <Link href={`/c/${club.slug}/inicio`} className="titular block truncate text-xl">
+              <Link href={`/c/${club.slug}/inicio`} className="titular line-clamp-2 block text-xl leading-tight">
                 {club.nombre}
               </Link>
               <Link href={`/c/${club.slug}/perfil`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                 <Avatar nombre={nombre} foto={foto} className="size-6 text-xs" />
-                {/* Con la ayuda, los avisos y «Salir» a la derecha, el nombre y el cargo se recortan los dos (ninguno desaparece). */}
+                {/* Con la ayuda y los avisos a la derecha, si no caben, el nombre y el cargo se recortan los dos (ninguno desaparece). */}
                 <span className="min-w-10 truncate">{nombre}</span>
                 <Badge className="max-w-[55%] min-w-0 shrink truncate">{papelEnElClub(miClub, club.tipo)}</Badge>
               </Link>
@@ -70,13 +69,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
               Ayuda
             </Link>
             <Campana slug={club.slug} />
-            {/* El icono con su palabra debajo, como el menú de abajo: ocupa poco y se entiende. */}
-            <form action={salir}>
-              <Button type="submit" variant="ghost" className="h-12 w-12 flex-col gap-0 px-0 text-xs">
-                <LogOut />
-                Salir
-              </Button>
-            </form>
+            {/* «Salir» está en Perfil: aquí se pulsaba sin querer. */}
           </div>
         </header>
 
@@ -94,7 +87,8 @@ export default async function MarcoDelSocio({ children, params }: Props) {
               `data-pantalla-ancha` se abren a lo ancho en pantallas grandes, con rejillas de 2-3 columnas. */}
           <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28 lg:max-w-3xl lg:px-10 lg:pt-10 lg:pb-12 xl:has-[[data-pantalla-ancha]]:max-w-5xl">
             {children}
-            <Pie className="pt-4" />
+            {/* En el chat (que marca `data-sin-pie`) el pie sobra: quedaba entre la caja de escribir y el menú. */}
+            <Pie className="pt-4 [main:has([data-sin-pie])_&]:hidden" />
           </main>
         </div>
 

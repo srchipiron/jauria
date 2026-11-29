@@ -218,7 +218,7 @@ export default async function DetalleDeSalida({
 
   return (
     <>
-      <Link href={`/c/${slug}/salidas`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+      <Link href={`/c/${slug}/salidas`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Todas las salidas
       </Link>
@@ -298,6 +298,104 @@ export default async function DetalleDeSalida({
           </p>
         ) : null}
       </Card>
+
+      {/* Lo principal (apuntarse) justo debajo de los datos: antes quedaba bajo el mapa y los botones de compartir. */}
+      <section aria-label="Tu asistencia">
+        {cancelada ? (
+          <Vacio>{voy ? "La salida está cancelada. Estabas apuntado: no hace falta que hagas nada." : "La salida está cancelada."}</Vacio>
+        ) : voy ? (
+          <div className="flex flex-col gap-3">
+            <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 text-lg font-semibold text-exito">
+              <CircleCheck className="size-6 shrink-0" />
+              {pasada ? (fui ? "Fuiste a esta salida" : "Estabas apuntado") : "Vas a esta salida"}
+            </p>
+            {/* Recién apuntado: con quién vas y lo que te llevarás (lo que más anima a ir de verdad). */}
+            {!pasada ? (
+              <p className="-mt-1 text-foreground/85">
+                {(() => {
+                  const otros = asistentes.filter((a) => a.usuario_id !== usuario.id);
+                  const nombres = otros.slice(0, 2).map((a) => nombreVisible(a.perfiles));
+                  const resto = otros.length - nombres.length;
+                  const con = nombres.length
+                    ? `Vas con ${nombres.join(nombres.length === 2 && !resto ? " y " : ", ")}${resto > 0 ? ` y ${resto} más` : ""}.`
+                    : "De momento eres el primero: ¡avisa al grupo!";
+                  return `${con}${cuenta ? ` Al ir: +${puntosDeSalida(salida.ruta_km, aj)} puntos.` : ""}`;
+                })()}
+              </p>
+            ) : null}
+            {pasada ? null : (
+              <Formulario accion={desapuntarse.bind(null, slug, salida.id)} boton="Ya no voy" variante="outline" />
+            )}
+            {!pasada && !enDirecto ? (
+              <p className="text-sm text-muted-foreground">
+                El día de la salida, desde 2 horas antes, aquí podrás compartir tu ubicación y ver en el mapa por dónde va cada uno.
+              </p>
+            ) : null}
+          </div>
+        ) : pasada ? (
+          <Vacio>Esta salida ya ha pasado.</Vacio>
+        ) : !puedeApuntarse ? (
+          <Vacio>Con tu papel en el {club.tipo === "grupo" ? "grupo" : "club"} no puedes apuntarte desde la app. Habla con {club.tipo === "grupo" ? "quien lo lleva" : "la junta"}.</Vacio>
+        ) : !miMotoVale ? (
+          <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
+            <p>
+              Esta salida es solo para motos {listaDeTipos(salida.tipos_moto)}.{" "}
+              {tiposDeMisMotos.length
+                ? `${tiposDeMisMotos.length === 1 ? "La tuya figura" : "Las tuyas figuran"} como ${listaDeTipos([...new Set(tiposDeMisMotos)])}.`
+                : "Todavía no has dicho de qué tipo es la tuya."}
+            </p>
+            <Link href={`/c/${slug}/perfil/motos`} className="mt-2 inline-block font-semibold text-primary">
+              {tiposDeMisMotos.length ? "Ver mis motos" : "Poner el tipo de mi moto"}
+            </Link>
+          </div>
+        ) : config.inscripcion && estadoInscripcion ? (
+          // Con inscripción hay una sola forma de ir: inscribirse (quien se inscribe queda apuntado). Así no hay dos
+          // listas ni dos cuentas de plazas, y nadie va sin haber dado su talla o pagado.
+          estadoInscripcion.abierta ? (
+            <a
+              href="#inscripcion"
+              className="flex h-14 items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground"
+            >
+              Para ir, inscríbete
+            </a>
+          ) : (
+            <Vacio>La inscripción de esta salida está cerrada.</Vacio>
+          )
+        ) : completa ? (
+          // Lista de espera: si alguien se borra, a quien espera le llega el aviso (en la campana y por correo).
+          <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4 text-center">
+            <p className="font-semibold">Está completa.</p>
+            {espero ? (
+              <>
+                <p className="text-sm text-muted-foreground">Estás en la lista de espera: si queda sitio, te avisamos en la campana y por correo.</p>
+                <Formulario accion={esperarSitio.bind(null, slug, salida.id, false)} boton="Salir de la lista de espera" variante="ghost" />
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">Si alguien se borra, te avisamos para que te apuntes.</p>
+                <Formulario accion={esperarSitio.bind(null, slug, salida.id, true)} boton="Avísame si queda sitio" variante="outline" />
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
+            <p className="text-center font-semibold text-primary">
+              {cuenta
+                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj)} puntos para tu rango en la manada 🐺`
+                : salida.oficial
+                  ? "Se propuso con menos de un día: no da puntos para La Manada."
+                  : "Ruta libre: no da puntos mientras no se haga oficial."}
+            </p>
+            {/* Como en los eventos de Facebook: quien aún no lo sabe, avisa de que le interesa. */}
+            {meInteresa ? (
+              <Formulario accion={marcarInteres.bind(null, slug, salida.id, false)} boton="★ Te interesa · quitar" variante="ghost" />
+            ) : (
+              <Formulario accion={marcarInteres.bind(null, slug, salida.id, true)} boton="☆ Me interesa (aún no lo sé)" variante="outline" />
+            )}
+          </div>
+        )}
+      </section>
 
       {salida.descripcion ? <Texto>{salida.descripcion}</Texto> : null}
 
@@ -576,89 +674,6 @@ export default async function DetalleDeSalida({
         </Button>
       ) : null}
 
-      <section aria-label="Tu asistencia">
-        {cancelada ? (
-          <Vacio>{voy ? "La salida está cancelada. Estabas apuntado: no hace falta que hagas nada." : "La salida está cancelada."}</Vacio>
-        ) : voy ? (
-          <div className="flex flex-col gap-3">
-            <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 text-lg font-semibold text-exito">
-              <CircleCheck className="size-6 shrink-0" />
-              {pasada ? (fui ? "Fuiste a esta salida" : "Estabas apuntado") : "Vas a esta salida"}
-            </p>
-            {pasada ? null : (
-              <Formulario accion={desapuntarse.bind(null, slug, salida.id)} boton="Ya no voy" variante="outline" />
-            )}
-            {!pasada && !enDirecto ? (
-              <p className="text-sm text-muted-foreground">
-                El día de la salida, desde 2 horas antes, aquí podrás compartir tu ubicación y ver en el mapa por dónde va cada uno.
-              </p>
-            ) : null}
-          </div>
-        ) : pasada ? (
-          <Vacio>Esta salida ya ha pasado.</Vacio>
-        ) : !puedeApuntarse ? (
-          <Vacio>Con tu papel en el {club.tipo === "grupo" ? "grupo" : "club"} no puedes apuntarte desde la app. Habla con {club.tipo === "grupo" ? "quien lo lleva" : "la junta"}.</Vacio>
-        ) : !miMotoVale ? (
-          <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
-            <p>
-              Esta salida es solo para motos {listaDeTipos(salida.tipos_moto)}.{" "}
-              {tiposDeMisMotos.length
-                ? `${tiposDeMisMotos.length === 1 ? "La tuya figura" : "Las tuyas figuran"} como ${listaDeTipos([...new Set(tiposDeMisMotos)])}.`
-                : "Todavía no has dicho de qué tipo es la tuya."}
-            </p>
-            <Link href={`/c/${slug}/perfil/motos`} className="mt-2 inline-block font-semibold text-primary">
-              {tiposDeMisMotos.length ? "Ver mis motos" : "Poner el tipo de mi moto"}
-            </Link>
-          </div>
-        ) : config.inscripcion && estadoInscripcion ? (
-          // Con inscripción hay una sola forma de ir: inscribirse (quien se inscribe queda apuntado). Así no hay dos
-          // listas ni dos cuentas de plazas, y nadie va sin haber dado su talla o pagado.
-          estadoInscripcion.abierta ? (
-            <a
-              href="#inscripcion"
-              className="flex h-14 items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground"
-            >
-              Para ir, inscríbete
-            </a>
-          ) : (
-            <Vacio>La inscripción de esta salida está cerrada.</Vacio>
-          )
-        ) : completa ? (
-          // Lista de espera: si alguien se borra, a quien espera le llega el aviso (en la campana y por correo).
-          <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4 text-center">
-            <p className="font-semibold">Está completa.</p>
-            {espero ? (
-              <>
-                <p className="text-sm text-muted-foreground">Estás en la lista de espera: si queda sitio, te avisamos en la campana y por correo.</p>
-                <Formulario accion={esperarSitio.bind(null, slug, salida.id, false)} boton="Salir de la lista de espera" variante="ghost" />
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-muted-foreground">Si alguien se borra, te avisamos para que te apuntes.</p>
-                <Formulario accion={esperarSitio.bind(null, slug, salida.id, true)} boton="Avísame si queda sitio" variante="outline" />
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
-            <p className="text-center font-semibold text-primary">
-              {cuenta
-                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj)} puntos para tu rango en la manada 🐺`
-                : salida.oficial
-                  ? "Se propuso con menos de un día: no da puntos para La Manada."
-                  : "Ruta libre: no da puntos mientras no se haga oficial."}
-            </p>
-            {/* Como en los eventos de Facebook: quien aún no lo sabe, avisa de que le interesa. */}
-            {meInteresa ? (
-              <Formulario accion={marcarInteres.bind(null, slug, salida.id, false)} boton="★ Te interesa · quitar" variante="ghost" />
-            ) : (
-              <Formulario accion={marcarInteres.bind(null, slug, salida.id, true)} boton="☆ Me interesa (aún no lo sé)" variante="outline" />
-            )}
-          </div>
-        )}
-      </section>
-
       {interesados.length && !pasada ? (
         <section>
           <TituloSeccion>Les interesa ({interesados.length})</TituloSeccion>
@@ -836,28 +851,10 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {conChat ? (
-        <section id="dudas" className="scroll-mt-24">
-          <TituloSeccion>Dudas sobre la salida</TituloSeccion>
-          <p className="mb-3 text-sm text-muted-foreground">Pregunta aquí lo que quieras saber de esta salida. Lo ven los {palabras(club.tipo).socios} del {palabras(club.tipo).club}, vayan o no.</p>
-          <Chat
-            slug={slug}
-            tipo={club.tipo}
-            canal="salida"
-            salidaId={salida.id}
-            invitacion="Escribe tu duda"
-            bajarAlAbrir={false}
-            iniciales={iniciales}
-            yo={usuario.id}
-            modero={puede("socios.gestionar") || puede("salidas.organizar")}
-            ocultos={ocultos}
-          />
-        </section>
-      ) : null}
-
       {conRecuerdos && fueron.length > 1 ? (
         <section>
           <TituloSeccion>La moto del día</TituloSeccion>
+          <p className="-mt-2 mb-3 text-sm font-semibold text-primary">Votar cuenta para el reto del mes, y la moto ganadora se lleva +{aj.puntos.moto_del_dia} puntos.</p>
           {/* Quien fue y aún no ha votado no ve cómo va: así vota la que le gustó, no la que va ganando (como una encuesta de WhatsApp). */}
           {fui && !miVoto ? (
             <p className="mb-3 text-sm text-muted-foreground">Vota y verás cómo va. Se vota en las dos semanas siguientes a la salida.</p>
@@ -887,7 +884,7 @@ export default async function DetalleDeSalida({
               <p className="mb-2 text-sm text-muted-foreground">
                 {miVoto ? "Ya has votado. Si cambias de idea, toca otra moto." : "Toca la moto que más te gustó ese día (la tuya no vale)."}
               </p>
-              <ul className="grid grid-cols-2 gap-2">
+              <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {fueron
                   .filter((a) => a.usuario_id !== usuario.id)
                   .map((a) => (
@@ -901,7 +898,7 @@ export default async function DetalleDeSalida({
                         >
                           <span className="flex w-full items-center gap-1.5 font-semibold">
                             <IconoMoto tipo={a.perfiles?.moto_tipo ?? null} className="size-5 shrink-0" />
-                            <span className="truncate">{a.perfiles?.moto ?? "Su moto"}</span>
+                            <span className="min-w-0">{a.perfiles?.moto ?? "Su moto"}</span>
                           </span>
                           <span className="w-full truncate text-sm text-muted-foreground">{nombreVisible(a.perfiles)}</span>
                           <span className="text-xs font-semibold text-primary">
@@ -920,13 +917,12 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {puede("privado.ver") && salida.creado_por !== usuario.id ? (
-        <Denunciar slug={slug} tipo="salida" referencia={salida.id} denunciado={salida.creado_por} que="esta salida" className="order-last self-start" />
-      ) : null}
+
 
       {conRecuerdos ? (
         <section>
           <TituloSeccion>Fotos de la salida ({galeria.length})</TituloSeccion>
+          <p className="-mt-2 mb-3 text-sm font-semibold text-primary">+{aj.puntos.foto} puntos por foto (hasta {aj.puntos.fotos_por_salida}) si fuiste.</p>
           {galeria.length ? (
             <Visor>
             <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -964,6 +960,31 @@ export default async function DetalleDeSalida({
             <p className="text-sm text-muted-foreground">Las fotos las suben quienes fueron, en las dos semanas siguientes a la salida.</p>
           )}
         </section>
+      ) : null}
+
+      {conChat ? (
+        <section id="dudas" className="scroll-mt-24">
+          <TituloSeccion>Dudas sobre la salida</TituloSeccion>
+          <p className="mb-3 text-sm text-muted-foreground">Pregunta aquí lo que quieras saber de esta salida. Lo ven los {palabras(club.tipo).socios} del {palabras(club.tipo).club}, vayan o no.</p>
+          <Chat
+            slug={slug}
+            tipo={club.tipo}
+            canal="salida"
+            salidaId={salida.id}
+            invitacion="Escribe tu duda"
+            bajarAlAbrir={false}
+            iniciales={iniciales}
+            yo={usuario.id}
+            modero={puede("socios.gestionar") || puede("salidas.organizar")}
+            ocultos={ocultos}
+          />
+        </section>
+      ) : null}
+
+
+
+      {puede("privado.ver") && salida.creado_por !== usuario.id ? (
+        <Denunciar slug={slug} tipo="salida" referencia={salida.id} denunciado={salida.creado_por} que="esta salida" className="self-start" />
       ) : null}
     </>
   );
