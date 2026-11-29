@@ -119,7 +119,7 @@ const ROLES: Record<Rol, { resumen: string; puede: string[] }> = {
 const ROLES_GRUPO: Record<Rol, { resumen: string; puede: string[] }> = {
   presidente: {
     resumen: "Lleva el grupo entero.",
-    puede: ["Todo lo de quienes organizan", "Personalizar la web del grupo: logo, portada, color y textos", "Pasar a otro el papel de llevar el grupo"],
+    puede: ["Todo lo de quien ayuda a llevarlo", "Personalizar la web del grupo: logo, portada, color y textos", "Pasar a otro el papel de llevar el grupo"],
   },
   junta: {
     resumen: "Echa una mano a quien lleva el grupo.",

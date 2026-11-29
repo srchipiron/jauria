@@ -12,6 +12,8 @@ import { urlDeFoto } from "@/lib/fotos";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Formulario } from "@/components/formulario";
 import { Pie } from "@/components/pie";
+import { Simbolo } from "@/components/marca";
+import { Card } from "@/components/ui/card";
 import { TarjetaComercio } from "@/components/comercios";
 import { COLUMNAS_COMERCIO, type Comercio } from "@/lib/comercios";
 import { TarjetaNoticia, TarjetaSalida, TituloSeccion } from "@/components/tarjetas";
@@ -42,7 +44,13 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   // «Trae a un amigo»: quién del club pasó el enlace (la base de datos lo comprueba). No se enseña su nombre aquí.
   const traidoPor = /^[0-9a-f-]{36}$/i.test(pedido.de ?? "") ? pedido.de! : "";
   const club = await clubPorSlug(slug);
-  if (!club) notFound();
+  if (!club) {
+    // Si existe pero está desactivado, se dice (antes daba «no existe» sin más, también a quien era de él).
+    const { data: apagado } = await (await crearCliente()).rpc("club_desactivado", { p_slug: slug });
+    const fila = ((apagado ?? []) as { nombre: string; tipo: string }[])[0];
+    if (!fila) notFound();
+    return <ClubDesactivado nombre={fila.nombre} esGrupo={fila.tipo === "grupo"} />;
+  }
 
   // Qué apartados salen y en qué orden: lo decide quien administra el club en «Web del club».
   const secciones = seccionesDeLaWeb(club);
@@ -293,5 +301,27 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         <Pie className="pb-6" />
       </footer>
     </div>
+  );
+}
+
+/** Un club o grupo que la administración de Jauría ha desactivado: ni su web ni sus pantallas están, y se dice. */
+function ClubDesactivado({ nombre, esGrupo }: { nombre: string; esGrupo: boolean }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
+      <Simbolo className="size-14" />
+      <h1 className="titular text-3xl">{nombre}</h1>
+      <Card className="flex flex-col gap-3">
+        <p className="text-lg">
+          {esGrupo ? "Este grupo" : "Este club"} no está activo ahora mismo en Jauría: su web y sus pantallas no se ven.
+        </p>
+        <p className="text-muted-foreground">
+          Si eres {esGrupo ? "del grupo" : "socio"}, lo que tenías no se ha borrado. Si crees que es un error, escribe a{" "}
+          <a href="mailto:hola@jauria.club" className="font-semibold text-foreground underline">hola@jauria.club</a>.
+        </p>
+      </Card>
+      <Button asChild size="lg" variant="outline">
+        <Link href="/clubes">Ver clubes y grupos de Jauría</Link>
+      </Button>
+    </main>
   );
 }

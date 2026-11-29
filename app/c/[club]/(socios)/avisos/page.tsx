@@ -51,7 +51,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
     ...(puede("socios.gestionar")
       ? [
           grupo
-            ? { campo: "chat_junta" as const, titulo: "Chat de quienes organizan", detalle: "Mensajes nuevos en el chat de quienes llevan el grupo." }
+            ? { campo: "chat_junta" as const, titulo: "Chat de quienes lo llevan", detalle: "Mensajes nuevos en el chat de quienes llevan el grupo." }
             : { campo: "chat_junta" as const, titulo: "Chat de la junta", detalle: "Mensajes nuevos en el chat de la junta." },
         ]
       : []),

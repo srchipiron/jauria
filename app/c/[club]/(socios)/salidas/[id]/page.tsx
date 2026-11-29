@@ -254,7 +254,7 @@ export default async function DetalleDeSalida({
           <p className="flex items-center gap-3">
             <Avatar nombre={nombreVisible(salida.organizador)} foto={salida.organizador.foto_ruta} className="size-6 shrink-0 text-xs" />
             <span>
-              <span className="block font-semibold">Organiza</span>
+              <span className="block font-semibold">{club.tipo === "grupo" && !salida.con_organizador ? "La propone" : "Organiza"}</span>
               {salida.creado_por ? (
                 <Link href={`/c/${slug}/socios/${salida.creado_por}`} className="text-muted-foreground underline-offset-2 hover:underline">
                   {nombreVisible(salida.organizador)}
@@ -312,7 +312,8 @@ export default async function DetalleDeSalida({
       {config.inscripcion && estadoInscripcion && !cancelada ? (
         <section>
           <TituloSeccion id="inscripcion">Inscripción</TituloSeccion>
-          {puede("privado.ver") ? (
+          {/* El simpatizante (no ve lo privado) se inscribe con su cuenta en las salidas abiertas, como la gente de fuera. */}
+          {puede("privado.ver") || salida.abierta ? (
             <BloqueInscripcion
               slug={slug}
               salidaId={salida.id}
@@ -322,9 +323,9 @@ export default async function DetalleDeSalida({
               nombre={miNombre}
             />
           ) : (
-            // Quien no ve lo privado (el simpatizante) no se inscribe desde la app: se le dice cómo, en vez de un título vacío.
+            // En una salida solo para el club, el simpatizante no se inscribe: se le dice cómo, en vez de un título vacío.
             <Vacio>
-              Esta salida tiene inscripción. Con tu papel en el {palabras(club.tipo).club} no puedes inscribirte desde la app: díselo a{" "}
+              Esta salida es solo para {palabras(club.tipo).socios} y tiene inscripción. Con tu papel en el {palabras(club.tipo).club} no puedes inscribirte desde la app: díselo a{" "}
               {palabras(club.tipo).junta} y te apuntan.
             </Vacio>
           )}

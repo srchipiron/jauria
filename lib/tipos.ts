@@ -103,7 +103,8 @@ export function seccionesDeLaWeb(club: Pick<Club, "web_secciones" | "tipo">): Se
 /** En un grupo los roles se llaman de forma más sencilla: no hay junta ni presidente, hay quien lo lleva. */
 export const NOMBRE_ROL_GRUPO: Record<Rol, string> = {
   presidente: "Lo lleva",
-  junta: "Organiza",
+  // «Organizar» queda solo para las salidas (guía de ruta); quien ayuda a llevar el grupo lleva la gente y las noticias.
+  junta: "Ayuda a llevarlo",
   jefe_ruta: "Guía de ruta",
   socio: "Miembro",
   aspirante: "Recién llegado",

@@ -42,8 +42,8 @@ const AYUDA_EN_GRUPO: Record<string, string> = {
   socio: "Ve todo lo del grupo y se apunta a las salidas.",
   aspirante: "Como un miembro, mientras se conocen.",
   simpatizante: "Solo ve lo público.",
-  jefe_ruta: "Además, organiza salidas.",
-  junta: "Además, lleva la gente, las noticias y las salidas.",
+  jefe_ruta: "Además, organiza salidas y pasa lista.",
+  junta: "Ayuda a llevar el grupo: la gente, las noticias y las salidas.",
 };
 
 

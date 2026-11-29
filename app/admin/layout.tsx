@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Building2, ChartColumn, FlaskConical, HeartPulse, LifeBuoy, Mail, LogOut, Users, Trophy } from "lucide-react";
+import { Building2, ChartColumn, LayoutDashboard, FlaskConical, HeartPulse, LifeBuoy, Mail, LogOut, Users, Trophy } from "lucide-react";
 import { laboratorioPermitido } from "@/lib/novedades";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -21,7 +21,8 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
   const [primero] = await misClubes();
 
   const secciones = [
-    { href: "/admin", texto: "Clubes", Icono: Building2 },
+    { href: "/admin", texto: "Portada", Icono: LayoutDashboard },
+    { href: "/admin/clubes", texto: "Clubes", Icono: Building2 },
     { href: "/admin/usuarios", texto: "Usuarios", Icono: Users },
     { href: "/admin/avisos", texto: "Avisos", Icono: LifeBuoy },
     { href: "/admin/manada", texto: "La Manada", Icono: Trophy },
@@ -66,7 +67,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
         ) : null}
       </header>
 
-      <main className="mx-auto flex max-w-3xl flex-col gap-8 px-5 pt-6 pb-16">
+      <main className="mx-auto flex max-w-3xl flex-col gap-8 px-5 pt-6 pb-16 has-[[data-ancho]]:max-w-6xl">
         {verificado ? (
           children
         ) : (

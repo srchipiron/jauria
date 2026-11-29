@@ -596,6 +596,15 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   await expect(page.getByText("23.000 km")).toBeVisible();
   await expect(page.getByText(/89,50/).first()).toBeVisible();
 
+  // Se corrige sin borrarlo: los kilómetros eran 23.500.
+  await page.getByRole("link", { name: "Corregir", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Corregir apunte" })).toBeVisible();
+  await expect(page.getByLabel("¿Qué se le hizo?")).toHaveValue("Cambio de aceite y filtro");
+  await page.getByLabel("Kilómetros").fill("23500");
+  await page.getByRole("button", { name: "Guardar los cambios" }).click();
+  await page.waitForURL(direccion);
+  await expect(page.getByText("23.500 km")).toBeVisible();
+
   // La ITV vence dentro de 10 días: sale como «Pronto» y en el inicio.
   const en10 = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
   await page.getByLabel("Vence el").fill(en10);
@@ -1432,4 +1441,23 @@ test("la administración ve la salud de los clubes", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Salud de los clubes" })).toBeVisible();
   await expect(page.getByText("Camino a mayo de 2027")).toBeVisible();
   await expect(page.getByRole("link", { name: /Motoclub Viento Sur/ })).toBeVisible();
+});
+
+test("la administración ve todos los clubes en una tabla, los busca y los filtra sin recargar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await entrarComoAdmin(page);
+  await page.goto("/admin/clubes");
+  await expect(page.getByRole("heading", { level: 1, name: "Todos los clubes" })).toBeVisible();
+  const tabla = page.getByRole("table");
+  await expect(tabla.getByRole("link", { name: /Motoclub Viento Sur/ })).toBeVisible();
+  await expect(tabla.getByRole("link", { name: /Moto Club Cabo Mayor/ })).toBeVisible();
+  await page.getByPlaceholder(/Buscar por nombre/).fill("cabo");
+  await expect(tabla.getByRole("link", { name: /Motoclub Viento Sur/ })).toHaveCount(0);
+  await expect(tabla.getByRole("link", { name: /Moto Club Cabo Mayor/ })).toBeVisible();
+  await page.getByPlaceholder(/Buscar por nombre/).fill("");
+  await page.getByRole("button", { name: "Solo grupos" }).click();
+  await expect(tabla.getByRole("link", { name: /Motoclub Viento Sur/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Clubes y grupos" }).click();
+  await tabla.getByRole("link", { name: /Motoclub Viento Sur/ }).click();
+  await expect(page).toHaveURL(/\/admin\/clubes\/[0-9a-f-]{36}$/);
 });

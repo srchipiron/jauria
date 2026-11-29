@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { mensajeDeError } from "@/lib/errores";
 import { crearCliente } from "@/lib/supabase/server";
 import { CLASES_DE_APUNTE, hoyPeninsular, sumarAnios, TIPOS_DE_FECHA } from "@/lib/taller";
@@ -11,8 +12,15 @@ import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 const texto = (datos: FormData, campo: string, largo: number) => String(datos.get(campo) ?? "").trim().slice(0, largo);
 const ES_DIA = /^\d{4}-\d{2}-\d{2}$/;
 
-export async function apuntarMantenimiento(slug: string, motoId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
-  if (!ES_UUID.test(motoId)) return { error: "No se encuentra la moto." };
+type DatosDeApunte = { fecha: string; clase: string; que: string; km: number | null; taller: string | null; coste: number | null; nota: string | null };
+
+/** Lee y comprueba un apunte del cuaderno (el mismo para apuntarlo y para corregirlo). */
+async function leerApunte(
+  supabase: Awaited<ReturnType<typeof crearCliente>>,
+  motoId: string,
+  datos: FormData,
+  sinContar?: string,
+): Promise<{ error: string } | DatosDeApunte> {
   const que = texto(datos, "que", 160);
   if (!que) return { error: "Escribe qué se le hizo a la moto." };
   const fecha = texto(datos, "fecha", 10);
@@ -28,18 +36,17 @@ export async function apuntarMantenimiento(slug: string, motoId: string, _previo
   if (coste !== null && (!Number.isFinite(coste) || coste < 0 || coste > 100000)) return { error: "Lo que costó tiene que ser un número (por ejemplo, 89,50)." };
   const clase = texto(datos, "clase", 20);
 
-  const supabase = await crearCliente();
   // Menos kilómetros que un apunte anterior: casi seguro una errata (un cero de menos). Se avisa, salvo que se confirme.
   if (km !== null && texto(datos, "km_seguro", 2) !== "si") {
-    const { data: antes } = await supabase.from("taller_apuntes").select("km, fecha").eq("moto_id", motoId).not("km", "is", null)
-      .lte("fecha", fecha).order("fecha", { ascending: false }).order("km", { ascending: false }).limit(1);
+    let consulta = supabase.from("taller_apuntes").select("km, fecha").eq("moto_id", motoId).not("km", "is", null).lte("fecha", fecha);
+    if (sinContar) consulta = consulta.neq("id", sinContar);
+    const { data: antes } = await consulta.order("fecha", { ascending: false }).order("km", { ascending: false }).limit(1);
     const ultimo = (antes?.[0]?.km as number | undefined) ?? null;
     if (ultimo !== null && km < ultimo) {
       return { error: `Tenías apuntados ${ultimo.toLocaleString("es-ES")} km antes de esa fecha y ahora pones ${km.toLocaleString("es-ES")}. Revisa la cifra; si está bien (por ejemplo, cambiaste el cuentakilómetros), marca «La cifra está bien» y vuelve a guardar.` };
     }
   }
-  const { error } = await supabase.from("taller_apuntes").insert({
-    moto_id: motoId,
+  return {
     fecha,
     clase: CLASES_DE_APUNTE.some((c) => c.clase === clase) ? clase : "otro",
     que,
@@ -47,10 +54,30 @@ export async function apuntarMantenimiento(slug: string, motoId: string, _previo
     taller: texto(datos, "taller", 120) || null,
     coste,
     nota: texto(datos, "nota", 500) || null,
-  });
+  };
+}
+
+export async function apuntarMantenimiento(slug: string, motoId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(motoId)) return { error: "No se encuentra la moto." };
+  const supabase = await crearCliente();
+  const leido = await leerApunte(supabase, motoId, datos);
+  if ("error" in leido) return leido;
+  const { error } = await supabase.from("taller_apuntes").insert({ moto_id: motoId, ...leido });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}/taller`, "layout");
   return { ok: "Apuntado en el cuaderno." };
+}
+
+/** Corregir un apunte del cuaderno (antes había que borrarlo y apuntarlo otra vez). */
+export async function corregirApunte(slug: string, motoId: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(motoId) || !ES_UUID.test(id)) return { error: "No se encuentra el apunte." };
+  const supabase = await crearCliente();
+  const leido = await leerApunte(supabase, motoId, datos, id);
+  if ("error" in leido) return leido;
+  const { data, error } = await supabase.from("taller_apuntes").update(leido).eq("id", id).eq("moto_id", motoId).select("id");
+  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se encuentra el apunte." };
+  revalidatePath(`/c/${slug}/taller`, "layout");
+  redirect(`/c/${slug}/taller/${motoId}`);
 }
 
 export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
