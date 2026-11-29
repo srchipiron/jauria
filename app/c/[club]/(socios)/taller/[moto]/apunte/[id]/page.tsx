@@ -27,7 +27,7 @@ export default async function CorregirApunte({ params }: { params: Promise<{ clu
   return (
     <>
       <div>
-        <Link href={`/c/${slug}/taller/${motoId}`} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground">
+        <Link href={`/c/${slug}/taller/${motoId}`} className="mb-2 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground">
           <ChevronLeft className="size-4" /> {(moto.nombre as string | null) ?? "Mi moto"}
         </Link>
         <h1 className="titular text-3xl">Corregir apunte</h1>

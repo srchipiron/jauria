@@ -179,7 +179,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
 
   return (
     <>
-      <Link href={`/c/${slug}/perfil`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+      <Link href={`/c/${slug}/perfil`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Perfil
       </Link>

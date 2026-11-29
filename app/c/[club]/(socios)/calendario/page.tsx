@@ -54,7 +54,7 @@ export default async function Calendario({
 
   return (
     <>
-      <Link href={`/c/${slug}/salidas`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-muted-foreground hover:text-foreground">
+      <Link href={`/c/${slug}/salidas`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-5" />
         Próximas salidas
       </Link>

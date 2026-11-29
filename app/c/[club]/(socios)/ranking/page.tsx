@@ -179,7 +179,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
   return (
     <>
-      <Link href={`/c/${slug}/socios`} className="-mb-4 inline-flex items-center gap-1.5 self-start text-muted-foreground hover:text-foreground">
+      <Link href={`/c/${slug}/socios`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-5" />
         {palabras(club.tipo).Socios}
       </Link>
@@ -310,7 +310,8 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} ajustes={aj} />
       </section>
 
-      {(ligaDeClubes ?? []).length ? (
+      {/* Con un solo club no hay liga que enseñar. */}
+      {(ligaDeClubes ?? []).length >= 2 ? (
         <section>
           <TituloSeccion>{club.tipo === "grupo" ? "Liga de clubes y grupos" : "Liga de clubes"} de {nombreMes}</TituloSeccion>
           <p className="-mt-2 mb-3 text-muted-foreground">Los clubes de Jauría por kilómetros por cabeza este mes. Cada salida suma para el tuyo.</p>

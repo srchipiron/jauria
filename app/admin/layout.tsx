@@ -67,7 +67,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
         ) : null}
       </header>
 
-      <main className="mx-auto flex max-w-3xl flex-col gap-8 px-5 pt-6 pb-16 has-[[data-ancho]]:max-w-6xl">
+      <main className="texto-libre mx-auto flex max-w-3xl flex-col gap-8 px-5 pt-6 pb-16 has-[[data-ancho]]:max-w-6xl">
         {verificado ? (
           children
         ) : (

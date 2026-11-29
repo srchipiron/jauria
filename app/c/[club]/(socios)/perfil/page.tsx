@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap } from "lucide-react";
+import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut } from "lucide-react";
 import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
 import { Compartir } from "@/components/compartir";
 import { Formulario } from "@/components/formulario";
@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, reenviarConfirmacion, salirDelClub } from "@/lib/acciones";
+import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, reenviarConfirmacion, salir, salirDelClub } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { direccionDelSitio, estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -62,6 +62,115 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
           <Formulario accion={reenviarConfirmacion.bind(null, slug)} boton="Volver a mandármelo" variante="outline" tamano="sm" className="mt-3" />
         </section>
       ) : null}
+
+      {/* Lo que más se busca en Perfil (carné, taller, guías, ayuda…), arriba del todo. */}
+      <section>
+        <TituloSeccion>Más</TituloSeccion>
+        {/* En el móvil, una lista; en el ordenador, botones sueltos en dos columnas. */}
+        <ul className="divide-y rounded-xl border bg-card lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:bg-transparent lg:[&>li>a]:h-full lg:[&>li>a]:rounded-xl lg:[&>li>a]:border lg:[&>li>a]:bg-card lg:[&>li>a]:transition-colors lg:[&>li>a:hover]:border-primary/60">
+
+          {otrosClubes.map((otro) => (
+            <li key={otro.club_id}>
+              <Link href={`/c/${otro.slug}/inicio`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <span aria-hidden="true" className="size-5 shrink-0 rounded-full border" style={{ background: otro.color }} />
+                <span className="flex-1 font-semibold">Ir a {otro.nombre}</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+          {admin ? (
+            <li>
+              <Link href="/admin" className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <ShieldCheck className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Administración de Jauría</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          <li>
+            <Link href={`/c/${slug}/carne`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <IdCard className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Mi carné digital</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/taller`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <Wrench className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Mi taller</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          {/* Comercios, documentos y cuotas son de clubes: en un grupo de amigos no salen. */}
+          {deClub ? (
+            <>
+              <li>
+                <Link href={`/c/${slug}/comercios`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                  <Store className="size-5 shrink-0 text-primary" />
+                  <span className="flex-1 font-semibold">Comercios amigos y descuentos</span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+              <li>
+                <Link href={`/c/${slug}/documentos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                  <FileText className="size-5 shrink-0 text-primary" />
+                  <span className="flex-1 font-semibold">Documentos del club</span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+              <li>
+                <Link href={`/c/${slug}/cuotas`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                  <Wallet className="size-5 shrink-0 text-primary" />
+                  <span className="flex-1 font-semibold">Mis cuotas</span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+            </>
+          ) : null}
+          <li>
+            <Link href={`/c/${slug}/avisos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <Bell className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Mis avisos: qué quiero que me avise</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/avisar`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <LifeBuoy className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Avisar de un problema o pedir ayuda</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/socios/${usuario.id}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <UserRound className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Ver mi ficha como la ven los demás</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/guias`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <GraduationCap className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Guías paso a paso: cómo se usa la app</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/c/${slug}/ayuda`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <CircleHelp className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Ayuda: qué hace cada rol y cómo usarla</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+          <li>
+            <Link href={`/instalar?club=${slug}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+              <Smartphone className="size-5 shrink-0 text-primary" />
+              <span className="flex-1 font-semibold">Cómo instalarla en el móvil</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </Link>
+          </li>
+        </ul>
+      </section>
 
       {/* Trae a un amigo: la web del club con «Quiero unirme». Así crece el club (y Jauría) de boca en boca.
           No al simpatizante: no está en La Manada, así que los puntos no le cuentan. */}
@@ -202,113 +311,13 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         </Card>
       </section>
 
-      <section>
-        <TituloSeccion>Más</TituloSeccion>
-        {/* En el móvil, una lista; en el ordenador, botones sueltos en dos columnas. */}
-        <ul className="divide-y rounded-xl border bg-card lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:bg-transparent lg:[&>li>a]:h-full lg:[&>li>a]:rounded-xl lg:[&>li>a]:border lg:[&>li>a]:bg-card lg:[&>li>a]:transition-colors lg:[&>li>a:hover]:border-primary/60">
 
-          {otrosClubes.map((otro) => (
-            <li key={otro.club_id}>
-              <Link href={`/c/${otro.slug}/inicio`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-                <span aria-hidden="true" className="size-5 shrink-0 rounded-full border" style={{ background: otro.color }} />
-                <span className="flex-1 font-semibold">Ir a {otro.nombre}</span>
-                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-              </Link>
-            </li>
-          ))}
-          {admin ? (
-            <li>
-              <Link href="/admin" className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-                <ShieldCheck className="size-5 shrink-0 text-primary" />
-                <span className="flex-1 font-semibold">Administración de Jauría</span>
-                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-              </Link>
-            </li>
-          ) : null}
-          <li>
-            <Link href={`/c/${slug}/carne`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <IdCard className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Mi carné digital</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/c/${slug}/taller`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <Wrench className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Mi taller</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          {/* Comercios, documentos y cuotas son de clubes: en un grupo de amigos no salen. */}
-          {deClub ? (
-            <>
-              <li>
-                <Link href={`/c/${slug}/comercios`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-                  <Store className="size-5 shrink-0 text-primary" />
-                  <span className="flex-1 font-semibold">Comercios amigos y descuentos</span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-                </Link>
-              </li>
-              <li>
-                <Link href={`/c/${slug}/documentos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-                  <FileText className="size-5 shrink-0 text-primary" />
-                  <span className="flex-1 font-semibold">Documentos del club</span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-                </Link>
-              </li>
-              <li>
-                <Link href={`/c/${slug}/cuotas`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-                  <Wallet className="size-5 shrink-0 text-primary" />
-                  <span className="flex-1 font-semibold">Mis cuotas</span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-                </Link>
-              </li>
-            </>
-          ) : null}
-          <li>
-            <Link href={`/c/${slug}/avisos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <Bell className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Mis avisos: qué quiero que me avise</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/c/${slug}/avisar`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <LifeBuoy className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Avisar de un problema o pedir ayuda</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/c/${slug}/socios/${usuario.id}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <UserRound className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Ver mi ficha como la ven los demás</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/c/${slug}/guias`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <GraduationCap className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Guías paso a paso: cómo se usa la app</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/c/${slug}/ayuda`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <CircleHelp className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Ayuda: qué hace cada rol y cómo usarla</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-          <li>
-            <Link href={`/instalar?club=${slug}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              <Smartphone className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Cómo instalarla en el móvil</span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-        </ul>
-      </section>
+      {/* Salir de la cuenta: aquí y no en la cabecera, donde se pulsaba sin querer (y había que volver a escribir la contraseña). */}
+      <form action={salir}>
+        <button type="submit" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
+          <LogOut className="size-5" /> Salir de mi cuenta
+        </button>
+      </form>
 
       {/* Irse del club y borrar la cuenta: a la vista, pero al final y con confirmación. */}
       <section>

@@ -89,7 +89,7 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
                         Lo próximo: {nombreDeFecha(siguiente)}, el {diaCorto(siguiente.vence)}.
                       </p>
                     ) : (
-                      <p className="text-sm text-muted-foreground">Sin fechas apuntadas. Pon la de la ITV y la del seguro y te avisamos.</p>
+                      <p className="text-sm font-semibold text-primary">Sin fechas apuntadas: toca para poner la de la ITV y la del seguro, y te avisamos →</p>
                     )}
                   </Card>
                 </Link>
@@ -108,7 +108,7 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
       )}
 
       {motos.length ? (
-        <Link href={`/c/${slug}/perfil/motos`} className="text-sm font-medium text-primary">
+        <Link href={`/c/${slug}/perfil/motos`} className="inline-flex h-12 items-center justify-center rounded-xl border font-semibold hover:bg-muted">
           Añadir o cambiar mis motos
         </Link>
       ) : null}

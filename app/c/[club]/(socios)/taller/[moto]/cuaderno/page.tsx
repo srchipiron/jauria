@@ -30,7 +30,7 @@ export default async function CuadernoParaImprimir({ params }: { params: Promise
   return (
     <div className="imprimible flex flex-col gap-6">
       <div className="no-imprimir flex flex-wrap items-center justify-between gap-2">
-        <Link href={`/c/${slug}/taller/${moto.id}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+        <Link href={`/c/${slug}/taller/${moto.id}`} className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground">
           <ChevronLeft className="size-4" /> Volver al taller
         </Link>
         <BotonImprimir />

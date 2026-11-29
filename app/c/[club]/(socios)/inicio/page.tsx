@@ -22,7 +22,8 @@ import { urlDeFoto } from "@/lib/fotos";
 import { cuantos, cuantoFalta, fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLUMNAS_SALIDA, esClub, palabras, type Noticia, type Salida } from "@/lib/tipos";
+import { COLUMNAS_SALIDA, esClub, nombreVisible, palabras, type Noticia, type Salida } from "@/lib/tipos";
+import { Avatar } from "@/components/avatar";
 import { COLUMNAS_NOTICIA } from "@/lib/tipos";
 
 type FechaDeInicio = { id: string; moto_id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; vence_km: number | null; motos: { nombre: string | null } | null };
@@ -81,6 +82,41 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const proximasSalidas = (proximas ?? []) as Salida[];
   const proxima = proximasSalidas.find((s) => s.oficial) ?? proximasSalidas[0] ?? null;
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
+  // Segunda tanda, a la vez: quién va a la próxima (sus caras) y mi última salida de las dos últimas semanas (lo que me
+  // queda por hacer en ella: fotos y moto del día).
+  const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const [{ data: vanALaProxima }, { data: misUltimas }] = await Promise.all([
+    proxima
+      ? supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta)").eq("salida_id", proxima.id).order("apuntado_en").limit(6)
+      : Promise.resolve({ data: [] }),
+    veoLoPrivado
+      ? supabase
+          .from("asistencias")
+          .select("salida_id, fue, salidas!inner(id, titulo, fecha, estado)")
+          .eq("usuario_id", usuario.id)
+          .eq("club_id", club.id)
+          .gte("salidas.fecha", hace14)
+          .lt("salidas.fecha", new Date().toISOString())
+          .eq("salidas.estado", "programada")
+          .limit(5)
+      : Promise.resolve({ data: [] }),
+  ]);
+  type Cara = { usuario_id: string; perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+  const caras = ((vanALaProxima ?? []) as unknown as Cara[]).filter((c) => c.usuario_id !== usuario.id);
+  type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
+  const ultima = ((misUltimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
+  const [{ count: misFotos }, { count: miVoto }] = ultima
+    ? await Promise.all([
+        supabase.from("salida_fotos").select("id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("autor_id", usuario.id),
+        supabase.from("votos_moto_del_dia").select("salida_id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("votante_id", usuario.id),
+      ])
+    : [{ count: 0 }, { count: 0 }];
+  const pendientesDeUltima = ultima
+    ? [
+        (misFotos ?? 0) < aj.puntos.fotos_por_salida ? `sube tus fotos (+${aj.puntos.foto} cada una)` : null,
+        !miVoto ? "vota la moto del día" : null,
+      ].filter(Boolean)
+    : [];
   // Cuáles de las noticias he marcado ya como leídas, para señalar las que no.
   const leidas = new Set((marcas ?? []).map((m) => m.noticia_id as string));
   const yoEnLaManada = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === usuario.id);
@@ -96,6 +132,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const meta = (metaClub?.meta_km as number | null) ?? null;
   const kmHechos = Number(((kmClub ?? []) as { km: number }[])[0]?.km ?? 0);
   const retosHechos = misRetos.filter((r) => r.n >= r.meta).length;
+  const retoCercano = misRetos.filter((r) => r.n < r.meta).sort((a, b) => b.n / b.meta - a.n / a.meta)[0] ?? null;
   const sinVotar = abiertas.filter((e) => !e.resultados.some((r) => r.mio));
   // Cuotas pendientes: las que me tocan (desde que entré; a los simpatizantes, ninguna) y no he pagado.
   const pagadas = new Set((misPagos ?? []).map((p) => p.cuota_id as string));
@@ -187,6 +224,20 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 {fechaLarga(proxima.fecha)} · {hora(proxima.fecha)} h
               </p>
               <p className="text-sm text-muted-foreground">{proxima.punto_encuentro}</p>
+              {caras.length ? (
+                // Las caras de quién va: ver a los amigos anima más que un número.
+                <p className="flex items-center gap-2 text-sm">
+                  <span className="flex -space-x-2">
+                    {caras.slice(0, 4).map((c) => (
+                      <Avatar key={c.usuario_id} nombre={nombreVisible(c.perfiles)} foto={c.perfiles?.foto_ruta} className="size-7 border-2 border-background text-xs" />
+                    ))}
+                  </span>
+                  <span className="font-semibold">
+                    Van {caras.slice(0, 2).map((c) => nombreVisible(c.perfiles)).join(", ")}
+                    {proxima.apuntados - (mia ? 1 : 0) > 2 ? ` y ${proxima.apuntados - (mia ? 1 : 0) - 2} más` : ""}
+                  </span>
+                </p>
+              ) : null}
               <p className="text-sm text-muted-foreground">
                 {textoPlazas(proxima.apuntados, proxima.plazas)}
                 {proxima.ruta_km ? ` · ruta de ${Number(proxima.ruta_km).toLocaleString("es-ES")} km` : ""}
@@ -200,6 +251,18 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           <Vacio>No hay ninguna salida a la vista.</Vacio>
         )}
       </section>
+
+      {/* Después de una salida: lo que te queda por hacer en ella (fotos, voto), mientras siga abierto el plazo. */}
+      {ultima && pendientesDeUltima.length ? (
+        <Link href={`/c/${slug}/salidas/${ultima.salida_id}`} className="order-1 flex items-center gap-3 rounded-2xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15 xl:order-none">
+          <Camera className="size-7 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">Fuiste a «{ultima.salidas.titulo}»</span>
+            <span className="text-foreground/85">Te queda: {pendientesDeUltima.join(" y ")}.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
+      ) : null}
 
       {/* Mi taller: lo que está a punto de vencer (solo lo ve su dueño). */}
       {porVencer.length ? (
@@ -281,14 +344,28 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             />
           ) : null}
           {misRetos.length ? (
-            <Link href={`/c/${slug}/ranking`} className="-mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-card px-4 py-3 hover:border-primary/60">
-              <span className="font-semibold">Retos del mes</span>
-              <span className="flex items-center gap-1.5" aria-label={`${retosHechos} de ${misRetos.length} retos cumplidos`}>
-                {misRetos.map((r) => (
-                  <span key={r.codigo} className={`size-3.5 rounded-full ${r.n >= r.meta ? "bg-exito" : "bg-muted"}`} />
-                ))}
-                <span className="ml-1 font-black tabular-nums">{retosHechos}/{misRetos.length}</span>
+            // El reto que tienes más cerca, con lo que te falta (una meta cercana anima más que tres puntitos).
+            <Link href={`/c/${slug}/ranking#retos`} className="-mt-4 flex flex-col gap-2 rounded-2xl border border-white/10 bg-card px-4 py-3 hover:border-primary/60">
+              <span className="flex items-center justify-between gap-3">
+                <span className="font-semibold">Retos del mes</span>
+                <span className="flex items-center gap-1.5" aria-label={`${retosHechos} de ${misRetos.length} retos cumplidos`}>
+                  {misRetos.map((r) => (
+                    <span key={r.codigo} className={`size-3.5 rounded-full ${r.n >= r.meta ? "bg-exito" : "bg-muted"}`} />
+                  ))}
+                  <span className="ml-1 font-black tabular-nums">{retosHechos}/{misRetos.length}</span>
+                </span>
               </span>
+              {retoCercano ? (
+                <span className="flex flex-col gap-1.5">
+                  <span className="text-sm text-foreground/85">
+                    {retoCercano.titulo}: {Math.min(retoCercano.n, retoCercano.meta)} de {retoCercano.meta}
+                    <strong className="text-primary"> · +{aj.puntos.reto}</strong>
+                  </span>
+                  <span className="h-2 overflow-hidden rounded-full bg-muted">
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (retoCercano.n / retoCercano.meta) * 100)}%` }} />
+                  </span>
+                </span>
+              ) : null}
             </Link>
           ) : null}
           {meta ? <MetaDelClub km={kmHechos} meta={meta} anio={ANIO()} tipo={club.tipo} /> : null}

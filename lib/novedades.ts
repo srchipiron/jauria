@@ -16,9 +16,20 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.58.0",
+    fecha: "2026-11-29",
+    titulo: "Más clara y más a mano",
+    cambios: [
+      "«Me apunto» sale nada más abrir la salida, y al apuntarte ves con quién vas y los puntos que te llevarás.",
+      "En el inicio, las caras de quién va a la próxima salida, lo que te queda por hacer de la última (fotos, moto del día) y el reto que tienes más cerca.",
+      "«Salir» se ha ido a tu Perfil (en la cabecera se pulsaba sin querer) y Perfil empieza por tus accesos: carné, taller, guías y ayuda.",
+      "La ayuda, con las preguntas recogidas para verlas de un vistazo; letras que ya no se parten y botones más fáciles de acertar.",
+    ],
+  },
+  {
     version: "0.57.0",
     fecha: "2026-11-29",
-    titulo: "La Manada engancha",
+    titulo: "La Manada, más fácil de seguir",
     cambios: [
       "«Gana puntos ahora»: La Manada te dice qué puedes hacer ya y cuánto te da (apuntarte a la próxima, llegar antes, subir tus fotos, los retos…).",
       "Las insignias que te faltan llevan su barra («7 de 10 salidas») y el podio de la temporada sale en grande.",
@@ -35,18 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "Tu mensaje sale al momento, los seguidos de la misma persona van juntos y puedes ver los mensajes anteriores.",
       "Si estás leyendo más arriba, el chat no te mueve: te avisa con «↓ mensajes nuevos».",
       "Mientras actualizamos la app, «En boxes» tiene cuentavueltas, mejor sonido de motor, petardeos y más espectáculo.",
-    ],
-  },
-  {
-    version: "0.55.0",
-    fecha: "2026-11-29",
-    titulo: "Rutas de verdad",
-    cambios: [
-      "Quien crea una salida la abre pulsando «Estoy aquí» en el punto de encuentro. Si no la abre, o si solo va una persona, se cancela sola.",
-      "Solo cuenta quien estuvo: el que se apunta y no marca «Estoy aquí» no suma esa salida. ¿Te unes por el camino? Púlsalo al juntarte con el grupo, cerca de la ruta.",
-      "«Ya estoy en casa»: avisa al grupo y deja de compartir tu ubicación. Cuando vuelven todos, la ruta termina y sale su resumen, con quién fue y los puntos de cada uno.",
-      "Guías paso a paso: la primera vez y cuando haya algo nuevo te enseñamos cómo va, con letra grande. Repásalas en «Perfil» o léelas en jauria.club/guia.",
-      "Mi taller avisa también por kilómetros (por ejemplo, la revisión a los 38.000 km) y el cuaderno de la moto se imprime o se guarda en PDF.",
     ],
   },
 ];

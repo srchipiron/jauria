@@ -71,6 +71,14 @@ test.beforeEach(async ({ page }) => {
   await sinTutorial(page);
 });
 
+// «Salir» está en Perfil (no en la cabecera): se va al perfil del club en el que se esté y se pulsa.
+async function salirDeLaCuenta(pagina: Page) {
+  const club = new URL(pagina.url()).pathname.match(/^\/c\/([^/]+)/)?.[1] ?? "demo";
+  await pagina.goto(`/c/${club}/perfil`);
+  await pagina.getByRole("button", { name: "Salir de mi cuenta" }).click();
+  await pagina.waitForURL((u) => !u.pathname.includes("/perfil"));
+}
+
 // El tutorial de la primera vez (y el de las novedades) taparía las pantallas: en las pruebas se apaga, salvo en la suya.
 async function sinTutorial(pagina: Page) {
   await pagina.context().addInitScript(() => {
@@ -156,7 +164,7 @@ test("la junta publica una noticia y el socio raso no tiene panel", async ({ pag
   await page.getByRole("link", { name: "Inicio", exact: true }).click();
   await expect(page.getByText(titulo)).toBeVisible();
 
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   await entrar(page, "socio@demo.test");
@@ -178,7 +186,7 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   expect(enlace).toContain("/c/demo/unirse/");
   const ruta = new URL(enlace).pathname;
 
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   // La persona invitada abre el enlace, sin cuenta.
@@ -196,7 +204,7 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   await expect(page.getByRole("link", { name: "Junta", exact: true })).toHaveCount(0);
 
   // El enlace era para una sola persona: ya no sirve.
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
   await page.goto(ruta);
   await expect(page.getByText("Esta invitación ya no sirve")).toBeVisible();
@@ -269,7 +277,7 @@ test("un socio rellena su perfil y cada cual ve en su ficha lo que le toca", asy
   await page.getByLabel("Su teléfono", { exact: true }).fill("600 000 018");
   await page.getByRole("button", { name: "Guardar perfil" }).click();
   await expect(page.getByText("Perfil guardado.")).toBeVisible();
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   // Un compañero ve la ficha, pero no el teléfono (no lo enseña) ni el contacto de emergencia.
@@ -280,7 +288,7 @@ test("un socio rellena su perfil y cada cual ve en su ficha lo que le toca", asy
   await expect(page.getByText("Ducati Scrambler 800")).toBeVisible();
   await expect(page.getByText("600 000 008")).toHaveCount(0);
   await expect(page.getByText("Contacto de Nuria")).toHaveCount(0);
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   // El jefe de ruta sí ve las dos cosas: las necesita si pasa algo en una salida.
@@ -490,7 +498,7 @@ test("un socio marca una noticia como leída y la junta ve quién la ha leído",
   await page.getByLabel("Texto").fill("Aviso para comprobar el «Lo he leído».");
   await page.getByRole("button", { name: "Publicar noticia" }).click();
   await expect(page.getByText("Noticia publicada. Solo la ve la gente de dentro.")).toBeVisible();
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   // El socio la ve como «Sin leer», la abre y la marca.
@@ -504,7 +512,7 @@ test("un socio marca una noticia como leída y la junta ve quién la ha leído",
   await expect(page.getByText(/leído \d+ de \d+/i)).toHaveCount(0);
   await page.getByRole("link", { name: "Motoclub Viento Sur" }).click();
   await expect(page.getByRole("link", { name: new RegExp(titulo) })).not.toContainText("Sin leer");
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   // La junta ve cuántos y quiénes.
@@ -592,7 +600,9 @@ test("un socio con dos motos: añade otra, la hace principal y sale en su ficha"
 test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sale en su inicio y nadie más lo ve", async ({ page, browser, baseURL }) => {
   await entrar(page, "socio2@demo.test");
   await page.getByRole("link", { name: "Perfil", exact: true }).click();
-  await page.getByRole("link", { name: "Mi taller" }).click();
+  await page.waitForURL(/\/perfil$/);
+  await page.getByRole("link", { name: "Mi taller" }).first().click();
+  await page.waitForURL(/\/taller$/);
   await expect(page.getByRole("heading", { level: 1, name: "Mi taller" })).toBeVisible();
   await page.getByRole("link", { name: /Honda CBR650R/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Honda CBR650R" })).toBeVisible();
@@ -699,7 +709,7 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
   await expect(page.getByText(mensaje)).toBeVisible();
   await page.goto("/c/demo/chat?canal=junta"); // aunque lo pida por la dirección, se queda en el general
   await expect(page.getByText("Lo ven todos los socios del club.")).toBeVisible();
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   // La junta lo lee (le llega con el nombre de quien escribe), escribe en su canal y modera.
@@ -1216,7 +1226,7 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   const enlace = (await page.getByTestId("enlace-entrada").innerText()).trim();
   expect(enlace).toMatch(/\/c\/demo\/entra\/[0-9a-f]{64}$/);
   const ruta = new URL(enlace).pathname;
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   // Alguien nuevo abre el enlace, se crea la cuenta y entra como aspirante (es un club).
@@ -1247,7 +1257,7 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await expect(page.getByText(/Tu correo está confirmado/)).toBeVisible();
   await page.goto("/c/demo/perfil");
   await expect(page.getByRole("heading", { name: "Confirma tu correo" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
 
   // La junta cierra la entrada: el enlace ya no sirve.
@@ -1255,7 +1265,7 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await page.goto("/c/demo/junta/entrada");
   await page.getByRole("button", { name: "Cerrar la entrada" }).click();
   await expect(page.getByRole("button", { name: "Abrir la entrada con un enlace" })).toBeVisible();
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
   await page.goto(ruta);
   await expect(page.getByText("Este enlace ya no sirve")).toBeVisible();
@@ -1423,7 +1433,7 @@ test("en el chat, tocar la cara de quien escribe lleva a su ficha", async ({ pag
   await page.getByLabel("Escribe un mensaje").fill(mensaje);
   await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText(mensaje)).toBeVisible();
-  await page.getByRole("button", { name: "Salir" }).click();
+  await salirDeLaCuenta(page);
   // Que la sesión se haya cerrado antes de volver a entrar (si no, «Entrar» la ve abierta y manda al inicio).
   await expect(page).toHaveURL(/\/$/);
 
@@ -1521,7 +1531,7 @@ test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha"
 test("la ayuda encuentra respuestas aunque se escriba con faltas", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   await page.goto("/c/demo/ayuda");
-  await page.getByPlaceholder(/Escribe lo que buscas/).fill("contrasea olvidada");
+  await page.getByPlaceholder(/Busca:/).fill("contrasea olvidada");
   await expect(page.getByText("He olvidado mi contraseña")).toBeVisible();
 });
 

@@ -39,7 +39,7 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
           type="search"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Escribe lo que buscas: contraseña, GPX, fotos…"
+          placeholder="Busca: contraseña, apuntarme…"
           className="h-12 w-full rounded-xl border border-input bg-card pr-11 pl-10 text-base outline-none focus-visible:border-primary [&::-webkit-search-cancel-button]:appearance-none"
         />
         {busqueda ? (
@@ -61,18 +61,26 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
       {encontradas.length ? (
         <ul className="flex flex-col gap-2">
           {encontradas.map((p) => (
-            <li key={p.pregunta} className="rounded-xl border bg-card p-4">
-              <p className="font-bold">{p.pregunta}</p>
-              <p className="mt-1 text-foreground/85">{p.respuesta}</p>
-              {p.donde ? (
-                <Link
-                  href={p.donde.fuera ? p.donde.ruta : `/c/${slug}${p.donde.ruta}`}
-                  className="mt-2 inline-flex min-h-11 items-center gap-1 font-semibold text-primary"
-                >
-                  {p.donde.texto}
-                  <ChevronRight className="size-4" />
-                </Link>
-              ) : null}
+            // Cerradas, para ver de un vistazo todas las preguntas; se abren al tocarlas (y solas si al buscar quedan pocas).
+            <li key={p.pregunta}>
+              <details open={palabras.length > 0 && encontradas.length <= 3} className="group rounded-xl border bg-card">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1">{p.pregunta}</span>
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+                </summary>
+                <div className="px-4 pb-4">
+                  <p className="text-foreground/85">{p.respuesta}</p>
+                  {p.donde ? (
+                    <Link
+                      href={p.donde.fuera ? p.donde.ruta : `/c/${slug}${p.donde.ruta}`}
+                      className="mt-2 inline-flex min-h-11 items-center gap-1 font-semibold text-primary"
+                    >
+                      {p.donde.texto}
+                      <ChevronRight className="size-4" />
+                    </Link>
+                  ) : null}
+                </div>
+              </details>
             </li>
           ))}
         </ul>
