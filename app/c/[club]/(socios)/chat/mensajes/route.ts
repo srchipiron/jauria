@@ -1,5 +1,5 @@
 import { crearCliente } from "@/lib/supabase/server";
-import { ES_UUID } from "@/lib/tipos";
+import { COLUMNAS_MENSAJE, ES_UUID } from "@/lib/tipos";
 
 // De aquí pide la pantalla del chat los mensajes (los últimos, o los nuevos desde una fecha). Sirve para el chat del
 // club, el de la junta, las dudas de una salida y los comentarios de una noticia (`sobre`: la salida o la noticia).
@@ -15,11 +15,13 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   const sobre = url.searchParams.get("sobre") ?? url.searchParams.get("salida") ?? "";
   if ((canal === "salida" || canal === "noticia") && !ES_UUID.test(sobre)) return Response.json([]);
   const desde = url.searchParams.get("desde");
+  // «Ver mensajes anteriores»: los 60 de antes de esa fecha (sin marcar nada como visto ni mirar borrados).
+  const antes = url.searchParams.get("antes");
 
   const supabase = await crearCliente();
   let consulta = supabase
     .from("chat_mensajes")
-    .select("id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles(nombre, mote, foto_ruta), clubes!inner(slug)")
+    .select(`${COLUMNAS_MENSAJE}, clubes!inner(slug)`)
     .eq("clubes.slug", slug)
     .eq("canal", canal)
     .order("creado_en", { ascending: false })
@@ -27,6 +29,11 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   if (canal === "salida") consulta = consulta.eq("salida_id", sobre);
   if (canal === "noticia") consulta = consulta.eq("noticia_id", sobre);
   if (desde && !Number.isNaN(Date.parse(desde))) consulta = consulta.gt("creado_en", desde);
+  if (antes && !Number.isNaN(Date.parse(antes))) {
+    const { data: viejos } = await consulta.lt("creado_en", antes);
+    const lista = (viejos ?? []).reverse().map(({ clubes: _c, ...m }) => m);
+    return Response.json({ mensajes: lista, vivos: null, desdeVivos: null, hastaVivos: null, hayMas: (viejos ?? []).length === 60 }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   const deSalidaONoticia = canal === "salida" || canal === "noticia";
   // Con `vivos=1`, también los mensajes que siguen existiendo entre los últimos 60: así la pantalla quita los que
   // alguien ha borrado mientras la tenía abierta. La pantalla lo pide una vuelta de cada dos.
@@ -50,7 +57,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     }
   }
 
-  const mensajes = (data ?? []).reverse().map(({ id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles }) => ({ id, texto, creado_en, autor_id, audio_ruta, audio_ms, perfiles }));
+  const mensajes = (data ?? []).reverse().map(({ clubes: _c, ...m }) => m);
   const cabeceras = { headers: { "Cache-Control": "private, no-store" } };
   // Sin `vivos=1`, o si no se ha podido mirar qué sigue, `vivos` va vacío de verdad (null) y la pantalla no quita nada.
   // `hastaVivos` es la hora de la comprobación (no la del último que queda): si alguien borra el mensaje más reciente,

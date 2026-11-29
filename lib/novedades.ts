@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.56.0",
+    fecha: "2026-11-29",
+    titulo: "Un chat más cómodo y unos boxes de traca",
+    cambios: [
+      "En el chat se responde a un mensaje concreto: sale citado y, al tocar la cita, te lleva al original.",
+      "Tu mensaje sale al momento, los seguidos de la misma persona van juntos y puedes ver los mensajes anteriores.",
+      "Si estás leyendo más arriba, el chat no te mueve: te avisa con «↓ mensajes nuevos».",
+      "Mientras actualizamos la app, «En boxes» tiene cuentavueltas, mejor sonido de motor, petardeos y más espectáculo.",
+    ],
+  },
+  {
     version: "0.55.0",
     fecha: "2026-11-29",
     titulo: "Rutas de verdad",
@@ -36,17 +47,6 @@ export const NOVEDADES: Novedad[] = [
       "Las salidas con inscripción lo dicen en su tarjeta.",
       "El simpatizante de un club pide ser socio con un toque desde el inicio, y a la junta le llega con su ficha.",
       "La ayuda encuentra la respuesta aunque escribas con alguna falta.",
-    ],
-  },
-  {
-    version: "0.53.0",
-    fecha: "2026-11-29",
-    titulo: "Más segura",
-    cambios: [
-      "Quien entra con el enlace abierto confirma su correo con un toque: así nadie da de alta el correo de otro.",
-      "Quien organiza puede quitar de la lista de una salida a quien añadió por error.",
-      "Al simpatizante ya no le sale «Salida nueva: ¿te apuntas?», porque no se apunta desde la app.",
-      "Y varias mejoras por dentro para que tus datos estén mejor guardados.",
     ],
   },
 ];

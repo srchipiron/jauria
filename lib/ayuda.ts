@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo respondo a un mensaje concreto del chat?",
+    respuesta:
+      "Toca la flechita de «Responder» debajo del mensaje: sale encima de la caja de escribir y, al enviar, tu mensaje lo lleva citado. Tocando la cita vas al mensaje original. Para no responder, toca la ✕.",
+    palabras: "responder citar contestar mensaje chat flecha",
+    donde: { texto: "Ir al chat", ruta: "/chat" },
+  },
+  {
     pregunta: "¿Por qué se ha cancelado sola una salida?",
     respuesta:
       "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron.",

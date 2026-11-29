@@ -774,6 +774,8 @@ export async function enviarMensaje(
   mensaje: string,
   /** De qué salida (canal `salida`) o de qué noticia (canal `noticia`) es. */
   sobre?: string,
+  /** El mensaje al que responde (la base de datos lo quita si no es de la misma conversación). */
+  respondeA?: string | null,
 ): Promise<EstadoAccion> {
   const limpio = mensaje.trim().slice(0, 2000);
   if (!limpio) return { error: "Escribe algo antes de enviar." };
@@ -788,6 +790,7 @@ export async function enviarMensaje(
     salida_id: canal === "salida" ? sobre : null,
     noticia_id: canal === "noticia" ? sobre : null,
     texto: limpio,
+    responde_a: respondeA && ES_UUID.test(respondeA) ? respondeA : null,
   });
   if (error) return { error: mensajeDeError(error) };
   // Quien escribe ya ha visto la conversación.

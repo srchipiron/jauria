@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { COLUMNAS_MENSAJE } from "@/lib/tipos";
 import { type Mensaje } from "@/components/chat";
 import { ChatConCanales } from "@/components/chat-con-canales";
 import { Vacio } from "@/components/tarjetas";
@@ -35,7 +36,7 @@ export default async function PantallaDeChat({
   const mensajesDe = (c: "general" | "junta") =>
     supabase
       .from("chat_mensajes")
-      .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
+      .select(COLUMNAS_MENSAJE)
       .eq("club_id", club.id)
       .eq("canal", c)
       .order("creado_en", { ascending: false })
