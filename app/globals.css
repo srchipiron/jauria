@@ -422,18 +422,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
     0 20px 50px -25px rgba(0, 0, 0, 0.9);
 }
-/* Barra de vueltas: de verde a ámbar y rojo, troceada en segmentos como un cuadro TFT. */
-.boxes-barra {
-  background: linear-gradient(90deg, #22c55e 0%, #a3e635 45%, #facc15 70%, #f97316 85%, #ef4444 100%);
-  box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
-}
-.boxes-rejilla {
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 calc(100% / var(--segmentos) - 3px),
-    #0b0a09 calc(100% / var(--segmentos) - 3px) calc(100% / var(--segmentos))
-  );
-}
 /* Luces de cambio: se encienden de dos en dos hacia el corte (data-n = cuántas) y parpadean al llegar. */
 .boxes-luces > span {
   background: rgba(255, 255, 255, 0.08);
@@ -829,4 +817,44 @@ html.con-mapa-completo body {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* «En boxes»: el taller se enciende con el gas, el cuentavueltas brilla y el botón de gas llama la atención hasta el primer toque. */
+.boxes-brillo {
+  background:
+    radial-gradient(ellipse at 50% 55%, color-mix(in oklab, var(--primary) 45%, transparent), transparent 62%),
+    radial-gradient(circle at 90% 68%, color-mix(in oklab, var(--primary) 55%, transparent), transparent 35%);
+  mix-blend-mode: screen;
+}
+.boxes-arco {
+  filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.45));
+}
+.boxes-punta-arco {
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px var(--primary));
+}
+.boxes-llamada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: boxes-llamada 1.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes boxes-llamada {
+  0% {
+    box-shadow: inset 0 0 0 0 rgb(255 255 255 / 0.55);
+  }
+  100% {
+    box-shadow: inset 0 0 0 14px rgb(255 255 255 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boxes-llamada::after {
+    animation: none;
+  }
+}
+
+/* Chat: el mensaje al que se salta desde una cita se ilumina un momento. */
+.resaltado {
+  background: color-mix(in oklab, var(--primary) 22%, transparent);
 }

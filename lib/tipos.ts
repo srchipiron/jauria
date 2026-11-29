@@ -271,3 +271,7 @@ export function mismoPapel(a: string, b: string) {
     t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim().split(/\s+/).map((p) => p.replace(/[aeo]s?$/, "")).join(" ");
   return raiz(a) === raiz(b);
 }
+
+/** Lo que se pide de cada mensaje del chat: autor, voz y, si responde a otro, el citado (`cita`). */
+export const COLUMNAS_MENSAJE =
+  "id, texto, creado_en, autor_id, audio_ruta, audio_ms, responde_a, perfiles(nombre, mote, foto_ruta), cita:responde_a(id, texto, autor_id, audio_ruta, perfiles(nombre, mote))";

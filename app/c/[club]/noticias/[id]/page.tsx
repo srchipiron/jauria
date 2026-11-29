@@ -1,4 +1,5 @@
 import { Visor } from "@/components/visor-de-fotos";
+import { COLUMNAS_MENSAJE } from "@/lib/tipos";
 import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
@@ -82,7 +83,7 @@ export default async function NoticiaCompleta({ params }: Props) {
       conComentarios
         ? supabase
             .from("chat_mensajes")
-            .select("id, texto, creado_en, autor_id, perfiles(nombre, mote, foto_ruta)")
+            .select(COLUMNAS_MENSAJE)
             .eq("noticia_id", noticia.id)
             .order("creado_en", { ascending: false })
             .limit(60)

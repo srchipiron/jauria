@@ -1616,3 +1616,24 @@ test("la primera vez sale la guía de bienvenida, se pasa paso a paso y se puede
   await expect(page.getByRole("heading", { level: 1, name: "Guía de Jauría" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Cómo crear una ruta" })).toBeVisible();
 });
+
+test("en el chat se responde a un mensaje y la respuesta lo cita", async ({ page }) => {
+  await entrar(page, "socio2@demo.test");
+  await page.goto("/c/demo/chat");
+  const caja = page.getByRole("textbox", { name: "Escribe un mensaje" });
+  await caja.fill("¿Quién se viene el domingo?");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  const original = page.getByRole("listitem").filter({ hasText: "¿Quién se viene el domingo?" }).last();
+  await expect(original).toBeVisible();
+  await original.getByRole("button", { name: "Responder" }).click();
+  await expect(page.getByText("Respondiendo a ti")).toBeVisible();
+  await caja.fill("Yo sí");
+  await page.getByRole("button", { name: "Enviar" }).click();
+  const respuesta = page.getByRole("listitem").filter({ hasText: "Yo sí" }).last();
+  await expect(respuesta.getByRole("button", { name: /Tú ¿Quién se viene el domingo\?/ })).toBeVisible();
+  await expect(respuesta).not.toContainText("Enviando…", { timeout: 10_000 });
+  // Se deja como estaba.
+  await respuesta.getByRole("button", { name: "Borrar mensaje" }).click();
+  await original.getByRole("button", { name: "Borrar mensaje" }).click();
+  await expect(page.getByText("¿Quién se viene el domingo?")).toHaveCount(0);
+});
