@@ -5,17 +5,10 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 ## Errores abiertos
 
-Del 30/11/2026 (`diaria/2026-11-30.md`), todos leves:
-
-- Enlace de una salida «solo socios» abierto por un simpatizante o alguien de fuera: «Esa página no existe» en vez de
-  «es solo para socios» con un camino para unirse.
-- A quien cancela su propia salida le sale «Estabas apuntado: no hace falta que hagas nada».
-- Textos en masculino para todos («eres el primero», «Estabas apuntado»): pasarlos a neutro.
-- Inicio con todo el grupo a 0 puntos: «Liga · Vas 1º». No enseñar el puesto hasta que alguien sume.
+Ninguno abierto.
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- Atajos «Hoy» y «Mañana» en el calendario de la salida (30/11).
 - Al limitar una salida por tipo de moto, avisar a quien la crea si su moto no es de ese tipo (30/11).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
@@ -29,6 +22,8 @@ Del 30/11/2026 (`diaria/2026-11-30.md`), todos leves:
 
 ## Arreglado
 
+- v0.59.2: salida «solo socios» explicada al simpatizante; textos neutros; sin aviso a quien canceló su salida;
+  sin «Vas 1º» con todo el grupo a cero; «Hoy» y «Mañana» en el calendario.
 - v0.59.1: quien crea una salida limitada por tipo de moto queda apuntado (antes se cancelaba sola: grave); salida
   pasada sin «quedan N plazas»; «quien la propone» en los grupos; «1 apuntado».
 

@@ -184,6 +184,8 @@ export function rival(lista: Progreso[], yo: string) {
   const conPuntos = lista.filter((p) => p.puntos > 0 || p.usuario_id === yo);
   const i = conPuntos.findIndex((p) => p.usuario_id === yo);
   if (i < 0) return null;
+  // Con todo el mundo a cero, ir «primero» no significa nada: no se enseña hasta que alguien sume.
+  if (conPuntos.every((p) => p.puntos <= 0)) return null;
   const mio = conPuntos[i]!;
   if (i === 0) {
     const segundo = conPuntos[1];

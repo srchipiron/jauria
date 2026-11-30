@@ -212,7 +212,7 @@ export default async function NoticiaCompleta({ params }: Props) {
               canal="noticia"
               noticiaId={noticia.id}
               invitacion="Escribe un comentario"
-              vacio="Todavía no hay comentarios. Sé el primero."
+              vacio="Todavía no hay comentarios. ¡Estrénalos tú!"
               bajarAlAbrir={false}
               iniciales={comentarios}
               yo={yo}
