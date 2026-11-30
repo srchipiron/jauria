@@ -1,9 +1,10 @@
+import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, UserPlus, Vote, Wallet, Wrench } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
-import { PrimerosPasos } from "@/components/primeros-pasos";
+import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
 import { Campo, Textarea } from "@/components/ui/input";
 import { pedirSerSocio } from "@/lib/acciones";
 import { cuandoVence, cuandoVenceKm, diasHasta, DIAS_DE_AVISO, estaCerca, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
@@ -15,7 +16,7 @@ import { InsigniaRango } from "@/components/insignia-rango";
 import { SubidaDeRango } from "@/components/subida-de-rango";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { MetaDelClub, TuRival } from "@/components/manada-piezas";
-import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto } from "@/lib/manada";
+import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, logrosParaCelebrar } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { urlDeFoto } from "@/lib/fotos";
@@ -33,7 +34,7 @@ export const metadata: Metadata = { title: "Inicio" };
 // Inicio del socio: la próxima salida y las últimas noticias. La base de datos ya filtra lo que puede ver.
 export default async function Inicio({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const [{ club, usuario, saludo, foto, fotoDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  const [{ club, usuario, saludo, foto, fotoDeMoto, tipoDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
 
   const supabase = await crearCliente();
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
@@ -156,12 +157,32 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     { href: "ayuda", texto: "Ayuda", Icono: CircleHelp, aviso: null },
   ];
 
+  // Sus primeras dos semanas: una lista corta de primeros pasos con su barra (se tachan solos al hacerlos).
+  const nuevo = !!miAlta?.alta_en && Date.now() - Date.parse(miAlta.alta_en as string) < 14 * 86_400_000;
+  const { data: miMensaje } =
+    nuevo && veoLoPrivado
+      ? await supabase.from("chat_mensajes").select("id").eq("club_id", club.id).eq("autor_id", usuario.id).limit(1)
+      : { data: null };
+  const pasosIniciales: PasoInicial[] | null = nuevo
+    ? [
+        { clave: "foto", texto: "Pon tu foto, para que te reconozcan", href: `/c/${slug}/perfil`, hecho: !!foto },
+        { clave: "moto", texto: "Apunta tu moto", href: `/c/${slug}/perfil/motos`, hecho: !!(tipoDeMoto || fotoDeMoto) },
+        ...(veoLoPrivado
+          ? [
+              { clave: "salida", texto: "Apúntate a tu primera salida", href: `/c/${slug}/salidas`, hecho: (misSalidas ?? []).length > 0 },
+              { clave: "chat", texto: `Saluda en el chat del ${pal.club}`, href: `/c/${slug}/chat`, hecho: (miMensaje ?? []).length > 0 },
+            ]
+          : []),
+        { clave: "ayuda", texto: "Echa un vistazo a la ayuda", href: `/c/${slug}/ayuda`, hecho: false },
+      ]
+    : null;
+
   return (
     <>
       <h1 className="titular text-4xl">Hola, {saludo}</h1>
 
       {/* Sus primeras dos semanas: invitación a leer la ayuda antes de usar la app. */}
-      {miAlta?.alta_en && Date.now() - Date.parse(miAlta.alta_en as string) < 14 * 86_400_000 ? <PrimerosPasos slug={slug} /> : null}
+      {pasosIniciales ? <PrimerosPasos slug={slug} pasos={pasosIniciales} /> : null}
 
       {veoLoPrivado && miPuesto > 0 ? (
         <MovimientoEnLaLiga
@@ -310,6 +331,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       {miRango ? (
         <div className="order-2 flex flex-col gap-8 xl:order-none">
           <SubidaDeRango slug={slug} usuario={usuario.id} rango={miRango.actual} />
+          <CelebrarLogros clave={`${club.id}:${usuario.id}`} logros={logrosParaCelebrar(yoEnLaManada, (retos ?? []) as Reto[], new Date().toISOString().slice(0, 7))} />
           <Link
             href={`/c/${slug}/ranking`}
             className="flex items-center gap-4 rounded-2xl border border-white/10 p-4 transition-colors hover:border-primary/60"

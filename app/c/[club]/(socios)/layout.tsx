@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CircleHelp } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Campana, ProveedorDeAvisos } from "@/components/avisos";
+import { Festejos } from "@/components/celebracion";
 import { BarraInferior, BarraLateral } from "@/components/barra-inferior";
 import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
@@ -92,6 +93,8 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           </main>
         </div>
 
+        {/* Las pequeñas celebraciones (insignia nueva, «Estoy aquí»…): aquí siguen vivas aunque la pantalla se recargue. */}
+        <Festejos />
         <BarraInferior slug={club.slug} conPanel={entraEnElPanel(miClub)} tipo={club.tipo} veoLoPrivado={miClub.permisos.includes("privado.ver")} />
       </div>
     </ProveedorDeAvisos>

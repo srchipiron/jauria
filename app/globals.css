@@ -865,3 +865,27 @@ html.con-mapa-completo body {
 .texto-libre {
   overflow-wrap: anywhere;
 }
+
+/* Pequeñas celebraciones (components/celebracion.tsx): confeti que cae y la tarjeta que entra con rebote. */
+.festejo-pieza {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation-name: festejo-cae;
+  animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes festejo-cae {
+  0% { opacity: 1; translate: 0 0; rotate: 0deg; }
+  100% { opacity: 0; translate: 0 85vh; rotate: 540deg; }
+}
+.festejo-entra {
+  animation: subida-entra 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .festejo-pieza { display: none; }
+  .festejo-entra { animation: none; }
+}

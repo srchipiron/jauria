@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, Clock, Globe, Images, Lock, MapPin, Navigation, Pin, Route, Users } from "lucide-react";
+import { Avatar } from "@/components/avatar";
 import { IconoMoto } from "@/components/icono-moto";
 import { Simbolo } from "@/components/marca";
 import { resumen } from "@/components/texto";
@@ -33,9 +34,11 @@ type PropsSalida = {
   conAmbito?: boolean;
   /** Club o grupo de amigos: en un grupo se dice «Solo miembros». */
   tipo?: TipoClub;
+  /** Las caras de quién va (las primeras), si se tienen: ver a los amigos anima más que un número. */
+  gente?: { id: string; nombre: string; foto: string | null }[];
 };
 
-export function TarjetaSalida({ salida, href, voy, conAmbito, tipo }: PropsSalida) {
+export function TarjetaSalida({ salida, href, voy, conAmbito, tipo, gente }: PropsSalida) {
   const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
   const contenido = (
     <Card className={cn("aparece flex gap-3.5", href && "transition-colors hover:border-primary/60")}>
@@ -59,10 +62,21 @@ export function TarjetaSalida({ salida, href, voy, conAmbito, tipo }: PropsSalid
           <MapPin className="mt-0.5 size-4 shrink-0" />
           {salida.punto_encuentro}
         </p>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground/75">
-          <Users className="size-4 shrink-0" />
-          {textoPlazas(salida.apuntados, salida.plazas)}
-        </p>
+        {gente?.length ? (
+          <p className="mt-1.5 flex items-center gap-2 text-sm text-foreground/75">
+            <span className="flex -space-x-2">
+              {gente.slice(0, 4).map((g) => (
+                <Avatar key={g.id} nombre={g.nombre} foto={g.foto} className="size-7 border-2 border-card text-xs" />
+              ))}
+            </span>
+            {textoPlazas(salida.apuntados, salida.plazas)}
+          </p>
+        ) : (
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground/75">
+            <Users className="size-4 shrink-0" />
+            {textoPlazas(salida.apuntados, salida.plazas)}
+          </p>
+        )}
         {salida.tipos_moto?.length ? (
           <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground/75">
             <IconoMoto tipo={salida.tipos_moto[0]} className="size-4" />

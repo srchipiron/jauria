@@ -4,6 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, HeartPulse, Lock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { InsigniaRango } from "@/components/insignia-rango";
+import { ajustesManada } from "@/lib/ajustes-manada";
+import { insignias, nombreConEstrellas, rangoDe, type Progreso } from "@/lib/manada";
 import { IconoMoto } from "@/components/icono-moto";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -14,7 +17,7 @@ import { Campo, Input } from "@/components/ui/input";
 import { Denunciar } from "@/components/denunciar";
 import { bloquear, cambiarRol, darDeBaja, moderarPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { mesYAnio } from "@/lib/formato";
+import { fechaCorta, mesYAnio } from "@/lib/formato";
 import { clubPorSlug, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, mismoPapel, papelEnElClub, type FichaSocio, COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
@@ -42,12 +45,35 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
-  const [{ data }, bloqueados, { data: susMotos }] = await Promise.all([
+  // La Manada y las salidas compartidas, solo para quien ve lo del club (el simpatizante no la tiene).
+  const conManada = puede("privado.ver");
+  const [{ data }, bloqueados, { data: susMotos }, { data: manada }, { data: idas }, aj] = await Promise.all([
     supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: id }),
     misBloqueados(),
     // Sus otras motos (la principal ya viene en la ficha).
     supabase.from("motos").select(COLUMNAS_MOTO).eq("usuario_id", id).eq("principal", false).order("creado_en"),
+    conManada ? supabase.rpc("manada_con_rango", { p_club: club.id }) : Promise.resolve({ data: null }),
+    // Las salidas ya pasadas de los dos, para contar las que habéis hecho juntos.
+    conManada && id !== usuario.id
+      ? supabase
+          .from("asistencias")
+          .select("salida_id, usuario_id, fue, salidas!inner(titulo, fecha, estado)")
+          .eq("club_id", club.id)
+          .in("usuario_id", [usuario.id, id])
+          .lt("salidas.fecha", new Date().toISOString())
+      : Promise.resolve({ data: null }),
+    ajustesManada(),
   ]);
+  const suManada = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === id) ?? null;
+  const suRango = suManada ? rangoDe(suManada.puntos, aj, suManada.rango_max) : null;
+  const susInsignias = suManada ? insignias(suManada).filter((i) => i.tiene) : [];
+  // Juntos: salidas celebradas a las que fuisteis los dos (sin las canceladas ni a las que alguno no fue al pasar lista).
+  type Ida = { salida_id: string; usuario_id: string; fue: boolean | null; salidas: { titulo: string; fecha: string; estado: string } };
+  const validas = ((idas ?? []) as unknown as Ida[]).filter((a) => a.fue !== false && a.salidas.estado !== "cancelada");
+  const mias = new Set(validas.filter((a) => a.usuario_id === usuario.id).map((a) => a.salida_id));
+  const juntas = validas
+    .filter((a) => a.usuario_id === id && mias.has(a.salida_id))
+    .sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha));
   const otrasMotos = ((susMotos ?? []) as Moto[]).filter((m) => m.nombre || m.foto_ruta);
   const ficha = (data as FichaSocio[] | null)?.[0];
   if (!ficha) notFound();
@@ -90,6 +116,53 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
         <Button asChild variant="outline">
           <Link href={`/c/${slug}/perfil`}>Editar mi perfil</Link>
         </Button>
+      ) : null}
+
+      {/* Lo que lleva rodado en el club: su rango, sus insignias y, si no eres tú, lo que habéis rodado juntos. */}
+      {suRango && suManada ? (
+        <Link href={`/c/${slug}/ranking`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Card className="flex flex-col gap-3 transition-colors hover:border-primary/60">
+            <div className="flex items-center gap-3">
+              <InsigniaRango rango={suRango.actual} className="size-14 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">La Manada</p>
+                <p className="text-lg leading-tight font-extrabold" style={{ color: suRango.actual.color }}>
+                  {nombreConEstrellas(suRango.actual.nombre, suRango.estrellas)}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {suManada.puntos.toLocaleString("es-ES")} puntos · {suManada.rutas === 1 ? "1 salida" : `${suManada.rutas} salidas`}
+                  {suManada.km ? ` · ${Math.round(suManada.km).toLocaleString("es-ES")} km` : ""}
+                </p>
+              </div>
+            </div>
+            {susInsignias.length ? (
+              <ul className="flex flex-wrap gap-1.5" aria-label="Insignias conseguidas">
+                {susInsignias.map((i) => (
+                  <li key={i.clave} className="flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-sm font-semibold">
+                    <span aria-hidden="true">{i.emoji}</span>
+                    {i.nombre}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {!soyYo ? (
+              <p className="rounded-lg bg-muted/60 p-3 text-sm">
+                {juntas.length ? (
+                  <>
+                    <strong className="text-base">
+                      {juntas.length === 1 ? "Habéis rodado juntos 1 vez" : `Habéis rodado juntos ${juntas.length} veces`}
+                    </strong>
+                    <span className="block text-muted-foreground">
+                      La última: {juntas[0]!.salidas.titulo} ({fechaCorta(juntas[0]!.salidas.fecha)})
+                    </span>
+                  </>
+                ) : (
+                  <>Todavía no habéis rodado juntos. ¡Apuntaos a la próxima!</>
+                )}
+              </p>
+            ) : null}
+          </Card>
+        </Link>
       ) : null}
 
       {fotoDeMoto ? (
