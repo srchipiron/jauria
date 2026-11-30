@@ -1,3 +1,6 @@
+import { Medalla, Vitrina } from "@/components/medalla";
+import { LOGROS, logrosConseguidos, logrosDe, vitrina } from "@/lib/logros";
+import { cargarLogros } from "@/lib/logros-servidor";
 import { Pestanas } from "@/components/pestanas";
 import { CelebrarLogros } from "@/components/celebracion";
 import { cuantos } from "@/lib/formato";
@@ -12,7 +15,6 @@ import { InsigniaRango } from "@/components/insignia-rango";
 import { LigaDeClubes, Palmares, RetosDelMes, TuRival, UltimosPuntos, type Podio } from "@/components/manada-piezas";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import {
-  insignias,
   nombreConEstrellas,
   puntosDeSalida,
   racha,
@@ -24,7 +26,7 @@ import {
   type Movimiento,
   type Progreso,
   type Reto,
-  logrosParaCelebrar,
+  retosParaCelebrar,
 } from "@/lib/manada";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
@@ -69,7 +71,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const supabase = await crearCliente();
   // Todo a la vez: las dos clasificaciones, tus retos, tus puntos, la próxima salida, el palmarés (guardado al cerrar
   // cada temporada) y la Liga de clubes.
-  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proximas }, { data: palmares }, { data: ligaDeClubes }] =
+  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proximas }, { data: palmares }, { data: ligaDeClubes }, logros] =
     await Promise.all([
       supabase.rpc("manada_con_rango", { p_club: club.id }),
       supabase.rpc("manada", { p_club: club.id, p_anio: anio }),
@@ -87,6 +89,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         .limit(5),
       supabase.rpc("palmares_del_club", { p_club: club.id }),
       supabase.rpc("liga_clubes", { p_mes: null }),
+      cargarLogros(club.id),
     ]);
   const proximasIds = proximas;
   // Para «Gana puntos ahora»: a cuáles de las próximas voy, y mi última salida (para sus fotos y la moto del día).
@@ -137,9 +140,14 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const progreso = yo ? rangoDe(yo.puntos, aj, yo.rango_max) : null;
   const meses = yo ? racha(yo.meses) : 0;
   // Primero las conseguidas; después las que faltan, de la más cerca a la más lejos (la meta a la vista engancha).
-  const misInsignias = (yo ? insignias(yo) : []).sort((a, b) =>
-    a.tiene !== b.tiene ? (a.tiene ? -1 : 1) : (b.n ?? 0) / (b.meta ?? 1) - (a.n ?? 0) / (a.meta ?? 1),
-  );
+  // Mis logros: la vitrina y los que tengo más cerca de conseguir (la meta a la vista engancha).
+  const misDatos = logros.todos.find((d) => d.usuario_id === usuario.id) ?? null;
+  const misLogros = misDatos ? logrosDe(misDatos) : [];
+  const miVitrina = vitrina(misLogros, logros.elegidos.get(usuario.id), logros.rz);
+  const casiLos = misLogros
+    .filter((l) => !l.tiene && !l.oculta && l.n > 0 && l.nivel !== "unica")
+    .sort((a, b) => b.n / b.meta - a.n / a.meta)
+    .slice(0, 3);
   const miRival = rival(liga, usuario.id);
   const porRango = new Map<number, number>();
   for (const p of todos) porRango.set(rangoDe(p.puntos, aj, p.rango_max).actual.nivel, (porRango.get(rangoDe(p.puntos, aj, p.rango_max).actual.nivel) ?? 0) + 1);
@@ -182,7 +190,8 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
   return (
     <>
-      {yo ? <CelebrarLogros clave={`${club.id}:${usuario.id}`} logros={logrosParaCelebrar(yo, (retos ?? []) as Reto[], new Date().toISOString().slice(0, 7))} /> : null}
+      {yo ? <CelebrarLogros clave={`retos:${club.id}:${usuario.id}`} logros={retosParaCelebrar((retos ?? []) as Reto[], new Date().toISOString().slice(0, 7))} /> : null}
+      {misDatos ? <CelebrarLogros clave={`logros2:${club.id}:${usuario.id}`} logros={logrosConseguidos(misDatos)} /> : null}
       <Link href={`/c/${slug}/socios`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-5" />
         {palabras(club.tipo).Socios}
@@ -318,38 +327,38 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           </Link>
         </section>
       ) : null}
-      {misInsignias.length ? (
+      {misDatos ? (
         <section>
-          <TituloSeccion>Tus insignias</TituloSeccion>
-          <p className="-mt-2 mb-3 text-muted-foreground">
-            {misInsignias.filter((i) => i.tiene).length} de {misInsignias.length} conseguidas.
-          </p>
-          <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-2">
-            {misInsignias.map((i) => (
-              <li
-                key={i.clave}
-                className={cn("flex items-center gap-3 rounded-2xl border p-3", i.tiene ? "border-primary/50 bg-primary/10" : "border-dashed border-white/15 opacity-60")}
-              >
-                <span className={cn("text-3xl", !i.tiene && "grayscale")} aria-hidden="true">
-                  {i.emoji}
-                </span>
-                <span className="min-w-0">
-                  <span className="block leading-tight font-bold">{i.nombre}</span>
-                  <span className="text-sm text-muted-foreground">{i.tiene ? "¡Conseguida!" : i.como}</span>
-                  {!i.tiene && i.meta && i.meta > 1 ? (
-                    <span className="mt-1.5 flex items-center gap-2">
-                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                        <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round(((i.n ?? 0) / i.meta) * 100))}%` }} />
+          <TituloSeccion>Tus logros</TituloSeccion>
+          <div className="flex flex-col gap-4 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+            <Vitrina logros={miVitrina} vacio="Todavía no tienes logros: ve a tu primera salida y estrenarás el primero." />
+            {casiLos.length ? (
+              <div>
+                <p className="mb-2 text-sm font-bold tracking-wide text-muted-foreground uppercase">Te falta poco</p>
+                <ul className="flex flex-col gap-2">
+                  {casiLos.map((l) => (
+                    <li key={l.clave} className="flex items-center gap-3">
+                      <Medalla nivel={l.nivel} emoji={l.emoji} tiene={false} className="size-11 text-sm" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block leading-tight font-semibold">{l.nombre}</span>
+                        <span className="mt-1 flex items-center gap-2">
+                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                            <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round((l.n / l.meta) * 100))}%` }} />
+                          </span>
+                          <span className="text-xs font-bold tabular-nums">
+                            {Math.min(l.n, l.meta).toLocaleString("es-ES")}/{l.meta.toLocaleString("es-ES")}
+                          </span>
+                        </span>
                       </span>
-                      <span className="text-xs font-bold tabular-nums">
-                        {(i.n ?? 0).toLocaleString("es-ES")}/{i.meta.toLocaleString("es-ES")}
-                      </span>
-                    </span>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <Link href={`/c/${slug}/logros`} className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">
+              Ver todos mis logros ({misLogros.filter((l) => l.tiene).length} de {LOGROS.length})
+            </Link>
+          </div>
         </section>
       ) : null}
               </>

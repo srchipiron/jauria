@@ -67,6 +67,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Qué son los logros y cómo se consiguen?",
+    respuesta:
+      "Son como los logros de un videojuego: salen solos de lo que haces con el club (ir a salidas, kilómetros, madrugar, llegar el primero, organizar, fotos, la moto del día, traer a amigos…). Los hay de bronce, plata, oro y diamante; algunos son secretos hasta que los consigues; los exclusivos ya no se pueden conseguir más tarde (como «Fundador» o «Pionero de Jauría»), y los únicos solo los tiene una persona cada vez («Cabeza de la manada» o «Rey del kilómetro»). En «Mis logros» eliges los 3 que salen en tu ficha. No dan puntos: son para presumir.",
+    palabras: "logros insignias medallas trofeos vitrina coleccion secretos exclusivos unicos perfil ficha",
+    donde: { texto: "Ver mis logros", ruta: "/logros" },
+  },
+  {
     pregunta: "¿Qué es la liga y el palmarés?",
     respuesta:
       "La liga es la clasificación de la temporada: empieza a cero el 1 de enero, así que cualquiera puede ganarla, también quien acaba de llegar. Al acabar el año, los tres primeros se quedan en el palmarés del club con su medalla, y también el fichaje del año (el nuevo que más puntos hizo). En La Manada y en el inicio ves a quién tienes delante y cuántos puntos te faltan para adelantarle.",

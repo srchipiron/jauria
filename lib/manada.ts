@@ -195,16 +195,10 @@ export function rival(lista: Progreso[], yo: string) {
   return { puesto: i + 1, delante, detras: null, distancia: delante.puntos - mio.puntos + 1 };
 }
 
-/** Lo conseguido que se celebra al verlo por primera vez (`CelebrarLogros`): las insignias y los retos cumplidos del
- *  mes (el reto lleva el mes en su clave: cada mes se puede volver a cumplir). */
-export function logrosParaCelebrar(p: Progreso | null | undefined, retos: Reto[], mes: string) {
-  const deInsignias = p
-    ? insignias(p)
-        .filter((i) => i.tiene)
-        .map((i) => ({ id: `insignia:${i.clave}`, emoji: i.emoji, titulo: "¡Insignia nueva!", texto: i.nombre }))
-    : [];
-  const deRetos = retos
+/** Los retos del mes cumplidos, para celebrarlos al verlos por primera vez (`CelebrarLogros`; el reto lleva el mes en su
+ *  clave: cada mes se puede volver a cumplir). Los logros (insignias) se celebran aparte, con `logrosConseguidos`. */
+export function retosParaCelebrar(retos: Reto[], mes: string) {
+  return retos
     .filter((r) => r.n >= r.meta)
     .map((r) => ({ id: `reto:${mes}:${r.codigo}`, emoji: "🎯", titulo: "¡Reto cumplido!", texto: r.titulo }));
-  return [...deInsignias, ...deRetos];
 }

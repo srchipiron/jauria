@@ -16,7 +16,7 @@ import { InsigniaRango } from "@/components/insignia-rango";
 import { SubidaDeRango } from "@/components/subida-de-rango";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { MetaDelClub, TuRival } from "@/components/manada-piezas";
-import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, logrosParaCelebrar } from "@/lib/manada";
+import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, retosParaCelebrar } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { urlDeFoto } from "@/lib/fotos";
@@ -331,7 +331,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       {miRango ? (
         <div className="order-2 flex flex-col gap-8 xl:order-none">
           <SubidaDeRango slug={slug} usuario={usuario.id} rango={miRango.actual} />
-          <CelebrarLogros clave={`${club.id}:${usuario.id}`} logros={logrosParaCelebrar(yoEnLaManada, (retos ?? []) as Reto[], new Date().toISOString().slice(0, 7))} />
+          <CelebrarLogros clave={`retos:${club.id}:${usuario.id}`} logros={retosParaCelebrar((retos ?? []) as Reto[], new Date().toISOString().slice(0, 7))} />
           <Link
             href={`/c/${slug}/ranking`}
             className="flex items-center gap-4 rounded-2xl border border-white/10 p-4 transition-colors hover:border-primary/60"

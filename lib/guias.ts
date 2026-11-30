@@ -219,6 +219,36 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    id: "logros",
+    titulo: "Logros: tu colección",
+    resumen: "Más de 40 logros que se consiguen rodando, algunos secretos y otros que solo tiene una persona.",
+    para: ["privado.ver"],
+    nueva: "0.60.0",
+    pasos: [
+      {
+        icono: "🏆",
+        titulo: "Logros, como en un videojuego",
+        texto: "Ir a salidas, sumar kilómetros, madrugar, llegar el primero, organizar… Cada cosa tiene su logro: de bronce, plata, oro y diamante.",
+      },
+      {
+        icono: "❔",
+        titulo: "Los hay secretos",
+        texto: "Algunos no se ven hasta que los consigues: solo sale una pista. ¿Serás el primero en descubrirlos?",
+      },
+      {
+        icono: "🔱",
+        titulo: "Únicos y exclusivos",
+        texto: "«Cabeza de la manada» solo la tiene quien va primero, y cambia de manos. Otros, como «Fundador» o «Pionero de Jauría», ya no se podrán conseguir más adelante.",
+      },
+      {
+        icono: "🪪",
+        titulo: "Tu vitrina",
+        texto: "Elige los 3 que más te gusten: salen en tu ficha para que los vea todo el mundo. Y mira los de tus compañeros.",
+        ir: { texto: "Ver mis logros", ruta: "/logros" },
+      },
+    ],
+  },
+  {
     id: "mi-taller",
     titulo: "Mi taller",
     resumen: "El cuaderno de tu moto y las fechas que vencen (ITV, seguro, revisiones).",

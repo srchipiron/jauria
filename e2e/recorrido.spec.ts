@@ -1667,7 +1667,7 @@ test("La Manada dice cómo ganar puntos ahora y la ayuda está siempre a un toqu
   await page.goto("/c/demo/ranking");
   await expect(page.getByRole("heading", { name: "Gana puntos ahora" })).toBeVisible();
   await expect(page.getByRole("link", { name: /\+\d+/ }).first()).toBeVisible();
-  await expect(page.getByText(/\d+ de 10 conseguidas/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ver todos mis logros \(\d+ de \d+\)/ })).toBeVisible();
 });
 
 test("los textos de la salida: «1 apuntado», sin plazas libres si ya pasó y «quien la propone» en un grupo", async ({ page }) => {
@@ -1740,4 +1740,32 @@ test("al simpatizante, el enlace de una salida solo para socios le explica por q
   await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000002");
   await expect(page.getByRole("heading", { name: "Solo para los socios" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ver las salidas abiertas" })).toBeVisible();
+});
+
+test("logros: la colección, los secretos, la vitrina y verlos en la ficha de otro", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/logros");
+  await expect(page.getByRole("heading", { level: 1, name: "Mis logros" })).toBeVisible();
+  // Elena fue a salidas: tiene «Primera ruta». Los secretos salen como «Logro secreto» con su pista.
+  const primera = page.locator('[data-logro="primera-ruta"]');
+  await expect(primera).toContainText("Primera ruta");
+  await expect(page.getByText("Logro secreto").first()).toBeVisible();
+  // La pone en su vitrina (si una pasada anterior ya la dejó puesta, primero la quita).
+  const quitar = primera.getByRole("button", { name: "Quitar de mi vitrina" });
+  if (await quitar.isVisible()) {
+    await quitar.click();
+    await expect(primera.getByRole("button", { name: "Poner en mi vitrina" })).toBeVisible();
+  }
+  await primera.getByRole("button", { name: "Poner en mi vitrina" }).click();
+  await expect(primera.getByRole("button", { name: "Quitar de mi vitrina" })).toBeVisible();
+  // …y la ve otro socio en su ficha.
+  await salirDeLaCuenta(page);
+  await entrar(page, "socio2@demo.test");
+  await page.goto("/c/demo/socios");
+  await page.getByRole("link", { name: /Elena Vargas/ }).first().click();
+  await page.waitForURL(/\/c\/demo\/socios\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("list", { name: "Vitrina de logros" })).toContainText("Primera ruta");
+  await page.getByRole("link", { name: /Ver sus logros/ }).click();
+  await page.waitForURL(/\/c\/demo\/logros\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1, name: /Logros de/ })).toBeVisible();
 });
