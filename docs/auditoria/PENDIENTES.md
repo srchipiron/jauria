@@ -29,7 +29,7 @@ Del 30/11/2026 (`diaria/2026-11-30.md`), todos leves:
 
 ## Arreglado
 
-- v0.58.2: quien crea una salida limitada por tipo de moto queda apuntado (antes se cancelaba sola: grave); salida
+- v0.59.1: quien crea una salida limitada por tipo de moto queda apuntado (antes se cancelaba sola: grave); salida
   pasada sin «quedan N plazas»; «quien la propone» en los grupos; «1 apuntado».
 
 - v0.55.0: salidas que se quedaban como hechas sin hacerse (abrir la ruta en el punto de encuentro, cancelación sola,

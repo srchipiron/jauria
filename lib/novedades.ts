@@ -16,7 +16,7 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.58.2",
+    version: "0.59.1",
     fecha: "2026-11-30",
     titulo: "Salidas, con las palabras justas",
     cambios: [
@@ -27,6 +27,18 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.59.0",
+    fecha: "2026-11-30",
+    titulo: "Más cerca de tu gente",
+    cambios: [
+      "En la ficha de cada compañero: su rango, sus insignias y cuántas veces habéis rodado juntos (y cuál fue la última).",
+      "En la lista de salidas, las caras de quién va a cada una.",
+      "La Manada, en tres pestañas: lo tuyo, la clasificación y las reglas. Menos bajar y más a mano.",
+      "Celebramos lo que consigues: una insignia nueva, un reto cumplido o tu «Estoy aquí» al llegar a la salida.",
+      "Si acabas de entrar, una lista de primeros pasos con su barra: tu foto, tu moto, tu primera salida, saludar en el chat y la ayuda.",
+    ],
+  },
+  {
     version: "0.58.1",
     fecha: "2026-11-29",
     titulo: "El día, en un calendario",
@@ -34,17 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "Al crear o cambiar una salida, el día se elige en un calendario del mes, con los fines de semana resaltados, y no en la rueda del móvil.",
       "Botones directos para «Este sábado», «Este domingo» y los de la semana siguiente, y la hora con un toque (8:00, 8:30, 9:00…).",
       "Arriba se lee bien claro lo elegido: «Domingo 6 de diciembre, a las 9:00 · Faltan 7 días». También al cerrar una encuesta o una inscripción.",
-    ],
-  },
-  {
-    version: "0.58.0",
-    fecha: "2026-11-29",
-    titulo: "Más clara y más a mano",
-    cambios: [
-      "«Me apunto» sale nada más abrir la salida, y al apuntarte ves con quién vas y los puntos que te llevarás.",
-      "En el inicio, las caras de quién va a la próxima salida, lo que te queda por hacer de la última (fotos, moto del día) y el reto que tienes más cerca.",
-      "«Salir» se ha ido a tu Perfil (en la cabecera se pulsaba sin querer) y Perfil empieza por tus accesos: carné, taller, guías y ayuda.",
-      "La ayuda, con las preguntas recogidas para verlas de un vistazo; letras que ya no se parten y botones más fáciles de acertar.",
     ],
   },
 ];
@@ -70,11 +71,12 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
-      "«Me apunto», «Me interesa», plazas, quién va y quién organiza.",
+      "«Me apunto», «Me interesa», plazas, quién va y quién organiza; al apuntarte ves con quién vas y los puntos que te llevarás.",
       "Punto de encuentro y ruta en el mapa, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
       "Mapas oscuros a juego con la app y a pantalla completa, con la salida, la llegada y los kilómetros de la ruta, cada persona con su cara en el directo y cada club con su logo.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
+      "La Manada te dice qué puedes hacer ya para ganar puntos, con insignias que llevan su barra, el podio de la temporada y aviso cuando adelantas a alguien en la liga.",
       "Chat con respuestas a un mensaje concreto, envío al momento y «↓ mensajes nuevos» si lees más arriba; y «En boxes», con cuentavueltas y sonido de motor, mientras actualizamos.",
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",
       "Radio de la ruta: mantén pulsado, habla y a los que van les suena al momento (también con guantes, un toque para empezar y otro para mandar).",

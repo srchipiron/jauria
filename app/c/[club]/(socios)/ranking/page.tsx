@@ -1,3 +1,5 @@
+import { Pestanas } from "@/components/pestanas";
+import { CelebrarLogros } from "@/components/celebracion";
 import { cuantos } from "@/lib/formato";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,6 +24,7 @@ import {
   type Movimiento,
   type Progreso,
   type Reto,
+  logrosParaCelebrar,
 } from "@/lib/manada";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
@@ -179,6 +182,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
   return (
     <>
+      {yo ? <CelebrarLogros clave={`${club.id}:${usuario.id}`} logros={logrosParaCelebrar(yo, (retos ?? []) as Reto[], new Date().toISOString().slice(0, 7))} /> : null}
       <Link href={`/c/${slug}/socios`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-5" />
         {palabras(club.tipo).Socios}
@@ -188,10 +192,17 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
       {miPuesto > 0 ? <MovimientoEnLaLiga clave={`${club.id}:${anio}`} puesto={miPuesto} delante={delanteEnLiga} misPuntos={misPuntosLiga} /> : null}
 
-      {/* En el móvil, una columna. En un ordenador ancho, dos: a la izquierda lo tuyo y la liga; a la derecha tus
-          puntos, el palmarés, los rangos, las insignias y las reglas (el orden de lectura es el mismo). */}
-      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start">
-      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
+      {/* Tres pestañas para no tener que bajar tanto: lo tuyo, la clasificación y las reglas (se cambia en el propio
+          móvil, sin recargar). El ancla #retos abre «Tú» y baja hasta los retos. */}
+      <Pestanas
+        etiqueta="La Manada"
+        pestanas={[
+          {
+            id: "tu",
+            titulo: "Tú",
+            anclas: ["retos"],
+            contenido: (
+              <>
       {yo && progreso ? (
         <section
           className="aparece relative overflow-hidden rounded-3xl border border-white/10 p-5"
@@ -298,30 +309,6 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           <RetosDelMes retos={retos as Reto[]} mes={nombreMes} puntosPorReto={aj.puntos.reto} />
         </div>
       ) : null}
-
-      <section>
-        <TituloSeccion>Liga {anio}</TituloSeccion>
-        <p className="-mt-2 mb-3 flex items-center gap-2 text-muted-foreground">
-          <Hourglass className="size-4 shrink-0" />
-          {diasQuedan
-            ? `Quedan ${diasQuedan} ${diasQuedan === 1 ? "día" : "días"}. El 1 de enero empieza otra a cero y el podio se queda en el palmarés.`
-            : "Último día de la temporada."}
-        </p>
-        <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} ajustes={aj} />
-      </section>
-
-      {/* Con un solo club no hay liga que enseñar. */}
-      {(ligaDeClubes ?? []).length >= 2 ? (
-        <section>
-          <TituloSeccion>{club.tipo === "grupo" ? "Liga de clubes y grupos" : "Liga de clubes"} de {nombreMes}</TituloSeccion>
-          <p className="-mt-2 mb-3 text-muted-foreground">Los clubes de Jauría por kilómetros por cabeza este mes. Cada salida suma para el tuyo.</p>
-          <LigaDeClubes clubes={ligaDeClubes as ClubDeLiga[]} mio={slug} />
-        </section>
-      ) : null}
-      </div>
-
-      <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
-
       {(movimientos ?? []).length ? (
         <section>
           <TituloSeccion>Tus últimos puntos</TituloSeccion>
@@ -331,20 +318,6 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           </Link>
         </section>
       ) : null}
-
-      {podios.length ? (
-        <section>
-          <TituloSeccion>Palmarés del {palabras(club.tipo).club}</TituloSeccion>
-          <Palmares slug={slug} podios={podios} yo={usuario.id} />
-        </section>
-      ) : null}
-
-      <section>
-        <TituloSeccion>Los {aj.rangos.length} rangos de la manada</TituloSeccion>
-        <p className="-mt-2 mb-3 text-muted-foreground">Tuyos para siempre: nunca se pierden. Pasado Leyenda, una estrella cada {aj.puntos.estrella.toLocaleString("es-ES")} puntos.</p>
-        <CaminoRangos puntos={yo?.puntos ?? 0} porRango={porRango} kmMedios={kmMedios} ajustes={aj} />
-      </section>
-
       {misInsignias.length ? (
         <section>
           <TituloSeccion>Tus insignias</TituloSeccion>
@@ -379,7 +352,52 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           </ul>
         </section>
       ) : null}
+              </>
+            ),
+          },
+          {
+            id: "clasificacion",
+            titulo: "Clasificación",
+            contenido: (
+              <>
+      <section>
+        <TituloSeccion>Liga {anio}</TituloSeccion>
+        <p className="-mt-2 mb-3 flex items-center gap-2 text-muted-foreground">
+          <Hourglass className="size-4 shrink-0" />
+          {diasQuedan
+            ? `Quedan ${diasQuedan} ${diasQuedan === 1 ? "día" : "días"}. El 1 de enero empieza otra a cero y el podio se queda en el palmarés.`
+            : "Último día de la temporada."}
+        </p>
+        <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} ajustes={aj} />
+      </section>
 
+      {/* Con un solo club no hay liga que enseñar. */}
+      {(ligaDeClubes ?? []).length >= 2 ? (
+        <section>
+          <TituloSeccion>{club.tipo === "grupo" ? "Liga de clubes y grupos" : "Liga de clubes"} de {nombreMes}</TituloSeccion>
+          <p className="-mt-2 mb-3 text-muted-foreground">Los clubes de Jauría por kilómetros por cabeza este mes. Cada salida suma para el tuyo.</p>
+          <LigaDeClubes clubes={ligaDeClubes as ClubDeLiga[]} mio={slug} />
+        </section>
+      ) : null}
+      {podios.length ? (
+        <section>
+          <TituloSeccion>Palmarés del {palabras(club.tipo).club}</TituloSeccion>
+          <Palmares slug={slug} podios={podios} yo={usuario.id} />
+        </section>
+      ) : null}
+              </>
+            ),
+          },
+          {
+            id: "reglas",
+            titulo: "Reglas",
+            contenido: (
+              <>
+      <section>
+        <TituloSeccion>Los {aj.rangos.length} rangos de la manada</TituloSeccion>
+        <p className="-mt-2 mb-3 text-muted-foreground">Tuyos para siempre: nunca se pierden. Pasado Leyenda, una estrella cada {aj.puntos.estrella.toLocaleString("es-ES")} puntos.</p>
+        <CaminoRangos puntos={yo?.puntos ?? 0} porRango={porRango} kmMedios={kmMedios} ajustes={aj} />
+      </section>
       <section>
         <TituloSeccion>Cómo se ganan puntos</TituloSeccion>
         <ul className="canto divide-y divide-white/5 rounded-2xl">
@@ -394,8 +412,11 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           Cuentan las salidas oficiales ya celebradas (y las rutas libres que se hacen oficiales o donde 3 marcan «Estoy aquí»); si se pasa lista, solo quien fue de verdad. Aquí nunca se premia la velocidad: se premia salir.
         </p>
       </section>
-      </div>
-      </div>
+              </>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }
