@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.59.1",
+    fecha: "2026-11-30",
+    titulo: "Salidas, con las palabras justas",
+    cambios: [
+      "Quien crea una salida solo para ciertas motos (por ejemplo, solo trail) queda apuntado aunque la suya sea de otro tipo: es quien la abre.",
+      "Una salida que ya pasó no dice cuántas plazas quedan libres.",
+      "En un grupo, cuando la ruta la propone un miembro, se explica que es él quien la abre en el punto de encuentro.",
+      "«Ya hay 1 apuntado», en singular, al cambiar las plazas de una salida.",
+    ],
+  },
+  {
     version: "0.59.0",
     fecha: "2026-11-30",
     titulo: "Más cerca de tu gente",
@@ -35,17 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "Al crear o cambiar una salida, el día se elige en un calendario del mes, con los fines de semana resaltados, y no en la rueda del móvil.",
       "Botones directos para «Este sábado», «Este domingo» y los de la semana siguiente, y la hora con un toque (8:00, 8:30, 9:00…).",
       "Arriba se lee bien claro lo elegido: «Domingo 6 de diciembre, a las 9:00 · Faltan 7 días». También al cerrar una encuesta o una inscripción.",
-    ],
-  },
-  {
-    version: "0.58.0",
-    fecha: "2026-11-29",
-    titulo: "Más clara y más a mano",
-    cambios: [
-      "«Me apunto» sale nada más abrir la salida, y al apuntarte ves con quién vas y los puntos que te llevarás.",
-      "En el inicio, las caras de quién va a la próxima salida, lo que te queda por hacer de la última (fotos, moto del día) y el reto que tienes más cerca.",
-      "«Salir» se ha ido a tu Perfil (en la cabecera se pulsaba sin querer) y Perfil empieza por tus accesos: carné, taller, guías y ayuda.",
-      "La ayuda, con las preguntas recogidas para verlas de un vistazo; letras que ya no se parten y botones más fáciles de acertar.",
     ],
   },
 ];
@@ -71,7 +71,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
-      "«Me apunto», «Me interesa», plazas, quién va y quién organiza.",
+      "«Me apunto», «Me interesa», plazas, quién va y quién organiza; al apuntarte ves con quién vas y los puntos que te llevarás.",
       "Punto de encuentro y ruta en el mapa, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
       "Mapas oscuros a juego con la app y a pantalla completa, con la salida, la llegada y los kilómetros de la ruta, cada persona con su cara en el directo y cada club con su logo.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
@@ -105,6 +105,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, insignias, retos del mes y liga de la temporada.",
       "Palmarés del club, Liga de clubes y «Presume de rango» para compartirlo.",
+      "«Gana puntos ahora» te dice qué puedes hacer ya y cuánto te da; insignias con su barra, podio de la temporada y aviso cuando adelantas a alguien (o te adelantan).",
     ],
   },
   {

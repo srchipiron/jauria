@@ -16,7 +16,8 @@ fi
 # 2. La base de datos local.
 [ -d node_modules ] || npm ci
 if ! docker exec supabase_db_jauria pg_isready -U postgres -q 2>/dev/null; then
-  npx supabase start >/tmp/supabase-start.log 2>&1 || true
+  # Sin Studio ni los servicios que no se usan: menos imágenes que bajar (Docker Hub limita las descargas).
+  npx supabase start -x studio,postgres-meta,edge-runtime,logflare,vector,supavisor,imgproxy,realtime >/tmp/supabase-start.log 2>&1 || true
   for _ in $(seq 1 60); do docker exec supabase_db_jauria pg_isready -U postgres -q 2>/dev/null && break; sleep 3; done
 fi
 if [ "$SEGUIR" != "--seguir" ]; then
