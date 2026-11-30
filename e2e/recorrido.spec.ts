@@ -1734,3 +1734,10 @@ test("la ficha dice el rango y cuántas veces habéis rodado juntos, y La Manada
   await expect(page.getByRole("heading", { name: "Cómo se ganan puntos" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Gana puntos ahora" })).toBeHidden();
 });
+
+test("al simpatizante, el enlace de una salida solo para socios le explica por qué no la ve", async ({ page }) => {
+  await entrar(page, "simpatizante@demo.test");
+  await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000002");
+  await expect(page.getByRole("heading", { name: "Solo para los socios" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver las salidas abiertas" })).toBeVisible();
+});

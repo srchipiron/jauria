@@ -86,7 +86,29 @@ export default async function DetalleDeSalida({
     supabase.from("vueltas").select("usuario_id, vuelto_en").eq("salida_id", id),
     supabase.rpc("salida_terminada", { p_salida: id }),
   ]);
-  if (!fila) notFound();
+  if (!fila) {
+    // Quien no ve lo privado (el simpatizante) llega aquí con el enlace de una salida solo para el club: en vez de
+    // «esa página no existe», se le explica (sin decir si existe, que no es cosa suya).
+    if (puede("privado.ver")) notFound();
+    const pal = palabras(club.tipo);
+    return (
+      <section className="flex flex-col items-center gap-4 py-10 text-center">
+        <Lock className="size-10 text-primary" />
+        <h1 className="titular text-3xl">Solo para los {pal.socios}</h1>
+        <p className="text-lg text-foreground/85">
+          Esta salida es solo para los {pal.socios} del {pal.club} (o ya no está). Las salidas abiertas a todo el mundo sí las puedes ver.
+        </p>
+        <div className="grid w-full gap-2">
+          <Button asChild size="lg">
+            <Link href={`/c/${slug}/salidas`}>Ver las salidas abiertas</Link>
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <Link href={`/c/${slug}/inicio`}>{club.tipo === "grupo" ? "Volver al inicio" : "Quiero ser socio"}</Link>
+          </Button>
+        </div>
+      </section>
+    );
+  }
   const salida = fila as Salida & { ruta: unknown; creado_por: string | null; abrir_obligatorio: boolean; cancelada_en: string | null; con_organizador: boolean; fecha_puesta_en: string; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
@@ -302,12 +324,12 @@ export default async function DetalleDeSalida({
       {/* Lo principal (apuntarse) justo debajo de los datos: antes quedaba bajo el mapa y los botones de compartir. */}
       <section aria-label="Tu asistencia">
         {cancelada ? (
-          <Vacio>{voy ? "La salida está cancelada. Estabas apuntado: no hace falta que hagas nada." : "La salida está cancelada."}</Vacio>
+          <Vacio>{voy && !soyCreador ? "La salida está cancelada. Ibas a ir: no hace falta que hagas nada." : "La salida está cancelada."}</Vacio>
         ) : voy ? (
           <div className="flex flex-col gap-3">
             <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 text-lg font-semibold text-exito">
               <CircleCheck className="size-6 shrink-0" />
-              {pasada ? (fui ? "Fuiste a esta salida" : "Estabas apuntado") : "Vas a esta salida"}
+              {pasada ? (fui ? "Fuiste a esta salida" : "Te apuntaste a esta salida") : "Vas a esta salida"}
             </p>
             {/* Recién apuntado: con quién vas y lo que te llevarás (lo que más anima a ir de verdad). */}
             {!pasada ? (
@@ -318,7 +340,7 @@ export default async function DetalleDeSalida({
                   const resto = otros.length - nombres.length;
                   const con = nombres.length
                     ? `Vas con ${nombres.join(nombres.length === 2 && !resto ? " y " : ", ")}${resto > 0 ? ` y ${resto} más` : ""}.`
-                    : "De momento eres el primero: ¡avisa al grupo!";
+                    : "De momento solo vas tú: ¡avisa al grupo!";
                   return `${con}${cuenta ? ` Al ir: +${puntosDeSalida(salida.ruta_km, aj)} puntos.` : ""}`;
                 })()}
               </p>

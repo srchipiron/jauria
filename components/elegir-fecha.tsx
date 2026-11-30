@@ -96,11 +96,13 @@ export function ElegirFecha({
   const domingo = sumarDias(sabado, 1);
   const cuando = (d: string) => (d === hoy ? "hoy" : d === sumarDias(hoy, 1) ? "mañana" : nombreCorto(d));
   const atajos = [
+    { d: hoy, texto: "Hoy" },
+    { d: sumarDias(hoy, 1), texto: "Mañana" },
     { d: sabado, texto: "Este sábado" },
     { d: domingo, texto: "Este domingo" },
     { d: sumarDias(sabado, 7), texto: "El otro sábado" },
     { d: sumarDias(domingo, 7), texto: "El otro domingo" },
-  ];
+  ].filter((a, i, todos) => todos.findIndex((b) => b.d === a.d) === i); // Un sábado, «Hoy» ya es «Este sábado».
 
   // La rejilla del mes: empieza en lunes.
   const primero = `${mes}-01`;
@@ -149,7 +151,7 @@ export function ElegirFecha({
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {atajos.map((a) => (
           <button
             key={a.texto}
@@ -162,7 +164,7 @@ export function ElegirFecha({
             )}
           >
             <span className="font-semibold">{a.texto}</span>
-            <span className={cn("text-xs", dia === a.d ? "" : "text-muted-foreground")}>{cuando(a.d)}</span>
+            <span className={cn("text-xs", dia === a.d ? "" : "text-muted-foreground")}>{a.texto === "Hoy" || a.texto === "Mañana" ? `${DIAS[diaSemana(a.d)]} ${nombreCorto(a.d)}` : cuando(a.d)}</span>
           </button>
         ))}
       </div>
