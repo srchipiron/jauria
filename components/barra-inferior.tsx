@@ -20,8 +20,7 @@ import {
   UserRound,
   Users,
   Vote,
-  Wallet,
-} from "lucide-react";
+  Wallet, Medal } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Campana, Contador, useAvisos } from "@/components/avisos";
 import { Simbolo } from "@/components/marca";
@@ -111,6 +110,7 @@ export function BarraLateral({
   const base = `/c/${slug}`;
   const mas: Enlace[] = [
     ...(veoLoPrivado ? [{ href: `${base}/ranking`, texto: "La Manada", Icono: Trophy }] : []),
+    ...(veoLoPrivado ? [{ href: `${base}/logros`, texto: "Mis logros", Icono: Medal }] : []),
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
     ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },

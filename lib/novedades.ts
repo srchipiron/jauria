@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.0",
+    fecha: "2026-11-30",
+    titulo: "Logros: tu colección",
+    cambios: [
+      "Más de 40 logros que se consiguen rodando, como en un videojuego: de bronce, plata, oro y diamante.",
+      "Logros secretos (solo se ve una pista hasta que alguien los consigue) y exclusivos que ya no se podrán conseguir más adelante, como «Fundador» o «Pionero de Jauría».",
+      "Logros únicos que solo tiene una persona cada vez y cambian de manos: «Cabeza de la manada» y «Rey del kilómetro».",
+      "Tu vitrina: elige 3 logros para tu ficha y mira los de tus compañeros. Cada logro dice cuánta gente del club lo tiene.",
+    ],
+  },
+  {
     version: "0.59.2",
     fecha: "2026-11-30",
     titulo: "Más claro para todos",
@@ -24,17 +35,6 @@ export const NOVEDADES: Novedad[] = [
       "Textos que valen para todo el mundo: «De momento solo vas tú», «Tienes tu inscripción»…",
       "Quien cancela su salida ya no recibe el aviso de «no hace falta que hagas nada».",
       "En la liga, con todo el grupo todavía a cero, ya no te dice que vas primero.",
-    ],
-  },
-  {
-    version: "0.59.1",
-    fecha: "2026-11-30",
-    titulo: "Salidas, con las palabras justas",
-    cambios: [
-      "Quien crea una salida solo para ciertas motos (por ejemplo, solo trail) queda apuntado aunque la suya sea de otro tipo: es quien la abre.",
-      "Una salida que ya pasó no dice cuántas plazas quedan libres.",
-      "En un grupo, cuando la ruta la propone un miembro, se explica que es él quien la abre en el punto de encuentro.",
-      "«Ya hay 1 apuntado», en singular, al cambiar las plazas de una salida.",
     ],
   },
   {
@@ -78,6 +78,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
       "El día de la salida se elige en un calendario, con «Este sábado» y «Este domingo» a un toque.",
+      "Quien crea una salida queda apuntado aunque sea solo para otros tipos de moto, y las salidas pasadas ya no dicen cuántas plazas quedan.",
       "La Manada te dice qué puedes hacer ya para ganar puntos, con insignias que llevan su barra, el podio de la temporada y aviso cuando adelantas a alguien en la liga.",
       "Chat con respuestas a un mensaje concreto, envío al momento y «↓ mensajes nuevos» si lees más arriba; y «En boxes», con cuentavueltas y sonido de motor, mientras actualizamos.",
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",

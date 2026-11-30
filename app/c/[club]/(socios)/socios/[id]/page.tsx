@@ -6,7 +6,10 @@ import { ArrowLeft, CalendarDays, HeartPulse, Lock, MapPin, MessageCircle, Phone
 import { Avatar } from "@/components/avatar";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { ajustesManada } from "@/lib/ajustes-manada";
-import { insignias, nombreConEstrellas, rangoDe, type Progreso } from "@/lib/manada";
+import { nombreConEstrellas, rangoDe, type Progreso } from "@/lib/manada";
+import { LOGROS, logrosDe, vitrina } from "@/lib/logros";
+import { cargarLogros } from "@/lib/logros-servidor";
+import { Vitrina } from "@/components/medalla";
 import { IconoMoto } from "@/components/icono-moto";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -47,7 +50,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const supabase = await crearCliente();
   // La Manada y las salidas compartidas, solo para quien ve lo del club (el simpatizante no la tiene).
   const conManada = puede("privado.ver");
-  const [{ data }, bloqueados, { data: susMotos }, { data: manada }, { data: idas }, aj] = await Promise.all([
+  const [{ data }, bloqueados, { data: susMotos }, { data: manada }, { data: idas }, aj, logros] = await Promise.all([
     supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: id }),
     misBloqueados(),
     // Sus otras motos (la principal ya viene en la ficha).
@@ -63,10 +66,15 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
           .lt("salidas.fecha", new Date().toISOString())
       : Promise.resolve({ data: null }),
     ajustesManada(),
+    conManada ? cargarLogros(club.id) : Promise.resolve(null),
   ]);
   const suManada = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === id) ?? null;
   const suRango = suManada ? rangoDe(suManada.puntos, aj, suManada.rango_max) : null;
-  const susInsignias = suManada ? insignias(suManada).filter((i) => i.tiene) : [];
+  // Sus logros: la vitrina que eligió (o los más difíciles que tiene) y cuántos lleva.
+  const susDatos = logros?.todos.find((d) => d.usuario_id === id) ?? null;
+  const susLogros = susDatos ? logrosDe(susDatos) : [];
+  const suVitrina = logros ? vitrina(susLogros, logros.elegidos.get(id), logros.rz) : [];
+  const cuantosLogros = susLogros.filter((l) => l.tiene).length;
   // Juntos: salidas celebradas a las que fuisteis los dos (sin las canceladas ni a las que alguno no fue al pasar lista).
   type Ida = { salida_id: string; usuario_id: string; fue: boolean | null; salidas: { titulo: string; fecha: string; estado: string } };
   const validas = ((idas ?? []) as unknown as Ida[]).filter((a) => a.fue !== false && a.salidas.estado !== "cancelada");
@@ -135,16 +143,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
                 </p>
               </div>
             </div>
-            {susInsignias.length ? (
-              <ul className="flex flex-wrap gap-1.5" aria-label="Insignias conseguidas">
-                {susInsignias.map((i) => (
-                  <li key={i.clave} className="flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-sm font-semibold">
-                    <span aria-hidden="true">{i.emoji}</span>
-                    {i.nombre}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            {suVitrina.length ? <Vitrina logros={suVitrina} /> : null}
             {!soyYo ? (
               <p className="rounded-lg bg-muted/60 p-3 text-sm">
                 {juntas.length ? (
@@ -162,6 +161,17 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
               </p>
             ) : null}
           </Card>
+        </Link>
+      ) : null}
+      {susDatos ? (
+        <Link
+          href={soyYo ? `/c/${slug}/logros` : `/c/${slug}/logros/${id}`}
+          className="-mt-4 flex min-h-12 items-center justify-between rounded-xl border border-primary/40 bg-primary/10 px-4 font-semibold"
+        >
+          <span>{soyYo ? "Mis logros" : "Ver sus logros"}</span>
+          <span className="text-sm text-muted-foreground">
+            {cuantosLogros} de {LOGROS.length} →
+          </span>
         </Link>
       ) : null}
 
