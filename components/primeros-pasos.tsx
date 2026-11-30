@@ -2,25 +2,48 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, GraduationCap, X } from "lucide-react";
+import { CircleCheck, Circle, X } from "lucide-react";
+
+export type PasoInicial = { clave: string; texto: string; href: string; hecho: boolean };
+
+const leida = (slug: string) => `jauria:ayuda-leida:${slug}`;
+
+/** En la ayuda: la marca como leída para la lista de primeros pasos (en este móvil). */
+export function MarcarAyudaLeida({ slug }: { slug: string }) {
+  useEffect(() => {
+    try {
+      localStorage.setItem(leida(slug), "1");
+    } catch {
+      // Sin almacenamiento: el paso se queda sin marcar, no pasa nada.
+    }
+  }, [slug]);
+  return null;
+}
 
 /**
- * Para quien acaba de entrar (sus primeras dos semanas): una invitación grande a leer la ayuda y la guía antes de
- * ponerse a usar la app. Se cierra con la ✕ y no vuelve a salir en ese móvil.
+ * Para quien acaba de entrar (sus primeras dos semanas): una lista corta de primeros pasos con su barra, cada uno con
+ * su enlace. Los pasos hechos se tachan solos; leer la ayuda se apunta en el propio móvil. Al completarlos todos (o al
+ * cerrarla con la ✕) no vuelve a salir en ese móvil.
  */
-export function PrimerosPasos({ slug }: { slug: string }) {
-  const [ver, setVer] = useState(false);
+export function PrimerosPasos({ slug, pasos }: { slug: string; pasos: PasoInicial[] }) {
+  const [cerrada, setCerrada] = useState(true);
+  const [ayuda, setAyuda] = useState(false);
   const clave = `jauria:primeros-pasos:${slug}`;
   useEffect(() => {
     try {
-      setVer(localStorage.getItem(clave) !== "1");
+      setCerrada(localStorage.getItem(clave) === "1");
+      setAyuda(localStorage.getItem(leida(slug)) === "1");
     } catch {
-      setVer(true);
+      setCerrada(false);
     }
-  }, [clave]);
-  if (!ver) return null;
+  }, [clave, slug]);
+
+  const lista = pasos.map((p) => (p.clave === "ayuda" ? { ...p, hecho: p.hecho || ayuda } : p));
+  const hechos = lista.filter((p) => p.hecho).length;
+  if (cerrada || hechos === lista.length) return null;
+
   const cerrar = () => {
-    setVer(false);
+    setCerrada(true);
     try {
       localStorage.setItem(clave, "1");
     } catch {
@@ -32,16 +55,31 @@ export function PrimerosPasos({ slug }: { slug: string }) {
       <button type="button" onClick={cerrar} aria-label="Cerrar" className="absolute top-2 right-2 p-2 text-muted-foreground hover:text-foreground">
         <X className="size-5" />
       </button>
-      <p className="pr-8 text-xl font-bold">¿Es tu primera vez en Jauría?</p>
-      <p className="mt-1 text-foreground/85">Antes de empezar, dedica dos minutos a la ayuda: ahí está cómo apuntarte, cómo va el día de la salida y cómo se ganan los puntos.</p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <Link href={`/c/${slug}/ayuda`} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-primary-foreground">
-          <BookOpen className="size-5" /> Leer la ayuda
-        </Link>
-        <Link href={`/c/${slug}/guias`} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/50 font-bold">
-          <GraduationCap className="size-5" /> Guía paso a paso
-        </Link>
+      <p className="pr-8 text-xl font-bold">Tus primeros pasos</p>
+      <p className="mt-1 text-sm text-foreground/80">
+        {hechos === 0 ? "Cinco minutos y estás listo para rodar." : `Llevas ${hechos} de ${lista.length}. ¡Vas muy bien!`}
+      </p>
+      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={lista.length} aria-valuenow={hechos}>
+        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.max(6, (hechos / lista.length) * 100)}%` }} />
       </div>
+      <ol className="mt-3 flex flex-col gap-1">
+        {lista.map((p) =>
+          p.hecho ? (
+            <li key={p.clave} className="flex min-h-11 items-center gap-3 px-1 text-muted-foreground line-through">
+              <CircleCheck className="size-6 shrink-0 text-exito" />
+              {p.texto}
+            </li>
+          ) : (
+            <li key={p.clave}>
+              <Link href={p.href} className="flex min-h-12 items-center gap-3 rounded-xl px-1 font-semibold hover:bg-primary/10">
+                <Circle className="size-6 shrink-0 text-primary" />
+                <span className="flex-1">{p.texto}</span>
+                <span className="text-sm font-bold text-primary">Ir</span>
+              </Link>
+            </li>
+          ),
+        )}
+      </ol>
     </section>
   );
 }

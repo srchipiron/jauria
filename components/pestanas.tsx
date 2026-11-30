@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+type Pestana = { id: string; titulo: string; contenido: ReactNode; /** Anclas (#algo) que abren esta pestaña. */ anclas?: string[] };
+
+/**
+ * Pestañas dentro de una pantalla: se cambia en el propio móvil, sin recargar. La elegida se recuerda en la dirección
+ * (#id) para que «atrás» y los enlaces con ancla (#retos) lleven a la buena. Todo el contenido viene ya del servidor:
+ * las que no se ven solo se esconden.
+ */
+export function Pestanas({ pestanas, etiqueta }: { pestanas: Pestana[]; etiqueta: string }) {
+  const [activa, setActiva] = useState(pestanas[0]!.id);
+
+  useEffect(() => {
+    const leer = () => {
+      const ancla = window.location.hash.slice(1);
+      if (!ancla) return;
+      const p = pestanas.find((x) => x.id === ancla || x.anclas?.includes(ancla));
+      if (!p) return;
+      setActiva(p.id);
+      // Si el ancla es de algo de dentro (#retos), se baja hasta ello cuando ya se ve.
+      if (ancla !== p.id) requestAnimationFrame(() => document.getElementById(ancla)?.scrollIntoView({ block: "start" }));
+    };
+    leer();
+    window.addEventListener("hashchange", leer);
+    return () => window.removeEventListener("hashchange", leer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const elegir = (id: string) => {
+    setActiva(id);
+    history.replaceState(null, "", `#${id}`);
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div role="tablist" aria-label={etiqueta} className="sticky top-2 z-20 -mx-1 grid grid-flow-col auto-cols-fr gap-1 rounded-2xl border border-white/10 bg-background/90 p-1 backdrop-blur lg:top-4">
+        {pestanas.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            role="tab"
+            id={`pestana-${p.id}`}
+            aria-selected={activa === p.id}
+            aria-controls={`panel-${p.id}`}
+            onClick={() => elegir(p.id)}
+            className={cn(
+              "min-h-11 rounded-xl px-2 text-sm leading-tight font-bold transition-colors",
+              activa === p.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {p.titulo}
+          </button>
+        ))}
+      </div>
+      {pestanas.map((p) => (
+        <div key={p.id} role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`pestana-${p.id}`} hidden={activa !== p.id} className="flex flex-col gap-8">
+          {p.contenido}
+        </div>
+      ))}
+    </div>
+  );
+}

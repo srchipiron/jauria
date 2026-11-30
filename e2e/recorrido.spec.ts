@@ -691,6 +691,8 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   // El rango y las insignias de quien mira.
   await expect(page.getByText(/Tu rango · nivel \d/)).toBeVisible();
   await expect(page.getByText("Primera ruta")).toBeVisible();
+  // La clasificación va en su pestaña.
+  await page.getByRole("tab", { name: "Clasificación" }).click();
   await page.getByRole("tab", { name: "Desde siempre" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "El Presi" })).toContainText("3 salidas");
   await expect(page.getByRole("listitem").filter({ hasText: "(tú)" })).toContainText("puntos");
@@ -1666,4 +1668,21 @@ test("La Manada dice cómo ganar puntos ahora y la ayuda está siempre a un toqu
   await expect(page.getByRole("heading", { name: "Gana puntos ahora" })).toBeVisible();
   await expect(page.getByRole("link", { name: /\+\d+/ }).first()).toBeVisible();
   await expect(page.getByText(/\d+ de 10 conseguidas/)).toBeVisible();
+});
+
+test("la ficha dice el rango y cuántas veces habéis rodado juntos, y La Manada va por pestañas", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  // La ficha de otro socio: su rango y lo rodado juntos (o que todavía no).
+  await page.goto("/c/demo/socios");
+  await page.getByRole("link", { name: /El Presi/ }).first().click();
+  await page.waitForURL(/\/c\/demo\/socios\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("link", { name: /Rango: / })).toBeVisible();
+  await expect(page.getByText(/Habéis rodado juntos|Todavía no habéis rodado juntos/)).toBeVisible();
+  // La Manada: tres pestañas; las reglas no se ven hasta tocar la suya.
+  await page.goto("/c/demo/ranking");
+  await expect(page.getByRole("heading", { name: "Gana puntos ahora" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cómo se ganan puntos" })).toBeHidden();
+  await page.getByRole("tab", { name: "Reglas" }).click();
+  await expect(page.getByRole("heading", { name: "Cómo se ganan puntos" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gana puntos ahora" })).toBeHidden();
 });

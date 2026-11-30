@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, MapPinCheck } from "lucide-react";
+import { festejar } from "@/components/celebracion";
 import { estoyAqui } from "@/lib/acciones";
 
 /**
@@ -25,7 +26,14 @@ export function EstoyAqui({ slug, salidaId, abrir, conRuta }: { slug: string; sa
         empezar(async () => {
           const r = await estoyAqui(slug, salidaId, pos.coords.latitude, pos.coords.longitude);
           if (r.error) setError(r.error);
-          else router.refresh();
+          else {
+            festejar(
+              abrir
+                ? { emoji: "🏁", titulo: "¡Ruta abierta!", texto: "Ya pueden marcar su llegada los demás." }
+                : { emoji: "📍", titulo: "¡Ya estás!", texto: "Tu llegada queda apuntada. ¡Buena ruta!" },
+            );
+            router.refresh();
+          }
         });
       },
       () => {
