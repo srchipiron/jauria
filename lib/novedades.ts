@@ -16,6 +16,17 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.58.2",
+    fecha: "2026-11-30",
+    titulo: "Salidas, con las palabras justas",
+    cambios: [
+      "Quien crea una salida solo para ciertas motos (por ejemplo, solo trail) queda apuntado aunque la suya sea de otro tipo: es quien la abre.",
+      "Una salida que ya pasó no dice cuántas plazas quedan libres.",
+      "En un grupo, cuando la ruta la propone un miembro, se explica que es él quien la abre en el punto de encuentro.",
+      "«Ya hay 1 apuntado», en singular, al cambiar las plazas de una salida.",
+    ],
+  },
+  {
     version: "0.58.1",
     fecha: "2026-11-29",
     titulo: "El día, en un calendario",
@@ -34,17 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "En el inicio, las caras de quién va a la próxima salida, lo que te queda por hacer de la última (fotos, moto del día) y el reto que tienes más cerca.",
       "«Salir» se ha ido a tu Perfil (en la cabecera se pulsaba sin querer) y Perfil empieza por tus accesos: carné, taller, guías y ayuda.",
       "La ayuda, con las preguntas recogidas para verlas de un vistazo; letras que ya no se parten y botones más fáciles de acertar.",
-    ],
-  },
-  {
-    version: "0.57.0",
-    fecha: "2026-11-29",
-    titulo: "La Manada, más fácil de seguir",
-    cambios: [
-      "«Gana puntos ahora»: La Manada te dice qué puedes hacer ya y cuánto te da (apuntarte a la próxima, llegar antes, subir tus fotos, los retos…).",
-      "Las insignias que te faltan llevan su barra («7 de 10 salidas») y el podio de la temporada sale en grande.",
-      "Te avisamos cuando adelantas a alguien en la liga… o cuando te adelantan a ti.",
-      "La ayuda, siempre a un toque arriba, y una invitación a leerla en tus primeros días.",
     ],
   },
 ];
@@ -103,6 +103,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, insignias, retos del mes y liga de la temporada.",
       "Palmarés del club, Liga de clubes y «Presume de rango» para compartirlo.",
+      "«Gana puntos ahora» te dice qué puedes hacer ya y cuánto te da; insignias con su barra, podio de la temporada y aviso cuando adelantas a alguien (o te adelantan).",
     ],
   },
   {

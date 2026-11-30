@@ -103,7 +103,7 @@ export default async function EditarSalida({
           <Campo
             etiqueta="Plazas"
             htmlFor="plazas"
-            ayuda={salida.apuntados ? `Déjalo vacío si no hay límite. Ya hay ${salida.apuntados} apuntados: no puede quedar por debajo.` : "Déjalo vacío si no hay límite."}
+            ayuda={salida.apuntados ? `Déjalo vacío si no hay límite. ${salida.apuntados === 1 ? "Ya hay 1 apuntado" : `Ya hay ${salida.apuntados} apuntados`}: no puede quedar por debajo.` : "Déjalo vacío si no hay límite."}
           >
             <Input id="plazas" name="plazas" type="number" inputMode="numeric" min={1} step={1} defaultValue={salida.plazas ?? undefined} />
           </Campo>

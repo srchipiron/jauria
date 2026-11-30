@@ -1667,3 +1667,51 @@ test("La Manada dice cómo ganar puntos ahora y la ayuda está siempre a un toqu
   await expect(page.getByRole("link", { name: /\+\d+/ }).first()).toBeVisible();
   await expect(page.getByText(/\d+ de 10 conseguidas/)).toBeVisible();
 });
+
+test("los textos de la salida: «1 apuntado», sin plazas libres si ya pasó y «quien la propone» en un grupo", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  // Una salida ya celebrada con plazas: no dice cuántas quedan.
+  const pasada = "30000000-0000-4000-8000-000000000021";
+  await servicio.from("salidas").update({ plazas: 20 }).eq("id", pasada);
+  await servicio.from("clubes").update({ tipo: "grupo" }).eq("slug", "ejemplo-norte");
+  try {
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${pasada}`);
+    await expect(page.getByText("20 plazas")).toBeVisible();
+    await expect(page.getByText(/quedan? \d+ plazas?|· completa/)).toHaveCount(0);
+    await salirDeLaCuenta(page);
+
+    // En un grupo, lo que propone un miembro lo abre quien lo propone; y quien la crea es «1 apuntado».
+    await page.goto("/entrar?club=ejemplo-norte");
+    await page.getByLabel("Email").fill("socio@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+    await page.goto("/c/ejemplo-norte/salidas/nueva");
+    await page.getByLabel("Nombre de la salida").fill("Ruta que propone un miembro");
+    const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+    if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+    await page.locator(`[data-dia="${dia}"]`).click();
+    await page.getByRole("button", { name: "9:30", exact: true }).click();
+    await page.getByLabel("Punto de encuentro").fill("La plaza");
+    await page.getByRole("button", { name: /Crear la salida|Proponer/ }).click();
+    await page.waitForURL(/\/salidas\/[0-9a-f-]{36}\/editar/);
+    await expect(page.getByText("Ya hay 1 apuntado: no puede quedar por debajo.")).toBeVisible();
+    // Lo ve otro miembro del grupo (a quien la propone le sale «Tienes que abrir la ruta»).
+    const salida = new URL(page.url()).pathname.replace(/\/editar.*$/, "");
+    await salirDeLaCuenta(page);
+    await page.goto("/entrar?club=ejemplo-norte");
+    await page.getByLabel("Email").fill("socio2@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+    await page.goto(salida);
+    await expect(page.getByText(/cuando quien la propone la abre/)).toBeVisible();
+  } finally {
+    await servicio.from("salidas").delete().eq("titulo", "Ruta que propone un miembro");
+    await servicio.from("salidas").update({ plazas: null }).eq("id", pasada);
+    await servicio.from("clubes").update({ tipo: "club" }).eq("slug", "ejemplo-norte");
+  }
+});

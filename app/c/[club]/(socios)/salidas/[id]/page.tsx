@@ -270,7 +270,7 @@ export default async function DetalleDeSalida({
           <Users className="mt-0.5 size-5 shrink-0 text-primary" />
           <span>
             <span className="block font-semibold">{salida.plazas === null ? "Sin límite de plazas" : salida.plazas === 1 ? "1 plaza" : `${salida.plazas} plazas`}</span>
-            <span className="text-muted-foreground">{textoPlazas(salida.apuntados, salida.plazas)}</span>
+            <span className="text-muted-foreground">{textoPlazas(salida.apuntados, salida.plazas, pasada)}</span>
           </span>
         </p>
         {salida.organizador ? (
@@ -435,7 +435,7 @@ export default async function DetalleDeSalida({
         </section>
       ) : faltaAbrirla ? (
         <p className="text-sm text-muted-foreground">
-          La salida se confirma cuando quien la organiza la abre en el punto de encuentro. Si no la abre, o si va una sola persona, se cancela sola.
+          La salida se confirma cuando {club.tipo === "grupo" && !salida.con_organizador ? "quien la propone" : "quien la organiza"} la abre en el punto de encuentro. Si no la abre, o si va una sola persona, se cancela sola.
         </p>
       ) : null}
 

@@ -28,10 +28,10 @@ export const trozosFecha = (iso: string) => {
   return { semana: sinPunto(F_SEMANA.format(fecha)), dia: F_DIA.format(fecha), mes: sinPunto(F_MES.format(fecha)) };
 };
 
-/** «6 apuntados · quedan 14 plazas», «Completa», «6 apuntados». */
-export function textoPlazas(apuntados: number, plazas: number | null) {
+/** «6 apuntados · quedan 14 plazas», «Completa», «6 apuntados». Si la salida ya pasó, solo los apuntados. */
+export function textoPlazas(apuntados: number, plazas: number | null, pasada = false) {
   const van = apuntados === 1 ? "1 apuntado" : `${apuntados} apuntados`;
-  if (plazas === null) return van;
+  if (plazas === null || pasada) return van;
   const quedan = plazas - apuntados;
   if (quedan <= 0) return `${van} · completa`;
   return `${van} · ${quedan === 1 ? "queda 1 plaza" : `quedan ${quedan} plazas`}`;
