@@ -204,7 +204,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
           // En un grupo de amigos no hay cuotas, comercios amigos ni documentos: sus preguntas no se enseñan.
           preguntas={
             esClub(club.tipo)
-              ? preguntasConAjustes(aj)
+              ? preguntasConAjustes(aj).filter((p) => !club.sin_cuotas || p.donde?.ruta !== "/cuotas")
               : preguntasConAjustes(aj)
                   .filter((p) => !SOLO_DE_CLUBES.some((r) => p.donde?.ruta === r) && EN_GRUPO_DISTINTAS[p.pregunta] !== null)
                   .map((p) => {

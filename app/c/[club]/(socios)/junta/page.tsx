@@ -104,7 +104,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `${pal.Socios} (${socios.length})` },
     // Cuotas, documentos y comercios amigos son cosa de clubes, no de un grupo de amigos.
-    gestionaSocios && deClub && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
+    gestionaSocios && deClub && !club.sin_cuotas && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
     gestionaSocios && deClub && { href: `/c/${slug}/documentos`, texto: "Documentos" },
     deClub && (puede("noticias.publicar") || puede("club.administrar")) && { href: `/c/${slug}/comercios`, texto: "Comercios amigos" },
     { href: `/c/${slug}/resumen`, texto: "Resumen del año" },

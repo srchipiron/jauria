@@ -172,6 +172,17 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
                 </label>
               ))}
             </fieldset>
+            {/* Las cuotas son de clubes: un club puede no llevarlas (y entonces no salen en ningún sitio). */}
+            {club.tipo === "grupo" ? null : (
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-input p-4 has-checked:border-primary has-checked:bg-primary/10">
+                <input type="hidden" name="cuotas_en_formulario" value="1" />
+                <input type="checkbox" name="lleva_cuotas" defaultChecked={!club.sin_cuotas} className="mt-1 size-5 accent-(--primary)" />
+                <span>
+                  <span className="block font-bold">El club lleva cuotas</span>
+                  <span className="text-sm text-muted-foreground">Si no cobráis cuotas, quítala: dejan de salir en los menús, el inicio y el carné.</span>
+                </span>
+              </label>
+            )}
             <Campo etiqueta="Nombre" htmlFor="nombre">
               <Input id="nombre" name="nombre" required maxLength={80} defaultValue={club.nombre} />
             </Campo>

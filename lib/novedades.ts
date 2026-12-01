@@ -16,6 +16,14 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.1",
+    fecha: "2026-12-01",
+    titulo: "Clubes sin cuotas",
+    cambios: [
+      "Un club que no cobra cuotas puede quitarlas en «Web del club»: dejan de salir en los menús, el inicio y el carné.",
+    ],
+  },
+  {
     version: "0.60.0",
     fecha: "2026-11-30",
     titulo: "Logros: tu colección",
@@ -35,18 +43,6 @@ export const NOVEDADES: Novedad[] = [
       "Textos que valen para todo el mundo: «De momento solo vas tú», «Tienes tu inscripción»…",
       "Quien cancela su salida ya no recibe el aviso de «no hace falta que hagas nada».",
       "En la liga, con todo el grupo todavía a cero, ya no te dice que vas primero.",
-    ],
-  },
-  {
-    version: "0.59.0",
-    fecha: "2026-11-30",
-    titulo: "Más cerca de tu gente",
-    cambios: [
-      "En la ficha de cada compañero: su rango, sus insignias y cuántas veces habéis rodado juntos (y cuál fue la última).",
-      "En la lista de salidas, las caras de quién va a cada una.",
-      "La Manada, en tres pestañas: lo tuyo, la clasificación y las reglas. Menos bajar y más a mano.",
-      "Celebramos lo que consigues: una insignia nueva, un reto cumplido o tu «Estoy aquí» al llegar a la salida.",
-      "Si acabas de entrar, una lista de primeros pasos con su barra: tu foto, tu moto, tu primera salida, saludar en el chat y la ayuda.",
     ],
   },
 ];
@@ -79,6 +75,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
       "El día de la salida se elige en un calendario, con «Este sábado» y «Este domingo» a un toque.",
       "Quien crea una salida queda apuntado aunque sea solo para otros tipos de moto, y las salidas pasadas ya no dicen cuántas plazas quedan.",
+      "En la ficha de cada compañero, cuántas veces habéis rodado juntos; La Manada en pestañas; caras de quién va en las salidas y celebraciones al conseguir algo.",
       "La Manada te dice qué puedes hacer ya para ganar puntos, con insignias que llevan su barra, el podio de la temporada y aviso cuando adelantas a alguien en la liga.",
       "Chat con respuestas a un mensaje concreto, envío al momento y «↓ mensajes nuevos» si lees más arriba; y «En boxes», con cuentavueltas y sonido de motor, mientras actualizamos.",
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",

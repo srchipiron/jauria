@@ -1769,3 +1769,23 @@ test("logros: la colección, los secretos, la vitrina y verlos en la ficha de ot
   await page.waitForURL(/\/c\/demo\/logros\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: /Logros de/ })).toBeVisible();
 });
+
+test("un club sin cuotas: quien lo administra las quita y dejan de salir", async ({ page }) => {
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/junta/web");
+  const casilla = page.getByRole("checkbox", { name: /El club lleva cuotas/ });
+  await expect(casilla).toBeChecked();
+  await casilla.uncheck();
+  await page.getByRole("button", { name: "Guardar la web del club" }).click();
+  await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
+  // Ya no salen en Perfil y la pantalla de cuotas manda al inicio.
+  await page.goto("/c/demo/perfil");
+  await expect(page.getByRole("link", { name: "Mis cuotas" })).toHaveCount(0);
+  await page.goto("/c/demo/cuotas");
+  await page.waitForURL(/\/c\/demo\/inicio$/);
+  // Se deja como estaba.
+  await page.goto("/c/demo/junta/web");
+  await page.getByRole("checkbox", { name: /El club lleva cuotas/ }).check();
+  await page.getByRole("button", { name: "Guardar la web del club" }).click();
+  await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
+});

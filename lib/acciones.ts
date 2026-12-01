@@ -358,6 +358,8 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
       // Meta de km entre todos para la temporada (vacía: sin meta) y si sale en la Liga de clubes.
       meta_km: meta ? Number(meta) : null,
       en_liga: datos.get("en_liga") === "on",
+      // Si lleva cuotas (solo se toca si la casilla estaba en el formulario: en un grupo no sale).
+      ...(datos.get("cuotas_en_formulario") ? { sin_cuotas: datos.get("lleva_cuotas") !== "on" } : {}),
       // El botón grande de la portada (vacío: «Quiero unirme») y dónde está la sede.
       web_boton: boton || null,
       sede_nombre: textoONada(datos, "sede_nombre")?.slice(0, 120) ?? null,

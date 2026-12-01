@@ -10,7 +10,7 @@ import { enlaceWhatsApp, fechaCorta, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { esClub, nombreVisible } from "@/lib/tipos";
+import { usaCuotas, nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Cuotas" };
@@ -27,7 +27,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
   // Las cuotas son de clubes: un grupo de amigos no las tiene.
-  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
+  if (!usaCuotas(club)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("socios.gestionar");
 
   const supabase = await crearCliente();
