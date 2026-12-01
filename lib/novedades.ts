@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.5",
+    fecha: "2026-12-01",
+    titulo: "Repaso completo de la app",
+    cambios: [
+      "Las cuotas entienden los importes como se escriben aquí: «1.200» son mil doscientos euros y «40,50 €», cuarenta con cincuenta.",
+      "En un club sin cuotas, el carné que se comprueba con el QR ya no habla de cuotas pendientes.",
+      "Textos más claros: los logros valen igual para un grupo, y el aviso de quien no está en un club ya no da por hecho que lo dejó.",
+    ],
+  },
+  {
     version: "0.60.4",
     fecha: "2026-12-01",
     titulo: "La sede, en su sitio",
@@ -30,16 +40,6 @@ export const NOVEDADES: Novedad[] = [
     titulo: "Clubes sin cuotas",
     cambios: [
       "Un club que no cobra cuotas puede quitarlas en «Web del club»: dejan de salir en los menús, el inicio y el carné.",
-    ],
-  },
-  {
-    version: "0.60.2",
-    fecha: "2026-12-01",
-    titulo: "Tu taller y tus logros, más claros",
-    cambios: [
-      "«Mi taller»: lo que ya ha vencido sale arriba, en rojo y con «Hecha: renovar» a mano; y si apuntas una fecha ya pasada, te lo dice.",
-      "Tu vitrina de logros ya no se queda medio vacía: los huecos que no elijas se llenan con los más difíciles que tienes.",
-      "Al poner una contraseña nueva te explicamos cómo dejar que el móvil la recuerde, para no tener que volver a pedirla.",
     ],
   },
 ];

@@ -32,6 +32,11 @@ export default async function ComprobarCarne({ params }: { params: Promise<{ tok
   const { data } = /^[0-9a-f]{64}$/.test(token) ? await supabase.rpc("ver_carne", { p_token: token }) : { data: null };
   const carne = ((data ?? []) as Carne[])[0];
   const foto = carne ? urlDeFoto(carne.foto_ruta, "pequena") : null;
+  // Un club que no lleva cuotas (`sin_cuotas`) tampoco dice «al día» ni «pendientes» en su carné.
+  const { data: delClub } = carne
+    ? await supabase.from("clubes").select("sin_cuotas").eq("slug", carne.club_slug).maybeSingle()
+    : { data: null };
+  const conCuotas = carne?.club_tipo !== "grupo" && !delClub?.sin_cuotas;
 
   return (
     <main
@@ -54,8 +59,8 @@ export default async function ComprobarCarne({ params }: { params: Promise<{ tok
             </p>
             <p className="text-muted-foreground">Desde el {fechaConAnio(carne.alta_en)}</p>
           </div>
-          {/* En un grupo de amigos no hay cuotas: «al día» no viene a cuento. */}
-          {carne.activo && carne.club_tipo !== "grupo" ? (
+          {/* En un grupo de amigos, o en un club sin cuotas, «al día» no viene a cuento. */}
+          {carne.activo && conCuotas ? (
             <p className={`flex items-center gap-2 rounded-xl px-4 py-2 text-lg font-bold ${carne.al_dia ? "bg-exito/15 text-exito" : "bg-destructive/15 text-destructive"}`}>
               {carne.al_dia ? <BadgeCheck className="size-6" /> : <CircleAlert className="size-6" />}
               {carne.al_dia ? "Al día con el club" : "Tiene cuotas pendientes"}

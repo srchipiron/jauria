@@ -18,7 +18,7 @@ import {
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
-import { esTelefono, fechaLocalAIso, TELEFONO_MAL } from "@/lib/formato";
+import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, quitarFicheros, rutasDe, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
@@ -904,10 +904,10 @@ export async function borrarEncuesta(slug: string, encuestaId: string, _previo: 
 
 export async function crearCuota(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombre = texto(datos, "nombre").slice(0, 80);
-  const importe = Number(texto(datos, "importe").replace(",", "."));
+  const importe = leerEuros(texto(datos, "importe")) ?? Number.NaN;
   const vence = texto(datos, "vence");
   if (!nombre) return { error: "Ponle nombre a la cuota, por ejemplo «Cuota 2027»." };
-  if (!Number.isFinite(importe) || importe < 0 || importe > 99999) return { error: "El importe no parece correcto." };
+  if (!Number.isFinite(importe) || importe <= 0 || importe > 99999) return { error: "El importe no parece correcto: escríbelo en euros, por ejemplo 40 o 40,50." };
   if (vence && !/^\d{4}-\d{2}-\d{2}$/.test(vence)) return { error: "La fecha no parece correcta." };
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };

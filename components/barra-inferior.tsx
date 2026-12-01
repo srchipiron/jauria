@@ -168,7 +168,7 @@ export function BarraLateral({
               <Simbolo className="size-9" />
             </span>
           )}
-          <span className="titular min-w-0 flex-1 text-xl leading-tight [overflow-wrap:anywhere]">{club.nombre}</span>
+          <span className="titular min-w-0 flex-1 text-xl leading-tight [overflow-wrap:break-word] hyphens-auto">{club.nombre}</span>
         </Link>
         <Link href={`${base}/ayuda`} aria-label="Ayuda" title="Ayuda" className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-white/5 hover:text-foreground">
           <CircleHelp className="size-5" />

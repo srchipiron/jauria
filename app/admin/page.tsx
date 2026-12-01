@@ -111,7 +111,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
           {enBoxes ? (
             <Formulario accion={modoActualizacionAdmin.bind(null, false)} boton="Apagar: abrir la app a todos" tamano="lg" vaciar={false} />
           ) : (
-            <Formulario accion={modoActualizacionAdmin.bind(null, true)} boton="Encender el modo actualización" variante="outline" tamano="lg" vaciar={false}>
+            <Formulario accion={modoActualizacionAdmin.bind(null, true)} boton="Encender el modo actualización" variante="outline" tamano="lg" vaciar={false} confirmar="¿Encender «En boxes»? Nadie podrá usar la app hasta que lo apagues.">
               <Campo etiqueta="Mensaje (opcional)" htmlFor="mensaje-boxes">
                 <Input id="mensaje-boxes" name="mensaje" maxLength={280} placeholder="Le estamos poniendo a punto el motor a Jauría…" />
               </Campo>
@@ -163,7 +163,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
       ) : null}
 
       <section>
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <TituloSeccion>Clubes</TituloSeccion>
           <Button asChild size="sm" variant="outline" className="ml-auto h-11">
             <Link href="/admin/clubes">Ver en tabla</Link>

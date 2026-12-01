@@ -6,6 +6,7 @@ import { mensajeDeError } from "@/lib/errores";
 import { crearCliente } from "@/lib/supabase/server";
 import { CLASES_DE_APUNTE, hoyPeninsular, kmDeLaMoto, sumarAnios, TIPOS_DE_FECHA } from "@/lib/taller";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
+import { leerEuros } from "@/lib/formato";
 
 // «Mi taller» (migración 68). Todo es de quien lo apunta: la base de datos no deja ver ni tocar lo de otro.
 
@@ -44,9 +45,7 @@ async function leerApunte(
   const km = kmTexto ? Number(kmTexto) : null;
   if (km !== null && (!Number.isInteger(km) || km < 0 || km > 2000000)) return { error: "Los kilómetros tienen que ser un número, sin letras." };
   // «1.200» y «1.200,50» son mil doscientos (el punto separa los miles); «89,50» y «89.5» son ochenta y nueve y pico.
-  const escrito = texto(datos, "coste", 12).replace(/[€\s]/g, "");
-  const costeTexto = escrito.includes(",") ? escrito.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(escrito) ? escrito.replace(/\./g, "") : escrito;
-  const coste = costeTexto ? Number(costeTexto) : null;
+  const coste = leerEuros(texto(datos, "coste", 12));
   if (coste !== null && (!Number.isFinite(coste) || coste < 0 || coste > 100000)) return { error: "Lo que costó tiene que ser un número (por ejemplo, 89,50)." };
   const clase = texto(datos, "clase", 20);
 
