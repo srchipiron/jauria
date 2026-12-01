@@ -35,7 +35,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
 
   return (
     <div className="fondo-club">
-      <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-background/80 backdrop-blur-xl">
+      <header className="z-20 md:sticky md:top-0 border-b border-white/[0.07] bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 py-3">
           <Link href="/admin" className="flex min-w-0 flex-1 items-center gap-2">
             <Marca />
