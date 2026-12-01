@@ -1,86 +1,119 @@
 import type { Metadata } from "next";
 import { Caveat } from "next/font/google";
 import Link from "next/link";
-import { ArrowLeft, Check, PenLine } from "lucide-react";
+import { ArrowLeft, Bike, Flag, Map as Mapa, Smartphone, Trophy, Users } from "lucide-react";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { fechaLarga } from "@/lib/formato";
 import { NOVEDADES, PRESENTACION, RESUMEN } from "@/lib/novedades";
-
-// Letra «a mano» solo para las notas y la firma de Javi.
-const aMano = Caveat({ subsets: ["latin"], weight: ["500", "700"], display: "swap" });
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Novedades" };
 
-// Lo último que ha cambiado en la app y un resumen de lo que ya trae. Los textos están en lib/novedades.ts.
+// Letra «a mano» solo para la carta, las notas y la firma de Javi.
+const aMano = Caveat({ subsets: ["latin"], weight: ["500", "700"], display: "swap" });
+
+// Un icono por tema del resumen (por posición; si se añade un tema, sale el de la moto).
+const ICONOS = [Flag, Mapa, Users, Trophy, Smartphone];
+
+// Novedades contadas por Javi: una carta suya en papel, las versiones como un cuaderno de bitácora (con sus notas a
+// mano pegadas) y, al final, todo lo que ya trae la app. Los textos están en lib/novedades.ts.
 export default function Novedades() {
   return (
-    <main className="fondo-club mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-5 py-8">
-      <Link href="/" className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
+    <main className="fondo-club mx-auto flex min-h-dvh max-w-xl flex-col gap-8 px-5 py-8">
+      <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Volver
       </Link>
 
-      <div>
+      <header>
         <Marca />
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Novedades</h1>
-        <p className="mt-2 text-muted-foreground">Lo último que ha cambiado en la app y todo lo que ya trae.</p>
-      </div>
+        <h1 className="titular mt-6 text-4xl">Novedades</h1>
+        <p className="mt-1 text-muted-foreground">El cuaderno de lo que va cambiando en Jauría.</p>
+      </header>
 
-      <figure className="-rotate-1 rounded-2xl border border-amber-200/20 bg-amber-100/5 p-5 shadow-sm">
-        <blockquote className={`${aMano.className} text-2xl leading-snug text-amber-100/90`}>{PRESENTACION}</blockquote>
-        <figcaption className={`${aMano.className} mt-3 text-right text-2xl font-bold text-primary`}>— Javi</figcaption>
+      {/* La carta: una hoja de papel con dos tiras de cinta. */}
+      <figure className="relative mx-1 -rotate-[1.2deg] rounded-sm bg-[#f4ecdc] px-6 pt-8 pb-5 text-[#2a2119] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.7)]">
+        <span aria-hidden="true" className="absolute -top-3 left-6 h-6 w-20 -rotate-6 bg-[#e9dcb8]/80 shadow-sm" />
+        <span aria-hidden="true" className="absolute -top-3 right-8 h-6 w-16 rotate-3 bg-[#e9dcb8]/80 shadow-sm" />
+        <blockquote className={cn(aMano.className, "text-[1.55rem] leading-[1.35]")}>{PRESENTACION}</blockquote>
+        <figcaption className={cn(aMano.className, "mt-4 text-right text-3xl font-bold text-[#b4441c]")}>Javi</figcaption>
       </figure>
 
-      {NOVEDADES.map((novedad, i) => (
-        <Card key={novedad.version} className={i === 0 ? "border-primary/60" : undefined}>
-          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <Badge variant={i === 0 ? "default" : "neutro"}>v{novedad.version}</Badge>
-            {i === 0 ? <span className="font-semibold text-primary">La que estás usando</span> : null}
-            <time dateTime={novedad.fecha}>{fechaLarga(`${novedad.fecha}T12:00:00Z`)}</time>
-          </p>
-          <h2 className="mt-2 text-xl font-bold">{novedad.titulo}</h2>
-          <ul className="mt-3 flex flex-col gap-2">
-            {novedad.cambios.map((cambio) => (
-              <li key={cambio} className="flex items-start gap-2 text-foreground/90">
-                <Check className="mt-1 size-4 shrink-0 text-primary" />
-                {cambio}
-              </li>
-            ))}
-          </ul>
-          {novedad.nota ? (
-            <p className={`${aMano.className} mt-4 flex items-start gap-2 border-t border-dashed border-white/15 pt-3 text-xl leading-snug text-amber-100/85`}>
-              <PenLine className="mt-1 size-4 shrink-0 text-amber-200/70" aria-hidden="true" />
-              <span>
+      {/* Las versiones, como una bitácora: una línea a la izquierda y un punto por versión. */}
+      <ol className="relative flex flex-col gap-10 border-l-2 border-dashed border-white/15 pl-6">
+        {NOVEDADES.map((novedad, i) => (
+          <li key={novedad.version} className="relative">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute top-1.5 -left-[33px] size-4 rounded-full border-2",
+                i === 0 ? "border-primary bg-primary shadow-[0_0_0_5px_color-mix(in_oklab,var(--primary)_25%,transparent)]" : "border-white/30 bg-background",
+              )}
+            />
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+              <span className={cn("font-mono font-bold tracking-wider", i === 0 ? "text-primary" : "text-muted-foreground")}>
+                v{novedad.version}
+              </span>
+              <time dateTime={novedad.fecha} className="text-muted-foreground first-letter:uppercase">
+                {fechaLarga(`${novedad.fecha}T12:00:00Z`)}
+              </time>
+              {i === 0 ? (
+                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold text-primary">La que tienes</span>
+              ) : null}
+            </p>
+            <h2 className="mt-1.5 text-2xl leading-tight font-extrabold">{novedad.titulo}</h2>
+            <ul className="mt-3 flex flex-col gap-2.5">
+              {novedad.cambios.map((cambio) => (
+                <li key={cambio} className="flex gap-3 leading-relaxed text-foreground/90">
+                  <span aria-hidden="true" className="mt-[0.7em] h-0.5 w-3 shrink-0 rounded-full bg-primary/70" />
+                  <span>{cambio}</span>
+                </li>
+              ))}
+            </ul>
+            {novedad.nota ? (
+              // La nota, como un pósit pegado al margen.
+              <p
+                className={cn(
+                  aMano.className,
+                  "mt-5 ml-2 max-w-[92%] rotate-[0.8deg] rounded-sm bg-[#f7e7a1] px-4 py-3 text-[1.35rem] leading-snug text-[#3a2f12] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.7)]",
+                )}
+              >
                 <span className="sr-only">Nota de Javi: </span>
                 {novedad.nota}
-              </span>
-            </p>
-          ) : null}
-        </Card>
-      ))}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ol>
 
-      <Card>
-        <h2 className="text-xl font-bold">Lo que ya trae Jauría</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Por si llegas nuevo: todo lo que hay hasta hoy, por temas.</p>
-        <div className="mt-3 flex flex-col gap-5">
-          {RESUMEN.map(({ tema, cosas }) => (
-            <section key={tema}>
-              <h3 className="font-bold text-primary">{tema}</h3>
-              <ul className="mt-2 flex flex-col gap-2">
+      <section className="flex flex-col gap-5 rounded-3xl border border-white/10 bg-card/60 p-5">
+        <div>
+          <h2 className="titular text-2xl">Lo que ya trae Jauría</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Por si llegas nuevo: todo lo que hay hasta hoy.</p>
+        </div>
+        {RESUMEN.map(({ tema, cosas }, i) => {
+          const Icono = ICONOS[i] ?? Bike;
+          return (
+            <section key={tema} className="border-t border-white/10 pt-4 first-of-type:border-t-0 first-of-type:pt-0">
+              <h3 className="flex items-center gap-2.5 font-bold">
+                <span className="grid size-8 place-items-center rounded-xl bg-primary/15 text-primary">
+                  <Icono className="size-4" aria-hidden="true" />
+                </span>
+                {tema}
+              </h3>
+              <ul className="mt-3 flex flex-col gap-2">
                 {cosas.map((cosa) => (
-                  <li key={cosa} className="flex items-start gap-2 text-foreground/90">
-                    <Check className="mt-1 size-4 shrink-0 text-primary" />
-                    {cosa}
+                  <li key={cosa} className="flex gap-3 text-[0.95rem] leading-relaxed text-foreground/85">
+                    <span aria-hidden="true" className="mt-[0.65em] size-1.5 shrink-0 rounded-full bg-primary/60" />
+                    <span>{cosa}</span>
                   </li>
                 ))}
               </ul>
             </section>
-          ))}
-        </div>
-      </Card>
+          );
+        })}
+      </section>
 
       <Pie className="mt-auto pt-4" />
     </main>
