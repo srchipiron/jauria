@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.6",
+    fecha: "2026-12-01",
+    titulo: "Más justo y más claro",
+    cambios: [
+      "Salidas con inscripción: un solo cupo. Si la salida tiene 30 plazas, no se inscriben 31, contando a quien ya va y a los acompañantes.",
+      "A la junta solo la nombra la presidencia: así decide quién ve los teléfonos y los contactos de emergencia.",
+      "La Liga de clubes y grupos cuenta solo las salidas creadas por quien organiza, y «Tengo un problema en ruta» avisa de que tu ubicación la verá todo el club.",
+    ],
+  },
+  {
     version: "0.60.5",
     fecha: "2026-12-01",
     titulo: "Repaso completo de la app",
@@ -32,14 +42,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En la web del club, el mapa de «Dónde estamos» marca la sede como «Sede» (y no como punto de encuentro).",
       "«Dónde estamos» es opcional: si el club no tiene sede, se deja vacío y no sale.",
-    ],
-  },
-  {
-    version: "0.60.3",
-    fecha: "2026-12-01",
-    titulo: "Clubes sin cuotas",
-    cambios: [
-      "Un club que no cobra cuotas puede quitarlas en «Web del club»: dejan de salir en los menús, el inicio y el carné.",
     ],
   },
 ];

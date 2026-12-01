@@ -7,16 +7,10 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
-- **Media** · Puntos sin ir falseando la ubicación: «Estoy aquí» se fía de la posición del móvil; tres amigos de un
-  grupo confirman una salida desde casa y suben a la Liga pública. Propuesta: Liga solo con salidas `con_organizador`
-  y tope diario en las que se confirman solas.
-- **Media** · La junta sube a alguien a «Junta» (también al invitar) y luego no puede bajarlo. Propuesta: dar el rol
-  de junta solo quien administra el club (decide el dueño).
-- **Media** · Inscripción: cupo aparte del de la salida (5 inscritos para 3 plazas), sin lista de espera, y «Quitar mi
-  inscripción» con la ruta empezada da un motivo falso.
-- **Media** · `resumen_de_salida` no aplica «una salida por persona y día» (da puntos que La Manada no da).
-- **Media** · «Tengo un problema en ruta» escribe la posición exacta en las dudas, que lee todo el club: contarlo en
-  `/privacidad` o mandarlo solo a quienes van.
+- **Media** · Puntos sin ir falseando la ubicación: la Liga pública ya está cerrada (v0.60.6); dentro del club, falta
+  un tope diario de puntos en las salidas que se confirman solas con «Estoy aquí».
+- **Media** · Inscripción: sin lista de espera, y «Quitar mi inscripción» con la ruta empezada da un motivo falso (el
+  cupo único ya está, v0.60.6).
 - **Leves** (salidas): simpatizante con «no puedes apuntarte» encima de la inscripción; «Ver y apuntarme» con la salida
   en marcha; «Vas» a quien se marcó «no fue»; «Esta salida ya ha pasado» con la ruta en marcha; la ruta libre promete
   cartel; «Quitar» de la lista sin mensaje; «Estoy aquí» en tres salidas a la vez.
@@ -47,6 +41,10 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - Del dueño: claves del control antirrobots de Cloudflare en Vercel (sin ellas no comprueba nada).
 
 ## Arreglado
+
+- v0.60.6: la Liga pública solo con salidas de quien organiza; a la junta la nombra solo la presidencia (también al
+  invitar); un solo cupo en las salidas con inscripción; el resumen de la ruta con una salida por persona y día también
+  a la misma hora; «Tengo un problema en ruta» avisa de que lo lee todo el club (ya estaba en `/privacidad`).
 
 - v0.60.5 (auditoría completa del 1/12): «Quiero unirme» y «Crea tu club» por la API sin control antirrobots; la
   limpieza de solicitudes viejas que no borraba ninguna; la junta cambiándose el cargo; «1.200» en cuotas; el carné del

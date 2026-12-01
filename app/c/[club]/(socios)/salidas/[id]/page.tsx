@@ -529,7 +529,7 @@ export default async function DetalleDeSalida({
 
       {conProblema ? (
         <section aria-label="Problema en ruta">
-          <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} />
+          <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} tipo={club.tipo} />
         </section>
       ) : null}
 

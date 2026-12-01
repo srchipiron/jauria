@@ -271,7 +271,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                   <legend className="mb-1.5 text-sm font-medium">¿Cómo entra?</legend>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {/* En un grupo de amigos no hay aspirantes ni simpatizantes: se entra como miembro. */}
-                    {ROLES_INVITABLES.filter(({ rol }) => deClub || (rol !== "aspirante" && rol !== "simpatizante")).map(({ rol, ayuda }) => (
+                    {ROLES_INVITABLES.filter(({ rol }) => (deClub || (rol !== "aspirante" && rol !== "simpatizante")) && (rol !== "junta" || puede("club.administrar"))).map(({ rol, ayuda }) => (
                       <label key={rol} className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
                         <input type="radio" name="rol" value={rol} defaultChecked={rol === "socio"} className="mt-1 size-4 accent-(--primary)" />
                         <span>

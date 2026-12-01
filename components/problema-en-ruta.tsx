@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { LifeBuoy, LoaderCircle, MessageCircle, Phone, X } from "lucide-react";
 import { enviarMensaje } from "@/lib/acciones";
 import { enlaceWhatsApp, telefonoWhatsApp } from "@/lib/formato";
+import { palabras, type TipoClub } from "@/lib/tipos";
 
 const PROBLEMAS = ["Avería", "Pinchazo", "Sin gasolina", "Me he caído", "Me he perdido", "Otra cosa"] as const;
 
@@ -17,12 +18,15 @@ export function ProblemaEnRuta({
   slug,
   salidaId,
   organizador,
+  tipo,
 }: {
   slug: string;
   salidaId: string;
   /** Quien organiza, con su teléfono si lo podemos enseñar (si no, WhatsApp deja elegir a quién). */
   organizador: { nombre: string; telefono: string | null } | null;
+  tipo?: TipoClub | null;
 }) {
+  const club = palabras(tipo).club;
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [buscando, setBuscando] = useState(false);
@@ -83,10 +87,10 @@ export function ProblemaEnRuta({
       </div>
 
       {enviado ? (
-        <p className="text-foreground/90">Les llega el aviso a quienes van. Si es urgente, llama.</p>
+        <p className="text-foreground/90">Les llega el aviso a quienes siguen la salida. Si es urgente, llama.</p>
       ) : (
         <>
-          <p className="text-foreground/90">Toca lo que pasa: lo escribimos en las dudas de la salida con tu ubicación.</p>
+          <p className="text-foreground/90">Toca lo que pasa: lo escribimos en las dudas de la salida con tu ubicación exacta. Las dudas las lee todo el {club}, no solo quienes van.</p>
           <div className="grid grid-cols-2 gap-2">
             {PROBLEMAS.map((p) => (
               <button
