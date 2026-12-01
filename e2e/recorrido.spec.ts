@@ -1427,7 +1427,7 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   await page.addInitScript(() => window.localStorage.setItem("jauria:medir-en-local", "1"));
 
   await entrar(page, "socio@demo.test");
-  await page.getByRole("link", { name: "Salidas" }).first().click();
+  await page.getByRole("link", { name: "Salidas", exact: true }).first().click();
   await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
   await page.waitForTimeout(12_000);
 
