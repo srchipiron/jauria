@@ -50,7 +50,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 - v0.60.5 (auditoría completa del 1/12): «Quiero unirme» y «Crea tu club» por la API sin control antirrobots; la
   limpieza de solicitudes viejas que no borraba ninguna; la junta cambiándose el cargo; «1.200» en cuotas; el carné del
-  QR en un club sin cuotas; la administración en el móvil (título, cabecera, «En boxes» con confirmación); logros y
+  QR en un club sin cuotas; la foto que se perdía al pulsar «Guardar» mientras se preparaba; la administración en el móvil (título, cabecera, «En boxes» con confirmación); logros y
   avisos con palabras de grupo; textos en masculino; el nombre del club partido en el menú del ordenador.
 - v0.60.2: los leves del 1/12 (fecha ya vencida en «Mi taller», casilla del cuaderno, vitrina que se llena sola,
   «Si bloqueas a esta persona», exclusivos sin «100 %») y las mejoras propuestas: fechas vencidas arriba y en rojo,
