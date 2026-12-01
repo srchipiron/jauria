@@ -5,9 +5,18 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 ## Errores abiertos
 
-Ninguno abierto.
+Del 1/12/2026 (`diaria/2026-12-01.md`), todos leves:
+
+- Mi taller: guardar una fecha ya vencida dice «te avisaremos cuando falte un mes».
+- Mi taller: en el cuaderno, «La cifra está bien aunque sea menor que en otro apunte» sale siempre.
+- Vitrina de logros: al elegir uno, los otros dos huecos se quedan vacíos.
+- Ficha: «Si lo bloqueas» (no neutro).
+- Logros exclusivos con «La tiene el 100 % del club».
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
+
+- Tras recuperar la contraseña, explicar cómo dejar que el móvil la recuerde (1/12).
+- Fechas vencidas de «Mi taller» arriba y en rojo, con «Hecha: renovar» a mano (1/12).
 
 - Al limitar una salida por tipo de moto, avisar a quien la crea si su moto no es de ese tipo (30/11).
 
@@ -22,6 +31,8 @@ Ninguno abierto.
 
 ## Arreglado
 
+- v0.60.1: tras recuperar la contraseña ya no queda frenado «Entrar» (media); casilla de km menores solo con km
+  apuntados; «Hasta pronto» sin «otros clubes» si no queda ninguno.
 - v0.59.2: salida «solo socios» explicada al simpatizante; textos neutros; sin aviso a quien canceló su salida;
   sin «Vas 1º» con todo el grupo a cero; «Hoy» y «Mañana» en el calendario.
 - v0.59.1: quien crea una salida limitada por tipo de moto queda apuntado (antes se cancelaba sola: grave); salida

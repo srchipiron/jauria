@@ -62,10 +62,13 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
         <Formulario accion={apuntarKm.bind(null, slug, moto.id)} boton="Apuntar los km de hoy" tamano="sm" variante="outline">
           <div className="flex flex-col gap-2">
             <Input name="km" inputMode="numeric" maxLength={14} required placeholder="Los km que marca hoy, por ejemplo 38200" aria-label="Los km que marca hoy" />
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
-              Sí, esa cifra es correcta aunque sea menor
-            </label>
+            {/* Solo hace falta si ya hay km apuntados: sin ellos no hay «menor» que confirmar. */}
+            {kmMoto !== null ? (
+              <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
+                Sí, es correcta aunque sea menos de {kmMoto.toLocaleString("es-ES")} km
+              </label>
+            ) : null}
           </div>
         </Formulario>
       </Card>
