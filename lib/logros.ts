@@ -213,7 +213,8 @@ export function textoRareza(l: Logro, r: { cuantos: number; de: number } | undef
   if (!r || !r.de) return null;
   const pct = Math.round((r.cuantos / r.de) * 100);
   // Las exclusivas no son «comunes» aunque las tenga medio club (son de los que estaban): solo se dice cuántos.
-  if (l.nivel === "exclusiva") return r.cuantos === 0 ? "Nadie la tiene aún" : `La tiene el ${pct} % del club`;
+  // Si la tiene todo el club (pasa en un club nuevo con «Fundador» o «Pionero») el porcentaje no dice nada.
+  if (l.nivel === "exclusiva") return r.cuantos === 0 ? "Nadie la tiene aún" : pct >= 100 ? null : `La tiene el ${pct} % del club`;
   const nombre = r.cuantos === 0 ? "Nadie la tiene aún" : pct >= 50 ? "Común" : pct >= 20 ? "Poco común" : pct >= 7 ? "Rara" : "Épica";
   return r.cuantos === 0 ? nombre : `${nombre} · la tiene el ${pct} %`;
 }
@@ -226,11 +227,12 @@ export function masValiosos(lista: EstadoLogro[], rz?: Map<string, { cuantos: nu
     .sort((a, b) => PESO[b.nivel] - PESO[a.nivel] || (rz ? (rz.get(a.clave)?.cuantos ?? 0) - (rz.get(b.clave)?.cuantos ?? 0) : 0));
 }
 
-/** La vitrina del perfil: los que eligió (si los tiene) o, si no eligió, los 3 más valiosos. */
+/** La vitrina del perfil: primero los que eligió (si los tiene) y los huecos que queden, con los más valiosos. */
 export function vitrina(lista: EstadoLogro[], elegidos: string[] | null | undefined, rz?: Map<string, { cuantos: number; de: number }>) {
   const tiene = new Map(lista.filter((l) => l.tiene).map((l) => [l.clave, l]));
-  const suyos = (elegidos ?? []).map((c) => tiene.get(c)).filter((l): l is EstadoLogro => !!l);
-  return suyos.length ? suyos.slice(0, 3) : masValiosos(lista, rz).slice(0, 3);
+  const suyos = (elegidos ?? []).map((c) => tiene.get(c)).filter((l): l is EstadoLogro => !!l).slice(0, 3);
+  const resto = masValiosos(lista, rz).filter((l) => !suyos.some((s) => s.clave === l.clave));
+  return [...suyos, ...resto].slice(0, 3);
 }
 
 /** Para celebrar los nuevos (`CelebrarLogros`): uno por logro conseguido. */
