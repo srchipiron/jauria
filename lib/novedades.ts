@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.2",
+    fecha: "2026-12-01",
+    titulo: "Tu taller y tus logros, más claros",
+    cambios: [
+      "«Mi taller»: lo que ya ha vencido sale arriba, en rojo y con «Hecha: renovar» a mano; y si apuntas una fecha ya pasada, te lo dice.",
+      "Tu vitrina de logros ya no se queda medio vacía: los huecos que no elijas se llenan con los más difíciles que tienes.",
+      "Al poner una contraseña nueva te explicamos cómo dejar que el móvil la recuerde, para no tener que volver a pedirla.",
+    ],
+  },
+  {
     version: "0.60.1",
     fecha: "2026-12-01",
     titulo: "Pequeños arreglos de tu cuenta",
@@ -34,17 +44,6 @@ export const NOVEDADES: Novedad[] = [
       "Logros secretos (solo se ve una pista hasta que alguien los consigue) y exclusivos que ya no se podrán conseguir más adelante, como «Fundador» o «Pionero de Jauría».",
       "Logros únicos que solo tiene una persona cada vez y cambian de manos: «Cabeza de la manada» y «Rey del kilómetro».",
       "Tu vitrina: elige 3 logros para tu ficha y mira los de tus compañeros. Cada logro dice cuánta gente del club lo tiene.",
-    ],
-  },
-  {
-    version: "0.59.2",
-    fecha: "2026-11-30",
-    titulo: "Más claro para todos",
-    cambios: [
-      "Si te pasan el enlace de una salida solo para los socios y tú no lo eres, la app te lo explica y te lleva a las salidas abiertas.",
-      "Textos que valen para todo el mundo: «De momento solo vas tú», «Tienes tu inscripción»…",
-      "Quien cancela su salida ya no recibe el aviso de «no hace falta que hagas nada».",
-      "En la liga, con todo el grupo todavía a cero, ya no te dice que vas primero.",
     ],
   },
 ];
@@ -82,7 +81,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",
       "Radio de la ruta: mantén pulsado, habla y a los que van les suena al momento (también con guantes, un toque para empezar y otro para mandar).",
       "Radio del grupo con una llamada de WhatsApp (o Zello) o un grupo de BT Talk: sigue con el móvil bloqueado y suena por el intercomunicador.",
-      "Calendario del club, añadir a tu calendario y avisar por WhatsApp.",
+      "Calendario del club, añadir a tu calendario y avisar por WhatsApp; al crear una salida, el día se elige en un calendario con «Hoy», «Mañana» y el fin de semana a un toque.",
       "Inscripciones a concentraciones y eventos (precio, plazas, camiseta y comida), también para gente de fuera, con los pagos a la vista.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
       "Rutas libres propuestas por los socios y rutas abiertas de todos los clubes en un mapa.",

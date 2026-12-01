@@ -6,7 +6,7 @@ const CASILLA =
   "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-input px-2 py-2 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary";
 
 /** Los campos de un apunte del cuaderno de «Mi taller»: vacíos para apuntar uno nuevo, o con lo que tenía para corregirlo. */
-export function CamposDeApunte({ hoy, apunte }: { hoy: string; apunte?: Apunte }) {
+export function CamposDeApunte({ hoy, apunte, kmMoto }: { hoy: string; apunte?: Apunte; kmMoto?: number | null }) {
   const coste = apunte?.coste !== null && apunte?.coste !== undefined ? String(apunte.coste).replace(".", ",") : undefined;
   return (
     <Card className="flex flex-col gap-4">
@@ -40,10 +40,15 @@ export function CamposDeApunte({ hoy, apunte }: { hoy: string; apunte?: Apunte }
           <Input id="coste" name="coste" inputMode="decimal" maxLength={12} placeholder="89,50" defaultValue={coste} />
         </Campo>
       </div>
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
-        La cifra está bien aunque sea menor que en otro apunte
-      </label>
+      {/* Solo si ya hay km apuntados (al corregir, siempre): sin ellos no hay «menor» que confirmar. */}
+      {kmMoto !== null ? (
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
+          {kmMoto === undefined
+            ? "La cifra está bien aunque sea menor que en otro apunte"
+            : `La cifra está bien aunque sea menos de ${kmMoto.toLocaleString("es-ES")} km`}
+        </label>
+      ) : null}
       <Campo etiqueta="Taller (opcional)" htmlFor="taller">
         <Input id="taller" name="taller" maxLength={120} placeholder="Dónde se hizo, o «en casa»" defaultValue={apunte?.taller ?? undefined} />
       </Campo>
