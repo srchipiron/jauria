@@ -938,7 +938,14 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
   const BUZON = "http://127.0.0.1:56324/api/v1"; // buzón de pruebas del Supabase local
   const antes = Date.now();
 
+  // Antes de pedirla se equivoca cinco veces: la cuenta queda frenada.
   await page.goto("/entrar");
+  for (let i = 0; i < 5; i++) {
+    await page.getByLabel("Email").fill(EMAIL);
+    await page.getByLabel("Contraseña").fill(`no-es-esta-${i}`);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page.getByText(/Email o contraseña incorrectos|Demasiados intentos/)).toBeVisible();
+  }
   await page.getByRole("link", { name: "¿Se te ha olvidado la contraseña?" }).click();
   await page.getByLabel("Tu email").fill(EMAIL);
   await page.getByRole("button", { name: "Mandarme el enlace" }).click();
@@ -960,6 +967,14 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
   await page.getByLabel("Contraseña nueva").fill("Recuperada-2026");
   await page.getByLabel("Repítela").fill("Recuperada-2026");
   await page.getByRole("button", { name: "Guardar y entrar" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+
+  // Con la contraseña nueva vuelve a entrar sin esperar: los fallos de antes ya no le frenan.
+  await salirDeLaCuenta(page);
+  await page.goto("/entrar");
+  await page.getByLabel("Email").fill(EMAIL);
+  await page.getByLabel("Contraseña").fill("Recuperada-2026");
+  await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
 
   // Se deja como estaba, para poder repetir la prueba.
@@ -1412,7 +1427,7 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   await page.addInitScript(() => window.localStorage.setItem("jauria:medir-en-local", "1"));
 
   await entrar(page, "socio@demo.test");
-  await page.getByRole("link", { name: "Salidas" }).first().click();
+  await page.getByRole("link", { name: "Salidas", exact: true }).first().click();
   await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
   await page.waitForTimeout(12_000);
 
@@ -1552,9 +1567,12 @@ test("mi taller por kilómetros: apunta los km, una revisión a los km avisa y e
   await page.getByRole("link", { name: /Ducati Scrambler 800/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ducati Scrambler 800" })).toBeVisible();
 
+  // Sin km apuntados no hay «menor» que confirmar.
+  await expect(page.getByText(/es correcta aunque sea menos/)).toHaveCount(0);
   await page.getByLabel("Los km que marca hoy").fill("31.200");
   await page.getByRole("button", { name: "Apuntar los km de hoy" }).click();
   await expect(page.getByText("Lleva 31.200 km")).toBeVisible();
+  await expect(page.getByText("Sí, es correcta aunque sea menos de 31.200 km")).toBeVisible();
 
   // La revisión vence dentro de un año… o a los 31.800 km: por km ya está cerca.
   await page.getByText("Revisión", { exact: true }).first().click();
@@ -1768,4 +1786,21 @@ test("logros: la colección, los secretos, la vitrina y verlos en la ficha de ot
   await page.getByRole("link", { name: /Ver sus logros/ }).click();
   await page.waitForURL(/\/c\/demo\/logros\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: /Logros de/ })).toBeVisible();
+});
+
+test("«Hasta pronto» solo ofrece ir a tus otros clubes si te queda alguno", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/hasta-pronto?club=ejemplo-norte");
+  await expect(page.getByRole("link", { name: "Ir a mis otros clubes o grupos" })).toBeVisible();
+  await salirDeLaCuenta(page);
+  // La cuenta de la administración, solo con la contraseña, no es de ningún club.
+  await page.goto("/entrar");
+  await page.getByLabel("Email").fill("admin@jauria.test");
+  await page.getByLabel("Contraseña").fill(CONTRASENA);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/entrar"));
+  await page.goto("/hasta-pronto?club=demo");
+  await expect(page.getByRole("heading", { name: "Hasta pronto" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ir a mis otros clubes o grupos" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Ver clubes y grupos de Jauría" })).toBeVisible();
 });

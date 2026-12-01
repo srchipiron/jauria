@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.1",
+    fecha: "2026-12-01",
+    titulo: "Pequeños arreglos de tu cuenta",
+    cambios: [
+      "Si pones una contraseña nueva con el correo de «¿Se te ha olvidado?», ya puedes entrar con ella al momento, aunque antes te hubieras equivocado varias veces.",
+      "En «Mi taller», la casilla para confirmar unos km más bajos solo sale cuando ya hay km apuntados, y dice con cuántos se compara.",
+      "Al dejar tu único club o grupo, la despedida ya no te ofrece «tus otros clubes» si no te queda ninguno.",
+    ],
+  },
+  {
     version: "0.60.0",
     fecha: "2026-11-30",
     titulo: "Logros: tu colección",
@@ -35,18 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "Textos que valen para todo el mundo: «De momento solo vas tú», «Tienes tu inscripción»…",
       "Quien cancela su salida ya no recibe el aviso de «no hace falta que hagas nada».",
       "En la liga, con todo el grupo todavía a cero, ya no te dice que vas primero.",
-    ],
-  },
-  {
-    version: "0.59.0",
-    fecha: "2026-11-30",
-    titulo: "Más cerca de tu gente",
-    cambios: [
-      "En la ficha de cada compañero: su rango, sus insignias y cuántas veces habéis rodado juntos (y cuál fue la última).",
-      "En la lista de salidas, las caras de quién va a cada una.",
-      "La Manada, en tres pestañas: lo tuyo, la clasificación y las reglas. Menos bajar y más a mano.",
-      "Celebramos lo que consigues: una insignia nueva, un reto cumplido o tu «Estoy aquí» al llegar a la salida.",
-      "Si acabas de entrar, una lista de primeros pasos con su barra: tu foto, tu moto, tu primera salida, saludar en el chat y la ayuda.",
     ],
   },
 ];
@@ -108,6 +106,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, insignias, retos del mes y liga de la temporada.",
       "Palmarés del club, Liga de clubes y «Presume de rango» para compartirlo.",
+      "La Manada en pestañas, celebraciones al conseguir algo y, en la ficha de cada compañero, su rango y cuántas veces habéis rodado juntos.",
       "«Gana puntos ahora» te dice qué puedes hacer ya y cuánto te da; insignias con su barra, podio de la temporada y aviso cuando adelantas a alguien (o te adelantan).",
     ],
   },
