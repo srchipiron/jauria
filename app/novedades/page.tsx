@@ -5,7 +5,7 @@ import { ArrowLeft, Bike, Flag, Map as Mapa, Smartphone, Trophy, Users } from "l
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { fechaLarga } from "@/lib/formato";
-import { NOVEDADES, PRESENTACION, RESUMEN } from "@/lib/novedades";
+import { DESPEDIDA, NOVEDADES, PRESENTACION, RESUMEN } from "@/lib/novedades";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Novedades" };
@@ -114,6 +114,8 @@ export default function Novedades() {
           );
         })}
       </section>
+
+      <p className={cn(aMano.className, "-rotate-1 text-center text-2xl leading-snug text-amber-100/80")}>{DESPEDIDA}</p>
 
       <Pie className="mt-auto pt-4" />
     </main>
