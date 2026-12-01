@@ -16,6 +16,15 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.4",
+    fecha: "2026-12-01",
+    titulo: "La sede, en su sitio",
+    cambios: [
+      "En la web del club, el mapa de «Dónde estamos» marca la sede como «Sede» (y no como punto de encuentro).",
+      "«Dónde estamos» es opcional: si el club no tiene sede, se deja vacío y no sale.",
+    ],
+  },
+  {
     version: "0.60.3",
     fecha: "2026-12-01",
     titulo: "Clubes sin cuotas",
@@ -31,16 +40,6 @@ export const NOVEDADES: Novedad[] = [
       "«Mi taller»: lo que ya ha vencido sale arriba, en rojo y con «Hecha: renovar» a mano; y si apuntas una fecha ya pasada, te lo dice.",
       "Tu vitrina de logros ya no se queda medio vacía: los huecos que no elijas se llenan con los más difíciles que tienes.",
       "Al poner una contraseña nueva te explicamos cómo dejar que el móvil la recuerde, para no tener que volver a pedirla.",
-    ],
-  },
-  {
-    version: "0.60.1",
-    fecha: "2026-12-01",
-    titulo: "Pequeños arreglos de tu cuenta",
-    cambios: [
-      "Si pones una contraseña nueva con el correo de «¿Se te ha olvidado?», ya puedes entrar con ella al momento, aunque antes te hubieras equivocado varias veces.",
-      "En «Mi taller», la casilla para confirmar unos km más bajos solo sale cuando ya hay km apuntados, y dice con cuántos se compara.",
-      "Al dejar tu único club o grupo, la despedida ya no te ofrece «tus otros clubes» si no te queda ninguno.",
     ],
   },
 ];

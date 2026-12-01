@@ -25,7 +25,7 @@ import { clubPorSlug, direccionDelSitio, misClubes } from "@/lib/sesion";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
-import { COLUMNAS_NOTICIA, palabras, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
+import { COLUMNAS_NOTICIA, esClub, palabras, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string }> };
 
@@ -174,7 +174,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
               {club.sede_nombre}
             </p>
           ) : null}
-          {sede ? <Mapa punto={sede} /> : null}
+          {sede ? <Mapa punto={sede} rotulo={esClub(club.tipo) ? "Sede" : "Aquí quedamos"} /> : null}
           {llegar ? (
             <>
               <p className="text-sm font-medium text-muted-foreground">Cómo llegar:</p>
