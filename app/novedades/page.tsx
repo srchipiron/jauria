@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { Caveat } from "next/font/google";
 import Link from "next/link";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, PenLine } from "lucide-react";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fechaLarga } from "@/lib/formato";
-import { NOVEDADES, RESUMEN } from "@/lib/novedades";
+import { NOVEDADES, PRESENTACION, RESUMEN } from "@/lib/novedades";
+
+// Letra «a mano» solo para las notas y la firma de Javi.
+const aMano = Caveat({ subsets: ["latin"], weight: ["500", "700"], display: "swap" });
 
 export const metadata: Metadata = { title: "Novedades" };
 
@@ -25,6 +29,11 @@ export default function Novedades() {
         <p className="mt-2 text-muted-foreground">Lo último que ha cambiado en la app y todo lo que ya trae.</p>
       </div>
 
+      <figure className="-rotate-1 rounded-2xl border border-amber-200/20 bg-amber-100/5 p-5 shadow-sm">
+        <blockquote className={`${aMano.className} text-2xl leading-snug text-amber-100/90`}>{PRESENTACION}</blockquote>
+        <figcaption className={`${aMano.className} mt-3 text-right text-2xl font-bold text-primary`}>— Javi</figcaption>
+      </figure>
+
       {NOVEDADES.map((novedad, i) => (
         <Card key={novedad.version} className={i === 0 ? "border-primary/60" : undefined}>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -41,11 +50,21 @@ export default function Novedades() {
               </li>
             ))}
           </ul>
+          {novedad.nota ? (
+            <p className={`${aMano.className} mt-4 flex items-start gap-2 border-t border-dashed border-white/15 pt-3 text-xl leading-snug text-amber-100/85`}>
+              <PenLine className="mt-1 size-4 shrink-0 text-amber-200/70" aria-hidden="true" />
+              <span>
+                <span className="sr-only">Nota de Javi: </span>
+                {novedad.nota}
+              </span>
+            </p>
+          ) : null}
         </Card>
       ))}
 
       <Card>
         <h2 className="text-xl font-bold">Lo que ya trae Jauría</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Por si llegas nuevo: todo lo que hay hasta hoy, por temas.</p>
         <div className="mt-3 flex flex-col gap-5">
           {RESUMEN.map(({ tema, cosas }) => (
             <section key={tema}>
