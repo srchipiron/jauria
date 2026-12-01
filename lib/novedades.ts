@@ -22,6 +22,7 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Las cuotas entienden los importes como se escriben aquí: «1.200» son mil doscientos euros y «40,50 €», cuarenta con cincuenta.",
       "En un club sin cuotas, el carné que se comprueba con el QR ya no habla de cuotas pendientes.",
+      "Si pulsas «Guardar» mientras el móvil aún prepara una foto, ahora espera a que esté lista en vez de guardar sin ella.",
       "Textos más claros: los logros valen igual para un grupo, y el aviso de quien no está en un club ya no da por hecho que lo dejó.",
     ],
   },
