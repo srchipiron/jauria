@@ -38,7 +38,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 - Quitar `'unsafe-inline'` de las normas de contenido del navegador: exige nonces y que todas las páginas se generen
   al momento (más lentas). Decidir antes del sitio real.
-- Del dueño: claves del control antirrobots de Cloudflare en Vercel (sin ellas no comprueba nada).
 
 ## Arreglado
 
