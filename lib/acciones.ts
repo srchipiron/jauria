@@ -54,6 +54,9 @@ async function programarBienvenida(slug: string, quien?: string) {
   if (clubId && usuarioId) after(() => correoDeBienvenida({ sitio, clubId, usuarioId }));
 }
 
+/** Huella (sha256) de un email o una conexión para el freno de «Entrar»: nunca se guardan en claro. */
+const huella = (t: string) => createHash("sha256").update(`jauria:${t}`).digest("hex");
+
 export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const email = texto(datos, "email");
   const contrasena = String(datos.get("contrasena") ?? "");
@@ -62,7 +65,6 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   // Freno propio (además del de Supabase): 5 fallos con la misma cuenta o 20 desde la misma conexión en 15 minutos.
   // Se guardan huellas, nunca el email ni la conexión en claro.
   const servicio = crearClienteDeServicio();
-  const huella = (t: string) => createHash("sha256").update(`jauria:${t}`).digest("hex");
   const cabeceras = await headers();
   const ip = (cabeceras.get("x-forwarded-for") ?? cabeceras.get("x-real-ip") ?? "").split(",")[0]!.trim();
   const huellaEmail = huella(email.toLowerCase());
@@ -1222,6 +1224,10 @@ export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormDat
     };
   }
   galletas.delete("jauria_recuperar");
+  // Quien acaba de poner contraseña nueva no sigue frenado por los fallos de antes (si no, al volver a entrar con
+  // ella le diría «Demasiados intentos» durante 15 minutos).
+  const servicio = crearClienteDeServicio();
+  if (servicio && sesion.user.email) await servicio.rpc("entrada_correcta", { p_email: huella(sesion.user.email.toLowerCase()) });
   // Fuera de los demás dispositivos: si alguien más la sabía, deja de entrar.
   await supabase.auth.signOut({ scope: "others" });
   redirect("/");
