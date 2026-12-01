@@ -100,7 +100,7 @@ export const LOGROS: Logro[] = [
 
   // Exclusivas: ya no se pueden conseguir de otra forma.
   { clave: "fundador", familia: "exclusivas", nombre: "Fundador", emoji: "🏴", nivel: "exclusiva",
-    como: "Estar entre los 10 primeros en entrar en el club.",
+    como: "Estar entre los 10 primeros en entrar.",
     valor: (d) => (d.orden_alta && d.orden_alta <= 10 ? 1 : 0), meta: 1,
     detalle: (d) => (d.orden_alta ? `El n.º ${d.orden_alta} en entrar` : null) },
   { clave: "pionero", familia: "exclusivas", nombre: "Pionero de Jauría", emoji: "🚀", nivel: "exclusiva",
@@ -170,8 +170,8 @@ export const LOGROS: Logro[] = [
 
   // La manada.
   { clave: "padrino", familia: "comunidad", nombre: "Padrino", emoji: "🫂", nivel: "bronce", como: "Traer a alguien que va a su primera salida.", valor: (d) => d.traidos, meta: 1 },
-  { clave: "reclutador", familia: "comunidad", nombre: "Reclutador", emoji: "📣", nivel: "oro", como: "Traer a 3 personas que salen con el club.", valor: (d) => d.traidos, meta: 3 },
-  { clave: "lider-de-manada", familia: "comunidad", nombre: "Líder de manada", emoji: "🐺", nivel: "diamante", como: "Traer a 5 personas que salen con el club.", valor: (d) => d.traidos, meta: 5 },
+  { clave: "reclutador", familia: "comunidad", nombre: "Reclutador", emoji: "📣", nivel: "oro", como: "Traer a 3 personas que acaban saliendo en ruta.", valor: (d) => d.traidos, meta: 3 },
+  { clave: "lider-de-manada", familia: "comunidad", nombre: "Líder de manada", emoji: "🐺", nivel: "diamante", como: "Traer a 5 personas que acaban saliendo en ruta.", valor: (d) => d.traidos, meta: 5 },
   { clave: "vuelta-segura", familia: "comunidad", nombre: "Vuelta segura", emoji: "🏠", nivel: "plata", como: "Avisar «Ya estoy en casa» en 10 salidas.", valor: (d) => d.vueltas ?? 0, meta: 10 },
   { clave: "coleccionista", familia: "comunidad", nombre: "Coleccionista", emoji: "🏍️", nivel: "plata", como: "Tener 3 motos en tu garaje.", valor: (d) => d.motos ?? 0, meta: 3 },
 
@@ -214,7 +214,7 @@ export function textoRareza(l: Logro, r: { cuantos: number; de: number } | undef
   const pct = Math.round((r.cuantos / r.de) * 100);
   // Las exclusivas no son «comunes» aunque las tenga medio club (son de los que estaban): solo se dice cuántos.
   // Si la tiene todo el club (pasa en un club nuevo con «Fundador» o «Pionero») el porcentaje no dice nada.
-  if (l.nivel === "exclusiva") return r.cuantos === 0 ? "Nadie la tiene aún" : pct >= 100 ? null : `La tiene el ${pct} % del club`;
+  if (l.nivel === "exclusiva") return r.cuantos === 0 ? "Nadie la tiene aún" : pct >= 100 ? null : `La tiene el ${pct} %`;
   const nombre = r.cuantos === 0 ? "Nadie la tiene aún" : pct >= 50 ? "Común" : pct >= 20 ? "Poco común" : pct >= 7 ? "Rara" : "Épica";
   return r.cuantos === 0 ? nombre : `${nombre} · la tiene el ${pct} %`;
 }

@@ -106,7 +106,7 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
             <Formulario accion={abrirEntrada.bind(null, slug, false)} boton="Abrir la entrada con un enlace" tamano="lg" />
           </Card>
           <p className="text-sm text-muted-foreground">
-            Quien se haya ido del {pal.club} o haya sido dado de baja no puede volver por el enlace: a esa persona hay que invitarla.
+            Quien ya estuvo en el {pal.club} (se fue o se le dio de baja) no puede volver por el enlace: a esa persona hay que invitarla.
           </p>
         </section>
       )}

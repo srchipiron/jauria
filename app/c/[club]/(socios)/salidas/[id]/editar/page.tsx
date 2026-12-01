@@ -207,9 +207,9 @@ export default async function EditarSalida({
         {cancelada ? (
           <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "programada")} boton="Volver a ponerla en pie" variante="outline" confirmar="¿Volver a poner la salida en pie? Vuelve a verse como programada." />
         ) : (
-          <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "cancelada")} boton="Cancelar la salida" variante="outline" confirmar="¿Cancelar la salida? A quien estaba apuntado le llega un aviso." />
+          <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "cancelada")} boton="Cancelar la salida" variante="outline" confirmar="¿Cancelar la salida? A quienes iban les llega un aviso." />
         )}
-        <p className="mt-2 text-sm text-muted-foreground">Al cancelarla, a quien estaba apuntado le llega un aviso.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Al cancelarla, a quienes iban les llega un aviso.</p>
       </section>
 
       {/* Borrar del todo solo lo puede quien organiza las salidas (la base de datos no deja a nadie más). */}

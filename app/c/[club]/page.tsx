@@ -271,6 +271,8 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
                 <a href={destinoDelBoton}>{club.web_boton ?? "Quiero unirme"}</a>
               </Button>
             ) : null}
+            {/* Con ?fuera=1 ya ha entrado con su cuenta y no es de aquí: «entrar» no le sirve de nada. */}
+            {!soySocio && pedido.fuera ? null : (
             <Button asChild size="lg" variant="outline" className="sm:flex-1">
               {soySocio ? (
                 <Link href={`/c/${club.slug}/inicio`}>Ir a mi {palabras(club.tipo).club}</Link>
@@ -278,6 +280,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
                 <Link href={`/entrar?club=${club.slug}`}>{club.tipo === "grupo" ? "Soy del grupo: entrar" : "Soy socio: entrar"}</Link>
               )}
             </Button>
+            )}
           </div>
         </div>
       </header>
@@ -287,7 +290,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         {/* Quien tenía la app abierta y ya no es de aquí (se fue o le dieron de baja) llega con ?fuera=1: se le explica. */}
         {pedido.fuera ? (
           <p role="status" className="rounded-xl border border-dashed p-4 text-muted-foreground">
-            Con tu cuenta ya no estás dentro de {club.nombre}: o lo dejaste o te dieron de baja. Si quieres volver, pide a{" "}
+            Con tu cuenta no estás dentro de {club.nombre}. Para entrar (o volver, si lo dejaste), pide a{" "}
             {club.tipo === "grupo" ? "quien lleva el grupo" : "la junta"} una invitación: con tu misma cuenta entras en un momento.
           </p>
         ) : null}
