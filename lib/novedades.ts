@@ -16,6 +16,14 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.3",
+    fecha: "2026-12-01",
+    titulo: "Clubes sin cuotas",
+    cambios: [
+      "Un club que no cobra cuotas puede quitarlas en «Web del club»: dejan de salir en los menús, el inicio y el carné.",
+    ],
+  },
+  {
     version: "0.60.2",
     fecha: "2026-12-01",
     titulo: "Tu taller y tus logros, más claros",
@@ -33,17 +41,6 @@ export const NOVEDADES: Novedad[] = [
       "Si pones una contraseña nueva con el correo de «¿Se te ha olvidado?», ya puedes entrar con ella al momento, aunque antes te hubieras equivocado varias veces.",
       "En «Mi taller», la casilla para confirmar unos km más bajos solo sale cuando ya hay km apuntados, y dice con cuántos se compara.",
       "Al dejar tu único club o grupo, la despedida ya no te ofrece «tus otros clubes» si no te queda ninguno.",
-    ],
-  },
-  {
-    version: "0.60.0",
-    fecha: "2026-11-30",
-    titulo: "Logros: tu colección",
-    cambios: [
-      "Más de 40 logros que se consiguen rodando, como en un videojuego: de bronce, plata, oro y diamante.",
-      "Logros secretos (solo se ve una pista hasta que alguien los consigue) y exclusivos que ya no se podrán conseguir más adelante, como «Fundador» o «Pionero de Jauría».",
-      "Logros únicos que solo tiene una persona cada vez y cambian de manos: «Cabeza de la manada» y «Rey del kilómetro».",
-      "Tu vitrina: elige 3 logros para tu ficha y mira los de tus compañeros. Cada logro dice cuánta gente del club lo tiene.",
     ],
   },
 ];
@@ -76,6 +73,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Cartel, galería de fotos, la moto del día, pasar lista y «Estoy aquí» al llegar.",
       "El día de la salida se elige en un calendario, con «Este sábado» y «Este domingo» a un toque.",
       "Quien crea una salida queda apuntado aunque sea solo para otros tipos de moto, y las salidas pasadas ya no dicen cuántas plazas quedan.",
+      "En la ficha de cada compañero, cuántas veces habéis rodado juntos; La Manada en pestañas; caras de quién va en las salidas y celebraciones al conseguir algo.",
+      "Si te pasan el enlace de una salida solo para socios y no lo eres, la app te lo explica; textos que valen para todo el mundo y «Hoy» y «Mañana» en el calendario de la salida.",
       "La Manada te dice qué puedes hacer ya para ganar puntos, con insignias que llevan su barra, el podio de la temporada y aviso cuando adelantas a alguien en la liga.",
       "Chat con respuestas a un mensaje concreto, envío al momento y «↓ mensajes nuevos» si lees más arriba; y «En boxes», con cuentavueltas y sonido de motor, mientras actualizamos.",
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",
@@ -105,6 +104,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, insignias, retos del mes y liga de la temporada.",
       "Palmarés del club, Liga de clubes y «Presume de rango» para compartirlo.",
+      "Más de 40 logros como en un videojuego (bronce, plata, oro, diamante, secretos, exclusivos y únicos) y tu vitrina de 3 en la ficha.",
       "La Manada en pestañas, celebraciones al conseguir algo y, en la ficha de cada compañero, su rango y cuántas veces habéis rodado juntos.",
       "«Gana puntos ahora» te dice qué puedes hacer ya y cuánto te da; insignias con su barra, podio de la temporada y aviso cuando adelantas a alguien (o te adelantan).",
     ],

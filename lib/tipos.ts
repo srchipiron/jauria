@@ -70,13 +70,15 @@ export type Club = {
   sede_nombre: string | null;
   sede_lat: number | null;
   sede_lon: number | null;
+  /** El club no lleva cuotas: no se enseñan (lo decide quien lo administra en «Web del club»). */
+  sin_cuotas: boolean;
 };
 
 export type TipoClub = "club" | "grupo";
 
 /** Columnas de un club que hacen falta para pintar su web y sus pantallas. */
 export const COLUMNAS_CLUB =
-  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto, tipo, web_secciones, web_boton, web_galeria, sede_nombre, sede_lat, sede_lon";
+  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto, tipo, web_secciones, web_boton, web_galeria, sede_nombre, sede_lat, sede_lon, sin_cuotas";
 
 /** Los apartados que puede tener la web pública de un club (los mismos que admite la base de datos). */
 export type SeccionWeb = "salidas" | "noticias" | "quienes" | "bloques" | "galeria" | "sede" | "contacto" | "unirme" | "comercios";
@@ -137,6 +139,11 @@ export function palabras(tipo: TipoClub | null | undefined) {
  */
 export function esClub(tipo: TipoClub | null | undefined) {
   return tipo !== "grupo";
+}
+
+/** Si el club lleva cuotas: los grupos nunca, y un club si no las ha apagado (`sin_cuotas`). */
+export function usaCuotas(club: { tipo: TipoClub | null | undefined; sin_cuotas?: boolean | null }) {
+  return esClub(club.tipo) && !club.sin_cuotas;
 }
 
 /** Fila de la función `mis_clubes()`: un club del usuario, con su rol y lo que puede hacer en él. */

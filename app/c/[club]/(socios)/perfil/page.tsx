@@ -127,6 +127,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
                   <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
                 </Link>
               </li>
+              {club.sin_cuotas ? null : (
               <li>
                 <Link href={`/c/${slug}/cuotas`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
                   <Wallet className="size-5 shrink-0 text-primary" />
@@ -134,6 +135,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
                   <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
                 </Link>
               </li>
+              )}
             </>
           ) : null}
           <li>

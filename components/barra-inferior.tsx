@@ -97,11 +97,14 @@ export function BarraLateral({
   club,
   persona,
   veoLoPrivado = true,
+  sinCuotas = false,
 }: {
   slug: string;
   conPanel: boolean;
   tipo?: TipoClub;
   veoLoPrivado?: boolean;
+  /** El club ha apagado las cuotas. */
+  sinCuotas?: boolean;
   club: { nombre: string; logo: string | null };
   persona: { nombre: string; foto: string | null; papel: string };
 }) {
@@ -118,7 +121,7 @@ export function BarraLateral({
     // Cuotas, comercios amigos y documentos son cosa de clubes: un grupo de amigos no los tiene.
     ...(esClub(tipo)
       ? [
-          { href: `${base}/cuotas`, texto: "Cuotas", Icono: Wallet },
+          ...(sinCuotas ? [] : [{ href: `${base}/cuotas`, texto: "Cuotas", Icono: Wallet }]),
           { href: `${base}/comercios`, texto: "Comercios amigos", Icono: Store },
           ...(veoLoPrivado ? [{ href: `${base}/documentos`, texto: "Documentos", Icono: FileText }] : []),
         ]

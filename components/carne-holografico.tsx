@@ -7,7 +7,7 @@ import type { Rango } from "@/lib/manada";
 import { medir } from "@/lib/medir";
 
 type Props = {
-  club: { nombre: string; color: string; logo: string | null; esGrupo: boolean };
+  club: { nombre: string; color: string; logo: string | null; esGrupo: boolean; /** Sin cuotas (un grupo, o un club que no las lleva): no se dice «al día». */ sinCuotas?: boolean };
   persona: { nombre: string; mote: string | null; foto: string | null; fotoMoto: string | null; moto: string | null; rol: string };
   desde: string;
   alDia: boolean;
@@ -312,7 +312,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
                 <p className="titular text-lg">{club.nombre}</p>
                 <div className="w-48 rounded-2xl bg-white p-3 shadow-2xl" role="img" aria-label="Código QR del carné" dangerouslySetInnerHTML={{ __html: qr }} />
                 {/* En un grupo de amigos no hay cuotas: «al día» no viene a cuento. */}
-                {club.esGrupo ? null : (
+                {club.esGrupo || club.sinCuotas ? null : (
                   <p className={`flex items-center gap-2 rounded-xl px-3 py-1.5 font-bold ${alDia ? "bg-exito/25 text-exito" : "bg-destructive/25 text-destructive"}`}>
                     {alDia ? <CircleCheck className="size-5" /> : <CircleAlert className="size-5" />}
                     {alDia ? "Al día con el club" : "Tiene cuotas pendientes"}

@@ -80,6 +80,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           conPanel={entraEnElPanel(miClub)}
           tipo={club.tipo}
           veoLoPrivado={miClub.permisos.includes("privado.ver")}
+          sinCuotas={club.sin_cuotas}
           club={{ nombre: club.nombre, logo }}
           persona={{ nombre, foto, papel: papelEnElClub(miClub, club.tipo) }}
         />

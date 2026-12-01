@@ -54,7 +54,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       supabase.from("noticias_leidas").select("noticia_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
       veoLoPrivado ? encuestasDelClub(club.id, { soloAbiertas: true, tope: 5 }) : Promise.resolve([]),
       // Un grupo de amigos no lleva cuotas.
-      deClub ? supabase.from("cuotas").select("id, vence").eq("club_id", club.id) : Promise.resolve({ data: [] }),
+      deClub && !club.sin_cuotas ? supabase.from("cuotas").select("id, vence").eq("club_id", club.id) : Promise.resolve({ data: [] }),
       deClub ? supabase.from("cuota_pagos").select("cuota_id").eq("club_id", club.id).eq("usuario_id", usuario.id) : Promise.resolve({ data: [] }),
       veoLoPrivado ? supabase.rpc("manada_con_rango", { p_club: club.id }) : Promise.resolve({ data: null }),
       veoLoPrivado ? supabase.rpc("manada", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
