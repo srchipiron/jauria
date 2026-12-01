@@ -43,7 +43,7 @@ export const GUIAS: Guia[] = [
     pasos: [
       {
         icono: "👋",
-        titulo: "¡Bienvenido a Jauría!",
+        titulo: "¡Te damos la bienvenida a Jauría!",
         texto: "Aquí tienes todo lo de tu {club}: las salidas, el chat, las noticias y tus puntos. Te lo enseñamos en un minuto. Puedes saltarlo y repasarlo cuando quieras en «Perfil».",
       },
       {
@@ -130,7 +130,7 @@ export const GUIAS: Guia[] = [
       {
         icono: "➕",
         titulo: "Créala",
-        texto: "En «Salidas», pulsa «Crear una salida» (o «Proponer una ruta libre»). Pon el nombre, el día, la hora y dónde se queda. Quedas apuntado tú.",
+        texto: "En «Salidas», pulsa «Crear una salida» (o «Proponer una ruta libre»). Pon el nombre, el día, la hora y dónde se queda. Tú vas en la lista desde el principio.",
         ir: { texto: "Ir a salidas", ruta: "/salidas" },
       },
       {

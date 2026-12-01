@@ -5,7 +5,33 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 ## Errores abiertos
 
-Ninguno abierto.
+De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
+
+- **Media** · Puntos sin ir falseando la ubicación: «Estoy aquí» se fía de la posición del móvil; tres amigos de un
+  grupo confirman una salida desde casa y suben a la Liga pública. Propuesta: Liga solo con salidas `con_organizador`
+  y tope diario en las que se confirman solas.
+- **Media** · La junta sube a alguien a «Junta» (también al invitar) y luego no puede bajarlo. Propuesta: dar el rol
+  de junta solo quien administra el club (decide el dueño).
+- **Media** · Inscripción: cupo aparte del de la salida (5 inscritos para 3 plazas), sin lista de espera, y «Quitar mi
+  inscripción» con la ruta empezada da un motivo falso.
+- **Media** · `resumen_de_salida` no aplica «una salida por persona y día» (da puntos que La Manada no da).
+- **Media** · «Tengo un problema en ruta» escribe la posición exacta en las dudas, que lee todo el club: contarlo en
+  `/privacidad` o mandarlo solo a quienes van.
+- **Leves** (salidas): simpatizante con «no puedes apuntarte» encima de la inscripción; «Ver y apuntarme» con la salida
+  en marcha; «Vas» a quien se marcó «no fue»; «Esta salida ya ha pasado» con la ruta en marcha; la ruta libre promete
+  cartel; «Quitar» de la lista sin mensaje; «Estoy aquí» en tres salidas a la vez.
+- **Leves** (club): Excel de cuotas con simpatizantes y en clubes sin cuotas; «La han leído N de M» cuenta al autor;
+  «Todavía no hay documentos» al simpatizante; «Entras como Aspirante» a quien ya está; «el presidente» en el chat de
+  junta; roles en masculino («Socio», «Jefe de ruta»); «Anular invitación» sin confirmar; la junta no ve la encuesta
+  sin votar; vCard de BT Talk vacío.
+- **Leves** (administración): roles y planes en crudo; `%` en el buscador; «le toca pagar» en año gratis; «Mis logros»
+  404 dentro de un club ajeno; «Fuiste a…» en el historial ajeno; laboratorio en el primer club real y borrar sin
+  confirmar; «Retirar foto» sin confirmar.
+- **Leves** (cuenta y visitante): `/hasta-pronto` sin club dice «la junta»; borrar la cuenta acaba sin mensaje; la
+  respuesta a un aviso se da de baja con «Cosas del club»; `/resumen` 404 al simpatizante; `/admin` sin sesión manda a
+  «Entrar»; «Ruta de los pueblos blancos» con 90 km y «unos 180 km» en los datos de ejemplo.
+- **Sin repetir** · Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
+  `/calendario` y `/carne`.
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
@@ -22,6 +48,10 @@ Ninguno abierto.
 
 ## Arreglado
 
+- v0.60.5 (auditoría completa del 1/12): «Quiero unirme» y «Crea tu club» por la API sin control antirrobots; la
+  limpieza de solicitudes viejas que no borraba ninguna; la junta cambiándose el cargo; «1.200» en cuotas; el carné del
+  QR en un club sin cuotas; la administración en el móvil (título, cabecera, «En boxes» con confirmación); logros y
+  avisos con palabras de grupo; textos en masculino; el nombre del club partido en el menú del ordenador.
 - v0.60.2: los leves del 1/12 (fecha ya vencida en «Mi taller», casilla del cuaderno, vitrina que se llena sola,
   «Si bloqueas a esta persona», exclusivos sin «100 %») y las mejoras propuestas: fechas vencidas arriba y en rojo,
   y cómo dejar que el móvil recuerde la contraseña nueva.

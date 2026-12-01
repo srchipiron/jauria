@@ -1650,7 +1650,7 @@ test("la primera vez sale la guía de bienvenida, se pasa paso a paso y se puede
   await page.getByRole("button", { name: "Entrar" }).click();
   const guia = page.getByRole("dialog", { name: "Jauría en un minuto" });
   await expect(guia).toBeVisible();
-  await expect(guia.getByRole("heading", { name: "¡Bienvenido a Jauría!" })).toBeVisible();
+  await expect(guia.getByRole("heading", { name: "¡Te damos la bienvenida a Jauría!" })).toBeVisible();
   await guia.getByRole("button", { name: "Siguiente" }).click();
   await expect(guia.getByRole("heading", { name: "El inicio" })).toBeVisible();
   for (let i = 0; i < 7; i++) await guia.getByRole("button", { name: "Siguiente" }).click();
