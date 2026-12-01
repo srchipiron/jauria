@@ -7,8 +7,10 @@ import { crearMapa, sinHtml } from "@/lib/mapa-base";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  /** Punto de encuentro. */
+  /** Punto de encuentro (o la sede del club, con otro `rotulo`). */
   punto?: Punto | null;
+  /** El nombre que sale sobre el punto; por defecto, «Punto de encuentro». */
+  rotulo?: string;
   /** Trazado de la ruta. */
   ruta?: Punto[] | null;
   /** Si se da, al tocar el mapa se elige ese punto. */
@@ -76,7 +78,7 @@ const NOMBRES_SIEMPRE_HASTA = 6;
 const CENTRO: Punto = [40.2, -3.7];
 
 /** Mapa (OpenStreetMap) con el punto de encuentro y la ruta. */
-export function Mapa({ punto, ruta, alElegir, personas, alTocarPersona, vista, inicio, className }: Props) {
+export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, vista, inicio, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
   const capa = useRef<LayerGroup | null>(null);
@@ -157,7 +159,7 @@ export function Mapa({ punto, ruta, alElegir, personas, alTocarPersona, vista, i
       });
       L.marker(punto, { icon: chincheta, keyboard: false, zIndexOffset: 200 })
         .addTo(c)
-        .bindTooltip("Punto de encuentro", { className: "rotulo-mapa", direction: "top", offset: [0, -46], permanent: !personas?.length });
+        .bindTooltip(rotulo ?? "Punto de encuentro", { className: "rotulo-mapa", direction: "top", offset: [0, -46], permanent: !personas?.length });
     }
 
     // Un nombre se queda fijo solo si nadie está pegado a esa persona en la pantalla (si no, se pisan); los demás salen

@@ -213,7 +213,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
           <TituloSeccion>Dónde estamos</TituloSeccion>
           <Card className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">
-              La sede, el bar donde quedáis o el sitio de siempre. En la web sale con su mapa y los botones para llegar.
+              Opcional. La sede, el bar donde quedáis o el sitio de siempre: en la web sale con su mapa y los botones para llegar. Si no tenéis, deja el nombre vacío y quita el punto: este apartado no sale.
             </p>
             <Campo etiqueta="Nombre o dirección del sitio" htmlFor="sede_nombre">
               <Input id="sede_nombre" name="sede_nombre" maxLength={120} placeholder="Bar La Curva, Av. del Mar 12" defaultValue={club.sede_nombre ?? undefined} />
