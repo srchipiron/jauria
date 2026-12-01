@@ -92,9 +92,10 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const fotoDeMoto = urlDeFoto(ficha.moto_foto_ruta);
   const gestiono = puede("socios.gestionar") && !soyYo;
   const bloqueado = !soyYo && bloqueados.includes(ficha.usuario_id);
-  // El cargo de presidente solo lo da o lo quita quien administra el club (lo comprueba también la base de datos).
+  // El cargo de presidente y el puesto en la junta solo los da o los quita quien administra el club (lo comprueba también
+  // la base de datos).
   // En un grupo de amigos no hay aspirantes ni simpatizantes (salvo que ya lo sea, para no dejarlo sin rol marcado).
-  const roles = ORDEN_ROL.filter((rol) => rol !== "presidente" || puede("club.administrar")).filter(
+  const roles = ORDEN_ROL.filter((rol) => (rol !== "presidente" && rol !== "junta") || puede("club.administrar") || rol === ficha.rol).filter(
     (rol) => deClub || (rol !== "aspirante" && rol !== "simpatizante") || rol === ficha.rol,
   );
   // A la junta (y a la presidencia) solo la cambia o la da de baja quien administra el club (regla JAU030/JAU032 de la

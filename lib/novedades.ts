@@ -16,6 +16,16 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.60.7",
+    fecha: "2026-12-01",
+    titulo: "Más justo y más claro",
+    cambios: [
+      "Salidas con inscripción: un solo cupo. Si la salida tiene 30 plazas, no se inscriben 31, contando a quien ya va y a los acompañantes.",
+      "A la junta solo la nombra la presidencia: así decide quién ve los teléfonos y los contactos de emergencia.",
+      "La Liga de clubes y grupos cuenta solo las salidas creadas por quien organiza, y «Tengo un problema en ruta» avisa de que tu ubicación la verá todo el club.",
+    ],
+  },
+  {
     version: "0.60.6",
     fecha: "2026-12-01",
     titulo: "Fotos que no se pierden",
@@ -31,15 +41,6 @@ export const NOVEDADES: Novedad[] = [
       "Las cuotas entienden los importes como se escriben aquí: «1.200» son mil doscientos euros y «40,50 €», cuarenta con cincuenta.",
       "En un club sin cuotas, el carné que se comprueba con el QR ya no habla de cuotas pendientes.",
       "Textos más claros: los logros valen igual para un grupo, y el aviso de quien no está en un club ya no da por hecho que lo dejó.",
-    ],
-  },
-  {
-    version: "0.60.4",
-    fecha: "2026-12-01",
-    titulo: "La sede, en su sitio",
-    cambios: [
-      "En la web del club, el mapa de «Dónde estamos» marca la sede como «Sede» (y no como punto de encuentro).",
-      "«Dónde estamos» es opcional: si el club no tiene sede, se deja vacío y no sale.",
     ],
   },
 ];
