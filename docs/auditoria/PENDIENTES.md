@@ -42,13 +42,13 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
-- v0.60.6: la Liga pública solo con salidas de quien organiza; a la junta la nombra solo la presidencia (también al
+- v0.60.7: la Liga pública solo con salidas de quien organiza; a la junta la nombra solo la presidencia (también al
   invitar); un solo cupo en las salidas con inscripción; el resumen de la ruta con una salida por persona y día también
   a la misma hora; «Tengo un problema en ruta» avisa de que lo lee todo el club (ya estaba en `/privacidad`).
 
 - v0.60.5 (auditoría completa del 1/12): «Quiero unirme» y «Crea tu club» por la API sin control antirrobots; la
   limpieza de solicitudes viejas que no borraba ninguna; la junta cambiándose el cargo; «1.200» en cuotas; el carné del
-  QR en un club sin cuotas; la administración en el móvil (título, cabecera, «En boxes» con confirmación); logros y
+  QR en un club sin cuotas; la foto que se perdía al pulsar «Guardar» mientras se preparaba; la administración en el móvil (título, cabecera, «En boxes» con confirmación); logros y
   avisos con palabras de grupo; textos en masculino; el nombre del club partido en el menú del ordenador.
 - v0.60.2: los leves del 1/12 (fecha ya vencida en «Mi taller», casilla del cuaderno, vitrina que se llena sola,
   «Si bloqueas a esta persona», exclusivos sin «100 %») y las mejoras propuestas: fechas vencidas arriba y en rojo,

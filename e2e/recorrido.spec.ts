@@ -526,6 +526,15 @@ test("un socio marca una noticia como leída y la junta ve quién la ha leído",
 
 test("un socio sube su foto y la de su moto, y salen en su ficha y en el directorio", async ({ page }) => {
   const SUYAS = /\/storage\/v1\/object\/public\/club\/u\/10000000-0000-4000-8000-000000000008\/.+\.webp$/;
+  // Un móvil lento: preparar cada foto tarda 1,5 s. «Guardar» se pulsa antes y el envío tiene que esperar a las fotos
+  // (antes salía sin ellas y sin avisar).
+  await page.addInitScript(() => {
+    const original = window.createImageBitmap.bind(window);
+    window.createImageBitmap = (async (...args: Parameters<typeof createImageBitmap>) => {
+      await new Promise((listo) => setTimeout(listo, 1500));
+      return original(...args);
+    }) as typeof createImageBitmap;
+  });
 
   await entrar(page, "socio3@demo.test");
   // Sin fotos todavía: el inicio se lo recuerda.
