@@ -77,17 +77,22 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
         <TituloSeccion>Fechas que vencen</TituloSeccion>
         {fechas.length ? (
           <ul className="mb-4 flex flex-col gap-2">
-            {fechas.map((x) => {
-              const d = diasHasta(x.vence, hoy);
+            {fechas
+              .map((x) => {
+                const faltanKm = kmHasta(x.vence_km, kmMoto);
+                return { x, faltanKm, vencida: diasHasta(x.vence, hoy) < 0 || (faltanKm !== null && faltanKm < 0) };
+              })
+              // Lo ya vencido, arriba: es lo primero que hay que resolver.
+              .sort((a, b) => Number(b.vencida) - Number(a.vencida))
+              .map(({ x, faltanKm, vencida }) => {
               const cerca = estaCerca(x, kmMoto, hoy);
-              const faltanKm = kmHasta(x.vence_km, kmMoto);
               return (
                 <li key={x.id}>
-                  <Card className="flex flex-wrap items-center gap-3">
+                  <Card className={vencida ? "flex flex-wrap items-center gap-3 border-destructive/70" : "flex flex-wrap items-center gap-3"}>
                     <div className="min-w-0 flex-1 basis-48">
                       <p className="flex flex-wrap items-center gap-2 font-semibold">
                         {nombreDeFecha(x)}
-                        {cerca ? <Badge variant="aviso">{d < 0 || (faltanKm !== null && faltanKm < 0) ? "Vencida" : "Pronto"}</Badge> : null}
+                        {vencida ? <Badge variant="aviso" className="bg-destructive text-white">Vencida</Badge> : cerca ? <Badge variant="aviso">Pronto</Badge> : null}
                       </p>
                       <p className={cerca ? "text-sm font-medium text-destructive" : "text-sm text-muted-foreground"}>
                         {diaCorto(x.vence)} · {cuandoVence(x.vence, hoy)}
@@ -206,7 +211,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
           <p className="mb-4 text-muted-foreground">Todavía no hay nada apuntado. Empieza por lo último que le hiciste.</p>
         )}
         <Formulario accion={apuntarMantenimiento.bind(null, slug, moto.id)} boton="Apuntar en el cuaderno">
-          <CamposDeApunte hoy={hoy} />
+          <CamposDeApunte hoy={hoy} kmMoto={kmMoto} />
         </Formulario>
       </section>
     </>

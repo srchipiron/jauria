@@ -27,6 +27,8 @@ export default async function NuevaContrasena() {
       </div>
       <Card className="p-5">
         <Formulario accion={ponerContrasenaNueva} boton="Guardar y entrar" tamano="lg">
+          {/* Para que el móvil sepa de qué cuenta es la contraseña y ofrezca guardarla. */}
+          <input type="email" name="usuario" autoComplete="username" value={usuario.email ?? ""} readOnly hidden />
           <Campo etiqueta="Contraseña nueva" htmlFor="nueva">
             <Input id="nueva" name="nueva" type="password" required autoComplete="new-password" />
           </Campo>
@@ -35,6 +37,11 @@ export default async function NuevaContrasena() {
           </Campo>
         </Formulario>
       </Card>
+      <p className="text-base text-muted-foreground">
+        <strong className="text-foreground">Para no tener que recordarla:</strong> al pulsar «Guardar y entrar», si el móvil
+        pregunta «¿Guardar contraseña?», di que sí. El iPhone la guarda en sus contraseñas y Android en Google, y la
+        próxima vez, en «Entrar», el móvil te la ofrece solo.
+      </p>
     </main>
   );
 }

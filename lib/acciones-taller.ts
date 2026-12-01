@@ -127,6 +127,10 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
   const { error } = await supabase.from("taller_fechas").insert({ moto_id: motoId, tipo, titulo, vence, nota: texto(datos, "nota", 300) || null, vence_km, cada_km: cadaKm });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
+  // Si ya ha vencido no tiene sentido prometer un aviso «un mes antes».
+  if (vence < hoyPeninsular()) {
+    return { ok: "Fecha guardada. Ojo: ya ha vencido. Cuando la renueves, pulsa «Hecha: renovar» en ella y te avisaremos de la siguiente." };
+  }
   return { ok: "Fecha guardada. Te avisaremos en el inicio y por correo cuando falte un mes." };
 }
 

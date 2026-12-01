@@ -609,7 +609,8 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   await expect(page.getByRole("heading", { level: 1, name: "Honda CBR650R" })).toBeVisible();
   const direccion = page.url();
 
-  // Un apunte en el cuaderno.
+  // Un apunte en el cuaderno. Sin km apuntados todavía, no sale la casilla de «aunque sea menor».
+  await expect(page.getByText(/La cifra está bien aunque sea menos/)).toHaveCount(0);
   await page.getByLabel("¿Qué se le hizo?").fill("Cambio de aceite y filtro");
   await page.getByText("Aceite y filtros", { exact: true }).click();
   await page.getByLabel("Kilómetros").fill("23000");
@@ -627,6 +628,7 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   await page.getByRole("button", { name: "Guardar los cambios" }).click();
   await page.waitForURL(direccion);
   await expect(page.getByText(/· 23\.500 km/)).toBeVisible();
+  await expect(page.getByText("La cifra está bien aunque sea menos de 23.500 km")).toBeVisible();
 
   // La ITV vence dentro de 10 días: sale como «Pronto» y en el inicio.
   const en10 = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
@@ -653,6 +655,16 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   await page.getByRole("button", { name: "Hecha: renovar un año" }).click();
   await expect(page.getByText(/Renovada hasta el/)).toBeVisible();
   await expect(page.getByText("Pronto")).toHaveCount(0);
+
+  // Un seguro que ya venció: se avisa al guardarlo y sale arriba, marcado como «Vencida».
+  await page.getByText("Seguro", { exact: true }).first().click();
+  await page.getByLabel("Vence el").fill(new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Guardar la fecha" }).click();
+  await expect(page.getByText(/Ojo: ya ha vencido/)).toBeVisible();
+  await expect(page.getByText("Vencida", { exact: true })).toBeVisible();
+  await expect(page.locator("li", { hasText: "Vencida" }).first()).toContainText("Seguro");
+  await page.locator("li", { hasText: "Vencida" }).first().getByRole("button", { name: "Quitar", exact: true }).click();
+  await expect(page.getByText("Vencida", { exact: true })).toHaveCount(0);
 
   // Se deja como estaba.
   await page.getByRole("button", { name: "Quitar", exact: true }).click();
@@ -964,6 +976,7 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
 
   await page.goto(enlace);
   await expect(page.getByRole("heading", { level: 1, name: "Pon tu contraseña nueva" })).toBeVisible();
+  await expect(page.getByText(/Para no tener que recordarla/)).toBeVisible();
   await page.getByLabel("Contraseña nueva").fill("Recuperada-2026");
   await page.getByLabel("Repítela").fill("Recuperada-2026");
   await page.getByRole("button", { name: "Guardar y entrar" }).click();
@@ -1776,6 +1789,9 @@ test("logros: la colección, los secretos, la vitrina y verlos en la ficha de ot
   }
   await primera.getByRole("button", { name: "Poner en mi vitrina" }).click();
   await expect(primera.getByRole("button", { name: "Quitar de mi vitrina" })).toBeVisible();
+  // Elegir uno no vacía la vitrina: los huecos que quedan se llenan con los que tiene (hasta 3).
+  const tiene = await page.getByRole("button", { name: /(Poner en|Quitar de) mi vitrina/ }).count();
+  await expect(page.getByRole("list", { name: "Vitrina de logros" }).getByRole("listitem")).toHaveCount(Math.min(3, tiene));
   // …y la ve otro socio en su ficha.
   await salirDeLaCuenta(page);
   await entrar(page, "socio2@demo.test");

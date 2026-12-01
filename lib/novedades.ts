@@ -16,11 +16,21 @@ export type Novedad = {
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.60.2",
+    version: "0.60.3",
     fecha: "2026-12-01",
     titulo: "Clubes sin cuotas",
     cambios: [
       "Un club que no cobra cuotas puede quitarlas en «Web del club»: dejan de salir en los menús, el inicio y el carné.",
+    ],
+  },
+  {
+    version: "0.60.2",
+    fecha: "2026-12-01",
+    titulo: "Tu taller y tus logros, más claros",
+    cambios: [
+      "«Mi taller»: lo que ya ha vencido sale arriba, en rojo y con «Hecha: renovar» a mano; y si apuntas una fecha ya pasada, te lo dice.",
+      "Tu vitrina de logros ya no se queda medio vacía: los huecos que no elijas se llenan con los más difíciles que tienes.",
+      "Al poner una contraseña nueva te explicamos cómo dejar que el móvil la recuerde, para no tener que volver a pedirla.",
     ],
   },
   {
@@ -31,17 +41,6 @@ export const NOVEDADES: Novedad[] = [
       "Si pones una contraseña nueva con el correo de «¿Se te ha olvidado?», ya puedes entrar con ella al momento, aunque antes te hubieras equivocado varias veces.",
       "En «Mi taller», la casilla para confirmar unos km más bajos solo sale cuando ya hay km apuntados, y dice con cuántos se compara.",
       "Al dejar tu único club o grupo, la despedida ya no te ofrece «tus otros clubes» si no te queda ninguno.",
-    ],
-  },
-  {
-    version: "0.60.0",
-    fecha: "2026-11-30",
-    titulo: "Logros: tu colección",
-    cambios: [
-      "Más de 40 logros que se consiguen rodando, como en un videojuego: de bronce, plata, oro y diamante.",
-      "Logros secretos (solo se ve una pista hasta que alguien los consigue) y exclusivos que ya no se podrán conseguir más adelante, como «Fundador» o «Pionero de Jauría».",
-      "Logros únicos que solo tiene una persona cada vez y cambian de manos: «Cabeza de la manada» y «Rey del kilómetro».",
-      "Tu vitrina: elige 3 logros para tu ficha y mira los de tus compañeros. Cada logro dice cuánta gente del club lo tiene.",
     ],
   },
 ];
@@ -81,7 +80,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Ubicación en directo durante la salida, para quien quiera compartirla: cada uno se mueve con su cara sobre la ruta y al tocarlo ves quién es y dónde está.",
       "Radio de la ruta: mantén pulsado, habla y a los que van les suena al momento (también con guantes, un toque para empezar y otro para mandar).",
       "Radio del grupo con una llamada de WhatsApp (o Zello) o un grupo de BT Talk: sigue con el móvil bloqueado y suena por el intercomunicador.",
-      "Calendario del club, añadir a tu calendario y avisar por WhatsApp.",
+      "Calendario del club, añadir a tu calendario y avisar por WhatsApp; al crear una salida, el día se elige en un calendario con «Hoy», «Mañana» y el fin de semana a un toque.",
       "Inscripciones a concentraciones y eventos (precio, plazas, camiseta y comida), también para gente de fuera, con los pagos a la vista.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano llamar a quien organiza y al 112.",
       "Rutas libres propuestas por los socios y rutas abiertas de todos los clubes en un mapa.",
@@ -105,6 +104,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, insignias, retos del mes y liga de la temporada.",
       "Palmarés del club, Liga de clubes y «Presume de rango» para compartirlo.",
+      "Más de 40 logros como en un videojuego (bronce, plata, oro, diamante, secretos, exclusivos y únicos) y tu vitrina de 3 en la ficha.",
       "La Manada en pestañas, celebraciones al conseguir algo y, en la ficha de cada compañero, su rango y cuántas veces habéis rodado juntos.",
       "«Gana puntos ahora» te dice qué puedes hacer ya y cuánto te da; insignias con su barra, podio de la temporada y aviso cuando adelantas a alguien (o te adelantan).",
     ],

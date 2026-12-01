@@ -379,7 +379,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
             variante="ghost"
           />
           <p className="-mt-2 text-center text-sm text-muted-foreground">
-            {bloqueado ? "Lo tienes bloqueado: no ves sus mensajes ni sus fotos." : "Si lo bloqueas, dejas de ver sus mensajes y sus fotos. No se entera."}
+            {bloqueado ? "Tienes a esta persona bloqueada: no ves sus mensajes ni sus fotos." : "Si bloqueas a esta persona, dejas de ver sus mensajes y sus fotos. No se entera."}
           </p>
           <Denunciar slug={slug} tipo="perfil" referencia={ficha.usuario_id} denunciado={ficha.usuario_id} que="este perfil" />
         </section>

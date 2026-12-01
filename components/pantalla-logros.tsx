@@ -59,7 +59,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
         />
         {soyYo ? (
           <p className="mt-3 text-sm text-muted-foreground">
-            {susElegidos.length ? "Es lo que ven los demás en tu ficha." : "Elige hasta 3 con «Poner en mi vitrina»; si no eliges, salen los más difíciles que tienes."}
+            {susElegidos.length ? "Es lo que ven los demás en tu ficha. Los huecos que no elijas se llenan con los más difíciles que tienes." : "Elige hasta 3 con «Poner en mi vitrina»; si no eliges, salen los más difíciles que tienes."}
           </p>
         ) : null}
       </section>

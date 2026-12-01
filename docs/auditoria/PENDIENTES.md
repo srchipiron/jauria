@@ -5,23 +5,14 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 ## Errores abiertos
 
-Del 1/12/2026 (`diaria/2026-12-01.md`), todos leves:
-
-- Mi taller: guardar una fecha ya vencida dice «te avisaremos cuando falte un mes».
-- Mi taller: en el cuaderno, «La cifra está bien aunque sea menor que en otro apunte» sale siempre.
-- Vitrina de logros: al elegir uno, los otros dos huecos se quedan vacíos.
-- Ficha: «Si lo bloqueas» (no neutro).
-- Logros exclusivos con «La tiene el 100 % del club».
+Ninguno abierto.
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- Tras recuperar la contraseña, explicar cómo dejar que el móvil la recuerde (1/12).
-- Fechas vencidas de «Mi taller» arriba y en rojo, con «Hecha: renovar» a mano (1/12).
-
-- Al limitar una salida por tipo de moto, avisar a quien la crea si su moto no es de ese tipo (30/11).
-
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 - Que la junta pueda retirar las fotos de las otras motos de alguien (hoy solo la de la principal).
+- Ya no hace falta (desde la v0.59.1 quien crea la salida va siempre): avisar a quien la crea si su moto no es del tipo
+  marcado.
 
 ## Seguridad
 
@@ -31,6 +22,9 @@ Del 1/12/2026 (`diaria/2026-12-01.md`), todos leves:
 
 ## Arreglado
 
+- v0.60.2: los leves del 1/12 (fecha ya vencida en «Mi taller», casilla del cuaderno, vitrina que se llena sola,
+  «Si bloqueas a esta persona», exclusivos sin «100 %») y las mejoras propuestas: fechas vencidas arriba y en rojo,
+  y cómo dejar que el móvil recuerde la contraseña nueva.
 - v0.60.1: tras recuperar la contraseña ya no queda frenado «Entrar» (media); casilla de km menores solo con km
   apuntados; «Hasta pronto» sin «otros clubes» si no queda ninguno.
 - v0.59.2: salida «solo socios» explicada al simpatizante; textos neutros; sin aviso a quien canceló su salida;
