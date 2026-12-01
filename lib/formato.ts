@@ -107,3 +107,18 @@ export function telefonoWhatsApp(telefono: string | null | undefined): string {
 /** Enlace para abrir WhatsApp con un mensaje ya escrito. Sin teléfono, WhatsApp deja elegir a quién. */
 export const enlaceWhatsApp = (telefono: string | null | undefined, texto: string) =>
   `https://wa.me/${telefonoWhatsApp(telefono)}?text=${encodeURIComponent(texto)}`;
+
+/**
+ * Euros escritos a mano: «1.200» y «1.200,50» son mil doscientos (el punto separa los miles); «89,50», «89.5» y
+ * «40,50 €» son ochenta y nueve y pico / cuarenta y pico. Vacío = null; lo que no sea un número da NaN.
+ */
+export function leerEuros(escrito: string): number | null {
+  const limpio = escrito.replace(/[€\s]/g, "");
+  if (!limpio) return null;
+  const numero = limpio.includes(",")
+    ? limpio.replace(/\./g, "").replace(",", ".")
+    : /^\d{1,3}(\.\d{3})+$/.test(limpio)
+      ? limpio.replace(/\./g, "")
+      : limpio;
+  return /^\d+(\.\d+)?$/.test(numero) ? Number(numero) : Number.NaN;
+}

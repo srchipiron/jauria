@@ -1,7 +1,7 @@
 -- Pruebas de la migración 88: «Quiero unirme» y peticiones de alta solo por el servidor. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(4);
+select plan(8);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -36,6 +36,33 @@ select lives_ok(
   $$insert into public.solicitudes (club_id, nombre, email) values ('c0000000-0000-4000-8000-000000000001', 'Alguien', 'alguien@ejemplo.test')$$,
   'el servidor guarda «Quiero unirme»');
 reset role;
+
+-- Lucía (junta) no le cambia el cargo a Andrés (junta), ni se pone «Presidenta» a sí misma.
+select tests.como('10000000-0000-4000-8000-000000000002');
+select throws_ok(
+  $$update public.miembros set cargo = 'Hacker' where club_id = 'c0000000-0000-4000-8000-000000000001' and usuario_id = '10000000-0000-4000-8000-000000000003'$$,
+  'P0001', null, 'la junta no cambia el cargo de otro de la junta');
+select throws_ok(
+  $$update public.miembros set cargo = 'Presidenta' where club_id = 'c0000000-0000-4000-8000-000000000001' and usuario_id = '10000000-0000-4000-8000-000000000002'$$,
+  'P0001', null, 'ni el suyo');
+reset role;
+
+-- El presidente sí.
+select tests.como('10000000-0000-4000-8000-000000000001');
+select lives_ok(
+  $$update public.miembros set cargo = 'Tesorera' where club_id = 'c0000000-0000-4000-8000-000000000001' and usuario_id = '10000000-0000-4000-8000-000000000003'$$,
+  'quien administra el club cambia el cargo');
+reset role;
+
+-- La limpieza de cada noche borra una solicitud aceptada de hace meses aunque su invitación ya se usara.
+insert into public.solicitudes (id, club_id, nombre, email, estado, creado_en)
+  values ('5e000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 'Vieja', 'vieja@ejemplo.test', 'aceptada', now() - interval '200 days');
+insert into public.invitaciones (club_id, nombre, rol, solicitud_id)
+  values ('c0000000-0000-4000-8000-000000000001', 'Vieja', 'aspirante', '5e000000-0000-4000-8000-000000000001');
+update public.invitaciones set estado = 'anulada' where solicitud_id = '5e000000-0000-4000-8000-000000000001';
+select lives_ok(
+  $$delete from public.solicitudes where estado <> 'pendiente' and creado_en < now() - interval '90 days' and not (estado = 'aceptada' and traido_por is not null)$$,
+  'la limpieza de solicitudes viejas no se atasca con una invitación cerrada');
 
 select * from finish();
 rollback;

@@ -28,6 +28,7 @@ test.afterAll(async () => {
   }
   await servicio.from("invitaciones").delete().eq("nombre", NOMBRE_INVITADO);
   await servicio.from("incidencias").delete().like("texto", `${TITULO_DE_PRUEBA} %`);
+  await servicio.from("cuotas").delete().like("nombre", `${TITULO_DE_PRUEBA} %`);
   await servicio.from("clubes").delete().eq("slug", "club-recorrido");
 });
 
@@ -1839,4 +1840,15 @@ test("«Hasta pronto» solo ofrece ir a tus otros clubes si te queda alguno", as
   await expect(page.getByRole("heading", { name: "Hasta pronto" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ir a mis otros clubes o grupos" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Ver clubes y grupos de Jauría" })).toBeVisible();
+});
+
+test("las cuotas entienden «1.200» y «40,50 €» como se escriben en España", async ({ page }) => {
+  await entrar(page, "tesorero@demo.test");
+  await page.goto("/c/demo/cuotas");
+  for (const [importe, sale] of [["1.200", "1200,00"], ["40,50 €", "40,50"]] as const) {
+    await page.getByLabel("Nombre").fill(`${TITULO_DE_PRUEBA} ${importe}`);
+    await page.getByLabel("Importe (€)").fill(importe);
+    await page.getByRole("button", { name: "Crear la cuota" }).click();
+    await expect(page.getByText(new RegExp(`${sale}\\s?€`)).first()).toBeVisible();
+  }
 });
