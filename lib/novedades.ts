@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.5",
+    version: "0.62.6",
     fecha: "2026-12-02",
     titulo: "Que se lea bien",
     cambios: [
@@ -37,6 +37,16 @@ export const NOVEDADES: Novedad[] = [
       "Con el tema claro, la etiqueta verde de «Vas» y la opción que eliges (por ejemplo, el tipo de moto) se veían muy flojas. Ahora tienen más contraste.",
     ],
     nota: "He puesto una prueba que repasa sola las pantallas que más usamos y avisa si algo no se lee o si un botón no dice lo que hace. Pensando en los que ya necesitamos gafas para el móvil, que en el club somos unos cuantos.",
+  },
+  {
+    version: "0.62.5",
+    fecha: "2026-12-02",
+    titulo: "Todas las motos, bajo control",
+    cambios: [
+      "La junta ya puede retirar la foto de cualquiera de las motos de alguien, no solo la de la principal. Está en su ficha, en «Sus otras motos», con «Retirar la foto» debajo de cada una.",
+      "Antes de borrarla, la app pregunta. La foto se borra de verdad y queda apuntado quién la quitó, como con las demás.",
+    ],
+    nota: "Era un hueco tonto: si alguien subía algo que no tocaba en su segunda moto, la junta no podía hacer nada. Ya está tapado.",
   },
   {
     version: "0.62.4",
@@ -48,15 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
     ],
     nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
-  },
-  {
-    version: "0.62.3",
-    fecha: "2026-12-02",
-    titulo: "Los documentos se ordenan solos",
-    cambios: [
-      "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
-    ],
-    nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
   },
 ];
 
@@ -96,7 +97,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Chat del club, chat de la junta y dudas de cada salida, con respuestas a un mensaje concreto.",
       "Encuestas, cuotas (el cuaderno del tesorero, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso. Solo lo ves tú.",
-      "Para clubes: comercios amigos con descuento, documentos (estatutos, actas, seguro), listados a Excel y el resumen del año para la asamblea.",
+      "Para clubes: comercios amigos con descuento, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
       "Denunciar, bloquear y retirar lo que no debe estar.",
     ],
   },
@@ -114,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
+      "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil». Las fotos y el carné siempre en oscuro.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
