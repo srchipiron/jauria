@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.5",
+    fecha: "2026-12-02",
+    titulo: "Claro u oscuro, a un toque",
+    cambios: [
+      "Arriba, junto a la ayuda, hay un sol o una luna: tócalo y Jauría pasa a claro o a oscuro. En el ordenador está en el menú de la izquierda.",
+      "Si prefieres que vaya sola según tu móvil, en Perfil → «Cómo se ve» tienes «Como el móvil».",
+    ],
+    nota: "Me lo pedía la vista a pleno sol: en la gasolinera, con el casco en la mano, no está uno para buscar ajustes.",
+  },
+  {
     version: "0.62.4",
     fecha: "2026-12-02",
     titulo: "Puntos limpios en La Manada",
