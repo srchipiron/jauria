@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonTema } from "@/components/elegir-tema";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -170,6 +171,7 @@ export function BarraLateral({
           )}
           <span className="titular min-w-0 flex-1 text-xl leading-tight [overflow-wrap:break-word] hyphens-auto">{club.nombre}</span>
         </Link>
+        <BotonTema className="size-10" />
         <Link href={`${base}/ayuda`} aria-label="Ayuda" title="Ayuda" className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-tono/5 hover:text-foreground">
           <CircleHelp className="size-5" />
         </Link>

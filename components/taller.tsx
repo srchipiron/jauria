@@ -11,29 +11,58 @@ import { cn } from "@/lib/utils";
 // El taller de Jauría en la administración (migración 92): un taller de motos en corte con un lobo en su mesa por cada
 // agente de Claude. Pantalla encendida si trabaja, «Zzz» si duerme, café humeando si espera. Pide los datos cada 15 s.
 
-export type Agente = { id: string; estado: string; ahora: string | null; ultimo: string | null; enlace: string | null; actualizado: string };
+export type Agente = {
+  id: string;
+  estado: string;
+  ahora: string | null;
+  ultimo: string | null;
+  enlace: string | null;
+  actualizado: string;
+  apodo?: string | null;
+  nombre?: string | null;
+  color?: string | null;
+  que?: string | null;
+};
 export type DatosDelTaller = {
   agentes: Agente[];
   pizarra: { version: string | null; texto: string | null } | null;
   registro: { agente: string; texto: string; cuando: string; resultado?: "bien" | "mal" | null }[];
+  despedidos?: { id: string; apodo: string | null; baja_en: string; baja_motivo: string | null }[];
 };
 
-const AGENTES = [
+// Los de partida (con su texto largo para la ficha). La plantilla de verdad sale de la base de datos: la de contrataciones
+// despide y contrata, y el taller enseña solo a quien está en plantilla, cada uno en su mesa por orden de llegada.
+const AGENTES_DE_PARTIDA = [
   { id: "jefe", apodo: "Juanjo Juntalotodo", corto: "Juanjo", nombre: "El jefe de taller", que: "Habla contigo, junta lo de los demás y lo publica en pruebas.", c: "#ff7a1a" },
   { id: "supervisor", apodo: "Vicenta Vigila", corto: "Vicenta", nombre: "La supervisora", que: "Cada mañana a las 8:43 repasa lo que ha hecho toda la oficina, corrige lo que falla y mejora la forma de trabajar.", c: "#ff5c7a" },
   { id: "nocturno", apodo: "Nico Desvelao", corto: "Nico", nombre: "El auditor de noche", que: "De lunes a sábado a las 3:17: prueba un trozo de la app, arregla hasta tres fallos y hace una mejora.", c: "#5aa9ff" },
   { id: "dia", apodo: "Toñi Arreglatodo", corto: "Toñi", nombre: "El turno de día", que: "Cada 3 horas de 10:13 a 22:13: caza errores, hace una mejora pequeña o repasa lo del día, si te quedan créditos.", c: "#3fd0d4" },
   { id: "domingo", apodo: "Dominga Repasa", corto: "Dominga", nombre: "El auditor del domingo", que: "Los domingos a las 3:17: una semana de club entera y el resumen para ti.", c: "#b48cff" },
   { id: "metricas", apodo: "Esther Estadísticas", corto: "Esther", nombre: "La analista de métricas", que: "Cada mañana a las 7:35 desde tu ordenador: mira cómo se usa la app y propone un arreglo.", c: "#6fd49a" },
-  { id: "ayudantes", apodo: "La cuadrilla", corto: "La cuadrilla", nombre: "Los especialistas: Rufino, Socorro, Pepe, Chelo y Celso", que: "Cada uno lleva un apartado de Jauría. Juanjo los llama cuando le pides algo de lo suyo.", c: "#e8c25a" },
+  { id: "ayudantes", apodo: "La cuadrilla", corto: "La cuadrilla", nombre: "Los ayudantes de Juanjo", que: "Juanjo los llama cuando le pides algo grande y lo hacen en paralelo.", c: "#e8c25a" },
+  { id: "personal", apodo: "Consuelo Contrata", corto: "Consuelo", nombre: "La de contrataciones", que: "Cada lunes mira quién trabaja y quién no: despide a quien no hace nada y propone y contrata a quien haga falta.", c: "#e86ad8" },
 ];
-const ESPECIALISTAS = [
-  { apodo: "Rufino Rutas", area: "Salidas, rutas, mapas y hablar en ruta", ejemplos: "«que se pueda repetir una ruta», «el mapa no centra»" },
-  { apodo: "Socorro Socios", area: "El club: socios, invitaciones, web del club, noticias, cuotas y documentos", ejemplos: "«que la junta pueda…», «la web del club no enseña…»" },
-  { apodo: "Pepe Puntos", area: "La Manada: puntos, rangos, retos, logros y liga", ejemplos: "«un logro nuevo», «estos puntos no cuadran»" },
-  { apodo: "Chelo Colorines", area: "Diseño: cómo se ven las pantallas, el móvil, los correos y novedades", ejemplos: "«esto queda feo», «más grande en el móvil»" },
-  { apodo: "Celso Cerrojo", area: "Seguridad, privacidad, cuentas y la administración", ejemplos: "«¿esto lo puede ver cualquiera?», «revisa quién entra»" },
-];
+type EnPlantilla = (typeof AGENTES_DE_PARTIDA)[number];
+/** Quién está ahora en el taller (se rehace en cada vuelta con lo que dice la base de datos; las piezas que van por su
+ * cuenta, como la ronda de Juanjo o Reche, leen siempre esta misma lista). Caben 8: una mesa cada uno. */
+const AGENTES: EnPlantilla[] = [...AGENTES_DE_PARTIDA];
+function ponerPlantilla(filas: Agente[]) {
+  if (!filas.length) return;
+  const lista = filas.slice(0, 8).map((f) => {
+    const base = AGENTES_DE_PARTIDA.find((a) => a.id === f.id);
+    const apodo = f.apodo || base?.apodo || f.id;
+    return {
+      id: f.id,
+      apodo,
+      corto: base?.corto ?? apodo.split(" ")[0]!,
+      nombre: base?.nombre ?? f.nombre ?? "",
+      que: base?.que ?? f.que ?? "",
+      c: f.color || base?.c || "#c8b8a6",
+    };
+  });
+  AGENTES.splice(0, AGENTES.length, ...lista);
+}
+
 const ESTADOS: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Durmiendo" };
 const TZ = { timeZone: "Europe/Madrid" } as const;
 
@@ -231,6 +260,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     };
   }, []);
 
+  ponerPlantilla(datos.agentes);
   const porId = Object.fromEntries(datos.agentes.map((a) => [a.id, a]));
   const estados = Object.fromEntries(AGENTES.map((a) => [a.id, ESTADOS[porId[a.id]?.estado ?? ""] ? porId[a.id]!.estado : "durmiendo"]));
   // Si alguien pasa a dormir, se va por la puerta; si vuelve a estar, entra por ella hasta su silla.
@@ -453,17 +483,13 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       <section>
         <h2 className="titular mb-1 text-2xl">¿Qué le pido a quién?</h2>
         <p className="mb-3 text-sm text-muted-foreground">
-          Todo se lo pides a Juanjo, el jefe de taller,, en tu conversación de siempre con Claude. Él lo hace o se lo pasa al especialista de ese apartado, y lo verás trabajar aquí.
+          Todo se lo pides a Juanjo, el jefe de taller, en tu conversación de siempre con Claude. Lo pequeño lo hace él; lo grande se lo pasa a la cuadrilla y lo verás trabajar aquí.
         </p>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {ESPECIALISTAS.map((e) => (
-            <article key={e.apodo} className="rounded-md border border-tono/10 bg-card p-4" style={{ borderLeft: "4px solid #e8c25a" }}>
-              <h3 className="text-lg font-extrabold text-[#e8c25a]">{e.apodo}</h3>
-              <p className="text-sm font-semibold">{e.area}</p>
-              <p className="mt-1 text-sm text-muted-foreground">Por ejemplo: {e.ejemplos}</p>
-            </article>
-          ))}
-        </div>
+        {datos.despedidos?.length ? (
+          <p className="text-sm text-muted-foreground">
+            Ya no están: {datos.despedidos.map((d) => `${d.apodo ?? d.id}${d.baja_motivo ? ` (${d.baja_motivo})` : ""}`).join(" · ")}.
+          </p>
+        ) : null}
       </section>
 
       <section>
