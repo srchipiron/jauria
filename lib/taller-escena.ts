@@ -481,7 +481,7 @@ export function escenaDelTaller(
     .join("");
 
   // Un sofá rojo al fondo a la derecha, para el café.
-  // El sofá, a la derecha, entre los neumáticos y la mesa de la cuadrilla, de cara a nosotros. Respaldo y brazo izquierdo se pintan antes
+  // El sofá, a la derecha, junto a la mesa de la cuadrilla, de cara a nosotros. Respaldo y brazo izquierdo se pintan antes
   // que quien se sienta; el brazo derecho, que queda por delante, después.
   const SX = 11.35, SY = 6.35, SW = 1.4;
   const sofaAtras = `${caja(SX, SY, 0, SW, 0.72, 12, "#c23422", "#8e2a20", "#a8291b")}
@@ -490,13 +490,13 @@ export function escenaDelTaller(
     ${caja(SX + 0.15, SY + 0.22, 12, 0.45, 0.4, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
   const sofaDelante = caja(SX + SW, SY, 0, 0.16, 0.76, 22, "#d0362a", "#8e2a20", "#a8291b");
 
-  // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y una pila de neumáticos junto a la puerta.
+  // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y, a su lado, una pila de neumáticos contra la pared de la izquierda, antes de la cafetera.
   const carro = `${caja(7.2, 0.15, 0, 1.3, 0.55, 38, "#e8402a", "#a8291b", "#c23422")}
     ${[10, 20, 30].map((z) => `<line x1="${iso(7.25, 0.7, z)[0]}" y1="${iso(7.25, 0.7, z)[1]}" x2="${iso(8.45, 0.7, z)[0]}" y2="${iso(8.45, 0.7, z)[1]}" stroke="#1b1410" stroke-width="1.4"/>`).join("")}
     ${[14, 24, 34].map((z) => `<rect x="${iso(7.85, 0.7, z)[0] - 4}" y="${iso(7.85, 0.7, z)[1] - 1}" width="8" height="2.5" fill="#d6dbe1" stroke="#1b1410" stroke-width=".8"/>`).join("")}`;
   const neumaticos = [0, 1, 2]
     .map((k) => {
-      const [nx, ny] = iso(12.35, 5.4, 6 + k * 11);
+      const [nx, ny] = iso(0.75, 3.95, 6 + k * 11);
       return `<ellipse cx="${nx}" cy="${ny + 6}" rx="22" ry="11" fill="#15120e" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="22" ry="11" fill="#2a2420" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="10" ry="5" fill="#0d0b09"/>`;
     })
     .join("");
@@ -541,7 +541,8 @@ export function escenaDelTaller(
   const fot = opciones.fotograma ?? 0;
   // Lo que va en el suelo se ordena por profundidad (de atrás hacia delante): mesas, gente sentada, gente que anda,
   // el sofá y los neumáticos. Así quien pasa por detrás de una mesa queda tapado por ella.
-  const piezas: { d: number; svg: string }[] = [];
+  type Huella = [number, number, number, number]; // x0, y0, x1, y1 en el suelo
+  const piezas: { d: number; h: Huella; svg: string }[] = [];
   agentes.slice(0, MESAS.length).forEach((a, i) => {
     const [x, y] = MESAS[i]!;
     const on = a.estado === "trabajando";
@@ -560,6 +561,7 @@ export function escenaDelTaller(
     })();
     piezas.push({
       d: x + 1 + y - 0.45,
+      h: [x + 0.7, y - 0.75, x + 1.3, y - 0.15],
       svg: `<g class="${opciones.sacudido === a.id ? "t-sacude" : ""}">
         ${on && !fuera ? `<ellipse cx="${px}" cy="${py - 50}" rx="34" ry="28" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.22 : 0.34}"/>` : ""}
         <ellipse cx="${px}" cy="${py - 4}" rx="16" ry="6" fill="#000" opacity=".25"/>
@@ -579,6 +581,7 @@ export function escenaDelTaller(
          <circle cx="${lgx}" cy="${lgy}" r="3" fill="#4a4a55"/>`;
     piezas.push({
       d: x + 1 + y + 0.5,
+      h: [x, y, x + 2, y + 1],
       svg: `<g>
         ${caja(x, y, 0, 2, 1, 26, "#b07a4c", "#7a4f2e", "#8f5e37")}
         <polygon points="${pts(iso(x + 0.62, y + 0.0, 26), iso(x + 1.38, y + 0.0, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 0.62, y + 0.32, 26))}" fill="#9aa3ad" stroke="#1b1410" stroke-width="1"/>
@@ -588,9 +591,21 @@ export function escenaDelTaller(
       </g>`,
     });
   });
-  for (const f of opciones.figuras ?? []) piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), svg: figuraSvg(f, fot) });
-  piezas.push({ d: 12.57 + 4.22, svg: planta }, { d: 12.35 + 5.4 + 0.3, svg: neumaticos }, { d: 11.35 + 6.35 + 0.3, svg: sofaAtras }, { d: 12.91 + 7.2, svg: sofaDelante });
-  const mesas = piezas.sort((p, q) => p.d - q.d).map((p) => p.svg).join("");
+  for (const f of opciones.figuras ?? []) {
+    const r = f.modo === "reche" ? 0.2 : 0.15;
+    piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), h: [f.x - r, f.y - r, f.x + r, f.y + r], svg: figuraSvg(f, fot) });
+  }
+  piezas.push(
+    { d: 12.57 + 4.22, h: [12.3, 3.95, 12.85, 4.5], svg: planta },
+    { d: 0.75 + 3.95, h: [0.3, 3.5, 1.2, 4.4], svg: neumaticos },
+    // Del sofá cuenta el respaldo: quien se sienta queda delante de él y del asiento.
+    { d: SX + SY + 0.1, h: [SX - 0.16, SY, SX + SW, SY + 0.22], svg: sofaAtras },
+    { d: SX + SW + SY + 0.8, h: [SX + SW, SY, SX + SW + 0.16, SY + 0.76], svg: sofaDelante },
+    { d: 7.85 + 0.45, h: [7.2, 0.15, 8.5, 0.7], svg: carro },
+    { d: 0.7 + 5.45, h: [0.25, 4.95, 1.15, 5.95], svg: cafetera },
+    { d: 0.75 + 8, h: [0.3, 6.5, 1.2, 9.5], svg: moto },
+  );
+  const mesas = ordenarPorProfundidad(piezas).map((p) => p.svg).join("");
 
   const estrellas = noche
     ? Array.from({ length: 6 }, (_, k) => {
@@ -602,14 +617,52 @@ export function escenaDelTaller(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${banderines}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${cafetera}${moto}${mesas}
+    ${paredes}${banderines}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${mesas}
     ${oscuridad > 0 ? `<rect width="${ANCHO}" height="${ALTO}" fill="${noche ? "#0a1240" : "#3a1f50"}" opacity="${oscuridad.toFixed(2)}" style="mix-blend-mode:multiply"/>` : ""}
     ${oscuridad > 0.15 ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => { const [cx, cy] = iso(x + 1, y + 0.5); return `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="35" fill="#ffd27a" opacity="${(oscuridad * 0.35).toFixed(2)}" style="mix-blend-mode:screen"/>`; }).join("") : ""}
   </svg>`;
   return { svg, cabezas, etiquetas, rotulos };
 }
 
+/** Orden de pintado en isométrico: una pieza va antes que otra si su huella en el suelo queda entera detrás
+ * (menos x o menos y) y no al revés. Si las huellas se pisan, decide la profundidad del centro. */
+function ordenarPorProfundidad<T extends { d: number; h: [number, number, number, number] }>(piezas: T[]): T[] {
+  const n = piezas.length;
+  const E = 0.001;
+  const detras = (a: T, b: T) => a.h[2] <= b.h[0] + E || a.h[3] <= b.h[1] + E;
+  const antes: number[][] = piezas.map(() => []);
+  const faltan = new Array<number>(n).fill(0);
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      const a = piezas[i]!;
+      const b = piezas[j]!;
+      const ab = detras(a, b);
+      const ba = detras(b, a);
+      if (ab && ba) {
+        // Una a cada lado (izquierda y derecha en pantalla): no se tapan; da igual el orden.
+        continue;
+      }
+      const [p, q] = ab ? [i, j] : ba ? [j, i] : a.d <= b.d ? [i, j] : [j, i];
+      antes[p]!.push(q);
+      faltan[q]!++;
+    }
+  const hecho = new Array<boolean>(n).fill(false);
+  const fuera: T[] = [];
+  for (let k = 0; k < n; k++) {
+    let mejor = -1;
+    for (let i = 0; i < n; i++) if (!hecho[i] && faltan[i] === 0 && (mejor < 0 || piezas[i]!.d < piezas[mejor]!.d)) mejor = i;
+    // Un círculo (raro): sale la de menos profundidad.
+    if (mejor < 0) for (let i = 0; i < n; i++) if (!hecho[i] && (mejor < 0 || piezas[i]!.d < piezas[mejor]!.d)) mejor = i;
+    hecho[mejor] = true;
+    fuera.push(piezas[mejor]!);
+    for (const q of antes[mejor]!) faltan[q]!--;
+  }
+  return fuera;
+}
+
 export const CSS_DEL_TALLER = `
+.taller-arrastre{cursor:grab;-webkit-user-select:none;user-select:none}
+.taller-arrastre[data-arrastrando]{cursor:grabbing}
 @keyframes t-teclea{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes t-zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-22px)}}
 @keyframes t-humo{0%{opacity:0;transform:translateY(0)}40%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
@@ -822,7 +875,9 @@ const MUEBLES: [number, number, number, number][] = [
   [11.15, 6.3, 1.85, 0.95], // sofá
   [0.3, 5.0, 0.8, 0.9], // cafetera
   [0.3, 6.5, 0.9, 3.0], // moto
-  [11.9, 4.9, 0.95, 0.95], // neumáticos
+  [0.3, 3.5, 0.9, 0.9], // neumáticos, contra la pared de la izquierda
+  // Las sillas (con o sin nadie): se rodean, no se atraviesan.
+  ...MESAS_T.map(([x, y]) => [x + 0.7, y - 0.75, 0.6, 0.5] as [number, number, number, number]),
   [7.2, 0.1, 1.3, 0.65], // carro de herramientas
   [12.3, 3.95, 0.55, 0.55], // planta
 ];
@@ -996,9 +1051,20 @@ export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: nu
     ausente.push(a.id);
     const silla = sillaDe(p.quien);
     const sitio = p.destino === "sofa" ? SITIO.frenteSofa : SITIO.cafe;
-    if (p.fase === "alli" && p.destino === "sofa") figuras.push({ id: a.id, c: a.c, x: SITIO.sofa[0], y: SITIO.sofa[1], z: -14, modo: "sentado", estado: a.estado });
-    else {
-      const [x, y, andando] = p.fase === "ida" ? alo(silla, sitio, p.t, ahora) : p.fase === "vuelta" ? alo(sitio, silla, p.t, ahora) : p.fase === "alli" ? [...sitio, false] as [number, number, boolean] : [...silla, false] as [number, number, boolean];
+    // Sentarse y levantarse del sofá con un paso corto (sin saltar de golpe del pasillo al asiento).
+    const SENTAR = 450;
+    const BORDE_SOFA: [number, number] = [SITIO.sofa[0], 7.3]; // de pie justo delante del asiento, sin pisarlo
+    const paso = (de: [number, number], a: [number, number], e: number): [number, number] => [de[0] + (a[0] - de[0]) * e, de[1] + (a[1] - de[1]) * e];
+    if (p.destino === "sofa" && p.fase === "alli" && ahora - p.t >= SENTAR) figuras.push({ id: a.id, c: a.c, x: SITIO.sofa[0], y: SITIO.sofa[1], z: -14, modo: "sentado", estado: a.estado });
+    else if (p.destino === "sofa" && p.fase === "alli") {
+      const [x, y] = paso(SITIO.frenteSofa, BORDE_SOFA, Math.max(0, ahora - p.t) / SENTAR);
+      figuras.push({ id: a.id, c: a.c, x, y, modo: "pie", estado: "esperando", andando: true });
+    } else if (p.destino === "sofa" && p.fase === "vuelta" && ahora - p.t < SENTAR) {
+      const [x, y] = paso(BORDE_SOFA, SITIO.frenteSofa, Math.max(0, ahora - p.t) / SENTAR);
+      figuras.push({ id: a.id, c: a.c, x, y, modo: "pie", estado: "trabajando", andando: true });
+    } else {
+      const t0 = p.destino === "sofa" && p.fase === "vuelta" ? p.t + SENTAR : p.t;
+      const [x, y, andando] = p.fase === "ida" ? alo(silla, sitio, t0, ahora) : p.fase === "vuelta" ? alo(sitio, silla, t0, ahora) : p.fase === "alli" ? [...sitio, false] as [number, number, boolean] : [...silla, false] as [number, number, boolean];
       figuras.push({ id: a.id, c: a.c, x, y, modo: "pie", estado: p.fase === "alli" ? "esperando" : "trabajando", andando });
     }
   }

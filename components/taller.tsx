@@ -294,13 +294,16 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     .filter((k) => turno - k >= 0)
     .map((k) => ({ k, n: turno - k, f: charla[(turno - k) % charla.length]! }))
     .filter(({ f }) => cabezas[f.de]);
+  const arrastre = useArrastre();
   const ir = (id: string) => document.getElementById(`ficha-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
     <>
       <style>{CSS_DEL_TALLER}</style>
+      <p className="mb-1 text-sm text-muted-foreground lg:hidden">Arrastra la escena con el dedo para ver todo el taller.</p>
       <div
-        className="overflow-x-auto rounded-md border border-tono/10"
+        className="taller-arrastre overflow-x-auto rounded-md border border-tono/10"
+        {...arrastre}
         ref={(el) => {
           // En el móvil la escena es más ancha que la pantalla: que empiece centrada (solo la primera vez).
           if (el && !el.dataset.centrada) {
@@ -309,7 +312,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           }
         }}
       >
-        <div className="taller-escena relative aspect-[900/580] w-full min-w-[720px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
+        <div className="taller-escena relative aspect-[900/580] w-full min-w-[820px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
           <canvas ref={lienzo} className="absolute top-0 left-0" style={{ imageRendering: "pixelated" }} />
           {rotulos.map((r) => (
             <span
@@ -471,4 +474,44 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       </section>
     </>
   );
+}
+
+/** Mover la escena arrastrando con el dedo o el ratón (de lado); el dedo de arriba abajo sigue moviendo la página.
+ * Si se ha arrastrado, el toque no cuenta como pulsar una mesa. */
+function useArrastre() {
+  const estado = useRef<{ x: number; izq: number; movido: boolean; id: number } | null>(null);
+  return {
+    style: { touchAction: "pan-y" as const },
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0) return;
+      estado.current = { x: e.clientX, izq: e.currentTarget.scrollLeft, movido: false, id: e.pointerId };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
+      const a = estado.current;
+      if (!a || a.id !== e.pointerId) return;
+      const dx = e.clientX - a.x;
+      if (!a.movido && Math.abs(dx) > 6) {
+        a.movido = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        e.currentTarget.dataset.arrastrando = "1";
+      }
+      if (a.movido) e.currentTarget.scrollLeft = a.izq - dx;
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => {
+      const a = estado.current;
+      const el = e.currentTarget;
+      estado.current = null;
+      delete el.dataset.arrastrando;
+      if (a?.movido) {
+        // Que el «click» que llega justo después no abra la ficha de nadie.
+        const parar = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
+        el.addEventListener("click", parar, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener("click", parar, { capture: true }), 50);
+      }
+    },
+    onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => {
+      estado.current = null;
+      delete e.currentTarget.dataset.arrastrando;
+    },
+  };
 }
