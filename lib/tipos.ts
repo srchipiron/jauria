@@ -113,8 +113,21 @@ export const NOMBRE_ROL_GRUPO: Record<Rol, string> = {
   simpatizante: "Amigo",
 };
 
-/** Los nombres de los roles según sea un club o un grupo. */
-export function nombresDeRol(tipo: TipoClub | null | undefined): Record<Rol, string> {
+/** Cómo prefiere cada uno que le nombren: en masculino, en femenino o sin decir (sale como hasta ahora). */
+export type Genero = "m" | "f";
+export const NOMBRE_ROL_F: Record<Rol, string> = {
+  presidente: "Presidenta",
+  junta: "Junta",
+  jefe_ruta: "Jefa de ruta",
+  socio: "Socia",
+  aspirante: "Aspirante",
+  simpatizante: "Simpatizante",
+};
+export const NOMBRE_ROL_GRUPO_F: Record<Rol, string> = { ...NOMBRE_ROL_GRUPO, aspirante: "Recién llegada", simpatizante: "Amiga" };
+
+/** Los nombres de los roles según sea un club o un grupo y, si se sabe, en masculino o en femenino. */
+export function nombresDeRol(tipo: TipoClub | null | undefined, genero?: Genero | null): Record<Rol, string> {
+  if (genero === "f") return tipo === "grupo" ? NOMBRE_ROL_GRUPO_F : NOMBRE_ROL_F;
   return tipo === "grupo" ? NOMBRE_ROL_GRUPO : NOMBRE_ROL;
 }
 
@@ -122,8 +135,8 @@ export function nombresDeRol(tipo: TipoClub | null | undefined): Record<Rol, str
  * El rótulo de alguien en su club o grupo: en un club, su cargo si lo tiene («Tesorero») o su rol; en un grupo de
  * amigos, siempre el nombre del rol del grupo («Lo lleva», «Miembro»), aunque le quede un cargo de cuando era club.
  */
-export function papelEnElClub(p: { cargo?: string | null; rol: Rol }, tipo: TipoClub | null | undefined) {
-  return (tipo !== "grupo" && p.cargo?.trim()) || nombresDeRol(tipo)[p.rol];
+export function papelEnElClub(p: { cargo?: string | null; rol: Rol; genero?: Genero | null }, tipo: TipoClub | null | undefined, genero?: Genero | null) {
+  return (tipo !== "grupo" && p.cargo?.trim()) || nombresDeRol(tipo, genero ?? p.genero)[p.rol];
 }
 
 /** Cómo se llama a la gente: socios en un club, miembros en un grupo. */

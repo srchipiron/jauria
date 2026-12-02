@@ -16,7 +16,7 @@ import { crearInvitacion, descartarSolicitud, publicarNoticia } from "@/lib/acci
 import { fechaCorta } from "@/lib/formato";
 import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
+import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type Genero, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
 import { PLANES } from "@/lib/planes";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ club: str
 }
 
 type Solicitud = { id: string; nombre: string; email: string; telefono: string | null; moto: string | null; mensaje: string | null; creado_en: string; usuario_id: string | null };
-type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null } | null };
+type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null; genero?: Genero | null } | null };
 type Invitacion = { id: string; nombre: string; rol: Rol; caduca_en: string };
 
 // A quién se puede invitar (el presidente no se nombra por invitación).
@@ -65,7 +65,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en, usuario_id").eq("club_id", club.id)
           .eq("estado", "pendiente").order("creado_en", { ascending: false })
       : nada,
-    gestionaSocios ? supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, foto_ruta)").eq("club_id", club.id).eq("activo", true) : nada,
+    gestionaSocios ? supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, genero)").eq("club_id", club.id).eq("activo", true) : nada,
     gestionaSocios
       ? supabase.from("invitaciones").select("id, nombre, rol, caduca_en").eq("club_id", club.id).eq("estado", "pendiente")
           .gt("caduca_en", new Date().toISOString()).order("creada_en", { ascending: false })
@@ -421,7 +421,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                       <p className="truncate font-semibold">{nombreVisible(m.perfiles)}</p>
                       {m.perfiles?.moto ? <p className="text-sm text-muted-foreground">{m.perfiles.moto}</p> : null}
                     </div>
-                    <Badge variant={m.rol === "simpatizante" || m.rol === "aspirante" ? "neutro" : "default"}>{papelEnElClub(m, club.tipo)}</Badge>
+                    <Badge variant={m.rol === "simpatizante" || m.rol === "aspirante" ? "neutro" : "default"}>{papelEnElClub(m, club.tipo, m.perfiles?.genero)}</Badge>
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
                   </Link>
                 </li>

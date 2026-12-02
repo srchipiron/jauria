@@ -87,6 +87,8 @@ const ESTILOS: Record<string, Estilo> = {
   metricas: { pelo: "melena", color: "#e2b45a", piel: "#f5d0b0", gafas: true, ropa: "blusa", lapiz: true },
   // La cuadrilla: casco de obra, chaleco reflectante y barba de tres días.
   ayudantes: { pelo: "obra", color: "#5a3a22", piel: "#d9a27c", barba: true, ropa: "chaleco" },
+  // Puri: la de publicar, coleta pelirroja, gafas y blusa; la que pone orden en lo que sale.
+  publicador: { pelo: "coleta", color: "#a33a2a", piel: "#f2c7a0", gafas: true, ropa: "blusa", pendientes: true },
   // Toni: el que intenta romperlo todo, sudadera oscura con capucha, barba de tres días y gafas de pirata informático.
   rompedor: { pelo: "corto", color: "#2a1a14", piel: "#d9a27c", ropa: "sudadera", barba: true, gafas: true },
   // Consuelo: la de contrataciones, media melena oscura, blusa y pendientes; seria pero maja.
@@ -277,6 +279,13 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
       return `${papeles(1.45, 0.4, 4)}${taza(0.25, 0.6, "#ff7a1a", "JEFE")}
         <rect x="${a - 3}" y="${b - 14}" width="6" height="5" fill="#ffd23f" stroke="${O}" stroke-width="1"/><rect x="${a - 1}" y="${b - 9}" width="2" height="5" fill="#ffd23f"/><rect x="${a - 4}" y="${b - 4}" width="8" height="3" fill="#8a5a34" stroke="${O}" stroke-width=".8"/>`;
     }
+    case "publicador": {
+      // Puri: un sello de «PUBLICADO», una bandeja de entrada con peticiones y un cohete de juguete.
+      const [a, b] = p(1.6, 0.55);
+      const [c, d] = p(0.3, 0.6);
+      return `<rect x="${a - 7}" y="${b - 7}" width="14" height="7" fill="#e63946" stroke="${O}" stroke-width="1"/><rect x="${a - 6}" y="${b - 10}" width="12" height="3" fill="#ffffff" stroke="${O}" stroke-width=".7"/><rect x="${a - 6}" y="${b - 12.5}" width="12" height="2.5" fill="#f4ecdc" stroke="${O}" stroke-width=".6"/>
+        <rect x="${c - 2}" y="${d - 9}" width="4" height="6" rx="1" fill="#3a3129" stroke="${O}" stroke-width=".8"/><rect x="${c - 4}" y="${d - 3}" width="8" height="3" fill="#6fd49a" stroke="${O}" stroke-width=".8"/>`;
+    }
     case "rompedor": {
       // Toni: un martillo, una ganzúa y una lista de trampas con muchas tachaduras.
       const [a, b] = p(1.6, 0.55);
@@ -338,13 +347,15 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
   }
 }
 
-// Nueve mesas: dos filas de cuatro y una en el pasillo (caben nueve agentes): las de atrás, contra la pizarra; las de delante, mirando
+// Diez mesas: dos filas de cuatro, una contra la pared y una en el centro (caben diez agentes): las de atrás, contra la pizarra; las de delante, mirando
 // a la sala. Entre las dos filas queda el pasillo, con la alfombra y el sofá.
 const MESAS_T: [number, number][] = [
   [1.4, 2.3], [4.5, 2.3], [7.6, 2.3], [10.7, 2.3],
   [2.9, 7.9], [5.45, 7.9], [8.05, 7.9], [10.7, 7.9],
   // La novena, contra la pared de la izquierda, entre los neumáticos y la moto.
   [0.45, 4.7],
+  // La décima, en el centro, sobre la alfombra: el mostrador de la que publica, a la vista de todos.
+  [7.05, 4.75],
 ];
 /** El sofá (esquina de atrás a la izquierda y ancho del asiento), en el pasillo de la derecha, de cara a nosotros. */
 const SOFA = { x: 11.35, y: 4.65, ancho: 1.4 };

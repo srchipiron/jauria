@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.9",
+    fecha: "2026-12-02",
+    titulo: "Socia, presidenta, jefa de ruta",
+    cambios: [
+      "En Perfil puedes elegir cómo quieres que te nombremos: «Socio, Presidente…» o «Socia, Presidenta…». Tu papel sale así en la cabecera, en las listas, en tu ficha y en tu carné.",
+      "Si no eliges nada, se queda como estaba. Y si la junta te ha puesto un cargo a mano, sale el cargo tal cual.",
+    ],
+    nota: "En el club hay moteras, y que la app las llamara «Socio» o «Jefe de ruta» chirriaba. Ahora cada una sale como es.",
+  },
+  {
     version: "0.62.8",
     fecha: "2026-12-02",
     titulo: "Claro u oscuro, a un toque",
@@ -47,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "El mensaje dice cuánto es, hasta cuándo y cuántos faltan, pero no pone nombres: nadie se queda en evidencia delante de los demás. Para avisar a uno solo sigue estando «Recordar» bajo su nombre.",
     ],
     nota: "Mandar veinte mensajes uno a uno es un rollo, y con uno solo al grupo se llega a casi todos. Y como no lleva nombres, nadie se corta en pagar tarde.",
-  },
-  {
-    version: "0.62.6",
-    fecha: "2026-12-02",
-    titulo: "En claro, que se lea todo",
-    cambios: [
-      "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
-    ],
-    nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
   },
 ];
 

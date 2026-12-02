@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Puedo salir como «Socia» o «Presidenta» en vez de «Socio» o «Presidente»?",
+    respuesta:
+      "Sí. En Perfil, en «Lo que ven tus compañeros», elige «Cómo quieres que te nombremos»: «Socio, Presidente…» o «Socia, Presidenta…». Tu papel saldrá así en las listas, en tu ficha y en tu carné. Si no eliges nada, sale como hasta ahora.",
+    palabras: "socia presidenta jefa femenino masculino mujer hombre nombre papel rol",
+    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+  },
+  {
     pregunta: "¿Cómo respondo a un mensaje concreto del chat?",
     respuesta:
       "Toca la flechita de «Responder» debajo del mensaje: sale encima de la caja de escribir y, al enviar, tu mensaje lo lleva citado. Tocando la cita vas al mensaje original. Para no responder, toca la ✕.",

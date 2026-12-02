@@ -2047,3 +2047,32 @@ test("en claro, los avisos en ámbar se leen sobre papel; y /clubes sin resultad
   await page.getByRole("searchbox", { name: "Buscar club" }).fill("zzzz");
   await expect(page.getByText("No hay ningún club ni grupo con esos filtros.")).toBeVisible();
 });
+
+test("el botón de arriba cambia de claro a oscuro de un toque", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await entrar(page, "socio2@demo.test");
+  const claro = () => page.evaluate(() => document.documentElement.hasAttribute("data-claro"));
+  expect(await claro()).toBe(false);
+  await page.getByRole("button", { name: "Pasar a claro" }).click();
+  await expect.poll(claro).toBe(true);
+  await page.getByRole("button", { name: "Pasar a oscuro" }).click();
+  await expect.poll(claro).toBe(false);
+  // Lo deja como «Como el móvil», para no cambiar las demás pruebas.
+  await page.goto("/c/demo/perfil");
+  await page.getByRole("radio", { name: /^Como el móvil/ }).click();
+});
+
+test("una socia elige que la nombren en femenino y su papel sale como «Socia»", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/perfil");
+  await page.getByText("Socia, Presidenta…", { exact: true }).click();
+  await page.getByRole("button", { name: "Guardar perfil" }).click();
+  await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
+  await page.goto("/c/demo/inicio");
+  await expect(page.locator("header").getByText("Socia", { exact: true })).toBeVisible();
+  // Y lo deja como estaba.
+  await page.goto("/c/demo/perfil");
+  await page.getByText("Me da igual", { exact: true }).click();
+  await page.getByRole("button", { name: "Guardar perfil" }).click();
+  await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
+});
