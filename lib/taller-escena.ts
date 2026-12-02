@@ -335,6 +335,9 @@ export function escenaDelTaller(
     <polygon points="${hueco}" fill="none" stroke="#2b2119" stroke-width="6"/>`;
 
   // La puerta (pared derecha, al fondo a la derecha). Abierta cuando entra o sale alguien.
+  // El hueco y el marco van en la pared; la hoja abierta y la luz que entra van sobre el suelo (si no, las baldosas
+  // de delante le tapaban la parte de abajo y la puerta parecía hundida).
+  let hojaAbierta = "";
   const puerta = (() => {
     const marco = `<polygon points="${pts(iso(11.85, 0, 0), iso(12.95, 0, 0), iso(12.95, 0, 92), iso(11.85, 0, 92))}" fill="#2b2119" stroke="#1b1410" stroke-width="2"/>`;
     if (opciones.puertaAbierta) {
@@ -343,12 +346,12 @@ export function escenaDelTaller(
       const fuera = noche ? "#1d2a4f" : tarde ? "#f7b26a" : "#fff3c4";
       const hoja = (k: number) => iso(12.85, k, 0);
       const [hx, hy] = iso(12.85, 0.62, 42);
-      return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="${fuera}"/>
-        <polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(13.2, 1.5, 0), iso(11.7, 1.5, 0))}" fill="${fuera}" opacity="${noche ? 0.12 : 0.25}"/>
+      hojaAbierta = `<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.95, 1.5, 0), iso(11.7, 1.5, 0))}" fill="${fuera}" opacity="${noche ? 0.12 : 0.25}"/>
         <polygon points="${pts(hoja(0), hoja(0.85), iso(12.85, 0.85, 86), iso(12.85, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
         <polygon points="${pts(iso(12.85, 0.1, 50), iso(12.85, 0.75, 50), iso(12.85, 0.75, 78), iso(12.85, 0.1, 78))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
         <polygon points="${pts(iso(12.85, 0.1, 10), iso(12.85, 0.75, 10), iso(12.85, 0.75, 40), iso(12.85, 0.1, 40))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
         <rect x="${hx - 2.5}" y="${hy - 2.5}" width="5" height="5" fill="#ffd23f" stroke="#1b1410" stroke-width="1"/>`;
+      return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="${fuera}"/>`;
     }
     const [kx, ky] = iso(12.7, 0, 42);
     return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
@@ -613,6 +616,8 @@ export function escenaDelTaller(
     { d: 0.7 + 5.45, h: [0.25, 4.95, 1.15, 5.95], svg: cafetera },
     { d: 0.75 + 8, h: [0.3, 6.5, 1.2, 9.5], svg: moto },
   );
+  // La hoja abierta de la puerta: una tabla fina pegada a la bisagra, que tapa o queda tapada como un mueble más.
+  if (hojaAbierta) piezas.push({ d: 12.85 + 0.42, h: [12.8, 0, 12.9, 0.85], svg: hojaAbierta });
   const mesas = ordenarPorProfundidad(piezas).map((p) => p.svg).join("");
 
   const estrellas = noche
