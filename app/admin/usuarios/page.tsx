@@ -35,7 +35,7 @@ function clubesLegibles(texto: string | null, tipos: Map<string, TipoClub>) {
     .map((trozo) => {
       const m = /^(.*) \(([a-z_]+)(, de baja)?\)$/.exec(trozo);
       if (!m) return trozo;
-      const nombre = nombresDeRol(tipos.get(m[1]) ?? "club")[m[2] as Rol];
+      const nombre = nombresDeRol(tipos.get(m[1] ?? "") ?? "club")[m[2] as Rol];
       return nombre ? `${m[1]} (${nombre}${m[3] ?? ""})` : trozo;
     })
     .join(" · ");
