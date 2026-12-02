@@ -21,7 +21,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - **Comprobaciones de accesibilidad** en la prueba de recorrido con `@axe-core/playwright` (gratis, todo en local): contraste, nombres de botones y campos. Socios de 45-65 años.
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
-- Que la junta pueda retirar las fotos de las otras motos de alguien (hoy solo la de la principal).
 - Ya no hace falta (desde la v0.59.1 quien crea la salida va siempre): avisar a quien la crea si su moto no es del tipo
   marcado.
 
@@ -34,6 +33,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.62.5: la junta retira también la foto de las otras motos de alguien («Retirar la foto» en «Sus otras motos» de
+  la ficha, con confirmación; borra el fichero y queda en el registro de moderación).
 - v0.62.4: tope diario de puntos en las salidas sin quien organiza (200 por persona y día, ajustable en /admin/manada).
 - v0.62.1: los leves de la auditoría completa (26): salidas en marcha e inscripciones, «no fue» ya no cuenta como
   que va, «Estoy aquí» no vale en otra salida en 3 horas (JAU088), documentos, enlace de entrada, chat de junta,
