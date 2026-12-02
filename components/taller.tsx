@@ -341,7 +341,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
                 <p
                   key={n}
                   className={cn(pixel.className, "t-burbuja m-0", k === 0 && "nueva")}
-                  style={{ left: `${Math.min(80, Math.max(20, cabezas[f.de]![0]))}%`, bottom: `${6 + k * 30}px`, opacity: 1 - k * 0.22 }}
+                  style={{ left: `${Math.min(76, Math.max(24, cabezas[f.de]![0]))}%`, opacity: 1 - k * 0.22 }}
                 >
                   <i style={{ background: a.c }} />
                   <span>
@@ -359,7 +359,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           ) : null}
           {extras.recheDice ? (
             <>
-              <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: `${extras.recheDice[0]}%`, top: `${extras.recheDice[1]}%` }}>
+              <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: `${Math.min(74, Math.max(26, extras.recheDice[0]))}%`, top: `${extras.recheDice[1]}%` }}>
                 <b>Reche:</b>{" "}
                 {fraseDeReche(
                   mov.reche?.vez ?? 0,

@@ -364,12 +364,17 @@ export function escenaDelTaller(
 
   // Pizarra (pared derecha) con la versión en pruebas.
   const nota = String(pizarra?.texto || "Nada en la pizarra todavía");
-  const linea1 = nota.slice(0, 24);
-  const linea2 = nota.length > 24 ? nota.slice(24, 46) + (nota.length > 46 ? "…" : "") : "";
+  // Repartida en líneas por palabras (sin cortarlas a la mitad), hasta tres.
+  const lineas: string[] = [];
+  for (const palabra of nota.split(/\s+/)) {
+    const ultima = lineas[lineas.length - 1];
+    if (ultima !== undefined && (ultima + " " + palabra).length <= 27) lineas[lineas.length - 1] = ultima + " " + palabra;
+    else lineas.push(palabra.length > 27 ? palabra.slice(0, 26) + "…" : palabra);
+  }
+  if (lineas.length > 3) lineas.splice(2, lineas.length, lineas.slice(2).join(" ").slice(0, 25) + "…");
   const pizarraSvg = `<polygon points="${pts(iso(1.2, 0, 50), iso(6.8, 0, 50), iso(6.8, 0, 150), iso(1.2, 0, 150))}" fill="#1e3226" stroke="#8a5a34" stroke-width="7"/>
     ${enParedDerecha(1.6, 120, `EN PRUEBAS: v${pizarra?.version || "—"}`, 17, "#f4ecdc")}
-    ${enParedDerecha(1.6, 98, linea1, 14, "#cfe3d4", 600)}
-    ${linea2 ? enParedDerecha(1.6, 78, linea2, 14, "#cfe3d4", 600) : ""}`;
+    ${lineas.map((l, k) => enParedDerecha(1.6, 98 - k * 18, l, 14, "#cfe3d4", 600)).join("")}`;
 
   // Cartel de Jauría y reloj (pared izquierda).
   const cartel = `<polygon points="${pts(iso(0, 8.6, 72), iso(0, 3.6, 72), iso(0, 3.6, 132), iso(0, 8.6, 132))}" fill="#ff7a1a" stroke="#2b2119" stroke-width="5"/>
@@ -408,36 +413,62 @@ export function escenaDelTaller(
   const reloj = `<ellipse cx="${rx}" cy="${ry}" rx="15" ry="18" fill="#f4ecdc" stroke="#2b2119" stroke-width="4"/>${marcas}
     ${aguja(((hora % 12) + minuto / 60) * 30, 8, 3)}${aguja(minuto * 6, 12.5, 2)}<circle cx="${rx}" cy="${ry}" r="1.8" fill="#ff7a1a"/>`;
 
-  // La moto: dibujada de perfil y apoyada en el suelo con la inclinación del eje x, como un mueble más del taller.
+  // La moto: aparcada de perfil contra la pared de la izquierda, mirando al fondo. Cada pieza tiene su anchura de
+  // verdad (hacia la pared y hacia nosotros): las ruedas, finas y en línea; depósito, asiento y motor, anchos; la
+  // horquilla, una barra a cada lado de la rueda; el manillar, cruzado; el escape, solo en el lado que vemos.
+  // Los costados se pintan con el color de la pieza oscurecido, en muchas capas finas y sin contorno: se ve macizo.
   const moto = (() => {
     const O = "#1b1410";
-    const rueda = (cx: number, oscura = false) =>
-      `<circle cx="${cx}" cy="-16" r="15" fill="none" stroke="${oscura ? "#0d0b09" : "#211c18"}" stroke-width="6"/>
-       ${oscura ? "" : `<circle cx="${cx}" cy="-16" r="18" fill="none" stroke="${O}" stroke-width="1.2"/><circle cx="${cx}" cy="-16" r="11.5" fill="#b8bec6" stroke="${O}" stroke-width="1.2"/>
+    const [tx, ty] = iso(0.78, 9.3);
+    const ESCALA = 0.95;
+    // El perfil está dibujado en sus propias medidas; `w` es cuánto se separa del centro (en baldosas, + hacia nosotros).
+    const en = (w: number, cuerpo: string) =>
+      `<g transform="translate(${(30 * w).toFixed(2)} ${(15 * w).toFixed(2)})"><g transform="matrix(1,-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)}) scale(${ESCALA})">${cuerpo}</g></g>`;
+    const oscurecer = (hex: string, f: number) => {
+      const n = parseInt(hex.slice(1), 16);
+      const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * f).toString(16).padStart(2, "0"));
+      return `#${c.join("")}`;
+    };
+    // Un costado macizo: la pieza repetida de `desde` a `hasta` en capas finas, con sus colores oscurecidos y sin contorno.
+    const costado = (pieza: string, desde: number, hasta: number, f = 0.62) => {
+      const plana = pieza.replace(/(fill|stroke)="(#[0-9a-fA-F]{6})"/g, (_, q: string, c: string) => `${q}="${c === O ? oscurecer("#2a2420", f + 0.2) : oscurecer(c, f)}"`);
+      const pasos = Math.max(2, Math.round(Math.abs(hasta - desde) / 0.025));
+      return Array.from({ length: pasos }, (_, k) => en(desde + ((hasta - desde) * k) / (pasos - 1), plana)).join("");
+    };
+    const rueda = (cx: number) => `<circle cx="${cx}" cy="-16" r="15" fill="none" stroke="#211c18" stroke-width="6"/>
+       <circle cx="${cx}" cy="-16" r="18" fill="none" stroke="${O}" stroke-width="1.2"/><circle cx="${cx}" cy="-16" r="11.5" fill="#b8bec6" stroke="${O}" stroke-width="1.2"/>
        ${[0, 45, 90, 135].map((g) => { const r = (g * Math.PI) / 180; return `<line x1="${(cx - Math.cos(r) * 10).toFixed(1)}" y1="${(-16 - Math.sin(r) * 10).toFixed(1)}" x2="${(cx + Math.cos(r) * 10).toFixed(1)}" y2="${(-16 + Math.sin(r) * 10).toFixed(1)}" stroke="#6b737c" stroke-width="1.4"/>`; }).join("")}
-       <circle cx="${cx}" cy="-16" r="3.5" fill="#3a3129" stroke="${O}" stroke-width="1"/>`}`;
-    const perfil = `
-      <g transform="translate(-4.5 2.2)">${rueda(16, true)}${rueda(70, true)}</g>
-      <path d="M8 -26 L36 -21" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M8 -26 L36 -21" stroke="#d6dbe1" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M16 -16 L40 -24" stroke="${O}" stroke-width="6"/><path d="M16 -16 L40 -24" stroke="#6b737c" stroke-width="3.5"/>
-      ${rueda(16)}
-      <rect x="32" y="-36" width="20" height="16" rx="2" fill="#5b636c" stroke="${O}" stroke-width="1.5"/>
-      <path d="M35 -32 h14 M35 -28 h14 M35 -24 h14" stroke="#3a3f45" stroke-width="1.2"/>
-      <path d="M38 -36 L62 -48" stroke="${O}" stroke-width="5"/><path d="M38 -36 L62 -48" stroke="#ff7a1a" stroke-width="3"/>
-      <path d="M6 -36 L20 -44 L22 -36 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.5"/>
-      <path d="M14 -42 H40 L38 -37 H16 Z" fill="#2a2420" stroke="${O}" stroke-width="1.5"/>
-      <path d="M36 -40 Q40 -54 56 -52 L60 -44 Q50 -40 36 -40 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.6"/>
-      <path d="M42 -48 Q48 -52 54 -50" stroke="#ffd2a0" stroke-width="2.2" fill="none"/>
-      <path d="M70 -16 L60 -54" stroke="${O}" stroke-width="5.5"/><path d="M70 -16 L60 -54" stroke="#c9ced6" stroke-width="3"/>
-      ${rueda(70)}
-      <path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="${O}" stroke-width="5"/><path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="#ff7a1a" stroke-width="3"/>
-      <rect x="54" y="-58" width="12" height="4" rx="1.5" fill="#2a2420" stroke="${O}" stroke-width="1.2"/>
-      <path d="M56 -58 l-3 -7" stroke="${O}" stroke-width="1.6"/><rect x="50" y="-68" width="5" height="4" fill="#b8bec6" stroke="${O}" stroke-width="1"/>
-      <circle cx="65" cy="-47" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1.5"/><circle cx="66" cy="-48" r="1.6" fill="#fff"/>`;
-    // Aparcada contra la pared de la izquierda, mirando hacia el fondo.
-    const [tx, ty] = iso(0.75, 9.3);
-    return `<polygon points="${pts(iso(0.4, 9.4), iso(1.1, 9.4), iso(1.1, 6.6), iso(0.4, 6.6))}" fill="#000" opacity=".22"/>
-      <g transform="matrix(1,-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)}) scale(0.95)">${perfil.replace('translate(-4.5 2.2)', "translate(-4.5 -2.2)")}</g>`;
+       <circle cx="${cx}" cy="-16" r="3.5" fill="#3a3129" stroke="${O}" stroke-width="1"/>`;
+    const goma = (cx: number) => `<circle cx="${cx}" cy="-16" r="18" fill="#211c18"/>`;
+    const motor = `<rect x="32" y="-36" width="20" height="16" rx="2" fill="#5b636c" stroke="${O}" stroke-width="1.5"/>
+      <path d="M35 -32 h14 M35 -28 h14 M35 -24 h14" stroke="#3a3f45" stroke-width="1.2"/>`;
+    const deposito = `<path d="M36 -40 Q40 -54 56 -52 L60 -44 Q50 -40 36 -40 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.6"/>`;
+    const brillo = `<path d="M42 -48 Q48 -52 54 -50" stroke="#ffd2a0" stroke-width="2.2" fill="none"/>`;
+    const asiento = `<path d="M14 -42 H40 L38 -37 H16 Z" fill="#2a2420" stroke="${O}" stroke-width="1.5"/>`;
+    const colin = `<path d="M6 -36 L20 -44 L22 -36 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.5"/>`;
+    const chasis = `<path d="M38 -36 L62 -48" stroke="${O}" stroke-width="5"/><path d="M38 -36 L62 -48" stroke="#ff7a1a" stroke-width="3"/>
+      <path d="M16 -16 L40 -24" stroke="${O}" stroke-width="6"/><path d="M16 -16 L40 -24" stroke="#6b737c" stroke-width="3.5"/>`;
+    const barra = `<path d="M70 -16 L60 -54" stroke="${O}" stroke-width="5"/><path d="M70 -16 L60 -54" stroke="#c9ced6" stroke-width="3"/>`;
+    const guardabarros = `<path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="${O}" stroke-width="5"/><path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="#ff7a1a" stroke-width="3"/>`;
+    const escape = `<path d="M8 -26 L36 -21" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M8 -26 L36 -21" stroke="#d6dbe1" stroke-width="4.5" stroke-linecap="round"/>`;
+    const faro = `<circle cx="65" cy="-47" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1.5"/><circle cx="66" cy="-48" r="1.6" fill="#fff"/>`;
+    const tija = `<rect x="54" y="-58" width="12" height="4" rx="1.5" fill="#2a2420" stroke="${O}" stroke-width="1.2"/>`;
+    const espejo = `<path d="M56 -58 l-3 -7" stroke="${O}" stroke-width="1.6"/><rect x="50" y="-68" width="5" height="4" fill="#b8bec6" stroke="${O}" stroke-width="1"/>`;
+    // El manillar: de punta a punta, cruzando la moto.
+    const enPantalla = (x: number, y: number, w: number): [number, number] => [tx + ESCALA * x + 30 * w, ty + ESCALA * (-0.5 * x + y) + 15 * w];
+    const [a1, b1] = enPantalla(58, -57, -0.26);
+    const [a2, b2] = enPantalla(58, -57, 0.26);
+    const manillar = `<line x1="${a1.toFixed(1)}" y1="${b1.toFixed(1)}" x2="${a2.toFixed(1)}" y2="${b2.toFixed(1)}" stroke="${O}" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="${a1.toFixed(1)}" y1="${b1.toFixed(1)}" x2="${a2.toFixed(1)}" y2="${b2.toFixed(1)}" stroke="#3a3f45" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="${a2.toFixed(1)}" cy="${b2.toFixed(1)}" r="2.6" fill="#2a2420" stroke="${O}" stroke-width="1"/>`;
+    const ANCHO = 0.15; // medio ancho del depósito y el motor
+    return `<polygon points="${pts(iso(0.45, 9.45), iso(1.1, 9.45), iso(1.1, 6.6), iso(0.45, 6.6))}" fill="#000" opacity=".25"/>
+      ${en(-0.1, barra)}${en(-0.1, espejo)}
+      ${costado(motor + asiento + colin + deposito, -ANCHO, 0)}
+      ${costado(goma(16) + goma(70), -0.06, 0.04, 0.8)}${en(0.05, rueda(16))}${en(0.05, rueda(70))}
+      ${costado(motor + asiento + colin + deposito + faro, 0, ANCHO)}${costado(guardabarros, -0.07, 0.07)}
+      ${en(ANCHO, motor + chasis + asiento + colin + deposito + brillo + faro)}${en(0.07, guardabarros)}${en(ANCHO + 0.02, escape)}
+      ${en(0.1, barra)}${en(0.02, tija)}${manillar}${en(0.1, espejo)}`;
   })();
 
   // Banderines de colores a lo largo de lo alto de las dos paredes.
@@ -515,8 +546,10 @@ export function escenaDelTaller(
     .join("");
 
   // Planta y máquina de café, de adorno.
-  const planta = `${caja(12.3, 3.95, 0, 0.55, 0.55, 18, "#8a5a34", "#5f3d22", "#734a2a")}
-    <circle cx="${iso(12.57, 4.22, 34)[0]}" cy="${iso(12.57, 4.22, 34)[1]}" r="15" fill="#3f8f4a" stroke="#1b1410" stroke-width="1.5"/><circle cx="${iso(12.57, 4.22, 46)[0] - 6}" cy="${iso(12.57, 4.22, 46)[1]}" r="10" fill="#4fa95b" stroke="#1b1410" stroke-width="1.5"/>`;
+  // En la esquina de delante a la derecha: junto a las mesas tapaba a quien iba a hablar con Toñi.
+  const [PX, PY] = [12.3, 9.25];
+  const planta = `${caja(PX, PY, 0, 0.55, 0.55, 18, "#8a5a34", "#5f3d22", "#734a2a")}
+    <circle cx="${iso(PX + 0.27, PY + 0.27, 34)[0]}" cy="${iso(PX + 0.27, PY + 0.27, 34)[1]}" r="15" fill="#3f8f4a" stroke="#1b1410" stroke-width="1.5"/><circle cx="${iso(PX + 0.27, PY + 0.27, 46)[0] - 6}" cy="${iso(PX + 0.27, PY + 0.27, 46)[1]}" r="10" fill="#4fa95b" stroke="#1b1410" stroke-width="1.5"/>`;
   // La máquina de café sobre su mueble, mirando a la sala: cuerpo de acero, grupo con su brazo, bandeja, dos tazas,
   // pantallita y el vapor saliendo; al lado, el bote del azúcar.
   const cafetera = (() => {
@@ -609,7 +642,7 @@ export function escenaDelTaller(
     piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), h: [f.x - r, f.y - r, f.x + r, f.y + r], svg: figuraSvg(f, fot) });
   }
   piezas.push(
-    { d: 12.57 + 4.22, h: [12.3, 3.95, 12.85, 4.5], svg: planta },
+    { d: PX + PY + 0.55, h: [PX, PY, PX + 0.55, PY + 0.55], svg: planta },
     { d: 0.75 + 3.95, h: [0.3, 3.5, 1.2, 4.4], svg: neumaticos },
     // Del sofá cuenta el respaldo: quien se sienta queda delante de él y del asiento.
     { d: SX + SY + 0.1, h: [SX - 0.16, SY, SX + SW, SY + 0.22], svg: sofaAtras },
@@ -777,12 +810,12 @@ export const CSS_DEL_TALLER = `
 .taller-durmiendo .t-z2{animation-delay:1.3s}
 .t-vapor{animation:t-humo 2s infinite}
 .t-boca{transform-box:fill-box;transform-origin:center;animation:t-habla .25s steps(2) infinite}
-.t-chat{position:absolute;inset:0 0 auto 0;height:17%;pointer-events:none}
-.t-burbuja{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:42%;width:max-content;background:#fff;color:#1b1410;border:2px solid #1b1410;border-radius:8px;padding:3px 9px 3px 4px;font:600 13px/1.25 Barlow,system-ui,sans-serif;box-shadow:0 3px 0 #1b1410;transition:bottom .35s ease,opacity .35s ease}
+.t-chat{position:absolute;top:6px;left:0;right:0;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:5px;pointer-events:none}
+.t-burbuja{position:relative;transform:translateX(-50%);display:flex;align-items:flex-start;gap:6px;max-width:42%;width:max-content;background:#fff;color:#1b1410;border:2px solid #1b1410;border-radius:8px;padding:3px 9px 3px 4px;font:600 13px/1.25 Barlow,system-ui,sans-serif;box-shadow:0 3px 0 #1b1410;transition:opacity .35s ease}
 .t-burbuja.nueva{animation:t-sube .3s ease-out}
-.t-burbuja i{flex:none;width:16px;height:16px;border:2px solid #1b1410;border-radius:3px}
+.t-burbuja i{flex:none;margin-top:1px;width:16px;height:16px;border:2px solid #1b1410;border-radius:3px}
 .t-burbuja b{font-weight:800}
-.t-burbuja span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-burbuja span{white-space:normal;overflow-wrap:break-word}
 @media(prefers-reduced-motion:reduce){.taller-escena *{animation:none!important;transition:none!important}}`;
 
 // Lo que pone Juanjo cuando va a la mesa de otro: un trofeo si lo hizo bien, una colleja con su «¡PLAF!» si lo hizo mal.
@@ -831,54 +864,168 @@ function figuraSvg(f: Figura, fot: number) {
   return `<ellipse cx="${px}" cy="${py}" rx="13" ry="5" fill="#000" opacity=".28"/><g transform="translate(${(px - 30).toFixed(1)} ${(py - 96 + bote).toFixed(1)})">${dentro}</g>`;
 }
 
-// Lo que suelta Reche cada vez que entra (una al azar). El lore: antes era el dronero de la empresa, se hacía llamar
-// «el Máquina» y no paraba de presumir; ahora sirve pasta en una Tagliatella de Almería. {plato} es el plato del día.
-export const FRASES_DE_RECHE = [
-  "Yo antes era dronero, pero ahora sirvo pasta… Hoy, {plato}. ¿Queréis?",
-  "¿Sabéis quién era el Máquina? Yo. Ahora traigo {plato}. Grrr.",
-  "Antes volaba drones a 120 metros. Ahora vuelo platos de {plato} a la mesa 7.",
-  "Que no se diga: el Máquina sigue en forma. Me he subido seis platos de {plato} en un brazo.",
-  "En la Tagliatella me llaman «el de los drones». Yo les digo que me llamen Máquina. Hoy, {plato}.",
-  "Una vez grabé a vista de pájaro todo Almería. Hoy he rallado queso para {plato}. ¿Alguien?",
-  "Si me pongo el dron, os traigo los {plato} sin levantarme. Pero no me dejan.",
-  "¿Pa' qué quiero yo el carné de piloto si ya domino el rallador? Venga, {plato} para todos.",
-  "Grrr… Perdón, es la garganta. Llevo toda la mañana gritando «¡marchando {plato}!».",
-  "Os lo digo yo, que soy el Máquina: estos {plato} están de lujo. Los ha hecho el cocinero, pero los traigo yo.",
-];
-// Cuando alguien ha hecho algo bien, Reche entra solo a decírselo: lo de «eres un máquina» se lo dice a todo el mundo.
-export const FRASES_MAQUINA = [
-  "¡{nombre}, eres un máquina! Lo de «{logro}», de diez.",
-  "{nombre}, ¡eres un máquina! Casi tanto como yo con el dron.",
-  "Me han contado lo de «{logro}». {nombre}, eres un máquina. Grrr.",
-  "¡Máquina! {nombre}, eres un máquina. Ya hay dos en este taller.",
-];
-const FRASES_A_ALGUIEN = [
-  "{nombre}, te he traído {plato}. Tú que trabajas tanto, come algo.",
-  "Oye, {nombre}, ¿sabías que yo antes era dronero? Ahora te sirvo {plato}.",
-  "{nombre}, prueba estos {plato}. Los he traído volando… bueno, andando.",
-  "{nombre}, en la Tagliatella no me dejan ir en dron. Toma, {plato}.",
-];
-export function fraseDeReche(vez: number, plato = platoDeHoy(), nombre?: string, maquina?: string | null) {
-  if (nombre && maquina !== undefined && maquina !== null)
-    return FRASES_MAQUINA[vez % FRASES_MAQUINA.length]!.replace("{nombre}", nombre).replace("{logro}", corta(maquina, 40));
-  if (nombre && vez % 2 === 0) return FRASES_A_ALGUIEN[(vez / 2) % FRASES_A_ALGUIEN.length]!.replace("{nombre}", nombre).replace("{plato}", plato);
-  return FRASES_DE_RECHE[vez % FRASES_DE_RECHE.length]!.replace("{plato}", plato);
-}
+// ——— Reche ———
+// El lore: antes era el dronero de la empresa, se hacía llamar «el Máquina» y no paraba de presumir; ahora sirve pasta
+// en una Tagliatella de Almería. Cada vez que entra trae una pasta distinta (se ve en su plato) y suelta una frase.
+// Las frases van rotando sin repetirse hasta haberlas dicho todas. {plato} lleva su artículo («unos rigatoni al pesto»).
 
-// Reche: de vez en cuando entra en el taller con el plato de pasta del día. Antes era dronero; ahora sirve pasta.
+/** Las pastas de Reche: cómo se llaman, qué forma tienen en el plato y de qué color es la salsa. */
+export const PASTAS_DE_RECHE: { nombre: string; forma: "larga" | "corta" | "rellena" | "lamina"; salsa: string; tropezones?: string }[] = [
+  { nombre: "unos espaguetis a la carbonara", forma: "larga", salsa: "#f6e7b4", tropezones: "#b5523b" },
+  { nombre: "unos macarrones con chorizo", forma: "corta", salsa: "#d0362a", tropezones: "#7a1f14" },
+  { nombre: "unos rollitos de lasaña boloñesa", forma: "lamina", salsa: "#c2402a" },
+  { nombre: "unos tortellini de queso", forma: "rellena", salsa: "#f6e7b4" },
+  { nombre: "unos raviolis de setas", forma: "rellena", salsa: "#a0744a", tropezones: "#5f3d22" },
+  { nombre: "unos rigatoni al pesto", forma: "corta", salsa: "#5aa04a", tropezones: "#f4ecdc" },
+  { nombre: "unos tallarines a la marinera", forma: "larga", salsa: "#e0603a", tropezones: "#2a2420" },
+  { nombre: "unos fusilli a la arrabbiata", forma: "corta", salsa: "#e8402a", tropezones: "#7a1f14" },
+  { nombre: "unos penne a los cuatro quesos", forma: "corta", salsa: "#f6e7b4", tropezones: "#e8c25a" },
+  { nombre: "unos linguine con almejas", forma: "larga", salsa: "#f4ecdc", tropezones: "#3a3129" },
+  { nombre: "unos ñoquis a la sorrentina", forma: "rellena", salsa: "#d0362a", tropezones: "#f4ecdc" },
+  { nombre: "unos canelones de la abuela", forma: "lamina", salsa: "#f6e7b4" },
+  { nombre: "unos espaguetis a la boloñesa", forma: "larga", salsa: "#c2402a", tropezones: "#7a3a22" },
+  { nombre: "unos fettuccine Alfredo", forma: "larga", salsa: "#f8f0d0" },
+  { nombre: "unos fideos tostados con alioli", forma: "corta", salsa: "#e0702a", tropezones: "#fff3c4" },
+  { nombre: "unos farfalle con salmón", forma: "corta", salsa: "#f2a7a0", tropezones: "#e8604a" },
+  { nombre: "unos pappardelle con ragú", forma: "larga", salsa: "#a8392a", tropezones: "#5f2a1a" },
+  { nombre: "unos orecchiette con brócoli", forma: "corta", salsa: "#f4ecdc", tropezones: "#3f8f4a" },
+  { nombre: "unos bucatini a la amatriciana", forma: "larga", salsa: "#d0362a", tropezones: "#f2a7a0" },
+  { nombre: "unos espaguetis con tinta de calamar", forma: "larga", salsa: "#2a2a32", tropezones: "#f4ecdc" },
+  { nombre: "unos tagliatelle con trufa", forma: "larga", salsa: "#f6e7b4", tropezones: "#3a3129" },
+  { nombre: "unos macarrones gratinados", forma: "corta", salsa: "#e8a03a", tropezones: "#b5703a" },
+  { nombre: "unos raviolones de calabaza", forma: "rellena", salsa: "#f09a3a", tropezones: "#3f8f4a" },
+  { nombre: "unos espaguetis aglio e olio", forma: "larga", salsa: "#f3c35a", tropezones: "#3f8f4a" },
+  { nombre: "unos tortelloni de espinacas", forma: "rellena", salsa: "#f4ecdc", tropezones: "#5aa04a" },
+];
+
+const FRASES_DE_RECHE = [
+  // El dronero venido a menos
+  "Antes volaba drones a 120 metros. Ahora vuelo {plato} hasta la mesa 7. Mismo pulso, menos glamur.",
+  "Mi madre sigue diciendo a las vecinas que soy piloto. Técnicamente piloto un carrito con {plato}.",
+  "Si alguien pregunta, esto lo he traído en dron. Repetid conmigo: en dron. Son {plato}.",
+  "He grabado un vídeo a vista de pájaro de {plato}. Bueno, me he subido a una silla. Pero el plano es brutal.",
+  "¿Sabéis cuántos kilómetros hago al día con la bandeja? Doce. ¿Y con el dron? Ninguno, porque me lo quitaron. Tomad {plato}.",
+  "Con el dron cogía señal en Cabo de Gata. Ahora no cojo ni la wifi de la cocina. Os traigo {plato}.",
+  "¿Os acordáis de mi foto aérea de la Alcazaba? Ahora es el fondo de pantalla de la caja registradora. Y yo, con {plato}.",
+  "Os traigo {plato} y una idea de negocio: Pasta-Drone. Lo pides en el móvil y aterriza en tu plato. Busco socios. Y un dron.",
+  "El cocinero dice que la pasta tiene que estar al dente. Yo estuve al dente en 2019, con el dron, y ahora mírame. {plato}.",
+  "Lo he traído recto, sin derramar, como un dron. Bueno, como un dron sin batería: andando y sudando. Son {plato}.",
+  "En mi currículum pone «piloto de élite». En mi delantal pone «Reche». Os dejo {plato} y me vuelvo a lo mío.",
+  "Atención, que aterriza… ¡{plato}! Grrr, grrr. Es el ruido del motor. Lo hago con la boca, que el dron ya no lo tengo.",
+  "Propuse hacer las entregas en dron y me ascendieron. A fregar. Os traigo {plato} para celebrarlo.",
+  "De dronero cobraba por hora de vuelo. Ahora cobro por plato. Así que comed rápido, que hoy son {plato}.",
+  "Esta noche he soñado que volvía a volar el dron. Me he despertado abrazado a una bandeja. Tomad, {plato}.",
+  "Mi dron se llamaba Rayo. Ahora mi bandeja se llama Rayo. Rayo y yo os traemos {plato}.",
+  "Me he comprado un dron de juguete para el bolsillo del delantal. Por si acaso. Por si vuelven los buenos tiempos. Mientras: {plato}.",
+  // El Máquina que no se rinde
+  "En la Tagliatella me llaman Reche. Yo les digo «el Máquina». Ellos dicen «Reche, la mesa 9». Así llevamos dos años. Tomad {plato}.",
+  "Me han prohibido decir «el Máquina» delante de los clientes. Así que ahora lo digo bajito. El Máquina os trae {plato}.",
+  "Me han nombrado empleado del mes. Bueno, lo he escrito yo en la pizarra, pero cuenta. Os traigo {plato}.",
+  "No es por presumir, pero hoy he llevado nueve platos a la vez. Bueno, ocho. El noveno era {plato}, y es este.",
+  "Un niño me ha pedido un autógrafo. Era para que le firmara la cuenta, pero yo lo cuento como autógrafo. Os dejo {plato}.",
+  "Una señora me ha dicho que tengo cara de piloto. Le he dado las gracias y le he cobrado el pan. {plato} para el taller.",
+  "Me he leído el manual del rallador tres veces. Soy oficialmente el que más sabe de rallar queso de Almería. Tomad {plato}.",
+  "Un cliente me ha dicho «tú eras el del dron, ¿no?». Le he puesto doble de queso. Así funciono yo. Para vosotros, {plato}.",
+  "Vengo a ofreceros {plato} y una charla de dos horas sobre mis años de dronero. La pasta es gratis. La charla, también, por desgracia.",
+  "He hecho un curso de sumiller. De agua. Con gas o sin gas, yo os la marido con {plato}.",
+  // El camarero desastre
+  "Os traigo {plato}. Si os sobra, no lo tiréis: me lo como yo en el coche, llorando.",
+  "Cuidado, que quema. Lo sé porque lo he probado por el camino. Control de calidad. Faltan dos, pero son {plato}.",
+  "Grrr… perdón, es la garganta. Llevo toda la mañana gritando «¡marchando!» y ya me sale solo. Grrr. ¡Marchando {plato}!",
+  "Traigo {plato}. Sin propina no hay parmesano. Son las normas. Las he puesto yo.",
+  "He aparcado en doble fila, así que rápido: {plato}, cubiertos, servilletas y ¡que aproveche!",
+  "¿Quién ha pedido {plato}? Nadie, ¿verdad? Lo sé. Pero me aburría y aquí al menos me escucháis.",
+  "Si os llega un olor a gloria, es por {plato}. Si os llega otro olor, es que he venido corriendo desde la Rambla.",
+  "Hoy el cocinero me ha dejado rallar el queso. Un paso más y me dan las llaves de la cámara. Os traigo {plato}.",
+  "Traigo {plato}. Si alguien quiere tiramisú, que me lo pida bajito, que en la Tagliatella llevan la cuenta.",
+  "Me he equivocado de mesa, de calle y de barrio, pero ya que estoy aquí… ¿queréis {plato}?",
+  "El jefe me ha dicho que no salga con el delantal a la calle. Pues aquí estoy, con delantal y con {plato}. Rebelde que es uno.",
+  "He tropezado en la puerta, pero el plato no se ha enterado. Reflejos de dronero. Aquí tenéis {plato}.",
+  "Lo bueno de traer {plato} es que nadie me pregunta por qué vengo. Lo malo es que nadie me pregunta por el dron.",
+  // De Almería
+  "Vengo del puerto de mirar drones ajenos. Con nostalgia. Y con {plato}.",
+  "En Almería hay 3.000 horas de sol al año y yo me paso 2.900 dentro de la Tagliatella. Al menos os traigo {plato}.",
+  "Me han dicho que con este levante no se puede volar. Yo no vuelo, pero el mantel sí. Os traigo {plato}, bien sujetos.",
+  "Pa' qué quiero yo el carné de piloto si ya domino el rallador. ¡Venga, {plato} para todos, quillo!",
+  "Esto no es un plato, es una obra de arte. Bueno, son {plato}. Pero emplatados por el Máquina, que se nota.",
+];
+
+const FRASES_A_ALGUIEN = [
+  "{nombre}, te he traído {plato}. Tú que trabajas tanto, come algo, que pareces un dron sin batería.",
+  "{nombre}, mírame a los ojos. ¿Tú sabes quién era yo? El Máquina. Toma, {plato}.",
+  "{nombre}, ya sé que no lo has pedido. Por eso es sorpresa. Son {plato}.",
+  "{nombre}, si te comes esto me cuentas como cliente fijo y me suben el sueldo. Venga, {plato}.",
+  "{nombre}, te veo agobiado. Yo también lo estaba cuando volaba por encima de la autovía. Prueba {plato}.",
+  "{nombre}, no se lo digas a nadie: esto iba para la mesa 3. Pero tú me caes mejor. Son {plato}.",
+  "{nombre}, tienes cara de que te gustan {plato}. Lo he notado desde la puerta. Bueno, desde la Tagliatella.",
+  "{nombre}, si pregunta Juanjo, yo no he estado aquí y esto no son {plato}. Disfruta.",
+  "{nombre}, ¿te he contado cuando grabé desde el aire la boda de mi primo? Siéntate… ah, que ya lo estás. Toma {plato} mientras.",
+  "{nombre}, te dejo {plato} y mi teléfono, por si algún día montáis una flota de drones. Pienso en ti.",
+  "{nombre}, eso de tu pantalla tiene muy mala pinta. Esto, en cambio, son {plato}.",
+  "{nombre}, ¿tú tecleas o haces magia? Yo hacía magia con el mando del dron. Toma {plato}.",
+  "{nombre}, aquí tienes {plato}. Si están fríos es culpa del ascensor. No hay ascensor. Pues culpa mía.",
+  "Para {nombre}: {plato}. Con cariño, con queso y con un poquito de envidia por tu silla con ruedas.",
+  "{nombre}, ¿me pones una reseña de cinco estrellas? Pon que soy el Máquina. Toma {plato}, que es un soborno.",
+  "{nombre}, te he guardado el mejor sitio del plato: el del medio. Son {plato}. De nada.",
+  "{nombre}, a ti te sirvo con la mano buena, la del mando del dron. Son {plato}.",
+  "{nombre}, si me das un minuto te explico cómo aterrizar un dron en una terraza con viento. Si no, solo {plato}.",
+];
+
+// Cuando alguien ha hecho algo bien, Reche entra sin plato solo a decírselo.
+const FRASES_MAQUINA = [
+  "¡{nombre}, eres un máquina! Lo de «{logro}», de diez.",
+  "{nombre}, ¡eres un máquina! Casi tanto como yo con el dron. Casi.",
+  "Me han contado lo de «{logro}». {nombre}, eres un máquina. Grrr.",
+  "¡Máquina! {nombre}, eres un máquina. Ya hay dos en este taller, y uno sirve pasta.",
+  "{nombre}, vengo sin plato ni nada, solo a decirte que eres un máquina. Lo de «{logro}» me ha emocionado.",
+  "He dejado esperando una mesa de doce para decirte esto, {nombre}: eres un máquina.",
+  "{nombre}, «{logro}»… Eso no lo hacía yo ni con el dron nuevo. Eres un máquina. Me voy, que me riñen.",
+  "En la Tagliatella ya se habla de ti, {nombre}. Bueno, hablo yo. Pero se habla. Eres un máquina.",
+  "{nombre}, te paso oficialmente el título de Máquina. Solo por hoy. Mañana lo quiero de vuelta.",
+  "¡Atención todo el mundo! {nombre} ha hecho «{logro}». Un aplauso. Más fuerte. Eso. Eres un máquina.",
+  "{nombre}, me he enterado de lo de «{logro}» y se me ha caído una bandeja de la emoción. Eres un máquina. La bandeja la pagas tú.",
+  "{nombre}, si yo hubiera hecho «{logro}», lo llevaría tatuado. Eres un máquina. Casi tanto como yo.",
+];
+
+/** Un paso que recorre toda la lista sin repetir antes de volver a empezar (un número sin divisores comunes con su largo). */
+const pasoPara = (n: number) => [17, 13, 11, 7, 5, 3, 1].find((p) => n % p !== 0) ?? 1;
+const turnoDe = <T,>(lista: T[], vez: number, desfase = 0) => lista[(((vez + desfase) * pasoPara(lista.length)) % lista.length + lista.length) % lista.length]!;
+
+/** La pasta de cada visita (va cambiando: nunca la misma dos veces seguidas). */
+export const platoDe = (vez: number) => turnoDe(PASTAS_DE_RECHE, vez, 3).nombre;
+/** La de hoy, para lo que no va ligado a una visita. */
+export const platoDeHoy = (fecha = new Date()) => platoDe(fecha.getDate() + fecha.getMonth() * 31);
+
+export function fraseDeReche(vez: number, plato = platoDe(vez), nombre?: string, maquina?: string | null) {
+  if (nombre && maquina !== undefined && maquina !== null)
+    return turnoDe(FRASES_MAQUINA, vez).replaceAll("{nombre}", nombre).replaceAll("{logro}", corta(maquina, 40));
+  // A veces le habla a quien tiene delante; otras suelta lo suyo para todo el taller.
+  if (nombre && vez % 3 === 0) return conMayuscula(turnoDe(FRASES_A_ALGUIEN, Math.floor(vez / 3)).replaceAll("{nombre}", nombre).replaceAll("{plato}", plato));
+  return conMayuscula(turnoDe(FRASES_DE_RECHE, vez).replaceAll("{plato}", plato));
+}
+// «{plato}» al principio de una frase («¡{plato}!», «{plato} para el taller») tiene que empezar en mayúscula.
+const conMayuscula = (t: string) => t.replace(/(^|[.!?¡¿:]\s+|¡)(unos|una|un)\b/g, (_, a: string, b: string) => a + b[0]!.toUpperCase() + b.slice(1));
+
+// Reche: de vez en cuando entra en el taller con su plato de pasta. Antes era dronero; ahora sirve pasta.
 // Un hombre medio calvo, con barba y algo de barriga, con delantal.
-export const PLATOS_DE_RECHE = ["fideos", "macarrones", "espaguetis con tomate", "tallarines", "lazos", "raviolis", "fideuá"];
-export const platoDeHoy = (fecha = new Date()) => PLATOS_DE_RECHE[fecha.getDay()]!;
 
 export function recheSuelto(plato: string, hablando: boolean) {
   return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${recheDentro(plato, hablando)}</svg>`;
 }
 function recheDentro(plato: string, hablando: boolean, sinPlato = false) {
-  const conTomate = /tomate|raviolis|fideuá/.test(plato);
-  const tiras =
-    plato === "macarrones" || plato === "lazos"
-      ? [0, 1, 2, 3, 4].map((k) => `<rect x="${44 + (k % 3) * 5}" y="${46 + Math.floor(k / 3) * 3}" width="4" height="2.5" rx="1" fill="#f3c35a" stroke="#c9952e" stroke-width=".6"/>`).join("")
-      : [0, 1, 2].map((k) => `<path d="M${43 + k * 2} ${50 - k} q4 -4 8 0 t6 0" stroke="#f3c35a" stroke-width="1.6" fill="none"/>`).join("");
+  // Cada pasta, con su forma y su salsa: larga (hebras), corta (tubitos), rellena (cuadraditos) o lámina (capas).
+  const p = PASTAS_DE_RECHE.find((x) => x.nombre === plato) ?? PASTAS_DE_RECHE[0]!;
+  const O = "#c9952e";
+  const pasta =
+    p.forma === "corta"
+      ? [0, 1, 2, 3, 4, 5].map((k) => `<rect x="${43 + (k % 3) * 5}" y="${45.5 + Math.floor(k / 3) * 3}" width="4" height="2.5" rx="1" fill="#f3c35a" stroke="${O}" stroke-width=".6"/>`).join("")
+      : p.forma === "rellena"
+        ? [0, 1, 2, 3].map((k) => `<rect x="${43.5 + (k % 2) * 7}" y="${45 + Math.floor(k / 2) * 3.5}" width="5.5" height="3.5" rx="1" fill="#f6d27a" stroke="${O}" stroke-width=".7"/>`).join("")
+        : p.forma === "lamina"
+          ? `<rect x="43" y="43" width="14" height="7" fill="#f6d27a" stroke="${O}" stroke-width=".7"/><rect x="43" y="45.2" width="14" height="1.4" fill="${p.salsa}"/><rect x="43" y="47.6" width="14" height="1.2" fill="#f4ecdc"/>`
+          : [0, 1, 2].map((k) => `<path d="M${43 + k * 2} ${50 - k} q4 -4 8 0 t6 0" stroke="#f3c35a" stroke-width="1.6" fill="none"/>`).join("");
+  const salsa = `<ellipse cx="50" cy="48.5" rx="${p.forma === "lamina" ? 4 : 6}" ry="2.4" fill="${p.salsa}" opacity="${p.forma === "lamina" ? 0.9 : 0.85}"/>`;
+  const tropezones = p.tropezones ? `<circle cx="47" cy="47.5" r="1.3" fill="${p.tropezones}"/><circle cx="53" cy="48.6" r="1.1" fill="${p.tropezones}"/><circle cx="50.5" cy="46.4" r=".9" fill="${p.tropezones}"/>` : "";
   return `
     ${monigote(30, 96, "#f4ecdc", "trabajando", hablando, 0, "reche", false)}
     <ellipse cx="30" cy="62" rx="14" ry="11" fill="#f4ecdc" stroke="#1b1410" stroke-width="1.5"/>
@@ -887,8 +1034,7 @@ function recheDentro(plato: string, hablando: boolean, sinPlato = false) {
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     ${sinPlato ? `<path d="M38 50 l10 -12" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/><rect x="45" y="32" width="6" height="7" rx="2" fill="#f0c39b" stroke="#1b1410" stroke-width="1"/><rect x="47" y="28" width="2.5" height="5" fill="#f0c39b" stroke="#1b1410" stroke-width=".8"/>` : `<ellipse cx="50" cy="52" rx="15" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>`}
-    ${sinPlato ? "" : `<ellipse cx="50" cy="49" rx="9" ry="4" fill="#f3c35a"/>${tiras}
-    ${conTomate ? `<circle cx="48" cy="47" r="2.4" fill="#d0362a"/><circle cx="53" cy="49" r="1.8" fill="#d0362a"/>` : ""}
+    ${sinPlato ? "" : `<ellipse cx="50" cy="49" rx="9" ry="4" fill="#f3c35a"/>${pasta}${salsa}${tropezones}
     <path d="M38 50 q8 -2 12 -4" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/>
     <path class="t-vapor" d="M46 42 q-2 -4 1 -8 M52 42 q-2 -4 1 -8" stroke="#ffffff" stroke-width="1.3" fill="none"/>`}
   `;
@@ -960,7 +1106,7 @@ const MUEBLES: [number, number, number, number][] = [
   // Las sillas (con o sin nadie): se rodean, no se atraviesan.
   ...MESAS_T.map(([x, y]) => [x + 0.7, y - 0.75, 0.6, 0.5] as [number, number, number, number]),
   [7.2, 0.1, 1.3, 0.65], // carro de herramientas
-  [12.3, 3.95, 0.55, 0.55], // planta
+  [12.3, 9.25, 0.55, 0.55], // planta
 ];
 const MARGEN = 0.2;
 let libre: boolean[] | null = null;
@@ -1158,7 +1304,7 @@ export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: nu
       const meta = destinoDeReche(r.destino);
       const [x, y, andando] =
         r.fase === "entra" || r.fase === "camina" ? alo(SITIO.puerta, meta, r.t, ahora) : r.fase === "vuelve" ? alo(meta, SITIO.puerta, r.t, ahora) : [...meta, false] as [number, number, boolean];
-      figuras.push({ id: "reche", c: "#f4ecdc", x, y, modo: "reche", estado: "trabajando", hablando: r.fase === "habla", andando, sinPlato: Boolean(r.maquina) });
+      figuras.push({ id: "reche", c: "#f4ecdc", x, y, modo: "reche", estado: "trabajando", hablando: r.fase === "habla", andando, sinPlato: Boolean(r.maquina), plato: platoDe(r.vez ?? 0) });
       if (r.fase === "habla") recheDice = enPorcentaje(meta[0], meta[1], 130);
     }
   }
