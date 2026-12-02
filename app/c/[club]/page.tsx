@@ -203,7 +203,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/15 px-4 font-semibold hover:bg-muted"
+                className="inline-flex h-11 items-center gap-2 rounded-lg border border-tono/15 px-4 font-semibold hover:bg-muted"
               >
                 <Icono className="size-5 text-primary" />
                 {texto}
@@ -244,7 +244,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
 
   return (
     <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
-      <header className="relative isolate overflow-hidden">
+      <header className="siempre-oscuro relative isolate overflow-hidden bg-background">
         {portada ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={portada} alt="" className="absolute inset-0 -z-20 size-full object-cover" />

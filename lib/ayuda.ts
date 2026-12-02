@@ -300,6 +300,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Recuperar la contraseña", ruta: "/recuperar", fuera: true },
   },
   {
+    pregunta: "¿Se puede ver en claro, con el fondo blanco?",
+    respuesta:
+      "Sí, y sola: Jauría se pone clara u oscura según lo que tengas puesto en tu móvil. Para cambiarla, cambia la apariencia del móvil (en iPhone, Ajustes → Pantalla y brillo; en Android, Ajustes → Pantalla → Tema oscuro). Si el móvil cambia solo de día a noche, Jauría también.",
+    palabras: "claro oscuro modo tema blanco negro fondo apariencia noche dia colores",
+  },
+  {
     pregunta: "¿Cómo instalo la app en el móvil?",
     respuesta: "Tienes el paso a paso para iPhone y Android en «Cómo instalarla». Queda como una app más en tu pantalla de inicio.",
     palabras: "instalar descargar icono pantalla inicio iphone android",

@@ -140,7 +140,7 @@ export function TarjetaNoticia({ noticia, slug, conAmbito, sinLeer, tipo }: { no
 
 /** Estado vacío: una línea tranquila al margen, sin dibujo de relleno, para que no parezca que algo ha fallado. */
 export function Vacio({ children }: { children: React.ReactNode }) {
-  return <p className="border-l-2 border-white/15 py-1 pl-4 leading-relaxed text-muted-foreground">{children}</p>;
+  return <p className="border-l-2 border-tono/15 py-1 pl-4 leading-relaxed text-muted-foreground">{children}</p>;
 }
 
 /** Título de un apartado: en mayúsculas estrechas y una raya que corre hasta el borde, como en una hoja de ruta. */
@@ -149,7 +149,7 @@ export function TituloSeccion({ children, id }: { children: React.ReactNode; id?
     <h2 id={id} className="titular mb-4 flex scroll-mt-24 items-center gap-3 text-xl not-italic tracking-wider text-foreground">
       {/* El texto puede partirse en dos líneas (un título largo no debe ensanchar la pantalla); la raya ocupa lo que quede. */}
       <span className="min-w-0">{children}</span>
-      <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-white/15" />
+      <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-tono/15" />
     </h2>
   );
 }

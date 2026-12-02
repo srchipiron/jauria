@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
-/* Un solo tema, oscuro: se lee bien al sol y gasta poca batería.
+/* Dos temas: oscuro (el de siempre, se lee bien al sol y gasta poca batería) y claro, según lo que tenga puesto el móvil.
    `--primary` es el color del club: cada club lo cambia desde su marco (app/c/[club]). */
-:root {
+:root,
+.siempre-oscuro {
   color-scheme: dark;
   /* Contraste alto a propósito: la mayoría de quien la usa pasa de los 45 y la mira al sol. */
   --background: #0b0908;
@@ -13,11 +14,56 @@
   --muted-foreground: #cdc6bf;
   --border: #332c28;
   --input: #5c534d;
-  --primary: #f97316;
   --primary-foreground: #0c0a09;
   --destructive: #f87171;
   --exito: #4ade80;
+  /* El «tono» de las rayas y velos finos (clases `border-tono/10`, `bg-tono/5`…): blanco sobre oscuro, tinta sobre claro. */
+  --tono: #ffffff;
   --radius: 1.1rem;
+}
+
+:root {
+  /* El color del club (cada club pone el suyo en su marco): aparte, para que `.siempre-oscuro` no lo pise. */
+  --primary: #f97316;
+}
+
+/* Tema claro: lo elige el propio móvil (o el ordenador) con su ajuste de apariencia. Papel cálido en vez de asfalto,
+   tinta casi negra y el mismo color del club. */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --background: #f4f0ea;
+    --foreground: #1a1613;
+    --card: #ffffff;
+    --card-foreground: #1a1613;
+    --muted: #e9e3db;
+    --muted-foreground: #574e47;
+    --border: #d9d1c7;
+    --input: #a99e94;
+    --destructive: #c62828;
+    --exito: #1f8a4c;
+    --tono: #1a1613;
+  }
+  /* El color del club como letra, sobre papel claro, se oscurece un poco para que se lea (un naranja puro sobre blanco
+     se queda corto). Como fondo de botones sigue siendo el de siempre. */
+  .text-primary:not(.siempre-oscuro *),
+  .tinta:not(.siempre-oscuro *) {
+    color: color-mix(in oklab, var(--primary) 72%, #000);
+  }
+}
+
+/* En claro, los textos pintados con un color propio (el de cada rango o nivel de logro: plata, bronce, oro…) se
+   oscurecen para que se lean sobre papel. Solo los que llevan el color como único estilo en línea. */
+@media (prefers-color-scheme: light) {
+  [style^="color:"]:not(.siempre-oscuro *) {
+    filter: brightness(0.6) saturate(1.4);
+  }
+}
+
+/* Lo que va sobre una foto o es una escena (cabecera del club, cartel de la próxima salida, el carné…) se queda oscuro
+   en los dos temas: el velo oscuro sobre la foto es lo que deja leer el nombre. */
+.siempre-oscuro {
+  color: var(--foreground);
 }
 
 @theme inline {
@@ -33,6 +79,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-destructive: var(--destructive);
   --color-exito: var(--exito);
+  --color-tono: var(--tono);
   --color-ring: var(--primary);
   --radius-sm: calc(var(--radius) - 8px);
   --radius-md: calc(var(--radius) - 5px);
@@ -86,8 +133,8 @@
     z-index: -1;
     pointer-events: none;
     background-image:
-      radial-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px),
-      radial-gradient(rgb(255 255 255 / 0.018) 1px, transparent 1px);
+      radial-gradient(color-mix(in oklab, var(--tono) 3%, transparent) 1px, transparent 1px),
+      radial-gradient(color-mix(in oklab, var(--tono) 1.8%, transparent) 1px, transparent 1px);
     background-size: 22px 22px, 13px 13px;
     background-position: 0 0, 7px 9px;
   }
@@ -106,14 +153,14 @@
   .canto {
     position: relative;
     background: var(--card);
-    border: 1px solid rgb(255 255 255 / 0.07);
+    border: 1px solid color-mix(in oklab, var(--tono) 9%, transparent);
   }
 
   /* Textura de asfalto muy suave para los fondos grandes. */
   .asfalto {
     background-image:
-      radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-      radial-gradient(rgb(255 255 255 / 0.02) 1px, transparent 1px);
+      radial-gradient(color-mix(in oklab, var(--tono) 3.5%, transparent) 1px, transparent 1px),
+      radial-gradient(color-mix(in oklab, var(--tono) 2%, transparent) 1px, transparent 1px);
     background-size: 22px 22px, 13px 13px;
     background-position: 0 0, 7px 9px;
   }

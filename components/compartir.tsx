@@ -74,7 +74,7 @@ export function Compartir({ url, texto, titulo = "Compártelo" }: { url: string;
             setCopiado(true);
             setTimeout(() => setCopiado(false), 2500);
           }}
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] font-bold hover:bg-white/10"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-tono/15 bg-tono/[0.04] font-bold hover:bg-tono/10"
         >
           {copiado ? <Check className="size-5 text-exito" /> : <Link2 className="size-5" />}
           {copiado ? "¡Copiado!" : "Copiar enlace"}
@@ -83,7 +83,7 @@ export function Compartir({ url, texto, titulo = "Compártelo" }: { url: string;
           <button
             type="button"
             onClick={() => void navigator.share({ title: texto, url }).catch(() => {})}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] font-bold hover:bg-white/10"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-tono/15 bg-tono/[0.04] font-bold hover:bg-tono/10"
           >
             <Share2 className="size-5" />
             Más…

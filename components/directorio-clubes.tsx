@@ -109,7 +109,7 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
               <li key={club.slug} style={{ "--primary": club.color } as React.CSSProperties}>
                 <Link
                   href={`/c/${club.slug}`}
-                  className="group relative isolate flex h-40 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 p-4 hover:border-primary/70"
+                  className="group relative isolate flex h-40 flex-col justify-end overflow-hidden rounded-2xl border border-tono/10 p-4 hover:border-primary/70"
                 >
                   {portada ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -125,7 +125,7 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
                   <span className="flex items-end gap-3">
                     {logo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={logo} alt="" loading="lazy" className="size-11 shrink-0 rounded-xl border border-white/15 bg-background/70 object-contain p-0.5" />
+                      <img src={logo} alt="" loading="lazy" className="size-11 shrink-0 rounded-xl border border-tono/15 bg-background/70 object-contain p-0.5" />
                     ) : null}
                     <span className="min-w-0">
                       <span className="titular block truncate text-2xl">{club.nombre}</span>

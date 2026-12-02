@@ -373,7 +373,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
       ) : null}
 
       {soyYo ? null : (
-        <section className="flex flex-col gap-3 border-t border-white/10 pt-4">
+        <section className="flex flex-col gap-3 border-t border-tono/10 pt-4">
           <Formulario
             accion={bloquear.bind(null, slug, ficha.usuario_id, !bloqueado)}
             boton={bloqueado ? `Desbloquear a ${apelativo}` : `Bloquear a ${apelativo}`}
