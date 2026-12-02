@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { ABRIR_PUERTA, cadaCuantoPintar, CSS_DEL_TALLER, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
+import { ABRIR_PUERTA, cadaCuantoPintar, CSS_DEL_TALLER, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarTaller, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -331,17 +331,15 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       if (t - ultimo >= cada && lienzo.current) {
         ultimo = t;
         const visita = movRef.current.visita;
-        const { svg } = escenaDelTaller(e.enEscena, e.pizarra, e.hora, e.habla, {
+        pintarTaller(lienzo.current, e.enEscena, e.pizarra, e.hora, e.habla, {
           minuto: e.minuto,
-          fotograma: Math.floor(t / 110),
           sinTextos: true,
           ausente: m.ausente,
           figuras: m.figuras,
           puertaAbierta: m.puertaAbierta,
           platos: m.platos,
           sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? AGENTES[visita.destino]?.id : null,
-        });
-        pintarEnLienzo(lienzo.current, svg);
+        }, t);
       }
       requestAnimationFrame(bucle);
     };

@@ -7,7 +7,9 @@
 export type AgenteEnEscena = { id: string; corto: string; c: string; estado: string };
 /** Un texto de la pared: se pinta aparte, nítido (en HTML), con la misma inclinación que la pared. */
 export type Rotulo = { texto: string; x: number; y: number; tam: number; color: string; peso: number; pared: "der" | "izq" };
-export type Escena = { svg: string; cabezas: Record<string, [number, number]>; etiquetas: Record<string, [number, number]>; rotulos: Rotulo[] };
+export type Escena = { svg: string; cabezas: Record<string, [number, number]>; etiquetas: Record<string, [number, number]>; rotulos: Rotulo[]; velo?: Velo };
+/** La luz de la sala por capas (de noche, oscuro y unos charcos de luz sobre las mesas): la pone el lienzo encima. */
+export type Velo = { color: string; opacidad: number; luces: [number, number][]; luzOpacidad: number };
 
 const ANCHO = 900;
 const ALTO = 580;
@@ -361,7 +363,12 @@ const MESAS_T: [number, number][] = [
 const SOFA = { x: 11.35, y: 4.65, ancho: 1.4 };
 const MESAS = MESAS_T;
 
-export type Opciones = { ausente?: string | string[] | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean | number; figuras?: Figura[]; platos?: PlatoEnMesa[] };
+export type Opciones = { ausente?: string | string[] | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean | number; figuras?: Figura[]; platos?: PlatoEnMesa[];
+  /** Pintar por capas (para el móvil): «fondo» es la sala sin la gente que se mueve; «frente», la gente y lo que les
+   * tapa. La luz de la noche no va en ninguna de las dos: sale en `velo`. */
+  capa?: "fondo" | "frente";
+  /** Fotograma de lo que no anda (pantallas, ruedecitas, vapor): con capas va más despacio que el de la gente. */
+  fotogramaFondo?: number };
 /** Un plato de Reche en la mesa de alguien: `comido` va de 0 (recién servido) a 1 (vacío). */
 export type PlatoEnMesa = { mesa: number; plato: string; comido: number };
 
@@ -750,11 +757,12 @@ export function escenaDelTaller(
   // Las mesas, de atrás hacia delante.
   const cabezas: Record<string, [number, number]> = {};
   const etiquetas: Record<string, [number, number]> = {};
-  const fot = opciones.fotograma ?? 0;
+  const fot = opciones.fotogramaFondo ?? opciones.fotograma ?? 0;
+  const fotFig = opciones.fotograma ?? 0;
   // Lo que va en el suelo se ordena por profundidad (de atrás hacia delante): mesas, gente sentada, gente que anda,
   // el sofá y los neumáticos. Así quien pasa por detrás de una mesa queda tapado por ella.
   type Huella = [number, number, number, number]; // x0, y0, x1, y1 en el suelo
-  const piezas: { d: number; h: Huella; svg: string }[] = [];
+  const piezas: { d: number; h: Huella; svg: string; fig?: boolean }[] = [];
   agentes.slice(0, MESAS.length).forEach((a, i) => {
     const [x, y] = MESAS[i]!;
     const on = a.estado === "trabajando";
@@ -804,9 +812,9 @@ export function escenaDelTaller(
       </g>`,
     });
   });
-  for (const f of opciones.figuras ?? []) {
+  for (const f of opciones.capa === "fondo" ? [] : (opciones.figuras ?? [])) {
     const r = f.modo === "reche" ? 0.2 : 0.15;
-    piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), h: [f.x - r, f.y - r, f.x + r, f.y + r], svg: figuraSvg(f, fot) });
+    piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), h: [f.x - r, f.y - r, f.x + r, f.y + r], svg: figuraSvg(f, fotFig), fig: true });
   }
   piezas.push(
     { d: 0.75 + 1.3, h: [0.3, 0.85, 1.2, 1.75], svg: neumaticos },
@@ -823,7 +831,39 @@ export function escenaDelTaller(
     const [ex, ey] = [11.95 + 0.9 * Math.cos(g), 0.9 * Math.sin(g)];
     piezas.push({ d: (11.95 + ex) / 2 + ey / 2, h: [11.9, 0, Math.max(12.0, ex + 0.03), Math.max(0.05, ey + 0.03)], svg: hojaAbierta });
   }
-  const mesas = ordenarPorProfundidad(piezas).map((p) => p.svg).join("");
+  const ordenadas = ordenarPorProfundidad(piezas);
+  const mesas = ordenadas.map((p) => p.svg).join("");
+  const conVelo = !!opciones.capa;
+  const velo: Velo = {
+    color: noche ? "#0a1240" : "#3a1f50",
+    opacidad: oscuridad,
+    luces: oscuridad > 0.15 ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => iso(x + 1, y + 0.5)) : [],
+    luzOpacidad: oscuridad * 0.35,
+  };
+  if (opciones.capa === "frente") {
+    // La gente que se mueve y, encima, lo que la tapa: lo que va detrás de alguien y cae en su misma franja de la
+    // pantalla. Volver a pintar un mueble que ya está en el fondo no cambia nada, así que mejor de más que de menos.
+    const franja = (h: Huella): [number, number] => [OX + (h[0] - h[3]) * 30, OX + (h[2] - h[1]) * 30];
+    const delante: string[] = [];
+    const figs: [number, number][] = [];
+    for (const p of ordenadas) {
+      if (p.fig) {
+        const [cx] = iso((p.h[0] + p.h[2]) / 2, (p.h[1] + p.h[3]) / 2);
+        figs.push([cx - 26, cx + 26]);
+        delante.push(p.svg);
+      } else if (figs.length) {
+        const [a, b] = franja(p.h);
+        if (figs.some(([fa, fb]) => a < fb && b > fa)) delante.push(p.svg);
+      }
+    }
+    return {
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">${delante.join("")}</svg>`,
+      cabezas,
+      etiquetas,
+      rotulos,
+      velo,
+    };
+  }
 
   const estrellas = noche
     ? Array.from({ length: 6 }, (_, k) => {
@@ -836,10 +876,10 @@ export function escenaDelTaller(
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
     ${paredes}${banderines}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${mesas}
-    ${oscuridad > 0 ? `<rect width="${ANCHO}" height="${ALTO}" fill="${noche ? "#0a1240" : "#3a1f50"}" opacity="${oscuridad.toFixed(2)}" style="mix-blend-mode:multiply"/>` : ""}
-    ${oscuridad > 0.15 ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => { const [cx, cy] = iso(x + 1, y + 0.5); return `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="35" fill="#ffd27a" opacity="${(oscuridad * 0.35).toFixed(2)}" style="mix-blend-mode:screen"/>`; }).join("") : ""}
+    ${oscuridad > 0 && !conVelo ? `<rect width="${ANCHO}" height="${ALTO}" fill="${noche ? "#0a1240" : "#3a1f50"}" opacity="${oscuridad.toFixed(2)}" style="mix-blend-mode:multiply"/>` : ""}
+    ${oscuridad > 0.15 && !conVelo ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => { const [cx, cy] = iso(x + 1, y + 0.5); return `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="35" fill="#ffd27a" opacity="${(oscuridad * 0.35).toFixed(2)}" style="mix-blend-mode:screen"/>`; }).join("") : ""}
   </svg>`;
-  return { svg, cabezas, etiquetas, rotulos };
+  return { svg, cabezas, etiquetas, rotulos, velo: conVelo ? velo : undefined };
 }
 
 /** Orden de pintado en isométrico: una pieza va antes que otra si su huella en el suelo queda entera detrás
@@ -1313,10 +1353,141 @@ export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string) {
   img.src = url;
 }
 
+/**
+ * Pinta el taller por capas: la sala (`fondo`, que cambia poco) se pasa a imagen solo cuando cambia; la gente que se
+ * mueve (`frente`, pocas cosas) en cada fotograma; y la luz de la noche (`velo`) la pone el propio lienzo. Así el
+ * móvil no vuelve a dibujar 1.500 cosas cada vez que alguien da un paso. Una sola conversión a la vez por capa.
+ */
+export function pintarPorCapas(lienzo: HTMLCanvasElement, capas: { fondo: string; frente: string; velo?: Velo }) {
+  type Capa = { svg: string; img: HTMLImageElement | null; enCurso: boolean; pendiente: string | null };
+  const e = ((lienzo as unknown as { _capas?: { fondo: Capa; frente: Capa; velo?: Velo; base?: HTMLCanvasElement; baseDe?: HTMLImageElement } })._capas ??= {
+    fondo: { svg: "", img: null, enCurso: false, pendiente: null },
+    frente: { svg: "", img: null, enCurso: false, pendiente: null },
+  });
+  e.velo = capas.velo;
+  const componer = () => {
+    if (!e.fondo.img) return;
+    const caja = lienzo.parentElement?.clientWidth || 900;
+    const dpr = window.devicePixelRatio || 1;
+    const fisico = caja * dpr;
+    const veces = Math.max(1, Math.round(fisico / 800));
+    const ancho = Math.floor(fisico / veces);
+    const alto = Math.round((ancho * ALTO) / ANCHO);
+    if (lienzo.width !== ancho) lienzo.width = ancho;
+    if (lienzo.height !== alto) lienzo.height = alto;
+    lienzo.style.width = `${(ancho * veces) / dpr}px`;
+    lienzo.style.height = `${(alto * veces) / dpr}px`;
+    const ctx = lienzo.getContext("2d");
+    if (!ctx) return;
+    // El retoque de color se hace al dibujar (la sala, una vez cada vez que cambia; la gente, que es poco, cada vez):
+    // como filtro de la pantalla sobre un lienzo tan grande, el móvil lo recalculaba entero a cada paso.
+    const RETOQUE = "saturate(1.3) contrast(1.1) brightness(1.05)";
+    if (!e.base || e.baseDe !== e.fondo.img || e.base.width !== ancho) {
+      const base = e.base ?? document.createElement("canvas");
+      base.width = ancho;
+      base.height = alto;
+      const b = base.getContext("2d");
+      if (b) {
+        b.imageSmoothingEnabled = false;
+        b.filter = RETOQUE;
+        b.clearRect(0, 0, ancho, alto);
+        b.drawImage(e.fondo.img, 0, 0, ancho, alto);
+      }
+      e.base = base;
+      e.baseDe = e.fondo.img;
+    }
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.filter = "none";
+    ctx.clearRect(0, 0, ancho, alto);
+    ctx.drawImage(e.base, 0, 0);
+    if (e.frente.img && e.frente.svg) {
+      ctx.filter = RETOQUE;
+      ctx.drawImage(e.frente.img, 0, 0, ancho, alto);
+      ctx.filter = "none";
+    }
+    const v = e.velo;
+    if (v && v.opacidad > 0) {
+      const k = ancho / ANCHO;
+      ctx.globalCompositeOperation = "multiply";
+      ctx.globalAlpha = v.opacidad;
+      ctx.fillStyle = v.color;
+      ctx.fillRect(0, 0, ancho, alto);
+      if (v.luces.length) {
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = v.luzOpacidad;
+        ctx.fillStyle = "#ffd27a";
+        for (const [cx, cy] of v.luces) {
+          ctx.beginPath();
+          ctx.ellipse(cx * k, cy * k, 70 * k, 35 * k, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+  };
+  const cargar = (c: Capa, svg: string) => {
+    if (svg === c.svg && !c.enCurso) return;
+    if (c.enCurso) {
+      c.pendiente = svg;
+      return;
+    }
+    c.enCurso = true;
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    const img = new Image();
+    const fin = (bien: boolean) => {
+      URL.revokeObjectURL(url);
+      c.enCurso = false;
+      if (bien) {
+        c.img = img;
+        c.svg = svg;
+        componer();
+      }
+      const otro = c.pendiente;
+      c.pendiente = null;
+      if (otro && otro !== c.svg) cargar(c, otro);
+    };
+    img.onload = () => fin(true);
+    img.onerror = () => fin(false);
+    img.src = url;
+  };
+  cargar(e.fondo, capas.fondo);
+  if (capas.frente !== e.frente.svg) cargar(e.frente, capas.frente);
+  else componer();
+}
+
+/** Lo que hace cada fotograma: la sala solo se vuelve a montar si ha cambiado algo de ella (no la gente). */
+export function pintarTaller(
+  lienzo: HTMLCanvasElement,
+  agentes: AgenteEnEscena[],
+  pizarra: { version?: string | null; texto?: string | null } | null,
+  hora: number,
+  habla: string | null,
+  opciones: Opciones,
+  t: number,
+) {
+  const base: Opciones = { ...opciones, fotograma: Math.floor(t / 110), fotogramaFondo: fotogramaDelFondo(t) };
+  const { figuras: _f, fotograma: _g, ...resto } = base;
+  const clave = JSON.stringify([agentes, pizarra, hora, habla, resto]);
+  const c = lienzo as unknown as { _fondo?: { clave: string; svg: string } };
+  if (!c._fondo || c._fondo.clave !== clave) c._fondo = { clave, svg: escenaDelTaller(agentes, pizarra, hora, habla, { ...base, capa: "fondo" }).svg };
+  const frente = escenaDelTaller(agentes, pizarra, hora, habla, { ...base, capa: "frente" });
+  pintarPorCapas(lienzo, { fondo: c._fondo.svg, frente: frente.svg, velo: frente.velo });
+}
+
+/** Cada cuánto cambian las pantallas, ruedecitas y vapor (lo que no anda): en el móvil, despacio, porque cada cambio
+ * obliga a volver a pasar la sala entera a imagen. */
+export function fotogramaDelFondo(t: number) {
+  const movil = typeof window !== "undefined" && (window.matchMedia?.("(pointer: coarse)").matches || (window.innerWidth || 1000) < 820);
+  return movil ? Math.floor(t / 1320) * 12 : Math.floor(t / 110);
+}
+
 /** Cada cuánto se repinta el taller (milisegundos): en el móvil, menos a menudo, para que no se caliente ni se cuelgue. */
 export function cadaCuantoPintar(moviendose: boolean) {
   const movil = typeof window !== "undefined" && (window.matchMedia?.("(pointer: coarse)").matches || (window.innerWidth || 1000) < 820);
-  return movil ? (moviendose ? 70 : 280) : moviendose ? 33 : 110;
+  return movil ? (moviendose ? 90 : 400) : moviendose ? 33 : 110;
 }
 
 export function monigoteSentado(c: string, estado: string, id: string, fotograma = 0) {
