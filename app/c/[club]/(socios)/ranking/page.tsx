@@ -213,14 +213,12 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
             contenido: (
               <>
       {yo && progreso ? (
-        <section
-          className="aparece relative overflow-hidden rounded-3xl border border-white/10 p-5"
-          style={{ background: `radial-gradient(120% 90% at 0% 0%, ${progreso.actual.color}33, transparent 60%), var(--card)` }}
-        >
+        // Tu rango: un plano con la raya de arriba del color del rango (antes, un resplandor de ese color).
+        <section className="aparece canto relative overflow-hidden rounded-xl border-t-4 p-5" style={{ borderTopColor: progreso.actual.color }}>
           <div className="flex items-center gap-4">
             <InsigniaRango rango={progreso.actual} className="size-24 shrink-0" />
             <div className="min-w-0">
-              <p className="text-sm font-bold tracking-widest text-muted-foreground uppercase">Tu rango · nivel {progreso.actual.nivel}</p>
+              <p className="rotulo">Tu rango · nivel {progreso.actual.nivel}</p>
               <p className="titular text-4xl" style={{ color: progreso.actual.color }}>
                 {nombreConEstrellas(progreso.actual.nombre, progreso.estrellas)}
               </p>
@@ -243,7 +241,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
             <div className="mt-2 h-4 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(progreso.avance * 100)} aria-valuemin={0} aria-valuemax={100}>
               <div
                 className="h-full rounded-full transition-[width] duration-1000"
-                style={{ width: `${Math.max(4, progreso.avance * 100)}%`, background: `linear-gradient(90deg, ${progreso.actual.color}, ${progreso.siguiente?.color ?? progreso.actual.color})` }}
+                style={{ width: `${Math.max(4, progreso.avance * 100)}%`, background: progreso.actual.color }}
               />
             </div>
             <p className="mt-2 text-foreground/85">
@@ -261,13 +259,14 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
             </p>
           </div>
 
-          <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
+          {/* Las cifras en fila, separadas por rayas finas: sin tres cajitas iguales. */}
+          <dl className="mt-5 grid grid-cols-3 divide-x divide-white/10 border-y border-white/10 text-center">
             {[
               { valor: yo.rutas, texto: yo.rutas === 1 ? "salida" : "salidas" },
               { valor: yo.km.toLocaleString("es-ES"), texto: "km" },
               { valor: yo.retos, texto: yo.retos === 1 ? "reto" : "retos" },
             ].map((d) => (
-              <div key={d.texto} className="rounded-xl bg-background/50 py-3">
+              <div key={d.texto} className="py-3">
                 <dt className="sr-only">{d.texto}</dt>
                 <dd className="text-2xl font-black">{d.valor}</dd>
                 <dd className="text-sm text-muted-foreground">{d.texto}</dd>
@@ -288,15 +287,13 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
       <section>
         <TituloSeccion>Gana puntos ahora</TituloSeccion>
-        <ul className="flex flex-col gap-2">
+        {/* Lista con rayas: qué hacer a la izquierda y lo que da a la derecha, grande. Sin cajas, iconos ni pastillas. */}
+        <ul className="flex flex-col border-t border-white/10">
           {acciones.slice(0, 5).map((a) => (
-            <li key={a.texto}>
-              <Link href={a.href} className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 p-3.5 transition-colors hover:bg-primary/10">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                  <a.Icono className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1 font-semibold leading-snug">{a.texto}</span>
-                <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-sm font-black whitespace-nowrap text-primary-foreground">{a.puntos}</span>
+            <li key={a.texto} className="border-b border-white/10">
+              <Link href={a.href} className="group flex items-center gap-3 py-3">
+                <span className="min-w-0 flex-1 leading-snug font-semibold group-hover:text-primary">{a.texto}</span>
+                <span className="shrink-0 font-titular text-xl font-black whitespace-nowrap text-primary tabular-nums">{a.puntos}</span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
               </Link>
             </li>
@@ -330,11 +327,11 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       {misDatos ? (
         <section>
           <TituloSeccion>Tus logros</TituloSeccion>
-          <div className="flex flex-col gap-4 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+          <div className="flex flex-col gap-4">
             <Vitrina logros={miVitrina} vacio="Todavía no tienes logros: ve a tu primera salida y estrenarás el primero." />
             {casiLos.length ? (
               <div>
-                <p className="mb-2 text-sm font-bold tracking-wide text-muted-foreground uppercase">Te falta poco</p>
+                <p className="rotulo mb-2">Te falta poco</p>
                 <ul className="flex flex-col gap-2">
                   {casiLos.map((l) => (
                     <li key={l.clave} className="flex items-center gap-3">
@@ -409,10 +406,10 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       </section>
       <section>
         <TituloSeccion>Cómo se ganan puntos</TituloSeccion>
-        <ul className="canto divide-y divide-white/5 rounded-2xl">
+        <ul className="divide-y divide-white/10 border-y border-white/10">
           {comoSeGanan(aj).map((c) => (
-            <li key={c.que} className="flex items-center gap-4 px-4 py-3">
-              <span className="w-16 shrink-0 text-xl font-black text-primary tabular-nums">{c.puntos}</span>
+            <li key={c.que} className="flex items-center gap-4 px-1 py-3">
+              <span className="w-16 shrink-0 font-titular text-2xl font-black text-primary tabular-nums">{c.puntos}</span>
               <span>{c.que}</span>
             </li>
           ))}

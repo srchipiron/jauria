@@ -61,7 +61,7 @@ export function CaminoRangos({ puntos, porRango, kmMedios, ajustes }: { puntos: 
               <span className="block text-sm text-foreground/75">{r.lema}</span>
               {actual && siguiente ? (
                 <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-muted">
-                  <span className="block h-full rounded-full" style={{ width: `${Math.max(4, avance * 100)}%`, background: `linear-gradient(90deg, ${r.color}, ${siguiente.color})` }} />
+                  <span className="block h-full rounded-full" style={{ width: `${Math.max(4, avance * 100)}%`, background: r.color }} />
                 </span>
               ) : null}
               {!conseguido ? (

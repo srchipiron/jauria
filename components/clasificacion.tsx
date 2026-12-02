@@ -9,7 +9,7 @@ import { rangoDe, type AjustesManada, type Progreso } from "@/lib/manada";
 import { nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
-const COLOR_DEL_PUESTO = ["bg-primary text-primary-foreground", "bg-foreground/80 text-background", "bg-primary/40 text-foreground"];
+const COLOR_DEL_PUESTO = ["text-primary", "text-foreground", "text-foreground"];
 
 /**
  * La clasificación de la manada, con «Temporada» y «Desde siempre». Llegan las dos de una vez y se cambia de una a
@@ -54,8 +54,8 @@ export function Clasificacion({
             aria-selected={p.activo}
             onClick={() => setDesdeSiempre(p.poner)}
             className={cn(
-              "flex h-12 items-center justify-center rounded-full border text-base font-semibold transition-colors",
-              p.activo ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted",
+              "flex h-12 items-center justify-center rounded-lg border text-base font-semibold transition-colors",
+              p.activo ? "border-foreground/40 bg-muted text-foreground" : "border-white/10 text-muted-foreground hover:bg-muted",
             )}
           >
             {p.texto}
@@ -74,9 +74,10 @@ export function Clasificacion({
                 key={f.usuario_id}
                 href={`/c/${slug}/socios/${f.usuario_id}`}
                 className={cn(
-                  "aparece flex flex-col items-center gap-1.5 rounded-2xl border px-2 pt-3 text-center",
-                  i === 0 ? "border-primary/70 bg-primary/15 pb-6" : i === 1 ? "border-white/15 bg-card pb-4" : "border-white/10 bg-card pb-2",
-                  f.usuario_id === yo && "ring-2 ring-primary",
+                  // El cajón del podio: más alto el primero, con su raya de color arriba. Sin cajas teñidas.
+                  "aparece flex flex-col items-center gap-1.5 rounded-t-lg border-t-4 bg-card px-2 pt-3 text-center",
+                  i === 0 ? "border-primary pb-6" : "border-white/25 " + (i === 1 ? "pb-4" : "pb-2"),
+                  f.usuario_id === yo && "outline-2 outline-offset-2 outline-primary",
                 )}
               >
                 <span className="text-3xl leading-none" aria-hidden="true">{["🥇", "🥈", "🥉"][puesto[i]! - 1]}</span>
@@ -94,16 +95,16 @@ export function Clasificacion({
       ) : null}
 
       {filas.length ? (
-        <ol className="flex flex-col gap-2" aria-label={desdeSiempre ? "Clasificación desde siempre" : `Clasificación de la temporada ${anio}`}>
+        <ol className="flex flex-col border-t border-white/10" aria-label={desdeSiempre ? "Clasificación desde siempre" : `Clasificación de la temporada ${anio}`}>
           {filas.map((f, i) => {
             if (podio && i < 3) return null;
             const soyYo = f.usuario_id === yo;
             const rango = rangoDeCada.get(f.usuario_id) ?? rangoDe(0, ajustes).actual;
             return (
-              <li key={f.usuario_id}>
+              <li key={f.usuario_id} className="border-b border-white/10">
                 <Link
                   href={`/c/${slug}/socios/${f.usuario_id}`}
-                  className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-3 transition-colors hover:bg-muted", soyYo && "border-primary/70 bg-primary/10")}
+                  className={cn("flex items-center gap-3 px-1 py-3 transition-colors hover:bg-muted", soyYo && "-ml-1 border-l-4 border-primary bg-card pl-2")}
                 >
                   {/* En la liga de la temporada, el podio lleva su medalla. */}
                   {!desdeSiempre && i < 3 ? (
@@ -111,7 +112,7 @@ export function Clasificacion({
                       {["🥇", "🥈", "🥉"][puesto[i]! - 1] ?? puesto[i]}
                     </span>
                   ) : (
-                    <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold", COLOR_DEL_PUESTO[puesto[i]! - 1] ?? "bg-muted text-muted-foreground")}>
+                    <span className={cn("flex w-8 shrink-0 items-center justify-center font-titular text-xl font-black tabular-nums", COLOR_DEL_PUESTO[puesto[i]! - 1] ?? "text-muted-foreground")}>
                       {puesto[i]}
                       {empatado(i) ? "=" : ""}
                     </span>

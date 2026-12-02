@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.61.5",
+    fecha: "2026-12-02",
+    titulo: "La Manada y el panel, a juego",
+    cambios: [
+      "La Manada y el panel de la junta se ponen a juego con el resto: menos cajas de colores y más listas limpias, de las que se leen de un tirón.",
+      "En La Manada, «Gana puntos ahora» dice qué hacer a la izquierda y lo que da a la derecha, bien grande. La clasificación es una lista con el puesto en número gordo, y la tuya lleva una raya de color para que te encuentres al momento.",
+      "Las pestañas «Tú», «Clasificación» y «Reglas» van subrayadas, como las de toda la vida.",
+      "En el panel, lo que te espera va arriba con una raya naranja, y «Ir directo a» es una lista en dos columnas en vez de un montón de botones.",
+    ],
+    nota: "Tras arreglar la portada y el inicio, La Manada y el panel parecían de otra app. Ya van a juego.",
+  },
+  {
     version: "0.61.4",
     fecha: "2026-12-02",
     titulo: "Lista de espera también con inscripción",
@@ -47,18 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Si tu club no la ha puesto, sigue saliendo cerca del centro de la provincia. Quien lleva el club la marca en un momento: «Web del club» → «Dónde estamos».",
     ],
     nota: "Los de Almería salíamos en pleno desierto de Tabernas. Bonito para rodar, pero ahí no tenemos el bar.",
-  },
-  {
-    version: "0.61.2",
-    fecha: "2026-12-02",
-    titulo: "Hablar en ruta, sin líos",
-    cambios: [
-      "Lo que antes era «Radio del club» se llama ahora «Hablar en ruta», que se entiende mejor. Empieza por lo que tenéis puesto y por cómo se ve el botón en la salida, para que sepas qué va a encontrar la gente.",
-      "Antes de los pasos, WhatsApp y BT Talk lado a lado: qué tiene cada una y cuál os conviene. Si no lo tenéis claro, WhatsApp.",
-      "Eliges una y solo ves sus pasos, numerados. Con WhatsApp son tres y el enlace se pega en el segundo.",
-      "Con BT Talk ves cuántos la tienen ya («5 de 12») con su barra, y a quién le falta.",
-    ],
-    nota: "Ni yo mismo terminaba de verla: estaban las dos formas una detrás de otra y no sabías por dónde empezar. Ahora eliges primero y luego sigues los pasos. Y le he cambiado el nombre: lo de «radio» sonaba más a Los 40 Principales que a hablar con los compañeros.",
   },
 ];
 
@@ -115,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil y en el ordenador",
     cosas: [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
+      "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
