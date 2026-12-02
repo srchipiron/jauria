@@ -134,6 +134,79 @@ en pruebas para que la vea por la mañana en el móvil.
   (enlace de pruebas) y una captura a 375 px en `docs/auditoria/diaria/`.
 - Si esa noche hay un fallo grave, se arregla eso primero y la mejora espera a la noche siguiente.
 
+## El taller (la oficina de los agentes)
+
+Pedido por el dueño el 2/12/2026: ver en una página quién trabaja en la app. Es «El taller de Jauría»
+(https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc), una página privada del dueño con una mesa por agente. Se escribe con
+la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre esa dirección:
+
+- Al empezar: `update` de `agentes/<tu id>` con `estado: "trabajando"`, `ahora` (una frase llana: qué bloque pruebas) y
+  `actualizado` (fecha ISO en UTC). Ids: `nocturno` (lunes a sábado), `domingo`, `dia` (turno de día), `supervisor`, `jefe`, `metricas`, `ayudantes`.
+- Al terminar: `update` de lo mismo con `estado: "durmiendo"`, `ahora` (cuándo vuelves), `ultimo` (lo que has hecho,
+  una frase), `enlace` (el informe en GitHub, si lo hay) y `actualizado`; y una línea nueva en `registro` (`set` con
+  `doc_id` nuevo, campos `agente`, `texto`, `cuando`). Si has publicado versión, `update` de `oficina/pizarra` con
+  `version` y `texto` (lo que trae, en una línea).
+- Lo mismo en la administración de Jauría (`/admin/taller`), con la herramienta de Supabase (`execute_sql`) contra
+  `jauria-pruebas` (`xaqslurfikonzbesmyru`): `select public.taller_apuntar('<tu id>', '<estado>', '<ahora>', '<ultimo>',
+  '<enlace o null>', '<línea del parte o null>', '<versión o null>', '<pizarra o null>', '<bien, mal o null>');` (lo que va
+  a `null` no se toca).
+- **El resultado** (último dato; en la página, el campo `resultado` de la línea del parte): `bien` cuando lo que hiciste
+  quedó juntado y publicado en pruebas; `mal` cuando las comprobaciones fallaron sin arreglo, algo se rompió o no pudiste
+  terminar. En la pantalla, Juanjo se levanta y te da un trofeo o una colleja. Sé honesto: el dueño lo usa para saber
+  qué funciona.
+  Si no tienes esa herramienta, apunta solo en la página y dilo en el informe.
+- Español llano, sin jerga: lo lee el dueño. Dos escrituras por noche, no más: no gastes uso en esto.
+- Si la herramienta no está o falla, sigue con la auditoría y dilo en el informe.
+
+## El turno de día
+
+Pedido por el dueño el 2/12/2026: «que la app se automejore siempre… siempre y cuando queden créditos». Sesión fija
+«Jauría · turno de día» (Sonnet, para gastar menos), con una tarea programada cada 3 horas de 10:13 a 22:13 (hora
+peninsular). Antes de nada mira sus créditos (`get_session` sin id → `rate_limit_info`): si no es `allowed` o se está
+pagando uso extra, descansa. Una sola cosa pequeña por turno: a las 10:13 y 16:13 caza un error (métricas de errores de
+pruebas y fallos de `PENDIENTES.md`); a las 13:13 y 19:13 una mejora pequeña (las mismas reglas que «La mejora de cada
+noche»); a las 22:13 repasa lo del día. Mesa del taller: `dia`. Si hay una petición abierta de otro agente sobre lo mismo,
+elige otra cosa.
+
+## Encadenar trabajo (todos los agentes)
+
+Pedido por el dueño el 2/12/2026: «que cuando termine ese trabajo se ponga con otro, que sea autosuficiente». Al acabar
+un turno (la auditoría, el turno de día, la supervisión), antes de irte:
+
+1. **Créditos, con reserva:** `get_session` sin id → `rate_limit_info`. Solo se encadena si `status` es exactamente
+   `allowed` y `isUsingOverage` es false. En cuanto avise de que se acerca el límite (cualquier otro estado, como
+   `allowed_warning`), se para: esa parte que queda es la **reserva para urgencias** del dueño (que pueda pedirle algo a
+   Juanjo en cualquier momento). Nunca se paga uso extra.
+2. **¿Hay algo pequeño que hacer?** Mira `PENDIENTES.md` (leves y «Mejoras propuestas») y las peticiones abiertas de
+   GitHub. Elige una sola cosa que no esté tocando otro agente (ni petición abierta sobre lo mismo) y que cumpla las
+   reglas de «La mejora de cada noche».
+3. **Prográmate el siguiente turno** con `send_later` (de claude-code-remote) a 20 minutos vista, con el encargo
+   concreto («Encadenado: arreglar X de PENDIENTES; sigue la guía»). Apúntalo en el taller como `ahora`.
+4. **Sin tope de turnos** (decidido por el dueño el 2/12/2026: «que tu tope sea dejar algo lógico de créditos siempre»).
+   Lo único: de 3:00 a 4:30 no se encadena (es la auditoría de Nico o de Dominga, para no pisarse), y si el dueño ha
+   escrito a Juanjo en la última media hora, se espera 40 minutos para no quitarle créditos mientras trabaja con él.
+5. Si no hay nada pequeño y claro, no te inventes trabajo: apunta «sin faena, vuelvo en mi hora» y termina.
+
+## La supervisora
+
+Pedido por el dueño el 2/12/2026: «un agente que supervise toda la oficina y la mejore». Sesión fija «Jauría ·
+supervisora», cada mañana a las 8:43. Mesa del taller: `supervisor`. Hace, en este orden y en menos de 30 minutos:
+
+1. **Mirar cómo fue el día anterior:** el taller (parte del día), las peticiones de GitHub abiertas y juntadas en 24 h,
+   las comprobaciones que fallaron y si pruebas responde (`/mantenimiento/estado`). Las tareas programadas con
+   `list_triggers` (su `last_run`): si alguna no se ejecutó o falló, averiguar por qué.
+2. **Corregir:** una petición atascada (comprobaciones en rojo que se arreglan en un intento), un agente que no apuntó en
+   el taller, algo que se rompió en pruebas (se deshace).
+3. **Mejorar la forma de trabajar:** si ve que un agente repite trabajo, se pisa con otro, gasta de más o hace cosas
+   que no sirven, cambia esta guía (es lo que siguen todos) y lo cuenta en el parte. También puede mejorar la página del
+   taller (`components/taller.tsx` y la página de Claude, que se lee con `Artifact` `read` y se publica en la misma
+   dirección).
+4. **Contarlo:** una línea en el parte del taller y, si hay algo que el dueño tenga que decidir o hacer (cuentas,
+   claves, dinero), apuntarlo en `docs/auditoria/PENDIENTES.md` → «Para el dueño».
+
+No toca roles, puntos, precios, dinero, datos reales ni el sitio real, y no crea agentes ni tareas nuevas sin que lo
+pida el dueño.
+
 ## Para no perder el hilo
 
 - Empezar leyendo `PENDIENTES.md` y el último informe de `diaria/`.
