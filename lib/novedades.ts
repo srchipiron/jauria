@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.5",
+    fecha: "2026-12-02",
+    titulo: "En claro, que se lea todo",
+    cambios: [
+      "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
+    ],
+    nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
+  },
+  {
     version: "0.62.4",
     fecha: "2026-12-02",
     titulo: "Puntos limpios en La Manada",
@@ -47,16 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
     ],
     nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
-  },
-  {
-    version: "0.62.2",
-    fecha: "2026-12-02",
-    titulo: "Claro u oscuro, a tu gusto",
-    cambios: [
-      "En «Perfil» tienes «Cómo se ve»: «Como el móvil», «Claro» u «Oscuro». Tocas uno y cambia al momento.",
-      "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
-    ],
-    nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
   },
 ];
 

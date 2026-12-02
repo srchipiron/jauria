@@ -143,7 +143,7 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
           })}
         </ul>
       ) : (
-        <Vacio>No hay ningún club con esos filtros.</Vacio>
+        <Vacio>No hay ningún club ni grupo con esos filtros.</Vacio>
       )}
     </div>
   );

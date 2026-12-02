@@ -10,12 +10,14 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - **Leve** · Roles en masculino para mujeres («Socio», «Jefe de ruta»): la app no sabe el género de nadie. De
   momento, cada club pone el cargo que quiera («Socia», «Jefa de ruta»). Propuesta: dejar que cada persona diga cómo
   quiere que se la nombre.
+- **Leve** · «Cómo se ve» (Perfil) marca «Como el móvil» un instante al abrir aunque se haya elegido Claro u Oscuro
+  (la pantalla sale del servidor sin saberlo) (2/12, tarde).
 - **Sin repetir** · Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
   `/calendario` y `/carne`.
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- Adivinar el tipo de documento por el nombre del fichero («estatutos», «acta», «póliza»…) (2/12).
+- En «Cómo se ve», que «Como el móvil» diga cómo está ahora el móvil («ahora, claro») (2/12, tarde).
 - «Recordar a los que faltan» la cuota de una vez, con el mensaje listo para el grupo de WhatsApp (2/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 - **Comprobaciones de accesibilidad** en la prueba de recorrido con `@axe-core/playwright` (gratis, todo en local): contraste, nombres de botones y campos. Socios de 45-65 años.
@@ -34,7 +36,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.62.5: los avisos en amarillo se leen en el tema claro; /clubes sin resultados habla de clubes y grupos.
 - v0.62.4: tope diario de puntos en las salidas sin quien organiza (200 por persona y día, ajustable en /admin/manada).
+- v0.62.3: los documentos adivinan su tipo por el nombre del fichero.
 - v0.62.1: los leves de la auditoría completa (26): salidas en marcha e inscripciones, «no fue» ya no cuenta como
   que va, «Estoy aquí» no vale en otra salida en 3 horas (JAU088), documentos, enlace de entrada, chat de junta,
   encuestas, vCard vacío, administración (roles y planes con nombre, buscador, año gratis, logros, historial,
