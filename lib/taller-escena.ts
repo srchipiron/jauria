@@ -421,7 +421,7 @@ export function escenaDelTaller(
     // Trabajando: halo de su color, una ruedecita girando encima de la cabeza y la pantalla encendida con líneas que corren.
     const rueda = (() => {
       if (!on || fuera) return "";
-      const [gx, gy] = [px + 16, py - 96];
+      const [gx, gy] = [px + 20, py - 72];
       const giro = (fot * 22) % 360;
       const dientes = Array.from({ length: 8 }, (_, k) => `<rect x="-1.8" y="-8" width="3.6" height="4" fill="#ffd23f" stroke="#1b1410" stroke-width=".8" transform="rotate(${k * 45})"/>`).join("");
       return `<g transform="translate(${gx} ${gy}) rotate(${giro})">${dientes}<circle r="5" fill="#ffd23f" stroke="#1b1410" stroke-width="1.2"/><circle r="1.8" fill="#1b1410"/></g>`;
@@ -432,23 +432,24 @@ export function escenaDelTaller(
         ${on && !fuera ? `<ellipse cx="${px}" cy="${py - 50}" rx="34" ry="28" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.22 : 0.34}"/>` : ""}
         <ellipse cx="${px}" cy="${py - 4}" rx="16" ry="6" fill="#000" opacity=".25"/>
         ${fuera ? sillaVacia : monigote(px, py, a.c, a.estado, habla === a.id, fot, a.id)}${rueda}
+        ${on && !fuera ? `<rect x="${px - 10}" y="${py - 76}" width="20" height="21" rx="4" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.38 : 0.52}" style="mix-blend-mode:screen"/>
+          <rect x="${px - 12}" y="${py - 52}" width="24" height="10" fill="${a.c}" opacity=".22" style="mix-blend-mode:screen"/>` : ""}
       </g>`,
     });
+    // El monitor mira a quien está sentado: vemos su parte de atrás. Si trabaja, la pantalla brilla por detrás
+    // (un filo de luz alrededor) y le ilumina la cara con su color.
+    const [lgx, lgy] = iso(x + 1, y + 0.31, 40);
     const pantalla = on
-      ? `<polygon points="${pts(iso(x + 0.67, y + 0.33, 29), iso(x + 1.33, y + 0.33, 29), iso(x + 1.33, y + 0.33, 48), iso(x + 0.67, y + 0.33, 48))}" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.85 : 1}"/>
-         ${[0, 1, 2, 3].map((k) => {
-           const largo = 0.15 + (((k * 7 + Math.floor(fot / 2) + i * 3) % 5) / 5) * 0.4;
-           const z = 45 - k * 4;
-           return `<line x1="${iso(x + 0.72, y + 0.33, z)[0]}" y1="${iso(x + 0.72, y + 0.33, z)[1]}" x2="${iso(x + 0.72 + largo, y + 0.33, z)[0]}" y2="${iso(x + 0.72 + largo, y + 0.33, z)[1]}" stroke="#15120e" stroke-width="2" opacity=".7"/>`;
-         }).join("")}
-         <polygon points="${pts(iso(x + 0.5, y + 0.33, 26), iso(x + 1.5, y + 0.33, 26), iso(x + 1.9, y + 1.6, 0), iso(x + 0.1, y + 1.6, 0))}" fill="${a.c}" opacity=".12"/>`
-      : `<polygon points="${pts(iso(x + 0.67, y + 0.33, 29), iso(x + 1.33, y + 0.33, 29), iso(x + 1.33, y + 0.33, 48), iso(x + 0.67, y + 0.33, 48))}" fill="#1b1b22"/>`;
+      ? `<polygon points="${pts(iso(x + 0.58, y + 0.3, 25), iso(x + 1.42, y + 0.3, 25), iso(x + 1.42, y + 0.3, 53), iso(x + 0.58, y + 0.3, 53))}" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.35 : 0.55}"/>
+         <polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.4"/>
+         <circle cx="${lgx}" cy="${lgy}" r="3.5" fill="${a.c}"/>`
+      : `<polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.4"/>
+         <circle cx="${lgx}" cy="${lgy}" r="3" fill="#4a4a55"/>`;
     piezas.push({
       d: x + 1 + y + 0.5,
       svg: `<g>
         ${caja(x, y, 0, 2, 1, 26, "#b07a4c", "#7a4f2e", "#8f5e37")}
         <polygon points="${pts(iso(x + 0.62, y + 0.2, 26), iso(x + 1.38, y + 0.2, 26), iso(x + 1.38, y + 0.6, 26), iso(x + 0.62, y + 0.6, 26))}" fill="#9aa3ad" stroke="#1b1410" stroke-width="1"/>
-        <polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.4"/>
         ${pantalla}
         <polygon points="${pts(iso(x + 1.5, y + 0.45, 26), iso(x + 1.85, y + 0.45, 26), iso(x + 1.85, y + 0.75, 26), iso(x + 1.5, y + 0.75, 26))}" fill="#f4ecdc"/>
         <polygon points="${pts(iso(x + 1.55, y + 0.5, 26.5), iso(x + 1.8, y + 0.5, 26.5), iso(x + 1.8, y + 0.7, 26.5), iso(x + 1.55, y + 0.7, 26.5))}" fill="${a.c}" opacity=".35"/>
