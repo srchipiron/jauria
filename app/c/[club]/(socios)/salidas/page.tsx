@@ -17,13 +17,14 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
   const supabase = await crearCliente();
   const [{ data: salidas }, { data: mias }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha"),
-    supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
+    // Sin las salidas en las que, al pasar lista, se marcó que no fue (lo mismo en las caras de quién va).
+    supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id).not("fue", "is", false),
   ]);
   const voyA = new Set((mias ?? []).map((a) => a.salida_id as string));
   // Las caras de quién va a cada una (las primeras en apuntarse).
   const ids = ((salidas ?? []) as Salida[]).filter((s) => s.apuntados > 0).map((s) => s.id);
   const { data: van } = ids.length
-    ? await supabase.from("asistencias").select("salida_id, usuario_id, perfiles(nombre, mote, foto_ruta)").in("salida_id", ids).order("apuntado_en").limit(400)
+    ? await supabase.from("asistencias").select("salida_id, usuario_id, perfiles(nombre, mote, foto_ruta)").in("salida_id", ids).not("fue", "is", false).order("apuntado_en").limit(400)
     : { data: [] };
   type Va = { salida_id: string; usuario_id: string; perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
   const gente = new globalThis.Map<string, { id: string; nombre: string; foto: string | null }[]>();

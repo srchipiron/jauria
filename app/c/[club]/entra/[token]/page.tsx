@@ -53,9 +53,12 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
       <header>
         <p className="text-sm font-medium text-muted-foreground">Te han pasado el enlace de</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{enlace.club_nombre}</h1>
-        <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
-          Entras como <Badge className="text-sm">{nombresDeRol(enlace.club_tipo)[enlace.rol]}</Badge>
-        </p>
+        {/* A quien ya está dentro no se le dice con qué papel entraría: conserva el suyo. */}
+        {yaEsDelClub ? null : (
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
+            Entras como <Badge className="text-sm">{nombresDeRol(enlace.club_tipo)[enlace.rol]}</Badge>
+          </p>
+        )}
       </header>
 
       {yaEsDelClub ? (

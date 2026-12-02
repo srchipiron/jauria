@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ajustarPuntosAdmin, borrarUsuarioAdmin, contrasenaTemporalAdmin, quitarAjusteAdmin, retirarPerfilAdmin, suspenderUsuarioAdmin } from "@/lib/acciones-admin";
 import { fechaCorta } from "@/lib/formato";
+import { nombresDeRol, type Rol, type TipoClub } from "@/lib/tipos";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 
@@ -19,6 +20,26 @@ type Ajuste = { id: string; puntos: number; motivo: string; creado_en: string };
 type ClubConAjustes = { club_id: string; nombre: string; slug: string; suma: number; ajustes: Ajuste[] };
 
 const conSigno = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
+/** `admin_usuarios` busca con `like`: los comodines que escriba quien busca se escapan (un «%» o un «_» no valen por todo). */
+const sinComodines = (t: string) => t.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/**
+ * `admin_usuarios` da los clubes como «Nombre (rol)» con el rol en crudo («jefe_ruta»). Aquí se cambia por su nombre
+ * según sea club o grupo («Jefe de ruta», «Miembro»…).
+ */
+function clubesLegibles(texto: string | null, tipos: Map<string, TipoClub>) {
+  if (!texto) return texto;
+  return texto
+    .split(" · ")
+    .map((trozo) => {
+      const m = /^(.*) \(([a-z_]+)(, de baja)?\)$/.exec(trozo);
+      if (!m) return trozo;
+      const nombre = nombresDeRol(tipos.get(m[1] ?? "") ?? "club")[m[2] as Rol];
+      return nombre ? `${m[1]} (${nombre}${m[3] ?? ""})` : trozo;
+    })
+    .join(" · ");
+}
 
 // Buscar a cualquiera por email o nombre: en qué clubes está, cuándo entró por última vez, y contraseña temporal.
 export default async function Usuarios({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -31,7 +52,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
   const recientes: Usuario[] = q ? [] : (((await (await crearCliente()).rpc("admin_usuarios", { p_texto: "" })).data ?? []) as Usuario[]);
   if (q) {
     const supabase = await crearCliente();
-    const { data } = await supabase.rpc("admin_usuarios", { p_texto: q });
+    const { data } = await supabase.rpc("admin_usuarios", { p_texto: sinComodines(q) });
     usuarios = (data ?? []) as Usuario[];
     // Sus clubes con los ajustes de puntos de La Manada que tenga.
     const ajustes = await Promise.all(usuarios.slice(0, 30).map((u) => supabase.rpc("admin_ajustes_de", { p_usuario: u.id })));
@@ -49,6 +70,14 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
         if (c.user && hasta && new Date(hasta) > new Date()) suspendidos.add(c.user.id);
       }
     }
+  }
+
+  // Club o grupo de cada nombre, para enseñar el rol con su nombre (con el servicio: también los desactivados).
+  const tipos = new Map<string, TipoClub>();
+  if (usuarios.length || recientes.length) {
+    const lector = crearClienteDeServicio() ?? (await crearCliente());
+    const { data } = await lector.from("clubes").select("nombre, tipo");
+    for (const c of (data ?? []) as { nombre: string; tipo: TipoClub }[]) tipos.set(c.nombre, c.tipo);
   }
 
   return (
@@ -78,7 +107,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                           {u.nombre ?? u.email}
                           {u.mote ? <span className="font-normal text-muted-foreground"> · {u.mote}</span> : null}
                         </span>
-                        <span className="block truncate text-sm text-muted-foreground">{u.clubes ?? "Sin club"}</span>
+                        <span className="block truncate text-sm text-muted-foreground">{clubesLegibles(u.clubes, tipos) ?? "Sin club"}</span>
                       </span>
                       <span className="shrink-0 text-right text-xs text-muted-foreground">
                         {u.ultimo_acceso ? fechaCorta(u.ultimo_acceso) : "Nunca"}
@@ -100,7 +129,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                 {suspendidos.has(u.id) ? <Badge variant="aviso">Suspendida</Badge> : null}
               </p>
               <p className="text-sm break-all text-muted-foreground">{u.email}</p>
-              <p className="mt-1 text-sm">{u.clubes ?? "No está en ningún club"}</p>
+              <p className="mt-1 text-sm">{clubesLegibles(u.clubes, tipos) ?? "No está en ningún club"}</p>
               <p className="mb-3 text-sm text-muted-foreground">
                 Cuenta desde el {fechaCorta(u.creado_en)} · último acceso: {u.ultimo_acceso ? fechaCorta(u.ultimo_acceso) : "nunca"}
               </p>
@@ -140,7 +169,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                           Su historial de puntos ({(historialDe.get(`${u.id}:${c.club_id}`) ?? []).reduce((s, m) => s + m.puntos, 0).toLocaleString("es-ES")} en total)
                         </summary>
                         <div className="mt-3">
-                          <HistorialDePuntos movimientos={historialDe.get(`${u.id}:${c.club_id}`) ?? []} />
+                          <HistorialDePuntos movimientos={historialDe.get(`${u.id}:${c.club_id}`) ?? []} deOtro />
                         </div>
                       </details>
                       <Formulario accion={ajustarPuntosAdmin.bind(null, u.id, c.club_id)} boton="Ajustar puntos" variante="outline" tamano="sm">
@@ -158,9 +187,9 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                   <p className="font-semibold">Moderar esta cuenta</p>
                   <div className="mt-3 flex flex-col gap-3">
                     <div className="flex flex-wrap gap-2">
-                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "foto")} boton="Retirar su foto" variante="outline" tamano="sm" />
-                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "moto")} boton="Retirar la foto de su moto" variante="outline" tamano="sm" />
-                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "textos")} boton="Retirar mote y textos" variante="outline" tamano="sm" />
+                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "foto")} boton="Retirar su foto" variante="outline" tamano="sm" confirmar="¿Retirar su foto? Se borra y no se puede deshacer." />
+                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "moto")} boton="Retirar la foto de su moto" variante="outline" tamano="sm" confirmar="¿Retirar la foto de su moto? Se borra y no se puede deshacer." />
+                      <Formulario accion={retirarPerfilAdmin.bind(null, u.id, "textos")} boton="Retirar mote y textos" variante="outline" tamano="sm" confirmar="¿Retirar su mote y sus textos? Se borran y no se puede deshacer." />
                     </div>
                     {suspendidos.has(u.id) ? (
                       <Formulario accion={suspenderUsuarioAdmin.bind(null, u.id, false)} boton="Levantar la suspensión" variante="outline" tamano="sm" />

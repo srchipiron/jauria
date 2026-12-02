@@ -28,7 +28,10 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
       </Link>
       <div>
         <h1 className="titular text-3xl">{grupo ? (oficial ? "Crear una salida" : "Proponer una salida") : oficial ? "Crear una salida oficial" : "Proponer una ruta libre"}</h1>
-        <p className="mt-1 text-muted-foreground">Pon lo básico. Después podrás marcar el punto en el mapa, subir la ruta y el cartel.</p>
+        {/* El cartel solo lo sube quien organiza salidas: a quien propone no se le promete. */}
+        <p className="mt-1 text-muted-foreground">
+          Pon lo básico. Después podrás marcar el punto en el mapa{oficial ? ", subir la ruta y el cartel." : " y subir la ruta."}
+        </p>
       </div>
       {grupo && !oficial ? (
         <p className="rounded-xl border p-3 text-sm text-muted-foreground">

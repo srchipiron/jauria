@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Building2, ChartColumn, LayoutDashboard, FlaskConical, HeartPulse, LifeBuoy, Mail, LogOut, Users, Trophy } from "lucide-react";
 import { laboratorioPermitido } from "@/lib/novedades";
 import { Marca } from "@/components/marca";
@@ -14,7 +14,8 @@ export const metadata: Metadata = { title: { default: "Administración", templat
 
 // Marco de la administración de Jauría. Solo para quien la administra; a cualquier otro le parece que no existe.
 export default async function MarcoDeAdministracion({ children }: { children: React.ReactNode }) {
-  if (!(await usuarioActual())) redirect("/entrar");
+  // Sin sesión, tampoco: «no existe», igual que para quien no administra (la administración entra por «Entrar»).
+  if (!(await usuarioActual())) notFound();
   const estado = await estadoAdmin();
   if (!estado) notFound();
   const verificado = estado === "ok";

@@ -48,7 +48,7 @@ export function ChatConCanales({
         <p className="mt-1 text-muted-foreground">{canal === "junta"
             ? tipo === "grupo"
               ? "Solo lo ven quienes llevan el grupo."
-              : "Solo lo ven el presidente y la junta."
+              : "Solo lo ve la junta, con la presidencia."
             : `Lo ven todos los ${pal.socios} del ${pal.club}.`}</p>
       </div>
 

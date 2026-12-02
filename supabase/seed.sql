@@ -128,7 +128,7 @@ insert into public.noticias (id, club_id, titulo, cuerpo, visibilidad, autor_id,
 insert into public.salidas (id, club_id, titulo, descripcion, fecha, punto_encuentro, plazas, abierta, creado_por) values
   ('30000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
    'Ruta de los pueblos blancos',
-   'Unos 180 km por carreteras de sierra, con parada a desayunar a mitad de camino. Ritmo tranquilo: nadie se queda atrás. Depósito lleno al llegar.',
+   'Unos 90 km por carreteras de sierra, con parada a desayunar a mitad de camino. Ritmo tranquilo: nadie se queda atrás. Depósito lleno al llegar.',
    ((current_date + 6) + time '09:00') at time zone 'Europe/Madrid',
    'Gasolinera de la rotonda de entrada a Berja', 20, true, '10000000-0000-4000-8000-000000000004'),
   ('30000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000001',

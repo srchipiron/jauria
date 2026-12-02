@@ -195,7 +195,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
                         {club.avisos_abiertos ? <Badge variant="aviso">{club.avisos_abiertos} avisos</Badge> : null}
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">
-                        /c/{club.slug} · {club.socios} socios · {club.presidentes ? `Presidencia: ${club.presidentes}` : "sin presidente todavía"}
+                        /c/{club.slug} · {club.socios} {club.socios === 1 ? "persona" : "personas"} · {club.presidentes ? `Presidencia: ${club.presidentes}` : "sin presidente todavía"}
                       </span>
                     </span>
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground" />

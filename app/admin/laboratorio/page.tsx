@@ -11,7 +11,7 @@ import { fechaCorta } from "@/lib/formato";
 import { FOTOS_DE_PRUEBA } from "@/lib/laboratorio";
 import { laboratorioPermitido } from "@/lib/novedades";
 import { crearCliente } from "@/lib/supabase/server";
-import { NOMBRE_TIPO_MOTO, nombresDeRol, ORDEN_ROL, TIPOS_DE_MOTO, type Rol, type TipoMoto } from "@/lib/tipos";
+import { NOMBRE_TIPO_MOTO, nombresDeRol, ORDEN_ROL, TIPOS_DE_MOTO, type Rol, type TipoClub, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Laboratorio" };
 
@@ -29,6 +29,11 @@ type UsuarioDeLab = {
 };
 
 const NOMBRE_ROL = nombresDeRol("club");
+const NOMBRE_ROL_GRUPO = nombresDeRol("grupo");
+/** El rol con su nombre de club y, si cambia, el de grupo («Junta / Ayuda a llevarlo»): vale para los dos. */
+const rolEnLosDos = (r: Rol) => (NOMBRE_ROL[r] === NOMBRE_ROL_GRUPO[r] ? NOMBRE_ROL[r] : `${NOMBRE_ROL[r]} / ${NOMBRE_ROL_GRUPO[r]}`);
+/** Los clubes de ejemplo: si están, el laboratorio los propone; si no, «Ninguno» (para no llenar un club de verdad). */
+const DE_EJEMPLO = ["demo", "ejemplo-norte", "auditoria-club", "auditoria-grupo"];
 
 /** Botones de opción a la vista (sin desplegables): uno por valor. */
 function Opciones({ nombre, opciones, marcada }: { nombre: string; opciones: { valor: string; texto: string }[]; marcada: string }) {
@@ -48,10 +53,16 @@ function Opciones({ nombre, opciones, marcada }: { nombre: string; opciones: { v
 export default async function Laboratorio() {
   if (!laboratorioPermitido()) notFound();
   const supabase = await crearCliente();
-  const [{ data: usuarios }, { data: clubes }] = await Promise.all([supabase.rpc("admin_lab_usuarios"), supabase.rpc("admin_clubes")]);
+  const [{ data: usuarios }, { data: clubes }, { data: tiposDeClub }] = await Promise.all([
+    supabase.rpc("admin_lab_usuarios"),
+    supabase.rpc("admin_clubes"),
+    supabase.from("clubes").select("id, tipo"),
+  ]);
   const lista = (usuarios ?? []) as UsuarioDeLab[];
-  const listaClubes = ((clubes ?? []) as { id: string; nombre: string; activo: boolean }[]).filter((c) => c.activo);
+  const listaClubes = ((clubes ?? []) as { id: string; slug: string; nombre: string; activo: boolean }[]).filter((c) => c.activo);
   const opcionesClub = [{ valor: "", texto: "Ninguno" }, ...listaClubes.map((c) => ({ valor: c.id, texto: c.nombre }))];
+  const porDefecto = DE_EJEMPLO.map((slug) => listaClubes.find((c) => c.slug === slug)).find(Boolean)?.id ?? "";
+  const tipoDe = new Map(((tiposDeClub ?? []) as { id: string; tipo: TipoClub }[]).map((c) => [c.id, c.tipo]));
 
   return (
     <>
@@ -81,11 +92,11 @@ export default async function Laboratorio() {
           </div>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-semibold">Club</legend>
-            <Opciones nombre="club" opciones={opcionesClub} marcada={listaClubes[0]?.id ?? ""} />
+            <Opciones nombre="club" opciones={opcionesClub} marcada={porDefecto} />
           </fieldset>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-semibold">Rol en el club</legend>
-            <Opciones nombre="rol" opciones={ORDEN_ROL.map((r) => ({ valor: r, texto: NOMBRE_ROL[r] }))} marcada="socio" />
+            <Opciones nombre="rol" opciones={ORDEN_ROL.map((r) => ({ valor: r, texto: rolEnLosDos(r) }))} marcada="socio" />
           </fieldset>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-semibold">Fotos</legend>
@@ -114,7 +125,7 @@ export default async function Laboratorio() {
           <p className="text-sm text-muted-foreground">Nombres, motos y motes al azar; mezcla roles (socios, jefe de ruta, aspirante, junta, simpatizante) y fotos (con, sin, solo moto, solo cara).</p>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm font-semibold">Club</legend>
-            <Opciones nombre="club" opciones={opcionesClub} marcada={listaClubes[0]?.id ?? ""} />
+            <Opciones nombre="club" opciones={opcionesClub} marcada={porDefecto} />
           </fieldset>
           <label className="flex max-w-40 flex-col gap-1 text-sm font-semibold">
             Cuántos (hasta 20)
@@ -149,7 +160,7 @@ export default async function Laboratorio() {
                     <div key={c.club_id} className="rounded-lg border p-3">
                       <p className="mb-2 flex flex-wrap items-center gap-2 text-sm">
                         <strong>{c.nombre}</strong>
-                        <Badge>{NOMBRE_ROL[c.rol]}</Badge>
+                        <Badge>{nombresDeRol(tipoDe.get(c.club_id))[c.rol]}</Badge>
                         {c.extra ? <span className="text-muted-foreground">{c.extra > 0 ? `+${c.extra}` : c.extra} puntos puestos a mano</span> : null}
                       </p>
                       <Formulario accion={darPuntosLabAdmin.bind(null, u.usuario_id, c.club_id)} boton="Dar puntos" variante="outline" tamano="sm" className="sm:flex-row sm:items-end">
@@ -161,7 +172,7 @@ export default async function Laboratorio() {
                 ) : (
                   <p className="text-sm text-muted-foreground">No está en ningún club.</p>
                 )}
-                <Formulario accion={borrarUsuarioLabAdmin.bind(null, u.usuario_id)} boton="Borrar este usuario de prueba" variante="ghost" tamano="sm" />
+                <Formulario accion={borrarUsuarioLabAdmin.bind(null, u.usuario_id)} boton="Borrar este usuario de prueba" variante="ghost" tamano="sm" confirmar="¿Borrar este usuario de prueba? Se borran su cuenta y sus fotos." />
               </li>
             ))}
           </ul>

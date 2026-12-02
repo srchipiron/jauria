@@ -59,7 +59,10 @@ export default async function DetalleDeSalida({
 }) {
   const { club: slug, id } = await params;
   // El aviso de una acción que ha fallado (votar, borrar una foto) llega en una cookie de medio minuto.
-  const aviso = ((await cookies()).get(`aviso-${id}`)?.value ?? "").slice(0, 300);
+  const galletas = await cookies();
+  const aviso = (galletas.get(`aviso-${id}`)?.value ?? "").slice(0, 300);
+  // Y el de una que ha salido bien cuando su botón desaparece con ella (quitar a alguien de la lista).
+  const hecho = (galletas.get(`hecho-${id}`)?.value ?? "").slice(0, 300);
   const [{ club, usuario, puede, tipoDeMoto, nombre: miNombre }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   if (!ES_UUID.test(id)) notFound();
 
@@ -271,6 +274,11 @@ export default async function DetalleDeSalida({
           {aviso}
         </p>
       ) : null}
+      {hecho ? (
+        <p role="status" className="rounded-lg bg-exito/10 p-3 text-sm font-semibold text-exito">
+          {hecho}
+        </p>
+      ) : null}
 
       {cartel ? (
         <Visor>
@@ -374,7 +382,15 @@ export default async function DetalleDeSalida({
             ) : null}
           </div>
         ) : pasada ? (
-          <Vacio>Esta salida ya ha pasado.</Vacio>
+          <Vacio>{terminada ? "Esta salida ya ha pasado." : "La salida ya ha empezado."}</Vacio>
+        ) : !puedeApuntarse && config.inscripcion && estadoInscripcion?.abierta && !inscripcionLlena && (puede("privado.ver") || salida.abierta) ? (
+          // Quien no puede apuntarse (el simpatizante) sí se inscribe en una salida abierta: se le manda al formulario.
+          <a
+            href="#inscripcion"
+            className="flex h-14 items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground"
+          >
+            Para ir, inscríbete abajo
+          </a>
         ) : !puedeApuntarse ? (
           <Vacio>Con tu papel en el {club.tipo === "grupo" ? "grupo" : "club"} no puedes apuntarte desde la app. Habla con {club.tipo === "grupo" ? "quien lo lleva" : "la junta"}.</Vacio>
         ) : !miMotoVale ? (

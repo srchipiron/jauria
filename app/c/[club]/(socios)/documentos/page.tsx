@@ -22,6 +22,8 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
   // Estatutos, actas y seguro son de clubes: un grupo de amigos no los tiene.
   if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("socios.gestionar") || puede("club.administrar");
+  // Quien no ve lo privado (simpatizante) no puede abrir los documentos: se le explica en vez de decir que no hay.
+  const veLosDocumentos = puede("privado.ver");
 
   const supabase = await crearCliente();
   const { data } = await supabase.from("documentos").select(COLUMNAS_DOCUMENTO).eq("club_id", club.id).order("subido_en", { ascending: false });
@@ -73,7 +75,11 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
           </section>
         ))
       ) : (
-        <Vacio>{lleva ? "Todavía no hay documentos. Sube los estatutos o la póliza del seguro y dejaréis de buscarlos por WhatsApp." : "Todavía no hay documentos del club."}</Vacio>
+        <Vacio>
+          {!veLosDocumentos
+            ? "Los documentos del club (estatutos, actas, seguro…) son para los socios. Si quieres verlos, pide ser socio desde el inicio."
+            : lleva ? "Todavía no hay documentos. Sube los estatutos o la póliza del seguro y dejaréis de buscarlos por WhatsApp." : "Todavía no hay documentos del club."}
+        </Vacio>
       )}
 
       {lleva ? (
@@ -88,11 +94,11 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
                 <Input id="doc-titulo" name="titulo" maxLength={120} placeholder="Acta de la asamblea de 2026" />
               </Campo>
               <fieldset>
-                <legend className="mb-1.5 text-sm font-medium">Qué es</legend>
+                <legend className="mb-1.5 text-sm font-medium">Qué es (elige uno)</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {CATEGORIAS_DOCUMENTO.map((c) => (
                     <label key={c.valor} className="flex min-h-12 items-center gap-2 rounded-lg border px-3 has-checked:border-primary has-checked:bg-primary/10">
-                      <input type="radio" name="categoria" value={c.valor} defaultChecked={c.valor === "actas"} className="size-5 accent-(--primary)" />
+                      <input type="radio" name="categoria" value={c.valor} required className="size-5 accent-(--primary)" />
                       <span className="font-semibold">{c.nombre}</span>
                     </label>
                   ))}

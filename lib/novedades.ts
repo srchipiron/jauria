@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.1",
+    fecha: "2026-12-02",
+    titulo: "Un buen repaso de detalles",
+    cambios: [
+      "Cuando una salida ya ha empezado, el inicio deja de invitarte a apuntarte y dice «La salida ya ha empezado» en vez de «ya ha pasado». Y si al pasar lista te marcaron que no fuiste, ya no sales como que vas.",
+      "Si tienes inscripción en una salida, la app te manda a inscribirte en vez de decirte que no puedes apuntarte.",
+      "Las encuestas: quien las lleva ve cómo van aunque no haya votado. Al subir un documento ya no viene ningún tipo marcado: eliges tú qué es.",
+      "Si borras tu cuenta, ahora te lo confirmamos con una despedida en vez de dejarte en la portada sin más.",
+    ],
+    nota: "Ninguno era grave, pero juntos daban esa sensación de app a medio pulir. Los encontramos probando la app entera con cada papel del club, y han caído casi todos de una vez.",
+  },
+  {
     version: "0.62.0",
     fecha: "2026-12-02",
     titulo: "De día, en claro",
@@ -50,16 +62,6 @@ export const NOVEDADES: Novedad[] = [
       "En el panel, lo que te espera va arriba con una raya naranja, y «Ir directo a» es una lista en dos columnas en vez de un montón de botones.",
     ],
     nota: "Tras arreglar la portada y el inicio, La Manada y el panel parecían de otra app. Ya van a juego.",
-  },
-  {
-    version: "0.61.4",
-    fecha: "2026-12-02",
-    titulo: "Lista de espera también con inscripción",
-    cambios: [
-      "En las salidas con inscripción, cuando se llenan, ahora puedes pedir «Avísame si queda sitio», como en las demás. Si alguien quita su inscripción, te llega el aviso en la campana y por correo.",
-      "Con la ruta ya empezada no sale «Quitar mi inscripción», y si no se puede quitar, te dice el motivo de verdad en vez de hablarte siempre del pago.",
-    ],
-    nota: "En las comidas y concentraciones es donde más gente se queda fuera, y era justo donde no había lista de espera. Ahora la hay.",
   },
 ];
 

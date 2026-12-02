@@ -129,8 +129,18 @@ const CONCEPTO: Record<Movimiento["concepto"], string> = {
   ajuste: "Puntos de la administración:",
 };
 
+/** Lo mismo, contado de otra persona (la administración mirando el historial de alguien). */
+const CONCEPTO_DE_OTRO: Record<Movimiento["concepto"], string> = {
+  ...CONCEPTO,
+  salida: "Fue a",
+  organizar: "Organizó",
+  puntual: "Llegó puntual a",
+  traido: "Trajo a",
+};
+
 /** De dónde salen tus puntos: lo último que has ganado, con su porqué. */
-export function UltimosPuntos({ movimientos }: { movimientos: Movimiento[] }) {
+export function UltimosPuntos({ movimientos, deOtro = false }: { movimientos: Movimiento[]; deOtro?: boolean }) {
+  const conceptos = deOtro ? CONCEPTO_DE_OTRO : CONCEPTO;
   if (!movimientos.length) return null;
   return (
     <ul className="divide-y divide-tono/10 border-y border-tono/10">
@@ -141,7 +151,7 @@ export function UltimosPuntos({ movimientos }: { movimientos: Movimiento[] }) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2">
-              <span className="text-muted-foreground">{CONCEPTO[m.concepto]} </span>
+              <span className="text-muted-foreground">{conceptos[m.concepto]} </span>
               <strong>{m.detalle}</strong>
             </span>
           </span>
@@ -166,7 +176,7 @@ const RESUMEN_CONCEPTO: Record<Movimiento["concepto"], string> = {
 const anioDeMovimiento = (fecha: string) => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date(fecha)));
 
 /** El historial entero: total, de dónde sale (por tipo) y cada línea, por temporadas. Suma lo mismo que La Manada. */
-export function HistorialDePuntos({ movimientos }: { movimientos: Movimiento[] }) {
+export function HistorialDePuntos({ movimientos, deOtro = false }: { movimientos: Movimiento[]; deOtro?: boolean }) {
   if (!movimientos.length) return <p className="text-muted-foreground">Todavía no hay puntos.</p>;
   const total = movimientos.reduce((s, m) => s + m.puntos, 0);
   const porConcepto = new Map<Movimiento["concepto"], number>();
@@ -195,7 +205,7 @@ export function HistorialDePuntos({ movimientos }: { movimientos: Movimiento[] }
             Temporada {anio}
             <span className="text-sm font-normal text-muted-foreground tabular-nums">{cuantos(lista.reduce((s, m) => s + m.puntos, 0), "punto", "puntos")}</span>
           </h3>
-          <UltimosPuntos movimientos={lista} />
+          <UltimosPuntos movimientos={lista} deOtro={deOtro} />
         </section>
       ))}
     </div>

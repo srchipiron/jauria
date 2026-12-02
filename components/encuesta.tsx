@@ -39,7 +39,8 @@ export function TarjetaEncuesta({
   const votantes = resultados[0]?.votantes ?? 0;
   const yaVote = resultados.some((r) => r.mio);
   const maximo = Math.max(1, ...resultados.map((r) => r.votos));
-  const verRecuento = cerrada || yaVote;
+  // Quien la lleva (la creó o gestiona la gente) ve cómo va aunque no haya votado: tiene que saber cuándo cerrarla.
+  const verRecuento = cerrada || yaVote || puedeLlevarla;
 
   const votar = (
     <Formulario accion={votarEncuesta.bind(null, slug, encuesta.id)} boton={yaVote ? "Guardar mi voto" : "Votar"} tamano="lg" vaciar={false}>
@@ -108,7 +109,7 @@ export function TarjetaEncuesta({
           </ul>
         ) : null}
 
-        {!cerrada && !yaVote ? votar : null}
+        {!cerrada && !yaVote ? (verRecuento ? <div className="mt-4">{votar}</div> : votar) : null}
         {!cerrada && yaVote ? (
           <details className="mt-3">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-primary">Cambiar mi voto</summary>
