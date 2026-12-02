@@ -197,6 +197,8 @@ export default async function DetalleDeSalida({
       : Promise.resolve({ data: null }),
   ]);
   const estadoInscripcion = estadoIns.data as EstadoInscripcion | null;
+  // Con inscripción, la salida está completa cuando lo está la inscripción (un solo cupo, desde la v0.60.7).
+  const inscripcionLlena = !!estadoInscripcion && estadoInscripcion.plazas !== null && estadoInscripcion.ocupadas >= estadoInscripcion.plazas;
   const miInscripcion = miaIns.data as Inscripcion | null;
   const llevoInscripciones = puede("salidas.organizar") || puede("socios.gestionar");
   // Matrículas: solo para quien organiza las salidas, y solo las de quienes van y la han puesto.
@@ -238,6 +240,24 @@ export default async function DetalleDeSalida({
     organizaOtro && salida.organizador
       ? { nombre: nombreVisible(salida.organizador), telefono: (fichaOrganizador as { telefono: string | null } | null)?.telefono ?? null }
       : null;
+
+  // Lista de espera: si alguien se borra (o quita su inscripción), a quien espera le llega el aviso (campana y correo).
+  const listaDeEspera = (
+          <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4 text-center">
+            <p className="font-semibold">Está completa.</p>
+            {espero ? (
+              <>
+                <p className="text-sm text-muted-foreground">Estás en la lista de espera: si queda sitio, te avisamos en la campana y por correo.</p>
+                <Formulario accion={esperarSitio.bind(null, slug, salida.id, false)} boton="Salir de la lista de espera" variante="ghost" />
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-muted-foreground">Si alguien se borra, te avisamos para que te apuntes.</p>
+                <Formulario accion={esperarSitio.bind(null, slug, salida.id, true)} boton="Avísame si queda sitio" variante="outline" />
+              </>
+            )}
+          </div>
+  );
 
   return (
     <>
@@ -372,7 +392,9 @@ export default async function DetalleDeSalida({
         ) : config.inscripcion && estadoInscripcion ? (
           // Con inscripción hay una sola forma de ir: inscribirse (quien se inscribe queda apuntado). Así no hay dos
           // listas ni dos cuentas de plazas, y nadie va sin haber dado su talla o pagado.
-          estadoInscripcion.abierta ? (
+          estadoInscripcion.abierta && inscripcionLlena ? (
+            listaDeEspera
+          ) : estadoInscripcion.abierta ? (
             <a
               href="#inscripcion"
               className="flex h-14 items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground"
@@ -383,21 +405,7 @@ export default async function DetalleDeSalida({
             <Vacio>La inscripción de esta salida está cerrada.</Vacio>
           )
         ) : completa ? (
-          // Lista de espera: si alguien se borra, a quien espera le llega el aviso (en la campana y por correo).
-          <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4 text-center">
-            <p className="font-semibold">Está completa.</p>
-            {espero ? (
-              <>
-                <p className="text-sm text-muted-foreground">Estás en la lista de espera: si queda sitio, te avisamos en la campana y por correo.</p>
-                <Formulario accion={esperarSitio.bind(null, slug, salida.id, false)} boton="Salir de la lista de espera" variante="ghost" />
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-muted-foreground">Si alguien se borra, te avisamos para que te apuntes.</p>
-                <Formulario accion={esperarSitio.bind(null, slug, salida.id, true)} boton="Avísame si queda sitio" variante="outline" />
-              </>
-            )}
-          </div>
+          listaDeEspera
         ) : (
           <div className="flex flex-col gap-2">
             <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
@@ -507,6 +515,7 @@ export default async function DetalleDeSalida({
               estado={estadoInscripcion}
               mia={miInscripcion}
               nombre={miNombre}
+              empezada={pasada}
             />
           ) : (
             // En una salida solo para el club, el simpatizante no se inscribe: se le dice cómo, en vez de un título vacío.

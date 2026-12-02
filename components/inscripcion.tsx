@@ -46,6 +46,7 @@ export function BloqueInscripcion({
   mia,
   deFuera = false,
   nombre,
+  empezada = false,
 }: {
   slug: string;
   salidaId: string;
@@ -54,6 +55,8 @@ export function BloqueInscripcion({
   mia?: Inscripcion | null;
   deFuera?: boolean;
   nombre?: string;
+  /** La salida ya ha empezado: la inscripción ya no se quita (ni la propia). */
+  empezada?: boolean;
 }) {
   const completa = estado.plazas !== null && estado.ocupadas >= estado.plazas;
   return (
@@ -68,7 +71,7 @@ export function BloqueInscripcion({
             {mia.comida ? " Te quedas a comer." : ""}
             {mia.acompanantes ? ` Con ${mia.acompanantes} ${mia.acompanantes === 1 ? "acompañante" : "acompañantes"}.` : ""}
           </p>
-          {!mia.pagada ? (
+          {!mia.pagada && !empezada ? (
             <Formulario accion={quitarInscripcion.bind(null, slug, salidaId, mia.id)} boton="Quitar mi inscripción" variante="ghost">
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
@@ -80,7 +83,9 @@ export function BloqueInscripcion({
       ) : !estado.abierta ? (
         <p className="font-semibold text-muted-foreground">La inscripción está cerrada.</p>
       ) : completa ? (
-        <p className="font-semibold text-muted-foreground">No quedan plazas.</p>
+        <p className="font-semibold text-muted-foreground">
+          No quedan plazas.{deFuera ? "" : " Más arriba puedes pedir que te avisemos si alguien se borra."}
+        </p>
       ) : (
         <Formulario accion={inscribirme.bind(null, slug, salidaId)} boton="Inscribirme" tamano="lg">
           {/* Campo trampa contra programas que rellenan formularios: las personas no lo ven. */}
