@@ -83,3 +83,13 @@ Las cuentas, pagos y contraseñas las pone **el dueño**. Claude prepara todo lo
 8. **Primer club real:** Sabinal (o «Pá onde vamos?»), con la invitación de su presidente.
 
 Pasos 1-6: una tarde. Paso 7: un par de días de revisión.
+
+## Para el sitio real, sacado de GitHub (2/12/2026)
+
+Herramientas gratuitas que conviene usar al montar el sitio real o la app de tiendas (búsqueda hecha por Claude; solo se miró la descripción de cada proyecto, no su código):
+
+- **Mapas:** OpenFreeMap (`hyperknot/openfreemap`): teselas de OpenStreetMap gratis, sin clave y sin límite de uso declarado. Son vectoriales: hay que pasar de Leaflet raster a MapLibre (o su puente para Leaflet). Sustituye a las teselas públicas de OSM, que no admiten mucho tráfico.
+- **Avisos con la app cerrada:** `web-push-libs/web-push` (claves VAPID propias, gratis) y `serwist/serwist` (service worker para Next). El service worker no debe guardar pantallas privadas en el móvil. En iPhone solo llegan con la app instalada.
+- **App de tiendas:** `capacitor-community/background-geolocation` (ubicación en segundo plano, MIT). Evitar la de Transistor Software: sus versiones de Android son de pago.
+- **Seguridad:** encender en Supabase Pro la protección de contraseñas filtradas.
+
