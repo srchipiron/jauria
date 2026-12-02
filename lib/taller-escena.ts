@@ -47,15 +47,46 @@ const enParedIzquierda = (y: number, z: number, texto: string, tam: number, colo
 };
 
 // Cómo es cada uno: pelo, color de pelo y algún detalle (gafas, cascos de música). Personajes propios del taller.
-type Estilo = { pelo: "corto" | "coleta" | "rizos" | "gorra" | "obra" | "mono" | "calvo"; color: string; gafas?: boolean; cascos?: boolean; barba?: boolean };
+/** Un color hecho más oscuro (f < 1) o más claro (f > 1). */
+const oscuro = (hex: string, f: number) => {
+  const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
+  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, "0")).join("")}`;
+};
+
+// Cada uno se distingue por algo más que su color: ropa, tono de piel y sus detalles.
+type Estilo = {
+  pelo: "corto" | "coleta" | "rizos" | "gorra" | "obra" | "mono" | "calvo" | "melena";
+  color: string;
+  piel?: string;
+  gafas?: boolean;
+  cascos?: boolean;
+  barba?: boolean;
+  bigote?: boolean;
+  ojeras?: boolean;
+  /** Lo que lleva puesto encima: mono de mecánico, chaqueta de punto, sudadera con capucha, mangas remangadas,
+   * blusa con cuello o chaleco reflectante. */
+  ropa?: "mono" | "rebeca" | "sudadera" | "remangada" | "blusa" | "chaleco";
+  collar?: boolean;
+  pendientes?: boolean;
+  lapiz?: boolean;
+  gafasArriba?: boolean;
+  panuelo?: boolean;
+};
 const ESTILOS: Record<string, Estilo> = {
-  jefe: { pelo: "gorra", color: "#3a2416" },
-  supervisor: { pelo: "mono", color: "#a7a7b0", gafas: true },
-  nocturno: { pelo: "corto", color: "#15120e", cascos: true },
-  dia: { pelo: "coleta", color: "#7a4a24" },
-  domingo: { pelo: "rizos", color: "#4a2a18" },
-  metricas: { pelo: "corto", color: "#e2b45a", gafas: true },
-  ayudantes: { pelo: "obra", color: "#5a3a22" },
+  // Juanjo: el jefe del taller, con su mono de mecánico, la llave inglesa en el bolsillo y bigote.
+  jefe: { pelo: "gorra", color: "#3a2416", piel: "#e8b48c", bigote: true, ropa: "mono" },
+  // Vicenta: la supervisora, moño gris, gafas con cadenita, chaqueta de punto y collar.
+  supervisor: { pelo: "mono", color: "#a7a7b0", gafas: true, ropa: "rebeca", collar: true },
+  // Nico: el de noche, sudadera con capucha, cascos y ojeras de trasnochar.
+  nocturno: { pelo: "corto", color: "#15120e", piel: "#c98d63", cascos: true, ojeras: true, ropa: "sudadera" },
+  // Toñi: la del día, pañuelo de lunares en la cabeza y las mangas remangadas, lista para arreglar.
+  dia: { pelo: "coleta", color: "#7a4a24", panuelo: true, ropa: "remangada" },
+  // Dominga: la del domingo, rizos, gafas de leer subidas a la cabeza, pendientes y rebeca.
+  domingo: { pelo: "rizos", color: "#4a2a18", piel: "#a8714c", gafasArriba: true, pendientes: true, ropa: "rebeca" },
+  // Esther: la de las cifras, media melena con flequillo, gafas, blusa con cuello y el lápiz en la oreja.
+  metricas: { pelo: "melena", color: "#e2b45a", piel: "#f5d0b0", gafas: true, ropa: "blusa", lapiz: true },
+  // La cuadrilla: casco de obra, chaleco reflectante y barba de tres días.
+  ayudantes: { pelo: "obra", color: "#5a3a22", piel: "#d9a27c", barba: true, ropa: "chaleco" },
   reche: { pelo: "calvo", color: "#3a2a1e", barba: true },
 };
 
@@ -73,8 +104,8 @@ function silla(px: number, py: number) {
 export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0, id = "", conSilla = true) {
   const e = ESTILOS[id] ?? { pelo: "corto", color: "#3a2416" };
   const O = "#1b1410";
-  const piel = "#f2c7a0";
-  const sombraPiel = "#d9a27c";
+  const piel = e.piel ?? "#f2c7a0";
+  const sombraPiel = e.piel ? oscuro(e.piel, 0.85) : "#d9a27c";
   // Los fotogramas van a ~9 por segundo; los gestos cambian cada dos (teclear, humo, boca).
   const par = Math.floor(fotograma / 2) % 2 === 1;
   const dormido = estado === "durmiendo";
@@ -107,6 +138,10 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
           <rect x="${px - 5}" y="${hy + 4}" width="6" height="2" fill="#fff" opacity=".7"/><rect x="${px - 6}" y="${hy + 6}" width="2" height="2" fill="#fff" opacity=".5"/>`;
       case "mono":
         return `${base}<circle cx="${px + 2}" cy="${hy - 6}" r="5.5" fill="${e.color}" stroke="${O}" stroke-width="1.4"/>`;
+      case "melena":
+        // Media melena hasta los hombros, con flequillo recto.
+        return `<path d="M${px - 13} ${hy + 22} V${hy + 4} Q${px - 13} ${hy - 4} ${px} ${hy - 4} Q${px + 13} ${hy - 4} ${px + 13} ${hy + 4} V${hy + 22} H${px + 9} V${hy + 8} H${px - 9} V${hy + 22} Z" fill="${e.color}" stroke="${O}" stroke-width="1.5"/>
+          <rect x="${px - 9}" y="${hy + 3}" width="18" height="5" fill="${e.color}"/><path d="M${px - 9} ${hy + 8} H${px + 9}" stroke="${O}" stroke-width="1"/>`;
       default:
         return base;
     }
@@ -123,6 +158,51 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
   const cascos = e.cascos
     ? `<path d="M${px - 12} ${hy + 12} Q${px - 12} ${hy - 6} ${px} ${hy - 6} Q${px + 12} ${hy - 6} ${px + 12} ${hy + 12}" fill="none" stroke="#5aa9ff" stroke-width="2.5"/>
        <rect x="${px - 15}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/><rect x="${px + 10}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/>`
+    : "";
+  const bigote = e.bigote ? `<rect x="${px - 5}" y="${hy + 15.5}" width="10" height="2.4" rx="1" fill="${e.color}" stroke="${O}" stroke-width=".6"/>` : "";
+  const ojeras = e.ojeras && !dormido ? `<rect x="${px - 6}" y="${hy + 15.5}" width="4" height="1.2" fill="#7a4a6a" opacity=".55"/><rect x="${px + 2}" y="${hy + 15.5}" width="4" height="1.2" fill="#7a4a6a" opacity=".55"/>` : "";
+  const panuelo = e.panuelo
+    ? `<path d="M${px - 12} ${hy + 6} Q${px - 12} ${hy - 5} ${px} ${hy - 5} Q${px + 12} ${hy - 5} ${px + 12} ${hy + 6} Z" fill="#d0362a" stroke="${O}" stroke-width="1.4"/>
+       ${[[-6, 0], [1, -2], [6, 2], [-2, 3]].map(([dx, dy]) => `<rect x="${px + dx!}" y="${hy + dy!}" width="2" height="2" fill="#fff"/>`).join("")}
+       <path d="M${px + 3} ${hy - 4} l3 -5 l3 4 Z" fill="#d0362a" stroke="${O}" stroke-width="1"/>`
+    : "";
+  const gafasArriba = e.gafasArriba
+    ? `<rect x="${px - 8}" y="${hy - 3}" width="6.5" height="4.5" fill="#bfe3ff" fill-opacity=".5" stroke="${O}" stroke-width="1.2"/><rect x="${px + 1.5}" y="${hy - 3}" width="6.5" height="4.5" fill="#bfe3ff" fill-opacity=".5" stroke="${O}" stroke-width="1.2"/>`
+    : "";
+  const pendientes = e.pendientes ? `<circle cx="${px - 11}" cy="${hy + 18}" r="1.8" fill="#ffd23f" stroke="${O}" stroke-width=".7"/>` : "";
+  const lapiz = e.lapiz ? `<rect x="${px - 15}" y="${hy + 7}" width="2.2" height="9" fill="#ffd23f" stroke="${O}" stroke-width=".7" transform="rotate(-25 ${px - 14} ${hy + 11})"/>` : "";
+  const cadenita = e.collar && e.gafas ? `<path d="M${px - 8} ${hy + 15} Q${px - 11} ${hy + 22} ${px - 8} ${hy + 25}" stroke="#ffd23f" stroke-width=".8" fill="none"/>` : "";
+  // La ropa: encima del cuerpo, con lo que la distingue.
+  const ropa = (() => {
+    const T = py - 52; // hombros
+    switch (e.ropa) {
+      case "mono":
+        return `<path d="M${px - 7} ${T + 1} V${py - 24} M${px + 7} ${T + 1} V${py - 24}" stroke="${oscuro(c, 0.7)}" stroke-width="2.4"/>
+          <rect x="${px - 8}" y="${T + 9}" width="16" height="8" fill="${oscuro(c, 0.85)}" stroke="${O}" stroke-width="1"/>
+          <rect x="${px + 2}" y="${T + 5}" width="2" height="7" fill="#9aa3ad" stroke="${O}" stroke-width=".6"/><rect x="${px + 0.8}" y="${T + 3.5}" width="4.4" height="3" fill="#9aa3ad" stroke="${O}" stroke-width=".6"/>
+          <rect x="${px - 11}" y="${py - 30}" width="22" height="3" fill="${oscuro(c, 0.7)}"/>`;
+      case "rebeca":
+        return `<path d="M${px} ${T + 4} V${py - 24}" stroke="${O}" stroke-width="1.2"/>
+          ${[T + 9, T + 15, T + 21].map((yy) => `<circle cx="${px - 2.5}" cy="${yy}" r="1.2" fill="#f4ecdc" stroke="${O}" stroke-width=".5"/>`).join("")}
+          <path d="M${px - 4} ${T} L${px} ${T + 6} L${px + 4} ${T}" fill="#f4ecdc" stroke="${O}" stroke-width="1"/>
+          ${e.collar ? [-3, -1.5, 0, 1.5, 3].map((dx) => `<circle cx="${px + dx}" cy="${T + 2 + Math.abs(dx) * -0.4 + 1.6}" r="1" fill="#fff" stroke="${O}" stroke-width=".4"/>`).join("") : ""}`;
+      case "sudadera":
+        return `<path d="M${px - 9} ${T + 1} Q${px} ${T - 5} ${px + 9} ${T + 1} Q${px} ${T + 4} ${px - 9} ${T + 1} Z" fill="${oscuro(c, 0.8)}" stroke="${O}" stroke-width="1.2"/>
+          <path d="M${px - 2} ${T + 3} V${T + 11} M${px + 2} ${T + 3} V${T + 10}" stroke="#f4ecdc" stroke-width="1.2"/>
+          <rect x="${px - 7}" y="${py - 34}" width="14" height="7" rx="2" fill="${oscuro(c, 0.85)}" stroke="${O}" stroke-width=".9"/>`;
+      case "blusa":
+        return `<path d="M${px - 6} ${T} L${px} ${T + 6} L${px + 6} ${T} L${px + 3} ${T + 5} L${px} ${T + 6} L${px - 3} ${T + 5} Z" fill="#ffffff" stroke="${O}" stroke-width="1"/>
+          <circle cx="${px}" cy="${T + 12}" r="1" fill="#ffffff"/><circle cx="${px}" cy="${T + 18}" r="1" fill="#ffffff"/>`;
+      case "chaleco":
+        return `<path d="M${px - 12} ${T + 3} V${py - 24} H${px - 3} V${T + 4} Z M${px + 12} ${T + 3} V${py - 24} H${px + 3} V${T + 4} Z" fill="#c6f53f" stroke="${O}" stroke-width="1.1"/>
+          <rect x="${px - 12}" y="${py - 36}" width="9" height="3" fill="#e8eef2"/><rect x="${px + 3}" y="${py - 36}" width="9" height="3" fill="#e8eef2"/>`;
+      default:
+        return "";
+    }
+  })();
+  const remangada = e.ropa === "remangada"
+    ? `<rect x="${px - 17}" y="${py - 39}" width="7" height="7" fill="${piel}" stroke="${O}" stroke-width="1"/><rect x="${px - 17.5}" y="${py - 41}" width="8" height="3" rx="1" fill="${oscuro(c, 0.8)}" stroke="${O}" stroke-width=".8"/>
+       <rect x="${px + 10}" y="${py - 39}" width="7" height="7" fill="${sombraPiel}" stroke="${O}" stroke-width="1"/><rect x="${px + 9.5}" y="${py - 41}" width="8" height="3" rx="1" fill="${oscuro(c, 0.8)}" stroke="${O}" stroke-width=".8"/>`
     : "";
   const barba = e.barba
     ? `<rect x="${px - 5}" y="${hy + 16}" width="10" height="2" fill="${e.color}"/><rect x="${px - 4}" y="${hy + 20}" width="8" height="3" rx="1" fill="${e.color}" opacity=".8"/>`
@@ -150,12 +230,14 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
       <rect x="${px + 10}" y="${py - 49}" width="7" height="18" rx="2" fill="${c}" stroke="${O}" stroke-width="1.3"/>
       <rect x="${px + 10}" y="${py - 49}" width="7" height="18" rx="2" fill="#000" opacity=".2"/>
       <rect x="${px + 10}" y="${py - 33}" width="7" height="5" rx="1.5" fill="${sombraPiel}" stroke="${O}" stroke-width="1.1"/>
+      ${remangada}
     </g>
+    ${ropa}
     <rect x="${px - 3}" y="${py - 57 + cd}" width="6" height="6" fill="${sombraPiel}"/>
     <rect x="${px - 10}" y="${hy + 2}" width="20" height="21" rx="4" fill="${piel}" stroke="${O}" stroke-width="1.5"/>
     <rect x="${px + 4}" y="${hy + 4}" width="5" height="17" rx="2" fill="${sombraPiel}" opacity=".7"/>
     <rect x="${px - 12}" y="${hy + 11}" width="3" height="5" rx="1" fill="${piel}" stroke="${O}" stroke-width="1"/>
-    ${pelo}${ojos}${gafas}${cascos}${barba}${boca}${taza}
+    ${pelo}${panuelo}${gafasArriba}${ojos}${ojeras}${gafas}${cadenita}${cascos}${barba}${bigote}${boca}${pendientes}${lapiz}${taza}
   </g>${zetas}`;
 }
 
