@@ -29,12 +29,18 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
+- **Pedir parada** (idea de otras apps de rutas en grupo): un botón junto a «Tengo un problema en ruta» que avisa a quienes van de que alguien necesita parar (gasolina, cansancio), sin ser una emergencia. Buena candidata para la mejora de una noche.
+- **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
+- **Comprobaciones de accesibilidad** en la prueba de recorrido con `@axe-core/playwright` (gratis, todo en local): contraste, nombres de botones y campos. Socios de 45-65 años.
+
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 - Que la junta pueda retirar las fotos de las otras motos de alguien (hoy solo la de la principal).
 - Ya no hace falta (desde la v0.59.1 quien crea la salida va siempre): avisar a quien la crea si su moto no es del tipo
   marcado.
 
 ## Seguridad
+
+- Supabase avisa de que la **protección de contraseñas filtradas** está apagada (comprueba con HaveIBeenPwned si una contraseña ya circula robada). Es de los planes de pago: encenderla al pasar el sitio real a Supabase Pro.
 
 - Quitar `'unsafe-inline'` de las normas de contenido del navegador: exige nonces y que todas las páginas se generen
   al momento (más lentas). Decidir antes del sitio real.

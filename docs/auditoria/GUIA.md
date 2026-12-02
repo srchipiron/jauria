@@ -72,7 +72,7 @@ Más **el visitante sin cuenta** (alguien que llega desde Facebook o un QR) y **
 | Miércoles | Llevar el club | Web del club, invitar y entrada con enlace, solicitudes, socios y fichas, noticias, encuestas, cuotas, documentos, comercios, radio, plan, denuncias. |
 | Jueves | El grupo de amigos | Todo desde un grupo: palabras (ni «club» ni «socios» ni «junta»), lo que no debe salir, proponer salidas, y el paso club ↔ grupo. |
 | Viernes | La Manada y lo que engancha | Puntos, rangos, retos, liga, historial, intentos de trampa, chat y comentarios, correos (cada uno, en el buzón) y que no resulten pesados. |
-| Sábado | Privacidad, permisos y administración | Intentar ver lo que no toca (por dirección y por la API con la sesión de un socio raso y sin sesión), y todo `/admin`. |
+| Sábado | Privacidad, permisos y administración | Intentar ver lo que no toca (por dirección y por la API con la sesión de un socio raso y sin sesión), y todo `/admin`. Además, el revisor de seguridad y rendimiento de Supabase (`get_advisors` de la herramienta de Supabase contra `jauria-pruebas`, solo lectura; o el SQL de `supabase/splinter` contra la copia local): lo esperado (funciones públicas que comprueban por dentro, tablas sin reglas que nadie lee) no se cuenta; lo nuevo, sí. |
 | Domingo | Una semana de club, entera | De la petición de alta en `/crear` a la segunda salida celebrada, pasando por todas las personas. Y el resumen de la semana. |
 
 El día se toma en hora peninsular. Si un bloque no cabe en una noche, se prioriza lo que más usa la gente y se apunta lo que
