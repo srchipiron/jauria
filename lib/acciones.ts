@@ -1363,6 +1363,20 @@ export async function moderarPerfil(slug: string, usuarioId: string, que: "foto"
   return { ok: que === "textos" ? "Textos retirados." : "Foto retirada." };
 }
 
+/** Retirar la foto de una moto concreta de alguien (sus otras motos; la junta, o la administración). La foto se borra. */
+export async function moderarFotoDeMoto(slug: string, usuarioId: string, motoId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId) || !ES_UUID.test(motoId)) return { error: "No se encuentra esa moto." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("moderar_foto_moto", { p_moto: motoId });
+  if (error) return { error: mensajeDeError(error) };
+  // La foto es de la carpeta de esa persona: solo se puede borrar con la clave de servicio.
+  const ruta = typeof data === "string" && data.startsWith(`u/${usuarioId}/`) ? data : null;
+  const servicio = crearClienteDeServicio();
+  if (servicio && ruta) await borrarFotos(servicio, [ruta]);
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Foto retirada." };
+}
+
 /** Irse del club uno mismo. */
 export async function salirDelClub(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar que te vas." };
