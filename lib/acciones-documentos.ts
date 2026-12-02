@@ -19,7 +19,9 @@ export async function subirDocumento(slug: string, _previo: EstadoAccion, datos:
   const bytes = new Uint8Array(await fichero.arrayBuffer());
   const tipo = tipoDeFichero(fichero.name, bytes.subarray(0, 8));
   if (!tipo) return { error: "Ese fichero no vale: sube un PDF, una foto (JPG o PNG), un Word o un Excel." };
-  const categoria = String(datos.get("categoria") ?? "otro");
+  // No viene ninguno marcado de partida, para que se elija a conciencia (antes salía «Actas» y los estatutos acababan ahí).
+  const categoria = String(datos.get("categoria") ?? "");
+  if (!categoria) return { error: "Elige qué es el documento (estatutos, actas, seguro…)." };
 
   const supabase = await crearCliente();
   const { data: club } = await supabase.from("clubes").select("id").eq("slug", slug).maybeSingle();

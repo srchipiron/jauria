@@ -49,7 +49,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       supabase.from("salidas").select(`${COLUMNAS_SALIDA}, con_organizador, fecha_puesta_en`).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(5),
       supabase.from("noticias").select(COLUMNAS_NOTICIA).eq("club_id", club.id).order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(5),
-      supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
+      // Sin las salidas en las que, al pasar lista, se marcó que no fue.
+      supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id).not("fue", "is", false),
       supabase.from("noticias_leidas").select("noticia_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
       veoLoPrivado ? encuestasDelClub(club.id, { soloAbiertas: true, tope: 5 }) : Promise.resolve([]),
       // Un grupo de amigos no lleva cuotas.
@@ -82,12 +83,14 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const proximasSalidas = (proximas ?? []) as Salida[];
   const proxima = proximasSalidas.find((s) => s.oficial) ?? proximasSalidas[0] ?? null;
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
+  // Ya empezada («En marcha»): no se puede apuntar nadie, así que ni «+N puntos» ni «Ver y apuntarme».
+  const proximaEmpezada = !!proxima && new Date(proxima.fecha) <= new Date();
   // Segunda tanda, a la vez: quién va a la próxima (sus caras) y mi última salida de las dos últimas semanas (lo que me
   // queda por hacer en ella: fotos y moto del día).
   const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  const [{ data: vanALaProxima }, { data: misUltimas }] = await Promise.all([
+  const [{ data: vanALaProxima, count: vanALaProximaTotal }, { data: misUltimas }] = await Promise.all([
     proxima
-      ? supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta)").eq("salida_id", proxima.id).order("apuntado_en").limit(6)
+      ? supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta)", { count: "exact" }).eq("salida_id", proxima.id).not("fue", "is", false).order("apuntado_en").limit(6)
       : Promise.resolve({ data: [] }),
     veoLoPrivado
       ? supabase
@@ -103,6 +106,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   ]);
   type Cara = { usuario_id: string; perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
   const caras = ((vanALaProxima ?? []) as unknown as Cara[]).filter((c) => c.usuario_id !== usuario.id);
+  // Quién va (sin quien, al pasar lista, no fue), sin contarme a mí.
+  const vanOtros = (vanALaProximaTotal ?? proxima?.apuntados ?? 0) - (mia ? 1 : 0);
   type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
   const ultima = ((misUltimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
   const [{ count: misFotos }, { count: miVoto }] = ultima
@@ -237,7 +242,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               {/* Lo que falta y lo que da, en una línea de rótulo: sin pastillas de colores encima del cartel. */}
               <p className="rotulo flex flex-wrap gap-x-2 text-primary">
                 <span>{cuantoFalta(proxima.fecha)}</span>
-                {mia ? <span className="text-exito">· Vas</span> : salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? <span className="text-foreground/80">· +{puntosDeSalida(proxima.ruta_km, aj)} puntos</span> : proxima.oficial ? null : <span className="text-foreground/80">· Libre · no oficial</span>}
+                {mia ? <span className="text-exito">· Vas</span> : !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? <span className="text-foreground/80">· +{puntosDeSalida(proxima.ruta_km, aj)} puntos</span> : proxima.oficial ? null : <span className="text-foreground/80">· Libre · no oficial</span>}
                 {proxima.abierta ? null : <span className="text-foreground/80">· Solo {pal.socios}</span>}
               </p>
               <h2 className="titular text-4xl lg:text-5xl">{proxima.titulo}</h2>
@@ -255,7 +260,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                   </span>
                   <span className="font-semibold">
                     Van {caras.slice(0, 2).map((c) => nombreVisible(c.perfiles)).join(", ")}
-                    {proxima.apuntados - (mia ? 1 : 0) > 2 ? ` y ${proxima.apuntados - (mia ? 1 : 0) - 2} más` : ""}
+                    {vanOtros > 2 ? ` y ${vanOtros - 2} más` : ""}
                   </span>
                 </p>
               ) : null}
@@ -264,7 +269,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 {proxima.ruta_km ? ` · ruta de ${Number(proxima.ruta_km).toLocaleString("es-ES")} km` : ""}
               </p>
               <span className="brillo mt-2 inline-flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground lg:self-start lg:px-10">
-                {mia ? "Ver quién va" : puede("salidas.apuntarse") ? "Ver y apuntarme" : "Ver la salida"}
+                {mia ? "Ver quién va" : puede("salidas.apuntarse") && !proximaEmpezada ? "Ver y apuntarme" : "Ver la salida"}
               </span>
             </div>
           </Link>
@@ -357,7 +362,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               slug={slug}
               anio={ANIO()}
               r={miRival}
-              proxima={proxima && !mia && salidaDaPuntos(proxima, club.tipo) ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km, aj) } : null}
+              proxima={proxima && !mia && !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km, aj) } : null}
               compacto
             />
           ) : null}

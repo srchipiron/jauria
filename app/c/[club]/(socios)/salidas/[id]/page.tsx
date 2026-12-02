@@ -374,7 +374,15 @@ export default async function DetalleDeSalida({
             ) : null}
           </div>
         ) : pasada ? (
-          <Vacio>Esta salida ya ha pasado.</Vacio>
+          <Vacio>{terminada ? "Esta salida ya ha pasado." : "La salida ya ha empezado."}</Vacio>
+        ) : !puedeApuntarse && config.inscripcion && estadoInscripcion?.abierta && !inscripcionLlena && (puede("privado.ver") || salida.abierta) ? (
+          // Quien no puede apuntarse (el simpatizante) sí se inscribe en una salida abierta: se le manda al formulario.
+          <a
+            href="#inscripcion"
+            className="flex h-14 items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-primary-foreground"
+          >
+            Para ir, inscríbete abajo
+          </a>
         ) : !puedeApuntarse ? (
           <Vacio>Con tu papel en el {club.tipo === "grupo" ? "grupo" : "club"} no puedes apuntarte desde la app. Habla con {club.tipo === "grupo" ? "quien lo lleva" : "la junta"}.</Vacio>
         ) : !miMotoVale ? (

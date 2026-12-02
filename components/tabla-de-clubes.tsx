@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, ChevronRight, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { PLANES, type Plan } from "@/lib/planes";
 
 export type FilaTablaClubes = {
   id: string;
@@ -157,7 +158,7 @@ export function TablaDeClubes({ filas }: { filas: FilaTablaClubes[] }) {
                 <td className="p-2 text-right tabular-nums">{f.salidas30}</td>
                 <td className="p-2 text-muted-foreground">{f.ultima ? dia.format(new Date(f.ultima)) : "—"}</td>
                 <td className="p-2">
-                  {f.plan ?? "—"}
+                  {f.plan ? (PLANES[f.plan as Plan]?.nombre ?? f.plan) : "—"}
                   {f.fundador ? <span className="text-muted-foreground"> · fundador</span> : null}
                 </td>
                 <td className="p-2 text-muted-foreground">{dia.format(new Date(f.creado))}</td>
