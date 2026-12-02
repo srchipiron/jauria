@@ -29,13 +29,23 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.5",
+    version: "0.62.6",
     fecha: "2026-12-02",
     titulo: "En claro, que se lea todo",
     cambios: [
       "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
     ],
     nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
+  },
+  {
+    version: "0.62.5",
+    fecha: "2026-12-02",
+    titulo: "Todas las motos, bajo control",
+    cambios: [
+      "La junta ya puede retirar la foto de cualquiera de las motos de alguien, no solo la de la principal. Está en su ficha, en «Sus otras motos», con «Retirar la foto» debajo de cada una.",
+      "Antes de borrarla, la app pregunta. La foto se borra de verdad y queda apuntado quién la quitó, como con las demás.",
+    ],
+    nota: "Era un hueco tonto: si alguien subía algo que no tocaba en su segunda moto, la junta no podía hacer nada. Ya está tapado.",
   },
   {
     version: "0.62.4",
@@ -47,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
     ],
     nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
-  },
-  {
-    version: "0.62.3",
-    fecha: "2026-12-02",
-    titulo: "Los documentos se ordenan solos",
-    cambios: [
-      "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
-    ],
-    nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
   },
 ];
 
@@ -113,6 +114,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
+      "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil». Las fotos y el carné siempre en oscuro.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",

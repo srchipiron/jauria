@@ -363,8 +363,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo retira la junta una foto o un mote de un perfil?",
     respuesta:
-      "Quien gestiona socios abre la ficha de esa persona y tiene «Retirar su foto», «Retirar la foto de su moto» y «Retirar sus textos». Se borra al momento y queda anotado. Si hace falta, también puede darle de baja.",
-    palabras: "moderar retirar foto perfil mote junta quitar obscena",
+      "Quien gestiona socios abre la ficha de esa persona y tiene «Retirar su foto», «Retirar la foto de su moto» y «Retirar sus textos», y en «Sus otras motos», «Retirar la foto» bajo cada una. Se borra al momento y queda anotado. Si hace falta, también puede darle de baja.",
+    palabras: "moderar retirar foto perfil mote junta quitar obscena moto motos otras",
   },
   {
     pregunta: "¿Cómo me salgo del club o borro mi cuenta?",

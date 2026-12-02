@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { Denunciar } from "@/components/denunciar";
-import { bloquear, cambiarRol, darDeBaja, moderarPerfil } from "@/lib/acciones";
+import { bloquear, cambiarRol, darDeBaja, moderarFotoDeMoto, moderarPerfil } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, mesYAnio } from "@/lib/formato";
 import { clubPorSlug, exigirSocio, misBloqueados } from "@/lib/sesion";
@@ -231,6 +231,17 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
                       {m.nombre ?? "Moto"}
                       {m.tipo ? <span className="block font-normal text-muted-foreground">{NOMBRE_TIPO_MOTO[m.tipo]}</span> : null}
                     </p>
+                    {/* La junta retira también la foto de sus otras motos (como la de la principal, más abajo). */}
+                    {gestiono && m.foto_ruta ? (
+                      <Formulario
+                        accion={moderarFotoDeMoto.bind(null, slug, ficha.usuario_id, m.id)}
+                        boton="Retirar la foto"
+                        variante="outline"
+                        tamano="sm"
+                        className="px-2.5 pb-2.5 [&_button]:w-full [&_button]:px-2 [&_button]:text-sm"
+                        confirmar={`¿Retirar la foto de ${m.nombre ? `«${m.nombre}»` : "esta moto"}? Se borra y tendrá que subir otra.`}
+                      />
+                    ) : null}
                   </li>
                 );
               })}
