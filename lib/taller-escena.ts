@@ -46,35 +46,96 @@ const enParedIzquierda = (y: number, z: number, texto: string, tam: number, colo
   return "";
 };
 
-export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0) {
+// Cómo es cada uno: pelo, color de pelo y algún detalle (gafas, cascos de música). Personajes propios del taller.
+type Estilo = { pelo: "corto" | "coleta" | "rizos" | "gorra" | "obra" | "mono"; color: string; gafas?: boolean; cascos?: boolean };
+const ESTILOS: Record<string, Estilo> = {
+  jefe: { pelo: "gorra", color: "#3a2416" },
+  supervisor: { pelo: "mono", color: "#a7a7b0", gafas: true },
+  nocturno: { pelo: "corto", color: "#15120e", cascos: true },
+  dia: { pelo: "coleta", color: "#7a4a24" },
+  domingo: { pelo: "rizos", color: "#4a2a18" },
+  metricas: { pelo: "corto", color: "#e2b45a", gafas: true },
+  ayudantes: { pelo: "obra", color: "#5a3a22" },
+  reche: { pelo: "corto", color: "#2a1d14" },
+};
+
+export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0, id = "") {
+  const e = ESTILOS[id] ?? { pelo: "corto", color: "#3a2416" };
+  const O = "#1b1410";
+  const piel = "#f2c7a0";
+  const sombraPiel = "#d9a27c";
   const par = fotograma % 2 === 1;
   const dormido = estado === "durmiendo";
-  const caida = dormido ? 7 : 0;
+  const cd = dormido ? 6 : 0; // la cabeza cae un poco al dormir
+  const brazo = estado === "trabajando" && par ? -2 : 0;
+  const hy = py - 78 + cd; // arriba de la cabeza
+
+  const pelo = (() => {
+    const base = `<path d="M${px - 11} ${hy + 10} V${hy + 3} Q${px - 11} ${hy - 3} ${px} ${hy - 3} Q${px + 11} ${hy - 3} ${px + 11} ${hy + 3} V${hy + 7} H${px - 4} V${hy + 10} Z" fill="${e.color}" stroke="${O}" stroke-width="1.5"/>
+      <rect x="${px - 11}" y="${hy + 3}" width="4" height="12" fill="${e.color}" stroke="${O}" stroke-width="1.2"/>`;
+    switch (e.pelo) {
+      case "gorra":
+        return `${base}<path d="M${px - 12} ${hy + 5} Q${px - 12} ${hy - 5} ${px} ${hy - 5} Q${px + 12} ${hy - 5} ${px + 12} ${hy + 5} Z" fill="${c}" stroke="${O}" stroke-width="1.5"/>
+          <rect x="${px + 7}" y="${hy + 2}" width="10" height="4" rx="1" fill="${c}" stroke="${O}" stroke-width="1.3"/>
+          <rect x="${px - 8}" y="${hy - 2}" width="6" height="2" fill="#fff" opacity=".45"/>`;
+      case "obra":
+        return `${base}<path d="M${px - 11} ${hy + 6} Q${px - 11} ${hy - 7} ${px} ${hy - 7} Q${px + 11} ${hy - 7} ${px + 11} ${hy + 6} Z" fill="#ffd23f" stroke="${O}" stroke-width="1.5"/>
+          <rect x="${px - 14}" y="${hy + 4}" width="28" height="4" rx="1.5" fill="#ffd23f" stroke="${O}" stroke-width="1.3"/>
+          <rect x="${px - 1.5}" y="${hy - 6}" width="3" height="10" fill="#e0b020"/>`;
+      case "coleta":
+        return `${base}<ellipse cx="${px + 13}" cy="${hy + 10}" rx="4.5" ry="7" fill="${e.color}" stroke="${O}" stroke-width="1.4"/>
+          <rect x="${px + 9}" y="${hy + 4}" width="4" height="3" fill="#ff5c7a" stroke="${O}" stroke-width="1"/>`;
+      case "rizos":
+        return [-9, -3, 3, 9].map((d) => `<circle cx="${px + d}" cy="${hy + 1}" r="5" fill="${e.color}" stroke="${O}" stroke-width="1.3"/>`).join("") +
+          `<circle cx="${px - 11}" cy="${hy + 8}" r="4.5" fill="${e.color}" stroke="${O}" stroke-width="1.3"/><circle cx="${px + 11}" cy="${hy + 8}" r="4.5" fill="${e.color}" stroke="${O}" stroke-width="1.3"/>`;
+      case "mono":
+        return `${base}<circle cx="${px + 2}" cy="${hy - 6}" r="5.5" fill="${e.color}" stroke="${O}" stroke-width="1.4"/>`;
+      default:
+        return base;
+    }
+  })();
+
   const ojos = dormido
-    ? `<rect x="${px - 6}" y="${py - 60 + caida}" width="4" height="1.6" fill="#1b1410"/><rect x="${px + 2}" y="${py - 60 + caida}" width="4" height="1.6" fill="#1b1410"/>`
-    : `<rect x="${px - 5}" y="${py - 62}" width="2.6" height="2.6" fill="#1b1410"/><rect x="${px + 2.4}" y="${py - 62}" width="2.6" height="2.6" fill="#1b1410"/>`;
+    ? `<rect x="${px - 6}" y="${hy + 13}" width="4" height="1.6" fill="${O}"/><rect x="${px + 2}" y="${hy + 13}" width="4" height="1.6" fill="${O}"/>`
+    : `<rect x="${px - 5.5}" y="${hy + 11}" width="2.6" height="4" fill="${O}"/><rect x="${px + 2.5}" y="${hy + 11}" width="2.6" height="4" fill="${O}"/>
+       <rect x="${px - 5}" y="${hy + 11.5}" width="1" height="1" fill="#fff"/><rect x="${px + 3}" y="${hy + 11.5}" width="1" height="1" fill="#fff"/>`;
+  const gafas = e.gafas
+    ? `<rect x="${px - 8}" y="${hy + 10}" width="7" height="6" fill="none" stroke="${O}" stroke-width="1.4"/><rect x="${px + 1}" y="${hy + 10}" width="7" height="6" fill="none" stroke="${O}" stroke-width="1.4"/><line x1="${px - 1}" y1="${hy + 12}" x2="${px + 1}" y2="${hy + 12}" stroke="${O}" stroke-width="1.2"/>`
+    : "";
+  const cascos = e.cascos
+    ? `<path d="M${px - 12} ${hy + 12} Q${px - 12} ${hy - 6} ${px} ${hy - 6} Q${px + 12} ${hy - 6} ${px + 12} ${hy + 12}" fill="none" stroke="#5aa9ff" stroke-width="2.5"/>
+       <rect x="${px - 15}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/><rect x="${px + 10}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/>`
+    : "";
   const boca = hablando && par
-    ? `<rect x="${px - 2.5}" y="${py - 57.5}" width="5" height="3.5" fill="#8a2b1d"/>`
-    : `<rect x="${px - 2}" y="${py - 56.5 + caida}" width="4" height="1.4" fill="#8a2b1d"/>`;
+    ? `<rect x="${px - 2.5}" y="${hy + 17}" width="5" height="3.5" fill="#8a2b1d"/>`
+    : `<rect x="${px - 2}" y="${hy + 18}" width="4" height="1.4" fill="#8a2b1d"/>`;
   const taza =
     estado === "esperando"
-      ? `<rect x="${px + 12}" y="${py - 42}" width="6" height="7" fill="#f4ecdc" stroke="#1b1410" stroke-width="1"/>
-         <path d="M${px + 14} ${py - 45 - (par ? 3 : 0)} q-2 -4 1 -8 M${px + 17} ${py - 45 - (par ? 0 : 3)} q-2 -4 1 -8" stroke="#f4ecdc" stroke-width="1.4" fill="none"/>`
+      ? `<rect x="${px + 12}" y="${py - 44}" width="7" height="8" fill="#f4ecdc" stroke="${O}" stroke-width="1"/>
+         <path d="M${px + 14} ${py - 47 - (par ? 3 : 0)} q-2 -4 1 -8 M${px + 17} ${py - 47 - (par ? 0 : 3)} q-2 -4 1 -8" stroke="#f4ecdc" stroke-width="1.4" fill="none"/>`
       : "";
   const zetas = dormido
-    ? `<text x="${px + 10 + (par ? 2 : 0)}" y="${py - 70 - (par ? 4 : 0)}" font-size="15" font-weight="800" fill="#e8e1d4" stroke="#1b1410" stroke-width="2" paint-order="stroke">Z</text><text x="${px + 19 - (par ? 2 : 0)}" y="${py - 84 - (par ? 0 : 4)}" font-size="11" font-weight="800" fill="#e8e1d4" stroke="#1b1410" stroke-width="2" paint-order="stroke">z</text>`
+    ? `<text x="${px + 12 + (par ? 2 : 0)}" y="${hy - 2 - (par ? 4 : 0)}" font-size="15" font-weight="800" fill="#e8e1d4" stroke="${O}" stroke-width="2" paint-order="stroke">Z</text><text x="${px + 21 - (par ? 2 : 0)}" y="${hy - 14 - (par ? 0 : 4)}" font-size="11" font-weight="800" fill="#e8e1d4" stroke="${O}" stroke-width="2" paint-order="stroke">z</text>`
     : "";
-  return `<g shape-rendering="crispEdges">
-    <rect x="${px - 12}" y="${py - 58}" width="24" height="34" fill="#2b2b33" stroke="#1b1410" stroke-width="1.5"/>
-    <rect x="${px - 9}" y="${py - 46}" width="18" height="22" fill="${c}" stroke="#1b1410" stroke-width="1.5"/>
-    <rect x="${px - 5}" y="${py - 46}" width="10" height="4" fill="#ffffff" opacity=".35"/>
-    <g transform="translate(0 ${estado === "trabajando" && par ? -2 : 0})"><rect x="${px - 14}" y="${py - 44}" width="5" height="15" fill="${c}" stroke="#1b1410" stroke-width="1.2"/>
-    <rect x="${px + 9}" y="${py - 44}" width="5" height="15" fill="${c}" stroke="#1b1410" stroke-width="1.2"/></g>
-    <rect x="${px - 8}" y="${py - 68 + caida}" width="16" height="16" fill="#f0c39b" stroke="#1b1410" stroke-width="1.5"/>
-    <rect x="${px - 10}" y="${py - 73 + caida}" width="20" height="10" fill="${c}" stroke="#1b1410" stroke-width="1.5"/>
-    <rect x="${px - 10}" y="${py - 65 + caida}" width="20" height="2.5" fill="#1b1410" opacity=".75"/>
-    <rect x="${px - 7}" y="${py - 72 + caida}" width="5" height="2" fill="#ffffff" opacity=".5"/>
-    ${ojos}${boca}${taza}
+
+  return `<g>
+    <rect x="${px - 14}" y="${py - 62}" width="28" height="38" rx="3" fill="#3b3b46" stroke="${O}" stroke-width="1.5"/>
+    <rect x="${px - 11}" y="${py - 59}" width="22" height="3" fill="#ffffff" opacity=".15"/>
+    <path d="M${px - 12} ${py - 24} V${py - 46} Q${px - 12} ${py - 52} ${px - 6} ${py - 52} H${px + 6} Q${px + 12} ${py - 52} ${px + 12} ${py - 46} V${py - 24} Z" fill="${c}" stroke="${O}" stroke-width="1.5"/>
+    <path d="M${px + 3} ${py - 51} H${px + 6} Q${px + 11} ${py - 51} ${px + 11} ${py - 46} V${py - 25} H${px + 3} Z" fill="#000" opacity=".2"/>
+    <path d="M${px - 4} ${py - 52} L${px} ${py - 47} L${px + 4} ${py - 52}" fill="#fff" opacity=".55" stroke="${O}" stroke-width="1"/>
+    <g transform="translate(0 ${brazo})">
+      <rect x="${px - 17}" y="${py - 49}" width="7" height="18" rx="2" fill="${c}" stroke="${O}" stroke-width="1.3"/>
+      <rect x="${px - 17}" y="${py - 33}" width="7" height="5" rx="1.5" fill="${piel}" stroke="${O}" stroke-width="1.1"/>
+      <rect x="${px + 10}" y="${py - 49}" width="7" height="18" rx="2" fill="${c}" stroke="${O}" stroke-width="1.3"/>
+      <rect x="${px + 10}" y="${py - 49}" width="7" height="18" rx="2" fill="#000" opacity=".2"/>
+      <rect x="${px + 10}" y="${py - 33}" width="7" height="5" rx="1.5" fill="${sombraPiel}" stroke="${O}" stroke-width="1.1"/>
+    </g>
+    <rect x="${px - 3}" y="${py - 57 + cd}" width="6" height="6" fill="${sombraPiel}"/>
+    <rect x="${px - 10}" y="${hy + 2}" width="20" height="21" rx="4" fill="${piel}" stroke="${O}" stroke-width="1.5"/>
+    <rect x="${px + 4}" y="${hy + 4}" width="5" height="17" rx="2" fill="${sombraPiel}" opacity=".7"/>
+    <rect x="${px - 12}" y="${hy + 11}" width="3" height="5" rx="1" fill="${piel}" stroke="${O}" stroke-width="1"/>
+    ${pelo}${ojos}${gafas}${cascos}${boca}${taza}
   </g>${zetas}`;
 }
 
@@ -104,8 +165,10 @@ export function escenaDelTaller(
   let suelo = "";
   for (let x = 0; x < FONDO_X; x++)
     for (let y = 0; y < FONDO_Y; y++) {
-      const color = (x + y) % 2 ? "#4a423a" : "#544b42";
-      suelo += `<polygon points="${pts(iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1))}" fill="${color}" stroke="#3a332c" stroke-width=".8"/>`;
+      const color = (x * 3 + y) % 4 === 0 ? "#a0744a" : (x + y) % 2 ? "#946a42" : "#9b6f46";
+      suelo += `<polygon points="${pts(iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1))}" fill="${color}" stroke="#6b4a2c" stroke-width="1"/>
+        <line x1="${iso(x, y + 0.5)[0]}" y1="${iso(x, y + 0.5)[1]}" x2="${iso(x + 1, y + 0.5)[0]}" y2="${iso(x + 1, y + 0.5)[1]}" stroke="#7a5534" stroke-width="1"/>
+        <line x1="${iso(x + 0.08, y + 0.08)[0]}" y1="${iso(x + 0.08, y + 0.08)[1]}" x2="${iso(x + 0.92, y + 0.08)[0]}" y2="${iso(x + 0.92, y + 0.08)[1]}" stroke="#c8966a" stroke-width="1" opacity=".6"/>`;
     }
 
   // Canto del suelo, como una maqueta.
@@ -195,37 +258,48 @@ export function escenaDelTaller(
   const reloj = `<ellipse cx="${rx}" cy="${ry}" rx="15" ry="18" fill="#f4ecdc" stroke="#2b2119" stroke-width="4"/>${marcas}
     ${aguja(((hora % 12) + minuto / 60) * 30, 8, 3)}${aguja(minuto * 6, 12.5, 2)}<circle cx="${rx}" cy="${ry}" r="1.8" fill="#ff7a1a"/>`;
 
-  // La moto: una naked naranja en el suelo, de bloques como el resto (ruedas en perspectiva, depósito, asiento, faro).
+  // La moto: dibujada de perfil y apoyada en el suelo con la inclinación del eje x, como un mueble más del taller.
   const moto = (() => {
-    const X = 0.7;
-    const Y = 9.1;
-    const rueda = (cx: number, ancho: number, r: number, color: string) => {
-      const vuelta = (dy: number, rr: number) =>
-        Array.from({ length: 20 }, (_, k) => {
-          const t = (k / 20) * Math.PI * 2;
-          return iso(cx + (rr / 30) * Math.cos(t) * 1.1, Y + dy, 16 + rr * Math.sin(t));
-        });
-      return `<polygon points="${pts(...vuelta(ancho, r))}" fill="#0d0b09"/><polygon points="${pts(...vuelta(0, r))}" fill="${color}" stroke="#0d0b09" stroke-width="2"/>
-        <polygon points="${pts(...vuelta(0, r * 0.55))}" fill="#9aa3ad" stroke="#5b636c" stroke-width="1.5"/>
-        <polygon points="${pts(...vuelta(0, r * 0.18))}" fill="#3a3129"/>`;
-    };
-    const [sx, sy] = iso(X + 0.8, Y + 0.15);
-    const [hx, hy] = iso(X + 0.12, Y + 0.1, 46);
-    const [fx, fy] = iso(X - 0.02, Y + 0.1, 16);
-    return `<ellipse cx="${sx}" cy="${sy}" rx="58" ry="16" fill="#000" opacity=".3"/>
-      ${rueda(X + 1.55, 0.1, 16, "#1f1a15")}
-      ${caja(X + 1.15, Y - 0.08, 26, 0.55, 0.36, 5, "#ff7a1a", "#b8520f", "#d9620f")}
-      ${caja(X + 0.45, Y - 0.05, 10, 0.75, 0.3, 16, "#6b737c", "#3f454c", "#535a62")}
-      <line x1="${iso(X + 0.6, Y + 0.3, 12)[0]}" y1="${iso(X + 0.6, Y + 0.3, 12)[1]}" x2="${iso(X + 1.9, Y + 0.32, 18)[0]}" y2="${iso(X + 1.9, Y + 0.32, 18)[1]}" stroke="#c9ced6" stroke-width="5" stroke-linecap="round"/>
-      ${caja(X + 0.4, Y - 0.12, 26, 0.75, 0.42, 12, "#ff8a2a", "#c2571b", "#e06a1c")}
-      <polygon points="${pts(iso(X + 0.5, Y - 0.12, 38), iso(X + 0.9, Y - 0.12, 38), iso(X + 0.9, Y + 0.3, 38), iso(X + 0.5, Y + 0.3, 38))}" fill="#ffd2a0" opacity=".6"/>
-      ${caja(X + 1.1, Y - 0.06, 31, 0.6, 0.32, 5, "#1b1410", "#0d0b09", "#15120e")}
-      <line x1="${fx}" y1="${fy}" x2="${hx}" y2="${hy}" stroke="#9aa3ad" stroke-width="5"/>
-      ${rueda(X, 0.1, 16, "#1f1a15")}
-      ${caja(X + 0.02, Y - 0.05, 40, 0.22, 0.3, 9, "#ff7a1a", "#b8520f", "#d9620f")}
-      <circle cx="${iso(X - 0.02, Y + 0.25, 44)[0]}" cy="${iso(X - 0.02, Y + 0.25, 44)[1]}" r="4.5" fill="#fff6c8" stroke="#1b1410" stroke-width="1.5"/>
-      <line x1="${iso(X + 0.12, Y - 0.25, 52)[0]}" y1="${iso(X + 0.12, Y - 0.25, 52)[1]}" x2="${iso(X + 0.12, Y + 0.55, 52)[0]}" y2="${iso(X + 0.12, Y + 0.55, 52)[1]}" stroke="#1b1410" stroke-width="4" stroke-linecap="round"/>`;
+    const O = "#1b1410";
+    const rueda = (cx: number, oscura = false) =>
+      `<circle cx="${cx}" cy="-16" r="15" fill="none" stroke="${oscura ? "#0d0b09" : "#211c18"}" stroke-width="6"/>
+       ${oscura ? "" : `<circle cx="${cx}" cy="-16" r="18" fill="none" stroke="${O}" stroke-width="1.2"/><circle cx="${cx}" cy="-16" r="11.5" fill="#b8bec6" stroke="${O}" stroke-width="1.2"/>
+       ${[0, 45, 90, 135].map((g) => { const r = (g * Math.PI) / 180; return `<line x1="${(cx - Math.cos(r) * 10).toFixed(1)}" y1="${(-16 - Math.sin(r) * 10).toFixed(1)}" x2="${(cx + Math.cos(r) * 10).toFixed(1)}" y2="${(-16 + Math.sin(r) * 10).toFixed(1)}" stroke="#6b737c" stroke-width="1.4"/>`; }).join("")}
+       <circle cx="${cx}" cy="-16" r="3.5" fill="#3a3129" stroke="${O}" stroke-width="1"/>`}`;
+    const perfil = `
+      <g transform="translate(-4.5 2.2)">${rueda(16, true)}${rueda(70, true)}</g>
+      <path d="M8 -26 L36 -21" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M8 -26 L36 -21" stroke="#d6dbe1" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M16 -16 L40 -24" stroke="${O}" stroke-width="6"/><path d="M16 -16 L40 -24" stroke="#6b737c" stroke-width="3.5"/>
+      ${rueda(16)}
+      <rect x="32" y="-36" width="20" height="16" rx="2" fill="#5b636c" stroke="${O}" stroke-width="1.5"/>
+      <path d="M35 -32 h14 M35 -28 h14 M35 -24 h14" stroke="#3a3f45" stroke-width="1.2"/>
+      <path d="M38 -36 L62 -48" stroke="${O}" stroke-width="5"/><path d="M38 -36 L62 -48" stroke="#ff7a1a" stroke-width="3"/>
+      <path d="M6 -36 L20 -44 L22 -36 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.5"/>
+      <path d="M14 -42 H40 L38 -37 H16 Z" fill="#2a2420" stroke="${O}" stroke-width="1.5"/>
+      <path d="M36 -40 Q40 -54 56 -52 L60 -44 Q50 -40 36 -40 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.6"/>
+      <path d="M42 -48 Q48 -52 54 -50" stroke="#ffd2a0" stroke-width="2.2" fill="none"/>
+      <path d="M70 -16 L60 -54" stroke="${O}" stroke-width="5.5"/><path d="M70 -16 L60 -54" stroke="#c9ced6" stroke-width="3"/>
+      ${rueda(70)}
+      <path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="${O}" stroke-width="5"/><path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="#ff7a1a" stroke-width="3"/>
+      <rect x="54" y="-58" width="12" height="4" rx="1.5" fill="#2a2420" stroke="${O}" stroke-width="1.2"/>
+      <path d="M56 -58 l-3 -7" stroke="${O}" stroke-width="1.6"/><rect x="50" y="-68" width="5" height="4" fill="#b8bec6" stroke="${O}" stroke-width="1"/>
+      <circle cx="65" cy="-47" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1.5"/><circle cx="66" cy="-48" r="1.6" fill="#fff"/>`;
+    // Aparcada contra la pared de la izquierda, mirando hacia el fondo.
+    const [tx, ty] = iso(0.75, 9.3);
+    return `<polygon points="${pts(iso(0.35, 9.5), iso(1.2, 9.5), iso(1.2, 5.9), iso(0.35, 5.9))}" fill="#000" opacity=".22"/>
+      <g transform="matrix(1,-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)}) scale(1.3)">${perfil.replace('translate(-4.5 2.2)', "translate(-4.5 -2.2)")}</g>`;
   })();
+
+  // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y una pila de neumáticos junto a la puerta.
+  const carro = `${caja(7.2, 0.15, 0, 1.3, 0.55, 38, "#e8402a", "#a8291b", "#c23422")}
+    ${[10, 20, 30].map((z) => `<line x1="${iso(7.25, 0.7, z)[0]}" y1="${iso(7.25, 0.7, z)[1]}" x2="${iso(8.45, 0.7, z)[0]}" y2="${iso(8.45, 0.7, z)[1]}" stroke="#1b1410" stroke-width="1.4"/>`).join("")}
+    ${[14, 24, 34].map((z) => `<rect x="${iso(7.85, 0.7, z)[0] - 4}" y="${iso(7.85, 0.7, z)[1] - 1}" width="8" height="2.5" fill="#d6dbe1" stroke="#1b1410" stroke-width=".8"/>`).join("")}`;
+  const neumaticos = [0, 1, 2]
+    .map((k) => {
+      const [nx, ny] = iso(12.4, 5.8, 6 + k * 11);
+      return `<ellipse cx="${nx}" cy="${ny + 6}" rx="22" ry="11" fill="#15120e" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="22" ry="11" fill="#2a2420" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="10" ry="5" fill="#0d0b09"/>`;
+    })
+    .join("");
 
   // Planta y máquina de café, de adorno.
   const planta = `${caja(12.2, 3.6, 0, 0.6, 0.6, 18, "#8a5a34", "#5f3d22", "#734a2a")}
@@ -256,7 +330,7 @@ export function escenaDelTaller(
       return `<g class="taller-${a.estado}${opciones.sacudido === a.id ? " t-sacude" : ""}" data-id="${esc(a.id)}">
         ${on && !fuera ? `<ellipse cx="${px}" cy="${py - 50}" rx="30" ry="24" fill="${a.c}" opacity="${fot % 2 ? 0.16 : 0.26}"/>` : ""}
         <ellipse cx="${px}" cy="${py - 4}" rx="16" ry="6" fill="#000" opacity=".25"/>
-        ${fuera ? silla : monigote(px, py, a.c, a.estado, habla === a.id, fot)}
+        ${fuera ? silla : monigote(px, py, a.c, a.estado, habla === a.id, fot, a.id)}
         ${caja(x, y, 0, 2, 1, 26, "#b07a4c", "#7a4f2e", "#8f5e37")}
         <polygon points="${pts(iso(x + 0.62, y + 0.2, 26), iso(x + 1.38, y + 0.2, 26), iso(x + 1.38, y + 0.6, 26), iso(x + 0.62, y + 0.6, 26))}" fill="#9aa3ad"/>
         <polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.2"/>
@@ -279,7 +353,7 @@ export function escenaDelTaller(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${planta}${cafetera}${moto}${mesas}
+    ${paredes}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${carro}${planta}${cafetera}${moto}${mesas}${neumaticos}
   </svg>`;
   return { svg, cabezas, etiquetas, rotulos };
 }
@@ -340,8 +414,8 @@ export function efectoDeVisita(tipo: "bien" | "mal") {
 }
 
 /** El monigote suelto, para la visita de Juanjo. */
-export function monigoteSuelto(c: string, estado: string) {
-  return `<svg viewBox="0 0 60 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${monigote(30, 96, c, estado, false)}
+export function monigoteSuelto(c: string, estado: string, id = "jefe") {
+  return `<svg viewBox="0 0 60 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${monigote(30, 96, c, estado, false, 0, id)}
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/></svg>`;
 }
@@ -357,9 +431,9 @@ export function recheSuelto(plato: string, hablando: boolean) {
       ? [0, 1, 2, 3, 4].map((k) => `<rect x="${44 + (k % 3) * 5}" y="${46 + Math.floor(k / 3) * 3}" width="4" height="2.5" rx="1" fill="#f3c35a" stroke="#c9952e" stroke-width=".6"/>`).join("")
       : [0, 1, 2].map((k) => `<path d="M${43 + k * 2} ${50 - k} q4 -4 8 0 t6 0" stroke="#f3c35a" stroke-width="1.6" fill="none"/>`).join("");
   return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">
-    ${monigote(30, 96, "#f4ecdc", "trabajando", hablando)}
-    <rect x="20" y="16" width="20" height="9" fill="#ffffff" stroke="#1b1410" stroke-width="1.5" shape-rendering="crispEdges"/>
-    <rect x="18" y="8" width="24" height="10" rx="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
+    ${monigote(30, 96, "#f4ecdc", "trabajando", hablando, 0, "reche")}
+    <rect x="19" y="12" width="22" height="9" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
+    <rect x="17" y="2" width="26" height="12" rx="6" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
     <rect x="22" y="58" width="16" height="14" fill="#ff7a1a" opacity=".8" shape-rendering="crispEdges"/>
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
