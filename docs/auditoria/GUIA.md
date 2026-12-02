@@ -117,6 +117,23 @@ permiso que deja ver de más, una prueba que faltaba. Como mucho **tres por noch
 - Si las comprobaciones fallan y no se resuelve en un intento, se deja la petición abierta y se cuenta en el informe.
 - Un fallo **grave** de privacidad o de pérdida de datos se arregla aunque no sea pequeño, y se avisa arriba del todo del informe.
 
+## La mejora de cada noche (de lunes a sábado)
+
+Pedido por el dueño el 2/12/2026: además de arreglar, **cada noche se construye una mejora pequeña** y se deja publicada
+en pruebas para que la vea por la mañana en el móvil.
+
+- **Cuál:** una sola, de «Mejoras propuestas» o de los leves de `PENDIENTES.md`, la que más se note para quien usa la
+  app de verdad (ahora, Pá onde vamos y Ruteros Sabinal) y mejor encaje con el plan de negocio (clubes activos para mayo
+  de 2027). Preferir lo que se ve y se toca (una pantalla más clara, un paso menos, un aviso que falta) a lo invisible.
+- **Tamaño:** que quepa en una noche con sus pruebas. Si es más grande, se parte y se hace el primer trozo.
+- **Qué no:** lo que ya dice «No se arregla sin proponerlo antes» (roles, puntos, precios, dinero, sitio real) y
+  rediseños enteros. Eso sigue en «Mejoras propuestas».
+- **Cómo:** en la misma petición que los arreglos, con su prueba, su guía en `lib/guias.ts` y su pregunta en
+  `lib/ayuda.ts` si hay algo que aprender, y su entrada en `lib/novedades.ts` con la voz de Javi (ver `CLAUDE.md`).
+- **En el informe:** un apartado *La mejora de hoy* arriba del todo: qué es, para quién, dónde mirarla en el móvil
+  (enlace de pruebas) y una captura a 375 px en `docs/auditoria/diaria/`.
+- Si esa noche hay un fallo grave, se arregla eso primero y la mejora espera a la noche siguiente.
+
 ## Para no perder el hilo
 
 - Empezar leyendo `PENDIENTES.md` y el último informe de `diaria/`.
