@@ -146,6 +146,10 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
   una frase), `enlace` (el informe en GitHub, si lo hay) y `actualizado`; y una línea nueva en `registro` (`set` con
   `doc_id` nuevo, campos `agente`, `texto`, `cuando`). Si has publicado versión, `update` de `oficina/pizarra` con
   `version` y `texto` (lo que trae, en una línea).
+- Lo mismo en la administración de Jauría (`/admin/taller`), con la herramienta de Supabase (`execute_sql`) contra
+  `jauria-pruebas` (`xaqslurfikonzbesmyru`): `select public.taller_apuntar('<tu id>', '<estado>', '<ahora>', '<ultimo>',
+  '<enlace o null>', '<línea del parte o null>', '<versión o null>', '<pizarra o null>');` (lo que va a `null` no se toca).
+  Si no tienes esa herramienta, apunta solo en la página y dilo en el informe.
 - Español llano, sin jerga: lo lee el dueño. Dos escrituras por noche, no más: no gastes uso en esto.
 - Si la herramienta no está o falla, sigue con la auditoría y dilo en el informe.
 
