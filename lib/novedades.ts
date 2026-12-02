@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.3",
+    version: "0.62.4",
     fecha: "2026-12-02",
     titulo: "Puntos limpios en La Manada",
     cambios: [
@@ -40,6 +40,15 @@ export const NOVEDADES: Novedad[] = [
     nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
   },
   {
+    version: "0.62.3",
+    fecha: "2026-12-02",
+    titulo: "Los documentos se ordenan solos",
+    cambios: [
+      "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
+    ],
+    nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
+  },
+  {
     version: "0.62.2",
     fecha: "2026-12-02",
     titulo: "Claro u oscuro, a tu gusto",
@@ -48,18 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
     ],
     nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
-  },
-  {
-    version: "0.62.1",
-    fecha: "2026-12-02",
-    titulo: "Un buen repaso de detalles",
-    cambios: [
-      "Cuando una salida ya ha empezado, el inicio deja de invitarte a apuntarte y dice «La salida ya ha empezado» en vez de «ya ha pasado». Y si al pasar lista te marcaron que no fuiste, ya no sales como que vas.",
-      "Si tienes inscripción en una salida, la app te manda a inscribirte en vez de decirte que no puedes apuntarte.",
-      "Las encuestas: quien las lleva ve cómo van aunque no haya votado. Al subir un documento ya no viene ningún tipo marcado: eliges tú qué es.",
-      "Si borras tu cuenta, ahora te lo confirmamos con una despedida en vez de dejarte en la portada sin más.",
-    ],
-    nota: "Ninguno era grave, pero juntos daban esa sensación de app a medio pulir. Los encontramos probando la app entera con cada papel del club, y han caído casi todos de una vez.",
   },
 ];
 
@@ -72,7 +69,6 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato.",
-      "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil».",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
     ],
   },
@@ -119,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
+      "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil». Las fotos y el carné siempre en oscuro.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",

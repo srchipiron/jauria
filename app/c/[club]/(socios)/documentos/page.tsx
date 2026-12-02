@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { FileText, Lock } from "lucide-react";
 import { esClub } from "@/lib/tipos";
+import { AdivinarCategoria } from "@/components/adivinar-categoria";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
@@ -103,6 +104,7 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
                     </label>
                   ))}
                 </div>
+                <AdivinarCategoria fichero="doc-fichero" />
               </fieldset>
               <fieldset>
                 <legend className="mb-1.5 text-sm font-medium">Quién lo ve</legend>

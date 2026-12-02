@@ -60,3 +60,27 @@ export function tipoDeFichero(nombre: string, inicio: Uint8Array): string | null
 export function tamano(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
 }
+
+// Qué es un documento a juzgar por el nombre del fichero («Póliza Mapfre 2027.pdf» → seguro). Solo propone: quien
+// sube lo ve marcado y lo cambia si no es. Null si el nombre no dice nada.
+const PISTAS_DE_CATEGORIA: [CategoriaDocumento, string[]][] = [
+  ["estatutos", ["estatuto", "estatutos"]],
+  ["actas", ["acta", "actas", "asamblea", "reunion"]],
+  ["seguro", ["seguro", "seguros", "poliza", "aseguradora", "responsabilidad"]],
+  ["normas", ["norma", "normas", "reglamento", "protocolo", "conducta"]],
+  ["cuentas", ["cuenta", "cuentas", "balance", "presupuesto", "tesoreria", "ingresos", "gastos"]],
+];
+
+export function adivinarCategoria(nombreFichero: string): CategoriaDocumento | null {
+  const sinExtension = nombreFichero.replace(/\.[a-z0-9]{1,5}$/i, "");
+  const palabras = sinExtension
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean);
+  for (const [categoria, pistas] of PISTAS_DE_CATEGORIA) {
+    if (palabras.some((p) => pistas.includes(p))) return categoria;
+  }
+  return null;
+}
