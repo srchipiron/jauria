@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.2",
+    fecha: "2026-12-02",
+    titulo: "Claro u oscuro, a tu gusto",
+    cambios: [
+      "En «Perfil» tienes «Cómo se ve»: «Como el móvil», «Claro» u «Oscuro». Tocas uno y cambia al momento.",
+      "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
+    ],
+    nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
+  },
+  {
     version: "0.62.1",
     fecha: "2026-12-02",
     titulo: "Un buen repaso de detalles",
@@ -50,18 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Los mapas también se ponen claros u oscuros a juego. Si prefieres el otro, el botón del sol y la luna se acuerda de lo que eliges.",
     ],
     nota: "La quería para mirarla a pleno sol con el móvil en claro, sin que la app fuera a su aire. Ahora cada uno la ve como tiene puesto el móvil.",
-  },
-  {
-    version: "0.61.5",
-    fecha: "2026-12-02",
-    titulo: "La Manada y el panel, a juego",
-    cambios: [
-      "La Manada y el panel de la junta se ponen a juego con el resto: menos cajas de colores y más listas limpias, de las que se leen de un tirón.",
-      "En La Manada, «Gana puntos ahora» dice qué hacer a la izquierda y lo que da a la derecha, bien grande. La clasificación es una lista con el puesto en número gordo, y la tuya lleva una raya de color para que te encuentres al momento.",
-      "Las pestañas «Tú», «Clasificación» y «Reglas» van subrayadas, como las de toda la vida.",
-      "En el panel, lo que te espera va arriba con una raya naranja, y «Ir directo a» es una lista en dos columnas en vez de un montón de botones.",
-    ],
-    nota: "Tras arreglar la portada y el inicio, La Manada y el panel parecían de otra app. Ya van a juego.",
   },
 ];
 

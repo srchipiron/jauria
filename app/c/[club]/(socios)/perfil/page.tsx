@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal } from "lucide-react";
 import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
+import { ElegirTema } from "@/components/elegir-tema";
 import { Compartir } from "@/components/compartir";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -181,6 +182,12 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
             </Link>
           </li>
         </ul>
+      </section>
+
+      {/* Claro u oscuro, a mano (lo de partida: como el móvil). Se guarda en este móvil. */}
+      <section>
+        <TituloSeccion>Cómo se ve</TituloSeccion>
+        <ElegirTema />
       </section>
 
       {/* Trae a un amigo: la web del club con «Quiero unirme». Así crece el club (y Jauría) de boca en boca.

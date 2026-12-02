@@ -45,9 +45,19 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Pone o quita `data-claro` en <html> y el color de la barra del móvil. `window.jauriaTema()` lo vuelve a aplicar
+// (lo llama «Cómo se ve» en Perfil al cambiarlo). El nombre de la clave lo comparte `components/elegir-tema.tsx`.
+const GUION_TEMA = `(function(){var m=window.matchMedia&&matchMedia("(prefers-color-scheme: light)");function a(){var t=null;try{t=localStorage.getItem("jauria:tema")}catch(e){}var c=t==="claro"||(t!=="oscuro"&&!!(m&&m.matches));var h=document.documentElement;if(c)h.setAttribute("data-claro","");else h.removeAttribute("data-claro");h.style.colorScheme=c?"light":"dark";var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<ms.length;i++){ms[i].setAttribute("content",c?"#f4f0ea":"#0c0a09");}}window.jauriaTema=a;a();if(m&&m.addEventListener)m.addEventListener("change",a);document.addEventListener("DOMContentLoaded",a);})();`;
+
 export default function Marco({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${texto.variable} ${titular.variable}`}>
+    // suppressHydrationWarning: el guion de abajo pone `data-claro` en <html> antes de que React llegue.
+    <html lang="es" className={`${texto.variable} ${titular.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Claro u oscuro antes de pintar nada (si no, se vería un fogonazo del otro tema): lo elegido en Perfil o, si no,
+            lo que tenga el móvil, y sigue al móvil si cambia solo de día a noche. */}
+        <script dangerouslySetInnerHTML={{ __html: GUION_TEMA }} />
+      </head>
       <body className="min-h-dvh">
         {children}
         <RegistrarSw />
