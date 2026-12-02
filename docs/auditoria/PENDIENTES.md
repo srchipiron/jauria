@@ -18,7 +18,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - En «Cómo se ve», que «Como el móvil» diga cómo está ahora el móvil («ahora, claro») (2/12, tarde).
 - «Recordar a los que faltan» la cuota de una vez, con el mensaje listo para el grupo de WhatsApp (2/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
-- **Comprobaciones de accesibilidad** en la prueba de recorrido con `@axe-core/playwright` (gratis, todo en local): contraste, nombres de botones y campos. Socios de 45-65 años.
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 - Ya no hace falta (desde la v0.59.1 quien crea la salida va siempre): avisar a quien la crea si su moto no es del tipo
@@ -33,6 +32,10 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.62.10: comprobaciones de accesibilidad en la prueba de recorrido (contraste y nombres de botones, enlaces y campos en
+  entrar, inicio, salidas, una salida, perfil y la web del club, en tema oscuro y claro); botones de compartir, verde de
+  «éxito» y opción elegida del tema claro con contraste suficiente. Lo que queda por mirar con el mismo revisor: el resto
+  de pantallas (junta, chat, La Manada, administración) y los correos.
 - v0.62.9: los papeles en femenino («Socia», «Presidenta», «Jefa de ruta») para quien lo elige en Perfil.
 
 - v0.62.6: los avisos en amarillo se leen en el tema claro; /clubes sin resultados habla de clubes y grupos.
