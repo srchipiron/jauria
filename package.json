@@ -16,6 +16,7 @@
     "db:estado": "supabase status",
     "test:db": "supabase test db",
     "test:e2e": "playwright test",
+    "test:ataques": "playwright test -c e2e/ataques/playwright.config.ts",
     "iconos": "node scripts/generar-iconos.mjs",
     "correos": "node scripts/generar-plantillas-correo.mjs",
     "publicar": "node scripts/publicar.mjs"

@@ -6,6 +6,7 @@ process.loadEnvFile(".env.local");
 // Recorrido clave contra la app en local y el Supabase local con los datos de ejemplo (`npm run db:reset`).
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: ["ataques/**"], // el banco de Toni Trampas va aparte: npm run test:ataques
   fullyParallel: false,
   workers: 1, // comparten la base de datos de ejemplo
   retries: 0,
