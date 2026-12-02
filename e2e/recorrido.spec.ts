@@ -1994,3 +1994,29 @@ test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvi
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(claro).toBe(false);
 });
+
+test("la junta retira la foto de otra moto de alguien desde su ficha", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const JAVI = "10000000-0000-4000-8000-000000000007";
+  const { data: moto } = await servicio
+    .from("motos")
+    .insert({ usuario_id: JAVI, nombre: "Moto de la prueba de moderar", tipo: "trail", foto_ruta: `u/${JAVI}/prueba-moderar.webp` })
+    .select("id")
+    .single();
+  try {
+    await entrar(page, "junta@demo.test");
+    await page.goto(`/c/demo/socios/${JAVI}`);
+    const tarjeta = page.getByRole("listitem").filter({ hasText: "Moto de la prueba de moderar" });
+    await tarjeta.getByRole("button", { name: "Retirar la foto" }).click();
+    // La foto se va (y con ella su botón); la moto sigue en la ficha.
+    await expect(tarjeta.getByRole("button", { name: "Retirar la foto" })).toHaveCount(0);
+    await expect(tarjeta).toBeVisible();
+    await expect
+      .poll(async () => (await servicio.from("motos").select("foto_ruta").eq("id", moto!.id).single()).data?.foto_ruta ?? null)
+      .toBeNull();
+  } finally {
+    await servicio.from("motos").delete().eq("id", moto!.id);
+  }
+});

@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.5",
+    fecha: "2026-12-02",
+    titulo: "Todas las motos, bajo control",
+    cambios: [
+      "La junta ya puede retirar la foto de cualquiera de las motos de alguien, no solo la de la principal. Está en su ficha, en «Sus otras motos», con «Retirar la foto» debajo de cada una.",
+      "Antes de borrarla, la app pregunta. La foto se borra de verdad y queda apuntado quién la quitó, como con las demás.",
+    ],
+    nota: "Era un hueco tonto: si alguien subía algo que no tocaba en su segunda moto, la junta no podía hacer nada. Ya está tapado.",
+  },
+  {
     version: "0.62.4",
     fecha: "2026-12-02",
     titulo: "Puntos limpios en La Manada",
@@ -47,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
     ],
     nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
-  },
-  {
-    version: "0.62.2",
-    fecha: "2026-12-02",
-    titulo: "Claro u oscuro, a tu gusto",
-    cambios: [
-      "En «Perfil» tienes «Cómo se ve»: «Como el móvil», «Claro» u «Oscuro». Tocas uno y cambia al momento.",
-      "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
-    ],
-    nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
   },
 ];
 
@@ -114,6 +114,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
+      "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil». Las fotos y el carné siempre en oscuro.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
