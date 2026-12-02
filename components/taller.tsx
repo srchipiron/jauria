@@ -299,7 +299,16 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   return (
     <>
       <style>{CSS_DEL_TALLER}</style>
-      <div className="overflow-x-auto rounded-md border border-tono/10">
+      <div
+        className="overflow-x-auto rounded-md border border-tono/10"
+        ref={(el) => {
+          // En el móvil la escena es más ancha que la pantalla: que empiece centrada (solo la primera vez).
+          if (el && !el.dataset.centrada) {
+            el.dataset.centrada = "1";
+            el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+          }
+        }}
+      >
         <div className="taller-escena relative aspect-[900/580] w-full min-w-[720px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
           <canvas ref={lienzo} className="absolute top-0 left-0" style={{ imageRendering: "pixelated" }} />
           {rotulos.map((r) => (

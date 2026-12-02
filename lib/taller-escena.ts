@@ -237,10 +237,10 @@ export type Opciones = { ausente?: string | string[] | null; sacudido?: string |
 
 /** Sitios a los que va la gente a ratos (pie, en % de la escena): el sofá y la cafetera. */
 const enPorcentaje = (x: number, y: number, z = 0): [number, number] => [((OX + (x - y) * 30) / ANCHO) * 100, ((OY + (x + y) * 15 - z) / ALTO) * 100];
-export const SOFA: [number, number] = enPorcentaje(11.9, 7.9, -14);
+export const SOFA: [number, number] = enPorcentaje(12.05, 6.82, -14);
 export const CAFE: [number, number] = enPorcentaje(1.7, 5.45);
 /** Los mismos sitios en baldosas, para mover a la gente dentro de la escena. */
-export const SITIO = { sofa: [12.05, 7.95] as [number, number], frenteSofa: [11.05, 7.9] as [number, number], cafe: [1.75, 5.45] as [number, number], puerta: [12.4, 0.5] as [number, number], centro: [6.5, 5.5] as [number, number] };
+export const SITIO = { sofa: [12.05, 6.82] as [number, number], frenteSofa: [12.05, 7.75] as [number, number], cafe: [1.75, 5.45] as [number, number], puerta: [12.4, 0.5] as [number, number], centro: [6.5, 5.5] as [number, number] };
 /** Silla de cada mesa (en el orden de los agentes) y el hueco al lado de la mesa donde se planta Juanjo. */
 export const sillaDe = (i: number): [number, number] => [MESAS_T[i]![0] + 1, MESAS_T[i]![1] - 0.45];
 export const alLadoDe = (i: number): [number, number] => [MESAS_T[i]![0] + 1, MESAS_T[i]![1] + 1.45];
@@ -329,10 +329,19 @@ export function escenaDelTaller(
   // La puerta (pared derecha, al fondo a la derecha). Abierta cuando entra o sale alguien.
   const puerta = (() => {
     const marco = `<polygon points="${pts(iso(11.85, 0, 0), iso(12.95, 0, 0), iso(12.95, 0, 92), iso(11.85, 0, 92))}" fill="#2b2119" stroke="#1b1410" stroke-width="2"/>`;
-    if (opciones.puertaAbierta)
-      return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="#ffe7a3" opacity=".85"/>
-        <polygon points="${pts(iso(11.95, 0, 0), iso(11.95, 0.9, 0), iso(11.95, 0.9, 86), iso(11.95, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
-        <polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(13.4, 1.6, 0), iso(12.2, 1.6, 0))}" fill="#ffe7a3" opacity=".18"/>`;
+    if (opciones.puertaAbierta) {
+      // Abierta: el hueco deja ver la luz de fuera (de día clara, de noche azul) y la hoja gira hacia dentro sobre su
+      // bisagra de la derecha, con sus cuarterones y el pomo.
+      const fuera = noche ? "#1d2a4f" : tarde ? "#f7b26a" : "#fff3c4";
+      const hoja = (k: number) => iso(12.85, k, 0);
+      const [hx, hy] = iso(12.85, 0.62, 42);
+      return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="${fuera}"/>
+        <polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(13.2, 1.5, 0), iso(11.7, 1.5, 0))}" fill="${fuera}" opacity="${noche ? 0.12 : 0.25}"/>
+        <polygon points="${pts(hoja(0), hoja(0.85), iso(12.85, 0.85, 86), iso(12.85, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
+        <polygon points="${pts(iso(12.85, 0.1, 50), iso(12.85, 0.75, 50), iso(12.85, 0.75, 78), iso(12.85, 0.1, 78))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
+        <polygon points="${pts(iso(12.85, 0.1, 10), iso(12.85, 0.75, 10), iso(12.85, 0.75, 40), iso(12.85, 0.1, 40))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
+        <rect x="${hx - 2.5}" y="${hy - 2.5}" width="5" height="5" fill="#ffd23f" stroke="#1b1410" stroke-width="1"/>`;
+    }
     const [kx, ky] = iso(12.7, 0, 42);
     return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
       <polygon points="${pts(iso(12.05, 0, 50), iso(12.75, 0, 50), iso(12.75, 0, 78), iso(12.05, 0, 78))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
@@ -472,13 +481,14 @@ export function escenaDelTaller(
     .join("");
 
   // Un sofá rojo al fondo a la derecha, para el café.
-  // El sofá en dos trozos: lo de atrás (asiento, respaldo y brazo del fondo) se pinta antes que quien se sienta, y el
-  // brazo de delante después, para que le tape las piernas como en la vida real.
-  const sofaAtras = `${caja(11.55, 6.9, 0, 0.9, 2.0, 12, "#c23422", "#8e2a20", "#a8291b")}
-    ${caja(12.3, 6.9, 12, 0.25, 2.0, 18, "#c23422", "#8e2a20", "#a8291b")}
-    ${caja(11.55, 6.75, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b")}
-    ${caja(11.75, 6.95, 12, 0.5, 0.45, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
-  const sofaDelante = caja(11.55, 8.85, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b");
+  // El sofá, a la derecha, entre los neumáticos y la mesa de la cuadrilla, de cara a nosotros. Respaldo y brazo izquierdo se pintan antes
+  // que quien se sienta; el brazo derecho, que queda por delante, después.
+  const SX = 11.35, SY = 6.35, SW = 1.4;
+  const sofaAtras = `${caja(SX, SY, 0, SW, 0.72, 12, "#c23422", "#8e2a20", "#a8291b")}
+    ${caja(SX, SY, 12, SW, 0.2, 20, "#d0362a", "#8e2a20", "#a8291b")}
+    ${caja(SX - 0.16, SY, 0, 0.16, 0.76, 22, "#d0362a", "#8e2a20", "#a8291b")}
+    ${caja(SX + 0.15, SY + 0.22, 12, 0.45, 0.4, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
+  const sofaDelante = caja(SX + SW, SY, 0, 0.16, 0.76, 22, "#d0362a", "#8e2a20", "#a8291b");
 
   // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y una pila de neumáticos junto a la puerta.
   const carro = `${caja(7.2, 0.15, 0, 1.3, 0.55, 38, "#e8402a", "#a8291b", "#c23422")}
@@ -579,7 +589,7 @@ export function escenaDelTaller(
     });
   });
   for (const f of opciones.figuras ?? []) piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), svg: figuraSvg(f, fot) });
-  piezas.push({ d: 12.57 + 4.22, svg: planta }, { d: 12.35 + 5.4 + 0.3, svg: neumaticos }, { d: 11.9 + 7.9 - 0.2, svg: sofaAtras }, { d: 12 + 9.1, svg: sofaDelante });
+  piezas.push({ d: 12.57 + 4.22, svg: planta }, { d: 12.35 + 5.4 + 0.3, svg: neumaticos }, { d: 11.35 + 6.35 + 0.3, svg: sofaAtras }, { d: 12.91 + 7.2, svg: sofaDelante });
   const mesas = piezas.sort((p, q) => p.d - q.d).map((p) => p.svg).join("");
 
   const estrellas = noche
@@ -592,7 +602,7 @@ export function escenaDelTaller(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${banderines}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${cafetera}${moto}${mesas}${lamparas}
+    ${paredes}${banderines}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${cafetera}${moto}${mesas}
     ${oscuridad > 0 ? `<rect width="${ANCHO}" height="${ALTO}" fill="${noche ? "#0a1240" : "#3a1f50"}" opacity="${oscuridad.toFixed(2)}" style="mix-blend-mode:multiply"/>` : ""}
     ${oscuridad > 0.15 ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => { const [cx, cy] = iso(x + 1, y + 0.5); return `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="35" fill="#ffd27a" opacity="${(oscuridad * 0.35).toFixed(2)}" style="mix-blend-mode:screen"/>`; }).join("") : ""}
   </svg>`;
@@ -809,7 +819,7 @@ const COLS = FONDO_X / CELDA;
 const FILAS = FONDO_Y / CELDA;
 const MUEBLES: [number, number, number, number][] = [
   ...MESAS_T.map(([x, y]) => [x, y, 2, 1] as [number, number, number, number]),
-  [11.55, 6.75, 0.95, 2.32], // sofá
+  [11.15, 6.3, 1.85, 0.95], // sofá
   [0.3, 5.0, 0.8, 0.9], // cafetera
   [0.3, 6.5, 0.9, 3.0], // moto
   [11.9, 4.9, 0.95, 0.95], // neumáticos
