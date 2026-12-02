@@ -59,7 +59,10 @@ export default async function DetalleDeSalida({
 }) {
   const { club: slug, id } = await params;
   // El aviso de una acción que ha fallado (votar, borrar una foto) llega en una cookie de medio minuto.
-  const aviso = ((await cookies()).get(`aviso-${id}`)?.value ?? "").slice(0, 300);
+  const galletas = await cookies();
+  const aviso = (galletas.get(`aviso-${id}`)?.value ?? "").slice(0, 300);
+  // Y el de una que ha salido bien cuando su botón desaparece con ella (quitar a alguien de la lista).
+  const hecho = (galletas.get(`hecho-${id}`)?.value ?? "").slice(0, 300);
   const [{ club, usuario, puede, tipoDeMoto, nombre: miNombre }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   if (!ES_UUID.test(id)) notFound();
 
@@ -269,6 +272,11 @@ export default async function DetalleDeSalida({
       {aviso ? (
         <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
           {aviso}
+        </p>
+      ) : null}
+      {hecho ? (
+        <p role="status" className="rounded-lg bg-exito/10 p-3 text-sm font-semibold text-exito">
+          {hecho}
         </p>
       ) : null}
 

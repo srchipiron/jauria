@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { anularInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
 import { enAnioGratis, euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/planes";
-import { fechaCorta } from "@/lib/formato";
+import { fechaConAnio, fechaCorta } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombresDeRol, type Rol, type TipoClub } from "@/lib/tipos";
@@ -137,9 +137,10 @@ export default async function ClubEnAdministracion({
           <p className="mb-3 text-sm text-muted-foreground">
             {(() => {
               const i = importeAnual(plan.plan, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
+              const hasta = plan.pagado_hasta ? ` · pagado hasta el ${fechaConAnio(`${plan.pagado_hasta}T12:00:00`)}` : "";
               const cuanto = i === null ? "un precio a medida" : `${euros(i)} al año`;
-              if (enAnioGratis()) return `Gratis hasta el 30 de abril de 2027; desde el 1 de mayo pagará ${cuanto}${plan.pagado_hasta ? ` · pagado hasta el ${plan.pagado_hasta}` : ""}. `;
-              return `Ahora le toca pagar ${cuanto}${plan.pagado_hasta ? ` · pagado hasta el ${plan.pagado_hasta}` : " · no ha pagado nunca"}. `;
+              if (enAnioGratis()) return `Gratis hasta el 30 de abril de 2027; desde el 1 de mayo pagará ${cuanto}${hasta}. `;
+              return `Ahora le toca pagar ${cuanto}${hasta || " · no ha pagado nunca"}. `;
             })()}
             Cuando llegue su Bizum, pon aquí hasta qué día cubre.
           </p>

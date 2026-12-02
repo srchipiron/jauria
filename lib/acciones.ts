@@ -164,7 +164,9 @@ export async function quitarDeLaLista(slug: string, salidaId: string, usuarioId:
   const { error } = await supabase.rpc("quitar_de_la_lista", { p_salida: salidaId, p_usuario: usuarioId });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: "Quitado de la lista." };
+  // La fila con el botón desaparece al quitarlo, y con ella su mensaje: el «hecho» se enseña arriba de la salida.
+  (await cookies()).set(`hecho-${salidaId}`, "Quitado de la lista.", { maxAge: 30, httpOnly: true, sameSite: "lax", path: `/c/${slug}/salidas/${salidaId}` });
+  redirect(`/c/${slug}/salidas/${salidaId}`);
 }
 
 /** «Avísame si queda sitio» en una salida completa (o salir de esa lista). */
@@ -1398,7 +1400,8 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   const { error } = await servicio.auth.admin.deleteUser(yo.id);
   if (error) return { error: "No se ha podido borrar la cuenta. Avisa a la administración." };
   await supabase.auth.signOut();
-  redirect("/");
+  // Una despedida que diga que se ha borrado, en vez de caer sin más en la portada.
+  redirect("/hasta-pronto?cuenta=borrada");
 }
 
 /** Borrar una salida que aún no ha empezado (quien la lleva). Se borran también su cartel y sus fotos. */

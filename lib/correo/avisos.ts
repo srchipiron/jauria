@@ -402,15 +402,14 @@ export async function correoDeRespuesta(p: { sitio?: string; incidenciaId: strin
   const { data: inc } = await servicio.from("incidencias").select("id, usuario_id, club_id, respuesta, respondida_en").eq("id", p.incidenciaId).maybeSingle();
   if (!inc?.respuesta) return;
   const [[d], club] = await Promise.all([destinatarios([inc.usuario_id as string]), inc.club_id ? elClub(inc.club_id as string) : Promise.resolve(null)]);
-  if (!d || !quiere(d, "club")) return;
+  // Es la contestación a algo que pidió la persona: sale siempre, no depende de sus preferencias (ni lleva baja).
+  if (!d) return;
   const sitio = sitioDeCorreos(p.sitio);
-  const bajas = enlacesDeBaja(sitio, d.token, "club");
   const { asunto, correo } = C.respuesta({
     sitio,
     nombre: d.nombre,
     respuesta: inc.respuesta as string,
     enlace: club ? `${sitio}/c/${club.slug}/avisar` : sitio,
-    baja: bajas.baja,
   });
   await enviarCorreo({
     para: d.email,
@@ -419,7 +418,6 @@ export async function correoDeRespuesta(p: { sitio?: string; incidenciaId: strin
     ref: `${inc.id as string}:${(inc.respondida_en as string | null) ?? ""}`,
     asunto,
     correo,
-    bajaDirecta: bajas.bajaDirecta,
   });
 }
 
@@ -440,6 +438,24 @@ export async function correoParaLaAdministracion(p: {
 }) {
   const para = (process.env.ADMIN_CORREO ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   if (!para.length) return;
-  const { asunto, correo } = C.paraLaAdministracion({ ...p, sitio: sitioDeCorreos(p.sitio) });
+  const ficha = [...(p.ficha ?? []), ...(p.tipo === "incidencia" ? await quienAvisa(p.ref) : [])];
+  const { asunto, correo } = C.paraLaAdministracion({ ...p, ficha: ficha.length ? ficha : undefined, sitio: sitioDeCorreos(p.sitio) });
   for (const email of para) await enviarCorreo({ para: email, tipo: `admin_${p.tipo}`, ref: p.ref, asunto, correo });
+}
+
+/** Quién ha mandado un aviso de problema (`ref` = id de la incidencia): su nombre y su email, para poder contestarle. */
+async function quienAvisa(incidenciaId: string): Promise<FilaFicha[]> {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return [];
+  const { data: inc } = await servicio.from("incidencias").select("usuario_id").eq("id", incidenciaId).maybeSingle();
+  if (!inc?.usuario_id) return [];
+  const [{ data: perfil }, { data: cuenta }] = await Promise.all([
+    servicio.from("perfiles").select("nombre, mote").eq("id", inc.usuario_id as string).maybeSingle(),
+    servicio.auth.admin.getUserById(inc.usuario_id as string),
+  ]);
+  const nombre = [perfil?.nombre as string | undefined, perfil?.mote ? `«${perfil.mote as string}»` : null].filter(Boolean).join(" ");
+  const filas: FilaFicha[] = [];
+  if (nombre) filas.push({ icono: "👤", titulo: "Lo manda", valor: nombre });
+  if (cuenta?.user?.email) filas.push({ icono: "✉️", titulo: "Su email", valor: cuenta.user.email });
+  return filas;
 }

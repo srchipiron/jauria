@@ -550,6 +550,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU085 | La lista de espera es solo para salidas completas y futuras, y para quien puede apuntarse |
 | JAU086 | «Quiero ser socio»: solo un simpatizante del club, por sí mismo; y quién la pidió no se cambia |
 | JAU087 | «Ya estoy en casa»: solo quien va, desde la hora de la salida hasta el día siguiente (y ya no comparte su ubicación) |
+| JAU088 | Ya has marcado tu llegada en otra salida hace poco (una sola salida cada 3 horas) |
 | JAU104 | La pregunta de una encuesta no se cambia cuando ya hay votos |
 | JAU105 | Las opciones de una encuesta no se cambian ni se quitan: solo se añaden al final |
 | JAU106 | Opción repetida o más de 12 opciones |
