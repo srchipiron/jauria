@@ -22,7 +22,7 @@ export type Novedad = {
 
 /** La carta de arriba de /novedades. */
 export const PRESENTACION =
-  "Hola, soy Javi. Ruedo con los de «Pá onde vamos? Tú tira!!» por Almería y Jauría la voy haciendo entre ruta y ruta, a ratos sueltos. Aquí apunto lo que cambio y por qué. Si algo no os va, o se os ocurre algo, me lo contáis desde «Avisar de un problema». Me llega a mí y lo leo todo, de verdad.";
+  "Hola, soy Javi. Salgo en moto siempre que puedo y Jauría la voy haciendo entre ruta y ruta, a ratos sueltos, pensando en lo que de verdad nos hace falta cuando quedamos para rodar. Aquí os cuento qué cambio y por qué. Si algo no os funciona o se os ocurre una idea, escribidme desde «Avisar de un problema»: me llega a mí y lo leo todo, de verdad.";
 
 /** La despedida al pie de /novedades, también a mano. */
 export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. Nos vemos en la carretera, y no os olvidéis de saludar con la V.";
@@ -62,7 +62,7 @@ export const NOVEDADES: Novedad[] = [
       "La Liga entre clubes solo cuenta las salidas que monta quien organiza. Así nadie sube puestos desde el sofá.",
       "Al pulsar «Tengo un problema en ruta» la app te avisa de que tu ubicación la va a ver todo el club. Si te quedas tirado es justo lo que quieres, pero mejor saberlo.",
     ],
-    nota: "Lo del cupo lo dejé listo pensando en la comida de Navidad de los Ruteros Sabinal: a 40 € el cubierto, no es plan de que aparezcan dos de más.",
+    nota: "Lo del cupo lo dejé listo pensando en las comidas de Navidad que se vienen: a 40 € el cubierto, no es plan de que aparezcan dos de más.",
   },
 ];
 
