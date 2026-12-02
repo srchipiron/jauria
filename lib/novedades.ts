@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.6",
+    fecha: "2026-12-02",
+    titulo: "En claro, que se lea todo",
+    cambios: [
+      "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
+    ],
+    nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
+  },
+  {
     version: "0.62.5",
     fecha: "2026-12-02",
     titulo: "Todas las motos, bajo control",
@@ -48,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
     ],
     nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
-  },
-  {
-    version: "0.62.3",
-    fecha: "2026-12-02",
-    titulo: "Los documentos se ordenan solos",
-    cambios: [
-      "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
-    ],
-    nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
   },
 ];
 
