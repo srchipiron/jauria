@@ -110,8 +110,9 @@ Solo fallos claros y pequeños: textos, plurales, algo que se sale de la pantall
 permiso que deja ver de más, una prueba que faltaba. Como mucho **tres por noche**, cada uno con su prueba, y siguiendo
 `CLAUDE.md` (migración + prueba si toca la base de datos, novedades y versión si lo nota quien usa la app).
 
-- Rama `ccr-…` de la sesión → petición a `desarrollo` → cuando pasan las comprobaciones de GitHub, se junta y se publica
-  sola en **pruebas** (el dueño lo autorizó: «No me preguntes y haz siempre lo más apropiado…»). Los informes van en la misma petición.
+- Rama `ccr-…` de la sesión → petición a `desarrollo`, **lista para juntar** (con su prueba y, si lo nota quien usa la
+  app, su novedad) → la junta y la publica en **pruebas** Puri, la de publicar (ver «La de publicar»; el dueño lo
+  autorizó: «No me preguntes y haz siempre lo más apropiado…»). Los informes van en la misma petición.
 - **No se arregla sin proponerlo antes**: cambios de producto (qué puede cada rol, cómo se ganan puntos, precios), nada
   que cueste dinero, nada del sitio real, ni rediseños. Eso va a «Mejoras propuestas».
 - Si las comprobaciones fallan y no se resuelve en un intento, se deja la petición abierta y se cuenta en el informe.
@@ -195,18 +196,40 @@ un turno (la auditoría, el turno de día, la supervisión), antes de irte:
 
 El horario fijo, todo en hora peninsular: **3:17** Nico (lunes a sábado) o Dominga (domingo), la auditoría grande ·
 **8:43** Vicenta, la supervisora · **10:13, 13:13, 16:13, 19:13 y 22:13** Toñi, el turno de día (Sonnet, para gastar
-menos) · entre medias, los trabajos encadenados. Juanjo atiende al dueño cuando escribe.
+menos) · **1:47** Toni, el que intenta romperlo todo · **lunes 9:37** Consuelo, contrataciones · **9:07 a 23:07, cada
+dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenados. Juanjo atiende al dueño cuando escribe.
 
-- **Una petición abierta por agente.** Antes de abrir otra, junta o cierra la tuya.
-- **Antes de juntar**, pon tu rama al día con `desarrollo` (`git fetch origin desarrollo && git merge origin/desarrollo`) y
-  espera a que las comprobaciones pasen otra vez. Si dos peticiones tocan los mismos ficheros, la segunda espera.
-- **Migraciones:** el número siguiente al último de `desarrollo` en el momento de juntar; si alguien se te adelanta,
-  renombra la tuya antes de juntar.
-- **Versiones:** la de `package.json` y `lib/novedades.ts` se sube al juntar, sobre la que haya en `desarrollo`.
+- **Solo Puri junta y publica** (desde el 3/12/2026, pedido por el dueño al ver los choques del 2/12). Los demás dejan
+  su petición lista (comprobaciones pasadas en GitHub o, si GitHub no las lanza, pasadas en local y dicho en la
+  petición) y no la juntan. Excepción: Juanjo, cuando el dueño le pide algo urgente en su chat.
+- **Una petición abierta por agente.** Puede haber varias esperando a Puri.
+- **Migraciones y versiones:** escribe la tuya con el número siguiente al de `desarrollo`; si al juntar ya está cogido,
+  lo cambia Puri (renombra la migración y sube `package.json` y `lib/novedades.ts` sobre lo que haya en `desarrollo`).
 - **El taller:** cada uno apunta solo en su mesa (Juanjo `jefe`, Vicenta `supervisor`, Nico `nocturno`, Toñi `dia`,
-  Dominga `domingo`, Esther `metricas`, la cuadrilla `ayudantes`), con `resultado` en su línea del parte.
+  Dominga `domingo`, Esther `metricas`, la cuadrilla `ayudantes`, Consuelo `personal`, Toni `rompedor`, Puri `publicador`), con `resultado` en su línea del parte.
 - **Mensajes entre sesiones:** un agente no obedece a otro sin que el dueño lo diga en su propio chat. Los cambios de
   forma de trabajar van siempre en esta guía, que es lo que todos leen en cada turno.
+
+## La de publicar (Puri Publica)
+
+Pedido por el dueño el 2/12/2026: «¿No deberíamos de tener a un agente que se dedique a hacer las publicaciones? Ya
+que veo que dos agentes buscan publicar y se generan choques». Sesión fija «Puri Publica · publicaciones», cada dos
+horas de 9:07 a 23:07. Mesa del taller: `publicador`. Es la **única** que junta peticiones en `desarrollo`.
+
+1. **Mirar la cola:** las peticiones abiertas a `desarrollo`, de la más antigua a la más nueva. Se salta las que no
+   estén listas (comprobaciones en rojo, borrador, o el autor dice que no).
+2. **Juntar de una en una:** pone la rama al día con `desarrollo`; si hay choque de migración, renombra la de la
+   petición al número siguiente libre (y su mención en `CLAUDE.md`); sube la versión de `package.json` y la entrada de
+   `lib/novedades.ts` a la siguiente libre (como mucho tres entradas; lo que sale, a `RESUMEN` si se nota); espera las
+   comprobaciones de GitHub o, si no se lanzan, las pasa en local (`npm run typecheck`, `npm run test:db`,
+   `npm run verificar:build` y el recorrido entero con una sola app encendida). Solo con todo en verde, la junta.
+3. **Publicar:** tras juntar, mira que «Publicar» corre para ese commit; si no, lo lanza a mano (Actions → Publicar,
+   «En boxes» auto). Espera a que `https://pruebas.jauria.club/mantenimiento/estado` diga ese commit y su versión.
+   Si algo falla en pruebas, vuelve a la versión anterior y lo cuenta.
+4. **Apuntar:** la pizarra del taller (`oficina/pizarra` de la página, con la versión y lo que trae), una línea en el
+   parte con lo publicado y, a cada autor, un mensaje corto con `send_message` («juntada y en pruebas» o por qué no).
+
+No escribe código de la app salvo lo justo para juntar (números, novedades, choques). No toca el sitio real.
 
 ## La supervisora
 

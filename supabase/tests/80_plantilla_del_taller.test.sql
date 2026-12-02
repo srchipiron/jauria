@@ -1,4 +1,4 @@
--- Pruebas de la migración 95: la plantilla del taller (contratar y despedir agentes). Uso: npm run test:db
+-- Pruebas de las migraciones 95 y 96: la plantilla del taller (contratar y despedir agentes). Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(12);
@@ -24,7 +24,7 @@ end
 $$;
 grant execute on function tests.error_de(text) to anon, authenticated;
 
-select is((select count(*)::int from public.taller_agentes where activo), 9, 'empiezan 9 en plantilla, con la de contrataciones y el que intenta romperlo todo');
+select is((select count(*)::int from public.taller_agentes where activo), 10, 'empiezan 10 en plantilla: con la de contrataciones, el que intenta romperlo todo y la de publicar');
 
 -- Despedir: sale del taller y ya no apunta; su historial se queda.
 select is(tests.error_de($$select public.taller_despedir('metricas', 'no')$$), 'JAU099', 'despedir sin motivo, no');
@@ -32,7 +32,7 @@ select lives_ok($$select public.taller_despedir('metricas', 'Dos semanas sin apu
 select is(tests.error_de($$select public.taller_apuntar('metricas', 'trabajando')$$), 'JAU098', 'el despedido ya no apunta');
 select is(tests.error_de($$select public.taller_despedir('jefe', 'Por probar')$$), 'JAU099', 'al jefe no se le despide');
 
--- Contratar: entra en el taller; con 9 en plantilla no cabe nadie más.
+-- Contratar: entra en el taller; con 10 en plantilla no cabe nadie más.
 select lives_ok($$select public.taller_contratar('mapas', 'Rufino Rutas', 'El de los mapas', '#4aa3ff', 'Arregla los mapas.', 'Hay muchos pendientes de mapas')$$,
   'se contrata con motivo');
 select lives_ok($$select public.taller_apuntar('mapas', 'trabajando', 'Mirando el mapa de clubes')$$, 'el contratado ya apunta');
