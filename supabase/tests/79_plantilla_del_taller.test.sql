@@ -1,4 +1,4 @@
--- Pruebas de la migración 94: la plantilla del taller (contratar y despedir agentes). Uso: npm run test:db
+-- Pruebas de la migración 95: la plantilla del taller (contratar y despedir agentes). Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(12);

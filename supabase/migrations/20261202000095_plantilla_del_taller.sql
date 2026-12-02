@@ -1,4 +1,4 @@
--- La plantilla del taller (pedido por el dueño el 2/12/2026: «un agente de contrataciones y despidos para agentes: si
+-- La plantilla del taller (migración 95; pedido por el dueño el 2/12/2026: «un agente de contrataciones y despidos para agentes: si
 -- alguien trabaja poco o no trabaja, despídelo y se borra de la app; si necesitamos a alguien, que lo proponga, se le
 -- contrata y se le mete en el taller»). Los agentes dejan de ser una lista fija: cada uno tiene su nombre, su color y
 -- lo que hace, y se contrata o se despide como sistema con `taller_contratar` y `taller_despedir`. Quien está despedido
