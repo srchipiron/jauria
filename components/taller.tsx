@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 
 // El taller de Jauría en la administración (migración 92): un taller de motos en corte con un lobo en su mesa por cada
@@ -14,13 +14,20 @@ export type DatosDelTaller = {
 };
 
 const AGENTES = [
-  { id: "jefe", nombre: "El jefe de taller", que: "Habla contigo, junta lo de los demás y lo publica en pruebas.", c: "#ff7a1a" },
-  { id: "supervisor", nombre: "La supervisora", que: "Cada mañana a las 8:43 repasa lo que ha hecho toda la oficina, corrige lo que falla y mejora la forma de trabajar.", c: "#ff5c7a" },
-  { id: "nocturno", nombre: "El auditor de noche", que: "De lunes a sábado a las 3:17: prueba un trozo de la app, arregla hasta tres fallos y hace una mejora.", c: "#5aa9ff" },
-  { id: "dia", nombre: "El turno de día", que: "Cada 3 horas de 10:13 a 22:13: caza errores, hace una mejora pequeña o repasa lo del día, si te quedan créditos.", c: "#3fd0d4" },
-  { id: "domingo", nombre: "El auditor del domingo", que: "Los domingos a las 3:17: una semana de club entera y el resumen para ti.", c: "#b48cff" },
-  { id: "metricas", nombre: "La analista de métricas", que: "Cada mañana a las 7:35 desde tu ordenador: mira cómo se usa la app y propone un arreglo.", c: "#6fd49a" },
-  { id: "ayudantes", nombre: "Los ayudantes", que: "Probadores y diseñadores que salen para un encargo concreto y se van.", c: "#e8c25a" },
+  { id: "jefe", apodo: "Juanjo Juntalotodo", corto: "Juanjo", nombre: "El jefe de taller", que: "Habla contigo, junta lo de los demás y lo publica en pruebas.", c: "#ff7a1a" },
+  { id: "supervisor", apodo: "Vicenta Vigila", corto: "Vicenta", nombre: "La supervisora", que: "Cada mañana a las 8:43 repasa lo que ha hecho toda la oficina, corrige lo que falla y mejora la forma de trabajar.", c: "#ff5c7a" },
+  { id: "nocturno", apodo: "Nico Desvelao", corto: "Nico", nombre: "El auditor de noche", que: "De lunes a sábado a las 3:17: prueba un trozo de la app, arregla hasta tres fallos y hace una mejora.", c: "#5aa9ff" },
+  { id: "dia", apodo: "Toñi Arreglatodo", corto: "Toñi", nombre: "El turno de día", que: "Cada 3 horas de 10:13 a 22:13: caza errores, hace una mejora pequeña o repasa lo del día, si te quedan créditos.", c: "#3fd0d4" },
+  { id: "domingo", apodo: "Dominga Repasa", corto: "Dominga", nombre: "El auditor del domingo", que: "Los domingos a las 3:17: una semana de club entera y el resumen para ti.", c: "#b48cff" },
+  { id: "metricas", apodo: "Esther Estadísticas", corto: "Esther", nombre: "La analista de métricas", que: "Cada mañana a las 7:35 desde tu ordenador: mira cómo se usa la app y propone un arreglo.", c: "#6fd49a" },
+  { id: "ayudantes", apodo: "La cuadrilla", corto: "La cuadrilla", nombre: "Los especialistas: Rufino, Socorro, Pepe, Chelo y Celso", que: "Cada uno lleva un apartado de Jauría. Juanjo los llama cuando le pides algo de lo suyo.", c: "#e8c25a" },
+];
+const ESPECIALISTAS = [
+  { apodo: "Rufino Rutas", area: "Salidas, rutas, mapas y hablar en ruta", ejemplos: "«que se pueda repetir una ruta», «el mapa no centra»" },
+  { apodo: "Socorro Socios", area: "El club: socios, invitaciones, web del club, noticias, cuotas y documentos", ejemplos: "«que la junta pueda…», «la web del club no enseña…»" },
+  { apodo: "Pepe Puntos", area: "La Manada: puntos, rangos, retos, logros y liga", ejemplos: "«un logro nuevo», «estos puntos no cuadran»" },
+  { apodo: "Chelo Colorines", area: "Diseño: cómo se ven las pantallas, el móvil, los correos y novedades", ejemplos: "«esto queda feo», «más grande en el móvil»" },
+  { apodo: "Celso Cerrojo", area: "Seguridad, privacidad, cuentas y la administración", ejemplos: "«¿esto lo puede ver cualquiera?», «revisa quién entra»" },
 ];
 const ESTADOS: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Durmiendo" };
 const TZ = { timeZone: "Europe/Madrid" } as const;
@@ -40,39 +47,46 @@ function haceCuanto(iso: string, ahora: number) {
   return d === 1 ? "ayer" : `hace ${d} días`;
 }
 
-function lobo(c: string) {
-  return `<path d="M-22 64 Q-24 30 0 26 Q24 30 22 64 Z" fill="${c}" opacity=".85"/>
-  <path d="M-17 4 L-13 -20 L-4 -6 Z M17 4 L13 -20 L4 -6 Z" fill="#cfc6b8"/>
-  <path d="M-18 6 Q-18 -10 0 -10 Q18 -10 18 6 Q16 20 0 26 Q-16 20 -18 6Z" fill="#d9d1c4"/>
-  <path d="M-8 14 Q0 30 8 14 Q0 18 -8 14Z" fill="#f1ebe2"/><circle cx="0" cy="16" r="3" fill="#2a221b"/>
-  <circle cx="-7" cy="4" r="2.4" fill="#2a221b"/><circle cx="7" cy="4" r="2.4" fill="#2a221b"/>`;
+// Un monigote con casco de moto del color de su mesa, sentado de lado frente a su pantalla.
+function monigote(c: string, dormido: boolean, hablando: boolean) {
+  const ojos = dormido
+    ? `<path d="M-8 -4h5M3 -4h5" stroke="#2a221b" stroke-width="2"/>`
+    : `<circle cx="-6" cy="-4" r="2.2" fill="#2a221b"/><circle cx="6" cy="-4" r="2.2" fill="#2a221b"/>`;
+  const boca = hablando ? `<ellipse cx="0" cy="5" rx="4" ry="3.2" fill="#5a2a1e"/>` : `<path d="M-4 4 Q0 7 4 4" stroke="#5a2a1e" stroke-width="2" fill="none"/>`;
+  return `<rect x="20" y="0" width="8" height="66" rx="3" fill="#3a3129"/>
+  <path d="M-16 50 Q-18 14 0 10 Q18 14 16 50 Z" fill="${c}"/>
+  <path class="t-manos" d="M-8 22 Q-30 32 -50 38" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <circle class="t-manos" cx="-52" cy="38" r="5" fill="#e9bf96"/>
+  <circle cx="0" cy="-8" r="15" fill="#e9bf96"/>
+  <path d="M-17 -5 Q-17 -31 0 -31 Q17 -31 17 -5 Z" fill="${c}"/>
+  <path d="M-15 -13 Q0 -17 15 -13" stroke="#15120e" stroke-width="4" opacity=".55" fill="none"/>
+  ${ojos}${boca}`;
 }
 
-function escena(estados: Record<string, string>, pizarra: DatosDelTaller["pizarra"], hora: number) {
+function escena(estados: Record<string, string>, pizarra: DatosDelTaller["pizarra"], hora: number, quienHabla: string | null) {
   const noche = hora < 7 || hora >= 21;
   const cielo = noche ? ["#0b1430", "#1d2a4f"] : hora < 9 || hora >= 19 ? ["#f2a35e", "#5b6fa8"] : ["#8ec6ff", "#d7ecff"];
   const paso = 1200 / AGENTES.length;
-  const escala = Math.min(1, paso / 230);
+  const escala = Math.min(1, paso / 205);
   const mesas = AGENTES.map((a, i) => {
     const x = paso * i + paso / 2;
     const est = estados[a.id] ?? "durmiendo";
     const on = est === "trabajando";
     const dormido = est === "durmiendo";
+    const hablando = quienHabla === a.id;
     return `<g class="taller-${est}" transform="translate(${x} 520) scale(${escala}) translate(0 -520)">
-      ${on ? `<path class="t-brillo" d="M-60 352 L60 352 L120 520 L-120 520Z" fill="${a.c}" opacity=".12"/>` : ""}
-      <g transform="translate(-6 ${dormido ? 394 : 384}) rotate(${dormido ? -14 : 0})">${lobo(a.c)}</g>
-      <rect x="-56" y="330" width="112" height="70" rx="4" fill="#0f0d0b" stroke="#4a4038" stroke-width="3"/>
-      <rect x="-50" y="336" width="100" height="58" rx="2" fill="${on ? a.c : "#1b1713"}" class="${on ? "t-brillo" : ""}" opacity="${on ? 0.85 : 1}"/>
-      ${on ? [0, 1, 2, 3].map((k) => `<rect x="-42" y="${343 + k * 12}" width="${40 + ((k * 29 + i * 13) % 44)}" height="5" fill="#15120e" opacity=".55"/>`).join("") : ""}
-      <rect x="-8" y="400" width="16" height="16" fill="#4a4038"/>
-      <rect x="-96" y="416" width="192" height="14" rx="2" fill="#6b4f36"/><rect x="-96" y="428" width="192" height="6" fill="#4a3624"/>
-      <rect x="-86" y="434" width="10" height="90" fill="#4a3624"/><rect x="76" y="434" width="10" height="90" fill="#4a3624"/>
-      <g class="t-manos"><rect x="-40" y="408" width="26" height="10" rx="5" fill="#d9d1c4"/><rect x="14" y="408" width="26" height="10" rx="5" fill="#d9d1c4"/></g>
-      <path d="M70 416 L70 360 L94 340" stroke="#8a8f96" stroke-width="5" fill="none"/><path d="M84 334 L112 346 L100 362 Z" fill="#8a8f96"/>
-      ${on || est === "esperando" ? `<path d="M100 362 L140 430 L60 430Z" fill="#ffd27a" opacity=".16"/>` : ""}
-      <g transform="translate(62 402)"><rect width="14" height="14" rx="2" fill="#f1ebe2"/><path d="M14 4 q6 0 6 5 q0 4 -6 4" stroke="#f1ebe2" stroke-width="2" fill="none"/>
+            <g transform="translate(42 ${dormido ? 376 : 368}) rotate(${dormido ? 14 : 0})">${monigote(a.c, dormido, hablando)}</g>
+      <rect x="-82" y="342" width="84" height="58" rx="4" fill="#0f0d0b" stroke="#4a4038" stroke-width="3"/>
+      <rect x="-77" y="347" width="74" height="47" rx="2" fill="${on ? a.c : "#1b1713"}" class="${on ? "t-brillo" : ""}" opacity="${on ? 0.85 : 1}"/>
+      ${on ? [0, 1, 2].map((k) => `<rect x="-71" y="${354 + k * 12}" width="${30 + ((k * 29 + i * 13) % 34)}" height="5" fill="#15120e" opacity=".55"/>`).join("") : ""}
+      <rect x="-46" y="400" width="12" height="16" fill="#4a4038"/>
+      <rect x="-104" y="416" width="200" height="14" rx="2" fill="#6b4f36"/><rect x="-104" y="428" width="200" height="6" fill="#4a3624"/>
+      <rect x="-94" y="434" width="10" height="90" fill="#4a3624"/><rect x="76" y="434" width="10" height="90" fill="#4a3624"/>
+      <rect x="-30" y="410" width="30" height="6" rx="2" fill="#2a221b"/>
+      <g transform="translate(-100 402)"><rect width="14" height="14" rx="2" fill="#f1ebe2"/><path d="M14 4 q6 0 6 5 q0 4 -6 4" stroke="#f1ebe2" stroke-width="2" fill="none"/>
         <g class="t-vapor" opacity="${est === "esperando" ? 0.7 : 0}"><path d="M4 -4 q-3 -6 1 -12 M9 -4 q-3 -6 1 -12" stroke="#f1ebe2" stroke-width="2" fill="none"/></g></g>
-      ${dormido ? `<text class="t-z" x="20" y="350" font-size="26" font-weight="800" fill="#cfc6b8">Z</text><text class="t-z t-z2" x="30" y="330" font-size="20" font-weight="800" fill="#cfc6b8">z</text>` : ""}
+      ${dormido ? `<text class="t-z" x="62" y="330" font-size="26" font-weight="800" fill="#cfc6b8">Z</text><text class="t-z t-z2" x="72" y="310" font-size="20" font-weight="800" fill="#cfc6b8">z</text>` : ""}
+      <text x="0" y="551" text-anchor="middle" font-size="24" font-weight="800" fill="${a.c}">${esc(a.corto)}</text>
     </g>`;
   }).join("");
   const estrellas = noche
@@ -109,9 +123,32 @@ const CSS = `
 .taller-esperando .t-vapor{animation:t-humo 2s infinite}
 @media(prefers-reduced-motion:reduce){.taller-escena *{animation:none!important}}`;
 
+type Frase = { de: string; texto: string };
+
+// La charla del taller: Vicenta (la supervisora) pregunta a cada uno y cada uno contesta con lo que tiene entre manos;
+// luego se comenta lo último del parte. Sale de lo que apuntan los agentes, nada inventado.
+function charlaDe(porId: Record<string, Agente | undefined>, registro: DatosDelTaller["registro"]): Frase[] {
+  const frases: Frase[] = [];
+  for (const a of AGENTES) {
+    const d = porId[a.id];
+    const dice = d?.ahora || d?.ultimo;
+    if (!d || !dice) continue;
+    if (a.id !== "supervisor") frases.push({ de: "supervisor", texto: `${a.corto}, ¿cómo lo llevas?` });
+    frases.push({ de: a.id, texto: d.estado === "durmiendo" ? `Zzz… ${dice}` : dice });
+  }
+  for (const r of registro.slice(0, 3)) frases.push({ de: r.agente, texto: r.texto });
+  return frases.length ? frases : [{ de: "jefe", texto: "Aquí estamos, esperando faena." }];
+}
+
 export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [datos, setDatos] = useState(inicial);
   const [ahora, setAhora] = useState(() => Date.now());
+  const [turno, setTurno] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => setTurno((t) => t + 1), 4500);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -135,18 +172,39 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const porId = Object.fromEntries(datos.agentes.map((a) => [a.id, a]));
   const estados = Object.fromEntries(AGENTES.map((a) => [a.id, ESTADOS[porId[a.id]?.estado ?? ""] ? porId[a.id]!.estado : "durmiendo"]));
   const hora = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ahora)));
+  const charla = useMemo(() => charlaDe(porId, datos.registro), [datos]); // eslint-disable-line react-hooks/exhaustive-deps
+  const frase = charla[turno % charla.length]!;
+  const quien = AGENTES.findIndex((a) => a.id === frase.de);
+  const paso = 1200 / AGENTES.length;
+  const escala = Math.min(1, paso / 205);
+  const izquierda = Math.min(84, Math.max(16, ((paso * Math.max(0, quien) + paso / 2 + 42 * escala) / 1200) * 100));
+  const abajo = ((560 - (520 - (520 - 330) * escala)) / 560) * 100;
   const ir = (id: string) => document.getElementById(`ficha-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
     <>
       <style>{CSS}</style>
-      <div className="taller-escena relative aspect-[1200/560] w-full overflow-hidden rounded-md border border-tono/10" role="img" aria-label="El taller, con una mesa por agente">
-        <div dangerouslySetInnerHTML={{ __html: escena(estados, datos.pizarra, hora) }} />
+      <div className="overflow-x-auto rounded-md border border-tono/10">
+      <div className="taller-escena relative aspect-[1200/560] w-full min-w-[760px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
+        <div dangerouslySetInnerHTML={{ __html: escena(estados, datos.pizarra, hora, quien >= 0 ? frase.de : null) }} />
+        {quien >= 0 ? (
+          <p
+            key={turno}
+            aria-live="polite"
+            className="pointer-events-none absolute z-10 w-max max-w-[30%] -translate-x-1/2 rounded-xl bg-[#f4ecdc] px-3 py-1.5 text-xs leading-snug text-[#2a2119] shadow-lg aparece sm:text-sm"
+            style={{ left: `${izquierda}%`, bottom: `${abajo}%` }}
+          >
+            <b style={{ color: AGENTES[quien]!.c === "#e8c25a" ? "#8a6a10" : AGENTES[quien]!.c }}>{AGENTES[quien]!.corto}: </b>
+            {frase.texto.length > 90 ? `${frase.texto.slice(0, 88)}…` : frase.texto}
+            <span aria-hidden="true" className="absolute -bottom-1.5 left-1/2 size-3 -translate-x-1/2 rotate-45 bg-[#f4ecdc]" />
+          </p>
+        ) : null}
         <div className="absolute inset-x-0 bottom-0 grid" style={{ top: "53%", gridTemplateColumns: `repeat(${AGENTES.length}, minmax(0, 1fr))` }}>
           {AGENTES.map((a) => (
-            <button key={a.id} type="button" onClick={() => ir(a.id)} className="h-full rounded-md focus-visible:outline-2 focus-visible:outline-primary" aria-label={`${a.nombre}: ${ESTADOS[estados[a.id]!]}`} />
+            <button key={a.id} type="button" onClick={() => ir(a.id)} className="h-full rounded-md focus-visible:outline-2 focus-visible:outline-primary" aria-label={`${a.apodo}, ${a.nombre}: ${ESTADOS[estados[a.id]!]}`} />
           ))}
         </div>
+      </div>
       </div>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -155,7 +213,8 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           const est = estados[a.id]!;
           return (
             <article key={a.id} id={`ficha-${a.id}`} className="scroll-mt-4 rounded-md border border-tono/10 bg-card p-4" style={{ borderLeft: `4px solid ${a.c}` }}>
-              <h2 className="text-xl font-extrabold">{a.nombre}</h2>
+              <h2 className="text-xl font-extrabold" style={{ color: a.c }}>{a.apodo}</h2>
+              <p className="text-sm font-semibold">{a.nombre}</p>
               <p className="mt-0.5 text-sm text-muted-foreground">{a.que}</p>
               <p className="mt-3 flex items-center gap-2 text-sm font-semibold">
                 <span className={cn("size-2.5 rounded-full", est === "trabajando" ? "bg-exito" : est === "esperando" ? "bg-amber-300" : "bg-muted-foreground/60")} />
@@ -183,6 +242,22 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       </section>
 
       <section>
+        <h2 className="titular mb-1 text-2xl">¿Qué le pido a quién?</h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Todo se lo pides a Juanjo, el jefe de taller,, en tu conversación de siempre con Claude. Él lo hace o se lo pasa al especialista de ese apartado, y lo verás trabajar aquí.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {ESPECIALISTAS.map((e) => (
+            <article key={e.apodo} className="rounded-md border border-tono/10 bg-card p-4" style={{ borderLeft: "4px solid #e8c25a" }}>
+              <h3 className="text-lg font-extrabold text-[#e8c25a]">{e.apodo}</h3>
+              <p className="text-sm font-semibold">{e.area}</p>
+              <p className="mt-1 text-sm text-muted-foreground">Por ejemplo: {e.ejemplos}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section>
         <h2 className="titular mb-3 text-2xl">El parte del día</h2>
         {datos.registro.length ? (
           <ul className="border-t border-tono/10">
@@ -193,7 +268,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
                   <time className="whitespace-nowrap text-muted-foreground tabular-nums">
                     {new Intl.DateTimeFormat("es-ES", { ...TZ, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(r.cuando))}
                   </time>
-                  <b className="whitespace-nowrap" style={{ color: a?.c }}>{a?.nombre ?? r.agente}</b>
+                  <b className="whitespace-nowrap" style={{ color: a?.c }}>{a?.apodo ?? r.agente}</b>
                   <span className="col-span-full sm:col-span-1">{r.texto}</span>
                 </li>
               );
