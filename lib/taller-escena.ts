@@ -266,6 +266,12 @@ export const CSS_DEL_TALLER = `
 .t-visita.andando svg{animation:t-salta .3s steps(2) infinite}
 .t-efecto{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:4;animation:t-aparece .25s ease-out;width:16%;aspect-ratio:4/3}
 .t-efecto svg{width:100%;height:100%}
+@keyframes t-grr{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1;transform:translate(4px,-6px) scale(1.1)}60%{opacity:1;transform:translate(-3px,-14px) rotate(-6deg)}100%{opacity:0;transform:translate(6px,-26px) rotate(4deg)}}
+.t-reche{position:absolute;width:7.5%;aspect-ratio:70/100;transform:translate(-50%,-100%);transition:left 2s linear,top 2s linear;pointer-events:none;z-index:3}
+.t-reche.andando svg{animation:t-salta .3s steps(2) infinite}
+.t-reche-dice{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:46%;background:#fff;color:#1b1410;border:2px solid #1b1410;border-radius:8px;padding:5px 10px;font:600 13px/1.3 Barlow,system-ui,sans-serif;box-shadow:0 3px 0 #1b1410;z-index:5;animation:t-sube .3s ease-out}
+.t-grr{position:absolute;z-index:5;font:800 18px/1 "Barlow Condensed",sans-serif;color:#ffd23f;-webkit-text-stroke:1px #1b1410;letter-spacing:.04em;animation:t-grr 1.4s ease-out infinite;pointer-events:none}
+.t-grr.dos{animation-delay:.7s;font-size:14px}
 @keyframes t-sube{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 .taller-trabajando .t-brazos{animation:t-teclea .3s steps(2) infinite}
 .t-brillo{animation:t-parpadeo 2.2s infinite}
@@ -301,4 +307,29 @@ export function monigoteSuelto(c: string, estado: string) {
   return `<svg viewBox="0 0 60 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${monigote(30, 96, c, estado, false)}
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/></svg>`;
+}
+
+// Reche: de vez en cuando entra en el taller con el plato de pasta del día. Antes era dronero; ahora sirve pasta.
+export const PLATOS_DE_RECHE = ["fideos", "macarrones", "espaguetis con tomate", "tallarines", "lazos", "raviolis", "fideuá"];
+export const platoDeHoy = (fecha = new Date()) => PLATOS_DE_RECHE[fecha.getDay()]!;
+
+export function recheSuelto(plato: string, hablando: boolean) {
+  const conTomate = /tomate|raviolis|fideuá/.test(plato);
+  const tiras =
+    plato === "macarrones" || plato === "lazos"
+      ? [0, 1, 2, 3, 4].map((k) => `<rect x="${44 + (k % 3) * 5}" y="${46 + Math.floor(k / 3) * 3}" width="4" height="2.5" rx="1" fill="#f3c35a" stroke="#c9952e" stroke-width=".6"/>`).join("")
+      : [0, 1, 2].map((k) => `<path d="M${43 + k * 2} ${50 - k} q4 -4 8 0 t6 0" stroke="#f3c35a" stroke-width="1.6" fill="none"/>`).join("");
+  return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">
+    ${monigote(30, 96, "#f4ecdc", "trabajando", hablando)}
+    <rect x="20" y="16" width="20" height="9" fill="#ffffff" stroke="#1b1410" stroke-width="1.5" shape-rendering="crispEdges"/>
+    <rect x="18" y="8" width="24" height="10" rx="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
+    <rect x="22" y="58" width="16" height="14" fill="#ff7a1a" opacity=".8" shape-rendering="crispEdges"/>
+    <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
+    <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
+    <ellipse cx="50" cy="52" rx="15" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
+    <ellipse cx="50" cy="49" rx="9" ry="4" fill="#f3c35a"/>${tiras}
+    ${conTomate ? `<circle cx="48" cy="47" r="2.4" fill="#d0362a"/><circle cx="53" cy="49" r="1.8" fill="#d0362a"/>` : ""}
+    <path d="M38 50 q8 -2 12 -4" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/>
+    <path class="t-vapor" d="M46 42 q-2 -4 1 -8 M52 42 q-2 -4 1 -8" stroke="#ffffff" stroke-width="1.3" fill="none"/>
+  </svg>`;
 }

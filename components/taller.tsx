@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CSS_DEL_TALLER, efectoDeVisita, escenaDelTaller, monigoteSuelto } from "@/lib/taller-escena";
+import { CSS_DEL_TALLER, efectoDeVisita, escenaDelTaller, monigoteSuelto, platoDeHoy, recheSuelto } from "@/lib/taller-escena";
 import { cn } from "@/lib/utils";
 
 // El taller de Jauría en la administración (migración 92): un taller de motos en corte con un lobo en su mesa por cada
@@ -69,6 +69,25 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [turno, setTurno] = useState(0);
   // Juanjo se levanta y va a la mesa de quien acaba de terminar algo: trofeo si salió bien, colleja si salió mal.
   const [visita, setVisita] = useState<{ destino: string; tipo: "bien" | "mal"; fase: "sale" | "ida" | "efecto" | "vuelta" } | null>(null);
+  // Reche entra de vez en cuando con el plato de pasta del día.
+  const [reche, setReche] = useState<"entra" | "camina" | "habla" | "sale" | null>(null);
+  const llamarReche = () => {
+    setReche("entra");
+    const pasos: [number, "camina" | "habla" | "sale" | null][] = [[60, "camina"], [2100, "habla"], [7200, "sale"], [9300, null]];
+    for (const [ms, fase] of pasos) setTimeout(() => setReche(fase), ms);
+  };
+  useEffect(() => {
+    let id: ReturnType<typeof setTimeout>;
+    const otra = (ms: number) => {
+      id = setTimeout(() => {
+        if (!document.hidden) llamarReche();
+        otra(70_000 + Math.random() * 60_000);
+      }, ms);
+    };
+    otra(25_000);
+    return () => clearTimeout(id);
+  }, []);
+
   const ultimoResultado = datos.registro.find((r) => r.resultado && r.agente !== "jefe");
 
   const visitar = (destino: string, tipo: "bien" | "mal") => {
@@ -167,6 +186,24 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           {visita?.fase === "efecto" && cabezas[visita.destino] ? (
             <div className="t-efecto" style={{ left: `${cabezas[visita.destino]![0]}%`, top: `${cabezas[visita.destino]![1] - 4}%` }} dangerouslySetInnerHTML={{ __html: efectoDeVisita(visita.tipo) }} />
           ) : null}
+          {reche ? (
+            <>
+              <div
+                className={cn("t-reche", reche !== "habla" && "andando")}
+                style={reche === "camina" || reche === "habla" ? { left: "50%", top: "71%" } : { left: "97%", top: "93%" }}
+                dangerouslySetInnerHTML={{ __html: recheSuelto(platoDeHoy(), reche === "habla") }}
+              />
+              {reche === "habla" ? (
+                <>
+                  <p className="t-reche-dice m-0" style={{ left: "50%", top: "50%" }}>
+                    <b>Reche:</b> Yo antes era dronero, pero ahora sirvo pasta… Hoy, {platoDeHoy()}. ¿Queréis?
+                  </p>
+                  <span className="t-grr" style={{ left: "55%", top: "56%" }} aria-hidden="true">grrr… grrrr</span>
+                  <span className="t-grr dos" style={{ left: "43%", top: "58%" }} aria-hidden="true">grrrr</span>
+                </>
+              ) : null}
+            </>
+          ) : null}
           {AGENTES.map((a) =>
             cabezas[a.id] ? (
               <button
@@ -188,6 +225,10 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           {ultimoResultado.resultado === "bien" ? "bien hecho" : "algo salió mal"}.{" "}
           <button type="button" className="underline" onClick={() => visitar(ultimoResultado.agente, ultimoResultado.resultado!)}>
             Ver otra vez qué hace Juanjo
+          </button>{" "}
+          ·{" "}
+          <button type="button" className="underline" onClick={llamarReche} disabled={reche !== null}>
+            ¿Hambre? Que venga Reche
           </button>
         </p>
       ) : null}
