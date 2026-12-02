@@ -91,7 +91,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const [{ data: vanALaProxima, count: vanALaProximaTotal }, { data: misUltimas }] = await Promise.all([
     proxima
       ? supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta)", { count: "exact" }).eq("salida_id", proxima.id).not("fue", "is", false).order("apuntado_en").limit(6)
-      : Promise.resolve({ data: [] }),
+      : Promise.resolve({ data: [], count: null }),
     veoLoPrivado
       ? supabase
           .from("asistencias")

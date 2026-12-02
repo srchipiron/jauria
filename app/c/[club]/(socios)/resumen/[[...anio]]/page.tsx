@@ -9,7 +9,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombreVisible } from "@/lib/tipos";
+import { nombreVisible, palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Resumen del año" };
 
@@ -37,7 +37,21 @@ const MEDALLAS = ["🥇", "🥈", "🥉"];
 export default async function ResumenDelAnio({ params }: { params: Promise<{ club: string; anio?: string[] }> }) {
   const { club: slug, anio: trozos } = await params;
   const { club, puede } = await exigirSocio(slug);
-  if (!puede("privado.ver")) notFound();
+  if (!puede("privado.ver")) {
+    // El simpatizante no ve lo de dentro: se le explica en vez de un «no existe».
+    const pal = palabras(club.tipo);
+    return (
+      <>
+        <h1 className="titular text-3xl">Resumen del año</h1>
+        <p className="text-muted-foreground">
+          El resumen del año es para los {pal.socios} del {pal.club}: cuenta las salidas, quién fue y las fotos, que solo ven por dentro.
+        </p>
+        <Link href={`/c/${slug}/inicio`} className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline-offset-4 hover:underline">
+          Volver al inicio
+        </Link>
+      </>
+    );
+  }
   const esteAnio = Number(isoAFechaLocal(new Date().toISOString()).slice(0, 4));
   const anio = trozos?.length ? Number(trozos[0]) : esteAnio;
   if (trozos && (trozos.length > 1 || !Number.isInteger(anio) || anio < 2020 || anio > esteAnio)) notFound();
