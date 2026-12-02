@@ -64,3 +64,14 @@ Capturas `antes-junta`, `antes-manada-tu`, `antes-manada-clasificacion` y sus `d
 
 Quedan algunas cajas teñidas en pantallas sueltas (cuotas, taller, avisos), y la tabla «Frente a tu grupo de siempre»
 se hace muy larga en el móvil. Se pueden ir pasando a este mismo estilo poco a poco.
+
+## Tema claro (v0.62.0) y elegirlo a mano (v0.62.2)
+
+- La app tiene tema claro: fondo de papel (`#f4f0ea`), letra casi negra, tarjetas blancas y el color del club. De partida
+  sigue lo que tenga el móvil; en Perfil → «Cómo se ve» se elige «Como el móvil», «Claro» u «Oscuro» y se queda así en
+  ese móvil.
+- Lo que va sobre una foto (cabecera del club, próxima salida del inicio, carné, «En boxes») se queda oscuro en los dos:
+  el velo oscuro es lo que deja leer el nombre sobre la foto.
+- En claro, el color del club como letra y los colores de rangos y logros se oscurecen un poco para que se lean sobre
+  papel; como fondo de botones siguen igual.
+- Las rayas finas de toda la app usan un «tono» que es blanco en oscuro y tinta en claro, así funcionan en los dos.

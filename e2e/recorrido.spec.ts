@@ -1963,3 +1963,26 @@ test("una salida con inscripción llena tiene lista de espera, y al quitarse una
     await servicio.from("salidas").delete().eq("id", salida!.id);
   }
 });
+
+test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvil diga otra cosa", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await entrar(page, "socio2@demo.test");
+  const claro = () => page.evaluate(() => document.documentElement.hasAttribute("data-claro"));
+  expect(await claro()).toBe(false);
+
+  await page.goto("/c/demo/perfil");
+  await page.getByRole("radio", { name: /^Claro/ }).click();
+  expect(await claro()).toBe(true);
+  // Se queda al cambiar de pantalla, aunque el móvil siga en oscuro.
+  await page.goto("/c/demo/inicio");
+  expect(await claro()).toBe(true);
+
+  // «Como el móvil» vuelve a seguirlo, también si cambia con la app abierta.
+  await page.goto("/c/demo/perfil");
+  await page.getByRole("radio", { name: /^Como el móvil/ }).click();
+  expect(await claro()).toBe(false);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(claro).toBe(true);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(claro).toBe(false);
+});
