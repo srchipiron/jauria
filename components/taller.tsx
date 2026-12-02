@@ -83,8 +83,9 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     const pausas: ReturnType<typeof setTimeout>[] = [];
     const ronda = () => {
       const m = movRef.current;
-      if (document.hidden || m.visita || m.ronda) return;
-      const otros = AGENTES.map((a, i) => ({ a, i })).filter(({ i }) => i > 0 && i !== m.paseo?.quien);
+      if (document.hidden || m.visita || m.ronda || estadosRef.current.jefe === "trabajando") return;
+      const otros = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => i > 0 && i !== m.paseo?.quien && estadosRef.current[a.id] !== "durmiendo");
+      if (!otros.length) return;
       const trabajando = otros.filter(({ a }) => estadosRef.current[a.id] === "trabajando");
       const elegir = (trabajando.length >= 2 ? trabajando : otros).sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2));
       const puntos: [number, number][] = [...elegir.map(({ i }) => alLadoDe(i)), sillaDe(0)];
@@ -124,8 +125,10 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     // mesa de alguien al azar y le habla a él.
     const bien = datosRef.current.registro.find((r) => r.resultado === "bien" && Date.now() - Date.parse(r.cuando) < 24 * 3600_000);
     const iBien = bien ? indice(bien.agente) : -1;
-    const maquina = iBien >= 0 && Math.random() < 0.5;
-    const destino = maquina ? iBien : Math.floor(Math.random() * AGENTES.length);
+    const maquina = iBien >= 0 && estadosRef.current[AGENTES[iBien]!.id] !== "durmiendo" && Math.random() < 0.5;
+    const presentes = AGENTES.map((a, i) => ({ a, i })).filter(({ a }) => estadosRef.current[a.id] !== "durmiendo");
+    const alAzar = presentes.length ? presentes[Math.floor(Math.random() * presentes.length)]!.i : undefined;
+    const destino = maquina && estadosRef.current[AGENTES[iBien]!.id] !== "durmiendo" ? iBien : alAzar;
     const andar = tiempoDeRuta(SITIO.puerta, destinoDeReche(destino));
     fases(
       "reche",
@@ -143,12 +146,11 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       id = setTimeout(() => {
         if (!document.hidden && !movRef.current.paseo) {
           const ocupado = (i: number) => movRef.current.visita && (i === 0 || i === movRef.current.visita.destino);
-          const candidatos = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => a.id !== "jefe" && !ocupado(i));
-          const libres = candidatos.filter(({ a }) => estadosRef.current[a.id] !== "trabajando");
-          const lista = libres.length ? libres : candidatos;
-          const elegido = lista[Math.floor(Math.random() * lista.length)];
+          // Solo se levanta quien está esperando: quien trabaja sigue a lo suyo y quien duerme no está.
+          const libres = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => i > 0 && !ocupado(i) && estadosRef.current[a.id] === "esperando");
+          const elegido = libres[Math.floor(Math.random() * libres.length)];
           if (elegido) {
-            const destino: "sofa" | "cafe" = libres.length && Math.random() < 0.65 ? "sofa" : "cafe";
+            const destino: "sofa" | "cafe" = Math.random() < 0.65 ? "sofa" : "cafe";
             const quieto = destino === "sofa" ? 16_000 : 6_000;
             const andar = tiempoDeRuta(sillaDe(elegido.i), destino === "sofa" ? SITIO.frenteSofa : SITIO.cafe);
             const llega = 60 + andar;
@@ -185,7 +187,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       localStorage.setItem("jauria:taller:visita", clave);
     } catch {}
     const reciente = Date.now() - Date.parse(ultimoResultado.cuando) < 6 * 3600_000;
-    if (visto !== clave && reciente) visitar(ultimoResultado.agente, ultimoResultado.resultado!);
+    if (visto !== clave && reciente && estadosRef.current.jefe !== "trabajando") visitar(ultimoResultado.agente, ultimoResultado.resultado!);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ultimoResultado?.cuando, ultimoResultado?.agente]);
 
@@ -218,6 +220,18 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
 
   const porId = Object.fromEntries(datos.agentes.map((a) => [a.id, a]));
   const estados = Object.fromEntries(AGENTES.map((a) => [a.id, ESTADOS[porId[a.id]?.estado ?? ""] ? porId[a.id]!.estado : "durmiendo"]));
+  // Si alguien pasa a dormir, se va por la puerta; si vuelve a estar, entra por ella hasta su silla.
+  const antes = useRef<Record<string, string> | null>(null);
+  useEffect(() => {
+    const previo = antes.current;
+    antes.current = estados;
+    if (!previo) return;
+    const nuevas = AGENTES.map((a, i) => ({ a, i }))
+      .filter(({ a }) => (previo[a.id] === "durmiendo") !== (estados[a.id] === "durmiendo"))
+      .map(({ a, i }) => ({ quien: i, hacia: estados[a.id] === "durmiendo" ? ("fuera" as const) : ("dentro" as const), t: Date.now() }));
+    if (nuevas.length) setMov((m) => ({ ...m, idas: [...(m.idas ?? []).filter((x) => Date.now() - x.t < 20_000), ...nuevas] }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(estados)]);
   estadosRef.current = estados;
   const hora = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ahora)));
   const minuto = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora)));

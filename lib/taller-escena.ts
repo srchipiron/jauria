@@ -309,14 +309,22 @@ export function escenaDelTaller(
     <polygon points="${pts(iso(0, FONDO_Y), iso(0, 0), iso(FONDO_X, 0), iso(FONDO_X, 0, 8), iso(0, 0, 8), iso(0, FONDO_Y, 8))}" fill="#2b2119"/>`;
 
   // Ventana (pared derecha) con el cielo de la hora.
-  const ventana = `<polygon points="${pts(iso(8.2, 0, 62), iso(11.6, 0, 62), iso(11.6, 0, 142), iso(8.2, 0, 142))}" fill="url(#t-cielo)" stroke="#2b2119" stroke-width="6"/>
+  // La ventana: cielo, sol o luna recortados por el hueco, y el marco con sus listones por delante.
+  const hueco = pts(iso(8.2, 0, 62), iso(11.6, 0, 62), iso(11.6, 0, 142), iso(8.2, 0, 142));
+  const astro = (() => {
+    const k = Math.max(0, Math.min(1, recorrido));
+    const [ax, ay] = iso(8.6 + k * 2.6, 0, 80 + Math.sin(k * Math.PI) * 52);
+    return noche ? `<circle cx="${ax}" cy="${ay}" r="7" fill="#f4ecdc"/><circle cx="${ax + 3}" cy="${ay - 2}" r="6" fill="#24345e"/>` : `<circle cx="${ax}" cy="${ay}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
+  })();
+  const estrellasVentana = noche
+    ? Array.from({ length: 7 }, (_, k) => { const [sx, sy] = iso(8.5 + k * 0.45, 0, 70 + ((k * 23) % 64)); return `<rect x="${sx}" y="${sy}" width="2" height="2" fill="#fff"/>`; }).join("")
+    : "";
+  const ventana = `<clipPath id="t-hueco"><polygon points="${hueco}"/></clipPath>
+    <polygon points="${hueco}" fill="url(#t-cielo)"/>
+    <g clip-path="url(#t-hueco)">${estrellasVentana}${astro}</g>
     <line x1="${iso(9.9, 0, 62)[0]}" y1="${iso(9.9, 0, 62)[1]}" x2="${iso(9.9, 0, 142)[0]}" y2="${iso(9.9, 0, 142)[1]}" stroke="#2b2119" stroke-width="5"/>
     <line x1="${iso(8.2, 0, 102)[0]}" y1="${iso(8.2, 0, 102)[1]}" x2="${iso(11.6, 0, 102)[0]}" y2="${iso(11.6, 0, 102)[1]}" stroke="#2b2119" stroke-width="5"/>
-    ${(() => {
-      const k = Math.max(0, Math.min(1, recorrido));
-      const [ax, ay] = iso(8.6 + k * 2.6, 0, 80 + Math.sin(k * Math.PI) * 52);
-      return noche ? `<circle cx="${ax}" cy="${ay}" r="7" fill="#f4ecdc"/><circle cx="${ax + 3}" cy="${ay - 2}" r="6" fill="#24345e"/>` : `<circle cx="${ax}" cy="${ay}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
-    })()}`;
+    <polygon points="${hueco}" fill="none" stroke="#2b2119" stroke-width="6"/>`;
 
   // La puerta (pared derecha, al fondo a la derecha). Abierta cuando entra o sale alguien.
   const puerta = (() => {
@@ -584,7 +592,7 @@ export function escenaDelTaller(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${banderines}${cuadros}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${cafetera}${moto}${mesas}${lamparas}
+    ${paredes}${banderines}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${cafetera}${moto}${mesas}${lamparas}
     ${oscuridad > 0 ? `<rect width="${ANCHO}" height="${ALTO}" fill="${noche ? "#0a1240" : "#3a1f50"}" opacity="${oscuridad.toFixed(2)}" style="mix-blend-mode:multiply"/>` : ""}
     ${oscuridad > 0.15 ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => { const [cx, cy] = iso(x + 1, y + 0.5); return `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="35" fill="#ffd27a" opacity="${(oscuridad * 0.35).toFixed(2)}" style="mix-blend-mode:screen"/>`; }).join("") : ""}
   </svg>`;
@@ -787,6 +795,8 @@ export type Movimientos = {
   /** Alguien (índice) se va al sofá o a la cafetera. */
   paseo?: { quien: number; destino: "sofa" | "cafe"; fase: "sale" | "ida" | "alli" | "vuelta"; t: number } | null;
   reche?: { fase: "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra"; t: number; vez?: number; destino?: number; maquina?: boolean; logro?: string } | null;
+  /** Alguien que llega a la oficina (entra por la puerta hasta su silla) o se va a dormir (de su silla a la puerta). */
+  idas?: { quien: number; hacia: "dentro" | "fuera"; t: number }[];
   /** Juanjo hace la ronda entre las mesas: va de un punto a otro (o se queda mirando, si parado). */
   ronda?: { desde: [number, number]; hasta: [number, number]; t: number; parado: boolean; mira?: number } | null;
 };
@@ -946,6 +956,23 @@ export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: nu
       efecto = { tipo: v.tipo, x: ex, y: ey };
     }
   }
+  // Quien duerme no está en la oficina: su silla, vacía. Quien llega o se va, andando entre su silla y la puerta.
+  agentes.forEach((a) => {
+    if (a.estado === "durmiendo") ausente.push(a.id);
+  });
+  let puertaPorIdas = false;
+  for (const ida of mov.idas ?? []) {
+    const a = agentes[ida.quien];
+    if (!a) continue;
+    const silla = sillaDe(ida.quien);
+    const [desde, hasta] = ida.hacia === "dentro" ? [SITIO.puerta, silla] : [silla, SITIO.puerta];
+    const [x, y, andando] = alo(desde, hasta, ida.t, ahora);
+    if (!andando) continue;
+    if (!ausente.includes(a.id)) ausente.push(a.id);
+    figuras.push({ id: a.id, c: a.c, x, y, modo: "pie", estado: "trabajando", andando });
+    const lejos = Math.hypot(x - SITIO.puerta[0], y - SITIO.puerta[1]);
+    if (lejos < 1.4) puertaPorIdas = true;
+  }
   const rd = mov.ronda;
   if (rd && !v && agentes[0]) {
     const jefe = agentes[0];
@@ -978,7 +1005,7 @@ export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: nu
       if (r.fase === "habla") recheDice = enPorcentaje(meta[0], meta[1], 130);
     }
   }
-  const puertaAbierta = Boolean(r && (r.fase === "entra" || r.fase === "camina" || r.fase === "vuelve" || r.fase === "cierra") && !(r.fase === "camina" && ahora - r.t > 900));
+  const puertaAbierta = puertaPorIdas || Boolean(r && (r.fase === "entra" || r.fase === "camina" || r.fase === "vuelve" || r.fase === "cierra") && !(r.fase === "camina" && ahora - r.t > 900));
   const moviendose = figuras.some((f) => f.andando);
   return { figuras, ausente, efecto, toc, recheDice, puertaAbierta, moviendose };
 }
@@ -1068,7 +1095,7 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
   for (const g of cx.gente.filter((g) => g.estado === "esperando")) if (g.ahora) f.push({ de: g.id, texto: corta(g.ahora) });
   for (const g of durmiendo.slice(0, 2)) {
     const otro = despiertos.find((d) => d.id !== g.id)?.id ?? jefe;
-    f.push({ de: otro, texto: `Shhh, que ${g.corto} está durmiendo.${g.ahora ? ` ${corta(g.ahora, 50)}` : ""}` });
+    f.push({ de: otro, texto: una([`${g.corto} se ha ido a casa.`, `La mesa de ${g.corto}, vacía: está descansando.`, `${g.corto} no está; vuelve cuando le toque.`], g.id.length + cx.hora) + (g.ahora ? ` ${corta(g.ahora, 50)}` : "") });
   }
   // Y lo último de cada uno, por si nadie trabaja.
   if (!trabajando.length)
