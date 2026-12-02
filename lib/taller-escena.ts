@@ -449,7 +449,8 @@ export function escenaDelTaller(
       d: x + 1 + y + 0.5,
       svg: `<g>
         ${caja(x, y, 0, 2, 1, 26, "#b07a4c", "#7a4f2e", "#8f5e37")}
-        <polygon points="${pts(iso(x + 0.62, y + 0.2, 26), iso(x + 1.38, y + 0.2, 26), iso(x + 1.38, y + 0.6, 26), iso(x + 0.62, y + 0.6, 26))}" fill="#9aa3ad" stroke="#1b1410" stroke-width="1"/>
+        <polygon points="${pts(iso(x + 0.62, y + 0.0, 26), iso(x + 1.38, y + 0.0, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 0.62, y + 0.32, 26))}" fill="#9aa3ad" stroke="#1b1410" stroke-width="1"/>
+        <polygon points="${pts(iso(x + 0.68, y + 0.05, 26.5), iso(x + 1.32, y + 0.05, 26.5), iso(x + 1.32, y + 0.2, 26.5), iso(x + 0.68, y + 0.2, 26.5))}" fill="#5b636c"/>
         ${pantalla}
         <polygon points="${pts(iso(x + 1.5, y + 0.45, 26), iso(x + 1.85, y + 0.45, 26), iso(x + 1.85, y + 0.75, 26), iso(x + 1.5, y + 0.75, 26))}" fill="#f4ecdc"/>
         <polygon points="${pts(iso(x + 1.55, y + 0.5, 26.5), iso(x + 1.8, y + 0.5, 26.5), iso(x + 1.8, y + 0.7, 26.5), iso(x + 1.55, y + 0.7, 26.5))}" fill="${a.c}" opacity=".35"/>
@@ -653,6 +654,8 @@ export type Movimientos = {
   /** Alguien (índice) se va al sofá o a la cafetera. */
   paseo?: { quien: number; destino: "sofa" | "cafe"; fase: "sale" | "ida" | "alli" | "vuelta"; t: number } | null;
   reche?: { fase: "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra"; t: number; vez?: number } | null;
+  /** Juanjo hace la ronda entre las mesas: va de un punto a otro (o se queda mirando, si parado). */
+  ronda?: { desde: [number, number]; hasta: [number, number]; t: number; parado: boolean; mira?: number } | null;
 };
 export const DURACION_PASO = { visita: 1200, paseo: 1600, reche: 1850 };
 
@@ -806,6 +809,13 @@ export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: nu
       efecto = { tipo: v.tipo, x: ex, y: ey };
     }
   }
+  const rd = mov.ronda;
+  if (rd && !v && agentes[0]) {
+    const jefe = agentes[0];
+    ausente.push(jefe.id);
+    const [x, y, andando] = rd.parado ? ([...rd.hasta, false] as [number, number, boolean]) : alo(rd.desde, rd.hasta, rd.t, ahora);
+    figuras.push({ id: jefe.id, c: jefe.c, x, y, modo: "pie", estado: "trabajando", andando });
+  }
   const p = mov.paseo;
   if (p && agentes[p.quien]) {
     const a = agentes[p.quien]!;
@@ -845,6 +855,8 @@ export type Contexto = {
   hora: number;
   reche?: boolean;
   paseo?: { id: string; destino: "sofa" | "cafe" } | null;
+  /** A quién está mirando Juanjo en su ronda. */
+  ronda?: string | null;
 };
 export type Frase = { de: string; texto: string };
 
@@ -871,6 +883,12 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
     const p = cx.paseo;
     f.push({ de: p.id, texto: p.destino === "sofa" ? una(["Me echo cinco minutos, que lo tengo todo apuntado.", "Un rato de sofá y vuelvo con la cabeza fresca."], p.id.length) : una(["Voy a por un café, ¿alguien quiere?", "Café y vuelvo, que esto va para largo."], p.id.length) });
     if (p.id !== sup && p.destino === "sofa") f.push({ de: sup, texto: `${nombre(p.id)}, que te veo en el sofá…` });
+  }
+
+  if (cx.ronda && por[cx.ronda]) {
+    const g = por[cx.ronda]!;
+    f.push({ de: "jefe", texto: una([`A ver, ${g.corto}, enséñame eso.`, `${g.corto}, ¿cómo vas? Me paso un momento.`, `Buen ritmo, ${g.corto}. Sigue así.`], g.id.length + cx.hora) });
+    f.push({ de: g.id, texto: g.estado === "durmiendo" ? "Zzz… ¿eh? ¡Estaba pensando!" : una(["Aquí lo tienes, jefe.", "Va bien, en un rato lo termino.", "Todo controlado."], g.id.length) });
   }
 
   // Saludo según la hora.

@@ -70,9 +70,50 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const visitar = (destino: string, tipo: "bien" | "mal") => {
     if (indice(destino) < 1) return;
     const i = indice(destino);
+    setMov((m) => ({ ...m, ronda: null }));
     const ida = tiempoDeRuta(sillaDe(0), alLadoDe(i));
     fases("visita", { destino: i, tipo, fase: "sale", t: 0 }, [[60, "ida"], [60 + ida, "efecto"], [1860 + ida, "vuelta"], [1860 + 2 * ida, null]]);
   };
+  // La ronda de Juanjo: cada poco se levanta, pasa por dos o tres mesas (mejor las de quien trabaja), mira un rato
+  // y vuelve a su silla. Si tiene que dar un premio o una colleja, la ronda se corta.
+  useEffect(() => {
+    let id: ReturnType<typeof setTimeout>;
+    const pausas: ReturnType<typeof setTimeout>[] = [];
+    const ronda = () => {
+      const m = movRef.current;
+      if (document.hidden || m.visita || m.ronda) return;
+      const otros = AGENTES.map((a, i) => ({ a, i })).filter(({ i }) => i > 0 && i !== m.paseo?.quien);
+      const trabajando = otros.filter(({ a }) => estadosRef.current[a.id] === "trabajando");
+      const elegir = (trabajando.length >= 2 ? trabajando : otros).sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2));
+      const puntos: [number, number][] = [...elegir.map(({ i }) => alLadoDe(i)), sillaDe(0)];
+      let desde = sillaDe(0);
+      let t = 0;
+      puntos.forEach((hasta, k) => {
+        const andar = tiempoDeRuta(desde, hasta);
+        const d0 = desde;
+        pausas.push(setTimeout(() => setMov((mm) => (mm.visita ? mm : { ...mm, ronda: { desde: d0, hasta, t: Date.now(), parado: false, mira: elegir[k]?.i } })), t));
+        t += andar;
+        if (k < puntos.length - 1) {
+          pausas.push(setTimeout(() => setMov((mm) => (mm.visita || !mm.ronda ? mm : { ...mm, ronda: { ...mm.ronda, parado: true } })), t));
+          t += 2600;
+        }
+        desde = hasta;
+      });
+      pausas.push(setTimeout(() => setMov((mm) => ({ ...mm, ronda: null })), t + 50));
+    };
+    const otra = (ms: number) => {
+      id = setTimeout(() => {
+        ronda();
+        otra(30_000 + Math.random() * 25_000);
+      }, ms);
+    };
+    otra(12_000);
+    return () => {
+      clearTimeout(id);
+      pausas.forEach(clearTimeout);
+    };
+  }, []);
+
   const vecesReche = useRef(Math.floor(Math.random() * 10));
   const llamarReche = () => {
     if (movRef.current.reche) return;
@@ -176,9 +217,10 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
         hora,
         reche: Boolean(mov.reche && mov.reche.fase !== "llama"),
         paseo: mov.paseo ? { id: AGENTES[mov.paseo.quien]!.id, destino: mov.paseo.destino } : null,
+        ronda: mov.ronda?.parado && mov.ronda.mira !== undefined ? AGENTES[mov.ronda.mira]?.id : null,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [datos, hora, Boolean(mov.reche), mov.paseo?.quien],
+    [datos, hora, Boolean(mov.reche), mov.paseo?.quien, mov.ronda?.parado ? mov.ronda.mira : -1],
   );
   const habla = charla[turno % charla.length]!.de;
   const enEscena = AGENTES.map((a) => ({ id: a.id, corto: a.corto, c: a.c, estado: estados[a.id]! }));
