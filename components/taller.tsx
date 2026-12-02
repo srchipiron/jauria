@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { CAFE, CSS_DEL_TALLER, PUERTA, SOFA, efectoDeVisita, monigoteSentado, escenaDelTaller, monigoteSuelto, pintarEnLienzo, platoDeHoy, recheSuelto } from "@/lib/taller-escena";
+import { CSS_DEL_TALLER, SITIO, charlaDelTaller, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -50,70 +50,64 @@ function haceCuanto(iso: string, ahora: number) {
   return d === 1 ? "ayer" : `hace ${d} días`;
 }
 
-type Frase = { de: string; texto: string };
-
-// La charla del taller: Vicenta (la supervisora) pregunta a cada uno y cada uno contesta con lo que tiene entre manos;
-// luego se comenta lo último del parte. Sale de lo que apuntan los agentes, nada inventado.
-function charlaDe(porId: Record<string, Agente | undefined>, registro: DatosDelTaller["registro"]): Frase[] {
-  const frases: Frase[] = [];
-  for (const a of AGENTES) {
-    const d = porId[a.id];
-    const dice = d?.ahora || d?.ultimo;
-    if (!d || !dice) continue;
-    if (a.id !== "supervisor") frases.push({ de: "supervisor", texto: `${a.corto}, ¿cómo lo llevas?` });
-    frases.push({ de: a.id, texto: d.estado === "durmiendo" ? `Zzz… ${dice}` : dice });
-  }
-  for (const r of registro.slice(0, 3)) frases.push({ de: r.agente, texto: r.texto });
-  return frases.length ? frases : [{ de: "jefe", texto: "Aquí estamos, esperando faena." }];
-}
-
 export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [datos, setDatos] = useState(inicial);
   const [ahora, setAhora] = useState(() => Date.now());
   const [turno, setTurno] = useState(0);
-  const [fotograma, setFotograma] = useState(0);
   const lienzo = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const id = setInterval(() => setFotograma((f) => f + 1), 110);
-    return () => clearInterval(id);
-  }, []);
-  // Juanjo se levanta y va a la mesa de quien acaba de terminar algo: trofeo si salió bien, colleja si salió mal.
-  const [visita, setVisita] = useState<{ destino: string; tipo: "bien" | "mal"; fase: "sale" | "ida" | "efecto" | "vuelta" } | null>(null);
+
+  // Quién anda por el taller: Juanjo dando premios o collejas, alguien camino del sofá o del café, y Reche.
+  const [mov, setMov] = useState<Movimientos>({});
+  const movRef = useRef<Movimientos>({});
+  movRef.current = mov;
+  const fases = <K extends keyof Movimientos>(clave: K, base: NonNullable<Movimientos[K]>, pasos: [number, string | null][]) => {
+    setMov((m) => ({ ...m, [clave]: { ...base, t: Date.now() } }));
+    for (const [ms, fase] of pasos)
+      setTimeout(() => setMov((m) => ({ ...m, [clave]: fase && m[clave] ? { ...m[clave]!, fase, t: Date.now() } : null })), ms);
+  };
+
+  const indice = (id: string) => AGENTES.findIndex((a) => a.id === id);
+  const visitar = (destino: string, tipo: "bien" | "mal") => {
+    if (indice(destino) < 1) return;
+    const i = indice(destino);
+    const ida = tiempoDeRuta(sillaDe(0), alLadoDe(i));
+    fases("visita", { destino: i, tipo, fase: "sale", t: 0 }, [[60, "ida"], [60 + ida, "efecto"], [1860 + ida, "vuelta"], [1860 + 2 * ida, null]]);
+  };
+  const vecesReche = useRef(Math.floor(Math.random() * 10));
+  const llamarReche = () => {
+    if (movRef.current.reche) return;
+    const andar = tiempoDeRuta(SITIO.puerta, SITIO.centro);
+    vecesReche.current += 1;
+    fases("reche", { fase: "llama", t: 0, vez: vecesReche.current }, [[1500, "entra"], [1500 + andar, "habla"], [6800 + andar, "vuelve"], [6800 + 2 * andar, "cierra"], [7200 + 2 * andar, null]]);
+  };
+
   // Vida en el taller: de vez en cuando alguien se levanta, se va al sofá o a por un café y vuelve a su mesa.
-  type Paseo = { id: string; destino: "sofa" | "cafe"; fase: "sale" | "ida" | "alli" | "vuelta" };
-  const [paseo, setPaseo] = useState<Paseo | null>(null);
   const estadosRef = useRef<Record<string, string>>({});
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>;
     const otro = (ms: number) => {
       id = setTimeout(() => {
-        const libres = AGENTES.filter((a) => a.id !== "jefe" && estadosRef.current[a.id] !== "trabajando").map((a) => a.id);
-        const todos = AGENTES.filter((a) => a.id !== "jefe").map((a) => a.id);
-        const lista = libres.length ? libres : todos;
-        const quien = lista[Math.floor(Math.random() * lista.length)]!;
-        const destino: "sofa" | "cafe" = libres.includes(quien) && Math.random() < 0.65 ? "sofa" : "cafe";
-        if (!document.hidden) {
-          setPaseo({ id: quien, destino, fase: "sale" });
-          const quieto = destino === "sofa" ? 16_000 : 6_000;
-          const pasos: [number, Paseo["fase"] | null][] = [[60, "ida"], [1700, "alli"], [1700 + quieto, "vuelta"], [3400 + quieto, null]];
-          for (const [ms2, fase] of pasos) setTimeout(() => setPaseo((p) => (p && fase ? { ...p, fase } : null)), ms2);
+        if (!document.hidden && !movRef.current.paseo) {
+          const ocupado = (i: number) => movRef.current.visita && (i === 0 || i === movRef.current.visita.destino);
+          const candidatos = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => a.id !== "jefe" && !ocupado(i));
+          const libres = candidatos.filter(({ a }) => estadosRef.current[a.id] !== "trabajando");
+          const lista = libres.length ? libres : candidatos;
+          const elegido = lista[Math.floor(Math.random() * lista.length)];
+          if (elegido) {
+            const destino: "sofa" | "cafe" = libres.length && Math.random() < 0.65 ? "sofa" : "cafe";
+            const quieto = destino === "sofa" ? 16_000 : 6_000;
+            const andar = tiempoDeRuta(sillaDe(elegido.i), destino === "sofa" ? SITIO.frenteSofa : SITIO.cafe);
+            const llega = 60 + andar;
+            fases("paseo", { quien: elegido.i, destino, fase: "sale", t: 0 }, [[60, "ida"], [llega, "alli"], [llega + quieto, "vuelta"], [llega + quieto + andar, null]]);
+          }
         }
-        otro(28_000 + Math.random() * 20_000);
+        otro(24_000 + Math.random() * 18_000);
       }, ms);
     };
-    otro(8_000);
+    otro(7_000);
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Reche entra de vez en cuando con el plato de pasta del día.
-  // Primero llama a la puerta («toc, toc»), abre, entra, habla en la alfombra y se vuelve por donde vino.
-  type FaseReche = "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra";
-  const [reche, setReche] = useState<FaseReche | null>(null);
-  const llamarReche = () => {
-    setReche("llama");
-    const pasos: [number, FaseReche | null][] = [[1500, "entra"], [1650, "camina"], [3500, "habla"], [8600, "vuelve"], [10500, "cierra"], [11000, null]];
-    for (const [ms, fase] of pasos) setTimeout(() => setReche(fase), ms);
-  };
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>;
     const otra = (ms: number) => {
@@ -124,16 +118,10 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     };
     otra(25_000);
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const ultimoResultado = datos.registro.find((r) => r.resultado && r.agente !== "jefe");
-
-  const visitar = (destino: string, tipo: "bien" | "mal") => {
-    setVisita({ destino, tipo, fase: "sale" });
-    const pasos: [number, "ida" | "efecto" | "vuelta" | null][] = [[60, "ida"], [1400, "efecto"], [3200, "vuelta"], [4500, null]];
-    for (const [ms, fase] of pasos) setTimeout(() => setVisita((v) => (v && fase ? { ...v, fase } : null)), ms);
-  };
-
   useEffect(() => {
     if (!ultimoResultado) return;
     const clave = `${ultimoResultado.cuando}|${ultimoResultado.agente}`;
@@ -176,34 +164,63 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
 
   const porId = Object.fromEntries(datos.agentes.map((a) => [a.id, a]));
   const estados = Object.fromEntries(AGENTES.map((a) => [a.id, ESTADOS[porId[a.id]?.estado ?? ""] ? porId[a.id]!.estado : "durmiendo"]));
-  const hora = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ahora)));
-  const charla = useMemo(() => charlaDe(porId, datos.registro), [datos]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { svg, cabezas, etiquetas, rotulos } = escenaDelTaller(
-    AGENTES.map((a) => ({ id: a.id, corto: a.corto, c: a.c, estado: estados[a.id]! })),
-    datos.pizarra,
-    hora,
-    charla[turno % charla.length]!.de,
-    { minuto: Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora))), fotograma, sinTextos: true, puertaAbierta: reche === "entra" || reche === "camina" || reche === "vuelve" || reche === "cierra", ausente: [...(visita ? ["jefe"] : []), ...(paseo ? [paseo.id] : [])], sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? visita.destino : null },
-  );
-  useEffect(() => {
-    if (lienzo.current) pintarEnLienzo(lienzo.current, svg);
-  }, [svg]);
   estadosRef.current = estados;
-  const paseante = paseo ? AGENTES.find((a) => a.id === paseo.id) : null;
-  const posPaseo: [number, number] | null =
-    paseo && cabezas[paseo.id]
-      ? paseo.fase === "ida" || paseo.fase === "alli"
-        ? paseo.destino === "sofa"
-          ? SOFA
-          : CAFE
-        : [cabezas[paseo.id]![0], cabezas[paseo.id]![1] + (78 / 580) * 100]
-      : null;
-  const jefe = AGENTES[0]!;
-  const pie = (id: string, desvio = 0): [number, number] => [cabezas[id]![0] + desvio, cabezas[id]![1] + (78 / 580) * 100];
-  const posJuanjo = visita && cabezas[visita.destino] && cabezas.jefe ? (visita.fase === "ida" || visita.fase === "efecto" ? pie(visita.destino, 4.5) : pie("jefe")) : null;
+  const hora = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ahora)));
+  const minuto = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora)));
+  const charla = useMemo(
+    () =>
+      charlaDelTaller({
+        gente: AGENTES.map((a) => ({ id: a.id, corto: a.corto, estado: estados[a.id]!, ahora: porId[a.id]?.ahora, ultimo: porId[a.id]?.ultimo })),
+        registro: datos.registro,
+        version: datos.pizarra?.version,
+        hora,
+        reche: Boolean(mov.reche && mov.reche.fase !== "llama"),
+        paseo: mov.paseo ? { id: AGENTES[mov.paseo.quien]!.id, destino: mov.paseo.destino } : null,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [datos, hora, Boolean(mov.reche), mov.paseo?.quien],
+  );
+  const habla = charla[turno % charla.length]!.de;
+  const enEscena = AGENTES.map((a) => ({ id: a.id, corto: a.corto, c: a.c, estado: estados[a.id]! }));
+  const { cabezas, etiquetas, rotulos } = escenaDelTaller(enEscena, datos.pizarra, hora, habla, { minuto, sinTextos: true });
+  const extras = figurasDe(mov, enEscena, Date.now());
+
+  // El dibujo se repinta solo: a 30 imágenes por segundo mientras alguien anda; si no, unas 9 por segundo.
+  const entradas = useRef({ enEscena, pizarra: datos.pizarra, hora, minuto, habla });
+  entradas.current = { enEscena, pizarra: datos.pizarra, hora, minuto, habla };
+  useEffect(() => {
+    let vivo = true;
+    let ultimo = 0;
+    const bucle = (t: number) => {
+      if (!vivo) return;
+      const e = entradas.current;
+      const m = figurasDe(movRef.current, e.enEscena, Date.now());
+      const cada = m.moviendose ? 33 : 110;
+      if (t - ultimo >= cada && lienzo.current) {
+        ultimo = t;
+        const visita = movRef.current.visita;
+        const { svg } = escenaDelTaller(e.enEscena, e.pizarra, e.hora, e.habla, {
+          minuto: e.minuto,
+          fotograma: Math.floor(t / 110),
+          sinTextos: true,
+          ausente: m.ausente,
+          figuras: m.figuras,
+          puertaAbierta: m.puertaAbierta,
+          sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? AGENTES[visita.destino]?.id : null,
+        });
+        pintarEnLienzo(lienzo.current, svg);
+      }
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
   // Los bocadillos suben como en un chat: el último abajo, los anteriores encima y más apagados.
-  const burbujas = [0, 1, 2, 3]
-    .filter((k) => k < 3 && turno - k >= 0)
+  const burbujas = [0, 1, 2]
+    .filter((k) => turno - k >= 0)
     .map((k) => ({ k, n: turno - k, f: charla[(turno - k) % charla.length]! }))
     .filter(({ f }) => cabezas[f.de]);
   const ir = (id: string) => document.getElementById(`ficha-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -224,7 +241,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
             </span>
           ))}
           {AGENTES.map((a) =>
-            etiquetas[a.id] ? (
+            etiquetas[a.id] && !extras.ausente.includes(a.id) ? (
               <span
                 key={`n-${a.id}`}
                 className={cn(pixel.className, "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-[#1b1410] bg-[#15120e]/90 px-2 text-[13px] leading-5 font-bold")}
@@ -251,45 +268,19 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
               );
             })}
           </div>
-          {paseo && paseante && posPaseo ? (
-            <div
-              className={cn("t-paseo", paseo.fase !== "alli" && "andando")}
-              style={{ left: `${posPaseo[0]}%`, top: `${posPaseo[1]}%` }}
-              dangerouslySetInnerHTML={{
-                __html:
-                  paseo.fase === "alli" && paseo.destino === "sofa"
-                    ? monigoteSentado(paseante.c, estados[paseante.id]!, paseante.id, fotograma)
-                    : monigoteSuelto(paseante.c, paseo.fase === "alli" ? "esperando" : "trabajando", paseante.id),
-              }}
-            />
-          ) : null}
-          {visita && posJuanjo ? (
-            <div className={cn("t-visita", visita.fase !== "efecto" && "andando")} style={{ left: `${posJuanjo[0]}%`, top: `${posJuanjo[1]}%` }} dangerouslySetInnerHTML={{ __html: monigoteSuelto(jefe.c, "trabajando") }} />
-          ) : null}
-          {visita?.fase === "efecto" && cabezas[visita.destino] ? (
-            <div className="t-efecto" style={{ left: `${cabezas[visita.destino]![0]}%`, top: `${cabezas[visita.destino]![1] - 4}%` }} dangerouslySetInnerHTML={{ __html: efectoDeVisita(visita.tipo) }} />
-          ) : null}
-          {reche === "llama" ? (
-            <span className="t-toc" style={{ left: `${PUERTA[0]}%`, top: `${PUERTA[1] - 15}%` }} aria-hidden="true">
+          {extras.efecto ? <div className="t-efecto" style={{ left: `${extras.efecto.x}%`, top: `${extras.efecto.y}%` }} dangerouslySetInnerHTML={{ __html: efectoDeVisita(extras.efecto.tipo) }} /> : null}
+          {extras.toc ? (
+            <span className="t-toc" style={{ left: `${extras.toc[0]}%`, top: `${extras.toc[1]}%` }} aria-hidden="true">
               toc, toc
             </span>
           ) : null}
-          {reche && reche !== "llama" && reche !== "cierra" ? (
+          {extras.recheDice ? (
             <>
-              <div
-                className={cn("t-reche", reche !== "habla" && "andando")}
-                style={reche === "camina" || reche === "habla" ? { left: "50%", top: "71%" } : { left: `${PUERTA[0]}%`, top: `${PUERTA[1]}%` }}
-                dangerouslySetInnerHTML={{ __html: recheSuelto(platoDeHoy(), reche === "habla") }}
-              />
-              {reche === "habla" ? (
-                <>
-                  <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: "50%", top: "50%" }}>
-                    <b>Reche:</b> Yo antes era dronero, pero ahora sirvo pasta… Hoy, {platoDeHoy()}. ¿Queréis?
-                  </p>
-                  <span className="t-grr" style={{ left: "55%", top: "56%" }} aria-hidden="true">grrr… grrrr</span>
-                  <span className="t-grr dos" style={{ left: "43%", top: "58%" }} aria-hidden="true">grrrr</span>
-                </>
-              ) : null}
+              <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: `${extras.recheDice[0]}%`, top: `${extras.recheDice[1]}%` }}>
+                <b>Reche:</b> {fraseDeReche(mov.reche?.vez ?? 0)}
+              </p>
+              <span className="t-grr" style={{ left: `${extras.recheDice[0] + 5}%`, top: `${extras.recheDice[1] + 6}%` }} aria-hidden="true">grrr… grrrr</span>
+              <span className="t-grr dos" style={{ left: `${extras.recheDice[0] - 7}%`, top: `${extras.recheDice[1] + 8}%` }} aria-hidden="true">grrrr</span>
             </>
           ) : null}
           {AGENTES.map((a) =>
@@ -315,7 +306,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
             Ver otra vez qué hace Juanjo
           </button>{" "}
           ·{" "}
-          <button type="button" className="underline" onClick={llamarReche} disabled={reche !== null}>
+          <button type="button" className="underline" onClick={llamarReche} disabled={Boolean(mov.reche)}>
             ¿Hambre? Que venga Reche
           </button>
         </p>
