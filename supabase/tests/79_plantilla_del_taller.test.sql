@@ -24,7 +24,7 @@ end
 $$;
 grant execute on function tests.error_de(text) to anon, authenticated;
 
-select is((select count(*)::int from public.taller_agentes where activo), 8, 'empiezan 8 en plantilla, con la de contrataciones');
+select is((select count(*)::int from public.taller_agentes where activo), 9, 'empiezan 9 en plantilla, con la de contrataciones y el que intenta romperlo todo');
 
 -- Despedir: sale del taller y ya no apunta; su historial se queda.
 select is(tests.error_de($$select public.taller_despedir('metricas', 'no')$$), 'JAU099', 'despedir sin motivo, no');
@@ -32,7 +32,7 @@ select lives_ok($$select public.taller_despedir('metricas', 'Dos semanas sin apu
 select is(tests.error_de($$select public.taller_apuntar('metricas', 'trabajando')$$), 'JAU098', 'el despedido ya no apunta');
 select is(tests.error_de($$select public.taller_despedir('jefe', 'Por probar')$$), 'JAU099', 'al jefe no se le despide');
 
--- Contratar: entra en el taller; con 8 en plantilla no cabe nadie más.
+-- Contratar: entra en el taller; con 9 en plantilla no cabe nadie más.
 select lives_ok($$select public.taller_contratar('mapas', 'Rufino Rutas', 'El de los mapas', '#4aa3ff', 'Arregla los mapas.', 'Hay muchos pendientes de mapas')$$,
   'se contrata con motivo');
 select lives_ok($$select public.taller_apuntar('mapas', 'trabajando', 'Mirando el mapa de clubes')$$, 'el contratado ya apunta');

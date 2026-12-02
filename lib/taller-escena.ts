@@ -87,6 +87,8 @@ const ESTILOS: Record<string, Estilo> = {
   metricas: { pelo: "melena", color: "#e2b45a", piel: "#f5d0b0", gafas: true, ropa: "blusa", lapiz: true },
   // La cuadrilla: casco de obra, chaleco reflectante y barba de tres días.
   ayudantes: { pelo: "obra", color: "#5a3a22", piel: "#d9a27c", barba: true, ropa: "chaleco" },
+  // Toni: el que intenta romperlo todo, sudadera oscura con capucha, barba de tres días y gafas de pirata informático.
+  rompedor: { pelo: "corto", color: "#2a1a14", piel: "#d9a27c", ropa: "sudadera", barba: true, gafas: true },
   // Consuelo: la de contrataciones, media melena oscura, blusa y pendientes; seria pero maja.
   personal: { pelo: "melena", color: "#2a1a14", piel: "#e8b48c", ropa: "blusa", pendientes: true, collar: true },
   reche: { pelo: "calvo", color: "#3a2a1e", barba: true },
@@ -275,6 +277,13 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
       return `${papeles(1.45, 0.4, 4)}${taza(0.25, 0.6, "#ff7a1a", "JEFE")}
         <rect x="${a - 3}" y="${b - 14}" width="6" height="5" fill="#ffd23f" stroke="${O}" stroke-width="1"/><rect x="${a - 1}" y="${b - 9}" width="2" height="5" fill="#ffd23f"/><rect x="${a - 4}" y="${b - 4}" width="8" height="3" fill="#8a5a34" stroke="${O}" stroke-width=".8"/>`;
     }
+    case "rompedor": {
+      // Toni: un martillo, una ganzúa y una lista de trampas con muchas tachaduras.
+      const [a, b] = p(1.6, 0.55);
+      const [c, d] = p(0.3, 0.6);
+      return `<rect x="${a - 6}" y="${b - 9}" width="12" height="9" fill="#ffffff" stroke="${O}" stroke-width=".8"/>${[0, 1, 2].map((k) => `<line x1="${a - 4}" y1="${b - 7 + k * 2.6}" x2="${a + 4}" y2="${b - 7 + k * 2.6}" stroke="#d0362a" stroke-width="1"/>`).join("")}
+        <rect x="${c - 1}" y="${d - 10}" width="2.4" height="9" fill="#8a5a34" stroke="${O}" stroke-width=".7"/><rect x="${c - 4}" y="${d - 12}" width="8" height="3.5" fill="#6b737c" stroke="${O}" stroke-width=".8"/>`;
+    }
     case "personal": {
       // Consuelo: carpeta de fichas de personal, un sello de «CONTRATADO» y un tarjetero.
       const [a, b] = p(1.55, 0.55);
@@ -329,16 +338,16 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
   }
 }
 
-// Ocho mesas en dos filas de cuatro (caben ocho agentes): las de atrás, contra la pizarra; las de delante, mirando
+// Nueve mesas: dos filas de cuatro y una en el pasillo (caben nueve agentes): las de atrás, contra la pizarra; las de delante, mirando
 // a la sala. Entre las dos filas queda el pasillo, con la alfombra y el sofá.
 const MESAS_T: [number, number][] = [
   [1.4, 2.3], [4.5, 2.3], [7.6, 2.3], [10.7, 2.3],
-  [2.0, 7.9], [4.9, 7.9], [7.8, 7.9], [10.7, 7.9],
+  [2.9, 7.9], [5.45, 7.9], [8.05, 7.9], [10.7, 7.9],
+  // La novena, contra la pared de la izquierda, entre los neumáticos y la moto.
+  [0.45, 4.7],
 ];
 /** El sofá (esquina de atrás a la izquierda y ancho del asiento), en el pasillo de la derecha, de cara a nosotros. */
 const SOFA = { x: 11.35, y: 4.65, ancho: 1.4 };
-/** La planta, en el rincón de delante a la izquierda, pasada la moto (donde no pasa nadie). */
-const PLANTA: [number, number] = [0.4, 10.1];
 const MESAS = MESAS_T;
 
 export type Opciones = { ausente?: string | string[] | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean | number; figuras?: Figura[]; platos?: PlatoEnMesa[] };
@@ -348,7 +357,7 @@ export type PlatoEnMesa = { mesa: number; plato: string; comido: number };
 /** Un punto del suelo (en baldosas, y altura) pasado a % de la escena. */
 const enPorcentaje = (x: number, y: number, z = 0): [number, number] => [((OX + (x - y) * 30) / ANCHO) * 100, ((OY + (x + y) * 15 - z) / ALTO) * 100];
 /** Los mismos sitios en baldosas, para mover a la gente dentro de la escena. */
-export const SITIO = { sofa: [SOFA.x + 0.7, SOFA.y + 0.47] as [number, number], frenteSofa: [SOFA.x + 0.7, SOFA.y + 1.45] as [number, number], cafe: [1.75, 5.45] as [number, number], puerta: [12.4, 0.5] as [number, number], centro: [6.5, 5.5] as [number, number] };
+export const SITIO = { sofa: [SOFA.x + 0.7, SOFA.y + 0.47] as [number, number], frenteSofa: [SOFA.x + 0.7, SOFA.y + 1.45] as [number, number], cafe: [1.6, 10.45] as [number, number], puerta: [12.4, 0.5] as [number, number], centro: [6.5, 5.5] as [number, number] };
 /** Silla de cada mesa (en el orden de los agentes) y el hueco al lado de la mesa donde se planta Juanjo. */
 export const sillaDe = (i: number): [number, number] => [MESAS_T[i]![0] + 1, MESAS_T[i]![1] - 0.45];
 export const alLadoDe = (i: number): [number, number] => [MESAS_T[i]![0] + 1, MESAS_T[i]![1] + 1.45];
@@ -681,24 +690,23 @@ export function escenaDelTaller(
     ${caja(SX + 0.15, SY + 0.22, 12, 0.45, 0.4, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
   const sofaDelante = caja(SX + SW, SY, 0, 0.16, 0.76, 22, "#d0362a", "#8e2a20", "#a8291b");
 
-  // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y, a su lado, una pila de neumáticos contra la pared de la izquierda, antes de la cafetera.
+  // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y, a su lado, una pila de neumáticos en el rincón del fondo a la izquierda, donde no tapa a nadie.
   const carro = `${caja(7.2, 0.15, 0, 1.3, 0.55, 38, "#e8402a", "#a8291b", "#c23422")}
     ${[10, 20, 30].map((z) => `<line x1="${iso(7.25, 0.7, z)[0]}" y1="${iso(7.25, 0.7, z)[1]}" x2="${iso(8.45, 0.7, z)[0]}" y2="${iso(8.45, 0.7, z)[1]}" stroke="#1b1410" stroke-width="1.4"/>`).join("")}
     ${[14, 24, 34].map((z) => `<rect x="${iso(7.85, 0.7, z)[0] - 4}" y="${iso(7.85, 0.7, z)[1] - 1}" width="8" height="2.5" fill="#d6dbe1" stroke="#1b1410" stroke-width=".8"/>`).join("")}`;
   const neumaticos = [0, 1, 2]
     .map((k) => {
-      const [nx, ny] = iso(0.75, 3.95, 6 + k * 11);
+      const [nx, ny] = iso(0.75, 1.3, 6 + k * 11);
       return `<ellipse cx="${nx}" cy="${ny + 6}" rx="22" ry="11" fill="#15120e" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="22" ry="11" fill="#2a2420" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="10" ry="5" fill="#0d0b09"/>`;
     })
     .join("");
 
   // Planta y máquina de café, de adorno.
-  // En el rincón de delante a la izquierda: entre las mesas tapaba a quien iba a hablar con alguien.
-  const [PX, PY] = PLANTA;
-  const planta = `${caja(PX, PY, 0, 0.55, 0.55, 18, "#8a5a34", "#5f3d22", "#734a2a")}
-    <circle cx="${iso(PX + 0.27, PY + 0.27, 34)[0]}" cy="${iso(PX + 0.27, PY + 0.27, 34)[1]}" r="15" fill="#3f8f4a" stroke="#1b1410" stroke-width="1.5"/><circle cx="${iso(PX + 0.27, PY + 0.27, 46)[0] - 6}" cy="${iso(PX + 0.27, PY + 0.27, 46)[1]}" r="10" fill="#4fa95b" stroke="#1b1410" stroke-width="1.5"/>`;
   // La máquina de café sobre su mueble, mirando a la sala: cuerpo de acero, grupo con su brazo, bandeja, dos tazas,
   // pantallita y el vapor saliendo; al lado, el bote del azúcar.
+  // La cafetera, en el rincón de delante a la izquierda, pasada la moto (dibujada en su sitio de antes y corrida a lo
+  // largo de la pared).
+  const CAFE_DY = 4.95;
   const cafetera = (() => {
     const O = "#1b1410";
     const cara = (y0: number, y1: number, z0: number, z1: number, color: string, x = 1.0) =>
@@ -790,13 +798,12 @@ export function escenaDelTaller(
     piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), h: [f.x - r, f.y - r, f.x + r, f.y + r], svg: figuraSvg(f, fot) });
   }
   piezas.push(
-    { d: PX + PY + 0.55, h: [PX, PY, PX + 0.55, PY + 0.55], svg: planta },
-    { d: 0.75 + 3.95, h: [0.3, 3.5, 1.2, 4.4], svg: neumaticos },
+    { d: 0.75 + 1.3, h: [0.3, 0.85, 1.2, 1.75], svg: neumaticos },
     // Del sofá cuenta el respaldo: quien se sienta queda delante de él y del asiento.
     { d: SX + SY + 0.1, h: [SX - 0.16, SY, SX + SW, SY + 0.22], svg: sofaAtras },
     { d: SX + SW + SY + 0.8, h: [SX + SW, SY, SX + SW + 0.16, SY + 0.76], svg: sofaDelante },
     { d: 7.85 + 0.45, h: [7.2, 0.15, 8.5, 0.7], svg: carro },
-    { d: 0.7 + 5.45, h: [0.25, 4.95, 1.15, 5.95], svg: cafetera },
+    { d: 0.7 + 5.45 + CAFE_DY, h: [0.25, 4.95 + CAFE_DY, 1.15, 5.95 + CAFE_DY], svg: `<g transform="translate(${(-30 * CAFE_DY).toFixed(2)} ${(15 * CAFE_DY).toFixed(2)})">${cafetera}</g>` },
     { d: 0.75 + 8, h: [0.3, 6.5, 1.2, 9.5], svg: moto },
   );
   // La hoja abierta de la puerta: una tabla fina pegada a la bisagra de la izquierda, que tapa o queda tapada como un mueble más.
@@ -1304,13 +1311,12 @@ const FILAS = FONDO_Y / CELDA;
 const MUEBLES: [number, number, number, number][] = [
   ...MESAS_T.map(([x, y]) => [x, y, 2, 1] as [number, number, number, number]),
   [SOFA.x - 0.2, SOFA.y - 0.05, SOFA.ancho + 0.45, 0.95], // sofá
-  [0.3, 5.0, 0.8, 0.9], // cafetera
+  [0.3, 9.95, 0.8, 0.9], // cafetera, en el rincón de delante
   [0.3, 6.5, 0.9, 3.0], // moto
-  [0.3, 3.5, 0.9, 0.9], // neumáticos, contra la pared de la izquierda
+  [0.3, 0.85, 0.9, 0.9], // neumáticos, en el rincón del fondo a la izquierda
   // Las sillas (con o sin nadie): se rodean, no se atraviesan.
   ...MESAS_T.map(([x, y]) => [x + 0.7, y - 0.75, 0.6, 0.5] as [number, number, number, number]),
   [7.2, 0.1, 1.3, 0.65], // carro de herramientas
-  [PLANTA[0], PLANTA[1], 0.55, 0.55], // planta
 ];
 const MARGEN = 0.2;
 let libre: boolean[] | null = null;

@@ -35,7 +35,11 @@ update public.taller_agentes set apodo = 'La cuadrilla', nombre = 'Los especiali
 insert into public.taller_agentes (id, apodo, nombre, color, que, estado, ahora) values
   ('personal', 'Consuelo Contrata', 'La de contrataciones', '#e86ad8',
    'Cada lunes mira quién trabaja y quién no: despide a quien no hace nada y propone y contrata a quien haga falta.',
-   'esperando', 'Recién contratada: empieza el lunes.');
+   'esperando', 'Recién contratada: empieza el lunes.'),
+  -- Y el que intenta romperlo todo (pedido por el dueño el mismo día): cada noche, con cada papel, trampas y abusos.
+  ('rompedor', 'Toni Trampas', 'El que intenta romperlo todo', '#9b5de5',
+   'Cada noche entra con cada papel en el club y el grupo de prueba e intenta romper la app: trampas de puntos, permisos, datos raros. Informa a Juanjo.',
+   'esperando', 'Recién contratado: empieza esta noche a la 1:47.');
 
 -- Solo apunta quien está en plantilla.
 create or replace function public.taller_apuntar(
@@ -72,15 +76,15 @@ end
 $$;
 revoke all on function public.taller_apuntar(text, text, text, text, text, text, text, text, text) from public, anon, authenticated;
 
--- Contratar (o volver a contratar) a un agente. Caben 8 en el taller (una mesa cada uno).
+-- Contratar (o volver a contratar) a un agente. Caben 9 en el taller (una mesa cada uno).
 create function public.taller_contratar(p_id text, p_apodo text, p_nombre text, p_color text, p_que text, p_motivo text)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if p_apodo is null or p_nombre is null or p_que is null or p_motivo is null or char_length(p_motivo) < 5 then
     raise exception 'Para contratar hace falta nombre, puesto, qué hará y por qué.' using hint = 'JAU099';
   end if;
-  if (select count(*) from public.taller_agentes where activo and id <> p_id) >= 8 then
-    raise exception 'El taller está lleno: hay 8 mesas. Antes hay que despedir a alguien.' using hint = 'JAU099';
+  if (select count(*) from public.taller_agentes where activo and id <> p_id) >= 9 then
+    raise exception 'El taller está lleno: hay 9 mesas. Antes hay que despedir a alguien.' using hint = 'JAU099';
   end if;
   insert into public.taller_agentes (id, apodo, nombre, color, que, estado, ahora, activo, alta_en)
   values (p_id, p_apodo, p_nombre, coalesce(p_color, '#c8b8a6'), p_que, 'esperando', 'Recién contratado.', true, now())
