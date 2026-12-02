@@ -147,8 +147,9 @@ export function Vacio({ children }: { children: React.ReactNode }) {
 export function TituloSeccion({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
     <h2 id={id} className="titular mb-4 flex scroll-mt-24 items-center gap-3 text-xl not-italic tracking-wider text-foreground">
-      <span className="shrink-0">{children}</span>
-      <span aria-hidden="true" className="h-px flex-1 bg-white/15" />
+      {/* El texto puede partirse en dos líneas (un título largo no debe ensanchar la pantalla); la raya ocupa lo que quede. */}
+      <span className="min-w-0">{children}</span>
+      <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-white/15" />
     </h2>
   );
 }
