@@ -5,7 +5,9 @@
 // de Claude. Sin dependencias: solo texto.
 
 export type AgenteEnEscena = { id: string; corto: string; c: string; estado: string };
-export type Escena = { svg: string; cabezas: Record<string, [number, number]>; etiquetas: Record<string, [number, number]> };
+/** Un texto de la pared: se pinta aparte, nítido (en HTML), con la misma inclinación que la pared. */
+export type Rotulo = { texto: string; x: number; y: number; tam: number; color: string; peso: number; pared: "der" | "izq" };
+export type Escena = { svg: string; cabezas: Record<string, [number, number]>; etiquetas: Record<string, [number, number]>; rotulos: Rotulo[] };
 
 const ANCHO = 900;
 const ALTO = 580;
@@ -31,15 +33,17 @@ function caja(x: number, y: number, z: number, w: number, d: number, h: number, 
   <polyline points="${pts(iso(x + 0.06, y + d - 0.06, z + h), iso(x + w - 0.06, y + d - 0.06, z + h), iso(x + w - 0.06, y + 0.06, z + h))}" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.4"/>`;
 }
 
-// Texto sobre la pared de la derecha (sigue la línea del eje x).
+// Textos de las paredes: se apuntan aquí y la pantalla los pone encima del dibujo, nítidos.
+let rotulos: Rotulo[] = [];
 const enParedDerecha = (x: number, z: number, texto: string, tam: number, color: string, peso = 800) => {
   const [a, b] = iso(x, 0, z);
-  return `<text transform="matrix(1,0.5,0,1,${a.toFixed(1)},${b.toFixed(1)})" font-size="${tam}" font-weight="${peso}" fill="${color}">${texto}</text>`;
+  rotulos.push({ texto, x: (a / ANCHO) * 100, y: (b / ALTO) * 100, tam, color, peso, pared: "der" });
+  return "";
 };
-// Texto sobre la pared de la izquierda (de delante hacia el fondo).
 const enParedIzquierda = (y: number, z: number, texto: string, tam: number, color: string) => {
   const [a, b] = iso(0, y, z);
-  return `<text transform="matrix(1,-0.5,0,1,${a.toFixed(1)},${b.toFixed(1)})" font-size="${tam}" font-weight="800" fill="${color}">${texto}</text>`;
+  rotulos.push({ texto, x: (a / ANCHO) * 100, y: (b / ALTO) * 100, tam, color, peso: 800, pared: "izq" });
+  return "";
 };
 
 export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0) {
@@ -79,7 +83,10 @@ const MESAS: [number, number][] = [
   [2.6, 7.3], [5.9, 7.3], [9.2, 7.3],
 ];
 
-export type Opciones = { ausente?: string | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean };
+export type Opciones = { ausente?: string | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean };
+
+/** Dónde está la puerta (pie, en % de la escena): por ahí entra y sale Reche. */
+export const PUERTA: [number, number] = [((OX + (12.4 - 0.15) * 30) / ANCHO) * 100, ((OY + (12.4 + 0.15) * 15) / ALTO) * 100];
 
 export function escenaDelTaller(
   agentes: AgenteEnEscena[],
@@ -88,6 +95,7 @@ export function escenaDelTaller(
   habla: string | null,
   opciones: Opciones = {},
 ): Escena {
+  rotulos = [];
   const noche = hora < 7 || hora >= 21;
   const tarde = !noche && (hora < 9 || hora >= 19);
   const cielo = noche ? ["#0b1430", "#24345e"] : tarde ? ["#f2a35e", "#6b6fb0"] : ["#7fc2ff", "#d7ecff"];
@@ -127,18 +135,32 @@ export function escenaDelTaller(
     <line x1="${iso(8.2, 0, 102)[0]}" y1="${iso(8.2, 0, 102)[1]}" x2="${iso(11.6, 0, 102)[0]}" y2="${iso(11.6, 0, 102)[1]}" stroke="#2b2119" stroke-width="5"/>
     ${noche ? `<circle cx="${iso(11, 0, 128)[0]}" cy="${iso(11, 0, 128)[1]}" r="7" fill="#f4ecdc"/>` : `<circle cx="${iso(10.8, 0, 124)[0]}" cy="${iso(10.8, 0, 124)[1]}" r="9" fill="#ffe7a3"/>`}`;
 
+  // La puerta (pared derecha, al fondo a la derecha). Abierta cuando entra o sale alguien.
+  const puerta = (() => {
+    const marco = `<polygon points="${pts(iso(11.85, 0, 0), iso(12.95, 0, 0), iso(12.95, 0, 92), iso(11.85, 0, 92))}" fill="#2b2119" stroke="#1b1410" stroke-width="2"/>`;
+    if (opciones.puertaAbierta)
+      return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="#ffe7a3" opacity=".85"/>
+        <polygon points="${pts(iso(11.95, 0, 0), iso(11.95, 0.9, 0), iso(11.95, 0.9, 86), iso(11.95, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
+        <polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(13.4, 1.6, 0), iso(12.2, 1.6, 0))}" fill="#ffe7a3" opacity=".18"/>`;
+    const [kx, ky] = iso(12.7, 0, 42);
+    return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
+      <polygon points="${pts(iso(12.05, 0, 50), iso(12.75, 0, 50), iso(12.75, 0, 78), iso(12.05, 0, 78))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
+      <polygon points="${pts(iso(12.05, 0, 10), iso(12.75, 0, 10), iso(12.75, 0, 40), iso(12.05, 0, 40))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
+      <rect x="${kx - 2.5}" y="${ky - 2.5}" width="5" height="5" fill="#ffd23f" stroke="#1b1410" stroke-width="1"/>`;
+  })();
+
   // Pizarra (pared derecha) con la versión en pruebas.
   const nota = String(pizarra?.texto || "Nada en la pizarra todavía");
   const linea1 = nota.slice(0, 24);
   const linea2 = nota.length > 24 ? nota.slice(24, 46) + (nota.length > 46 ? "…" : "") : "";
   const pizarraSvg = `<polygon points="${pts(iso(1.2, 0, 50), iso(6.8, 0, 50), iso(6.8, 0, 150), iso(1.2, 0, 150))}" fill="#1e3226" stroke="#8a5a34" stroke-width="7"/>
-    ${enParedDerecha(1.6, 120, `EN PRUEBAS: v${esc(pizarra?.version || "—")}`, 15, "#f4ecdc")}
-    ${enParedDerecha(1.6, 96, esc(linea1), 12, "#cfe3d4", 600)}
-    ${linea2 ? enParedDerecha(1.6, 78, esc(linea2), 12, "#cfe3d4", 600) : ""}`;
+    ${enParedDerecha(1.6, 120, `EN PRUEBAS: v${pizarra?.version || "—"}`, 17, "#f4ecdc")}
+    ${enParedDerecha(1.6, 98, linea1, 14, "#cfe3d4", 600)}
+    ${linea2 ? enParedDerecha(1.6, 78, linea2, 14, "#cfe3d4", 600) : ""}`;
 
   // Cartel de Jauría y reloj (pared izquierda).
   const cartel = `<polygon points="${pts(iso(0, 8.6, 72), iso(0, 3.6, 72), iso(0, 3.6, 132), iso(0, 8.6, 132))}" fill="#ff7a1a" stroke="#2b2119" stroke-width="5"/>
-    ${enParedIzquierda(8.0, 94, "EL TALLER", 23, "#1b1410")}`;
+    ${enParedIzquierda(8.0, 92, "EL TALLER", 26, "#1b1410")}`;
   const herramientas = (() => {
     const panel = `<polygon points="${pts(iso(0, 9.6, 40), iso(0, 8.9, 40), iso(0, 8.9, 66), iso(0, 9.6, 66))}" fill="#3d4a3a" stroke="#2b2119" stroke-width="3"/>`;
     const llaves = [9.45, 9.3, 9.15, 9.0]
@@ -206,8 +228,8 @@ export function escenaDelTaller(
   })();
 
   // Planta y máquina de café, de adorno.
-  const planta = `${caja(12, 0.3, 0, 0.6, 0.6, 18, "#8a5a34", "#5f3d22", "#734a2a")}
-    <circle cx="${iso(12.3, 0.6, 34)[0]}" cy="${iso(12.3, 0.6, 34)[1]}" r="15" fill="#3f8f4a"/><circle cx="${iso(12.3, 0.6, 46)[0] - 6}" cy="${iso(12.3, 0.6, 46)[1]}" r="10" fill="#4fa95b"/>`;
+  const planta = `${caja(12.2, 3.6, 0, 0.6, 0.6, 18, "#8a5a34", "#5f3d22", "#734a2a")}
+    <circle cx="${iso(12.5, 3.9, 34)[0]}" cy="${iso(12.5, 3.9, 34)[1]}" r="15" fill="#3f8f4a" stroke="#1b1410" stroke-width="1.5"/><circle cx="${iso(12.5, 3.9, 46)[0] - 6}" cy="${iso(12.5, 3.9, 46)[1]}" r="10" fill="#4fa95b" stroke="#1b1410" stroke-width="1.5"/>`;
   const cafetera = `${caja(0.3, 5.0, 0, 0.8, 0.9, 30, "#3a3a44", "#24242c", "#2e2e38")}${caja(0.4, 5.2, 30, 0.6, 0.5, 22, "#c0392b", "#8e2a20", "#a93226")}`;
 
   // Luz de los flexos del techo sobre cada fila de mesas.
@@ -254,12 +276,12 @@ export function escenaDelTaller(
       }).join("")
     : "";
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${ventana}${estrellas}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${planta}${cafetera}${moto}${mesas}
+    ${paredes}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${planta}${cafetera}${moto}${mesas}
   </svg>`;
-  return { svg, cabezas, etiquetas };
+  return { svg, cabezas, etiquetas, rotulos };
 }
 
 export const CSS_DEL_TALLER = `
@@ -281,6 +303,11 @@ export const CSS_DEL_TALLER = `
 .t-reche.andando svg{animation:t-salta .3s steps(2) infinite}
 .t-reche-dice{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:46%;background:#fff;color:#1b1410;border:2px solid #1b1410;border-radius:8px;padding:5px 10px;font:600 13px/1.3 Barlow,system-ui,sans-serif;box-shadow:0 3px 0 #1b1410;z-index:5;animation:t-sube .3s ease-out}
 .t-grr{position:absolute;z-index:5;font:800 18px/1 "Barlow Condensed",sans-serif;color:#ffd23f;-webkit-text-stroke:1px #1b1410;letter-spacing:.04em;animation:t-grr 1.4s ease-out infinite;pointer-events:none}
+.t-toc{position:absolute;z-index:5;font:800 24px/1 "Barlow Condensed",sans-serif;color:#ffd23f;-webkit-text-stroke:1px #1b1410;transform:translate(-50%,-100%);animation:t-grr 0.7s ease-out infinite;pointer-events:none}
+.t-rotulo{position:absolute;transform-origin:0 0;white-space:nowrap;line-height:1;font-family:"Barlow Condensed",Barlow,sans-serif;pointer-events:none}
+.t-rotulo.der{transform:matrix(1,.5,0,1,0,0) translateY(-80%)}
+.t-rotulo.izq{transform:matrix(1,-.5,0,1,0,0) translateY(-80%)}
+.taller-escena{container-type:inline-size}
 .t-grr.dos{animation-delay:.7s;font-size:14px}
 @keyframes t-sube{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 .taller-trabajando .t-brazos{animation:t-teclea .3s steps(2) infinite}
@@ -344,19 +371,27 @@ export function recheSuelto(plato: string, hablando: boolean) {
   </svg>`;
 }
 
-/** Pinta el SVG del taller en un lienzo a poca resolución; el lienzo se amplía con píxeles duros (image-rendering:
- * pixelated), y así sale con aspecto de píxel de verdad. Solo en el navegador. */
+/** Pinta el SVG del taller en un lienzo a poca resolución y lo amplía un número exacto de veces (cada punto del dibujo
+ * ocupa 2, 3 o 4 píxeles de la pantalla, sin medios píxeles), con bordes duros: así se ve en píxel nítido, no
+ * difuminado. Solo en el navegador. */
 let ultimoPintado = 0;
-export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string, ancho = 450) {
+export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string) {
   const turno = ++ultimoPintado;
+  const caja = lienzo.parentElement?.clientWidth || 900;
+  const dpr = window.devicePixelRatio || 1;
+  const fisico = caja * dpr;
+  const veces = Math.max(2, Math.round(fisico / 420));
+  const ancho = Math.floor(fisico / veces);
+  const alto = Math.round((ancho * ALTO) / ANCHO);
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   const img = new Image();
   img.onload = () => {
     URL.revokeObjectURL(url);
     if (turno !== ultimoPintado) return;
-    const alto = Math.round((ancho * ALTO) / ANCHO);
     if (lienzo.width !== ancho) lienzo.width = ancho;
     if (lienzo.height !== alto) lienzo.height = alto;
+    lienzo.style.width = `${(ancho * veces) / dpr}px`;
+    lienzo.style.height = `${(alto * veces) / dpr}px`;
     const ctx = lienzo.getContext("2d");
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;

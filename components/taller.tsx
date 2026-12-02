@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { CSS_DEL_TALLER, efectoDeVisita, escenaDelTaller, monigoteSuelto, pintarEnLienzo, platoDeHoy, recheSuelto } from "@/lib/taller-escena";
+import { CSS_DEL_TALLER, PUERTA, efectoDeVisita, escenaDelTaller, monigoteSuelto, pintarEnLienzo, platoDeHoy, recheSuelto } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -80,10 +80,12 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   // Juanjo se levanta y va a la mesa de quien acaba de terminar algo: trofeo si salió bien, colleja si salió mal.
   const [visita, setVisita] = useState<{ destino: string; tipo: "bien" | "mal"; fase: "sale" | "ida" | "efecto" | "vuelta" } | null>(null);
   // Reche entra de vez en cuando con el plato de pasta del día.
-  const [reche, setReche] = useState<"entra" | "camina" | "habla" | "sale" | null>(null);
+  // Primero llama a la puerta («toc, toc»), abre, entra, habla en la alfombra y se vuelve por donde vino.
+  type FaseReche = "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra";
+  const [reche, setReche] = useState<FaseReche | null>(null);
   const llamarReche = () => {
-    setReche("entra");
-    const pasos: [number, "camina" | "habla" | "sale" | null][] = [[60, "camina"], [2100, "habla"], [7200, "sale"], [9300, null]];
+    setReche("llama");
+    const pasos: [number, FaseReche | null][] = [[1500, "entra"], [1650, "camina"], [3800, "habla"], [8900, "vuelve"], [11000, "cierra"], [11500, null]];
     for (const [ms, fase] of pasos) setTimeout(() => setReche(fase), ms);
   };
   useEffect(() => {
@@ -150,12 +152,12 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const estados = Object.fromEntries(AGENTES.map((a) => [a.id, ESTADOS[porId[a.id]?.estado ?? ""] ? porId[a.id]!.estado : "durmiendo"]));
   const hora = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ahora)));
   const charla = useMemo(() => charlaDe(porId, datos.registro), [datos]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { svg, cabezas, etiquetas } = escenaDelTaller(
+  const { svg, cabezas, etiquetas, rotulos } = escenaDelTaller(
     AGENTES.map((a) => ({ id: a.id, corto: a.corto, c: a.c, estado: estados[a.id]! })),
     datos.pizarra,
     hora,
     charla[turno % charla.length]!.de,
-    { minuto: Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora))), fotograma, sinTextos: true, ausente: visita ? "jefe" : null, sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? visita.destino : null },
+    { minuto: Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora))), fotograma, sinTextos: true, puertaAbierta: reche === "entra" || reche === "camina" || reche === "vuelve" || reche === "cierra", ausente: visita ? "jefe" : null, sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? visita.destino : null },
   );
   useEffect(() => {
     if (lienzo.current) pintarEnLienzo(lienzo.current, svg);
@@ -175,7 +177,16 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       <style>{CSS_DEL_TALLER}</style>
       <div className="overflow-x-auto rounded-md border border-tono/10">
         <div className="taller-escena relative aspect-[900/580] w-full min-w-[720px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
-          <canvas ref={lienzo} className="absolute inset-0 size-full" style={{ imageRendering: "pixelated" }} />
+          <canvas ref={lienzo} className="absolute top-0 left-0" style={{ imageRendering: "pixelated" }} />
+          {rotulos.map((r) => (
+            <span
+              key={`${r.pared}-${r.y}`}
+              className={cn("t-rotulo", r.pared)}
+              style={{ left: `${r.x}%`, top: `${r.y}%`, fontSize: `${r.tam / 9}cqw`, fontWeight: r.peso, color: r.color }}
+            >
+              {r.texto}
+            </span>
+          ))}
           {AGENTES.map((a) =>
             etiquetas[a.id] ? (
               <span
@@ -210,11 +221,16 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           {visita?.fase === "efecto" && cabezas[visita.destino] ? (
             <div className="t-efecto" style={{ left: `${cabezas[visita.destino]![0]}%`, top: `${cabezas[visita.destino]![1] - 4}%` }} dangerouslySetInnerHTML={{ __html: efectoDeVisita(visita.tipo) }} />
           ) : null}
-          {reche ? (
+          {reche === "llama" ? (
+            <span className="t-toc" style={{ left: `${PUERTA[0]}%`, top: `${PUERTA[1] - 15}%` }} aria-hidden="true">
+              toc, toc
+            </span>
+          ) : null}
+          {reche && reche !== "llama" && reche !== "cierra" ? (
             <>
               <div
                 className={cn("t-reche", reche !== "habla" && "andando")}
-                style={reche === "camina" || reche === "habla" ? { left: "50%", top: "71%" } : { left: "97%", top: "93%" }}
+                style={reche === "camina" || reche === "habla" ? { left: "50%", top: "71%" } : { left: `${PUERTA[0]}%`, top: `${PUERTA[1]}%` }}
                 dangerouslySetInnerHTML={{ __html: recheSuelto(platoDeHoy(), reche === "habla") }}
               />
               {reche === "habla" ? (
