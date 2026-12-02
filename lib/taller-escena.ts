@@ -59,7 +59,7 @@ const ESTILOS: Record<string, Estilo> = {
   reche: { pelo: "calvo", color: "#3a2a1e", barba: true },
 };
 
-export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0, id = "") {
+export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0, id = "", conSilla = true) {
   const e = ESTILOS[id] ?? { pelo: "corto", color: "#3a2416" };
   const O = "#1b1410";
   const piel = "#f2c7a0";
@@ -90,9 +90,9 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
           `<circle cx="${px - 11}" cy="${hy + 8}" r="4.5" fill="${e.color}" stroke="${O}" stroke-width="1.3"/><circle cx="${px + 11}" cy="${hy + 8}" r="4.5" fill="${e.color}" stroke="${O}" stroke-width="1.3"/>`;
       case "calvo":
         // Medio calvo: pelo solo por los lados y por detrás, y la coronilla brillando.
-        return `<rect x="${px - 11}" y="${hy + 6}" width="4" height="10" fill="${e.color}" stroke="${O}" stroke-width="1.2"/>
-          <rect x="${px + 7}" y="${hy + 6}" width="4" height="10" fill="${e.color}" stroke="${O}" stroke-width="1.2"/>
-          <rect x="${px - 4}" y="${hy + 4}" width="5" height="2" fill="#fff" opacity=".6"/>`;
+        return `<rect x="${px - 10.5}" y="${hy + 8}" width="3" height="4" fill="${e.color}"/>
+          <rect x="${px + 7.5}" y="${hy + 8}" width="3" height="4" fill="${e.color}"/>
+          <rect x="${px - 5}" y="${hy + 4}" width="6" height="2" fill="#fff" opacity=".7"/><rect x="${px - 6}" y="${hy + 6}" width="2" height="2" fill="#fff" opacity=".5"/>`;
       case "mono":
         return `${base}<circle cx="${px + 2}" cy="${hy - 6}" r="5.5" fill="${e.color}" stroke="${O}" stroke-width="1.4"/>`;
       default:
@@ -112,7 +112,7 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
        <rect x="${px - 15}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/><rect x="${px + 10}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/>`
     : "";
   const barba = e.barba
-    ? `<path d="M${px - 10} ${hy + 15} V${hy + 19} Q${px - 10} ${hy + 25} ${px} ${hy + 25} Q${px + 10} ${hy + 25} ${px + 10} ${hy + 19} V${hy + 15} H${px + 5} V${hy + 21} H${px - 5} V${hy + 15} Z" fill="${e.color}" opacity=".85" stroke="${O}" stroke-width="1.1"/>`
+    ? `<rect x="${px - 5}" y="${hy + 16}" width="10" height="2" fill="${e.color}"/><rect x="${px - 4}" y="${hy + 20}" width="8" height="3" rx="1" fill="${e.color}" opacity=".8"/>`
     : "";
   const boca = hablando && par
     ? `<rect x="${px - 2.5}" y="${hy + 17}" width="5" height="3.5" fill="#8a2b1d"/>`
@@ -127,8 +127,8 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
     : "";
 
   return `<g>
-    <rect x="${px - 14}" y="${py - 62}" width="28" height="38" rx="3" fill="#3b3b46" stroke="${O}" stroke-width="1.5"/>
-    <rect x="${px - 11}" y="${py - 59}" width="22" height="3" fill="#ffffff" opacity=".15"/>
+    ${conSilla ? `<rect x="${px - 14}" y="${py - 62}" width="28" height="38" rx="3" fill="#3b3b46" stroke="${O}" stroke-width="1.5"/>
+    <rect x="${px - 11}" y="${py - 59}" width="22" height="3" fill="#ffffff" opacity=".15"/>` : ""}
     <path d="M${px - 12} ${py - 24} V${py - 46} Q${px - 12} ${py - 52} ${px - 6} ${py - 52} H${px + 6} Q${px + 12} ${py - 52} ${px + 12} ${py - 46} V${py - 24} Z" fill="${c}" stroke="${O}" stroke-width="1.5"/>
     <path d="M${px + 3} ${py - 51} H${px + 6} Q${px + 11} ${py - 51} ${px + 11} ${py - 46} V${py - 25} H${px + 3} Z" fill="#000" opacity=".2"/>
     <path d="M${px - 4} ${py - 52} L${px} ${py - 47} L${px + 4} ${py - 52}" fill="#fff" opacity=".55" stroke="${O}" stroke-width="1"/>
@@ -423,7 +423,7 @@ export function efectoDeVisita(tipo: "bien" | "mal") {
 
 /** El monigote suelto, para la visita de Juanjo. */
 export function monigoteSuelto(c: string, estado: string, id = "jefe") {
-  return `<svg viewBox="0 0 60 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${monigote(30, 96, c, estado, false, 0, id)}
+  return `<svg viewBox="0 0 60 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${monigote(30, 96, c, estado, false, 0, id, false)}
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/></svg>`;
 }
@@ -440,7 +440,7 @@ export function recheSuelto(plato: string, hablando: boolean) {
       ? [0, 1, 2, 3, 4].map((k) => `<rect x="${44 + (k % 3) * 5}" y="${46 + Math.floor(k / 3) * 3}" width="4" height="2.5" rx="1" fill="#f3c35a" stroke="#c9952e" stroke-width=".6"/>`).join("")
       : [0, 1, 2].map((k) => `<path d="M${43 + k * 2} ${50 - k} q4 -4 8 0 t6 0" stroke="#f3c35a" stroke-width="1.6" fill="none"/>`).join("");
   return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">
-    ${monigote(30, 96, "#f4ecdc", "trabajando", hablando, 0, "reche")}
+    ${monigote(30, 96, "#f4ecdc", "trabajando", hablando, 0, "reche", false)}
     <ellipse cx="30" cy="62" rx="14" ry="11" fill="#f4ecdc" stroke="#1b1410" stroke-width="1.5"/>
     <ellipse cx="34" cy="62" rx="8" ry="9" fill="#000" opacity=".12"/>
     <rect x="22" y="58" width="16" height="14" fill="#ff7a1a" opacity=".8" shape-rendering="crispEdges"/>
