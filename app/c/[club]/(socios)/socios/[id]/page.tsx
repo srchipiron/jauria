@@ -23,7 +23,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, mesYAnio } from "@/lib/formato";
 import { clubPorSlug, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, mismoPapel, papelEnElClub, type FichaSocio, COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
+import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, mismoPapel, papelEnElClub, type FichaSocio, type Genero, COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
@@ -85,6 +85,8 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const otrasMotos = ((susMotos ?? []) as Moto[]).filter((m) => m.nombre || m.foto_ruta);
   const ficha = (data as FichaSocio[] | null)?.[0];
   if (!ficha) notFound();
+  // Cómo prefiere que le nombren (para que su papel salga en masculino o en femenino).
+  const { data: suGenero } = await supabase.from("perfiles").select("genero").eq("id", ficha.usuario_id).maybeSingle();
 
   const soyYo = ficha.usuario_id === usuario.id;
   // Cómo se le nombra en los textos: su mote, o su nombre de pila.
@@ -115,8 +117,8 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{nombreVisible(ficha)}</h1>
           {ficha.mote ? <p className="text-muted-foreground">{ficha.nombre}</p> : null}
           <p className="mt-1.5 flex flex-wrap gap-1.5">
-            <Badge>{papelEnElClub(ficha, club.tipo)}</Badge>
-            {club.tipo !== "grupo" && ficha.cargo && !mismoPapel(ficha.cargo, NOMBRE_ROL[ficha.rol]) ? <Badge variant="neutro">{NOMBRE_ROL[ficha.rol]}</Badge> : null}
+            <Badge>{papelEnElClub(ficha, club.tipo, suGenero?.genero as Genero | null | undefined)}</Badge>
+            {club.tipo !== "grupo" && ficha.cargo && !mismoPapel(ficha.cargo, nombresDeRol(club.tipo, suGenero?.genero as Genero | null | undefined)[ficha.rol]) ? <Badge variant="neutro">{nombresDeRol(club.tipo, suGenero?.genero as Genero | null | undefined)[ficha.rol]}</Badge> : null}
           </p>
         </div>
       </header>

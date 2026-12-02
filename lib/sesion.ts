@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_PREFERENCIAS, PREFERENCIAS_DE_PARTIDA, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
-import { COLUMNAS_CLUB, ES_RUTA_DEL_CLUB, nombreVisible, type Club, type MiClub, type Permiso, type TipoMoto } from "@/lib/tipos";
+import { COLUMNAS_CLUB, ES_RUTA_DEL_CLUB, nombreVisible, type Club, type MiClub, type Genero, type Permiso, type TipoMoto } from "@/lib/tipos";
 
 /**
  * Quién ha entrado. Con `getClaims` la firma de la sesión se comprueba aquí mismo (con las claves públicas del proyecto,
@@ -65,7 +65,7 @@ export const exigirSocio = cache(async (slug: string) => {
   const supabase = await crearCliente();
   const [clubes, { data: perfil }] = await Promise.all([
     misClubes(),
-    supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
+    supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta, genero").eq("id", usuario.id).maybeSingle(),
   ]);
   let miClub = clubes.find((c) => c.club_id === club.id);
   // La administración de Jauría entra en cualquier club para arreglar cosas (la base de datos le da
@@ -86,7 +86,8 @@ export const exigirSocio = cache(async (slug: string) => {
   const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);
   return {
     club,
-    miClub,
+    // Con cómo prefiere que le nombren, para que su papel salga en masculino o en femenino («Socia», «Presidenta»).
+    miClub: { ...miClub, genero: ((perfil?.genero as Genero | null | undefined) ?? null) as Genero | null },
     usuario,
     // Cómo se le llama en la app: su mote si lo tiene.
     nombre: nombreVisible(perfil as { nombre?: string; mote?: string | null } | null, usuario.email ?? ""),

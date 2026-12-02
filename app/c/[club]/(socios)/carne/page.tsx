@@ -32,7 +32,7 @@ type Carne = {
 // rango de la manada. Por detrás, el QR: quien lo escanea ve que es de verdad, sin teléfono ni más datos.
 export default async function MiCarne({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const [{ club, usuario, fotoDeMoto }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  const [{ club, miClub, usuario, fotoDeMoto }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   const supabase = await crearCliente();
   const [{ data: token }, { data: manada }] = await Promise.all([
     supabase.rpc("mi_carne", { p_club: club.id }),
@@ -58,7 +58,7 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
           foto: urlDeFoto(carne.foto_ruta, "pequena"),
           fotoMoto: urlDeFoto(fotoDeMoto),
           moto: carne.moto,
-          rol: papelEnElClub(carne, club.tipo),
+          rol: papelEnElClub(carne, club.tipo, miClub.genero),
         }}
         desde={fechaConAnio(carne.alta_en)}
         alDia={carne.al_dia}
