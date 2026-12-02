@@ -5,7 +5,7 @@
 // de Claude. Sin dependencias: solo texto.
 
 export type AgenteEnEscena = { id: string; corto: string; c: string; estado: string };
-export type Escena = { svg: string; cabezas: Record<string, [number, number]> };
+export type Escena = { svg: string; cabezas: Record<string, [number, number]>; etiquetas: Record<string, [number, number]> };
 
 const ANCHO = 900;
 const ALTO = 580;
@@ -24,9 +24,11 @@ function iso(x: number, y: number, z = 0): [number, number] {
 const pts = (...p: [number, number][]) => p.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
 
 function caja(x: number, y: number, z: number, w: number, d: number, h: number, arriba: string, izq: string, der: string) {
-  return `<polygon points="${pts(iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x, y + d, z + h))}" fill="${izq}"/>
-  <polygon points="${pts(iso(x + w, y, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x + w, y, z + h))}" fill="${der}"/>
-  <polygon points="${pts(iso(x, y, z + h), iso(x + w, y, z + h), iso(x + w, y + d, z + h), iso(x, y + d, z + h))}" fill="${arriba}"/>`;
+  const borde = `stroke="#1b1410" stroke-width="1.6" stroke-linejoin="round"`;
+  return `<polygon points="${pts(iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x, y + d, z + h))}" fill="${izq}" ${borde}/>
+  <polygon points="${pts(iso(x + w, y, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x + w, y, z + h))}" fill="${der}" ${borde}/>
+  <polygon points="${pts(iso(x, y, z + h), iso(x + w, y, z + h), iso(x + w, y + d, z + h), iso(x, y + d, z + h))}" fill="${arriba}" ${borde}/>
+  <polyline points="${pts(iso(x + 0.06, y + d - 0.06, z + h), iso(x + w - 0.06, y + d - 0.06, z + h), iso(x + w - 0.06, y + 0.06, z + h))}" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="1.4"/>`;
 }
 
 // Texto sobre la pared de la derecha (sigue la línea del eje x).
@@ -40,28 +42,29 @@ const enParedIzquierda = (y: number, z: number, texto: string, tam: number, colo
   return `<text transform="matrix(1,-0.5,0,1,${a.toFixed(1)},${b.toFixed(1)})" font-size="${tam}" font-weight="800" fill="${color}">${texto}</text>`;
 };
 
-export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean) {
+export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0) {
+  const par = fotograma % 2 === 1;
   const dormido = estado === "durmiendo";
   const caida = dormido ? 7 : 0;
   const ojos = dormido
     ? `<rect x="${px - 6}" y="${py - 60 + caida}" width="4" height="1.6" fill="#1b1410"/><rect x="${px + 2}" y="${py - 60 + caida}" width="4" height="1.6" fill="#1b1410"/>`
     : `<rect x="${px - 5}" y="${py - 62}" width="2.6" height="2.6" fill="#1b1410"/><rect x="${px + 2.4}" y="${py - 62}" width="2.6" height="2.6" fill="#1b1410"/>`;
-  const boca = hablando
-    ? `<rect class="t-boca" x="${px - 2.5}" y="${py - 57.5}" width="5" height="3" fill="#8a2b1d"/>`
+  const boca = hablando && par
+    ? `<rect x="${px - 2.5}" y="${py - 57.5}" width="5" height="3.5" fill="#8a2b1d"/>`
     : `<rect x="${px - 2}" y="${py - 56.5 + caida}" width="4" height="1.4" fill="#8a2b1d"/>`;
   const taza =
     estado === "esperando"
       ? `<rect x="${px + 12}" y="${py - 42}" width="6" height="7" fill="#f4ecdc" stroke="#1b1410" stroke-width="1"/>
-         <path class="t-vapor" d="M${px + 14} ${py - 45} q-2 -4 1 -8 M${px + 17} ${py - 45} q-2 -4 1 -8" stroke="#f4ecdc" stroke-width="1.4" fill="none"/>`
+         <path d="M${px + 14} ${py - 45 - (par ? 3 : 0)} q-2 -4 1 -8 M${px + 17} ${py - 45 - (par ? 0 : 3)} q-2 -4 1 -8" stroke="#f4ecdc" stroke-width="1.4" fill="none"/>`
       : "";
   const zetas = dormido
-    ? `<text class="t-z" x="${px + 10}" y="${py - 70}" font-size="15" font-weight="800" fill="#e8e1d4">Z</text><text class="t-z t-z2" x="${px + 18}" y="${py - 82}" font-size="11" font-weight="800" fill="#e8e1d4">z</text>`
+    ? `<text x="${px + 10 + (par ? 2 : 0)}" y="${py - 70 - (par ? 4 : 0)}" font-size="15" font-weight="800" fill="#e8e1d4" stroke="#1b1410" stroke-width="2" paint-order="stroke">Z</text><text x="${px + 19 - (par ? 2 : 0)}" y="${py - 84 - (par ? 0 : 4)}" font-size="11" font-weight="800" fill="#e8e1d4" stroke="#1b1410" stroke-width="2" paint-order="stroke">z</text>`
     : "";
   return `<g shape-rendering="crispEdges">
     <rect x="${px - 12}" y="${py - 58}" width="24" height="34" fill="#2b2b33" stroke="#1b1410" stroke-width="1.5"/>
     <rect x="${px - 9}" y="${py - 46}" width="18" height="22" fill="${c}" stroke="#1b1410" stroke-width="1.5"/>
     <rect x="${px - 5}" y="${py - 46}" width="10" height="4" fill="#ffffff" opacity=".35"/>
-    <g class="t-brazos"><rect x="${px - 14}" y="${py - 44}" width="5" height="15" fill="${c}" stroke="#1b1410" stroke-width="1.2"/>
+    <g transform="translate(0 ${estado === "trabajando" && par ? -2 : 0})"><rect x="${px - 14}" y="${py - 44}" width="5" height="15" fill="${c}" stroke="#1b1410" stroke-width="1.2"/>
     <rect x="${px + 9}" y="${py - 44}" width="5" height="15" fill="${c}" stroke="#1b1410" stroke-width="1.2"/></g>
     <rect x="${px - 8}" y="${py - 68 + caida}" width="16" height="16" fill="#f0c39b" stroke="#1b1410" stroke-width="1.5"/>
     <rect x="${px - 10}" y="${py - 73 + caida}" width="20" height="10" fill="${c}" stroke="#1b1410" stroke-width="1.5"/>
@@ -76,7 +79,7 @@ const MESAS: [number, number][] = [
   [2.6, 7.3], [5.9, 7.3], [9.2, 7.3],
 ];
 
-export type Opciones = { ausente?: string | null; sacudido?: string | null; minuto?: number };
+export type Opciones = { ausente?: string | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean };
 
 export function escenaDelTaller(
   agentes: AgenteEnEscena[],
@@ -97,6 +100,10 @@ export function escenaDelTaller(
       suelo += `<polygon points="${pts(iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1))}" fill="${color}" stroke="#3a332c" stroke-width=".8"/>`;
     }
 
+  // Canto del suelo, como una maqueta.
+  suelo = `<polygon points="${pts(iso(FONDO_X, 0), iso(FONDO_X, FONDO_Y), iso(FONDO_X, FONDO_Y, -14), iso(FONDO_X, 0, -14))}" fill="#2b2119" stroke="#1b1410" stroke-width="2"/>
+    <polygon points="${pts(iso(0, FONDO_Y), iso(FONDO_X, FONDO_Y), iso(FONDO_X, FONDO_Y, -14), iso(0, FONDO_Y, -14))}" fill="#3a2c22" stroke="#1b1410" stroke-width="2"/>` + suelo;
+
   // Alfombra con su borde y el lobo de Jauría en medio, y la luz de la ventana en el suelo.
   suelo += `<polygon points="${pts(iso(3.8, 4.3), iso(9.2, 4.3), iso(9.2, 6.7), iso(3.8, 6.7))}" fill="#b4501a"/>
     <polygon points="${pts(iso(4.1, 4.55), iso(8.9, 4.55), iso(8.9, 6.45), iso(4.1, 6.45))}" fill="#d0661f" stroke="#f2a35e" stroke-width="2" stroke-dasharray="6 4"/>
@@ -108,10 +115,10 @@ export function escenaDelTaller(
   for (let z = 22; z < PARED; z += 22) {
     vetas += `<polyline points="${pts(iso(0, FONDO_Y, z), iso(0, 0, z), iso(FONDO_X, 0, z))}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/>`;
   }
-  const paredes = `<polygon points="${pts(iso(0, 0), iso(0, FONDO_Y), iso(0, FONDO_Y, PARED), iso(0, 0, PARED))}" fill="#5b4535"/>
-    <polygon points="${pts(iso(0, 0), iso(FONDO_X, 0), iso(FONDO_X, 0, PARED), iso(0, 0, PARED))}" fill="#6e5643"/>
+  const paredes = `<polygon points="${pts(iso(0, 0), iso(0, FONDO_Y), iso(0, FONDO_Y, PARED), iso(0, 0, PARED))}" fill="#5b4535" stroke="#1b1410" stroke-width="2"/>
+    <polygon points="${pts(iso(0, 0), iso(FONDO_X, 0), iso(FONDO_X, 0, PARED), iso(0, 0, PARED))}" fill="#6e5643" stroke="#1b1410" stroke-width="2"/>
     ${vetas}
-    <polygon points="${pts(iso(0, FONDO_Y, PARED), iso(0, 0, PARED), iso(FONDO_X, 0, PARED), iso(FONDO_X, 0, PARED + 10), iso(0, 0, PARED + 10), iso(0, FONDO_Y, PARED + 10))}" fill="#3a2c22"/>
+    <polygon points="${pts(iso(0, FONDO_Y, PARED), iso(0, 0, PARED), iso(FONDO_X, 0, PARED), iso(FONDO_X, 0, PARED + 10), iso(0, 0, PARED + 10), iso(0, FONDO_Y, PARED + 10))}" fill="#8a6a4e" stroke="#1b1410" stroke-width="2"/>
     <polygon points="${pts(iso(0, FONDO_Y), iso(0, 0), iso(FONDO_X, 0), iso(FONDO_X, 0, 8), iso(0, 0, 8), iso(0, FONDO_Y, 8))}" fill="#2b2119"/>`;
 
   // Ventana (pared derecha) con el cielo de la hora.
@@ -122,16 +129,16 @@ export function escenaDelTaller(
 
   // Pizarra (pared derecha) con la versión en pruebas.
   const nota = String(pizarra?.texto || "Nada en la pizarra todavía");
-  const linea1 = nota.slice(0, 30);
-  const linea2 = nota.length > 30 ? nota.slice(30, 58) + (nota.length > 58 ? "…" : "") : "";
+  const linea1 = nota.slice(0, 24);
+  const linea2 = nota.length > 24 ? nota.slice(24, 46) + (nota.length > 46 ? "…" : "") : "";
   const pizarraSvg = `<polygon points="${pts(iso(1.2, 0, 50), iso(6.8, 0, 50), iso(6.8, 0, 150), iso(1.2, 0, 150))}" fill="#1e3226" stroke="#8a5a34" stroke-width="7"/>
-    ${enParedDerecha(1.6, 118, `EN PRUEBAS: V${esc(pizarra?.version || "—")}`, 19, "#f4ecdc")}
-    ${enParedDerecha(1.6, 94, esc(linea1), 14, "#cfe3d4", 600)}
-    ${linea2 ? enParedDerecha(1.6, 76, esc(linea2), 14, "#cfe3d4", 600) : ""}`;
+    ${enParedDerecha(1.6, 120, `EN PRUEBAS: v${esc(pizarra?.version || "—")}`, 15, "#f4ecdc")}
+    ${enParedDerecha(1.6, 96, esc(linea1), 12, "#cfe3d4", 600)}
+    ${linea2 ? enParedDerecha(1.6, 78, esc(linea2), 12, "#cfe3d4", 600) : ""}`;
 
   // Cartel de Jauría y reloj (pared izquierda).
   const cartel = `<polygon points="${pts(iso(0, 8.6, 72), iso(0, 3.6, 72), iso(0, 3.6, 132), iso(0, 8.6, 132))}" fill="#ff7a1a" stroke="#2b2119" stroke-width="5"/>
-    ${enParedIzquierda(8.1, 92, "EL TALLER", 30, "#1b1410")}`;
+    ${enParedIzquierda(8.0, 94, "EL TALLER", 23, "#1b1410")}`;
   const herramientas = (() => {
     const panel = `<polygon points="${pts(iso(0, 9.6, 40), iso(0, 8.9, 40), iso(0, 8.9, 66), iso(0, 9.6, 66))}" fill="#3d4a3a" stroke="#2b2119" stroke-width="3"/>`;
     const llaves = [9.45, 9.3, 9.15, 9.0]
@@ -210,6 +217,8 @@ export function escenaDelTaller(
 
   // Las mesas, de atrás hacia delante.
   const cabezas: Record<string, [number, number]> = {};
+  const etiquetas: Record<string, [number, number]> = {};
+  const fot = opciones.fotograma ?? 0;
   const mesas = agentes
     .slice(0, MESAS.length)
     .map((a, i) => {
@@ -219,20 +228,21 @@ export function escenaDelTaller(
       cabezas[a.id] = [(px / ANCHO) * 100, ((py - 78) / ALTO) * 100];
       const [lx, ly] = iso(x + 1, y + 0.32, 28);
       const [nx, ny] = iso(x + 1, y + 1.55, 0);
+      etiquetas[a.id] = [(nx / ANCHO) * 100, (ny / ALTO) * 100];
       const fuera = opciones.ausente === a.id;
       const silla = `<rect x="${px - 12}" y="${py - 58}" width="24" height="34" fill="#2b2b33" stroke="#1b1410" stroke-width="1.5" shape-rendering="crispEdges"/>`;
       return `<g class="taller-${a.estado}${opciones.sacudido === a.id ? " t-sacude" : ""}" data-id="${esc(a.id)}">
-        ${on && !fuera ? `<ellipse class="t-brillo" cx="${px}" cy="${py - 50}" rx="30" ry="24" fill="${a.c}" opacity=".22"/>` : ""}
+        ${on && !fuera ? `<ellipse cx="${px}" cy="${py - 50}" rx="30" ry="24" fill="${a.c}" opacity="${fot % 2 ? 0.16 : 0.26}"/>` : ""}
         <ellipse cx="${px}" cy="${py - 4}" rx="16" ry="6" fill="#000" opacity=".25"/>
-        ${fuera ? silla : monigote(px, py, a.c, a.estado, habla === a.id)}
+        ${fuera ? silla : monigote(px, py, a.c, a.estado, habla === a.id, fot)}
         ${caja(x, y, 0, 2, 1, 26, "#b07a4c", "#7a4f2e", "#8f5e37")}
         <polygon points="${pts(iso(x + 0.62, y + 0.2, 26), iso(x + 1.38, y + 0.2, 26), iso(x + 1.38, y + 0.6, 26), iso(x + 0.62, y + 0.6, 26))}" fill="#9aa3ad"/>
         <polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.2"/>
-        <circle cx="${lx}" cy="${ly}" r="4.5" fill="${on ? a.c : "#4a4a55"}" ${on ? 'class="t-brillo"' : ""}/>
+        <circle cx="${lx}" cy="${ly}" r="4.5" fill="${on ? a.c : "#4a4a55"}" opacity="${on && fot % 2 ? 0.6 : 1}"/>
         <polygon points="${pts(iso(x + 1.5, y + 0.45, 26), iso(x + 1.85, y + 0.45, 26), iso(x + 1.85, y + 0.75, 26), iso(x + 1.5, y + 0.75, 26))}" fill="#f4ecdc"/>
         <polygon points="${pts(iso(x + 1.55, y + 0.5, 26.5), iso(x + 1.8, y + 0.5, 26.5), iso(x + 1.8, y + 0.7, 26.5), iso(x + 1.55, y + 0.7, 26.5))}" fill="${a.c}" opacity=".35"/>
-        <rect x="${nx - 40}" y="${ny - 11}" width="80" height="19" rx="4" fill="#15120e" opacity=".85"/>
-        <text x="${nx}" y="${ny + 3}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${a.c}">${esc(a.corto)}</text>
+        ${opciones.sinTextos ? "" : `<rect x="${nx - 40}" y="${ny - 11}" width="80" height="19" rx="4" fill="#15120e" opacity=".85"/>
+        <text x="${nx}" y="${ny + 3}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${a.c}">${esc(a.corto)}</text>`}
       </g>`;
     })
     .join("");
@@ -244,12 +254,12 @@ export function escenaDelTaller(
       }).join("")
     : "";
 
-  const svg = `<svg viewBox="0 0 ${ANCHO} ${ALTO}" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;font-family:'Barlow Condensed',Barlow,sans-serif">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
     ${paredes}${ventana}${estrellas}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${planta}${cafetera}${moto}${mesas}
   </svg>`;
-  return { svg, cabezas };
+  return { svg, cabezas, etiquetas };
 }
 
 export const CSS_DEL_TALLER = `
@@ -332,4 +342,27 @@ export function recheSuelto(plato: string, hablando: boolean) {
     <path d="M38 50 q8 -2 12 -4" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/>
     <path class="t-vapor" d="M46 42 q-2 -4 1 -8 M52 42 q-2 -4 1 -8" stroke="#ffffff" stroke-width="1.3" fill="none"/>
   </svg>`;
+}
+
+/** Pinta el SVG del taller en un lienzo a poca resolución; el lienzo se amplía con píxeles duros (image-rendering:
+ * pixelated), y así sale con aspecto de píxel de verdad. Solo en el navegador. */
+let ultimoPintado = 0;
+export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string, ancho = 450) {
+  const turno = ++ultimoPintado;
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    if (turno !== ultimoPintado) return;
+    const alto = Math.round((ancho * ALTO) / ANCHO);
+    if (lienzo.width !== ancho) lienzo.width = ancho;
+    if (lienzo.height !== alto) lienzo.height = alto;
+    const ctx = lienzo.getContext("2d");
+    if (!ctx) return;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, ancho, alto);
+    ctx.drawImage(img, 0, 0, ancho, alto);
+  };
+  img.onerror = () => URL.revokeObjectURL(url);
+  img.src = url;
 }

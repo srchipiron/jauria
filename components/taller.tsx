@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { CSS_DEL_TALLER, efectoDeVisita, escenaDelTaller, monigoteSuelto, platoDeHoy, recheSuelto } from "@/lib/taller-escena";
+import { useEffect, useMemo, useRef, useState } from "react";
+import localFont from "next/font/local";
+import { CSS_DEL_TALLER, efectoDeVisita, escenaDelTaller, monigoteSuelto, pintarEnLienzo, platoDeHoy, recheSuelto } from "@/lib/taller-escena";
+
+// Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
+const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
 import { cn } from "@/lib/utils";
 
 // El taller de Jauría en la administración (migración 92): un taller de motos en corte con un lobo en su mesa por cada
@@ -67,6 +71,12 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [datos, setDatos] = useState(inicial);
   const [ahora, setAhora] = useState(() => Date.now());
   const [turno, setTurno] = useState(0);
+  const [fotograma, setFotograma] = useState(0);
+  const lienzo = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const id = setInterval(() => setFotograma((f) => f + 1), 450);
+    return () => clearInterval(id);
+  }, []);
   // Juanjo se levanta y va a la mesa de quien acaba de terminar algo: trofeo si salió bien, colleja si salió mal.
   const [visita, setVisita] = useState<{ destino: string; tipo: "bien" | "mal"; fase: "sale" | "ida" | "efecto" | "vuelta" } | null>(null);
   // Reche entra de vez en cuando con el plato de pasta del día.
@@ -140,13 +150,16 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const estados = Object.fromEntries(AGENTES.map((a) => [a.id, ESTADOS[porId[a.id]?.estado ?? ""] ? porId[a.id]!.estado : "durmiendo"]));
   const hora = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ahora)));
   const charla = useMemo(() => charlaDe(porId, datos.registro), [datos]); // eslint-disable-line react-hooks/exhaustive-deps
-  const { svg, cabezas } = escenaDelTaller(
+  const { svg, cabezas, etiquetas } = escenaDelTaller(
     AGENTES.map((a) => ({ id: a.id, corto: a.corto, c: a.c, estado: estados[a.id]! })),
     datos.pizarra,
     hora,
     charla[turno % charla.length]!.de,
-    { minuto: Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora))), ausente: visita ? "jefe" : null, sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? visita.destino : null },
+    { minuto: Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora))), fotograma, sinTextos: true, ausente: visita ? "jefe" : null, sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? visita.destino : null },
   );
+  useEffect(() => {
+    if (lienzo.current) pintarEnLienzo(lienzo.current, svg);
+  }, [svg]);
   const jefe = AGENTES[0]!;
   const pie = (id: string, desvio = 0): [number, number] => [cabezas[id]![0] + desvio, cabezas[id]![1] + (78 / 580) * 100];
   const posJuanjo = visita && cabezas[visita.destino] && cabezas.jefe ? (visita.fase === "ida" || visita.fase === "efecto" ? pie(visita.destino, 4.5) : pie("jefe")) : null;
@@ -162,14 +175,25 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       <style>{CSS_DEL_TALLER}</style>
       <div className="overflow-x-auto rounded-md border border-tono/10">
         <div className="taller-escena relative aspect-[900/580] w-full min-w-[720px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
-          <div dangerouslySetInnerHTML={{ __html: svg }} />
+          <canvas ref={lienzo} className="absolute inset-0 size-full" style={{ imageRendering: "pixelated" }} />
+          {AGENTES.map((a) =>
+            etiquetas[a.id] ? (
+              <span
+                key={`n-${a.id}`}
+                className={cn(pixel.className, "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-[#1b1410] bg-[#15120e]/90 px-2 text-[13px] leading-5 font-bold")}
+                style={{ left: `${etiquetas[a.id]![0]}%`, top: `${etiquetas[a.id]![1]}%`, color: a.c }}
+              >
+                {a.corto}
+              </span>
+            ) : null,
+          )}
           <div className="t-chat" aria-live="polite">
             {burbujas.map(({ k, n, f }) => {
               const a = AGENTES.find((x) => x.id === f.de)!;
               return (
                 <p
                   key={n}
-                  className={cn("t-burbuja m-0", k === 0 && "nueva")}
+                  className={cn(pixel.className, "t-burbuja m-0", k === 0 && "nueva")}
                   style={{ left: `${Math.min(80, Math.max(20, cabezas[f.de]![0]))}%`, bottom: `${6 + k * 30}px`, opacity: 1 - k * 0.22 }}
                 >
                   <i style={{ background: a.c }} />
@@ -195,7 +219,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
               />
               {reche === "habla" ? (
                 <>
-                  <p className="t-reche-dice m-0" style={{ left: "50%", top: "50%" }}>
+                  <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: "50%", top: "50%" }}>
                     <b>Reche:</b> Yo antes era dronero, pero ahora sirvo pasta… Hoy, {platoDeHoy()}. ¿Queréis?
                   </p>
                   <span className="t-grr" style={{ left: "55%", top: "56%" }} aria-hidden="true">grrr… grrrr</span>
@@ -210,7 +234,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
                 key={a.id}
                 type="button"
                 onClick={() => ir(a.id)}
-                className="absolute h-[22%] w-[9%] -translate-x-1/2 rounded-md focus-visible:outline-2 focus-visible:outline-primary"
+                className="absolute h-[22%] w-[9%] -translate-x-1/2 cursor-pointer rounded-md outline-none"
                 style={{ left: `${cabezas[a.id]![0]}%`, top: `${cabezas[a.id]![1]}%` }}
                 aria-label={`${a.apodo}, ${a.nombre}: ${ESTADOS[estados[a.id]!]}`}
               />
