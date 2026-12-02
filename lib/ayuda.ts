@@ -400,7 +400,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Dónde están los estatutos, las actas o el seguro del club?",
     respuesta:
-      "En «Documentos» (en «Perfil» o en el menú). Los sube la junta y se abren solo desde la app; algunos pueden ser solo para la junta. Valen PDF, fotos, Word y Excel de hasta 4 MB.",
+      "En «Documentos» (en «Perfil» o en el menú). Los sube la junta y se abren solo desde la app; algunos pueden ser solo para la junta. Valen PDF, fotos, Word y Excel de hasta 4 MB. Al subirlo, si el nombre del fichero lo dice («estatutos», «acta», «póliza»…), sale ya marcado qué es; se cambia con un toque.",
     palabras: "documentos estatutos actas seguro poliza normas cuentas pdf fichero subir",
     donde: { texto: "Ver los documentos", ruta: "/documentos" },
   },

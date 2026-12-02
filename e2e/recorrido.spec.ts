@@ -1150,6 +1150,14 @@ test("la junta añade un comercio amigo, sale en la web del club, y hay document
     await page.goto("/c/demo/documentos");
     await page.getByLabel("Fichero", { exact: true }).setInputFiles({ name: "estatutos.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 %recorrido") });
     await page.getByLabel(/Título/).fill("Estatutos de recorrido");
+    // Por el nombre del fichero ya sale marcado «Estatutos» (y no pisa lo que se elija a mano).
+    await expect(page.getByRole("radio", { name: "Estatutos" })).toBeChecked();
+    await expect(page.getByText("Por el nombre parece «Estatutos»")).toBeVisible();
+    await page.getByLabel("Fichero", { exact: true }).setInputFiles({ name: "Poliza seguro 2027.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 %recorrido") });
+    await expect(page.getByRole("radio", { name: "Seguro" })).toBeChecked();
+    await page.getByRole("radio", { name: "Actas" }).check();
+    await page.getByLabel("Fichero", { exact: true }).setInputFiles({ name: "estatutos.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 %recorrido") });
+    await expect(page.getByRole("radio", { name: "Actas" })).toBeChecked();
     await page.getByText("Estatutos", { exact: true }).click();
     await page.getByRole("button", { name: "Subir el documento" }).click();
     await expect(page.getByText("Documento subido.")).toBeVisible();
