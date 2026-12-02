@@ -47,7 +47,7 @@ const enParedIzquierda = (y: number, z: number, texto: string, tam: number, colo
 };
 
 // Cómo es cada uno: pelo, color de pelo y algún detalle (gafas, cascos de música). Personajes propios del taller.
-type Estilo = { pelo: "corto" | "coleta" | "rizos" | "gorra" | "obra" | "mono"; color: string; gafas?: boolean; cascos?: boolean };
+type Estilo = { pelo: "corto" | "coleta" | "rizos" | "gorra" | "obra" | "mono" | "calvo"; color: string; gafas?: boolean; cascos?: boolean; barba?: boolean };
 const ESTILOS: Record<string, Estilo> = {
   jefe: { pelo: "gorra", color: "#3a2416" },
   supervisor: { pelo: "mono", color: "#a7a7b0", gafas: true },
@@ -56,7 +56,7 @@ const ESTILOS: Record<string, Estilo> = {
   domingo: { pelo: "rizos", color: "#4a2a18" },
   metricas: { pelo: "corto", color: "#e2b45a", gafas: true },
   ayudantes: { pelo: "obra", color: "#5a3a22" },
-  reche: { pelo: "corto", color: "#2a1d14" },
+  reche: { pelo: "calvo", color: "#3a2a1e", barba: true },
 };
 
 export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0, id = "") {
@@ -88,6 +88,11 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
       case "rizos":
         return [-9, -3, 3, 9].map((d) => `<circle cx="${px + d}" cy="${hy + 1}" r="5" fill="${e.color}" stroke="${O}" stroke-width="1.3"/>`).join("") +
           `<circle cx="${px - 11}" cy="${hy + 8}" r="4.5" fill="${e.color}" stroke="${O}" stroke-width="1.3"/><circle cx="${px + 11}" cy="${hy + 8}" r="4.5" fill="${e.color}" stroke="${O}" stroke-width="1.3"/>`;
+      case "calvo":
+        // Medio calvo: pelo solo por los lados y por detrás, y la coronilla brillando.
+        return `<rect x="${px - 11}" y="${hy + 6}" width="4" height="10" fill="${e.color}" stroke="${O}" stroke-width="1.2"/>
+          <rect x="${px + 7}" y="${hy + 6}" width="4" height="10" fill="${e.color}" stroke="${O}" stroke-width="1.2"/>
+          <rect x="${px - 4}" y="${hy + 4}" width="5" height="2" fill="#fff" opacity=".6"/>`;
       case "mono":
         return `${base}<circle cx="${px + 2}" cy="${hy - 6}" r="5.5" fill="${e.color}" stroke="${O}" stroke-width="1.4"/>`;
       default:
@@ -105,6 +110,9 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
   const cascos = e.cascos
     ? `<path d="M${px - 12} ${hy + 12} Q${px - 12} ${hy - 6} ${px} ${hy - 6} Q${px + 12} ${hy - 6} ${px + 12} ${hy + 12}" fill="none" stroke="#5aa9ff" stroke-width="2.5"/>
        <rect x="${px - 15}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/><rect x="${px + 10}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/>`
+    : "";
+  const barba = e.barba
+    ? `<path d="M${px - 10} ${hy + 15} V${hy + 19} Q${px - 10} ${hy + 25} ${px} ${hy + 25} Q${px + 10} ${hy + 25} ${px + 10} ${hy + 19} V${hy + 15} H${px + 5} V${hy + 21} H${px - 5} V${hy + 15} Z" fill="${e.color}" opacity=".85" stroke="${O}" stroke-width="1.1"/>`
     : "";
   const boca = hablando && par
     ? `<rect x="${px - 2.5}" y="${hy + 17}" width="5" height="3.5" fill="#8a2b1d"/>`
@@ -135,7 +143,7 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
     <rect x="${px - 10}" y="${hy + 2}" width="20" height="21" rx="4" fill="${piel}" stroke="${O}" stroke-width="1.5"/>
     <rect x="${px + 4}" y="${hy + 4}" width="5" height="17" rx="2" fill="${sombraPiel}" opacity=".7"/>
     <rect x="${px - 12}" y="${hy + 11}" width="3" height="5" rx="1" fill="${piel}" stroke="${O}" stroke-width="1"/>
-    ${pelo}${ojos}${gafas}${cascos}${boca}${taza}
+    ${pelo}${ojos}${gafas}${cascos}${barba}${boca}${taza}
   </g>${zetas}`;
 }
 
@@ -421,6 +429,7 @@ export function monigoteSuelto(c: string, estado: string, id = "jefe") {
 }
 
 // Reche: de vez en cuando entra en el taller con el plato de pasta del día. Antes era dronero; ahora sirve pasta.
+// Un hombre medio calvo, con barba y algo de barriga, con delantal.
 export const PLATOS_DE_RECHE = ["fideos", "macarrones", "espaguetis con tomate", "tallarines", "lazos", "raviolis", "fideuá"];
 export const platoDeHoy = (fecha = new Date()) => PLATOS_DE_RECHE[fecha.getDay()]!;
 
@@ -432,8 +441,8 @@ export function recheSuelto(plato: string, hablando: boolean) {
       : [0, 1, 2].map((k) => `<path d="M${43 + k * 2} ${50 - k} q4 -4 8 0 t6 0" stroke="#f3c35a" stroke-width="1.6" fill="none"/>`).join("");
   return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">
     ${monigote(30, 96, "#f4ecdc", "trabajando", hablando, 0, "reche")}
-    <rect x="19" y="12" width="22" height="9" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
-    <rect x="17" y="2" width="26" height="12" rx="6" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
+    <ellipse cx="30" cy="62" rx="14" ry="11" fill="#f4ecdc" stroke="#1b1410" stroke-width="1.5"/>
+    <ellipse cx="34" cy="62" rx="8" ry="9" fill="#000" opacity=".12"/>
     <rect x="22" y="58" width="16" height="14" fill="#ff7a1a" opacity=".8" shape-rendering="crispEdges"/>
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
