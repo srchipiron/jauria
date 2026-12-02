@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.7",
+    fecha: "2026-12-02",
+    titulo: "Un recordatorio de cuota para todo el grupo",
+    cambios: [
+      "En «Cuotas», si falta gente por pagar, sale «Recordarlo a todos en el grupo». Abre WhatsApp con el mensaje ya escrito y eliges tú el grupo del club.",
+      "El mensaje dice cuánto es, hasta cuándo y cuántos faltan, pero no pone nombres: nadie se queda en evidencia delante de los demás. Para avisar a uno solo sigue estando «Recordar» bajo su nombre.",
+    ],
+    nota: "Mandar veinte mensajes uno a uno es un rollo, y con uno solo al grupo se llega a casi todos. Y como no lleva nombres, nadie se corta en pagar tarde.",
+  },
+  {
     version: "0.62.6",
     fecha: "2026-12-02",
     titulo: "En claro, que se lea todo",
@@ -46,17 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Antes de borrarla, la app pregunta. La foto se borra de verdad y queda apuntado quién la quitó, como con las demás.",
     ],
     nota: "Era un hueco tonto: si alguien subía algo que no tocaba en su segunda moto, la junta no podía hacer nada. Ya está tapado.",
-  },
-  {
-    version: "0.62.4",
-    fecha: "2026-12-02",
-    titulo: "Puntos limpios en La Manada",
-    cambios: [
-      "Las rutas que no lleva nadie que organice y se confirman solas con «Estoy aquí» dan como mucho 200 puntos al día por persona. Las salidas de quien organiza siguen como siempre.",
-      "Si un día te pasas del tope, en tu historial de puntos sale una línea «Tope del día» con lo que no cuenta, para que sepas de dónde sale cada número.",
-      "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
-    ],
-    nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
   },
 ];
 
