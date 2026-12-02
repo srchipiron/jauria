@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Caveat } from "next/font/google";
+import localFont from "next/font/local";
 import Link from "next/link";
 import { ArrowLeft, Bike, Flag, Map as Mapa, Smartphone, Trophy, Users } from "lucide-react";
 import { Marca } from "@/components/marca";
@@ -10,8 +10,9 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Novedades" };
 
-// Letra «a mano» solo para la carta, las notas y la firma de Javi.
-const aMano = Caveat({ subsets: ["latin"], weight: ["500", "700"], display: "swap" });
+// Letra «a mano» (Caveat, licencia OFL) solo para la carta, las notas y la firma de Javi. Va dentro de la app: al
+// construir en GitHub, la descarga desde Google fallaba a veces.
+const aMano = localFont({ src: "../fuentes/caveat-latin.woff2", weight: "500 700", display: "swap" });
 
 // Un icono por tema del resumen (por posición; si se añade un tema, sale el de la moto).
 const ICONOS = [Flag, Mapa, Users, Trophy, Smartphone];
