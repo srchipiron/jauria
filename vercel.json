@@ -9,5 +9,8 @@
       "schedule": "0 17 * * *"
     }
   ],
-  "ignoreCommand": "node scripts/vercel-git.mjs"
+  "ignoreCommand": "node scripts/vercel-git.mjs",
+  "git": {
+    "deploymentEnabled": false
+  }
 }
