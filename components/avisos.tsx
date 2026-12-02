@@ -119,7 +119,7 @@ export function Campana({ slug }: { slug: string }) {
     <Link
       href={`/c/${slug}/avisos`}
       aria-label={total ? `Avisos: ${total} sin ver` : "Avisos"}
-      className="relative flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-white/5 hover:text-foreground"
+      className="relative flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-tono/5 hover:text-foreground"
     >
       <Bell className="size-5" />
       Avisos

@@ -30,7 +30,7 @@ export function LlamadaFija({ arriba, abajo }: { arriba: string; abajo: string }
   return (
     <div
       aria-hidden={!ver}
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/90 p-3 backdrop-blur-xl transition-transform duration-300 lg:hidden ${ver ? "translate-y-0" : "translate-y-full"}`}
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-tono/10 bg-background/90 p-3 backdrop-blur-xl transition-transform duration-300 lg:hidden ${ver ? "translate-y-0" : "translate-y-full"}`}
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
     >
       <Link

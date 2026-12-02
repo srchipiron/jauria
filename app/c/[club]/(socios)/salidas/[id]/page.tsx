@@ -303,26 +303,26 @@ export default async function DetalleDeSalida({
 
       {/* Los datos como una hoja de ruta: qué es cada cosa en pequeño a la izquierda y el dato a la derecha. Sin un icono
           delante de cada línea: se leen igual de rápido y la pantalla respira. En el ordenador, en dos columnas. */}
-      <dl className="grid grid-cols-[6.5rem_1fr] border-t border-white/10 lg:grid-cols-[7rem_1fr_7rem_1fr]">
-        <dt className="rotulo border-b border-white/10 py-3 pr-3">Cuándo</dt>
-        <dd className="border-b border-white/10 py-3">
+      <dl className="grid grid-cols-[6.5rem_1fr] border-t border-tono/10 lg:grid-cols-[7rem_1fr_7rem_1fr]">
+        <dt className="rotulo border-b border-tono/10 py-3 pr-3">Cuándo</dt>
+        <dd className="border-b border-tono/10 py-3">
           <span className="block font-semibold first-letter:uppercase">{fechaLarga(salida.fecha)}</span>
           <span className="text-muted-foreground">A las {hora(salida.fecha)} h</span>
         </dd>
-        <dt className="rotulo border-b border-white/10 py-3 pr-3">Dónde</dt>
-        <dd className="border-b border-white/10 py-3">
+        <dt className="rotulo border-b border-tono/10 py-3 pr-3">Dónde</dt>
+        <dd className="border-b border-tono/10 py-3">
           <span className="block font-semibold">{salida.punto_encuentro}</span>
           <span className="text-muted-foreground">Punto de encuentro</span>
         </dd>
-        <dt className="rotulo border-b border-white/10 py-3 pr-3">Plazas</dt>
-        <dd className="border-b border-white/10 py-3">
+        <dt className="rotulo border-b border-tono/10 py-3 pr-3">Plazas</dt>
+        <dd className="border-b border-tono/10 py-3">
           <span className="block font-semibold">{salida.plazas === null ? "Sin límite de plazas" : salida.plazas === 1 ? "1 plaza" : `${salida.plazas} plazas`}</span>
           <span className="text-muted-foreground">{textoPlazas(salida.apuntados, salida.plazas, pasada)}</span>
         </dd>
         {salida.organizador ? (
           <>
-            <dt className="rotulo border-b border-white/10 py-3 pr-3">{club.tipo === "grupo" && !salida.con_organizador ? "La propone" : "Organiza"}</dt>
-            <dd className="flex items-center gap-2.5 border-b border-white/10 py-3">
+            <dt className="rotulo border-b border-tono/10 py-3 pr-3">{club.tipo === "grupo" && !salida.con_organizador ? "La propone" : "Organiza"}</dt>
+            <dd className="flex items-center gap-2.5 border-b border-tono/10 py-3">
               <Avatar nombre={nombreVisible(salida.organizador)} foto={salida.organizador.foto_ruta} className="size-8 shrink-0 text-xs" />
               {salida.creado_por ? (
                 <Link href={`/c/${slug}/socios/${salida.creado_por}`} className="font-semibold underline-offset-2 hover:underline">
@@ -336,8 +336,8 @@ export default async function DetalleDeSalida({
         ) : null}
         {soloCiertasMotos ? (
           <>
-            <dt className="rotulo border-b border-white/10 py-3 pr-3">Motos</dt>
-            <dd className="border-b border-white/10 py-3">
+            <dt className="rotulo border-b border-tono/10 py-3 pr-3">Motos</dt>
+            <dd className="border-b border-tono/10 py-3">
               <span className="flex items-center gap-2 font-semibold">
                 <IconoMoto tipo={salida.tipos_moto[0]} className="size-5 text-primary" />
                 Solo {listaDeTipos(salida.tipos_moto)}

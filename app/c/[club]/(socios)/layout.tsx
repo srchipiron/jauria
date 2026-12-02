@@ -44,11 +44,11 @@ export default async function MarcoDelSocio({ children, params }: Props) {
             </button>
           </form>
         ) : null}
-        <header className="sticky top-0 z-20 border-b lg:hidden border-white/[0.07] bg-background/80 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b lg:hidden border-tono/[0.07] bg-background/80 backdrop-blur-xl">
           <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-3">
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt="" className="size-11 shrink-0 rounded-xl border border-white/10 bg-background/60 object-contain p-0.5" />
+              <img src={logo} alt="" className="size-11 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
             ) : null}
             <div className="min-w-0 flex-1">
               <Link href={`/c/${club.slug}/inicio`} className="titular line-clamp-2 block text-xl leading-tight">
@@ -64,7 +64,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
             {/* La ayuda siempre a un toque, junto a los avisos (pedido por el dueño: que invite a leerla). */}
             <Link
               href={`/c/${club.slug}/ayuda`}
-              className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-white/5 hover:text-foreground"
+              className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-tono/5 hover:text-foreground"
             >
               <CircleHelp className="size-5" />
               Ayuda

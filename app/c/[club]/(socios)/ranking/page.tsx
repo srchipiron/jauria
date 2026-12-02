@@ -260,7 +260,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           </div>
 
           {/* Las cifras en fila, separadas por rayas finas: sin tres cajitas iguales. */}
-          <dl className="mt-5 grid grid-cols-3 divide-x divide-white/10 border-y border-white/10 text-center">
+          <dl className="mt-5 grid grid-cols-3 divide-x divide-tono/10 border-y border-tono/10 text-center">
             {[
               { valor: yo.rutas, texto: yo.rutas === 1 ? "salida" : "salidas" },
               { valor: yo.km.toLocaleString("es-ES"), texto: "km" },
@@ -288,9 +288,9 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       <section>
         <TituloSeccion>Gana puntos ahora</TituloSeccion>
         {/* Lista con rayas: qué hacer a la izquierda y lo que da a la derecha, grande. Sin cajas, iconos ni pastillas. */}
-        <ul className="flex flex-col border-t border-white/10">
+        <ul className="flex flex-col border-t border-tono/10">
           {acciones.slice(0, 5).map((a) => (
-            <li key={a.texto} className="border-b border-white/10">
+            <li key={a.texto} className="border-b border-tono/10">
               <Link href={a.href} className="group flex items-center gap-3 py-3">
                 <span className="min-w-0 flex-1 leading-snug font-semibold group-hover:text-primary">{a.texto}</span>
                 <span className="shrink-0 font-titular text-xl font-black whitespace-nowrap text-primary tabular-nums">{a.puntos}</span>
@@ -406,7 +406,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       </section>
       <section>
         <TituloSeccion>Cómo se ganan puntos</TituloSeccion>
-        <ul className="divide-y divide-white/10 border-y border-white/10">
+        <ul className="divide-y divide-tono/10 border-y border-tono/10">
           {comoSeGanan(aj).map((c) => (
             <li key={c.que} className="flex items-center gap-4 px-1 py-3">
               <span className="w-16 shrink-0 font-titular text-2xl font-black text-primary tabular-nums">{c.puntos}</span>

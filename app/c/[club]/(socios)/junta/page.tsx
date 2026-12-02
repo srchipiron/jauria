@@ -136,9 +136,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           )
         ) : null}
         {/* Las tres puertas grandes: una debajo de otra en el móvil, en fila en el ordenador. */}
-        <div className="mt-5 flex flex-col border-t border-white/10 empty:hidden lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-6 lg:border-t-0">
+        <div className="mt-5 flex flex-col border-t border-tono/10 empty:hidden lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-6 lg:border-t-0">
         {puede("club.administrar") ? (
-          <Link href={`/c/${slug}/junta/web`} className="group flex items-center gap-3 border-b border-white/10 py-3 lg:border-t">
+          <Link href={`/c/${slug}/junta/web`} className="group flex items-center gap-3 border-b border-tono/10 py-3 lg:border-t">
             <Palette className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
               <span className="block font-bold group-hover:text-primary">Web del {pal.club}</span>
@@ -149,7 +149,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         ) : null}
         {/* El plan: en un club, siempre. En un grupo de amigos, solo si pasa del tope del plan gratis (si no, no le afecta). */}
         {puede("club.administrar") && (deClub || socios.length > (PLANES.gratis.hasta ?? 15)) ? (
-          <Link href={`/c/${slug}/junta/plan`} className="group flex items-center gap-3 border-b border-white/10 py-3 lg:border-t">
+          <Link href={`/c/${slug}/junta/plan`} className="group flex items-center gap-3 border-b border-tono/10 py-3 lg:border-t">
             <Wallet className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
               <span className="block font-bold group-hover:text-primary">Plan del {club.tipo === "grupo" ? "grupo" : "club"}</span>
@@ -159,7 +159,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           </Link>
         ) : null}
         {gestionaSocios || puede("salidas.organizar") ? (
-          <Link href={`/c/${slug}/junta/radio`} className="group flex items-center gap-3 border-b border-white/10 py-3 lg:border-t">
+          <Link href={`/c/${slug}/junta/radio`} className="group flex items-center gap-3 border-b border-tono/10 py-3 lg:border-t">
             <Headphones className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
               <span className="block font-bold group-hover:text-primary">Hablar en ruta</span>
@@ -171,9 +171,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         </div>
         {/* Atajos en dos columnas iguales (y 44 px de alto): se encuentran de un vistazo y se aciertan con el dedo. En el ordenador, 3-4. */}
         <p className="rotulo mt-6 mb-1">Ir directo a</p>
-        <ul className="grid grid-cols-2 gap-x-4 border-t border-white/10 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-4 border-t border-tono/10 lg:grid-cols-3 xl:grid-cols-4">
           {atajos.map((a) => (
-            <li key={a.href} className="border-b border-white/10">
+            <li key={a.href} className="border-b border-tono/10">
               <a href={a.href} className="flex h-full min-h-12 items-center py-2 leading-tight font-semibold transition-colors hover:text-primary">
                 {a.texto}
               </a>
@@ -303,7 +303,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         <section className="order-3 xl:order-none">
           <TituloSeccion id="noticias">Noticias publicadas ({publicadas.length})</TituloSeccion>
           {publicadas.length ? (
-            <ul className="divide-y divide-white/10 border-y border-white/10">
+            <ul className="divide-y divide-tono/10 border-y border-tono/10">
               {publicadas.map((n) => (
                 <li key={n.id}>
                   <Link href={`/c/${slug}/junta/noticia/${n.id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
@@ -332,7 +332,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           <section className="order-6 xl:order-none">
             <TituloSeccion id="invitaciones">Invitaciones sin usar ({invitaciones.length})</TituloSeccion>
             {invitaciones.length ? (
-              <ul className="divide-y divide-white/10 border-y border-white/10">
+              <ul className="divide-y divide-tono/10 border-y border-tono/10">
                 {invitaciones.map((i) => (
                   <li key={i.id}>
                     <Link href={`/c/${slug}/junta/invitacion/${i.id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
@@ -407,12 +407,12 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <a
               href={`/c/${slug}/junta/exportar?que=socios`}
               download
-              className="mb-3 inline-flex h-11 items-center gap-2 rounded-lg border border-white/15 px-4 font-semibold hover:bg-muted"
+              className="mb-3 inline-flex h-11 items-center gap-2 rounded-lg border border-tono/15 px-4 font-semibold hover:bg-muted"
             >
               <FileSpreadsheet className="size-5 text-primary" />
               Sacar la lista a Excel
             </a>
-            <ul className="divide-y divide-white/10 border-y border-white/10">
+            <ul className="divide-y divide-tono/10 border-y border-tono/10">
               {socios.map((m) => (
                 <li key={m.usuario_id}>
                   <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">

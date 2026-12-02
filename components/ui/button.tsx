@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "brillo bg-primary text-primary-foreground hover:brightness-110",
-        outline: "border border-white/15 bg-white/[0.04] text-foreground hover:bg-white/10",
+        outline: "border border-tono/15 bg-tono/[0.04] text-foreground hover:bg-tono/10",
         secondary: "bg-muted text-foreground hover:bg-muted/70",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
       },

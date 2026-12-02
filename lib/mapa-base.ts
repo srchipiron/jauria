@@ -11,18 +11,21 @@ type L = typeof import("leaflet");
 
 const CLAVE_CLARO = "jauria:mapa-claro";
 
+/** Claro u oscuro: lo que se eligió en el botón del mapa y, si nunca se tocó, lo que tenga puesto el móvil. */
 function quiereClaro() {
   try {
-    return localStorage.getItem(CLAVE_CLARO) === "1";
+    const guardado = localStorage.getItem(CLAVE_CLARO);
+    if (guardado === "1") return true;
+    if (guardado === "0") return false;
   } catch {
-    return false;
+    // Sin almacenamiento: se sigue al móvil.
   }
+  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: light)").matches;
 }
 
 function guardarClaro(claro: boolean) {
   try {
-    if (claro) localStorage.setItem(CLAVE_CLARO, "1");
-    else localStorage.removeItem(CLAVE_CLARO);
+    localStorage.setItem(CLAVE_CLARO, claro ? "1" : "0");
   } catch {
     // Sin almacenamiento (modo privado): vale para esta vez.
   }

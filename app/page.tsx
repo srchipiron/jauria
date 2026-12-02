@@ -216,7 +216,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             WhatsApp, Telegram y Facebook están bien para charlar. Para llevar un club o un grupo de rutas, se quedan cortos.
           </p>
           {/* Una sola tabla, que en el móvil también cabe: la cosa a la izquierda y cómo lo hace cada uno. */}
-          <div className="mb-6 overflow-hidden rounded-2xl border border-white/[0.06]">
+          <div className="mb-6 overflow-hidden rounded-2xl border border-tono/[0.06]">
             <table className="w-full text-base lg:text-lg">
               <thead>
                 <tr className="text-left text-muted-foreground">
@@ -231,7 +231,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               </thead>
               <tbody>
                 {TABLA.map(({ que, wa, tg, fb }) => (
-                  <tr key={que} className="border-t border-white/[0.06] odd:bg-white/[0.02]">
+                  <tr key={que} className="border-t border-tono/[0.06] odd:bg-tono/[0.02]">
                     <td className="py-2.5 pr-1 pl-3 leading-snug font-semibold lg:py-3 lg:pl-5">{que}</td>
                     {[wa, tg, fb].map((v, i) => (
                       <td key={i} className="py-2.5 text-center lg:py-3">
@@ -252,10 +252,10 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           {/* El antes y el ahora: en el ordenador, debajo de la tabla (en el móvil la tabla ya lo dice). */}
           <ul className="hidden gap-3 lg:grid lg:grid-cols-2">
             {COMPARATIVA.map(({ antes, ahora }) => (
-              <li key={antes} className="border-t border-white/10">
+              <li key={antes} className="border-t border-tono/10">
                 <p className="flex items-start gap-3 py-3 text-muted-foreground">
                   <X className="mt-0.5 size-5 shrink-0 text-destructive" />
-                  <span className="line-through decoration-white/25">{antes}</span>
+                  <span className="line-through decoration-tono/25">{antes}</span>
                 </p>
                 <p className="flex items-start gap-3 pb-3 text-lg font-semibold">
                   <Check className="mt-0.5 size-6 shrink-0 text-exito" />
@@ -272,7 +272,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           {/* Tres pasos con su número grande, sin iconos ni cajas: se leen de arriba abajo. */}
           <ol className="grid gap-6 lg:grid-cols-3 lg:gap-10">
             {PASOS.map(({ titulo, texto }, i) => (
-              <li key={titulo} className="flex gap-4 border-t border-white/10 pt-4">
+              <li key={titulo} className="flex gap-4 border-t border-tono/10 pt-4">
                 <span aria-hidden="true" className="titular w-10 shrink-0 text-5xl text-primary">
                   {i + 1}
                 </span>
@@ -355,7 +355,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           {/* Una lista para leer, no doce cajas con su icono: el nombre en negrita y lo que hace al lado. */}
           <dl className="grid lg:grid-cols-2 lg:gap-x-12">
             {FUNCIONES.map(({ titulo, texto }) => (
-              <div key={titulo} className="flex flex-col gap-0.5 border-b border-white/10 py-3 sm:flex-row sm:gap-4">
+              <div key={titulo} className="flex flex-col gap-0.5 border-b border-tono/10 py-3 sm:flex-row sm:gap-4">
                 <dt className="font-bold sm:w-52 sm:shrink-0">{titulo}</dt>
                 <dd className="text-muted-foreground">{texto}</dd>
               </div>
@@ -388,7 +388,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               { href: "/clubes", titulo: "Mapa de clubes", texto: "Busca los clubes y grupos de tu provincia." },
             ].map(({ href, titulo, texto }) => (
               <li key={href}>
-                <Link href={href} className="group flex items-center gap-4 border-b border-white/10 py-3">
+                <Link href={href} className="group flex items-center gap-4 border-b border-tono/10 py-3">
                   <span className="min-w-0 flex-1">
                     <span className="block text-lg font-black group-hover:text-primary">{titulo}</span>
                     <span className="block text-muted-foreground">{texto}</span>
@@ -418,7 +418,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
                   <li key={club.id} style={{ "--primary": club.color } as React.CSSProperties}>
                     <Link
                       href={`/c/${club.slug}`}
-                      className="aparece group relative isolate flex h-44 flex-col justify-end overflow-hidden rounded-2xl border border-white/10 p-4 outline-none transition-transform hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+                      className="siempre-oscuro aparece group relative isolate flex h-44 flex-col justify-end overflow-hidden rounded-2xl border border-tono/10 p-4 outline-none transition-transform hover:border-primary/70 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
                     >
                       {portada ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -434,7 +434,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
                       <span className="flex items-end gap-3">
                         {logo ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={logo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl border border-white/15 bg-background/70 object-contain p-0.5" />
+                          <img src={logo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl border border-tono/15 bg-background/70 object-contain p-0.5" />
                         ) : null}
                         <span className="min-w-0">
                           <span className="titular block text-3xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{club.nombre}</span>
@@ -489,7 +489,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <TituloSeccion>Preguntas de siempre</TituloSeccion>
           <dl className="grid lg:grid-cols-2 lg:gap-x-12">
             {PREGUNTAS.map(({ p, r }) => (
-              <div key={p} className="border-b border-white/10 py-4">
+              <div key={p} className="border-b border-tono/10 py-4">
                 <dt className="text-lg font-black">{p}</dt>
                 <dd className="mt-1 text-foreground/85">{r}</dd>
               </div>

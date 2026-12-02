@@ -36,7 +36,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
-- v0.61.6: los leves de la auditoría completa (26): salidas en marcha e inscripciones, «no fue» ya no cuenta como
+- v0.62.1: los leves de la auditoría completa (26): salidas en marcha e inscripciones, «no fue» ya no cuenta como
   que va, «Estoy aquí» no vale en otra salida en 3 horas (JAU088), documentos, enlace de entrada, chat de junta,
   encuestas, vCard vacío, administración (roles y planes con nombre, buscador, año gratis, logros, historial,
   laboratorio, confirmaciones, `/admin` sin sesión), «Hasta pronto», borrar la cuenta, correo de respuesta a un

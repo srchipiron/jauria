@@ -42,14 +42,14 @@ export default function Novedades() {
       </figure>
 
       {/* Las versiones, como una bitácora: una línea a la izquierda y un punto por versión. */}
-      <ol className="relative flex flex-col gap-10 border-l-2 border-dashed border-white/15 pl-6">
+      <ol className="relative flex flex-col gap-10 border-l-2 border-dashed border-tono/15 pl-6">
         {NOVEDADES.map((novedad, i) => (
           <li key={novedad.version} className="relative">
             <span
               aria-hidden="true"
               className={cn(
                 "absolute top-1.5 -left-[33px] size-4 rounded-full border-2",
-                i === 0 ? "border-primary bg-primary shadow-[0_0_0_5px_color-mix(in_oklab,var(--primary)_25%,transparent)]" : "border-white/30 bg-background",
+                i === 0 ? "border-primary bg-primary shadow-[0_0_0_5px_color-mix(in_oklab,var(--primary)_25%,transparent)]" : "border-tono/30 bg-background",
               )}
             />
             <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
@@ -88,7 +88,7 @@ export default function Novedades() {
         ))}
       </ol>
 
-      <section className="flex flex-col gap-5 rounded-3xl border border-white/10 bg-card/60 p-5">
+      <section className="flex flex-col gap-5 rounded-3xl border border-tono/10 bg-card/60 p-5">
         <div>
           <h2 className="titular text-2xl">Lo que ya trae Jauría</h2>
           <p className="mt-1 text-sm text-muted-foreground">Por si llegas nuevo: todo lo que hay hasta hoy.</p>
@@ -96,7 +96,7 @@ export default function Novedades() {
         {RESUMEN.map(({ tema, cosas }, i) => {
           const Icono = ICONOS[i] ?? Bike;
           return (
-            <section key={tema} className="border-t border-white/10 pt-4 first-of-type:border-t-0 first-of-type:pt-0">
+            <section key={tema} className="border-t border-tono/10 pt-4 first-of-type:border-t-0 first-of-type:pt-0">
               <h3 className="flex items-center gap-2.5 font-bold">
                 <span className="grid size-8 place-items-center rounded-xl bg-primary/15 text-primary">
                   <Icono className="size-4" aria-hidden="true" />

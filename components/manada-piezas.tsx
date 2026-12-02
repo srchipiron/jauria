@@ -143,7 +143,7 @@ export function UltimosPuntos({ movimientos, deOtro = false }: { movimientos: Mo
   const conceptos = deOtro ? CONCEPTO_DE_OTRO : CONCEPTO;
   if (!movimientos.length) return null;
   return (
-    <ul className="divide-y divide-white/10 border-y border-white/10">
+    <ul className="divide-y divide-tono/10 border-y border-tono/10">
       {movimientos.map((m, i) => (
         <li key={i} className="flex items-center gap-3 px-4 py-3">
           <span className={`w-16 shrink-0 text-lg font-black tabular-nums ${m.puntos < 0 ? "text-destructive" : "text-exito"}`}>
@@ -193,7 +193,7 @@ export function HistorialDePuntos({ movimientos, deOtro = false }: { movimientos
         <p className="titular text-4xl not-italic tabular-nums">{cuantos(total, "punto", "puntos")}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {[...porConcepto].map(([c, n]) => (
-            <li key={c} className="rounded-md border border-white/15 px-2.5 py-1 text-sm">
+            <li key={c} className="rounded-md border border-tono/15 px-2.5 py-1 text-sm">
               {RESUMEN_CONCEPTO[c]} <strong className={n < 0 ? "text-destructive" : undefined}>{n > 0 ? `+${n}` : n}</strong>
             </li>
           ))}
@@ -232,7 +232,7 @@ export function Palmares({ slug, podios, yo }: { slug: string; podios: Podio[]; 
           <ol className="mt-3 flex flex-col gap-2">
             {p.puestos.map((q, i) => (
               <li key={q.usuario_id}>
-                <Link href={`/c/${slug}/socios/${q.usuario_id}`} className={cn("flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-white/5", q.usuario_id === yo && "bg-primary/10")}>
+                <Link href={`/c/${slug}/socios/${q.usuario_id}`} className={cn("flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-tono/5", q.usuario_id === yo && "bg-primary/10")}>
                   <span className="text-2xl" aria-label={`${i + 1}º`}>
                     {MEDALLA[i]}
                   </span>
@@ -244,7 +244,7 @@ export function Palmares({ slug, podios, yo }: { slug: string; podios: Podio[]; 
             ))}
           </ol>
           {p.fichaje ? (
-            <p className="mt-3 flex items-center gap-2 border-t border-white/5 pt-3 text-foreground/85">
+            <p className="mt-3 flex items-center gap-2 border-t border-tono/5 pt-3 text-foreground/85">
               <Medal className="size-5 shrink-0 text-primary" />
               <span>
                 Fichaje del año: <strong>{nombreVisible(p.fichaje)}</strong> ({p.fichaje.puntos.toLocaleString("es-ES")} puntos)
@@ -261,19 +261,19 @@ export function Palmares({ slug, podios, yo }: { slug: string; podios: Podio[]; 
 export function LigaDeClubes({ clubes, mio }: { clubes: ClubDeLiga[]; mio?: string }) {
   if (!clubes.length) return null;
   return (
-    <ol className="flex flex-col border-t border-white/10">
+    <ol className="flex flex-col border-t border-tono/10">
       {clubes.map((c, i) => {
         const logo = urlDeFoto(c.logo_ruta, "pequena");
         return (
           <li key={c.slug} style={{ "--primary": c.color } as React.CSSProperties}>
             <Link
               href={`/c/${c.slug}`}
-              className={cn("flex items-center gap-3 border-b border-white/10 px-1 py-3 hover:bg-muted", c.slug === mio && "-ml-1 border-l-4 border-l-primary bg-card pl-2")}
+              className={cn("flex items-center gap-3 border-b border-tono/10 px-1 py-3 hover:bg-muted", c.slug === mio && "-ml-1 border-l-4 border-l-primary bg-card pl-2")}
             >
               <span className="w-8 shrink-0 text-center text-xl font-black">{i < 3 ? ["🥇", "🥈", "🥉"][i] : `${i + 1}º`}</span>
               {logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logo} alt="" loading="lazy" className="size-11 shrink-0 rounded-xl border border-white/10 bg-background/60 object-contain p-0.5" />
+                <img src={logo} alt="" loading="lazy" className="size-11 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
               ) : (
                 <span className="size-11 shrink-0 rounded-xl bg-primary" aria-hidden="true" />
               )}

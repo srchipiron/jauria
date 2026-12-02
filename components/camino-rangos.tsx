@@ -30,7 +30,7 @@ export function CaminoRangos({ puntos, porRango, kmMedios, ajustes }: { puntos: 
             aria-current={actual ? "step" : undefined}
             className={cn(
               "relative flex items-center gap-4 rounded-2xl border p-3 pr-4",
-              actual ? "border-2 bg-card shadow-[0_0_40px_-12px_var(--c)]" : conseguido ? "border-white/10 bg-card/70" : "border-dashed border-white/10 bg-background/40",
+              actual ? "border-2 bg-card shadow-[0_0_40px_-12px_var(--c)]" : conseguido ? "border-tono/10 bg-card/70" : "border-dashed border-tono/10 bg-background/40",
             )}
             style={{ "--c": r.color, borderColor: actual ? r.color : undefined } as React.CSSProperties}
           >

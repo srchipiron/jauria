@@ -229,7 +229,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         {proxima ? (
           <Link
             href={`/c/${slug}/salidas/${proxima.id}`}
-            className="aparece relative isolate block overflow-hidden rounded-xl border border-white/10 outline-none transition-[border-color] hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
+            className="siempre-oscuro aparece relative isolate block overflow-hidden rounded-xl border border-tono/10 bg-background outline-none transition-[border-color] hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
           >
             {proxima.cartel_ruta ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -406,9 +406,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           y apagado ayuda a encontrarlo; lo que pide atención va escrito al lado. */}
       <nav aria-label="Accesos rápidos" className="order-3 xl:order-none">
         <TituloSeccion>Lo demás</TituloSeccion>
-        <ul className="grid grid-cols-2 gap-x-4 border-t border-white/10">
+        <ul className="grid grid-cols-2 gap-x-4 border-t border-tono/10">
           {accesos.map(({ href, texto, Icono, aviso }) => (
-            <li key={href} className="border-b border-white/10">
+            <li key={href} className="border-b border-tono/10">
               <Link href={`/c/${slug}/${href}`} className="flex min-h-14 items-center gap-2.5 py-2 font-bold hover:text-primary">
                 <Icono className="size-5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 leading-tight">

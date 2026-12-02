@@ -35,7 +35,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0a09",
+  // La barra del móvil, del color del fondo según el tema que tenga puesto el móvil.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f0ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0a09" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
