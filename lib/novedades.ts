@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.7",
+    version: "0.62.8",
     fecha: "2026-12-02",
     titulo: "Que se lea bien",
     cambios: [
@@ -39,6 +39,16 @@ export const NOVEDADES: Novedad[] = [
     nota: "He puesto una prueba que repasa sola las pantallas que más usamos y avisa si algo no se lee o si un botón no dice lo que hace. Pensando en los que ya necesitamos gafas para el móvil, que en el club somos unos cuantos.",
   },
   {
+    version: "0.62.7",
+    fecha: "2026-12-02",
+    titulo: "Un recordatorio de cuota para todo el grupo",
+    cambios: [
+      "En «Cuotas», si falta gente por pagar, sale «Recordarlo a todos en el grupo». Abre WhatsApp con el mensaje ya escrito y eliges tú el grupo del club.",
+      "El mensaje dice cuánto es, hasta cuándo y cuántos faltan, pero no pone nombres: nadie se queda en evidencia delante de los demás. Para avisar a uno solo sigue estando «Recordar» bajo su nombre.",
+    ],
+    nota: "Mandar veinte mensajes uno a uno es un rollo, y con uno solo al grupo se llega a casi todos. Y como no lleva nombres, nadie se corta en pagar tarde.",
+  },
+  {
     version: "0.62.6",
     fecha: "2026-12-02",
     titulo: "En claro, que se lea todo",
@@ -46,16 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
     ],
     nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
-  },
-  {
-    version: "0.62.5",
-    fecha: "2026-12-02",
-    titulo: "Todas las motos, bajo control",
-    cambios: [
-      "La junta ya puede retirar la foto de cualquiera de las motos de alguien, no solo la de la principal. Está en su ficha, en «Sus otras motos», con «Retirar la foto» debajo de cada una.",
-      "Antes de borrarla, la app pregunta. La foto se borra de verdad y queda apuntado quién la quitó, como con las demás.",
-    ],
-    nota: "Era un hueco tonto: si alguien subía algo que no tocaba en su segunda moto, la junta no podía hacer nada. Ya está tapado.",
   },
 ];
 

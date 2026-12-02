@@ -6,7 +6,7 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { borrarCuota, crearCuota, marcarPago } from "@/lib/acciones";
-import { enlaceWhatsApp, fechaCorta, isoAFechaLocal } from "@/lib/formato";
+import { enlaceWhatsApp, fechaCorta, isoAFechaLocal, recordatorioDeCuotaParaElGrupo } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -105,6 +105,28 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                   Recaudado: <strong className="text-foreground">{euros.format(pagaron * Number(c.importe))}</strong> de {euros.format(miembros.length * Number(c.importe))}
                   {pagaron < miembros.length ? ". Con «Recordar» le mandas un WhatsApp ya escrito." : null}
                 </p>
+                {pagaron < miembros.length ? (
+                  <a
+                    href={enlaceWhatsApp(
+                      null,
+                      recordatorioDeCuotaParaElGrupo({
+                        club: club.nombre,
+                        cuota: c.nombre,
+                        importe: euros.format(Number(c.importe)),
+                        vence: c.vence ? fechaCorta(c.vence) : null,
+                        faltan: miembros.length - pagaron,
+                        total: miembros.length,
+                      }),
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-recordar-grupo
+                    className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-full border px-4 font-semibold text-[#1fa855] hover:bg-muted"
+                  >
+                    <MessageCircle className="size-5" />
+                    Recordarlo a todos en el grupo
+                  </a>
+                ) : null}
                 <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
                   {miembros.map((m) => {
                     const pago = pagado(c.id, m.usuario_id);
