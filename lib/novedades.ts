@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.61.3",
+    fecha: "2026-12-02",
+    titulo: "Cada club en su sitio",
+    cambios: [
+      "En el mapa de clubes, el que ha marcado su sede en «Web del club» sale ahora justo ahí, y no en mitad de su provincia.",
+      "Si tu club no la ha puesto, sigue saliendo cerca del centro de la provincia. Quien lleva el club la marca en un momento: «Web del club» → «Dónde estamos».",
+    ],
+    nota: "Los de Almería salíamos en pleno desierto de Tabernas. Bonito para rodar, pero ahí no tenemos el bar.",
+  },
+  {
     version: "0.61.2",
     fecha: "2026-12-02",
     titulo: "Hablar en ruta, sin líos",
@@ -51,18 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Anular una invitación ahora pregunta antes, para que no se te vaya el dedo.",
     ],
     nota: "Lo de pedir parada viene de las veces que he ido en reserva detrás del grupo sin manera de decirlo. No es una emergencia, así que no pide tu ubicación ni asusta a nadie: solo avisa.",
-  },
-  {
-    version: "0.61.0",
-    fecha: "2026-12-02",
-    titulo: "Menos adorno, más carretera",
-    cambios: [
-      "La portada, la web de cada club, el inicio y la salida tienen otra cara: menos cajitas, menos brillos y menos iconos, y lo importante más grande y primero.",
-      "Los datos de una salida se leen ahora como una hoja de ruta: cuándo, dónde, plazas y quién organiza, cada cosa en su renglón.",
-      "Las tarjetas de las salidas dicen la hora y el sitio de corrido, como lo dirías tú, y debajo cuántos vais y los kilómetros.",
-      "En el inicio, lo de abajo (encuestas, carné, taller, calendario…) es una lista corta en dos columnas en vez de nueve botones gordos.",
-    ],
-    nota: "Quería que Jauría se pareciera más a nosotros y menos a una plantilla: asfalto, el dorsal con el día y las fotos de las rutas delante. Le he quitado purpurina. Si echáis algo de menos, me lo decís.",
   },
 ];
 

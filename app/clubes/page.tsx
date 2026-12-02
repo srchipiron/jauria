@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function Clubes() {
   const supabase = await crearCliente();
   const [{ data }, mios] = await Promise.all([
-    supabase.from("clubes").select("slug, nombre, lema, localidad, provincia, color, logo_ruta, portada_ruta, tipo").order("nombre").limit(500),
+    supabase.from("clubes").select("slug, nombre, lema, localidad, provincia, color, logo_ruta, portada_ruta, tipo, sede_lat, sede_lon").order("nombre").limit(500),
     misClubes(),
   ]);
   const miClub = mios[0];
