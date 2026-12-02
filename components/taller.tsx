@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { CSS_DEL_TALLER, SITIO, charlaDelTaller, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
+import { ABRIR_PUERTA, CSS_DEL_TALLER, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -11,29 +11,59 @@ import { cn } from "@/lib/utils";
 // El taller de Jauría en la administración (migración 92): un taller de motos en corte con un lobo en su mesa por cada
 // agente de Claude. Pantalla encendida si trabaja, «Zzz» si duerme, café humeando si espera. Pide los datos cada 15 s.
 
-export type Agente = { id: string; estado: string; ahora: string | null; ultimo: string | null; enlace: string | null; actualizado: string };
+export type Agente = {
+  id: string;
+  estado: string;
+  ahora: string | null;
+  ultimo: string | null;
+  enlace: string | null;
+  actualizado: string;
+  apodo?: string | null;
+  nombre?: string | null;
+  color?: string | null;
+  que?: string | null;
+};
 export type DatosDelTaller = {
   agentes: Agente[];
   pizarra: { version: string | null; texto: string | null } | null;
   registro: { agente: string; texto: string; cuando: string; resultado?: "bien" | "mal" | null }[];
+  despedidos?: { id: string; apodo: string | null; baja_en: string; baja_motivo: string | null }[];
 };
 
-const AGENTES = [
+// Los de partida (con su texto largo para la ficha). La plantilla de verdad sale de la base de datos: la de contrataciones
+// despide y contrata, y el taller enseña solo a quien está en plantilla, cada uno en su mesa por orden de llegada.
+const AGENTES_DE_PARTIDA = [
   { id: "jefe", apodo: "Juanjo Juntalotodo", corto: "Juanjo", nombre: "El jefe de taller", que: "Habla contigo, junta lo de los demás y lo publica en pruebas.", c: "#ff7a1a" },
   { id: "supervisor", apodo: "Vicenta Vigila", corto: "Vicenta", nombre: "La supervisora", que: "Cada mañana a las 8:43 repasa lo que ha hecho toda la oficina, corrige lo que falla y mejora la forma de trabajar.", c: "#ff5c7a" },
   { id: "nocturno", apodo: "Nico Desvelao", corto: "Nico", nombre: "El auditor de noche", que: "De lunes a sábado a las 3:17: prueba un trozo de la app, arregla hasta tres fallos y hace una mejora.", c: "#5aa9ff" },
   { id: "dia", apodo: "Toñi Arreglatodo", corto: "Toñi", nombre: "El turno de día", que: "Cada 3 horas de 10:13 a 22:13: caza errores, hace una mejora pequeña o repasa lo del día, si te quedan créditos.", c: "#3fd0d4" },
   { id: "domingo", apodo: "Dominga Repasa", corto: "Dominga", nombre: "El auditor del domingo", que: "Los domingos a las 3:17: una semana de club entera y el resumen para ti.", c: "#b48cff" },
   { id: "metricas", apodo: "Esther Estadísticas", corto: "Esther", nombre: "La analista de métricas", que: "Cada mañana a las 7:35 desde tu ordenador: mira cómo se usa la app y propone un arreglo.", c: "#6fd49a" },
-  { id: "ayudantes", apodo: "La cuadrilla", corto: "La cuadrilla", nombre: "Los especialistas: Rufino, Socorro, Pepe, Chelo y Celso", que: "Cada uno lleva un apartado de Jauría. Juanjo los llama cuando le pides algo de lo suyo.", c: "#e8c25a" },
+  { id: "ayudantes", apodo: "La cuadrilla", corto: "La cuadrilla", nombre: "Los ayudantes de Juanjo", que: "Juanjo los llama cuando le pides algo grande y lo hacen en paralelo.", c: "#e8c25a" },
+  { id: "personal", apodo: "Consuelo Contrata", corto: "Consuelo", nombre: "La de contrataciones", que: "Cada lunes mira quién trabaja y quién no: despide a quien no hace nada y propone y contrata a quien haga falta.", c: "#e86ad8" },
+  { id: "rompedor", apodo: "Toni Trampas", corto: "Toni", nombre: "El que intenta romperlo todo", que: "Cada noche a la 1:47 entra con cada papel en el club y el grupo de prueba, intenta romper la app con trampas y abusos y le pasa el informe a Juanjo.", c: "#9b5de5" },
 ];
-const ESPECIALISTAS = [
-  { apodo: "Rufino Rutas", area: "Salidas, rutas, mapas y hablar en ruta", ejemplos: "«que se pueda repetir una ruta», «el mapa no centra»" },
-  { apodo: "Socorro Socios", area: "El club: socios, invitaciones, web del club, noticias, cuotas y documentos", ejemplos: "«que la junta pueda…», «la web del club no enseña…»" },
-  { apodo: "Pepe Puntos", area: "La Manada: puntos, rangos, retos, logros y liga", ejemplos: "«un logro nuevo», «estos puntos no cuadran»" },
-  { apodo: "Chelo Colorines", area: "Diseño: cómo se ven las pantallas, el móvil, los correos y novedades", ejemplos: "«esto queda feo», «más grande en el móvil»" },
-  { apodo: "Celso Cerrojo", area: "Seguridad, privacidad, cuentas y la administración", ejemplos: "«¿esto lo puede ver cualquiera?», «revisa quién entra»" },
-];
+type EnPlantilla = (typeof AGENTES_DE_PARTIDA)[number];
+/** Quién está ahora en el taller (se rehace en cada vuelta con lo que dice la base de datos; las piezas que van por su
+ * cuenta, como la ronda de Juanjo o Reche, leen siempre esta misma lista). Caben 9: una mesa cada uno. */
+const AGENTES: EnPlantilla[] = [...AGENTES_DE_PARTIDA];
+function ponerPlantilla(filas: Agente[]) {
+  if (!filas.length) return;
+  const lista = filas.slice(0, 9).map((f) => {
+    const base = AGENTES_DE_PARTIDA.find((a) => a.id === f.id);
+    const apodo = f.apodo || base?.apodo || f.id;
+    return {
+      id: f.id,
+      apodo,
+      corto: base?.corto ?? apodo.split(" ")[0]!,
+      nombre: base?.nombre ?? f.nombre ?? "",
+      que: base?.que ?? f.que ?? "",
+      c: f.color || base?.c || "#c8b8a6",
+    };
+  });
+  AGENTES.splice(0, AGENTES.length, ...lista);
+}
+
 const ESTADOS: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Durmiendo" };
 const TZ = { timeZone: "Europe/Madrid" } as const;
 
@@ -52,6 +82,8 @@ function haceCuanto(iso: string, ahora: number) {
 
 export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [datos, setDatos] = useState(inicial);
+  const datosRef = useRef(inicial);
+  datosRef.current = datos;
   const [ahora, setAhora] = useState(() => Date.now());
   const [turno, setTurno] = useState(0);
   const lienzo = useRef<HTMLCanvasElement>(null);
@@ -70,16 +102,84 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const visitar = (destino: string, tipo: "bien" | "mal") => {
     if (indice(destino) < 1) return;
     const i = indice(destino);
+    setMov((m) => ({ ...m, ronda: null }));
     const ida = tiempoDeRuta(sillaDe(0), alLadoDe(i));
     fases("visita", { destino: i, tipo, fase: "sale", t: 0 }, [[60, "ida"], [60 + ida, "efecto"], [1860 + ida, "vuelta"], [1860 + 2 * ida, null]]);
   };
+  // La ronda de Juanjo: cada poco se levanta, pasa por dos o tres mesas (mejor las de quien trabaja), mira un rato
+  // y vuelve a su silla. Si tiene que dar un premio o una colleja, la ronda se corta.
+  useEffect(() => {
+    let id: ReturnType<typeof setTimeout>;
+    const pausas: ReturnType<typeof setTimeout>[] = [];
+    const ronda = () => {
+      const m = movRef.current;
+      if (document.hidden || m.visita || m.ronda || estadosRef.current.jefe === "trabajando") return;
+      const otros = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => i > 0 && i !== m.paseo?.quien && estadosRef.current[a.id] !== "durmiendo");
+      if (!otros.length) return;
+      const trabajando = otros.filter(({ a }) => estadosRef.current[a.id] === "trabajando");
+      const elegir = (trabajando.length >= 2 ? trabajando : otros).sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2));
+      const puntos: [number, number][] = [...elegir.map(({ i }) => alLadoDe(i)), sillaDe(0)];
+      let desde = sillaDe(0);
+      let t = 0;
+      puntos.forEach((hasta, k) => {
+        const andar = tiempoDeRuta(desde, hasta);
+        const d0 = desde;
+        pausas.push(setTimeout(() => setMov((mm) => (mm.visita ? mm : { ...mm, ronda: { desde: d0, hasta, t: Date.now(), parado: false, mira: elegir[k]?.i } })), t));
+        t += andar;
+        if (k < puntos.length - 1) {
+          pausas.push(setTimeout(() => setMov((mm) => (mm.visita || !mm.ronda ? mm : { ...mm, ronda: { ...mm.ronda, parado: true } })), t));
+          t += 2600;
+        }
+        desde = hasta;
+      });
+      pausas.push(setTimeout(() => setMov((mm) => ({ ...mm, ronda: null })), t + 50));
+    };
+    const otra = (ms: number) => {
+      id = setTimeout(() => {
+        ronda();
+        otra(30_000 + Math.random() * 25_000);
+      }, ms);
+    };
+    otra(12_000);
+    return () => {
+      clearTimeout(id);
+      pausas.forEach(clearTimeout);
+    };
+  }, []);
+
   const vecesReche = useRef(Math.floor(Math.random() * 10));
   const llamarReche = () => {
     if (movRef.current.reche) return;
-    const andar = tiempoDeRuta(SITIO.puerta, SITIO.centro);
     vecesReche.current += 1;
-    fases("reche", { fase: "llama", t: 0, vez: vecesReche.current }, [[1500, "entra"], [1500 + andar, "habla"], [6800 + andar, "vuelve"], [6800 + 2 * andar, "cierra"], [7200 + 2 * andar, null]]);
+    // A veces entra solo a decirle «eres un máquina» a quien ha hecho algo bien hace poco; si no, va con el plato a la
+    // mesa de alguien al azar y le habla a él.
+    const bien = datosRef.current.registro.find((r) => r.resultado === "bien" && Date.now() - Date.parse(r.cuando) < 24 * 3600_000);
+    const iBien = bien ? indice(bien.agente) : -1;
+    const maquina = iBien >= 0 && estadosRef.current[AGENTES[iBien]!.id] !== "durmiendo" && Math.random() < 0.5;
+    const presentes = AGENTES.map((a, i) => ({ a, i })).filter(({ a }) => estadosRef.current[a.id] !== "durmiendo").map(({ i }) => i);
+    // Si hay un plato en alguna mesa, viene a recogerlo; si no, trae otro a alguien que esté.
+    const plan = planDeReche(movRef.current.platos ?? [], presentes, vecesReche.current);
+    const destino = maquina ? iBien : plan.destino;
+    const recoge = !maquina && plan.recoge;
+    const andar = tiempoDeRuta(SITIO.puerta, destinoDeReche(destino));
+    const llega = 1500 + ABRIR_PUERTA + andar;
+    fases(
+      "reche",
+      { fase: "llama", t: 0, vez: vecesReche.current, destino, maquina, logro: maquina ? bien!.texto : undefined, recoge, plato: plan.plato } as NonNullable<Movimientos["reche"]>,
+      [[1500, "entra"], [llega, "habla"], [llega + 5300, "vuelve"], [llega + 5300 + andar, "cierra"], [llega + 5300 + andar + ABRIR_PUERTA, null]],
+    );
+    // Deja el plato en la mesa (o lo recoge) un momento después de llegar.
+    if (!maquina && destino !== undefined)
+      setTimeout(
+        () =>
+          setMov((m) => ({
+            ...m,
+            platos: recoge ? (m.platos ?? []).filter((p) => p.mesa !== destino) : [...(m.platos ?? []).filter((p) => p.mesa !== destino), { mesa: destino, plato: plan.plato, desde: Date.now() }],
+          })),
+        llega + SOLTAR_PLATO,
+      );
   };
+
 
   // Vida en el taller: de vez en cuando alguien se levanta, se va al sofá o a por un café y vuelve a su mesa.
   const estadosRef = useRef<Record<string, string>>({});
@@ -89,12 +189,11 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       id = setTimeout(() => {
         if (!document.hidden && !movRef.current.paseo) {
           const ocupado = (i: number) => movRef.current.visita && (i === 0 || i === movRef.current.visita.destino);
-          const candidatos = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => a.id !== "jefe" && !ocupado(i));
-          const libres = candidatos.filter(({ a }) => estadosRef.current[a.id] !== "trabajando");
-          const lista = libres.length ? libres : candidatos;
-          const elegido = lista[Math.floor(Math.random() * lista.length)];
+          // Solo se levanta quien está esperando: quien trabaja sigue a lo suyo y quien duerme no está.
+          const libres = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => i > 0 && !ocupado(i) && estadosRef.current[a.id] === "esperando");
+          const elegido = libres[Math.floor(Math.random() * libres.length)];
           if (elegido) {
-            const destino: "sofa" | "cafe" = libres.length && Math.random() < 0.65 ? "sofa" : "cafe";
+            const destino: "sofa" | "cafe" = Math.random() < 0.65 ? "sofa" : "cafe";
             const quieto = destino === "sofa" ? 16_000 : 6_000;
             const andar = tiempoDeRuta(sillaDe(elegido.i), destino === "sofa" ? SITIO.frenteSofa : SITIO.cafe);
             const llega = 60 + andar;
@@ -131,7 +230,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       localStorage.setItem("jauria:taller:visita", clave);
     } catch {}
     const reciente = Date.now() - Date.parse(ultimoResultado.cuando) < 6 * 3600_000;
-    if (visto !== clave && reciente) visitar(ultimoResultado.agente, ultimoResultado.resultado!);
+    if (visto !== clave && reciente && estadosRef.current.jefe !== "trabajando") visitar(ultimoResultado.agente, ultimoResultado.resultado!);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ultimoResultado?.cuando, ultimoResultado?.agente]);
 
@@ -162,8 +261,21 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     };
   }, []);
 
+  ponerPlantilla(datos.agentes);
   const porId = Object.fromEntries(datos.agentes.map((a) => [a.id, a]));
   const estados = Object.fromEntries(AGENTES.map((a) => [a.id, ESTADOS[porId[a.id]?.estado ?? ""] ? porId[a.id]!.estado : "durmiendo"]));
+  // Si alguien pasa a dormir, se va por la puerta; si vuelve a estar, entra por ella hasta su silla.
+  const antes = useRef<Record<string, string> | null>(null);
+  useEffect(() => {
+    const previo = antes.current;
+    antes.current = estados;
+    if (!previo) return;
+    const nuevas = AGENTES.map((a, i) => ({ a, i }))
+      .filter(({ a }) => (previo[a.id] === "durmiendo") !== (estados[a.id] === "durmiendo"))
+      .map(({ a, i }) => ({ quien: i, hacia: estados[a.id] === "durmiendo" ? ("fuera" as const) : ("dentro" as const), t: Date.now() }));
+    if (nuevas.length) setMov((m) => ({ ...m, idas: [...(m.idas ?? []).filter((x) => Date.now() - x.t < 20_000), ...nuevas] }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(estados)]);
   estadosRef.current = estados;
   const hora = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ahora)));
   const minuto = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora)));
@@ -175,10 +287,13 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
         version: datos.pizarra?.version,
         hora,
         reche: Boolean(mov.reche && mov.reche.fase !== "llama"),
+        recheA: mov.reche?.fase === "habla" && mov.reche.destino !== undefined ? AGENTES[mov.reche.destino]?.id : null,
+        recheMaquina: Boolean(mov.reche?.maquina),
         paseo: mov.paseo ? { id: AGENTES[mov.paseo.quien]!.id, destino: mov.paseo.destino } : null,
+        ronda: mov.ronda?.parado && mov.ronda.mira !== undefined ? AGENTES[mov.ronda.mira]?.id : null,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [datos, hora, Boolean(mov.reche), mov.paseo?.quien],
+    [datos, hora, mov.reche?.fase === "habla", Boolean(mov.reche), mov.paseo?.quien, mov.ronda?.parado ? mov.ronda.mira : -1],
   );
   const habla = charla[turno % charla.length]!.de;
   const enEscena = AGENTES.map((a) => ({ id: a.id, corto: a.corto, c: a.c, estado: estados[a.id]! }));
@@ -206,6 +321,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           ausente: m.ausente,
           figuras: m.figuras,
           puertaAbierta: m.puertaAbierta,
+          platos: m.platos,
           sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? AGENTES[visita.destino]?.id : null,
         });
         pintarEnLienzo(lienzo.current, svg);
@@ -223,13 +339,25 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     .filter((k) => turno - k >= 0)
     .map((k) => ({ k, n: turno - k, f: charla[(turno - k) % charla.length]! }))
     .filter(({ f }) => cabezas[f.de]);
+  const arrastre = useArrastre();
   const ir = (id: string) => document.getElementById(`ficha-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
     <>
       <style>{CSS_DEL_TALLER}</style>
-      <div className="overflow-x-auto rounded-md border border-tono/10">
-        <div className="taller-escena relative aspect-[900/580] w-full min-w-[720px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
+      <p className="mb-1 text-sm text-muted-foreground lg:hidden">Arrastra la escena con el dedo para ver todo el taller.</p>
+      <div
+        className="taller-arrastre overflow-x-auto rounded-md border border-tono/10"
+        {...arrastre}
+        ref={(el) => {
+          // En el móvil la escena es más ancha que la pantalla: que empiece centrada (solo la primera vez).
+          if (el && !el.dataset.centrada) {
+            el.dataset.centrada = "1";
+            el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+          }
+        }}
+      >
+        <div className="taller-escena relative aspect-[900/580] w-full min-w-[820px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
           <canvas ref={lienzo} className="absolute top-0 left-0" style={{ imageRendering: "pixelated" }} />
           {rotulos.map((r) => (
             <span
@@ -258,7 +386,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
                 <p
                   key={n}
                   className={cn(pixel.className, "t-burbuja m-0", k === 0 && "nueva")}
-                  style={{ left: `${Math.min(80, Math.max(20, cabezas[f.de]![0]))}%`, bottom: `${6 + k * 30}px`, opacity: 1 - k * 0.22 }}
+                  style={{ left: `${Math.min(76, Math.max(24, cabezas[f.de]![0]))}%`, opacity: 1 - k * 0.22 }}
                 >
                   <i style={{ background: a.c }} />
                   <span>
@@ -276,8 +404,15 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           ) : null}
           {extras.recheDice ? (
             <>
-              <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: `${extras.recheDice[0]}%`, top: `${extras.recheDice[1]}%` }}>
-                <b>Reche:</b> {fraseDeReche(mov.reche?.vez ?? 0)}
+              <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: `${Math.min(74, Math.max(26, extras.recheDice[0]))}%`, top: `${extras.recheDice[1]}%` }}>
+                <b>Reche:</b>{" "}
+                {fraseDeReche(
+                  mov.reche?.vez ?? 0,
+                  mov.reche?.plato,
+                  mov.reche?.destino !== undefined ? AGENTES[mov.reche.destino]?.corto : undefined,
+                  mov.reche?.maquina ? mov.reche.logro ?? "" : null,
+                  Boolean(mov.reche?.recoge),
+                )}
               </p>
               <span className="t-grr" style={{ left: `${extras.recheDice[0] + 5}%`, top: `${extras.recheDice[1] + 6}%` }} aria-hidden="true">grrr… grrrr</span>
               <span className="t-grr dos" style={{ left: `${extras.recheDice[0] - 7}%`, top: `${extras.recheDice[1] + 8}%` }} aria-hidden="true">grrrr</span>
@@ -349,17 +484,13 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       <section>
         <h2 className="titular mb-1 text-2xl">¿Qué le pido a quién?</h2>
         <p className="mb-3 text-sm text-muted-foreground">
-          Todo se lo pides a Juanjo, el jefe de taller,, en tu conversación de siempre con Claude. Él lo hace o se lo pasa al especialista de ese apartado, y lo verás trabajar aquí.
+          Todo se lo pides a Juanjo, el jefe de taller, en tu conversación de siempre con Claude. Lo pequeño lo hace él; lo grande se lo pasa a la cuadrilla y lo verás trabajar aquí.
         </p>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {ESPECIALISTAS.map((e) => (
-            <article key={e.apodo} className="rounded-md border border-tono/10 bg-card p-4" style={{ borderLeft: "4px solid #e8c25a" }}>
-              <h3 className="text-lg font-extrabold text-[#e8c25a]">{e.apodo}</h3>
-              <p className="text-sm font-semibold">{e.area}</p>
-              <p className="mt-1 text-sm text-muted-foreground">Por ejemplo: {e.ejemplos}</p>
-            </article>
-          ))}
-        </div>
+        {datos.despedidos?.length ? (
+          <p className="text-sm text-muted-foreground">
+            Ya no están: {datos.despedidos.map((d) => `${d.apodo ?? d.id}${d.baja_motivo ? ` (${d.baja_motivo})` : ""}`).join(" · ")}.
+          </p>
+        ) : null}
       </section>
 
       <section>
@@ -385,4 +516,44 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       </section>
     </>
   );
+}
+
+/** Mover la escena arrastrando con el dedo o el ratón (de lado); el dedo de arriba abajo sigue moviendo la página.
+ * Si se ha arrastrado, el toque no cuenta como pulsar una mesa. */
+function useArrastre() {
+  const estado = useRef<{ x: number; izq: number; movido: boolean; id: number } | null>(null);
+  return {
+    style: { touchAction: "pan-y" as const },
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0) return;
+      estado.current = { x: e.clientX, izq: e.currentTarget.scrollLeft, movido: false, id: e.pointerId };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
+      const a = estado.current;
+      if (!a || a.id !== e.pointerId) return;
+      const dx = e.clientX - a.x;
+      if (!a.movido && Math.abs(dx) > 6) {
+        a.movido = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        e.currentTarget.dataset.arrastrando = "1";
+      }
+      if (a.movido) e.currentTarget.scrollLeft = a.izq - dx;
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => {
+      const a = estado.current;
+      const el = e.currentTarget;
+      estado.current = null;
+      delete el.dataset.arrastrando;
+      if (a?.movido) {
+        // Que el «click» que llega justo después no abra la ficha de nadie.
+        const parar = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
+        el.addEventListener("click", parar, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener("click", parar, { capture: true }), 50);
+      }
+    },
+    onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => {
+      estado.current = null;
+      delete e.currentTarget.dataset.arrastrando;
+    },
+  };
 }

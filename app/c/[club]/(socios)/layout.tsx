@@ -1,3 +1,4 @@
+import { BotonTema } from "@/components/elegir-tema";
 import Link from "next/link";
 import { CircleHelp } from "lucide-react";
 import { Avatar } from "@/components/avatar";
@@ -61,6 +62,8 @@ export default async function MarcoDelSocio({ children, params }: Props) {
                 <Badge className="max-w-[55%] min-w-0 shrink truncate">{papelEnElClub(miClub, club.tipo)}</Badge>
               </Link>
             </div>
+            {/* Claro u oscuro a un toque, como en casi todas las apps (pedido por el dueño el 2/12/2026). */}
+            <BotonTema conTexto className="h-12 w-11" />
             {/* La ayuda siempre a un toque, junto a los avisos (pedido por el dueño: que invite a leerla). */}
             <Link
               href={`/c/${club.slug}/ayuda`}
