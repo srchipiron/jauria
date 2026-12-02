@@ -1,7 +1,7 @@
 -- Pruebas de la migración 92: el taller de Jauría. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(10);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -42,6 +42,10 @@ create temporary table taller as select public.admin_taller() as t;
 reset role;
 select is((select t->'agentes'->0->>'id' from taller), 'ayudantes', 'salen los agentes, por orden');
 select is((select t->'registro'->0->>'texto' from taller), 'Empieza la auditoría', 'y el parte del día');
+
+select is((select resultado from public.taller_registro where texto = 'Empieza la auditoría'), null, 'sin resultado, no hay premio ni colleja');
+select lives_ok($$select public.taller_apuntar('dia', null, null, null, null, 'Arreglado el mapa', null, null, 'bien')$$, 'un trabajo bien hecho se apunta con su resultado');
+select throws_ok($$select public.taller_apuntar('dia', null, null, null, null, 'Algo', null, null, 'regular')$$, '23514', null, 'el resultado es bien o mal');
 
 select * from finish();
 rollback;

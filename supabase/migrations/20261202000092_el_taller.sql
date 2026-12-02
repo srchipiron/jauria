@@ -16,6 +16,8 @@ create table public.taller_registro (
   id bigint generated always as identity primary key,
   agente text not null references public.taller_agentes (id) on delete cascade,
   texto text not null check (char_length(texto) between 1 and 300),
+  -- Si lo apuntado salió bien o mal: Juanjo va a su mesa a darle un premio o una colleja (en la pantalla).
+  resultado text check (resultado in ('bien', 'mal')),
   cuando timestamptz not null default now()
 );
 create index taller_registro_agente on public.taller_registro (agente);
@@ -46,7 +48,8 @@ create function public.taller_apuntar(
   p_enlace text default null,
   p_registro text default null,
   p_version text default null,
-  p_pizarra text default null
+  p_pizarra text default null,
+  p_resultado text default null
 ) returns void language plpgsql security definer set search_path = '' as $$
 begin
   update public.taller_agentes set
@@ -60,7 +63,7 @@ begin
     raise exception 'Ese agente no está en el taller.' using hint = 'JAU098';
   end if;
   if p_registro is not null then
-    insert into public.taller_registro (agente, texto) values (p_agente, p_registro);
+    insert into public.taller_registro (agente, texto, resultado) values (p_agente, p_registro, p_resultado);
     delete from public.taller_registro where id in (
       select id from public.taller_registro order by cuando desc, id desc offset 300);
   end if;
@@ -69,7 +72,7 @@ begin
   end if;
 end
 $$;
-revoke all on function public.taller_apuntar(text, text, text, text, text, text, text, text) from public, anon, authenticated;
+revoke all on function public.taller_apuntar(text, text, text, text, text, text, text, text, text) from public, anon, authenticated;
 
 -- Todo el taller de una vez, para la pantalla de la administración.
 create function public.admin_taller() returns jsonb

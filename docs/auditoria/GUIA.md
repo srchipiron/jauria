@@ -148,7 +148,12 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
   `version` y `texto` (lo que trae, en una línea).
 - Lo mismo en la administración de Jauría (`/admin/taller`), con la herramienta de Supabase (`execute_sql`) contra
   `jauria-pruebas` (`xaqslurfikonzbesmyru`): `select public.taller_apuntar('<tu id>', '<estado>', '<ahora>', '<ultimo>',
-  '<enlace o null>', '<línea del parte o null>', '<versión o null>', '<pizarra o null>');` (lo que va a `null` no se toca).
+  '<enlace o null>', '<línea del parte o null>', '<versión o null>', '<pizarra o null>', '<bien, mal o null>');` (lo que va
+  a `null` no se toca).
+- **El resultado** (último dato; en la página, el campo `resultado` de la línea del parte): `bien` cuando lo que hiciste
+  quedó juntado y publicado en pruebas; `mal` cuando las comprobaciones fallaron sin arreglo, algo se rompió o no pudiste
+  terminar. En la pantalla, Juanjo se levanta y te da un trofeo o una colleja. Sé honesto: el dueño lo usa para saber
+  qué funciona.
   Si no tienes esa herramienta, apunta solo en la página y dilo en el informe.
 - Español llano, sin jerga: lo lee el dueño. Dos escrituras por noche, no más: no gastes uso en esto.
 - Si la herramienta no está o falla, sigue con la auditoría y dilo en el informe.
