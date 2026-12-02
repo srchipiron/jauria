@@ -11,7 +11,7 @@ type L = typeof import("leaflet");
 
 const CLAVE_CLARO = "jauria:mapa-claro";
 
-/** Claro u oscuro: lo que se eligió en el botón del mapa y, si nunca se tocó, lo que tenga puesto el móvil. */
+/** Claro u oscuro: lo que se eligió en el botón del mapa y, si nunca se tocó, como esté la app. */
 function quiereClaro() {
   try {
     const guardado = localStorage.getItem(CLAVE_CLARO);
@@ -20,7 +20,8 @@ function quiereClaro() {
   } catch {
     // Sin almacenamiento: se sigue al móvil.
   }
-  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: light)").matches;
+  // Como esté la app (claro u oscuro, según el móvil o lo elegido en Perfil).
+  return typeof document !== "undefined" && document.documentElement.hasAttribute("data-claro");
 }
 
 function guardarClaro(claro: boolean) {

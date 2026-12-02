@@ -62,8 +62,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo subo de rango en La Manada?",
     respuesta:
-      "Rodando: cada salida a la que vas da {salida} puntos, más 1 por kilómetro si es oficial (hasta {km_tope} por salida); organizar una salida que se celebra, {organizar} y {por_asistente} más por cada uno que va; cada reto del mes, {reto}; que voten tu moto como la del día, {moto_del_dia}, y cada foto en la galería, {foto} ({fotos_por_salida} por salida). El rango es tuyo para siempre: nunca se pierde. Pasado {ultimo}, ganas estrellas.",
-    palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas",
+      "Rodando: cada salida a la que vas da {salida} puntos, más 1 por kilómetro si es oficial (hasta {km_tope} por salida); organizar una salida que se celebra, {organizar} y {por_asistente} más por cada uno que va; cada reto del mes, {reto}; que voten tu moto como la del día, {moto_del_dia}, y cada foto en la galería, {foto} ({fotos_por_salida} por salida). En las rutas que no lleva quien organiza y se confirman solas con «Estoy aquí», como mucho {tope_dia_libre} puntos al día. El rango es tuyo para siempre: nunca se pierde. Pasado {ultimo}, ganas estrellas.",
+    palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas tope dia",
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
   },
   {
@@ -302,7 +302,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Se puede ver en claro, con el fondo blanco?",
     respuesta:
-      "Sí, y sola: Jauría se pone clara u oscura según lo que tengas puesto en tu móvil. Para cambiarla, cambia la apariencia del móvil (en iPhone, Ajustes → Pantalla y brillo; en Android, Ajustes → Pantalla → Tema oscuro). Si el móvil cambia solo de día a noche, Jauría también.",
+      "Sí. En «Perfil» → «Cómo se ve» eliges «Claro», «Oscuro» o «Como el móvil» (lo de partida: se pone clara u oscura según lo que tengas en el móvil, y cambia sola si tu móvil pasa a oscuro por la noche). Se guarda en ese móvil.",
     palabras: "claro oscuro modo tema blanco negro fondo apariencia noche dia colores",
   },
   {
@@ -400,7 +400,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Dónde están los estatutos, las actas o el seguro del club?",
     respuesta:
-      "En «Documentos» (en «Perfil» o en el menú). Los sube la junta y se abren solo desde la app; algunos pueden ser solo para la junta. Valen PDF, fotos, Word y Excel de hasta 4 MB.",
+      "En «Documentos» (en «Perfil» o en el menú). Los sube la junta y se abren solo desde la app; algunos pueden ser solo para la junta. Valen PDF, fotos, Word y Excel de hasta 4 MB. Al subirlo, si el nombre del fichero lo dice («estatutos», «acta», «póliza»…), sale ya marcado qué es; se cambia con un toque.",
     palabras: "documentos estatutos actas seguro poliza normas cuentas pdf fichero subir",
     donde: { texto: "Ver los documentos", ruta: "/documentos" },
   },

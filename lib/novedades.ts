@@ -29,39 +29,34 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.1",
+    version: "0.62.4",
     fecha: "2026-12-02",
-    titulo: "Un buen repaso de detalles",
+    titulo: "Puntos limpios en La Manada",
     cambios: [
-      "Cuando una salida ya ha empezado, el inicio deja de invitarte a apuntarte y dice «La salida ya ha empezado» en vez de «ya ha pasado». Y si al pasar lista te marcaron que no fuiste, ya no sales como que vas.",
-      "Si tienes inscripción en una salida, la app te manda a inscribirte en vez de decirte que no puedes apuntarte.",
-      "Las encuestas: quien las lleva ve cómo van aunque no haya votado. Al subir un documento ya no viene ningún tipo marcado: eliges tú qué es.",
-      "Si borras tu cuenta, ahora te lo confirmamos con una despedida en vez de dejarte en la portada sin más.",
+      "Las rutas que no lleva nadie que organice y se confirman solas con «Estoy aquí» dan como mucho 200 puntos al día por persona. Las salidas de quien organiza siguen como siempre.",
+      "Si un día te pasas del tope, en tu historial de puntos sale una línea «Tope del día» con lo que no cuenta, para que sepas de dónde sale cada número.",
+      "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
     ],
-    nota: "Ninguno era grave, pero juntos daban esa sensación de app a medio pulir. Los encontramos probando la app entera con cada papel del club, y han caído casi todos de una vez.",
+    nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
   },
   {
-    version: "0.62.0",
+    version: "0.62.3",
     fecha: "2026-12-02",
-    titulo: "De día, en claro",
+    titulo: "Los documentos se ordenan solos",
     cambios: [
-      "Jauría ya tiene tema claro: fondo de papel, letra oscura y el color de tu club. Se pone sola según lo que tengas en el móvil, y si tu móvil pasa a oscuro por la noche, Jauría también.",
-      "Las fotos y carteles (la cabecera del club, la próxima salida del inicio, el carné) siguen en oscuro, que es como mejor se ven.",
-      "Los mapas también se ponen claros u oscuros a juego. Si prefieres el otro, el botón del sol y la luna se acuerda de lo que eliges.",
+      "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
     ],
-    nota: "La quería para mirarla a pleno sol con el móvil en claro, sin que la app fuera a su aire. Ahora cada uno la ve como tiene puesto el móvil.",
+    nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
   },
   {
-    version: "0.61.5",
+    version: "0.62.2",
     fecha: "2026-12-02",
-    titulo: "La Manada y el panel, a juego",
+    titulo: "Claro u oscuro, a tu gusto",
     cambios: [
-      "La Manada y el panel de la junta se ponen a juego con el resto: menos cajas de colores y más listas limpias, de las que se leen de un tirón.",
-      "En La Manada, «Gana puntos ahora» dice qué hacer a la izquierda y lo que da a la derecha, bien grande. La clasificación es una lista con el puesto en número gordo, y la tuya lleva una raya de color para que te encuentres al momento.",
-      "Las pestañas «Tú», «Clasificación» y «Reglas» van subrayadas, como las de toda la vida.",
-      "En el panel, lo que te espera va arriba con una raya naranja, y «Ir directo a» es una lista en dos columnas en vez de un montón de botones.",
+      "En «Perfil» tienes «Cómo se ve»: «Como el móvil», «Claro» u «Oscuro». Tocas uno y cambia al momento.",
+      "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
     ],
-    nota: "Tras arreglar la portada y el inicio, La Manada y el panel parecían de otra app. Ya van a juego.",
+    nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
   },
 ];
 
@@ -120,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
+      "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil». Las fotos y el carné siempre en oscuro.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",

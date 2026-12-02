@@ -127,6 +127,7 @@ const CONCEPTO: Record<Movimiento["concepto"], string> = {
   puntual: "Llegaste puntual a",
   traido: "Trajiste a",
   ajuste: "Puntos de la administración:",
+  tope: "Tope del día:",
 };
 
 /** Lo mismo, contado de otra persona (la administración mirando el historial de alguien). */
@@ -171,6 +172,7 @@ const RESUMEN_CONCEPTO: Record<Movimiento["concepto"], string> = {
   puntual: "Puntual",
   traido: "Traer gente",
   ajuste: "Ajustes",
+  tope: "Tope diario",
 };
 
 const anioDeMovimiento = (fecha: string) => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date(fecha)));

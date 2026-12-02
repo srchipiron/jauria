@@ -1150,6 +1150,14 @@ test("la junta añade un comercio amigo, sale en la web del club, y hay document
     await page.goto("/c/demo/documentos");
     await page.getByLabel("Fichero", { exact: true }).setInputFiles({ name: "estatutos.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 %recorrido") });
     await page.getByLabel(/Título/).fill("Estatutos de recorrido");
+    // Por el nombre del fichero ya sale marcado «Estatutos» (y no pisa lo que se elija a mano).
+    await expect(page.getByRole("radio", { name: "Estatutos" })).toBeChecked();
+    await expect(page.getByText("Por el nombre parece «Estatutos»")).toBeVisible();
+    await page.getByLabel("Fichero", { exact: true }).setInputFiles({ name: "Poliza seguro 2027.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 %recorrido") });
+    await expect(page.getByRole("radio", { name: "Seguro" })).toBeChecked();
+    await page.getByRole("radio", { name: "Actas" }).check();
+    await page.getByLabel("Fichero", { exact: true }).setInputFiles({ name: "estatutos.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 %recorrido") });
+    await expect(page.getByRole("radio", { name: "Actas" })).toBeChecked();
     await page.getByText("Estatutos", { exact: true }).click();
     await page.getByRole("button", { name: "Subir el documento" }).click();
     await expect(page.getByText("Documento subido.")).toBeVisible();
@@ -1962,4 +1970,27 @@ test("una salida con inscripción llena tiene lista de espera, y al quitarse una
   } finally {
     await servicio.from("salidas").delete().eq("id", salida!.id);
   }
+});
+
+test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvil diga otra cosa", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await entrar(page, "socio2@demo.test");
+  const claro = () => page.evaluate(() => document.documentElement.hasAttribute("data-claro"));
+  expect(await claro()).toBe(false);
+
+  await page.goto("/c/demo/perfil");
+  await page.getByRole("radio", { name: /^Claro/ }).click();
+  expect(await claro()).toBe(true);
+  // Se queda al cambiar de pantalla, aunque el móvil siga en oscuro.
+  await page.goto("/c/demo/inicio");
+  expect(await claro()).toBe(true);
+
+  // «Como el móvil» vuelve a seguirlo, también si cambia con la app abierta.
+  await page.goto("/c/demo/perfil");
+  await page.getByRole("radio", { name: /^Como el móvil/ }).click();
+  expect(await claro()).toBe(false);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(claro).toBe(true);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(claro).toBe(false);
 });

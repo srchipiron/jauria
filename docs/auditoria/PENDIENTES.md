@@ -7,8 +7,6 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
-- **Media** · Puntos sin ir falseando la ubicación: la Liga pública ya está cerrada (v0.60.7); dentro del club, falta
-  un tope diario de puntos en las salidas que se confirman solas con «Estoy aquí».
 - **Leve** · Roles en masculino para mujeres («Socio», «Jefe de ruta»): la app no sabe el género de nadie. De
   momento, cada club pone el cargo que quiera («Socia», «Jefa de ruta»). Propuesta: dejar que cada persona diga cómo
   quiere que se la nombre.
@@ -36,6 +34,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.62.4: tope diario de puntos en las salidas sin quien organiza (200 por persona y día, ajustable en /admin/manada).
 - v0.62.1: los leves de la auditoría completa (26): salidas en marcha e inscripciones, «no fue» ya no cuenta como
   que va, «Estoy aquí» no vale en otra salida en 3 horas (JAU088), documentos, enlace de entrada, chat de junta,
   encuestas, vCard vacío, administración (roles y planes con nombre, buscador, año gratis, logros, historial,

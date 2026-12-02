@@ -59,7 +59,8 @@ fi
 # 5. El navegador de las pruebas: si la versión del proyecto pide otra carpeta que la instalada, se le apunta.
 if [ -d /opt/pw-browsers ] && ls /opt/pw-browsers | grep -q '^chromium_headless_shell-'; then
   HAY=$(ls -d /opt/pw-browsers/chromium_headless_shell-* | head -1)
-  PIDE=$(node -e "try{console.log(require('playwright-core/browsers.json').browsers.find(b=>b.name==='chromium-headless-shell').revision)}catch{console.log('')}")
+  # browsers.json no se puede pedir con require (el paquete no lo exporta): se lee el fichero tal cual.
+  PIDE=$(node -e "try{const b=JSON.parse(require('fs').readFileSync('node_modules/playwright-core/browsers.json','utf8'));console.log(b.browsers.find(x=>x.name==='chromium-headless-shell').revision)}catch{console.log('')}")
   [ -n "$PIDE" ] && [ ! -e "/opt/pw-browsers/chromium_headless_shell-$PIDE" ] && ln -sfn "$HAY" "/opt/pw-browsers/chromium_headless_shell-$PIDE" || true
 fi
 
