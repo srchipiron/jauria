@@ -272,8 +272,6 @@ export function escenaDelTaller(
     const k = hm < 12 ? (sale + 1 - hm) / 2 : (hm - (pone - 1)) / 2;
     return Math.max(0, Math.min(0.5, k * 0.5));
   })();
-  // Dónde va el sol (o la luna) dentro de la ventana, según la hora.
-  const recorrido = noche ? ((hm < 12 ? hm + 24 : hm) - pone) / (24 + sale - pone) : (hm - sale) / (pone - sale);
 
   // Suelo de baldosas y alfombra en medio.
   let suelo = "";
@@ -309,19 +307,22 @@ export function escenaDelTaller(
   // Ventana (pared derecha) con el cielo de la hora.
   // La ventana: cielo, sol o luna recortados por el hueco, y el marco con sus listones por delante.
   const hueco = pts(iso(8.2, 0, 62), iso(11.6, 0, 62), iso(11.6, 0, 142), iso(8.2, 0, 142));
+  // La ventana mira al sur: el este queda a la izquierda y el oeste a la derecha. Sol y luna se ven por ella entre los
+  // acimuts 115º y 245º, y suben por el hueco según su altura (en el horizonte, abajo; a 60º, arriba del todo).
+  // Fuera de esos márgenes los tapa la pared, como de verdad.
+  const enVentana = (acimut: number, altura: number) => iso(8.2 + ((acimut - 115) / 130) * 3.4, 0, 66 + Math.max(-12, altura) * (72 / 60));
   const astro = (() => {
-    if (!noche) {
-      // La ventana mira al sur: el este queda a la izquierda y el oeste a la derecha. El sol se ve por ella entre los
-      // acimuts 115º y 245º, y sube por el hueco según su altura (en el horizonte, abajo; a 45º, arriba del todo).
-      // Fuera de esos márgenes queda tapado por la pared, como de verdad.
-      const ax0 = 8.2 + ((sol.acimut - 115) / 130) * 3.4;
-      const az0 = 66 + Math.max(-12, sol.altura) * (72 / 45);
-      const [sx, sy] = iso(ax0, 0, az0);
-      return `<circle cx="${sx}" cy="${sy}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
+    const luna = lunaEnAlmeria(hm);
+    let t = "";
+    if (luna.altura > -2) {
+      const [lx, ly] = enVentana(luna.acimut, luna.altura);
+      t += lunaConFase(lx, ly, 7, luna.edad, !noche);
     }
-    const k = Math.max(0, Math.min(1, recorrido));
-    const [ax, ay] = iso(8.6 + k * 2.6, 0, 80 + Math.sin(k * Math.PI) * 52);
-    return noche ? `<circle cx="${ax}" cy="${ay}" r="7" fill="#f4ecdc"/><circle cx="${ax + 3}" cy="${ay - 2}" r="6" fill="#24345e"/>` : `<circle cx="${ax}" cy="${ay}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
+    if (sol.altura > -2) {
+      const [sx, sy] = enVentana(sol.acimut, sol.altura);
+      t += `<circle cx="${sx}" cy="${sy}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
+    }
+    return t;
   })();
   const estrellasVentana = noche
     ? Array.from({ length: 7 }, (_, k) => { const [sx, sy] = iso(8.5 + k * 0.45, 0, 70 + ((k * 23) % 64)); return `<rect x="${sx}" y="${sy}" width="2" height="2" fill="#fff"/>`; }).join("")
@@ -690,6 +691,47 @@ export function solEnAlmeria(hm: number, fecha = new Date()) {
   const ha0 = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat) * Math.cos(decl)) - Math.tan(lat) * Math.tan(decl)) / rad;
   const mediodia = 720 - 4 * LON - ecuacion + 60 * zona;
   return { sale: (mediodia - 4 * ha0) / 60, pone: (mediodia + 4 * ha0) / 60, altura, acimut };
+}
+
+/** La luna vista desde Almería a la hora peninsular `hm` de hoy: altura, acimut (desde el norte) y edad (0 = nueva,
+ * 0,5 = llena), con las fórmulas cortas de posición lunar (bastan para una ventana dibujada). */
+export function lunaEnAlmeria(hm: number, fecha = new Date()) {
+  const LAT = 36.84, LON = -2.46;
+  const rad = Math.PI / 180;
+  const local = new Date(fecha.toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
+  const utc = new Date(fecha.toLocaleString("en-US", { timeZone: "UTC" }));
+  const zona = Math.round((local.getTime() - utc.getTime()) / 3600000);
+  const instante = Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()) + (hm - zona) * 3600000;
+  const d = instante / 86400000 + 2440587.5 - 2451545; // días desde el 1 de enero de 2000 a mediodía
+  const e = 23.4397 * rad;
+  const L = (218.316 + 13.176396 * d) * rad;
+  const M = (134.963 + 13.064993 * d) * rad;
+  const F = (93.272 + 13.22935 * d) * rad;
+  const l = L + 6.289 * rad * Math.sin(M);
+  const b = 5.128 * rad * Math.sin(F);
+  const ar = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+  const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  const H = (280.16 + 360.9856235 * d) * rad + LON * rad - ar;
+  const lat = LAT * rad;
+  const altura = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / rad;
+  const acimut = (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) / rad + 540) % 360;
+  const edad = ((((d + 2451545 - 2451550.1) / 29.530588853) % 1) + 1) % 1;
+  return { altura, acimut, edad };
+}
+
+/** La luna dibujada con su fase: la parte iluminada a la derecha cuando crece y a la izquierda cuando mengua. */
+function lunaConFase(cx: number, cy: number, r: number, edad: number, palida: boolean) {
+  const k = (1 - Math.cos(2 * Math.PI * edad)) / 2; // parte iluminada, de 0 a 1
+  const rx = Math.abs(1 - 2 * k) * r;
+  const derecha = edad < 0.5;
+  const gibosa = k > 0.5;
+  const s1 = derecha ? 1 : 0;
+  const s2 = derecha ? (gibosa ? 1 : 0) : gibosa ? 0 : 1;
+  const luz = palida ? "#eef2ff" : "#f4ecdc";
+  const iluminada = k < 0.03 ? "" : k > 0.97
+    ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${luz}"/>`
+    : `<path d="M${cx} ${cy - r} A${r} ${r} 0 0 ${s1} ${cx} ${cy + r} A${rx.toFixed(2)} ${r} 0 0 ${s2} ${cx} ${cy - r} Z" fill="${luz}"/>`;
+  return `<g opacity="${palida ? 0.55 : 1}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${palida ? "#a9c6ee" : "#3a4870"}"/>${iluminada}</g>`;
 }
 
 export const CSS_DEL_TALLER = `
