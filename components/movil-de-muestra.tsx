@@ -10,9 +10,6 @@ export function MovilDeMuestra() {
   const rango = RANGOS[3]!;
   return (
     <div aria-hidden="true" className="relative mx-auto w-[19rem] select-none">
-      {/* Resplandor detrás */}
-      <div className="absolute -inset-10 -z-10 rounded-full bg-primary/25 blur-3xl" />
-
       <div className="rotate-[-4deg] rounded-[2.8rem] border border-white/15 bg-[#050403] p-2.5 shadow-[0_40px_90px_-30px_rgba(0,0,0,1)]">
         {/* Fondo propio (no «fondo-club», que pide toda la pantalla de alto y pinta su resplandor fuera de las esquinas). */}
         <div

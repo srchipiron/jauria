@@ -31,7 +31,7 @@ export function TuRival({
   return (
     <section
       aria-label="Tu rival en la liga"
-      className={cn("flex items-center gap-4 rounded-2xl border border-primary/40 bg-primary/10", compacto ? "p-3" : "p-4")}
+      className={cn("canto flex items-center gap-4 rounded-xl border-l-4 border-l-primary", compacto ? "p-3" : "p-4")}
     >
       <span className="relative shrink-0">
         {otro ? (

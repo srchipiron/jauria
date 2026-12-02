@@ -2,26 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   ArrowRight,
-  Bell,
-  Bike,
-  CalendarDays,
-  Camera,
   Check,
-  Globe,
-  IdCard,
-  LocateFixed,
   MapPin,
-  MessagesSquare,
-  PenLine,
-  Route,
   Search,
-  Send,
-  ShieldCheck,
   Smartphone,
-  Trophy,
-  Users,
-  Vote,
-  Wallet,
   X,
 } from "lucide-react";
 import { FondoGenerico } from "@/components/fondo-generico";
@@ -83,25 +67,25 @@ function Marca3({ v }: { v: Valor }) {
 }
 
 const FUNCIONES = [
-  { Icono: CalendarDays, titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto y quién va." },
-  { Icono: Route, titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta para el navegador." },
-  { Icono: LocateFixed, titulo: "Ubicación en directo", texto: "Que nadie se quede atrás en la ruta." },
-  { Icono: MessagesSquare, titulo: "Chat ordenado", texto: "General, de la junta y uno por salida." },
-  { Icono: Vote, titulo: "Encuestas", texto: "Un voto por persona y el resultado claro." },
-  { Icono: Wallet, titulo: "Cuotas", texto: "El tesorero marca quién ha pagado." },
-  { Icono: IdCard, titulo: "Carné digital", texto: "Con QR, para descuentos y concentraciones." },
-  { Icono: Bell, titulo: "Avisos", texto: "Sabes lo nuevo sin leer el chat entero." },
-  { Icono: Camera, titulo: "Galería", texto: "Las fotos de cada salida, juntas." },
-  { Icono: Trophy, titulo: "La Manada", texto: "Puntos y rangos por salir a rodar." },
-  { Icono: Globe, titulo: "Web del club", texto: "Vuestra portada para captar gente nueva." },
-  { Icono: ShieldCheck, titulo: "Privado de verdad", texto: "Cada club ve lo suyo y nada más." },
+  { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto y quién va." },
+  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta para el navegador." },
+  { titulo: "Ubicación en directo", texto: "Que nadie se quede atrás en la ruta." },
+  { titulo: "Chat ordenado", texto: "General, de la junta y uno por salida." },
+  { titulo: "Encuestas", texto: "Un voto por persona y el resultado claro." },
+  { titulo: "Cuotas", texto: "El tesorero marca quién ha pagado." },
+  { titulo: "Carné digital", texto: "Con QR, para descuentos y concentraciones." },
+  { titulo: "Avisos", texto: "Sabes lo nuevo sin leer el chat entero." },
+  { titulo: "Galería", texto: "Las fotos de cada salida, juntas." },
+  { titulo: "La Manada", texto: "Puntos y rangos por salir a rodar." },
+  { titulo: "Web del club", texto: "Vuestra portada para captar gente nueva." },
+  { titulo: "Privado de verdad", texto: "Cada club ve lo suyo y nada más." },
 ];
 
 // Cómo se empieza: de pedir el club a salir a rodar.
 const PASOS = [
-  { Icono: PenLine, titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. En un día lo tenéis listo, con vuestro logo y vuestros colores." },
-  { Icono: Send, titulo: "Invita por WhatsApp", texto: "Cada invitación es un enlace: se manda por WhatsApp y la persona entra en un minuto, sin tiendas de aplicaciones." },
-  { Icono: Bike, titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para La Manada." },
+  { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. En un día lo tenéis listo, con vuestro logo y vuestros colores." },
+  { titulo: "Invita por WhatsApp", texto: "Cada invitación es un enlace: se manda por WhatsApp y la persona entra en un minuto, sin tiendas de aplicaciones." },
+  { titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para La Manada." },
 ];
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
@@ -192,10 +176,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Lo primero que se ve */}
         <section className="aparece relative lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14">
           <div>
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-bold text-primary">
-            <span className="size-2 animate-pulse rounded-full bg-primary" />
-            Para motoclubs, grupos y amigos que salen en moto
-          </p>
+          <p className="rotulo mb-4 text-primary">Para motoclubs, grupos y amigos que salen en moto</p>
           <h1 className="titular text-[3.35rem] sm:text-7xl">
             Sal del grupo de WhatsApp. <span className="tinta block">Rueda en Jauría.</span>
           </h1>
@@ -213,14 +194,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               <Link href="/entrar">Ya soy de uno: entrar</Link>
             </Button>
           </div>
-          <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-foreground/85">
-            {["Sin instalar nada de tiendas", "Se entra con un enlace", "Tus datos, en Europa"].map((t) => (
-              <li key={t} className="flex items-center gap-1.5">
-                <Check className="size-5 text-primary" />
-                {t}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-5 text-muted-foreground">Sin pasar por las tiendas de aplicaciones: se entra con un enlace. Los datos, en Europa.</p>
           </div>
           {/* En el móvil, el mismo móvil de muestra, más pequeño, para que se vea cómo es antes de leer nada más. */}
           <div className="relative mt-8 h-[25rem] overflow-visible lg:hidden">
@@ -278,12 +252,12 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           {/* El antes y el ahora: en el ordenador, debajo de la tabla (en el móvil la tabla ya lo dice). */}
           <ul className="hidden gap-3 lg:grid lg:grid-cols-2">
             {COMPARATIVA.map(({ antes, ahora }) => (
-              <li key={antes} className="canto overflow-hidden rounded-2xl">
-                <p className="flex items-start gap-3 border-b border-white/5 px-4 py-3 text-muted-foreground">
+              <li key={antes} className="border-t border-white/10">
+                <p className="flex items-start gap-3 py-3 text-muted-foreground">
                   <X className="mt-0.5 size-5 shrink-0 text-destructive" />
                   <span className="line-through decoration-white/25">{antes}</span>
                 </p>
-                <p className="flex items-start gap-3 px-4 py-3 text-lg font-semibold">
+                <p className="flex items-start gap-3 pb-3 text-lg font-semibold">
                   <Check className="mt-0.5 size-6 shrink-0 text-exito" />
                   {ahora}
                 </p>
@@ -295,17 +269,15 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Cómo se empieza */}
         <section id="como" className="scroll-mt-6">
           <TituloSeccion>Empezar es así de fácil</TituloSeccion>
-          <ol className="grid gap-3 lg:grid-cols-3 lg:gap-5">
-            {PASOS.map(({ Icono, titulo, texto }, i) => (
-              <li key={titulo} className="canto relative flex gap-4 overflow-hidden rounded-2xl p-4 lg:block lg:p-5">
-                <span aria-hidden="true" className="titular absolute -top-2 right-3 text-8xl text-white/[0.06]">
+          {/* Tres pasos con su número grande, sin iconos ni cajas: se leen de arriba abajo. */}
+          <ol className="grid gap-6 lg:grid-cols-3 lg:gap-10">
+            {PASOS.map(({ titulo, texto }, i) => (
+              <li key={titulo} className="flex gap-4 border-t border-white/10 pt-4">
+                <span aria-hidden="true" className="titular w-10 shrink-0 text-5xl text-primary">
                   {i + 1}
                 </span>
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[0_0_25px_-8px_var(--primary)]">
-                  <Icono className="size-6" />
-                </span>
-                <div className="relative min-w-0">
-                  <p className="text-xl font-black lg:mt-3">
+                <div className="min-w-0">
+                  <p className="text-xl font-black">
                     <span className="sr-only">Paso {i + 1}: </span>
                     {titulo}
                   </p>
@@ -318,10 +290,9 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
 
         {/* La Manada: lo que engancha. Los rangos como en un videojuego. */}
         <section id="manada" className="canto asfalto relative scroll-mt-6 overflow-hidden rounded-3xl p-5 lg:p-10">
-          <div aria-hidden="true" className="absolute -top-24 -right-24 size-72 rounded-full bg-primary/20 blur-3xl" />
           <div className="relative lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-10">
             <div>
-              <p className="text-sm font-bold tracking-widest text-primary uppercase">La Manada</p>
+              <p className="rotulo text-primary">La Manada</p>
               <h2 className="titular mt-1 text-4xl lg:text-6xl">Cada salida suma</h2>
               <p className="mt-3 text-lg text-foreground/85">
                 Puntos por ir, por los kilómetros, por organizar y por llegar a la hora. Siete rangos, de {aj.rangos[0]?.nombre} a {aj.rangos.at(-1)?.nombre}, una liga cada
@@ -356,29 +327,22 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <div className="grid gap-3 lg:grid-cols-2 lg:gap-5">
             {[
               {
-                Icono: ShieldCheck,
                 titulo: "Motoclubs",
                 texto: "Presidente, junta, jefes de ruta y socios, cada uno con lo suyo. Cuotas, carné, noticias para socios y la web del club.",
                 href: "/crear?tipo=club",
               },
               {
-                Icono: Users,
                 titulo: "Grupos de amigos",
                 texto: "Sin cargos ni cuotas: tenéis nombre y logo, y cualquiera propone una salida. Lo justo para quedar y rodar.",
                 href: "/crear?tipo=grupo",
               },
-            ].map(({ Icono, titulo, texto, href }) => (
-              <Link key={titulo} href={href} className="canto group flex gap-4 rounded-2xl p-5 transition-transform active:scale-[0.99]">
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-                  <Icono className="size-7" />
-                </span>
-                <span className="min-w-0">
-                  <span className="titular block text-3xl not-italic">{titulo}</span>
-                  <span className="mt-1 block text-foreground/85">{texto}</span>
-                  <span className="mt-3 inline-flex items-center gap-1 font-bold text-primary">
-                    Lo quiero
-                    <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
-                  </span>
+            ].map(({ titulo, texto, href }) => (
+              <Link key={titulo} href={href} className="canto group block rounded-xl p-5 transition-colors hover:border-primary/60">
+                <span className="titular block text-3xl not-italic">{titulo}</span>
+                <span className="mt-1 block text-foreground/85">{texto}</span>
+                <span className="mt-3 inline-flex items-center gap-1 font-bold text-primary">
+                  Lo quiero
+                  <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
                 </span>
               </Link>
             ))}
@@ -387,16 +351,16 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
 
         {/* Todo lo que trae */}
         <section>
-          <TituloSeccion>Todo lo que trae</TituloSeccion>
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-            {FUNCIONES.map(({ Icono, titulo, texto }) => (
-              <li key={titulo} className="canto rounded-2xl p-4">
-                <Icono className="size-8 text-primary" />
-                <p className="mt-2 text-lg leading-tight font-bold">{titulo}</p>
-                <p className="mt-1 text-muted-foreground">{texto}</p>
-              </li>
+          <TituloSeccion>Lo que trae</TituloSeccion>
+          {/* Una lista para leer, no doce cajas con su icono: el nombre en negrita y lo que hace al lado. */}
+          <dl className="grid lg:grid-cols-2 lg:gap-x-12">
+            {FUNCIONES.map(({ titulo, texto }) => (
+              <div key={titulo} className="flex flex-col gap-0.5 border-b border-white/10 py-3 sm:flex-row sm:gap-4">
+                <dt className="font-bold sm:w-52 sm:shrink-0">{titulo}</dt>
+                <dd className="text-muted-foreground">{texto}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </section>
 
         {/* Los clubes que ya están */}
@@ -418,22 +382,22 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               </ul>
             </div>
           ) : null}
-          <div className="mb-4 grid gap-3 sm:grid-cols-2">
-            <Link href="/rutas" className="canto group flex items-center gap-4 rounded-2xl p-4 hover:border-primary/60">
-              <Route className="size-9 shrink-0 text-primary" />
-              <span>
-                <span className="block text-lg font-black">Rutas abiertas</span>
-                <span className="block text-muted-foreground">Las salidas de todos los clubes, en el mapa y por provincia.</span>
-              </span>
-            </Link>
-            <Link href="/clubes" className="canto group flex items-center gap-4 rounded-2xl p-4 hover:border-primary/60">
-              <MapPin className="size-9 shrink-0 text-primary" />
-              <span>
-                <span className="block text-lg font-black">Mapa de clubes</span>
-                <span className="block text-muted-foreground">Busca los clubes y grupos de tu provincia.</span>
-              </span>
-            </Link>
-          </div>
+          <ul className="mb-6 flex flex-col">
+            {[
+              { href: "/rutas", titulo: "Rutas abiertas", texto: "Las salidas de todos los clubes, en el mapa y por provincia." },
+              { href: "/clubes", titulo: "Mapa de clubes", texto: "Busca los clubes y grupos de tu provincia." },
+            ].map(({ href, titulo, texto }) => (
+              <li key={href}>
+                <Link href={href} className="group flex items-center gap-4 border-b border-white/10 py-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-black group-hover:text-primary">{titulo}</span>
+                    <span className="block text-muted-foreground">{texto}</span>
+                  </span>
+                  <ArrowRight className="size-5 shrink-0 text-primary" />
+                </Link>
+              </li>
+            ))}
+          </ul>
 
           {total >= CON_BUSCADOR_DESDE || q ? (
             <form action="/#clubes" className="mb-3 flex gap-2">
@@ -523,9 +487,9 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Lo que pregunta todo el mundo */}
         <section id="preguntas" className="scroll-mt-6">
           <TituloSeccion>Preguntas de siempre</TituloSeccion>
-          <dl className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+          <dl className="grid lg:grid-cols-2 lg:gap-x-12">
             {PREGUNTAS.map(({ p, r }) => (
-              <div key={p} className="canto rounded-2xl p-5">
+              <div key={p} className="border-b border-white/10 py-4">
                 <dt className="text-lg font-black">{p}</dt>
                 <dd className="mt-1 text-foreground/85">{r}</dd>
               </div>
@@ -534,10 +498,10 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         </section>
 
         {/* Remate */}
-        <section id="remate" className="canto asfalto rounded-3xl p-6 text-center lg:p-14">
+        <section id="remate" className="border-t-4 border-primary pt-8 lg:pt-12">
           <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
-          <p className="mt-3 text-lg text-foreground/85">Cuéntanos quiénes sois y en un día os la dejamos lista, con vuestro logo y vuestros colores.</p>
-          <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:justify-center">
+          <p className="mt-3 max-w-xl text-lg text-foreground/85">Cuéntanos quiénes sois y en un día os la dejamos lista, con vuestro logo y vuestros colores.</p>
+          <div className="mt-5 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="lg:px-10">
               <Link href="/crear">Crea tu club o grupo</Link>
             </Button>

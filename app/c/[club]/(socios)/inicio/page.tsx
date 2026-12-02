@@ -1,7 +1,7 @@
 import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Camera, ChevronRight, CircleHelp, IdCard, Store, Trophy, UserPlus, Vote, Wallet, Wrench } from "lucide-react";
+import { CalendarDays, ChevronRight, CircleHelp, IdCard, Store, Trophy, UserPlus, Vote, Wallet, Wrench } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
@@ -18,7 +18,6 @@ import { ajustesManada } from "@/lib/ajustes-manada";
 import { MetaDelClub, TuRival } from "@/components/manada-piezas";
 import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, retosParaCelebrar } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
-import { Badge } from "@/components/ui/badge";
 import { urlDeFoto } from "@/lib/fotos";
 import { cuantos, cuantoFalta, fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
@@ -225,7 +224,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         {proxima ? (
           <Link
             href={`/c/${slug}/salidas/${proxima.id}`}
-            className="aparece brillo relative isolate block overflow-hidden rounded-2xl border border-primary/40 outline-none transition-[border-color] hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
+            className="aparece relative isolate block overflow-hidden rounded-xl border border-white/10 outline-none transition-[border-color] hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
           >
             {proxima.cartel_ruta ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -235,12 +234,13 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             )}
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/85 to-background/10" />
             <div className="flex flex-col gap-2 p-5 pt-28 lg:p-7 lg:pt-44">
-              <p className="flex flex-wrap gap-1.5">
-                <Badge className="bg-primary text-primary-foreground ring-0">{cuantoFalta(proxima.fecha)}</Badge>
-                {mia ? <Badge variant="exito">Vas</Badge> : salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? <Badge className="bg-background/80 text-foreground ring-0">+{puntosDeSalida(proxima.ruta_km, aj)} puntos</Badge> : proxima.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
-                {proxima.abierta ? null : <Badge variant="neutro">Solo {pal.socios}</Badge>}
+              {/* Lo que falta y lo que da, en una línea de rótulo: sin pastillas de colores encima del cartel. */}
+              <p className="rotulo flex flex-wrap gap-x-2 text-primary">
+                <span>{cuantoFalta(proxima.fecha)}</span>
+                {mia ? <span className="text-exito">· Vas</span> : salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? <span className="text-foreground/80">· +{puntosDeSalida(proxima.ruta_km, aj)} puntos</span> : proxima.oficial ? null : <span className="text-foreground/80">· Libre · no oficial</span>}
+                {proxima.abierta ? null : <span className="text-foreground/80">· Solo {pal.socios}</span>}
               </p>
-              <h2 className="titular text-3xl lg:text-4xl">{proxima.titulo}</h2>
+              <h2 className="titular text-4xl lg:text-5xl">{proxima.titulo}</h2>
               <p className="font-semibold text-foreground/90">
                 {fechaLarga(proxima.fecha)} · {hora(proxima.fecha)} h
               </p>
@@ -263,7 +263,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 {textoPlazas(proxima.apuntados, proxima.plazas)}
                 {proxima.ruta_km ? ` · ruta de ${Number(proxima.ruta_km).toLocaleString("es-ES")} km` : ""}
               </p>
-              <span className="mt-2 inline-flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground lg:self-start lg:px-10">
+              <span className="brillo mt-2 inline-flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground lg:self-start lg:px-10">
                 {mia ? "Ver quién va" : puede("salidas.apuntarse") ? "Ver y apuntarme" : "Ver la salida"}
               </span>
             </div>
@@ -275,9 +275,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
       {/* Después de una salida: lo que te queda por hacer en ella (fotos, voto), mientras siga abierto el plazo. */}
       {ultima && pendientesDeUltima.length ? (
-        <Link href={`/c/${slug}/salidas/${ultima.salida_id}`} className="order-1 flex items-center gap-3 rounded-2xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15 xl:order-none">
-          <Camera className="size-7 shrink-0 text-primary" />
-          <span className="min-w-0 flex-1">
+        <Link href={`/c/${slug}/salidas/${ultima.salida_id}`} className="order-1 flex items-center gap-3 border-l-4 border-primary bg-card py-3 pr-3 pl-4 hover:bg-muted xl:order-none">
+                    <span className="min-w-0 flex-1">
             <span className="block font-bold">Fuiste a «{ultima.salidas.titulo}»</span>
             <span className="text-foreground/85">Te queda: {pendientesDeUltima.join(" y ")}.</span>
           </span>
@@ -287,8 +286,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
       {/* Mi taller: lo que está a punto de vencer (solo lo ve su dueño). */}
       {porVencer.length ? (
-        <Link href={`/c/${slug}/taller`} className="order-4 flex items-center gap-3 rounded-xl border border-destructive/50 bg-destructive/10 p-4 hover:bg-destructive/15 xl:order-none">
-          <Wrench className="size-6 shrink-0 text-destructive" />
+        <Link href={`/c/${slug}/taller`} className="order-4 flex items-center gap-3 border-l-4 border-destructive bg-card py-3 pr-3 pl-4 hover:bg-muted xl:order-none">
           <span className="min-w-0 flex-1">
             {porVencer.map((x) => (
               <span key={x.id} className="block font-semibold">
@@ -304,8 +302,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       ) : null}
 
       {!foto || !fotoDeMoto ? (
-        <Link href={`/c/${slug}/perfil`} className="order-4 flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15 xl:order-none">
-          <Camera className="size-6 shrink-0 text-primary" />
+        <Link href={`/c/${slug}/perfil`} className="order-4 flex items-center gap-3 border-l-4 border-primary/60 bg-card py-3 pr-3 pl-4 hover:bg-muted xl:order-none">
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
             <span className="text-sm text-muted-foreground">Así en el {pal.club} te ponen cara. Es un momento.</span>
@@ -334,8 +331,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           <CelebrarLogros clave={`retos:${club.id}:${usuario.id}`} logros={retosParaCelebrar((retos ?? []) as Reto[], new Date().toISOString().slice(0, 7))} />
           <Link
             href={`/c/${slug}/ranking`}
-            className="flex items-center gap-4 rounded-2xl border border-white/10 p-4 transition-colors hover:border-primary/60"
-            style={{ background: `linear-gradient(110deg, ${miRango.actual.color}2b, transparent 70%), var(--card)` }}
+            className="canto flex items-center gap-4 rounded-xl p-4 transition-colors hover:border-primary/60"
           >
             <InsigniaRango rango={miRango.actual} className="size-16 shrink-0" />
             <span className="min-w-0 flex-1">
@@ -348,7 +344,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               <span className="mt-1.5 block h-2.5 overflow-hidden rounded-full bg-muted">
                 <span
                   className="block h-full rounded-full"
-                  style={{ width: `${Math.max(4, miRango.avance * 100)}%`, background: `linear-gradient(90deg, ${miRango.actual.color}, ${miRango.siguiente?.color ?? miRango.actual.color})` }}
+                  style={{ width: `${Math.max(4, miRango.avance * 100)}%`, background: miRango.actual.color }}
                 />
               </span>
               <span className="mt-1 block text-sm text-muted-foreground">
@@ -367,7 +363,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           ) : null}
           {misRetos.length ? (
             // El reto que tienes más cerca, con lo que te falta (una meta cercana anima más que tres puntitos).
-            <Link href={`/c/${slug}/ranking#retos`} className="-mt-4 flex flex-col gap-2 rounded-2xl border border-white/10 bg-card px-4 py-3 hover:border-primary/60">
+            <Link href={`/c/${slug}/ranking#retos`} className="canto -mt-4 flex flex-col gap-2 rounded-xl px-4 py-3 hover:border-primary/60">
               <span className="flex items-center justify-between gap-3">
                 <span className="font-semibold">Retos del mes</span>
                 <span className="flex items-center gap-1.5" aria-label={`${retosHechos} de ${misRetos.length} retos cumplidos`}>
@@ -401,19 +397,19 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         </section>
       ) : null}
 
-      <nav aria-label="Accesos rápidos" className="order-3 -mt-3 xl:order-none">
-        <ul className="grid grid-cols-3 gap-2">
+      {/* Lo demás, como una lista en dos columnas (antes, nueve baldosas iguales con su icono grande). El icono pequeño
+          y apagado ayuda a encontrarlo; lo que pide atención va escrito al lado. */}
+      <nav aria-label="Accesos rápidos" className="order-3 xl:order-none">
+        <TituloSeccion>Lo demás</TituloSeccion>
+        <ul className="grid grid-cols-2 gap-x-4 border-t border-white/10">
           {accesos.map(({ href, texto, Icono, aviso }) => (
-            <li key={href}>
-              <Link
-                href={`/c/${slug}/${href}`}
-                className="relative flex h-24 flex-col items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-card/80 p-2 text-center font-bold transition-colors hover:border-primary/60 active:scale-[0.98]"
-              >
-                <Icono className="size-7 text-primary" />
-                <span className="leading-tight">{texto}</span>
-                {aviso ? (
-                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-destructive px-2 py-0.5 text-xs whitespace-nowrap text-white">{aviso}</span>
-                ) : null}
+            <li key={href} className="border-b border-white/10">
+              <Link href={`/c/${slug}/${href}`} className="flex min-h-14 items-center gap-2.5 py-2 font-bold hover:text-primary">
+                <Icono className="size-5 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 leading-tight">
+                  {texto}
+                  {aviso ? <span className="block text-sm font-semibold text-destructive">{aviso}</span> : null}
+                </span>
               </Link>
             </li>
           ))}

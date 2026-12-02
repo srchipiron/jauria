@@ -36,7 +36,7 @@ export function LlamadaFija({ arriba, abajo }: { arriba: string; abajo: string }
       <Link
         href="/crear"
         tabIndex={ver ? 0 : -1}
-        className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-xl font-black text-primary-foreground shadow-[0_0_30px_-8px_var(--primary)]"
+        className="flex h-14 w-full items-center justify-center gap-2 brillo rounded-xl bg-primary text-xl font-black text-primary-foreground"
       >
         Crea tu club o grupo
         <ArrowRight className="size-6" />
