@@ -172,7 +172,7 @@ const enPorcentaje = (x: number, y: number, z = 0): [number, number] => [((OX + 
 export const SOFA: [number, number] = enPorcentaje(11.9, 7.9, -14);
 export const CAFE: [number, number] = enPorcentaje(1.7, 5.45);
 /** Los mismos sitios en baldosas, para mover a la gente dentro de la escena. */
-export const SITIO = { sofa: [11.9, 7.9] as [number, number], frenteSofa: [11.05, 7.9] as [number, number], cafe: [1.75, 5.45] as [number, number], puerta: [12.4, 0.5] as [number, number], centro: [6.5, 5.5] as [number, number] };
+export const SITIO = { sofa: [12.05, 7.95] as [number, number], frenteSofa: [11.05, 7.9] as [number, number], cafe: [1.75, 5.45] as [number, number], puerta: [12.4, 0.5] as [number, number], centro: [6.5, 5.5] as [number, number] };
 /** Silla de cada mesa (en el orden de los agentes) y el hueco al lado de la mesa donde se planta Juanjo. */
 export const sillaDe = (i: number): [number, number] => [MESAS_T[i]![0] + 1, MESAS_T[i]![1] - 0.45];
 export const alLadoDe = (i: number): [number, number] => [MESAS_T[i]![0] + 1, MESAS_T[i]![1] + 1.45];
@@ -376,11 +376,13 @@ export function escenaDelTaller(
     .join("");
 
   // Un sofá rojo al fondo a la derecha, para el café.
-  const sofa = `${caja(11.55, 6.9, 0, 0.9, 2.0, 12, "#c23422", "#8e2a20", "#a8291b")}
+  // El sofá en dos trozos: lo de atrás (asiento, respaldo y brazo del fondo) se pinta antes que quien se sienta, y el
+  // brazo de delante después, para que le tape las piernas como en la vida real.
+  const sofaAtras = `${caja(11.55, 6.9, 0, 0.9, 2.0, 12, "#c23422", "#8e2a20", "#a8291b")}
     ${caja(12.3, 6.9, 12, 0.25, 2.0, 18, "#c23422", "#8e2a20", "#a8291b")}
     ${caja(11.55, 6.75, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b")}
-    ${caja(11.55, 8.85, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b")}
-    ${caja(11.7, 7.3, 12, 0.55, 0.55, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
+    ${caja(11.75, 6.95, 12, 0.5, 0.45, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
+  const sofaDelante = caja(11.55, 8.85, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b");
 
   // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y una pila de neumáticos junto a la puerta.
   const carro = `${caja(7.2, 0.15, 0, 1.3, 0.55, 38, "#e8402a", "#a8291b", "#c23422")}
@@ -457,8 +459,8 @@ export function escenaDelTaller(
       </g>`,
     });
   });
-  for (const f of opciones.figuras ?? []) piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.5 : 0), svg: figuraSvg(f, fot) });
-  piezas.push({ d: 12.35 + 5.4 + 0.3, svg: neumaticos }, { d: 11.9 + 7.9 + 0.2, svg: sofa });
+  for (const f of opciones.figuras ?? []) piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), svg: figuraSvg(f, fot) });
+  piezas.push({ d: 12.35 + 5.4 + 0.3, svg: neumaticos }, { d: 11.9 + 7.9 - 0.2, svg: sofaAtras }, { d: 12 + 9.1, svg: sofaDelante });
   const mesas = piezas.sort((p, q) => p.d - q.d).map((p) => p.svg).join("");
 
   const estrellas = noche
