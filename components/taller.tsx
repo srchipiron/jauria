@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { ABRIR_PUERTA, CSS_DEL_TALLER, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
+import { ABRIR_PUERTA, cadaCuantoPintar, CSS_DEL_TALLER, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -88,6 +88,17 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [ahora, setAhora] = useState(() => Date.now());
   const [turno, setTurno] = useState(0);
   const lienzo = useRef<HTMLCanvasElement>(null);
+  // Si el taller está a la vista: con él fuera de la pantalla no se repinta.
+  const aLaVista = useRef(true);
+  useEffect(() => {
+    const el = lienzo.current?.parentElement;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const vigia = new IntersectionObserver(([e]) => {
+      aLaVista.current = Boolean(e?.isIntersecting);
+    });
+    vigia.observe(el);
+    return () => vigia.disconnect();
+  }, []);
 
   // Quién anda por el taller: Juanjo dando premios o collejas, alguien camino del sofá o del café, y Reche.
   const [mov, setMov] = useState<Movimientos>({});
@@ -310,8 +321,13 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     const bucle = (t: number) => {
       if (!vivo) return;
       const e = entradas.current;
+      // Fuera de la vista (más abajo en la página), no se pinta: así el móvil no trabaja para nada.
+      if (!aLaVista.current) {
+        requestAnimationFrame(bucle);
+        return;
+      }
       const m = figurasDe(movRef.current, e.enEscena, Date.now());
-      const cada = m.moviendose ? 33 : 110;
+      const cada = cadaCuantoPintar(m.moviendose);
       if (t - ultimo >= cada && lienzo.current) {
         ultimo = t;
         const visita = movRef.current.visita;

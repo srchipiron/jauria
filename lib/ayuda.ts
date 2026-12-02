@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Qué son los «Secretos de la manada»?",
+    respuesta:
+      "Son logros ocultos y muy difíciles: hasta que alguien los consigue solo se ve una pista. Se ganan rodando mucho y durante mucho tiempo (rutas muy largas, años sin fallar a una salida, muchos madrugones o muchas llegadas puntuales), ganando la liga varias veces o habiendo estado ahí desde el principio. No dan puntos: dan fama.",
+    palabras: "secretos logros ocultos exclusivos dificiles pista manada",
+    donde: { texto: "Ver mis logros", ruta: "/logros" },
+  },
+  {
     pregunta: "¿Puedo salir como «Socia» o «Presidenta» en vez de «Socio» o «Presidente»?",
     respuesta:
       "Sí. En Perfil, en «Lo que ven tus compañeros», elige «Cómo quieres que te nombremos»: «Socio, Presidente…» o «Socia, Presidenta…». Tu papel saldrá así en las listas, en tu ficha y en tu carné. Si no eliges nada, sale como hasta ahora.",

@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.11",
+    fecha: "2026-12-02",
+    titulo: "Secretos de la manada",
+    cambios: [
+      "En «Mis logros» hay una familia nueva, «Secretos de la manada»: nueve logros ocultos que solo enseñan una pista hasta que alguien los consigue.",
+      "Son muy difíciles, pero se pueden conseguir: rutas de 500 km, años sin fallar a una salida, decenas de madrugones, ganar la liga varias veces o ser quien abrió el club.",
+    ],
+    nota: "Quiero que en las paradas se hable de quién tiene cuál. Si alguno os parece imposible, decídmelo, que la idea es sudarlos, no rendirse.",
+  },
+  {
     version: "0.62.10",
     fecha: "2026-12-02",
     titulo: "Que se lea bien",
@@ -47,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Si no eliges nada, se queda como estaba. Y si la junta te ha puesto un cargo a mano, sale el cargo tal cual.",
     ],
     nota: "En el club hay moteras, y que la app las llamara «Socio» o «Jefe de ruta» chirriaba. Ahora cada una sale como es.",
-  },
-  {
-    version: "0.62.8",
-    fecha: "2026-12-02",
-    titulo: "Claro u oscuro, a un toque",
-    cambios: [
-      "Arriba, junto a la ayuda, hay un sol o una luna: tócalo y Jauría pasa a claro o a oscuro. En el ordenador está en el menú de la izquierda.",
-      "Si prefieres que vaya sola según tu móvil, en Perfil → «Cómo se ve» tienes «Como el móvil».",
-    ],
-    nota: "Me lo pedía la vista a pleno sol: en la gasolinera, con el casco en la mano, no está uno para buscar ajustes.",
   },
 ];
 

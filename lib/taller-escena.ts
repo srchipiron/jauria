@@ -1263,9 +1263,22 @@ function recheDentro(plato: string, hablando: boolean, sinPlato = false, lleva: 
 /** Pinta el SVG del taller en un lienzo a poca resolución y lo amplía un número exacto de veces (cada punto del dibujo
  * ocupa 2, 3 o 4 píxeles de la pantalla, sin medios píxeles), con bordes duros: así se ve en píxel nítido, no
  * difuminado. Solo en el navegador. */
-let ultimoPintado = 0;
 export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string) {
-  const turno = ++ultimoPintado;
+  // Un solo dibujo a la vez: en el móvil, pasar el SVG a imagen puede tardar más que lo que hay entre fotograma y
+  // fotograma, y si se lanzaban todos se amontonaban hasta colgar la app. Si llega otro mientras se dibuja, se guarda
+  // solo el último y se pinta al acabar; si es igual que el que ya está pintado, no se hace nada.
+  const estado = (lienzo as HTMLCanvasElement & { _taller?: { enCurso: boolean; pendiente: string | null; ultimo: string } })._taller ??= {
+    enCurso: false,
+    pendiente: null,
+    ultimo: "",
+  };
+  if (svg === estado.ultimo && !estado.enCurso) return;
+  if (estado.enCurso) {
+    estado.pendiente = svg;
+    return;
+  }
+  estado.enCurso = true;
+  estado.ultimo = svg;
   const caja = lienzo.parentElement?.clientWidth || 900;
   const dpr = window.devicePixelRatio || 1;
   const fisico = caja * dpr;
@@ -1274,23 +1287,36 @@ export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string) {
   const alto = Math.round((ancho * ALTO) / ANCHO);
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   const img = new Image();
-  img.onload = () => {
+  const siguiente = () => {
     URL.revokeObjectURL(url);
-    if (turno !== ultimoPintado) return;
+    estado.enCurso = false;
+    const otro = estado.pendiente;
+    estado.pendiente = null;
+    if (otro && otro !== estado.ultimo) pintarEnLienzo(lienzo, otro);
+  };
+  img.onload = () => {
     if (lienzo.width !== ancho) lienzo.width = ancho;
     if (lienzo.height !== alto) lienzo.height = alto;
     lienzo.style.width = `${(ancho * veces) / dpr}px`;
     lienzo.style.height = `${(alto * veces) / dpr}px`;
+    // El retoque de color lo hace la pantalla (más ligero que hacerlo al dibujar cada fotograma).
+    if (!lienzo.style.filter) lienzo.style.filter = "saturate(1.3) contrast(1.1) brightness(1.05)";
     const ctx = lienzo.getContext("2d");
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = false;
-    ctx.clearRect(0, 0, ancho, alto);
-    ctx.filter = "saturate(1.3) contrast(1.1) brightness(1.05)";
-    ctx.drawImage(img, 0, 0, ancho, alto);
-    ctx.filter = "none";
+    if (ctx) {
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, ancho, alto);
+      ctx.drawImage(img, 0, 0, ancho, alto);
+    }
+    siguiente();
   };
-  img.onerror = () => URL.revokeObjectURL(url);
+  img.onerror = siguiente;
   img.src = url;
+}
+
+/** Cada cuánto se repinta el taller (milisegundos): en el móvil, menos a menudo, para que no se caliente ni se cuelgue. */
+export function cadaCuantoPintar(moviendose: boolean) {
+  const movil = typeof window !== "undefined" && (window.matchMedia?.("(pointer: coarse)").matches || (window.innerWidth || 1000) < 820);
+  return movil ? (moviendose ? 70 : 280) : moviendose ? 33 : 110;
 }
 
 export function monigoteSentado(c: string, estado: string, id: string, fotograma = 0) {
