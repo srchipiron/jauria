@@ -31,14 +31,14 @@ export const NOVEDADES: Novedad[] = [
   {
     version: "0.61.2",
     fecha: "2026-12-02",
-    titulo: "La radio, sin líos",
+    titulo: "Hablar en ruta, sin líos",
     cambios: [
-      "«Radio del club» empieza ahora por lo que tenéis puesto y por cómo se ve el botón en la salida, para que sepas qué va a encontrar la gente.",
+      "Lo que antes era «Radio del club» se llama ahora «Hablar en ruta», que se entiende mejor. Empieza por lo que tenéis puesto y por cómo se ve el botón en la salida, para que sepas qué va a encontrar la gente.",
       "Antes de los pasos, WhatsApp y BT Talk lado a lado: qué tiene cada una y cuál os conviene. Si no lo tenéis claro, WhatsApp.",
       "Eliges una y solo ves sus pasos, numerados. Con WhatsApp son tres y el enlace se pega en el segundo.",
       "Con BT Talk ves cuántos la tienen ya («5 de 12») con su barra, y a quién le falta.",
     ],
-    nota: "Ni yo mismo terminaba de verla: estaban las dos formas una detrás de otra y no sabías por dónde empezar. Ahora eliges primero y luego sigues los pasos.",
+    nota: "Ni yo mismo terminaba de verla: estaban las dos formas una detrás de otra y no sabías por dónde empezar. Ahora eliges primero y luego sigues los pasos. Y le he cambiado el nombre: lo de «radio» sonaba más a Los 40 Principales que a hablar con los compañeros.",
   },
   {
     version: "0.61.1",
@@ -87,7 +87,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, «Estoy aquí» al llegar y «Ya estoy en casa» al volver.",
       "Ubicación en directo durante la ruta, para quien quiera compartirla: cada uno con su cara sobre el mapa.",
-      "Radio de la ruta (mantén pulsado y habla, también con guantes) y radio del grupo por WhatsApp, Zello o BT Talk, que sigue con el móvil bloqueado.",
+      "Hablar en ruta: mensajes de voz (mantén pulsado y habla, también con guantes) y una llamada del grupo por WhatsApp, Zello o BT Talk, que sigue con el móvil bloqueado.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",

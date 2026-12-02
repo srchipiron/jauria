@@ -14,7 +14,7 @@ import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, palabras } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Radio en ruta" };
+export const metadata: Metadata = { title: "Hablar en ruta" };
 
 // La radio del grupo en otra app: una llamada de WhatsApp (o un canal de Zello…) o un grupo de BT Talk, que siguen con
 // el móvil bloqueado y suenan por el intercomunicador. Arriba, lo que hay puesto y cómo lo ven en la salida; después,
@@ -155,7 +155,7 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
       </Link>
 
       <header>
-        <h1 className="titular text-3xl">Radio del {pal.club}</h1>
+        <h1 className="titular text-3xl">Hablar en ruta</h1>
         <p className="mt-1 text-muted-foreground">
           Para hablar todos en ruta, gratis, con el móvil en el bolsillo y por el intercomunicador del casco. Se pone una
           vez aquí y en cada salida sale un botón para entrar.
@@ -169,14 +169,14 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
           <Card className="flex flex-col gap-4">
             <p className="flex items-center gap-2 font-bold text-exito">
               <CircleCheck className="size-5 shrink-0" />
-              Tenéis radio: {nombreDeLaRadio(radio)}
+              Tenéis puesto: {nombreDeLaRadio(radio)}
               {bttalk ? `, grupo «${bttalk.grupo}»` : ""}
             </p>
             <div>
               <p className="rotulo text-muted-foreground">Así lo ven en cada salida</p>
               <div className="mt-2 flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-center font-black text-black" aria-hidden="true">
                 <Headphones className="size-5 shrink-0" />
-                {bttalk ? "Abrir BT Talk" : `Entrar en la radio del ${pal.club}`}
+                {bttalk ? "Abrir BT Talk" : `Entrar en la llamada del ${pal.club}`}
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
                 Solo a quien va a la salida, desde 2 horas antes hasta que acaba. No sale en la web pública.
@@ -188,7 +188,7 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
                 Probar la llamada ahora
               </a>
             ) : null}
-            <Formulario accion={quitarRadio.bind(null, slug)} boton="Quitar la radio" variante="outline" confirmar="¿Quitar la radio? En las salidas dejará de salir el botón." />
+            <Formulario accion={quitarRadio.bind(null, slug)} boton="Quitarlo" variante="outline" confirmar="¿Quitarlo? En las salidas dejará de salir el botón." />
             <p className="text-sm text-muted-foreground">
               {enlace
                 ? "Si el enlace ha llegado a quien no debía: crea otro en WhatsApp, pégalo abajo y borra el viejo desde «Llamadas»."
@@ -197,7 +197,7 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
           </Card>
         ) : (
           <Card>
-            <p className="font-semibold">Todavía no tenéis radio.</p>
+            <p className="font-semibold">Todavía no tenéis nada puesto.</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Mientras tanto, en las salidas solo hay mensajes de voz de Jauría (pulsar y hablar), que necesitan la pantalla
               encendida. Elige abajo cómo queréis hablar: en dos minutos está.
@@ -208,7 +208,7 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
 
       {/* Cuál elegir: lo justo para decidir sin leer los pasos. */}
       <section className="flex flex-col gap-3">
-        <TituloSeccion>{radio ? "Cambiar de radio" : "Elige cómo"}</TituloSeccion>
+        <TituloSeccion>{radio ? "Cambiar a la otra" : "Elige cómo"}</TituloSeccion>
         <div className="grid gap-3 sm:grid-cols-2">
           <Card className="flex flex-col gap-2">
             <p className="font-bold">WhatsApp</p>
@@ -233,7 +233,7 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
       </section>
 
       <Pestanas
-        etiqueta="Cómo montar la radio"
+        etiqueta="Cómo hablar en ruta"
         inicial={bttalk ? "bttalk" : "whatsapp"}
         pestanas={[
           { id: "whatsapp", titulo: "Con WhatsApp", contenido: pasoWhatsApp },

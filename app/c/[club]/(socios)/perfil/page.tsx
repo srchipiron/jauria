@@ -274,7 +274,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <input type="checkbox" name="bttalk" defaultChecked={r?.bttalk ?? false} className="mt-1 size-4 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">Tengo BT Talk (la app de Midland)</span>
-                <span className="text-sm text-muted-foreground">Regístrate en BT Talk con este mismo teléfono: así quien lleva la radio te puede meter en el grupo.</span>
+                <span className="text-sm text-muted-foreground">Regístrate en BT Talk con este mismo teléfono: así quien monta el grupo de BT Talk te puede meter.</span>
               </span>
             </label>
           </Card>

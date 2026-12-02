@@ -406,9 +406,9 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a cuotas", ruta: "/cuotas" },
   },
   {
-    pregunta: "¿Cómo hablo con el grupo durante la ruta (la radio)?",
+    pregunta: "¿Cómo hablo con el grupo durante la ruta?",
     respuesta:
-      "En la salida, desde 2 horas antes hasta 14 después, quien va tiene la «Radio de la ruta». Conecta el móvil al intercomunicador del casco, ponlo en el soporte y pulsa «Encender la radio»: lo que digan los demás te suena solo. Para hablar, mantén pulsado el botón grande y suéltalo al acabar (con guantes, tócalo una vez para empezar y otra para mandar); como mucho 30 segundos. Funciona con la pantalla de la salida abierta: mientras la radio está encendida no se apaga. Los mensajes quedan también en las dudas de la salida.",
+      "En la salida, desde 2 horas antes hasta 14 después, quien va tiene «Hablar en ruta». Si el club ha puesto una llamada de WhatsApp o un grupo de BT Talk, el botón grande la abre. Además están los mensajes de voz de Jauría: conecta el móvil al intercomunicador del casco, ponlo en el soporte y pulsa «Escuchar los mensajes»: lo que digan los demás te suena solo. Para hablar, mantén pulsado el botón grande y suéltalo al acabar (con guantes, tócalo una vez para empezar y otra para mandar); como mucho 30 segundos. Funciona con la pantalla de la salida abierta: mientras escuchas no se apaga. Los mensajes quedan también en las dudas de la salida.",
     palabras: "radio hablar voz walkie intercomunicador casco auricular bluetooth mensaje de voz microfono grupo ruta escuchar",
   },
   {
@@ -421,14 +421,14 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Podemos hablar en ruta con el móvil bloqueado (llamada de WhatsApp)?",
     respuesta:
-      "Sí, y gratis. Quien lleva el club crea una vez en WhatsApp un enlace de llamada (pestaña «Llamadas» → «Crear enlace de llamada» → «Voz») y lo pega en «Junta» → «Radio del club». Desde entonces, en cada salida, a quien va le sale el botón «Entrar en la radio del club»: abre la llamada de WhatsApp, que sigue aunque bloquees el móvil o abras Google Maps y suena por el intercomunicador. Caben hasta 32. También vale un canal de Zello (pulsar para hablar), Telegram, Discord o Google Meet.",
+      "Sí, y gratis. Quien lleva el club crea una vez en WhatsApp un enlace de llamada (pestaña «Llamadas» → «Crear enlace de llamada» → «Voz») y lo pega en «Junta» → «Hablar en ruta». Desde entonces, en cada salida, a quien va le sale el botón «Entrar en la llamada del club»: abre la llamada de WhatsApp, que sigue aunque bloquees el móvil o abras Google Maps y suena por el intercomunicador. Caben hasta 32. También vale un canal de Zello (pulsar para hablar), Telegram, Discord o Google Meet.",
     palabras: "radio llamada whatsapp zello telegram discord meet bloqueado bolsillo segundo plano gratis hablar intercomunicador casco walkie",
     donde: { texto: "Ir al panel", ruta: "/junta" },
   },
   {
-    pregunta: "¿Podemos usar BT Talk (Midland) como radio del club?",
+    pregunta: "¿Podemos usar BT Talk (Midland) para hablar en ruta?",
     respuesta:
-      "Sí. BT Talk no tiene enlace para entrar: cada uno la instala, se registra con su email y su teléfono (el mismo que tiene en Jauría) y marca en su Perfil «Tengo BT Talk». Quien lleva la radio va a «Junta» → «Radio del club», descarga los contactos de quien la tiene, los guarda en su móvil y crea el grupo en BT Talk eligiéndolos (solo salen los que tienen la app); a cada uno le llega un aviso para entrar. Después escribe el nombre del grupo en Jauría. En cada salida, a quien va le sale «Abrir BT Talk» (en Android abre la app; en iPhone, ábrela tú).",
+      "Sí. BT Talk no tiene enlace para entrar: cada uno la instala, se registra con su email y su teléfono (el mismo que tiene en Jauría) y marca en su Perfil «Tengo BT Talk». Quien lo monta va a «Junta» → «Hablar en ruta», descarga los contactos de quien la tiene, los guarda en su móvil y crea el grupo en BT Talk eligiéndolos (solo salen los que tienen la app); a cada uno le llega un aviso para entrar. Después escribe el nombre del grupo en Jauría. En cada salida, a quien va le sale «Abrir BT Talk» (en Android abre la app; en iPhone, ábrela tú).",
     palabras: "bttalk bt talk midland radio intercomunicador casco grupo bloqueado hablar ruta tengo instalar contactos",
     donde: { texto: "Ir al panel", ruta: "/junta" },
   },

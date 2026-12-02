@@ -250,7 +250,7 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary/[0.06] p-4">
       <p className="text-sm text-muted-foreground">
-        Conecta el móvil al intercomunicador del casco, ponlo en el soporte y enciende la radio: lo que digan los demás te sonará solo. Para
+        Conecta el móvil al intercomunicador del casco, ponlo en el soporte y pulsa «Escuchar los mensajes»: lo que digan los demás te sonará solo. Para
         hablar, mantén pulsado el botón (o tócalo una vez para empezar y otra para mandar).
       </p>
 
@@ -274,12 +274,12 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
       {encendida ? (
         <Button type="button" variant="outline" size="lg" onClick={apagar}>
           <Radio />
-          {habla ? `Habla ${habla}…` : "Radio encendida · Apagar"}
+          {habla ? `Habla ${habla}…` : "Escuchando · Dejar de escuchar"}
         </Button>
       ) : (
         <Button type="button" variant="outline" size="lg" onClick={encender}>
           <RadioTower />
-          Encender la radio
+          Escuchar los mensajes
         </Button>
       )}
 

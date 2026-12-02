@@ -42,7 +42,7 @@ export function AyudarAMejorar() {
         </button>
       </label>
       <p className="text-sm text-muted-foreground">
-        Si está encendido, la app apunta qué pantallas abres, lo que tardan en cargar, los fallos que salen y cuánto se usan la radio y la ubicación en
+        Si está encendido, la app apunta qué pantallas abres, lo que tardan en cargar, los fallos que salen y cuánto se usan los mensajes de voz y la ubicación en
         directo. Nunca tus mensajes, tus fotos ni dónde estás. Se guarda 90 días y solo lo ve el equipo de Jauría, para arreglar lo que falla y mejorar
         la app. Vale para este móvil.
       </p>
