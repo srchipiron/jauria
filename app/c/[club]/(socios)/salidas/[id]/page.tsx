@@ -11,6 +11,7 @@ import { Avatar } from "@/components/avatar";
 import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
 import { EstoyAqui } from "@/components/estoy-aqui";
+import { PedirParada } from "@/components/pedir-parada";
 import { ProblemaEnRuta } from "@/components/problema-en-ruta";
 import { RadioDeRuta } from "@/components/radio-de-ruta";
 import { BloqueInscripcion } from "@/components/inscripcion";
@@ -526,7 +527,9 @@ export default async function DetalleDeSalida({
       ) : null}
 
       {conProblema ? (
-        <section aria-label="Problema en ruta">
+        <section aria-label="Problema en ruta" className="flex flex-col gap-3">
+          {/* Para lo que no es una emergencia: la reserva, descansar… */}
+          <PedirParada slug={slug} salidaId={salida.id} />
           <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} tipo={club.tipo} />
         </section>
       ) : null}

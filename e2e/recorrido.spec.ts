@@ -1861,3 +1861,63 @@ test("las cuotas entienden «1.200» y «40,50 €» como se escriben en España
     await expect(page.getByText(new RegExp(`${sale}\\s?€`)).first()).toBeVisible();
   }
 });
+
+test("en ruta, «Pedir parada» avisa en las dudas de la salida sin ser una emergencia", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000e7";
+  await servicio.from("salidas").delete().eq("id", id);
+  const { error } = await servicio
+    .from("salidas")
+    .insert({ id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba de parada", fecha: new Date(Date.now() + 3_600_000).toISOString(), punto_encuentro: "Local del club" });
+  expect(error).toBeNull();
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000006" });
+  try {
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${id}`);
+    await page.getByRole("button", { name: "Pedir parada" }).click();
+    await expect(page.getByText("¿Por qué paramos?")).toBeVisible();
+    await page.getByRole("button", { name: "Gasolina" }).click();
+    await expect(page.getByText("Parada pedida")).toBeVisible();
+    // Sale en las dudas de la salida, como un mensaje suyo.
+    // (el chat de dudas de una salida se refresca cada 15 s)
+    await expect(page.getByRole("listitem").filter({ hasText: "Pido parada en cuanto se pueda: gasolina." })).toBeVisible({ timeout: 30_000 });
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
+test("la junta: el Excel de cuotas sin simpatizantes y «La han leído» sin contar a quien la escribe", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await entrar(page, "tesorero@demo.test");
+  const excel = await page.request.get("/c/demo/junta/exportar?que=cuotas");
+  expect(excel.status()).toBe(200);
+  const csv = await excel.text();
+  expect(csv).toContain("Elena Vargas");
+  // Pepe Navarro es simpatizante: no paga cuota, como en la pantalla de cuotas.
+  expect(csv).not.toContain("Pepe Navarro");
+
+  // Una noticia del tesorero: «La han leído 0 de N», sin contarle a él.
+  const { count } = await servicio
+    .from("miembros")
+    .select("usuario_id", { count: "exact", head: true })
+    .eq("club_id", "c0000000-0000-4000-8000-000000000001")
+    .eq("activo", true)
+    .neq("rol", "simpatizante");
+  const titulo = `Aviso del tesorero ${Date.now()}`;
+  await page.goto("/c/demo/junta");
+  await page.getByLabel("Título").fill(titulo);
+  await page.getByLabel("Texto").fill("Recordad la cuota.");
+  await page.getByRole("button", { name: /Publicar/ }).first().click();
+  await expect(page.getByText(/Noticia publicada/)).toBeVisible();
+  try {
+    await page.goto("/c/demo/inicio");
+    await page.getByRole("link", { name: new RegExp(titulo) }).first().click();
+    await expect(page.getByText(`La han leído 0 de ${count! - 1}`)).toBeVisible();
+  } finally {
+    await servicio.from("noticias").delete().eq("titulo", titulo);
+  }
+});

@@ -14,10 +14,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - **Leves** (salidas): simpatizante con «no puedes apuntarte» encima de la inscripción; «Ver y apuntarme» con la salida
   en marcha; «Vas» a quien se marcó «no fue»; «Esta salida ya ha pasado» con la ruta en marcha; la ruta libre promete
   cartel; «Quitar» de la lista sin mensaje; «Estoy aquí» en tres salidas a la vez.
-- **Leves** (club): Excel de cuotas con simpatizantes y en clubes sin cuotas; «La han leído N de M» cuenta al autor;
-  «Todavía no hay documentos» al simpatizante; «Entras como Aspirante» a quien ya está; «el presidente» en el chat de
-  junta; roles en masculino («Socio», «Jefe de ruta»); «Anular invitación» sin confirmar; la junta no ve la encuesta
-  sin votar; vCard de BT Talk vacío.
+- **Leves** (club): «Todavía no hay documentos» al simpatizante; «Entras como Aspirante» a quien ya está; «el
+  presidente» en el chat de junta; roles en masculino («Socio», «Jefe de ruta»); la junta no ve la encuesta sin votar;
+  vCard de BT Talk vacío; documentos con «Actas» marcado de partida (2/12).
 - **Leves** (administración): roles y planes en crudo; `%` en el buscador; «le toca pagar» en año gratis; «Mis logros»
   404 dentro de un club ajeno; «Fuiste a…» en el historial ajeno; laboratorio en el primer club real y borrar sin
   confirmar; «Retirar foto» sin confirmar.
@@ -29,7 +28,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- **Pedir parada** (idea de otras apps de rutas en grupo): un botón junto a «Tengo un problema en ruta» que avisa a quienes van de que alguien necesita parar (gasolina, cansancio), sin ser una emergencia. Buena candidata para la mejora de una noche.
+- Adivinar el tipo de documento por el nombre del fichero («estatutos», «acta», «póliza»…) (2/12).
+- «Recordar a los que faltan» la cuota de una vez, con el mensaje listo para el grupo de WhatsApp (2/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 - **Comprobaciones de accesibilidad** en la prueba de recorrido con `@axe-core/playwright` (gratis, todo en local): contraste, nombres de botones y campos. Socios de 45-65 años.
 
@@ -46,6 +46,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   al momento (más lentas). Decidir antes del sitio real.
 
 ## Arreglado
+
+- v0.61.1: «Pedir parada» en ruta (la mejora del 2/12); Excel de cuotas sin simpatizantes ni en clubes sin cuotas;
+  «La han leído N de M» sin contar al autor; «Anular invitación» con confirmación.
 
 - v0.60.7: la Liga pública solo con salidas de quien organiza; a la junta la nombra solo la presidencia (también al
   invitar); un solo cupo en las salidas con inscripción; el resumen de la ruta con una salida por persona y día también

@@ -4,7 +4,7 @@ import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_INSCRIPCION, type Inscripcion } from "@/lib/inscripciones";
-import { ES_UUID, NOMBRE_TIPO_MOTO, nombresDeRol, type Rol, type TipoMoto } from "@/lib/tipos";
+import { ES_UUID, NOMBRE_TIPO_MOTO, nombresDeRol, type Rol, type TipoMoto, usaCuotas } from "@/lib/tipos";
 
 type Socio = {
   usuario_id: string;
@@ -87,8 +87,8 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     );
   }
 
-  // Un grupo de amigos no lleva cuotas.
-  if (que === "cuotas" && !grupo) {
+  // Un grupo de amigos no lleva cuotas, ni un club que las ha quitado.
+  if (que === "cuotas" && usaCuotas(club)) {
     const [{ data: cuotasData }, { data: pagosData }] = await Promise.all([
       supabase.from("cuotas").select("id, nombre, importe").eq("club_id", club.id).order("creada_en"),
       supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id),
@@ -101,7 +101,8 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
       `cuotas-${club.slug}-${dia}.csv`,
       csvParaExcel(
         ["Nombre", "Teléfono", ...cuotas.map((c) => `${c.nombre} (${Number(c.importe)} €)`)],
-        socios.map((s) => [
+        // Como en la pantalla de cuotas: los simpatizantes no pagan cuota.
+        socios.filter((s) => s.rol !== "simpatizante").map((s) => [
           s.mote ? `${s.nombre} (${s.mote})` : s.nombre,
           s.telefono,
           ...cuotas.map((c) => {

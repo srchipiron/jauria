@@ -105,6 +105,18 @@ export default async function NoticiaCompleta({ params }: Props) {
     lecturas = (marcas ?? []) as unknown as Lectura[];
     yaLeida = lecturas.some((l) => l.usuario_id === usuario?.id);
     totalDeSocios = count ?? 0;
+    // Quien la escribió no la «lee»: no cuenta en «La han leído N de M».
+    const autor = (autoria as { autor_id: string | null } | null)?.autor_id;
+    if (publico && autor && totalDeSocios > 0) {
+      const { count: autorCuenta } = await supabase
+        .from("miembros")
+        .select("usuario_id", { count: "exact", head: true })
+        .eq("club_id", club.id)
+        .eq("usuario_id", autor)
+        .eq("activo", true)
+        .neq("rol", "simpatizante");
+      totalDeSocios -= autorCuenta ?? 0;
+    }
   }
 
   const pagina = (
