@@ -38,6 +38,16 @@ export const NOVEDADES: Novedad[] = [
     nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
   },
   {
+    version: "0.62.2",
+    fecha: "2026-12-02",
+    titulo: "Claro u oscuro, a tu gusto",
+    cambios: [
+      "En «Perfil» tienes «Cómo se ve»: «Como el móvil», «Claro» u «Oscuro». Tocas uno y cambia al momento.",
+      "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
+    ],
+    nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
+  },
+  {
     version: "0.62.1",
     fecha: "2026-12-02",
     titulo: "Un buen repaso de detalles",
@@ -48,17 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Si borras tu cuenta, ahora te lo confirmamos con una despedida en vez de dejarte en la portada sin más.",
     ],
     nota: "Ninguno era grave, pero juntos daban esa sensación de app a medio pulir. Los encontramos probando la app entera con cada papel del club, y han caído casi todos de una vez.",
-  },
-  {
-    version: "0.62.0",
-    fecha: "2026-12-02",
-    titulo: "De día, en claro",
-    cambios: [
-      "Jauría ya tiene tema claro: fondo de papel, letra oscura y el color de tu club. Se pone sola según lo que tengas en el móvil, y si tu móvil pasa a oscuro por la noche, Jauría también.",
-      "Las fotos y carteles (la cabecera del club, la próxima salida del inicio, el carné) siguen en oscuro, que es como mejor se ven.",
-      "Los mapas también se ponen claros u oscuros a juego. Si prefieres el otro, el botón del sol y la luna se acuerda de lo que eliges.",
-    ],
-    nota: "La quería para mirarla a pleno sol con el móvil en claro, sin que la app fuera a su aire. Ahora cada uno la ve como tiene puesto el móvil.",
   },
 ];
 
@@ -117,6 +116,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
+      "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil». Las fotos y el carné siempre en oscuro.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
