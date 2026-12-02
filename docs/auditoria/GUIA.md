@@ -173,16 +173,18 @@ elige otra cosa.
 Pedido por el dueño el 2/12/2026: «que cuando termine ese trabajo se ponga con otro, que sea autosuficiente». Al acabar
 un turno (la auditoría, el turno de día, la supervisión), antes de irte:
 
-1. **Créditos:** `get_session` sin id → `rate_limit_info`. Si no es `allowed` o `isUsingOverage` es true, no encadenes:
-   apunta en el taller «descanso, sin créditos» y termina.
+1. **Créditos, con reserva:** `get_session` sin id → `rate_limit_info`. Solo se encadena si `status` es exactamente
+   `allowed` y `isUsingOverage` es false. En cuanto avise de que se acerca el límite (cualquier otro estado, como
+   `allowed_warning`), se para: esa parte que queda es la **reserva para urgencias** del dueño (que pueda pedirle algo a
+   Juanjo en cualquier momento). Nunca se paga uso extra.
 2. **¿Hay algo pequeño que hacer?** Mira `PENDIENTES.md` (leves y «Mejoras propuestas») y las peticiones abiertas de
    GitHub. Elige una sola cosa que no esté tocando otro agente (ni petición abierta sobre lo mismo) y que cumpla las
    reglas de «La mejora de cada noche».
 3. **Prográmate el siguiente turno** con `send_later` (de claude-code-remote) a 20 minutos vista, con el encargo
    concreto («Encadenado: arreglar X de PENDIENTES; sigue la guía»). Apúntalo en el taller como `ahora`.
-4. **Topes, para no gastar de más:** como mucho **4 turnos encadenados al día** por agente; nunca entre las 3:00 y las
-   4:30 (es de Nico y de Dominga); y si el dueño ha escrito a Juanjo en la última media hora, espera 40 minutos (para no
-   quitarle créditos mientras trabaja con él).
+4. **Sin tope de turnos** (decidido por el dueño el 2/12/2026: «que tu tope sea dejar algo lógico de créditos siempre»).
+   Lo único: de 3:00 a 4:30 no se encadena (es la auditoría de Nico o de Dominga, para no pisarse), y si el dueño ha
+   escrito a Juanjo en la última media hora, se espera 40 minutos para no quitarle créditos mientras trabaja con él.
 5. Si no hay nada pequeño y claro, no te inventes trabajo: apunta «sin faena, vuelvo en mi hora» y termina.
 
 ## La supervisora
