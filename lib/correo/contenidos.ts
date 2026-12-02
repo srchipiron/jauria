@@ -75,7 +75,7 @@ export function invitacion(p: { sitio: string; club: ClubEnCorreo; nombre: strin
       titulo: `¡Te esperan en el ${pal.club}!`,
       parrafos: [
         `Hola, **${p.nombre}**. ${p.quienInvita ? `**${p.quienInvita}** te` : "Te"} invita a entrar en **${p.club.nombre}** como ${nombresDeRol(p.club.tipo)[p.rol].toLowerCase()}.`,
-        "En Jauría está todo lo del grupo en un solo sitio: las salidas con su ruta y «me apunto», el chat, la radio para hablar en ruta, las fotos y La Manada.",
+        "En Jauría está todo lo del grupo en un solo sitio: las salidas con su ruta y «me apunto», el chat, la llamada para hablar en ruta, las fotos y La Manada.",
       ],
       boton: { texto: "Crear mi cuenta y entrar", url: p.enlace },
       nota: `El enlace es solo para ti y vale hasta el **${diaLargo(p.caduca)}**. Si ya tienes cuenta en Jauría, entra con ella al abrirlo.`,
@@ -242,7 +242,7 @@ export function recordatorio(p: { sitio: string; club: ClubEnCorreo; salida: Sal
       ficha: [
         ...fichaDeSalida(s),
         { icono: "⛽", titulo: "Antes de salir", valor: "Depósito lleno, ruedas, documentación y el móvil cargado." },
-        ...(p.conRadio ? [{ icono: "🎧", titulo: "Radio del grupo", valor: "En la salida tienes el botón para entrar en la radio del grupo." }] : []),
+        ...(p.conRadio ? [{ icono: "🎧", titulo: "Hablar en ruta", valor: "En la salida tienes el botón para entrar en la llamada del grupo." }] : []),
       ],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       enlaces: enlacesDeSalida(p.sitio, p.club, s),

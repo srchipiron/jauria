@@ -22,12 +22,24 @@ export type Novedad = {
 
 /** La carta de arriba de /novedades. */
 export const PRESENTACION =
-  "Hola, soy Javi. Ruedo con los de «Pá onde vamos? Tú tira!!» por Almería y Jauría la voy haciendo entre ruta y ruta, a ratos sueltos. Aquí apunto lo que cambio y por qué. Si algo no os va, o se os ocurre algo, me lo contáis desde «Avisar de un problema». Me llega a mí y lo leo todo, de verdad.";
+  "Hola, soy Javi. Salgo en moto siempre que puedo y Jauría la voy haciendo entre ruta y ruta, a ratos sueltos, pensando en lo que de verdad nos hace falta cuando quedamos para rodar. Aquí os cuento qué cambio y por qué. Si algo no os funciona o se os ocurre una idea, escribidme desde «Avisar de un problema»: me llega a mí y lo leo todo, de verdad.";
 
 /** La despedida al pie de /novedades, también a mano. */
 export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. Nos vemos en la carretera, y no os olvidéis de saludar con la V.";
 
 export const NOVEDADES: Novedad[] = [
+  {
+    version: "0.61.2",
+    fecha: "2026-12-02",
+    titulo: "Hablar en ruta, sin líos",
+    cambios: [
+      "Lo que antes era «Radio del club» se llama ahora «Hablar en ruta», que se entiende mejor. Empieza por lo que tenéis puesto y por cómo se ve el botón en la salida, para que sepas qué va a encontrar la gente.",
+      "Antes de los pasos, WhatsApp y BT Talk lado a lado: qué tiene cada una y cuál os conviene. Si no lo tenéis claro, WhatsApp.",
+      "Eliges una y solo ves sus pasos, numerados. Con WhatsApp son tres y el enlace se pega en el segundo.",
+      "Con BT Talk ves cuántos la tienen ya («5 de 12») con su barra, y a quién le falta.",
+    ],
+    nota: "Ni yo mismo terminaba de verla: estaban las dos formas una detrás de otra y no sabías por dónde empezar. Ahora eliges primero y luego sigues los pasos. Y le he cambiado el nombre: lo de «radio» sonaba más a Los 40 Principales que a hablar con los compañeros.",
+  },
   {
     version: "0.61.1",
     fecha: "2026-12-02",
@@ -52,18 +64,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Quería que Jauría se pareciera más a nosotros y menos a una plantilla: asfalto, el dorsal con el día y las fotos de las rutas delante. Le he quitado purpurina. Si echáis algo de menos, me lo decís.",
   },
-  {
-    version: "0.60.7",
-    fecha: "2026-12-01",
-    titulo: "Que nadie se cuele",
-    cambios: [
-      "En las salidas con inscripción ya hay un solo cupo. Si caben 30, entran 30, contando a los que ya iban y a sus acompañantes. Antes se podía colar alguno de más.",
-      "A la junta solo la nombra quien preside. La junta ve teléfonos y contactos de emergencia, y eso lo tiene que decidir alguien.",
-      "La Liga entre clubes solo cuenta las salidas que monta quien organiza. Así nadie sube puestos desde el sofá.",
-      "Al pulsar «Tengo un problema en ruta» la app te avisa de que tu ubicación la va a ver todo el club. Si te quedas tirado es justo lo que quieres, pero mejor saberlo.",
-    ],
-    nota: "Lo del cupo lo dejé listo pensando en la comida de Navidad de los Ruteros Sabinal: a 40 € el cubierto, no es plan de que aparezcan dos de más.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -87,7 +87,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, «Estoy aquí» al llegar y «Ya estoy en casa» al volver.",
       "Ubicación en directo durante la ruta, para quien quiera compartirla: cada uno con su cara sobre el mapa.",
-      "Radio de la ruta (mantén pulsado y habla, también con guantes) y radio del grupo por WhatsApp, Zello o BT Talk, que sigue con el móvil bloqueado.",
+      "Hablar en ruta: mensajes de voz (mantén pulsado y habla, también con guantes) y una llamada del grupo por WhatsApp, Zello o BT Talk, que sigue con el móvil bloqueado.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",

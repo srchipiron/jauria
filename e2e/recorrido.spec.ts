@@ -1331,9 +1331,9 @@ test.describe("radio de la ruta", () => {
     try {
       await entrar(page, "socio@demo.test");
       await page.goto(`/c/demo/salidas/${salida!.id}`);
-      await expect(page.getByRole("heading", { name: "Radio de la ruta" })).toBeVisible();
-      await page.getByRole("button", { name: /Encender la radio/ }).click();
-      await expect(page.getByRole("button", { name: /Radio encendida/ })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Hablar en ruta" })).toBeVisible();
+      await page.getByRole("button", { name: /Escuchar los mensajes/ }).click();
+      await expect(page.getByRole("button", { name: /Escuchando/ })).toBeVisible();
 
       const hablar = page.getByRole("button", { name: "Mantén pulsado para hablar" });
       await hablar.hover();
@@ -1374,12 +1374,14 @@ test("la junta pone la llamada de WhatsApp del club y en la salida sale el botó
 
     await entrar(page, "socio@demo.test");
     await page.goto(`/c/demo/salidas/${salida!.id}`);
-    await expect(page.getByRole("link", { name: "Entrar en la radio del club" })).toHaveAttribute("href", ENLACE);
+    await expect(page.getByRole("link", { name: "Entrar en la llamada del club" })).toHaveAttribute("href", ENLACE);
     await page.context().clearCookies();
 
     // Con BT Talk: sin enlace, se guarda el nombre del grupo y en la salida sale con él.
     await entrar(page, "junta@demo.test");
     await page.goto("/c/demo/junta/radio");
+    await expect(page.getByText("Tenéis puesto: WhatsApp")).toBeVisible();
+    await page.getByRole("tab", { name: "Con BT Talk" }).click();
     await page.getByLabel("Nombre del grupo en BT Talk").fill("Viento Sur en ruta");
     await page.getByLabel("Cómo entrar (opcional)").fill("Pide a Lucía que te añada");
     await page.getByRole("button", { name: "Guardar BT Talk" }).click();
@@ -1390,8 +1392,8 @@ test("la junta pone la llamada de WhatsApp del club y en la salida sale el botó
     await page.goto(`/c/demo/salidas/${salida!.id}`);
     await expect(page.getByText("Viento Sur en ruta")).toBeVisible();
     await expect(page.getByText("Pide a Lucía que te añada")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Entrar en la radio del club" })).toHaveCount(0);
-    // «Ya tengo BT Talk» desde la salida; la junta lo ve en «Radio del club».
+    await expect(page.getByRole("link", { name: "Entrar en la llamada del club" })).toHaveCount(0);
+    // «Ya tengo BT Talk» desde la salida; la junta lo ve en «Hablar en ruta».
     await page.getByRole("button", { name: "Ya tengo BT Talk" }).click();
     await expect(page.getByText(/✓ Tienes BT Talk/)).toBeVisible();
     await page.context().clearCookies();
@@ -1498,7 +1500,7 @@ test("quien administra el club ve los pasos para ponerlo en marcha y el socio ra
   // Viento Sur ya tiene socios, salidas y noticias: esos pasos salen hechos.
   await expect(pasos.getByRole("link", { name: /Crea la primera salida \(hecho\)/ })).toBeVisible();
   await expect(pasos.getByRole("link", { name: /Mete a tu gente \(hecho\)/ })).toBeVisible();
-  await pasos.getByRole("link", { name: /Pon la radio del club/ }).click();
+  await pasos.getByRole("link", { name: /Prepara cómo hablar en ruta/ }).click();
   await expect(page).toHaveURL(/\/c\/demo\/junta\/radio$/);
   await page.context().clearCookies();
 

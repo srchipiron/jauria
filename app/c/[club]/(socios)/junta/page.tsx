@@ -161,8 +161,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           <Link href={`/c/${slug}/junta/radio`} className="flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
             <Headphones className="size-6 shrink-0 text-primary" />
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Radio del {pal.club}</span>
-              <span className="text-sm text-muted-foreground">Una llamada de WhatsApp para hablar en ruta, gratis y con el móvil bloqueado.</span>
+              <span className="block font-semibold">Hablar en ruta</span>
+              <span className="text-sm text-muted-foreground">Una llamada de WhatsApp o un grupo de BT Talk, gratis y con el móvil bloqueado.</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>

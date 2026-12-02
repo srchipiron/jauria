@@ -82,7 +82,7 @@ export default function Privacidad() {
             Tu posición no se guarda aparte.
           </li>
           <li>
-            <strong>Mensajes de voz de la radio de la ruta:</strong> solo si mantienes pulsado el botón de hablar en una salida. Se graba tu voz mientras lo
+            <strong>Mensajes de voz de la salida:</strong> solo si mantienes pulsado el botón de hablar en una salida. Se graba tu voz mientras lo
             pulsas (como mucho 30 segundos) y queda como un mensaje en las dudas de esa salida, que ven los del club. Puedes borrarlo tú; al borrarlo se borra
             también el audio.
           </li>
@@ -91,7 +91,7 @@ export default function Privacidad() {
             administración, nunca la persona denunciada) y a quién has bloqueado (solo lo sabes tú).
           </li>
           <li>
-            <strong>Uso de la app:</strong> qué pantallas abres y cuánto tardan en cargar, los fallos que salen, cuánto se usan la radio y la ubicación en
+            <strong>Uso de la app:</strong> qué pantallas abres y cuánto tardan en cargar, los fallos que salen, cuánto se usan los mensajes de voz y la ubicación en
             directo, la versión de la app y el tipo de dispositivo (móvil Android, iPhone u ordenador, y si la tienes instalada). Nunca tus mensajes, tus
             fotos ni dónde estás. Se guarda 90 días y lo puedes apagar en «Perfil» → «Ayudar a mejorar Jauría».
           </li>

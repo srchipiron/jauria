@@ -537,7 +537,7 @@ export default async function DetalleDeSalida({
       {/* La radio de la ruta: mensajes de voz que suenan solos (fase 1 de hablar en grupo). Para quien va. */}
       {conProblema ? (
         <section>
-          <TituloSeccion>Radio de la ruta</TituloSeccion>
+          <TituloSeccion>Hablar en ruta</TituloSeccion>
           {radioDelClub?.app === "bttalk" ? (
             <BotonBtTalk slug={slug} grupo={radioDelClub.grupo} nota={radioDelClub.nota} club={palabras(club.tipo).club} tengo={tengoBtTalk} />
           ) : radioExterna ? (
@@ -549,7 +549,7 @@ export default async function DetalleDeSalida({
                 className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-lg font-black text-black hover:opacity-90"
               >
                 <Headphones className="size-6 shrink-0" />
-                Entrar en la radio del {palabras(club.tipo).club}
+                Entrar en la llamada del {palabras(club.tipo).club}
               </a>
               <p className="text-sm text-muted-foreground">
                 Abre la llamada de {nombreDeLaApp(radioExterna)} del {palabras(club.tipo).club}: sigue con el móvil bloqueado o con Maps delante y suena
@@ -559,7 +559,7 @@ export default async function DetalleDeSalida({
           ) : puede("salidas.organizar") || puede("socios.gestionar") ? (
             <p className="mb-3 text-sm text-muted-foreground">
               ¿Queréis hablar con el móvil bloqueado? Pon una llamada de WhatsApp o un grupo de BT Talk del {palabras(club.tipo).club} en{" "}
-              <Link href={`/c/${slug}/junta/radio`} className="underline">Radio del {palabras(club.tipo).club}</Link> y saldrá aquí un botón para entrar.
+              <Link href={`/c/${slug}/junta/radio`} className="underline">Hablar en ruta</Link> y saldrá aquí un botón para entrar.
             </p>
           ) : null}
           {/* Con llamada de grupo, los mensajes de voz de Jauría quedan plegados: son de reserva (quien no esté en la llamada). */}
