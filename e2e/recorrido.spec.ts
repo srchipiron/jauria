@@ -1689,7 +1689,8 @@ test("en el chat se responde a un mensaje y la respuesta lo cita", async ({ page
   const caja = page.getByRole("textbox", { name: "Escribe un mensaje" });
   await caja.fill("¿Quién se viene el domingo?");
   await page.getByRole("button", { name: "Enviar" }).click();
-  const original = page.getByRole("listitem").filter({ hasText: "¿Quién se viene el domingo?" }).last();
+  // El original es el que tiene la pregunta y no «Yo sí» (la respuesta también la lleva, porque la cita).
+  const original = page.getByRole("listitem").filter({ hasText: "¿Quién se viene el domingo?" }).filter({ hasNotText: "Yo sí" }).last();
   await expect(original).toBeVisible();
   await original.getByRole("button", { name: "Responder" }).click();
   await expect(page.getByText("Respondiendo a ti")).toBeVisible();
@@ -1700,6 +1701,7 @@ test("en el chat se responde a un mensaje y la respuesta lo cita", async ({ page
   await expect(respuesta).not.toContainText("Enviando…", { timeout: 10_000 });
   // Se deja como estaba.
   await respuesta.getByRole("button", { name: "Borrar mensaje" }).click();
+  await expect(page.getByText("Yo sí", { exact: true })).toHaveCount(0);
   await original.getByRole("button", { name: "Borrar mensaje" }).click();
   await expect(page.getByText("¿Quién se viene el domingo?")).toHaveCount(0);
 });
