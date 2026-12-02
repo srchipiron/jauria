@@ -64,7 +64,8 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
   const O = "#1b1410";
   const piel = "#f2c7a0";
   const sombraPiel = "#d9a27c";
-  const par = fotograma % 2 === 1;
+  // Los fotogramas van a ~9 por segundo; los gestos cambian cada dos (teclear, humo, boca).
+  const par = Math.floor(fotograma / 2) % 2 === 1;
   const dormido = estado === "durmiendo";
   const cd = dormido ? 6 : 0; // la cabeza cae un poco al dormir
   const brazo = estado === "trabajando" && par ? -2 : 0;
@@ -100,7 +101,8 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
     }
   })();
 
-  const ojos = dormido
+  const parpadea = !dormido && (Math.floor(fotograma / 2) + id.length * 3) % 17 === 0;
+  const ojos = dormido || parpadea
     ? `<rect x="${px - 6}" y="${hy + 13}" width="4" height="1.6" fill="${O}"/><rect x="${px + 2}" y="${hy + 13}" width="4" height="1.6" fill="${O}"/>`
     : `<rect x="${px - 5.5}" y="${hy + 11}" width="2.6" height="4" fill="${O}"/><rect x="${px + 2.5}" y="${hy + 11}" width="2.6" height="4" fill="${O}"/>
        <rect x="${px - 5}" y="${hy + 11.5}" width="1" height="1" fill="#fff"/><rect x="${px + 3}" y="${hy + 11.5}" width="1" height="1" fill="#fff"/>`;
@@ -152,7 +154,12 @@ const MESAS: [number, number][] = [
   [2.6, 7.3], [5.9, 7.3], [9.2, 7.3],
 ];
 
-export type Opciones = { ausente?: string | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean };
+export type Opciones = { ausente?: string | string[] | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean };
+
+/** Sitios a los que va la gente a ratos (pie, en % de la escena): el sofá y la cafetera. */
+const enPorcentaje = (x: number, y: number, z = 0): [number, number] => [((OX + (x - y) * 30) / ANCHO) * 100, ((OY + (x + y) * 15 - z) / ALTO) * 100];
+export const SOFA: [number, number] = enPorcentaje(11.9, 7.9, -14);
+export const CAFE: [number, number] = enPorcentaje(1.7, 5.45);
 
 /** Dónde está la puerta (pie, en % de la escena): por ahí entra y sale Reche. */
 export const PUERTA: [number, number] = [((OX + (12.4 - 0.15) * 30) / ANCHO) * 100, ((OY + (12.4 + 0.15) * 15) / ALTO) * 100];
@@ -294,8 +301,8 @@ export function escenaDelTaller(
       <circle cx="65" cy="-47" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1.5"/><circle cx="66" cy="-48" r="1.6" fill="#fff"/>`;
     // Aparcada contra la pared de la izquierda, mirando hacia el fondo.
     const [tx, ty] = iso(0.75, 9.3);
-    return `<polygon points="${pts(iso(0.35, 9.5), iso(1.2, 9.5), iso(1.2, 5.9), iso(0.35, 5.9))}" fill="#000" opacity=".22"/>
-      <g transform="matrix(1,-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)}) scale(1.3)">${perfil.replace('translate(-4.5 2.2)', "translate(-4.5 -2.2)")}</g>`;
+    return `<polygon points="${pts(iso(0.4, 9.4), iso(1.1, 9.4), iso(1.1, 6.6), iso(0.4, 6.6))}" fill="#000" opacity=".22"/>
+      <g transform="matrix(1,-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)}) scale(0.95)">${perfil.replace('translate(-4.5 2.2)', "translate(-4.5 -2.2)")}</g>`;
   })();
 
   // Banderines de colores a lo largo de lo alto de las dos paredes.
@@ -334,7 +341,8 @@ export function escenaDelTaller(
     <path d="M${c2x - 6} ${c2y + 2} L${c2x} ${c2y - 6} L${c2x + 8} ${c2y - 5}" stroke="#ff7a1a" stroke-width="3" fill="none"/>`;
 
   // Lámparas que cuelgan sobre cada fila de mesas, con su círculo de luz en el suelo.
-  const lamparas = MESAS.slice(0, agentes.length)
+  // Solo sobre la fila del fondo: las de delante quedaban flotando en mitad de la sala.
+  const lamparas = MESAS.slice(0, Math.min(4, agentes.length))
     .map(([x, y]) => {
       const [lx, ly] = iso(x + 1, y + 0.5, 120);
       const [, ty] = iso(x + 1, y + 0.5, 165);
@@ -343,7 +351,7 @@ export function escenaDelTaller(
         <ellipse cx="${lx}" cy="${ly + 11}" rx="5" ry="2.5" fill="#fff3b0"/>`;
     })
     .join("");
-  const charcosDeLuz = MESAS.slice(0, agentes.length)
+  const charcosDeLuz = MESAS.slice(0, Math.min(4, agentes.length))
     .map(([x, y]) => {
       const [cx, cy] = iso(x + 1, y + 0.5);
       return `<ellipse cx="${cx}" cy="${cy}" rx="62" ry="31" fill="#fff3b0" opacity=".1"/>`;
@@ -392,16 +400,16 @@ export function escenaDelTaller(
       const [lx, ly] = iso(x + 1, y + 0.32, 28);
       const [nx, ny] = iso(x + 1, y + 1.55, 0);
       etiquetas[a.id] = [(px / ANCHO) * 100, ((py - 92) / ALTO) * 100];
-      const fuera = opciones.ausente === a.id;
+      const fuera = Array.isArray(opciones.ausente) ? opciones.ausente.includes(a.id) : opciones.ausente === a.id;
       const silla = `<rect x="${px - 12}" y="${py - 58}" width="24" height="34" fill="#2b2b33" stroke="#1b1410" stroke-width="1.5" shape-rendering="crispEdges"/>`;
       return `<g class="taller-${a.estado}${opciones.sacudido === a.id ? " t-sacude" : ""}" data-id="${esc(a.id)}">
-        ${on && !fuera ? `<ellipse cx="${px}" cy="${py - 50}" rx="30" ry="24" fill="${a.c}" opacity="${fot % 2 ? 0.16 : 0.26}"/>` : ""}
+        ${on && !fuera ? `<ellipse cx="${px}" cy="${py - 50}" rx="30" ry="24" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.16 : 0.26}"/>` : ""}
         <ellipse cx="${px}" cy="${py - 4}" rx="16" ry="6" fill="#000" opacity=".25"/>
         ${fuera ? silla : monigote(px, py, a.c, a.estado, habla === a.id, fot, a.id)}
         ${caja(x, y, 0, 2, 1, 26, "#b07a4c", "#7a4f2e", "#8f5e37")}
         <polygon points="${pts(iso(x + 0.62, y + 0.2, 26), iso(x + 1.38, y + 0.2, 26), iso(x + 1.38, y + 0.6, 26), iso(x + 0.62, y + 0.6, 26))}" fill="#9aa3ad"/>
         <polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.2"/>
-        <circle cx="${lx}" cy="${ly}" r="4.5" fill="${on ? a.c : "#4a4a55"}" opacity="${on && fot % 2 ? 0.6 : 1}"/>
+        <circle cx="${lx}" cy="${ly}" r="4.5" fill="${on ? a.c : "#4a4a55"}" opacity="${on && Math.floor(fot / 3) % 2 ? 0.6 : 1}"/>
         <polygon points="${pts(iso(x + 1.5, y + 0.45, 26), iso(x + 1.85, y + 0.45, 26), iso(x + 1.85, y + 0.75, 26), iso(x + 1.5, y + 0.75, 26))}" fill="#f4ecdc"/>
         <polygon points="${pts(iso(x + 1.55, y + 0.5, 26.5), iso(x + 1.8, y + 0.5, 26.5), iso(x + 1.8, y + 0.7, 26.5), iso(x + 1.55, y + 0.7, 26.5))}" fill="${a.c}" opacity=".35"/>
         ${opciones.sinTextos ? "" : `<rect x="${nx - 40}" y="${ny - 11}" width="80" height="19" rx="4" fill="#15120e" opacity=".85"/>
@@ -432,16 +440,18 @@ export const CSS_DEL_TALLER = `
 @keyframes t-parpadeo{0%,100%{opacity:.95}50%{opacity:.45}}
 @keyframes t-habla{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.3)}}
 @keyframes t-sacudida{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-4deg)}40%{transform:translateX(6px) rotate(3deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-@keyframes t-salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes t-salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
 @keyframes t-aparece{from{opacity:0;transform:translate(-50%,-30%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .t-sacude{transform-box:fill-box;transform-origin:bottom center;animation:t-sacudida .5s 2}
-.t-visita{position:absolute;width:6.5%;aspect-ratio:60/100;transform:translate(-50%,-100%);transition:left 1.2s linear,top 1.2s linear;pointer-events:none;z-index:3}
-.t-visita.andando svg{animation:t-salta .3s steps(2) infinite}
+.t-paseo{position:absolute;width:6.5%;aspect-ratio:60/100;transform:translate(-50%,-100%);transition:left 1.6s cubic-bezier(.45,.05,.55,.95),top 1.6s cubic-bezier(.45,.05,.55,.95);pointer-events:none;z-index:2;will-change:left,top}
+.t-paseo.andando svg{animation:t-salta .32s ease-in-out infinite}
+.t-visita{position:absolute;width:6.5%;aspect-ratio:60/100;transform:translate(-50%,-100%);transition:left 1.2s cubic-bezier(.45,.05,.55,.95),top 1.2s cubic-bezier(.45,.05,.55,.95);will-change:left,top;pointer-events:none;z-index:3}
+.t-visita.andando svg{animation:t-salta .32s ease-in-out infinite}
 .t-efecto{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:4;animation:t-aparece .25s ease-out;width:16%;aspect-ratio:4/3}
 .t-efecto svg{width:100%;height:100%}
 @keyframes t-grr{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1;transform:translate(4px,-6px) scale(1.1)}60%{opacity:1;transform:translate(-3px,-14px) rotate(-6deg)}100%{opacity:0;transform:translate(6px,-26px) rotate(4deg)}}
-.t-reche{position:absolute;width:7.5%;aspect-ratio:70/100;transform:translate(-50%,-100%);transition:left 2s linear,top 2s linear;pointer-events:none;z-index:3}
-.t-reche.andando svg{animation:t-salta .3s steps(2) infinite}
+.t-reche{position:absolute;width:7.5%;aspect-ratio:70/100;transform:translate(-50%,-100%);transition:left 1.8s cubic-bezier(.45,.05,.55,.95),top 1.8s cubic-bezier(.45,.05,.55,.95);pointer-events:none;z-index:3;will-change:left,top}
+.t-reche.andando svg{animation:t-salta .32s ease-in-out infinite}
 .t-reche-dice{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:46%;background:#fff;color:#1b1410;border:2px solid #1b1410;border-radius:8px;padding:5px 10px;font:600 13px/1.3 Barlow,system-ui,sans-serif;box-shadow:0 3px 0 #1b1410;z-index:5;animation:t-sube .3s ease-out}
 .t-grr{position:absolute;z-index:5;font:800 18px/1 "Barlow Condensed",sans-serif;color:#ffd23f;-webkit-text-stroke:1px #1b1410;letter-spacing:.04em;animation:t-grr 1.4s ease-out infinite;pointer-events:none}
 .t-toc{position:absolute;z-index:5;font:800 24px/1 "Barlow Condensed",sans-serif;color:#ffd23f;-webkit-text-stroke:1px #1b1410;transform:translate(-50%,-100%);animation:t-grr 0.7s ease-out infinite;pointer-events:none}
@@ -544,4 +554,12 @@ export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string) {
   };
   img.onerror = () => URL.revokeObjectURL(url);
   img.src = url;
+}
+
+/** Sentado en el sofá: el mismo monigote, con las piernas hacia delante. */
+export function monigoteSentado(c: string, estado: string, id: string, fotograma = 0) {
+  return `<svg viewBox="0 0 60 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${monigote(30, 96, c, estado, false, fotograma, id, false)}
+    <rect x="12" y="70" width="18" height="7" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2"/>
+    <rect x="12" y="76" width="7" height="14" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2"/>
+    <rect x="10" y="88" width="10" height="4" fill="#1b1410"/></svg>`;
 }

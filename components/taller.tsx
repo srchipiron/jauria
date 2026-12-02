@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { CSS_DEL_TALLER, PUERTA, efectoDeVisita, escenaDelTaller, monigoteSuelto, pintarEnLienzo, platoDeHoy, recheSuelto } from "@/lib/taller-escena";
+import { CAFE, CSS_DEL_TALLER, PUERTA, SOFA, efectoDeVisita, monigoteSentado, escenaDelTaller, monigoteSuelto, pintarEnLienzo, platoDeHoy, recheSuelto } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -74,18 +74,44 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [fotograma, setFotograma] = useState(0);
   const lienzo = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const id = setInterval(() => setFotograma((f) => f + 1), 450);
+    const id = setInterval(() => setFotograma((f) => f + 1), 110);
     return () => clearInterval(id);
   }, []);
   // Juanjo se levanta y va a la mesa de quien acaba de terminar algo: trofeo si salió bien, colleja si salió mal.
   const [visita, setVisita] = useState<{ destino: string; tipo: "bien" | "mal"; fase: "sale" | "ida" | "efecto" | "vuelta" } | null>(null);
+  // Vida en el taller: de vez en cuando alguien se levanta, se va al sofá o a por un café y vuelve a su mesa.
+  type Paseo = { id: string; destino: "sofa" | "cafe"; fase: "sale" | "ida" | "alli" | "vuelta" };
+  const [paseo, setPaseo] = useState<Paseo | null>(null);
+  const estadosRef = useRef<Record<string, string>>({});
+  useEffect(() => {
+    let id: ReturnType<typeof setTimeout>;
+    const otro = (ms: number) => {
+      id = setTimeout(() => {
+        const libres = AGENTES.filter((a) => a.id !== "jefe" && estadosRef.current[a.id] !== "trabajando").map((a) => a.id);
+        const todos = AGENTES.filter((a) => a.id !== "jefe").map((a) => a.id);
+        const lista = libres.length ? libres : todos;
+        const quien = lista[Math.floor(Math.random() * lista.length)]!;
+        const destino: "sofa" | "cafe" = libres.includes(quien) && Math.random() < 0.65 ? "sofa" : "cafe";
+        if (!document.hidden) {
+          setPaseo({ id: quien, destino, fase: "sale" });
+          const quieto = destino === "sofa" ? 16_000 : 6_000;
+          const pasos: [number, Paseo["fase"] | null][] = [[60, "ida"], [1700, "alli"], [1700 + quieto, "vuelta"], [3400 + quieto, null]];
+          for (const [ms2, fase] of pasos) setTimeout(() => setPaseo((p) => (p && fase ? { ...p, fase } : null)), ms2);
+        }
+        otro(28_000 + Math.random() * 20_000);
+      }, ms);
+    };
+    otro(8_000);
+    return () => clearTimeout(id);
+  }, []);
+
   // Reche entra de vez en cuando con el plato de pasta del día.
   // Primero llama a la puerta («toc, toc»), abre, entra, habla en la alfombra y se vuelve por donde vino.
   type FaseReche = "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra";
   const [reche, setReche] = useState<FaseReche | null>(null);
   const llamarReche = () => {
     setReche("llama");
-    const pasos: [number, FaseReche | null][] = [[1500, "entra"], [1650, "camina"], [3800, "habla"], [8900, "vuelve"], [11000, "cierra"], [11500, null]];
+    const pasos: [number, FaseReche | null][] = [[1500, "entra"], [1650, "camina"], [3500, "habla"], [8600, "vuelve"], [10500, "cierra"], [11000, null]];
     for (const [ms, fase] of pasos) setTimeout(() => setReche(fase), ms);
   };
   useEffect(() => {
@@ -125,7 +151,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     const id = setInterval(() => {
       setTurno((t) => t + 1);
       setAhora(Date.now());
-    }, 4500);
+    }, 3500);
     return () => clearInterval(id);
   }, []);
 
@@ -157,11 +183,21 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     datos.pizarra,
     hora,
     charla[turno % charla.length]!.de,
-    { minuto: Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora))), fotograma, sinTextos: true, puertaAbierta: reche === "entra" || reche === "camina" || reche === "vuelve" || reche === "cierra", ausente: visita ? "jefe" : null, sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? visita.destino : null },
+    { minuto: Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora))), fotograma, sinTextos: true, puertaAbierta: reche === "entra" || reche === "camina" || reche === "vuelve" || reche === "cierra", ausente: [...(visita ? ["jefe"] : []), ...(paseo ? [paseo.id] : [])], sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? visita.destino : null },
   );
   useEffect(() => {
     if (lienzo.current) pintarEnLienzo(lienzo.current, svg);
   }, [svg]);
+  estadosRef.current = estados;
+  const paseante = paseo ? AGENTES.find((a) => a.id === paseo.id) : null;
+  const posPaseo: [number, number] | null =
+    paseo && cabezas[paseo.id]
+      ? paseo.fase === "ida" || paseo.fase === "alli"
+        ? paseo.destino === "sofa"
+          ? SOFA
+          : CAFE
+        : [cabezas[paseo.id]![0], cabezas[paseo.id]![1] + (78 / 580) * 100]
+      : null;
   const jefe = AGENTES[0]!;
   const pie = (id: string, desvio = 0): [number, number] => [cabezas[id]![0] + desvio, cabezas[id]![1] + (78 / 580) * 100];
   const posJuanjo = visita && cabezas[visita.destino] && cabezas.jefe ? (visita.fase === "ida" || visita.fase === "efecto" ? pie(visita.destino, 4.5) : pie("jefe")) : null;
@@ -215,6 +251,18 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
               );
             })}
           </div>
+          {paseo && paseante && posPaseo ? (
+            <div
+              className={cn("t-paseo", paseo.fase !== "alli" && "andando")}
+              style={{ left: `${posPaseo[0]}%`, top: `${posPaseo[1]}%` }}
+              dangerouslySetInnerHTML={{
+                __html:
+                  paseo.fase === "alli" && paseo.destino === "sofa"
+                    ? monigoteSentado(paseante.c, estados[paseante.id]!, paseante.id, fotograma)
+                    : monigoteSuelto(paseante.c, paseo.fase === "alli" ? "esperando" : "trabajando", paseante.id),
+              }}
+            />
+          ) : null}
           {visita && posJuanjo ? (
             <div className={cn("t-visita", visita.fase !== "efecto" && "andando")} style={{ left: `${posJuanjo[0]}%`, top: `${posJuanjo[1]}%` }} dangerouslySetInnerHTML={{ __html: monigoteSuelto(jefe.c, "trabajando") }} />
           ) : null}
