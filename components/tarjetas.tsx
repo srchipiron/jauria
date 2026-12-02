@@ -57,21 +57,16 @@ export function TarjetaSalida({ salida, href, voy, conAmbito, tipo, gente }: Pro
         <p className="mt-1.5 leading-snug text-foreground/85">
           <span className="font-semibold text-foreground">{hora(salida.fecha)} h</span> · {salida.punto_encuentro}
         </p>
+        {/* Las caras de quién va (si se tienen) y, debajo, las cifras en una sola línea. */}
         {gente?.length ? (
-          <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="flex -space-x-2">
-              {gente.slice(0, 4).map((g) => (
-                <Avatar key={g.id} nombre={g.nombre} foto={g.foto} className="size-7 border-2 border-card text-xs" />
-              ))}
-            </span>
-            {textoPlazas(salida.apuntados, salida.plazas)}
-          </p>
+          <span className="mt-2 flex -space-x-2" aria-hidden="true">
+            {gente.slice(0, 4).map((g) => (
+              <Avatar key={g.id} nombre={g.nombre} foto={g.foto} className="size-7 border-2 border-card text-xs" />
+            ))}
+          </span>
         ) : null}
         <p className="mt-1 text-sm text-muted-foreground">
-          {[
-            gente?.length ? null : textoPlazas(salida.apuntados, salida.plazas),
-            salida.ruta_km ? `${Number(salida.ruta_km).toLocaleString("es-ES")} km` : null,
-          ]
+          {[textoPlazas(salida.apuntados, salida.plazas), salida.ruta_km ? `${Number(salida.ruta_km).toLocaleString("es-ES")} km` : null]
             .filter(Boolean)
             .join(" · ")}
         </p>
