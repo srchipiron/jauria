@@ -93,7 +93,7 @@ export function MovimientoEnLaLiga({
   return (
     <div
       role="status"
-      className={`aparece flex items-center gap-3 rounded-2xl border p-4 ${aviso.sube ? "border-exito/50 bg-exito/10" : "border-destructive/50 bg-destructive/10"}`}
+      className={`aparece flex items-center gap-3 border-l-4 bg-card py-3 pr-3 pl-4 ${aviso.sube ? "border-exito" : "border-destructive"}`}
     >
       {enlace ? (
         <a href={enlace} className="flex min-w-0 flex-1 items-center gap-3">

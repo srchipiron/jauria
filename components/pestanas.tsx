@@ -36,7 +36,7 @@ export function Pestanas({ pestanas, etiqueta, inicial }: { pestanas: Pestana[];
 
   return (
     <div className="flex flex-col gap-8">
-      <div role="tablist" aria-label={etiqueta} className="sticky top-2 z-20 -mx-1 grid grid-flow-col auto-cols-fr gap-1 rounded-2xl border border-white/10 bg-background/90 p-1 backdrop-blur lg:top-4">
+      <div role="tablist" aria-label={etiqueta} className="sticky top-0 z-20 -mx-5 grid grid-flow-col auto-cols-fr border-b border-white/10 bg-background/95 px-5 backdrop-blur lg:top-0 lg:mx-0 lg:px-0">
         {pestanas.map((p) => (
           <button
             key={p.id}
@@ -47,8 +47,9 @@ export function Pestanas({ pestanas, etiqueta, inicial }: { pestanas: Pestana[];
             aria-controls={`panel-${p.id}`}
             onClick={() => elegir(p.id)}
             className={cn(
-              "min-h-11 rounded-xl px-2 text-sm leading-tight font-bold transition-colors",
-              activa === p.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+              // La pestaña elegida, subrayada con el color del club (antes, una pastilla rellena).
+              "-mb-px min-h-12 border-b-[3px] px-1 text-base leading-tight font-bold transition-colors",
+              activa === p.id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
             {p.titulo}

@@ -82,7 +82,7 @@ export function TuRival({
 export function RetosDelMes({ retos, mes, puntosPorReto, compacto = false }: { retos: Reto[]; mes: string; puntosPorReto: number; compacto?: boolean }) {
   const hechos = retos.filter((r) => r.n >= r.meta).length;
   return (
-    <section aria-label={`Retos de ${mes}`} className="canto rounded-2xl p-4">
+    <section aria-label={`Retos de ${mes}`} className="canto rounded-xl p-4">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="titular text-2xl first-letter:uppercase">Retos de {mes}</h3>
         <span className={cn("font-black tabular-nums", hechos === retos.length ? "text-exito" : "text-primary")}>
@@ -133,7 +133,7 @@ const CONCEPTO: Record<Movimiento["concepto"], string> = {
 export function UltimosPuntos({ movimientos }: { movimientos: Movimiento[] }) {
   if (!movimientos.length) return null;
   return (
-    <ul className="canto divide-y divide-white/5 rounded-2xl">
+    <ul className="divide-y divide-white/10 border-y border-white/10">
       {movimientos.map((m, i) => (
         <li key={i} className="flex items-center gap-3 px-4 py-3">
           <span className={`w-16 shrink-0 text-lg font-black tabular-nums ${m.puntos < 0 ? "text-destructive" : "text-exito"}`}>
@@ -178,12 +178,12 @@ export function HistorialDePuntos({ movimientos }: { movimientos: Movimiento[] }
   }
   return (
     <div className="flex flex-col gap-5">
-      <div className="canto rounded-2xl p-4">
+      <div className="canto rounded-xl p-4">
         <p className="text-sm text-muted-foreground">Desde siempre</p>
         <p className="titular text-4xl not-italic tabular-nums">{cuantos(total, "punto", "puntos")}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {[...porConcepto].map(([c, n]) => (
-            <li key={c} className="rounded-full border px-3 py-1 text-sm">
+            <li key={c} className="rounded-md border border-white/15 px-2.5 py-1 text-sm">
               {RESUMEN_CONCEPTO[c]} <strong className={n < 0 ? "text-destructive" : undefined}>{n > 0 ? `+${n}` : n}</strong>
             </li>
           ))}
@@ -214,7 +214,7 @@ export function Palmares({ slug, podios, yo }: { slug: string; podios: Podio[]; 
   return (
     <ul className="flex flex-col gap-3">
       {podios.map((p) => (
-        <li key={p.anio} className="canto rounded-2xl p-4">
+        <li key={p.anio} className="canto rounded-xl p-4">
           <p className="flex items-center gap-2 font-black">
             <Trophy className="size-5 text-primary" />
             Temporada {p.anio}
@@ -251,14 +251,14 @@ export function Palmares({ slug, podios, yo }: { slug: string; podios: Podio[]; 
 export function LigaDeClubes({ clubes, mio }: { clubes: ClubDeLiga[]; mio?: string }) {
   if (!clubes.length) return null;
   return (
-    <ol className="flex flex-col gap-2">
+    <ol className="flex flex-col border-t border-white/10">
       {clubes.map((c, i) => {
         const logo = urlDeFoto(c.logo_ruta, "pequena");
         return (
           <li key={c.slug} style={{ "--primary": c.color } as React.CSSProperties}>
             <Link
               href={`/c/${c.slug}`}
-              className={cn("flex items-center gap-3 rounded-2xl border bg-card px-3 py-3 hover:border-primary/60", c.slug === mio && "border-primary/70 bg-primary/10")}
+              className={cn("flex items-center gap-3 border-b border-white/10 px-1 py-3 hover:bg-muted", c.slug === mio && "-ml-1 border-l-4 border-l-primary bg-card pl-2")}
             >
               <span className="w-8 shrink-0 text-center text-xl font-black">{i < 3 ? ["🥇", "🥈", "🥉"][i] : `${i + 1}º`}</span>
               {logo ? (
@@ -290,14 +290,14 @@ export function MetaDelClub({ km, meta, anio, tipo }: { km: number; meta: number
   const avance = Math.min(1, km / meta);
   const titulo = tipo === "grupo" ? "Meta del grupo" : "Meta del club";
   return (
-    <section aria-label={titulo} className="canto rounded-2xl p-4">
+    <section aria-label={titulo} className="canto rounded-xl p-4">
       <p className="text-xs font-bold tracking-widest text-primary uppercase">{titulo} · {anio}</p>
       <p className="mt-1 text-lg">
         Entre todos, <strong>{km.toLocaleString("es-ES")}</strong> de {meta.toLocaleString("es-ES")} km
         {avance >= 1 ? " · ¡conseguida! 🎉" : ""}
       </p>
       <div className="mt-2 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(avance * 100)} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full bg-gradient-to-r from-primary to-exito" style={{ width: `${Math.max(3, avance * 100)}%` }} />
+        <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(3, avance * 100)}%` }} />
       </div>
     </section>
   );

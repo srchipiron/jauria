@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.61.3",
+    fecha: "2026-12-02",
+    titulo: "La Manada y el panel, a juego",
+    cambios: [
+      "La Manada y el panel de la junta se ponen a juego con el resto: menos cajas de colores y más listas limpias, de las que se leen de un tirón.",
+      "En La Manada, «Gana puntos ahora» dice qué hacer a la izquierda y lo que da a la derecha, bien grande. La clasificación es una lista con el puesto en número gordo, y la tuya lleva una raya de color para que te encuentres al momento.",
+      "Las pestañas «Tú», «Clasificación» y «Reglas» van subrayadas, como las de toda la vida.",
+      "En el panel, lo que te espera va arriba con una raya naranja, y «Ir directo a» es una lista en dos columnas en vez de un montón de botones.",
+    ],
+    nota: "Tras arreglar la portada y el inicio, La Manada y el panel parecían de otra app. Ya van a juego.",
+  },
+  {
     version: "0.61.2",
     fecha: "2026-12-02",
     titulo: "Hablar en ruta, sin líos",
@@ -51,18 +63,6 @@ export const NOVEDADES: Novedad[] = [
       "Anular una invitación ahora pregunta antes, para que no se te vaya el dedo.",
     ],
     nota: "Lo de pedir parada viene de las veces que he ido en reserva detrás del grupo sin manera de decirlo. No es una emergencia, así que no pide tu ubicación ni asusta a nadie: solo avisa.",
-  },
-  {
-    version: "0.61.0",
-    fecha: "2026-12-02",
-    titulo: "Menos adorno, más carretera",
-    cambios: [
-      "La portada, la web de cada club, el inicio y la salida tienen otra cara: menos cajitas, menos brillos y menos iconos, y lo importante más grande y primero.",
-      "Los datos de una salida se leen ahora como una hoja de ruta: cuándo, dónde, plazas y quién organiza, cada cosa en su renglón.",
-      "Las tarjetas de las salidas dicen la hora y el sitio de corrido, como lo dirías tú, y debajo cuántos vais y los kilómetros.",
-      "En el inicio, lo de abajo (encuestas, carné, taller, calendario…) es una lista corta en dos columnas en vez de nueve botones gordos.",
-    ],
-    nota: "Quería que Jauría se pareciera más a nosotros y menos a una plantilla: asfalto, el dorsal con el día y las fotos de las rutas delante. Le he quitado purpurina. Si echáis algo de menos, me lo decís.",
   },
 ];
 
@@ -118,6 +118,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil y en el ordenador",
     cosas: [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
+      "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
       "Carné holográfico que brilla al mover el móvil, y una pantalla de «En boxes» con motor que suena mientras actualizo.",
