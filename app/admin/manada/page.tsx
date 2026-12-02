@@ -23,6 +23,7 @@ const PUNTOS: { clave: keyof PuntosManada; etiqueta: string; ayuda: string }[] =
   { clave: "puntual", etiqueta: "Llegar puntual", ayuda: "«Estoy aquí» antes de la hora de la salida." },
   { clave: "foto", etiqueta: "Foto en la galería", ayuda: "Por cada foto, con el tope de abajo por salida." },
   { clave: "fotos_por_salida", etiqueta: "Fotos que cuentan por salida", ayuda: "Más fotos que estas en una salida no suman." },
+  { clave: "tope_dia_libre", etiqueta: "Tope al día en rutas sin quien organiza", ayuda: "Lo más que gana una persona en un día con salidas que se confirman solas con «Estoy aquí» (desde una web la posición no se puede comprobar)." },
   { clave: "estrella", etiqueta: "Puntos por estrella", ayuda: "Pasado el último rango, una estrella cada tantos puntos." },
 ];
 

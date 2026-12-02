@@ -368,7 +368,7 @@ export default async function DetalleDeSalida({
                   const con = nombres.length
                     ? `Vas con ${nombres.join(nombres.length === 2 && !resto ? " y " : ", ")}${resto > 0 ? ` y ${resto} más` : ""}.`
                     : "De momento solo vas tú: ¡avisa al grupo!";
-                  return `${con}${cuenta ? ` Al ir: +${puntosDeSalida(salida.ruta_km, aj)} puntos.` : ""}`;
+                  return `${con}${cuenta ? ` Al ir: +${puntosDeSalida(salida.ruta_km, aj, !salida.con_organizador)} puntos.` : ""}`;
                 })()}
               </p>
             ) : null}
@@ -427,7 +427,7 @@ export default async function DetalleDeSalida({
             <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
             <p className="text-center font-semibold text-primary">
               {cuenta
-                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj)} puntos para La Manada`
+                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj, !salida.con_organizador)} puntos para La Manada`
                 : salida.oficial
                   ? "Se propuso con menos de un día: no da puntos para La Manada."
                   : "Ruta libre: no da puntos mientras no se haga oficial."}

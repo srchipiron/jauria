@@ -33,7 +33,7 @@ export type ClubDeLiga = { slug: string; nombre: string; color: string; logo_rut
 export type Reto = { orden: number; codigo: string; titulo: string; meta: number; n: number };
 
 /** Una línea de «tus últimos puntos». Lo da `mis_puntos`. */
-export type Movimiento = { fecha: string; concepto: "salida" | "organizar" | "fotos" | "moto" | "reto" | "puntual" | "traido" | "ajuste"; detalle: string; puntos: number };
+export type Movimiento = { fecha: string; concepto: "salida" | "organizar" | "fotos" | "moto" | "reto" | "puntual" | "traido" | "ajuste" | "tope"; detalle: string; puntos: number };
 
 /** Lo que da cada reto cumplido. */
 export const PUNTOS_POR_RETO = 75;
@@ -70,6 +70,8 @@ export type PuntosManada = {
   puntual: number;
   traer: number;
   estrella: number;
+  /** Lo más que se gana en un día con salidas sin quien organiza (las que se confirman solas con «Estoy aquí»). */
+  tope_dia_libre: number;
 };
 
 /** Rangos y puntos. Los de verdad salen de la base de datos (`ajustesManada()`); estos son los de partida. */
@@ -90,6 +92,7 @@ export const AJUSTES_POR_DEFECTO: AjustesManada = {
     puntual: 25,
     traer: 200,
     estrella: PUNTOS_POR_ESTRELLA,
+    tope_dia_libre: 200,
   },
 };
 
@@ -174,9 +177,11 @@ export function salidaDaPuntos(
   return new Date(s.fecha_puesta_en).getTime() <= new Date(s.fecha).getTime() - 24 * 60 * 60 * 1000;
 }
 
-/** Lo que da una salida a quien va: 100 por ir y 1 por km, con 200 como mucho por los km. */
-export function puntosDeSalida(km: number | null | undefined, ajustes: AjustesManada = AJUSTES_POR_DEFECTO) {
-  return ajustes.puntos.salida + Math.min(ajustes.puntos.km_tope, Math.floor(Number(km ?? 0)));
+/** Lo que da una salida a quien va: 100 por ir y 1 por km, con 200 como mucho por los km. Si la salida no la lleva quien
+ *  organiza (`con_organizador` falso), como mucho el tope diario (`tope_dia_libre`), igual que en la base de datos. */
+export function puntosDeSalida(km: number | null | undefined, ajustes: AjustesManada = AJUSTES_POR_DEFECTO, sinOrganizador = false) {
+  const puntos = ajustes.puntos.salida + Math.min(ajustes.puntos.km_tope, Math.floor(Number(km ?? 0)));
+  return sinOrganizador ? Math.min(puntos, ajustes.puntos.tope_dia_libre ?? 200) : puntos;
 }
 
 /** El de arriba en la clasificación: a quién tienes que adelantar y por cuánto. Si vas primero, quién te sigue. */

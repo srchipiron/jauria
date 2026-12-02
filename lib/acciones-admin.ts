@@ -496,7 +496,7 @@ export async function guardarManadaAdmin(_previo: EstadoAccion, datos: FormData)
     lema: texto(datos, `rango_lema_${i + 1}`),
     color: texto(datos, `rango_color_${i + 1}`),
   }));
-  const claves = ["salida", "km_tope", "organizar", "por_asistente", "tope_asistentes", "foto", "fotos_por_salida", "moto_del_dia", "reto", "puntual", "traer", "estrella"];
+  const claves = ["salida", "km_tope", "organizar", "por_asistente", "tope_asistentes", "foto", "fotos_por_salida", "moto_del_dia", "reto", "puntual", "traer", "estrella", "tope_dia_libre"];
   const puntos = Object.fromEntries(claves.map((k) => [k, Number(texto(datos, `puntos_${k}`).replace(/[.\s]/g, ""))]));
   if (rangos.some((r) => !Number.isFinite(r.desde)) || Object.values(puntos).some((n) => !Number.isFinite(n))) {
     return { error: "Los puntos tienen que ser números enteros." };

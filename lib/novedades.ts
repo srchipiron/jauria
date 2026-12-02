@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.4",
+    fecha: "2026-12-02",
+    titulo: "Puntos limpios en La Manada",
+    cambios: [
+      "Las rutas que no lleva nadie que organice y se confirman solas con «Estoy aquí» dan como mucho 200 puntos al día por persona. Las salidas de quien organiza siguen como siempre.",
+      "Si un día te pasas del tope, en tu historial de puntos sale una línea «Tope del día» con lo que no cuenta, para que sepas de dónde sale cada número.",
+      "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
+    ],
+    nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
+  },
+  {
     version: "0.62.3",
     fecha: "2026-12-02",
     titulo: "Los documentos se ordenan solos",
@@ -46,18 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
     ],
     nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
-  },
-  {
-    version: "0.62.1",
-    fecha: "2026-12-02",
-    titulo: "Un buen repaso de detalles",
-    cambios: [
-      "Cuando una salida ya ha empezado, el inicio deja de invitarte a apuntarte y dice «La salida ya ha empezado» en vez de «ya ha pasado». Y si al pasar lista te marcaron que no fuiste, ya no sales como que vas.",
-      "Si tienes inscripción en una salida, la app te manda a inscribirte en vez de decirte que no puedes apuntarte.",
-      "Las encuestas: quien las lleva ve cómo van aunque no haya votado. Al subir un documento ya no viene ningún tipo marcado: eliges tú qué es.",
-      "Si borras tu cuenta, ahora te lo confirmamos con una despedida en vez de dejarte en la portada sin más.",
-    ],
-    nota: "Ninguno era grave, pero juntos daban esa sensación de app a medio pulir. Los encontramos probando la app entera con cada papel del club, y han caído casi todos de una vez.",
   },
 ];
 
