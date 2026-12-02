@@ -9,18 +9,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 - **Media** · Puntos sin ir falseando la ubicación: la Liga pública ya está cerrada (v0.60.7); dentro del club, falta
   un tope diario de puntos en las salidas que se confirman solas con «Estoy aquí».
-- **Leves** (salidas): simpatizante con «no puedes apuntarte» encima de la inscripción; «Ver y apuntarme» con la salida
-  en marcha; «Vas» a quien se marcó «no fue»; «Esta salida ya ha pasado» con la ruta en marcha; la ruta libre promete
-  cartel; «Quitar» de la lista sin mensaje; «Estoy aquí» en tres salidas a la vez.
-- **Leves** (club): «Todavía no hay documentos» al simpatizante; «Entras como Aspirante» a quien ya está; «el
-  presidente» en el chat de junta; roles en masculino («Socio», «Jefe de ruta»); la junta no ve la encuesta sin votar;
-  vCard de BT Talk vacío; documentos con «Actas» marcado de partida (2/12).
-- **Leves** (administración): roles y planes en crudo; `%` en el buscador; «le toca pagar» en año gratis; «Mis logros»
-  404 dentro de un club ajeno; «Fuiste a…» en el historial ajeno; laboratorio en el primer club real y borrar sin
-  confirmar; «Retirar foto» sin confirmar.
-- **Leves** (cuenta y visitante): `/hasta-pronto` sin club dice «la junta»; borrar la cuenta acaba sin mensaje; la
-  respuesta a un aviso se da de baja con «Cosas del club»; `/resumen` 404 al simpatizante; `/admin` sin sesión manda a
-  «Entrar»; «Ruta de los pueblos blancos» con 90 km y «unos 180 km» en los datos de ejemplo.
+- **Leve** · Roles en masculino para mujeres («Socio», «Jefe de ruta»): la app no sabe el género de nadie. De
+  momento, cada club pone el cargo que quiera («Socia», «Jefa de ruta»). Propuesta: dejar que cada persona diga cómo
+  quiere que se la nombre.
 - **Sin repetir** · Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
   `/calendario` y `/carne`.
 
@@ -45,6 +36,11 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.61.5: los leves de la auditoría completa (26): salidas en marcha e inscripciones, «no fue» ya no cuenta como
+  que va, «Estoy aquí» no vale en otra salida en 3 horas (JAU088), documentos, enlace de entrada, chat de junta,
+  encuestas, vCard vacío, administración (roles y planes con nombre, buscador, año gratis, logros, historial,
+  laboratorio, confirmaciones, `/admin` sin sesión), «Hasta pronto», borrar la cuenta, correo de respuesta a un
+  aviso, `/resumen` del simpatizante y los datos de ejemplo.
 - v0.61.4: lista de espera también en las salidas con inscripción (y aviso de hueco al quitarse una inscripción);
   «Quitar mi inscripción» ya no sale con la ruta empezada y dice el motivo de verdad.
 - v0.61.1: «Pedir parada» en ruta (la mejora del 2/12); Excel de cuotas sin simpatizantes ni en clubes sin cuotas;

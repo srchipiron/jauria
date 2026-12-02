@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.61.5",
+    fecha: "2026-12-02",
+    titulo: "Un buen repaso de detalles",
+    cambios: [
+      "Cuando una salida ya ha empezado, el inicio deja de invitarte a apuntarte y dice «La salida ya ha empezado» en vez de «ya ha pasado». Y si al pasar lista te marcaron que no fuiste, ya no sales como que vas.",
+      "Si tienes inscripción en una salida, la app te manda a inscribirte en vez de decirte que no puedes apuntarte.",
+      "Las encuestas: quien las lleva ve cómo van aunque no haya votado. Al subir un documento ya no viene ningún tipo marcado: eliges tú qué es.",
+      "Si borras tu cuenta, ahora te lo confirmamos con una despedida en vez de dejarte en la portada sin más.",
+    ],
+    nota: "Ninguno era grave, pero juntos daban esa sensación de app a medio pulir. Los encontramos probando la app entera con cada papel del club, y han caído casi todos de una vez.",
+  },
+  {
     version: "0.61.4",
     fecha: "2026-12-02",
     titulo: "Lista de espera también con inscripción",
@@ -47,18 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Si tu club no la ha puesto, sigue saliendo cerca del centro de la provincia. Quien lleva el club la marca en un momento: «Web del club» → «Dónde estamos».",
     ],
     nota: "Los de Almería salíamos en pleno desierto de Tabernas. Bonito para rodar, pero ahí no tenemos el bar.",
-  },
-  {
-    version: "0.61.2",
-    fecha: "2026-12-02",
-    titulo: "Hablar en ruta, sin líos",
-    cambios: [
-      "Lo que antes era «Radio del club» se llama ahora «Hablar en ruta», que se entiende mejor. Empieza por lo que tenéis puesto y por cómo se ve el botón en la salida, para que sepas qué va a encontrar la gente.",
-      "Antes de los pasos, WhatsApp y BT Talk lado a lado: qué tiene cada una y cuál os conviene. Si no lo tenéis claro, WhatsApp.",
-      "Eliges una y solo ves sus pasos, numerados. Con WhatsApp son tres y el enlace se pega en el segundo.",
-      "Con BT Talk ves cuántos la tienen ya («5 de 12») con su barra, y a quién le falta.",
-    ],
-    nota: "Ni yo mismo terminaba de verla: estaban las dos formas una detrás de otra y no sabías por dónde empezar. Ahora eliges primero y luego sigues los pasos. Y le he cambiado el nombre: lo de «radio» sonaba más a Los 40 Principales que a hablar con los compañeros.",
   },
 ];
 

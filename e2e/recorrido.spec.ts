@@ -742,7 +742,7 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
   await page.getByRole("link", { name: "Chat", exact: true }).click();
   await expect(page.getByText(mensaje)).toBeVisible();
   await page.getByRole("tab", { name: "Junta" }).click();
-  await expect(page.getByText("Solo lo ven el presidente y la junta.")).toBeVisible();
+  await expect(page.getByText("Solo lo ve la junta, con la presidencia.")).toBeVisible();
   await page.getByLabel("Escribe un mensaje").fill(deJunta);
   await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText(deJunta)).toBeVisible();
@@ -901,11 +901,13 @@ test("la junta crea una encuesta con más opciones, le añade otra después y la
   await expect(page.getByText("Encuesta publicada.")).toBeVisible();
 
   const tarjeta = page.getByRole("article").filter({ hasText: pregunta });
-  await expect(tarjeta.getByText("Bocadillo")).toBeVisible();
+  // Quien la lleva ve el recuento aunque no haya votado, y debajo puede votar.
+  await expect(tarjeta.getByRole("list", { name: "Resultados" }).getByText("Bocadillo")).toBeVisible();
+  await expect(tarjeta.locator("label").filter({ hasText: "Bocadillo" })).toBeVisible();
   await tarjeta.getByText("Añadir una opción").click();
   await tarjeta.getByLabel("Opción nueva").fill("Gasolinera");
   await tarjeta.getByRole("button", { name: "Añadir la opción" }).click();
-  await expect(tarjeta.getByText("Gasolinera")).toBeVisible();
+  await expect(tarjeta.getByRole("list", { name: "Resultados" }).getByText("Gasolinera")).toBeVisible();
 
   // Se deja como estaba.
   await tarjeta.getByRole("button", { name: "Borrarla" }).click();
