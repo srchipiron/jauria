@@ -109,6 +109,23 @@ export const enlaceWhatsApp = (telefono: string | null | undefined, texto: strin
   `https://wa.me/${telefonoWhatsApp(telefono)}?text=${encodeURIComponent(texto)}`;
 
 /**
+ * Recordatorio de una cuota para pegar en el grupo de WhatsApp del club. No nombra a nadie: quien lleva las cuentas
+ * no tiene por qué dejar a nadie en evidencia delante de todos. Solo dice cuántos faltan.
+ */
+export function recordatorioDeCuotaParaElGrupo(datos: {
+  club: string;
+  cuota: string;
+  importe: string;
+  vence: string | null;
+  faltan: number;
+  total: number;
+}): string {
+  const { club, cuota, importe, vence, faltan, total } = datos;
+  const quienes = faltan === 1 ? "Falta 1 por pagar" : `Faltan ${faltan} por pagar`;
+  return `Hola a todos. Os recuerdo que sigue abierta «${cuota}» del club ${club}: ${importe}${vence ? `, antes del ${vence}` : ""}. ${quienes} (de ${total}). Si ya la habéis pagado, ¡gracias! Si no, decídmelo y lo vemos.`;
+}
+
+/**
  * Euros escritos a mano: «1.200» y «1.200,50» son mil doscientos (el punto separa los miles); «89,50», «89.5» y
  * «40,50 €» son ochenta y nueve y pico / cuarenta y pico. Vacío = null; lo que no sea un número da NaN.
  */

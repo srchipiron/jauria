@@ -1914,6 +1914,16 @@ test("la junta: el Excel de cuotas sin simpatizantes y «La han leído» sin con
   // Pepe Navarro es simpatizante: no paga cuota, como en la pantalla de cuotas.
   expect(csv).not.toContain("Pepe Navarro");
 
+  // «Recordarlo a todos en el grupo»: un solo mensaje, sin teléfono (WhatsApp deja elegir el grupo) y sin nombres.
+  await page.goto("/c/demo/cuotas");
+  const alGrupo = page.locator("a[data-recordar-grupo]").first();
+  await expect(alGrupo).toBeVisible();
+  const enlace = await alGrupo.getAttribute("href");
+  expect(enlace).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  const texto = decodeURIComponent(enlace!.split("text=")[1] ?? "");
+  expect(texto).toMatch(/Faltan? \d+ por pagar \(de \d+\)/);
+  expect(texto).not.toContain("Elena Vargas");
+
   // Una noticia del tesorero: «La han leído 0 de N», sin contarle a él.
   const { count } = await servicio
     .from("miembros")
