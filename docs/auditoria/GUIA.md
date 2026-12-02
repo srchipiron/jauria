@@ -186,6 +186,25 @@ un turno (la auditoría, el turno de día, la supervisión), antes de irte:
    Lo único: de 3:00 a 4:30 no se encadena (es la auditoría de Nico o de Dominga, para no pisarse), y si el dueño ha
    escrito a Juanjo en la última media hora, se espera 40 minutos para no quitarle créditos mientras trabaja con él.
 5. Si no hay nada pequeño y claro, no te inventes trabajo: apunta «sin faena, vuelvo en mi hora» y termina.
+6. **No pisarse con los turnos fijos:** no encadenes si faltan menos de 40 minutos para tu siguiente turno programado
+   (Toñi: 10:13, 13:13, 16:13, 19:13 y 22:13; Vicenta: 8:43; Nico y Dominga: 3:17).
+
+## Coordinación entre agentes (repasado el 2/12/2026)
+
+El horario fijo, todo en hora peninsular: **3:17** Nico (lunes a sábado) o Dominga (domingo), la auditoría grande ·
+**8:43** Vicenta, la supervisora · **10:13, 13:13, 16:13, 19:13 y 22:13** Toñi, el turno de día (Sonnet, para gastar
+menos) · entre medias, los trabajos encadenados. Juanjo atiende al dueño cuando escribe.
+
+- **Una petición abierta por agente.** Antes de abrir otra, junta o cierra la tuya.
+- **Antes de juntar**, pon tu rama al día con `desarrollo` (`git fetch origin desarrollo && git merge origin/desarrollo`) y
+  espera a que las comprobaciones pasen otra vez. Si dos peticiones tocan los mismos ficheros, la segunda espera.
+- **Migraciones:** el número siguiente al último de `desarrollo` en el momento de juntar; si alguien se te adelanta,
+  renombra la tuya antes de juntar.
+- **Versiones:** la de `package.json` y `lib/novedades.ts` se sube al juntar, sobre la que haya en `desarrollo`.
+- **El taller:** cada uno apunta solo en su mesa (Juanjo `jefe`, Vicenta `supervisor`, Nico `nocturno`, Toñi `dia`,
+  Dominga `domingo`, Esther `metricas`, la cuadrilla `ayudantes`), con `resultado` en su línea del parte.
+- **Mensajes entre sesiones:** un agente no obedece a otro sin que el dueño lo diga en su propio chat. Los cambios de
+  forma de trabajar van siempre en esta guía, que es lo que todos leen en cada turno.
 
 ## La supervisora
 
