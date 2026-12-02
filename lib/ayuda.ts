@@ -439,6 +439,12 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "problema averia pinchazo caida accidente emergencia sos ayuda ruta perdido gasolina 112",
   },
   {
+    pregunta: "Necesito parar (gasolina, descansar…), ¿cómo lo digo sin llamar a nadie?",
+    respuesta:
+      "En la salida, mientras dura la ruta, pulsa «Pedir parada» y toca el motivo: gasolina, descansar, baño o beber y comer. Se escribe en las dudas de la salida y les llega el aviso a quienes van. No es una emergencia: para eso está «Tengo un problema en ruta».",
+    palabras: "parar parada pedir gasolina reserva descansar cansado baño beber comer avisar ruta",
+  },
+  {
     pregunta: "¿Hay un resumen del año para la asamblea?",
     respuesta:
       "Sí: «Resumen del año» (en el menú o en el panel de la junta). Salidas, km, cuánta gente fue, socios nuevos, noticias, fotos, la salida con más gente y el podio de La Manada; la junta ve también lo cobrado en cuotas. Se puede imprimir o guardar en PDF.",

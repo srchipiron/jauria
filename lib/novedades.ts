@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.61.1",
+    fecha: "2026-12-02",
+    titulo: "Pedir parada",
+    cambios: [
+      "En la salida, mientras rodáis, hay un botón nuevo: «Pedir parada». Tocas el motivo (gasolina, descansar, baño, beber o comer) y les llega el aviso a los que vais, en las dudas de la salida.",
+      "Para la junta: el Excel de cuotas ya no mete a los simpatizantes, que no pagan, igual que la pantalla de cuotas.",
+      "En las noticias, «La han leído 5 de 12» ya no te cuenta a ti si la has escrito tú.",
+      "Anular una invitación ahora pregunta antes, para que no se te vaya el dedo.",
+    ],
+    nota: "Lo de pedir parada viene de las veces que he ido en reserva detrás del grupo sin manera de decirlo. No es una emergencia, así que no pide tu ubicación ni asusta a nadie: solo avisa.",
+  },
+  {
     version: "0.61.0",
     fecha: "2026-12-02",
     titulo: "Menos adorno, más carretera",
@@ -51,15 +63,6 @@ export const NOVEDADES: Novedad[] = [
       "Al pulsar «Tengo un problema en ruta» la app te avisa de que tu ubicación la va a ver todo el club. Si te quedas tirado es justo lo que quieres, pero mejor saberlo.",
     ],
     nota: "Lo del cupo lo dejé listo pensando en la comida de Navidad de los Ruteros Sabinal: a 40 € el cubierto, no es plan de que aparezcan dos de más.",
-  },
-  {
-    version: "0.60.6",
-    fecha: "2026-12-01",
-    titulo: "Las fotos ya no se pierden",
-    cambios: [
-      "Si le dabas a «Guardar» mientras el móvil todavía estaba preparando la foto, se guardaba sin ella y sin decir ni pío. Ahora espera a que esté lista.",
-    ],
-    nota: "Esta me tuvo un buen rato mosqueado. Solo pasaba con el móvil lento y con prisa, que es justo cuando subes la foto de la ruta.",
   },
 ];
 

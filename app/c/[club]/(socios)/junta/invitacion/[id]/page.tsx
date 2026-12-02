@@ -116,7 +116,7 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
 
           <section>
             <TituloSeccion>¿Te has equivocado?</TituloSeccion>
-            <Formulario accion={anularInvitacion.bind(null, slug, invitacion.id)} boton="Anular invitación" variante="outline" />
+            <Formulario accion={anularInvitacion.bind(null, slug, invitacion.id)} boton="Anular invitación" variante="outline" confirmar="¿Anular esta invitación? Su enlace dejará de servir." />
           </section>
         </>
       ) : invitacion.estado === "aceptada" ? (
