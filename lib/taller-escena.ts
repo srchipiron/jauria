@@ -159,6 +159,74 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
   </g>${zetas}`;
 }
 
+/** Las cosas de cada mesa, según quién la usa. x, y: la esquina de la mesa; z = 26, el tablero. */
+function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
+  const O = "#1b1410";
+  const Z = 26;
+  const p = (dx: number, dy: number, dz = 0) => iso(x + dx, y + dy, Z + dz);
+  const taza = (dx: number, dy: number, color: string, letras = "") => {
+    const [a, b] = p(dx, dy);
+    return `<rect x="${a - 4}" y="${b - 9}" width="8" height="9" rx="1" fill="${color}" stroke="${O}" stroke-width="1"/><path d="M${a + 4} ${b - 7} q3 0 3 3 q0 3 -3 3" stroke="${O}" stroke-width="1" fill="none"/>${letras ? `<rect x="${a - 3}" y="${b - 6}" width="6" height="2" fill="#fff" opacity=".8"/>` : ""}`;
+  };
+  const papeles = (dx: number, dy: number, n: number) =>
+    Array.from({ length: n }, (_, k) => `<polygon points="${pts(p(dx, dy, k * 1.5), p(dx + 0.32, dy, k * 1.5), p(dx + 0.32, dy + 0.28, k * 1.5), p(dx, dy + 0.28, k * 1.5))}" fill="${k % 2 ? "#f4ecdc" : "#ffffff"}" stroke="${O}" stroke-width=".6"/>`).join("");
+  const planta = (dx: number, dy: number, color: string) => {
+    const [a, b] = p(dx, dy);
+    return `<rect x="${a - 4}" y="${b - 7}" width="8" height="7" fill="#b5651d" stroke="${O}" stroke-width="1"/><ellipse cx="${a}" cy="${b - 11}" rx="6" ry="6" fill="${color}" stroke="${O}" stroke-width="1"/>`;
+  };
+  switch (id) {
+    case "jefe": {
+      const [a, b] = p(1.75, 0.55, 2);
+      return `${papeles(1.45, 0.4, 4)}${taza(0.25, 0.6, "#ff7a1a", "JEFE")}
+        <rect x="${a - 3}" y="${b - 14}" width="6" height="5" fill="#ffd23f" stroke="${O}" stroke-width="1"/><rect x="${a - 1}" y="${b - 9}" width="2" height="5" fill="#ffd23f"/><rect x="${a - 4}" y="${b - 4}" width="8" height="3" fill="#8a5a34" stroke="${O}" stroke-width=".8"/>`;
+    }
+    case "supervisor": {
+      const [a, b] = p(1.6, 0.6);
+      return `${planta(0.25, 0.55, "#4fa95b")}
+        <rect x="${a - 6}" y="${b - 12}" width="12" height="14" fill="#a8703f" stroke="${O}" stroke-width="1"/><rect x="${a - 4.5}" y="${b - 9}" width="9" height="10" fill="#fff"/>
+        ${[0, 1, 2].map((k) => `<line x1="${a - 3}" y1="${b - 7 + k * 3}" x2="${a + 3}" y2="${b - 7 + k * 3}" stroke="#5aa9ff" stroke-width="1"/>`).join("")}<rect x="${a - 2}" y="${b - 13}" width="4" height="3" fill="#9aa3ad" stroke="${O}" stroke-width=".6"/>`;
+    }
+    case "nocturno": {
+      const [a, b] = p(1.6, 0.55);
+      const [c, d] = p(0.25, 0.5);
+      return `${[0, 1].map((k) => `<rect x="${a - 6 + k * 6}" y="${b - 10}" width="5" height="10" rx="1" fill="${k ? "#6fd49a" : "#5aa9ff"}" stroke="${O}" stroke-width="1"/>`).join("")}
+        <rect x="${c - 2}" y="${d - 14}" width="4" height="14" fill="#3a3129"/><circle cx="${c}" cy="${d - 16}" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1"/><circle cx="${c + 2}" cy="${d - 17}" r="4" fill="#3a3129"/>`;
+    }
+    case "dia": {
+      const notas = ["#ffd23f", "#ff5c7a", "#6fd49a", "#5aa9ff"]
+        .map((col, k) => `<polygon points="${pts(p(1.45 + (k % 2) * 0.22, 0.4 + Math.floor(k / 2) * 0.22), p(1.62 + (k % 2) * 0.22, 0.4 + Math.floor(k / 2) * 0.22), p(1.62 + (k % 2) * 0.22, 0.57 + Math.floor(k / 2) * 0.22), p(1.45 + (k % 2) * 0.22, 0.57 + Math.floor(k / 2) * 0.22))}" fill="${col}" stroke="${O}" stroke-width=".6"/>`)
+        .join("");
+      const [a, b] = p(0.25, 0.55);
+      return `${notas}<rect x="${a - 3}" y="${b - 7}" width="6" height="7" fill="#3a8fd0" stroke="${O}" stroke-width="1"/><line x1="${a}" y1="${b - 7}" x2="${a}" y2="${b - 17}" stroke="#3f8f4a" stroke-width="2"/>
+        <circle cx="${a}" cy="${b - 19}" r="5" fill="#ffd23f" stroke="${O}" stroke-width="1"/><circle cx="${a}" cy="${b - 19}" r="2" fill="#7a4a24"/>`;
+    }
+    case "domingo": {
+      const [a, b] = p(0.3, 0.6);
+      const [c, d] = p(1.7, 0.55);
+      return `<polygon points="${pts(p(1.4, 0.35), p(1.95, 0.35), p(1.95, 0.8), p(1.4, 0.8))}" fill="#e8e1d4" stroke="${O}" stroke-width=".8"/>
+        ${[0, 1, 2].map((k) => `<line x1="${iso(x + 1.48, y + 0.45 + k * 0.1, Z)[0]}" y1="${iso(x + 1.48, y + 0.45 + k * 0.1, Z)[1]}" x2="${iso(x + 1.88, y + 0.45 + k * 0.1, Z)[0]}" y2="${iso(x + 1.88, y + 0.45 + k * 0.1, Z)[1]}" stroke="#7d8794" stroke-width="1"/>`).join("")}
+        <ellipse cx="${a}" cy="${b - 3}" rx="8" ry="4" fill="#fff" stroke="${O}" stroke-width="1"/><path d="M${a - 5} ${b - 4} q5 -7 10 0 z" fill="#e0a050" stroke="${O}" stroke-width="1"/>
+        <rect x="${c - 3}" y="${d - 18}" width="6" height="2" fill="#b48cff"/>`;
+    }
+    case "metricas": {
+      const [a, b] = p(0.3, 0.5);
+      const barras = [6, 10, 7, 13].map((h, k) => `<rect x="${a - 7 + k * 4}" y="${b - 6 - h}" width="3" height="${h}" fill="${k === 3 ? "#6fd49a" : "#9adfb8"}"/>`).join("");
+      const [c, d] = p(1.7, 0.6);
+      return `<rect x="${a - 9}" y="${b - 22}" width="18" height="17" fill="#1b1b22" stroke="${O}" stroke-width="1.2"/>${barras}<rect x="${a - 1}" y="${b - 5}" width="2" height="5" fill="#3a3129"/>
+        <rect x="${c - 5}" y="${d - 8}" width="10" height="9" rx="1" fill="#3a3a44" stroke="${O}" stroke-width="1"/><rect x="${c - 3.5}" y="${d - 6.5}" width="7" height="2.5" fill="#9adfb8"/>`;
+    }
+    case "ayudantes": {
+      const [a, b] = p(0.3, 0.55);
+      const [c, d] = p(1.7, 0.55);
+      return `<rect x="${a - 8}" y="${b - 8}" width="16" height="8" fill="#e8402a" stroke="${O}" stroke-width="1"/><path d="M${a - 4} ${b - 8} v-3 h8 v3" fill="none" stroke="${O}" stroke-width="1.4"/>
+        <path d="M${c - 7} ${d - 1} q0 -11 7 -11 q7 0 7 11 z" fill="#ffd23f" stroke="${O}" stroke-width="1"/><rect x="${c - 9}" y="${d - 2}" width="18" height="3" fill="#ffd23f" stroke="${O}" stroke-width=".8"/>
+        <path d="M${a + 10} ${b - 3} l9 -4" stroke="#9aa3ad" stroke-width="2.5" stroke-linecap="round"/>`;
+    }
+    default:
+      return papeles(1.5, 0.45, 1);
+  }
+}
+
 const MESAS_T: [number, number][] = [
   [1.4, 2.3], [4.5, 2.3], [7.6, 2.3], [10.7, 2.3],
   [2.6, 7.3], [5.9, 7.3], [9.2, 7.3],
@@ -189,9 +257,25 @@ export function escenaDelTaller(
   opciones: Opciones = {},
 ): Escena {
   rotulos = [];
-  const noche = hora < 7 || hora >= 21;
-  const tarde = !noche && (hora < 9 || hora >= 19);
-  const cielo = noche ? ["#0b1430", "#24345e"] : tarde ? ["#f2a35e", "#6b6fb0"] : ["#7fc2ff", "#d7ecff"];
+  // Día y noche de verdad, con la hora de Almería (hora y minutos): amanece hacia las 7:30 y anochece hacia las 18:30
+  // en invierno, 21:30 en verano.
+  const hm = hora + (opciones.minuto ?? 0) / 60;
+  const mes = new Date().getMonth();
+  const verano = mes >= 4 && mes <= 8;
+  const sale = verano ? 7 : 7.6;
+  const pone = verano ? 21.4 : 18.5;
+  const noche = hm < sale - 0.5 || hm >= pone + 0.6;
+  const tarde = !noche && (hm < sale + 1 || hm >= pone - 0.8);
+  const cielo = noche ? ["#0b1430", "#24345e"] : tarde ? (hm < 12 ? ["#f7b26a", "#7f8fd0"] : ["#f2905e", "#6b5fb0"]) : ["#7fc2ff", "#d7ecff"];
+  // Oscuridad de la sala: 0 de día, hasta 0.5 de noche, con su transición al amanecer y al anochecer.
+  const oscuridad = (() => {
+    if (hm >= sale + 1 && hm <= pone - 1) return 0;
+    if (noche) return 0.5;
+    const k = hm < 12 ? (sale + 1 - hm) / 2 : (hm - (pone - 1)) / 2;
+    return Math.max(0, Math.min(0.5, k * 0.5));
+  })();
+  // Dónde va el sol (o la luna) dentro de la ventana, según la hora.
+  const recorrido = noche ? ((hm < 12 ? hm + 24 : hm) - pone) / (24 + sale - pone) : (hm - sale) / (pone - sale);
 
   // Suelo de baldosas y alfombra en medio.
   let suelo = "";
@@ -228,7 +312,11 @@ export function escenaDelTaller(
   const ventana = `<polygon points="${pts(iso(8.2, 0, 62), iso(11.6, 0, 62), iso(11.6, 0, 142), iso(8.2, 0, 142))}" fill="url(#t-cielo)" stroke="#2b2119" stroke-width="6"/>
     <line x1="${iso(9.9, 0, 62)[0]}" y1="${iso(9.9, 0, 62)[1]}" x2="${iso(9.9, 0, 142)[0]}" y2="${iso(9.9, 0, 142)[1]}" stroke="#2b2119" stroke-width="5"/>
     <line x1="${iso(8.2, 0, 102)[0]}" y1="${iso(8.2, 0, 102)[1]}" x2="${iso(11.6, 0, 102)[0]}" y2="${iso(11.6, 0, 102)[1]}" stroke="#2b2119" stroke-width="5"/>
-    ${noche ? `<circle cx="${iso(11, 0, 128)[0]}" cy="${iso(11, 0, 128)[1]}" r="7" fill="#f4ecdc"/>` : `<circle cx="${iso(10.8, 0, 124)[0]}" cy="${iso(10.8, 0, 124)[1]}" r="9" fill="#ffe7a3"/>`}`;
+    ${(() => {
+      const k = Math.max(0, Math.min(1, recorrido));
+      const [ax, ay] = iso(8.6 + k * 2.6, 0, 80 + Math.sin(k * Math.PI) * 52);
+      return noche ? `<circle cx="${ax}" cy="${ay}" r="7" fill="#f4ecdc"/><circle cx="${ax + 3}" cy="${ay - 2}" r="6" fill="#24345e"/>` : `<circle cx="${ax}" cy="${ay}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
+    })()}`;
 
   // La puerta (pared derecha, al fondo a la derecha). Abierta cuando entra o sale alguien.
   const puerta = (() => {
@@ -396,9 +484,33 @@ export function escenaDelTaller(
     .join("");
 
   // Planta y máquina de café, de adorno.
-  const planta = `${caja(12.2, 3.6, 0, 0.6, 0.6, 18, "#8a5a34", "#5f3d22", "#734a2a")}
-    <circle cx="${iso(12.5, 3.9, 34)[0]}" cy="${iso(12.5, 3.9, 34)[1]}" r="15" fill="#3f8f4a" stroke="#1b1410" stroke-width="1.5"/><circle cx="${iso(12.5, 3.9, 46)[0] - 6}" cy="${iso(12.5, 3.9, 46)[1]}" r="10" fill="#4fa95b" stroke="#1b1410" stroke-width="1.5"/>`;
-  const cafetera = `${caja(0.3, 5.0, 0, 0.8, 0.9, 30, "#3a3a44", "#24242c", "#2e2e38")}${caja(0.4, 5.2, 30, 0.6, 0.5, 22, "#c0392b", "#8e2a20", "#a93226")}`;
+  const planta = `${caja(12.3, 3.95, 0, 0.55, 0.55, 18, "#8a5a34", "#5f3d22", "#734a2a")}
+    <circle cx="${iso(12.57, 4.22, 34)[0]}" cy="${iso(12.57, 4.22, 34)[1]}" r="15" fill="#3f8f4a" stroke="#1b1410" stroke-width="1.5"/><circle cx="${iso(12.57, 4.22, 46)[0] - 6}" cy="${iso(12.57, 4.22, 46)[1]}" r="10" fill="#4fa95b" stroke="#1b1410" stroke-width="1.5"/>`;
+  // La máquina de café sobre su mueble, mirando a la sala: cuerpo de acero, grupo con su brazo, bandeja, dos tazas,
+  // pantallita y el vapor saliendo; al lado, el bote del azúcar.
+  const cafetera = (() => {
+    const O = "#1b1410";
+    const cara = (y0: number, y1: number, z0: number, z1: number, color: string, x = 1.0) =>
+      `<polygon points="${pts(iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1))}" fill="${color}" stroke="${O}" stroke-width="1"/>`;
+    const [gx, gy] = iso(1.0, 5.45, 44);
+    const [t1x, t1y] = iso(1.05, 5.3, 31);
+    const [t2x, t2y] = iso(1.05, 5.6, 31);
+    const [vx, vy] = iso(1.0, 5.45, 58);
+    const vapor = Math.floor((opciones.fotograma ?? 0) / 3) % 2;
+    return `${caja(0.25, 4.95, 0, 0.9, 1.0, 30, "#a0744a", "#6b4a2c", "#8a5f3a")}
+      ${cara(5.05, 5.85, 4, 26, "#7d5634", 1.15)}
+      <line x1="${iso(1.15, 5.45, 4)[0]}" y1="${iso(1.15, 5.45, 4)[1]}" x2="${iso(1.15, 5.45, 26)[0]}" y2="${iso(1.15, 5.45, 26)[1]}" stroke="${O}" stroke-width="1"/>
+      ${caja(0.35, 5.1, 30, 0.6, 0.7, 30, "#d6dbe1", "#8f969f", "#b0b7c0")}
+      ${caja(0.35, 5.1, 60, 0.6, 0.7, 4, "#e8402a", "#a8291b", "#c23422")}
+      ${cara(5.18, 5.72, 32, 38, "#3a3f45", 0.96)}
+      ${cara(5.3, 5.6, 48, 56, "#1b1b22", 0.96)}
+      <rect x="${iso(0.96, 5.36, 54)[0] - 1}" y="${iso(0.96, 5.36, 54)[1] - 1}" width="7" height="2.5" fill="#6fd49a"/>
+      <rect x="${gx - 5}" y="${gy - 3}" width="10" height="5" fill="#5b636c" stroke="${O}" stroke-width="1"/>
+      <line x1="${gx + 5}" y1="${gy}" x2="${gx + 16}" y2="${gy + 5}" stroke="${O}" stroke-width="3"/>
+      <rect x="${t1x - 3.5}" y="${t1y - 7}" width="7" height="7" rx="1" fill="#fff" stroke="${O}" stroke-width="1"/><rect x="${t2x - 3.5}" y="${t2y - 7}" width="7" height="7" rx="1" fill="#fff" stroke="${O}" stroke-width="1"/>
+      <path d="M${vx} ${vy - (vapor ? 4 : 0)} q-3 -5 1 -10 M${vx + 4} ${vy - (vapor ? 0 : 4)} q-3 -5 1 -10" stroke="#fff" stroke-width="1.5" fill="none" opacity=".75"/>
+      <rect x="${iso(0.6, 5.95, 30)[0] - 4}" y="${iso(0.6, 5.95, 30)[1] - 9}" width="8" height="9" rx="1.5" fill="#f4ecdc" stroke="${O}" stroke-width="1"/>`;
+  })();
 
   // Luz de los flexos del techo sobre cada fila de mesas.
   const luces = MESAS.slice(0, agentes.length)
@@ -454,13 +566,12 @@ export function escenaDelTaller(
         <polygon points="${pts(iso(x + 0.62, y + 0.0, 26), iso(x + 1.38, y + 0.0, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 0.62, y + 0.32, 26))}" fill="#9aa3ad" stroke="#1b1410" stroke-width="1"/>
         <polygon points="${pts(iso(x + 0.68, y + 0.05, 26.5), iso(x + 1.32, y + 0.05, 26.5), iso(x + 1.32, y + 0.2, 26.5), iso(x + 0.68, y + 0.2, 26.5))}" fill="#5b636c"/>
         ${pantalla}
-        <polygon points="${pts(iso(x + 1.5, y + 0.45, 26), iso(x + 1.85, y + 0.45, 26), iso(x + 1.85, y + 0.75, 26), iso(x + 1.5, y + 0.75, 26))}" fill="#f4ecdc"/>
-        <polygon points="${pts(iso(x + 1.55, y + 0.5, 26.5), iso(x + 1.8, y + 0.5, 26.5), iso(x + 1.8, y + 0.7, 26.5), iso(x + 1.55, y + 0.7, 26.5))}" fill="${a.c}" opacity=".35"/>
+        ${cosasDeLaMesa(a.id, x, y, fot)}
       </g>`,
     });
   });
   for (const f of opciones.figuras ?? []) piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), svg: figuraSvg(f, fot) });
-  piezas.push({ d: 12.35 + 5.4 + 0.3, svg: neumaticos }, { d: 11.9 + 7.9 - 0.2, svg: sofaAtras }, { d: 12 + 9.1, svg: sofaDelante });
+  piezas.push({ d: 12.57 + 4.22, svg: planta }, { d: 12.35 + 5.4 + 0.3, svg: neumaticos }, { d: 11.9 + 7.9 - 0.2, svg: sofaAtras }, { d: 12 + 9.1, svg: sofaDelante });
   const mesas = piezas.sort((p, q) => p.d - q.d).map((p) => p.svg).join("");
 
   const estrellas = noche
@@ -473,7 +584,9 @@ export function escenaDelTaller(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${banderines}${cuadros}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${planta}${cafetera}${moto}${mesas}${lamparas}
+    ${paredes}${banderines}${cuadros}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${cafetera}${moto}${mesas}${lamparas}
+    ${oscuridad > 0 ? `<rect width="${ANCHO}" height="${ALTO}" fill="${noche ? "#0a1240" : "#3a1f50"}" opacity="${oscuridad.toFixed(2)}" style="mix-blend-mode:multiply"/>` : ""}
+    ${oscuridad > 0.15 ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => { const [cx, cy] = iso(x + 1, y + 0.5); return `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="35" fill="#ffd27a" opacity="${(oscuridad * 0.35).toFixed(2)}" style="mix-blend-mode:screen"/>`; }).join("") : ""}
   </svg>`;
   return { svg, cabezas, etiquetas, rotulos };
 }
@@ -557,12 +670,12 @@ export function monigoteSuelto(c: string, estado: string, id = "jefe") {
 
 /** Alguien que se mueve por el taller (o está en el sofá, o es Reche): se dibuja dentro de la escena, con su
  * profundidad, para que las mesas de delante lo tapen. x, y en baldosas; z, altura sobre el suelo. */
-export type Figura = { id: string; c: string; x: number; y: number; z?: number; modo: "pie" | "sentado" | "reche"; estado: string; hablando?: boolean; andando?: boolean; plato?: string };
+export type Figura = { id: string; c: string; x: number; y: number; z?: number; modo: "pie" | "sentado" | "reche"; estado: string; hablando?: boolean; andando?: boolean; plato?: string; sinPlato?: boolean };
 
 function figuraSvg(f: Figura, fot: number) {
   const [px, py] = iso(f.x, f.y, f.z ?? 0);
   const bote = f.andando && Math.floor(fot / 2) % 2 ? -3 : 0;
-  const dentro = f.modo === "reche" ? recheDentro(f.plato ?? platoDeHoy(), Boolean(f.hablando)) : f.modo === "sentado" ? sentado(f.c, f.estado, f.id, fot) : dePie(f.c, f.estado, f.id, fot, f.hablando);
+  const dentro = f.modo === "reche" ? recheDentro(f.plato ?? platoDeHoy(), Boolean(f.hablando), f.sinPlato) : f.modo === "sentado" ? sentado(f.c, f.estado, f.id, fot) : dePie(f.c, f.estado, f.id, fot, f.hablando);
   return `<ellipse cx="${px}" cy="${py}" rx="13" ry="5" fill="#000" opacity=".28"/><g transform="translate(${(px - 30).toFixed(1)} ${(py - 96 + bote).toFixed(1)})">${dentro}</g>`;
 }
 
@@ -580,7 +693,25 @@ export const FRASES_DE_RECHE = [
   "Grrr… Perdón, es la garganta. Llevo toda la mañana gritando «¡marchando {plato}!».",
   "Os lo digo yo, que soy el Máquina: estos {plato} están de lujo. Los ha hecho el cocinero, pero los traigo yo.",
 ];
-export const fraseDeReche = (vez: number, plato = platoDeHoy()) => FRASES_DE_RECHE[vez % FRASES_DE_RECHE.length]!.replace("{plato}", plato);
+// Cuando alguien ha hecho algo bien, Reche entra solo a decírselo: lo de «eres un máquina» se lo dice a todo el mundo.
+export const FRASES_MAQUINA = [
+  "¡{nombre}, eres un máquina! Lo de «{logro}», de diez.",
+  "{nombre}, ¡eres un máquina! Casi tanto como yo con el dron.",
+  "Me han contado lo de «{logro}». {nombre}, eres un máquina. Grrr.",
+  "¡Máquina! {nombre}, eres un máquina. Ya hay dos en este taller.",
+];
+const FRASES_A_ALGUIEN = [
+  "{nombre}, te he traído {plato}. Tú que trabajas tanto, come algo.",
+  "Oye, {nombre}, ¿sabías que yo antes era dronero? Ahora te sirvo {plato}.",
+  "{nombre}, prueba estos {plato}. Los he traído volando… bueno, andando.",
+  "{nombre}, en la Tagliatella no me dejan ir en dron. Toma, {plato}.",
+];
+export function fraseDeReche(vez: number, plato = platoDeHoy(), nombre?: string, maquina?: string | null) {
+  if (nombre && maquina !== undefined && maquina !== null)
+    return FRASES_MAQUINA[vez % FRASES_MAQUINA.length]!.replace("{nombre}", nombre).replace("{logro}", corta(maquina, 40));
+  if (nombre && vez % 2 === 0) return FRASES_A_ALGUIEN[(vez / 2) % FRASES_A_ALGUIEN.length]!.replace("{nombre}", nombre).replace("{plato}", plato);
+  return FRASES_DE_RECHE[vez % FRASES_DE_RECHE.length]!.replace("{plato}", plato);
+}
 
 // Reche: de vez en cuando entra en el taller con el plato de pasta del día. Antes era dronero; ahora sirve pasta.
 // Un hombre medio calvo, con barba y algo de barriga, con delantal.
@@ -590,7 +721,7 @@ export const platoDeHoy = (fecha = new Date()) => PLATOS_DE_RECHE[fecha.getDay()
 export function recheSuelto(plato: string, hablando: boolean) {
   return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${recheDentro(plato, hablando)}</svg>`;
 }
-function recheDentro(plato: string, hablando: boolean) {
+function recheDentro(plato: string, hablando: boolean, sinPlato = false) {
   const conTomate = /tomate|raviolis|fideuá/.test(plato);
   const tiras =
     plato === "macarrones" || plato === "lazos"
@@ -603,11 +734,11 @@ function recheDentro(plato: string, hablando: boolean) {
     <rect x="22" y="58" width="16" height="14" fill="#ff7a1a" opacity=".8" shape-rendering="crispEdges"/>
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
-    <ellipse cx="50" cy="52" rx="15" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
-    <ellipse cx="50" cy="49" rx="9" ry="4" fill="#f3c35a"/>${tiras}
+    ${sinPlato ? `<path d="M38 50 l10 -12" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/><rect x="45" y="32" width="6" height="7" rx="2" fill="#f0c39b" stroke="#1b1410" stroke-width="1"/><rect x="47" y="28" width="2.5" height="5" fill="#f0c39b" stroke="#1b1410" stroke-width=".8"/>` : `<ellipse cx="50" cy="52" rx="15" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>`}
+    ${sinPlato ? "" : `<ellipse cx="50" cy="49" rx="9" ry="4" fill="#f3c35a"/>${tiras}
     ${conTomate ? `<circle cx="48" cy="47" r="2.4" fill="#d0362a"/><circle cx="53" cy="49" r="1.8" fill="#d0362a"/>` : ""}
     <path d="M38 50 q8 -2 12 -4" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/>
-    <path class="t-vapor" d="M46 42 q-2 -4 1 -8 M52 42 q-2 -4 1 -8" stroke="#ffffff" stroke-width="1.3" fill="none"/>
+    <path class="t-vapor" d="M46 42 q-2 -4 1 -8 M52 42 q-2 -4 1 -8" stroke="#ffffff" stroke-width="1.3" fill="none"/>`}
   `;
 }
 
@@ -655,7 +786,7 @@ export type Movimientos = {
   visita?: { destino: number; tipo: "bien" | "mal"; fase: "sale" | "ida" | "efecto" | "vuelta"; t: number } | null;
   /** Alguien (índice) se va al sofá o a la cafetera. */
   paseo?: { quien: number; destino: "sofa" | "cafe"; fase: "sale" | "ida" | "alli" | "vuelta"; t: number } | null;
-  reche?: { fase: "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra"; t: number; vez?: number } | null;
+  reche?: { fase: "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra"; t: number; vez?: number; destino?: number; maquina?: boolean; logro?: string } | null;
   /** Juanjo hace la ronda entre las mesas: va de un punto a otro (o se queda mirando, si parado). */
   ronda?: { desde: [number, number]; hasta: [number, number]; t: number; parado: boolean; mira?: number } | null;
 };
@@ -673,7 +804,7 @@ const MUEBLES: [number, number, number, number][] = [
   [0.3, 6.5, 0.9, 3.0], // moto
   [11.9, 4.9, 0.95, 0.95], // neumáticos
   [7.2, 0.1, 1.3, 0.65], // carro de herramientas
-  [12.2, 3.6, 0.6, 0.6], // planta
+  [12.3, 3.95, 0.55, 0.55], // planta
 ];
 const MARGEN = 0.2;
 let libre: boolean[] | null = null;
@@ -793,6 +924,10 @@ function alo(desde: [number, number], hasta: [number, number], t0: number, ahora
   return [hasta[0], hasta[1], false];
 }
 
+/** Adónde va Reche: delante de la mesa de alguien (índice), o al centro si no se dice. Un poco a la derecha para no
+ * taparse con Juanjo si estuviera allí. */
+export const destinoDeReche = (i?: number): [number, number] => (i === undefined || !MESAS_T[i] ? SITIO.centro : [MESAS_T[i]![0] + 1.4, MESAS_T[i]![1] + 1.5]);
+
 export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: number) {
   const figuras: Figura[] = [];
   const ausente: string[] = [];
@@ -836,10 +971,11 @@ export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: nu
   if (r) {
     if (r.fase === "llama") toc = enPorcentaje(SITIO.puerta[0], SITIO.puerta[1], 120);
     else if (r.fase !== "cierra") {
+      const meta = destinoDeReche(r.destino);
       const [x, y, andando] =
-        r.fase === "entra" || r.fase === "camina" ? alo(SITIO.puerta, SITIO.centro, r.t, ahora) : r.fase === "vuelve" ? alo(SITIO.centro, SITIO.puerta, r.t, ahora) : [...SITIO.centro, false] as [number, number, boolean];
-      figuras.push({ id: "reche", c: "#f4ecdc", x, y, modo: "reche", estado: "trabajando", hablando: r.fase === "habla", andando });
-      if (r.fase === "habla") recheDice = enPorcentaje(SITIO.centro[0], SITIO.centro[1], 130);
+        r.fase === "entra" || r.fase === "camina" ? alo(SITIO.puerta, meta, r.t, ahora) : r.fase === "vuelve" ? alo(meta, SITIO.puerta, r.t, ahora) : [...meta, false] as [number, number, boolean];
+      figuras.push({ id: "reche", c: "#f4ecdc", x, y, modo: "reche", estado: "trabajando", hablando: r.fase === "habla", andando, sinPlato: Boolean(r.maquina) });
+      if (r.fase === "habla") recheDice = enPorcentaje(meta[0], meta[1], 130);
     }
   }
   const puertaAbierta = Boolean(r && (r.fase === "entra" || r.fase === "camina" || r.fase === "vuelve" || r.fase === "cierra") && !(r.fase === "camina" && ahora - r.t > 900));
@@ -856,6 +992,9 @@ export type Contexto = {
   version?: string | null;
   hora: number;
   reche?: boolean;
+  /** A quién ha ido a ver Reche, y si es para decirle «eres un máquina». */
+  recheA?: string | null;
+  recheMaquina?: boolean;
   paseo?: { id: string; destino: "sofa" | "cafe" } | null;
   /** A quién está mirando Juanjo en su ronda. */
   ronda?: string | null;
@@ -876,8 +1015,12 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
   const sup = "supervisor";
 
   // Lo que acaba de pasar primero: alguien ha entrado o se ha levantado.
+  if (cx.reche && cx.recheA && por[cx.recheA]) {
+    const a = cx.recheA;
+    f.push({ de: a, texto: cx.recheMaquina ? una(["¡Gracias, Reche! Viniendo de ti…", "Tú sí que eres un máquina, Reche.", "Me lo apunto en el currículum."], a.length + cx.hora) : una(["¡Gracias, Reche! Huele de lujo.", "¿Y no traes postre, Máquina?", "Déjalo ahí, que acabo esto y me lo como."], a.length + cx.hora) });
+  }
   if (cx.reche) {
-    const quien = despiertos.find((g) => g.id !== jefe)?.id ?? jefe;
+    const quien = despiertos.find((g) => g.id !== jefe && g.id !== cx.recheA)?.id ?? jefe;
     f.push({ de: quien, texto: una(["¡Anda, el Máquina! ¿No venías de los drones?", "Reche, ponme uno, que hoy no he comido.", "Ya está aquí el de la Tagliatella…", "¿Otra vez presumiendo, Reche?"], cx.hora + quien.length) });
     f.push({ de: jefe, texto: una(["Reche, deja el plato y no distraigas, que hay faena.", "Gracias, Reche. Pero los drones se te daban mejor.", "Si nos traes postre, te hacemos socio de honor."], cx.hora) });
   }

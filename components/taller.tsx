@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { CSS_DEL_TALLER, SITIO, charlaDelTaller, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
+import { CSS_DEL_TALLER, SITIO, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -52,6 +52,8 @@ function haceCuanto(iso: string, ahora: number) {
 
 export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [datos, setDatos] = useState(inicial);
+  const datosRef = useRef(inicial);
+  datosRef.current = datos;
   const [ahora, setAhora] = useState(() => Date.now());
   const [turno, setTurno] = useState(0);
   const lienzo = useRef<HTMLCanvasElement>(null);
@@ -117,10 +119,21 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const vecesReche = useRef(Math.floor(Math.random() * 10));
   const llamarReche = () => {
     if (movRef.current.reche) return;
-    const andar = tiempoDeRuta(SITIO.puerta, SITIO.centro);
     vecesReche.current += 1;
-    fases("reche", { fase: "llama", t: 0, vez: vecesReche.current }, [[1500, "entra"], [1500 + andar, "habla"], [6800 + andar, "vuelve"], [6800 + 2 * andar, "cierra"], [7200 + 2 * andar, null]]);
+    // A veces entra solo a decirle «eres un máquina» a quien ha hecho algo bien hace poco; si no, va con el plato a la
+    // mesa de alguien al azar y le habla a él.
+    const bien = datosRef.current.registro.find((r) => r.resultado === "bien" && Date.now() - Date.parse(r.cuando) < 24 * 3600_000);
+    const iBien = bien ? indice(bien.agente) : -1;
+    const maquina = iBien >= 0 && Math.random() < 0.5;
+    const destino = maquina ? iBien : Math.floor(Math.random() * AGENTES.length);
+    const andar = tiempoDeRuta(SITIO.puerta, destinoDeReche(destino));
+    fases(
+      "reche",
+      { fase: "llama", t: 0, vez: vecesReche.current, destino, maquina, logro: maquina ? bien!.texto : undefined } as NonNullable<Movimientos["reche"]>,
+      [[1500, "entra"], [1500 + andar, "habla"], [6800 + andar, "vuelve"], [6800 + 2 * andar, "cierra"], [7200 + 2 * andar, null]],
+    );
   };
+
 
   // Vida en el taller: de vez en cuando alguien se levanta, se va al sofá o a por un café y vuelve a su mesa.
   const estadosRef = useRef<Record<string, string>>({});
@@ -216,11 +229,13 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
         version: datos.pizarra?.version,
         hora,
         reche: Boolean(mov.reche && mov.reche.fase !== "llama"),
+        recheA: mov.reche?.fase === "habla" && mov.reche.destino !== undefined ? AGENTES[mov.reche.destino]?.id : null,
+        recheMaquina: Boolean(mov.reche?.maquina),
         paseo: mov.paseo ? { id: AGENTES[mov.paseo.quien]!.id, destino: mov.paseo.destino } : null,
         ronda: mov.ronda?.parado && mov.ronda.mira !== undefined ? AGENTES[mov.ronda.mira]?.id : null,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [datos, hora, Boolean(mov.reche), mov.paseo?.quien, mov.ronda?.parado ? mov.ronda.mira : -1],
+    [datos, hora, mov.reche?.fase === "habla", Boolean(mov.reche), mov.paseo?.quien, mov.ronda?.parado ? mov.ronda.mira : -1],
   );
   const habla = charla[turno % charla.length]!.de;
   const enEscena = AGENTES.map((a) => ({ id: a.id, corto: a.corto, c: a.c, estado: estados[a.id]! }));
@@ -319,7 +334,13 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           {extras.recheDice ? (
             <>
               <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: `${extras.recheDice[0]}%`, top: `${extras.recheDice[1]}%` }}>
-                <b>Reche:</b> {fraseDeReche(mov.reche?.vez ?? 0)}
+                <b>Reche:</b>{" "}
+                {fraseDeReche(
+                  mov.reche?.vez ?? 0,
+                  undefined,
+                  mov.reche?.destino !== undefined ? AGENTES[mov.reche.destino]?.corto : undefined,
+                  mov.reche?.maquina ? mov.reche.logro ?? "" : null,
+                )}
               </p>
               <span className="t-grr" style={{ left: `${extras.recheDice[0] + 5}%`, top: `${extras.recheDice[1] + 6}%` }} aria-hidden="true">grrr… grrrr</span>
               <span className="t-grr dos" style={{ left: `${extras.recheDice[0] - 7}%`, top: `${extras.recheDice[1] + 8}%` }} aria-hidden="true">grrrr</span>
