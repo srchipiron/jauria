@@ -22,38 +22,43 @@ export type Novedad = {
 
 /** La carta de arriba de /novedades. */
 export const PRESENTACION =
-  "Hola. Hago Jauría entre ruta y ruta, y aquí os cuento lo que voy cambiando. Si algo no va o se os ocurre una idea, decídmelo desde «Avisar de un problema»: lo leo todo.";
+  "Hola, soy Javi. Ruedo con los de «Pá onde vamos? Tú tira!!» por Almería y Jauría la voy haciendo entre ruta y ruta, a ratos sueltos. Aquí apunto lo que cambio y por qué. Si algo no os va, o se os ocurre algo, me lo contáis desde «Avisar de un problema». Me llega a mí y lo leo todo, de verdad.";
+
+/** La despedida al pie de /novedades, también a mano. */
+export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. Nos vemos en la carretera, y no os olvidéis de saludar con la V.";
 
 export const NOVEDADES: Novedad[] = [
   {
     version: "0.60.7",
     fecha: "2026-12-01",
-    titulo: "Más justo para todos",
+    titulo: "Que nadie se cuele",
     cambios: [
-      "Las salidas con inscripción tienen ahora un solo cupo. Si caben 30, se inscriben 30, contando a los que ya iban y a los acompañantes. Antes se podía colar alguno de más.",
-      "A la junta la nombra solo la presidencia. La junta ve teléfonos y contactos de emergencia, así que quien preside decide quién entra.",
-      "La Liga de clubes y grupos cuenta solo las salidas que crea quien organiza. Y «Tengo un problema en ruta» te avisa de que tu ubicación la va a ver todo el club, que es lo que quieres cuando te quedas tirado.",
+      "En las salidas con inscripción ya hay un solo cupo. Si caben 30, entran 30, contando a los que ya iban y a sus acompañantes. Antes se podía colar alguno de más.",
+      "A la junta solo la nombra quien preside. La junta ve teléfonos y contactos de emergencia, y eso lo tiene que decidir alguien.",
+      "La Liga entre clubes solo cuenta las salidas que monta quien organiza. Así nadie sube puestos desde el sofá.",
+      "Al pulsar «Tengo un problema en ruta» la app te avisa de que tu ubicación la va a ver todo el club. Si te quedas tirado es justo lo que quieres, pero mejor saberlo.",
     ],
-    nota: "Me pasé la app entera, pantalla por pantalla, y salieron estas tres. Ninguna era grave, pero mejor arreglarlas antes de que nadie se lleve un disgusto.",
+    nota: "Lo del cupo lo dejé listo pensando en la comida de Navidad de los Ruteros Sabinal: a 40 € el cubierto, no es plan de que aparezcan dos de más.",
   },
   {
     version: "0.60.6",
     fecha: "2026-12-01",
     titulo: "Las fotos ya no se pierden",
     cambios: [
-      "Si le dabas a «Guardar» mientras el móvil todavía estaba preparando una foto, se guardaba sin ella y sin decir nada. Ahora espera a que esté lista.",
+      "Si le dabas a «Guardar» mientras el móvil todavía estaba preparando la foto, se guardaba sin ella y sin decir ni pío. Ahora espera a que esté lista.",
     ],
-    nota: "Esta me tuvo un buen rato mosqueado: solo pasaba con el móvil lento y con prisa, que es justo cuando subes la foto de la ruta.",
+    nota: "Esta me tuvo un buen rato mosqueado. Solo pasaba con el móvil lento y con prisa, que es justo cuando subes la foto de la ruta.",
   },
   {
     version: "0.60.5",
     fecha: "2026-12-01",
     titulo: "Repaso a fondo",
     cambios: [
-      "Las cuotas entienden los euros como los escribimos: «1.200» son mil doscientos y «40,50 €», cuarenta con cincuenta.",
-      "Si tu club no cobra cuotas, el carné ya no dice que tienes cuotas pendientes al enseñarlo.",
-      "Textos más claros por todas partes: los logros sirven igual para un grupo de amigos y, si ya no estás en un club, la app no da por hecho que te fuiste tú.",
+      "Las cuotas entienden los euros como los escribimos aquí: «1.200» son mil doscientos y «40,50 €», cuarenta con cincuenta.",
+      "Si tu club no cobra cuotas, el carné ya no sale diciendo que debes algo.",
+      "He repasado textos por todas partes. Los logros valen igual para un grupo de amigos y, si ya no estás en un club, la app no da por hecho que te fuiste tú.",
     ],
+    nota: "Me senté una tarde y me pasé la app entera, pantalla por pantalla, poniéndome en el lugar de cada uno: el presidente, el tesorero, el que acaba de entrar… Salieron unas cuantas cosillas y aquí están arregladas.",
   },
 ];
 
