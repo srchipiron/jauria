@@ -16,6 +16,9 @@ export type ClubDelDirectorio = {
   lema: string | null;
   localidad: string | null;
   provincia: string | null;
+  /** Dónde está su sede, si la ha marcado en «Web del club». */
+  sede_lat?: number | null;
+  sede_lon?: number | null;
   color: string;
   logo_ruta: string | null;
   portada_ruta: string | null;
@@ -52,9 +55,13 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
 
   const puntos = filtrados.flatMap((c) => {
     const p = provinciaDe(c.provincia);
-    if (!p) return [];
+    // Si el club ha marcado su sede, va en su sitio; si no, en el centro de su provincia, un poco apartado de los demás.
+    const conSede = c.sede_lat != null && c.sede_lon != null;
+    if (!p && !conSede) return [];
     const [dLat, dLon] = desplazamiento(c.slug);
-    return [{ id: c.slug, lat: p.lat + dLat, lon: p.lon + dLon, color: c.color, titulo: c.nombre, detalle: [c.localidad, p.nombre].filter(Boolean).join(" · "), href: `/c/${c.slug}`, logo: urlDeFoto(c.logo_ruta, "pequena"), club: c.nombre }];
+    const lat = conSede ? c.sede_lat! : p!.lat + dLat;
+    const lon = conSede ? c.sede_lon! : p!.lon + dLon;
+    return [{ id: c.slug, lat, lon, color: c.color, titulo: c.nombre, detalle: [c.localidad, p?.nombre].filter(Boolean).join(" · "), href: `/c/${c.slug}`, logo: urlDeFoto(c.logo_ruta, "pequena"), club: c.nombre }];
   });
 
   return (

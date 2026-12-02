@@ -1923,3 +1923,39 @@ test("la junta: el Excel de cuotas sin simpatizantes y «La han leído» sin con
     await servicio.from("noticias").delete().eq("titulo", titulo);
   }
 });
+
+test("una salida con inscripción llena tiene lista de espera, y al quitarse una inscripción se avisa", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  // Una comida de 2 plazas con inscripción, llena por alguien de fuera con un acompañante.
+  const { data: salida, error } = await servicio.from("salidas").insert({
+    club_id: "c0000000-0000-4000-8000-000000000001",
+    titulo: `${TITULO_DE_PRUEBA} comida con espera`,
+    fecha: new Date(Date.now() + 5 * 86_400_000).toISOString(),
+    punto_encuentro: "El bar",
+    plazas: 2,
+    abierta: true,
+    creado_por: "10000000-0000-4000-8000-000000000004",
+    inscripcion: true,
+  }).select("id").single();
+  expect(error).toBeNull();
+  await servicio.rpc("inscribirse", {
+    p_salida: salida!.id, p_nombre: "Ana de fuera", p_telefono: "600111222", p_email: null, p_moto: null,
+    p_club_de_origen: null, p_talla: null, p_comida: null, p_acompanantes: 1, p_nota: null,
+  });
+  try {
+    await entrar(page, "socio2@demo.test");
+    await page.goto(`/c/demo/salidas/${salida!.id}`);
+    await expect(page.getByText("Está completa.")).toBeVisible();
+    await page.getByRole("button", { name: "Avísame si queda sitio" }).click();
+    await expect(page.getByText(/Estás en la lista de espera/)).toBeVisible();
+
+    // Ana se va: a Javi le sale en la campana que ha quedado sitio.
+    await servicio.from("inscripciones").delete().eq("salida_id", salida!.id);
+    await page.goto("/c/demo/avisos");
+    await expect(page.getByText(new RegExp(`${TITULO_DE_PRUEBA} comida con espera`)).first()).toBeVisible();
+  } finally {
+    await servicio.from("salidas").delete().eq("id", salida!.id);
+  }
+});

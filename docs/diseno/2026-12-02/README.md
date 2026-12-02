@@ -45,7 +45,7 @@ club, el inicio del socio y una salida.
 Lo que no se ha tocado: el tamaño de los botones (44 px o más), la letra de 16 px en los campos, el contraste, el menú de
 abajo, los mapas, el carné holográfico y todo lo que hay por detrás (reglas, permisos, puntos y datos).
 
-## Segunda tanda: el panel de la junta y La Manada (v0.61.3)
+## Segunda tanda: el panel de la junta y La Manada (v0.61.5)
 
 Capturas `antes-junta`, `antes-manada-tu`, `antes-manada-clasificacion` y sus `despues-*`.
 

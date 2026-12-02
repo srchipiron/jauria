@@ -9,8 +9,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 - **Media** · Puntos sin ir falseando la ubicación: la Liga pública ya está cerrada (v0.60.7); dentro del club, falta
   un tope diario de puntos en las salidas que se confirman solas con «Estoy aquí».
-- **Media** · Inscripción: sin lista de espera, y «Quitar mi inscripción» con la ruta empezada da un motivo falso (el
-  cupo único ya está, v0.60.7).
 - **Leves** (salidas): simpatizante con «no puedes apuntarte» encima de la inscripción; «Ver y apuntarme» con la salida
   en marcha; «Vas» a quien se marcó «no fue»; «Esta salida ya ha pasado» con la ruta en marcha; la ruta libre promete
   cartel; «Quitar» de la lista sin mensaje; «Estoy aquí» en tres salidas a la vez.
@@ -47,6 +45,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.61.4: lista de espera también en las salidas con inscripción (y aviso de hueco al quitarse una inscripción);
+  «Quitar mi inscripción» ya no sale con la ruta empezada y dice el motivo de verdad.
 - v0.61.1: «Pedir parada» en ruta (la mejora del 2/12); Excel de cuotas sin simpatizantes ni en clubes sin cuotas;
   «La han leído N de M» sin contar al autor; «Anular invitación» con confirmación.
 

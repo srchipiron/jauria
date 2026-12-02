@@ -1,6 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { correoDeHueco } from "@/lib/correo/avisos";
+import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
@@ -98,8 +101,23 @@ export async function quitarInscripcion(slug: string, salidaId: string, id: stri
   if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar." };
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("inscripciones").delete().eq("id", id).select("id");
-  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se puede quitar: si ya está pagada, habla con la organización." };
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) {
+    // La base de datos no dice por qué: se le dice el motivo de verdad (antes siempre hablaba del pago).
+    const [{ data: salida }, { data: ins }] = await Promise.all([
+      supabase.from("salidas").select("fecha").eq("id", salidaId).maybeSingle(),
+      supabase.from("inscripciones").select("pagada").eq("id", id).maybeSingle(),
+    ]);
+    if (salida && new Date(salida.fecha as string) <= new Date()) {
+      return { error: "La salida ya ha empezado: la inscripción ya no se puede quitar. Si no vas, avisa a la organización." };
+    }
+    if (ins?.pagada) return { error: "Tu inscripción ya está pagada: para quitarla, habla con la organización." };
+    return { error: "No se ha podido quitar la inscripción. Vuelve a intentarlo." };
+  }
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
   revalidatePath(`/c/${slug}/salidas/${salidaId}/inscritos`);
+  // Si la salida estaba llena, a quien espera le llega el aviso de que hay sitio.
+  const sitio = await direccionDelSitio();
+  after(() => correoDeHueco({ sitio, salidaId }));
   return { ok: "Inscripción quitada." };
 }

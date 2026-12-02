@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.61.3",
+    version: "0.61.5",
     fecha: "2026-12-02",
     titulo: "La Manada y el panel, a juego",
     cambios: [
@@ -41,28 +41,24 @@ export const NOVEDADES: Novedad[] = [
     nota: "Tras arreglar la portada y el inicio, La Manada y el panel parecían de otra app. Ya van a juego.",
   },
   {
-    version: "0.61.2",
+    version: "0.61.4",
     fecha: "2026-12-02",
-    titulo: "Hablar en ruta, sin líos",
+    titulo: "Lista de espera también con inscripción",
     cambios: [
-      "Lo que antes era «Radio del club» se llama ahora «Hablar en ruta», que se entiende mejor. Empieza por lo que tenéis puesto y por cómo se ve el botón en la salida, para que sepas qué va a encontrar la gente.",
-      "Antes de los pasos, WhatsApp y BT Talk lado a lado: qué tiene cada una y cuál os conviene. Si no lo tenéis claro, WhatsApp.",
-      "Eliges una y solo ves sus pasos, numerados. Con WhatsApp son tres y el enlace se pega en el segundo.",
-      "Con BT Talk ves cuántos la tienen ya («5 de 12») con su barra, y a quién le falta.",
+      "En las salidas con inscripción, cuando se llenan, ahora puedes pedir «Avísame si queda sitio», como en las demás. Si alguien quita su inscripción, te llega el aviso en la campana y por correo.",
+      "Con la ruta ya empezada no sale «Quitar mi inscripción», y si no se puede quitar, te dice el motivo de verdad en vez de hablarte siempre del pago.",
     ],
-    nota: "Ni yo mismo terminaba de verla: estaban las dos formas una detrás de otra y no sabías por dónde empezar. Ahora eliges primero y luego sigues los pasos. Y le he cambiado el nombre: lo de «radio» sonaba más a Los 40 Principales que a hablar con los compañeros.",
+    nota: "En las comidas y concentraciones es donde más gente se queda fuera, y era justo donde no había lista de espera. Ahora la hay.",
   },
   {
-    version: "0.61.1",
+    version: "0.61.3",
     fecha: "2026-12-02",
-    titulo: "Pedir parada",
+    titulo: "Cada club en su sitio",
     cambios: [
-      "En la salida, mientras rodáis, hay un botón nuevo: «Pedir parada». Tocas el motivo (gasolina, descansar, baño, beber o comer) y les llega el aviso a los que vais, en las dudas de la salida.",
-      "Para la junta: el Excel de cuotas ya no mete a los simpatizantes, que no pagan, igual que la pantalla de cuotas.",
-      "En las noticias, «La han leído 5 de 12» ya no te cuenta a ti si la has escrito tú.",
-      "Anular una invitación ahora pregunta antes, para que no se te vaya el dedo.",
+      "En el mapa de clubes, el que ha marcado su sede en «Web del club» sale ahora justo ahí, y no en mitad de su provincia.",
+      "Si tu club no la ha puesto, sigue saliendo cerca del centro de la provincia. Quien lleva el club la marca en un momento: «Web del club» → «Dónde estamos».",
     ],
-    nota: "Lo de pedir parada viene de las veces que he ido en reserva detrás del grupo sin manera de decirlo. No es una emergencia, así que no pide tu ubicación ni asusta a nadie: solo avisa.",
+    nota: "Los de Almería salíamos en pleno desierto de Tabernas. Bonito para rodar, pero ahí no tenemos el bar.",
   },
 ];
 
@@ -82,6 +78,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Salidas",
     cosas: [
       "«Me apunto», «Me interesa», plazas, lista de espera, quién va y quién organiza. Al apuntarte ves con quién vas.",
+      "Mientras rodáis, «Pedir parada» (gasolina, descansar, baño, comer) avisa a los que vais sin alarmar a nadie.",
       "El día se elige en un calendario, con «Hoy», «Mañana» y el fin de semana a un toque.",
       "Punto de encuentro y ruta en el mapa, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
@@ -120,6 +117,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
+      "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
       "Carné holográfico que brilla al mover el móvil, y una pantalla de «En boxes» con motor que suena mientras actualizo.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
