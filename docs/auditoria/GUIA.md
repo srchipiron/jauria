@@ -141,7 +141,7 @@ Pedido por el dueño el 2/12/2026: ver en una página quién trabaja en la app. 
 la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre esa dirección:
 
 - Al empezar: `update` de `agentes/<tu id>` con `estado: "trabajando"`, `ahora` (una frase llana: qué bloque pruebas) y
-  `actualizado` (fecha ISO en UTC). Ids: `nocturno` (lunes a sábado), `domingo`, `jefe`, `metricas`, `ayudantes`.
+  `actualizado` (fecha ISO en UTC). Ids: `nocturno` (lunes a sábado), `domingo`, `dia` (turno de día), `supervisor`, `jefe`, `metricas`, `ayudantes`.
 - Al terminar: `update` de lo mismo con `estado: "durmiendo"`, `ahora` (cuándo vuelves), `ultimo` (lo que has hecho,
   una frase), `enlace` (el informe en GitHub, si lo hay) y `actualizado`; y una línea nueva en `registro` (`set` con
   `doc_id` nuevo, campos `agente`, `texto`, `cuando`). Si has publicado versión, `update` de `oficina/pizarra` con
@@ -152,6 +152,36 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
   Si no tienes esa herramienta, apunta solo en la página y dilo en el informe.
 - Español llano, sin jerga: lo lee el dueño. Dos escrituras por noche, no más: no gastes uso en esto.
 - Si la herramienta no está o falla, sigue con la auditoría y dilo en el informe.
+
+## El turno de día
+
+Pedido por el dueño el 2/12/2026: «que la app se automejore siempre… siempre y cuando queden créditos». Sesión fija
+«Jauría · turno de día» (Sonnet, para gastar menos), con una tarea programada cada 3 horas de 10:13 a 22:13 (hora
+peninsular). Antes de nada mira sus créditos (`get_session` sin id → `rate_limit_info`): si no es `allowed` o se está
+pagando uso extra, descansa. Una sola cosa pequeña por turno: a las 10:13 y 16:13 caza un error (métricas de errores de
+pruebas y fallos de `PENDIENTES.md`); a las 13:13 y 19:13 una mejora pequeña (las mismas reglas que «La mejora de cada
+noche»); a las 22:13 repasa lo del día. Mesa del taller: `dia`. Si hay una petición abierta de otro agente sobre lo mismo,
+elige otra cosa.
+
+## La supervisora
+
+Pedido por el dueño el 2/12/2026: «un agente que supervise toda la oficina y la mejore». Sesión fija «Jauría ·
+supervisora», cada mañana a las 8:43. Mesa del taller: `supervisor`. Hace, en este orden y en menos de 30 minutos:
+
+1. **Mirar cómo fue el día anterior:** el taller (parte del día), las peticiones de GitHub abiertas y juntadas en 24 h,
+   las comprobaciones que fallaron y si pruebas responde (`/mantenimiento/estado`). Las tareas programadas con
+   `list_triggers` (su `last_run`): si alguna no se ejecutó o falló, averiguar por qué.
+2. **Corregir:** una petición atascada (comprobaciones en rojo que se arreglan en un intento), un agente que no apuntó en
+   el taller, algo que se rompió en pruebas (se deshace).
+3. **Mejorar la forma de trabajar:** si ve que un agente repite trabajo, se pisa con otro, gasta de más o hace cosas
+   que no sirven, cambia esta guía (es lo que siguen todos) y lo cuenta en el parte. También puede mejorar la página del
+   taller (`components/taller.tsx` y la página de Claude, que se lee con `Artifact` `read` y se publica en la misma
+   dirección).
+4. **Contarlo:** una línea en el parte del taller y, si hay algo que el dueño tenga que decidir o hacer (cuentas,
+   claves, dinero), apuntarlo en `docs/auditoria/PENDIENTES.md` → «Para el dueño».
+
+No toca roles, puntos, precios, dinero, datos reales ni el sitio real, y no crea agentes ni tareas nuevas sin que lo
+pida el dueño.
 
 ## Para no perder el hilo
 

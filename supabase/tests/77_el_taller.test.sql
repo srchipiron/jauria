@@ -40,7 +40,7 @@ reset role;
 select tests.como('10000000-0000-4000-8000-000000000099', 'aal2');
 create temporary table taller as select public.admin_taller() as t;
 reset role;
-select is((select t->'agentes'->0->>'id' from taller), 'ayudantes', 'salen los cinco agentes, por orden');
+select is((select t->'agentes'->0->>'id' from taller), 'ayudantes', 'salen los agentes, por orden');
 select is((select t->'registro'->0->>'texto' from taller), 'Empieza la auditoría', 'y el parte del día');
 
 select * from finish();

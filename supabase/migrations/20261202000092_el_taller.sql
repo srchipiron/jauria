@@ -4,7 +4,7 @@
 -- la herramienta de Supabase de Claude o la clave de servicio) y se leen con `admin_taller` (solo la administración).
 
 create table public.taller_agentes (
-  id text primary key check (id in ('jefe', 'nocturno', 'domingo', 'metricas', 'ayudantes')),
+  id text primary key check (id in ('jefe', 'supervisor', 'nocturno', 'dia', 'domingo', 'metricas', 'ayudantes')),
   estado text not null default 'durmiendo' check (estado in ('trabajando', 'esperando', 'durmiendo')),
   ahora text check (char_length(ahora) <= 300),
   ultimo text check (char_length(ultimo) <= 300),
@@ -33,7 +33,7 @@ alter table public.taller_registro enable row level security;
 alter table public.taller_pizarra enable row level security;
 revoke all on public.taller_agentes, public.taller_registro, public.taller_pizarra from anon, authenticated;
 
-insert into public.taller_agentes (id) values ('jefe'), ('nocturno'), ('domingo'), ('metricas'), ('ayudantes');
+insert into public.taller_agentes (id) values ('jefe'), ('supervisor'), ('nocturno'), ('dia'), ('domingo'), ('metricas'), ('ayudantes');
 insert into public.taller_pizarra (id) values (true);
 
 -- Lo que apunta un agente. Lo que no se pasa (nulo) no se toca; `p_registro` añade una línea al parte del día.

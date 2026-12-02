@@ -15,7 +15,9 @@ export type DatosDelTaller = {
 
 const AGENTES = [
   { id: "jefe", nombre: "El jefe de taller", que: "Habla contigo, junta lo de los demás y lo publica en pruebas.", c: "#ff7a1a" },
+  { id: "supervisor", nombre: "La supervisora", que: "Cada mañana a las 8:43 repasa lo que ha hecho toda la oficina, corrige lo que falla y mejora la forma de trabajar.", c: "#ff5c7a" },
   { id: "nocturno", nombre: "El auditor de noche", que: "De lunes a sábado a las 3:17: prueba un trozo de la app, arregla hasta tres fallos y hace una mejora.", c: "#5aa9ff" },
+  { id: "dia", nombre: "El turno de día", que: "Cada 3 horas de 10:13 a 22:13: caza errores, hace una mejora pequeña o repasa lo del día, si te quedan créditos.", c: "#3fd0d4" },
   { id: "domingo", nombre: "El auditor del domingo", que: "Los domingos a las 3:17: una semana de club entera y el resumen para ti.", c: "#b48cff" },
   { id: "metricas", nombre: "La analista de métricas", que: "Cada mañana a las 7:35 desde tu ordenador: mira cómo se usa la app y propone un arreglo.", c: "#6fd49a" },
   { id: "ayudantes", nombre: "Los ayudantes", que: "Probadores y diseñadores que salen para un encargo concreto y se van.", c: "#e8c25a" },
@@ -50,12 +52,13 @@ function escena(estados: Record<string, string>, pizarra: DatosDelTaller["pizarr
   const noche = hora < 7 || hora >= 21;
   const cielo = noche ? ["#0b1430", "#1d2a4f"] : hora < 9 || hora >= 19 ? ["#f2a35e", "#5b6fa8"] : ["#8ec6ff", "#d7ecff"];
   const paso = 1200 / AGENTES.length;
+  const escala = Math.min(1, paso / 230);
   const mesas = AGENTES.map((a, i) => {
     const x = paso * i + paso / 2;
     const est = estados[a.id] ?? "durmiendo";
     const on = est === "trabajando";
     const dormido = est === "durmiendo";
-    return `<g class="taller-${est}" transform="translate(${x} 0)">
+    return `<g class="taller-${est}" transform="translate(${x} 520) scale(${escala}) translate(0 -520)">
       ${on ? `<path class="t-brillo" d="M-60 352 L60 352 L120 520 L-120 520Z" fill="${a.c}" opacity=".12"/>` : ""}
       <g transform="translate(-6 ${dormido ? 394 : 384}) rotate(${dormido ? -14 : 0})">${lobo(a.c)}</g>
       <rect x="-56" y="330" width="112" height="70" rx="4" fill="#0f0d0b" stroke="#4a4038" stroke-width="3"/>
@@ -139,7 +142,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       <style>{CSS}</style>
       <div className="taller-escena relative aspect-[1200/560] w-full overflow-hidden rounded-md border border-tono/10" role="img" aria-label="El taller, con una mesa por agente">
         <div dangerouslySetInnerHTML={{ __html: escena(estados, datos.pizarra, hora) }} />
-        <div className="absolute inset-x-0 bottom-0 grid grid-cols-5" style={{ top: "53%" }}>
+        <div className="absolute inset-x-0 bottom-0 grid" style={{ top: "53%", gridTemplateColumns: `repeat(${AGENTES.length}, minmax(0, 1fr))` }}>
           {AGENTES.map((a) => (
             <button key={a.id} type="button" onClick={() => ir(a.id)} className="h-full rounded-md focus-visible:outline-2 focus-visible:outline-primary" aria-label={`${a.nombre}: ${ESTADOS[estados[a.id]!]}`} />
           ))}
