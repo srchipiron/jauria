@@ -52,6 +52,11 @@
 :root[data-claro] .has-checked\:text-primary:has(:checked):not(.siempre-oscuro *) {
   color: color-mix(in oklab, var(--primary) 72%, #000);
 }
+/* Los avisos en ámbar («Ruta libre», «Confirma tu correo», «sin teléfono»…) están pensados para el asfalto: en claro,
+   un ámbar oscuro (el 800 de Tailwind) para que se lean sobre papel. Lo que va sobre negro se queda como está. */
+:root[data-claro] :is(.text-amber-100\/80, .text-amber-200, .text-amber-300, .text-amber-400):not(.siempre-oscuro *, [class*="bg-black"]) {
+  color: #92400e;
+}
 /* Los textos pintados con un color propio (el de cada rango o nivel de logro: plata, bronce, oro…) se oscurecen para
    que se lean sobre papel. Solo los que llevan el color como único estilo en línea. */
 :root[data-claro] [style^="color:"]:not(.siempre-oscuro *) {

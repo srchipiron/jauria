@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.6",
+    version: "0.62.7",
     fecha: "2026-12-02",
     titulo: "Que se lea bien",
     cambios: [
@@ -37,6 +37,15 @@ export const NOVEDADES: Novedad[] = [
       "Con el tema claro, la etiqueta verde de «Vas» y la opción que eliges (por ejemplo, el tipo de moto) se veían muy flojas. Ahora tienen más contraste.",
     ],
     nota: "He puesto una prueba que repasa sola las pantallas que más usamos y avisa si algo no se lee o si un botón no dice lo que hace. Pensando en los que ya necesitamos gafas para el móvil, que en el club somos unos cuantos.",
+  },
+  {
+    version: "0.62.6",
+    fecha: "2026-12-02",
+    titulo: "En claro, que se lea todo",
+    cambios: [
+      "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
+    ],
+    nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
   },
   {
     version: "0.62.5",
@@ -47,17 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Antes de borrarla, la app pregunta. La foto se borra de verdad y queda apuntado quién la quitó, como con las demás.",
     ],
     nota: "Era un hueco tonto: si alguien subía algo que no tocaba en su segunda moto, la junta no podía hacer nada. Ya está tapado.",
-  },
-  {
-    version: "0.62.4",
-    fecha: "2026-12-02",
-    titulo: "Puntos limpios en La Manada",
-    cambios: [
-      "Las rutas que no lleva nadie que organice y se confirman solas con «Estoy aquí» dan como mucho 200 puntos al día por persona. Las salidas de quien organiza siguen como siempre.",
-      "Si un día te pasas del tope, en tu historial de puntos sale una línea «Tope del día» con lo que no cuenta, para que sepas de dónde sale cada número.",
-      "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
-    ],
-    nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
   },
 ];
 
@@ -104,7 +102,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La Manada",
     cosas: [
-      "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada.",
+      "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada. Lo de rutas que se confirman solas tiene un tope de puntos al día, para que se gane rodando.",
       "Más de 40 logros como en un videojuego, algunos secretos y otros que ya no se podrán conseguir más adelante. Eliges 3 para tu vitrina.",
       "«Gana puntos ahora» te dice qué puedes hacer ya, y la app te avisa cuando adelantas a alguien (o te adelantan).",
       "Palmarés del club, Liga de clubes y «Presume de rango» para enseñarlo por ahí.",

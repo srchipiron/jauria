@@ -2061,3 +2061,20 @@ test("la junta retira la foto de otra moto de alguien desde su ficha", async ({ 
     await servicio.from("motos").delete().eq("id", moto!.id);
   }
 });
+
+test("en claro, los avisos en ámbar se leen sobre papel; y /clubes sin resultados habla de clubes y grupos", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/junta/radio");
+  await page.getByRole("tab", { name: /BT Talk/ }).click();
+  const aviso = page.getByText("Saldrá aquí cuando alguien marque «Tengo BT Talk»");
+  await expect(aviso).toBeVisible();
+  // Ámbar oscuro (#92400e) en claro; en oscuro, el ámbar claro de siempre.
+  expect(await aviso.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(146, 64, 14)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => aviso.evaluate((el) => getComputedStyle(el).color)).not.toBe("rgb(146, 64, 14)");
+
+  await page.goto("/clubes");
+  await page.getByRole("searchbox", { name: "Buscar club" }).fill("zzzz");
+  await expect(page.getByText("No hay ningún club ni grupo con esos filtros.")).toBeVisible();
+});
