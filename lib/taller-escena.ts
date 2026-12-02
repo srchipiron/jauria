@@ -257,13 +257,11 @@ export function escenaDelTaller(
   opciones: Opciones = {},
 ): Escena {
   rotulos = [];
-  // Día y noche de verdad, con la hora de Almería (hora y minutos): amanece hacia las 7:30 y anochece hacia las 18:30
-  // en invierno, 21:30 en verano.
+  // Día y noche de verdad, con la hora de Almería (hora y minutos) y las horas de salida y puesta del sol de hoy.
   const hm = hora + (opciones.minuto ?? 0) / 60;
-  const mes = new Date().getMonth();
-  const verano = mes >= 4 && mes <= 8;
-  const sale = verano ? 7 : 7.6;
-  const pone = verano ? 21.4 : 18.5;
+  // El sol de verdad sobre Almería hoy: a qué hora sale y se pone, y dónde está ahora.
+  const sol = solEnAlmeria(hm);
+  const { sale, pone } = sol;
   const noche = hm < sale - 0.5 || hm >= pone + 0.6;
   const tarde = !noche && (hm < sale + 1 || hm >= pone - 0.8);
   const cielo = noche ? ["#0b1430", "#24345e"] : tarde ? (hm < 12 ? ["#f7b26a", "#7f8fd0"] : ["#f2905e", "#6b5fb0"]) : ["#7fc2ff", "#d7ecff"];
@@ -312,6 +310,15 @@ export function escenaDelTaller(
   // La ventana: cielo, sol o luna recortados por el hueco, y el marco con sus listones por delante.
   const hueco = pts(iso(8.2, 0, 62), iso(11.6, 0, 62), iso(11.6, 0, 142), iso(8.2, 0, 142));
   const astro = (() => {
+    if (!noche) {
+      // La ventana mira al sur: el este queda a la izquierda y el oeste a la derecha. El sol se ve por ella entre los
+      // acimuts 115º y 245º, y sube por el hueco según su altura (en el horizonte, abajo; a 45º, arriba del todo).
+      // Fuera de esos márgenes queda tapado por la pared, como de verdad.
+      const ax0 = 8.2 + ((sol.acimut - 115) / 130) * 3.4;
+      const az0 = 66 + Math.max(-12, sol.altura) * (72 / 45);
+      const [sx, sy] = iso(ax0, 0, az0);
+      return `<circle cx="${sx}" cy="${sy}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
+    }
     const k = Math.max(0, Math.min(1, recorrido));
     const [ax, ay] = iso(8.6 + k * 2.6, 0, 80 + Math.sin(k * Math.PI) * 52);
     return noche ? `<circle cx="${ax}" cy="${ay}" r="7" fill="#f4ecdc"/><circle cx="${ax + 3}" cy="${ay - 2}" r="6" fill="#24345e"/>` : `<circle cx="${ax}" cy="${ay}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
@@ -658,6 +665,31 @@ function ordenarPorProfundidad<T extends { d: number; h: [number, number, number
     for (const q of antes[mejor]!) faltan[q]!--;
   }
   return fuera;
+}
+
+/** El sol en Almería (36,84º N, 2,46º O) el día de hoy a la hora peninsular `hm` (en horas, con decimales):
+ * horas de salida y puesta, altura sobre el horizonte y acimut (desde el norte, en grados). Fórmulas de la NOAA. */
+export function solEnAlmeria(hm: number, fecha = new Date()) {
+  const LAT = 36.84, LON = -2.46;
+  const rad = Math.PI / 180;
+  // Diferencia de la hora peninsular con la UTC hoy (1 en invierno, 2 en verano).
+  const local = new Date(fecha.toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
+  const utc = new Date(fecha.toLocaleString("en-US", { timeZone: "UTC" }));
+  const zona = Math.round((local.getTime() - utc.getTime()) / 3600000);
+  const inicio = Date.UTC(local.getFullYear(), 0, 1);
+  const dia = Math.floor((Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()) - inicio) / 86400000) + 1;
+  const g = ((2 * Math.PI) / 365) * (dia - 1 + (hm - zona - 12) / 24);
+  const ecuacion = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const lat = LAT * rad;
+  const solar = hm * 60 + ecuacion + 4 * LON - 60 * zona;
+  const ha = (solar / 4 - 180) * rad;
+  const cosZ = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);
+  const altura = 90 - Math.acos(Math.max(-1, Math.min(1, cosZ))) / rad;
+  const acimut = (Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(lat) - Math.tan(decl) * Math.cos(lat)) / rad + 540) % 360;
+  const ha0 = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat) * Math.cos(decl)) - Math.tan(lat) * Math.tan(decl)) / rad;
+  const mediodia = 720 - 4 * LON - ecuacion + 60 * zona;
+  return { sale: (mediodia - 4 * ha0) / 60, pone: (mediodia + 4 * ha0) / 60, altura, acimut };
 }
 
 export const CSS_DEL_TALLER = `
