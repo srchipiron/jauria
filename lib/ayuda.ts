@@ -302,7 +302,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Se puede ver en claro, con el fondo blanco?",
     respuesta:
-      "Sí, y sola: Jauría se pone clara u oscura según lo que tengas puesto en tu móvil. Para cambiarla, cambia la apariencia del móvil (en iPhone, Ajustes → Pantalla y brillo; en Android, Ajustes → Pantalla → Tema oscuro). Si el móvil cambia solo de día a noche, Jauría también.",
+      "Sí. En «Perfil» → «Cómo se ve» eliges «Claro», «Oscuro» o «Como el móvil» (lo de partida: se pone clara u oscura según lo que tengas en el móvil, y cambia sola si tu móvil pasa a oscuro por la noche). Se guarda en ese móvil.",
     palabras: "claro oscuro modo tema blanco negro fondo apariencia noche dia colores",
   },
   {

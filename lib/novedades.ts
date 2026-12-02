@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.2",
+    version: "0.62.3",
     fecha: "2026-12-02",
     titulo: "Puntos limpios en La Manada",
     cambios: [
@@ -38,6 +38,16 @@ export const NOVEDADES: Novedad[] = [
       "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
     ],
     nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
+  },
+  {
+    version: "0.62.2",
+    fecha: "2026-12-02",
+    titulo: "Claro u oscuro, a tu gusto",
+    cambios: [
+      "En «Perfil» tienes «Cómo se ve»: «Como el móvil», «Claro» u «Oscuro». Tocas uno y cambia al momento.",
+      "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
+    ],
+    nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
   },
   {
     version: "0.62.1",
@@ -51,17 +61,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Ninguno era grave, pero juntos daban esa sensación de app a medio pulir. Los encontramos probando la app entera con cada papel del club, y han caído casi todos de una vez.",
   },
-  {
-    version: "0.62.0",
-    fecha: "2026-12-02",
-    titulo: "De día, en claro",
-    cambios: [
-      "Jauría ya tiene tema claro: fondo de papel, letra oscura y el color de tu club. Se pone sola según lo que tengas en el móvil, y si tu móvil pasa a oscuro por la noche, Jauría también.",
-      "Las fotos y carteles (la cabecera del club, la próxima salida del inicio, el carné) siguen en oscuro, que es como mejor se ven.",
-      "Los mapas también se ponen claros u oscuros a juego. Si prefieres el otro, el botón del sol y la luna se acuerda de lo que eliges.",
-    ],
-    nota: "La quería para mirarla a pleno sol con el móvil en claro, sin que la app fuera a su aire. Ahora cada uno la ve como tiene puesto el móvil.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -73,6 +72,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato.",
+      "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil».",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
     ],
   },
