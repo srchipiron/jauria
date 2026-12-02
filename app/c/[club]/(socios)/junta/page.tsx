@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bike, ChevronRight, DoorOpen, Headphones, FileSpreadsheet, Link2, Mail, Palette, Pencil, Phone, Wallet } from "lucide-react";
+import { Bike, ChevronRight, Headphones, FileSpreadsheet, Mail, Palette, Pencil, Phone, Wallet } from "lucide-react";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
@@ -117,8 +117,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         <h1 className="titular text-3xl lg:text-4xl">{club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}</h1>
         {gestionaSocios ? (
           teEspera.length ? (
-            <section aria-label="Te espera" className="mt-4 rounded-2xl border border-primary/60 bg-primary/10 p-4">
-              <p className="mb-2 text-sm font-bold tracking-wider text-primary uppercase">Te espera</p>
+            // Lo que espera respuesta, con una raya de color al margen (antes, una caja teñida con borde).
+            <section aria-label="Te espera" className="mt-4 border-l-4 border-primary bg-card py-3 pr-3 pl-4">
+              <p className="rotulo mb-1 text-primary">Te espera</p>
               <ul className="flex flex-col gap-1">
                 {teEspera.map((t) => (
                   <li key={t.href}>
@@ -131,16 +132,16 @@ export default async function Panel({ params }: { params: Promise<{ club: string
               </ul>
             </section>
           ) : (
-            <p className="mt-3 text-muted-foreground">✓ Nada pendiente: ni solicitudes ni denuncias.</p>
+            <p className="mt-3 text-muted-foreground">Nada pendiente: ni solicitudes ni denuncias.</p>
           )
         ) : null}
         {/* Las tres puertas grandes: una debajo de otra en el móvil, en fila en el ordenador. */}
-        <div className="mt-4 flex flex-col gap-2 empty:hidden lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-3">
+        <div className="mt-5 flex flex-col border-t border-white/10 empty:hidden lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-6 lg:border-t-0">
         {puede("club.administrar") ? (
-          <Link href={`/c/${slug}/junta/web`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
-            <Palette className="size-6 shrink-0 text-primary" />
+          <Link href={`/c/${slug}/junta/web`} className="group flex items-center gap-3 border-b border-white/10 py-3 lg:border-t">
+            <Palette className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Web del {pal.club}</span>
+              <span className="block font-bold group-hover:text-primary">Web del {pal.club}</span>
               <span className="text-sm text-muted-foreground">Logo, foto de portada, color, textos y contacto.</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
@@ -148,20 +149,20 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         ) : null}
         {/* El plan: en un club, siempre. En un grupo de amigos, solo si pasa del tope del plan gratis (si no, no le afecta). */}
         {puede("club.administrar") && (deClub || socios.length > (PLANES.gratis.hasta ?? 15)) ? (
-          <Link href={`/c/${slug}/junta/plan`} className="flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
-            <Wallet className="size-6 shrink-0 text-primary" />
+          <Link href={`/c/${slug}/junta/plan`} className="group flex items-center gap-3 border-b border-white/10 py-3 lg:border-t">
+            <Wallet className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Plan del {club.tipo === "grupo" ? "grupo" : "club"}</span>
+              <span className="block font-bold group-hover:text-primary">Plan del {club.tipo === "grupo" ? "grupo" : "club"}</span>
               <span className="text-sm text-muted-foreground">Gratis hasta el 30 de abril de 2027. Lo que costará después y cómo se paga.</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>
         ) : null}
         {gestionaSocios || puede("salidas.organizar") ? (
-          <Link href={`/c/${slug}/junta/radio`} className="flex items-center gap-3 rounded-xl border p-4 hover:bg-muted">
-            <Headphones className="size-6 shrink-0 text-primary" />
+          <Link href={`/c/${slug}/junta/radio`} className="group flex items-center gap-3 border-b border-white/10 py-3 lg:border-t">
+            <Headphones className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Hablar en ruta</span>
+              <span className="block font-bold group-hover:text-primary">Hablar en ruta</span>
               <span className="text-sm text-muted-foreground">Una llamada de WhatsApp o un grupo de BT Talk, gratis y con el móvil bloqueado.</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
@@ -169,11 +170,11 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         ) : null}
         </div>
         {/* Atajos en dos columnas iguales (y 44 px de alto): se encuentran de un vistazo y se aciertan con el dedo. En el ordenador, 3-4. */}
-        <p className="mt-5 mb-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">Ir directo a</p>
-        <ul className="grid grid-cols-2 gap-2 lg:grid-cols-3 xl:grid-cols-4">
+        <p className="rotulo mt-6 mb-1">Ir directo a</p>
+        <ul className="grid grid-cols-2 gap-x-4 border-t border-white/10 lg:grid-cols-3 xl:grid-cols-4">
           {atajos.map((a) => (
-            <li key={a.href}>
-              <a href={a.href} className="flex h-full min-h-12 items-center justify-center rounded-xl border bg-card px-3 py-2 text-center text-sm leading-tight font-semibold transition-colors hover:border-primary/60 hover:bg-muted">
+            <li key={a.href} className="border-b border-white/10">
+              <a href={a.href} className="flex h-full min-h-12 items-center py-2 leading-tight font-semibold transition-colors hover:text-primary">
                 {a.texto}
               </a>
             </li>
@@ -246,9 +247,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             {/* Entrada con enlace: un enlace único para todos (abierto) o solo invitaciones personales (cerrado). */}
             <Link
               href={`/c/${slug}/junta/entrada`}
-              className={`mb-3 flex items-center gap-3 rounded-xl border p-4 hover:bg-muted ${entradaAbierta ? "border-exito/50 bg-exito/10" : "border-primary/50 bg-primary/10"}`}
+              className={`mb-3 flex items-center gap-3 border-l-4 bg-card py-3 pr-3 pl-4 hover:bg-muted ${entradaAbierta ? "border-exito" : "border-primary"}`}
             >
-              {entradaAbierta ? <DoorOpen className="size-6 shrink-0 text-exito" /> : <Link2 className="size-6 shrink-0 text-primary" />}
+              
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{entradaAbierta ? "Entrada abierta con enlace" : "Un enlace para que entren todos"}</span>
                 <span className="text-sm text-muted-foreground">
@@ -302,10 +303,10 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         <section className="order-3 xl:order-none">
           <TituloSeccion id="noticias">Noticias publicadas ({publicadas.length})</TituloSeccion>
           {publicadas.length ? (
-            <ul className="divide-y rounded-xl border bg-card">
+            <ul className="divide-y divide-white/10 border-y border-white/10">
               {publicadas.map((n) => (
                 <li key={n.id}>
-                  <Link href={`/c/${slug}/junta/noticia/${n.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                  <Link href={`/c/${slug}/junta/noticia/${n.id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{n.titulo}</p>
                       <p className="text-sm text-muted-foreground">
@@ -331,10 +332,10 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           <section className="order-6 xl:order-none">
             <TituloSeccion id="invitaciones">Invitaciones sin usar ({invitaciones.length})</TituloSeccion>
             {invitaciones.length ? (
-              <ul className="divide-y rounded-xl border bg-card">
+              <ul className="divide-y divide-white/10 border-y border-white/10">
                 {invitaciones.map((i) => (
                   <li key={i.id}>
-                    <Link href={`/c/${slug}/junta/invitacion/${i.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                    <Link href={`/c/${slug}/junta/invitacion/${i.id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{i.nombre}</p>
                         <p className="text-sm text-muted-foreground">Vale hasta el {fechaCorta(i.caduca_en)} · ver enlace y código</p>
@@ -406,15 +407,15 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <a
               href={`/c/${slug}/junta/exportar?que=socios`}
               download
-              className="mb-3 inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold hover:bg-muted"
+              className="mb-3 inline-flex h-11 items-center gap-2 rounded-lg border border-white/15 px-4 font-semibold hover:bg-muted"
             >
               <FileSpreadsheet className="size-5 text-primary" />
               Sacar la lista a Excel
             </a>
-            <ul className="divide-y rounded-xl border bg-card">
+            <ul className="divide-y divide-white/10 border-y border-white/10">
               {socios.map((m) => (
                 <li key={m.usuario_id}>
-                  <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                  <Link href={`/c/${slug}/socios/${m.usuario_id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
                     <Avatar nombre={nombreVisible(m.perfiles)} foto={m.perfiles?.foto_ruta} className="size-10 text-base" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{nombreVisible(m.perfiles)}</p>

@@ -45,7 +45,22 @@ club, el inicio del socio y una salida.
 Lo que no se ha tocado: el tamaño de los botones (44 px o más), la letra de 16 px en los campos, el contraste, el menú de
 abajo, los mapas, el carné holográfico y todo lo que hay por detrás (reglas, permisos, puntos y datos).
 
+## Segunda tanda: el panel de la junta y La Manada (v0.61.5)
+
+Capturas `antes-junta`, `antes-manada-tu`, `antes-manada-clasificacion` y sus `despues-*`.
+
+- **Pestañas** («Tú · Clasificación · Reglas»): subrayadas con el color del club, en vez de una pastilla naranja rellena.
+- **Tu rango**: sin el resplandor del color del rango; un plano con una raya de ese color arriba. La barra, de un solo
+  color, y las cifras (salidas, km, retos) en fila con rayas finas en vez de tres cajitas.
+- **Gana puntos ahora**: una lista con rayas; qué hacer a la izquierda y lo que da a la derecha, grande. Sin cajas teñidas,
+  iconos en cuadrados ni pastillas.
+- **Clasificación**: lista con rayas y el puesto en número gordo; tu fila con una raya de color al margen. El podio, como
+  cajones con su raya arriba. «Temporada / Desde siempre» como interruptor recto. La Liga de clubes, igual.
+- **Panel de la junta**: «Te espera» con una raya naranja al margen; «Web del club», «Plan» y «Hablar en ruta» como lista
+  con rayas e icono pequeño; «Ir directo a» en dos columnas de texto (antes, once botones con caja); las listas de
+  noticias, invitaciones y socios, con rayas y sin caja redonda.
+
 ## Para la próxima
 
-Quedan cajas teñidas en algunas pantallas de la junta y de La Manada (unas 20), y la tabla «Frente a tu grupo de siempre»
+Quedan algunas cajas teñidas en pantallas sueltas (cuotas, taller, avisos), y la tabla «Frente a tu grupo de siempre»
 se hace muy larga en el móvil. Se pueden ir pasando a este mismo estilo poco a poco.

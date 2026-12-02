@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.61.5",
+    version: "0.61.6",
     fecha: "2026-12-02",
     titulo: "Un buen repaso de detalles",
     cambios: [
@@ -41,6 +41,18 @@ export const NOVEDADES: Novedad[] = [
     nota: "Ninguno era grave, pero juntos daban esa sensación de app a medio pulir. Los encontramos probando la app entera con cada papel del club, y han caído casi todos de una vez.",
   },
   {
+    version: "0.61.5",
+    fecha: "2026-12-02",
+    titulo: "La Manada y el panel, a juego",
+    cambios: [
+      "La Manada y el panel de la junta se ponen a juego con el resto: menos cajas de colores y más listas limpias, de las que se leen de un tirón.",
+      "En La Manada, «Gana puntos ahora» dice qué hacer a la izquierda y lo que da a la derecha, bien grande. La clasificación es una lista con el puesto en número gordo, y la tuya lleva una raya de color para que te encuentres al momento.",
+      "Las pestañas «Tú», «Clasificación» y «Reglas» van subrayadas, como las de toda la vida.",
+      "En el panel, lo que te espera va arriba con una raya naranja, y «Ir directo a» es una lista en dos columnas en vez de un montón de botones.",
+    ],
+    nota: "Tras arreglar la portada y el inicio, La Manada y el panel parecían de otra app. Ya van a juego.",
+  },
+  {
     version: "0.61.4",
     fecha: "2026-12-02",
     titulo: "Lista de espera también con inscripción",
@@ -49,16 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Con la ruta ya empezada no sale «Quitar mi inscripción», y si no se puede quitar, te dice el motivo de verdad en vez de hablarte siempre del pago.",
     ],
     nota: "En las comidas y concentraciones es donde más gente se queda fuera, y era justo donde no había lista de espera. Ahora la hay.",
-  },
-  {
-    version: "0.61.3",
-    fecha: "2026-12-02",
-    titulo: "Cada club en su sitio",
-    cambios: [
-      "En el mapa de clubes, el que ha marcado su sede en «Web del club» sale ahora justo ahí, y no en mitad de su provincia.",
-      "Si tu club no la ha puesto, sigue saliendo cerca del centro de la provincia. Quien lleva el club la marca en un momento: «Web del club» → «Dónde estamos».",
-    ],
-    nota: "Los de Almería salíamos en pleno desierto de Tabernas. Bonito para rodar, pero ahí no tenemos el bar.",
   },
 ];
 
@@ -88,6 +90,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "Un mapa con todos los clubes, cada uno en su sede si la ha marcado.",
     ],
   },
   {
@@ -115,6 +118,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil y en el ordenador",
     cosas: [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
+      "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
