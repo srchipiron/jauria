@@ -45,7 +45,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
-- v0.61.3: lista de espera también en las salidas con inscripción (y aviso de hueco al quitarse una inscripción);
+- v0.61.4: lista de espera también en las salidas con inscripción (y aviso de hueco al quitarse una inscripción);
   «Quitar mi inscripción» ya no sale con la ruta empezada y dice el motivo de verdad.
 - v0.61.1: «Pedir parada» en ruta (la mejora del 2/12); Excel de cuotas sin simpatizantes ni en clubes sin cuotas;
   «La han leído N de M» sin contar al autor; «Anular invitación» con confirmación.
