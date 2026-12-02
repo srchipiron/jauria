@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.8",
+    fecha: "2026-12-02",
+    titulo: "Claro u oscuro, a un toque",
+    cambios: [
+      "Arriba, junto a la ayuda, hay un sol o una luna: tócalo y Jauría pasa a claro o a oscuro. En el ordenador está en el menú de la izquierda.",
+      "Si prefieres que vaya sola según tu móvil, en Perfil → «Cómo se ve» tienes «Como el móvil».",
+    ],
+    nota: "Me lo pedía la vista a pleno sol: en la gasolinera, con el casco en la mano, no está uno para buscar ajustes.",
+  },
+  {
     version: "0.62.7",
     fecha: "2026-12-02",
     titulo: "Un recordatorio de cuota para todo el grupo",
@@ -46,16 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
     ],
     nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
-  },
-  {
-    version: "0.62.5",
-    fecha: "2026-12-02",
-    titulo: "Todas las motos, bajo control",
-    cambios: [
-      "La junta ya puede retirar la foto de cualquiera de las motos de alguien, no solo la de la principal. Está en su ficha, en «Sus otras motos», con «Retirar la foto» debajo de cada una.",
-      "Antes de borrarla, la app pregunta. La foto se borra de verdad y queda apuntado quién la quitó, como con las demás.",
-    ],
-    nota: "Era un hueco tonto: si alguien subía algo que no tocaba en su segunda moto, la junta no podía hacer nada. Ya está tapado.",
   },
 ];
 
