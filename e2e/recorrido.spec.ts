@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -2005,6 +2006,46 @@ test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvi
   await expect.poll(claro).toBe(false);
 });
 
+// Accesibilidad (socios de 45-65 años): en las pantallas que más se usan, que todo se lea (contraste) y que cada botón,
+// enlace y campo tenga nombre. Solo lo grave hace fallar; se mira en los dos temas, oscuro y claro.
+test("accesibilidad: entrar, inicio, salidas, una salida, perfil y la web del club se leen y todo tiene nombre", async ({ page }) => {
+  test.setTimeout(90_000);
+  const REGLAS = ["color-contrast", "button-name", "link-name", "label", "input-button-name", "select-name", "image-alt", "aria-input-field-name"];
+  const revisar = async (pantalla: string) => {
+    // Esperar a que acaben las animaciones de entrada (con el texto a medio aparecer, el contraste sale mal).
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => null)),
+      ),
+    );
+    const r = await new AxeBuilder({ page }).withRules(REGLAS).analyze();
+    const graves = r.violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${pantalla} · ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
+    expect(graves, graves.join("\n")).toEqual([]);
+  };
+  for (const tema of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: tema });
+    await page.goto("/c/demo");
+    await revisar(`web del club (${tema})`);
+    await page.goto("/entrar");
+    await revisar(`entrar (${tema})`);
+    if (tema === "dark") await entrar(page, "socio@demo.test");
+    await page.goto("/c/demo/inicio");
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+    await revisar(`inicio (${tema})`);
+    await page.goto("/c/demo/salidas");
+    await revisar(`salidas (${tema})`);
+    await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");
+    await revisar(`una salida (${tema})`);
+    await page.goto("/c/demo/perfil");
+    await revisar(`perfil (${tema})`);
+  }
+});
+
 test("la junta retira la foto de otra moto de alguien desde su ficha", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -2046,4 +2087,33 @@ test("en claro, los avisos en ámbar se leen sobre papel; y /clubes sin resultad
   await page.goto("/clubes");
   await page.getByRole("searchbox", { name: "Buscar club" }).fill("zzzz");
   await expect(page.getByText("No hay ningún club ni grupo con esos filtros.")).toBeVisible();
+});
+
+test("el botón de arriba cambia de claro a oscuro de un toque", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await entrar(page, "socio2@demo.test");
+  const claro = () => page.evaluate(() => document.documentElement.hasAttribute("data-claro"));
+  expect(await claro()).toBe(false);
+  await page.getByRole("button", { name: "Pasar a claro" }).click();
+  await expect.poll(claro).toBe(true);
+  await page.getByRole("button", { name: "Pasar a oscuro" }).click();
+  await expect.poll(claro).toBe(false);
+  // Lo deja como «Como el móvil», para no cambiar las demás pruebas.
+  await page.goto("/c/demo/perfil");
+  await page.getByRole("radio", { name: /^Como el móvil/ }).click();
+});
+
+test("una socia elige que la nombren en femenino y su papel sale como «Socia»", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/perfil");
+  await page.getByText("Socia, Presidenta…", { exact: true }).click();
+  await page.getByRole("button", { name: "Guardar perfil" }).click();
+  await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
+  await page.goto("/c/demo/inicio");
+  await expect(page.locator("header").getByText("Socia", { exact: true })).toBeVisible();
+  // Y lo deja como estaba.
+  await page.goto("/c/demo/perfil");
+  await page.getByText("Me da igual", { exact: true }).click();
+  await page.getByRole("button", { name: "Guardar perfil" }).click();
+  await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
 });

@@ -7,14 +7,14 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, palabras, papelEnElClub, type Rol, type TipoMoto } from "@/lib/tipos";
+import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, palabras, papelEnElClub, type Genero, type Rol, type TipoMoto } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
   return { title: palabras(club?.tipo).Socios };
 }
 
-type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; localidad: string | null; foto_ruta: string | null } | null };
+type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; localidad: string | null; foto_ruta: string | null; genero: Genero | null } | null };
 
 // En un grupo de amigos los nombres son más sencillos (no hay junta ni socios).
 const GRUPOS: { titulo: string; enGrupo: string; roles: Rol[] }[] = [
@@ -44,7 +44,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
   const supabase = await crearCliente();
   const { data } = await supabase
     .from("miembros")
-    .select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, localidad, foto_ruta)")
+    .select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, localidad, foto_ruta, genero)")
     .eq("club_id", club.id)
     .eq("activo", true);
   const miembros = ((data ?? []) as unknown as Miembro[]).sort((a, b) =>
@@ -92,7 +92,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
                         {m.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
                       </p>
                       {/* El cargo va debajo del nombre, no a la derecha: así no le come el sitio a la moto. */}
-                      {(m.cargo && club.tipo !== "grupo") || roles.length > 1 ? <Badge className="mt-1">{papelEnElClub(m, club.tipo)}</Badge> : null}
+                      {(m.cargo && club.tipo !== "grupo") || roles.length > 1 ? <Badge className="mt-1">{papelEnElClub(m, club.tipo, m.perfiles?.genero)}</Badge> : null}
                       {m.perfiles?.moto || m.perfiles?.moto_tipo ? (
                         <p className="mt-0.5 flex items-start gap-1.5 text-sm text-muted-foreground">
                           <IconoMoto tipo={m.perfiles.moto_tipo} className="size-5 shrink-0" />

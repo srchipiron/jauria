@@ -547,6 +547,7 @@ export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos
       mote: textoONada(datos, "mote"),
       moto: textoONada(datos, "moto"),
       moto_tipo: TIPOS_DE_MOTO.some((x) => x.tipo === texto(datos, "moto_tipo")) ? texto(datos, "moto_tipo") : null,
+      genero: texto(datos, "genero") === "m" || texto(datos, "genero") === "f" ? texto(datos, "genero") : null,
       localidad: textoONada(datos, "localidad"),
       sobre_mi: textoONada(datos, "sobre_mi"),
       ...imagenes,

@@ -124,7 +124,7 @@ export function ProblemaEnRuta({
           href={enlaceWhatsApp(organizador?.telefono, enviado ?? "🆘 Tengo un problema en ruta.")}
           target="_blank"
           rel="noreferrer"
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1fa855] font-bold text-white"
+          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#168043] font-bold text-white"
         >
           <MessageCircle className="size-5" />
           {telefono && organizador ? `WhatsApp a ${organizador.nombre}` : "Mandarlo por WhatsApp"}

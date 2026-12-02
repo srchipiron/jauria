@@ -47,12 +47,12 @@ export function Compartir({ url, texto, titulo = "Compártelo" }: { url: string;
           href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
           target="_blank"
           rel="noreferrer"
-          className={`${boton} bg-[#1877f2]`}
+          className={`${boton} bg-[#1465d1]`}
         >
           <LogoFacebook className="size-6" />
           Facebook
         </a>
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${texto}\n${url}`)}`} target="_blank" rel="noreferrer" className={`${boton} bg-[#1fa855]`}>
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${texto}\n${url}`)}`} target="_blank" rel="noreferrer" className={`${boton} bg-[#168043]`}>
           <LogoWhatsApp className="size-6" />
           WhatsApp
         </a>
@@ -60,7 +60,7 @@ export function Compartir({ url, texto, titulo = "Compártelo" }: { url: string;
           href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(texto)}`}
           target="_blank"
           rel="noreferrer"
-          className={`${boton} bg-[#229ed9]`}
+          className={`${boton} bg-[#177aac]`}
         >
           <LogoTelegram className="size-6" />
           Telegram

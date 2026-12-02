@@ -29,6 +29,26 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.10",
+    fecha: "2026-12-02",
+    titulo: "Que se lea bien",
+    cambios: [
+      "Los botones de compartir (Facebook, WhatsApp y Telegram) llevan ahora un tono algo más oscuro: con el texto blanco encima se leían regular, sobre todo al sol.",
+      "Con el tema claro, la etiqueta verde de «Vas» y la opción que eliges (por ejemplo, el tipo de moto) se veían muy flojas. Ahora tienen más contraste.",
+    ],
+    nota: "He puesto una prueba que repasa sola las pantallas que más usamos y avisa si algo no se lee o si un botón no dice lo que hace. Pensando en los que ya necesitamos gafas para el móvil, que en el club somos unos cuantos.",
+  },
+  {
+    version: "0.62.9",
+    fecha: "2026-12-02",
+    titulo: "Socia, presidenta, jefa de ruta",
+    cambios: [
+      "En Perfil puedes elegir cómo quieres que te nombremos: «Socio, Presidente…» o «Socia, Presidenta…». Tu papel sale así en la cabecera, en las listas, en tu ficha y en tu carné.",
+      "Si no eliges nada, se queda como estaba. Y si la junta te ha puesto un cargo a mano, sale el cargo tal cual.",
+    ],
+    nota: "En el club hay moteras, y que la app las llamara «Socio» o «Jefe de ruta» chirriaba. Ahora cada una sale como es.",
+  },
+  {
     version: "0.62.8",
     fecha: "2026-12-02",
     titulo: "Claro u oscuro, a un toque",
@@ -37,25 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Si prefieres que vaya sola según tu móvil, en Perfil → «Cómo se ve» tienes «Como el móvil».",
     ],
     nota: "Me lo pedía la vista a pleno sol: en la gasolinera, con el casco en la mano, no está uno para buscar ajustes.",
-  },
-  {
-    version: "0.62.7",
-    fecha: "2026-12-02",
-    titulo: "Un recordatorio de cuota para todo el grupo",
-    cambios: [
-      "En «Cuotas», si falta gente por pagar, sale «Recordarlo a todos en el grupo». Abre WhatsApp con el mensaje ya escrito y eliges tú el grupo del club.",
-      "El mensaje dice cuánto es, hasta cuándo y cuántos faltan, pero no pone nombres: nadie se queda en evidencia delante de los demás. Para avisar a uno solo sigue estando «Recordar» bajo su nombre.",
-    ],
-    nota: "Mandar veinte mensajes uno a uno es un rollo, y con uno solo al grupo se llega a casi todos. Y como no lleva nombres, nadie se corta en pagar tarde.",
-  },
-  {
-    version: "0.62.6",
-    fecha: "2026-12-02",
-    titulo: "En claro, que se lea todo",
-    cambios: [
-      "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
-    ],
-    nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
   },
 ];
 
@@ -93,16 +94,16 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
       "Ficha de cada uno con foto, mote y su garaje (hasta 6 motos). El teléfono, el contacto de emergencia y la matrícula, reservados.",
       "Chat del club, chat de la junta y dudas de cada salida, con respuestas a un mensaje concreto.",
-      "Encuestas, cuotas (el cuaderno del tesorero, o sin cuotas si no se cobran) y carné digital con QR.",
+      "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso. Solo lo ves tú.",
-      "Para clubes: comercios amigos con descuento, documentos (estatutos, actas, seguro), listados a Excel y el resumen del año para la asamblea.",
+      "Para clubes: comercios amigos con descuento, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
       "Denunciar, bloquear y retirar lo que no debe estar.",
     ],
   },
   {
     tema: "La Manada",
     cosas: [
-      "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada.",
+      "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada. Lo de rutas que se confirman solas tiene un tope de puntos al día, para que se gane rodando.",
       "Más de 40 logros como en un videojuego, algunos secretos y otros que ya no se podrán conseguir más adelante. Eliges 3 para tu vitrina.",
       "«Gana puntos ahora» te dice qué puedes hacer ya, y la app te avisa cuando adelantas a alguien (o te adelantan).",
       "Palmarés del club, Liga de clubes y «Presume de rango» para enseñarlo por ahí.",
