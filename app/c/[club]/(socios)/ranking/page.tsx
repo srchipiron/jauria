@@ -46,6 +46,7 @@ const comoSeGanan = ({ puntos: p }: AjustesManada) => [
   { puntos: `+${p.moto_del_dia}`, que: "si tu moto es la moto del día" },
   { puntos: `+${p.puntual}`, que: "por llegar a la hora al punto de encuentro («Estoy aquí»)" },
   { puntos: `+${p.foto}`, que: `por foto en la galería (${p.fotos_por_salida} por salida)` },
+  { puntos: `${p.tope_dia_libre ?? 200}`, que: "como mucho al día con rutas que no lleva quien organiza (las que se confirman con «Estoy aquí»)" },
 ];
 
 const ZONA = "Europe/Madrid";
@@ -163,7 +164,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const retosPendientes = ((retos ?? []) as Reto[]).filter((r) => r.n < r.meta).length;
   const acciones: { Icono: typeof Route; texto: string; puntos: string; href: string }[] = [];
   for (const s of conPuntos.filter((x) => !voyA.has(x.id)).slice(0, 2)) {
-    acciones.push({ Icono: Route, texto: `Apúntate a «${s.titulo}» (${dia.format(new Date(s.fecha))})`, puntos: `+${puntosDeSalida(s.ruta_km, aj)}`, href: `/c/${slug}/salidas/${s.id}` });
+    acciones.push({ Icono: Route, texto: `Apúntate a «${s.titulo}» (${dia.format(new Date(s.fecha))})`, puntos: `+${puntosDeSalida(s.ruta_km, aj, !s.con_organizador)}`, href: `/c/${slug}/salidas/${s.id}` });
   }
   const voyALaProxima = conPuntos.find((x) => voyA.has(x.id));
   if (voyALaProxima) {
@@ -306,7 +307,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           slug={slug}
           anio={anio}
           r={miRival}
-          proxima={proxima ? { titulo: proxima.titulo as string, puntos: puntosDeSalida(proxima.ruta_km as number | null, aj) } : null}
+          proxima={proxima ? { titulo: proxima.titulo as string, puntos: puntosDeSalida(proxima.ruta_km as number | null, aj, proxima.con_organizador === false) } : null}
         />
       ) : null}
 

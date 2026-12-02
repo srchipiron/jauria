@@ -80,7 +80,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     .filter((x) => estaCerca(x, kmPorMoto.get(x.moto_id) ?? null, hoy))
     .slice(0, 4);
   // La próxima salida del club: la oficial que antes venga (una ruta libre no le quita el sitio a la del club).
-  const proximasSalidas = (proximas ?? []) as Salida[];
+  const proximasSalidas = (proximas ?? []) as (Salida & { con_organizador: boolean; fecha_puesta_en: string })[];
   const proxima = proximasSalidas.find((s) => s.oficial) ?? proximasSalidas[0] ?? null;
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
   // Ya empezada («En marcha»): no se puede apuntar nadie, así que ni «+N puntos» ni «Ver y apuntarme».
@@ -242,7 +242,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               {/* Lo que falta y lo que da, en una línea de rótulo: sin pastillas de colores encima del cartel. */}
               <p className="rotulo flex flex-wrap gap-x-2 text-primary">
                 <span>{cuantoFalta(proxima.fecha)}</span>
-                {mia ? <span className="text-exito">· Vas</span> : !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? <span className="text-foreground/80">· +{puntosDeSalida(proxima.ruta_km, aj)} puntos</span> : proxima.oficial ? null : <span className="text-foreground/80">· Libre · no oficial</span>}
+                {mia ? <span className="text-exito">· Vas</span> : !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? <span className="text-foreground/80">· +{puntosDeSalida(proxima.ruta_km, aj, proxima.con_organizador === false)} puntos</span> : proxima.oficial ? null : <span className="text-foreground/80">· Libre · no oficial</span>}
                 {proxima.abierta ? null : <span className="text-foreground/80">· Solo {pal.socios}</span>}
               </p>
               <h2 className="titular text-4xl lg:text-5xl">{proxima.titulo}</h2>
@@ -362,7 +362,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               slug={slug}
               anio={ANIO()}
               r={miRival}
-              proxima={proxima && !mia && !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km, aj) } : null}
+              proxima={proxima && !mia && !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km, aj, proxima.con_organizador === false) } : null}
               compacto
             />
           ) : null}

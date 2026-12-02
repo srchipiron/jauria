@@ -62,8 +62,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo subo de rango en La Manada?",
     respuesta:
-      "Rodando: cada salida a la que vas da {salida} puntos, más 1 por kilómetro si es oficial (hasta {km_tope} por salida); organizar una salida que se celebra, {organizar} y {por_asistente} más por cada uno que va; cada reto del mes, {reto}; que voten tu moto como la del día, {moto_del_dia}, y cada foto en la galería, {foto} ({fotos_por_salida} por salida). El rango es tuyo para siempre: nunca se pierde. Pasado {ultimo}, ganas estrellas.",
-    palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas",
+      "Rodando: cada salida a la que vas da {salida} puntos, más 1 por kilómetro si es oficial (hasta {km_tope} por salida); organizar una salida que se celebra, {organizar} y {por_asistente} más por cada uno que va; cada reto del mes, {reto}; que voten tu moto como la del día, {moto_del_dia}, y cada foto en la galería, {foto} ({fotos_por_salida} por salida). En las rutas que no lleva quien organiza y se confirman solas con «Estoy aquí», como mucho {tope_dia_libre} puntos al día. El rango es tuyo para siempre: nunca se pierde. Pasado {ultimo}, ganas estrellas.",
+    palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas tope dia",
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
   },
   {
