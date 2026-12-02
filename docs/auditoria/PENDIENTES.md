@@ -12,11 +12,15 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   (la pantalla sale del servidor sin saberlo) (2/12, tarde).
 - **Sin repetir** · Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
   `/calendario` y `/carne`.
+  Mirado el 2/12 (Toñi, sin reproducirlo): `/junta/entrada`, `/calendario` y `/carne` comparten el marco del club. Se
+  revisó a mano que ninguna pieza de cliente del marco lea fechas, `localStorage`, `window` o `Math.random` al pintar
+  (todo va en `useEffect`) y que las fechas del servidor usen siempre la zona peninsular: no se vio ninguna causa. Pasos
+  siguientes si vuelve: abrir esas tres pantallas con la consola del navegador y mirar qué texto cambia (el aviso de React
+  lo dice en desarrollo), y descartar traductores o extensiones del móvil.
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
 - En «Cómo se ve», que «Como el móvil» diga cómo está ahora el móvil («ahora, claro») (2/12, tarde).
-- «Recordar a los que faltan» la cuota de una vez, con el mensaje listo para el grupo de WhatsApp (2/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 - **Comprobaciones de accesibilidad** en la prueba de recorrido con `@axe-core/playwright` (gratis, todo en local): contraste, nombres de botones y campos. Socios de 45-65 años.
 
@@ -34,7 +38,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 ## Arreglado
 
 - v0.62.9: los papeles en femenino («Socia», «Presidenta», «Jefa de ruta») para quien lo elige en Perfil.
-
+- v0.62.7: «Recordarlo a todos en el grupo» en Cuotas: un solo mensaje de WhatsApp para el grupo, sin nombres.
 - v0.62.6: los avisos en amarillo se leen en el tema claro; /clubes sin resultados habla de clubes y grupos.
 - v0.62.5: la junta retira también la foto de las otras motos de alguien («Retirar la foto» en «Sus otras motos» de
   la ficha, con confirmación; borra el fichero y queda en el registro de moderación).
