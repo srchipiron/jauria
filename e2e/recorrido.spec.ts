@@ -1914,6 +1914,16 @@ test("la junta: el Excel de cuotas sin simpatizantes y «La han leído» sin con
   // Pepe Navarro es simpatizante: no paga cuota, como en la pantalla de cuotas.
   expect(csv).not.toContain("Pepe Navarro");
 
+  // «Recordarlo a todos en el grupo»: un solo mensaje, sin teléfono (WhatsApp deja elegir el grupo) y sin nombres.
+  await page.goto("/c/demo/cuotas");
+  const alGrupo = page.locator("a[data-recordar-grupo]").first();
+  await expect(alGrupo).toBeVisible();
+  const enlace = await alGrupo.getAttribute("href");
+  expect(enlace).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  const texto = decodeURIComponent(enlace!.split("text=")[1] ?? "");
+  expect(texto).toMatch(/Faltan? \d+ por pagar \(de \d+\)/);
+  expect(texto).not.toContain("Elena Vargas");
+
   // Una noticia del tesorero: «La han leído 0 de N», sin contarle a él.
   const { count } = await servicio
     .from("miembros")
@@ -1993,4 +2003,47 @@ test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvi
   await expect.poll(claro).toBe(true);
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(claro).toBe(false);
+});
+
+test("la junta retira la foto de otra moto de alguien desde su ficha", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const JAVI = "10000000-0000-4000-8000-000000000007";
+  const { data: moto } = await servicio
+    .from("motos")
+    .insert({ usuario_id: JAVI, nombre: "Moto de la prueba de moderar", tipo: "trail", foto_ruta: `u/${JAVI}/prueba-moderar.webp` })
+    .select("id")
+    .single();
+  try {
+    await entrar(page, "junta@demo.test");
+    await page.goto(`/c/demo/socios/${JAVI}`);
+    const tarjeta = page.getByRole("listitem").filter({ hasText: "Moto de la prueba de moderar" });
+    await tarjeta.getByRole("button", { name: "Retirar la foto" }).click();
+    // La foto se va (y con ella su botón); la moto sigue en la ficha.
+    await expect(tarjeta.getByRole("button", { name: "Retirar la foto" })).toHaveCount(0);
+    await expect(tarjeta).toBeVisible();
+    await expect
+      .poll(async () => (await servicio.from("motos").select("foto_ruta").eq("id", moto!.id).single()).data?.foto_ruta ?? null)
+      .toBeNull();
+  } finally {
+    await servicio.from("motos").delete().eq("id", moto!.id);
+  }
+});
+
+test("en claro, los avisos en ámbar se leen sobre papel; y /clubes sin resultados habla de clubes y grupos", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/junta/radio");
+  await page.getByRole("tab", { name: /BT Talk/ }).click();
+  const aviso = page.getByText("Saldrá aquí cuando alguien marque «Tengo BT Talk»");
+  await expect(aviso).toBeVisible();
+  // Ámbar oscuro (#92400e) en claro; en oscuro, el ámbar claro de siempre.
+  expect(await aviso.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(146, 64, 14)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => aviso.evaluate((el) => getComputedStyle(el).color)).not.toBe("rgb(146, 64, 14)");
+
+  await page.goto("/clubes");
+  await page.getByRole("searchbox", { name: "Buscar club" }).fill("zzzz");
+  await expect(page.getByText("No hay ningún club ni grupo con esos filtros.")).toBeVisible();
 });

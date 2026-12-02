@@ -29,34 +29,33 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.4",
+    version: "0.62.8",
     fecha: "2026-12-02",
-    titulo: "Puntos limpios en La Manada",
+    titulo: "Claro u oscuro, a un toque",
     cambios: [
-      "Las rutas que no lleva nadie que organice y se confirman solas con «Estoy aquí» dan como mucho 200 puntos al día por persona. Las salidas de quien organiza siguen como siempre.",
-      "Si un día te pasas del tope, en tu historial de puntos sale una línea «Tope del día» con lo que no cuenta, para que sepas de dónde sale cada número.",
-      "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
+      "Arriba, junto a la ayuda, hay un sol o una luna: tócalo y Jauría pasa a claro o a oscuro. En el ordenador está en el menú de la izquierda.",
+      "Si prefieres que vaya sola según tu móvil, en Perfil → «Cómo se ve» tienes «Como el móvil».",
     ],
-    nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
+    nota: "Me lo pedía la vista a pleno sol: en la gasolinera, con el casco en la mano, no está uno para buscar ajustes.",
   },
   {
-    version: "0.62.3",
+    version: "0.62.7",
     fecha: "2026-12-02",
-    titulo: "Los documentos se ordenan solos",
+    titulo: "Un recordatorio de cuota para todo el grupo",
     cambios: [
-      "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
+      "En «Cuotas», si falta gente por pagar, sale «Recordarlo a todos en el grupo». Abre WhatsApp con el mensaje ya escrito y eliges tú el grupo del club.",
+      "El mensaje dice cuánto es, hasta cuándo y cuántos faltan, pero no pone nombres: nadie se queda en evidencia delante de los demás. Para avisar a uno solo sigue estando «Recordar» bajo su nombre.",
     ],
-    nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
+    nota: "Mandar veinte mensajes uno a uno es un rollo, y con uno solo al grupo se llega a casi todos. Y como no lleva nombres, nadie se corta en pagar tarde.",
   },
   {
-    version: "0.62.2",
+    version: "0.62.6",
     fecha: "2026-12-02",
-    titulo: "Claro u oscuro, a tu gusto",
+    titulo: "En claro, que se lea todo",
     cambios: [
-      "En «Perfil» tienes «Cómo se ve»: «Como el móvil», «Claro» u «Oscuro». Tocas uno y cambia al momento.",
-      "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
+      "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
     ],
-    nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
+    nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
   },
 ];
 
@@ -114,6 +113,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
+      "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil». Las fotos y el carné siempre en oscuro.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",

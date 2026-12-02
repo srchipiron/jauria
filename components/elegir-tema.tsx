@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Claro, oscuro o como el móvil. Se guarda en este móvil (`jauria:tema`) y lo aplica el guion del marco
@@ -56,5 +57,46 @@ export function ElegirTema() {
         </button>
       ))}
     </div>
+  );
+}
+
+/** El botón de siempre, arriba (como en casi todas las apps): un toque y cambia de claro a oscuro o al revés. Lo que
+ * elige se queda en este móvil; para volver a «como el móvil», Perfil → «Cómo se ve». */
+export function BotonTema({ conTexto = false, className }: { conTexto?: boolean; className?: string }) {
+  const [claro, setClaro] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const leer = () => setClaro(document.documentElement.hasAttribute("data-claro"));
+    leer();
+    // Si cambia por otro lado (el móvil, o «Cómo se ve» en Perfil), el botón lo sigue.
+    const vigia = new MutationObserver(leer);
+    vigia.observe(document.documentElement, { attributes: true, attributeFilter: ["data-claro"] });
+    return () => vigia.disconnect();
+  }, []);
+
+  function cambiar() {
+    const nuevo = claro ? "oscuro" : "claro";
+    try {
+      localStorage.setItem(CLAVE, nuevo);
+    } catch {
+      // Sin almacenamiento: vale para esta vez.
+      document.documentElement.toggleAttribute("data-claro", nuevo === "claro");
+    }
+    (window as unknown as { jauriaTema?: () => void }).jauriaTema?.();
+  }
+
+  const texto = claro ? "Oscuro" : "Claro";
+  return (
+    <button
+      type="button"
+      onClick={cambiar}
+      aria-label={claro ? "Pasar a oscuro" : "Pasar a claro"}
+      title={claro ? "Pasar a oscuro" : "Pasar a claro"}
+      className={cn("flex shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-tono/5 hover:text-foreground", className)}
+    >
+      {/* Hasta saber cuál está puesto, un hueco del mismo tamaño (para que no salte nada). */}
+      {claro === null ? <span className="size-5" /> : claro ? <Moon className="size-5" /> : <Sun className="size-5" />}
+      {conTexto ? texto : null}
+    </button>
   );
 }

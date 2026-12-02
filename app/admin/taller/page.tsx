@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Taller, type DatosDelTaller } from "@/components/taller";
+import { NOVEDADES } from "@/lib/novedades";
 import { crearCliente } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "El taller" };
@@ -16,7 +17,13 @@ export default async function ElTaller() {
         <p className="mt-1 text-muted-foreground">Quién está trabajando en la app ahora mismo y qué ha hecho cada uno. Se actualiza solo.</p>
       </header>
       {error ? <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">No se ha podido leer el taller.</p> : null}
-      <Taller inicial={(data ?? { agentes: [], pizarra: null, registro: [] }) as DatosDelTaller} />
+      <Taller
+        inicial={{
+          ...((data ?? { agentes: [], registro: [] }) as DatosDelTaller),
+          // La pizarra dice siempre lo que está publicado de verdad (esta misma app).
+          pizarra: { version: NOVEDADES[0]!.version, texto: NOVEDADES[0]!.titulo },
+        }}
+      />
     </div>
   );
 }

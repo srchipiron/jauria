@@ -363,8 +363,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo retira la junta una foto o un mote de un perfil?",
     respuesta:
-      "Quien gestiona socios abre la ficha de esa persona y tiene «Retirar su foto», «Retirar la foto de su moto» y «Retirar sus textos». Se borra al momento y queda anotado. Si hace falta, también puede darle de baja.",
-    palabras: "moderar retirar foto perfil mote junta quitar obscena",
+      "Quien gestiona socios abre la ficha de esa persona y tiene «Retirar su foto», «Retirar la foto de su moto» y «Retirar sus textos», y en «Sus otras motos», «Retirar la foto» bajo cada una. Se borra al momento y queda anotado. Si hace falta, también puede darle de baja.",
+    palabras: "moderar retirar foto perfil mote junta quitar obscena moto motos otras",
   },
   {
     pregunta: "¿Cómo me salgo del club o borro mi cuenta?",
@@ -407,7 +407,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo saco la lista de socios o las cuotas a Excel?",
     respuesta:
-      "En «Junta» → «Socios», «Sacar la lista a Excel». En «Cuotas», «Sacar las cuotas a Excel». En «Cuotas», «Recordar» debajo de quien no ha pagado le manda un WhatsApp ya escrito.",
+      "En «Junta» → «Socios», «Sacar la lista a Excel». En «Cuotas», «Sacar las cuotas a Excel». En «Cuotas», «Recordar» debajo de quien no ha pagado le manda un WhatsApp ya escrito, y «Recordarlo a todos en el grupo» deja un solo mensaje, sin nombres, para pegar en el grupo del club.",
     palabras: "excel lista socios exportar descargar cuotas recordar whatsapp deber pendiente",
     donde: { texto: "Ir a cuotas", ruta: "/cuotas" },
   },

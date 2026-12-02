@@ -14,7 +14,7 @@ const ALTO = 580;
 const OX = 420;
 const OY = 200;
 const FONDO_X = 13;
-const FONDO_Y = 10;
+const FONDO_Y = 11; // una baldosa más de fondo desde que caben ocho mesas
 const PARED = 170;
 
 const esc = (s: unknown) =>
@@ -47,17 +47,63 @@ const enParedIzquierda = (y: number, z: number, texto: string, tam: number, colo
 };
 
 // Cómo es cada uno: pelo, color de pelo y algún detalle (gafas, cascos de música). Personajes propios del taller.
-type Estilo = { pelo: "corto" | "coleta" | "rizos" | "gorra" | "obra" | "mono" | "calvo"; color: string; gafas?: boolean; cascos?: boolean; barba?: boolean };
+/** Un color hecho más oscuro (f < 1) o más claro (f > 1). */
+const oscuro = (hex: string, f: number) => {
+  const n = parseInt(hex.replace("#", "").slice(0, 6), 16);
+  return `#${[(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, "0")).join("")}`;
+};
+
+// Cada uno se distingue por algo más que su color: ropa, tono de piel y sus detalles.
+type Estilo = {
+  pelo: "corto" | "coleta" | "rizos" | "gorra" | "obra" | "mono" | "calvo" | "melena";
+  color: string;
+  piel?: string;
+  gafas?: boolean;
+  cascos?: boolean;
+  barba?: boolean;
+  bigote?: boolean;
+  ojeras?: boolean;
+  /** Lo que lleva puesto encima: mono de mecánico, chaqueta de punto, sudadera con capucha, mangas remangadas,
+   * blusa con cuello o chaleco reflectante. */
+  ropa?: "mono" | "rebeca" | "sudadera" | "remangada" | "blusa" | "chaleco";
+  collar?: boolean;
+  pendientes?: boolean;
+  lapiz?: boolean;
+  gafasArriba?: boolean;
+  panuelo?: boolean;
+};
 const ESTILOS: Record<string, Estilo> = {
-  jefe: { pelo: "gorra", color: "#3a2416" },
-  supervisor: { pelo: "mono", color: "#a7a7b0", gafas: true },
-  nocturno: { pelo: "corto", color: "#15120e", cascos: true },
-  dia: { pelo: "coleta", color: "#7a4a24" },
-  domingo: { pelo: "rizos", color: "#4a2a18" },
-  metricas: { pelo: "corto", color: "#e2b45a", gafas: true },
-  ayudantes: { pelo: "obra", color: "#5a3a22" },
+  // Juanjo: el jefe del taller, con su mono de mecánico, la llave inglesa en el bolsillo y bigote.
+  jefe: { pelo: "gorra", color: "#3a2416", piel: "#e8b48c", bigote: true, ropa: "mono" },
+  // Vicenta: la supervisora, moño gris, gafas con cadenita, chaqueta de punto y collar.
+  supervisor: { pelo: "mono", color: "#a7a7b0", gafas: true, ropa: "rebeca", collar: true },
+  // Nico: el de noche, sudadera con capucha, cascos y ojeras de trasnochar.
+  nocturno: { pelo: "corto", color: "#15120e", piel: "#c98d63", cascos: true, ojeras: true, ropa: "sudadera" },
+  // Toñi: la del día, pañuelo de lunares en la cabeza y las mangas remangadas, lista para arreglar.
+  dia: { pelo: "coleta", color: "#7a4a24", panuelo: true, ropa: "remangada" },
+  // Dominga: la del domingo, rizos, gafas de leer subidas a la cabeza, pendientes y rebeca.
+  domingo: { pelo: "rizos", color: "#4a2a18", piel: "#a8714c", gafasArriba: true, pendientes: true, ropa: "rebeca" },
+  // Esther: la de las cifras, media melena con flequillo, gafas, blusa con cuello y el lápiz en la oreja.
+  metricas: { pelo: "melena", color: "#e2b45a", piel: "#f5d0b0", gafas: true, ropa: "blusa", lapiz: true },
+  // La cuadrilla: casco de obra, chaleco reflectante y barba de tres días.
+  ayudantes: { pelo: "obra", color: "#5a3a22", piel: "#d9a27c", barba: true, ropa: "chaleco" },
+  // Toni: el que intenta romperlo todo, sudadera oscura con capucha, barba de tres días y gafas de pirata informático.
+  rompedor: { pelo: "corto", color: "#2a1a14", piel: "#d9a27c", ropa: "sudadera", barba: true, gafas: true },
+  // Consuelo: la de contrataciones, media melena oscura, blusa y pendientes; seria pero maja.
+  personal: { pelo: "melena", color: "#2a1a14", piel: "#e8b48c", ropa: "blusa", pendientes: true, collar: true },
   reche: { pelo: "calvo", color: "#3a2a1e", barba: true },
 };
+/** Quien se contrate sin estilo propio: uno sacado de su nombre, para que no sean todos iguales. */
+function estiloDe(id: string): Estilo {
+  if (ESTILOS[id]) return ESTILOS[id]!;
+  let h = 0;
+  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const pelos: Estilo["pelo"][] = ["corto", "coleta", "rizos", "melena", "gorra"];
+  const colores = ["#3a2416", "#15120e", "#7a4a24", "#e2b45a", "#a33a2a"];
+  const pieles = ["#f2c7a0", "#e8b48c", "#c98d63", "#a8714c"];
+  const ropas: NonNullable<Estilo["ropa"]>[] = ["mono", "rebeca", "sudadera", "remangada", "blusa", "chaleco"];
+  return { pelo: pelos[h % 5]!, color: colores[(h >> 3) % 5]!, piel: pieles[(h >> 6) % 4], ropa: ropas[(h >> 9) % 6], gafas: (h >> 12) % 3 === 0, barba: (h >> 14) % 4 === 0 };
+}
 
 /** La silla de oficina: respaldo, asiento, columna y patas con ruedas en el suelo. */
 function silla(px: number, py: number) {
@@ -70,11 +116,11 @@ function silla(px: number, py: number) {
     <rect x="${px - 15}" y="${py - 27}" width="30" height="7" rx="2" fill="#4a4a57" stroke="${O}" stroke-width="1.5"/>`;
 }
 
-export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0, id = "", conSilla = true) {
-  const e = ESTILOS[id] ?? { pelo: "corto", color: "#3a2416" };
+export function monigote(px: number, py: number, c: string, estado: string, hablando: boolean, fotograma = 0, id = "", conSilla = true, brazoDerecho = true) {
+  const e = estiloDe(id);
   const O = "#1b1410";
-  const piel = "#f2c7a0";
-  const sombraPiel = "#d9a27c";
+  const piel = e.piel ?? "#f2c7a0";
+  const sombraPiel = e.piel ? oscuro(e.piel, 0.85) : "#d9a27c";
   // Los fotogramas van a ~9 por segundo; los gestos cambian cada dos (teclear, humo, boca).
   const par = Math.floor(fotograma / 2) % 2 === 1;
   const dormido = estado === "durmiendo";
@@ -107,6 +153,10 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
           <rect x="${px - 5}" y="${hy + 4}" width="6" height="2" fill="#fff" opacity=".7"/><rect x="${px - 6}" y="${hy + 6}" width="2" height="2" fill="#fff" opacity=".5"/>`;
       case "mono":
         return `${base}<circle cx="${px + 2}" cy="${hy - 6}" r="5.5" fill="${e.color}" stroke="${O}" stroke-width="1.4"/>`;
+      case "melena":
+        // Media melena hasta los hombros, con flequillo recto.
+        return `<path d="M${px - 13} ${hy + 22} V${hy + 4} Q${px - 13} ${hy - 4} ${px} ${hy - 4} Q${px + 13} ${hy - 4} ${px + 13} ${hy + 4} V${hy + 22} H${px + 9} V${hy + 8} H${px - 9} V${hy + 22} Z" fill="${e.color}" stroke="${O}" stroke-width="1.5"/>
+          <rect x="${px - 9}" y="${hy + 3}" width="18" height="5" fill="${e.color}"/><path d="M${px - 9} ${hy + 8} H${px + 9}" stroke="${O}" stroke-width="1"/>`;
       default:
         return base;
     }
@@ -123,6 +173,51 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
   const cascos = e.cascos
     ? `<path d="M${px - 12} ${hy + 12} Q${px - 12} ${hy - 6} ${px} ${hy - 6} Q${px + 12} ${hy - 6} ${px + 12} ${hy + 12}" fill="none" stroke="#5aa9ff" stroke-width="2.5"/>
        <rect x="${px - 15}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/><rect x="${px + 10}" y="${hy + 9}" width="5" height="9" rx="2" fill="#5aa9ff" stroke="${O}" stroke-width="1.2"/>`
+    : "";
+  const bigote = e.bigote ? `<rect x="${px - 5}" y="${hy + 15.5}" width="10" height="2.4" rx="1" fill="${e.color}" stroke="${O}" stroke-width=".6"/>` : "";
+  const ojeras = e.ojeras && !dormido ? `<rect x="${px - 6}" y="${hy + 15.5}" width="4" height="1.2" fill="#7a4a6a" opacity=".55"/><rect x="${px + 2}" y="${hy + 15.5}" width="4" height="1.2" fill="#7a4a6a" opacity=".55"/>` : "";
+  const panuelo = e.panuelo
+    ? `<path d="M${px - 12} ${hy + 6} Q${px - 12} ${hy - 5} ${px} ${hy - 5} Q${px + 12} ${hy - 5} ${px + 12} ${hy + 6} Z" fill="#d0362a" stroke="${O}" stroke-width="1.4"/>
+       ${[[-6, 0], [1, -2], [6, 2], [-2, 3]].map(([dx, dy]) => `<rect x="${px + dx!}" y="${hy + dy!}" width="2" height="2" fill="#fff"/>`).join("")}
+       <path d="M${px + 3} ${hy - 4} l3 -5 l3 4 Z" fill="#d0362a" stroke="${O}" stroke-width="1"/>`
+    : "";
+  const gafasArriba = e.gafasArriba
+    ? `<rect x="${px - 8}" y="${hy - 3}" width="6.5" height="4.5" fill="#bfe3ff" fill-opacity=".5" stroke="${O}" stroke-width="1.2"/><rect x="${px + 1.5}" y="${hy - 3}" width="6.5" height="4.5" fill="#bfe3ff" fill-opacity=".5" stroke="${O}" stroke-width="1.2"/>`
+    : "";
+  const pendientes = e.pendientes ? `<circle cx="${px - 11}" cy="${hy + 18}" r="1.8" fill="#ffd23f" stroke="${O}" stroke-width=".7"/>` : "";
+  const lapiz = e.lapiz ? `<rect x="${px - 15}" y="${hy + 7}" width="2.2" height="9" fill="#ffd23f" stroke="${O}" stroke-width=".7" transform="rotate(-25 ${px - 14} ${hy + 11})"/>` : "";
+  const cadenita = e.collar && e.gafas ? `<path d="M${px - 8} ${hy + 15} Q${px - 11} ${hy + 22} ${px - 8} ${hy + 25}" stroke="#ffd23f" stroke-width=".8" fill="none"/>` : "";
+  // La ropa: encima del cuerpo, con lo que la distingue.
+  const ropa = (() => {
+    const T = py - 52; // hombros
+    switch (e.ropa) {
+      case "mono":
+        return `<path d="M${px - 7} ${T + 1} V${py - 24} M${px + 7} ${T + 1} V${py - 24}" stroke="${oscuro(c, 0.7)}" stroke-width="2.4"/>
+          <rect x="${px - 8}" y="${T + 9}" width="16" height="8" fill="${oscuro(c, 0.85)}" stroke="${O}" stroke-width="1"/>
+          <rect x="${px + 2}" y="${T + 5}" width="2" height="7" fill="#9aa3ad" stroke="${O}" stroke-width=".6"/><rect x="${px + 0.8}" y="${T + 3.5}" width="4.4" height="3" fill="#9aa3ad" stroke="${O}" stroke-width=".6"/>
+          <rect x="${px - 11}" y="${py - 30}" width="22" height="3" fill="${oscuro(c, 0.7)}"/>`;
+      case "rebeca":
+        return `<path d="M${px} ${T + 4} V${py - 24}" stroke="${O}" stroke-width="1.2"/>
+          ${[T + 9, T + 15, T + 21].map((yy) => `<circle cx="${px - 2.5}" cy="${yy}" r="1.2" fill="#f4ecdc" stroke="${O}" stroke-width=".5"/>`).join("")}
+          <path d="M${px - 4} ${T} L${px} ${T + 6} L${px + 4} ${T}" fill="#f4ecdc" stroke="${O}" stroke-width="1"/>
+          ${e.collar ? [-3, -1.5, 0, 1.5, 3].map((dx) => `<circle cx="${px + dx}" cy="${T + 2 + Math.abs(dx) * -0.4 + 1.6}" r="1" fill="#fff" stroke="${O}" stroke-width=".4"/>`).join("") : ""}`;
+      case "sudadera":
+        return `<path d="M${px - 9} ${T + 1} Q${px} ${T - 5} ${px + 9} ${T + 1} Q${px} ${T + 4} ${px - 9} ${T + 1} Z" fill="${oscuro(c, 0.8)}" stroke="${O}" stroke-width="1.2"/>
+          <path d="M${px - 2} ${T + 3} V${T + 11} M${px + 2} ${T + 3} V${T + 10}" stroke="#f4ecdc" stroke-width="1.2"/>
+          <rect x="${px - 7}" y="${py - 34}" width="14" height="7" rx="2" fill="${oscuro(c, 0.85)}" stroke="${O}" stroke-width=".9"/>`;
+      case "blusa":
+        return `<path d="M${px - 6} ${T} L${px} ${T + 6} L${px + 6} ${T} L${px + 3} ${T + 5} L${px} ${T + 6} L${px - 3} ${T + 5} Z" fill="#ffffff" stroke="${O}" stroke-width="1"/>
+          <circle cx="${px}" cy="${T + 12}" r="1" fill="#ffffff"/><circle cx="${px}" cy="${T + 18}" r="1" fill="#ffffff"/>`;
+      case "chaleco":
+        return `<path d="M${px - 12} ${T + 3} V${py - 24} H${px - 3} V${T + 4} Z M${px + 12} ${T + 3} V${py - 24} H${px + 3} V${T + 4} Z" fill="#c6f53f" stroke="${O}" stroke-width="1.1"/>
+          <rect x="${px - 12}" y="${py - 36}" width="9" height="3" fill="#e8eef2"/><rect x="${px + 3}" y="${py - 36}" width="9" height="3" fill="#e8eef2"/>`;
+      default:
+        return "";
+    }
+  })();
+  const remangada = e.ropa === "remangada"
+    ? `<rect x="${px - 17}" y="${py - 39}" width="7" height="7" fill="${piel}" stroke="${O}" stroke-width="1"/><rect x="${px - 17.5}" y="${py - 41}" width="8" height="3" rx="1" fill="${oscuro(c, 0.8)}" stroke="${O}" stroke-width=".8"/>
+       <rect x="${px + 10}" y="${py - 39}" width="7" height="7" fill="${sombraPiel}" stroke="${O}" stroke-width="1"/><rect x="${px + 9.5}" y="${py - 41}" width="8" height="3" rx="1" fill="${oscuro(c, 0.8)}" stroke="${O}" stroke-width=".8"/>`
     : "";
   const barba = e.barba
     ? `<rect x="${px - 5}" y="${hy + 16}" width="10" height="2" fill="${e.color}"/><rect x="${px - 4}" y="${hy + 20}" width="8" height="3" rx="1" fill="${e.color}" opacity=".8"/>`
@@ -147,32 +242,122 @@ export function monigote(px: number, py: number, c: string, estado: string, habl
     <g transform="translate(0 ${brazo})">
       <rect x="${px - 17}" y="${py - 49}" width="7" height="18" rx="2" fill="${c}" stroke="${O}" stroke-width="1.3"/>
       <rect x="${px - 17}" y="${py - 33}" width="7" height="5" rx="1.5" fill="${piel}" stroke="${O}" stroke-width="1.1"/>
-      <rect x="${px + 10}" y="${py - 49}" width="7" height="18" rx="2" fill="${c}" stroke="${O}" stroke-width="1.3"/>
+      ${brazoDerecho ? `<rect x="${px + 10}" y="${py - 49}" width="7" height="18" rx="2" fill="${c}" stroke="${O}" stroke-width="1.3"/>
       <rect x="${px + 10}" y="${py - 49}" width="7" height="18" rx="2" fill="#000" opacity=".2"/>
-      <rect x="${px + 10}" y="${py - 33}" width="7" height="5" rx="1.5" fill="${sombraPiel}" stroke="${O}" stroke-width="1.1"/>
+      <rect x="${px + 10}" y="${py - 33}" width="7" height="5" rx="1.5" fill="${sombraPiel}" stroke="${O}" stroke-width="1.1"/>` : ""}
+      ${remangada}
     </g>
+    ${ropa}
     <rect x="${px - 3}" y="${py - 57 + cd}" width="6" height="6" fill="${sombraPiel}"/>
     <rect x="${px - 10}" y="${hy + 2}" width="20" height="21" rx="4" fill="${piel}" stroke="${O}" stroke-width="1.5"/>
     <rect x="${px + 4}" y="${hy + 4}" width="5" height="17" rx="2" fill="${sombraPiel}" opacity=".7"/>
     <rect x="${px - 12}" y="${hy + 11}" width="3" height="5" rx="1" fill="${piel}" stroke="${O}" stroke-width="1"/>
-    ${pelo}${ojos}${gafas}${cascos}${barba}${boca}${taza}
+    ${pelo}${panuelo}${gafasArriba}${ojos}${ojeras}${gafas}${cadenita}${cascos}${barba}${bigote}${boca}${pendientes}${lapiz}${taza}
   </g>${zetas}`;
 }
 
+/** Las cosas de cada mesa, según quién la usa. x, y: la esquina de la mesa; z = 26, el tablero. */
+function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
+  const O = "#1b1410";
+  const Z = 26;
+  const p = (dx: number, dy: number, dz = 0) => iso(x + dx, y + dy, Z + dz);
+  const taza = (dx: number, dy: number, color: string, letras = "") => {
+    const [a, b] = p(dx, dy);
+    return `<rect x="${a - 4}" y="${b - 9}" width="8" height="9" rx="1" fill="${color}" stroke="${O}" stroke-width="1"/><path d="M${a + 4} ${b - 7} q3 0 3 3 q0 3 -3 3" stroke="${O}" stroke-width="1" fill="none"/>${letras ? `<rect x="${a - 3}" y="${b - 6}" width="6" height="2" fill="#fff" opacity=".8"/>` : ""}`;
+  };
+  const papeles = (dx: number, dy: number, n: number) =>
+    Array.from({ length: n }, (_, k) => `<polygon points="${pts(p(dx, dy, k * 1.5), p(dx + 0.32, dy, k * 1.5), p(dx + 0.32, dy + 0.28, k * 1.5), p(dx, dy + 0.28, k * 1.5))}" fill="${k % 2 ? "#f4ecdc" : "#ffffff"}" stroke="${O}" stroke-width=".6"/>`).join("");
+  const planta = (dx: number, dy: number, color: string) => {
+    const [a, b] = p(dx, dy);
+    return `<rect x="${a - 4}" y="${b - 7}" width="8" height="7" fill="#b5651d" stroke="${O}" stroke-width="1"/><ellipse cx="${a}" cy="${b - 11}" rx="6" ry="6" fill="${color}" stroke="${O}" stroke-width="1"/>`;
+  };
+  switch (id) {
+    case "jefe": {
+      const [a, b] = p(1.75, 0.55, 2);
+      return `${papeles(1.45, 0.4, 4)}${taza(0.25, 0.6, "#ff7a1a", "JEFE")}
+        <rect x="${a - 3}" y="${b - 14}" width="6" height="5" fill="#ffd23f" stroke="${O}" stroke-width="1"/><rect x="${a - 1}" y="${b - 9}" width="2" height="5" fill="#ffd23f"/><rect x="${a - 4}" y="${b - 4}" width="8" height="3" fill="#8a5a34" stroke="${O}" stroke-width=".8"/>`;
+    }
+    case "rompedor": {
+      // Toni: un martillo, una ganzúa y una lista de trampas con muchas tachaduras.
+      const [a, b] = p(1.6, 0.55);
+      const [c, d] = p(0.3, 0.6);
+      return `<rect x="${a - 6}" y="${b - 9}" width="12" height="9" fill="#ffffff" stroke="${O}" stroke-width=".8"/>${[0, 1, 2].map((k) => `<line x1="${a - 4}" y1="${b - 7 + k * 2.6}" x2="${a + 4}" y2="${b - 7 + k * 2.6}" stroke="#d0362a" stroke-width="1"/>`).join("")}
+        <rect x="${c - 1}" y="${d - 10}" width="2.4" height="9" fill="#8a5a34" stroke="${O}" stroke-width=".7"/><rect x="${c - 4}" y="${d - 12}" width="8" height="3.5" fill="#6b737c" stroke="${O}" stroke-width=".8"/>`;
+    }
+    case "personal": {
+      // Consuelo: carpeta de fichas de personal, un sello de «CONTRATADO» y un tarjetero.
+      const [a, b] = p(1.55, 0.55);
+      const [c, d] = p(0.3, 0.6);
+      return `<rect x="${a - 7}" y="${b - 6}" width="14" height="6" fill="#e86ad8" stroke="${O}" stroke-width="1"/><rect x="${a - 6}" y="${b - 9}" width="12" height="3" fill="#f4ecdc" stroke="${O}" stroke-width=".7"/>
+        <rect x="${c - 3}" y="${d - 8}" width="6" height="5" fill="#3a3129" stroke="${O}" stroke-width=".8"/><rect x="${c - 4}" y="${d - 3}" width="8" height="3" fill="#d0362a" stroke="${O}" stroke-width=".8"/>`;
+    }
+    case "supervisor": {
+      const [a, b] = p(1.6, 0.6);
+      return `${planta(0.25, 0.55, "#4fa95b")}
+        <rect x="${a - 6}" y="${b - 12}" width="12" height="14" fill="#a8703f" stroke="${O}" stroke-width="1"/><rect x="${a - 4.5}" y="${b - 9}" width="9" height="10" fill="#fff"/>
+        ${[0, 1, 2].map((k) => `<line x1="${a - 3}" y1="${b - 7 + k * 3}" x2="${a + 3}" y2="${b - 7 + k * 3}" stroke="#5aa9ff" stroke-width="1"/>`).join("")}<rect x="${a - 2}" y="${b - 13}" width="4" height="3" fill="#9aa3ad" stroke="${O}" stroke-width=".6"/>`;
+    }
+    case "nocturno": {
+      const [a, b] = p(1.6, 0.55);
+      const [c, d] = p(0.25, 0.5);
+      return `${[0, 1].map((k) => `<rect x="${a - 6 + k * 6}" y="${b - 10}" width="5" height="10" rx="1" fill="${k ? "#6fd49a" : "#5aa9ff"}" stroke="${O}" stroke-width="1"/>`).join("")}
+        <rect x="${c - 2}" y="${d - 14}" width="4" height="14" fill="#3a3129"/><circle cx="${c}" cy="${d - 16}" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1"/><circle cx="${c + 2}" cy="${d - 17}" r="4" fill="#3a3129"/>`;
+    }
+    case "dia": {
+      const notas = ["#ffd23f", "#ff5c7a", "#6fd49a", "#5aa9ff"]
+        .map((col, k) => `<polygon points="${pts(p(1.45 + (k % 2) * 0.22, 0.4 + Math.floor(k / 2) * 0.22), p(1.62 + (k % 2) * 0.22, 0.4 + Math.floor(k / 2) * 0.22), p(1.62 + (k % 2) * 0.22, 0.57 + Math.floor(k / 2) * 0.22), p(1.45 + (k % 2) * 0.22, 0.57 + Math.floor(k / 2) * 0.22))}" fill="${col}" stroke="${O}" stroke-width=".6"/>`)
+        .join("");
+      const [a, b] = p(0.25, 0.55);
+      return `${notas}<rect x="${a - 3}" y="${b - 7}" width="6" height="7" fill="#3a8fd0" stroke="${O}" stroke-width="1"/><line x1="${a}" y1="${b - 7}" x2="${a}" y2="${b - 17}" stroke="#3f8f4a" stroke-width="2"/>
+        <circle cx="${a}" cy="${b - 19}" r="5" fill="#ffd23f" stroke="${O}" stroke-width="1"/><circle cx="${a}" cy="${b - 19}" r="2" fill="#7a4a24"/>`;
+    }
+    case "domingo": {
+      const [a, b] = p(0.3, 0.6);
+      const [c, d] = p(1.7, 0.55);
+      return `<polygon points="${pts(p(1.4, 0.35), p(1.95, 0.35), p(1.95, 0.8), p(1.4, 0.8))}" fill="#e8e1d4" stroke="${O}" stroke-width=".8"/>
+        ${[0, 1, 2].map((k) => `<line x1="${iso(x + 1.48, y + 0.45 + k * 0.1, Z)[0]}" y1="${iso(x + 1.48, y + 0.45 + k * 0.1, Z)[1]}" x2="${iso(x + 1.88, y + 0.45 + k * 0.1, Z)[0]}" y2="${iso(x + 1.88, y + 0.45 + k * 0.1, Z)[1]}" stroke="#7d8794" stroke-width="1"/>`).join("")}
+        <ellipse cx="${a}" cy="${b - 3}" rx="8" ry="4" fill="#fff" stroke="${O}" stroke-width="1"/><path d="M${a - 5} ${b - 4} q5 -7 10 0 z" fill="#e0a050" stroke="${O}" stroke-width="1"/>
+        <rect x="${c - 3}" y="${d - 18}" width="6" height="2" fill="#b48cff"/>`;
+    }
+    case "metricas": {
+      const [a, b] = p(0.3, 0.5);
+      const barras = [6, 10, 7, 13].map((h, k) => `<rect x="${a - 7 + k * 4}" y="${b - 6 - h}" width="3" height="${h}" fill="${k === 3 ? "#6fd49a" : "#9adfb8"}"/>`).join("");
+      const [c, d] = p(1.7, 0.6);
+      return `<rect x="${a - 9}" y="${b - 22}" width="18" height="17" fill="#1b1b22" stroke="${O}" stroke-width="1.2"/>${barras}<rect x="${a - 1}" y="${b - 5}" width="2" height="5" fill="#3a3129"/>
+        <rect x="${c - 5}" y="${d - 8}" width="10" height="9" rx="1" fill="#3a3a44" stroke="${O}" stroke-width="1"/><rect x="${c - 3.5}" y="${d - 6.5}" width="7" height="2.5" fill="#9adfb8"/>`;
+    }
+    case "ayudantes": {
+      const [a, b] = p(0.3, 0.55);
+      const [c, d] = p(1.7, 0.55);
+      return `<rect x="${a - 8}" y="${b - 8}" width="16" height="8" fill="#e8402a" stroke="${O}" stroke-width="1"/><path d="M${a - 4} ${b - 8} v-3 h8 v3" fill="none" stroke="${O}" stroke-width="1.4"/>
+        <path d="M${c - 7} ${d - 1} q0 -11 7 -11 q7 0 7 11 z" fill="#ffd23f" stroke="${O}" stroke-width="1"/><rect x="${c - 9}" y="${d - 2}" width="18" height="3" fill="#ffd23f" stroke="${O}" stroke-width=".8"/>
+        <path d="M${a + 10} ${b - 3} l9 -4" stroke="#9aa3ad" stroke-width="2.5" stroke-linecap="round"/>`;
+    }
+    default:
+      return papeles(1.5, 0.45, 1);
+  }
+}
+
+// Nueve mesas: dos filas de cuatro y una en el pasillo (caben nueve agentes): las de atrás, contra la pizarra; las de delante, mirando
+// a la sala. Entre las dos filas queda el pasillo, con la alfombra y el sofá.
 const MESAS_T: [number, number][] = [
   [1.4, 2.3], [4.5, 2.3], [7.6, 2.3], [10.7, 2.3],
-  [2.6, 7.3], [5.9, 7.3], [9.2, 7.3],
+  [2.9, 7.9], [5.45, 7.9], [8.05, 7.9], [10.7, 7.9],
+  // La novena, contra la pared de la izquierda, entre los neumáticos y la moto.
+  [0.45, 4.7],
 ];
+/** El sofá (esquina de atrás a la izquierda y ancho del asiento), en el pasillo de la derecha, de cara a nosotros. */
+const SOFA = { x: 11.35, y: 4.65, ancho: 1.4 };
 const MESAS = MESAS_T;
 
-export type Opciones = { ausente?: string | string[] | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean; figuras?: Figura[] };
+export type Opciones = { ausente?: string | string[] | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean | number; figuras?: Figura[]; platos?: PlatoEnMesa[] };
+/** Un plato de Reche en la mesa de alguien: `comido` va de 0 (recién servido) a 1 (vacío). */
+export type PlatoEnMesa = { mesa: number; plato: string; comido: number };
 
-/** Sitios a los que va la gente a ratos (pie, en % de la escena): el sofá y la cafetera. */
+/** Un punto del suelo (en baldosas, y altura) pasado a % de la escena. */
 const enPorcentaje = (x: number, y: number, z = 0): [number, number] => [((OX + (x - y) * 30) / ANCHO) * 100, ((OY + (x + y) * 15 - z) / ALTO) * 100];
-export const SOFA: [number, number] = enPorcentaje(11.9, 7.9, -14);
-export const CAFE: [number, number] = enPorcentaje(1.7, 5.45);
 /** Los mismos sitios en baldosas, para mover a la gente dentro de la escena. */
-export const SITIO = { sofa: [11.9, 7.9] as [number, number], frenteSofa: [11.05, 7.9] as [number, number], cafe: [1.75, 5.45] as [number, number], puerta: [12.4, 0.5] as [number, number], centro: [6.5, 5.5] as [number, number] };
+export const SITIO = { sofa: [SOFA.x + 0.7, SOFA.y + 0.47] as [number, number], frenteSofa: [SOFA.x + 0.7, SOFA.y + 1.45] as [number, number], cafe: [1.6, 10.45] as [number, number], puerta: [12.4, 0.5] as [number, number], centro: [6.5, 5.5] as [number, number] };
 /** Silla de cada mesa (en el orden de los agentes) y el hueco al lado de la mesa donde se planta Juanjo. */
 export const sillaDe = (i: number): [number, number] => [MESAS_T[i]![0] + 1, MESAS_T[i]![1] - 0.45];
 export const alLadoDe = (i: number): [number, number] => [MESAS_T[i]![0] + 1, MESAS_T[i]![1] + 1.45];
@@ -180,6 +365,24 @@ export const aPorcentaje = (x: number, y: number, z = 0) => enPorcentaje(x, y, z
 
 /** Dónde está la puerta (pie, en % de la escena): por ahí entra y sale Reche. */
 export const PUERTA: [number, number] = [((OX + (12.4 - 0.15) * 30) / ANCHO) * 100, ((OY + (12.4 + 0.15) * 15) / ALTO) * 100];
+
+/** El plato que ha dejado Reche en una mesa, al lado del portátil y cerca de quien come: la pasta va
+ * menguando según se lo come y, al final, queda el plato vacío con el tenedor dentro. */
+function platoEnLaMesa(p: PlatoEnMesa | undefined, x: number, y: number) {
+  if (!p) return "";
+  const [cx, cy] = iso(x + 1.68, y + 0.28, 26);
+  const pasta = PASTAS_DE_RECHE.find((q) => q.nombre === p.plato) ?? PASTAS_DE_RECHE[0]!;
+  const queda = Math.max(0, 1 - p.comido);
+  const monton = queda > 0.04
+    ? `<ellipse cx="${cx}" cy="${cy - 1.5 * queda}" rx="${(2 + 5.5 * queda).toFixed(1)}" ry="${(1 + 2.6 * queda).toFixed(1)}" fill="${pasta.forma === "lamina" ? "#f6d27a" : "#f3c35a"}"/>
+       <ellipse cx="${cx}" cy="${cy - 2 * queda}" rx="${(1.4 + 3.4 * queda).toFixed(1)}" ry="${(0.7 + 1.5 * queda).toFixed(1)}" fill="${pasta.salsa}" opacity=".9"/>`
+    : `<circle cx="${cx - 2}" cy="${cy + 0.5}" r=".8" fill="${pasta.salsa}"/><circle cx="${cx + 2.5}" cy="${cy - 0.5}" r=".7" fill="${pasta.salsa}"/>`;
+  return `<ellipse cx="${cx}" cy="${cy + 1}" rx="10" ry="5" fill="#000" opacity=".18"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="10" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.2"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="6.5" ry="3" fill="none" stroke="#d6dbe1" stroke-width="1"/>
+    ${monton}
+    <line x1="${cx + 3}" y1="${cy - 1}" x2="${cx + 10}" y2="${cy - 5}" stroke="#9aa3ad" stroke-width="1.6" stroke-linecap="round"/>`;
+}
 
 export function escenaDelTaller(
   agentes: AgenteEnEscena[],
@@ -189,9 +392,21 @@ export function escenaDelTaller(
   opciones: Opciones = {},
 ): Escena {
   rotulos = [];
-  const noche = hora < 7 || hora >= 21;
-  const tarde = !noche && (hora < 9 || hora >= 19);
-  const cielo = noche ? ["#0b1430", "#24345e"] : tarde ? ["#f2a35e", "#6b6fb0"] : ["#7fc2ff", "#d7ecff"];
+  // Día y noche de verdad, con la hora de Almería (hora y minutos) y las horas de salida y puesta del sol de hoy.
+  const hm = hora + (opciones.minuto ?? 0) / 60;
+  // El sol de verdad sobre Almería hoy: a qué hora sale y se pone, y dónde está ahora.
+  const sol = solEnAlmeria(hm);
+  const { sale, pone } = sol;
+  const noche = hm < sale - 0.5 || hm >= pone + 0.6;
+  const tarde = !noche && (hm < sale + 1 || hm >= pone - 0.8);
+  const cielo = noche ? ["#0b1430", "#24345e"] : tarde ? (hm < 12 ? ["#f7b26a", "#7f8fd0"] : ["#f2905e", "#6b5fb0"]) : ["#7fc2ff", "#d7ecff"];
+  // Oscuridad de la sala: 0 de día, hasta 0.5 de noche, con su transición al amanecer y al anochecer.
+  const oscuridad = (() => {
+    if (hm >= sale + 1 && hm <= pone - 1) return 0;
+    if (noche) return 0.5;
+    const k = hm < 12 ? (sale + 1 - hm) / 2 : (hm - (pone - 1)) / 2;
+    return Math.max(0, Math.min(0.5, k * 0.5));
+  })();
 
   // Suelo de baldosas y alfombra en medio.
   let suelo = "";
@@ -225,18 +440,59 @@ export function escenaDelTaller(
     <polygon points="${pts(iso(0, FONDO_Y), iso(0, 0), iso(FONDO_X, 0), iso(FONDO_X, 0, 8), iso(0, 0, 8), iso(0, FONDO_Y, 8))}" fill="#2b2119"/>`;
 
   // Ventana (pared derecha) con el cielo de la hora.
-  const ventana = `<polygon points="${pts(iso(8.2, 0, 62), iso(11.6, 0, 62), iso(11.6, 0, 142), iso(8.2, 0, 142))}" fill="url(#t-cielo)" stroke="#2b2119" stroke-width="6"/>
+  // La ventana: cielo, sol o luna recortados por el hueco, y el marco con sus listones por delante.
+  const hueco = pts(iso(8.2, 0, 62), iso(11.6, 0, 62), iso(11.6, 0, 142), iso(8.2, 0, 142));
+  // La ventana mira al sur: el este queda a la izquierda y el oeste a la derecha. Sol y luna se ven por ella entre los
+  // acimuts 115º y 245º, y suben por el hueco según su altura (en el horizonte, abajo; a 60º, arriba del todo).
+  // Fuera de esos márgenes los tapa la pared, como de verdad.
+  const enVentana = (acimut: number, altura: number) => iso(8.2 + ((acimut - 115) / 130) * 3.4, 0, 66 + Math.max(-12, altura) * (72 / 60));
+  const astro = (() => {
+    const luna = lunaEnAlmeria(hm);
+    let t = "";
+    if (luna.altura > -2) {
+      const [lx, ly] = enVentana(luna.acimut, luna.altura);
+      t += lunaConFase(lx, ly, 7, luna.edad, !noche);
+    }
+    if (sol.altura > -2) {
+      const [sx, sy] = enVentana(sol.acimut, sol.altura);
+      t += `<circle cx="${sx}" cy="${sy}" r="9" fill="${tarde ? "#ffb36b" : "#ffe7a3"}"/>`;
+    }
+    return t;
+  })();
+  const estrellasVentana = noche
+    ? Array.from({ length: 7 }, (_, k) => { const [sx, sy] = iso(8.5 + k * 0.45, 0, 70 + ((k * 23) % 64)); return `<rect x="${sx}" y="${sy}" width="2" height="2" fill="#fff"/>`; }).join("")
+    : "";
+  const ventana = `<clipPath id="t-hueco"><polygon points="${hueco}"/></clipPath>
+    <polygon points="${hueco}" fill="url(#t-cielo)"/>
+    <g clip-path="url(#t-hueco)">${estrellasVentana}${astro}</g>
     <line x1="${iso(9.9, 0, 62)[0]}" y1="${iso(9.9, 0, 62)[1]}" x2="${iso(9.9, 0, 142)[0]}" y2="${iso(9.9, 0, 142)[1]}" stroke="#2b2119" stroke-width="5"/>
     <line x1="${iso(8.2, 0, 102)[0]}" y1="${iso(8.2, 0, 102)[1]}" x2="${iso(11.6, 0, 102)[0]}" y2="${iso(11.6, 0, 102)[1]}" stroke="#2b2119" stroke-width="5"/>
-    ${noche ? `<circle cx="${iso(11, 0, 128)[0]}" cy="${iso(11, 0, 128)[1]}" r="7" fill="#f4ecdc"/>` : `<circle cx="${iso(10.8, 0, 124)[0]}" cy="${iso(10.8, 0, 124)[1]}" r="9" fill="#ffe7a3"/>`}`;
+    <polygon points="${hueco}" fill="none" stroke="#2b2119" stroke-width="6"/>`;
 
   // La puerta (pared derecha, al fondo a la derecha). Abierta cuando entra o sale alguien.
+  // El hueco y el marco van en la pared; la hoja abierta y la luz que entra van sobre el suelo (si no, las baldosas
+  // de delante le tapaban la parte de abajo y la puerta parecía hundida).
+  let hojaAbierta = "";
+  // Cuánto está abierta (0 cerrada, 1 abierta del todo): se abre y se cierra poco a poco, girando sobre sus bisagras.
+  const apertura = typeof opciones.puertaAbierta === "number" ? Math.max(0, Math.min(1, opciones.puertaAbierta)) : opciones.puertaAbierta ? 1 : 0;
   const puerta = (() => {
     const marco = `<polygon points="${pts(iso(11.85, 0, 0), iso(12.95, 0, 0), iso(12.95, 0, 92), iso(11.85, 0, 92))}" fill="#2b2119" stroke="#1b1410" stroke-width="2"/>`;
-    if (opciones.puertaAbierta)
-      return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="#ffe7a3" opacity=".85"/>
-        <polygon points="${pts(iso(11.95, 0, 0), iso(11.95, 0.9, 0), iso(11.95, 0.9, 86), iso(11.95, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
-        <polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(13.4, 1.6, 0), iso(12.2, 1.6, 0))}" fill="#ffe7a3" opacity=".18"/>`;
+    if (apertura > 0.02) {
+      // Abierta: el hueco deja ver la luz de fuera (de día clara, de noche azul). Cerrada lleva el pomo a la derecha,
+      // así que las bisagras están a la izquierda: la hoja gira hacia dentro sobre ese lado y el pomo queda en su
+      // canto suelto. A media apertura, la hoja va en diagonal.
+      const fuera = noche ? "#1d2a4f" : tarde ? "#f7b26a" : "#fff3c4";
+      const H = 11.95; // la bisagra
+      const g = (apertura * Math.PI) / 2;
+      const punto = (k: number, z = 0) => iso(H + 0.9 * k * Math.cos(g), 0.9 * k * Math.sin(g), z);
+      const [hx, hy] = punto(0.85, 42);
+      const cuarteron = (z0: number, z1: number) => `<polygon points="${pts(punto(0.11, z0), punto(0.89, z0), punto(0.89, z1), punto(0.11, z1))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>`;
+      hojaAbierta = `<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(13, 1.5 * apertura, 0), iso(11.95, 1.5 * apertura, 0))}" fill="${fuera}" opacity="${((noche ? 0.12 : 0.25) * apertura).toFixed(2)}"/>
+        <polygon points="${pts(punto(0), punto(1), punto(1, 86), punto(0, 86))}" fill="${apertura > 0.5 ? "#8a5a34" : "#7d5230"}" stroke="#1b1410" stroke-width="2"/>
+        ${cuarteron(50, 78)}${cuarteron(10, 40)}
+        <rect x="${hx - 2.5}" y="${hy - 2.5}" width="5" height="5" fill="#ffd23f" stroke="#1b1410" stroke-width="1"/>`;
+      return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="${fuera}"/>`;
+    }
     const [kx, ky] = iso(12.7, 0, 42);
     return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
       <polygon points="${pts(iso(12.05, 0, 50), iso(12.75, 0, 50), iso(12.75, 0, 78), iso(12.05, 0, 78))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
@@ -246,12 +502,17 @@ export function escenaDelTaller(
 
   // Pizarra (pared derecha) con la versión en pruebas.
   const nota = String(pizarra?.texto || "Nada en la pizarra todavía");
-  const linea1 = nota.slice(0, 24);
-  const linea2 = nota.length > 24 ? nota.slice(24, 46) + (nota.length > 46 ? "…" : "") : "";
+  // Repartida en líneas por palabras (sin cortarlas a la mitad), hasta tres.
+  const lineas: string[] = [];
+  for (const palabra of nota.split(/\s+/)) {
+    const ultima = lineas[lineas.length - 1];
+    if (ultima !== undefined && (ultima + " " + palabra).length <= 27) lineas[lineas.length - 1] = ultima + " " + palabra;
+    else lineas.push(palabra.length > 27 ? palabra.slice(0, 26) + "…" : palabra);
+  }
+  if (lineas.length > 3) lineas.splice(2, lineas.length, lineas.slice(2).join(" ").slice(0, 25) + "…");
   const pizarraSvg = `<polygon points="${pts(iso(1.2, 0, 50), iso(6.8, 0, 50), iso(6.8, 0, 150), iso(1.2, 0, 150))}" fill="#1e3226" stroke="#8a5a34" stroke-width="7"/>
     ${enParedDerecha(1.6, 120, `EN PRUEBAS: v${pizarra?.version || "—"}`, 17, "#f4ecdc")}
-    ${enParedDerecha(1.6, 98, linea1, 14, "#cfe3d4", 600)}
-    ${linea2 ? enParedDerecha(1.6, 78, linea2, 14, "#cfe3d4", 600) : ""}`;
+    ${lineas.map((l, k) => enParedDerecha(1.6, 98 - k * 18, l, 14, "#cfe3d4", 600)).join("")}`;
 
   // Cartel de Jauría y reloj (pared izquierda).
   const cartel = `<polygon points="${pts(iso(0, 8.6, 72), iso(0, 3.6, 72), iso(0, 3.6, 132), iso(0, 8.6, 132))}" fill="#ff7a1a" stroke="#2b2119" stroke-width="5"/>
@@ -290,36 +551,80 @@ export function escenaDelTaller(
   const reloj = `<ellipse cx="${rx}" cy="${ry}" rx="15" ry="18" fill="#f4ecdc" stroke="#2b2119" stroke-width="4"/>${marcas}
     ${aguja(((hora % 12) + minuto / 60) * 30, 8, 3)}${aguja(minuto * 6, 12.5, 2)}<circle cx="${rx}" cy="${ry}" r="1.8" fill="#ff7a1a"/>`;
 
-  // La moto: dibujada de perfil y apoyada en el suelo con la inclinación del eje x, como un mueble más del taller.
+  // La moto: aparcada de perfil contra la pared de la izquierda, mirando al fondo. Cada pieza tiene su anchura de
+  // verdad (hacia la pared y hacia nosotros): las ruedas, finas y en línea; depósito, asiento y motor, anchos; la
+  // horquilla, una barra a cada lado de la rueda; el manillar, cruzado; el escape, solo en el lado que vemos.
+  // Los costados se pintan con el color de la pieza oscurecido, en muchas capas finas y sin contorno: se ve macizo.
   const moto = (() => {
     const O = "#1b1410";
-    const rueda = (cx: number, oscura = false) =>
-      `<circle cx="${cx}" cy="-16" r="15" fill="none" stroke="${oscura ? "#0d0b09" : "#211c18"}" stroke-width="6"/>
-       ${oscura ? "" : `<circle cx="${cx}" cy="-16" r="18" fill="none" stroke="${O}" stroke-width="1.2"/><circle cx="${cx}" cy="-16" r="11.5" fill="#b8bec6" stroke="${O}" stroke-width="1.2"/>
+    const [tx, ty] = iso(0.78, 9.3);
+    const ESCALA = 0.95;
+    // El perfil está dibujado en sus propias medidas; `w` es cuánto se separa del centro (en baldosas, + hacia nosotros).
+    const en = (w: number, cuerpo: string) =>
+      `<g transform="translate(${(30 * w).toFixed(2)} ${(15 * w).toFixed(2)})"><g transform="matrix(1,-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)}) scale(${ESCALA})">${cuerpo}</g></g>`;
+    const oscurecer = (hex: string, f: number) => {
+      const n = parseInt(hex.slice(1), 16);
+      const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, "0"));
+      return `#${c.join("")}`;
+    };
+    // Un costado macizo: la pieza repetida de `desde` a `hasta` en capas finas, con sus colores oscurecidos y sin contorno.
+    // La capa más lejana lleva su contorno: así se ve dónde acaba la pieza por detrás y se nota el grosor.
+    // `canto`: el color de los contornos en las capas del medio (el de la pieza, para que el costado se vea liso).
+    const costado = (pieza: string, desde: number, hasta: number, f = 0.62, canto = "#2a2420") => {
+      const plana = pieza.replace(/(fill|stroke)="(#[0-9a-fA-F]{6})"/g, (_, q: string, c: string) => `${q}="${c === O ? canto : oscurecer(c, f)}"`);
+      const conBorde = pieza.replace(/fill="(#[0-9a-fA-F]{6})"/g, (_, c: string) => `fill="${oscurecer(c, f)}"`);
+      const pasos = Math.max(2, Math.round(Math.abs(hasta - desde) / 0.02));
+      return Array.from({ length: pasos }, (_, k) => en(desde + ((hasta - desde) * k) / (pasos - 1), k === 0 ? conBorde : plana)).join("");
+    };
+    const rueda = (cx: number) => `<circle cx="${cx}" cy="-16" r="15" fill="none" stroke="#211c18" stroke-width="6"/>
+       <circle cx="${cx}" cy="-16" r="18" fill="none" stroke="${O}" stroke-width="1.2"/><circle cx="${cx}" cy="-16" r="11.5" fill="#b8bec6" stroke="${O}" stroke-width="1.2"/>
        ${[0, 45, 90, 135].map((g) => { const r = (g * Math.PI) / 180; return `<line x1="${(cx - Math.cos(r) * 10).toFixed(1)}" y1="${(-16 - Math.sin(r) * 10).toFixed(1)}" x2="${(cx + Math.cos(r) * 10).toFixed(1)}" y2="${(-16 + Math.sin(r) * 10).toFixed(1)}" stroke="#6b737c" stroke-width="1.4"/>`; }).join("")}
-       <circle cx="${cx}" cy="-16" r="3.5" fill="#3a3129" stroke="${O}" stroke-width="1"/>`}`;
-    const perfil = `
-      <g transform="translate(-4.5 2.2)">${rueda(16, true)}${rueda(70, true)}</g>
-      <path d="M8 -26 L36 -21" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M8 -26 L36 -21" stroke="#d6dbe1" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M16 -16 L40 -24" stroke="${O}" stroke-width="6"/><path d="M16 -16 L40 -24" stroke="#6b737c" stroke-width="3.5"/>
-      ${rueda(16)}
-      <rect x="32" y="-36" width="20" height="16" rx="2" fill="#5b636c" stroke="${O}" stroke-width="1.5"/>
-      <path d="M35 -32 h14 M35 -28 h14 M35 -24 h14" stroke="#3a3f45" stroke-width="1.2"/>
-      <path d="M38 -36 L62 -48" stroke="${O}" stroke-width="5"/><path d="M38 -36 L62 -48" stroke="#ff7a1a" stroke-width="3"/>
-      <path d="M6 -36 L20 -44 L22 -36 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.5"/>
-      <path d="M14 -42 H40 L38 -37 H16 Z" fill="#2a2420" stroke="${O}" stroke-width="1.5"/>
-      <path d="M36 -40 Q40 -54 56 -52 L60 -44 Q50 -40 36 -40 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.6"/>
-      <path d="M42 -48 Q48 -52 54 -50" stroke="#ffd2a0" stroke-width="2.2" fill="none"/>
-      <path d="M70 -16 L60 -54" stroke="${O}" stroke-width="5.5"/><path d="M70 -16 L60 -54" stroke="#c9ced6" stroke-width="3"/>
-      ${rueda(70)}
-      <path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="${O}" stroke-width="5"/><path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="#ff7a1a" stroke-width="3"/>
-      <rect x="54" y="-58" width="12" height="4" rx="1.5" fill="#2a2420" stroke="${O}" stroke-width="1.2"/>
-      <path d="M56 -58 l-3 -7" stroke="${O}" stroke-width="1.6"/><rect x="50" y="-68" width="5" height="4" fill="#b8bec6" stroke="${O}" stroke-width="1"/>
-      <circle cx="65" cy="-47" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1.5"/><circle cx="66" cy="-48" r="1.6" fill="#fff"/>`;
-    // Aparcada contra la pared de la izquierda, mirando hacia el fondo.
-    const [tx, ty] = iso(0.75, 9.3);
-    return `<polygon points="${pts(iso(0.4, 9.4), iso(1.1, 9.4), iso(1.1, 6.6), iso(0.4, 6.6))}" fill="#000" opacity=".22"/>
-      <g transform="matrix(1,-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)}) scale(0.95)">${perfil.replace('translate(-4.5 2.2)', "translate(-4.5 -2.2)")}</g>`;
+       <circle cx="${cx}" cy="-16" r="3.5" fill="#3a3129" stroke="${O}" stroke-width="1"/>`;
+    const goma = (cx: number) => `<circle cx="${cx}" cy="-16" r="18" fill="#211c18"/>`;
+    const motor = `<rect x="32" y="-36" width="20" height="16" rx="2" fill="#5b636c" stroke="${O}" stroke-width="1.5"/>
+      <path d="M35 -32 h14 M35 -28 h14 M35 -24 h14" stroke="#3a3f45" stroke-width="1.2"/>`;
+    // Depósito en forma de gota (alto delante, cae hacia el asiento), con su franja y el tapón.
+    const deposito = `<path d="M34 -41 Q35 -50 43 -54 Q53 -57 59 -52 Q63 -48 61 -43 Q52 -39 34 -41 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.6"/>
+      <path d="M38 -44 Q47 -46 58 -45" stroke="#1b1410" stroke-width="2.4" fill="none" opacity=".8"/><path d="M38 -44 Q47 -46 58 -45" stroke="#f4ecdc" stroke-width="1.2" fill="none"/>`;
+    const brillo = `<path d="M43 -51 Q49 -54 55 -52" stroke="#ffd2a0" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="48" y="-56.5" width="4" height="2" rx="1" fill="#b8bec6" stroke="${O}" stroke-width=".8"/>`;
+    // Asiento acolchado, de la cola del depósito hasta el colín, con su costura.
+    const asiento = `<path d="M35 -42 Q30 -46 22 -45.5 L10 -45 Q6 -45 6 -42 L8 -39 L34 -39 Z" fill="#2f2924" stroke="${O}" stroke-width="1.5"/>
+      <path d="M11 -43 L31 -43.4" stroke="#4a423b" stroke-width="1" stroke-dasharray="2 1.5"/>`;
+    // Colín levantado, con el piloto rojo atrás y el soporte de la matrícula.
+    const colin = `<path d="M8 -39 L3 -44.5 Q2 -46.5 4 -46.5 L10 -45 L14 -39 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.4"/>`;
+    const piloto = `<rect x="1.5" y="-46.8" width="3.5" height="2.6" rx=".8" fill="#e8402a" stroke="${O}" stroke-width=".8"/>`;
+    const chasis = `<path d="M38 -36 L62 -48" stroke="${O}" stroke-width="5"/><path d="M38 -36 L62 -48" stroke="#ff7a1a" stroke-width="3"/>
+      <path d="M16 -16 L40 -24" stroke="${O}" stroke-width="6"/><path d="M16 -16 L40 -24" stroke="#6b737c" stroke-width="3.5"/>`;
+    const barra = `<path d="M70 -16 L60 -54" stroke="${O}" stroke-width="5"/><path d="M70 -16 L60 -54" stroke="#c9ced6" stroke-width="3"/>`;
+    const guardabarros = `<path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="${O}" stroke-width="5"/><path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="#ff7a1a" stroke-width="3"/>`;
+    // Escape: el tubo sale del motor por abajo y sube hasta el silenciador, que va por encima de la rueda de atrás.
+    const tubo = "M40 -21 Q30 -18 24 -24 L18 -29";
+    const escape = `<path d="${tubo}" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${tubo}" stroke="#c9ced6" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <g transform="rotate(-14 12 -31)"><rect x="3" y="-34" width="17" height="6" rx="3" fill="#d6dbe1" stroke="${O}" stroke-width="1.3"/><rect x="5" y="-33" width="12" height="1.6" rx=".8" fill="#ffffff" opacity=".8"/><rect x="2" y="-33.2" width="3" height="4.4" rx="1.2" fill="#5b636c" stroke="${O}" stroke-width=".8"/></g>`;
+    const faro = `<circle cx="65" cy="-47" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1.5"/><circle cx="66" cy="-48" r="1.6" fill="#fff"/>`;
+    const tija = `<rect x="54" y="-58" width="12" height="4" rx="1.5" fill="#2a2420" stroke="${O}" stroke-width="1.2"/>`;
+    // El manillar: una barra ancha, curvada hacia el asiento, con los puños negros en las puntas y un espejo pequeño
+    // en el lado que vemos.
+    const enPantalla = (x: number, y: number, w: number): [number, number] => [tx + ESCALA * x + 30 * w, ty + ESCALA * (-0.5 * x + y) + 15 * w];
+    const linea = (puntos: [number, number][], color: string, grosor: number) =>
+      `<polyline points="${puntos.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="${grosor}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const barraManillar: [number, number][] = [enPantalla(53, -60, -0.32), enPantalla(57, -59, -0.16), enPantalla(58, -58.5, 0), enPantalla(57, -59, 0.16), enPantalla(53, -60, 0.32)];
+    const punoLejos: [number, number][] = [enPantalla(53, -60, -0.32), enPantalla(55, -59.5, -0.24)];
+    const punoCerca: [number, number][] = [enPantalla(55, -59.5, 0.24), enPantalla(53, -60, 0.32)];
+    const [ex, ey] = enPantalla(56, -59, 0.2);
+    const manillar = `${linea(barraManillar, O, 4)}${linea(barraManillar, "#c9ced6", 2)}
+      ${linea(punoLejos, O, 4.6)}${linea(punoLejos, "#2a2420", 3)}${linea(punoCerca, O, 4.6)}${linea(punoCerca, "#2a2420", 3)}
+      <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${(ex - 2).toFixed(1)}" y2="${(ey - 6).toFixed(1)}" stroke="${O}" stroke-width="1.2"/>
+      <ellipse cx="${(ex - 2.5).toFixed(1)}" cy="${(ey - 7).toFixed(1)}" rx="2.4" ry="1.6" fill="#b8bec6" stroke="${O}" stroke-width=".8"/>`;
+    const ANCHO = 0.15; // medio ancho del depósito y el motor
+    // Sombra estrecha, justo debajo de las ruedas (más ancha se subía por la pared y parecía una mancha).
+    return `<polygon points="${pts(iso(0.66, 9.35), iso(0.98, 9.35), iso(0.98, 6.95), iso(0.66, 6.95))}" fill="#000" opacity=".22"/>
+      ${en(-0.1, barra)}
+      ${costado(motor, -ANCHO, 0, 0.7)}${costado(asiento, -0.17, 0, 1.25, "#3b342e")}${costado(colin, -0.08, 0, 1.12, "#e0661f")}${costado(deposito, -0.12, 0, 1.12, "#e0661f")}
+      ${costado(goma(16) + goma(70), -0.06, 0.04, 0.8)}${en(0.05, rueda(16))}${en(0.05, rueda(70))}
+      ${costado(motor, 0, ANCHO, 0.7)}${costado(asiento, 0, ANCHO, 1.25, "#3b342e")}${costado(colin, 0, ANCHO, 1.12, "#e0661f")}${costado(deposito, 0, ANCHO, 1.12, "#e0661f")}${costado(faro, 0, ANCHO, 0.8)}${costado(guardabarros, -0.07, 0.07)}
+      ${en(ANCHO, motor + chasis + asiento + colin + piloto + deposito + brillo + faro)}${en(0.07, guardabarros)}${en(ANCHO + 0.02, escape)}
+      ${en(0.1, barra)}${en(0.02, tija)}${manillar}`;
   })();
 
   // Banderines de colores a lo largo de lo alto de las dos paredes.
@@ -339,7 +644,7 @@ export function escenaDelTaller(
       const [a2, b2] = iso(hasta[0], hasta[1], PARED - 14);
       t += `<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#1b1410" stroke-width="1.5"/>`;
     };
-    tramo([0, 9.6], [0, 0.2], 14, "izq");
+    tramo([0, FONDO_Y - 0.4], [0, 0.2], 15, "izq");
     tramo([0.2, 0], [12.8, 0], 18, "der");
     return t;
   })();
@@ -376,27 +681,55 @@ export function escenaDelTaller(
     .join("");
 
   // Un sofá rojo al fondo a la derecha, para el café.
-  const sofa = `${caja(11.55, 6.9, 0, 0.9, 2.0, 12, "#c23422", "#8e2a20", "#a8291b")}
-    ${caja(12.3, 6.9, 12, 0.25, 2.0, 18, "#c23422", "#8e2a20", "#a8291b")}
-    ${caja(11.55, 6.75, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b")}
-    ${caja(11.55, 8.85, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b")}
-    ${caja(11.7, 7.3, 12, 0.55, 0.55, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
+  // El sofá, a la derecha, junto a la mesa de la cuadrilla, de cara a nosotros. Respaldo y brazo izquierdo se pintan antes
+  // que quien se sienta; el brazo derecho, que queda por delante, después.
+  const SX = SOFA.x, SY = SOFA.y, SW = SOFA.ancho;
+  const sofaAtras = `${caja(SX, SY, 0, SW, 0.72, 12, "#c23422", "#8e2a20", "#a8291b")}
+    ${caja(SX, SY, 12, SW, 0.2, 20, "#d0362a", "#8e2a20", "#a8291b")}
+    ${caja(SX - 0.16, SY, 0, 0.16, 0.76, 22, "#d0362a", "#8e2a20", "#a8291b")}
+    ${caja(SX + 0.15, SY + 0.22, 12, 0.45, 0.4, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
+  const sofaDelante = caja(SX + SW, SY, 0, 0.16, 0.76, 22, "#d0362a", "#8e2a20", "#a8291b");
 
-  // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y una pila de neumáticos junto a la puerta.
+  // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y, a su lado, una pila de neumáticos en el rincón del fondo a la izquierda, donde no tapa a nadie.
   const carro = `${caja(7.2, 0.15, 0, 1.3, 0.55, 38, "#e8402a", "#a8291b", "#c23422")}
     ${[10, 20, 30].map((z) => `<line x1="${iso(7.25, 0.7, z)[0]}" y1="${iso(7.25, 0.7, z)[1]}" x2="${iso(8.45, 0.7, z)[0]}" y2="${iso(8.45, 0.7, z)[1]}" stroke="#1b1410" stroke-width="1.4"/>`).join("")}
     ${[14, 24, 34].map((z) => `<rect x="${iso(7.85, 0.7, z)[0] - 4}" y="${iso(7.85, 0.7, z)[1] - 1}" width="8" height="2.5" fill="#d6dbe1" stroke="#1b1410" stroke-width=".8"/>`).join("")}`;
   const neumaticos = [0, 1, 2]
     .map((k) => {
-      const [nx, ny] = iso(12.35, 5.4, 6 + k * 11);
+      const [nx, ny] = iso(0.75, 1.3, 6 + k * 11);
       return `<ellipse cx="${nx}" cy="${ny + 6}" rx="22" ry="11" fill="#15120e" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="22" ry="11" fill="#2a2420" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="10" ry="5" fill="#0d0b09"/>`;
     })
     .join("");
 
   // Planta y máquina de café, de adorno.
-  const planta = `${caja(12.2, 3.6, 0, 0.6, 0.6, 18, "#8a5a34", "#5f3d22", "#734a2a")}
-    <circle cx="${iso(12.5, 3.9, 34)[0]}" cy="${iso(12.5, 3.9, 34)[1]}" r="15" fill="#3f8f4a" stroke="#1b1410" stroke-width="1.5"/><circle cx="${iso(12.5, 3.9, 46)[0] - 6}" cy="${iso(12.5, 3.9, 46)[1]}" r="10" fill="#4fa95b" stroke="#1b1410" stroke-width="1.5"/>`;
-  const cafetera = `${caja(0.3, 5.0, 0, 0.8, 0.9, 30, "#3a3a44", "#24242c", "#2e2e38")}${caja(0.4, 5.2, 30, 0.6, 0.5, 22, "#c0392b", "#8e2a20", "#a93226")}`;
+  // La máquina de café sobre su mueble, mirando a la sala: cuerpo de acero, grupo con su brazo, bandeja, dos tazas,
+  // pantallita y el vapor saliendo; al lado, el bote del azúcar.
+  // La cafetera, en el rincón de delante a la izquierda, pasada la moto (dibujada en su sitio de antes y corrida a lo
+  // largo de la pared).
+  const CAFE_DY = 4.95;
+  const cafetera = (() => {
+    const O = "#1b1410";
+    const cara = (y0: number, y1: number, z0: number, z1: number, color: string, x = 1.0) =>
+      `<polygon points="${pts(iso(x, y0, z0), iso(x, y1, z0), iso(x, y1, z1), iso(x, y0, z1))}" fill="${color}" stroke="${O}" stroke-width="1"/>`;
+    const [gx, gy] = iso(1.0, 5.45, 44);
+    const [t1x, t1y] = iso(1.05, 5.3, 31);
+    const [t2x, t2y] = iso(1.05, 5.6, 31);
+    const [vx, vy] = iso(1.0, 5.45, 58);
+    const vapor = Math.floor((opciones.fotograma ?? 0) / 3) % 2;
+    return `${caja(0.25, 4.95, 0, 0.9, 1.0, 30, "#a0744a", "#6b4a2c", "#8a5f3a")}
+      ${cara(5.05, 5.85, 4, 26, "#7d5634", 1.15)}
+      <line x1="${iso(1.15, 5.45, 4)[0]}" y1="${iso(1.15, 5.45, 4)[1]}" x2="${iso(1.15, 5.45, 26)[0]}" y2="${iso(1.15, 5.45, 26)[1]}" stroke="${O}" stroke-width="1"/>
+      ${caja(0.35, 5.1, 30, 0.6, 0.7, 30, "#d6dbe1", "#8f969f", "#b0b7c0")}
+      ${caja(0.35, 5.1, 60, 0.6, 0.7, 4, "#e8402a", "#a8291b", "#c23422")}
+      ${cara(5.18, 5.72, 32, 38, "#3a3f45", 0.96)}
+      ${cara(5.3, 5.6, 48, 56, "#1b1b22", 0.96)}
+      <rect x="${iso(0.96, 5.36, 54)[0] - 1}" y="${iso(0.96, 5.36, 54)[1] - 1}" width="7" height="2.5" fill="#6fd49a"/>
+      <rect x="${gx - 5}" y="${gy - 3}" width="10" height="5" fill="#5b636c" stroke="${O}" stroke-width="1"/>
+      <line x1="${gx + 5}" y1="${gy}" x2="${gx + 16}" y2="${gy + 5}" stroke="${O}" stroke-width="3"/>
+      <rect x="${t1x - 3.5}" y="${t1y - 7}" width="7" height="7" rx="1" fill="#fff" stroke="${O}" stroke-width="1"/><rect x="${t2x - 3.5}" y="${t2y - 7}" width="7" height="7" rx="1" fill="#fff" stroke="${O}" stroke-width="1"/>
+      <path d="M${vx} ${vy - (vapor ? 4 : 0)} q-3 -5 1 -10 M${vx + 4} ${vy - (vapor ? 0 : 4)} q-3 -5 1 -10" stroke="#fff" stroke-width="1.5" fill="none" opacity=".75"/>
+      <rect x="${iso(0.6, 5.95, 30)[0] - 4}" y="${iso(0.6, 5.95, 30)[1] - 9}" width="8" height="9" rx="1.5" fill="#f4ecdc" stroke="${O}" stroke-width="1"/>`;
+  })();
 
   // Luz de los flexos del techo sobre cada fila de mesas.
   const luces = MESAS.slice(0, agentes.length)
@@ -409,7 +742,8 @@ export function escenaDelTaller(
   const fot = opciones.fotograma ?? 0;
   // Lo que va en el suelo se ordena por profundidad (de atrás hacia delante): mesas, gente sentada, gente que anda,
   // el sofá y los neumáticos. Así quien pasa por detrás de una mesa queda tapado por ella.
-  const piezas: { d: number; svg: string }[] = [];
+  type Huella = [number, number, number, number]; // x0, y0, x1, y1 en el suelo
+  const piezas: { d: number; h: Huella; svg: string }[] = [];
   agentes.slice(0, MESAS.length).forEach((a, i) => {
     const [x, y] = MESAS[i]!;
     const on = a.estado === "trabajando";
@@ -421,43 +755,64 @@ export function escenaDelTaller(
     // Trabajando: halo de su color, una ruedecita girando encima de la cabeza y la pantalla encendida con líneas que corren.
     const rueda = (() => {
       if (!on || fuera) return "";
-      const [gx, gy] = [px + 16, py - 96];
+      const [gx, gy] = [px + 20, py - 72];
       const giro = (fot * 22) % 360;
       const dientes = Array.from({ length: 8 }, (_, k) => `<rect x="-1.8" y="-8" width="3.6" height="4" fill="#ffd23f" stroke="#1b1410" stroke-width=".8" transform="rotate(${k * 45})"/>`).join("");
       return `<g transform="translate(${gx} ${gy}) rotate(${giro})">${dientes}<circle r="5" fill="#ffd23f" stroke="#1b1410" stroke-width="1.2"/><circle r="1.8" fill="#1b1410"/></g>`;
     })();
     piezas.push({
       d: x + 1 + y - 0.45,
+      h: [x + 0.7, y - 0.75, x + 1.3, y - 0.15],
       svg: `<g class="${opciones.sacudido === a.id ? "t-sacude" : ""}">
         ${on && !fuera ? `<ellipse cx="${px}" cy="${py - 50}" rx="34" ry="28" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.22 : 0.34}"/>` : ""}
         <ellipse cx="${px}" cy="${py - 4}" rx="16" ry="6" fill="#000" opacity=".25"/>
         ${fuera ? sillaVacia : monigote(px, py, a.c, a.estado, habla === a.id, fot, a.id)}${rueda}
+        ${on && !fuera ? `<rect x="${px - 10}" y="${py - 76}" width="20" height="21" rx="4" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.38 : 0.52}" style="mix-blend-mode:screen"/>
+          <rect x="${px - 12}" y="${py - 52}" width="24" height="10" fill="${a.c}" opacity=".22" style="mix-blend-mode:screen"/>` : ""}
       </g>`,
     });
+    // El monitor mira a quien está sentado: vemos su parte de atrás. Si trabaja, la pantalla brilla por detrás
+    // (un filo de luz alrededor) y le ilumina la cara con su color.
+    const [lgx, lgy] = iso(x + 1, y + 0.31, 40);
     const pantalla = on
-      ? `<polygon points="${pts(iso(x + 0.67, y + 0.33, 29), iso(x + 1.33, y + 0.33, 29), iso(x + 1.33, y + 0.33, 48), iso(x + 0.67, y + 0.33, 48))}" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.85 : 1}"/>
-         ${[0, 1, 2, 3].map((k) => {
-           const largo = 0.15 + (((k * 7 + Math.floor(fot / 2) + i * 3) % 5) / 5) * 0.4;
-           const z = 45 - k * 4;
-           return `<line x1="${iso(x + 0.72, y + 0.33, z)[0]}" y1="${iso(x + 0.72, y + 0.33, z)[1]}" x2="${iso(x + 0.72 + largo, y + 0.33, z)[0]}" y2="${iso(x + 0.72 + largo, y + 0.33, z)[1]}" stroke="#15120e" stroke-width="2" opacity=".7"/>`;
-         }).join("")}
-         <polygon points="${pts(iso(x + 0.5, y + 0.33, 26), iso(x + 1.5, y + 0.33, 26), iso(x + 1.9, y + 1.6, 0), iso(x + 0.1, y + 1.6, 0))}" fill="${a.c}" opacity=".12"/>`
-      : `<polygon points="${pts(iso(x + 0.67, y + 0.33, 29), iso(x + 1.33, y + 0.33, 29), iso(x + 1.33, y + 0.33, 48), iso(x + 0.67, y + 0.33, 48))}" fill="#1b1b22"/>`;
+      ? `<polygon points="${pts(iso(x + 0.58, y + 0.3, 25), iso(x + 1.42, y + 0.3, 25), iso(x + 1.42, y + 0.3, 53), iso(x + 0.58, y + 0.3, 53))}" fill="${a.c}" opacity="${Math.floor(fot / 3) % 2 ? 0.35 : 0.55}"/>
+         <polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.4"/>
+         <circle cx="${lgx}" cy="${lgy}" r="3.5" fill="${a.c}"/>`
+      : `<polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.4"/>
+         <circle cx="${lgx}" cy="${lgy}" r="3" fill="#4a4a55"/>`;
     piezas.push({
       d: x + 1 + y + 0.5,
+      h: [x, y, x + 2, y + 1],
       svg: `<g>
         ${caja(x, y, 0, 2, 1, 26, "#b07a4c", "#7a4f2e", "#8f5e37")}
-        <polygon points="${pts(iso(x + 0.62, y + 0.2, 26), iso(x + 1.38, y + 0.2, 26), iso(x + 1.38, y + 0.6, 26), iso(x + 0.62, y + 0.6, 26))}" fill="#9aa3ad" stroke="#1b1410" stroke-width="1"/>
-        <polygon points="${pts(iso(x + 0.62, y + 0.32, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 1.38, y + 0.32, 50), iso(x + 0.62, y + 0.32, 50))}" fill="#2a2a32" stroke="#1b1410" stroke-width="1.4"/>
+        <polygon points="${pts(iso(x + 0.62, y + 0.0, 26), iso(x + 1.38, y + 0.0, 26), iso(x + 1.38, y + 0.32, 26), iso(x + 0.62, y + 0.32, 26))}" fill="#9aa3ad" stroke="#1b1410" stroke-width="1"/>
+        <polygon points="${pts(iso(x + 0.68, y + 0.05, 26.5), iso(x + 1.32, y + 0.05, 26.5), iso(x + 1.32, y + 0.2, 26.5), iso(x + 0.68, y + 0.2, 26.5))}" fill="#5b636c"/>
         ${pantalla}
-        <polygon points="${pts(iso(x + 1.5, y + 0.45, 26), iso(x + 1.85, y + 0.45, 26), iso(x + 1.85, y + 0.75, 26), iso(x + 1.5, y + 0.75, 26))}" fill="#f4ecdc"/>
-        <polygon points="${pts(iso(x + 1.55, y + 0.5, 26.5), iso(x + 1.8, y + 0.5, 26.5), iso(x + 1.8, y + 0.7, 26.5), iso(x + 1.55, y + 0.7, 26.5))}" fill="${a.c}" opacity=".35"/>
+        ${cosasDeLaMesa(a.id, x, y, fot)}
+        ${platoEnLaMesa(opciones.platos?.find((pl) => pl.mesa === i), x, y)}
       </g>`,
     });
   });
-  for (const f of opciones.figuras ?? []) piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.5 : 0), svg: figuraSvg(f, fot) });
-  piezas.push({ d: 12.35 + 5.4 + 0.3, svg: neumaticos }, { d: 11.9 + 7.9 + 0.2, svg: sofa });
-  const mesas = piezas.sort((p, q) => p.d - q.d).map((p) => p.svg).join("");
+  for (const f of opciones.figuras ?? []) {
+    const r = f.modo === "reche" ? 0.2 : 0.15;
+    piezas.push({ d: f.x + f.y + (f.modo === "sentado" ? 0.2 : 0), h: [f.x - r, f.y - r, f.x + r, f.y + r], svg: figuraSvg(f, fot) });
+  }
+  piezas.push(
+    { d: 0.75 + 1.3, h: [0.3, 0.85, 1.2, 1.75], svg: neumaticos },
+    // Del sofá cuenta el respaldo: quien se sienta queda delante de él y del asiento.
+    { d: SX + SY + 0.1, h: [SX - 0.16, SY, SX + SW, SY + 0.22], svg: sofaAtras },
+    { d: SX + SW + SY + 0.8, h: [SX + SW, SY, SX + SW + 0.16, SY + 0.76], svg: sofaDelante },
+    { d: 7.85 + 0.45, h: [7.2, 0.15, 8.5, 0.7], svg: carro },
+    { d: 0.7 + 5.45 + CAFE_DY, h: [0.25, 4.95 + CAFE_DY, 1.15, 5.95 + CAFE_DY], svg: `<g transform="translate(${(-30 * CAFE_DY).toFixed(2)} ${(15 * CAFE_DY).toFixed(2)})">${cafetera}</g>` },
+    { d: 0.75 + 8, h: [0.3, 6.5, 1.2, 9.5], svg: moto },
+  );
+  // La hoja abierta de la puerta: una tabla fina pegada a la bisagra de la izquierda, que tapa o queda tapada como un mueble más.
+  if (hojaAbierta) {
+    const g = (apertura * Math.PI) / 2;
+    const [ex, ey] = [11.95 + 0.9 * Math.cos(g), 0.9 * Math.sin(g)];
+    piezas.push({ d: (11.95 + ex) / 2 + ey / 2, h: [11.9, 0, Math.max(12.0, ex + 0.03), Math.max(0.05, ey + 0.03)], svg: hojaAbierta });
+  }
+  const mesas = ordenarPorProfundidad(piezas).map((p) => p.svg).join("");
 
   const estrellas = noche
     ? Array.from({ length: 6 }, (_, k) => {
@@ -469,12 +824,118 @@ export function escenaDelTaller(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${banderines}${cuadros}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${planta}${cafetera}${moto}${mesas}${lamparas}
+    ${paredes}${banderines}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${mesas}
+    ${oscuridad > 0 ? `<rect width="${ANCHO}" height="${ALTO}" fill="${noche ? "#0a1240" : "#3a1f50"}" opacity="${oscuridad.toFixed(2)}" style="mix-blend-mode:multiply"/>` : ""}
+    ${oscuridad > 0.15 ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => { const [cx, cy] = iso(x + 1, y + 0.5); return `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="35" fill="#ffd27a" opacity="${(oscuridad * 0.35).toFixed(2)}" style="mix-blend-mode:screen"/>`; }).join("") : ""}
   </svg>`;
   return { svg, cabezas, etiquetas, rotulos };
 }
 
+/** Orden de pintado en isométrico: una pieza va antes que otra si su huella en el suelo queda entera detrás
+ * (menos x o menos y) y no al revés. Si las huellas se pisan, decide la profundidad del centro. */
+function ordenarPorProfundidad<T extends { d: number; h: [number, number, number, number] }>(piezas: T[]): T[] {
+  const n = piezas.length;
+  const E = 0.001;
+  const detras = (a: T, b: T) => a.h[2] <= b.h[0] + E || a.h[3] <= b.h[1] + E;
+  const antes: number[][] = piezas.map(() => []);
+  const faltan = new Array<number>(n).fill(0);
+  for (let i = 0; i < n; i++)
+    for (let j = i + 1; j < n; j++) {
+      const a = piezas[i]!;
+      const b = piezas[j]!;
+      const ab = detras(a, b);
+      const ba = detras(b, a);
+      if (ab && ba) {
+        // Una a cada lado (izquierda y derecha en pantalla): no se tapan; da igual el orden.
+        continue;
+      }
+      const [p, q] = ab ? [i, j] : ba ? [j, i] : a.d <= b.d ? [i, j] : [j, i];
+      antes[p]!.push(q);
+      faltan[q]!++;
+    }
+  const hecho = new Array<boolean>(n).fill(false);
+  const fuera: T[] = [];
+  for (let k = 0; k < n; k++) {
+    let mejor = -1;
+    for (let i = 0; i < n; i++) if (!hecho[i] && faltan[i] === 0 && (mejor < 0 || piezas[i]!.d < piezas[mejor]!.d)) mejor = i;
+    // Un círculo (raro): sale la de menos profundidad.
+    if (mejor < 0) for (let i = 0; i < n; i++) if (!hecho[i] && (mejor < 0 || piezas[i]!.d < piezas[mejor]!.d)) mejor = i;
+    hecho[mejor] = true;
+    fuera.push(piezas[mejor]!);
+    for (const q of antes[mejor]!) faltan[q]!--;
+  }
+  return fuera;
+}
+
+/** El sol en Almería (36,84º N, 2,46º O) el día de hoy a la hora peninsular `hm` (en horas, con decimales):
+ * horas de salida y puesta, altura sobre el horizonte y acimut (desde el norte, en grados). Fórmulas de la NOAA. */
+export function solEnAlmeria(hm: number, fecha = new Date()) {
+  const LAT = 36.84, LON = -2.46;
+  const rad = Math.PI / 180;
+  // Diferencia de la hora peninsular con la UTC hoy (1 en invierno, 2 en verano).
+  const local = new Date(fecha.toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
+  const utc = new Date(fecha.toLocaleString("en-US", { timeZone: "UTC" }));
+  const zona = Math.round((local.getTime() - utc.getTime()) / 3600000);
+  const inicio = Date.UTC(local.getFullYear(), 0, 1);
+  const dia = Math.floor((Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()) - inicio) / 86400000) + 1;
+  const g = ((2 * Math.PI) / 365) * (dia - 1 + (hm - zona - 12) / 24);
+  const ecuacion = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const lat = LAT * rad;
+  const solar = hm * 60 + ecuacion + 4 * LON - 60 * zona;
+  const ha = (solar / 4 - 180) * rad;
+  const cosZ = Math.sin(lat) * Math.sin(decl) + Math.cos(lat) * Math.cos(decl) * Math.cos(ha);
+  const altura = 90 - Math.acos(Math.max(-1, Math.min(1, cosZ))) / rad;
+  const acimut = (Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(lat) - Math.tan(decl) * Math.cos(lat)) / rad + 540) % 360;
+  const ha0 = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat) * Math.cos(decl)) - Math.tan(lat) * Math.tan(decl)) / rad;
+  const mediodia = 720 - 4 * LON - ecuacion + 60 * zona;
+  return { sale: (mediodia - 4 * ha0) / 60, pone: (mediodia + 4 * ha0) / 60, altura, acimut };
+}
+
+/** La luna vista desde Almería a la hora peninsular `hm` de hoy: altura, acimut (desde el norte) y edad (0 = nueva,
+ * 0,5 = llena), con las fórmulas cortas de posición lunar (bastan para una ventana dibujada). */
+export function lunaEnAlmeria(hm: number, fecha = new Date()) {
+  const LAT = 36.84, LON = -2.46;
+  const rad = Math.PI / 180;
+  const local = new Date(fecha.toLocaleString("en-US", { timeZone: "Europe/Madrid" }));
+  const utc = new Date(fecha.toLocaleString("en-US", { timeZone: "UTC" }));
+  const zona = Math.round((local.getTime() - utc.getTime()) / 3600000);
+  const instante = Date.UTC(local.getFullYear(), local.getMonth(), local.getDate()) + (hm - zona) * 3600000;
+  const d = instante / 86400000 + 2440587.5 - 2451545; // días desde el 1 de enero de 2000 a mediodía
+  const e = 23.4397 * rad;
+  const L = (218.316 + 13.176396 * d) * rad;
+  const M = (134.963 + 13.064993 * d) * rad;
+  const F = (93.272 + 13.22935 * d) * rad;
+  const l = L + 6.289 * rad * Math.sin(M);
+  const b = 5.128 * rad * Math.sin(F);
+  const ar = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+  const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  const H = (280.16 + 360.9856235 * d) * rad + LON * rad - ar;
+  const lat = LAT * rad;
+  const altura = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)) / rad;
+  const acimut = (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) / rad + 540) % 360;
+  const edad = ((((d + 2451545 - 2451550.1) / 29.530588853) % 1) + 1) % 1;
+  return { altura, acimut, edad };
+}
+
+/** La luna dibujada con su fase: la parte iluminada a la derecha cuando crece y a la izquierda cuando mengua. */
+function lunaConFase(cx: number, cy: number, r: number, edad: number, palida: boolean) {
+  const k = (1 - Math.cos(2 * Math.PI * edad)) / 2; // parte iluminada, de 0 a 1
+  const rx = Math.abs(1 - 2 * k) * r;
+  const derecha = edad < 0.5;
+  const gibosa = k > 0.5;
+  const s1 = derecha ? 1 : 0;
+  const s2 = derecha ? (gibosa ? 1 : 0) : gibosa ? 0 : 1;
+  const luz = palida ? "#eef2ff" : "#f4ecdc";
+  const iluminada = k < 0.03 ? "" : k > 0.97
+    ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${luz}"/>`
+    : `<path d="M${cx} ${cy - r} A${r} ${r} 0 0 ${s1} ${cx} ${cy + r} A${rx.toFixed(2)} ${r} 0 0 ${s2} ${cx} ${cy - r} Z" fill="${luz}"/>`;
+  return `<g opacity="${palida ? 0.55 : 1}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${palida ? "#a9c6ee" : "#3a4870"}"/>${iluminada}</g>`;
+}
+
 export const CSS_DEL_TALLER = `
+.taller-arrastre{cursor:grab;-webkit-user-select:none;user-select:none}
+.taller-arrastre[data-arrastrando]{cursor:grabbing}
 @keyframes t-teclea{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @keyframes t-zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-22px)}}
 @keyframes t-humo{0%{opacity:0;transform:translateY(0)}40%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
@@ -508,12 +969,12 @@ export const CSS_DEL_TALLER = `
 .taller-durmiendo .t-z2{animation-delay:1.3s}
 .t-vapor{animation:t-humo 2s infinite}
 .t-boca{transform-box:fill-box;transform-origin:center;animation:t-habla .25s steps(2) infinite}
-.t-chat{position:absolute;inset:0 0 auto 0;height:17%;pointer-events:none}
-.t-burbuja{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:42%;width:max-content;background:#fff;color:#1b1410;border:2px solid #1b1410;border-radius:8px;padding:3px 9px 3px 4px;font:600 13px/1.25 Barlow,system-ui,sans-serif;box-shadow:0 3px 0 #1b1410;transition:bottom .35s ease,opacity .35s ease}
+.t-chat{position:absolute;top:6px;left:0;right:0;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:5px;pointer-events:none}
+.t-burbuja{position:relative;transform:translateX(-50%);display:flex;align-items:flex-start;gap:6px;max-width:42%;width:max-content;background:#fff;color:#1b1410;border:2px solid #1b1410;border-radius:8px;padding:3px 9px 3px 4px;font:600 13px/1.25 Barlow,system-ui,sans-serif;box-shadow:0 3px 0 #1b1410;transition:opacity .35s ease}
 .t-burbuja.nueva{animation:t-sube .3s ease-out}
-.t-burbuja i{flex:none;width:16px;height:16px;border:2px solid #1b1410;border-radius:3px}
+.t-burbuja i{flex:none;margin-top:1px;width:16px;height:16px;border:2px solid #1b1410;border-radius:3px}
 .t-burbuja b{font-weight:800}
-.t-burbuja span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-burbuja span{white-space:normal;overflow-wrap:break-word}
 @media(prefers-reduced-motion:reduce){.taller-escena *{animation:none!important;transition:none!important}}`;
 
 // Lo que pone Juanjo cuando va a la mesa de otro: un trofeo si lo hizo bien, una colleja con su «¡PLAF!» si lo hizo mal.
@@ -553,57 +1014,238 @@ export function monigoteSuelto(c: string, estado: string, id = "jefe") {
 
 /** Alguien que se mueve por el taller (o está en el sofá, o es Reche): se dibuja dentro de la escena, con su
  * profundidad, para que las mesas de delante lo tapen. x, y en baldosas; z, altura sobre el suelo. */
-export type Figura = { id: string; c: string; x: number; y: number; z?: number; modo: "pie" | "sentado" | "reche"; estado: string; hablando?: boolean; andando?: boolean; plato?: string };
+export type Figura = { id: string; c: string; x: number; y: number; z?: number; modo: "pie" | "sentado" | "reche"; estado: string; hablando?: boolean; andando?: boolean; plato?: string; sinPlato?: boolean; lleva?: "lleno" | "vacio" | "nada" };
 
 function figuraSvg(f: Figura, fot: number) {
   const [px, py] = iso(f.x, f.y, f.z ?? 0);
   const bote = f.andando && Math.floor(fot / 2) % 2 ? -3 : 0;
-  const dentro = f.modo === "reche" ? recheDentro(f.plato ?? platoDeHoy(), Boolean(f.hablando)) : f.modo === "sentado" ? sentado(f.c, f.estado, f.id, fot) : dePie(f.c, f.estado, f.id, fot, f.hablando);
+  const dentro = f.modo === "reche" ? recheDentro(f.plato ?? platoDeHoy(), Boolean(f.hablando), f.sinPlato, f.lleva ?? "lleno") : f.modo === "sentado" ? sentado(f.c, f.estado, f.id, fot) : dePie(f.c, f.estado, f.id, fot, f.hablando);
   return `<ellipse cx="${px}" cy="${py}" rx="13" ry="5" fill="#000" opacity=".28"/><g transform="translate(${(px - 30).toFixed(1)} ${(py - 96 + bote).toFixed(1)})">${dentro}</g>`;
 }
 
-// Lo que suelta Reche cada vez que entra (una al azar). El lore: antes era el dronero de la empresa, se hacía llamar
-// «el Máquina» y no paraba de presumir; ahora sirve pasta en una Tagliatella de Almería. {plato} es el plato del día.
-export const FRASES_DE_RECHE = [
-  "Yo antes era dronero, pero ahora sirvo pasta… Hoy, {plato}. ¿Queréis?",
-  "¿Sabéis quién era el Máquina? Yo. Ahora traigo {plato}. Grrr.",
-  "Antes volaba drones a 120 metros. Ahora vuelo platos de {plato} a la mesa 7.",
-  "Que no se diga: el Máquina sigue en forma. Me he subido seis platos de {plato} en un brazo.",
-  "En la Tagliatella me llaman «el de los drones». Yo les digo que me llamen Máquina. Hoy, {plato}.",
-  "Una vez grabé a vista de pájaro todo Almería. Hoy he rallado queso para {plato}. ¿Alguien?",
-  "Si me pongo el dron, os traigo los {plato} sin levantarme. Pero no me dejan.",
-  "¿Pa' qué quiero yo el carné de piloto si ya domino el rallador? Venga, {plato} para todos.",
-  "Grrr… Perdón, es la garganta. Llevo toda la mañana gritando «¡marchando {plato}!».",
-  "Os lo digo yo, que soy el Máquina: estos {plato} están de lujo. Los ha hecho el cocinero, pero los traigo yo.",
+// ——— Reche ———
+// El lore: antes era el dronero de la empresa, se hacía llamar «el Máquina» y no paraba de presumir; ahora sirve pasta
+// en una Tagliatella de Almería. Cada vez que entra trae una pasta distinta (se ve en su plato) y suelta una frase.
+// Las frases van rotando sin repetirse hasta haberlas dicho todas. {plato} lleva su artículo («unos rigatoni al pesto»).
+
+/** Las pastas de Reche: cómo se llaman, qué forma tienen en el plato y de qué color es la salsa. */
+export const PASTAS_DE_RECHE: { nombre: string; forma: "larga" | "corta" | "rellena" | "lamina"; salsa: string; tropezones?: string }[] = [
+  { nombre: "unos espaguetis a la carbonara", forma: "larga", salsa: "#f6e7b4", tropezones: "#b5523b" },
+  { nombre: "unos macarrones con chorizo", forma: "corta", salsa: "#d0362a", tropezones: "#7a1f14" },
+  { nombre: "unos rollitos de lasaña boloñesa", forma: "lamina", salsa: "#c2402a" },
+  { nombre: "unos tortellini de queso", forma: "rellena", salsa: "#f6e7b4" },
+  { nombre: "unos raviolis de setas", forma: "rellena", salsa: "#a0744a", tropezones: "#5f3d22" },
+  { nombre: "unos rigatoni al pesto", forma: "corta", salsa: "#5aa04a", tropezones: "#f4ecdc" },
+  { nombre: "unos tallarines a la marinera", forma: "larga", salsa: "#e0603a", tropezones: "#2a2420" },
+  { nombre: "unos fusilli a la arrabbiata", forma: "corta", salsa: "#e8402a", tropezones: "#7a1f14" },
+  { nombre: "unos penne a los cuatro quesos", forma: "corta", salsa: "#f6e7b4", tropezones: "#e8c25a" },
+  { nombre: "unos linguine con almejas", forma: "larga", salsa: "#f4ecdc", tropezones: "#3a3129" },
+  { nombre: "unos ñoquis a la sorrentina", forma: "rellena", salsa: "#d0362a", tropezones: "#f4ecdc" },
+  { nombre: "unos canelones de la abuela", forma: "lamina", salsa: "#f6e7b4" },
+  { nombre: "unos espaguetis a la boloñesa", forma: "larga", salsa: "#c2402a", tropezones: "#7a3a22" },
+  { nombre: "unos fettuccine Alfredo", forma: "larga", salsa: "#f8f0d0" },
+  { nombre: "unos fideos tostados con alioli", forma: "corta", salsa: "#e0702a", tropezones: "#fff3c4" },
+  { nombre: "unos farfalle con salmón", forma: "corta", salsa: "#f2a7a0", tropezones: "#e8604a" },
+  { nombre: "unos pappardelle con ragú", forma: "larga", salsa: "#a8392a", tropezones: "#5f2a1a" },
+  { nombre: "unos orecchiette con brócoli", forma: "corta", salsa: "#f4ecdc", tropezones: "#3f8f4a" },
+  { nombre: "unos bucatini a la amatriciana", forma: "larga", salsa: "#d0362a", tropezones: "#f2a7a0" },
+  { nombre: "unos espaguetis con tinta de calamar", forma: "larga", salsa: "#2a2a32", tropezones: "#f4ecdc" },
+  { nombre: "unos tagliatelle con trufa", forma: "larga", salsa: "#f6e7b4", tropezones: "#3a3129" },
+  { nombre: "unos macarrones gratinados", forma: "corta", salsa: "#e8a03a", tropezones: "#b5703a" },
+  { nombre: "unos raviolones de calabaza", forma: "rellena", salsa: "#f09a3a", tropezones: "#3f8f4a" },
+  { nombre: "unos espaguetis aglio e olio", forma: "larga", salsa: "#f3c35a", tropezones: "#3f8f4a" },
+  { nombre: "unos tortelloni de espinacas", forma: "rellena", salsa: "#f4ecdc", tropezones: "#5aa04a" },
 ];
-export const fraseDeReche = (vez: number, plato = platoDeHoy()) => FRASES_DE_RECHE[vez % FRASES_DE_RECHE.length]!.replace("{plato}", plato);
 
-// Reche: de vez en cuando entra en el taller con el plato de pasta del día. Antes era dronero; ahora sirve pasta.
-// Un hombre medio calvo, con barba y algo de barriga, con delantal.
-export const PLATOS_DE_RECHE = ["fideos", "macarrones", "espaguetis con tomate", "tallarines", "lazos", "raviolis", "fideuá"];
-export const platoDeHoy = (fecha = new Date()) => PLATOS_DE_RECHE[fecha.getDay()]!;
+const FRASES_DE_RECHE = [
+  // El dronero venido a menos
+  "Antes volaba drones a 120 metros. Ahora vuelo {plato} hasta la mesa 7. Mismo pulso, menos glamur.",
+  "Mi madre sigue diciendo a las vecinas que soy piloto. Técnicamente piloto un carrito con {plato}.",
+  "Si alguien pregunta, esto lo he traído en dron. Repetid conmigo: en dron. Son {plato}.",
+  "He grabado un vídeo a vista de pájaro de {plato}. Bueno, me he subido a una silla. Pero el plano es brutal.",
+  "¿Sabéis cuántos kilómetros hago al día con la bandeja? Doce. ¿Y con el dron? Ninguno, porque me lo quitaron. Tomad {plato}.",
+  "Con el dron cogía señal en Cabo de Gata. Ahora no cojo ni la wifi de la cocina. Os traigo {plato}.",
+  "¿Os acordáis de mi foto aérea de la Alcazaba? Ahora es el fondo de pantalla de la caja registradora. Y yo, con {plato}.",
+  "Os traigo {plato} y una idea de negocio: Pasta-Drone. Lo pides en el móvil y aterriza en tu plato. Busco socios. Y un dron.",
+  "El cocinero dice que la pasta tiene que estar al dente. Yo estuve al dente en 2019, con el dron, y ahora mírame. {plato}.",
+  "Lo he traído recto, sin derramar, como un dron. Bueno, como un dron sin batería: andando y sudando. Son {plato}.",
+  "En mi currículum pone «piloto de élite». En mi delantal pone «Reche». Os dejo {plato} y me vuelvo a lo mío.",
+  "Atención, que aterriza… ¡{plato}! Grrr, grrr. Es el ruido del motor. Lo hago con la boca, que el dron ya no lo tengo.",
+  "Propuse hacer las entregas en dron y me ascendieron. A fregar. Os traigo {plato} para celebrarlo.",
+  "De dronero cobraba por hora de vuelo. Ahora cobro por plato. Así que comed rápido, que hoy son {plato}.",
+  "Esta noche he soñado que volvía a volar el dron. Me he despertado abrazado a una bandeja. Tomad, {plato}.",
+  "Mi dron se llamaba Rayo. Ahora mi bandeja se llama Rayo. Rayo y yo os traemos {plato}.",
+  "Me he comprado un dron de juguete para el bolsillo del delantal. Por si acaso. Por si vuelven los buenos tiempos. Mientras: {plato}.",
+  // El Máquina que no se rinde
+  "En la Tagliatella me llaman Reche. Yo les digo «el Máquina». Ellos dicen «Reche, la mesa 9». Así llevamos dos años. Tomad {plato}.",
+  "Me han prohibido decir «el Máquina» delante de los clientes. Así que ahora lo digo bajito. El Máquina os trae {plato}.",
+  "Me han nombrado empleado del mes. Bueno, lo he escrito yo en la pizarra, pero cuenta. Os traigo {plato}.",
+  "No es por presumir, pero hoy he llevado nueve platos a la vez. Bueno, ocho. El noveno era {plato}, y es este.",
+  "Un niño me ha pedido un autógrafo. Era para que le firmara la cuenta, pero yo lo cuento como autógrafo. Os dejo {plato}.",
+  "Una señora me ha dicho que tengo cara de piloto. Le he dado las gracias y le he cobrado el pan. {plato} para el taller.",
+  "Me he leído el manual del rallador tres veces. Soy oficialmente el que más sabe de rallar queso de Almería. Tomad {plato}.",
+  "Un cliente me ha dicho «tú eras el del dron, ¿no?». Le he puesto doble de queso. Así funciono yo. Para vosotros, {plato}.",
+  "Vengo a ofreceros {plato} y una charla de dos horas sobre mis años de dronero. La pasta es gratis. La charla, también, por desgracia.",
+  "He hecho un curso de sumiller. De agua. Con gas o sin gas, yo os la marido con {plato}.",
+  // El camarero desastre
+  "Os traigo {plato}. Si os sobra, no lo tiréis: me lo como yo en el coche, llorando.",
+  "Cuidado, que quema. Lo sé porque lo he probado por el camino. Control de calidad. Faltan dos, pero son {plato}.",
+  "Grrr… perdón, es la garganta. Llevo toda la mañana gritando «¡marchando!» y ya me sale solo. Grrr. ¡Marchando {plato}!",
+  "Traigo {plato}. Sin propina no hay parmesano. Son las normas. Las he puesto yo.",
+  "He aparcado en doble fila, así que rápido: {plato}, cubiertos, servilletas y ¡que aproveche!",
+  "¿Quién ha pedido {plato}? Nadie, ¿verdad? Lo sé. Pero me aburría y aquí al menos me escucháis.",
+  "Si os llega un olor a gloria, es por {plato}. Si os llega otro olor, es que he venido corriendo desde la Rambla.",
+  "Hoy el cocinero me ha dejado rallar el queso. Un paso más y me dan las llaves de la cámara. Os traigo {plato}.",
+  "Traigo {plato}. Si alguien quiere tiramisú, que me lo pida bajito, que en la Tagliatella llevan la cuenta.",
+  "Me he equivocado de mesa, de calle y de barrio, pero ya que estoy aquí… ¿queréis {plato}?",
+  "El jefe me ha dicho que no salga con el delantal a la calle. Pues aquí estoy, con delantal y con {plato}. Rebelde que es uno.",
+  "He tropezado en la puerta, pero el plato no se ha enterado. Reflejos de dronero. Aquí tenéis {plato}.",
+  "Lo bueno de traer {plato} es que nadie me pregunta por qué vengo. Lo malo es que nadie me pregunta por el dron.",
+  // De Almería
+  "Vengo del puerto de mirar drones ajenos. Con nostalgia. Y con {plato}.",
+  "En Almería hay 3.000 horas de sol al año y yo me paso 2.900 dentro de la Tagliatella. Al menos os traigo {plato}.",
+  "Me han dicho que con este levante no se puede volar. Yo no vuelo, pero el mantel sí. Os traigo {plato}, bien sujetos.",
+  "Pa' qué quiero yo el carné de piloto si ya domino el rallador. ¡Venga, {plato} para todos, quillo!",
+  "Esto no es un plato, es una obra de arte. Bueno, son {plato}. Pero emplatados por el Máquina, que se nota.",
+];
 
-export function recheSuelto(plato: string, hablando: boolean) {
-  return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${recheDentro(plato, hablando)}</svg>`;
+const FRASES_A_ALGUIEN = [
+  "{nombre}, te he traído {plato}. Tú que trabajas tanto, come algo, que pareces un dron sin batería.",
+  "{nombre}, mírame a los ojos. ¿Tú sabes quién era yo? El Máquina. Toma, {plato}.",
+  "{nombre}, ya sé que no lo has pedido. Por eso es sorpresa. Son {plato}.",
+  "{nombre}, si te comes esto me cuentas como cliente fijo y me suben el sueldo. Venga, {plato}.",
+  "{nombre}, te veo agobiado. Yo también lo estaba cuando volaba por encima de la autovía. Prueba {plato}.",
+  "{nombre}, no se lo digas a nadie: esto iba para la mesa 3. Pero tú me caes mejor. Son {plato}.",
+  "{nombre}, tienes cara de que te gustan {plato}. Lo he notado desde la puerta. Bueno, desde la Tagliatella.",
+  "{nombre}, si pregunta Juanjo, yo no he estado aquí y esto no son {plato}. Disfruta.",
+  "{nombre}, ¿te he contado cuando grabé desde el aire la boda de mi primo? Siéntate… ah, que ya lo estás. Toma {plato} mientras.",
+  "{nombre}, te dejo {plato} y mi teléfono, por si algún día montáis una flota de drones. Pienso en ti.",
+  "{nombre}, eso de tu pantalla tiene muy mala pinta. Esto, en cambio, son {plato}.",
+  "{nombre}, ¿tú tecleas o haces magia? Yo hacía magia con el mando del dron. Toma {plato}.",
+  "{nombre}, aquí tienes {plato}. Si están fríos es culpa del ascensor. No hay ascensor. Pues culpa mía.",
+  "Para {nombre}: {plato}. Con cariño, con queso y con un poquito de envidia por tu silla con ruedas.",
+  "{nombre}, ¿me pones una reseña de cinco estrellas? Pon que soy el Máquina. Toma {plato}, que es un soborno.",
+  "{nombre}, te he guardado el mejor sitio del plato: el del medio. Son {plato}. De nada.",
+  "{nombre}, a ti te sirvo con la mano buena, la del mando del dron. Son {plato}.",
+  "{nombre}, si me das un minuto te explico cómo aterrizar un dron en una terraza con viento. Si no, solo {plato}.",
+];
+
+// Cuando alguien ha hecho algo bien, Reche entra sin plato solo a decírselo.
+const FRASES_MAQUINA = [
+  "¡{nombre}, eres un máquina! Lo de «{logro}», de diez.",
+  "{nombre}, ¡eres un máquina! Casi tanto como yo con el dron. Casi.",
+  "Me han contado lo de «{logro}». {nombre}, eres un máquina. Grrr.",
+  "¡Máquina! {nombre}, eres un máquina. Ya hay dos en este taller, y uno sirve pasta.",
+  "{nombre}, vengo sin plato ni nada, solo a decirte que eres un máquina. Lo de «{logro}» me ha emocionado.",
+  "He dejado esperando una mesa de doce para decirte esto, {nombre}: eres un máquina.",
+  "{nombre}, «{logro}»… Eso no lo hacía yo ni con el dron nuevo. Eres un máquina. Me voy, que me riñen.",
+  "En la Tagliatella ya se habla de ti, {nombre}. Bueno, hablo yo. Pero se habla. Eres un máquina.",
+  "{nombre}, te paso oficialmente el título de Máquina. Solo por hoy. Mañana lo quiero de vuelta.",
+  "¡Atención todo el mundo! {nombre} ha hecho «{logro}». Un aplauso. Más fuerte. Eso. Eres un máquina.",
+  "{nombre}, me he enterado de lo de «{logro}» y se me ha caído una bandeja de la emoción. Eres un máquina. La bandeja la pagas tú.",
+  "{nombre}, si yo hubiera hecho «{logro}», lo llevaría tatuado. Eres un máquina. Casi tanto como yo.",
+];
+
+/** Un paso que recorre toda la lista sin repetir antes de volver a empezar (un número sin divisores comunes con su largo). */
+const pasoPara = (n: number) => [17, 13, 11, 7, 5, 3, 1].find((p) => n % p !== 0) ?? 1;
+const turnoDe = <T,>(lista: T[], vez: number, desfase = 0) => lista[(((vez + desfase) * pasoPara(lista.length)) % lista.length + lista.length) % lista.length]!;
+
+/** Lo que tarda la puerta en abrirse o cerrarse, y cuándo deja (o recoge) Reche el plato después de llegar a la mesa. */
+export const ABRIR_PUERTA = 450;
+export const SOLTAR_PLATO = 700;
+/** Lo que tarda cada uno en comerse el plato, poco a poco (milisegundos). */
+export const COMER_PLATO = 4 * 60_000;
+
+/** A qué viene Reche esta vez: si hay un plato en alguna mesa, a recogerlo (el más antiguo); si no, a traer uno a
+ * alguien que esté y no tenga plato. Devuelve la mesa y el plato. */
+export function planDeReche(platos: { mesa: number; plato: string; desde: number }[], presentes: number[], vez: number) {
+  const viejo = [...platos].sort((a, b) => a.desde - b.desde)[0];
+  if (viejo) return { destino: viejo.mesa, recoge: true, plato: viejo.plato };
+  const libres = presentes.filter((i) => !platos.some((p) => p.mesa === i));
+  const lista = libres.length ? libres : presentes;
+  return { destino: lista.length ? lista[Math.floor(Math.random() * lista.length)] : undefined, recoge: false, plato: platoDe(vez) };
 }
-function recheDentro(plato: string, hablando: boolean) {
-  const conTomate = /tomate|raviolis|fideuá/.test(plato);
-  const tiras =
-    plato === "macarrones" || plato === "lazos"
-      ? [0, 1, 2, 3, 4].map((k) => `<rect x="${44 + (k % 3) * 5}" y="${46 + Math.floor(k / 3) * 3}" width="4" height="2.5" rx="1" fill="#f3c35a" stroke="#c9952e" stroke-width=".6"/>`).join("")
-      : [0, 1, 2].map((k) => `<path d="M${43 + k * 2} ${50 - k} q4 -4 8 0 t6 0" stroke="#f3c35a" stroke-width="1.6" fill="none"/>`).join("");
+
+// Cuando vuelve a por el plato vacío.
+const FRASES_RECOGER = [
+  "{nombre}, ¿qué tal {plato}? No contestes, se te ve en la cara. Me llevo el plato.",
+  "{nombre}, ¿lo has rebañado con pan? Eso en la Tagliatella es de cinco estrellas. Me lo llevo.",
+  "Plato vacío, cliente feliz, Máquina satisfecho. {nombre}, vuelvo pronto con más.",
+  "{nombre}, me llevo el plato antes de que el cocinero lo eche de menos. Lo tengo prestado.",
+  "Ni una miga, {nombre}. Así me gusta. En mis tiempos de dronero a esto lo llamábamos aterrizaje perfecto.",
+  "{nombre}, si alguien pregunta, el plato se ha ido volando. En dron. Me lo llevo.",
+  "{nombre}, ¿te has comido también el tenedor? No, aquí está. Vale. Me lo llevo todo.",
+  "Recogida de platos, {nombre}. Servicio completo: traer, esperar y llevar. Como un dron, pero con barriga.",
+  "{nombre}, mañana le toca a otro, que tengo que repartir cariño. Me llevo el plato.",
+  "{nombre}, te pongo un diez comiendo. Y yo me pongo un once sirviendo. Me llevo el plato.",
+  "{nombre}, plato limpio: o estaba buenísimo o tenías un hambre… Yo prefiero pensar lo primero.",
+  "{nombre}, ¿sabes cuántos platos vacíos he recogido hoy? Todos. Soy el Máquina. Me llevo este.",
+];
+
+/** La pasta de cada visita (va cambiando: nunca la misma dos veces seguidas). */
+export const platoDe = (vez: number) => turnoDe(PASTAS_DE_RECHE, vez, 3).nombre;
+/** La de hoy, para lo que no va ligado a una visita. */
+export const platoDeHoy = (fecha = new Date()) => platoDe(fecha.getDate() + fecha.getMonth() * 31);
+
+export function fraseDeReche(vez: number, plato = platoDe(vez), nombre?: string, maquina?: string | null, recoge = false) {
+  if (recoge) return conMayuscula(turnoDe(FRASES_RECOGER, vez).replaceAll("{nombre}", nombre ?? "chaval").replaceAll("{plato}", plato));
+  if (nombre && maquina !== undefined && maquina !== null)
+    return turnoDe(FRASES_MAQUINA, vez).replaceAll("{nombre}", nombre).replaceAll("{logro}", corta(maquina, 40));
+  // A veces le habla a quien tiene delante; otras suelta lo suyo para todo el taller.
+  if (nombre && vez % 3 === 0) return conMayuscula(turnoDe(FRASES_A_ALGUIEN, Math.floor(vez / 3)).replaceAll("{nombre}", nombre).replaceAll("{plato}", plato));
+  return conMayuscula(turnoDe(FRASES_DE_RECHE, vez).replaceAll("{plato}", plato));
+}
+// «{plato}» al principio de una frase («¡{plato}!», «{plato} para el taller») tiene que empezar en mayúscula.
+const conMayuscula = (t: string) => t.replace(/(^|[.!?¡¿:]\s+|¡)(unos|una|un)\b/g, (_, a: string, b: string) => a + b[0]!.toUpperCase() + b.slice(1));
+
+// Reche: de vez en cuando entra en el taller con su plato de pasta. Antes era dronero; ahora sirve pasta.
+// Un hombre medio calvo, con barba y algo de barriga, con delantal.
+
+export function recheSuelto(plato: string, hablando: boolean, sinPlato = false, lleva: "lleno" | "vacio" | "nada" = "lleno") {
+  return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${recheDentro(plato, hablando, sinPlato, lleva)}</svg>`;
+}
+function recheDentro(plato: string, hablando: boolean, sinPlato = false, lleva: "lleno" | "vacio" | "nada" = "lleno") {
+  // Cada pasta, con su forma y su salsa: larga (hebras), corta (tubitos), rellena (cuadraditos) o lámina (capas).
+  const p = PASTAS_DE_RECHE.find((x) => x.nombre === plato) ?? PASTAS_DE_RECHE[0]!;
+  const O = "#c9952e";
+  const pasta =
+    p.forma === "corta"
+      ? [0, 1, 2, 3, 4, 5].map((k) => `<rect x="${43 + (k % 3) * 5}" y="${45.5 + Math.floor(k / 3) * 3}" width="4" height="2.5" rx="1" fill="#f3c35a" stroke="${O}" stroke-width=".6"/>`).join("")
+      : p.forma === "rellena"
+        ? [0, 1, 2, 3].map((k) => `<rect x="${43.5 + (k % 2) * 7}" y="${45 + Math.floor(k / 2) * 3.5}" width="5.5" height="3.5" rx="1" fill="#f6d27a" stroke="${O}" stroke-width=".7"/>`).join("")
+        : p.forma === "lamina"
+          ? `<rect x="43" y="43" width="14" height="7" fill="#f6d27a" stroke="${O}" stroke-width=".7"/><rect x="43" y="45.2" width="14" height="1.4" fill="${p.salsa}"/><rect x="43" y="47.6" width="14" height="1.2" fill="#f4ecdc"/>`
+          : [0, 1, 2].map((k) => `<path d="M${43 + k * 2} ${50 - k} q4 -4 8 0 t6 0" stroke="#f3c35a" stroke-width="1.6" fill="none"/>`).join("");
+  const salsa = `<ellipse cx="50" cy="48.5" rx="${p.forma === "lamina" ? 4 : 6}" ry="2.4" fill="${p.salsa}" opacity="${p.forma === "lamina" ? 0.9 : 0.85}"/>`;
+  const tropezones = p.tropezones ? `<circle cx="47" cy="47.5" r="1.3" fill="${p.tropezones}"/><circle cx="53" cy="48.6" r="1.1" fill="${p.tropezones}"/><circle cx="50.5" cy="46.4" r=".9" fill="${p.tropezones}"/>` : "";
   return `
-    ${monigote(30, 96, "#f4ecdc", "trabajando", hablando, 0, "reche", false)}
-    <ellipse cx="30" cy="62" rx="14" ry="11" fill="#f4ecdc" stroke="#1b1410" stroke-width="1.5"/>
-    <ellipse cx="34" cy="62" rx="8" ry="9" fill="#000" opacity=".12"/>
-    <rect x="22" y="58" width="16" height="14" fill="#ff7a1a" opacity=".8" shape-rendering="crispEdges"/>
+    ${monigote(30, 96, "#f4ecdc", "trabajando", hablando, 0, "reche", false, !sinPlato && lleva === "nada")}
+    <path d="M21 57 Q18.5 65 22.5 73 H37.5 Q42 65 39 57 Z" fill="#f4ecdc" stroke="#1b1410" stroke-width="1.3"/>
+    <path d="M35 58 Q39.5 65 36.5 72.5 H37.5 Q42 65 39 57 Z" fill="#000" opacity=".1"/>
+    <path d="M25 59 L27 53.5 M35 59 L33 53.5" stroke="#c9541a" stroke-width="1.6"/>
+    <path d="M24 59 H36 L37.8 74.5 Q30 77 22.2 74.5 Z" fill="#ff7a1a" stroke="#1b1410" stroke-width="1.1"/>
+    <rect x="27" y="66" width="6" height="4" fill="#e0601a" stroke="#1b1410" stroke-width=".8"/>
+    <path d="M22.6 63.5 H37.4" stroke="#c9541a" stroke-width="1.4"/>
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
-    <ellipse cx="50" cy="52" rx="15" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
-    <ellipse cx="50" cy="49" rx="9" ry="4" fill="#f3c35a"/>${tiras}
-    ${conTomate ? `<circle cx="48" cy="47" r="2.4" fill="#d0362a"/><circle cx="53" cy="49" r="1.8" fill="#d0362a"/>` : ""}
-    <path d="M38 50 q8 -2 12 -4" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/>
-    <path class="t-vapor" d="M46 42 q-2 -4 1 -8 M52 42 q-2 -4 1 -8" stroke="#ffffff" stroke-width="1.3" fill="none"/>
+    ${(() => {
+      // Su brazo derecho, uno solo: con el pulgar arriba, o doblado sujetando el plato (el plato va encima de la mano).
+      // Con las manos vacías lleva el brazo normal del monigote y aquí no se pinta nada.
+      const O = "#1b1410";
+      const piel = "#f0c39b";
+      const hombro = `<rect x="40" y="47" width="7" height="10" rx="2" fill="#f4ecdc" stroke="${O}" stroke-width="1.3"/><rect x="40" y="47" width="7" height="10" rx="2" fill="#000" opacity=".15"/>`;
+      const antebrazo = (d: string) => `<path d="${d}" stroke="${O}" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${piel}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+      if (sinPlato)
+        return `${hombro}${antebrazo("M44 55 L47 43")}<rect x="44.5" y="37" width="6" height="7" rx="2" fill="${piel}" stroke="${O}" stroke-width="1"/><rect x="46.5" y="32.5" width="2.5" height="5" rx="1" fill="${piel}" stroke="${O}" stroke-width=".8"/>`;
+      if (lleva === "nada") return "";
+      const plato = `<ellipse cx="51" cy="51" rx="14" ry="4.6" fill="#ffffff" stroke="${O}" stroke-width="1.5"/><ellipse cx="51" cy="50.4" rx="9" ry="2.8" fill="none" stroke="#d6dbe1" stroke-width="1"/>`;
+      const dentro = lleva === "vacio"
+        ? `<circle cx="48" cy="50.5" r=".9" fill="${p.salsa}"/><circle cx="54" cy="50" r=".8" fill="${p.salsa}"/><line x1="52" y1="50" x2="59" y2="46.5" stroke="#9aa3ad" stroke-width="1.5" stroke-linecap="round"/>`
+        : `<g transform="translate(1 1)"><ellipse cx="50" cy="48" rx="8.5" ry="3.6" fill="#f3c35a"/>${pasta}${salsa}${tropezones}</g>
+           <path class="t-vapor" d="M47 42 q-2 -4 1 -8 M53 42 q-2 -4 1 -8" stroke="#ffffff" stroke-width="1.3" fill="none"/>`;
+      // El antebrazo va por debajo del plato: se ve el codo y la mano asomando bajo el borde.
+      return `${hombro}${antebrazo("M44 56 L50 54")}${plato}${dentro}`;
+    })()}
   `;
 }
 
@@ -651,7 +1293,13 @@ export type Movimientos = {
   visita?: { destino: number; tipo: "bien" | "mal"; fase: "sale" | "ida" | "efecto" | "vuelta"; t: number } | null;
   /** Alguien (índice) se va al sofá o a la cafetera. */
   paseo?: { quien: number; destino: "sofa" | "cafe"; fase: "sale" | "ida" | "alli" | "vuelta"; t: number } | null;
-  reche?: { fase: "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra"; t: number; vez?: number } | null;
+  reche?: { fase: "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra"; t: number; vez?: number; destino?: number; maquina?: boolean; logro?: string; recoge?: boolean; plato?: string } | null;
+  /** Los platos que ha dejado Reche en las mesas (se comen poco a poco y él vuelve a por ellos). */
+  platos?: { mesa: number; plato: string; desde: number }[];
+  /** Alguien que llega a la oficina (entra por la puerta hasta su silla) o se va a dormir (de su silla a la puerta). */
+  idas?: { quien: number; hacia: "dentro" | "fuera"; t: number }[];
+  /** Juanjo hace la ronda entre las mesas: va de un punto a otro (o se queda mirando, si parado). */
+  ronda?: { desde: [number, number]; hasta: [number, number]; t: number; parado: boolean; mira?: number } | null;
 };
 export const DURACION_PASO = { visita: 1200, paseo: 1600, reche: 1850 };
 
@@ -662,12 +1310,13 @@ const COLS = FONDO_X / CELDA;
 const FILAS = FONDO_Y / CELDA;
 const MUEBLES: [number, number, number, number][] = [
   ...MESAS_T.map(([x, y]) => [x, y, 2, 1] as [number, number, number, number]),
-  [11.55, 6.75, 0.95, 2.32], // sofá
-  [0.3, 5.0, 0.8, 0.9], // cafetera
+  [SOFA.x - 0.2, SOFA.y - 0.05, SOFA.ancho + 0.45, 0.95], // sofá
+  [0.3, 9.95, 0.8, 0.9], // cafetera, en el rincón de delante
   [0.3, 6.5, 0.9, 3.0], // moto
-  [11.9, 4.9, 0.95, 0.95], // neumáticos
+  [0.3, 0.85, 0.9, 0.9], // neumáticos, en el rincón del fondo a la izquierda
+  // Las sillas (con o sin nadie): se rodean, no se atraviesan.
+  ...MESAS_T.map(([x, y]) => [x + 0.7, y - 0.75, 0.6, 0.5] as [number, number, number, number]),
   [7.2, 0.1, 1.3, 0.65], // carro de herramientas
-  [12.2, 3.6, 0.6, 0.6], // planta
 ];
 const MARGEN = 0.2;
 let libre: boolean[] | null = null;
@@ -787,6 +1436,10 @@ function alo(desde: [number, number], hasta: [number, number], t0: number, ahora
   return [hasta[0], hasta[1], false];
 }
 
+/** Adónde va Reche: delante de la mesa de alguien (índice), o al centro si no se dice. Un poco a la derecha para no
+ * taparse con Juanjo si estuviera allí. */
+export const destinoDeReche = (i?: number): [number, number] => (i === undefined || !MESAS_T[i] ? SITIO.centro : [MESAS_T[i]![0] + 1.4, MESAS_T[i]![1] + 1.5]);
+
 export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: number) {
   const figuras: Figura[] = [];
   const ausente: string[] = [];
@@ -805,33 +1458,81 @@ export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: nu
       efecto = { tipo: v.tipo, x: ex, y: ey };
     }
   }
+  // Quien duerme no está en la oficina: su silla, vacía. Quien llega o se va, andando entre su silla y la puerta.
+  agentes.forEach((a) => {
+    if (a.estado === "durmiendo") ausente.push(a.id);
+  });
+  let puertaPorIdas = false;
+  for (const ida of mov.idas ?? []) {
+    const a = agentes[ida.quien];
+    if (!a) continue;
+    const silla = sillaDe(ida.quien);
+    const [desde, hasta] = ida.hacia === "dentro" ? [SITIO.puerta, silla] : [silla, SITIO.puerta];
+    const [x, y, andando] = alo(desde, hasta, ida.t, ahora);
+    if (!andando) continue;
+    if (!ausente.includes(a.id)) ausente.push(a.id);
+    figuras.push({ id: a.id, c: a.c, x, y, modo: "pie", estado: "trabajando", andando });
+    const lejos = Math.hypot(x - SITIO.puerta[0], y - SITIO.puerta[1]);
+    if (lejos < 1.4) puertaPorIdas = true;
+  }
+  const rd = mov.ronda;
+  if (rd && !v && agentes[0]) {
+    const jefe = agentes[0];
+    ausente.push(jefe.id);
+    const [x, y, andando] = rd.parado ? ([...rd.hasta, false] as [number, number, boolean]) : alo(rd.desde, rd.hasta, rd.t, ahora);
+    figuras.push({ id: jefe.id, c: jefe.c, x, y, modo: "pie", estado: "trabajando", andando });
+  }
   const p = mov.paseo;
   if (p && agentes[p.quien]) {
     const a = agentes[p.quien]!;
     ausente.push(a.id);
     const silla = sillaDe(p.quien);
     const sitio = p.destino === "sofa" ? SITIO.frenteSofa : SITIO.cafe;
-    if (p.fase === "alli" && p.destino === "sofa") figuras.push({ id: a.id, c: a.c, x: SITIO.sofa[0], y: SITIO.sofa[1], z: -14, modo: "sentado", estado: a.estado });
-    else {
-      const [x, y, andando] = p.fase === "ida" ? alo(silla, sitio, p.t, ahora) : p.fase === "vuelta" ? alo(sitio, silla, p.t, ahora) : p.fase === "alli" ? [...sitio, false] as [number, number, boolean] : [...silla, false] as [number, number, boolean];
+    // Sentarse y levantarse del sofá con un paso corto (sin saltar de golpe del pasillo al asiento).
+    const SENTAR = 450;
+    const BORDE_SOFA: [number, number] = [SITIO.sofa[0], SOFA.y + 0.95]; // de pie justo delante del asiento, sin pisarlo
+    const paso = (de: [number, number], a: [number, number], e: number): [number, number] => [de[0] + (a[0] - de[0]) * e, de[1] + (a[1] - de[1]) * e];
+    if (p.destino === "sofa" && p.fase === "alli" && ahora - p.t >= SENTAR) figuras.push({ id: a.id, c: a.c, x: SITIO.sofa[0], y: SITIO.sofa[1], z: -14, modo: "sentado", estado: a.estado });
+    else if (p.destino === "sofa" && p.fase === "alli") {
+      const [x, y] = paso(SITIO.frenteSofa, BORDE_SOFA, Math.max(0, ahora - p.t) / SENTAR);
+      figuras.push({ id: a.id, c: a.c, x, y, modo: "pie", estado: "esperando", andando: true });
+    } else if (p.destino === "sofa" && p.fase === "vuelta" && ahora - p.t < SENTAR) {
+      const [x, y] = paso(BORDE_SOFA, SITIO.frenteSofa, Math.max(0, ahora - p.t) / SENTAR);
+      figuras.push({ id: a.id, c: a.c, x, y, modo: "pie", estado: "trabajando", andando: true });
+    } else {
+      const t0 = p.destino === "sofa" && p.fase === "vuelta" ? p.t + SENTAR : p.t;
+      const [x, y, andando] = p.fase === "ida" ? alo(silla, sitio, t0, ahora) : p.fase === "vuelta" ? alo(sitio, silla, t0, ahora) : p.fase === "alli" ? [...sitio, false] as [number, number, boolean] : [...silla, false] as [number, number, boolean];
       figuras.push({ id: a.id, c: a.c, x, y, modo: "pie", estado: p.fase === "alli" ? "esperando" : "trabajando", andando });
     }
   }
   const r = mov.reche;
   let toc: [number, number] | null = null;
   let recheDice: [number, number] | null = null;
+  // La puerta: cerrada mientras llama; al entrar se abre poco a poco (él espera en el umbral) y se cierra cuando se ha
+  // alejado; al irse se abre según se acerca y se cierra detrás de él.
+  let apertura = puertaPorIdas ? 1 : 0;
   if (r) {
+    const e = ahora - r.t;
     if (r.fase === "llama") toc = enPorcentaje(SITIO.puerta[0], SITIO.puerta[1], 120);
-    else if (r.fase !== "cierra") {
+    else if (r.fase === "cierra") apertura = Math.max(apertura, 1 - e / ABRIR_PUERTA);
+    else {
+      const meta = destinoDeReche(r.destino);
       const [x, y, andando] =
-        r.fase === "entra" || r.fase === "camina" ? alo(SITIO.puerta, SITIO.centro, r.t, ahora) : r.fase === "vuelve" ? alo(SITIO.centro, SITIO.puerta, r.t, ahora) : [...SITIO.centro, false] as [number, number, boolean];
-      figuras.push({ id: "reche", c: "#f4ecdc", x, y, modo: "reche", estado: "trabajando", hablando: r.fase === "habla", andando });
-      if (r.fase === "habla") recheDice = enPorcentaje(SITIO.centro[0], SITIO.centro[1], 130);
+        r.fase === "entra" || r.fase === "camina" ? alo(SITIO.puerta, meta, r.t + (r.fase === "entra" ? ABRIR_PUERTA : 0), ahora) : r.fase === "vuelve" ? alo(meta, SITIO.puerta, r.t, ahora) : [...meta, false] as [number, number, boolean];
+      const cerca = Math.max(0, Math.min(1, (1.8 - Math.hypot(x - SITIO.puerta[0], y - SITIO.puerta[1])) / 0.6));
+      apertura = Math.max(apertura, r.fase === "entra" && e < ABRIR_PUERTA ? e / ABRIR_PUERTA : r.fase === "habla" ? 0 : cerca);
+      // Qué lleva en la mano: el plato lleno (lo deja en la mesa al hablar), el vacío (lo recoge) o nada.
+      const lleva: Figura["lleva"] = r.recoge
+        ? r.fase === "vuelve" || (r.fase === "habla" && e > SOLTAR_PLATO) ? "vacio" : "nada"
+        : r.fase === "entra" || r.fase === "camina" || (r.fase === "habla" && e < SOLTAR_PLATO) ? "lleno" : "nada";
+      figuras.push({ id: "reche", c: "#f4ecdc", x, y, modo: "reche", estado: "trabajando", hablando: r.fase === "habla", andando, sinPlato: Boolean(r.maquina), plato: r.plato ?? platoDe(r.vez ?? 0), lleva });
+      if (r.fase === "habla") recheDice = enPorcentaje(meta[0], meta[1], 130);
     }
   }
-  const puertaAbierta = Boolean(r && (r.fase === "entra" || r.fase === "camina" || r.fase === "vuelve" || r.fase === "cierra") && !(r.fase === "camina" && ahora - r.t > 900));
+  const puertaAbierta = apertura;
+  const platos: PlatoEnMesa[] = (mov.platos ?? []).map((p) => ({ mesa: p.mesa, plato: p.plato, comido: Math.min(1, (ahora - p.desde) / COMER_PLATO) }));
   const moviendose = figuras.some((f) => f.andando);
-  return { figuras, ausente, efecto, toc, recheDice, puertaAbierta, moviendose };
+  return { figuras, ausente, efecto, toc, recheDice, puertaAbierta, moviendose, platos };
 }
 
 // ——— La charla del taller: sale de lo que está pasando de verdad (lo que apunta cada agente, lo que salió bien o mal,
@@ -843,7 +1544,12 @@ export type Contexto = {
   version?: string | null;
   hora: number;
   reche?: boolean;
+  /** A quién ha ido a ver Reche, y si es para decirle «eres un máquina». */
+  recheA?: string | null;
+  recheMaquina?: boolean;
   paseo?: { id: string; destino: "sofa" | "cafe" } | null;
+  /** A quién está mirando Juanjo en su ronda. */
+  ronda?: string | null;
 };
 export type Frase = { de: string; texto: string };
 
@@ -861,8 +1567,12 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
   const sup = "supervisor";
 
   // Lo que acaba de pasar primero: alguien ha entrado o se ha levantado.
+  if (cx.reche && cx.recheA && por[cx.recheA]) {
+    const a = cx.recheA;
+    f.push({ de: a, texto: cx.recheMaquina ? una(["¡Gracias, Reche! Viniendo de ti…", "Tú sí que eres un máquina, Reche.", "Me lo apunto en el currículum."], a.length + cx.hora) : una(["¡Gracias, Reche! Huele de lujo.", "¿Y no traes postre, Máquina?", "Déjalo ahí, que acabo esto y me lo como."], a.length + cx.hora) });
+  }
   if (cx.reche) {
-    const quien = despiertos.find((g) => g.id !== jefe)?.id ?? jefe;
+    const quien = despiertos.find((g) => g.id !== jefe && g.id !== cx.recheA)?.id ?? jefe;
     f.push({ de: quien, texto: una(["¡Anda, el Máquina! ¿No venías de los drones?", "Reche, ponme uno, que hoy no he comido.", "Ya está aquí el de la Tagliatella…", "¿Otra vez presumiendo, Reche?"], cx.hora + quien.length) });
     f.push({ de: jefe, texto: una(["Reche, deja el plato y no distraigas, que hay faena.", "Gracias, Reche. Pero los drones se te daban mejor.", "Si nos traes postre, te hacemos socio de honor."], cx.hora) });
   }
@@ -870,6 +1580,12 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
     const p = cx.paseo;
     f.push({ de: p.id, texto: p.destino === "sofa" ? una(["Me echo cinco minutos, que lo tengo todo apuntado.", "Un rato de sofá y vuelvo con la cabeza fresca."], p.id.length) : una(["Voy a por un café, ¿alguien quiere?", "Café y vuelvo, que esto va para largo."], p.id.length) });
     if (p.id !== sup && p.destino === "sofa") f.push({ de: sup, texto: `${nombre(p.id)}, que te veo en el sofá…` });
+  }
+
+  if (cx.ronda && por[cx.ronda]) {
+    const g = por[cx.ronda]!;
+    f.push({ de: "jefe", texto: una([`A ver, ${g.corto}, enséñame eso.`, `${g.corto}, ¿cómo vas? Me paso un momento.`, `Buen ritmo, ${g.corto}. Sigue así.`], g.id.length + cx.hora) });
+    f.push({ de: g.id, texto: g.estado === "durmiendo" ? "Zzz… ¿eh? ¡Estaba pensando!" : una(["Aquí lo tienes, jefe.", "Va bien, en un rato lo termino.", "Todo controlado."], g.id.length) });
   }
 
   // Saludo según la hora.
@@ -892,6 +1608,26 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
     }
   }
 
+  // Consuelo, la de contrataciones: se presenta, y los demás reaccionan (con algo de miedo, que para eso es la de los
+  // despidos).
+  const consuelo = cx.gente.find((g) => g.id === "personal" && g.estado !== "durmiendo");
+  if (consuelo) {
+    const otros = despiertos.filter((d) => d.id !== "personal" && d.id !== jefe);
+    f.push({ de: "personal", texto: una([
+      "Hola a todos, soy Consuelo, la de contrataciones. Tranquilos: aquí solo se va quien no da palo al agua.",
+      "Os iré mirando los partes. Quien trabaja, ni se entera de que existo.",
+      "Si hace falta gente, la busco yo. Si sobra alguien… también.",
+      "No vengo a asustar a nadie. Bueno, un poquito.",
+    ], cx.hora + (cx.registro.length % 4)) });
+    const asustado = otros[cx.hora % Math.max(1, otros.length)];
+    if (asustado) f.push({ de: asustado.id, texto: una([
+      "Bienvenida, Consuelo. Yo ya he apuntado lo de hoy, ¿eh?",
+      "¿Consuelo? Pues ahora mismo me pongo a teclear más fuerte.",
+      "Encantado. Por cierto, mi parte está al día.",
+    ], asustado.id.length + cx.hora) });
+    f.push({ de: jefe, texto: "Consuelo es de fiar: el que trabaja no tiene nada que temer." });
+  }
+
   // Cada uno cuenta en qué anda; la supervisora pregunta y a veces alguien comenta lo del de al lado.
   const preguntas = ["¿cómo lo llevas?", "¿qué tal va eso?", "¿necesitas algo?", "¿lo tienes para hoy?", "cuéntame, ¿en qué andas?"];
   trabajando.forEach((g, k) => {
@@ -904,7 +1640,7 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
   for (const g of cx.gente.filter((g) => g.estado === "esperando")) if (g.ahora) f.push({ de: g.id, texto: corta(g.ahora) });
   for (const g of durmiendo.slice(0, 2)) {
     const otro = despiertos.find((d) => d.id !== g.id)?.id ?? jefe;
-    f.push({ de: otro, texto: `Shhh, que ${g.corto} está durmiendo.${g.ahora ? ` ${corta(g.ahora, 50)}` : ""}` });
+    f.push({ de: otro, texto: una([`${g.corto} se ha ido a casa.`, `La mesa de ${g.corto}, vacía: está descansando.`, `${g.corto} no está; vuelve cuando le toque.`], g.id.length + cx.hora) + (g.ahora ? ` ${corta(g.ahora, 50)}` : "") });
   }
   // Y lo último de cada uno, por si nadie trabaja.
   if (!trabajando.length)
