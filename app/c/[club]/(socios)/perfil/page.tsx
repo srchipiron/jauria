@@ -15,11 +15,11 @@ import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, reenviarConfirmacio
 import { urlDeFoto } from "@/lib/fotos";
 import { direccionDelSitio, estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, palabras, papelEnElClub, type TipoMoto } from "@/lib/tipos";
+import { esClub, nombresDeRol, palabras, papelEnElClub, type Genero, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
-type Perfil = { nombre: string; mote: string | null; moto: string | null; localidad: string | null; sobre_mi: string | null; foto_ruta: string | null; moto_foto_ruta: string | null; moto_tipo: TipoMoto | null };
+type Perfil = { nombre: string; mote: string | null; moto: string | null; localidad: string | null; sobre_mi: string | null; foto_ruta: string | null; moto_foto_ruta: string | null; moto_tipo: TipoMoto | null; genero: Genero | null };
 type Reservado = { telefono: string | null; telefono_visible: boolean; emergencia_nombre: string | null; emergencia_telefono: string | null; bttalk: boolean };
 
 // Mi perfil: lo que ven los compañeros y lo reservado. Cada uno solo puede guardar el suyo.
@@ -34,7 +34,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
   const [estado, clubes, { data: perfil }, { data: reservado }, { data: sinConfirmar }] = await Promise.all([
     estadoAdmin(),
     misClubes(),
-    supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, localidad, sobre_mi, foto_ruta, moto_foto_ruta").eq("id", usuario.id).maybeSingle(),
+    supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, localidad, sobre_mi, foto_ruta, moto_foto_ruta, genero").eq("id", usuario.id).maybeSingle(),
     supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono, bttalk").eq("usuario_id", usuario.id).maybeSingle(),
     supabase.rpc("mi_correo_sin_confirmar"),
   ]);
@@ -48,7 +48,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       <div>
         <h1 className="titular text-3xl">Mi perfil</h1>
         <p className="mt-1.5 flex flex-wrap items-center gap-2 text-muted-foreground">
-          {club.nombre} <Badge>{papelEnElClub(miClub, club.tipo)}</Badge>
+          {club.nombre} <Badge>{papelEnElClub(miClub, club.tipo, p?.genero)}</Badge>
         </p>
         <p className="mt-1 text-sm text-muted-foreground">Entras con {usuario.email}</p>
       </div>
@@ -245,6 +245,17 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
             <Campo etiqueta="Mote (opcional)" htmlFor="mote" ayuda={`Cómo te llaman en el ${pal.club}. Si lo pones, es lo que sale en las listas en vez de tu nombre.`}>
               <Input id="mote" name="mote" maxLength={40} defaultValue={p?.mote ?? undefined} />
             </Campo>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-medium">Cómo quieres que te nombremos (opcional)</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {([["m", "Socio, Presidente…"], ["f", "Socia, Presidenta…"], ["", "Me da igual"]] as const).map(([valor, texto]) => (
+                  <label key={valor || "nada"} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-input px-2 text-center text-sm font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10">
+                    <input type="radio" name="genero" value={valor} defaultChecked={(p?.genero ?? "") === valor} className="sr-only" />
+                    {texto}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <Campo etiqueta="Tu moto" htmlFor="moto">
               <Input id="moto" name="moto" maxLength={120} placeholder="Marca y modelo" defaultValue={p?.moto ?? undefined} />
             </Campo>

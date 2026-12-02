@@ -7,9 +7,7 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
-- **Leve** · Roles en masculino para mujeres («Socio», «Jefe de ruta»): la app no sabe el género de nadie. De
-  momento, cada club pone el cargo que quiera («Socia», «Jefa de ruta»). Propuesta: dejar que cada persona diga cómo
-  quiere que se la nombre.
+
 - **Leve** · «Cómo se ve» (Perfil) marca «Como el móvil» un instante al abrir aunque se haya elegido Claro u Oscuro
   (la pantalla sale del servidor sin saberlo) (2/12, tarde).
 - **Sin repetir** · Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
@@ -34,10 +32,12 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
-- v0.62.9: comprobaciones de accesibilidad en la prueba de recorrido (contraste y nombres de botones, enlaces y campos en
+- v0.62.10: comprobaciones de accesibilidad en la prueba de recorrido (contraste y nombres de botones, enlaces y campos en
   entrar, inicio, salidas, una salida, perfil y la web del club, en tema oscuro y claro); botones de compartir, verde de
   «éxito» y opción elegida del tema claro con contraste suficiente. Lo que queda por mirar con el mismo revisor: el resto
   de pantallas (junta, chat, La Manada, administración) y los correos.
+- v0.62.9: los papeles en femenino («Socia», «Presidenta», «Jefa de ruta») para quien lo elige en Perfil.
+
 - v0.62.6: los avisos en amarillo se leen en el tema claro; /clubes sin resultados habla de clubes y grupos.
 - v0.62.5: la junta retira también la foto de las otras motos de alguien («Retirar la foto» en «Sus otras motos» de
   la ficha, con confirmación; borra el fichero y queda en el registro de moderación).
