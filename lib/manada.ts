@@ -27,7 +27,7 @@ export type Progreso = {
 };
 
 /** Una fila de la Liga de clubes (`liga_clubes`): solo datos del club. */
-export type ClubDeLiga = { slug: string; nombre: string; color: string; logo_ruta: string | null; tipo: string; miembros: number; km: number; km_por_miembro: number };
+export type ClubDeLiga = { slug: string; nombre: string; color: string; logo_ruta: string | null; tipo: string; miembros: number; km: number; km_por_miembro: number; provincia?: string | null };
 
 /** Un reto del mes y cómo vas (`n` de `meta`). Lo da `mis_retos`. */
 export type Reto = { orden: number; codigo: string; titulo: string; meta: number; n: number };

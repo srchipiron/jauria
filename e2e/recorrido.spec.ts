@@ -1829,6 +1829,30 @@ test("logros: la colección, los secretos, la vitrina y verlos en la ficha de ot
   await expect(page.getByRole("heading", { level: 1, name: /Logros de/ })).toBeVisible();
 });
 
+test("logros en toda Jauría: la rareza de todos los clubes, la clasificación de España y salir en ella", async ({ page }) => {
+  await entrar(page, "socio3@demo.test");
+  // La primera visita guarda las cifras del club; en la siguiente, cada logro dice qué parte de toda Jauría lo tiene.
+  await page.goto("/c/demo/logros");
+  await expect(page.getByRole("heading", { level: 1, name: "Mis logros" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/En Jauría: (la tiene|nadie)/).first()).toBeVisible();
+  await page.getByRole("tab", { name: "En Jauría" }).click();
+  await expect(page.getByRole("heading", { name: /Toda Jauría/ })).toBeVisible();
+  // Sale y deja de salir (si una pasada anterior lo dejó activado, primero lo quita).
+  const dejar = page.getByRole("button", { name: "Dejar de salir" });
+  if (await dejar.isVisible()) {
+    await dejar.click();
+    await expect(page.getByText("Ya no sales en la clasificación de Jauría.")).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Quiero salir en la clasificación" }).click();
+  await expect(page.getByText("Ya sales en la clasificación de Jauría.")).toBeVisible();
+  await page.getByRole("button", { name: "Dejar de salir" }).click();
+  await expect(page.getByText("Ya no sales en la clasificación de Jauría.")).toBeVisible();
+  // En La Manada, la liga es la de su tipo: un club compite en la Liga de Clubes.
+  await page.goto("/c/demo/ranking#clasificacion");
+  await expect(page.getByRole("heading", { name: /Liga de Clubes de/ })).toBeVisible();
+});
+
 test("un club sin cuotas: quien lo administra las quita y dejan de salir", async ({ page }) => {
   await entrar(page, "presidente@demo.test");
   await page.goto("/c/demo/junta/web");

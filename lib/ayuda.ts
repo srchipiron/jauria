@@ -130,9 +130,16 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es la Liga de clubes?",
     respuesta:
-      "Los clubes y grupos de Jauría ordenados por kilómetros por cabeza cada mes. Solo sale el club (nombre, logo y km), nunca nadie del club. Quien administra el club puede sacarlo de la liga en «Web del club», y ahí también poner una meta de km para el año entre todos.",
-    palabras: "liga clubes otros clubes ranking club competir meta km entre todos",
+      "Hay dos ligas cada mes: la Liga de Clubes (clubes contra clubes) y la Liga de Grupos (grupos contra grupos), ordenadas por kilómetros por cabeza en salidas oficiales. Los km se reparten al menos entre 10 en un club y entre 5 en un grupo, para que unos pocos no ganen a todos. Solo sale el club (nombre, logo y km), nunca nadie del club. Quien administra el club puede sacarlo de la liga en «Web del club», y ahí también poner una meta de km para el año entre todos.",
+    palabras: "liga clubes grupos otros clubes ranking club competir meta km entre todos",
     donde: { texto: "Ver La Manada", ruta: "/ranking" },
+  },
+  {
+    pregunta: "¿Qué es la clasificación de toda Jauría?",
+    respuesta:
+      "Además de competir en tu club, puedes medirte con moteros de todos los clubes y grupos de España. Solo cuentan las salidas oficiales, con quien las organiza y con 4 o más «Estoy aquí» al llegar: 100 puntos por salida (una al día) y 1 por km. Solo sale quien lo activa en «Mis logros» → «En Jauría», con su mote (o nombre e inicial) y su club, sin foto. Aunque no salgas, ves en qué puesto estarías. En «Mis logros» cada logro dice también qué parte de toda Jauría lo tiene.",
+    palabras: "jauria espana toda clasificacion nacional otros clubes competir logros rareza salir aparecer",
+    donde: { texto: "Ver mis logros", ruta: "/logros" },
   },
   {
     pregunta: "¿Qué son los retos del mes?",

@@ -253,6 +253,14 @@ export function textoRareza(l: Logro, r: { cuantos: number; de: number } | undef
   return r.cuantos === 0 ? nombre : `${nombre} · la tiene el ${pct} %`;
 }
 
+/** «En Jauría: la tiene el 3 %»: lo mismo, pero con todos los clubes. Las únicas son de cada club: no se dice. */
+export function textoRarezaJauria(l: Logro, r: { cuantos: number; de: number } | undefined) {
+  if (l.nivel === "unica" || !r || !r.de) return null;
+  if (r.cuantos === 0) return "En Jauría: nadie la tiene aún";
+  const pct = (r.cuantos / r.de) * 100;
+  return `En Jauría: la tiene ${pct < 1 ? "menos del 1 %" : `el ${Math.round(pct)} %`}`;
+}
+
 /** Orden para enseñar: primero lo más difícil de conseguir. */
 const PESO: Record<Nivel, number> = { unica: 6, exclusiva: 5, diamante: 4, oro: 3, plata: 2, bronce: 1 };
 export function masValiosos(lista: EstadoLogro[], rz?: Map<string, { cuantos: number; de: number }>) {

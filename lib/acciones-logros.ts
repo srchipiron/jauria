@@ -33,3 +33,13 @@ export async function destacarLogro(slug: string, clave: string, _previo: Estado
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: nuevos.includes(clave) ? "Puesto en tu vitrina." : "Quitado de tu vitrina." };
 }
+
+/** Salir o no en la clasificación de toda Jauría (con el mote, o nombre e inicial, y el club; sin foto). */
+export async function salirEnJauria(slug: string, quiero: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { usuario } = await exigirSocio(slug);
+  const supabase = await crearCliente();
+  const { error } = await supabase.from("perfiles").update({ en_jauria: quiero }).eq("id", usuario.id);
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: quiero ? "Ya sales en la clasificación de Jauría." : "Ya no sales en la clasificación de Jauría." };
+}

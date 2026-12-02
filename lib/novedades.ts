@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.0",
+    fecha: "2026-12-03",
+    titulo: "Tu club y toda Jauría",
+    cambios: [
+      "La liga ahora son dos: la Liga de Clubes y la Liga de Grupos. Cada uno compite con los suyos, y unos pocos amigos ya no pueden ganar a un club entero.",
+      "En «Mis logros» hay dos pestañas: «En mi club» y «En Jauría». Cada logro te dice qué parte de tu club lo tiene y qué parte de toda Jauría.",
+      "En «En Jauría» está la clasificación de toda España. Solo cuentan las salidas oficiales con 4 o más «Estoy aquí», y solo sales si tú quieres: con tu mote (o tu nombre y la inicial) y tu club. Aunque no salgas, ves en qué puesto estarías.",
+    ],
+    nota: "Una cosa es ser el que más rueda de tu club y otra serlo de toda España. Esto es el primer paso: pronto habrá logros que solo se ganan contra todos.",
+  },
+  {
     version: "0.62.11",
     fecha: "2026-12-02",
     titulo: "Secretos de la manada",
@@ -47,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Con el tema claro, la etiqueta verde de «Vas» y la opción que eliges (por ejemplo, el tipo de moto) se veían muy flojas. Ahora tienen más contraste.",
     ],
     nota: "He puesto una prueba que repasa sola las pantallas que más usamos y avisa si algo no se lee o si un botón no dice lo que hace. Pensando en los que ya necesitamos gafas para el móvil, que en el club somos unos cuantos.",
-  },
-  {
-    version: "0.62.9",
-    fecha: "2026-12-02",
-    titulo: "Socia, presidenta, jefa de ruta",
-    cambios: [
-      "En Perfil puedes elegir cómo quieres que te nombremos: «Socio, Presidente…» o «Socia, Presidenta…». Tu papel sale así en la cabecera, en las listas, en tu ficha y en tu carné.",
-      "Si no eliges nada, se queda como estaba. Y si la junta te ha puesto un cargo a mano, sale el cargo tal cual.",
-    ],
-    nota: "En el club hay moteras, y que la app las llamara «Socio» o «Jefe de ruta» chirriaba. Ahora cada una sale como es.",
   },
 ];
 
