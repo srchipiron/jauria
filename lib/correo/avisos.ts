@@ -205,7 +205,9 @@ export async function correoDeHueco(p: { sitio?: string; salidaId: string }) {
   if (!datos) return;
   const { salida, club, servicio } = datos;
   if (salida.estado !== "programada" || new Date(salida.fecha) < new Date()) return;
-  if (salida.plazas !== null && salida.apuntados >= salida.plazas) return;
+  // La misma regla que la lista de espera (cuenta también la inscripción, que comparte cupo con la salida).
+  const { data: completa } = await servicio.rpc("salida_completa", { p_salida: salida.id });
+  if (completa !== false) return;
   const { data: esperan } = await servicio.from("salida_espera").select("usuario_id").eq("salida_id", salida.id).order("creado_en").limit(40);
   // Solo a quien sigue en el club (quien se fue o fue dado de baja no recibe los datos de la salida).
   const { data: siguen } = await servicio.from("miembros").select("usuario_id").eq("club_id", club.id).eq("activo", true)
