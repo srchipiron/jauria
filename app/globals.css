@@ -41,13 +41,15 @@
   --border: #d9d1c7;
   --input: #a99e94;
   --destructive: #c62828;
-  --exito: #1f8a4c;
+  /* Un verde más oscuro que el del tema oscuro: sobre papel tiene que llegar a 4,5:1 (accesibilidad). */
+  --exito: #17703d;
   --tono: #1a1613;
 }
 /* El color del club como letra, sobre papel claro, se oscurece un poco para que se lea (un naranja puro sobre blanco
    se queda corto). Como fondo de botones sigue siendo el de siempre. */
 :root[data-claro] .text-primary:not(.siempre-oscuro *),
-:root[data-claro] .tinta:not(.siempre-oscuro *) {
+:root[data-claro] .tinta:not(.siempre-oscuro *),
+:root[data-claro] .has-checked\:text-primary:has(:checked):not(.siempre-oscuro *) {
   color: color-mix(in oklab, var(--primary) 72%, #000);
 }
 /* Los textos pintados con un color propio (el de cada rango o nivel de logro: plata, bronce, oro…) se oscurecen para

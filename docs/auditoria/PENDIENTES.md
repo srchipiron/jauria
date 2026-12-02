@@ -18,7 +18,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - Adivinar el tipo de documento por el nombre del fichero («estatutos», «acta», «póliza»…) (2/12).
 - «Recordar a los que faltan» la cuota de una vez, con el mensaje listo para el grupo de WhatsApp (2/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
-- **Comprobaciones de accesibilidad** en la prueba de recorrido con `@axe-core/playwright` (gratis, todo en local): contraste, nombres de botones y campos. Socios de 45-65 años.
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 - Que la junta pueda retirar las fotos de las otras motos de alguien (hoy solo la de la principal).
@@ -33,6 +32,11 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   al momento (más lentas). Decidir antes del sitio real.
 
 ## Arreglado
+
+- v0.62.5: comprobaciones de accesibilidad en la prueba de recorrido (contraste y nombres de botones, enlaces y campos en
+  entrar, inicio, salidas, una salida, perfil y la web del club, en tema oscuro y claro); botones de compartir, verde de
+  «éxito» y opción elegida del tema claro con contraste suficiente. Lo que queda por mirar con el mismo revisor: el resto
+  de pantallas (junta, chat, La Manada, administración) y los correos.
 
 - v0.62.4: tope diario de puntos en las salidas sin quien organiza (200 por persona y día, ajustable en /admin/manada).
 - v0.62.1: los leves de la auditoría completa (26): salidas en marcha e inscripciones, «no fue» ya no cuenta como

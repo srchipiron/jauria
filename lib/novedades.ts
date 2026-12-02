@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.5",
+    fecha: "2026-12-02",
+    titulo: "Que se lea bien",
+    cambios: [
+      "Los botones de compartir (Facebook, WhatsApp y Telegram) llevan ahora un tono algo más oscuro: con el texto blanco encima se leían regular, sobre todo al sol.",
+      "Con el tema claro, la etiqueta verde de «Vas» y la opción que eliges (por ejemplo, el tipo de moto) se veían muy flojas. Ahora tienen más contraste.",
+    ],
+    nota: "He puesto una prueba que repasa sola las pantallas que más usamos y avisa si algo no se lee o si un botón no dice lo que hace. Pensando en los que ya necesitamos gafas para el móvil, que en el club somos unos cuantos.",
+  },
+  {
     version: "0.62.4",
     fecha: "2026-12-02",
     titulo: "Puntos limpios en La Manada",
@@ -47,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
     ],
     nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
-  },
-  {
-    version: "0.62.2",
-    fecha: "2026-12-02",
-    titulo: "Claro u oscuro, a tu gusto",
-    cambios: [
-      "En «Perfil» tienes «Cómo se ve»: «Como el móvil», «Claro» u «Oscuro». Tocas uno y cambia al momento.",
-      "Lo de partida sigue siendo «Como el móvil». Si eliges claro u oscuro, se queda así en ese móvil aunque el móvil cambie.",
-    ],
-    nota: "Con lo de seguir al móvil no bastaba: hay quien tiene el móvil en oscuro y quiere ver la app en claro al sol, o al revés. Ahora cada uno la deja como le guste.",
   },
 ];
 

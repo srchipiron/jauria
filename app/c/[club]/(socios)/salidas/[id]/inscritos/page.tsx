@@ -125,7 +125,7 @@ export default async function Inscritos({ params }: { params: Promise<{ club: st
                         href={enlaceWhatsApp(i.telefono, `Hola, ${i.nombre}. Te escribo por tu inscripción en «${salida.titulo}».`)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold text-[#1fa855] hover:bg-muted"
+                        className="inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold text-exito hover:bg-muted"
                       >
                         <MessageCircle className="size-4" />
                         WhatsApp

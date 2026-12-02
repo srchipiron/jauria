@@ -122,7 +122,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                               target="_blank"
                               rel="noreferrer"
                               aria-label={`Recordar la cuota a ${nombreVisible(m.perfiles)} por WhatsApp`}
-                              className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-[#1fa855]"
+                              className="inline-flex min-h-8 items-center gap-1 text-sm font-semibold text-exito"
                             >
                               <MessageCircle className="size-4" />
                               Recordar
