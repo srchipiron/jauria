@@ -9,6 +9,8 @@ SEGUIR="${1:-}"
 
 # 1. Docker (en la nube de Claude hay que arrancarlo a mano y se cae cuando el entorno se reinicia).
 if ! docker info >/dev/null 2>&1; then
+  # Tras un reinicio del entorno queda el docker.pid de antes y dockerd no arranca: se quita si no hay ninguno vivo.
+  pgrep -x dockerd >/dev/null || rm -f /var/run/docker.pid
   (nohup dockerd >/tmp/dockerd.log 2>&1 &)
   for _ in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
 fi
