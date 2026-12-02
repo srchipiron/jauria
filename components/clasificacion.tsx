@@ -55,7 +55,7 @@ export function Clasificacion({
             onClick={() => setDesdeSiempre(p.poner)}
             className={cn(
               "flex h-12 items-center justify-center rounded-lg border text-base font-semibold transition-colors",
-              p.activo ? "border-foreground/40 bg-muted text-foreground" : "border-white/10 text-muted-foreground hover:bg-muted",
+              p.activo ? "border-foreground/40 bg-muted text-foreground" : "border-tono/10 text-muted-foreground hover:bg-muted",
             )}
           >
             {p.texto}
@@ -76,7 +76,7 @@ export function Clasificacion({
                 className={cn(
                   // El cajón del podio: más alto el primero, con su raya de color arriba. Sin cajas teñidas.
                   "aparece flex flex-col items-center gap-1.5 rounded-t-lg border-t-4 bg-card px-2 pt-3 text-center",
-                  i === 0 ? "border-primary pb-6" : "border-white/25 " + (i === 1 ? "pb-4" : "pb-2"),
+                  i === 0 ? "border-primary pb-6" : "border-tono/25 " + (i === 1 ? "pb-4" : "pb-2"),
                   f.usuario_id === yo && "outline-2 outline-offset-2 outline-primary",
                 )}
               >
@@ -95,13 +95,13 @@ export function Clasificacion({
       ) : null}
 
       {filas.length ? (
-        <ol className="flex flex-col border-t border-white/10" aria-label={desdeSiempre ? "Clasificación desde siempre" : `Clasificación de la temporada ${anio}`}>
+        <ol className="flex flex-col border-t border-tono/10" aria-label={desdeSiempre ? "Clasificación desde siempre" : `Clasificación de la temporada ${anio}`}>
           {filas.map((f, i) => {
             if (podio && i < 3) return null;
             const soyYo = f.usuario_id === yo;
             const rango = rangoDeCada.get(f.usuario_id) ?? rangoDe(0, ajustes).actual;
             return (
-              <li key={f.usuario_id} className="border-b border-white/10">
+              <li key={f.usuario_id} className="border-b border-tono/10">
                 <Link
                   href={`/c/${slug}/socios/${f.usuario_id}`}
                   className={cn("flex items-center gap-3 px-1 py-3 transition-colors hover:bg-muted", soyYo && "-ml-1 border-l-4 border-primary bg-card pl-2")}

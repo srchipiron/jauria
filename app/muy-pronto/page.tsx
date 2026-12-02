@@ -78,7 +78,7 @@ export default function MuyPronto() {
 
         <ul className="mt-12 grid w-full gap-3 text-left sm:grid-cols-2">
           {COSAS.map(({ icono: Icono, titulo, texto }) => (
-            <li key={titulo} className="flex gap-3 rounded-2xl border border-white/[0.08] bg-card/70 p-4">
+            <li key={titulo} className="flex gap-3 rounded-2xl border border-tono/[0.08] bg-card/70 p-4">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
                 <Icono className="size-6" />
               </span>

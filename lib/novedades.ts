@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.62.0",
+    fecha: "2026-12-02",
+    titulo: "De día, en claro",
+    cambios: [
+      "Jauría ya tiene tema claro: fondo de papel, letra oscura y el color de tu club. Se pone sola según lo que tengas en el móvil, y si tu móvil pasa a oscuro por la noche, Jauría también.",
+      "Las fotos y carteles (la cabecera del club, la próxima salida del inicio, el carné) siguen en oscuro, que es como mejor se ven.",
+      "Los mapas también se ponen claros u oscuros a juego. Si prefieres el otro, el botón del sol y la luna se acuerda de lo que eliges.",
+    ],
+    nota: "La quería para mirarla a pleno sol con el móvil en claro, sin que la app fuera a su aire. Ahora cada uno la ve como tiene puesto el móvil.",
+  },
+  {
     version: "0.61.5",
     fecha: "2026-12-02",
     titulo: "La Manada y el panel, a juego",
@@ -49,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Con la ruta ya empezada no sale «Quitar mi inscripción», y si no se puede quitar, te dice el motivo de verdad en vez de hablarte siempre del pago.",
     ],
     nota: "En las comidas y concentraciones es donde más gente se queda fuera, y era justo donde no había lista de espera. Ahora la hay.",
-  },
-  {
-    version: "0.61.3",
-    fecha: "2026-12-02",
-    titulo: "Cada club en su sitio",
-    cambios: [
-      "En el mapa de clubes, el que ha marcado su sede en «Web del club» sale ahora justo ahí, y no en mitad de su provincia.",
-      "Si tu club no la ha puesto, sigue saliendo cerca del centro de la provincia. Quien lleva el club la marca en un momento: «Web del club» → «Dónde estamos».",
-    ],
-    nota: "Los de Almería salíamos en pleno desierto de Tabernas. Bonito para rodar, pero ahí no tenemos el bar.",
   },
 ];
 
@@ -115,6 +116,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil y en el ordenador",
     cosas: [
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
+      "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",

@@ -209,7 +209,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="carne-escena w-full max-w-[min(24rem,calc(66svh*54/86))]">
+      <div className="siempre-oscuro carne-escena w-full max-w-[min(24rem,calc(66svh*54/86))]">
         <div
           ref={tarjeta}
           role="button"

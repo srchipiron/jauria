@@ -92,7 +92,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
       </p>
 
       {/* Modo actualización: lo que ve todo el mundo mientras se publican cambios. */}
-      <section className={`rounded-2xl border-2 p-4 ${enBoxes ? "border-primary bg-primary/10" : "border-white/10 bg-card"}`}>
+      <section className={`rounded-2xl border-2 p-4 ${enBoxes ? "border-primary bg-primary/10" : "border-tono/10 bg-card"}`}>
         <div className="flex items-start gap-3">
           <Wrench className={`mt-1 size-7 shrink-0 ${enBoxes ? "text-primary" : "text-muted-foreground"}`} />
           <div className="min-w-0 flex-1">

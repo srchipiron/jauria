@@ -81,7 +81,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
                     data-logro={l.clave}
                     className={cn(
                       "flex items-center gap-3 rounded-2xl border p-3",
-                      l.tiene ? "border-white/15 bg-card" : "border-dashed border-white/10",
+                      l.tiene ? "border-tono/15 bg-card" : "border-dashed border-tono/10",
                     )}
                     style={l.tiene ? { boxShadow: `inset 3px 0 0 ${COLOR_NIVEL[l.nivel].aro}` } : undefined}
                   >

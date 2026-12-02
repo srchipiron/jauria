@@ -65,8 +65,8 @@ export function TarjetaEncuesta({
   );
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-white/10 bg-card">
-      <header className="flex items-start gap-3 border-b border-white/5 p-4">
+    <article className="overflow-hidden rounded-2xl border border-tono/10 bg-card">
+      <header className="flex items-start gap-3 border-b border-tono/5 p-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
           {cerrada ? <Lock className="size-5" /> : <Vote className="size-6" />}
         </span>
@@ -89,10 +89,10 @@ export function TarjetaEncuesta({
               const porcentaje = votantes ? Math.round((votos / votantes) * 100) : 0;
               const ganadora = votos > 0 && votos === maximo;
               return (
-                <li key={i} className="relative overflow-hidden rounded-xl border border-white/10 bg-background/40">
+                <li key={i} className="relative overflow-hidden rounded-xl border border-tono/10 bg-background/40">
                   <span
                     aria-hidden="true"
-                    className={cn("absolute inset-y-0 left-0 transition-[width] duration-700", ganadora ? "bg-primary/35" : "bg-white/10")}
+                    className={cn("absolute inset-y-0 left-0 transition-[width] duration-700", ganadora ? "bg-primary/35" : "bg-tono/10")}
                     style={{ width: `${porcentaje}%` }}
                   />
                   <span className="relative flex min-h-12 items-center justify-between gap-3 px-4 py-2 text-lg">
@@ -130,7 +130,7 @@ export function TarjetaEncuesta({
         ) : null}
 
         {puedeLlevarla ? (
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/5 pt-4">
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-tono/5 pt-4">
             {!cerrada ? (
               <Formulario accion={cerrarEncuesta.bind(null, slug, encuesta.id)} boton="Cerrarla ya" variante="outline" confirmar="¿Cerrar la encuesta? Ya no se podrá votar (podrás volver a abrirla)." />
             ) : (

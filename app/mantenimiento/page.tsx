@@ -19,7 +19,7 @@ export default async function EnBoxes() {
     (enMantenimiento ? (data?.mensaje as string | null) : null) ?? "Le estamos poniendo a punto el motor a Jauría. Cambio de aceite, cadena tensada y en un rato volvemos a rodar.";
 
   return (
-    <main className="fondo-club asfalto relative min-h-dvh overflow-x-clip px-4 pt-4 pb-10 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:py-12">
+    <main className="siempre-oscuro bg-background fondo-club asfalto relative min-h-dvh overflow-x-clip px-4 pt-4 pb-10 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:py-12">
       <div className="mx-auto grid w-full max-w-md gap-4 lg:max-w-5xl lg:grid-cols-[1fr_28rem] lg:gap-x-14 lg:gap-y-2">
         <header className="text-center lg:col-start-1 lg:row-start-1 lg:self-end lg:text-left">
           <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-0.5 text-sm font-bold text-primary">

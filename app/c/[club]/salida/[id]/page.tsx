@@ -105,7 +105,7 @@ export default async function SalidaAbierta({ params }: Props) {
 
   return (
     <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
-      <header className="relative isolate overflow-hidden">
+      <header className="siempre-oscuro relative isolate overflow-hidden bg-background">
         {cartel ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cartel} alt="" className="absolute inset-0 -z-20 size-full scale-110 object-cover blur-md" />
