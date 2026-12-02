@@ -233,7 +233,9 @@ const MESAS_T: [number, number][] = [
 ];
 const MESAS = MESAS_T;
 
-export type Opciones = { ausente?: string | string[] | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean; figuras?: Figura[] };
+export type Opciones = { ausente?: string | string[] | null; sacudido?: string | null; minuto?: number; fotograma?: number; sinTextos?: boolean; puertaAbierta?: boolean | number; figuras?: Figura[]; platos?: PlatoEnMesa[] };
+/** Un plato de Reche en la mesa de alguien: `comido` va de 0 (recién servido) a 1 (vacío). */
+export type PlatoEnMesa = { mesa: number; plato: string; comido: number };
 
 /** Sitios a los que va la gente a ratos (pie, en % de la escena): el sofá y la cafetera. */
 const enPorcentaje = (x: number, y: number, z = 0): [number, number] => [((OX + (x - y) * 30) / ANCHO) * 100, ((OY + (x + y) * 15 - z) / ALTO) * 100];
@@ -248,6 +250,24 @@ export const aPorcentaje = (x: number, y: number, z = 0) => enPorcentaje(x, y, z
 
 /** Dónde está la puerta (pie, en % de la escena): por ahí entra y sale Reche. */
 export const PUERTA: [number, number] = [((OX + (12.4 - 0.15) * 30) / ANCHO) * 100, ((OY + (12.4 + 0.15) * 15) / ALTO) * 100];
+
+/** El plato que ha dejado Reche en una mesa, al lado del portátil y cerca de quien come: la pasta va
+ * menguando según se lo come y, al final, queda el plato vacío con el tenedor dentro. */
+function platoEnLaMesa(p: PlatoEnMesa | undefined, x: number, y: number) {
+  if (!p) return "";
+  const [cx, cy] = iso(x + 1.68, y + 0.28, 26);
+  const pasta = PASTAS_DE_RECHE.find((q) => q.nombre === p.plato) ?? PASTAS_DE_RECHE[0]!;
+  const queda = Math.max(0, 1 - p.comido);
+  const monton = queda > 0.04
+    ? `<ellipse cx="${cx}" cy="${cy - 1.5 * queda}" rx="${(2 + 5.5 * queda).toFixed(1)}" ry="${(1 + 2.6 * queda).toFixed(1)}" fill="${pasta.forma === "lamina" ? "#f6d27a" : "#f3c35a"}"/>
+       <ellipse cx="${cx}" cy="${cy - 2 * queda}" rx="${(1.4 + 3.4 * queda).toFixed(1)}" ry="${(0.7 + 1.5 * queda).toFixed(1)}" fill="${pasta.salsa}" opacity=".9"/>`
+    : `<circle cx="${cx - 2}" cy="${cy + 0.5}" r=".8" fill="${pasta.salsa}"/><circle cx="${cx + 2.5}" cy="${cy - 0.5}" r=".7" fill="${pasta.salsa}"/>`;
+  return `<ellipse cx="${cx}" cy="${cy + 1}" rx="10" ry="5" fill="#000" opacity=".18"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="10" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.2"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="6.5" ry="3" fill="none" stroke="#d6dbe1" stroke-width="1"/>
+    ${monton}
+    <line x1="${cx + 3}" y1="${cy - 1}" x2="${cx + 10}" y2="${cy - 5}" stroke="#9aa3ad" stroke-width="1.6" stroke-linecap="round"/>`;
+}
 
 export function escenaDelTaller(
   agentes: AgenteEnEscena[],
@@ -338,20 +358,23 @@ export function escenaDelTaller(
   // El hueco y el marco van en la pared; la hoja abierta y la luz que entra van sobre el suelo (si no, las baldosas
   // de delante le tapaban la parte de abajo y la puerta parecía hundida).
   let hojaAbierta = "";
+  // Cuánto está abierta (0 cerrada, 1 abierta del todo): se abre y se cierra poco a poco, girando sobre sus bisagras.
+  const apertura = typeof opciones.puertaAbierta === "number" ? Math.max(0, Math.min(1, opciones.puertaAbierta)) : opciones.puertaAbierta ? 1 : 0;
   const puerta = (() => {
     const marco = `<polygon points="${pts(iso(11.85, 0, 0), iso(12.95, 0, 0), iso(12.95, 0, 92), iso(11.85, 0, 92))}" fill="#2b2119" stroke="#1b1410" stroke-width="2"/>`;
-    if (opciones.puertaAbierta) {
+    if (apertura > 0.02) {
       // Abierta: el hueco deja ver la luz de fuera (de día clara, de noche azul). Cerrada lleva el pomo a la derecha,
       // así que las bisagras están a la izquierda: la hoja gira hacia dentro sobre ese lado y el pomo queda en su
-      // canto suelto, el que se mete en la sala.
+      // canto suelto. A media apertura, la hoja va en diagonal.
       const fuera = noche ? "#1d2a4f" : tarde ? "#f7b26a" : "#fff3c4";
       const H = 11.95; // la bisagra
-      const hoja = (k: number, z = 0) => iso(H, k, z);
-      const [hx, hy] = hoja(0.76, 42);
-      hojaAbierta = `<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(13, 1.5, 0), iso(11.95, 1.5, 0))}" fill="${fuera}" opacity="${noche ? 0.12 : 0.25}"/>
-        <polygon points="${pts(hoja(0), hoja(0.9), hoja(0.9, 86), hoja(0, 86))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
-        <polygon points="${pts(hoja(0.1, 50), hoja(0.8, 50), hoja(0.8, 78), hoja(0.1, 78))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
-        <polygon points="${pts(hoja(0.1, 10), hoja(0.8, 10), hoja(0.8, 40), hoja(0.1, 40))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>
+      const g = (apertura * Math.PI) / 2;
+      const punto = (k: number, z = 0) => iso(H + 0.9 * k * Math.cos(g), 0.9 * k * Math.sin(g), z);
+      const [hx, hy] = punto(0.85, 42);
+      const cuarteron = (z0: number, z1: number) => `<polygon points="${pts(punto(0.11, z0), punto(0.89, z0), punto(0.89, z1), punto(0.11, z1))}" fill="#a8703f" stroke="#1b1410" stroke-width="1.2"/>`;
+      hojaAbierta = `<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(13, 1.5 * apertura, 0), iso(11.95, 1.5 * apertura, 0))}" fill="${fuera}" opacity="${((noche ? 0.12 : 0.25) * apertura).toFixed(2)}"/>
+        <polygon points="${pts(punto(0), punto(1), punto(1, 86), punto(0, 86))}" fill="${apertura > 0.5 ? "#8a5a34" : "#7d5230"}" stroke="#1b1410" stroke-width="2"/>
+        ${cuarteron(50, 78)}${cuarteron(10, 40)}
         <rect x="${hx - 2.5}" y="${hy - 2.5}" width="5" height="5" fill="#ffd23f" stroke="#1b1410" stroke-width="1"/>`;
       return `${marco}<polygon points="${pts(iso(11.95, 0, 0), iso(12.85, 0, 0), iso(12.85, 0, 86), iso(11.95, 0, 86))}" fill="${fuera}"/>`;
     }
@@ -634,6 +657,7 @@ export function escenaDelTaller(
         <polygon points="${pts(iso(x + 0.68, y + 0.05, 26.5), iso(x + 1.32, y + 0.05, 26.5), iso(x + 1.32, y + 0.2, 26.5), iso(x + 0.68, y + 0.2, 26.5))}" fill="#5b636c"/>
         ${pantalla}
         ${cosasDeLaMesa(a.id, x, y, fot)}
+        ${platoEnLaMesa(opciones.platos?.find((pl) => pl.mesa === i), x, y)}
       </g>`,
     });
   });
@@ -652,7 +676,11 @@ export function escenaDelTaller(
     { d: 0.75 + 8, h: [0.3, 6.5, 1.2, 9.5], svg: moto },
   );
   // La hoja abierta de la puerta: una tabla fina pegada a la bisagra de la izquierda, que tapa o queda tapada como un mueble más.
-  if (hojaAbierta) piezas.push({ d: 11.95 + 0.45, h: [11.9, 0, 12.0, 0.9], svg: hojaAbierta });
+  if (hojaAbierta) {
+    const g = (apertura * Math.PI) / 2;
+    const [ex, ey] = [11.95 + 0.9 * Math.cos(g), 0.9 * Math.sin(g)];
+    piezas.push({ d: (11.95 + ex) / 2 + ey / 2, h: [11.9, 0, Math.max(12.0, ex + 0.03), Math.max(0.05, ey + 0.03)], svg: hojaAbierta });
+  }
   const mesas = ordenarPorProfundidad(piezas).map((p) => p.svg).join("");
 
   const estrellas = noche
@@ -855,12 +883,12 @@ export function monigoteSuelto(c: string, estado: string, id = "jefe") {
 
 /** Alguien que se mueve por el taller (o está en el sofá, o es Reche): se dibuja dentro de la escena, con su
  * profundidad, para que las mesas de delante lo tapen. x, y en baldosas; z, altura sobre el suelo. */
-export type Figura = { id: string; c: string; x: number; y: number; z?: number; modo: "pie" | "sentado" | "reche"; estado: string; hablando?: boolean; andando?: boolean; plato?: string; sinPlato?: boolean };
+export type Figura = { id: string; c: string; x: number; y: number; z?: number; modo: "pie" | "sentado" | "reche"; estado: string; hablando?: boolean; andando?: boolean; plato?: string; sinPlato?: boolean; lleva?: "lleno" | "vacio" | "nada" };
 
 function figuraSvg(f: Figura, fot: number) {
   const [px, py] = iso(f.x, f.y, f.z ?? 0);
   const bote = f.andando && Math.floor(fot / 2) % 2 ? -3 : 0;
-  const dentro = f.modo === "reche" ? recheDentro(f.plato ?? platoDeHoy(), Boolean(f.hablando), f.sinPlato) : f.modo === "sentado" ? sentado(f.c, f.estado, f.id, fot) : dePie(f.c, f.estado, f.id, fot, f.hablando);
+  const dentro = f.modo === "reche" ? recheDentro(f.plato ?? platoDeHoy(), Boolean(f.hablando), f.sinPlato, f.lleva ?? "lleno") : f.modo === "sentado" ? sentado(f.c, f.estado, f.id, fot) : dePie(f.c, f.estado, f.id, fot, f.hablando);
   return `<ellipse cx="${px}" cy="${py}" rx="13" ry="5" fill="#000" opacity=".28"/><g transform="translate(${(px - 30).toFixed(1)} ${(py - 96 + bote).toFixed(1)})">${dentro}</g>`;
 }
 
@@ -991,12 +1019,45 @@ const FRASES_MAQUINA = [
 const pasoPara = (n: number) => [17, 13, 11, 7, 5, 3, 1].find((p) => n % p !== 0) ?? 1;
 const turnoDe = <T,>(lista: T[], vez: number, desfase = 0) => lista[(((vez + desfase) * pasoPara(lista.length)) % lista.length + lista.length) % lista.length]!;
 
+/** Lo que tarda la puerta en abrirse o cerrarse, y cuándo deja (o recoge) Reche el plato después de llegar a la mesa. */
+export const ABRIR_PUERTA = 450;
+export const SOLTAR_PLATO = 700;
+/** Lo que tarda cada uno en comerse el plato, poco a poco (milisegundos). */
+export const COMER_PLATO = 4 * 60_000;
+
+/** A qué viene Reche esta vez: si hay un plato en alguna mesa, a recogerlo (el más antiguo); si no, a traer uno a
+ * alguien que esté y no tenga plato. Devuelve la mesa y el plato. */
+export function planDeReche(platos: { mesa: number; plato: string; desde: number }[], presentes: number[], vez: number) {
+  const viejo = [...platos].sort((a, b) => a.desde - b.desde)[0];
+  if (viejo) return { destino: viejo.mesa, recoge: true, plato: viejo.plato };
+  const libres = presentes.filter((i) => !platos.some((p) => p.mesa === i));
+  const lista = libres.length ? libres : presentes;
+  return { destino: lista.length ? lista[Math.floor(Math.random() * lista.length)] : undefined, recoge: false, plato: platoDe(vez) };
+}
+
+// Cuando vuelve a por el plato vacío.
+const FRASES_RECOGER = [
+  "{nombre}, ¿qué tal {plato}? No contestes, se te ve en la cara. Me llevo el plato.",
+  "{nombre}, ¿lo has rebañado con pan? Eso en la Tagliatella es de cinco estrellas. Me lo llevo.",
+  "Plato vacío, cliente feliz, Máquina satisfecho. {nombre}, vuelvo pronto con más.",
+  "{nombre}, me llevo el plato antes de que el cocinero lo eche de menos. Lo tengo prestado.",
+  "Ni una miga, {nombre}. Así me gusta. En mis tiempos de dronero a esto lo llamábamos aterrizaje perfecto.",
+  "{nombre}, si alguien pregunta, el plato se ha ido volando. En dron. Me lo llevo.",
+  "{nombre}, ¿te has comido también el tenedor? No, aquí está. Vale. Me lo llevo todo.",
+  "Recogida de platos, {nombre}. Servicio completo: traer, esperar y llevar. Como un dron, pero con barriga.",
+  "{nombre}, mañana le toca a otro, que tengo que repartir cariño. Me llevo el plato.",
+  "{nombre}, te pongo un diez comiendo. Y yo me pongo un once sirviendo. Me llevo el plato.",
+  "{nombre}, plato limpio: o estaba buenísimo o tenías un hambre… Yo prefiero pensar lo primero.",
+  "{nombre}, ¿sabes cuántos platos vacíos he recogido hoy? Todos. Soy el Máquina. Me llevo este.",
+];
+
 /** La pasta de cada visita (va cambiando: nunca la misma dos veces seguidas). */
 export const platoDe = (vez: number) => turnoDe(PASTAS_DE_RECHE, vez, 3).nombre;
 /** La de hoy, para lo que no va ligado a una visita. */
 export const platoDeHoy = (fecha = new Date()) => platoDe(fecha.getDate() + fecha.getMonth() * 31);
 
-export function fraseDeReche(vez: number, plato = platoDe(vez), nombre?: string, maquina?: string | null) {
+export function fraseDeReche(vez: number, plato = platoDe(vez), nombre?: string, maquina?: string | null, recoge = false) {
+  if (recoge) return conMayuscula(turnoDe(FRASES_RECOGER, vez).replaceAll("{nombre}", nombre ?? "chaval").replaceAll("{plato}", plato));
   if (nombre && maquina !== undefined && maquina !== null)
     return turnoDe(FRASES_MAQUINA, vez).replaceAll("{nombre}", nombre).replaceAll("{logro}", corta(maquina, 40));
   // A veces le habla a quien tiene delante; otras suelta lo suyo para todo el taller.
@@ -1012,7 +1073,7 @@ const conMayuscula = (t: string) => t.replace(/(^|[.!?¡¿:]\s+|¡)(unos|una|un)
 export function recheSuelto(plato: string, hablando: boolean) {
   return `<svg viewBox="0 0 70 100" style="width:100%;height:100%;overflow:visible" aria-hidden="true">${recheDentro(plato, hablando)}</svg>`;
 }
-function recheDentro(plato: string, hablando: boolean, sinPlato = false) {
+function recheDentro(plato: string, hablando: boolean, sinPlato = false, lleva: "lleno" | "vacio" | "nada" = "lleno") {
   // Cada pasta, con su forma y su salsa: larga (hebras), corta (tubitos), rellena (cuadraditos) o lámina (capas).
   const p = PASTAS_DE_RECHE.find((x) => x.nombre === plato) ?? PASTAS_DE_RECHE[0]!;
   const O = "#c9952e";
@@ -1028,15 +1089,24 @@ function recheDentro(plato: string, hablando: boolean, sinPlato = false) {
   const tropezones = p.tropezones ? `<circle cx="47" cy="47.5" r="1.3" fill="${p.tropezones}"/><circle cx="53" cy="48.6" r="1.1" fill="${p.tropezones}"/><circle cx="50.5" cy="46.4" r=".9" fill="${p.tropezones}"/>` : "";
   return `
     ${monigote(30, 96, "#f4ecdc", "trabajando", hablando, 0, "reche", false)}
-    <ellipse cx="30" cy="62" rx="14" ry="11" fill="#f4ecdc" stroke="#1b1410" stroke-width="1.5"/>
-    <ellipse cx="34" cy="62" rx="8" ry="9" fill="#000" opacity=".12"/>
-    <rect x="22" y="58" width="16" height="14" fill="#ff7a1a" opacity=".8" shape-rendering="crispEdges"/>
+    <path d="M21 57 Q18.5 65 22.5 73 H37.5 Q42 65 39 57 Z" fill="#f4ecdc" stroke="#1b1410" stroke-width="1.3"/>
+    <path d="M35 58 Q39.5 65 36.5 72.5 H37.5 Q42 65 39 57 Z" fill="#000" opacity=".1"/>
+    <path d="M25 59 L27 53.5 M35 59 L33 53.5" stroke="#c9541a" stroke-width="1.6"/>
+    <path d="M24 59 H36 L37.8 74.5 Q30 77 22.2 74.5 Z" fill="#ff7a1a" stroke="#1b1410" stroke-width="1.1"/>
+    <rect x="27" y="66" width="6" height="4" fill="#e0601a" stroke="#1b1410" stroke-width=".8"/>
+    <path d="M22.6 63.5 H37.4" stroke="#c9541a" stroke-width="1.4"/>
     <rect x="22" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
     <rect x="31" y="72" width="7" height="24" fill="#2b2b33" stroke="#1b1410" stroke-width="1.2" shape-rendering="crispEdges"/>
-    ${sinPlato ? `<path d="M38 50 l10 -12" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/><rect x="45" y="32" width="6" height="7" rx="2" fill="#f0c39b" stroke="#1b1410" stroke-width="1"/><rect x="47" y="28" width="2.5" height="5" fill="#f0c39b" stroke="#1b1410" stroke-width=".8"/>` : `<ellipse cx="50" cy="52" rx="15" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>`}
-    ${sinPlato ? "" : `<ellipse cx="50" cy="49" rx="9" ry="4" fill="#f3c35a"/>${pasta}${salsa}${tropezones}
-    <path d="M38 50 q8 -2 12 -4" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/>
+    ${sinPlato
+      ? `<path d="M38 50 l10 -12" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/><rect x="45" y="32" width="6" height="7" rx="2" fill="#f0c39b" stroke="#1b1410" stroke-width="1"/><rect x="47" y="28" width="2.5" height="5" fill="#f0c39b" stroke="#1b1410" stroke-width=".8"/>`
+      : lleva === "nada"
+        ? `<path d="M38 58 q3 7 2 14" stroke="#f0c39b" stroke-width="4" stroke-linecap="round" fill="none"/>`
+        : `<ellipse cx="50" cy="52" rx="15" ry="5" fill="#ffffff" stroke="#1b1410" stroke-width="1.5"/>
+    ${lleva === "vacio"
+      ? `<ellipse cx="50" cy="51" rx="9" ry="3.4" fill="none" stroke="#d6dbe1" stroke-width="1"/><circle cx="47" cy="51" r=".9" fill="${p.salsa}"/><circle cx="53" cy="50.5" r=".8" fill="${p.salsa}"/><line x1="51" y1="50.5" x2="58" y2="47" stroke="#9aa3ad" stroke-width="1.5" stroke-linecap="round"/>`
+      : `<ellipse cx="50" cy="49" rx="9" ry="4" fill="#f3c35a"/>${pasta}${salsa}${tropezones}
     <path class="t-vapor" d="M46 42 q-2 -4 1 -8 M52 42 q-2 -4 1 -8" stroke="#ffffff" stroke-width="1.3" fill="none"/>`}
+    <path d="M38 50 q8 -2 12 -4" stroke="#f0c39b" stroke-width="4" stroke-linecap="round"/>`}
   `;
 }
 
@@ -1084,7 +1154,9 @@ export type Movimientos = {
   visita?: { destino: number; tipo: "bien" | "mal"; fase: "sale" | "ida" | "efecto" | "vuelta"; t: number } | null;
   /** Alguien (índice) se va al sofá o a la cafetera. */
   paseo?: { quien: number; destino: "sofa" | "cafe"; fase: "sale" | "ida" | "alli" | "vuelta"; t: number } | null;
-  reche?: { fase: "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra"; t: number; vez?: number; destino?: number; maquina?: boolean; logro?: string } | null;
+  reche?: { fase: "llama" | "entra" | "camina" | "habla" | "vuelve" | "cierra"; t: number; vez?: number; destino?: number; maquina?: boolean; logro?: string; recoge?: boolean; plato?: string } | null;
+  /** Los platos que ha dejado Reche en las mesas (se comen poco a poco y él vuelve a por ellos). */
+  platos?: { mesa: number; plato: string; desde: number }[];
   /** Alguien que llega a la oficina (entra por la puerta hasta su silla) o se va a dormir (de su silla a la puerta). */
   idas?: { quien: number; hacia: "dentro" | "fuera"; t: number }[];
   /** Juanjo hace la ronda entre las mesas: va de un punto a otro (o se queda mirando, si parado). */
@@ -1298,19 +1370,31 @@ export function figurasDe(mov: Movimientos, agentes: AgenteEnEscena[], ahora: nu
   const r = mov.reche;
   let toc: [number, number] | null = null;
   let recheDice: [number, number] | null = null;
+  // La puerta: cerrada mientras llama; al entrar se abre poco a poco (él espera en el umbral) y se cierra cuando se ha
+  // alejado; al irse se abre según se acerca y se cierra detrás de él.
+  let apertura = puertaPorIdas ? 1 : 0;
   if (r) {
+    const e = ahora - r.t;
     if (r.fase === "llama") toc = enPorcentaje(SITIO.puerta[0], SITIO.puerta[1], 120);
-    else if (r.fase !== "cierra") {
+    else if (r.fase === "cierra") apertura = Math.max(apertura, 1 - e / ABRIR_PUERTA);
+    else {
       const meta = destinoDeReche(r.destino);
       const [x, y, andando] =
-        r.fase === "entra" || r.fase === "camina" ? alo(SITIO.puerta, meta, r.t, ahora) : r.fase === "vuelve" ? alo(meta, SITIO.puerta, r.t, ahora) : [...meta, false] as [number, number, boolean];
-      figuras.push({ id: "reche", c: "#f4ecdc", x, y, modo: "reche", estado: "trabajando", hablando: r.fase === "habla", andando, sinPlato: Boolean(r.maquina), plato: platoDe(r.vez ?? 0) });
+        r.fase === "entra" || r.fase === "camina" ? alo(SITIO.puerta, meta, r.t + (r.fase === "entra" ? ABRIR_PUERTA : 0), ahora) : r.fase === "vuelve" ? alo(meta, SITIO.puerta, r.t, ahora) : [...meta, false] as [number, number, boolean];
+      const cerca = Math.max(0, Math.min(1, (1.8 - Math.hypot(x - SITIO.puerta[0], y - SITIO.puerta[1])) / 0.6));
+      apertura = Math.max(apertura, r.fase === "entra" && e < ABRIR_PUERTA ? e / ABRIR_PUERTA : r.fase === "habla" ? 0 : cerca);
+      // Qué lleva en la mano: el plato lleno (lo deja en la mesa al hablar), el vacío (lo recoge) o nada.
+      const lleva: Figura["lleva"] = r.recoge
+        ? r.fase === "vuelve" || (r.fase === "habla" && e > SOLTAR_PLATO) ? "vacio" : "nada"
+        : r.fase === "entra" || r.fase === "camina" || (r.fase === "habla" && e < SOLTAR_PLATO) ? "lleno" : "nada";
+      figuras.push({ id: "reche", c: "#f4ecdc", x, y, modo: "reche", estado: "trabajando", hablando: r.fase === "habla", andando, sinPlato: Boolean(r.maquina), plato: r.plato ?? platoDe(r.vez ?? 0), lleva });
       if (r.fase === "habla") recheDice = enPorcentaje(meta[0], meta[1], 130);
     }
   }
-  const puertaAbierta = puertaPorIdas || Boolean(r && (r.fase === "entra" || r.fase === "camina" || r.fase === "vuelve" || r.fase === "cierra") && !(r.fase === "camina" && ahora - r.t > 900));
+  const puertaAbierta = apertura;
+  const platos: PlatoEnMesa[] = (mov.platos ?? []).map((p) => ({ mesa: p.mesa, plato: p.plato, comido: Math.min(1, (ahora - p.desde) / COMER_PLATO) }));
   const moviendose = figuras.some((f) => f.andando);
-  return { figuras, ausente, efecto, toc, recheDice, puertaAbierta, moviendose };
+  return { figuras, ausente, efecto, toc, recheDice, puertaAbierta, moviendose, platos };
 }
 
 // ——— La charla del taller: sale de lo que está pasando de verdad (lo que apunta cada agente, lo que salió bien o mal,

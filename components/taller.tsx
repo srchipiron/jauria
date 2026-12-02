@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { CSS_DEL_TALLER, SITIO, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
+import { ABRIR_PUERTA, CSS_DEL_TALLER, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -126,15 +126,28 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     const bien = datosRef.current.registro.find((r) => r.resultado === "bien" && Date.now() - Date.parse(r.cuando) < 24 * 3600_000);
     const iBien = bien ? indice(bien.agente) : -1;
     const maquina = iBien >= 0 && estadosRef.current[AGENTES[iBien]!.id] !== "durmiendo" && Math.random() < 0.5;
-    const presentes = AGENTES.map((a, i) => ({ a, i })).filter(({ a }) => estadosRef.current[a.id] !== "durmiendo");
-    const alAzar = presentes.length ? presentes[Math.floor(Math.random() * presentes.length)]!.i : undefined;
-    const destino = maquina && estadosRef.current[AGENTES[iBien]!.id] !== "durmiendo" ? iBien : alAzar;
+    const presentes = AGENTES.map((a, i) => ({ a, i })).filter(({ a }) => estadosRef.current[a.id] !== "durmiendo").map(({ i }) => i);
+    // Si hay un plato en alguna mesa, viene a recogerlo; si no, trae otro a alguien que esté.
+    const plan = planDeReche(movRef.current.platos ?? [], presentes, vecesReche.current);
+    const destino = maquina ? iBien : plan.destino;
+    const recoge = !maquina && plan.recoge;
     const andar = tiempoDeRuta(SITIO.puerta, destinoDeReche(destino));
+    const llega = 1500 + ABRIR_PUERTA + andar;
     fases(
       "reche",
-      { fase: "llama", t: 0, vez: vecesReche.current, destino, maquina, logro: maquina ? bien!.texto : undefined } as NonNullable<Movimientos["reche"]>,
-      [[1500, "entra"], [1500 + andar, "habla"], [6800 + andar, "vuelve"], [6800 + 2 * andar, "cierra"], [7200 + 2 * andar, null]],
+      { fase: "llama", t: 0, vez: vecesReche.current, destino, maquina, logro: maquina ? bien!.texto : undefined, recoge, plato: plan.plato } as NonNullable<Movimientos["reche"]>,
+      [[1500, "entra"], [llega, "habla"], [llega + 5300, "vuelve"], [llega + 5300 + andar, "cierra"], [llega + 5300 + andar + ABRIR_PUERTA, null]],
     );
+    // Deja el plato en la mesa (o lo recoge) un momento después de llegar.
+    if (!maquina && destino !== undefined)
+      setTimeout(
+        () =>
+          setMov((m) => ({
+            ...m,
+            platos: recoge ? (m.platos ?? []).filter((p) => p.mesa !== destino) : [...(m.platos ?? []).filter((p) => p.mesa !== destino), { mesa: destino, plato: plan.plato, desde: Date.now() }],
+          })),
+        llega + SOLTAR_PLATO,
+      );
   };
 
 
@@ -277,6 +290,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           ausente: m.ausente,
           figuras: m.figuras,
           puertaAbierta: m.puertaAbierta,
+          platos: m.platos,
           sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? AGENTES[visita.destino]?.id : null,
         });
         pintarEnLienzo(lienzo.current, svg);
@@ -363,9 +377,10 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
                 <b>Reche:</b>{" "}
                 {fraseDeReche(
                   mov.reche?.vez ?? 0,
-                  undefined,
+                  mov.reche?.plato,
                   mov.reche?.destino !== undefined ? AGENTES[mov.reche.destino]?.corto : undefined,
                   mov.reche?.maquina ? mov.reche.logro ?? "" : null,
+                  Boolean(mov.reche?.recoge),
                 )}
               </p>
               <span className="t-grr" style={{ left: `${extras.recheDice[0] + 5}%`, top: `${extras.recheDice[1] + 6}%` }} aria-hidden="true">grrr… grrrr</span>

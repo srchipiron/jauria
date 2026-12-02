@@ -149,7 +149,9 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
 - Lo mismo en la administración de Jauría (`/admin/taller`), con la herramienta de Supabase (`execute_sql`) contra
   `jauria-pruebas` (`xaqslurfikonzbesmyru`): `select public.taller_apuntar('<tu id>', '<estado>', '<ahora>', '<ultimo>',
   '<enlace o null>', '<línea del parte o null>', '<versión o null>', '<pizarra o null>', '<bien, mal o null>');` (lo que va
-  a `null` no se toca).
+  a `null` no se toca). **Solo si la herramienta ya está permitida en tu conversación:** si te pide permiso, no lo pidas
+  ni esperes al dueño (pidió el 2/12/2026 no tener que aceptar nada): sáltate este paso y apunta solo en el artefacto.
+  Juanjo pasa lo del artefacto a la administración cuando le toca.
 - **El resultado** (último dato; en la página, el campo `resultado` de la línea del parte): `bien` cuando lo que hiciste
   quedó juntado y publicado en pruebas; `mal` cuando las comprobaciones fallaron sin arreglo, algo se rompió o no pudiste
   terminar. En la pantalla, Juanjo se levanta y te da un trofeo o una colleja. Sé honesto: el dueño lo usa para saber
