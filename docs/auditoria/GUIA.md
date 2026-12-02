@@ -116,12 +116,16 @@ permiso que deja ver de más, una prueba que faltaba. Como mucho **tres por noch
   tanto). Si tu petición trae la misma o una menor, actualiza la rama con `desarrollo`, sube al siguiente número libre
   (`package.json` y `lib/novedades.ts`) y espera a que vuelvan a pasar las comprobaciones. Lo que no nota quien usa la
   app (la administración, el taller, la guía) no lleva versión ni novedad.
-- **Después de juntar, publicar a mano:** juntar con `gh api …/pulls/<n>/merge` **no** pone en marcha las comprobaciones
-  ni «Publicar» en `desarrollo` (pasó el 2/12/2026 con la #50, la #52 y la #54: pruebas se quedó en una versión vieja).
-  Justo después de juntar, lanza «Publicar» tú: `gh api -X POST repos/srchipiron/jauria/actions/workflows/publicar.yml/dispatches
-  -f ref=desarrollo -f 'inputs[boxes]=auto'` (si hay migraciones nuevas, pone «En boxes» solo). Sirve la comprobación
-  en verde de la petición si su último commit es exactamente lo que quedó en `desarrollo`; si no, pasa tú tipos, `test:db`
-  y construcción antes. Al acabar, `https://pruebas.jauria.club/mantenimiento/estado` tiene que decir el commit de
+- **Después de juntar, comprueba que se publica:** «Publicar» solo arranca solo si las comprobaciones de `desarrollo`
+  salen en verde para ese commit, y no siempre pasa. El 2/12/2026, al juntar la #50 desde una sesión no corrió nada, y
+  tras la #54 las comprobaciones fallaron por una prueba de recorrido intermitente (la de la guía de bienvenida), así que
+  pruebas se quedó dos versiones atrás. Unos minutos después de juntar, mira
+  `gh api "repos/srchipiron/jauria/actions/runs?branch=desarrollo&per_page=3"`: si no hay «Comprobaciones» para el commit
+  juntado, o han fallado en algo que la petición pasó en verde con el mismo código, lanza «Publicar» tú:
+  `gh api -X POST repos/srchipiron/jauria/actions/workflows/publicar.yml/dispatches -f ref=desarrollo -f 'inputs[boxes]=auto'`
+  (si hay migraciones nuevas, pone «En boxes» solo). Sirve la comprobación en verde de la petición si su último commit es
+  exactamente lo que quedó en `desarrollo`; si no, pasa tú tipos, `test:db` y construcción antes. Si falla de verdad
+  (también en la petición), no se publica: se arregla primero. Al acabar, `https://pruebas.jauria.club/mantenimiento/estado` tiene que decir el commit de
   `desarrollo`; si no, no está publicado. Si hay otra publicación en marcha, espera a que acabe (no se pisan, pero la
   segunda espera a la primera).
 - **No se arregla sin proponerlo antes**: cambios de producto (qué puede cada rol, cómo se ganan puntos, precios), nada
