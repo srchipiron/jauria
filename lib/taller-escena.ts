@@ -275,6 +275,13 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
       return `${papeles(1.45, 0.4, 4)}${taza(0.25, 0.6, "#ff7a1a", "JEFE")}
         <rect x="${a - 3}" y="${b - 14}" width="6" height="5" fill="#ffd23f" stroke="${O}" stroke-width="1"/><rect x="${a - 1}" y="${b - 9}" width="2" height="5" fill="#ffd23f"/><rect x="${a - 4}" y="${b - 4}" width="8" height="3" fill="#8a5a34" stroke="${O}" stroke-width=".8"/>`;
     }
+    case "personal": {
+      // Consuelo: carpeta de fichas de personal, un sello de «CONTRATADO» y un tarjetero.
+      const [a, b] = p(1.55, 0.55);
+      const [c, d] = p(0.3, 0.6);
+      return `<rect x="${a - 7}" y="${b - 6}" width="14" height="6" fill="#e86ad8" stroke="${O}" stroke-width="1"/><rect x="${a - 6}" y="${b - 9}" width="12" height="3" fill="#f4ecdc" stroke="${O}" stroke-width=".7"/>
+        <rect x="${c - 3}" y="${d - 8}" width="6" height="5" fill="#3a3129" stroke="${O}" stroke-width=".8"/><rect x="${c - 4}" y="${d - 3}" width="8" height="3" fill="#d0362a" stroke="${O}" stroke-width=".8"/>`;
+    }
     case "supervisor": {
       const [a, b] = p(1.6, 0.6);
       return `${planta(0.25, 0.55, "#4fa95b")}
@@ -575,14 +582,16 @@ export function escenaDelTaller(
     const asiento = `<path d="M35 -42 Q30 -46 22 -45.5 L10 -45 Q6 -45 6 -42 L8 -39 L34 -39 Z" fill="#2f2924" stroke="${O}" stroke-width="1.5"/>
       <path d="M11 -43 L31 -43.4" stroke="#4a423b" stroke-width="1" stroke-dasharray="2 1.5"/>`;
     // Colín levantado, con el piloto rojo atrás y el soporte de la matrícula.
-    const colin = `<path d="M7 -39 L2 -45 Q1 -47 3 -47 L9 -45 L13 -38 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.4"/>
-      <rect x="0.5" y="-47.5" width="3.5" height="2.6" rx=".8" fill="#e8402a" stroke="${O}" stroke-width=".8"/>
-      <path d="M6 -38 L4 -32" stroke="${O}" stroke-width="1.6"/><rect x="1.5" y="-33" width="5" height="3.5" fill="#f4ecdc" stroke="${O}" stroke-width=".7"/>`;
+    const colin = `<path d="M8 -39 L3 -44.5 Q2 -46.5 4 -46.5 L10 -45 L14 -39 Z" fill="#ff7a1a" stroke="${O}" stroke-width="1.4"/>`;
+    const piloto = `<rect x="1.5" y="-46.8" width="3.5" height="2.6" rx=".8" fill="#e8402a" stroke="${O}" stroke-width=".8"/>`;
     const chasis = `<path d="M38 -36 L62 -48" stroke="${O}" stroke-width="5"/><path d="M38 -36 L62 -48" stroke="#ff7a1a" stroke-width="3"/>
       <path d="M16 -16 L40 -24" stroke="${O}" stroke-width="6"/><path d="M16 -16 L40 -24" stroke="#6b737c" stroke-width="3.5"/>`;
     const barra = `<path d="M70 -16 L60 -54" stroke="${O}" stroke-width="5"/><path d="M70 -16 L60 -54" stroke="#c9ced6" stroke-width="3"/>`;
     const guardabarros = `<path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="${O}" stroke-width="5"/><path d="M57 -30 Q70 -38 82 -28" fill="none" stroke="#ff7a1a" stroke-width="3"/>`;
-    const escape = `<path d="M8 -26 L36 -21" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M8 -26 L36 -21" stroke="#d6dbe1" stroke-width="4.5" stroke-linecap="round"/>`;
+    // Escape: el tubo sale del motor por abajo y sube hasta el silenciador, que va por encima de la rueda de atrás.
+    const tubo = "M40 -21 Q30 -18 24 -24 L18 -29";
+    const escape = `<path d="${tubo}" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${tubo}" stroke="#c9ced6" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <g transform="rotate(-14 12 -31)"><rect x="3" y="-34" width="17" height="6" rx="3" fill="#d6dbe1" stroke="${O}" stroke-width="1.3"/><rect x="5" y="-33" width="12" height="1.6" rx=".8" fill="#ffffff" opacity=".8"/><rect x="2" y="-33.2" width="3" height="4.4" rx="1.2" fill="#5b636c" stroke="${O}" stroke-width=".8"/></g>`;
     const faro = `<circle cx="65" cy="-47" r="5" fill="#fff3b0" stroke="${O}" stroke-width="1.5"/><circle cx="66" cy="-48" r="1.6" fill="#fff"/>`;
     const tija = `<rect x="54" y="-58" width="12" height="4" rx="1.5" fill="#2a2420" stroke="${O}" stroke-width="1.2"/>`;
     // El manillar: una barra ancha, curvada hacia el asiento, con los puños negros en las puntas y un espejo pequeño
@@ -602,10 +611,10 @@ export function escenaDelTaller(
     // Sombra estrecha, justo debajo de las ruedas (más ancha se subía por la pared y parecía una mancha).
     return `<polygon points="${pts(iso(0.66, 9.35), iso(0.98, 9.35), iso(0.98, 6.95), iso(0.66, 6.95))}" fill="#000" opacity=".22"/>
       ${en(-0.1, barra)}
-      ${costado(motor, -ANCHO, 0, 0.7)}${costado(asiento, -0.17, 0, 1.25, "#3b342e")}${costado(colin, -0.1, 0, 1.12, "#e0661f")}${costado(deposito, -0.2, 0, 1.12, "#e0661f")}
+      ${costado(motor, -ANCHO, 0, 0.7)}${costado(asiento, -0.17, 0, 1.25, "#3b342e")}${costado(colin, -0.08, 0, 1.12, "#e0661f")}${costado(deposito, -0.12, 0, 1.12, "#e0661f")}
       ${costado(goma(16) + goma(70), -0.06, 0.04, 0.8)}${en(0.05, rueda(16))}${en(0.05, rueda(70))}
       ${costado(motor, 0, ANCHO, 0.7)}${costado(asiento, 0, ANCHO, 1.25, "#3b342e")}${costado(colin, 0, ANCHO, 1.12, "#e0661f")}${costado(deposito, 0, ANCHO, 1.12, "#e0661f")}${costado(faro, 0, ANCHO, 0.8)}${costado(guardabarros, -0.07, 0.07)}
-      ${en(ANCHO, motor + chasis + asiento + colin + deposito + brillo + faro)}${en(0.07, guardabarros)}${en(ANCHO + 0.02, escape)}
+      ${en(ANCHO, motor + chasis + asiento + colin + piloto + deposito + brillo + faro)}${en(0.07, guardabarros)}${en(ANCHO + 0.02, escape)}
       ${en(0.1, barra)}${en(0.02, tija)}${manillar}`;
   })();
 
@@ -1591,6 +1600,26 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
       f.push({ de: jefe, texto: `${nombre(r.agente)}, ¿qué ha pasado con «${corta(r.texto, 40)}»?` });
       f.push({ de: r.agente, texto: una(["Se me atascó en las comprobaciones. Lo miro en el siguiente turno.", "Lo he dejado apuntado para no romper nada.", "No he querido forzarlo: lo retomo y te aviso."], r.texto.length) });
     }
+  }
+
+  // Consuelo, la de contrataciones: se presenta, y los demás reaccionan (con algo de miedo, que para eso es la de los
+  // despidos).
+  const consuelo = cx.gente.find((g) => g.id === "personal" && g.estado !== "durmiendo");
+  if (consuelo) {
+    const otros = despiertos.filter((d) => d.id !== "personal" && d.id !== jefe);
+    f.push({ de: "personal", texto: una([
+      "Hola a todos, soy Consuelo, la de contrataciones. Tranquilos: aquí solo se va quien no da palo al agua.",
+      "Os iré mirando los partes. Quien trabaja, ni se entera de que existo.",
+      "Si hace falta gente, la busco yo. Si sobra alguien… también.",
+      "No vengo a asustar a nadie. Bueno, un poquito.",
+    ], cx.hora + (cx.registro.length % 4)) });
+    const asustado = otros[cx.hora % Math.max(1, otros.length)];
+    if (asustado) f.push({ de: asustado.id, texto: una([
+      "Bienvenida, Consuelo. Yo ya he apuntado lo de hoy, ¿eh?",
+      "¿Consuelo? Pues ahora mismo me pongo a teclear más fuerte.",
+      "Encantado. Por cierto, mi parte está al día.",
+    ], asustado.id.length + cx.hora) });
+    f.push({ de: jefe, texto: "Consuelo es de fiar: el que trabaja no tiene nada que temer." });
   }
 
   // Cada uno cuenta en qué anda; la supervisora pregunta y a veces alguien comenta lo del de al lado.
