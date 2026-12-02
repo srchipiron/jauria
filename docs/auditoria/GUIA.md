@@ -111,7 +111,19 @@ permiso que deja ver de más, una prueba que faltaba. Como mucho **tres por noch
 `CLAUDE.md` (migración + prueba si toca la base de datos, novedades y versión si lo nota quien usa la app).
 
 - Rama `ccr-…` de la sesión → petición a `desarrollo` → cuando pasan las comprobaciones de GitHub, se junta y se publica
-  sola en **pruebas** (el dueño lo autorizó: «No me preguntes y haz siempre lo más apropiado…»). Los informes van en la misma petición.
+  en **pruebas** (el dueño lo autorizó: «No me preguntes y haz siempre lo más apropiado…»). Los informes van en la misma petición.
+- **Antes de juntar, la versión:** mira la de `desarrollo` justo antes (otro agente puede haber juntado algo mientras
+  tanto). Si tu petición trae la misma o una menor, actualiza la rama con `desarrollo`, sube al siguiente número libre
+  (`package.json` y `lib/novedades.ts`) y espera a que vuelvan a pasar las comprobaciones. Lo que no nota quien usa la
+  app (la administración, el taller, la guía) no lleva versión ni novedad.
+- **Después de juntar, publicar a mano:** juntar con `gh api …/pulls/<n>/merge` **no** pone en marcha las comprobaciones
+  ni «Publicar» en `desarrollo` (pasó el 2/12/2026 con la #50, la #52 y la #54: pruebas se quedó en una versión vieja).
+  Justo después de juntar, lanza «Publicar» tú: `gh api -X POST repos/srchipiron/jauria/actions/workflows/publicar.yml/dispatches
+  -f ref=desarrollo -f 'inputs[boxes]=auto'` (si hay migraciones nuevas, pone «En boxes» solo). Sirve la comprobación
+  en verde de la petición si su último commit es exactamente lo que quedó en `desarrollo`; si no, pasa tú tipos, `test:db`
+  y construcción antes. Al acabar, `https://pruebas.jauria.club/mantenimiento/estado` tiene que decir el commit de
+  `desarrollo`; si no, no está publicado. Si hay otra publicación en marcha, espera a que acabe (no se pisan, pero la
+  segunda espera a la primera).
 - **No se arregla sin proponerlo antes**: cambios de producto (qué puede cada rol, cómo se ganan puntos, precios), nada
   que cueste dinero, nada del sitio real, ni rediseños. Eso va a «Mejoras propuestas».
 - Si las comprobaciones fallan y no se resuelve en un intento, se deja la petición abierta y se cuenta en el informe.
