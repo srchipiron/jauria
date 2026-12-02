@@ -407,7 +407,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo saco la lista de socios o las cuotas a Excel?",
     respuesta:
-      "En «Junta» → «Socios», «Sacar la lista a Excel». En «Cuotas», «Sacar las cuotas a Excel». En «Cuotas», «Recordar» debajo de quien no ha pagado le manda un WhatsApp ya escrito.",
+      "En «Junta» → «Socios», «Sacar la lista a Excel». En «Cuotas», «Sacar las cuotas a Excel». En «Cuotas», «Recordar» debajo de quien no ha pagado le manda un WhatsApp ya escrito, y «Recordarlo a todos en el grupo» deja un solo mensaje, sin nombres, para pegar en el grupo del club.",
     palabras: "excel lista socios exportar descargar cuotas recordar whatsapp deber pendiente",
     donde: { texto: "Ir a cuotas", ruta: "/cuotas" },
   },

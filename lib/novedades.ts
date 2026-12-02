@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.6",
+    version: "0.62.8",
     fecha: "2026-12-02",
     titulo: "Claro u oscuro, a un toque",
     cambios: [
@@ -39,34 +39,23 @@ export const NOVEDADES: Novedad[] = [
     nota: "Me lo pedía la vista a pleno sol: en la gasolinera, con el casco en la mano, no está uno para buscar ajustes.",
   },
   {
-    version: "0.62.5",
+    version: "0.62.7",
     fecha: "2026-12-02",
-    titulo: "Todas las motos, bajo control",
+    titulo: "Un recordatorio de cuota para todo el grupo",
     cambios: [
-      "La junta ya puede retirar la foto de cualquiera de las motos de alguien, no solo la de la principal. Está en su ficha, en «Sus otras motos», con «Retirar la foto» debajo de cada una.",
-      "Antes de borrarla, la app pregunta. La foto se borra de verdad y queda apuntado quién la quitó, como con las demás.",
+      "En «Cuotas», si falta gente por pagar, sale «Recordarlo a todos en el grupo». Abre WhatsApp con el mensaje ya escrito y eliges tú el grupo del club.",
+      "El mensaje dice cuánto es, hasta cuándo y cuántos faltan, pero no pone nombres: nadie se queda en evidencia delante de los demás. Para avisar a uno solo sigue estando «Recordar» bajo su nombre.",
     ],
-    nota: "Era un hueco tonto: si alguien subía algo que no tocaba en su segunda moto, la junta no podía hacer nada. Ya está tapado.",
+    nota: "Mandar veinte mensajes uno a uno es un rollo, y con uno solo al grupo se llega a casi todos. Y como no lleva nombres, nadie se corta en pagar tarde.",
   },
   {
-    version: "0.62.4",
+    version: "0.62.6",
     fecha: "2026-12-02",
-    titulo: "Puntos limpios en La Manada",
+    titulo: "En claro, que se lea todo",
     cambios: [
-      "Las rutas que no lleva nadie que organice y se confirman solas con «Estoy aquí» dan como mucho 200 puntos al día por persona. Las salidas de quien organiza siguen como siempre.",
-      "Si un día te pasas del tope, en tu historial de puntos sale una línea «Tope del día» con lo que no cuenta, para que sepas de dónde sale cada número.",
-      "En la salida y en La Manada, el «+N puntos» ya te dice lo que vas a ganar de verdad.",
+      "Con la app en claro, los avisos en amarillo («Ruta libre», «Confirma tu correo», lo que falta en «Hablar en ruta»…) casi no se leían sobre el papel. Ahora van en un ámbar oscuro que se lee a pleno sol.",
     ],
-    nota: "Unos probadores se sacaron un buen puñado de puntos desde el sofá. Una web no puede saber dónde estás de verdad, así que mejor ponerle techo y que La Manada se gane rodando.",
-  },
-  {
-    version: "0.62.3",
-    fecha: "2026-12-02",
-    titulo: "Los documentos se ordenan solos",
-    cambios: [
-      "Al subir un documento, si el nombre del fichero ya lo dice («estatutos», «acta», «póliza», «presupuesto»…), sale marcado qué es. Si no acierta, lo cambias con un toque, y si ya lo habías elegido tú, no lo toca.",
-    ],
-    nota: "Una tontería, pero quien sube las actas de todo el año lo agradece: un toque menos por documento.",
+    nota: "Lo vimos probando la app en claro, como la vais a usar de día. Un detalle, pero un aviso que no se lee no avisa de nada.",
   },
 ];
 
