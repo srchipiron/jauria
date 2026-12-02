@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, ChartColumn, LayoutDashboard, FlaskConical, HeartPulse, LifeBuoy, Mail, LogOut, Users, Trophy } from "lucide-react";
+import { Building2, ChartColumn, LayoutDashboard, FlaskConical, HeartPulse, LifeBuoy, Mail, LogOut, Users, Trophy, Wrench } from "lucide-react";
 import { laboratorioPermitido } from "@/lib/novedades";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -30,6 +30,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
     { href: "/admin/salud", texto: "Salud", Icono: HeartPulse },
     { href: "/admin/metricas", texto: "Métricas", Icono: ChartColumn },
     { href: "/admin/correos", texto: "Correos", Icono: Mail },
+    { href: "/admin/taller", texto: "El taller", Icono: Wrench },
     // El laboratorio de pruebas no existe en el sitio real.
     ...(!laboratorioPermitido() ? [] : [{ href: "/admin/laboratorio", texto: "Laboratorio", Icono: FlaskConical }]),
   ];
