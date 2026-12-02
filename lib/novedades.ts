@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.61.2",
+    fecha: "2026-12-02",
+    titulo: "La radio, sin líos",
+    cambios: [
+      "«Radio del club» empieza ahora por lo que tenéis puesto y por cómo se ve el botón en la salida, para que sepas qué va a encontrar la gente.",
+      "Antes de los pasos, WhatsApp y BT Talk lado a lado: qué tiene cada una y cuál os conviene. Si no lo tenéis claro, WhatsApp.",
+      "Eliges una y solo ves sus pasos, numerados. Con WhatsApp son tres y el enlace se pega en el segundo.",
+      "Con BT Talk ves cuántos la tienen ya («5 de 12») con su barra, y a quién le falta.",
+    ],
+    nota: "Ni yo mismo terminaba de verla: estaban las dos formas una detrás de otra y no sabías por dónde empezar. Ahora eliges primero y luego sigues los pasos.",
+  },
+  {
     version: "0.61.1",
     fecha: "2026-12-02",
     titulo: "Pedir parada",
@@ -51,18 +63,6 @@ export const NOVEDADES: Novedad[] = [
       "En el inicio, lo de abajo (encuestas, carné, taller, calendario…) es una lista corta en dos columnas en vez de nueve botones gordos.",
     ],
     nota: "Quería que Jauría se pareciera más a nosotros y menos a una plantilla: asfalto, el dorsal con el día y las fotos de las rutas delante. Le he quitado purpurina. Si echáis algo de menos, me lo decís.",
-  },
-  {
-    version: "0.60.7",
-    fecha: "2026-12-01",
-    titulo: "Que nadie se cuele",
-    cambios: [
-      "En las salidas con inscripción ya hay un solo cupo. Si caben 30, entran 30, contando a los que ya iban y a sus acompañantes. Antes se podía colar alguno de más.",
-      "A la junta solo la nombra quien preside. La junta ve teléfonos y contactos de emergencia, y eso lo tiene que decidir alguien.",
-      "La Liga entre clubes solo cuenta las salidas que monta quien organiza. Así nadie sube puestos desde el sofá.",
-      "Al pulsar «Tengo un problema en ruta» la app te avisa de que tu ubicación la va a ver todo el club. Si te quedas tirado es justo lo que quieres, pero mejor saberlo.",
-    ],
-    nota: "Lo del cupo lo dejé listo pensando en las comidas de Navidad que se vienen: a 40 € el cubierto, no es plan de que aparezcan dos de más.",
   },
 ];
 

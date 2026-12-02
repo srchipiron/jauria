@@ -1380,6 +1380,8 @@ test("la junta pone la llamada de WhatsApp del club y en la salida sale el botó
     // Con BT Talk: sin enlace, se guarda el nombre del grupo y en la salida sale con él.
     await entrar(page, "junta@demo.test");
     await page.goto("/c/demo/junta/radio");
+    await expect(page.getByText("Tenéis radio: WhatsApp")).toBeVisible();
+    await page.getByRole("tab", { name: "Con BT Talk" }).click();
     await page.getByLabel("Nombre del grupo en BT Talk").fill("Viento Sur en ruta");
     await page.getByLabel("Cómo entrar (opcional)").fill("Pide a Lucía que te añada");
     await page.getByRole("button", { name: "Guardar BT Talk" }).click();

@@ -10,8 +10,8 @@ type Pestana = { id: string; titulo: string; contenido: ReactNode; /** Anclas (#
  * (#id) para que «atrás» y los enlaces con ancla (#retos) lleven a la buena. Todo el contenido viene ya del servidor:
  * las que no se ven solo se esconden.
  */
-export function Pestanas({ pestanas, etiqueta }: { pestanas: Pestana[]; etiqueta: string }) {
-  const [activa, setActiva] = useState(pestanas[0]!.id);
+export function Pestanas({ pestanas, etiqueta, inicial }: { pestanas: Pestana[]; etiqueta: string; /** La que se abre primero (si no, la primera). */ inicial?: string }) {
+  const [activa, setActiva] = useState(pestanas.find((p) => p.id === inicial)?.id ?? pestanas[0]!.id);
 
   useEffect(() => {
     const leer = () => {
