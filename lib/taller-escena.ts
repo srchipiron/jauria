@@ -298,13 +298,72 @@ export function escenaDelTaller(
       <g transform="matrix(1,-0.5,0,1,${tx.toFixed(1)},${ty.toFixed(1)}) scale(1.3)">${perfil.replace('translate(-4.5 2.2)', "translate(-4.5 -2.2)")}</g>`;
   })();
 
+  // Banderines de colores a lo largo de lo alto de las dos paredes.
+  const COLORES_BANDERIN = ["#ff7a1a", "#ffd23f", "#5aa9ff", "#ff5c7a", "#6fd49a"];
+  const banderines = (() => {
+    let t = "";
+    const tramo = (desde: [number, number], hasta: [number, number], n: number, pared: "izq" | "der") => {
+      for (let k = 0; k < n; k++) {
+        const f = (k + 0.5) / n;
+        const [ax, ay] = iso(desde[0] + (hasta[0] - desde[0]) * (k / n), desde[1] + (hasta[1] - desde[1]) * (k / n), PARED - 14);
+        const [bx, by] = iso(desde[0] + (hasta[0] - desde[0]) * ((k + 1) / n), desde[1] + (hasta[1] - desde[1]) * ((k + 1) / n), PARED - 14);
+        const caida = Math.sin(f * Math.PI) * 0; // la cuerda va recta, pegada a la pared
+        const [mx, my] = [(ax + bx) / 2, (ay + by) / 2 + 16 + caida];
+        t += `<polygon points="${ax.toFixed(1)},${ay.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}" fill="${COLORES_BANDERIN[(k + (pared === "der" ? 2 : 0)) % 5]}" stroke="#1b1410" stroke-width="1.2"/>`;
+      }
+      const [a1, b1] = iso(desde[0], desde[1], PARED - 14);
+      const [a2, b2] = iso(hasta[0], hasta[1], PARED - 14);
+      t += `<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#1b1410" stroke-width="1.5"/>`;
+    };
+    tramo([0, 9.6], [0, 0.2], 14, "izq");
+    tramo([0.2, 0], [12.8, 0], 18, "der");
+    return t;
+  })();
+
+  // Cuadros en la pared de la izquierda: una moto y una carretera de montaña.
+  const cuadro = (y0: number, y1: number, z0: number, z1: number, dentro: string) => `
+    <polygon points="${pts(iso(0, y1, z0), iso(0, y0, z0), iso(0, y0, z1), iso(0, y1, z1))}" fill="#8a5a34" stroke="#1b1410" stroke-width="2"/>
+    <polygon points="${pts(iso(0, y1 - 0.12, z0 + 5), iso(0, y0 + 0.12, z0 + 5), iso(0, y0 + 0.12, z1 - 5), iso(0, y1 - 0.12, z1 - 5))}" fill="${dentro}"/>`;
+  const [c1x, c1y] = iso(0, 2.9, 40);
+  const [c2x, c2y] = iso(0, 1.4, 40);
+  const cuadros = `${cuadro(2.4, 3.4, 22, 58, "#7fc2ff")}
+    <polygon points="${c1x - 12},${c1y + 2} ${c1x - 2},${c1y - 10} ${c1x + 6},${c1y - 2} ${c1x + 10},${c1y - 8} ${c1x + 14},${c1y - 6} ${c1x + 14},${c1y + 2}" fill="#3f8f4a"/>
+    <path d="M${c1x - 10} ${c1y + 6} q10 -6 22 -10" stroke="#3a3129" stroke-width="3" fill="none"/>
+    ${cuadro(0.9, 1.9, 22, 58, "#f4ecdc")}
+    <circle cx="${c2x - 6}" cy="${c2y + 2}" r="5" fill="none" stroke="#1b1410" stroke-width="2"/><circle cx="${c2x + 8}" cy="${c2y - 5}" r="5" fill="none" stroke="#1b1410" stroke-width="2"/>
+    <path d="M${c2x - 6} ${c2y + 2} L${c2x} ${c2y - 6} L${c2x + 8} ${c2y - 5}" stroke="#ff7a1a" stroke-width="3" fill="none"/>`;
+
+  // Lámparas que cuelgan sobre cada fila de mesas, con su círculo de luz en el suelo.
+  const lamparas = MESAS.slice(0, agentes.length)
+    .map(([x, y]) => {
+      const [lx, ly] = iso(x + 1, y + 0.5, 120);
+      const [, ty] = iso(x + 1, y + 0.5, 165);
+      return `<line x1="${lx}" y1="${ty}" x2="${lx}" y2="${ly}" stroke="#1b1410" stroke-width="1.5"/>
+        <path d="M${lx - 11} ${ly + 10} L${lx - 5} ${ly} H${lx + 5} L${lx + 11} ${ly + 10} Z" fill="#2f6b5a" stroke="#1b1410" stroke-width="1.5"/>
+        <ellipse cx="${lx}" cy="${ly + 11}" rx="5" ry="2.5" fill="#fff3b0"/>`;
+    })
+    .join("");
+  const charcosDeLuz = MESAS.slice(0, agentes.length)
+    .map(([x, y]) => {
+      const [cx, cy] = iso(x + 1, y + 0.5);
+      return `<ellipse cx="${cx}" cy="${cy}" rx="62" ry="31" fill="#fff3b0" opacity=".1"/>`;
+    })
+    .join("");
+
+  // Un sofá rojo al fondo a la derecha, para el café.
+  const sofa = `${caja(11.55, 6.9, 0, 0.9, 2.0, 12, "#c23422", "#8e2a20", "#a8291b")}
+    ${caja(12.3, 6.9, 12, 0.25, 2.0, 18, "#c23422", "#8e2a20", "#a8291b")}
+    ${caja(11.55, 6.75, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b")}
+    ${caja(11.55, 8.85, 0, 0.95, 0.22, 22, "#d0362a", "#8e2a20", "#a8291b")}
+    ${caja(11.7, 7.3, 12, 0.55, 0.55, 5, "#ffd23f", "#c9952e", "#e0b020")}`;
+
   // Más cosas de taller: el carro de herramientas rojo bajo la pizarra y una pila de neumáticos junto a la puerta.
   const carro = `${caja(7.2, 0.15, 0, 1.3, 0.55, 38, "#e8402a", "#a8291b", "#c23422")}
     ${[10, 20, 30].map((z) => `<line x1="${iso(7.25, 0.7, z)[0]}" y1="${iso(7.25, 0.7, z)[1]}" x2="${iso(8.45, 0.7, z)[0]}" y2="${iso(8.45, 0.7, z)[1]}" stroke="#1b1410" stroke-width="1.4"/>`).join("")}
     ${[14, 24, 34].map((z) => `<rect x="${iso(7.85, 0.7, z)[0] - 4}" y="${iso(7.85, 0.7, z)[1] - 1}" width="8" height="2.5" fill="#d6dbe1" stroke="#1b1410" stroke-width=".8"/>`).join("")}`;
   const neumaticos = [0, 1, 2]
     .map((k) => {
-      const [nx, ny] = iso(12.4, 5.8, 6 + k * 11);
+      const [nx, ny] = iso(12.35, 5.4, 6 + k * 11);
       return `<ellipse cx="${nx}" cy="${ny + 6}" rx="22" ry="11" fill="#15120e" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="22" ry="11" fill="#2a2420" stroke="#1b1410" stroke-width="1.5"/><ellipse cx="${nx}" cy="${ny}" rx="10" ry="5" fill="#0d0b09"/>`;
     })
     .join("");
@@ -332,7 +391,7 @@ export function escenaDelTaller(
       cabezas[a.id] = [(px / ANCHO) * 100, ((py - 78) / ALTO) * 100];
       const [lx, ly] = iso(x + 1, y + 0.32, 28);
       const [nx, ny] = iso(x + 1, y + 1.55, 0);
-      etiquetas[a.id] = [(nx / ANCHO) * 100, (ny / ALTO) * 100];
+      etiquetas[a.id] = [(px / ANCHO) * 100, ((py - 92) / ALTO) * 100];
       const fuera = opciones.ausente === a.id;
       const silla = `<rect x="${px - 12}" y="${py - 58}" width="24" height="34" fill="#2b2b33" stroke="#1b1410" stroke-width="1.5" shape-rendering="crispEdges"/>`;
       return `<g class="taller-${a.estado}${opciones.sacudido === a.id ? " t-sacude" : ""}" data-id="${esc(a.id)}">
@@ -361,7 +420,7 @@ export function escenaDelTaller(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${carro}${planta}${cafetera}${moto}${mesas}${neumaticos}
+    ${paredes}${banderines}${cuadros}${ventana}${estrellas}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${carro}${planta}${cafetera}${moto}${mesas}${neumaticos}${sofa}${lamparas}
   </svg>`;
   return { svg, cabezas, etiquetas, rotulos };
 }
@@ -463,7 +522,7 @@ export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string) {
   const caja = lienzo.parentElement?.clientWidth || 900;
   const dpr = window.devicePixelRatio || 1;
   const fisico = caja * dpr;
-  const veces = Math.max(2, Math.round(fisico / 420));
+  const veces = Math.max(1, Math.round(fisico / 800));
   const ancho = Math.floor(fisico / veces);
   const alto = Math.round((ancho * ALTO) / ANCHO);
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
@@ -479,7 +538,9 @@ export function pintarEnLienzo(lienzo: HTMLCanvasElement, svg: string) {
     if (!ctx) return;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, ancho, alto);
+    ctx.filter = "saturate(1.3) contrast(1.1) brightness(1.05)";
     ctx.drawImage(img, 0, 0, ancho, alto);
+    ctx.filter = "none";
   };
   img.onerror = () => URL.revokeObjectURL(url);
   img.src = url;
