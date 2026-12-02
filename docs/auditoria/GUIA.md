@@ -134,6 +134,21 @@ en pruebas para que la vea por la mañana en el móvil.
   (enlace de pruebas) y una captura a 375 px en `docs/auditoria/diaria/`.
 - Si esa noche hay un fallo grave, se arregla eso primero y la mejora espera a la noche siguiente.
 
+## El taller (la oficina de los agentes)
+
+Pedido por el dueño el 2/12/2026: ver en una página quién trabaja en la app. Es «El taller de Jauría»
+(https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc), una página privada del dueño con una mesa por agente. Se escribe con
+la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre esa dirección:
+
+- Al empezar: `update` de `agentes/<tu id>` con `estado: "trabajando"`, `ahora` (una frase llana: qué bloque pruebas) y
+  `actualizado` (fecha ISO en UTC). Ids: `nocturno` (lunes a sábado), `domingo`, `jefe`, `metricas`, `ayudantes`.
+- Al terminar: `update` de lo mismo con `estado: "durmiendo"`, `ahora` (cuándo vuelves), `ultimo` (lo que has hecho,
+  una frase), `enlace` (el informe en GitHub, si lo hay) y `actualizado`; y una línea nueva en `registro` (`set` con
+  `doc_id` nuevo, campos `agente`, `texto`, `cuando`). Si has publicado versión, `update` de `oficina/pizarra` con
+  `version` y `texto` (lo que trae, en una línea).
+- Español llano, sin jerga: lo lee el dueño. Dos escrituras por noche, no más: no gastes uso en esto.
+- Si la herramienta no está o falla, sigue con la auditoría y dilo en el informe.
+
 ## Para no perder el hilo
 
 - Empezar leyendo `PENDIENTES.md` y el último informe de `diaria/`.
