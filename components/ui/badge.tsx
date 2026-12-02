@@ -2,10 +2,10 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide whitespace-nowrap", {
+const badgeVariants = cva("inline-flex items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-xs font-bold tracking-wide whitespace-nowrap", {
   variants: {
     variant: {
-      default: "bg-primary/20 text-primary ring-1 ring-primary/30",
+      default: "bg-primary/15 text-primary",
       neutro: "bg-muted text-muted-foreground",
       exito: "bg-exito/15 text-exito",
       aviso: "bg-destructive/15 text-destructive",

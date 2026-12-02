@@ -2,8 +2,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {
-  // Con canto de luz del color del club (ver `.canto` en globals.css).
-  return <div data-slot="card" className={cn("canto rounded-2xl p-4 text-card-foreground shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9)]", className)} {...props} />;
+  // Un plano sencillo (ver `.canto` en globals.css): sin bordes de luz ni sombras.
+  return <div data-slot="card" className={cn("canto rounded-xl p-4 text-card-foreground", className)} {...props} />;
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {

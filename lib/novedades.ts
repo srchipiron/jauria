@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.61.0",
+    fecha: "2026-12-02",
+    titulo: "Menos adorno, más carretera",
+    cambios: [
+      "La portada, la web de cada club, el inicio y la salida tienen otra cara: menos cajitas, menos brillos y menos iconos, y lo importante más grande y primero.",
+      "Los datos de una salida se leen ahora como una hoja de ruta: cuándo, dónde, plazas y quién organiza, cada cosa en su renglón.",
+      "Las tarjetas de las salidas dicen la hora y el sitio de corrido, como lo dirías tú, y debajo cuántos vais y los kilómetros.",
+      "En el inicio, lo de abajo (encuestas, carné, taller, calendario…) es una lista corta en dos columnas en vez de nueve botones gordos.",
+    ],
+    nota: "Quería que Jauría se pareciera más a nosotros y menos a una plantilla: asfalto, el dorsal con el día y las fotos de las rutas delante. Le he quitado purpurina. Si echáis algo de menos, me lo decís.",
+  },
+  {
     version: "0.60.7",
     fecha: "2026-12-01",
     titulo: "Que nadie se cuele",
@@ -48,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Si le dabas a «Guardar» mientras el móvil todavía estaba preparando la foto, se guardaba sin ella y sin decir ni pío. Ahora espera a que esté lista.",
     ],
     nota: "Esta me tuvo un buen rato mosqueado. Solo pasaba con el móvil lento y con prisa, que es justo cuando subes la foto de la ruta.",
-  },
-  {
-    version: "0.60.5",
-    fecha: "2026-12-01",
-    titulo: "Repaso a fondo",
-    cambios: [
-      "Las cuotas entienden los euros como los escribimos aquí: «1.200» son mil doscientos y «40,50 €», cuarenta con cincuenta.",
-      "Si tu club no cobra cuotas, el carné ya no sale diciendo que debes algo.",
-      "He repasado textos por todas partes. Los logros valen igual para un grupo de amigos y, si ya no estás en un club, la app no da por hecho que te fuiste tú.",
-    ],
-    nota: "Me senté una tarde y me pasé la app entera, pantalla por pantalla, poniéndome en el lugar de cada uno: el presidente, el tesorero, el que acaba de entrar… Salieron unas cuantas cosillas y aquí están arregladas.",
   },
 ];
 

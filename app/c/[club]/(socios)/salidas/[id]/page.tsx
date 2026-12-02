@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Pencil, Route, Share2, Trash2, Trophy, Users, Utensils, Backpack, Euro, Fuel, Gauge, Headphones } from "lucide-react";
+import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, Pencil, Route, Share2, Trash2, Trophy, Utensils, Backpack, Euro, Fuel, Gauge, Headphones } from "lucide-react";
 import { COLUMNAS_RADIO, leerRadio, nombreDeLaApp } from "@/lib/radio";
 import { BotonBtTalk } from "@/components/boton-bttalk";
 import { Avatar } from "@/components/avatar";
@@ -253,7 +253,7 @@ export default async function DetalleDeSalida({
 
       {cartel ? (
         <Visor>
-          <a data-foto href={cartel} target="_blank" rel="noreferrer" className="aparece brillo block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
+          <a data-foto href={cartel} target="_blank" rel="noreferrer" className="aparece block overflow-hidden rounded-xl bg-muted">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
           </a>
@@ -268,58 +268,56 @@ export default async function DetalleDeSalida({
             {cancelada ? <Badge variant="aviso">Cancelada</Badge> : null}
             {salida.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
           </div>
-          <h1 className="text-2xl leading-tight font-extrabold tracking-tight lg:text-4xl">{salida.titulo}</h1>
+          <h1 className="titular text-3xl not-italic lg:text-5xl">{salida.titulo}</h1>
         </div>
       </header>
 
-      {/* En el ordenador, los datos en dos columnas: se leen de un vistazo sin una tira larga. */}
-      <Card className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4">
-        <p className="flex items-start gap-3">
-          <Clock className="mt-0.5 size-5 shrink-0 text-primary" />
-          <span>
-            <span className="block font-semibold">{fechaLarga(salida.fecha)}</span>
-            <span className="text-muted-foreground">A las {hora(salida.fecha)} h</span>
-          </span>
-        </p>
-        <p className="flex items-start gap-3">
-          <MapPin className="mt-0.5 size-5 shrink-0 text-primary" />
-          <span>
-            <span className="block font-semibold">Punto de encuentro</span>
-            <span className="text-muted-foreground">{salida.punto_encuentro}</span>
-          </span>
-        </p>
-        <p className="flex items-start gap-3">
-          <Users className="mt-0.5 size-5 shrink-0 text-primary" />
-          <span>
-            <span className="block font-semibold">{salida.plazas === null ? "Sin límite de plazas" : salida.plazas === 1 ? "1 plaza" : `${salida.plazas} plazas`}</span>
-            <span className="text-muted-foreground">{textoPlazas(salida.apuntados, salida.plazas, pasada)}</span>
-          </span>
-        </p>
+      {/* Los datos como una hoja de ruta: qué es cada cosa en pequeño a la izquierda y el dato a la derecha. Sin un icono
+          delante de cada línea: se leen igual de rápido y la pantalla respira. En el ordenador, en dos columnas. */}
+      <dl className="grid grid-cols-[6.5rem_1fr] border-t border-white/10 lg:grid-cols-[7rem_1fr_7rem_1fr]">
+        <dt className="rotulo border-b border-white/10 py-3 pr-3">Cuándo</dt>
+        <dd className="border-b border-white/10 py-3">
+          <span className="block font-semibold first-letter:uppercase">{fechaLarga(salida.fecha)}</span>
+          <span className="text-muted-foreground">A las {hora(salida.fecha)} h</span>
+        </dd>
+        <dt className="rotulo border-b border-white/10 py-3 pr-3">Dónde</dt>
+        <dd className="border-b border-white/10 py-3">
+          <span className="block font-semibold">{salida.punto_encuentro}</span>
+          <span className="text-muted-foreground">Punto de encuentro</span>
+        </dd>
+        <dt className="rotulo border-b border-white/10 py-3 pr-3">Plazas</dt>
+        <dd className="border-b border-white/10 py-3">
+          <span className="block font-semibold">{salida.plazas === null ? "Sin límite de plazas" : salida.plazas === 1 ? "1 plaza" : `${salida.plazas} plazas`}</span>
+          <span className="text-muted-foreground">{textoPlazas(salida.apuntados, salida.plazas, pasada)}</span>
+        </dd>
         {salida.organizador ? (
-          <p className="flex items-center gap-3">
-            <Avatar nombre={nombreVisible(salida.organizador)} foto={salida.organizador.foto_ruta} className="size-6 shrink-0 text-xs" />
-            <span>
-              <span className="block font-semibold">{club.tipo === "grupo" && !salida.con_organizador ? "La propone" : "Organiza"}</span>
+          <>
+            <dt className="rotulo border-b border-white/10 py-3 pr-3">{club.tipo === "grupo" && !salida.con_organizador ? "La propone" : "Organiza"}</dt>
+            <dd className="flex items-center gap-2.5 border-b border-white/10 py-3">
+              <Avatar nombre={nombreVisible(salida.organizador)} foto={salida.organizador.foto_ruta} className="size-8 shrink-0 text-xs" />
               {salida.creado_por ? (
-                <Link href={`/c/${slug}/socios/${salida.creado_por}`} className="text-muted-foreground underline-offset-2 hover:underline">
+                <Link href={`/c/${slug}/socios/${salida.creado_por}`} className="font-semibold underline-offset-2 hover:underline">
                   {nombreVisible(salida.organizador)}
                 </Link>
               ) : (
-                <span className="text-muted-foreground">{nombreVisible(salida.organizador)}</span>
+                <span className="font-semibold">{nombreVisible(salida.organizador)}</span>
               )}
-            </span>
-          </p>
+            </dd>
+          </>
         ) : null}
         {soloCiertasMotos ? (
-          <p className="flex items-start gap-3">
-            <IconoMoto tipo={salida.tipos_moto[0]} className="mt-0.5 size-5 text-primary" />
-            <span>
-              <span className="block font-semibold">Solo motos {listaDeTipos(salida.tipos_moto)}</span>
+          <>
+            <dt className="rotulo border-b border-white/10 py-3 pr-3">Motos</dt>
+            <dd className="border-b border-white/10 py-3">
+              <span className="flex items-center gap-2 font-semibold">
+                <IconoMoto tipo={salida.tipos_moto[0]} className="size-5 text-primary" />
+                Solo {listaDeTipos(salida.tipos_moto)}
+              </span>
               <span className="text-muted-foreground">Las demás no pueden apuntarse a esta salida.</span>
-            </span>
-          </p>
+            </dd>
+          </>
         ) : null}
-      </Card>
+      </dl>
 
       {/* Lo principal (apuntarse) justo debajo de los datos: antes quedaba bajo el mapa y los botones de compartir. */}
       <section aria-label="Tu asistencia">
@@ -404,7 +402,7 @@ export default async function DetalleDeSalida({
             <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
             <p className="text-center font-semibold text-primary">
               {cuenta
-                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj)} puntos para tu rango en la manada 🐺`
+                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj)} puntos para La Manada`
                 : salida.oficial
                   ? "Se propuso con menos de un día: no da puntos para La Manada."
                   : "Ruta libre: no da puntos mientras no se haga oficial."}

@@ -77,15 +77,19 @@
     isolation: isolate;
     min-height: 100dvh;
   }
+  /* Antes: dos resplandores grandes del color del club (bonitos, pero de plantilla). Ahora el asfalto: un grano fino y
+     fijo, y el color del club se queda para lo que importa (el dorsal de la fecha, los botones, las franjas). */
   .fondo-club::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(60rem 26rem at 88% -6%, color-mix(in oklab, var(--primary) 24%, transparent), transparent 70%),
-      radial-gradient(38rem 22rem at -12% 22%, color-mix(in oklab, var(--primary) 11%, transparent), transparent 70%);
+    background-image:
+      radial-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px),
+      radial-gradient(rgb(255 255 255 / 0.018) 1px, transparent 1px);
+    background-size: 22px 22px, 13px 13px;
+    background-position: 0 0, 7px 9px;
   }
 
   /* Titular con carácter: grueso, inclinado y en mayúsculas, como un dorsal. */
@@ -98,13 +102,11 @@
     line-height: 0.95;
   }
 
-  /* Tarjeta con canto de luz: un borde que se enciende con el color del club arriba a la izquierda. */
+  /* Tarjeta: un plano algo más claro que el fondo y un filo apenas marcado. Sin bordes de luz ni sombras de neón. */
   .canto {
     position: relative;
-    background:
-      linear-gradient(var(--card), var(--card)) padding-box,
-      linear-gradient(145deg, color-mix(in oklab, var(--primary) 70%, transparent), rgb(255 255 255 / 0.06) 40%, rgb(255 255 255 / 0.03)) border-box;
-    border: 1px solid transparent;
+    background: var(--card);
+    border: 1px solid rgb(255 255 255 / 0.07);
   }
 
   /* Textura de asfalto muy suave para los fondos grandes. */
@@ -116,12 +118,9 @@
     background-position: 0 0, 7px 9px;
   }
 
-  /* Texto con el degradado del color del club, para los titulares grandes. */
+  /* El color del club en un titular: liso, como la pintura de un depósito. */
   .tinta {
-    background: linear-gradient(100deg, var(--primary), color-mix(in oklab, var(--primary) 55%, #fff));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--primary);
   }
 
   /* Franjas en diagonal con el color del club, para rematar cabeceras. */
@@ -129,9 +128,19 @@
     background-image: repeating-linear-gradient(-55deg, var(--primary) 0 10px, transparent 10px 20px);
   }
 
-  /* Halo del color del club bajo lo que hay que pulsar. */
+  /* Lo que se pulsa tiene peso: una sombra seca debajo, como una pieza de verdad (antes, un halo de neón). */
   .brillo {
-    box-shadow: 0 12px 30px -14px color-mix(in oklab, var(--primary) 85%, transparent);
+    box-shadow: 0 2px 0 rgb(0 0 0 / 0.45);
+  }
+
+  /* Rótulo pequeño de las hojas de ruta: «CUÁNDO», «DÓNDE»… */
+  .rotulo {
+    font-family: var(--font-titular);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
   }
 
   /* Las piezas entran con un gesto corto en vez de aparecer de golpe. */

@@ -139,7 +139,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
               <TituloSeccion>{b.titulo}</TituloSeccion>
               {foto ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={foto} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-xl border object-cover" />
+                <img src={foto} alt="" loading="lazy" className="mb-4 aspect-video w-full rounded-lg object-cover" />
               ) : null}
               {b.texto ? <Texto className="text-lg">{b.texto}</Texto> : null}
             </section>
@@ -203,7 +203,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-full border px-4 font-semibold hover:bg-muted"
+                className="inline-flex h-11 items-center gap-2 rounded-lg border border-white/15 px-4 font-semibold hover:bg-muted"
               >
                 <Icono className="size-5 text-primary" />
                 {texto}
@@ -216,7 +216,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     unirme: (
       <section>
         <TituloSeccion id="unirme">Quiero unirme</TituloSeccion>
-        <div className="rounded-xl border bg-card p-4">
+        <div className="canto rounded-xl p-4">
           <p className="mb-4 text-muted-foreground">Déjanos tus datos y {club.tipo === "grupo" ? "quien lo lleva" : "la junta"} te escribe. Sin compromiso.</p>
           <Formulario accion={pedirUnirse.bind(null, club.slug)} boton={club.tipo === "grupo" ? "Enviar" : "Enviar a la junta"}>
             {traidoPor ? <input type="hidden" name="traido_por" value={traidoPor} /> : null}
@@ -257,14 +257,13 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         <div className="aparece mx-auto max-w-2xl px-5 pt-44 pb-9 sm:pt-60">
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt={`Logo de ${club.nombre}`} className="mb-4 size-24 rounded-2xl border bg-background/80 object-contain p-1.5 shadow-lg" />
+            <img src={logo} alt={`Logo de ${club.nombre}`} className="mb-4 size-24 rounded-xl bg-background/80 object-contain p-1.5" />
           ) : null}
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-muted-foreground">
-            {lugar ? <span className="inline-flex items-center gap-1"><MapPin className="size-4" />{lugar}</span> : null}
-            {club.fundado_en ? <span>Desde {club.fundado_en}</span> : null}
+          <p className="rotulo text-foreground/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+            {[lugar, club.fundado_en ? `desde ${club.fundado_en}` : null].filter(Boolean).join(" · ")}
           </p>
           <h1 className="titular mt-3 text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-7xl">{club.nombre}</h1>
-          {club.lema ? <p className="mt-3 text-xl font-semibold text-primary drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">{club.lema}</p> : null}
+          {club.lema ? <p className="mt-3 text-xl font-semibold text-foreground/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">«{club.lema}»</p> : null}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             {destinoDelBoton ? (
               <Button asChild size="lg" className="sm:flex-1">

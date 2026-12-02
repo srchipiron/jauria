@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Bike, Gift, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 export default async function CrearClub({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   const tipo = (await searchParams).tipo === "grupo" ? "grupo" : "club";
   const opciones = [
-    { valor: "club", Icono: ShieldCheck, titulo: "Un motoclub", detalle: "Con presidente, junta, socios y cuotas." },
-    { valor: "grupo", Icono: Users, titulo: "Un grupo de amigos", detalle: "Quedáis para rodar y tenéis nombre y logo, pero sin cargos ni cuotas." },
+    { valor: "club", titulo: "Un motoclub", detalle: "Con presidente, junta, socios y cuotas." },
+    { valor: "grupo", titulo: "Un grupo de amigos", detalle: "Quedáis para rodar y tenéis nombre y logo, pero sin cargos ni cuotas." },
   ] as const;
 
   return (
@@ -34,10 +34,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
       </header>
 
       <section className="aparece">
-        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-sm font-bold text-primary">
-          <Bike className="size-4" />
-          Te lo dejamos listo
-        </p>
+        <p className="rotulo mb-3 text-primary">Te lo dejamos listo</p>
         <h1 className="titular text-5xl">
           Crea tu <span className="text-primary">club</span> o tu <span className="text-primary">grupo</span>
         </h1>
@@ -47,8 +44,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
       </section>
 
       {/* Lo que cuesta, antes de pedirlo: el año gratis y el precio de fundador. */}
-      <p className="canto flex items-start gap-3 rounded-2xl border-primary/50 bg-primary/10 p-4">
-        <Gift className="mt-0.5 size-6 shrink-0 text-primary" />
+      <p className="border-l-4 border-primary py-1 pl-4">
         <span>
           <strong>Gratis hasta el 30 de abril de 2027.</strong> Si entráis antes, sois <strong>fundadores</strong>: después pagáis la mitad
           mientras sigáis ({euros(importeAnual("club", true) ?? 0)} al año un club de hasta 50). Los grupos de hasta 15, gratis siempre.{" "}
@@ -62,15 +58,12 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
         <Formulario accion={pedirAlta} boton="Quiero Jauría para los míos" tamano="lg">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-lg font-bold">¿Qué sois?</legend>
-            {opciones.map(({ valor, Icono, titulo, detalle }) => (
+            {opciones.map(({ valor, titulo, detalle }) => (
               <label
                 key={valor}
                 className="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-input p-4 transition-colors has-checked:border-primary has-checked:bg-primary/10"
               >
                 <input type="radio" name="tipo" value={valor} defaultChecked={tipo === valor} className="sr-only" />
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                  <Icono className="size-6" />
-                </span>
                 <span>
                   <span className="block text-lg font-bold">{titulo}</span>
                   <span className="text-muted-foreground">{detalle}</span>
