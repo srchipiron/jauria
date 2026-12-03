@@ -32,3 +32,4 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 - 3/12 · Juanjo — Los `<p>` de la página llevan margen del navegador: cualquier texto colocado a mano encima de la escena necesita `margin:0`.
 - 3/12: `CLAUDE.md` se carga entero en cada sesión. Desde hoy es corto (~140 líneas) y la memoria está en `docs/memoria/`: buscar con `grep -n` en `historia.md`, no leerlo entero (174 KB). Lo nuevo se apunta ahí, no en `CLAUDE.md`.
 - 3/12/2026, Juanjo: la guía se partió para gastar menos. `GUIA.md` tiene las reglas de todos y una tabla; cada agente lee además solo su papel en `docs/auditoria/papeles/`. Si cambias lo de un agente, cámbialo en su papel, no en la guía.
+- 3/12/2026, Juanjo: hay una guardia (`.claude/hooks/guardia.mjs`) que frena lo prohibido antes de que pase. Si te frena, no la rodees: eso no se hace así; busca el camino de la guía (petición, Puri, migración). Si solo estabas escribiendo ese texto, escríbelo con el editor.
