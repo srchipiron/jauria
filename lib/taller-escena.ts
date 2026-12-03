@@ -93,6 +93,8 @@ const ESTILOS: Record<string, Estilo> = {
   publicador: { pelo: "coleta", color: "#a33a2a", piel: "#f2c7a0", gafas: true, ropa: "blusa", pendientes: true },
   // Toni: el que intenta romperlo todo, sudadera oscura con capucha, barba de tres días y gafas de pirata informático.
   rompedor: { pelo: "corto", color: "#2a1a14", piel: "#d9a27c", ropa: "sudadera", barba: true, gafas: true },
+  // Remedios: la que mejora a los agentes, rizos, gafas subidas a la cabeza, blusa y el lápiz en la oreja.
+  mejora: { pelo: "rizos", color: "#6b3a1e", piel: "#e8b48c", gafasArriba: true, ropa: "blusa", lapiz: true, pendientes: true },
   // Consuelo: la de contrataciones, media melena oscura, blusa y pendientes; seria pero maja.
   personal: { pelo: "melena", color: "#2a1a14", piel: "#e8b48c", ropa: "blusa", pendientes: true, collar: true },
   reche: { pelo: "calvo", color: "#3a2a1e", barba: true },
@@ -294,6 +296,13 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
       const [c, d] = p(0.3, 0.6);
       return `<rect x="${a - 6}" y="${b - 9}" width="12" height="9" fill="#ffffff" stroke="${O}" stroke-width=".8"/>${[0, 1, 2].map((k) => `<line x1="${a - 4}" y1="${b - 7 + k * 2.6}" x2="${a + 4}" y2="${b - 7 + k * 2.6}" stroke="#d0362a" stroke-width="1"/>`).join("")}
         <rect x="${c - 1}" y="${d - 10}" width="2.4" height="9" fill="#8a5a34" stroke="${O}" stroke-width=".7"/><rect x="${c - 4}" y="${d - 12}" width="8" height="3.5" fill="#6b737c" stroke="${O}" stroke-width=".8"/>`;
+    }
+    case "mejora": {
+      // Remedios: una gráfica que sube y una bombilla (ideas para que los demás trabajen mejor).
+      const [a, b] = p(1.6, 0.55);
+      const [c, d] = p(0.3, 0.6);
+      return `<rect x="${a - 8}" y="${b - 11}" width="16" height="11" fill="#ffffff" stroke="${O}" stroke-width="1"/><polyline points="${a - 6},${b - 3} ${a - 2},${b - 5} ${a + 1},${b - 4} ${a + 6},${b - 9}" fill="none" stroke="#17a34a" stroke-width="1.6"/>
+        <circle cx="${c}" cy="${d - 11}" r="4.5" fill="#ffe680" stroke="${O}" stroke-width="1"/><rect x="${c - 2}" y="${d - 7}" width="4" height="4" fill="#9aa3ad" stroke="${O}" stroke-width=".7"/>`;
     }
     case "personal": {
       // Consuelo: carpeta de fichas de personal, un sello de «CONTRATADO» y un tarjetero.
@@ -1860,6 +1869,7 @@ export const TURNOS: Record<string, { dias?: number[]; horas: string[] }> = {
   nocturno: { dias: [1, 2, 3, 4, 5, 6], horas: ["3:17"] },
   domingo: { dias: [0], horas: ["3:17"] },
   metricas: { horas: ["7:35"] },
+  mejora: { dias: [3, 6], horas: ["11:23"] },
   supervisor: { horas: ["8:43"] },
   personal: { dias: [1], horas: ["9:37"] },
   publicador: { horas: ["9:07", "11:07", "13:07", "15:07", "17:07", "19:07", "21:07", "23:07"] },

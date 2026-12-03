@@ -1,7 +1,7 @@
 # Lecciones del taller
 
 La memoria compartida de los agentes de Jauría. **Todos la leen al empezar cada turno** (ver `GUIA.md` → «Pensar
-mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mucho 40; Vicenta quita las que ya no sirvan
+mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mucho 40; Remedios (la que mejora a los agentes) quita las que ya no sirvan
 (porque se arregló la causa) y junta las repetidas.
 
 ## Al publicar y juntar
