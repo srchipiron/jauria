@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.2",
+    fecha: "2026-12-03",
+    titulo: "Los grupos, también en toda Jauría",
+    cambios: [
+      "En «Mis logros» → «En Jauría», si eres de un grupo de amigos te dice que los demás verán tu mote y tu grupo, no «tu club».",
+      "La ayuda de la Liga se entiende también en los grupos: los km se reparten al menos entre 10 personas en los clubes y entre 5 en los grupos.",
+    ],
+  },
+  {
     version: "0.63.1",
     fecha: "2026-12-03",
     titulo: "Claro u oscuro, sin dudas",
@@ -49,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "En «En Jauría» está la clasificación de toda España. Solo cuentan las salidas oficiales con 4 o más «Estoy aquí», y solo sales si tú quieres: con tu mote (o tu nombre y la inicial) y tu club. Aunque no salgas, ves en qué puesto estarías.",
     ],
     nota: "Una cosa es ser el que más rueda de tu club y otra serlo de toda España. Esto es el primer paso: pronto habrá logros que solo se ganan contra todos.",
-  },
-  {
-    version: "0.62.11",
-    fecha: "2026-12-02",
-    titulo: "Secretos de la manada",
-    cambios: [
-      "En «Mis logros» hay una familia nueva, «Secretos de la manada»: nueve logros ocultos que solo enseñan una pista hasta que alguien los consigue.",
-      "Son muy difíciles, pero se pueden conseguir: rutas de 500 km, años sin fallar a una salida, decenas de madrugones, ganar la liga varias veces o ser quien abrió el club.",
-    ],
-    nota: "Quiero que en las paradas se hable de quién tiene cuál. Si alguno os parece imposible, decídmelo, que la idea es sudarlos, no rendirse.",
   },
 ];
 
@@ -108,7 +107,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada. Lo de rutas que se confirman solas tiene un tope de puntos al día, para que se gane rodando.",
       "Más de 40 logros como en un videojuego, algunos secretos y otros que ya no se podrán conseguir más adelante. Eliges 3 para tu vitrina.",
       "«Gana puntos ahora» te dice qué puedes hacer ya, y la app te avisa cuando adelantas a alguien (o te adelantan).",
-      "Palmarés del club, Liga de clubes y «Presume de rango» para enseñarlo por ahí.",
+      "Palmarés del club, la Liga de Clubes y la Liga de Grupos, la clasificación de toda Jauría (si quieres salir) y «Presume de rango» para enseñarlo por ahí.",
     ],
   },
   {
