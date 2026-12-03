@@ -1684,8 +1684,12 @@ test("la primera vez sale la guía de bienvenida, se pasa paso a paso y se puede
   await guia.getByRole("button", { name: "Siguiente" }).click();
   await expect(guia.getByRole("heading", { name: "El inicio" })).toBeVisible();
   for (let i = 0; i < 7; i++) await guia.getByRole("button", { name: "Siguiente" }).click();
+  // «Ya vista» se guarda justo después de cerrar: se espera a que llegue antes de recargar (si no, a veces
+  // la recarga ganaba la carrera y la guía volvía a salir).
+  const guardada = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/c/demo/"));
   await guia.getByRole("button", { name: "¡Entendido!" }).click();
   await expect(guia).toHaveCount(0);
+  await guardada;
   // Ya vista: al volver a entrar no sale, ni la de las novedades.
   await page.reload();
   await expect(page.getByRole("dialog")).toHaveCount(0);
