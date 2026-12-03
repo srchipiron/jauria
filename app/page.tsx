@@ -67,17 +67,19 @@ function Marca3({ v }: { v: Valor }) {
 }
 
 const FUNCIONES = [
-  { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto y quién va." },
-  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta para el navegador." },
-  { titulo: "Ubicación en directo", texto: "Durante la salida, en el mapa se ve por dónde va cada uno que la comparte." },
-  { titulo: "Chat ordenado", texto: "General, de la junta y uno por salida." },
-  { titulo: "Encuestas", texto: "Un voto por persona y el resultado claro." },
-  { titulo: "Cuotas", texto: "El tesorero marca quién ha pagado." },
-  { titulo: "Carné digital", texto: "Con QR, para enseñarlo en los comercios amigos del club." },
-  { titulo: "Avisos", texto: "Sabes lo nuevo sin leer el chat entero." },
-  { titulo: "Galería", texto: "Las fotos de cada salida, juntas." },
-  { titulo: "La Manada", texto: "Puntos y rangos por salir a rodar." },
-  { titulo: "Web del club", texto: "Vuestra portada para captar gente nueva." },
+  { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
+  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro, ruta para el navegador y botones para llegar con Google Maps, Waze o Apple Maps." },
+  { titulo: "En ruta", texto: "Ubicación en directo de quien la comparte, «Estoy aquí» al llegar, pedir parada, avisar de un problema y «Ya estoy en casa»." },
+  { titulo: "Radio del grupo", texto: "Mensajes de voz en la salida y acceso directo a vuestra llamada de WhatsApp o a BT Talk." },
+  { titulo: "Inscripciones", texto: "Para concentraciones y eventos: plazas, precio, talla de camiseta, quién ha pagado y lista en Excel." },
+  { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
+  { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
+  { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
+  { titulo: "La Manada", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
+  { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro y revisiones. Solo lo ve él." },
+  { titulo: "Cuotas, carné y documentos", texto: "Quién ha pagado, carné con QR, comercios amigos con descuento y los papeles del club. Solo en clubes." },
+  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme»." },
+  { titulo: "Avisos", texto: "Lo nuevo sale en la campana y, si quieres, por correo. Sin tener que leer el chat entero." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];
 

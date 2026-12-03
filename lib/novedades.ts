@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.5",
+    fecha: "2026-12-03",
+    titulo: "El nombre del club, entero",
+    cambios: [
+      "En el ordenador, el nombre del club va debajo del logo y a lo ancho, con la letra más grande o más pequeña según lo largo que sea. Antes, con un nombre largo, se partía letra a letra.",
+      "En el móvil, lo mismo: los nombres largos se ven en hasta tres líneas sin salirse.",
+      "La portada cuenta todo lo que trae hoy la app: lo de ir en ruta, la radio del grupo, las inscripciones, Mi taller y los logros.",
+    ],
+    nota: "Lo vi en el ordenador con el nombre de mi club, «Pá onde vamos? Tú tira!!», partido en sílabas. Ya no pasa, aunque el nombre sea kilométrico.",
+  },
+  {
     version: "0.63.4",
     fecha: "2026-12-03",
     titulo: "La clasificación de España, más limpia",
@@ -47,15 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "En un grupo de amigos, quien no lleva el grupo ve «Proponer la salida» en el botón, en vez de «Crear la salida». Era un detalle, pero así decía lo mismo que el título de arriba.",
     ],
     nota: "Una palabra, pero en un grupo nadie manda sobre nadie: se propone y ya se verá. Me gusta que la pantalla hable igual de arriba a abajo.",
-  },
-  {
-    version: "0.63.2",
-    fecha: "2026-12-03",
-    titulo: "Los grupos, también en toda Jauría",
-    cambios: [
-      "En «Mis logros» → «En Jauría», si eres de un grupo de amigos te dice que los demás verán tu mote y tu grupo, no «tu club».",
-      "La ayuda de la Liga se entiende también en los grupos: los km se reparten al menos entre 10 personas en los clubes y entre 5 en los grupos.",
-    ],
   },
 ];
 
