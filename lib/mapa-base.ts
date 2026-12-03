@@ -90,6 +90,9 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
   );
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    // OpenStreetMap bloquea las teselas que llegan sin decir desde qué web se piden (sale un texto repetido en vez del
+    // mapa). Algunos navegadores o ajustes de privacidad no lo mandan si no se pide expresamente.
+    referrerPolicy: "strict-origin-when-cross-origin",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(m);
   m.attributionControl.setPrefix(false);

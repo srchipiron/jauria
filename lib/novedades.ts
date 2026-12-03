@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.62.12",
+    version: "0.63.1",
     fecha: "2026-12-03",
     titulo: "Claro u oscuro, sin dudas",
     cambios: [
@@ -40,6 +40,17 @@ export const NOVEDADES: Novedad[] = [
     nota: "Más de uno no sabe si tiene el móvil en claro o en oscuro, y no tiene por qué saberlo. Ahora se lo dice la app.",
   },
   {
+    version: "0.63.0",
+    fecha: "2026-12-03",
+    titulo: "Tu club y toda Jauría",
+    cambios: [
+      "La liga ahora son dos: la Liga de Clubes y la Liga de Grupos. Cada uno compite con los suyos, y unos pocos amigos ya no pueden ganar a un club entero.",
+      "En «Mis logros» hay dos pestañas: «En mi club» y «En Jauría». Cada logro te dice qué parte de tu club lo tiene y qué parte de toda Jauría.",
+      "En «En Jauría» está la clasificación de toda España. Solo cuentan las salidas oficiales con 4 o más «Estoy aquí», y solo sales si tú quieres: con tu mote (o tu nombre y la inicial) y tu club. Aunque no salgas, ves en qué puesto estarías.",
+    ],
+    nota: "Una cosa es ser el que más rueda de tu club y otra serlo de toda España. Esto es el primer paso: pronto habrá logros que solo se ganan contra todos.",
+  },
+  {
     version: "0.62.11",
     fecha: "2026-12-02",
     titulo: "Secretos de la manada",
@@ -48,16 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Son muy difíciles, pero se pueden conseguir: rutas de 500 km, años sin fallar a una salida, decenas de madrugones, ganar la liga varias veces o ser quien abrió el club.",
     ],
     nota: "Quiero que en las paradas se hable de quién tiene cuál. Si alguno os parece imposible, decídmelo, que la idea es sudarlos, no rendirse.",
-  },
-  {
-    version: "0.62.10",
-    fecha: "2026-12-02",
-    titulo: "Que se lea bien",
-    cambios: [
-      "Los botones de compartir (Facebook, WhatsApp y Telegram) llevan ahora un tono algo más oscuro: con el texto blanco encima se leían regular, sobre todo al sol.",
-      "Con el tema claro, la etiqueta verde de «Vas» y la opción que eliges (por ejemplo, el tipo de moto) se veían muy flojas. Ahora tienen más contraste.",
-    ],
-    nota: "He puesto una prueba que repasa sola las pantallas que más usamos y avisa si algo no se lee o si un botón no dice lo que hace. Pensando en los que ya necesitamos gafas para el móvil, que en el club somos unos cuantos.",
   },
 ];
 

@@ -89,7 +89,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         .order("fecha")
         .limit(5),
       supabase.rpc("palmares_del_club", { p_club: club.id }),
-      supabase.rpc("liga_clubes", { p_mes: null }),
+      supabase.rpc("liga_clubes", { p_mes: null, p_tipo: club.tipo === "grupo" ? "grupo" : "club" }),
       cargarLogros(club.id),
     ]);
   const proximasIds = proximas;
@@ -378,14 +378,24 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} ajustes={aj} />
       </section>
 
-      {/* Con un solo club no hay liga que enseñar. */}
-      {(ligaDeClubes ?? []).length >= 2 ? (
-        <section>
-          <TituloSeccion>{club.tipo === "grupo" ? "Liga de clubes y grupos" : "Liga de clubes"} de {nombreMes}</TituloSeccion>
-          <p className="-mt-2 mb-3 text-muted-foreground">Los clubes de Jauría por kilómetros por cabeza este mes. Cada salida suma para el tuyo.</p>
-          <LigaDeClubes clubes={ligaDeClubes as ClubDeLiga[]} mio={slug} />
-        </section>
-      ) : null}
+      {/* Clubes contra clubes y grupos contra grupos. Con uno solo no hay liga: se invita a traer a otro. */}
+      <section>
+        <TituloSeccion>{club.tipo === "grupo" ? "Liga de Grupos" : "Liga de Clubes"} de {nombreMes}</TituloSeccion>
+        {(ligaDeClubes ?? []).length >= 2 ? (
+          <>
+            <p className="-mt-2 mb-3 text-muted-foreground">
+              {club.tipo === "grupo" ? "Los grupos" : "Los clubes"} de Jauría por kilómetros por cabeza este mes. Cada salida oficial suma para el tuyo.
+            </p>
+            <LigaDeClubes clubes={ligaDeClubes as ClubDeLiga[]} mio={slug} />
+          </>
+        ) : (
+          <p className="-mt-2 text-muted-foreground">
+            La {club.tipo === "grupo" ? "Liga de Grupos" : "Liga de Clubes"} arranca cuando haya al menos dos {club.tipo === "grupo" ? "grupos" : "clubes"} rodando
+            este mes. ¿Conoces {club.tipo === "grupo" ? "otro grupo" : "otro club"}? Que se apunte en{" "}
+            <Link href="/crear" className="font-semibold underline">jauria.club/crear</Link>.
+          </p>
+        )}
+      </section>
       {podios.length ? (
         <section>
           <TituloSeccion>Palmarés del {palabras(club.tipo).club}</TituloSeccion>

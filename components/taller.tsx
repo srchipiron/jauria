@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { ABRIR_PUERTA, cadaCuantoPintar, CSS_DEL_TALLER, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarEnLienzo, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
+import { ABRIR_PUERTA, anclasDe, cadaCuantoPintar, CSS_DE_LAS_FICHAS, CSS_DEL_TALLER, htmlDeBurbujas, htmlDeFicha, htmlDeNombres, htmlDelPieDeCharla, htmlDelParte, htmlDelResumen, ordenDeFichas, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarTaller, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -68,18 +68,6 @@ function ponerPlantilla(filas: Agente[]) {
 const ESTADOS: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Durmiendo" };
 const TZ = { timeZone: "Europe/Madrid" } as const;
 
-
-function haceCuanto(iso: string, ahora: number) {
-  const t = Date.parse(iso);
-  if (!t) return "";
-  const m = Math.round((ahora - t) / 60000);
-  if (m < 1) return "ahora mismo";
-  if (m < 60) return `hace ${m} min`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `hace ${h} h`;
-  const d = Math.round(h / 24);
-  return d === 1 ? "ayer" : `hace ${d} días`;
-}
 
 export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [datos, setDatos] = useState(inicial);
@@ -331,17 +319,15 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       if (t - ultimo >= cada && lienzo.current) {
         ultimo = t;
         const visita = movRef.current.visita;
-        const { svg } = escenaDelTaller(e.enEscena, e.pizarra, e.hora, e.habla, {
+        pintarTaller(lienzo.current, e.enEscena, e.pizarra, e.hora, e.habla, {
           minuto: e.minuto,
-          fotograma: Math.floor(t / 110),
           sinTextos: true,
           ausente: m.ausente,
           figuras: m.figuras,
           puertaAbierta: m.puertaAbierta,
           platos: m.platos,
           sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? AGENTES[visita.destino]?.id : null,
-        });
-        pintarEnLienzo(lienzo.current, svg);
+        }, t);
       }
       requestAnimationFrame(bucle);
     };
@@ -351,30 +337,61 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     };
   }, []);
 
-  // Los bocadillos suben como en un chat: el último abajo, los anteriores encima y más apagados.
-  const burbujas = [0, 1, 2]
-    .filter((k) => turno - k >= 0)
-    .map((k) => ({ k, n: turno - k, f: charla[(turno - k) % charla.length]! }))
-    .filter(({ f }) => cabezas[f.de]);
+  // Los bocadillos, encima de quien habla: el último y el anterior (más apagado).
+  const dos = [0, 1].filter((k) => turno - k >= 0).map((k) => charla[(turno - k) % charla.length]!);
   const arrastre = useArrastre();
-  const ir = (id: string) => document.getElementById(`ficha-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const ir = (id: string) => {
+    const fi = document.getElementById(`ficha-${id}`);
+    document.querySelectorAll(".tf.sel").forEach((x) => x.classList.remove("sel"));
+    fi?.classList.add("sel");
+    fi?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => fi?.classList.remove("sel"), 2600);
+  };
+  // En el móvil, el taller entero de un vistazo (o acercado, para arrastrarlo); se recuerda en el móvil.
+  const [entero, setEntero] = useState(false);
+  useEffect(() => {
+    let e = window.innerWidth < 700;
+    try {
+      const g = localStorage.getItem("jauria:taller:entero");
+      if (g === "1" || g === "0") e = g === "1";
+    } catch {}
+    setEntero(e);
+  }, []);
+  const cambiarVista = () =>
+    setEntero((e) => {
+      try {
+        localStorage.setItem("jauria:taller:entero", e ? "0" : "1");
+      } catch {}
+      return !e;
+    });
+  const porIdDatos = porId as Record<string, Agente | undefined>;
+  const anclas = anclasDe(etiquetas, extras.figuras);
 
   return (
     <>
-      <style>{CSS_DEL_TALLER}</style>
-      <p className="mb-1 text-sm text-muted-foreground lg:hidden">Arrastra la escena con el dedo para ver todo el taller.</p>
+      <style>{CSS_DEL_TALLER + CSS_DE_LAS_FICHAS + `[data-ancho]{--t-pixel:${pixel.style.fontFamily};--tf-panel:var(--card);--tf-tinta:var(--foreground);--tf-mudo:var(--muted-foreground);--tf-linea:color-mix(in srgb,var(--tono) 12%,transparent);--tf-fondo:var(--background);--tf-enlace:var(--primary)}`}</style>
       <div
-        className="taller-arrastre overflow-x-auto rounded-md border border-tono/10"
+        className="rounded-md border border-tono/10 bg-card px-4 py-2.5"
+        dangerouslySetInnerHTML={{ __html: htmlDelResumen(AGENTES, estados, new Date(ahora)) }}
+      />
+      <p className="-mb-3 flex items-baseline gap-3 text-sm text-muted-foreground lg:hidden">
+        <span className={cn(entero && "hidden")}>Arrastra la escena con el dedo para moverte por el taller.</span>
+        <button type="button" className="ml-auto text-primary underline" onClick={cambiarVista}>
+          {entero ? "Acercar" : "Ver el taller entero"}
+        </button>
+      </p>
+      <div
+        className={cn("taller-arrastre rounded-md border border-tono/10", entero ? "overflow-hidden" : "overflow-x-auto")}
         {...arrastre}
         ref={(el) => {
           // En el móvil la escena es más ancha que la pantalla: que empiece centrada (solo la primera vez).
-          if (el && !el.dataset.centrada) {
+          if (el && !el.dataset.centrada && el.scrollWidth > el.clientWidth) {
             el.dataset.centrada = "1";
             el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
           }
         }}
       >
-        <div className="taller-escena relative aspect-[900/580] w-full min-w-[820px] overflow-hidden" role="img" aria-label="El taller, con una mesa por agente">
+        <div className={cn("taller-escena relative aspect-[900/580] w-full overflow-hidden", !entero && "min-w-[820px]")} role="img" aria-label="El taller, con una mesa por agente">
           <canvas ref={lienzo} className="absolute top-0 left-0" style={{ imageRendering: "pixelated" }} />
           {rotulos.map((r) => (
             <span
@@ -385,34 +402,8 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
               {r.texto}
             </span>
           ))}
-          {AGENTES.map((a) =>
-            etiquetas[a.id] && !extras.ausente.includes(a.id) ? (
-              <span
-                key={`n-${a.id}`}
-                className={cn(pixel.className, "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-sm border-2 border-[#1b1410] bg-[#15120e]/90 px-2 text-[13px] leading-5 font-bold")}
-                style={{ left: `${etiquetas[a.id]![0]}%`, top: `${etiquetas[a.id]![1]}%`, color: a.c }}
-              >
-                {a.corto}
-              </span>
-            ) : null,
-          )}
-          <div className="t-chat" aria-live="polite">
-            {burbujas.map(({ k, n, f }) => {
-              const a = AGENTES.find((x) => x.id === f.de)!;
-              return (
-                <p
-                  key={n}
-                  className={cn(pixel.className, "t-burbuja m-0", k === 0 && "nueva")}
-                  style={{ left: `${Math.min(76, Math.max(24, cabezas[f.de]![0]))}%`, opacity: 1 - k * 0.22 }}
-                >
-                  <i style={{ background: a.c }} />
-                  <span>
-                    <b>{a.corto}:</b> {f.texto}
-                  </span>
-                </p>
-              );
-            })}
-          </div>
+          <div dangerouslySetInnerHTML={{ __html: htmlDeNombres(AGENTES, estados, porIdDatos, etiquetas, extras.ausente, habla, new Date(ahora)) }} />
+          <div className="t-chat" aria-live="polite" dangerouslySetInnerHTML={{ __html: htmlDeBurbujas(dos, AGENTES, estados, porIdDatos, anclas, extras.ausente) }} />
           {extras.efecto ? <div className="t-efecto" style={{ left: `${extras.efecto.x}%`, top: `${extras.efecto.y}%` }} dangerouslySetInnerHTML={{ __html: efectoDeVisita(extras.efecto.tipo) }} /> : null}
           {extras.toc ? (
             <span className="t-toc" style={{ left: `${extras.toc[0]}%`, top: `${extras.toc[1]}%` }} aria-hidden="true">
@@ -450,6 +441,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
         </div>
       </div>
 
+      {entero ? <p className={cn("t-pie ver -mt-3", pixel.className)} aria-live="polite" dangerouslySetInnerHTML={{ __html: htmlDelPieDeCharla(dos[0], AGENTES) }} /> : null}
       {ultimoResultado ? (
         <p className="-mt-3 text-sm text-muted-foreground">
           Lo último de la oficina: {AGENTES.find((a) => a.id === ultimoResultado.agente)?.corto ?? ultimoResultado.agente},{" "}
@@ -464,39 +456,11 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
         </p>
       ) : null}
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {AGENTES.map((a) => {
-          const d = porId[a.id];
-          const est = estados[a.id]!;
-          return (
-            <article key={a.id} id={`ficha-${a.id}`} className="scroll-mt-4 rounded-md border border-tono/10 bg-card p-4" style={{ borderLeft: `4px solid ${a.c}` }}>
-              <h2 className="text-xl font-extrabold" style={{ color: a.c }}>{a.apodo}</h2>
-              <p className="text-sm font-semibold">{a.nombre}</p>
-              <p className="mt-0.5 text-sm text-muted-foreground">{a.que}</p>
-              <p className="mt-3 flex items-center gap-2 text-sm font-semibold">
-                <span className={cn("size-2.5 rounded-full", est === "trabajando" ? "bg-exito" : est === "esperando" ? "bg-amber-300" : "bg-muted-foreground/60")} />
-                {ESTADOS[est]}
-              </p>
-              <dl className="mt-3 grid gap-2">
-                <div>
-                  <dt className="text-sm text-muted-foreground">Ahora</dt>
-                  <dd>{d?.ahora || "Nada en marcha."}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-muted-foreground">Lo último que terminó</dt>
-                  <dd>{d?.ultimo || "Sin noticias todavía."}</dd>
-                  {d?.enlace?.startsWith("https://") ? (
-                    <dd>
-                      <a href={d.enlace} className="text-primary underline" target="_blank" rel="noreferrer">Ver su informe</a>
-                    </dd>
-                  ) : null}
-                </div>
-              </dl>
-              {d?.actualizado ? <p className="mt-3 text-sm text-muted-foreground">Apuntado {haceCuanto(d.actualizado, ahora)}</p> : null}
-            </article>
-          );
-        })}
-      </section>
+      <section
+        className="tf-rejilla"
+        aria-label="Quién es quién"
+        dangerouslySetInnerHTML={{ __html: ordenDeFichas(AGENTES, estados).map((a) => htmlDeFicha(a, porIdDatos[a.id], estados[a.id]!, ahora)).join("") }}
+      />
 
       <section>
         <h2 className="titular mb-1 text-2xl">¿Qué le pido a quién?</h2>
@@ -512,24 +476,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
 
       <section>
         <h2 className="titular mb-3 text-2xl">El parte del día</h2>
-        {datos.registro.length ? (
-          <ul className="border-t border-tono/10">
-            {datos.registro.map((r, i) => {
-              const a = AGENTES.find((x) => x.id === r.agente);
-              return (
-                <li key={`${r.cuando}-${i}`} className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 border-b border-tono/10 py-2.5 sm:grid-cols-[max-content_max-content_1fr]">
-                  <time className="whitespace-nowrap text-muted-foreground tabular-nums">
-                    {new Intl.DateTimeFormat("es-ES", { ...TZ, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(r.cuando))}
-                  </time>
-                  <b className="whitespace-nowrap" style={{ color: a?.c }}>{a?.apodo ?? r.agente}</b>
-                  <span className="col-span-full sm:col-span-1">{r.texto}</span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-muted-foreground">Todavía nadie ha apuntado nada.</p>
-        )}
+        <div dangerouslySetInnerHTML={{ __html: htmlDelParte(datos.registro, AGENTES, new Date(ahora)) }} />
       </section>
     </>
   );

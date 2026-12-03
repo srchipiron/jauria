@@ -933,6 +933,35 @@ test("la administración crea un club, le saca la invitación de presidente y lo
   await expect(page.getByText("Club borrado, con todo lo suyo.")).toBeVisible();
 });
 
+test("el taller de la administración: resumen, quién trabaja con su tarea, fichas y parte por días", async ({ page }) => {
+  test.setTimeout(90_000);
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: antes } = await servicio.from("taller_agentes").select("estado, ahora").eq("id", "dia").single();
+  await servicio.from("taller_agentes").update({ estado: "trabajando", ahora: "Probando el taller nuevo" }).eq("id", "dia");
+  await servicio.from("taller_registro").insert({ agente: "dia", texto: `${TITULO_DE_PRUEBA} parte del taller`, resultado: "bien" });
+  try {
+    await entrarComoAdmin(page);
+    await page.goto("/admin/taller");
+    await expect(page.getByRole("heading", { level: 1, name: "El taller" })).toBeVisible();
+    // Resumen de arriba, tarea encima de quien trabaja, su ficha la primera con la tarea, y el parte de hoy.
+    await expect(page.locator(".tr")).toContainText("trabajando");
+    await expect(page.locator(".t-nombre", { hasText: "Toñi" })).toContainText("Probando el taller nuevo");
+    await expect(page.locator(".tf").first()).toContainText("Toñi Arreglatodo");
+    await expect(page.locator("#ficha-dia")).toContainText("Probando el taller nuevo");
+    await expect(page.locator("#ficha-nocturno")).toContainText("Próximo turno");
+    await expect(page.locator(".tp-dia").first()).toHaveText("Hoy");
+    await expect(page.locator(".tp li", { hasText: `${TITULO_DE_PRUEBA} parte del taller` })).toContainText("bien");
+    // Tocar a alguien en el taller lleva a su ficha.
+    await page.locator('button[aria-label^="Toñi Arreglatodo"]').click();
+    await expect(page.locator("#ficha-dia")).toHaveClass(/sel/);
+  } finally {
+    await servicio.from("taller_agentes").update({ estado: antes?.estado ?? "durmiendo", ahora: antes?.ahora ?? null }).eq("id", "dia");
+    await servicio.from("taller_registro").delete().like("texto", `${TITULO_DE_PRUEBA} %`);
+  }
+});
+
 test("un socio avisa de un problema y no ve la administración", async ({ page }) => {
   await entrar(page, "socio3@demo.test");
   await page.getByRole("link", { name: "Perfil", exact: true }).click();
@@ -1839,6 +1868,30 @@ test("logros: la colección, los secretos, la vitrina y verlos en la ficha de ot
   await page.getByRole("link", { name: /Ver sus logros/ }).click();
   await page.waitForURL(/\/c\/demo\/logros\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: /Logros de/ })).toBeVisible();
+});
+
+test("logros en toda Jauría: la rareza de todos los clubes, la clasificación de España y salir en ella", async ({ page }) => {
+  await entrar(page, "socio3@demo.test");
+  // La primera visita guarda las cifras del club; en la siguiente, cada logro dice qué parte de toda Jauría lo tiene.
+  await page.goto("/c/demo/logros");
+  await expect(page.getByRole("heading", { level: 1, name: "Mis logros" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/En Jauría: (la tiene|nadie)/).first()).toBeVisible();
+  await page.getByRole("tab", { name: "En Jauría" }).click();
+  await expect(page.getByRole("heading", { name: /Toda Jauría/ })).toBeVisible();
+  // Sale y deja de salir (si una pasada anterior lo dejó activado, primero lo quita).
+  const dejar = page.getByRole("button", { name: "Dejar de salir" });
+  if (await dejar.isVisible()) {
+    await dejar.click();
+    await expect(page.getByText("Ya no sales en la clasificación de Jauría.")).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Quiero salir en la clasificación" }).click();
+  await expect(page.getByText("Ya sales en la clasificación de Jauría.")).toBeVisible();
+  await page.getByRole("button", { name: "Dejar de salir" }).click();
+  await expect(page.getByText("Ya no sales en la clasificación de Jauría.")).toBeVisible();
+  // En La Manada, la liga es la de su tipo: un club compite en la Liga de Clubes.
+  await page.goto("/c/demo/ranking#clasificacion");
+  await expect(page.getByRole("heading", { name: /Liga de Clubes de/ })).toBeVisible();
 });
 
 test("un club sin cuotas: quien lo administra las quita y dejan de salir", async ({ page }) => {
