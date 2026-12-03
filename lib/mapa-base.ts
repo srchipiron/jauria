@@ -1,5 +1,5 @@
 // Lo común a todos los mapas de Jauría (solo en el navegador; Leaflet se carga desde cada mapa):
-// - el fondo de OpenStreetMap, oscurecido para que vaya con la app (con un botón para verlo claro, que se recuerda);
+// - el fondo de OpenStreetMap, claro u oscuro como esté la app (con un botón para cambiarlo en ese mapa);
 // - pantalla completa con un toque (por CSS, así funciona también en el iPhone, que no deja poner un trozo de web a
 //   pantalla completa);
 // - controles con la cara de la app.
@@ -9,27 +9,9 @@ import type { ControlPosition, Map as MapaLeaflet } from "leaflet";
 
 type L = typeof import("leaflet");
 
-const CLAVE_CLARO = "jauria:mapa-claro";
-
-/** Claro u oscuro: lo que se eligió en el botón del mapa y, si nunca se tocó, como esté la app. */
-function quiereClaro() {
-  try {
-    const guardado = localStorage.getItem(CLAVE_CLARO);
-    if (guardado === "1") return true;
-    if (guardado === "0") return false;
-  } catch {
-    // Sin almacenamiento: se sigue al móvil.
-  }
-  // Como esté la app (claro u oscuro, según el móvil o lo elegido en Perfil).
+/** El mapa empieza como esté la app: claro con el tema claro y oscuro con el oscuro. */
+function appClara() {
   return typeof document !== "undefined" && document.documentElement.hasAttribute("data-claro");
-}
-
-function guardarClaro(claro: boolean) {
-  try {
-    localStorage.setItem(CLAVE_CLARO, claro ? "1" : "0");
-  } catch {
-    // Sin almacenamiento (modo privado): vale para esta vez.
-  }
 }
 
 /** Escapa un texto para meterlo en el HTML de un marcador (los nombres los escribe cada persona o club). */
@@ -98,17 +80,28 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
   m.attributionControl.setPrefix(false);
   L.control.zoom({ position: "bottomright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(m);
 
-  caja.classList.toggle("mapa-oscuro", !quiereClaro());
-  boton(L, {
+  // Empieza como la app y la sigue si se cambia el tema; con el botón se cambia solo ese mapa, mientras está abierto.
+  let tocado = false;
+  let botonTema: HTMLElement | null = null;
+  const ponerClaro = (claro: boolean) => {
+    caja.classList.toggle("mapa-oscuro", !claro);
+    if (botonTema) botonTema.innerHTML = claro ? ICONO_LUNA : ICONO_SOL;
+  };
+  ponerClaro(appClara());
+  const control = boton(L, {
     titulo: "Ver el mapa claro u oscuro",
-    icono: quiereClaro() ? ICONO_LUNA : ICONO_SOL,
-    alPulsar: (b) => {
-      const claro = caja.classList.contains("mapa-oscuro");
-      caja.classList.toggle("mapa-oscuro", !claro);
-      guardarClaro(claro);
-      b.innerHTML = claro ? ICONO_LUNA : ICONO_SOL;
+    icono: appClara() ? ICONO_LUNA : ICONO_SOL,
+    alPulsar: () => {
+      tocado = true;
+      ponerClaro(caja.classList.contains("mapa-oscuro"));
     },
   }).addTo(m);
+  botonTema = control.getContainer() ?? null;
+  const vigilaTema = new MutationObserver(() => {
+    if (!tocado) ponerClaro(appClara());
+  });
+  vigilaTema.observe(document.documentElement, { attributes: true, attributeFilter: ["data-claro"] });
+  m.on("unload", () => vigilaTema.disconnect());
 
   const salirConEscape = (e: KeyboardEvent) => {
     if (e.key === "Escape" && caja.classList.contains("mapa-completo")) alternarCompleta();

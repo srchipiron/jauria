@@ -468,50 +468,8 @@
   }
 }
 
-/* Pantalla «En boxes»: el taller (rueda en el caballete) y el cuadro de mandos del juego. */
-.boxes-taller {
-  background:
-    radial-gradient(ellipse at 50% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 62%),
-    radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1.6px) 0 0 / 14px 14px,
-    linear-gradient(180deg, #1d1816 0%, #15110f 70%, #0d0b0a 100%);
-}
-.boxes-cuadro {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%),
-    #0b0a09;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 20px 50px -25px rgba(0, 0, 0, 0.9);
-}
-/* Luces de cambio: se encienden de dos en dos hacia el corte (data-n = cuántas) y parpadean al llegar. */
-.boxes-luces > span {
-  background: rgba(255, 255, 255, 0.08);
-  transition: background-color 60ms, box-shadow 60ms;
-}
-.boxes-luces[data-n="1"] > span[data-i="1"],
-.boxes-luces[data-n="2"] > span:is([data-i="1"], [data-i="2"]),
-.boxes-luces[data-n="3"] > span:is([data-i="1"], [data-i="2"], [data-i="3"]),
-.boxes-luces[data-n="4"] > span:not([data-i="5"]),
-.boxes-luces[data-n="5"] > span {
-  background: #22c55e;
-  box-shadow: 0 0 10px #22c55e;
-}
-.boxes-luces[data-n="3"] > span[data-i="3"],
-.boxes-luces[data-n="4"] > span:is([data-i="3"], [data-i="4"]),
-.boxes-luces[data-n="5"] > span:is([data-i="3"], [data-i="4"]) {
-  background: #f59e0b;
-  box-shadow: 0 0 10px #f59e0b;
-}
-.boxes-luces[data-n="5"] > span[data-i="5"] {
-  background: #ef4444;
-  box-shadow: 0 0 14px #ef4444;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .aparece,
-  .boxes-rueda,
-  .boxes-llave,
-  .boxes-carretera,
   .esqueleto,
   .subida-rayos,
   .subida-entra {
@@ -877,41 +835,6 @@ html.con-mapa-completo body {
 @keyframes girar {
   to {
     transform: rotate(360deg);
-  }
-}
-
-/* «En boxes»: el taller se enciende con el gas, el cuentavueltas brilla y el botón de gas llama la atención hasta el primer toque. */
-.boxes-brillo {
-  background:
-    radial-gradient(ellipse at 50% 55%, color-mix(in oklab, var(--primary) 45%, transparent), transparent 62%),
-    radial-gradient(circle at 90% 68%, color-mix(in oklab, var(--primary) 55%, transparent), transparent 35%);
-  mix-blend-mode: screen;
-}
-.boxes-arco {
-  filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.45));
-}
-.boxes-punta-arco {
-  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px var(--primary));
-}
-.boxes-llamada::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  animation: boxes-llamada 1.6s ease-out infinite;
-  pointer-events: none;
-}
-@keyframes boxes-llamada {
-  0% {
-    box-shadow: inset 0 0 0 0 rgb(255 255 255 / 0.55);
-  }
-  100% {
-    box-shadow: inset 0 0 0 14px rgb(255 255 255 / 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .boxes-llamada::after {
-    animation: none;
   }
 }
 

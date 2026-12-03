@@ -29,24 +29,25 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.63.7",
+    version: "0.63.8",
     fecha: "2026-12-03",
-    titulo: "Un taller más bonito para esperar",
+    titulo: "En boxes, a rodar por Almería",
     cambios: [
-      "El juego de «En boxes» estrena dibujo: llanta deportiva con el neumático rotulado, disco de freno lobulado con su pinza, caballete de taller, silencioso de titanio y hasta la matrícula.",
-      "Todo sigue igual al jugar: el gas, las marchas, el sonido y la rueda que se gira con el dedo.",
+      "El juego de la espera es ahora una carretera de verdad: vas en moto por el Cabo de Gata, el desierto de Tabernas, Mojácar y la sierra de los Filabres, esquivando coches, furgonetas y caravanas.",
+      "Hay tiempo límite: cada control que pasas te da más segundos. Se juega con las flechas en el ordenador y con los botones de abajo en el móvil, y se guarda tu mejor marca.",
+      "Por el camino, pitas de las nuestras: en hilera junto a la carretera, con su pitaco en flor o seco contra el cielo, como en las lomas del Cabo.",
+      "Los mapas se ven claros con el tema claro y oscuros con el oscuro. El botón del mapa sigue ahí por si un día lo quieres al revés.",
     ],
-    nota: "El dibujo de antes parecía hecho deprisa. Si os toca esperar a que vuelva la app, que por lo menos dé gusto mirarlo.",
+    nota: "Una rueda dando vueltas aburre a cualquiera. Si os toca esperar, que sea rodando por casa. Y sin pitas no era Almería.",
   },
   {
     version: "0.63.6",
     fecha: "2026-12-03",
     titulo: "«En boxes», a lo ancho en el ordenador",
     cambios: [
-      "Cuando la app está en boxes, en el ordenador el juego de la espera ocupa la pantalla como un cuadro de mandos: la rueda grande a la izquierda, el cuentavueltas y el gas a la derecha y las ocho motos en una fila.",
-      "En el ordenador se acelera también con la barra espaciadora, y la rueda se gira arrastrando con el ratón.",
+      "Cuando la app está en boxes, en el ordenador la pantalla de espera aprovecha todo el ancho en vez de quedarse en una tira estrecha.",
     ],
-    nota: "En el móvil quedaba bien, pero en el ordenador era una tira estrecha con media pantalla vacía. Ahora da gusto esperar.",
+    nota: "En el móvil quedaba bien, pero en el ordenador era una tira estrecha con media pantalla vacía.",
   },
   {
     version: "0.63.5",
@@ -121,7 +122,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
-      "Carné de socio en el móvil, y una pantalla de «En boxes» con motor que suena mientras actualizo.",
+      "Carné de socio en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería mientras actualizo.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
       "Gratis hasta el 30 de abril de 2027, y los precios a la vista desde el principio.",
     ],
