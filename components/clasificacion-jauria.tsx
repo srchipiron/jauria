@@ -33,7 +33,8 @@ export function ClasificacionJauria({
         <TituloSeccion>Toda Jauría · {anio}</TituloSeccion>
         <p className="-mt-2 text-muted-foreground">
           Aquí compites con moteros de todos los clubes y grupos de España. Solo cuentan las salidas oficiales, con quien las
-          organiza y con 4 o más «Estoy aquí»: 100 puntos por cada una (una al día) y 1 por km.
+          organiza, avisadas con dos días y con 4 o más «Estoy aquí». Sumas si marcaste el tuyo: 100 puntos por cada una
+          (una al día y 8 al mes como mucho) y 1 por km.
         </p>
       </div>
 

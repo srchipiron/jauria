@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.4",
+    fecha: "2026-12-03",
+    titulo: "La clasificación de España, más limpia",
+    cambios: [
+      "En la clasificación de toda Jauría solo cuentan las salidas que se avisaron con al menos dos días, y con 4 «Estoy aquí» de gente que lleva dos semanas o más en el club o el grupo.",
+      "Cada uno suma una salida solo si marcó su propio «Estoy aquí» en ella, y como mucho 8 salidas al mes.",
+      "Los puntos y la Liga de tu club o grupo siguen igual que siempre.",
+    ],
+    nota: "Una clasificación de toda España solo vale si es limpia. Prefiero que cueste un poco más subir a que alguien llegue arriba sin haber rodado.",
+  },
+  {
     version: "0.63.2",
     fecha: "2026-12-03",
     titulo: "Los grupos, también en toda Jauría",
@@ -36,17 +47,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Mis logros» → «En Jauría», si eres de un grupo de amigos te dice que los demás verán tu mote y tu grupo, no «tu club».",
       "La ayuda de la Liga se entiende también en los grupos: los km se reparten al menos entre 10 personas en los clubes y entre 5 en los grupos.",
     ],
-  },
-  {
-    version: "0.63.1",
-    fecha: "2026-12-03",
-    titulo: "Claro u oscuro, sin dudas",
-    cambios: [
-      "En Perfil → «Cómo se ve», «Como el móvil» te dice ahora cómo tienes puesto el móvil («Tu móvil está ahora en claro»), para que sepas qué vas a ver antes de tocarlo.",
-      "Al entrar en Perfil ya no se marca un instante la opción que no es, y si cambias con el sol o la luna de arriba, abajo se marca lo nuevo.",
-      "En los grupos de amigos, «Cómo quieres que te nombremos» dice «En masculino» o «En femenino», sin ejemplos de club, y la ayuda tampoco habla de socias ni presidentas.",
-    ],
-    nota: "Más de uno no sabe si tiene el móvil en claro o en oscuro, y no tiene por qué saberlo. Ahora se lo dice la app.",
   },
   {
     version: "0.63.0",
