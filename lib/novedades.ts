@@ -35,6 +35,7 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Los mapas de las salidas, de las rutas abiertas y de los clubes usan ahora un mapa de España propio, con los nombres en español y más limpio, claro u oscuro según el tema de la app.",
       "Se pone al día solo cada mes con las carreteras y calles nuevas.",
+      "Se abre antes, gasta menos batería y, al pasar de claro a oscuro, no se vuelve a descargar: solo cambia de color.",
     ],
     nota: "Hasta ahora tirábamos de los mapas de otros, que no están pensados para que los use mucha gente a la vez. Este es nuestro y no nos cuesta nada.",
   },

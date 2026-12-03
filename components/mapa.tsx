@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { LayerGroup, Map as MapaLeaflet } from "leaflet";
 import type { Punto } from "@/lib/gpx";
-import { crearMapa, sinHtml } from "@/lib/mapa-base";
+import { crearMapa, prepararMapa, sinHtml } from "@/lib/mapa-base";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -94,6 +94,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
   // Monta el mapa una vez. Leaflet se carga aquí porque necesita el navegador.
   useEffect(() => {
     let vivo = true;
+    prepararMapa();
     void import("leaflet").then((L) => {
       if (!vivo || !caja.current || mapa.current) return;
       const m = crearMapa(L, caja.current, { centro: inicio?.punto ?? CENTRO, zoom: inicio?.zoom ?? 6 });

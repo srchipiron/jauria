@@ -17,14 +17,32 @@ const MAPA_URL =
 const ATRIBUCION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const ATRIBUCION_PROTOMAPS = `${ATRIBUCION} · <a href="https://protomaps.com">Protomaps</a>`;
 
-/** Se mira una vez por visita si el fichero del mapa está subido (sus primeros bytes dicen «PMTiles»). */
-let hayMapaPropio: Promise<boolean> | null = null;
-function mapaPropio() {
-  if (!MAPA_URL) return Promise.resolve(false);
-  hayMapaPropio ??= fetch(MAPA_URL, { headers: { Range: "bytes=0-6" } })
-    .then(async (r) => r.ok && (await r.text()).startsWith("PMTiles"))
-    .catch(() => false);
-  return hayMapaPropio;
+/**
+ * El mapa propio, uno para toda la visita: la herramienta de dibujo, el estilo y el fichero (con su índice ya leído).
+ * Se piden a la vez; leer la cabecera del fichero hace de comprobación (si no está o no es un mapa, falla y se usa
+ * OpenStreetMap). Al ser el mismo fichero para todos los mapas de la visita, lo ya leído no se vuelve a pedir.
+ */
+type MapaPropio = {
+  pm: import("pmtiles").PMTiles;
+  pl: typeof import("protomaps-leaflet");
+  estilo: typeof import("@protomaps/basemaps").namedFlavor;
+};
+let mapaPropioListo: Promise<MapaPropio | null> | null = null;
+function mapaPropio(): Promise<MapaPropio | null> {
+  if (!MAPA_URL) return Promise.resolve(null);
+  mapaPropioListo ??= Promise.all([import("pmtiles"), import("protomaps-leaflet"), import("@protomaps/basemaps")])
+    .then(async ([{ PMTiles }, pl, { namedFlavor }]) => {
+      const pm = new PMTiles(MAPA_URL);
+      await pm.getHeader();
+      return { pm, pl, estilo: namedFlavor };
+    })
+    .catch(() => null);
+  return mapaPropioListo;
+}
+
+/** Empieza a buscar el mapa propio antes de que haga falta (al abrir una pantalla con mapa). */
+export function prepararMapa() {
+  void mapaPropio();
 }
 
 /** El mapa empieza como esté la app: claro con el tema claro y oscuro con el oscuro. */
@@ -90,13 +108,9 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
   );
   // El fondo: primero se mira si está el mapa propio; mientras tanto, el color de fondo de la caja.
   let fondo: import("leaflet").Layer | null = null;
-  let vectorial: ((claro: boolean) => import("leaflet").Layer) | null = null;
-  const ponerFondo = (claro: boolean) => {
-    if (!vectorial) return;
-    const nuevo = vectorial(claro).addTo(m);
-    if (fondo) m.removeLayer(fondo);
-    fondo = nuevo;
-  };
+  // Con el mapa propio hay una sola capa: al cambiar de claro a oscuro solo cambia el estilo y se vuelve a pintar con
+  // lo ya descargado.
+  let cambiarEstilo: ((claro: boolean) => void) | null = null;
   const conOpenStreetMap = () => {
     if (fondo) return;
     fondo = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -109,29 +123,38 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
   };
   let vivo = true;
   m.on("unload", () => (vivo = false));
-  void mapaPropio()
-    .then(async (si) => {
-      if (!vivo) return;
-      if (!si) return conOpenStreetMap();
-      const { leafletLayer } = await import("protomaps-leaflet");
-      if (!vivo) return;
+  void mapaPropio().then((propio) => {
+    if (!vivo) return;
+    if (!propio) return conOpenStreetMap();
+    try {
+      const { pm, pl, estilo } = propio;
       // protomaps-leaflet construye su capa sobre el Leaflet global.
       (globalThis as unknown as { L: L }).L = L;
-      vectorial = (claro) =>
-        leafletLayer({
-          url: MAPA_URL,
-          flavor: claro ? "light" : "dark",
-          lang: "es",
-          maxDataZoom: 14,
-          maxZoom: 19,
-          attribution: ATRIBUCION_PROTOMAPS,
-        }) as unknown as import("leaflet").Layer;
+      const claro = !caja.classList.contains("mapa-oscuro");
+      const capa = pl.leafletLayer({
+        url: pm,
+        flavor: claro ? "light" : "dark",
+        lang: "es",
+        maxDataZoom: 14,
+        maxZoom: 19,
+        // Las pantallas de 3x pintan más del doble que las de 2x y no se nota: menos batería y más soltura.
+        devicePixelRatio: Math.min(2, window.devicePixelRatio || 1),
+        attribution: ATRIBUCION_PROTOMAPS,
+      });
+      cambiarEstilo = (claro) => {
+        const f = estilo(claro ? "light" : "dark");
+        capa.paintRules = pl.paintRules(f);
+        capa.labelRules = pl.labelRules(f, "es");
+        capa.backgroundColor = f.background;
+        capa.clearLayout();
+        capa.rerenderTiles();
+      };
       caja.classList.add("mapa-vector");
-      ponerFondo(!caja.classList.contains("mapa-oscuro"));
-    })
-    .catch(() => {
-      if (vivo) conOpenStreetMap();
-    });
+      fondo = (capa as unknown as import("leaflet").Layer).addTo(m);
+    } catch {
+      conOpenStreetMap();
+    }
+  });
   m.attributionControl.setPrefix(false);
   L.control.zoom({ position: "bottomright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(m);
 
@@ -141,7 +164,7 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
   const ponerClaro = (claro: boolean) => {
     const antes = !caja.classList.contains("mapa-oscuro");
     caja.classList.toggle("mapa-oscuro", !claro);
-    if (vectorial && antes !== claro) ponerFondo(claro);
+    if (cambiarEstilo && antes !== claro) cambiarEstilo(claro);
     if (botonTema) botonTema.innerHTML = claro ? ICONO_LUNA : ICONO_SOL;
   };
   ponerClaro(appClara());

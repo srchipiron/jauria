@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { LayerGroup, Map as MapaLeaflet } from "leaflet";
-import { boton, colorSeguro, crearMapa, ICONO_CERCA, iniciales, sinHtml } from "@/lib/mapa-base";
+import { boton, colorSeguro, crearMapa, prepararMapa, ICONO_CERCA, iniciales, sinHtml } from "@/lib/mapa-base";
 import { cn } from "@/lib/utils";
 
 export type PuntoEnMapa = {
@@ -43,6 +43,7 @@ export function MapaPuntos({ puntos, etiqueta, className }: { puntos: PuntoEnMap
 
   useEffect(() => {
     let vivo = true;
+    prepararMapa();
     void import("leaflet").then((L) => {
       if (!vivo || !caja.current || mapa.current) return;
       const m = crearMapa(L, caja.current, { centro: CENTRO, zoom: 5, ruedaDelRaton: false });

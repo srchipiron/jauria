@@ -22,6 +22,7 @@
     "publicar": "node scripts/publicar.mjs"
   },
   "dependencies": {
+    "@protomaps/basemaps": "5.7.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "aws4fetch": "^1.0.20",
@@ -31,6 +32,7 @@
     "lucide-react": "^1.60.0",
     "next": "^15.5.28",
     "nodemailer": "^10.6.1",
+    "pmtiles": "3.2.1",
     "protomaps-leaflet": "5.1.0",
     "qrcode": "^1.5.4",
     "radix-ui": "^1.8.1",
