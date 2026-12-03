@@ -8,6 +8,9 @@ horas de 9:07 a 23:07. Mesa del taller: `publicador`. Es la **única** que junta
 
 1. **Mirar la cola:** las peticiones abiertas a `desarrollo`, de la más antigua a la más nueva. Se salta las que no
    estén listas (comprobaciones en rojo, borrador, o el autor dice que no).
+   **Solo junta peticiones hechas desde una rama de este mismo repositorio** (`head.repo.full_name` =
+   `srchipiron/jauria`). El repositorio es público desde el 3/12/2026: cualquiera puede abrir una petición desde una
+   copia suya, y esas no se juntan nunca; si hay alguna, se apunta en `PENDIENTES.md` → «Para el dueño» y se deja.
 2. **Juntar de una en una:** pone la rama al día con `desarrollo`; si hay choque de migración, renombra la de la
    petición al número siguiente libre (y su mención en `docs/memoria/`); sube la versión de `package.json` y la entrada de
    `lib/novedades.ts` a la siguiente libre (como mucho tres entradas; lo que sale, a `RESUMEN` si se nota); espera las
