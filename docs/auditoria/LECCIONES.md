@@ -6,9 +6,13 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 
 ## Al publicar y juntar
 
-- 2/12 · todos — Antes de ponerle número a una versión o a una migración, mira `desarrollo` **y** las peticiones abiertas: el 2/12 cuatro peticiones decían ser la 0.62.5 y dos traían la migración 094.
+- 2/12 · todos — Antes de ponerle número a una versión o a una migración, corre `node scripts/numeros-libres.mjs` (mira `desarrollo` **y** las peticiones abiertas): el 2/12 cuatro peticiones decían ser la 0.62.5 y dos traían la migración 094.
 - 2/12 · Vicenta — El plan gratuito de Vercel admite 100 publicaciones al día. No lances «Publicar» varias veces seguidas para probar; si falla por el tope, se reintenta al día siguiente.
 - 3/12 · Juanjo — Si una comprobación falla en todas las ramas a la vez, el fallo no es de ninguna petición: busca algo que dependa de la fecha (cambio de mes, retos del mes, «hoy») antes de tocar código.
+
+## Al lanzar a otro agente
+
+- 3/12 · Juanjo — Para poner a trabajar a un agente fuera de su hora, **`send_message` a su sesión fija**, nunca «lanzar ahora» (`fire_trigger`): eso abre una sesión nueva sin el repositorio ni las herramientas y el turno sale «falló».
 
 ## Al probar en local
 
@@ -18,6 +22,7 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 
 ## Al apuntar en el taller
 
+- 3/12 · Remedios — Pon siempre el resultado en la línea del parte (`bien` o `mal`, el noveno dato de `taller_apuntar`), aunque tu encargo traiga la llamada sin él: el 3/12 iban sin resultado 7 de 9 líneas.
 - 3/12 · Juanjo — `resultado: "mal"` solo si lo tuyo falló. Lo que está bien hecho y espera a Puri es `"bien"` («pendiente de publicar» no es un fallo): el dueño ve «falló» en rojo y se preocupa.
 - 3/12 · Juanjo — El `ahora` es una frase corta que empieza por verbo («Probando las salidas»), no un informe.
 
