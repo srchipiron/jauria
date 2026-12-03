@@ -1,5 +1,6 @@
 "use client";
 
+import { letraDelNombre } from "@/lib/formato";
 import { BotonTema } from "@/components/elegir-tema";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -159,23 +160,35 @@ export function BarraLateral({
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col border-r border-tono/[0.07] bg-background/70 backdrop-blur-xl lg:flex">
       {/* El club arriba, con su logo (o el lobo en su color si aún no ha subido uno) y una franja de su color debajo. */}
-      <div className="relative flex items-center gap-3 px-5 pt-5 pb-4">
-        <Link href={`${base}/inicio`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {club.logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={club.logo} alt="" className="size-12 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
-          ) : (
-            <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15">
-              <Simbolo className="size-9" />
-            </span>
+      <div className="relative px-5 pt-5 pb-4">
+        {/* Arriba el logo y los botones; debajo, el nombre a todo lo ancho, con la letra según lo largo que sea. */}
+        <div className="flex items-center gap-1">
+          <Link href={`${base}/inicio`} aria-hidden="true" tabIndex={-1} className="mr-auto shrink-0">
+            {club.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={club.logo} alt="" className="size-14 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
+            ) : (
+              <span className="flex size-14 items-center justify-center rounded-xl border border-primary/40 bg-primary/15">
+                <Simbolo className="size-10" />
+              </span>
+            )}
+          </Link>
+          <BotonTema className="size-10" />
+          <Link href={`${base}/ayuda`} aria-label="Ayuda" title="Ayuda" className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-tono/5 hover:text-foreground">
+            <CircleHelp className="size-5" />
+          </Link>
+          <Campana slug={slug} />
+        </div>
+        <Link
+          href={`${base}/inicio`}
+          title={club.nombre}
+          className={cn(
+            "titular mt-3 line-clamp-3 rounded-lg leading-[1.05] text-balance [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            letraDelNombre(club.nombre, "lateral"),
           )}
-          <span className="titular min-w-0 flex-1 text-xl leading-tight [overflow-wrap:break-word] hyphens-auto">{club.nombre}</span>
+        >
+          {club.nombre}
         </Link>
-        <BotonTema className="size-10" />
-        <Link href={`${base}/ayuda`} aria-label="Ayuda" title="Ayuda" className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-tono/5 hover:text-foreground">
-          <CircleHelp className="size-5" />
-        </Link>
-        <Campana slug={slug} />
         <span aria-hidden="true" className="absolute inset-x-5 bottom-0 h-px bg-gradient-to-r from-primary/70 via-primary/20 to-transparent" />
       </div>
 

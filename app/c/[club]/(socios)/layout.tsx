@@ -1,3 +1,4 @@
+import { letraDelNombre } from "@/lib/formato";
 import { BotonTema } from "@/components/elegir-tema";
 import Link from "next/link";
 import { CircleHelp } from "lucide-react";
@@ -52,7 +53,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
               <img src={logo} alt="" className="size-11 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
             ) : null}
             <div className="min-w-0 flex-1">
-              <Link href={`/c/${club.slug}/inicio`} className="titular line-clamp-2 block text-xl leading-tight">
+              <Link href={`/c/${club.slug}/inicio`} title={club.nombre} className={`titular line-clamp-3 leading-tight text-balance [overflow-wrap:anywhere] ${letraDelNombre(club.nombre, "movil")}`}>
                 {club.nombre}
               </Link>
               <Link href={`/c/${club.slug}/perfil`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">

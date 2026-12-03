@@ -139,3 +139,15 @@ export function leerEuros(escrito: string): number | null {
       : limpio;
   return /^\d+(\.\d+)?$/.test(numero) ? Number(numero) : Number.NaN;
 }
+
+/**
+ * Tamaño de letra del nombre de un club en las cabeceras, según lo largo que sea: los cortos, grandes; los largos,
+ * más pequeños, para que quepan en dos o tres líneas sin partirse letra a letra.
+ */
+export function letraDelNombre(nombre: string, sitio: "lateral" | "movil"): string {
+  const n = nombre.trim().length;
+  const palabraMasLarga = Math.max(0, ...nombre.split(/\s+/).map((p) => p.length));
+  const largo: 0 | 1 | 2 = n > 32 || palabraMasLarga > 14 ? 2 : n > 16 || palabraMasLarga > 10 ? 1 : 0;
+  if (sitio === "lateral") return (["text-2xl", "text-xl", "text-base"] as const)[largo];
+  return (["text-xl", "text-lg", "text-base"] as const)[largo];
+}
