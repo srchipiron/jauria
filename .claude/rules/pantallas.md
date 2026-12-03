@@ -1,0 +1,22 @@
+---
+paths:
+  - "app/**"
+  - "components/**"
+---
+
+# Al tocar pantallas
+
+Antes de cambiar una pantalla, buscar su historia: `grep -n "nombre-del-fichero" docs/memoria/historia.md`.
+
+- Tema: lo claro va bajo `:root[data-claro]`; `.siempre-oscuro` para lo que va sobre una foto; `text-primary` y
+  `.tinta` ya se oscurecen solos en claro. Colores fijos con texto encima: 4,5:1 (la prueba de accesibilidad lo mira).
+- Fotos: `urlDeFoto(ruta, "pequena")` en listas y avatares; para ampliar, `<a data-foto href={grande}>` dentro de
+  `<Visor>`. No subir de 1920 px.
+- Formularios: `Formulario` (con `confirmar` si borra o cancela), `SelectorDeFotos`, `ElegirFecha`, teléfonos con
+  `esTelefono`, euros con `leerEuros`.
+- Grupos y clubes: `esClub(tipo)`, `usaCuotas(club)`, `palabras(tipo)`, `nombresDeRol(tipo, genero)`,
+  `papelEnElClub(p, tipo, genero)`, `nombreVisible(p)`.
+- Listas de salidas piden `COLUMNAS_SALIDA` (sin el trazado); el detalle pide `ruta`.
+- Ordenador: menú lateral desde `lg`, dos columnas en `xl` (`data-pantalla-ancha`); en el móvil, el orden de siempre.
+- Algo nuevo que haya que aprender: guía en `lib/guias.ts` y pregunta en `lib/ayuda.ts`.
+- Tras cambiar `next.config.ts`, reiniciar `npm run dev`.

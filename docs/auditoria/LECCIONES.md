@@ -30,3 +30,4 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 
 - 3/12 · Juanjo — Desde otra conversación, publica siempre con el `url` de la página (`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`) tras leerla: sin él sale una página nueva aparte.
 - 3/12 · Juanjo — Los `<p>` de la página llevan margen del navegador: cualquier texto colocado a mano encima de la escena necesita `margin:0`.
+- 3/12: `CLAUDE.md` se carga entero en cada sesión. Desde hoy es corto (~140 líneas) y la memoria está en `docs/memoria/`: buscar con `grep -n` en `historia.md`, no leerlo entero (174 KB). Lo nuevo se apunta ahí, no en `CLAUDE.md`.
