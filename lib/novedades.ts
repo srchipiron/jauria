@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.10",
+    fecha: "2026-12-03",
+    titulo: "Un mapa de España nuestro",
+    cambios: [
+      "Los mapas de las salidas, de las rutas abiertas y de los clubes usan ahora un mapa de España propio, con los nombres en español y más limpio, claro u oscuro según el tema de la app.",
+      "Se pone al día solo cada mes con las carreteras y calles nuevas.",
+      "Se abre antes, gasta menos batería y, al pasar de claro a oscuro, no se vuelve a descargar: solo cambia de color.",
+    ],
+    nota: "Hasta ahora tirábamos de los mapas de otros, que no están pensados para que los use mucha gente a la vez. Este es nuestro y no nos cuesta nada.",
+  },
+  {
     version: "0.63.9",
     fecha: "2026-12-03",
     titulo: "Coches a su tamaño",
@@ -48,15 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Los mapas se ven claros con el tema claro y oscuros con el oscuro. El botón del mapa sigue ahí por si un día lo quieres al revés.",
     ],
     nota: "Una rueda dando vueltas aburre a cualquiera. Si os toca esperar, que sea rodando por casa. Y sin pitas no era Almería.",
-  },
-  {
-    version: "0.63.6",
-    fecha: "2026-12-03",
-    titulo: "«En boxes», a lo ancho en el ordenador",
-    cambios: [
-      "Cuando la app está en boxes, en el ordenador la pantalla de espera aprovecha todo el ancho en vez de quedarse en una tira estrecha.",
-    ],
-    nota: "En el móvil quedaba bien, pero en el ordenador era una tira estrecha con media pantalla vacía.",
   },
 ];
 
@@ -78,7 +80,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Me apunto», «Me interesa», plazas, lista de espera, quién va y quién organiza. Al apuntarte ves con quién vas.",
       "Mientras rodáis, «Pedir parada» (gasolina, descansar, baño, comer) avisa a los que vais sin alarmar a nadie.",
       "El día se elige en un calendario, con «Hoy», «Mañana» y el fin de semana a un toque.",
-      "Punto de encuentro y ruta en el mapa, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
+      "Punto de encuentro y ruta en un mapa de España propio, claro u oscuro, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, «Estoy aquí» al llegar y «Ya estoy en casa» al volver.",
       "Ubicación en directo durante la ruta, para quien quiera compartirla: cada uno con su cara sobre el mapa.",

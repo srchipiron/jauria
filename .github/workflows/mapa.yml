@@ -117,7 +117,10 @@ jobs:
             "MaxAgeSeconds":86400
           }]}
           EOF
-          if ! aws s3api put-bucket-cors --bucket "$ALMACEN_CUBO" --cors-configuration file://cors.json --endpoint-url "$ALMACEN_URL"; then
+          # Si ya está puesto (en pruebas se puso a mano el 3/12/2026), no se toca.
+          if curl -s -o /dev/null -D - -H "Range: bytes=0-6" -H "Origin: https://pruebas.jauria.club" "${FOTOS_URL%/}/mapas/espana.pmtiles" | grep -qi "access-control-allow-origin"; then
+            echo "El CORS ya está puesto."
+          elif ! aws s3api put-bucket-cors --bucket "$ALMACEN_CUBO" --cors-configuration file://cors.json --endpoint-url "$ALMACEN_URL"; then
             echo "::warning::La clave del almacén no deja poner el CORS. Ponerlo a mano en Cloudflare > R2 > el cubo > Settings > CORS Policy, con el contenido de cors.json de este paso."
             cat cors.json
           fi
