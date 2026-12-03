@@ -95,6 +95,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Qué ve de nuestras salidas quien entra en la web del club?",
+    respuesta:
+      "Las salidas que marquéis como «abiertas», con su página para compartir. Si ahora no hay ninguna abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas habéis hecho en los últimos seis meses (hacen falta al menos dos). Nunca los puntos de encuentro ni quién fue.",
+    palabras: "web publica visitante salidas abiertas cuando salimos dia hora conocer",
+  },
+  {
     pregunta: "¿Cómo veo las rutas de otros clubes?",
     respuesta:
       "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas.",

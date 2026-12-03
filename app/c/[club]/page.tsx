@@ -34,6 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return club ? { title: club.nombre, description: club.lema ?? undefined } : {};
 }
 
+const DIAS_EN_PLURAL = ["", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"];
+
 // Web pública del club: se ve sin sesión. Aquí solo se piden noticias públicas y salidas abiertas
 // (y aunque se pidiera más, la base de datos no lo daría).
 export default async function WebDelClub({ params, searchParams }: Props & { searchParams: Promise<{ vengo?: string; de?: string; fuera?: string }> }) {
@@ -57,7 +59,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const sale = (s: SeccionWeb) => secciones.includes(s);
 
   const supabase = await crearCliente();
-  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }] = await Promise.all([
+  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
     sale("noticias")
@@ -72,7 +74,10 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     sale("bloques")
       ? supabase.from("web_bloques").select("id, titulo, texto, foto_ruta").eq("club_id", club.id).order("orden").order("creado_en")
       : { data: [] },
+    // Si no hay salidas abiertas a la vista, al menos cuándo suelen salir (un resumen sin datos de nadie).
+    sale("salidas") ? supabase.rpc("cuando_salimos", { p_slug: club.slug }).maybeSingle() : { data: null },
   ]);
+  const solemos = costumbre as { salidas: number; dia: number; hora: number; km: number | null } | null;
   const comercios = (comerciosData ?? []) as Comercio[];
   const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
   const soySocio = mios.some((c) => c.club_id === club.id);
@@ -101,6 +106,18 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
           A las salidas abiertas puede venir quien quiera conocernos.{sale("unirme") ? " Para apuntarte, escríbenos más abajo." : ""}
+        </p>
+      </section>
+    ) : solemos ? (
+      <section>
+        <TituloSeccion>Cuándo salimos</TituloSeccion>
+        <p className="text-lg">
+          Solemos salir los <strong>{DIAS_EN_PLURAL[solemos.dia]}</strong> sobre las <strong>{solemos.hora}:00</strong>
+          {club.localidad ? ` desde ${club.localidad}` : ""}.
+        </p>
+        <p className="mt-1 text-muted-foreground">
+          En los últimos seis meses, {solemos.salidas} salidas{solemos.km ? `, de unos ${solemos.km.toLocaleString("es-ES")} km` : ""}.
+          {sale("unirme") ? " Ahora no hay ninguna abierta a la vista: si quieres venir a la próxima, escríbenos más abajo." : ""}
         </p>
       </section>
     ) : null,

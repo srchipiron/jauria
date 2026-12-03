@@ -11,6 +11,9 @@ SEGUIR="${1:-}"
 if ! docker info >/dev/null 2>&1; then
   # Tras un reinicio del entorno queda el docker.pid de antes y dockerd no arranca: se quita si no hay ninguno vivo.
   pgrep -x dockerd >/dev/null || rm -f /var/run/docker.pid
+  # Y a veces containerd no está en marcha: sin él dockerd se para al arrancar.
+  pgrep -x containerd >/dev/null || (nohup containerd >/tmp/containerd.log 2>&1 &)
+  sleep 2
   (nohup dockerd >/tmp/dockerd.log 2>&1 &)
   for _ in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
 fi
