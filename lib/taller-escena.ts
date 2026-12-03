@@ -93,6 +93,8 @@ const ESTILOS: Record<string, Estilo> = {
   publicador: { pelo: "coleta", color: "#a33a2a", piel: "#f2c7a0", gafas: true, ropa: "blusa", pendientes: true },
   // Toni: el que intenta romperlo todo, sudadera oscura con capucha, barba de tres días y gafas de pirata informático.
   rompedor: { pelo: "corto", color: "#2a1a14", piel: "#d9a27c", ropa: "sudadera", barba: true, gafas: true },
+  // Remedios: la que mejora a los agentes, rizos, gafas subidas a la cabeza, blusa y el lápiz en la oreja.
+  mejora: { pelo: "rizos", color: "#6b3a1e", piel: "#e8b48c", gafasArriba: true, ropa: "blusa", lapiz: true, pendientes: true },
   // Consuelo: la de contrataciones, media melena oscura, blusa y pendientes; seria pero maja.
   personal: { pelo: "melena", color: "#2a1a14", piel: "#e8b48c", ropa: "blusa", pendientes: true, collar: true },
   reche: { pelo: "calvo", color: "#3a2a1e", barba: true },
@@ -294,6 +296,13 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
       const [c, d] = p(0.3, 0.6);
       return `<rect x="${a - 6}" y="${b - 9}" width="12" height="9" fill="#ffffff" stroke="${O}" stroke-width=".8"/>${[0, 1, 2].map((k) => `<line x1="${a - 4}" y1="${b - 7 + k * 2.6}" x2="${a + 4}" y2="${b - 7 + k * 2.6}" stroke="#d0362a" stroke-width="1"/>`).join("")}
         <rect x="${c - 1}" y="${d - 10}" width="2.4" height="9" fill="#8a5a34" stroke="${O}" stroke-width=".7"/><rect x="${c - 4}" y="${d - 12}" width="8" height="3.5" fill="#6b737c" stroke="${O}" stroke-width=".8"/>`;
+    }
+    case "mejora": {
+      // Remedios: una gráfica que sube y una bombilla (ideas para que los demás trabajen mejor).
+      const [a, b] = p(1.6, 0.55);
+      const [c, d] = p(0.3, 0.6);
+      return `<rect x="${a - 8}" y="${b - 11}" width="16" height="11" fill="#ffffff" stroke="${O}" stroke-width="1"/><polyline points="${a - 6},${b - 3} ${a - 2},${b - 5} ${a + 1},${b - 4} ${a + 6},${b - 9}" fill="none" stroke="#17a34a" stroke-width="1.6"/>
+        <circle cx="${c}" cy="${d - 11}" r="4.5" fill="#ffe680" stroke="${O}" stroke-width="1"/><rect x="${c - 2}" y="${d - 7}" width="4" height="4" fill="#9aa3ad" stroke="${O}" stroke-width=".7"/>`;
     }
     case "personal": {
       // Consuelo: carpeta de fichas de personal, un sello de «CONTRATADO» y un tarjetero.
@@ -875,7 +884,7 @@ export function escenaDelTaller(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${ANCHO}" height="${ALTO}" viewBox="0 0 ${ANCHO} ${ALTO}" font-family="Verdana, Arial, sans-serif" shape-rendering="crispEdges" text-rendering="optimizeSpeed">
     <defs><radialGradient id="t-fondo" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#2a221b"/><stop offset="1" stop-color="#0c0a08"/></radialGradient><linearGradient id="t-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cielo[0]}"/><stop offset="1" stop-color="${cielo[1]}"/></linearGradient></defs>
     <rect width="${ANCHO}" height="${ALTO}" fill="url(#t-fondo)"/>
-    ${paredes}${banderines}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${estante}${suelo}${luces}${charcosDeLuz}${mesas}
+    ${paredes}${cuadros}${ventana}${puerta}${pizarraSvg}${cartel}${reloj}${herramientas}${banderines}${estante}${suelo}${luces}${charcosDeLuz}${mesas}
     ${oscuridad > 0 && !conVelo ? `<rect width="${ANCHO}" height="${ALTO}" fill="${noche ? "#0a1240" : "#3a1f50"}" opacity="${oscuridad.toFixed(2)}" style="mix-blend-mode:multiply"/>` : ""}
     ${oscuridad > 0.15 && !conVelo ? MESAS.slice(0, Math.min(4, agentes.length)).map(([x, y]) => { const [cx, cy] = iso(x + 1, y + 0.5); return `<ellipse cx="${cx}" cy="${cy}" rx="70" ry="35" fill="#ffd27a" opacity="${(oscuridad * 0.35).toFixed(2)}" style="mix-blend-mode:screen"/>`; }).join("") : ""}
   </svg>`;
@@ -1860,6 +1869,7 @@ export const TURNOS: Record<string, { dias?: number[]; horas: string[] }> = {
   nocturno: { dias: [1, 2, 3, 4, 5, 6], horas: ["3:17"] },
   domingo: { dias: [0], horas: ["3:17"] },
   metricas: { horas: ["7:35"] },
+  mejora: { dias: [3, 6], horas: ["11:23"] },
   supervisor: { horas: ["8:43"] },
   personal: { dias: [1], horas: ["9:37"] },
   publicador: { horas: ["9:07", "11:07", "13:07", "15:07", "17:07", "19:07", "21:07", "23:07"] },
@@ -1928,7 +1938,7 @@ export function htmlDeNombres(
         return `<span class="t-placa" style="left:${pos[0]}%;top:${pos[1] + 9}%;--c:${a.c}">${esc(a.corto)}${t ? ` · ${esc(t.corto)}` : ""}</span>`;
       }
       const tarea = est === "trabajando" && !sinTarea(datos[a.id]?.ahora) ? `<small>${esc(corto(datos[a.id]!.ahora!.trim(), 30))}</small>` : "";
-      return `<span class="t-nombre${habla === a.id ? " habla" : ""}${tarea ? " con-tarea" : ""}" style="left:${pos[0]}%;top:${pos[1] + 1.6}%;--c:${a.c}">${esc(a.corto)}${tarea}</span>`;
+      return `<span class="t-nombre${habla === a.id ? " habla" : ""}${tarea ? " con-tarea" : ""}" data-de="${esc(a.id)}" style="left:${pos[0]}%;top:${pos[1] + 1.6}%;--c:${a.c}">${esc(a.corto)}${tarea}</span>`;
     })
     .join("");
 }
@@ -1943,7 +1953,7 @@ export function sitioDeBurbuja(de: string, estados: Record<string, string>, dato
   return { left: `${x}%`, top: `${Math.max(4, pos[1] + 1.6 - alto)}%`, cola: `${(50 + ((pos[0] - x) / 30) * 100).toFixed(0)}%` };
 }
 
-/** Los bocadillos de la charla, encima de quien habla: el último entero y el anterior más apagado. */
+/** Los bocadillos de la charla, encima de quien habla: el último (el anterior se escribe, pero no se ve: estorbaba). */
 export function htmlDeBurbujas(
   frases: { de: string; texto: string }[],
   agentes: AgenteDelTaller[],
@@ -1973,6 +1983,51 @@ export function anclasDe(etiquetas: Record<string, [number, number]>, figuras: F
     r[f.id] = [x, y - ((f.modo === "sentado" ? 80 : 92) / ALTO) * 100];
   }
   return r;
+}
+
+/** Que ningún texto de la escena pise a otro. Manda lo que se dice ahora (bocadillo nuevo, Reche), luego el nombre de quien
+ * habla, el bocadillo anterior, los demás nombres y, al final, las placas de las mesas vacías. Si un nombre choca, primero
+ * pierde su tarea; si aun así choca, se esconde un momento (vuelve en cuanto deja de estorbar). Se llama a menudo (cada
+ * ~300 ms): los bocadillos y la gente se mueven. */
+export function despejarRotulos(raiz: ParentNode | null) {
+  if (!raiz) return;
+  const els = Array.from(raiz.querySelectorAll<HTMLElement>(".t-burbuja,.t-nombre,.t-placa,.t-reche-dice:not([hidden])"));
+  const peso = (e: HTMLElement) =>
+    e.classList.contains("nueva") || e.classList.contains("t-reche-dice") ? 5 : e.classList.contains("habla") ? 4 : e.classList.contains("vieja") ? 3 : e.classList.contains("t-nombre") ? 2 : 1;
+  els.sort((a, b) => peso(b) - peso(a));
+  // Se mide con la tarea a la vista; «t-tapado» solo cambia la opacidad, así que no se quita antes (no parpadea).
+  for (const e of els) e.classList.remove("t-sin-tarea");
+  // El bocadillo de quien está en su silla, apoyado justo encima de su nombre (con o sin tarea).
+  for (const b of raiz.querySelectorAll<HTMLElement>(".t-burbuja[data-de]")) {
+    const n = raiz.querySelector<HTMLElement>(`.t-nombre[data-de="${b.dataset.de}"]`);
+    const caja = b.offsetParent?.getBoundingClientRect();
+    if (n && n.getClientRects().length && caja?.height) {
+      const top = (((n.getBoundingClientRect().top - caja.top - 6) / caja.height) * 100).toFixed(2) + "%";
+      if (b.style.top !== top && b.dataset.puesta) b.style.top = top;
+      else if (b.style.top !== top) {
+        // Recién salido: a su sitio de golpe (sin deslizarse desde donde lo dejó el cálculo de partida).
+        b.style.transition = "none";
+        b.style.top = top;
+        void b.offsetHeight;
+        b.style.transition = "";
+      }
+    }
+    b.dataset.puesta = "1";
+  }
+  const puestos: DOMRect[] = [];
+  const holgura = 5;
+  const choca = (r: DOMRect) => puestos.some((p) => r.left < p.right + holgura && r.right > p.left - holgura && r.top < p.bottom + holgura && r.bottom > p.top - holgura);
+  for (const e of els) {
+    if (!e.getClientRects().length) continue; // escondido por CSS (móvil)
+    let r = e.getBoundingClientRect();
+    if (choca(r) && e.classList.contains("con-tarea")) {
+      e.classList.add("t-sin-tarea");
+      r = e.getBoundingClientRect();
+    }
+    const tapado = choca(r);
+    if (e.classList.contains("t-tapado") !== tapado) e.classList.toggle("t-tapado", tapado);
+    if (!tapado) puestos.push(r);
+  }
 }
 
 /** Con el taller entero en el móvil, los bocadillos no caben dentro: la última frase va debajo de la escena. */
@@ -2071,15 +2126,18 @@ export const CSS_DE_LAS_FICHAS = `
 .t-nombre.habla{transform:translate(-50%,-100%) scale(1.08);border-color:var(--c)}
 .t-placa{transform:translate(-50%,-50%);flex-direction:row;font-size:clamp(8px,1.2cqw,11px);color:var(--c);opacity:.6;background:#0e0b08c4;border:1px dashed color-mix(in srgb,var(--c) 55%,transparent);border-radius:3px;padding:0 .5em;font-weight:500;line-height:1.25}
 @container (max-width:640px){.t-placa,.t-nombre small,.t-chat{display:none}}
+.t-nombre,.t-placa{transition:opacity .25s ease}
+.t-tapado{opacity:0!important}
+.t-sin-tarea small{display:none}
 .t-pie{display:none;align-items:flex-start;gap:8px;margin:0;padding:8px 12px;border-radius:8px;background:#fffaf0;color:#1b1410;font:500 14px/1.35 var(--t-pixel,"Pixelify Sans",monospace);min-height:3.2em}
 .t-pie.ver,.entero+.t-pie{display:flex}
 .t-pie i{flex:none;width:12px;height:12px;margin-top:3px;border:2px solid #1b1410;border-radius:3px;background:var(--c)}
 .t-pie b{font-weight:700;color:color-mix(in srgb,var(--c) 70%,#1b1410)}
 @keyframes t-pulso{0%,100%{opacity:1}50%{opacity:.35}}
-.t-chat .t-burbuja{position:absolute;transform:translate(-50%,-100%);display:block;max-width:min(34%,320px);width:max-content;background:#fffaf0;color:#1b1410;border:2px solid #1b1410;border-radius:9px;padding:.3em .7em .35em;font:500 clamp(10px,1.35cqw,13.5px)/1.3 var(--t-pixel,"Pixelify Sans",monospace);box-shadow:0 3px 0 #1b1410;transition:opacity .4s ease,left .9s linear,top .9s linear;white-space:normal;overflow-wrap:break-word}
+.t-chat .t-burbuja{position:absolute;margin:0;transform:translate(-50%,-100%);display:block;max-width:min(34%,320px);width:max-content;background:#fffaf0;color:#1b1410;border:2px solid #1b1410;border-radius:9px;padding:.3em .7em .35em;font:500 clamp(10px,1.35cqw,13.5px)/1.3 var(--t-pixel,"Pixelify Sans",monospace);box-shadow:0 3px 0 #1b1410;transition:opacity .4s ease,left .9s linear,top .9s linear;white-space:normal;overflow-wrap:break-word}
 .t-chat .t-burbuja b{color:color-mix(in srgb,var(--c) 70%,#1b1410);font-weight:700;margin-right:.25em}
 .t-chat .t-burbuja::after{content:"";position:absolute;left:var(--cola,50%);bottom:-7px;width:10px;height:10px;background:#fffaf0;border-right:2px solid #1b1410;border-bottom:2px solid #1b1410;transform:translateX(-50%) rotate(45deg)}
-.t-chat .t-burbuja.vieja{opacity:.5;z-index:-1}
+.t-chat .t-burbuja.vieja{display:none}
 .t-chat .t-burbuja.nueva{animation:t-sube2 .3s ease-out}
 @keyframes t-sube2{from{opacity:0;transform:translate(-50%,calc(-100% + 8px))}to{opacity:1;transform:translate(-50%,-100%)}}
 .tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:15px}

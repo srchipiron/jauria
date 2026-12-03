@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { ABRIR_PUERTA, anclasDe, cadaCuantoPintar, CSS_DE_LAS_FICHAS, CSS_DEL_TALLER, htmlDeBurbujas, htmlDeFicha, htmlDeNombres, htmlDelPieDeCharla, htmlDelParte, htmlDelResumen, ordenDeFichas, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarTaller, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
+import { ABRIR_PUERTA, anclasDe, cadaCuantoPintar, CSS_DE_LAS_FICHAS, CSS_DEL_TALLER, htmlDeBurbujas, htmlDeFicha, htmlDeNombres, htmlDelPieDeCharla, htmlDelParte, htmlDelResumen, ordenDeFichas, despejarRotulos, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarTaller, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -38,7 +38,7 @@ const AGENTES_DE_PARTIDA = [
   { id: "nocturno", apodo: "Nico Desvelao", corto: "Nico", nombre: "El auditor de noche", que: "De lunes a sábado a las 3:17: prueba un trozo de la app, arregla hasta tres fallos y hace una mejora.", c: "#5aa9ff" },
   { id: "dia", apodo: "Toñi Arreglatodo", corto: "Toñi", nombre: "El turno de día", que: "Cada 3 horas de 10:13 a 22:13: caza errores, hace una mejora pequeña o repasa lo del día, si te quedan créditos.", c: "#3fd0d4" },
   { id: "domingo", apodo: "Dominga Repasa", corto: "Dominga", nombre: "El auditor del domingo", que: "Los domingos a las 3:17: una semana de club entera y el resumen para ti.", c: "#b48cff" },
-  { id: "metricas", apodo: "Esther Estadísticas", corto: "Esther", nombre: "La analista de métricas", que: "Cada mañana a las 7:35 desde tu ordenador: mira cómo se usa la app y propone un arreglo.", c: "#6fd49a" },
+  { id: "mejora", apodo: "Remedios Mejora", corto: "Remedios", nombre: "La que mejora a los agentes", que: "Miércoles y sábados a las 11:23: mira cómo ha trabajado todo el taller, busca lo que se repite y cambia la forma de trabajar de todos para que no vuelva a pasar.", c: "#a3d95b" },
   { id: "ayudantes", apodo: "La cuadrilla", corto: "La cuadrilla", nombre: "Los ayudantes de Juanjo", que: "Juanjo los llama cuando le pides algo grande y lo hacen en paralelo.", c: "#e8c25a" },
   { id: "personal", apodo: "Consuelo Contrata", corto: "Consuelo", nombre: "La de contrataciones", que: "Cada lunes mira quién trabaja y quién no: despide a quien no hace nada y propone y contrata a quien haga falta.", c: "#e86ad8" },
   { id: "rompedor", apodo: "Toni Trampas", corto: "Toni", nombre: "El que intenta romperlo todo", que: "Cada noche a la 1:47 entra con cada papel en el club y el grupo de prueba, intenta romper la app con trampas y abusos y le pasa el informe a Juanjo.", c: "#9b5de5" },
@@ -76,6 +76,14 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [ahora, setAhora] = useState(() => Date.now());
   const [turno, setTurno] = useState(0);
   const lienzo = useRef<HTMLCanvasElement>(null);
+  const escena = useRef<HTMLDivElement>(null);
+  // Que los nombres, las placas y los bocadillos no se pisen (la gente y los bocadillos se mueven: se mira a menudo).
+  useEffect(() => {
+    const t = setInterval(() => despejarRotulos(escena.current), 300);
+    return () => clearInterval(t);
+  }, []);
+  // Y en cuanto cambia algo, antes de pintarse (para que un bocadillo nuevo salga ya en su sitio).
+  useLayoutEffect(() => despejarRotulos(escena.current));
   // Si el taller está a la vista: con él fuera de la pantalla no se repinta.
   const aLaVista = useRef(true);
   useEffect(() => {
@@ -391,7 +399,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           }
         }}
       >
-        <div className={cn("taller-escena relative aspect-[900/580] w-full overflow-hidden", !entero && "min-w-[820px]")} role="img" aria-label="El taller, con una mesa por agente">
+        <div ref={escena} className={cn("taller-escena relative aspect-[900/580] w-full overflow-hidden", !entero && "min-w-[820px]")} role="img" aria-label="El taller, con una mesa por agente">
           <canvas ref={lienzo} className="absolute top-0 left-0" style={{ imageRendering: "pixelated" }} />
           {rotulos.map((r) => (
             <span
