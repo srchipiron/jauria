@@ -233,7 +233,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           >
             {proxima.cartel_ruta ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={urlDeFoto(proxima.cartel_ruta)!} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+              <img src={urlDeFoto(proxima.cartel_ruta, "pequena")!} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
             ) : (
               <FondoGenerico className="absolute inset-0 -z-20 opacity-80" />
             )}

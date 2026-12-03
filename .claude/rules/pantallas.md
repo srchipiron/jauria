@@ -20,3 +20,4 @@ Antes de cambiar una pantalla, buscar su historia: `grep -n "nombre-del-fichero"
 - Ordenador: menú lateral desde `lg`, dos columnas en `xl` (`data-pantalla-ancha`); en el móvil, el orden de siempre.
 - Algo nuevo que haya que aprender: guía en `lib/guias.ts` y pregunta en `lib/ayuda.ts`.
 - Tras cambiar `next.config.ts`, reiniciar `npm run dev`.
+- Una foto de fondo (difuminada o bajo un degradado) siempre con `urlDeFoto(ruta, "pequena")`: la grande (hasta 2048 px) solo para leerla o verla en grande.
