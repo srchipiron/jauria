@@ -2239,3 +2239,33 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
     await servicio.from("clubes").update({ privado: false, en_liga: true }).eq("slug", "ejemplo-norte");
   }
 });
+
+test("un grupo pide entrar desde «Crea tu club» y la administración lo ve para darlo de alta", async ({ page, browser }) => {
+  const NOMBRE = `Los del Puerto ${Date.now() % 100000}`;
+  await page.goto("/crear");
+  await expect(page.getByRole("heading", { name: /Crea tu club/i })).toBeVisible();
+  // Sin plazos que no dependen de la app.
+  await expect(page.getByText(/menos de un día/)).toHaveCount(0);
+  await page.getByText("Un grupo de amigos").click();
+  await page.getByLabel("Nombre del club o grupo").fill(NOMBRE);
+  await page.getByLabel("Localidad").fill("Garrucha");
+  await page.getByLabel("Provincia").fill("Almería");
+  await page.getByLabel("¿Cuántos sois, más o menos?").fill("8");
+  await page.getByLabel("Tu nombre").fill("Quique Prueba");
+  await page.getByLabel("Tu email").fill("quique@ejemplo.test");
+  await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
+  await expect(page.getByText("¡Recibido! Lo revisamos y te escribimos con el enlace para entrar.")).toBeVisible();
+
+  // La administración la tiene arriba, con su botón para darla de alta. Se descarta para no dejarla a la vista.
+  const otra = await browser.newContext();
+  const admin = await otra.newPage();
+  admin.on("dialog", (d) => void d.accept().catch(() => {}));
+  await entrarComoAdmin(admin);
+  const ficha = admin.getByRole("listitem").filter({ hasText: NOMBRE });
+  await expect(ficha).toContainText("Grupo");
+  await expect(ficha).toContainText("Garrucha, Almería");
+  await expect(ficha.getByRole("link", { name: "Darlo de alta" })).toBeVisible();
+  await ficha.getByRole("button", { name: "Descartar" }).click();
+  await expect(admin.getByRole("listitem").filter({ hasText: NOMBRE })).toHaveCount(0);
+  await otra.close();
+});

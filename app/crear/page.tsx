@@ -39,7 +39,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           Crea tu <span className="text-primary">club</span> o tu <span className="text-primary">grupo</span>
         </h1>
         <p className="mt-4 text-lg text-foreground/85">
-          Cuéntanos quiénes sois. En menos de un día te mandamos el enlace para entrar al mando: pones el logo, la foto y los colores, e invitas a tu gente por WhatsApp.
+          Cuéntanos quiénes sois. Lo revisamos y te mandamos el enlace para entrar al mando: pones el logo, la foto y los colores, e invitas a tu gente por WhatsApp.
         </p>
       </section>
 

@@ -2,24 +2,48 @@
 // Guardia de Jauría: frena antes de que pase lo que el dueño tiene prohibido (CLAUDE.md → «Decisiones firmes»).
 // La usan todos los agentes del taller: Claude Code la llama antes de cada orden de terminal y de cada llamada a
 // Supabase (`.claude/settings.json`). Salir con 2 frena la llamada y le cuenta al agente el porqué.
-// Sus pruebas: `node .claude/hooks/guardia.test.mjs`.
+// Solo mira lo que se va a ejecutar: el texto entre comillas y el de un «<<EOF … EOF» no cuenta (escribir un
+// informe, un commit o una prueba que nombre algo prohibido no se frena). Pedido por el dueño el 3/12/2026:
+// «que te deje trabajar tranquilo sin bloqueos». Sus pruebas: `node .claude/hooks/guardia.test.mjs`.
 import { readFileSync } from "node:fs";
 
 const PRUEBAS = "xaqslurfikonzbesmyru";
+
+// Cada regla mira una orden suelta, ya sin textos, que empieza por el programa.
 const REGLAS = [
-  [/\bgit\s+push\b[^\n;&|]*\s(--force(?!-with-lease)|-f)\b/, "nada de forzar al subir: se junta origin/desarrollo y se sube normal"],
-  [/\bgit\s+push\b[^\n;&|]*(\s|:)(main|desarrollo)(\s|$)/, "a main (el sitio real) y a desarrollo solo llega lo que junta Puri por petición"],
-  [/\bsupabase\s+stop\b[^\n;&|]*--all\b/, "«supabase stop --all» para también Aeroscan en el ordenador del dueño: usa npm run db:stop"],
-  [/\bvercel\b[^\n;&|]*--prod\b/, "el sitio real no se toca sin el dueño"],
-  [/\bgit\s+commit\b[\s\S]*claude-(opus|sonnet|haiku|fable)-\d/i, "sin identificadores de modelo en los commits"],
+  [/^git\s+push\b.*\s(--force|-f)(\s|$)/, "nada de forzar al subir: se junta origin/desarrollo y se sube normal"],
+  [/^git\s+push\b.*(\s|:)(main|desarrollo)(\s|$)/, "a main (el sitio real) y a desarrollo solo llega lo que junta Puri por petición"],
+  [/^(npx\s+)?supabase\s+stop\b.*\s--all(\s|$)/, "parar todos los Supabase para también Aeroscan en el ordenador del dueño: usa npm run db:stop"],
+  [/^(npx\s+)?vercel\b.*\s--prod(\s|$)/, "el sitio real no se toca sin el dueño"],
 ];
+const MODELO = /claude-(opus|sonnet|haiku|fable)-\d/i;
+
+/** Quita los textos (lo de dentro de un «<<EOF … EOF» y de las comillas) y deja las órdenes, una por elemento. */
+export function ordenes(linea) {
+  let s = linea;
+  // «<<'EOF' … EOF»: el cuerpo es texto, no órdenes.
+  s = s.replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2(?=\n|$)/g, (m) => m.slice(0, m.indexOf("\n")));
+  // Comillas: lo de dentro es texto (un mensaje, un echo, un python -c…).
+  s = s.replace(/'[^']*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
+  return s
+    .split(/\n|;|&&|\|\||\||\$\(|`|\(|\)/)
+    .map((o) => o.trim().replace(/^(sudo|env|time|exec|\w+=\S*)\s+/g, "").trim())
+    .filter(Boolean);
+}
 
 /** Devuelve por qué se frena la llamada, o null si puede seguir. */
 export function revisar(llamada) {
   const { tool_name: herramienta = "", tool_input: datos = {} } = llamada ?? {};
   if (herramienta === "Bash") {
-    const regla = REGLAS.find(([patron]) => patron.test(datos.command ?? ""));
-    return regla ? regla[1] : null;
+    const orden = datos.command ?? "";
+    const lista = ordenes(orden);
+    for (const o of lista) {
+      const regla = REGLAS.find(([patron]) => patron.test(o));
+      if (regla) return regla[1];
+    }
+    // El mensaje de un commit sí cuenta, aunque vaya entre comillas o en un «<<EOF».
+    if (lista.some((o) => /^git\s+commit\b/.test(o)) && MODELO.test(orden)) return "sin identificadores de modelo en los commits";
+    return null;
   }
   if (herramienta === "mcp__Supabase__apply_migration") {
     return "los cambios de la base van por migración en una petición a desarrollo, no a mano";
