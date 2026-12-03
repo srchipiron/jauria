@@ -1000,7 +1000,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
       ruta: "/admin",
     }),
   );
-  return { ok: "¡Recibido! Te escribimos en un día como mucho para dejaros la app lista." };
+  return { ok: "¡Recibido! Lo revisamos y te escribimos con el enlace para entrar." };
 }
 
 /** Qué avisos quiere cada uno: se guardan para todos sus clubes. */
