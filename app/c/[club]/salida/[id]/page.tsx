@@ -107,8 +107,9 @@ export default async function SalidaAbierta({ params }: Props) {
     <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
       <header className="siempre-oscuro relative isolate overflow-hidden bg-background">
         {cartel ? (
+          // De fondo y difuminado basta la pequeña (720 px): la grande (hasta 2048 px) llega con el cartel de abajo.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={cartel} alt="" className="absolute inset-0 -z-20 size-full scale-110 object-cover blur-md" />
+          <img src={urlDeFoto(salida.cartel_ruta, "pequena")!} alt="" className="absolute inset-0 -z-20 size-full scale-110 object-cover blur-md" />
         ) : (
           <FondoGenerico className="absolute inset-0 -z-20" />
         )}

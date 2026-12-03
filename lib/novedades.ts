@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.15",
+    fecha: "2026-12-03",
+    titulo: "Los carteles, más ligeros",
+    cambios: [
+      "Cuando una salida lleva cartel, el fondo de arriba y la tarjeta de «Próxima salida» del inicio usan ya una versión ligera de la foto. Antes el móvil se bajaba el cartel entero solo para ponerlo de fondo, y con poca cobertura se notaba. El cartel para leerlo sigue saliendo en grande.",
+    ],
+  },
+  {
     version: "0.63.14",
     fecha: "2026-12-03",
     titulo: "Abre antes",
@@ -47,16 +55,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Hay clubes que no quieren escaparate, y me parece muy bien. Ahora cada uno decide.",
   },
-  {
-    version: "0.63.12",
-    fecha: "2026-12-03",
-    titulo: "Cuándo salimos",
-    cambios: [
-      "Si tu club o grupo no tiene ahora ninguna salida abierta, su web ya no se queda solo en el formulario: dice qué día y a qué hora soléis salir y cuántas salidas habéis hecho en los últimos seis meses. Sin nombres ni puntos de encuentro.",
-      "En un grupo, la clasificación de toda Jauría explica qué salidas cuentan: las que crea quien lo lleva, quien ayuda o el guía de ruta.",
-    ],
-    nota: "Quien entra por curiosidad tiene que ver que aquí se rueda de verdad, aunque esa semana no haya nada abierto.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -67,6 +65,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
+      "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato.",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
     ],
