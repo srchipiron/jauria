@@ -19,36 +19,41 @@ export default async function EnBoxes() {
     (enMantenimiento ? (data?.mensaje as string | null) : null) ?? "Le estamos poniendo a punto el motor a Jauría. Cambio de aceite, cadena tensada y en un rato volvemos a rodar.";
 
   return (
-    <main className="siempre-oscuro bg-background fondo-club asfalto relative min-h-dvh overflow-x-clip px-4 pt-4 pb-10 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:py-12">
-      <div className="mx-auto grid w-full max-w-md gap-4 lg:max-w-5xl lg:grid-cols-[1fr_28rem] lg:gap-x-14 lg:gap-y-2">
-        <header className="text-center lg:col-start-1 lg:row-start-1 lg:self-end lg:text-left">
-          <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-0.5 text-sm font-bold text-primary">
+    <main className="siempre-oscuro bg-background fondo-club asfalto relative min-h-dvh overflow-x-clip px-4 pt-4 pb-10 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:px-10 lg:py-10">
+      <div className="mx-auto grid w-full max-w-md gap-4 lg:max-w-[min(72rem,max(56rem,calc((100dvh_-_29rem)*2.4)))] lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-x-12 lg:gap-y-8">
+        <header className="text-center lg:col-start-1 lg:row-start-1 lg:text-left">
+          <p className="rotulo mb-2 inline-flex items-center gap-2 text-primary">
             <span className="size-2 animate-pulse rounded-full bg-primary" />
             {enMantenimiento ? "Actualizando" : "Taller abierto"}
           </p>
-          <h1 className="titular text-[2.6rem] leading-[0.9] sm:text-6xl lg:text-8xl">
-            Estamos <span className="tinta">en boxes</span>
+          <h1 className="titular text-[2.6rem] leading-[0.9] sm:text-6xl lg:text-7xl [@media(min-width:1280px)_and_(min-height:860px)]:text-8xl">
+            Estamos <span className="tinta lg:block">en boxes</span>
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-base leading-snug text-foreground/85 lg:mx-0 lg:mt-6 lg:text-2xl">{mensaje}</p>
-          {vuelve ? (
-            <p className="canto mt-4 inline-block rounded-2xl px-5 py-2 text-lg">
-              Volvemos hacia las <strong className="text-2xl text-primary">{vuelve}</strong>
-            </p>
-          ) : null}
         </header>
 
-        {/* Para hacer tiempo: el juego del caballete (gas, marchas, llamas, reto de 0 a 100 y la rueda que gira con el dedo). */}
-        <div className="flex justify-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:items-center">
-          <BoxesInteractivo />
+        {/* El mensaje, cuándo volvemos y los consejos: en el móvil, el mensaje bajo el título y los consejos bajo el juego
+            (el bloque se deshace con «contents» y los consejos van al final); en el ordenador, todo a la derecha del título. */}
+        <div className="contents lg:col-start-2 lg:row-start-1 lg:block lg:border-l lg:border-tono/10 lg:pb-1 lg:pl-8">
+          <div className="text-center lg:text-left">
+            <p className="mx-auto max-w-md text-base leading-snug text-foreground/85 lg:mx-0 lg:max-w-xl lg:text-xl">{mensaje}</p>
+            {vuelve ? (
+              <p className="mt-3 text-lg">
+                Volvemos hacia las <strong className="text-2xl text-primary">{vuelve}</strong>
+              </p>
+            ) : null}
+          </div>
+          <div className="order-last flex flex-col items-center text-center lg:order-none lg:items-start lg:text-left">
+            <VueltaAutomatica enMantenimiento={enMantenimiento} />
+          </div>
         </div>
 
-        {/* Consejos y aviso de vuelta: debajo del juego en el móvil; junto al título en el ordenador. */}
-        <div className="flex flex-col items-center text-center lg:col-start-1 lg:row-start-2 lg:items-start lg:self-start lg:text-left">
-          <VueltaAutomatica enMantenimiento={enMantenimiento} />
+        {/* Para hacer tiempo: el juego del caballete. En el ordenador, a lo ancho como un cuadro de mandos. */}
+        <div className="flex justify-center lg:col-span-2 lg:row-start-2">
+          <BoxesInteractivo />
         </div>
       </div>
 
-      <p className="mt-10 flex items-center justify-center gap-2 text-muted-foreground">
+      <p className="mt-10 flex items-center justify-center gap-2 text-muted-foreground lg:mt-8">
         <Simbolo className="size-5" />
         Jauría · la app para rodar en grupo
       </p>

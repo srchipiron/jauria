@@ -1216,6 +1216,34 @@ export function BoxesInteractivo() {
     if (!arrancado) setArrancado(true);
   };
   const soltarGas = () => (gas.current = false);
+  const darGasRef = useRef(darGas);
+  const soltarGasRef = useRef(soltarGas);
+  darGasRef.current = darGas;
+  soltarGasRef.current = soltarGas;
+
+  // En el ordenador, la barra espaciadora da gas aunque el botón no tenga el foco (salvo escribiendo o sobre otro botón).
+  useEffect(() => {
+    const ajeno = (ev: KeyboardEvent) => {
+      const t = ev.target as HTMLElement | null;
+      return !t || (t !== document.body && t.closest("input, textarea, select, button, a, [contenteditable]") !== null);
+    };
+    const baja = (ev: KeyboardEvent) => {
+      if (ev.code !== "Space" || ajeno(ev)) return;
+      ev.preventDefault();
+      if (!ev.repeat) darGasRef.current();
+    };
+    const sube = (ev: KeyboardEvent) => {
+      if (ev.code === "Space" && !ajeno(ev)) soltarGasRef.current();
+    };
+    window.addEventListener("keydown", baja);
+    window.addEventListener("keyup", sube);
+    window.addEventListener("blur", sube as unknown as EventListener);
+    return () => {
+      window.removeEventListener("keydown", baja);
+      window.removeEventListener("keyup", sube);
+      window.removeEventListener("blur", sube as unknown as EventListener);
+    };
+  }, []);
   // Con varios dedos en el botón, el gas sigue mientras quede alguno.
   const soltarDedo = (id: number) => {
     dedos.current.delete(id);
@@ -1229,10 +1257,10 @@ export function BoxesInteractivo() {
     // Dejar el dedo pulsado no saca la lupa, el menú del móvil ni la selección de texto (en el iPhone, sobre todo).
     <div
       onContextMenu={(ev) => ev.preventDefault()}
-      className="relative flex w-full max-w-md flex-col gap-3 text-left select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
+      className="relative flex w-full max-w-md flex-col gap-3 text-left select-none lg:grid lg:max-w-none lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center lg:gap-x-6 lg:gap-y-3 [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]"
     >
       {/* El taller: la rueda trasera en el caballete, con su disco, la cadena y el escape. */}
-      <div ref={taller} className="boxes-taller relative overflow-hidden rounded-3xl border border-white/10" style={{ transform: "translateX(var(--temblor, 0px))" }}>
+      <div ref={taller} className="boxes-taller relative overflow-hidden rounded-3xl border border-white/10 lg:col-start-1 lg:row-span-3 lg:row-start-1" style={{ transform: "translateX(var(--temblor, 0px))" }}>
         {/* El taller se enciende con el gas (color de la marca) y se pone rojo en la zona roja. */}
         <div ref={brillo} className="boxes-brillo pointer-events-none absolute inset-0" style={{ opacity: 0.12 }} />
         <div
@@ -1387,7 +1415,7 @@ export function BoxesInteractivo() {
       </div>
 
       {/* El cuadro de mandos, como la pantalla de una moto de ahora: cuentavueltas en arco con su zona roja. */}
-      <div className={`boxes-cuadro relative rounded-3xl border px-3 pt-3 pb-2 transition-colors ${enRoja ? "border-red-500/60" : "border-white/10"}`} aria-live="off">
+      <div className={`boxes-cuadro relative rounded-3xl border px-3 pt-3 pb-2 transition-colors lg:col-start-2 lg:row-start-1 ${enRoja ? "border-red-500/60" : "border-white/10"}`} aria-live="off">
         <div ref={luces} data-n="0" className="boxes-luces flex justify-center gap-2" aria-hidden="true">
           {[1, 2, 3, 4, 5].map((i) => (
             <span key={i} data-i={i} className="size-3 rounded-full" />
@@ -1500,7 +1528,7 @@ export function BoxesInteractivo() {
         }}
         onBlur={soltarGas}
         onContextMenu={(ev) => ev.preventDefault()}
-        className={`boxes-gas sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex h-20 w-full touch-none items-center justify-center gap-3 overflow-hidden rounded-3xl select-none [-webkit-touch-callout:none] transition-[background-color,box-shadow] duration-200 ${
+        className={`boxes-gas sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 lg:relative lg:bottom-auto lg:col-start-2 lg:row-start-2 flex h-20 w-full touch-none items-center justify-center gap-3 overflow-hidden rounded-3xl select-none [-webkit-touch-callout:none] transition-[background-color,box-shadow] duration-200 ${
           enRoja ? "bg-red-600 text-white shadow-[0_0_60px_-5px_#ef4444]" : "bg-primary text-primary-foreground shadow-[0_10px_45px_-10px_var(--primary)]"
         } ${arrancado ? "" : "boxes-llamada"}`}
       >
@@ -1508,12 +1536,17 @@ export function BoxesInteractivo() {
         <Flame className="relative size-9" />
         <span className="titular relative text-4xl">Dale gas</span>
       </button>
-      <p className="text-muted-foreground">Mantén pulsado para acelerar: cambia de marcha sola. Suelta y la moto sigue rodando. Gira la rueda con el dedo.</p>
+      <p className="text-muted-foreground lg:col-start-2 lg:row-start-3 lg:self-start">
+        <span className="lg:hidden">Mantén pulsado para acelerar: cambia de marcha sola. Suelta y la moto sigue rodando. Gira la rueda con el dedo.</span>
+        <span className="hidden lg:inline">
+          Mantén pulsado el botón o la <kbd className="rounded border border-white/20 px-1.5 font-sans text-sm font-bold text-foreground">barra espaciadora</kbd> para acelerar: cambia de marcha sola. Suelta y sigue rodando. La rueda se gira arrastrando con el ratón.
+        </span>
+      </p>
 
       {/* Elegir moto: todas a la vista */}
-      <fieldset>
+      <fieldset className="lg:col-span-2 lg:mt-2">
         <legend className="mb-2 text-lg font-bold">Elige tu moto</legend>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-2 lg:grid-cols-8">
           {ORDEN.map((t) => (
             <button
               key={t}
