@@ -59,6 +59,7 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
           fotoMoto: urlDeFoto(fotoDeMoto),
           moto: carne.moto,
           rol: papelEnElClub(carne, club.tipo, miClub.genero),
+          genero: miClub.genero,
         }}
         desde={fechaConAnio(carne.alta_en)}
         alDia={carne.al_dia}

@@ -35,6 +35,7 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "El mapa lleva ya los colores de Jauría: el papel de la app en claro y el negro de siempre en oscuro, con las autovías en naranja para encontrarlas de un vistazo.",
       "En el ordenador, al bajar del todo en el chat, el último mensaje se quedaba debajo de la caja de escribir. Ya se ve entero.",
+      "Si en tu perfil has elegido que te nombremos en femenino, el carné también lo dice: «Carné de socia», y quien lo escanea con el QR lo ve igual.",
     ],
     nota: "Lo del chat me lo encontré yo escribiendo desde el ordenador: mandabas un mensaje y no lo veías. Arreglado.",
   },
