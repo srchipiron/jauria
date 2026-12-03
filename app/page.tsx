@@ -296,8 +296,8 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               <p className="rotulo text-primary">La Manada</p>
               <h2 className="titular mt-1 text-4xl lg:text-6xl">Cada salida suma</h2>
               <p className="mt-3 text-lg text-foreground/85">
-                Puntos por ir, por los kilómetros, por organizar y por llegar a la hora. Siete rangos, de {aj.rangos[0]?.nombre} a {aj.rangos.at(-1)?.nombre}, una liga cada
-                temporada y un carné de socio que brilla al moverlo.
+                Puntos por ir, por los kilómetros, por organizar y por llegar a la hora. Siete rangos, de {aj.rangos[0]?.nombre} a {aj.rangos.at(-1)?.nombre} y una liga cada
+                temporada.
               </p>
               <ul className="mt-4 flex flex-col gap-2 text-foreground/90">
                 {["Sin trampas: las rutas inventadas no puntúan", "Retos del mes y tu rival a la vista", "Liga entre clubes por kilómetros"].map((x) => (
