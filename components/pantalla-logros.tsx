@@ -2,13 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
 import { Avatar } from "@/components/avatar";
+import { ClasificacionJauria } from "@/components/clasificacion-jauria";
+import { Pestanas } from "@/components/pestanas";
 import { CelebrarLogros } from "@/components/celebracion";
 import { Formulario } from "@/components/formulario";
 import { Medalla, Vitrina } from "@/components/medalla";
 import { TituloSeccion } from "@/components/tarjetas";
 import { destacarLogro } from "@/lib/acciones-logros";
-import { COLOR_NIVEL, FAMILIAS, LOGROS, NOMBRE_NIVEL, logrosConseguidos, logrosDe, textoRareza, vitrina } from "@/lib/logros";
-import { cargarLogros } from "@/lib/logros-servidor";
+import { COLOR_NIVEL, FAMILIAS, LOGROS, NOMBRE_NIVEL, logrosConseguidos, logrosDe, textoRareza, textoRarezaJauria, vitrina } from "@/lib/logros";
+import { cargarLogros, clasificacionJauria, rarezaEnJauria } from "@/lib/logros-servidor";
+import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, palabras, type Club } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +21,15 @@ import { cn } from "@/lib/utils";
  * eliges qué 3 enseñar en tu perfil.
  */
 export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: Club; slug: string; usuarioId: string; soyYo: boolean }) {
-  const { todos, rz, elegidos } = await cargarLogros(club.id);
+  const anio = Number(new Intl.DateTimeFormat("en", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
+  const [{ todos, rz, elegidos }, rzJauria, enJauria, salgo] = await Promise.all([
+    cargarLogros(club.id),
+    rarezaEnJauria(),
+    soyYo ? clasificacionJauria(anio) : Promise.resolve([]),
+    soyYo
+      ? crearCliente().then(async (sb) => (await sb.from("perfiles").select("en_jauria").eq("id", usuarioId).maybeSingle()).data?.en_jauria === true)
+      : Promise.resolve(false),
+  ]);
   const suyo = todos.find((d) => d.usuario_id === usuarioId);
   if (!suyo) notFound();
   const lista = logrosDe(suyo);
@@ -27,30 +38,8 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
   const nombre = nombreVisible(suyo);
   const pal = palabras(club.tipo);
 
-  return (
+  const delClub = (
     <>
-      {soyYo ? <CelebrarLogros clave={`logros2:${club.id}:${usuarioId}`} logros={logrosConseguidos(suyo)} /> : null}
-      <Link
-        href={soyYo ? `/c/${slug}/ranking` : `/c/${slug}/socios/${usuarioId}`}
-        className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-5" />
-        {soyYo ? "La Manada" : `Ficha de ${nombre}`}
-      </Link>
-
-      <header className="flex items-center gap-4">
-        <Avatar nombre={nombre} foto={suyo.foto_ruta} className="size-16 text-2xl" />
-        <div className="min-w-0">
-          <h1 className="titular text-3xl leading-tight">{soyYo ? "Mis logros" : `Logros de ${nombre}`}</h1>
-          <p className="font-semibold">
-            {tiene} de {LOGROS.length} <span className="font-normal text-muted-foreground">· {Math.round((tiene / LOGROS.length) * 100)} % completado</span>
-          </p>
-        </div>
-      </header>
-      <div className="-mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={LOGROS.length} aria-valuenow={tiene}>
-        <div className="h-full rounded-full bg-gradient-to-r from-primary to-amber-300" style={{ width: `${Math.max(3, (tiene / LOGROS.length) * 100)}%` }} />
-      </div>
-
       <section className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
         <h2 className="mb-3 text-sm font-bold tracking-widest text-muted-foreground uppercase">Vitrina</h2>
         <Vitrina
@@ -73,7 +62,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
             <ul className="flex flex-col gap-2">
               {deFamilia.map((l) => {
                 const escondida = l.oculta && !l.tiene;
-                const rareza = textoRareza(l, rz.get(l.clave));
+                const rareza = [textoRareza(l, rz.get(l.clave)), textoRarezaJauria(l, rzJauria.get(l.clave))].filter(Boolean).join(" · ");
                 const enVitrina = susElegidos.includes(l.clave);
                 return (
                   <li
@@ -130,6 +119,44 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
         Los logros salen solos de lo que haces con el {pal.club}: las mismas reglas que los puntos (solo cuentan las salidas
         celebradas a las que fuiste de verdad). No dan puntos: son para presumir.
       </p>
+    </>
+  );
+
+  return (
+    <>
+      {soyYo ? <CelebrarLogros clave={`logros2:${club.id}:${usuarioId}`} logros={logrosConseguidos(suyo)} /> : null}
+      <Link
+        href={soyYo ? `/c/${slug}/ranking` : `/c/${slug}/socios/${usuarioId}`}
+        className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="size-5" />
+        {soyYo ? "La Manada" : `Ficha de ${nombre}`}
+      </Link>
+
+      <header className="flex items-center gap-4">
+        <Avatar nombre={nombre} foto={suyo.foto_ruta} className="size-16 text-2xl" />
+        <div className="min-w-0">
+          <h1 className="titular text-3xl leading-tight">{soyYo ? "Mis logros" : `Logros de ${nombre}`}</h1>
+          <p className="font-semibold">
+            {tiene} de {LOGROS.length} <span className="font-normal text-muted-foreground">· {Math.round((tiene / LOGROS.length) * 100)} % completado</span>
+          </p>
+        </div>
+      </header>
+      <div className="-mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={LOGROS.length} aria-valuenow={tiene}>
+        <div className="h-full rounded-full bg-gradient-to-r from-primary to-amber-300" style={{ width: `${Math.max(3, (tiene / LOGROS.length) * 100)}%` }} />
+      </div>
+
+      {soyYo ? (
+        <Pestanas
+          etiqueta="Logros"
+          pestanas={[
+            { id: "club", titulo: `En mi ${pal.club}`, contenido: <div className="flex flex-col gap-8">{delClub}</div> },
+            { id: "jauria", titulo: "En Jauría", contenido: <ClasificacionJauria slug={slug} anio={anio} filas={enJauria} salgo={salgo} /> },
+          ]}
+        />
+      ) : (
+        delClub
+      )}
     </>
   );
 }

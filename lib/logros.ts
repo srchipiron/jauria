@@ -145,7 +145,7 @@ export const LOGROS: Logro[] = [
   { clave: "ruta-de-leyenda", familia: "secretos", nombre: "Ruta de leyenda", emoji: "🪐", nivel: "diamante", oculta: true,
     pista: "De sol a sol, y un poco más.",
     como: "Ir a una ruta oficial de 500 km o más.", valor: (d) => d.ruta_max ?? 0, meta: 500 },
-  { clave: "alma-del-club", familia: "secretos", nombre: "El alma del club", emoji: "🔥", nivel: "diamante", oculta: true,
+  { clave: "alma-del-club", familia: "secretos", nombre: "El alma de la manada", emoji: "🔥", nivel: "diamante", oculta: true,
     pista: "Sin ti, esto no existiría.",
     como: "Organizar 30 salidas y traer a 5 personas que acaben rodando.",
     valor: (d) => Math.min(Math.floor(d.organizadas / 6), d.traidos), meta: 5 },
@@ -251,6 +251,14 @@ export function textoRareza(l: Logro, r: { cuantos: number; de: number } | undef
   if (l.nivel === "exclusiva") return r.cuantos === 0 ? "Nadie la tiene aún" : pct >= 100 ? null : `La tiene el ${pct} %`;
   const nombre = r.cuantos === 0 ? "Nadie la tiene aún" : pct >= 50 ? "Común" : pct >= 20 ? "Poco común" : pct >= 7 ? "Rara" : "Épica";
   return r.cuantos === 0 ? nombre : `${nombre} · la tiene el ${pct} %`;
+}
+
+/** «En Jauría: la tiene el 3 %»: lo mismo, pero con todos los clubes. Las únicas son de cada club: no se dice. */
+export function textoRarezaJauria(l: Logro, r: { cuantos: number; de: number } | undefined) {
+  if (l.nivel === "unica" || !r || !r.de) return null;
+  if (r.cuantos === 0) return "En Jauría: nadie la tiene aún";
+  const pct = (r.cuantos / r.de) * 100;
+  return `En Jauría: la tiene ${pct < 1 ? "menos del 1 %" : `el ${Math.round(pct)} %`}`;
 }
 
 /** Orden para enseñar: primero lo más difícil de conseguir. */

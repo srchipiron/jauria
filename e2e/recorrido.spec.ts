@@ -933,6 +933,35 @@ test("la administración crea un club, le saca la invitación de presidente y lo
   await expect(page.getByText("Club borrado, con todo lo suyo.")).toBeVisible();
 });
 
+test("el taller de la administración: resumen, quién trabaja con su tarea, fichas y parte por días", async ({ page }) => {
+  test.setTimeout(90_000);
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: antes } = await servicio.from("taller_agentes").select("estado, ahora").eq("id", "dia").single();
+  await servicio.from("taller_agentes").update({ estado: "trabajando", ahora: "Probando el taller nuevo" }).eq("id", "dia");
+  await servicio.from("taller_registro").insert({ agente: "dia", texto: `${TITULO_DE_PRUEBA} parte del taller`, resultado: "bien" });
+  try {
+    await entrarComoAdmin(page);
+    await page.goto("/admin/taller");
+    await expect(page.getByRole("heading", { level: 1, name: "El taller" })).toBeVisible();
+    // Resumen de arriba, tarea encima de quien trabaja, su ficha la primera con la tarea, y el parte de hoy.
+    await expect(page.locator(".tr")).toContainText("trabajando");
+    await expect(page.locator(".t-nombre", { hasText: "Toñi" })).toContainText("Probando el taller nuevo");
+    await expect(page.locator(".tf").first()).toContainText("Toñi Arreglatodo");
+    await expect(page.locator("#ficha-dia")).toContainText("Probando el taller nuevo");
+    await expect(page.locator("#ficha-nocturno")).toContainText("Próximo turno");
+    await expect(page.locator(".tp-dia").first()).toHaveText("Hoy");
+    await expect(page.locator(".tp li", { hasText: `${TITULO_DE_PRUEBA} parte del taller` })).toContainText("bien");
+    // Tocar a alguien en el taller lleva a su ficha.
+    await page.locator('button[aria-label^="Toñi Arreglatodo"]').click();
+    await expect(page.locator("#ficha-dia")).toHaveClass(/sel/);
+  } finally {
+    await servicio.from("taller_agentes").update({ estado: antes?.estado ?? "durmiendo", ahora: antes?.ahora ?? null }).eq("id", "dia");
+    await servicio.from("taller_registro").delete().like("texto", `${TITULO_DE_PRUEBA} %`);
+  }
+});
+
 test("un socio avisa de un problema y no ve la administración", async ({ page }) => {
   await entrar(page, "socio3@demo.test");
   await page.getByRole("link", { name: "Perfil", exact: true }).click();
@@ -1438,6 +1467,14 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await expect(page.getByText("Documentos del club")).toHaveCount(0);
     await expect(page.getByText("Comercios amigos y descuentos")).toHaveCount(0);
     await expect(page.getByText("Que lo vean también los demás miembros")).toBeVisible();
+    // Cómo quieres que te nombremos: sin ejemplos de club («Socio, Presidente…»).
+    await expect(page.getByText("En femenino", { exact: true })).toBeVisible();
+    await expect(page.getByText("Socia, Presidenta…")).toHaveCount(0);
+
+    // La ayuda tampoco habla de socias ni presidentas.
+    await page.goto("/c/ejemplo-norte/ayuda");
+    await expect(page.getByText("¿Puedo salir en femenino?")).toBeVisible();
+    await expect(page.getByText(/«Socia» o «Presidenta»/)).toHaveCount(0);
 
     // Las pantallas de club, a mano, llevan al inicio.
     for (const ruta of ["cuotas", "documentos", "comercios"]) {
@@ -1676,8 +1713,12 @@ test("la primera vez sale la guía de bienvenida, se pasa paso a paso y se puede
   await guia.getByRole("button", { name: "Siguiente" }).click();
   await expect(guia.getByRole("heading", { name: "El inicio" })).toBeVisible();
   for (let i = 0; i < 7; i++) await guia.getByRole("button", { name: "Siguiente" }).click();
+  // «Ya vista» se guarda justo después de cerrar: se espera a que llegue antes de recargar (si no, a veces
+  // la recarga ganaba la carrera y la guía volvía a salir).
+  const guardada = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/c/demo/"));
   await guia.getByRole("button", { name: "¡Entendido!" }).click();
   await expect(guia).toHaveCount(0);
+  await guardada;
   // Ya vista: al volver a entrar no sale, ni la de las novedades.
   await page.reload();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -1827,6 +1868,30 @@ test("logros: la colección, los secretos, la vitrina y verlos en la ficha de ot
   await page.getByRole("link", { name: /Ver sus logros/ }).click();
   await page.waitForURL(/\/c\/demo\/logros\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: /Logros de/ })).toBeVisible();
+});
+
+test("logros en toda Jauría: la rareza de todos los clubes, la clasificación de España y salir en ella", async ({ page }) => {
+  await entrar(page, "socio3@demo.test");
+  // La primera visita guarda las cifras del club; en la siguiente, cada logro dice qué parte de toda Jauría lo tiene.
+  await page.goto("/c/demo/logros");
+  await expect(page.getByRole("heading", { level: 1, name: "Mis logros" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/En Jauría: (la tiene|nadie)/).first()).toBeVisible();
+  await page.getByRole("tab", { name: "En Jauría" }).click();
+  await expect(page.getByRole("heading", { name: /Toda Jauría/ })).toBeVisible();
+  // Sale y deja de salir (si una pasada anterior lo dejó activado, primero lo quita).
+  const dejar = page.getByRole("button", { name: "Dejar de salir" });
+  if (await dejar.isVisible()) {
+    await dejar.click();
+    await expect(page.getByText("Ya no sales en la clasificación de Jauría.")).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Quiero salir en la clasificación" }).click();
+  await expect(page.getByText("Ya sales en la clasificación de Jauría.")).toBeVisible();
+  await page.getByRole("button", { name: "Dejar de salir" }).click();
+  await expect(page.getByText("Ya no sales en la clasificación de Jauría.")).toBeVisible();
+  // En La Manada, la liga es la de su tipo: un club compite en la Liga de Clubes.
+  await page.goto("/c/demo/ranking#clasificacion");
+  await expect(page.getByRole("heading", { name: /Liga de Clubes de/ })).toBeVisible();
 });
 
 test("un club sin cuotas: quien lo administra las quita y dejan de salir", async ({ page }) => {
@@ -1996,12 +2061,21 @@ test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvi
   await page.goto("/c/demo/inicio");
   expect(await claro()).toBe(true);
 
-  // «Como el móvil» vuelve a seguirlo, también si cambia con la app abierta.
+  // Al volver a Perfil sale marcado «Claro» (no «Como el móvil»), y «Como el móvil» dice cómo está ahora el móvil.
   await page.goto("/c/demo/perfil");
+  await expect(page.getByRole("radio", { name: /^Claro/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toContainText("Tu móvil está ahora en oscuro");
+  // El botón de arriba (luna) lo cambia y aquí se marca lo nuevo.
+  await page.getByRole("button", { name: "Pasar a oscuro" }).first().click();
+  await expect(page.getByRole("radio", { name: /^Oscuro/ })).toHaveAttribute("aria-checked", "true");
+
+  // «Como el móvil» vuelve a seguirlo, también si cambia con la app abierta.
   await page.getByRole("radio", { name: /^Como el móvil/ }).click();
   expect(await claro()).toBe(false);
   await page.emulateMedia({ colorScheme: "light" });
   await expect.poll(claro).toBe(true);
+  await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toContainText("Tu móvil está ahora en claro");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(claro).toBe(false);
 });
