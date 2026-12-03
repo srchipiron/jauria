@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.7",
+    fecha: "2026-12-03",
+    titulo: "Un taller más bonito para esperar",
+    cambios: [
+      "El juego de «En boxes» estrena dibujo: llanta deportiva con el neumático rotulado, disco de freno lobulado con su pinza, caballete de taller, silencioso de titanio y hasta la matrícula.",
+      "Todo sigue igual al jugar: el gas, las marchas, el sonido y la rueda que se gira con el dedo.",
+    ],
+    nota: "El dibujo de antes parecía hecho deprisa. Si os toca esperar a que vuelva la app, que por lo menos dé gusto mirarlo.",
+  },
+  {
     version: "0.63.6",
     fecha: "2026-12-03",
     titulo: "«En boxes», a lo ancho en el ordenador",
@@ -48,17 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "La portada cuenta todo lo que trae hoy la app: lo de ir en ruta, la radio del grupo, las inscripciones, Mi taller y los logros.",
     ],
     nota: "Lo vi en el ordenador con el nombre de mi club, «Pá onde vamos? Tú tira!!», partido en sílabas. Ya no pasa, aunque el nombre sea kilométrico.",
-  },
-  {
-    version: "0.63.4",
-    fecha: "2026-12-03",
-    titulo: "La clasificación de España, más limpia",
-    cambios: [
-      "En la clasificación de toda Jauría solo cuentan las salidas que se avisaron con al menos dos días, y con 4 «Estoy aquí» de gente que lleva dos semanas o más en el club o el grupo.",
-      "Cada uno suma una salida solo si marcó su propio «Estoy aquí» en ella, y como mucho 8 salidas al mes.",
-      "Los puntos y la Liga de tu club o grupo siguen igual que siempre.",
-    ],
-    nota: "Una clasificación de toda España solo vale si es limpia. Prefiero que cueste un poco más subir a que alguien llegue arriba sin haber rodado.",
   },
 ];
 

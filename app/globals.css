@@ -471,9 +471,9 @@
 /* Pantalla «En boxes»: el taller (rueda en el caballete) y el cuadro de mandos del juego. */
 .boxes-taller {
   background:
-    radial-gradient(ellipse at 50% -10%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 28px),
-    linear-gradient(180deg, #1a1614 0%, #0d0b0a 100%);
+    radial-gradient(ellipse at 50% -10%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 62%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1.6px) 0 0 / 14px 14px,
+    linear-gradient(180deg, #1d1816 0%, #15110f 70%, #0d0b0a 100%);
 }
 .boxes-cuadro {
   background:
