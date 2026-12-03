@@ -80,6 +80,7 @@ const FUNCIONES = [
   { titulo: "Cuotas, carné y documentos", texto: "Quién ha pagado, carné con QR, comercios amigos con descuento y los papeles del club. Solo en clubes." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme»." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana y, si quieres, por correo. Sin tener que leer el chat entero." },
+  { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];
 
 // Cómo se empieza: de pedir el club a salir a rodar.
