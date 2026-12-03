@@ -52,9 +52,9 @@ export default function MuyPronto() {
         <EmblemaLobo className="aparece mt-3 size-44 sm:size-80" />
 
         <h1 className="titular mt-2 text-[2.6rem] leading-[0.92] sm:text-7xl">
-          Sal del grupo de WhatsApp.
+          Las salidas del grupo,
           <br />
-          <span className="text-primary">Rueda en Jauría.</span>
+          <span className="text-primary">en su sitio.</span>
         </h1>
         <p className="mt-4 max-w-lg text-muted-foreground sm:text-lg">
           La app para rodar en grupo: salidas, chat, rangos y carné para tu motoclub, tu grupo o tus amigos moteros. Sin instalar

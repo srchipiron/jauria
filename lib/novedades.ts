@@ -119,7 +119,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
-      "Carné holográfico que brilla al mover el móvil, y una pantalla de «En boxes» con motor que suena mientras actualizo.",
+      "Carné de socio en el móvil, y una pantalla de «En boxes» con motor que suena mientras actualizo.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
       "Gratis hasta el 30 de abril de 2027, y los precios a la vista desde el principio.",
     ],

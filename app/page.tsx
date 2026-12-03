@@ -69,21 +69,21 @@ function Marca3({ v }: { v: Valor }) {
 const FUNCIONES = [
   { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto y quién va." },
   { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta para el navegador." },
-  { titulo: "Ubicación en directo", texto: "Que nadie se quede atrás en la ruta." },
+  { titulo: "Ubicación en directo", texto: "Durante la salida, en el mapa se ve por dónde va cada uno que la comparte." },
   { titulo: "Chat ordenado", texto: "General, de la junta y uno por salida." },
   { titulo: "Encuestas", texto: "Un voto por persona y el resultado claro." },
   { titulo: "Cuotas", texto: "El tesorero marca quién ha pagado." },
-  { titulo: "Carné digital", texto: "Con QR, para descuentos y concentraciones." },
+  { titulo: "Carné digital", texto: "Con QR, para enseñarlo en los comercios amigos del club." },
   { titulo: "Avisos", texto: "Sabes lo nuevo sin leer el chat entero." },
   { titulo: "Galería", texto: "Las fotos de cada salida, juntas." },
   { titulo: "La Manada", texto: "Puntos y rangos por salir a rodar." },
   { titulo: "Web del club", texto: "Vuestra portada para captar gente nueva." },
-  { titulo: "Privado de verdad", texto: "Cada club ve lo suyo y nada más." },
+  { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];
 
 // Cómo se empieza: de pedir el club a salir a rodar.
 const PASOS = [
-  { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. En un día lo tenéis listo, con vuestro logo y vuestros colores." },
+  { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. Lo damos de alta y os llega el enlace para entrar; el logo y los colores los ponéis vosotros." },
   { titulo: "Invita por WhatsApp", texto: "Cada invitación es un enlace: se manda por WhatsApp y la persona entra en un minuto, sin tiendas de aplicaciones." },
   { titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para La Manada." },
 ];
@@ -92,7 +92,7 @@ const PASOS = [
 const PREGUNTAS = [
   { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan al año por Bizum o Revolut: 190 € hasta 50 socios (95 € si entrasteis antes, como fundadores)." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más." },
-  { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos. Quien sabe usar WhatsApp sabe usar Jauría." },
+  { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
   { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },
   { p: "¿Y nuestros datos?", r: "Guardados en Europa. Cada club ve lo suyo y nada más, y cualquiera puede irse del club o borrar su cuenta desde «Perfil»." },
@@ -179,10 +179,10 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <div>
           <p className="rotulo mb-4 text-primary">Para motoclubs, grupos y amigos que salen en moto</p>
           <h1 className="titular text-[3.35rem] sm:text-7xl">
-            Sal del grupo de WhatsApp. <span className="tinta block">Rueda en Jauría.</span>
+            Las salidas del grupo, <span className="tinta block">en su sitio.</span>
           </h1>
           <p className="mt-5 text-xl leading-relaxed text-foreground/90">
-            Salidas, encuestas, cuotas, carné y chat en una app hecha para moteros. Fácil como WhatsApp, pero con todo en su sitio.
+            Quién va a cada salida, el punto de encuentro y la ruta en el mapa, el chat, las encuestas y las fotos. En los clubes, además, cuotas y carné de socio.
           </p>
           <div id="cta-principal" className="mt-7 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="h-16 text-xl lg:px-8">
@@ -296,11 +296,11 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               <p className="rotulo text-primary">La Manada</p>
               <h2 className="titular mt-1 text-4xl lg:text-6xl">Cada salida suma</h2>
               <p className="mt-3 text-lg text-foreground/85">
-                Puntos por ir, por los kilómetros, por organizar y por llegar a la hora. Siete rangos, de {aj.rangos[0]?.nombre} a {aj.rangos.at(-1)?.nombre}, una liga cada
-                temporada y un carné de socio que brilla al moverlo.
+                Puntos por ir, por los kilómetros, por organizar y por llegar a la hora. Siete rangos, de {aj.rangos[0]?.nombre} a {aj.rangos.at(-1)?.nombre} y una liga cada
+                temporada.
               </p>
               <ul className="mt-4 flex flex-col gap-2 text-foreground/90">
-                {["Sin trampas: las rutas inventadas no puntúan", "Retos del mes y tu rival a la vista", "Liga entre clubes por kilómetros"].map((x) => (
+                {["Retos cada mes y logros", "Clasificación de tu club o grupo", "Liga entre clubes y entre grupos por kilómetros"].map((x) => (
                   <li key={x} className="flex items-center gap-2">
                     <Check className="size-5 shrink-0 text-primary" />
                     {x}
@@ -511,7 +511,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Remate */}
         <section id="remate" className="border-t-4 border-primary pt-8 lg:pt-12">
           <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
-          <p className="mt-3 max-w-xl text-lg text-foreground/85">Cuéntanos quiénes sois y en un día os la dejamos lista, con vuestro logo y vuestros colores.</p>
+          <p className="mt-3 max-w-xl text-lg text-foreground/85">Cuéntanos quiénes sois, lo damos de alta y os llega el enlace para entrar.</p>
           <div className="mt-5 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="lg:px-10">
               <Link href="/crear">Crea tu club o grupo</Link>

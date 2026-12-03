@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(sitio),
   openGraph: { siteName: "Jauría", locale: "es_ES", type: "website" },
   title: { default: "Jauría · la app para rodar en grupo", template: "%s · Jauría" },
-  description: "Salidas, chat, encuestas, cuotas y carné digital para motoclubs y grupos moteros. Todo lo del grupo de WhatsApp, pero ordenado.",
+  description: "Salidas, chat, encuestas, cuotas y carné digital para motoclubs y grupos moteros. Quién va, punto de encuentro y ruta en el mapa.",
   applicationName: "Jauría",
   appleWebApp: { capable: true, title: "Jauría", statusBarStyle: "black-translucent" },
   icons: {

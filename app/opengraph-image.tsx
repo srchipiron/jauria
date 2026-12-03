@@ -9,7 +9,7 @@ export const alt = "Jauría, la app para rodar en grupo";
 export default function Imagen() {
   return tarjetaVistaPrevia({
     arriba: "La app para rodar en grupo",
-    titulo: "Sal del grupo de WhatsApp. Rueda en Jauría.",
+    titulo: "Las salidas del grupo, en su sitio.",
     lineas: ["Salidas con «me apunto», mapa y ruta, chat, cuotas y carné", "Para motoclubs y grupos de amigos"],
     sello: "Jauría",
   });
