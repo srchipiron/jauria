@@ -128,7 +128,7 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "estoy aqui llegada llegar punto encuentro puntual puntualidad hora",
   },
   {
-    pregunta: "¿Qué es la Liga de clubes?",
+    pregunta: "¿Qué es la Liga de clubes y grupos?",
     respuesta:
       "Hay dos ligas cada mes: la Liga de Clubes (clubes contra clubes) y la Liga de Grupos (grupos contra grupos), ordenadas por kilómetros por cabeza en salidas oficiales. Los km se reparten al menos entre 10 en un club y entre 5 en un grupo, para que unos pocos no ganen a todos. Solo sale el club (nombre, logo y km), nunca nadie del club. Quien administra el club puede sacarlo de la liga en «Web del club», y ahí también poner una meta de km para el año entre todos.",
     palabras: "liga clubes grupos otros clubes ranking club competir meta km entre todos",

@@ -145,7 +145,7 @@ export const LOGROS: Logro[] = [
   { clave: "ruta-de-leyenda", familia: "secretos", nombre: "Ruta de leyenda", emoji: "🪐", nivel: "diamante", oculta: true,
     pista: "De sol a sol, y un poco más.",
     como: "Ir a una ruta oficial de 500 km o más.", valor: (d) => d.ruta_max ?? 0, meta: 500 },
-  { clave: "alma-del-club", familia: "secretos", nombre: "El alma del club", emoji: "🔥", nivel: "diamante", oculta: true,
+  { clave: "alma-del-club", familia: "secretos", nombre: "El alma de la manada", emoji: "🔥", nivel: "diamante", oculta: true,
     pista: "Sin ti, esto no existiría.",
     como: "Organizar 30 salidas y traer a 5 personas que acaben rodando.",
     valor: (d) => Math.min(Math.floor(d.organizadas / 6), d.traidos), meta: 5 },

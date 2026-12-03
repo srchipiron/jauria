@@ -8,8 +8,7 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 
-- **Leve** · «Cómo se ve» (Perfil) marca «Como el móvil» un instante al abrir aunque se haya elegido Claro u Oscuro
-  (la pantalla sale del servidor sin saberlo) (2/12, tarde).
+- **Leve** · En un grupo, «Proponer una salida» lleva el botón «Crear la salida»: mejor «Proponer la salida» (3/12).
 - **Sin repetir** · Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
   `/calendario` y `/carne`.
   Mirado el 2/12 (Toñi, sin reproducirlo): `/junta/entrada`, `/calendario` y `/carne` comparten el marco del club. Se
@@ -20,7 +19,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- En «Cómo se ve», que «Como el móvil» diga cómo está ahora el móvil («ahora, claro») (2/12, tarde).
+- Web pública de un grupo sin salidas abiertas: una línea con cuándo y desde dónde suelen salir (sacada de sus salidas
+  pasadas), para que el visitante no vea solo un formulario (3/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
@@ -36,6 +36,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.63.1: «Como el móvil» dice cómo está el móvil ahora, sin marcar un instante la opción que no es y siguiendo al
+  botón de arriba (la mejora del 3/12); en los grupos, «En masculino/En femenino» y la ayuda sin socias ni presidentas;
+  «Liga de clubes y grupos»; el logro «El alma de la manada».
 - v0.62.10: comprobaciones de accesibilidad en la prueba de recorrido (contraste y nombres de botones, enlaces y campos en
   entrar, inicio, salidas, una salida, perfil y la web del club, en tema oscuro y claro); botones de compartir, verde de
   «éxito» y opción elegida del tema claro con contraste suficiente. Lo que queda por mirar con el mismo revisor: el resto

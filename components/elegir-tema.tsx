@@ -15,16 +15,36 @@ const OPCIONES: { valor: Tema; titulo: string; texto: string }[] = [
   { valor: "oscuro", titulo: "Oscuro", texto: "Fondo de asfalto, gasta menos" },
 ];
 
+/** Lo guardado en este móvil, o «auto» si no hay nada (o no se puede leer, en modo privado). */
+function temaGuardado(): Tema {
+  try {
+    const guardado = localStorage.getItem(CLAVE);
+    return guardado === "claro" || guardado === "oscuro" ? guardado : "auto";
+  } catch {
+    return "auto";
+  }
+}
+
 export function ElegirTema() {
-  const [tema, setTema] = useState<Tema>("auto");
+  // Hasta leer el móvil no se marca ninguna (la pantalla sale del servidor sin saberlo: antes salía «Como el móvil»
+  // un instante aunque tuvieras elegido Claro u Oscuro).
+  const [tema, setTema] = useState<Tema | null>(null);
+  // Cómo tiene puesto el móvil cada uno, para decírselo en «Como el móvil» (Miguel no sabe qué tiene puesto).
+  const [movilClaro, setMovilClaro] = useState<boolean | null>(null);
 
   useEffect(() => {
-    try {
-      const guardado = localStorage.getItem(CLAVE);
-      if (guardado === "claro" || guardado === "oscuro") setTema(guardado);
-    } catch {
-      // Sin almacenamiento (modo privado): se queda «como el móvil».
-    }
+    setTema(temaGuardado());
+    const consulta = window.matchMedia("(prefers-color-scheme: light)");
+    const leerMovil = () => setMovilClaro(consulta.matches);
+    leerMovil();
+    consulta.addEventListener("change", leerMovil);
+    // Si se cambia con el botón de arriba (sol o luna), aquí se marca lo nuevo.
+    const vigia = new MutationObserver(() => setTema(temaGuardado()));
+    vigia.observe(document.documentElement, { attributes: true, attributeFilter: ["data-claro"] });
+    return () => {
+      consulta.removeEventListener("change", leerMovil);
+      vigia.disconnect();
+    };
   }, []);
 
   function elegir(nuevo: Tema) {
@@ -53,7 +73,9 @@ export function ElegirTema() {
           )}
         >
           <span className="font-bold">{o.titulo}</span>
-          <span className="text-xs leading-snug text-muted-foreground">{o.texto}</span>
+          <span className="text-xs leading-snug text-muted-foreground">
+            {o.valor === "auto" && movilClaro !== null ? `Tu móvil está ahora en ${movilClaro ? "claro" : "oscuro"}` : o.texto}
+          </span>
         </button>
       ))}
     </div>
