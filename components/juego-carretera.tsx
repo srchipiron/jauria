@@ -634,7 +634,8 @@ function dibujarControl(ctx: CanvasRenderingContext2D, tr: Tramo, u: number, col
 }
 
 function dibujarCoche(ctx: CanvasRenderingContext2D, c: Coche, x: number, y: number, u: number) {
-  const k = u * 160;
+  // Los coches ocupan unos dos tercios de un carril (antes, carril y medio); la moto, su tamaño de moto.
+  const k = u * 160 * (c.tipo === "moto" ? 1 : c.tipo === "coche" ? 0.6 : 0.66);
   if (k < 0.08) return;
   ctx.save();
   ctx.translate(x, y);
@@ -1082,7 +1083,7 @@ export function JuegoCarretera() {
         }
       }
       for (const c of anterior.coches) {
-        if (j.v > c.v && Math.abs(j.x - c.lado) < (c.tipo === "moto" ? 0.22 : 0.5)) {
+        if (j.v > c.v && Math.abs(j.x - c.lado) < (c.tipo === "moto" ? 0.2 : c.tipo === "coche" ? 0.34 : 0.36)) {
           j.v = c.v * (c.v / j.v) * 0.8;
           j.pos = (c.z - JUGADOR_Z - 20 + largo) % largo;
           j.choque = ahora;

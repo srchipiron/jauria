@@ -1,13 +1,31 @@
 // Lo común a todos los mapas de Jauría (solo en el navegador; Leaflet se carga desde cada mapa):
-// - el fondo de OpenStreetMap, claro u oscuro como esté la app (con un botón para cambiarlo en ese mapa);
+// - el fondo, claro u oscuro como esté la app (con un botón para cambiarlo en ese mapa). Si el sitio tiene el mapa de
+//   España en su propio almacén (`mapas/espana.pmtiles`, Protomaps, sacado de OpenStreetMap), se dibuja con él: mapa de
+//   verdad en claro y en oscuro y sin pedir nada a nadie de fuera. Si no está, las teselas de OpenStreetMap de siempre;
 // - pantalla completa con un toque (por CSS, así funciona también en el iPhone, que no deja poner un trozo de web a
 //   pantalla completa);
 // - controles con la cara de la app.
-// Sin servicios nuevos: las mismas teselas de OpenStreetMap de siempre (gratis, con su atribución).
 
 import type { ControlPosition, Map as MapaLeaflet } from "leaflet";
 
 type L = typeof import("leaflet");
+
+/** Dónde está el mapa de España: `NEXT_PUBLIC_MAPA_URL` o, si no, junto a las fotos (R2). Sin ninguno, no hay. */
+const MAPA_URL =
+  process.env.NEXT_PUBLIC_MAPA_URL ||
+  (process.env.NEXT_PUBLIC_FOTOS_URL ? `${process.env.NEXT_PUBLIC_FOTOS_URL.replace(/\/+$/, "")}/mapas/espana.pmtiles` : "");
+const ATRIBUCION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const ATRIBUCION_PROTOMAPS = `${ATRIBUCION} · <a href="https://protomaps.com">Protomaps</a>`;
+
+/** Se mira una vez por visita si el fichero del mapa está subido (sus primeros bytes dicen «PMTiles»). */
+let hayMapaPropio: Promise<boolean> | null = null;
+function mapaPropio() {
+  if (!MAPA_URL) return Promise.resolve(false);
+  hayMapaPropio ??= fetch(MAPA_URL, { headers: { Range: "bytes=0-6" } })
+    .then(async (r) => r.ok && (await r.text()).startsWith("PMTiles"))
+    .catch(() => false);
+  return hayMapaPropio;
+}
 
 /** El mapa empieza como esté la app: claro con el tema claro y oscuro con el oscuro. */
 function appClara() {
@@ -62,7 +80,7 @@ export const ICONO_CERCA =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';
 
 /**
- * Crea un mapa con el fondo de Jauría (oscuro por defecto), el botón claro/oscuro y el de pantalla completa.
+ * Crea un mapa con el fondo de Jauría (claro u oscuro como la app), el botón claro/oscuro y el de pantalla completa.
  * `caja` es el elemento donde va; la pantalla completa se la pone a él (clase `mapa-completo`).
  */
 export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, number]; zoom: number; ruedaDelRaton?: boolean }): MapaLeaflet {
@@ -70,13 +88,50 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
     opciones.centro,
     opciones.zoom,
   );
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    // OpenStreetMap bloquea las teselas que llegan sin decir desde qué web se piden (sale un texto repetido en vez del
-    // mapa). Algunos navegadores o ajustes de privacidad no lo mandan si no se pide expresamente.
-    referrerPolicy: "strict-origin-when-cross-origin",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(m);
+  // El fondo: primero se mira si está el mapa propio; mientras tanto, el color de fondo de la caja.
+  let fondo: import("leaflet").Layer | null = null;
+  let vectorial: ((claro: boolean) => import("leaflet").Layer) | null = null;
+  const ponerFondo = (claro: boolean) => {
+    if (!vectorial) return;
+    const nuevo = vectorial(claro).addTo(m);
+    if (fondo) m.removeLayer(fondo);
+    fondo = nuevo;
+  };
+  const conOpenStreetMap = () => {
+    if (fondo) return;
+    fondo = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      // OpenStreetMap bloquea las teselas que llegan sin decir desde qué web se piden (sale un texto repetido en vez del
+      // mapa). Algunos navegadores o ajustes de privacidad no lo mandan si no se pide expresamente.
+      referrerPolicy: "strict-origin-when-cross-origin",
+      attribution: ATRIBUCION,
+    }).addTo(m);
+  };
+  let vivo = true;
+  m.on("unload", () => (vivo = false));
+  void mapaPropio()
+    .then(async (si) => {
+      if (!vivo) return;
+      if (!si) return conOpenStreetMap();
+      const { leafletLayer } = await import("protomaps-leaflet");
+      if (!vivo) return;
+      // protomaps-leaflet construye su capa sobre el Leaflet global.
+      (globalThis as unknown as { L: L }).L = L;
+      vectorial = (claro) =>
+        leafletLayer({
+          url: MAPA_URL,
+          flavor: claro ? "light" : "dark",
+          lang: "es",
+          maxDataZoom: 14,
+          maxZoom: 19,
+          attribution: ATRIBUCION_PROTOMAPS,
+        }) as unknown as import("leaflet").Layer;
+      caja.classList.add("mapa-vector");
+      ponerFondo(!caja.classList.contains("mapa-oscuro"));
+    })
+    .catch(() => {
+      if (vivo) conOpenStreetMap();
+    });
   m.attributionControl.setPrefix(false);
   L.control.zoom({ position: "bottomright", zoomInTitle: "Acercar", zoomOutTitle: "Alejar" }).addTo(m);
 
@@ -84,7 +139,9 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
   let tocado = false;
   let botonTema: HTMLElement | null = null;
   const ponerClaro = (claro: boolean) => {
+    const antes = !caja.classList.contains("mapa-oscuro");
     caja.classList.toggle("mapa-oscuro", !claro);
+    if (vectorial && antes !== claro) ponerFondo(claro);
     if (botonTema) botonTema.innerHTML = claro ? ICONO_LUNA : ICONO_SOL;
   };
   ponerClaro(appClara());

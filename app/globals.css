@@ -510,8 +510,15 @@
   background: #1c1917;
   font-family: inherit;
 }
-/* Fondo oscuro: las mismas teselas de OpenStreetMap, invertidas (sin servicios nuevos). */
-.mapa-oscuro .leaflet-tile-pane {
+/* Mapa de España propio (Protomaps): ya viene dibujado en claro y en oscuro; mientras carga, su color de tierra. */
+.mapa-jauria.mapa-vector {
+  background: #e2dfda;
+}
+.mapa-jauria.mapa-vector.mapa-oscuro {
+  background: #1f1f1f;
+}
+/* Fondo oscuro sin el mapa propio: las teselas de OpenStreetMap, invertidas. */
+.mapa-oscuro:not(.mapa-vector) .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
 }
 .mapa-jauria .leaflet-control-zoom,

@@ -160,8 +160,9 @@ export default function Privacidad() {
             <strong>Cloudflare</strong>: gestiona el dominio de Jauría.
           </li>
           <li>
-            <strong>OpenStreetMap</strong>: los mapas. Al ver un mapa, tu navegador pide las imágenes del mapa a sus servidores, que reciben tu dirección IP como en
-            cualquier web.
+            <strong>Mapas</strong>: el mapa de España lo guardamos en nuestro propio almacén (Cloudflare), hecho con los datos libres de OpenStreetMap y
+            Protomaps. Si en algún momento no está disponible, tu navegador pide las imágenes del mapa a los servidores de OpenStreetMap, que reciben tu
+            dirección IP como en cualquier web.
           </li>
         </ul>
       </Apartado>

@@ -1,0 +1,133 @@
+# El mapa de España (Protomaps), en nuestro propio almacén de fotos (Cloudflare R2).
+#
+# Recorta España (península, Baleares, Canarias, Ceuta y Melilla, con Portugal y Andorra de paso) del mapa del mundo
+# que publica Protomaps cada día, sacado de OpenStreetMap, y lo sube como `mapas/espana.pmtiles` al cubo de las fotos.
+# La app lo lee a trozos desde ahí (lib/mapa-base.ts): mapas claros y oscuros de verdad, sin pedir nada a servidores
+# de fuera. Si el fichero no está, la app sigue con las teselas de OpenStreetMap de siempre.
+# Gratis: el fichero ocupa menos de 1 GB de los 10 GB gratis de R2, y R2 no cobra por servirlo.
+#
+# Se rehace el día 3 de cada mes (para tener las calles nuevas) y cuando se lanza a mano (Actions > Mapa de España).
+#
+# Necesita los mismos datos del almacén que tiene Vercel, como secretos de GitHub (Settings > Secrets and variables >
+# Actions), que pone el dueño:
+#   ALMACEN_URL            La dirección S3 de R2 (https://<cuenta>.r2.cloudflarestorage.com)
+#   ALMACEN_CUBO           El cubo (en pruebas, jauria-fotos-pruebas)
+#   ALMACEN_CLAVE_ID       La clave de acceso de R2
+#   ALMACEN_CLAVE_SECRETA  Su secreto
+# y, como variable (no secreta), FOTOS_URL: la dirección pública del cubo (en pruebas, https://fotos-pruebas.jauria.club).
+# Sin ellos, la tarea termina sin hacer nada (y lo dice).
+
+name: Mapa de España
+
+on:
+  schedule:
+    - cron: "17 4 3 * *"
+  workflow_dispatch:
+  push:
+    branches: [desarrollo]
+    paths: [".github/workflows/mapa.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mapa
+  cancel-in-progress: false
+
+jobs:
+  mapa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ALMACEN_URL: ${{ secrets.ALMACEN_URL }}
+      ALMACEN_CUBO: ${{ secrets.ALMACEN_CUBO }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.ALMACEN_CLAVE_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ALMACEN_CLAVE_SECRETA }}
+      AWS_DEFAULT_REGION: auto
+      # R2 no admite las sumas de comprobación nuevas que manda por defecto la herramienta de AWS.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      FOTOS_URL: ${{ vars.FOTOS_URL || 'https://fotos-pruebas.jauria.club' }}
+      MAXZOOM: "14"
+    steps:
+      - name: ¿Están puestos los secretos?
+        id: listo
+        run: |
+          if [ -z "$ALMACEN_URL" ] || [ -z "$ALMACEN_CUBO" ] || [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::Faltan ALMACEN_URL, ALMACEN_CUBO, ALMACEN_CLAVE_ID o ALMACEN_CLAVE_SECRETA en los secretos del repositorio: no se ha subido el mapa."
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Herramienta de Protomaps
+        if: steps.listo.outputs.listo == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R protomaps/go-pmtiles --pattern '*_Linux_x86_64.tar.gz' -O pmtiles.tar.gz
+          tar -xzf pmtiles.tar.gz pmtiles
+          ./pmtiles version
+
+      - name: El mapa del mundo más reciente
+        if: steps.listo.outputs.listo == 'si'
+        id: origen
+        run: |
+          for d in $(seq 0 20); do
+            dia=$(date -u -d "-$d day" +%Y%m%d)
+            if curl -sfI "https://build.protomaps.com/$dia.pmtiles" > /dev/null; then
+              echo "url=https://build.protomaps.com/$dia.pmtiles" >> "$GITHUB_OUTPUT"
+              echo "Mapa del $dia"
+              exit 0
+            fi
+          done
+          echo "::error::No se encuentra ningún mapa de Protomaps de los últimos 20 días."
+          exit 1
+
+      - name: Recortar España
+        if: steps.listo.outputs.listo == 'si'
+        run: |
+          cat > espana.geojson <<'EOF'
+          {"type":"Feature","properties":{},"geometry":{"type":"MultiPolygon","coordinates":[
+            [[[-9.9,35.1],[4.6,35.1],[4.6,44.0],[-9.9,44.0],[-9.9,35.1]]],
+            [[[-18.4,27.5],[-13.2,27.5],[-13.2,29.5],[-18.4,29.5],[-18.4,27.5]]]
+          ]}}
+          EOF
+          ./pmtiles extract "${{ steps.origen.outputs.url }}" espana.pmtiles --region=espana.geojson --maxzoom="$MAXZOOM" --download-threads=8
+          ./pmtiles show espana.pmtiles | head -20
+          ls -lh espana.pmtiles
+
+      - name: Subirlo al almacén
+        if: steps.listo.outputs.listo == 'si'
+        run: |
+          aws s3 cp espana.pmtiles "s3://$ALMACEN_CUBO/mapas/espana.pmtiles" \
+            --endpoint-url "$ALMACEN_URL" \
+            --content-type application/vnd.pmtiles \
+            --cache-control "public, max-age=86400"
+
+      - name: Dejar que la app lo lea (CORS)
+        if: steps.listo.outputs.listo == 'si'
+        run: |
+          cat > cors.json <<'EOF'
+          {"CORSRules":[{
+            "AllowedOrigins":["https://pruebas.jauria.club","https://jauria-pruebas.vercel.app","https://jauria.club","https://www.jauria.club","http://localhost:3002"],
+            "AllowedMethods":["GET","HEAD"],
+            "AllowedHeaders":["*"],
+            "ExposeHeaders":["ETag","Content-Range","Content-Length","Accept-Ranges"],
+            "MaxAgeSeconds":86400
+          }]}
+          EOF
+          if ! aws s3api put-bucket-cors --bucket "$ALMACEN_CUBO" --cors-configuration file://cors.json --endpoint-url "$ALMACEN_URL"; then
+            echo "::warning::La clave del almacén no deja poner el CORS. Ponerlo a mano en Cloudflare > R2 > el cubo > Settings > CORS Policy, con el contenido de cors.json de este paso."
+            cat cors.json
+          fi
+
+      - name: Comprobar que se lee desde la app
+        if: steps.listo.outputs.listo == 'si'
+        run: |
+          url="${FOTOS_URL%/}/mapas/espana.pmtiles"
+          cabeceras=$(curl -s -D - -o inicio.bin -H "Range: bytes=0-6" -H "Origin: https://pruebas.jauria.club" "$url")
+          echo "$cabeceras" | head -20
+          head -c 7 inicio.bin | grep -q PMTiles || { echo "::error::$url no devuelve el mapa"; exit 1; }
+          echo "$cabeceras" | grep -qi "access-control-allow-origin" || echo "::warning::El mapa se lee, pero sin CORS: la app seguirá con OpenStreetMap hasta ponerlo."
+          echo "Listo: $url"

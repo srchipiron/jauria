@@ -6,6 +6,14 @@ const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 // El almacén de las fotos (Cloudflare R2), si el sitio lo tiene.
 const fotos = (process.env.NEXT_PUBLIC_FOTOS_URL ?? "").replace(/\/+$/, "");
 const enDesarrollo = process.env.NODE_ENV !== "production";
+// El mapa de España (Protomaps): por defecto, junto a las fotos; se lee a trozos con fetch.
+const mapa = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_MAPA_URL || fotos || "x:").origin.replace(/^null$/, "");
+  } catch {
+    return "";
+  }
+})();
 
 // Una versión publicable sin las claves de la base de datos sale rota entera (pasó el 27/11/2026: la app se construyó
 // fuera de Vercel y todas las páginas dieron MIDDLEWARE_INVOCATION_FAILED). Mejor que la construcción falle y no se
@@ -24,7 +32,7 @@ const CSP = [
   "font-src 'self' data:",
   // Los mensajes de voz de la radio de la ruta, del mismo almacén que las fotos (y el sonido vacío que la enciende).
   `media-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}`,
-  `connect-src 'self' ${supabase}${enDesarrollo ? " ws:" : ""} https://challenges.cloudflare.com`,
+  `connect-src 'self' ${supabase}${mapa ? ` ${mapa}` : ""}${enDesarrollo ? " ws:" : ""} https://challenges.cloudflare.com`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
