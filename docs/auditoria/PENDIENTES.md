@@ -3,6 +3,13 @@
 Lista viva de lo que encuentran las auditorías (ver `GUIA.md`). Lo arreglado se tacha con su versión; lo que deja de
 tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
+## Para el dueño
+
+Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
+
+- Estreno (1/3/2027, `docs/captacion/estreno.md`): montar el sitio real si se quiere anunciar `jauria.club`; crear la página de Facebook (desde tu cuenta) y TikTok (desde el móvil) como @jauriamoto; ir subiendo 1-2 publicaciones por semana a Instagram desde diciembre.
+- Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta.
+
 ## Errores abiertos
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
