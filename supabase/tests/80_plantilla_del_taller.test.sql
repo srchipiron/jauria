@@ -1,7 +1,7 @@
--- Pruebas de las migraciones 95 y 96: la plantilla del taller (contratar y despedir agentes). Uso: npm run test:db
+-- Pruebas de las migraciones 95, 96 y 104: la plantilla del taller (contratar y despedir agentes). Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -32,10 +32,12 @@ select lives_ok($$select public.taller_despedir('metricas', 'Dos semanas sin apu
 select is(tests.error_de($$select public.taller_apuntar('metricas', 'trabajando')$$), 'JAU098', 'el despedido ya no apunta');
 select is(tests.error_de($$select public.taller_despedir('jefe', 'Por probar')$$), 'JAU099', 'al jefe no se le despide');
 
--- Contratar: entra en el taller; con 10 en plantilla no cabe nadie más.
+-- Contratar: entra en el taller; con 11 en plantilla (la undécima mesa, migración 104) no cabe nadie más.
 select lives_ok($$select public.taller_contratar('mapas', 'Rufino Rutas', 'El de los mapas', '#4aa3ff', 'Arregla los mapas.', 'Hay muchos pendientes de mapas')$$,
   'se contrata con motivo');
 select lives_ok($$select public.taller_apuntar('mapas', 'trabajando', 'Mirando el mapa de clubes')$$, 'el contratado ya apunta');
+select lives_ok($$select public.taller_contratar('pregones', 'Paco Pregones', 'El de captar clubes', '#f4a261', 'Busca clubes.', 'Hace falta traer clubes')$$,
+  'cabe uno más: once mesas');
 select is(tests.error_de($$select public.taller_contratar('otro', 'Otro', 'Otro', null, 'Algo', 'Porque sí, para probar')$$), 'JAU099', 'con el taller lleno, no');
 select lives_ok($$select public.taller_despedir('mapas', 'Ya no hacen falta tantos mapas')$$, 'se le despide para hacer sitio');
 select lives_ok($$select public.taller_contratar('metricas', 'Esther Estadísticas', 'La analista de métricas', '#6fd49a', 'Mira las cifras.', 'Vuelve: hacen falta las cifras')$$,

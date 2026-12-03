@@ -46,11 +46,11 @@ const AGENTES_DE_PARTIDA = [
 ];
 type EnPlantilla = (typeof AGENTES_DE_PARTIDA)[number];
 /** Quién está ahora en el taller (se rehace en cada vuelta con lo que dice la base de datos; las piezas que van por su
- * cuenta, como la ronda de Juanjo o Reche, leen siempre esta misma lista). Caben 10: una mesa cada uno. */
+ * cuenta, como la ronda de Juanjo o Reche, leen siempre esta misma lista). Caben 11: una mesa cada uno. */
 const AGENTES: EnPlantilla[] = [...AGENTES_DE_PARTIDA];
 function ponerPlantilla(filas: Agente[]) {
   if (!filas.length) return;
-  const lista = filas.slice(0, 10).map((f) => {
+  const lista = filas.slice(0, 11).map((f) => {
     const base = AGENTES_DE_PARTIDA.find((a) => a.id === f.id);
     const apodo = f.apodo || base?.apodo || f.id;
     return {

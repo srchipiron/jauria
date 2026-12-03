@@ -82,7 +82,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU095 | Puntos a mano solo para usuarios del laboratorio y en un club suyo |
 | JAU096 | Los datos del plan de un club no son válidos (administración) |
 | JAU098 | Ese agente no está en el taller (`taller_apuntar`) |
-| JAU099 | Contratar o despedir en el taller: falta el motivo, el taller está lleno (10 mesas) o es el jefe o la de contrataciones |
+| JAU099 | Contratar o despedir en el taller: falta el motivo, el taller está lleno (11 mesas) o es el jefe o la de contrataciones |
 | JAU097 | El ajuste de puntos no es válido (motivo, de 1 a 1.000, de su club, no a uno mismo) |
 | JAU093 | Para borrar un club hay que escribir su dirección exacta |
 | JAU045 | Demasiadas peticiones de alta («Crea tu club o grupo») |
