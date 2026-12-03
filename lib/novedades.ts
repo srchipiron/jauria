@@ -40,6 +40,15 @@ export const NOVEDADES: Novedad[] = [
     nota: "Una clasificación de toda España solo vale si es limpia. Prefiero que cueste un poco más subir a que alguien llegue arriba sin haber rodado.",
   },
   {
+    version: "0.63.3",
+    fecha: "2026-12-03",
+    titulo: "En un grupo, se propone",
+    cambios: [
+      "En un grupo de amigos, quien no lleva el grupo ve «Proponer la salida» en el botón, en vez de «Crear la salida». Era un detalle, pero así decía lo mismo que el título de arriba.",
+    ],
+    nota: "Una palabra, pero en un grupo nadie manda sobre nadie: se propone y ya se verá. Me gusta que la pantalla hable igual de arriba a abajo.",
+  },
+  {
     version: "0.63.2",
     fecha: "2026-12-03",
     titulo: "Los grupos, también en toda Jauría",
@@ -47,17 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Mis logros» → «En Jauría», si eres de un grupo de amigos te dice que los demás verán tu mote y tu grupo, no «tu club».",
       "La ayuda de la Liga se entiende también en los grupos: los km se reparten al menos entre 10 personas en los clubes y entre 5 en los grupos.",
     ],
-  },
-  {
-    version: "0.63.0",
-    fecha: "2026-12-03",
-    titulo: "Tu club y toda Jauría",
-    cambios: [
-      "La liga ahora son dos: la Liga de Clubes y la Liga de Grupos. Cada uno compite con los suyos, y unos pocos amigos ya no pueden ganar a un club entero.",
-      "En «Mis logros» hay dos pestañas: «En mi club» y «En Jauría». Cada logro te dice qué parte de tu club lo tiene y qué parte de toda Jauría.",
-      "En «En Jauría» está la clasificación de toda España. Solo cuentan las salidas oficiales con 4 o más «Estoy aquí», y solo sales si tú quieres: con tu mote (o tu nombre y la inicial) y tu club. Aunque no salgas, ves en qué puesto estarías.",
-    ],
-    nota: "Una cosa es ser el que más rueda de tu club y otra serlo de toda España. Esto es el primer paso: pronto habrá logros que solo se ganan contra todos.",
   },
 ];
 
