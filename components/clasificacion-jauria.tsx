@@ -3,6 +3,7 @@ import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { salirEnJauria } from "@/lib/acciones-logros";
 import type { PuestoEnJauria } from "@/lib/logros-servidor";
+import { palabras, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,7 +11,20 @@ import { cn } from "@/lib/utils";
  * Solo salen quienes lo han activado (mote o nombre e inicial, y su club; sin foto). Tú te ves siempre, aunque no
  * salgas, para saber en qué puesto estarías.
  */
-export function ClasificacionJauria({ slug, anio, filas, salgo }: { slug: string; anio: number; filas: PuestoEnJauria[]; salgo: boolean }) {
+export function ClasificacionJauria({
+  slug,
+  anio,
+  filas,
+  salgo,
+  tipo,
+}: {
+  slug: string;
+  anio: number;
+  filas: PuestoEnJauria[];
+  salgo: boolean;
+  tipo?: TipoClub | null;
+}) {
+  const tu = palabras(tipo).club;
   const yo = filas.find((f) => f.soy_yo);
   const lista = filas.filter((f) => f.visible || f.soy_yo);
   return (
@@ -39,8 +53,8 @@ export function ClasificacionJauria({ slug, anio, filas, salgo }: { slug: string
         <p className="font-semibold">{salgo ? "Sales en la clasificación de toda Jauría" : "No sales en la clasificación de toda Jauría"}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {salgo
-            ? "Los demás ven tu mote (o tu nombre y la inicial del apellido) y tu club. Nunca tu foto ni nada más."
-            : "Si lo activas, los moteros de otros clubes verán tu mote (o tu nombre y la inicial del apellido) y tu club. Nada más. Puedes quitarlo cuando quieras."}
+            ? `Los demás ven tu mote (o tu nombre y la inicial del apellido) y tu ${tu}. Nunca tu foto ni nada más.`
+            : `Si lo activas, los moteros de otros clubes y grupos verán tu mote (o tu nombre y la inicial del apellido) y tu ${tu}. Nada más. Puedes quitarlo cuando quieras.`}
         </p>
         <Formulario
           accion={salirEnJauria.bind(null, slug, !salgo)}

@@ -19,6 +19,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
+- En un grupo, «En Jauría» no dice que las salidas que propone un miembro no cuentan para la clasificación de España
+  (solo las de quien lo lleva o le ayuda): una línea lo aclararía (3/12, mañana).
 - Web pública de un grupo sin salidas abiertas: una línea con cuándo y desde dónde suelen salir (sacada de sus salidas
   pasadas), para que el visitante no vea solo un formulario (3/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
@@ -36,6 +38,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.63.2: en un grupo, «En Jauría» dice «tu grupo» y la ayuda de la Liga ya no dice «entre 10 en un grupo y entre 5
+  en un grupo».
 - v0.63.1: «Como el móvil» dice cómo está el móvil ahora, sin marcar un instante la opción que no es y siguiendo al
   botón de arriba (la mejora del 3/12); en los grupos, «En masculino/En femenino» y la ayuda sin socias ni presidentas;
   «Liga de clubes y grupos»; el logro «El alma de la manada».

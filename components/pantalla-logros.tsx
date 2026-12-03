@@ -151,7 +151,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
           etiqueta="Logros"
           pestanas={[
             { id: "club", titulo: `En mi ${pal.club}`, contenido: <div className="flex flex-col gap-8">{delClub}</div> },
-            { id: "jauria", titulo: "En Jauría", contenido: <ClasificacionJauria slug={slug} anio={anio} filas={enJauria} salgo={salgo} /> },
+            { id: "jauria", titulo: "En Jauría", contenido: <ClasificacionJauria slug={slug} anio={anio} filas={enJauria} salgo={salgo} tipo={club.tipo} /> },
           ]}
         />
       ) : (
