@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.6",
+    fecha: "2026-12-03",
+    titulo: "«En boxes», a lo ancho en el ordenador",
+    cambios: [
+      "Cuando la app está en boxes, en el ordenador el juego de la espera ocupa la pantalla como un cuadro de mandos: la rueda grande a la izquierda, el cuentavueltas y el gas a la derecha y las ocho motos en una fila.",
+      "En el ordenador se acelera también con la barra espaciadora, y la rueda se gira arrastrando con el ratón.",
+    ],
+    nota: "En el móvil quedaba bien, pero en el ordenador era una tira estrecha con media pantalla vacía. Ahora da gusto esperar.",
+  },
+  {
     version: "0.63.5",
     fecha: "2026-12-03",
     titulo: "El nombre del club, entero",
@@ -49,15 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Los puntos y la Liga de tu club o grupo siguen igual que siempre.",
     ],
     nota: "Una clasificación de toda España solo vale si es limpia. Prefiero que cueste un poco más subir a que alguien llegue arriba sin haber rodado.",
-  },
-  {
-    version: "0.63.3",
-    fecha: "2026-12-03",
-    titulo: "En un grupo, se propone",
-    cambios: [
-      "En un grupo de amigos, quien no lleva el grupo ve «Proponer la salida» en el botón, en vez de «Crear la salida». Era un detalle, pero así decía lo mismo que el título de arriba.",
-    ],
-    nota: "Una palabra, pero en un grupo nadie manda sobre nadie: se propone y ya se verá. Me gusta que la pantalla hable igual de arriba a abajo.",
   },
 ];
 
