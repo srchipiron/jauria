@@ -58,6 +58,11 @@ const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string 
     respuesta:
       "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes en un mapa todas las salidas abiertas de los clubes y grupos de Jauría, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas.",
   },
+  "¿Puedo salir como «Socia» o «Presidenta» en vez de «Socio» o «Presidente»?": {
+    pregunta: "¿Puedo salir en femenino?",
+    respuesta:
+      "Sí. En Perfil, en «Lo que ven tus compañeros», elige «Cómo quieres que te nombremos»: «En masculino» o «En femenino». Si además estás en algún club, allí saldrás como «Socia», «Jefa de ruta»… Si no eliges nada, sale como hasta ahora.",
+  },
   "¿Puedo proponer yo una ruta?": {
     respuesta:
       "Sí: en «Salidas» → «Proponer una salida». Sale como una salida más del grupo y la llevas tú: la puedes editar, cancelar y pasar lista. Quien organiza salidas también la puede cambiar o cancelar.",

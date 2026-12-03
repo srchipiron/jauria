@@ -128,7 +128,7 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "estoy aqui llegada llegar punto encuentro puntual puntualidad hora",
   },
   {
-    pregunta: "¿Qué es la Liga de clubes?",
+    pregunta: "¿Qué es la Liga de clubes y grupos?",
     respuesta:
       "Los clubes y grupos de Jauría ordenados por kilómetros por cabeza cada mes. Solo sale el club (nombre, logo y km), nunca nadie del club. Quien administra el club puede sacarlo de la liga en «Web del club», y ahí también poner una meta de km para el año entre todos.",
     palabras: "liga clubes otros clubes ranking club competir meta km entre todos",

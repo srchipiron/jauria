@@ -1438,6 +1438,14 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await expect(page.getByText("Documentos del club")).toHaveCount(0);
     await expect(page.getByText("Comercios amigos y descuentos")).toHaveCount(0);
     await expect(page.getByText("Que lo vean también los demás miembros")).toBeVisible();
+    // Cómo quieres que te nombremos: sin ejemplos de club («Socio, Presidente…»).
+    await expect(page.getByText("En femenino", { exact: true })).toBeVisible();
+    await expect(page.getByText("Socia, Presidenta…")).toHaveCount(0);
+
+    // La ayuda tampoco habla de socias ni presidentas.
+    await page.goto("/c/ejemplo-norte/ayuda");
+    await expect(page.getByText("¿Puedo salir en femenino?")).toBeVisible();
+    await expect(page.getByText(/«Socia» o «Presidenta»/)).toHaveCount(0);
 
     // Las pantallas de club, a mano, llevan al inicio.
     for (const ruta of ["cuotas", "documentos", "comercios"]) {
@@ -1996,12 +2004,21 @@ test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvi
   await page.goto("/c/demo/inicio");
   expect(await claro()).toBe(true);
 
-  // «Como el móvil» vuelve a seguirlo, también si cambia con la app abierta.
+  // Al volver a Perfil sale marcado «Claro» (no «Como el móvil»), y «Como el móvil» dice cómo está ahora el móvil.
   await page.goto("/c/demo/perfil");
+  await expect(page.getByRole("radio", { name: /^Claro/ })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toContainText("Tu móvil está ahora en oscuro");
+  // El botón de arriba (luna) lo cambia y aquí se marca lo nuevo.
+  await page.getByRole("button", { name: "Pasar a oscuro" }).first().click();
+  await expect(page.getByRole("radio", { name: /^Oscuro/ })).toHaveAttribute("aria-checked", "true");
+
+  // «Como el móvil» vuelve a seguirlo, también si cambia con la app abierta.
   await page.getByRole("radio", { name: /^Como el móvil/ }).click();
   expect(await claro()).toBe(false);
   await page.emulateMedia({ colorScheme: "light" });
   await expect.poll(claro).toBe(true);
+  await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toContainText("Tu móvil está ahora en claro");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(claro).toBe(false);
 });

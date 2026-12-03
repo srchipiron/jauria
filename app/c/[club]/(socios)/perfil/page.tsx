@@ -248,7 +248,11 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1 text-sm font-medium">Cómo quieres que te nombremos (opcional)</legend>
               <div className="grid grid-cols-3 gap-2">
-                {([["m", "Socio, Presidente…"], ["f", "Socia, Presidenta…"], ["", "Me da igual"]] as const).map(([valor, texto]) => (
+                {/* En un grupo no hay socios ni presidencia: se dice sin ejemplos de club. */}
+                {(club.tipo === "grupo"
+                  ? ([["m", "En masculino"], ["f", "En femenino"], ["", "Me da igual"]] as const)
+                  : ([["m", "Socio, Presidente…"], ["f", "Socia, Presidenta…"], ["", "Me da igual"]] as const)
+                ).map(([valor, texto]) => (
                   <label key={valor || "nada"} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-input px-2 text-center text-sm font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10">
                     <input type="radio" name="genero" value={valor} defaultChecked={(p?.genero ?? "") === valor} className="sr-only" />
                     {texto}
