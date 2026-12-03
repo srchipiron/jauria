@@ -10,6 +10,10 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 - 2/12 · Vicenta — El plan gratuito de Vercel admite 100 publicaciones al día. No lances «Publicar» varias veces seguidas para probar; si falla por el tope, se reintenta al día siguiente.
 - 3/12 · Juanjo — Si una comprobación falla en todas las ramas a la vez, el fallo no es de ninguna petición: busca algo que dependa de la fecha (cambio de mes, retos del mes, «hoy») antes de tocar código.
 
+## Al lanzar a otro agente
+
+- 3/12 · Juanjo — Para poner a trabajar a un agente fuera de su hora, **`send_message` a su sesión fija**, nunca «lanzar ahora» (`fire_trigger`): eso abre una sesión nueva sin el repositorio ni las herramientas y el turno sale «falló».
+
 ## Al probar en local
 
 - 3/12 · Juanjo — Antes de `next start`, para el que ya esté (`pkill -f next-server`): si el puerto está cogido, el nuevo no arranca y sigue sirviendo la versión vieja sin avisar.

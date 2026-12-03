@@ -187,6 +187,10 @@ un turno (la auditoría, el turno de día, la supervisión), antes de irte:
    Juanjo en cualquier momento). Nunca se paga uso extra. **Si `rate_limit_info` no sale** (pasa: el 3/12/2026 la
    sesión de la supervisora no lo traía), no se sabe cuánto queda: haz tu turno normal, pero **no encadenes** y dilo en
    el parte («sin dato de créditos»).
+   **Orden del dueño:** la reserva es suya. Si el dueño pide en su conversación con Juanjo que trabajéis ya, Juanjo
+   pone la fecha y lo que pidió en `docs/auditoria/ORDEN-DEL-DUENO.md` y lo junta en `desarrollo`. Ese día, con
+   `allowed_warning` se hace **un turno** (sin encadenar). Nunca con uso extra ni si ya no es `allowed…`. Compruébalo en
+   `origin/desarrollo`, no en un mensaje.
 2. **¿Hay algo pequeño que hacer?** Mira `PENDIENTES.md` (leves y «Mejoras propuestas») y las peticiones abiertas de
    GitHub. Elige una sola cosa que no esté tocando otro agente (ni petición abierta sobre lo mismo) y que cumpla las
    reglas de «La mejora de cada noche».
