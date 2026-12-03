@@ -933,6 +933,35 @@ test("la administración crea un club, le saca la invitación de presidente y lo
   await expect(page.getByText("Club borrado, con todo lo suyo.")).toBeVisible();
 });
 
+test("el taller de la administración: resumen, quién trabaja con su tarea, fichas y parte por días", async ({ page }) => {
+  test.setTimeout(90_000);
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: antes } = await servicio.from("taller_agentes").select("estado, ahora").eq("id", "dia").single();
+  await servicio.from("taller_agentes").update({ estado: "trabajando", ahora: "Probando el taller nuevo" }).eq("id", "dia");
+  await servicio.from("taller_registro").insert({ agente: "dia", texto: `${TITULO_DE_PRUEBA} parte del taller`, resultado: "bien" });
+  try {
+    await entrarComoAdmin(page);
+    await page.goto("/admin/taller");
+    await expect(page.getByRole("heading", { level: 1, name: "El taller" })).toBeVisible();
+    // Resumen de arriba, tarea encima de quien trabaja, su ficha la primera con la tarea, y el parte de hoy.
+    await expect(page.locator(".tr")).toContainText("trabajando");
+    await expect(page.locator(".t-nombre", { hasText: "Toñi" })).toContainText("Probando el taller nuevo");
+    await expect(page.locator(".tf").first()).toContainText("Toñi Arreglatodo");
+    await expect(page.locator("#ficha-dia")).toContainText("Probando el taller nuevo");
+    await expect(page.locator("#ficha-nocturno")).toContainText("Próximo turno");
+    await expect(page.locator(".tp-dia").first()).toHaveText("Hoy");
+    await expect(page.locator(".tp li", { hasText: `${TITULO_DE_PRUEBA} parte del taller` })).toContainText("bien");
+    // Tocar a alguien en el taller lleva a su ficha.
+    await page.locator('button[aria-label^="Toñi Arreglatodo"]').click();
+    await expect(page.locator("#ficha-dia")).toHaveClass(/sel/);
+  } finally {
+    await servicio.from("taller_agentes").update({ estado: antes?.estado ?? "durmiendo", ahora: antes?.ahora ?? null }).eq("id", "dia");
+    await servicio.from("taller_registro").delete().like("texto", `${TITULO_DE_PRUEBA} %`);
+  }
+});
+
 test("un socio avisa de un problema y no ve la administración", async ({ page }) => {
   await entrar(page, "socio3@demo.test");
   await page.getByRole("link", { name: "Perfil", exact: true }).click();

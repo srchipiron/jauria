@@ -1020,12 +1020,6 @@ export const CSS_DEL_TALLER = `
 .taller-durmiendo .t-z2{animation-delay:1.3s}
 .t-vapor{animation:t-humo 2s infinite}
 .t-boca{transform-box:fill-box;transform-origin:center;animation:t-habla .25s steps(2) infinite}
-.t-chat{position:absolute;top:6px;left:0;right:0;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:5px;pointer-events:none}
-.t-burbuja{position:relative;transform:translateX(-50%);display:flex;align-items:flex-start;gap:6px;max-width:42%;width:max-content;background:#fff;color:#1b1410;border:2px solid #1b1410;border-radius:8px;padding:3px 9px 3px 4px;font:600 13px/1.25 Barlow,system-ui,sans-serif;box-shadow:0 3px 0 #1b1410;transition:opacity .35s ease}
-.t-burbuja.nueva{animation:t-sube .3s ease-out}
-.t-burbuja i{flex:none;margin-top:1px;width:16px;height:16px;border:2px solid #1b1410;border-radius:3px}
-.t-burbuja b{font-weight:800}
-.t-burbuja span{white-space:normal;overflow-wrap:break-word}
 @media(prefers-reduced-motion:reduce){.taller-escena *{animation:none!important;transition:none!important}}`;
 
 // Lo que pone Juanjo cuando va a la mesa de otro: un trofeo si lo hizo bien, una colleja con su «¡PLAF!» si lo hizo mal.
@@ -1856,3 +1850,293 @@ export function charlaDelTaller(cx: Contexto): Frase[] {
 
   return f.length ? f : [{ de: jefe, texto: "Aquí estamos, esperando faena." }];
 }
+
+// ——— Lo de alrededor de la escena: nombres y tareas encima de cada uno, bocadillos, fichas, resumen y parte ———
+// Lo mismo en la administración (`components/taller.tsx`) y en la página de Claude (que copia este fichero): una sola cara.
+
+/** Cuándo entra cada uno a trabajar (hora peninsular; `dias`: 0 = domingo). Juanjo y la cuadrilla, cuando se les llama. */
+export const TURNOS: Record<string, { dias?: number[]; horas: string[] }> = {
+  rompedor: { horas: ["1:47"] },
+  nocturno: { dias: [1, 2, 3, 4, 5, 6], horas: ["3:17"] },
+  domingo: { dias: [0], horas: ["3:17"] },
+  metricas: { horas: ["7:35"] },
+  supervisor: { horas: ["8:43"] },
+  personal: { dias: [1], horas: ["9:37"] },
+  publicador: { horas: ["9:07", "11:07", "13:07", "15:07", "17:07", "19:07", "21:07", "23:07"] },
+  dia: { horas: ["10:13", "13:13", "16:13", "19:13", "22:13"] },
+};
+const A_DEMANDA: Record<string, string> = { jefe: "Cuando le escribas", ayudantes: "Cuando Juanjo los llame" };
+const DIAS_ES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const DIA_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** El próximo turno de alguien: «hoy a las 9:07» (largo), «9:07» (corto) y cuántos minutos faltan. */
+export function proximoTurno(id: string, ahora = new Date()): { largo: string; corto: string; faltan: number } | null {
+  const t = TURNOS[id];
+  if (!t) return null;
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(ahora)
+      .map((x) => [x.type, x.value]),
+  );
+  const dia = DIA_EN.indexOf(p.weekday ?? "Mon");
+  const min = Number(p.hour) * 60 + Number(p.minute);
+  for (let k = 0; k <= 7; k++) {
+    const d = (dia + k) % 7;
+    if (t.dias && !t.dias.includes(d)) continue;
+    for (const h of t.horas) {
+      const [hh, mm] = h.split(":").map(Number);
+      const m = hh! * 60 + mm!;
+      if (k === 0 && m <= min) continue;
+      const cuando = k === 0 ? "hoy" : k === 1 ? "mañana" : `el ${DIAS_ES[d]}`;
+      return { largo: `${cuando} a las ${h}`, corto: k === 0 ? h : k === 1 ? `mañana ${h}` : `${DIAS_ES[d]!.slice(0, 3)} ${h}`, faltan: k * 1440 + m - min };
+    }
+  }
+  return null;
+}
+
+/** La cara de alguien (de cintura para arriba), para las fichas y el resumen. */
+export function retratoDe(c: string, estado: string, id: string) {
+  return `<svg viewBox="7 6 46 46" style="display:block;width:100%;height:100%" aria-hidden="true">${monigote(30, 96, c, estado === "durmiendo" ? "durmiendo" : "esperando", false, 0, id, false)}</svg>`;
+}
+
+const corto = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+const sinTarea = (s?: string | null) => !s || /^(nada en marcha|sin noticias)/i.test(s.trim());
+
+export type AgenteDelTaller = { id: string; apodo: string; corto: string; nombre: string; que: string; c: string };
+export type DatoDelAgente = { estado?: string | null; ahora?: string | null; ultimo?: string | null; enlace?: string | null; actualizado?: string | null };
+const ESTADO_TXT: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Descansando" };
+
+/** Encima de la escena: el nombre de cada uno (con lo que hace, si trabaja) y, en las mesas vacías, quién se sienta ahí
+ * y cuándo vuelve. Todo en % de la escena. */
+export function htmlDeNombres(
+  agentes: AgenteDelTaller[],
+  estados: Record<string, string>,
+  datos: Record<string, DatoDelAgente | undefined>,
+  etiquetas: Record<string, [number, number]>,
+  ausentes: string[],
+  habla: string | null,
+  ahora = new Date(),
+) {
+  return agentes
+    .map((a) => {
+      const pos = etiquetas[a.id];
+      if (!pos) return "";
+      const est = estados[a.id] ?? "durmiendo";
+      if (ausentes.includes(a.id)) {
+        if (est !== "durmiendo") return ""; // anda por el taller: su nombre no se queda en la silla
+        const t = proximoTurno(a.id, ahora);
+        return `<span class="t-placa" style="left:${pos[0]}%;top:${pos[1] + 9}%;--c:${a.c}">${esc(a.corto)}${t ? ` · ${esc(t.corto)}` : ""}</span>`;
+      }
+      const tarea = est === "trabajando" && !sinTarea(datos[a.id]?.ahora) ? `<small>${esc(corto(datos[a.id]!.ahora!.trim(), 30))}</small>` : "";
+      return `<span class="t-nombre${habla === a.id ? " habla" : ""}${tarea ? " con-tarea" : ""}" style="left:${pos[0]}%;top:${pos[1] + 1.6}%;--c:${a.c}">${esc(a.corto)}${tarea}</span>`;
+    })
+    .join("");
+}
+
+/** Dónde va el bocadillo de alguien (en % de la escena) y hacia dónde apunta su pico. */
+export function sitioDeBurbuja(de: string, estados: Record<string, string>, datos: Record<string, DatoDelAgente | undefined>, anclas: Record<string, [number, number]>, ausentes: string[]) {
+  const pos = anclas[de];
+  if (!pos) return null;
+  const fuera = ausentes.includes(de) && estados[de] === "durmiendo";
+  const alto = fuera ? -1.5 : estados[de] === "trabajando" && !ausentes.includes(de) && !sinTarea(datos[de]?.ahora) ? 6.6 : 3.6;
+  const x = Math.min(84, Math.max(16, pos[0]));
+  return { left: `${x}%`, top: `${Math.max(4, pos[1] + 1.6 - alto)}%`, cola: `${(50 + ((pos[0] - x) / 30) * 100).toFixed(0)}%` };
+}
+
+/** Los bocadillos de la charla, encima de quien habla: el último entero y el anterior más apagado. */
+export function htmlDeBurbujas(
+  frases: { de: string; texto: string }[],
+  agentes: AgenteDelTaller[],
+  estados: Record<string, string>,
+  datos: Record<string, DatoDelAgente | undefined>,
+  anclas: Record<string, [number, number]>,
+  ausentes: string[],
+) {
+  const usadas: string[] = [];
+  return frases
+    .map((f, k) => {
+      const a = agentes.find((x) => x.id === f.de);
+      const sitio = sitioDeBurbuja(f.de, estados, datos, anclas, ausentes);
+      if (!a || !sitio || usadas.includes(f.de)) return "";
+      usadas.push(f.de);
+      return `<p class="t-burbuja${k === 0 ? " nueva" : " vieja"}" data-de="${esc(f.de)}" style="left:${sitio.left};top:${sitio.top};--c:${a.c};--cola:${sitio.cola}"><b>${esc(a.corto)}</b> ${esc(f.texto)}</p>`;
+    })
+    .join("");
+}
+
+/** Dónde poner el bocadillo de cada uno: encima de su silla o, si anda por el taller, encima de él. */
+export function anclasDe(etiquetas: Record<string, [number, number]>, figuras: Figura[]) {
+  const r: Record<string, [number, number]> = { ...etiquetas };
+  for (const f of figuras) {
+    if (f.modo === "reche" || !r[f.id]) continue;
+    const [x, y] = enPorcentaje(f.x, f.y, f.z ?? 0);
+    r[f.id] = [x, y - ((f.modo === "sentado" ? 80 : 92) / ALTO) * 100];
+  }
+  return r;
+}
+
+/** Con el taller entero en el móvil, los bocadillos no caben dentro: la última frase va debajo de la escena. */
+export function htmlDelPieDeCharla(f: { de: string; texto: string } | undefined, agentes: AgenteDelTaller[]) {
+  const a = f && agentes.find((x) => x.id === f.de);
+  return a ? `<i style="--c:${a.c}"></i><span style="--c:${a.c}"><b>${esc(a.corto)}:</b> ${esc(f!.texto)}</span>` : "";
+}
+
+/** La franja de arriba: cuántos trabajan (con sus caras), cuántos esperan o descansan y quién entra el próximo. */
+export function htmlDelResumen(agentes: AgenteDelTaller[], estados: Record<string, string>, ahora = new Date()) {
+  const de = (e: string) => agentes.filter((a) => (estados[a.id] ?? "durmiendo") === e);
+  const caras = (l: AgenteDelTaller[]) =>
+    l.map((a) => `<span class="tr-cara" style="--c:${a.c}" title="${esc(a.apodo)}">${retratoDe(a.c, estados[a.id] ?? "", a.id)}</span>`).join("");
+  const trab = de("trabajando"), esp = de("esperando"), dur = de("durmiendo");
+  const siguiente = dur
+    .map((a) => ({ a, t: proximoTurno(a.id, ahora) }))
+    .filter((x) => x.t)
+    .sort((x, y) => x.t!.faltan - y.t!.faltan)[0];
+  const grupo = (cls: string, n: number, txt: string, l: AgenteDelTaller[]) =>
+    n ? `<span class="tr-g ${cls}"><i></i><b>${n}</b> ${txt}<span class="tr-caras">${caras(l)}</span></span>` : "";
+  return `<div class="tr">${grupo("trabajando", trab.length, trab.length === 1 ? "trabajando" : "trabajando", trab)}${grupo("esperando", esp.length, "esperando", esp)}${grupo("durmiendo", dur.length, dur.length === 1 ? "descansa" : "descansan", [])}${
+    siguiente ? `<span class="tr-prox">Entra el próximo: <b style="color:${siguiente.a.c}">${esc(siguiente.a.corto)}</b>, ${esc(siguiente.t!.largo)}</span>` : ""
+  }</div>`;
+}
+
+function haceTanto(iso: string, ahora: number) {
+  const t = Date.parse(iso);
+  if (!t) return "";
+  const m = Math.round((ahora - t) / 60000);
+  if (m < 1) return "ahora mismo";
+  if (m < 60) return `hace ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `hace ${h} h`;
+  const d = Math.round(h / 24);
+  return d === 1 ? "ayer" : `hace ${d} días`;
+}
+
+const ORDEN_ESTADO: Record<string, number> = { trabajando: 0, esperando: 1, durmiendo: 2 };
+/** Primero quien trabaja, luego quien espera y al final quien descansa (cada grupo, en el orden de la plantilla). */
+export function ordenDeFichas(agentes: AgenteDelTaller[], estados: Record<string, string>) {
+  return agentes.map((a, i) => ({ a, i })).sort((x, y) => (ORDEN_ESTADO[estados[x.a.id] ?? "durmiendo"] ?? 2) - (ORDEN_ESTADO[estados[y.a.id] ?? "durmiendo"] ?? 2) || x.i - y.i).map((x) => x.a);
+}
+
+/** La ficha de cada uno: cara, qué hace ahora (con barra viva si trabaja), lo último, el próximo turno y su papel. */
+export function htmlDeFicha(a: AgenteDelTaller, d: DatoDelAgente | undefined, estado: string, ahora = Date.now()) {
+  const turno = A_DEMANDA[a.id] ?? proximoTurno(a.id, new Date(ahora))?.largo;
+  const enlace = typeof d?.enlace === "string" && d.enlace.startsWith("https://") ? ` · <a href="${esc(d.enlace)}" target="_blank" rel="noreferrer">ver informe</a>` : "";
+  const ahoraTxt =
+    estado === "trabajando"
+      ? `<p class="tf-ahora"><span class="tf-rueda" aria-hidden="true"></span>${esc(sinTarea(d?.ahora) ? "Con las manos en la masa…" : d!.ahora)}</p><div class="tf-barra" aria-hidden="true"></div>`
+      : estado === "esperando"
+        ? `<p class="tf-ahora">${esc(sinTarea(d?.ahora) ? "En su mesa, listo para lo que haga falta." : d!.ahora)}</p>`
+        : sinTarea(d?.ahora) ? "" : `<p class="tf-ahora tf-mudo">${esc(d!.ahora)}</p>`;
+  const filas = [
+    !sinTarea(d?.ultimo) ? `<div><dt>Lo último</dt><dd>${esc(d!.ultimo)}${enlace}</dd></div>` : "",
+    turno && estado !== "trabajando" ? `<div><dt>Próximo turno</dt><dd>${esc(turno)}</dd></div>` : "",
+  ].join("");
+  return `<article class="tf tf-${estado}" id="ficha-${esc(a.id)}" style="--c:${a.c}">
+  <header class="tf-cab"><span class="tf-cara">${retratoDe(a.c, estado, a.id)}</span>
+    <span class="tf-quien"><b>${esc(a.apodo)}</b><span>${esc(a.nombre)}</span></span>
+    <span class="tf-estado"><i></i>${ESTADO_TXT[estado] ?? "Descansando"}</span></header>
+  ${ahoraTxt}
+  ${filas ? `<dl class="tf-datos">${filas}</dl>` : ""}
+  <details class="tf-que"><summary>Qué hace${d?.actualizado ? `<span> · apuntado ${esc(haceTanto(d.actualizado, ahora))}</span>` : ""}</summary><p>${esc(a.que)}</p></details>
+</article>`;
+}
+
+/** El parte, por días («Hoy», «Ayer», «lunes 1 de diciembre»), con cómo salió cada cosa. */
+export function htmlDelParte(registro: { agente: string; texto: string; cuando: string; resultado?: string | null }[], agentes: AgenteDelTaller[], ahora = new Date()) {
+  if (!registro.length) return `<p class="tp-vacio">Todavía nadie ha apuntado nada.</p>`;
+  const dia = (d: Date) => new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const hoy = dia(ahora), ayer = dia(new Date(ahora.getTime() - 864e5));
+  const grupos: { titulo: string; filas: string[] }[] = [];
+  for (const r of registro) {
+    const f = new Date(r.cuando);
+    if (Number.isNaN(f.getTime())) continue;
+    const k = dia(f);
+    const titulo = k === hoy ? "Hoy" : k === ayer ? "Ayer" : new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", weekday: "long", day: "numeric", month: "long" }).format(f);
+    if (grupos.at(-1)?.titulo !== titulo) grupos.push({ titulo, filas: [] });
+    const a = agentes.find((x) => x.id === r.agente);
+    const res = r.resultado === "bien" ? `<span class="tp-res bien">bien</span>` : r.resultado === "mal" ? `<span class="tp-res mal">falló</span>` : "";
+    grupos.at(-1)!.filas.push(
+      `<li style="--c:${a?.c ?? "#8a8178"}"><time>${new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }).format(f)}</time><i></i><span><b>${esc(a?.corto ?? r.agente)}</b> ${esc(r.texto)}${res}</span></li>`,
+    );
+  }
+  return grupos.map((g) => `<h3 class="tp-dia">${esc(g.titulo)}</h3><ul class="tp">${g.filas.join("")}</ul>`).join("");
+}
+
+/** Los estilos de todo lo anterior. Los colores salen de variables (`--tf-panel`, `--tf-tinta`, `--tf-mudo`, `--tf-linea`,
+ * `--t-pixel`) para que cada página ponga los suyos. */
+export const CSS_DE_LAS_FICHAS = `
+.t-nombre,.t-placa{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;font:700 clamp(9px,1.45cqw,13px)/1.45 var(--t-pixel,"Pixelify Sans",monospace);white-space:nowrap;pointer-events:none;z-index:1}
+.t-nombre{color:var(--c);background:#15120eeb;border:2px solid #1b1410;border-bottom-color:var(--c);border-radius:3px;padding:0 .55em;box-shadow:0 2px 0 #0008}
+.t-nombre small{font:500 .82em/1.35 var(--t-pixel,"Pixelify Sans",monospace);color:#f1ebe2;opacity:.9;max-width:15em;overflow:hidden;text-overflow:ellipsis}
+.t-nombre small::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.4em;border-radius:50%;background:#6fd49a;box-shadow:0 0 0 2px #6fd49a44;animation:t-pulso 1.4s ease-in-out infinite;vertical-align:.05em}
+.t-nombre.habla{transform:translate(-50%,-100%) scale(1.08);border-color:var(--c)}
+.t-placa{transform:translate(-50%,-50%);flex-direction:row;font-size:clamp(8px,1.2cqw,11px);color:var(--c);opacity:.6;background:#0e0b08c4;border:1px dashed color-mix(in srgb,var(--c) 55%,transparent);border-radius:3px;padding:0 .5em;font-weight:500;line-height:1.25}
+@container (max-width:640px){.t-placa,.t-nombre small,.t-chat{display:none}}
+.t-pie{display:none;align-items:flex-start;gap:8px;margin:0;padding:8px 12px;border-radius:8px;background:#fffaf0;color:#1b1410;font:500 14px/1.35 var(--t-pixel,"Pixelify Sans",monospace);min-height:3.2em}
+.t-pie.ver,.entero+.t-pie{display:flex}
+.t-pie i{flex:none;width:12px;height:12px;margin-top:3px;border:2px solid #1b1410;border-radius:3px;background:var(--c)}
+.t-pie b{font-weight:700;color:color-mix(in srgb,var(--c) 70%,#1b1410)}
+@keyframes t-pulso{0%,100%{opacity:1}50%{opacity:.35}}
+.t-chat .t-burbuja{position:absolute;transform:translate(-50%,-100%);display:block;max-width:min(34%,320px);width:max-content;background:#fffaf0;color:#1b1410;border:2px solid #1b1410;border-radius:9px;padding:.3em .7em .35em;font:500 clamp(10px,1.35cqw,13.5px)/1.3 var(--t-pixel,"Pixelify Sans",monospace);box-shadow:0 3px 0 #1b1410;transition:opacity .4s ease,left .9s linear,top .9s linear;white-space:normal;overflow-wrap:break-word}
+.t-chat .t-burbuja b{color:color-mix(in srgb,var(--c) 70%,#1b1410);font-weight:700;margin-right:.25em}
+.t-chat .t-burbuja::after{content:"";position:absolute;left:var(--cola,50%);bottom:-7px;width:10px;height:10px;background:#fffaf0;border-right:2px solid #1b1410;border-bottom:2px solid #1b1410;transform:translateX(-50%) rotate(45deg)}
+.t-chat .t-burbuja.vieja{opacity:.5;z-index:-1}
+.t-chat .t-burbuja.nueva{animation:t-sube2 .3s ease-out}
+@keyframes t-sube2{from{opacity:0;transform:translate(-50%,calc(-100% + 8px))}to{opacity:1;transform:translate(-50%,-100%)}}
+.tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:15px}
+.tr-g{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.tr-g b{font:800 22px/1 "Barlow Condensed",sans-serif}
+.tr-g>i{width:10px;height:10px;border-radius:50%;background:#7d8794}
+.tr-g.trabajando>i{background:#6fd49a;box-shadow:0 0 0 4px #6fd49a33;animation:t-pulso 1.4s infinite}
+.tr-g.esperando>i{background:#ffd27a}
+.tr-caras{display:inline-flex;margin-left:2px}
+.tr-cara{width:30px;height:30px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--c) 30%,#1b1410);border:2px solid var(--c);margin-left:-6px;box-shadow:0 0 0 2px var(--tf-fondo,#15120e)}
+.tr-cara:first-child{margin-left:0}
+.tr-prox{color:var(--tf-mudo,#b3a998)}
+.tf-rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.tf{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--tf-panel,#1f1a15);color:var(--tf-tinta,#f1ebe2);border:1px solid var(--tf-linea,#3a3129);border-radius:8px;padding:12px 14px 10px;scroll-margin-top:16px;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.tf::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
+.tf.sel{box-shadow:0 0 0 2px var(--c)}
+.tf-trabajando{border-color:color-mix(in srgb,var(--c) 45%,var(--tf-linea,#3a3129));background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,var(--tf-panel,#1f1a15)),var(--tf-panel,#1f1a15) 60%)}
+.tf-durmiendo{opacity:.82}
+.tf-cab{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px}
+.tf-cara{width:44px;height:44px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--c) 28%,#1b1410);border:2px solid var(--c)}
+.tf-durmiendo .tf-cara{filter:grayscale(.55) brightness(.85)}
+.tf-quien{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.tf-quien b{font:800 20px/1.1 "Barlow Condensed",sans-serif;color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tf-quien span{font-size:13px;color:var(--tf-mudo,#b3a998)}
+.tf-estado{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--tf-mudo,#b3a998);white-space:nowrap}
+.tf-estado i{width:8px;height:8px;border-radius:50%;background:#7d8794}
+.tf-trabajando .tf-estado{color:#6fd49a}.tf-trabajando .tf-estado i{background:#6fd49a;animation:t-pulso 1.4s infinite}
+.tf-esperando .tf-estado{color:#ffd27a}.tf-esperando .tf-estado i{background:#ffd27a}
+.tf-ahora{margin:0;font-size:16px;line-height:1.35}
+.tf-mudo{color:var(--tf-mudo,#b3a998)}
+.tf-rueda{display:inline-block;width:.85em;height:.85em;margin-right:.45em;vertical-align:-.08em;border-radius:50%;border:3px dotted var(--c);animation:t-gira 2.4s linear infinite}
+@keyframes t-gira{to{transform:rotate(360deg)}}
+.tf-barra{height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c),transparent) 0 0/40% 100% no-repeat,color-mix(in srgb,var(--c) 18%,transparent);animation:t-barra 1.8s ease-in-out infinite}
+@keyframes t-barra{from{background-position:-40% 0,0 0}to{background-position:140% 0,0 0}}
+.tf-datos{margin:0;display:grid;gap:4px;font-size:14px}
+.tf-datos div{display:grid;grid-template-columns:7.2em 1fr;gap:8px}
+.tf-datos dt{color:var(--tf-mudo,#b3a998)}
+.tf-datos dd{margin:0}
+.tf a{color:var(--tf-enlace,#ffd27a)}
+.tf-que{font-size:13px;color:var(--tf-mudo,#b3a998)}
+.tf-que summary{cursor:pointer;list-style:none;padding:2px 0}
+.tf-que summary::-webkit-details-marker{display:none}
+.tf-que summary::before{content:"+ ";font-weight:700}
+.tf-que[open] summary::before{content:"− "}
+.tf-que p{margin:4px 0 0;line-height:1.45}
+.tp-dia{font:800 15px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--tf-mudo,#b3a998);margin:18px 0 6px}
+.tp-dia:first-child{margin-top:0}
+.tp{list-style:none;margin:0;padding:0;border-left:2px solid var(--tf-linea,#3a3129);margin-left:52px}
+.tp li{position:relative;padding:7px 0 7px 16px;line-height:1.4}
+.tp time{position:absolute;right:calc(100% + 12px);white-space:nowrap;top:7px;color:var(--tf-mudo,#b3a998);font-variant-numeric:tabular-nums;font-size:14px}
+.tp i{position:absolute;left:-6px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--tf-fondo,#15120e)}
+.tp b{color:var(--c)}
+.tp-res{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;padding:0 6px;border-radius:3px;vertical-align:.1em}
+.tp-res.bien{background:#6fd49a26;color:#6fd49a}.tp-res.mal{background:#ff5c7a26;color:#ff8aa0}
+.tp-vacio{color:var(--tf-mudo,#b3a998)}
+:root[data-claro] .tf-trabajando .tf-estado,:root[data-claro] .tp-res.bien{color:#17703d}
+:root[data-claro] .tf-esperando .tf-estado{color:#8a5a00}
+:root[data-claro] .tp-res.mal{color:#b3203f}
+:root[data-claro] .tf-quien b,:root[data-claro] .tp b{filter:brightness(.62)}
+@media(prefers-reduced-motion:reduce){.tr *,.tf *,.t-nombre *{animation:none!important}}`;
