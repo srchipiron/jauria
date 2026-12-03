@@ -97,6 +97,8 @@ const ESTILOS: Record<string, Estilo> = {
   mejora: { pelo: "rizos", color: "#6b3a1e", piel: "#e8b48c", gafasArriba: true, ropa: "blusa", lapiz: true, pendientes: true },
   // Consuelo: la de contrataciones, media melena oscura, blusa y pendientes; seria pero maja.
   personal: { pelo: "melena", color: "#2a1a14", piel: "#e8b48c", ropa: "blusa", pendientes: true, collar: true },
+  // Paco: el de captar clubes y el estreno, gorra de feria, barba y chaleco de calle; siempre a punto de salir a pregonar.
+  pregones: { pelo: "gorra", color: "#5a3a22", piel: "#c98d63", barba: true, ropa: "chaleco" },
   reche: { pelo: "calvo", color: "#3a2a1e", barba: true },
 };
 /** Quien se contrate sin estilo propio: uno sacado de su nombre, para que no sean todos iguales. */
@@ -346,6 +348,15 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
       return `<rect x="${a - 9}" y="${b - 22}" width="18" height="17" fill="#1b1b22" stroke="${O}" stroke-width="1.2"/>${barras}<rect x="${a - 1}" y="${b - 5}" width="2" height="5" fill="#3a3129"/>
         <rect x="${c - 5}" y="${d - 8}" width="10" height="9" rx="1" fill="#3a3a44" stroke="${O}" stroke-width="1"/><rect x="${c - 3.5}" y="${d - 6.5}" width="7" height="2.5" fill="#9adfb8"/>`;
     }
+    case "pregones": {
+      // Paco: un megáfono para pregonar Jauría y un montón de folletos para dejar en los clubes.
+      const [a, b] = p(0.35, 0.55, 3);
+      const folletos = Array.from({ length: 5 }, (_, k) => `<polygon points="${pts(p(1.42, 0.38, k * 1.6), p(1.82, 0.38, k * 1.6), p(1.82, 0.72, k * 1.6), p(1.42, 0.72, k * 1.6))}" fill="${k % 2 ? "#f4a261" : "#ffffff"}" stroke="${O}" stroke-width=".6"/>`).join("");
+      return `${folletos}
+        <path d="M${a - 6} ${b - 4} L${a + 4} ${b - 9} L${a + 4} ${b + 3} Z" fill="#f4a261" stroke="${O}" stroke-width="1"/>
+        <ellipse cx="${a + 4}" cy="${b - 3}" rx="2.5" ry="6" fill="#ffffff" stroke="${O}" stroke-width="1"/>
+        <rect x="${a - 9}" y="${b - 6}" width="4" height="4" fill="#3a3129" stroke="${O}" stroke-width=".8"/><rect x="${a - 8}" y="${b - 2}" width="2.4" height="5" fill="#3a3129" stroke="${O}" stroke-width=".7"/>`;
+    }
     case "ayudantes": {
       const [a, b] = p(0.3, 0.55);
       const [c, d] = p(1.7, 0.55);
@@ -358,7 +369,7 @@ function cosasDeLaMesa(id: string, x: number, y: number, fot: number) {
   }
 }
 
-// Diez mesas: dos filas de cuatro, una contra la pared y una en el centro (caben diez agentes): las de atrás, contra la pizarra; las de delante, mirando
+// Once mesas: dos filas de cuatro, una contra la pared y dos en el centro (caben once agentes): las de atrás, contra la pizarra; las de delante, mirando
 // a la sala. Entre las dos filas queda el pasillo, con la alfombra y el sofá.
 const MESAS_T: [number, number][] = [
   [1.4, 2.3], [4.5, 2.3], [7.6, 2.3], [10.7, 2.3],
@@ -367,6 +378,9 @@ const MESAS_T: [number, number][] = [
   [0.45, 4.7],
   // La décima, en el centro, sobre la alfombra: el mostrador de la que publica, a la vista de todos.
   [7.05, 4.75],
+  // La undécima, a la izquierda de la alfombra, entre la novena y la de publicar: el mostrador de la calle, de quien
+  // sale a buscar clubes. Deja libres el lobo de la alfombra, el centro de la sala y el pasillo de detrás de las sillas.
+  [3.75, 4.75],
 ];
 /** El sofá (esquina de atrás a la izquierda y ancho del asiento), en el pasillo de la derecha, de cara a nosotros. */
 const SOFA = { x: 11.35, y: 4.65, ancho: 1.4 };

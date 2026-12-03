@@ -14,6 +14,8 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 
 - 3/12 · Juanjo — Para poner a trabajar a un agente fuera de su hora, **`send_message` a su sesión fija**, nunca «lanzar ahora» (`fire_trigger`): eso abre una sesión nueva sin el repositorio ni las herramientas y el turno sale «falló».
 
+- 3/12 · Juanjo — Si a un agente le bloquean el commit, que no lo rodee cambiando la configuración de git: que mande el contenido a Juanjo por `send_message` y lo sube él (le pasó a Paco el primer día).
+
 ## Al probar en local
 
 - 3/12 · Juanjo — Antes de `next start`, para el que ya esté (`pkill -f next-server`): si el puerto está cogido, el nuevo no arranca y sigue sirviendo la versión vieja sin avisar.
