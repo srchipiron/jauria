@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BoxesInteractivo } from "@/components/boxes-interactivo";
+import { JuegoCarretera } from "@/components/juego-carretera";
 import { Simbolo } from "@/components/marca";
 import { VueltaAutomatica } from "@/app/mantenimiento/vuelta";
 import { hora } from "@/lib/formato";
@@ -19,15 +19,15 @@ export default async function EnBoxes() {
     (enMantenimiento ? (data?.mensaje as string | null) : null) ?? "Le estamos poniendo a punto el motor a Jauría. Cambio de aceite, cadena tensada y en un rato volvemos a rodar.";
 
   return (
-    <main className="siempre-oscuro bg-background fondo-club asfalto relative min-h-dvh overflow-x-clip px-4 pt-4 pb-10 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:px-10 lg:py-10">
-      <div className="mx-auto grid w-full max-w-md gap-4 lg:max-w-[min(72rem,max(56rem,calc((100dvh_-_29rem)*2.4)))] lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-x-12 lg:gap-y-8">
+    <main className="siempre-oscuro bg-background fondo-club asfalto relative min-h-dvh overflow-x-clip px-4 pt-4 pb-10 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:px-10 lg:py-6">
+      <div className="mx-auto grid w-full max-w-md gap-4 lg:max-w-6xl lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-x-12 lg:gap-y-6">
         <header className="text-center lg:col-start-1 lg:row-start-1 lg:text-left">
           <p className="rotulo mb-2 inline-flex items-center gap-2 text-primary">
             <span className="size-2 animate-pulse rounded-full bg-primary" />
             {enMantenimiento ? "Actualizando" : "Taller abierto"}
           </p>
-          <h1 className="titular text-[2.6rem] leading-[0.9] sm:text-6xl lg:text-7xl [@media(min-width:1280px)_and_(min-height:860px)]:text-8xl">
-            Estamos <span className="tinta lg:block">en boxes</span>
+          <h1 className="titular text-[2.6rem] leading-[0.9] sm:text-6xl lg:text-6xl">
+            Estamos <span className="tinta">en boxes</span>
           </h1>
         </header>
 
@@ -47,9 +47,9 @@ export default async function EnBoxes() {
           </div>
         </div>
 
-        {/* Para hacer tiempo: el juego del caballete. En el ordenador, a lo ancho como un cuadro de mandos. */}
+        {/* Para hacer tiempo: «La carretera», una moto por Almería. */}
         <div className="flex justify-center lg:col-span-2 lg:row-start-2">
-          <BoxesInteractivo />
+          <JuegoCarretera />
         </div>
       </div>
 
