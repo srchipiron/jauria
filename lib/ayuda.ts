@@ -137,7 +137,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es la clasificación de toda Jauría?",
     respuesta:
-      "Además de competir en tu club, puedes medirte con moteros de todos los clubes y grupos de España. Solo cuentan las salidas oficiales, con quien las organiza y con 4 o más «Estoy aquí» al llegar: 100 puntos por salida (una al día) y 1 por km. Solo sale quien lo activa en «Mis logros» → «En Jauría», con su mote (o nombre e inicial) y su club, sin foto. Aunque no salgas, ves en qué puesto estarías. En «Mis logros» cada logro dice también qué parte de toda Jauría lo tiene.",
+      "Además de competir en tu club, puedes medirte con moteros de todos los clubes y grupos de España. Solo cuentan las salidas oficiales, con quien las organiza, avisadas con al menos dos días y con 4 o más «Estoy aquí» de gente que lleva dos semanas o más dentro. Tú sumas si marcaste tu «Estoy aquí»: 100 puntos por salida (una al día y 8 al mes como mucho) y 1 por km. Solo sale quien lo activa en «Mis logros» → «En Jauría», con su mote (o nombre e inicial) y su club, sin foto. Aunque no salgas, ves en qué puesto estarías. En «Mis logros» cada logro dice también qué parte de toda Jauría lo tiene.",
     palabras: "jauria espana toda clasificacion nacional otros clubes competir logros rareza salir aparecer",
     donde: { texto: "Ver mis logros", ruta: "/logros" },
   },
