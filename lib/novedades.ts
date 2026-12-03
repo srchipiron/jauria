@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.12",
+    fecha: "2026-12-03",
+    titulo: "Cuándo salimos",
+    cambios: [
+      "Si tu club o grupo no tiene ahora ninguna salida abierta, su web ya no se queda solo en el formulario: dice qué día y a qué hora soléis salir y cuántas salidas habéis hecho en los últimos seis meses. Sin nombres ni puntos de encuentro.",
+      "En un grupo, la clasificación de toda Jauría explica qué salidas cuentan: las que crea quien lo lleva, quien ayuda o el guía de ruta.",
+    ],
+    nota: "Quien entra por curiosidad tiene que ver que aquí se rueda de verdad, aunque esa semana no haya nada abierto.",
+  },
+  {
     version: "0.63.11",
     fecha: "2026-12-03",
     titulo: "El mapa, con nuestros colores",
@@ -49,15 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Se abre antes, gasta menos batería y, al pasar de claro a oscuro, no se vuelve a descargar: solo cambia de color.",
     ],
     nota: "Hasta ahora tirábamos de los mapas de otros, que no están pensados para que los use mucha gente a la vez. Este es nuestro y no nos cuesta nada.",
-  },
-  {
-    version: "0.63.9",
-    fecha: "2026-12-03",
-    titulo: "Coches a su tamaño",
-    cambios: [
-      "En el juego de «En boxes», los coches, furgonetas y caravanas ocupan ya su carril y no carril y medio. Hay sitio para adelantar como en la carretera de verdad.",
-    ],
-    nota: "Me lo dijeron en cuanto lo probaron: los coches parecían camiones. Razón tenían.",
   },
 ];
 

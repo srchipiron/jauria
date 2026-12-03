@@ -18,10 +18,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- En un grupo, «En Jauría» no dice que las salidas que propone un miembro no cuentan para la clasificación de España
-  (solo las de quien lo lleva o le ayuda): una línea lo aclararía (3/12, mañana).
-- Web pública de un grupo sin salidas abiertas: una línea con cuándo y desde dónde suelen salir (sacada de sus salidas
-  pasadas), para que el visitante no vea solo un formulario (3/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
@@ -36,6 +32,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   al momento (más lentas). Decidir antes del sitio real.
 
 ## Arreglado
+
+- v0.63.12: «Cuándo salimos» en la web pública sin salidas abiertas (migración 101) y qué cuenta en «En Jauría» para un grupo.
 
 - v0.63.3: en un grupo, quien no lleva el grupo ve «Proponer la salida» en el botón (antes «Crear la salida»).
 - v0.63.2: en un grupo, «En Jauría» dice «tu grupo» y la ayuda de la Liga ya no dice «entre 10 en un grupo y entre 5
