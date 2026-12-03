@@ -8,7 +8,6 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 
-- **Leve** · En un grupo, «Proponer una salida» lleva el botón «Crear la salida»: mejor «Proponer la salida» (3/12).
 - **Sin repetir** · Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
   `/calendario` y `/carne`.
   Mirado el 2/12 (Toñi, sin reproducirlo): `/junta/entrada`, `/calendario` y `/carne` comparten el marco del club. Se
@@ -36,6 +35,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.63.3: en un grupo, quien no lleva el grupo ve «Proponer la salida» en el botón (antes «Crear la salida»).
 - v0.63.1: «Como el móvil» dice cómo está el móvil ahora, sin marcar un instante la opción que no es y siguiendo al
   botón de arriba (la mejora del 3/12); en los grupos, «En masculino/En femenino» y la ayuda sin socias ni presidentas;
   «Liga de clubes y grupos»; el logro «El alma de la manada».

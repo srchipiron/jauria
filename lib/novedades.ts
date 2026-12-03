@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.3",
+    fecha: "2026-12-03",
+    titulo: "En un grupo, se propone",
+    cambios: [
+      "En un grupo de amigos, quien no lleva el grupo ve «Proponer la salida» en el botón, en vez de «Crear la salida». Era un detalle, pero así decía lo mismo que el título de arriba.",
+    ],
+    nota: "Una palabra, pero en un grupo nadie manda sobre nadie: se propone y ya se verá. Me gusta que la pantalla hable igual de arriba a abajo.",
+  },
+  {
     version: "0.63.1",
     fecha: "2026-12-03",
     titulo: "Claro u oscuro, sin dudas",
@@ -49,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "En «En Jauría» está la clasificación de toda España. Solo cuentan las salidas oficiales con 4 o más «Estoy aquí», y solo sales si tú quieres: con tu mote (o tu nombre y la inicial) y tu club. Aunque no salgas, ves en qué puesto estarías.",
     ],
     nota: "Una cosa es ser el que más rueda de tu club y otra serlo de toda España. Esto es el primer paso: pronto habrá logros que solo se ganan contra todos.",
-  },
-  {
-    version: "0.62.11",
-    fecha: "2026-12-02",
-    titulo: "Secretos de la manada",
-    cambios: [
-      "En «Mis logros» hay una familia nueva, «Secretos de la manada»: nueve logros ocultos que solo enseñan una pista hasta que alguien los consigue.",
-      "Son muy difíciles, pero se pueden conseguir: rutas de 500 km, años sin fallar a una salida, decenas de madrugones, ganar la liga varias veces o ser quien abrió el club.",
-    ],
-    nota: "Quiero que en las paradas se hable de quién tiene cuál. Si alguno os parece imposible, decídmelo, que la idea es sudarlos, no rendirse.",
   },
 ];
 

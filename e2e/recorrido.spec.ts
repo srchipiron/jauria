@@ -1795,7 +1795,9 @@ test("los textos de la salida: «1 apuntado», sin plazas libres si ya pasó y �
     await page.locator(`[data-dia="${dia}"]`).click();
     await page.getByRole("button", { name: "9:30", exact: true }).click();
     await page.getByLabel("Punto de encuentro").fill("La plaza");
-    await page.getByRole("button", { name: /Crear la salida|Proponer/ }).click();
+    // En un grupo, quien no organiza «propone» (el botón no dice «Crear»).
+    await expect(page.getByRole("button", { name: "Proponer la salida" })).toBeVisible();
+    await page.getByRole("button", { name: "Proponer la salida" }).click();
     await page.waitForURL(/\/salidas\/[0-9a-f-]{36}\/editar/);
     await expect(page.getByText("Ya hay 1 apuntado: no puede quedar por debajo.")).toBeVisible();
     // Lo ve otro miembro del grupo (a quien la propone le sale «Tienes que abrir la ruta»).

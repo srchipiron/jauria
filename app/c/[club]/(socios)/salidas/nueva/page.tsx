@@ -55,7 +55,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
         </section>
       )}
       <Card>
-        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : "Crear la salida"} sinAbierta={libre} />
+        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} />
       </Card>
     </>
   );
