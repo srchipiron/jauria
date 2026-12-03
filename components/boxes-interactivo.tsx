@@ -1297,100 +1297,184 @@ export function BoxesInteractivo() {
           onLostPointerCapture={() => (estado.current.arrastre = null)}
         >
           <defs>
-            <radialGradient id="boxes-foco" cx="50%" cy="0%" r="90%">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.16" />
+            <radialGradient id="boxes-foco" cx="50%" cy="0%" r="95%">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.14" />
+              <stop offset="0.6" stopColor="#fff" stopOpacity="0.03" />
               <stop offset="1" stopColor="#fff" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="boxes-borron" cx="50%" cy="50%" r="50%">
-              <stop offset="0.25" stopColor="#3a3330" stopOpacity="0" />
-              <stop offset="0.55" stopColor="#cdc6bf" stopOpacity="0.5" />
-              <stop offset="0.72" stopColor="#8a817a" stopOpacity="0.3" />
-              <stop offset="0.74" stopColor="#000" stopOpacity="0" />
+              <stop offset="0.2" stopColor="#3a3330" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#cdc6bf" stopOpacity="0.45" />
+              <stop offset="0.76" stopColor="#8a817a" stopOpacity="0.3" />
+              <stop offset="0.78" stopColor="#000" stopOpacity="0" />
             </radialGradient>
-            <linearGradient id="boxes-cromado" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id="boxes-cromado" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fafaf9" />
+              <stop offset="0.45" stopColor="#a8a29e" />
+              <stop offset="0.55" stopColor="#57534e" />
+              <stop offset="1" stopColor="#d6d3d1" />
+            </linearGradient>
+            <linearGradient id="boxes-disco" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#f5f5f4" />
               <stop offset="0.5" stopColor="#78716c" />
               <stop offset="1" stopColor="#d6d3d1" />
             </linearGradient>
+            <linearGradient id="boxes-titanio" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#e7e5e4" />
+              <stop offset="0.3" stopColor="#a8a29e" />
+              <stop offset="0.62" stopColor="#6b6f86" />
+              <stop offset="0.8" stopColor="#8b6aa8" />
+              <stop offset="1" stopColor="#3f3a37" />
+            </linearGradient>
             <linearGradient id="boxes-goma" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#292524" />
+              <stop offset="0" stopColor="#2e2926" />
               <stop offset="1" stopColor="#0c0a09" />
+            </linearGradient>
+            <linearGradient id="boxes-acero" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#57534e" />
+              <stop offset="0.35" stopColor="#292524" />
+              <stop offset="1" stopColor="#0c0a09" />
+            </linearGradient>
+            <linearGradient id="boxes-colin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
+              <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+            </linearGradient>
+            <linearGradient id="boxes-suelo" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#2a2421" />
+              <stop offset="1" stopColor="#0a0908" />
             </linearGradient>
             <radialGradient id="boxes-ascua" cx="50%" cy="50%" r="50%">
               <stop offset="0" stopColor="#fff1c2" />
               <stop offset="0.35" stopColor="#ff8a1f" />
               <stop offset="1" stopColor="#ff3d00" stopOpacity="0" />
             </radialGradient>
+            {/* Por donde va escrito el flanco del neumático (gira con la rueda) */}
+            <path id="boxes-flanco" d="M150 112 m-62 0 a62 62 0 1 1 124 0 a62 62 0 1 1 -124 0" />
           </defs>
-          {/* Foco del taller y suelo */}
+
+          {/* Foco del taller y el suelo */}
           <rect width="300" height="210" fill="url(#boxes-foco)" />
-          <ellipse cx="150" cy="201" rx="120" ry="8" fill="#000" opacity="0.55" />
-          <line x1="0" y1="202" x2="300" y2="202" stroke="#ffffff14" strokeWidth="2" />
+          <rect x="0" y="186" width="300" height="24" fill="url(#boxes-suelo)" />
+          <line x1="0" y1="186" x2="300" y2="186" stroke="#fff" strokeOpacity="0.09" strokeWidth="1" />
+          <ellipse cx="150" cy="190" rx="118" ry="6" fill="#000" opacity="0.6" />
+          <path d="M210 196 q8 3 20 2" stroke="#fff" strokeOpacity="0.05" strokeWidth="3" strokeLinecap="round" fill="none" />
 
-          {/* Colín y piloto de freno (encima de la rueda) */}
-          <path d="M60 30 L150 24 L240 4 L250 16 L170 48 L76 56 Z" fill="var(--primary)" opacity="0.92" />
-          <path d="M62 31 L150 25 L238 6" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.5" fill="none" />
-          <path d="M76 56 L170 48 L160 60 L88 66 Z" fill="#1c1917" />
-          <rect ref={piloto} x="236" y="8" width="16" height="7" rx="2" fill="#ef4444" opacity="0.25" style={{ filter: "drop-shadow(0 0 4px #ef4444)" }} />
+          {/* Colín: subchasis, asiento, carenado con el color de la marca y piloto de freno */}
+          <path d="M0 52 L118 34 L132 42 L0 66 Z" fill="#141110" />
+          <path d="M0 50 C40 42 84 36 120 32 L140 33 L134 41 C96 44 46 52 0 60 Z" fill="#1f1b19" />
+          <path d="M4 52 C44 45 86 39 122 35" stroke="#fff" strokeOpacity="0.12" strokeWidth="1" strokeDasharray="2 2" fill="none" />
+          <path d="M108 30 L232 4 L251 6 L243 16 L152 38 L110 40 Z" fill="var(--primary)" />
+          <path d="M108 30 L232 4 L251 6 L243 16 L152 38 L110 40 Z" fill="url(#boxes-colin)" />
+          <path d="M112 30 L232 5.5 L249 7" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2" fill="none" />
+          <path d="M150 27 L196 18 L190 25 L156 32 Z" fill="#0c0a09" opacity="0.55" />
+          <rect ref={piloto} x="238" y="6" width="13" height="5" rx="1.5" fill="#ef4444" opacity="0.25" transform="rotate(9 244 8)" style={{ filter: "drop-shadow(0 0 4px #ef4444)" }} />
+          {/* Portamatrícula */}
+          <path d="M238 14 L245 45" stroke="#1c1917" strokeWidth="4" strokeLinecap="round" />
+          <rect x="226" y="44" width="38" height="13" rx="1.5" fill="#f5f5f4" stroke="#1c1917" strokeWidth="1.5" />
+          <rect x="226.8" y="44.8" width="4.5" height="11.4" fill="#1d4ed8" />
+          <text x="247.5" y="53.6" textAnchor="middle" fontSize="6.6" fontWeight="800" fill="#1c1917">1234 JAU</text>
 
-          {/* Caballete de taller: por detrás, levantando el basculante */}
-          <path d="M66 112 V195 M66 150 L128 196 M34 197 H252" stroke="#d6d3d1" strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="40" cy="199" r="4" fill="#a8a29e" />
-          <circle cx="246" cy="199" r="4" fill="#a8a29e" />
+          {/* Basculante, cadena y piñón (por detrás de la rueda) */}
+          <circle cx="44" cy="104" r="11" fill="#292524" stroke="#78716c" strokeWidth="2" />
+          <circle cx="44" cy="104" r="11" fill="none" stroke="#a8a29e" strokeWidth="3" strokeDasharray="2 2.6" />
+          <path d="M44 93 L165 76 M44 115 L165 124" stroke="#a8a29e" strokeWidth="3" strokeDasharray="3 1.6" />
+          <path d="M38 98 C80 96 130 94 168 95 L168 106 C130 108 80 112 38 112 Z" fill="url(#boxes-acero)" stroke="#78716c" strokeWidth="1" />
+          <path d="M44 100 C86 98 130 97 164 97.5" stroke="#fff" strokeOpacity="0.25" strokeWidth="1" fill="none" />
+          <circle cx="44" cy="104" r="4.5" fill="url(#boxes-cromado)" />
+
+          {/* Caballete de taller: levanta el basculante por el carrete */}
+          <g stroke="#a8a29e" strokeLinecap="round" strokeLinejoin="round" fill="none">
+            <path d="M82 116 V184" strokeWidth="6" />
+            <path d="M82 150 L132 184" strokeWidth="5" />
+            <path d="M56 186 H212 L238 168" strokeWidth="6" />
+          </g>
+          <g stroke="#f5f5f4" strokeOpacity="0.6" strokeLinecap="round" fill="none" strokeWidth="1.2">
+            <path d="M80.6 118 V182" />
+            <path d="M58 184.6 H211" />
+          </g>
+          <path d="M76 110 h12 v6 h-12 z" fill="#b91c1c" />
+          <rect x="232" y="160" width="14" height="10" rx="3" fill="#1c1917" transform="rotate(-34 239 165)" />
+          <circle cx="60" cy="190" r="4.5" fill="#1c1917" stroke="#a8a29e" strokeWidth="1.5" />
+          <circle cx="206" cy="190" r="4.5" fill="#1c1917" stroke="#a8a29e" strokeWidth="1.5" />
 
           <g transform="translate(15 -12)">
-            {/* Basculante y cadena hacia el piñón */}
-            <path d="M18 104 L150 110 L150 118 L18 116 Z" fill="#292524" />
-            <path d="M26 98 L150 101 M26 122 L150 121" stroke="#a8a29e" strokeWidth="2.5" strokeDasharray="3 2" />
-            <circle cx="26" cy="110" r="13" fill="#44403c" stroke="#a8a29e" strokeWidth="2" />
-
-            {/* La rueda */}
+            {/* La rueda (gira entera) */}
             <g ref={rueda}>
-              <circle cx="150" cy="112" r="84" fill="url(#boxes-goma)" />
-              <circle cx="150" cy="112" r="79" fill="none" stroke="#1c1917" strokeWidth="10" strokeDasharray="7 5" />
-              <circle cx="150" cy="112" r="62" fill="none" stroke="var(--primary)" strokeWidth="5" />
-              <circle cx="150" cy="112" r="65" fill="none" stroke="#fff" strokeOpacity="0.12" strokeWidth="1" />
+              <circle cx="150" cy="112" r="72" fill="url(#boxes-goma)" />
+              <circle cx="150" cy="112" r="69" fill="none" stroke="#0a0908" strokeWidth="5" strokeDasharray="6 4" />
+              <circle cx="150" cy="112" r="64.5" fill="none" stroke="#fff" strokeOpacity="0.06" strokeWidth="1" />
+              <text fontSize="6.2" fontWeight="800" letterSpacing="1.4" fill="#fff" fillOpacity="0.22">
+                <textPath href="#boxes-flanco">JAURÍA · RACING · 190/55 ZR17 · RADIAL TUBELESS · JAURÍA · RACING · 190/55 ZR17</textPath>
+              </text>
+              <circle cx="150" cy="112" r="56" fill="#0c0a09" />
+              <circle cx="150" cy="112" r="56" fill="none" stroke="var(--primary)" strokeWidth="4.5" />
+              <circle cx="150" cy="112" r="53" fill="none" stroke="#fff" strokeOpacity="0.18" strokeWidth="0.8" />
               <g ref={radios}>
                 {Array.from({ length: 5 }, (_, i) => {
                   const a = (i * 2 * Math.PI) / 5;
-                  const b = a + 0.22;
                   const p = (ang: number, r: number) => `${(150 + r * Math.cos(ang)).toFixed(1)} ${(112 + r * Math.sin(ang)).toFixed(1)}`;
-                  return <path key={i} d={`M${p(a, 14)} L${p(a - 0.05, 60)} M${p(b, 14)} L${p(b + 0.05, 60)}`} stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" />;
+                  return (
+                    <path
+                      key={i}
+                      d={`M${p(a - 0.18, 12)} Q${p(a - 0.02, 34)} ${p(a - 0.12, 54)} M${p(a + 0.18, 12)} Q${p(a + 0.02, 34)} ${p(a + 0.12, 54)}`}
+                      stroke="var(--primary)"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                  );
                 })}
               </g>
-              {/* Disco de freno perforado */}
-              <circle cx="150" cy="112" r="38" fill="none" stroke="url(#boxes-cromado)" strokeWidth="10" />
-              {Array.from({ length: 12 }, (_, i) => {
-                const a = (i * Math.PI) / 6;
-                return <circle key={i} cx={(150 + 38 * Math.cos(a)).toFixed(1)} cy={(112 + 38 * Math.sin(a)).toFixed(1)} r="2.2" fill="#0c0a09" />;
+              {/* Disco de freno lobulado y perforado, con su araña y los flotantes */}
+              <circle cx="150" cy="112" r="37" fill="none" stroke="url(#boxes-disco)" strokeWidth="2.2" strokeDasharray="7 2.7" />
+              <circle cx="150" cy="112" r="32" fill="none" stroke="url(#boxes-disco)" strokeWidth="9" />
+              {Array.from({ length: 18 }, (_, i) => {
+                const a = (i * Math.PI) / 9;
+                const r = i % 2 ? 30 : 34;
+                return <circle key={i} cx={(150 + r * Math.cos(a)).toFixed(1)} cy={(112 + r * Math.sin(a)).toFixed(1)} r="1.4" fill="#0c0a09" />;
               })}
-              <circle cx="150" cy="112" r="13" fill="#1c1917" stroke="#a8a29e" strokeWidth="3" />
+              <circle cx="150" cy="112" r="24" fill="none" stroke="#292524" strokeWidth="4" />
+              {Array.from({ length: 6 }, (_, i) => {
+                const a = (i * Math.PI) / 3 + 0.3;
+                return <circle key={i} cx={(150 + 26.5 * Math.cos(a)).toFixed(1)} cy={(112 + 26.5 * Math.sin(a)).toFixed(1)} r="2" fill="url(#boxes-cromado)" />;
+              })}
+              <circle cx="150" cy="112" r="11" fill="#1c1917" stroke="#a8a29e" strokeWidth="2.5" />
+              <path d="M150 105 l6 3.5 v7 l-6 3.5 l-6 -3.5 v-7 z" fill="url(#boxes-cromado)" />
             </g>
             {/* El disco al rojo cuando se ha rodado deprisa */}
-            <circle ref={discoRojo} cx="150" cy="112" r="38" fill="none" stroke="#ff5a1a" strokeWidth="10" opacity="0" pointerEvents="none" style={{ mixBlendMode: "screen", filter: "drop-shadow(0 0 6px #ff5a1a)" }} />
-            <circle ref={borron} cx="150" cy="112" r="84" fill="url(#boxes-borron)" opacity="0" pointerEvents="none" />
-            {/* Pinza de freno (no gira) y eje */}
-            <path d="M176 70 Q196 84 194 104 L182 104 Q182 88 168 78 Z" fill="#b91c1c" />
-            <circle cx="150" cy="112" r="5" fill="url(#boxes-cromado)" />
+            <circle ref={discoRojo} cx="150" cy="112" r="32" fill="none" stroke="#ff5a1a" strokeWidth="9" opacity="0" pointerEvents="none" style={{ mixBlendMode: "screen", filter: "drop-shadow(0 0 6px #ff5a1a)" }} />
+            <circle ref={borron} cx="150" cy="112" r="72" fill="url(#boxes-borron)" opacity="0" pointerEvents="none" />
+            {/* Pinza de freno (no gira) y su latiguillo */}
+            <path d="M161 70 C150 56 128 52 110 58" stroke="#1c1917" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            <path d="M158.7 70.9 A42 42 0 0 1 187.1 92.3 L173.0 99.8 A26 26 0 0 0 155.4 86.6 Z" fill="#b91c1c" stroke="#7f1d1d" strokeWidth="1" />
+            <path d="M161 74.5 A38 38 0 0 1 183 91" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.2" fill="none" />
+            <circle cx="166" cy="79" r="1.6" fill="#fef2f2" opacity="0.7" />
+            <circle cx="178" cy="89" r="1.6" fill="#fef2f2" opacity="0.7" />
           </g>
-          {/* Escape: sale por la derecha (por ahí salen las llamas); la punta se pone al rojo con el gas. */}
-          <path d="M120 152 Q190 152 230 132 L262 132 L262 150 L234 150 Q198 170 124 168 Z" fill="url(#boxes-cromado)" />
-          <path d="M126 156 Q190 156 230 137 L258 137" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.5" fill="none" />
-          <rect x="258" y="130" width="12" height="22" rx="4" fill="#1c1917" stroke="#a8a29e" strokeWidth="2" />
-          <circle ref={escapeRojo} cx="266" cy="141" r="14" fill="url(#boxes-ascua)" opacity="0" pointerEvents="none" />
+
+          {/* Escape: el tubo baja por debajo y el silencioso de titanio sale por la derecha (por ahí salen las llamas). */}
+          <path d="M120 170 C150 170 176 158 200 147" stroke="#44403c" strokeWidth="8" strokeLinecap="round" fill="none" />
+          <path d="M122 167.5 C150 167.5 175 156 199 144.5" stroke="#d6d3d1" strokeOpacity="0.45" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+          <path d="M196 129 L256 127 Q264 127 265 134 L265 148 Q264 155 256 155 L196 153 Q190 141 196 129 Z" fill="url(#boxes-titanio)" />
+          <path d="M200 132 L254 130.5" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2" />
+          <path d="M214 129 V154 M240 128 V155" stroke="#0c0a09" strokeOpacity="0.35" strokeWidth="1" />
+          <ellipse cx="267" cy="141" rx="4.5" ry="10" fill="#1c1917" stroke="#a8a29e" strokeWidth="2" />
+          <ellipse cx="268" cy="141" rx="2.2" ry="6" fill="#000" />
+          <circle ref={escapeRojo} cx="268" cy="141" r="14" fill="url(#boxes-ascua)" opacity="0" pointerEvents="none" />
         </svg>
         <canvas ref={lienzo} aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 size-full" />
 
         {/* Marcadores encima de la escena: la punta y el mejor 0 a 100 de esta moto, y el sonido */}
         <div className="pointer-events-none absolute top-2.5 left-2.5 z-20 flex flex-col items-start gap-1.5 text-sm font-bold">
-          <span className="rounded-full bg-black/55 px-2.5 py-0.5 backdrop-blur-sm">
+          <span className="rounded-md bg-black/60 px-2 py-0.5 backdrop-blur-sm">
             <span className="text-muted-foreground">Punta </span>
             <span ref={puntaTexto} className="tabular-nums">
               0
             </span>
             <span className="text-muted-foreground"> km/h</span>
           </span>
-          <span className="flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 backdrop-blur-sm">
+          <span className="flex items-center gap-1 rounded-md bg-black/60 px-2 py-0.5 backdrop-blur-sm">
             <Trophy className="size-3.5 text-amber-400" />
             <span className="text-muted-foreground">0-100</span>
             <span className="text-amber-300 tabular-nums">{mejor0100 !== null ? `${segundos(mejor0100)} s` : "—"}</span>
