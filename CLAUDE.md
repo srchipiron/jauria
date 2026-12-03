@@ -35,7 +35,7 @@ logros) y Mi taller. Plan y precios: `docs/PLAN.md`.
 - Tres sitios: ordenador (datos ficticios) → **pruebas** (`https://pruebas.jauria.club`, Supabase `jauria-pruebas`
   ref `xaqslurfikonzbesmyru`, Vercel `jauria-pruebas`) → real (sin montar, rama `main`).
 - Rama `desarrollo` = pruebas. Cada cambio va en una petición a `desarrollo`; **solo Puri Publica las junta**
-  (`GUIA.md` → «La de publicar»). `publicar.yml` aplica migraciones y despliega tras las comprobaciones
+  (`docs/auditoria/papeles/publicar.md`). `publicar.yml` aplica migraciones y despliega tras las comprobaciones
   (`comprobaciones.yml`: tipos, pgTAP, construcción, recorrido en móvil). Vercel no despliega solo
   (`git.deploymentEnabled: false`).
 - Cambios de base de datos **siempre por migración** (`supabase/migrations/2026MMDD0000NN_nombre.sql`) con su prueba

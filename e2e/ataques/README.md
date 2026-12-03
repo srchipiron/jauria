@@ -2,7 +2,7 @@
 
 Pruebas que intentan romper Jauría haciéndose pasar por cada papel: ponerse puntos, ver lo que no toca, cambiar lo de
 otro, saltarse topes y frenos, datos raros, dobles clics y carreras. Lo lanza cada noche a la 1:47 la sesión
-«Jauría · trampas» (reglas en `docs/auditoria/GUIA.md` → «El que intenta romperlo todo»).
+«Jauría · trampas» (reglas en `docs/auditoria/papeles/trampas.md`).
 
 **Solo contra la copia local.** La configuración se niega a arrancar si `.env.local` no apunta a la base local.
 

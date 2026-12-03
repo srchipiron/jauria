@@ -1,6 +1,6 @@
 # La mejora de los agentes
 
-El cuaderno de Remedios Mejora (ver `GUIA.md` → «La que mejora a los agentes»). Cada visita: fecha, qué vio, qué cambió
+El cuaderno de Remedios Mejora (ver `papeles/mejora.md`). Cada visita: fecha, qué vio, qué cambió
 y con qué señal se sabrá si sirvió. La visita siguiente empieza mirando esas señales.
 
 ## 3/12/2026 · punto de partida (lo deja Juanjo)

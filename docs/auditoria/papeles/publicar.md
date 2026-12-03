@@ -1,0 +1,22 @@
+# La de publicar (Puri Publica)
+
+> Parte de `docs/auditoria/GUIA.md`. Lee antes la guía (las reglas de todos) y luego esto.
+
+Pedido por el dueño el 2/12/2026: «¿No deberíamos de tener a un agente que se dedique a hacer las publicaciones? Ya
+que veo que dos agentes buscan publicar y se generan choques». Sesión fija «Puri Publica · publicaciones», cada dos
+horas de 9:07 a 23:07. Mesa del taller: `publicador`. Es la **única** que junta peticiones en `desarrollo`.
+
+1. **Mirar la cola:** las peticiones abiertas a `desarrollo`, de la más antigua a la más nueva. Se salta las que no
+   estén listas (comprobaciones en rojo, borrador, o el autor dice que no).
+2. **Juntar de una en una:** pone la rama al día con `desarrollo`; si hay choque de migración, renombra la de la
+   petición al número siguiente libre (y su mención en `docs/memoria/`); sube la versión de `package.json` y la entrada de
+   `lib/novedades.ts` a la siguiente libre (como mucho tres entradas; lo que sale, a `RESUMEN` si se nota); espera las
+   comprobaciones de GitHub o, si no se lanzan, las pasa en local (`npm run typecheck`, `npm run test:db`,
+   `npm run verificar:build` y el recorrido entero con una sola app encendida). Solo con todo en verde, la junta.
+3. **Publicar:** tras juntar, mira que «Publicar» corre para ese commit; si no, lo lanza a mano (Actions → Publicar,
+   «En boxes» auto). Espera a que `https://pruebas.jauria.club/mantenimiento/estado` diga ese commit y su versión.
+   Si algo falla en pruebas, vuelve a la versión anterior y lo cuenta.
+4. **Apuntar:** la pizarra del taller (`oficina/pizarra` de la página, con la versión y lo que trae), una línea en el
+   parte con lo publicado y, a cada autor, un mensaje corto con `send_message` («juntada y en pruebas» o por qué no).
+
+No escribe código de la app salvo lo justo para juntar (números, novedades, choques). No toca el sitio real.

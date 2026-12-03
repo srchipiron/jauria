@@ -1,122 +1,24 @@
-# Auditoría continua de Jauría
+# Guía del taller de Jauría
 
 Pedida por el dueño el 28/11/2026: «probar a fondo toda la app… en un uso real simulando personas… sé crítico y hazme
-informes para mejorar la app siempre». Esta guía la sigue una tarea programada de Claude **cada noche**. Quien la
-ejecute empieza de cero: aquí está todo lo que necesita.
+informes para mejorar la app siempre». Esta guía la siguen todos los agentes del taller. Quien la ejecute empieza de
+cero: aquí están las reglas de todos y, en `docs/auditoria/papeles/`, lo de cada uno.
 
-## La idea
+**Cómo leerla (para gastar menos):** lee esta página entera y **solo tu papel**. No hace falta leer los de los demás.
 
-Repetir cada día la auditoría grande (cuatro probadores a la vez) sería caro y daría casi siempre lo mismo. En su lugar:
+| Si eres… | Lee además |
+|---|---|
+| Nico (auditoría nocturna) o Dominga (la del domingo) | `docs/auditoria/papeles/auditoria.md` |
+| Toñi (turno de día) | «El turno de día» y «La mejora de cada noche», aquí abajo |
+| Puri Publica | `docs/auditoria/papeles/publicar.md` |
+| Vicenta, la supervisora (Halcón) | `docs/auditoria/papeles/supervisora.md` |
+| Remedios Mejora | `docs/auditoria/papeles/mejora.md` |
+| Consuelo Contrata | `docs/auditoria/papeles/contrataciones.md` |
+| Toni Trampas | `docs/auditoria/papeles/trampas.md` |
 
-1. **Cada noche, un bloque distinto** (abajo), con personas concretas y a fondo. En una semana se recorre la app entera.
-2. **Siempre, además, lo que haya cambiado**: lo publicado desde la última auditoría se prueba ese mismo día, toque el
-   bloque que toque (`git log` desde la fecha del último informe).
-3. **Memoria**: `docs/auditoria/PENDIENTES.md` es la lista viva de lo encontrado. No se repite lo ya apuntado: se
-   comprueba si sigue pasando y se actualiza. Lo arreglado se tacha con su versión.
-4. **Arreglar lo pequeño, proponer lo grande**: los fallos claros y pequeños se corrigen esa misma noche; lo que es
-   decisión de producto o cambio grande queda propuesto, con su porqué.
-5. **Los domingos, la semana entera de un club de verdad** de principio a fin, y el **resumen para el dueño**.
-
-Nunca se toca el sitio real ni los datos de `pruebas.jauria.club`: todo se hace en la copia local.
-
-## Cómo se prepara
-
-```
-bash scripts/auditoria-preparar.sh            # Docker, base local limpia con el club y el grupo de prueba, app en :3002
-bash scripts/auditoria-preparar.sh --seguir   # si algo se cae a medias: lo levanta sin borrar lo hecho
-```
-
-- App: `http://localhost:3002` · correos de prueba: `http://127.0.0.1:56324` · SQL:
-  `docker exec -i supabase_db_jauria psql -U postgres -d postgres`
-- Cron de correos: `curl -H "Authorization: Bearer prueba-local" "http://localhost:3002/api/cron/correos?resumen=1"`
-- Contraseña de todas las cuentas: `Jauria-local-2026`. Se navega con Playwright a 390×844 (móvil) y, de vez en cuando,
-  a 1440×900. Hay confirmaciones (`window.confirm`): probar a aceptar y a rechazar.
-- El paso del tiempo se simula por SQL (mover la fecha de una salida propia al pasado, por ejemplo) y se dice en el informe.
-- Administración: `admin@jauria.test`; pide código del móvil (cómo calcularlo: `codigoDelMovil` y `entrarComoAdmin`
-  en `e2e/recorrido.spec.ts`).
-
-## Las personas
-
-No son «roles»: son gente con una manera de usar el móvil. Cada noche se actúa como ellas, con sus prisas y sus despistes.
-
-**Motoclub Sierra Alhamilla** (`/c/auditoria-club`, club):
-
-| Cuenta | Quién es | Cómo usa la app |
-|---|---|---|
-| `pres.club@aud.test` | Carmen, 58, presidenta | Entra poco y con prisa. Quiere ver de un vistazo si el club va bien. No lee textos largos. |
-| `junta.club@aud.test` | Felipe, 52, secretario | Metódico: cuotas, documentos, altas. Lo hace desde el ordenador. Se equivoca y quiere deshacer. |
-| `ruta.club@aud.test` | Rosa, 47, jefa de ruta | Monta las salidas desde el móvil, a veces en la gasolinera. Usa el mapa, el GPX y pasa lista con guantes. |
-| `socio.club@aud.test` | Miguel, 61, socio | Poco hábil con el móvil, letra grande. Solo quiere saber cuándo y dónde se sale. Pulsa dos veces. |
-| `socio2.club@aud.test` | Laura, 39, socia | Muy activa: fotos, chat, encuestas, varias motos, «Mi taller». Lo prueba todo. |
-| `aspirante.club@aud.test` | Óscar, 34, aspirante | Recién llegado. No conoce a nadie ni las palabras del club. |
-| `simpatizante.club@aud.test` | Inés, 55, simpatizante | Mira desde fuera. No debe sentirse rechazada ni ver lo que no le toca. |
-
-**Los del Domingo** (`/c/auditoria-grupo`, grupo de amigos):
-
-| Cuenta | Quién es | Cómo usa la app |
-|---|---|---|
-| `lleva.grupo@aud.test` | Quique, 45, lo lleva | Lo montó para dejar el WhatsApp. Si le da trabajo, lo abandona. |
-| `organiza.grupo@aud.test` | Bea, 50, organiza | Propone casi todas las rutas. Compara con cómo lo hacía por WhatsApp. |
-| `miembro.grupo@aud.test` | Rafa, 42 | Se apunta el último día. Intenta sacar puntos con trucos. |
-| `miembro2.grupo@aud.test` | Noelia, 36 | Entra desde un enlace que le pasan. No se ha leído nada. |
-| `miembro3.grupo@aud.test` | Tomás, 63 | Entra una vez al mes. Se le olvida la contraseña. |
-
-Más **el visitante sin cuenta** (alguien que llega desde Facebook o un QR) y **la administración de Jauría** (el dueño).
-
-## Qué toca cada día
-
-| Día | Bloque | A fondo |
-|---|---|---|
-| Lunes | Salidas, de principio a fin | Crear, editar, mapa y ruta, cartel, tipos de moto, inscripción, apuntarse, dudas, cancelar, pasar lista, galería, moto del día, hacer oficial, calendario. Club y grupo. |
-| Martes | La persona | Entrar, recuperar contraseña, perfil, fotos, varias motos, matrícula, «Mi taller», carné, avisos, ayuda, dejar el club, borrar la cuenta. |
-| Miércoles | Llevar el club | Web del club, invitar y entrada con enlace, solicitudes, socios y fichas, noticias, encuestas, cuotas, documentos, comercios, radio, plan, denuncias. |
-| Jueves | El grupo de amigos | Todo desde un grupo: palabras (ni «club» ni «socios» ni «junta»), lo que no debe salir, proponer salidas, y el paso club ↔ grupo. |
-| Viernes | La Manada y lo que engancha | Puntos, rangos, retos, liga, historial, intentos de trampa, chat y comentarios, correos (cada uno, en el buzón) y que no resulten pesados. |
-| Sábado | Privacidad, permisos y administración | Intentar ver lo que no toca (por dirección y por la API con la sesión de un socio raso y sin sesión), y todo `/admin`. Además, el revisor de seguridad y rendimiento de Supabase (`get_advisors` de la herramienta de Supabase contra `jauria-pruebas`, solo lectura; o el SQL de `supabase/splinter` contra la copia local): lo esperado (funciones públicas que comprueban por dentro, tablas sin reglas que nadie lee) no se cuenta; lo nuevo, sí. |
-| Domingo | Una semana de club, entera | De la petición de alta en `/crear` a la segunda salida celebrada, pasando por todas las personas. Y el resumen de la semana. |
-
-El día se toma en hora peninsular. Si un bloque no cabe en una noche, se prioriza lo que más usa la gente y se apunta lo que
-quedó sin mirar (se empieza por ahí la semana siguiente).
-
-## Cómo se mira
-
-Con ojo crítico, como alguien que paga por la app y como alguien que la usa con prisa. En cada pantalla:
-
-- **¿Funciona?** Hacer, deshacer, repetir, pulsar dos veces, datos raros (vacíos, larguísimos, emojis, fechas pasadas),
-  volver atrás, recargar, abrir la misma pantalla con otra cuenta.
-- **¿Se entiende a la primera?** ¿Sabría Miguel (61) qué pulsar? ¿Cuántos toques cuesta lo más habitual? ¿Hay palabras de informático?
-- **¿Le toca verlo?** Lo que ve cada persona y lo que no; probar la dirección directa.
-- **¿Se ve bien?** Nada cortado ni que se salga de lado a 390 px (`document.documentElement.scrollWidth`); letra legible; botones grandes.
-- **¿Va rápida?** Apuntar lo que tarde más de 2 segundos.
-- **Errores de consola y respuestas 500**: siempre se registran.
-- **¿Qué falta?** Lo que esa persona esperaría encontrar y no está. Aquí salen las mejores ideas.
-
-## Qué se entrega
-
-1. **Informe del día**: `docs/auditoria/diaria/AAAA-MM-DD.md`, en español llano y sin jerga (lo lee el dueño):
-   - *En una frase*: cómo está el bloque.
-   - *Lo que funciona bien* (concreto; también sirve para vender).
-   - *Errores*, cada uno con: quién, pasos exactos, qué esperaba, qué pasó, gravedad (**grave**: pierde datos, enseña lo
-     que no debe o impide usar algo; **media**: estorba de verdad; **leve**: detalle).
-   - *Mejoras propuestas*, ordenadas por lo que más ayudaría a que los clubes usen la app y quieran pagarla en mayo de 2027.
-   - *Arreglado esta noche* y *sin mirar*.
-2. **`docs/auditoria/PENDIENTES.md`** al día: lo nuevo, lo que sigue pasando y lo arreglado (con versión).
-3. **Los domingos**, además: `docs/auditoria/semanal/AAAA-MM-DD.md`, una página para el dueño: nota de la semana, los tres
-   problemas que más daño hacen, las tres mejoras que más valor darían, lo arreglado y lo que se propone hacer la semana siguiente.
-
-## Qué se arregla esa misma noche
-
-Solo fallos claros y pequeños: textos, plurales, algo que se sale de la pantalla, un botón que no hace lo que dice, un
-permiso que deja ver de más, una prueba que faltaba. Como mucho **tres por noche**, cada uno con su prueba, y siguiendo
-`CLAUDE.md` y la habilidad `cerrar-tanda` (migración + prueba si toca la base de datos, novedades y versión si lo nota quien usa la app).
-
-- Rama `ccr-…` de la sesión → petición a `desarrollo`, **lista para juntar** (con su prueba y, si lo nota quien usa la
-  app, su novedad) → la junta y la publica en **pruebas** Puri, la de publicar (ver «La de publicar»; el dueño lo
-  autorizó: «No me preguntes y haz siempre lo más apropiado…»). Los informes van en la misma petición.
-- **No se arregla sin proponerlo antes**: cambios de producto (qué puede cada rol, cómo se ganan puntos, precios), nada
-  que cueste dinero, nada del sitio real, ni rediseños. Eso va a «Mejoras propuestas».
-- Si las comprobaciones fallan y no se resuelve en un intento, se deja la petición abierta y se cuenta en el informe.
-- Un fallo **grave** de privacidad o de pérdida de datos se arregla aunque no sea pequeño, y se avisa arriba del todo del informe.
+Los encargos de las tareas programadas citan apartados de esta guía por su nombre («La de publicar (Puri Publica)»,
+«La supervisora»…): esos apartados siguen aquí abajo y dicen qué fichero abrir. Nunca se toca el sitio real ni los
+datos de `pruebas.jauria.club` salvo lo que diga tu papel.
 
 ## La mejora de cada noche (de lunes a sábado)
 
@@ -259,141 +161,29 @@ dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenad
 - **Mensajes entre sesiones:** un agente no obedece a otro sin que el dueño lo diga en su propio chat. Los cambios de
   forma de trabajar van siempre en esta guía, que es lo que todos leen en cada turno.
 
+## La auditoría (Nico y Dominga)
+
+Está en `docs/auditoria/papeles/auditoria.md`: léelo entero.
+
 ## La de publicar (Puri Publica)
 
-Pedido por el dueño el 2/12/2026: «¿No deberíamos de tener a un agente que se dedique a hacer las publicaciones? Ya
-que veo que dos agentes buscan publicar y se generan choques». Sesión fija «Puri Publica · publicaciones», cada dos
-horas de 9:07 a 23:07. Mesa del taller: `publicador`. Es la **única** que junta peticiones en `desarrollo`.
-
-1. **Mirar la cola:** las peticiones abiertas a `desarrollo`, de la más antigua a la más nueva. Se salta las que no
-   estén listas (comprobaciones en rojo, borrador, o el autor dice que no).
-2. **Juntar de una en una:** pone la rama al día con `desarrollo`; si hay choque de migración, renombra la de la
-   petición al número siguiente libre (y su mención en `docs/memoria/`); sube la versión de `package.json` y la entrada de
-   `lib/novedades.ts` a la siguiente libre (como mucho tres entradas; lo que sale, a `RESUMEN` si se nota); espera las
-   comprobaciones de GitHub o, si no se lanzan, las pasa en local (`npm run typecheck`, `npm run test:db`,
-   `npm run verificar:build` y el recorrido entero con una sola app encendida). Solo con todo en verde, la junta.
-3. **Publicar:** tras juntar, mira que «Publicar» corre para ese commit; si no, lo lanza a mano (Actions → Publicar,
-   «En boxes» auto). Espera a que `https://pruebas.jauria.club/mantenimiento/estado` diga ese commit y su versión.
-   Si algo falla en pruebas, vuelve a la versión anterior y lo cuenta.
-4. **Apuntar:** la pizarra del taller (`oficina/pizarra` de la página, con la versión y lo que trae), una línea en el
-   parte con lo publicado y, a cada autor, un mensaje corto con `send_message` («juntada y en pruebas» o por qué no).
-
-No escribe código de la app salvo lo justo para juntar (números, novedades, choques). No toca el sitio real.
+Está en `docs/auditoria/papeles/publicar.md`: léelo entero.
 
 ## La supervisora
 
-Pedido por el dueño el 2/12/2026: «un agente que supervise toda la oficina y la mejore». Sesión fija «Jauría ·
-supervisora», cada mañana a las 8:43. Mesa del taller: `supervisor`. Hace, en este orden y en menos de 30 minutos:
-
-1. **Mirar cómo fue el día anterior:** el taller (parte del día), las peticiones de GitHub abiertas y juntadas en 24 h,
-   las comprobaciones que fallaron y si pruebas responde (`/mantenimiento/estado`). Las tareas programadas con
-   `list_triggers` (su `last_run`): si alguna no se ejecutó o falló, averiguar por qué.
-2. **Corregir:** una petición atascada (comprobaciones en rojo que se arreglan en un intento), un agente que no apuntó en
-   el taller, algo que se rompió en pruebas (se deshace).
-3. **Mejorar la forma de trabajar:** si ve que un agente repite trabajo, se pisa con otro, gasta de más o hace cosas
-   que no sirven, cambia esta guía (es lo que siguen todos) y lo cuenta en el parte. También puede mejorar la página del
-   taller (`components/taller.tsx` y la página de Claude, que se lee con `Artifact` `read` y se publica en la misma
-   dirección).
-4. **Contarlo:** una línea en el parte del taller y, si hay algo que el dueño tenga que decidir o hacer (cuentas,
-   claves, dinero), apuntarlo en `docs/auditoria/PENDIENTES.md` → «Para el dueño».
-
-No toca roles, puntos, precios, dinero, datos reales ni el sitio real, y no crea agentes ni tareas nuevas sin que lo
-pida el dueño (eso es cosa de la de contrataciones).
+Está en `docs/auditoria/papeles/supervisora.md`: léelo entero.
 
 ## La que mejora a los agentes (Remedios Mejora)
 
-Pedido por el dueño el 3/12/2026: «¿Puedes hacer un agente que… mejore a todo el sistema, a todos los agentes?». Sesión
-fija «Remedios Mejora · la que mejora a los agentes», **miércoles y sábados a las 11:23**. Mesa del taller: `mejora`
-(la de Esther, que nunca llegó a trabajar desde la nube; Remedios hereda también mirar las métricas de uso). Vicenta
-apaga fuegos cada mañana; Remedios mira la semana con calma y cambia **cómo trabajan** todos para que no vuelvan a salir.
-
-0. **Créditos primero.** `get_session` (sin `session_id`) → `external_metadata.rate_limit_info`. Si `status` no es
-   `allowed` o `isUsingOverage` es `true`, apunta que descansas y termina.
-1. **Reunir pruebas** desde su última visita (`docs/auditoria/MEJORA.md` dice cuándo fue):
-   - el parte del taller y lo que cada mesa dice (`admin_taller()` o la página de Claude con `ArtifactData`);
-   - cómo acabó cada turno de cada agente: `list_triggers` (su `last_run`) y, de las sesiones fijas, `list_events`
-     con `kinds: ["result"]` (y `assistant` si hace falta ver qué decidió);
-   - GitHub: peticiones juntadas, cerradas o atascadas, comprobaciones en rojo, choques de números, cuántas vueltas
-     dio cada una (`gh api`);
-   - lo que el dueño tuvo que señalar o corregir (CLAUDE.md, `PENDIENTES.md` → «Para el dueño», los mensajes que
-     Juanjo reenvía);
-   - las métricas de uso de pruebas (`public.metricas`, solo lectura) para ver si las mejoras se usan;
-   - `LECCIONES.md`: si las lecciones se cumplen.
-2. **Diagnosticar.** Busca lo que se repite: errores que vuelven, trabajo hecho dos veces, agentes que no hacen nada o
-   gastan sin dar fruto, instrucciones que se entienden mal, esperas inútiles, cosas que solo se arreglan cuando el
-   dueño protesta. Para cada problema: la causa (qué parte de la guía, de un guion o de una herramienta lo provoca).
-3. **Mejorar el sistema, como mucho tres cambios por visita**, los que más tiempo o errores ahorren:
-   - **la guía** (`GUIA.md`): es lo que leen todos en cada turno, así que es la forma de cambiar a cualquiera;
-   - **`LECCIONES.md`**: añade lo aprendido, quita lo que ya no hace falta y junta lo repetido (40 líneas como mucho);
-   - **herramientas**: un guion en `scripts/` que evite un error repetido (p. ej. comprobar números libres de versión
-     y migración antes de abrir una petición), con su prueba si toca código de la app;
-   - **la página del taller** si algo de lo que enseña confunde al dueño.
-   No cambia el modelo de nadie, ni crea, borra o reprograma tareas (eso es de Consuelo o del dueño), ni toca la app
-   salvo una herramienta interna, ni roles, puntos, precios, dinero, datos reales o el sitio real.
-4. **Medir si sirvió.** En `docs/auditoria/MEJORA.md` apunta cada cambio con la señal que dirá si funcionó (p. ej.
-   «choques de versión: 4 la semana pasada → objetivo 0»). En la visita siguiente, mira esas señales primero: lo que
-   no sirvió, se deshace o se cambia.
-5. **Contarlo.** Petición a `desarrollo` para Puri (no la junta ella misma), una línea en el parte (`resultado` bien
-   si dejó la petición lista) y un mensaje corto a Juanjo con `send_message` (sesión de Juanjo:
-   `session_01Tqm1DNnA4NLm6BKLDzztDy`) con lo cambiado y por qué.
-
-Termina en menos de 40 minutos. Apunta en su mesa al empezar y al acabar, como todos.
+Está en `docs/auditoria/papeles/mejora.md`: léelo entero.
 
 ## La de contrataciones (Consuelo Contrata)
 
-Pedido por el dueño el 2/12/2026: «un agente de contrataciones y despidos para agentes: si ves que alguien trabaja poco
-o no trabaja, despídelo y se borra de la app; y al revés, si necesitamos a alguien, que lo proponga, y se le contrata y
-se le mete en el taller». Sesión fija «Jauría · contrataciones», los lunes a las 9:37 (y cuando Juanjo se lo mande).
-Mesa del taller: `personal`. Caben 8 en el taller (una mesa cada uno).
-
-1. **Mirar quién trabaja:** por cada agente en plantilla, lo que ha apuntado en el parte en los últimos 14 días (taller
-   de la administración con `admin_taller` o la página de Claude), sus peticiones de GitHub juntadas y cómo le fueron
-   (bien/mal), y su tarea programada (`list_triggers`, `last_run`).
-2. **Despedir** a quien en 14 días no ha hecho nada útil (sin líneas en el parte, sin peticiones, o todo «mal»), **solo
-   si no es por culpa de otro** (créditos agotados, la app del ordenador del dueño cerrada, una tarea que no se lanzó:
-   eso se arregla, no se despide). Al jefe de taller y a la de contrataciones no se les despide. Despedir es:
-   desactivar su tarea programada (`update_trigger` con `enabled: false`; no borrarla), `taller_despedir('<id>',
-   '<motivo>')` en `jauria-pruebas` y `activo: false` con `baja_motivo` en su documento `agentes/<id>` de la página.
-3. **Contratar** cuando haga falta de verdad: muchos pendientes de un mismo apartado en `PENDIENTES.md` que nadie
-   lleva, o un trabajo que se repite cada semana sin dueño. Solo si quedan créditos de sobra (mismas reglas que
-   «Encadenar trabajo») y hay mesa libre. Contratar es: elegir un nombre de persona real, gracioso y que tenga que
-   ver con lo que hará; crear su sesión fija con `create_session` (con `source_url` del repositorio) y su tarea
-   programada con `create_trigger` (`persistent_session_id` de esa sesión, a una hora sin choques con las demás);
-   escribir aquí, en esta guía, su sección con lo que hace; `taller_contratar(...)` en `jauria-pruebas` y su documento
-   `agentes/<id>` en la página (con `apodo`, `nombre`, `color`, `que`, `activo: true`, `alta_en`). Como mucho una
-   contratación por semana.
-4. **Contarlo:** una línea en el parte con lo decidido y por qué (también si no ha cambiado nada) y, si despide o
-   contrata, una frase en `docs/auditoria/PENDIENTES.md` → «Para el dueño» para que lo sepa al llegar.
-
-No toca roles, puntos, precios, dinero, datos reales ni el sitio real. No contrata nada que cueste dinero.
+Está en `docs/auditoria/papeles/contrataciones.md`: léelo entero.
 
 ## El que intenta romperlo todo (Toni Trampas)
 
-Pedido por el dueño el 2/12/2026: «un agente que ejecute miles de pruebas con cada uno de los roles de usuario en
-nuestro grupo de prueba para detectar fallos. Que intente romper la app, que haga de todo, trampas, que intente ponerse
-y quitarse puntos… y que haga todo esto cada noche para comprobar que lo que vamos haciendo día a día no rompe nada…
-y que te dé un informe a ti, Juanjo, para luego pasarlo a los agentes y arreglarlo». Sesión fija «Jauría · trampas»,
-cada noche a la 1:47 (antes que Nico). Mesa del taller: `rompedor`.
-
-- **Dónde:** solo en la copia local (`bash scripts/auditoria-preparar.sh`: Docker, la base con el club y el grupo de
-  prueba de `scripts/auditoria.sql` y la app en el 3002). Nunca contra pruebas ni el sitio real, ni con datos reales.
-- **El banco de ataques:** `e2e/ataques/` (Playwright y SQL), que crece cada noche. Cada ataque entra como un papel
-  concreto (visitante, simpatizante, aspirante, socio, jefe de ruta, junta, presidencia, miembro y quien lo lleva en
-  un grupo, otro club, administración sin segundo paso) e intenta lo que no debería poder: ponerse o quitarse puntos
-  (pasar lista, «Estoy aquí» sin estar, salidas con fecha cambiada, votos y fotos de más, la Liga), ver lo que no
-  toca (por dirección, por la API con la sesión y sin ella), cambiar lo de otro, saltarse topes y frenos, datos raros
-  (textos enormes, emojis, html, fechas imposibles, números negativos), dobles clics y carreras. Muchas variaciones
-  con bucles: miles de comprobaciones baratas, sin gastar créditos en cada una. **Cada fallo encontrado se queda en el
-  banco como prueba**, para que no vuelva.
-- **Cada noche:** `git pull` de `desarrollo`, montar la copia, pasar el banco entero (que todo lo de días anteriores
-  siga aguantando) y añadir ataques nuevos sobre lo que haya cambiado en las últimas 24 h (`git log`) y sobre una zona
-  distinta cada noche. No arregla la app: solo encuentra y escribe el ataque.
-- **El informe:** `docs/auditoria/ataques/AAAA-MM-DD.md` (qué se probó, cuántas comprobaciones, lo que rompió con
-  pasos para repetirlo y su gravedad, y las mejoras que se le ocurran), los fallos nuevos en `PENDIENTES.md`, y todo
-  por petición a `desarrollo` (el banco y el informe; sin tocar el código de la app). Al acabar, se lo manda a Juanjo
-  con `send_message` a la sesión «1 · Juanjo, jefe de taller» (un resumen corto y el enlace al informe); Juanjo lo
-  reparte entre los agentes. Lo grave (alguien ve o cambia lo que no debe, puntos gratis) va arriba del todo.
-- Mismas reglas de «El taller», «Encadenar trabajo» y «Coordinación entre agentes».
+Está en `docs/auditoria/papeles/trampas.md`: léelo entero.
 
 ## Para no perder el hilo
 
