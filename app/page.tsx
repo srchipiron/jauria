@@ -116,9 +116,10 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
     .limit(TOPE);
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);
   // A la vez: los clubes y la Liga de clubes del mes (solo datos de clubes).
-  const [{ data, count }, { data: liga }, aj, { data: proximas }] = await Promise.all([
+  const [{ data, count }, { data: liga }, { data: ligaGrupos }, aj, { data: proximas }] = await Promise.all([
     consulta,
-    supabase.rpc("liga_clubes", { p_mes: null }),
+    supabase.rpc("liga_clubes", { p_mes: null, p_tipo: "club" }),
+    supabase.rpc("liga_clubes", { p_mes: null, p_tipo: "grupo" }),
     ajustesManada(),
     supabase
       .from("salidas")
@@ -467,13 +468,23 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           ) : null}
         </section>
 
-        {/* La Liga de clubes: los clubes que más ruedan este mes. Pica a los clubes y enseña que esto se usa. */}
-        {(liga ?? []).length ? (
+        {/* La Liga de clubes y la de grupos: cada uno compite con los suyos. Pica a los clubes y enseña que esto se usa. */}
+        {(liga ?? []).length || (ligaGrupos ?? []).length ? (
           <section>
-            <TituloSeccion>Liga de clubes de {mes}</TituloSeccion>
-            <p className="-mt-2 mb-3 text-lg text-foreground/85">Los clubes y grupos de Jauría que más ruedan, por kilómetros por cabeza.</p>
-            <div className="lg:max-w-3xl">
-              <LigaDeClubes clubes={(liga ?? []) as ClubDeLiga[]} />
+            <TituloSeccion>Las ligas de {mes}</TituloSeccion>
+            <p className="-mt-2 mb-3 text-lg text-foreground/85">
+              Clubes contra clubes y grupos contra grupos: los que más ruedan, por kilómetros por cabeza.
+            </p>
+            <div className="grid gap-8 lg:grid-cols-2">
+              {[
+                { titulo: "Liga de Clubes", filas: liga, falta: "Todavía no rueda ningún club este mes." },
+                { titulo: "Liga de Grupos", filas: ligaGrupos, falta: "Todavía no rueda ningún grupo este mes." },
+              ].map((l) => (
+                <div key={l.titulo}>
+                  <h3 className="rotulo mb-2">{l.titulo}</h3>
+                  {(l.filas ?? []).length ? <LigaDeClubes clubes={(l.filas ?? []) as ClubDeLiga[]} /> : <p className="text-muted-foreground">{l.falta}</p>}
+                </div>
+              ))}
             </div>
           </section>
         ) : null}
