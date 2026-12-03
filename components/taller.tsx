@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import localFont from "next/font/local";
-import { ABRIR_PUERTA, anclasDe, cadaCuantoPintar, CSS_DE_LAS_FICHAS, CSS_DEL_TALLER, htmlDeBurbujas, htmlDeFicha, htmlDeNombres, htmlDelPieDeCharla, htmlDelParte, htmlDelResumen, ordenDeFichas, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarTaller, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
+import { ABRIR_PUERTA, anclasDe, cadaCuantoPintar, CSS_DE_LAS_FICHAS, CSS_DEL_TALLER, htmlDeBurbujas, htmlDeFicha, htmlDeNombres, htmlDelPieDeCharla, htmlDelParte, htmlDelResumen, ordenDeFichas, despejarRotulos, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarTaller, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
 
 // Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
 const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
@@ -76,6 +76,14 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [ahora, setAhora] = useState(() => Date.now());
   const [turno, setTurno] = useState(0);
   const lienzo = useRef<HTMLCanvasElement>(null);
+  const escena = useRef<HTMLDivElement>(null);
+  // Que los nombres, las placas y los bocadillos no se pisen (la gente y los bocadillos se mueven: se mira a menudo).
+  useEffect(() => {
+    const t = setInterval(() => despejarRotulos(escena.current), 300);
+    return () => clearInterval(t);
+  }, []);
+  // Y en cuanto cambia algo, antes de pintarse (para que un bocadillo nuevo salga ya en su sitio).
+  useLayoutEffect(() => despejarRotulos(escena.current));
   // Si el taller está a la vista: con él fuera de la pantalla no se repinta.
   const aLaVista = useRef(true);
   useEffect(() => {
@@ -391,7 +399,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
           }
         }}
       >
-        <div className={cn("taller-escena relative aspect-[900/580] w-full overflow-hidden", !entero && "min-w-[820px]")} role="img" aria-label="El taller, con una mesa por agente">
+        <div ref={escena} className={cn("taller-escena relative aspect-[900/580] w-full overflow-hidden", !entero && "min-w-[820px]")} role="img" aria-label="El taller, con una mesa por agente">
           <canvas ref={lienzo} className="absolute top-0 left-0" style={{ imageRendering: "pixelated" }} />
           {rotulos.map((r) => (
             <span
