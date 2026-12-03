@@ -23,6 +23,7 @@ type Carne = {
   alta_en: string;
   activo: boolean;
   al_dia: boolean;
+  genero: "m" | "f" | null;
 };
 
 // Lo que ve quien escanea el QR de un carné (sin cuenta): si es de verdad, de qué club, y si está al día.

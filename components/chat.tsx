@@ -382,7 +382,9 @@ export function Chat({
         </p>
       ) : null}
 
-      <div className="sticky bottom-24 z-10 flex flex-col gap-2">
+      {/* En el móvil queda por encima del menú de abajo; en el ordenador no hay menú abajo y, con el mismo hueco, al bajar del
+          todo tapaba el último mensaje (el hueco era mayor que el margen de abajo de la pantalla). */}
+      <div className="sticky bottom-24 z-10 flex flex-col gap-2 lg:bottom-6">
         {sinLeer > 0 ? (
           <button
             type="button"
