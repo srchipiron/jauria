@@ -95,6 +95,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Podemos ser un club privado, que no vea nadie de fuera?",
+    respuesta:
+      "Sí. En «Web del club», quien administra el club marca «Club privado». Desde ese momento, quien no es de dentro solo ve el nombre y que hace falta una invitación: ni la web, ni las salidas, ni las noticias, ni «Quiero unirme». Tampoco salís en la lista de clubes, en las rutas abiertas ni en la Liga. Para que entre alguien, le mandáis una invitación (o abrís el enlace de entrada en «Invitar»).",
+    palabras: "privado privada oculto esconder nadie fuera cerrado invitacion unirse cualquiera ver informacion",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
     pregunta: "¿Qué ve de nuestras salidas quien entra en la web del club?",
     respuesta:
       "Las salidas que marquéis como «abiertas», con su página para compartir. Si ahora no hay ninguna abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas habéis hecho en los últimos seis meses (hacen falta al menos dos). Nunca los puntos de encuentro ni quién fue.",

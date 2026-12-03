@@ -108,7 +108,7 @@ Con ojo crítico, como alguien que paga por la app y como alguien que la usa con
 
 Solo fallos claros y pequeños: textos, plurales, algo que se sale de la pantalla, un botón que no hace lo que dice, un
 permiso que deja ver de más, una prueba que faltaba. Como mucho **tres por noche**, cada uno con su prueba, y siguiendo
-`CLAUDE.md` (migración + prueba si toca la base de datos, novedades y versión si lo nota quien usa la app).
+`CLAUDE.md` y la habilidad `cerrar-tanda` (migración + prueba si toca la base de datos, novedades y versión si lo nota quien usa la app).
 
 - Rama `ccr-…` de la sesión → petición a `desarrollo`, **lista para juntar** (con su prueba y, si lo nota quien usa la
   app, su novedad) → la junta y la publica en **pruebas** Puri, la de publicar (ver «La de publicar»; el dueño lo
@@ -130,7 +130,7 @@ en pruebas para que la vea por la mañana en el móvil.
 - **Qué no:** lo que ya dice «No se arregla sin proponerlo antes» (roles, puntos, precios, dinero, sitio real) y
   rediseños enteros. Eso sigue en «Mejoras propuestas».
 - **Cómo:** en la misma petición que los arreglos, con su prueba, su guía en `lib/guias.ts` y su pregunta en
-  `lib/ayuda.ts` si hay algo que aprender, y su entrada en `lib/novedades.ts` con la voz de Javi (ver `CLAUDE.md`).
+  `lib/ayuda.ts` si hay algo que aprender, y su entrada en `lib/novedades.ts` con la voz de Javi (ver la habilidad `cerrar-tanda`).
 - **En el informe:** un apartado *La mejora de hoy* arriba del todo: qué es, para quién, dónde mirarla en el móvil
   (enlace de pruebas) y una captura a 375 px en `docs/auditoria/diaria/`.
 - Si esa noche hay un fallo grave, se arregla eso primero y la mejora espera a la noche siguiente.
@@ -268,7 +268,7 @@ horas de 9:07 a 23:07. Mesa del taller: `publicador`. Es la **única** que junta
 1. **Mirar la cola:** las peticiones abiertas a `desarrollo`, de la más antigua a la más nueva. Se salta las que no
    estén listas (comprobaciones en rojo, borrador, o el autor dice que no).
 2. **Juntar de una en una:** pone la rama al día con `desarrollo`; si hay choque de migración, renombra la de la
-   petición al número siguiente libre (y su mención en `CLAUDE.md`); sube la versión de `package.json` y la entrada de
+   petición al número siguiente libre (y su mención en `docs/memoria/`); sube la versión de `package.json` y la entrada de
    `lib/novedades.ts` a la siguiente libre (como mucho tres entradas; lo que sale, a `RESUMEN` si se nota); espera las
    comprobaciones de GitHub o, si no se lanzan, las pasa en local (`npm run typecheck`, `npm run test:db`,
    `npm run verificar:build` y el recorrido entero con una sola app encendida). Solo con todo en verde, la junta.

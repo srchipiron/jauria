@@ -2202,3 +2202,40 @@ test("una socia elige que la nombren en femenino y su papel sale como «Socia»"
   await page.getByRole("button", { name: "Guardar perfil" }).click();
   await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
 });
+
+test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  try {
+    // Quien lo preside lo hace privado desde «Web del club».
+    await sinTutorial(page);
+    await page.goto("/entrar?club=ejemplo-norte");
+    await page.getByLabel("Email").fill("presidente@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+    await page.goto("/c/ejemplo-norte/junta/web");
+    await page.getByText("Club privado", { exact: true }).click();
+    await page.getByRole("button", { name: "Guardar la web del club" }).click();
+    await expect(page.getByRole("status").first()).toBeVisible();
+
+    // Ella sigue viendo su web, con el aviso de que es privada y sin «Quiero unirme».
+    await page.goto("/c/ejemplo-norte");
+    await expect(page.getByText(/esta página solo la veis quienes sois de dentro/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Quiero unirme" })).toHaveCount(0);
+
+    // Desde fuera: solo el nombre y que hace falta invitación; ni en la lista de clubes ni en las rutas abiertas.
+    const fuera = await browser.newPage();
+    await fuera.goto("/c/ejemplo-norte");
+    await expect(fuera.getByText("Este club es privado: solo lo ven quienes son de él.")).toBeVisible();
+    await expect(fuera.getByText("Ruta de la costa norte")).toHaveCount(0);
+    await fuera.goto("/clubes");
+    await expect(fuera.getByText("Moto Club Cabo Mayor")).toHaveCount(0);
+    await fuera.goto("/rutas");
+    await expect(fuera.getByText("Ruta de la costa norte")).toHaveCount(0);
+    await fuera.close();
+  } finally {
+    await servicio.from("clubes").update({ privado: false, en_liga: true }).eq("slug", "ejemplo-norte");
+  }
+});

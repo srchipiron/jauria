@@ -37,7 +37,8 @@ export default async function ComprobarCarne({ params }: { params: Promise<{ tok
   const { data: delClub } = carne
     ? await supabase.from("clubes").select("sin_cuotas").eq("slug", carne.club_slug).maybeSingle()
     : { data: null };
-  const conCuotas = carne?.club_tipo !== "grupo" && !delClub?.sin_cuotas;
+  // De un club privado no se lee nada (`delClub` vacío): sin «al día» ni «pendientes».
+  const conCuotas = carne?.club_tipo !== "grupo" && !!delClub && !delClub.sin_cuotas;
 
   return (
     <main
