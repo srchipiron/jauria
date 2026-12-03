@@ -258,7 +258,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "¿Dónde es el punto de encuentro y cómo llego?",
-    respuesta: "En el detalle de la salida hay un mapa con el punto y botones para llegar con Google Maps, Waze o Apple Maps.",
+    respuesta: "En el detalle de la salida hay un mapa con el punto y botones para llegar con Google Maps, Waze o Apple Maps. El mapa se ve claro u oscuro según el tema de la app; con su botón lo cambias mientras lo miras.",
     palabras: "mapa ubicación quedar sitio google maps waze navegador",
   },
   {
