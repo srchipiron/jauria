@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.14",
+    fecha: "2026-12-03",
+    titulo: "Abre antes",
+    cambios: [
+      "Las pantallas se ven antes, sobre todo con poca cobertura: la app ya no se queda esperando a bajarse todas las letras antes de enseñarte nada. La portada abre un 15 % antes y la de entrar, casi en la mitad de tiempo.",
+    ],
+    nota: "Lo probé con un móvil lento de mentira, como el que llevas en un puerto de montaña con una raya de cobertura. Se notaba.",
+  },
+  {
     version: "0.63.13",
     fecha: "2026-12-03",
     titulo: "Clubes privados",
@@ -47,17 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "En un grupo, la clasificación de toda Jauría explica qué salidas cuentan: las que crea quien lo lleva, quien ayuda o el guía de ruta.",
     ],
     nota: "Quien entra por curiosidad tiene que ver que aquí se rueda de verdad, aunque esa semana no haya nada abierto.",
-  },
-  {
-    version: "0.63.11",
-    fecha: "2026-12-03",
-    titulo: "El mapa, con nuestros colores",
-    cambios: [
-      "El mapa lleva ya los colores de Jauría: el papel de la app en claro y el negro de siempre en oscuro, con las autovías en naranja para encontrarlas de un vistazo.",
-      "En el ordenador, al bajar del todo en el chat, el último mensaje se quedaba debajo de la caja de escribir. Ya se ve entero.",
-      "Si en tu perfil has elegido que te nombremos en femenino, el carné también lo dice: «Carné de socia», y quien lo escanea con el QR lo ve igual.",
-    ],
-    nota: "Lo del chat me lo encontré yo escribiendo desde el ordenador: mandabas un mensaje y no lo veías. Arreglado.",
   },
 ];
 
@@ -79,7 +77,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Me apunto», «Me interesa», plazas, lista de espera, quién va y quién organiza. Al apuntarte ves con quién vas.",
       "Mientras rodáis, «Pedir parada» (gasolina, descansar, baño, comer) avisa a los que vais sin alarmar a nadie.",
       "El día se elige en un calendario, con «Hoy», «Mañana» y el fin de semana a un toque.",
-      "Punto de encuentro y ruta en un mapa de España propio, claro u oscuro, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
+      "Punto de encuentro y ruta en un mapa de España propio, con los colores de Jauría, claro u oscuro, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
       "Cartel, galería de fotos, la moto del día, «Estoy aquí» al llegar y «Ya estoy en casa» al volver.",
       "Ubicación en directo durante la ruta, para quien quiera compartirla: cada uno con su cara sobre el mapa.",
@@ -121,7 +119,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
-      "Carné de socio en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería mientras actualizo.",
+      "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería mientras actualizo.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
       "Gratis hasta el 30 de abril de 2027, y los precios a la vista desde el principio.",
     ],

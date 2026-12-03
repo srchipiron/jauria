@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-// Las personas de `scripts/auditoria.sql` (tabla completa en docs/auditoria/GUIA.md → «Las personas»).
+// Las personas de `scripts/auditoria.sql` (tabla completa en docs/auditoria/papeles/auditoria.md → «Las personas»).
 export const CONTRASENA = "Jauria-local-2026";
 
 export const CLUB = "ca000000-0000-4000-8000-000000000001"; // Motoclub Sierra Alhamilla (/c/auditoria-club)

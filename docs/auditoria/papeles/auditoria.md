@@ -1,0 +1,121 @@
+# La auditoría nocturna y la del domingo (Nico y Dominga)
+
+> Parte de `docs/auditoria/GUIA.md`. Lee antes la guía (las reglas de todos) y luego esto.
+
+Pedida por el dueño el 28/11/2026: «probar a fondo toda la app… en un uso real simulando personas… sé crítico y hazme
+informes para mejorar la app siempre». Esta guía la sigue una tarea programada de Claude **cada noche**. Quien la
+ejecute empieza de cero: aquí está todo lo que necesita.
+
+## La idea
+
+Repetir cada día la auditoría grande (cuatro probadores a la vez) sería caro y daría casi siempre lo mismo. En su lugar:
+
+1. **Cada noche, un bloque distinto** (abajo), con personas concretas y a fondo. En una semana se recorre la app entera.
+2. **Siempre, además, lo que haya cambiado**: lo publicado desde la última auditoría se prueba ese mismo día, toque el
+   bloque que toque (`git log` desde la fecha del último informe).
+3. **Memoria**: `docs/auditoria/PENDIENTES.md` es la lista viva de lo encontrado. No se repite lo ya apuntado: se
+   comprueba si sigue pasando y se actualiza. Lo arreglado se tacha con su versión.
+4. **Arreglar lo pequeño, proponer lo grande**: los fallos claros y pequeños se corrigen esa misma noche; lo que es
+   decisión de producto o cambio grande queda propuesto, con su porqué.
+5. **Los domingos, la semana entera de un club de verdad** de principio a fin, y el **resumen para el dueño**.
+
+Nunca se toca el sitio real ni los datos de `pruebas.jauria.club`: todo se hace en la copia local.
+
+## Cómo se prepara
+
+```
+bash scripts/auditoria-preparar.sh            # Docker, base local limpia con el club y el grupo de prueba, app en :3002
+bash scripts/auditoria-preparar.sh --seguir   # si algo se cae a medias: lo levanta sin borrar lo hecho
+```
+
+- App: `http://localhost:3002` · correos de prueba: `http://127.0.0.1:56324` · SQL:
+  `docker exec -i supabase_db_jauria psql -U postgres -d postgres`
+- Cron de correos: `curl -H "Authorization: Bearer prueba-local" "http://localhost:3002/api/cron/correos?resumen=1"`
+- Contraseña de todas las cuentas: `Jauria-local-2026`. Se navega con Playwright a 390×844 (móvil) y, de vez en cuando,
+  a 1440×900. Hay confirmaciones (`window.confirm`): probar a aceptar y a rechazar.
+- El paso del tiempo se simula por SQL (mover la fecha de una salida propia al pasado, por ejemplo) y se dice en el informe.
+- Administración: `admin@jauria.test`; pide código del móvil (cómo calcularlo: `codigoDelMovil` y `entrarComoAdmin`
+  en `e2e/recorrido.spec.ts`).
+
+## Las personas
+
+No son «roles»: son gente con una manera de usar el móvil. Cada noche se actúa como ellas, con sus prisas y sus despistes.
+
+**Motoclub Sierra Alhamilla** (`/c/auditoria-club`, club):
+
+| Cuenta | Quién es | Cómo usa la app |
+|---|---|---|
+| `pres.club@aud.test` | Carmen, 58, presidenta | Entra poco y con prisa. Quiere ver de un vistazo si el club va bien. No lee textos largos. |
+| `junta.club@aud.test` | Felipe, 52, secretario | Metódico: cuotas, documentos, altas. Lo hace desde el ordenador. Se equivoca y quiere deshacer. |
+| `ruta.club@aud.test` | Rosa, 47, jefa de ruta | Monta las salidas desde el móvil, a veces en la gasolinera. Usa el mapa, el GPX y pasa lista con guantes. |
+| `socio.club@aud.test` | Miguel, 61, socio | Poco hábil con el móvil, letra grande. Solo quiere saber cuándo y dónde se sale. Pulsa dos veces. |
+| `socio2.club@aud.test` | Laura, 39, socia | Muy activa: fotos, chat, encuestas, varias motos, «Mi taller». Lo prueba todo. |
+| `aspirante.club@aud.test` | Óscar, 34, aspirante | Recién llegado. No conoce a nadie ni las palabras del club. |
+| `simpatizante.club@aud.test` | Inés, 55, simpatizante | Mira desde fuera. No debe sentirse rechazada ni ver lo que no le toca. |
+
+**Los del Domingo** (`/c/auditoria-grupo`, grupo de amigos):
+
+| Cuenta | Quién es | Cómo usa la app |
+|---|---|---|
+| `lleva.grupo@aud.test` | Quique, 45, lo lleva | Lo montó para dejar el WhatsApp. Si le da trabajo, lo abandona. |
+| `organiza.grupo@aud.test` | Bea, 50, organiza | Propone casi todas las rutas. Compara con cómo lo hacía por WhatsApp. |
+| `miembro.grupo@aud.test` | Rafa, 42 | Se apunta el último día. Intenta sacar puntos con trucos. |
+| `miembro2.grupo@aud.test` | Noelia, 36 | Entra desde un enlace que le pasan. No se ha leído nada. |
+| `miembro3.grupo@aud.test` | Tomás, 63 | Entra una vez al mes. Se le olvida la contraseña. |
+
+Más **el visitante sin cuenta** (alguien que llega desde Facebook o un QR) y **la administración de Jauría** (el dueño).
+
+## Qué toca cada día
+
+| Día | Bloque | A fondo |
+|---|---|---|
+| Lunes | Salidas, de principio a fin | Crear, editar, mapa y ruta, cartel, tipos de moto, inscripción, apuntarse, dudas, cancelar, pasar lista, galería, moto del día, hacer oficial, calendario. Club y grupo. |
+| Martes | La persona | Entrar, recuperar contraseña, perfil, fotos, varias motos, matrícula, «Mi taller», carné, avisos, ayuda, dejar el club, borrar la cuenta. |
+| Miércoles | Llevar el club | Web del club, invitar y entrada con enlace, solicitudes, socios y fichas, noticias, encuestas, cuotas, documentos, comercios, radio, plan, denuncias. |
+| Jueves | El grupo de amigos | Todo desde un grupo: palabras (ni «club» ni «socios» ni «junta»), lo que no debe salir, proponer salidas, y el paso club ↔ grupo. |
+| Viernes | La Manada y lo que engancha | Puntos, rangos, retos, liga, historial, intentos de trampa, chat y comentarios, correos (cada uno, en el buzón) y que no resulten pesados. |
+| Sábado | Privacidad, permisos y administración | Intentar ver lo que no toca (por dirección y por la API con la sesión de un socio raso y sin sesión), y todo `/admin`. Además, el revisor de seguridad y rendimiento de Supabase (`get_advisors` de la herramienta de Supabase contra `jauria-pruebas`, solo lectura; o el SQL de `supabase/splinter` contra la copia local): lo esperado (funciones públicas que comprueban por dentro, tablas sin reglas que nadie lee) no se cuenta; lo nuevo, sí. |
+| Domingo | Una semana de club, entera | De la petición de alta en `/crear` a la segunda salida celebrada, pasando por todas las personas. Y el resumen de la semana. |
+
+El día se toma en hora peninsular. Si un bloque no cabe en una noche, se prioriza lo que más usa la gente y se apunta lo que
+quedó sin mirar (se empieza por ahí la semana siguiente).
+
+## Cómo se mira
+
+Con ojo crítico, como alguien que paga por la app y como alguien que la usa con prisa. En cada pantalla:
+
+- **¿Funciona?** Hacer, deshacer, repetir, pulsar dos veces, datos raros (vacíos, larguísimos, emojis, fechas pasadas),
+  volver atrás, recargar, abrir la misma pantalla con otra cuenta.
+- **¿Se entiende a la primera?** ¿Sabría Miguel (61) qué pulsar? ¿Cuántos toques cuesta lo más habitual? ¿Hay palabras de informático?
+- **¿Le toca verlo?** Lo que ve cada persona y lo que no; probar la dirección directa.
+- **¿Se ve bien?** Nada cortado ni que se salga de lado a 390 px (`document.documentElement.scrollWidth`); letra legible; botones grandes.
+- **¿Va rápida?** Apuntar lo que tarde más de 2 segundos.
+- **Errores de consola y respuestas 500**: siempre se registran.
+- **¿Qué falta?** Lo que esa persona esperaría encontrar y no está. Aquí salen las mejores ideas.
+
+## Qué se entrega
+
+1. **Informe del día**: `docs/auditoria/diaria/AAAA-MM-DD.md`, en español llano y sin jerga (lo lee el dueño):
+   - *En una frase*: cómo está el bloque.
+   - *Lo que funciona bien* (concreto; también sirve para vender).
+   - *Errores*, cada uno con: quién, pasos exactos, qué esperaba, qué pasó, gravedad (**grave**: pierde datos, enseña lo
+     que no debe o impide usar algo; **media**: estorba de verdad; **leve**: detalle).
+   - *Mejoras propuestas*, ordenadas por lo que más ayudaría a que los clubes usen la app y quieran pagarla en mayo de 2027.
+   - *Arreglado esta noche* y *sin mirar*.
+2. **`docs/auditoria/PENDIENTES.md`** al día: lo nuevo, lo que sigue pasando y lo arreglado (con versión).
+3. **Los domingos**, además: `docs/auditoria/semanal/AAAA-MM-DD.md`, una página para el dueño: nota de la semana, los tres
+   problemas que más daño hacen, las tres mejoras que más valor darían, lo arreglado y lo que se propone hacer la semana siguiente.
+
+## Qué se arregla esa misma noche
+
+Solo fallos claros y pequeños: textos, plurales, algo que se sale de la pantalla, un botón que no hace lo que dice, un
+permiso que deja ver de más, una prueba que faltaba. Como mucho **tres por noche**, cada uno con su prueba, y siguiendo
+`CLAUDE.md` y la habilidad `cerrar-tanda` (migración + prueba si toca la base de datos, novedades y versión si lo nota quien usa la app).
+
+- Rama `ccr-…` de la sesión → petición a `desarrollo`, **lista para juntar** (con su prueba y, si lo nota quien usa la
+  app, su novedad) → la junta y la publica en **pruebas** Puri, la de publicar (ver «La de publicar»; el dueño lo
+  autorizó: «No me preguntes y haz siempre lo más apropiado…»). Los informes van en la misma petición.
+- **No se arregla sin proponerlo antes**: cambios de producto (qué puede cada rol, cómo se ganan puntos, precios), nada
+  que cueste dinero, nada del sitio real, ni rediseños. Eso va a «Mejoras propuestas».
+- Si las comprobaciones fallan y no se resuelve en un intento, se deja la petición abierta y se cuenta en el informe.
+- Un fallo **grave** de privacidad o de pérdida de datos se arregla aunque no sea pequeño, y se avisa arriba del todo del informe.
