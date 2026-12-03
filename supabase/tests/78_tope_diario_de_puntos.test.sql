@@ -49,10 +49,11 @@ select is((select r.puntos from public.resumen_de_salida('3e000000-0000-4000-800
 select is((select r.puntos from public.resumen_de_salida('3e000000-0000-4000-8000-000000000002') r where r.usuario_id = '10000000-0000-4000-8000-000000000022'), 250,
   'en la salida de quien organiza no hay tope (100 + 150 km)');
 
--- 23 solo fue a la del sofá: 100 + 150 + 25 = 275 → 200.
+-- 23 solo fue a la del sofá: 100 + 150 + 25 = 275 → 200. Los retos del mes no cuentan aquí
+-- (no tienen tope y, según el mes, esta salida completa alguno).
 select tests.como('10000000-0000-4000-8000-000000000023');
 select is((select sum(puntos)::int from public.mis_puntos('c0000000-0000-4000-8000-000000000002', 1000)
-           where fecha > now() - interval '1 day'), 200, 'a quien solo fue, también 200 ese día');
+           where fecha > now() - interval '1 day' and concepto <> 'reto'), 200, 'a quien solo fue, también 200 ese día');
 
 -- Si la administración sube el tope, cuenta al momento.
 reset role;
