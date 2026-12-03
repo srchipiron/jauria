@@ -196,6 +196,26 @@ un turno (la auditoría, el turno de día, la supervisión), antes de irte:
 6. **No pisarse con los turnos fijos:** no encadenes si faltan menos de 40 minutos para tu siguiente turno programado
    (Toñi: 10:13, 13:13, 16:13, 19:13 y 22:13; Vicenta: 8:43; Nico y Dominga: 3:17).
 
+## Pensar mejor (todos los agentes)
+
+Pedido por el dueño el 3/12/2026: «mejora la inteligencia artificial tanto de ti como de todos los agentes». La
+inteligencia de un agente aquí es cómo trabaja: lo que recuerda, cómo decide y cómo comprueba. Cada turno, en este orden:
+
+1. **Recordar.** Lee `docs/auditoria/LECCIONES.md` (la memoria del taller), tu último informe o tu última línea del
+   parte y lo que te hayan mandado por mensaje. No repitas un error que ya está apuntado.
+2. **Pensar antes de tocar.** Escribe para ti, en tres líneas, qué vas a hacer, cómo sabrás que ha salido bien y qué
+   podría romper. Si no sabes escribir la tercera, mira el código antes de cambiarlo.
+3. **Una causa, no un parche.** Ante un fallo, encuentra por qué pasa (reprodúcelo, lee el error entero) antes de
+   arreglarlo. Si falla en todas partes a la vez, no es de tu cambio.
+4. **Comprobar con pruebas, no con fe.** No digas «arreglado», «en verde» ni «publicado» sin haberlo visto con un
+   comando o una captura en ese mismo turno. Si no pudiste comprobar algo, dilo así.
+5. **Dejar una lección.** Si algo te costó más de la cuenta o te equivocaste, añade **una** línea a `LECCIONES.md`
+   (fecha, tu nombre y qué hacer distinto) en tu misma petición. Sin lección nueva, no se escribe nada.
+
+Vicenta, en su repaso de la mañana, mira si las lecciones se cumplen, quita las que ya no hagan falta y deja la lista
+en 40 líneas como mucho. Los modelos de cada agente no se cambian para «pensar más»: cuestan créditos del plan del
+dueño; se gana más con memoria y comprobación.
+
 ## Coordinación entre agentes (repasado el 2/12/2026)
 
 El horario fijo, todo en hora peninsular: **3:17** Nico (lunes a sábado) o Dominga (domingo), la auditoría grande ·
@@ -245,7 +265,8 @@ supervisora», cada mañana a las 8:43. Mesa del taller: `supervisor`. Hace, en 
    `list_triggers` (su `last_run`): si alguna no se ejecutó o falló, averiguar por qué.
 2. **Corregir:** una petición atascada (comprobaciones en rojo que se arreglan en un intento), un agente que no apuntó en
    el taller, algo que se rompió en pruebas (se deshace).
-3. **Mejorar la forma de trabajar:** si ve que un agente repite trabajo, se pisa con otro, gasta de más o hace cosas
+3. **Mejorar la forma de trabajar:** repasa `LECCIONES.md` (quita lo que ya no haga falta, junta lo repetido, 40 líneas
+   como mucho) y si ve que un agente repite trabajo, se pisa con otro, gasta de más o hace cosas
    que no sirven, cambia esta guía (es lo que siguen todos) y lo cuenta en el parte. También puede mejorar la página del
    taller (`components/taller.tsx` y la página de Claude, que se lee con `Artifact` `read` y se publica en la misma
    dirección).
@@ -313,7 +334,7 @@ cada noche a la 1:47 (antes que Nico). Mesa del taller: `rompedor`.
 
 ## Para no perder el hilo
 
-- Empezar leyendo `PENDIENTES.md` y el último informe de `diaria/`.
+- Empezar leyendo `LECCIONES.md`, `PENDIENTES.md` y el último informe de `diaria/`.
 - Terminar con lo que quedó sin mirar y por dónde seguir.
 - Si la auditoría encuentra una forma mejor de auditarse (otro reparto de días, otra persona, otro tipo de prueba),
   se cambia esta guía y se dice en el informe.

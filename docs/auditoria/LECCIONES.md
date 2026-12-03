@@ -1,0 +1,27 @@
+# Lecciones del taller
+
+La memoria compartida de los agentes de Jauría. **Todos la leen al empezar cada turno** (ver `GUIA.md` → «Pensar
+mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mucho 40; Vicenta quita las que ya no sirvan
+(porque se arregló la causa) y junta las repetidas.
+
+## Al publicar y juntar
+
+- 2/12 · todos — Antes de ponerle número a una versión o a una migración, mira `desarrollo` **y** las peticiones abiertas: el 2/12 cuatro peticiones decían ser la 0.62.5 y dos traían la migración 094.
+- 2/12 · Vicenta — El plan gratuito de Vercel admite 100 publicaciones al día. No lances «Publicar» varias veces seguidas para probar; si falla por el tope, se reintenta al día siguiente.
+- 3/12 · Juanjo — Si una comprobación falla en todas las ramas a la vez, el fallo no es de ninguna petición: busca algo que dependa de la fecha (cambio de mes, retos del mes, «hoy») antes de tocar código.
+
+## Al probar en local
+
+- 3/12 · Juanjo — Antes de `next start`, para el que ya esté (`pkill -f next-server`): si el puerto está cogido, el nuevo no arranca y sigue sirviendo la versión vieja sin avisar.
+- 3/12 · Juanjo — La prueba de recorrido deja datos en la base local: si `npm run test:db` falla después en pruebas que cuentan filas (Mi taller, laboratorio), haz `npx supabase db reset` y repite antes de dar nada por roto.
+- 3/12 · Juanjo — En pgTAP, no compares totales de puntos que puedan incluir retos del mes: filtra por `concepto`.
+
+## Al apuntar en el taller
+
+- 3/12 · Juanjo — `resultado: "mal"` solo si lo tuyo falló. Lo que está bien hecho y espera a Puri es `"bien"` («pendiente de publicar» no es un fallo): el dueño ve «falló» en rojo y se preocupa.
+- 3/12 · Juanjo — El `ahora` es una frase corta que empieza por verbo («Probando las salidas»), no un informe.
+
+## Al tocar la página del taller de Claude
+
+- 3/12 · Juanjo — Desde otra conversación, publica siempre con el `url` de la página (`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`) tras leerla: sin él sale una página nueva aparte.
+- 3/12 · Juanjo — Los `<p>` de la página llevan margen del navegador: cualquier texto colocado a mano encima de la escena necesita `margin:0`.
