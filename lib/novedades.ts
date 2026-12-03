@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.9",
+    fecha: "2026-12-03",
+    titulo: "Coches a su tamaño",
+    cambios: [
+      "En el juego de «En boxes», los coches, furgonetas y caravanas ocupan ya su carril y no carril y medio. Hay sitio para adelantar como en la carretera de verdad.",
+    ],
+    nota: "Me lo dijeron en cuanto lo probaron: los coches parecían camiones. Razón tenían.",
+  },
+  {
     version: "0.63.8",
     fecha: "2026-12-03",
     titulo: "En boxes, a rodar por Almería",
@@ -48,17 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Cuando la app está en boxes, en el ordenador la pantalla de espera aprovecha todo el ancho en vez de quedarse en una tira estrecha.",
     ],
     nota: "En el móvil quedaba bien, pero en el ordenador era una tira estrecha con media pantalla vacía.",
-  },
-  {
-    version: "0.63.5",
-    fecha: "2026-12-03",
-    titulo: "El nombre del club, entero",
-    cambios: [
-      "En el ordenador, el nombre del club va debajo del logo y a lo ancho, con la letra más grande o más pequeña según lo largo que sea. Antes, con un nombre largo, se partía letra a letra.",
-      "En el móvil, lo mismo: los nombres largos se ven en hasta tres líneas sin salirse.",
-      "La portada cuenta todo lo que trae hoy la app: lo de ir en ruta, la radio del grupo, las inscripciones, Mi taller y los logros.",
-    ],
-    nota: "Lo vi en el ordenador con el nombre de mi club, «Pá onde vamos? Tú tira!!», partido en sílabas. Ya no pasa, aunque el nombre sea kilométrico.",
   },
 ];
 
