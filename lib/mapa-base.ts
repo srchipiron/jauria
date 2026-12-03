@@ -42,7 +42,54 @@ function mapaPropio(): Promise<MapaPropio | null> {
 
 /** Empieza a buscar el mapa propio antes de que haga falta (al abrir una pantalla con mapa). */
 export function prepararMapa() {
+  if (MAPA_URL && typeof document !== "undefined" && !document.querySelector("link[data-mapa]")) {
+    // Abre ya la conexión con el almacén del mapa, mientras se carga lo demás.
+    const l = document.createElement("link");
+    l.rel = "preconnect";
+    l.href = new URL(MAPA_URL, location.href).origin;
+    l.crossOrigin = "anonymous";
+    l.dataset.mapa = "";
+    document.head.appendChild(l);
+  }
   void mapaPropio();
+}
+
+function pintura(pl: MapaPropio["pl"], f: ReturnType<typeof estiloJauria>, claro: boolean) {
+  // protomaps-leaflet pinta todas las carreteras de un mismo color fijo (no usa los de cada estilo): se cambian aquí
+  // las de las autovías y las carreteras principales. Las reglas son nuevas en cada llamada, así que se pueden tocar.
+  const colores: Record<string, string> = claro ? { highway: "#ee9b4f", major_road: "#d9cdbd" } : { highway: "#b0662a", major_road: "#5a4e43" };
+  const reglas = pl.paintRules(f);
+  for (const r of reglas) {
+    if (r.dataLayer !== "roads") continue;
+    const tipo = Object.keys(colores).find((k) => String(r.filter).includes(`"${k}"`));
+    const color = (r.symbolizer as { color?: { str?: unknown } }).color;
+    if (tipo && color && typeof color.str === "string") color.str = colores[tipo];
+  }
+  return reglas;
+}
+
+/**
+ * Los colores del mapa propio, con la cara de Jauría: el papel y la tinta de la app y las carreteras principales en
+ * naranja, que es lo que buscamos al mirar un mapa en moto. Lo demás, como lo trae Protomaps.
+ */
+function estiloJauria(estilo: MapaPropio["estilo"], claro: boolean) {
+  const base = estilo(claro ? "light" : "dark");
+  return claro
+    ? {
+        ...base,
+        background: "#efe9df",
+        earth: "#efe9df",
+        city_label: "#3b342e",
+        city_label_halo: "#f4f0ea",
+      }
+    : {
+        ...base,
+        background: "#17130f",
+        earth: "#17130f",
+        water: "#1c2830",
+        city_label: "#bdb3a8",
+        city_label_halo: "#17130f",
+      };
 }
 
 /** El mapa empieza como esté la app: claro con el tema claro y oscuro con el oscuro. */
@@ -131,10 +178,12 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
       // protomaps-leaflet construye su capa sobre el Leaflet global.
       (globalThis as unknown as { L: L }).L = L;
       const claro = !caja.classList.contains("mapa-oscuro");
+      const inicial = estiloJauria(estilo, claro);
       const capa = pl.leafletLayer({
         url: pm,
-        flavor: claro ? "light" : "dark",
-        lang: "es",
+        paintRules: pintura(pl, inicial, claro),
+        labelRules: pl.labelRules(inicial, "es"),
+        backgroundColor: inicial.background,
         maxDataZoom: 14,
         maxZoom: 19,
         // Las pantallas de 3x pintan más del doble que las de 2x y no se nota: menos batería y más soltura.
@@ -142,8 +191,8 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
         attribution: ATRIBUCION_PROTOMAPS,
       });
       cambiarEstilo = (claro) => {
-        const f = estilo(claro ? "light" : "dark");
-        capa.paintRules = pl.paintRules(f);
+        const f = estiloJauria(estilo, claro);
+        capa.paintRules = pintura(pl, f, claro);
         capa.labelRules = pl.labelRules(f, "es");
         capa.backgroundColor = f.background;
         capa.clearLayout();

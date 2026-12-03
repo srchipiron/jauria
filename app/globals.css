@@ -512,10 +512,10 @@
 }
 /* Mapa de España propio (Protomaps): ya viene dibujado en claro y en oscuro; mientras carga, su color de tierra. */
 .mapa-jauria.mapa-vector {
-  background: #e2dfda;
+  background: #efe9df;
 }
 .mapa-jauria.mapa-vector.mapa-oscuro {
-  background: #1f1f1f;
+  background: #17130f;
 }
 /* Fondo oscuro sin el mapa propio: las teselas de OpenStreetMap, invertidas. */
 .mapa-oscuro:not(.mapa-vector) .leaflet-tile-pane {

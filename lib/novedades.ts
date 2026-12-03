@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.11",
+    fecha: "2026-12-03",
+    titulo: "El mapa, con nuestros colores",
+    cambios: [
+      "El mapa lleva ya los colores de Jauría: el papel de la app en claro y el negro de siempre en oscuro, con las autovías en naranja para encontrarlas de un vistazo.",
+      "En el ordenador, al bajar del todo en el chat, el último mensaje se quedaba debajo de la caja de escribir. Ya se ve entero.",
+    ],
+    nota: "Lo del chat me lo encontré yo escribiendo desde el ordenador: mandabas un mensaje y no lo veías. Arreglado.",
+  },
+  {
     version: "0.63.10",
     fecha: "2026-12-03",
     titulo: "Un mapa de España nuestro",
@@ -47,18 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En el juego de «En boxes», los coches, furgonetas y caravanas ocupan ya su carril y no carril y medio. Hay sitio para adelantar como en la carretera de verdad.",
     ],
     nota: "Me lo dijeron en cuanto lo probaron: los coches parecían camiones. Razón tenían.",
-  },
-  {
-    version: "0.63.8",
-    fecha: "2026-12-03",
-    titulo: "En boxes, a rodar por Almería",
-    cambios: [
-      "El juego de la espera es ahora una carretera de verdad: vas en moto por el Cabo de Gata, el desierto de Tabernas, Mojácar y la sierra de los Filabres, esquivando coches, furgonetas y caravanas.",
-      "Hay tiempo límite: cada control que pasas te da más segundos. Se juega con las flechas en el ordenador y con los botones de abajo en el móvil, y se guarda tu mejor marca.",
-      "Por el camino, pitas de las nuestras: en hilera junto a la carretera, con su pitaco en flor o seco contra el cielo, como en las lomas del Cabo.",
-      "Los mapas se ven claros con el tema claro y oscuros con el oscuro. El botón del mapa sigue ahí por si un día lo quieres al revés.",
-    ],
-    nota: "Una rueda dando vueltas aburre a cualquiera. Si os toca esperar, que sea rodando por casa. Y sin pitas no era Almería.",
   },
 ];
 
