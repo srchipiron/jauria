@@ -276,6 +276,7 @@ Paso 3 (a medias, 23/11/2026):
   - **Dos ligas.** `liga_clubes(p_mes, p_tipo)`: Liga de Clubes y Liga de Grupos, con los km repartidos al menos entre 10 en un club y entre 5 en un grupo. Devuelve también `provincia`, para filtrar más adelante.
   - **Rareza en toda Jauría.** `logros_recuento` guarda solo cifras por club; lo escribe `cargarLogros` con la clave de servicio en `after()`. `rareza_jauria()` suma, y `textoRarezaJauria` lo enseña en cada logro.
   - **Clasificación de España.** `clasificacion_jauria(año)`: solo salidas oficiales, con quien las organiza, que cuentan y con 4 o más «Estoy aquí»; 100 puntos por salida (una al día) y 1 por km con tope. Solo sale quien activa `perfiles.en_jauria`, con mote o nombre e inicial y su club, sin foto; cada uno ve su puesto aunque no salga. Pestaña «En Jauría» en «Mis logros» (`components/clasificacion-jauria.tsx`).
+  - **v0.63.2:** `ClasificacionJauria` lleva `tipo` (en un grupo, «tu grupo»).
   - **Falta:** segunda parte (únicos y élite de España, guardados al cerrar la temporada y revisados por la administración); tercera parte (ligas por provincia, con más de 20 clubes).
   - **Idea del dueño:** un logro «ForoCochero» exclusivo para quien llegue por el enlace del anuncio en ForoCoches.
 - **El taller por capas (3/12/2026; el taller ralentizaba el móvil del dueño).** `pintarTaller` (en `lib/taller-escena.ts`, usado por `components/taller.tsx` y la página de Claude) pinta en tres capas:

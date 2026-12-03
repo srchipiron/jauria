@@ -1475,6 +1475,15 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await page.goto("/c/ejemplo-norte/ayuda");
     await expect(page.getByText("¿Puedo salir en femenino?")).toBeVisible();
     await expect(page.getByText(/«Socia» o «Presidenta»/)).toHaveCount(0);
+    // Ni la pregunta de la Liga se queda en «entre 10 en un grupo y entre 5 en un grupo».
+    await expect(page.getByText(/entre 10 personas en los clubes y entre 5 en los grupos/).first()).toBeAttached();
+    await expect(page.getByText(/en un grupo y entre 5 en un grupo/)).toHaveCount(0);
+
+    // La clasificación de toda Jauría habla de su grupo, no de su club.
+    await page.goto("/c/ejemplo-norte/logros");
+    await page.getByRole("tab", { name: "En Jauría" }).click();
+    await expect(page.getByText(/y tu grupo\. (Nunca|Nada)/)).toBeVisible();
+    await expect(page.getByText(/y tu club\./)).toHaveCount(0);
 
     // Las pantallas de club, a mano, llevan al inicio.
     for (const ruta of ["cuotas", "documentos", "comercios"]) {
