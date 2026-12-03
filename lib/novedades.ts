@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.13",
+    fecha: "2026-12-03",
+    titulo: "Clubes privados",
+    cambios: [
+      "Quien lleva un club o grupo puede marcarlo como privado en «Web del club». Desde fuera solo se ve el nombre y que hace falta una invitación: ni la web, ni las salidas, ni las noticias, ni el «Quiero unirme».",
+      "Un club privado tampoco sale en la lista de clubes, en las rutas abiertas ni en la Liga. Dentro, todo sigue igual.",
+    ],
+    nota: "Hay clubes que no quieren escaparate, y me parece muy bien. Ahora cada uno decide.",
+  },
+  {
     version: "0.63.12",
     fecha: "2026-12-03",
     titulo: "Cuándo salimos",
@@ -49,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Lo del chat me lo encontré yo escribiendo desde el ordenador: mandabas un mensaje y no lo veías. Arreglado.",
   },
-  {
-    version: "0.63.10",
-    fecha: "2026-12-03",
-    titulo: "Un mapa de España nuestro",
-    cambios: [
-      "Los mapas de las salidas, de las rutas abiertas y de los clubes usan ahora un mapa de España propio, con los nombres en español y más limpio, claro u oscuro según el tema de la app.",
-      "Se pone al día solo cada mes con las carreteras y calles nuevas.",
-      "Se abre antes, gasta menos batería y, al pasar de claro a oscuro, no se vuelve a descargar: solo cambia de color.",
-    ],
-    nota: "Hasta ahora tirábamos de los mapas de otros, que no están pensados para que los use mucha gente a la vez. Este es nuestro y no nos cuesta nada.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -67,7 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
-      "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa.",
+      "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato.",

@@ -78,7 +78,7 @@ const FUNCIONES = [
   { titulo: "La Manada", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro y revisiones. Solo lo ve él." },
   { titulo: "Cuotas, carné y documentos", texto: "Quién ha pagado, carné con QR, comercios amigos con descuento y los papeles del club. Solo en clubes." },
-  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme»." },
+  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana y, si quieres, por correo. Sin tener que leer el chat entero." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];

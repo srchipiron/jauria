@@ -50,13 +50,20 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     // Si existe pero está desactivado, se dice (antes daba «no existe» sin más, también a quien era de él).
     const { data: apagado } = await (await crearCliente()).rpc("club_desactivado", { p_slug: slug });
     const fila = ((apagado ?? []) as { nombre: string; tipo: string }[])[0];
-    if (!fila) notFound();
+    if (!fila) {
+      // Un club privado: se dice que lo es, sin nada más (ni formulario para pedir entrar).
+      const { data: priv } = await (await crearCliente()).rpc("club_privado", { p_slug: slug });
+      const privado = ((priv ?? []) as { nombre: string; tipo: string }[])[0];
+      if (!privado) notFound();
+      return <ClubPrivado nombre={privado.nombre} esGrupo={privado.tipo === "grupo"} />;
+    }
     return <ClubDesactivado nombre={fila.nombre} esGrupo={fila.tipo === "grupo"} />;
   }
 
   // Qué apartados salen y en qué orden: lo decide quien administra el club en «Web del club».
   const secciones = seccionesDeLaWeb(club);
-  const sale = (s: SeccionWeb) => secciones.includes(s);
+  // En un club privado no hay «Quiero unirme»: quien ve la página ya es de dentro.
+  const sale = (s: SeccionWeb) => secciones.includes(s) && !(club.privado && s === "unirme");
 
   const supabase = await crearCliente();
   const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }] = await Promise.all([
@@ -310,9 +317,15 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
             {club.tipo === "grupo" ? "quien lleva el grupo" : "la junta"} una invitación: con tu misma cuenta entras en un momento.
           </p>
         ) : null}
+        {club.privado ? (
+          <p role="status" className="rounded-xl border border-dashed p-4 text-muted-foreground">
+            {club.tipo === "grupo" ? "Este grupo es privado" : "Este club es privado"}: esta página solo la veis quienes sois de dentro.
+            Quien no lo es solo ve el nombre y que hace falta una invitación.
+          </p>
+        ) : null}
         {secciones.map((s) => (apartados[s] ? <Fragment key={s}>{apartados[s]}</Fragment> : null))}
 
-        <Compartir url={`${await direccionDelSitio()}/c/${club.slug}`} texto={`🏍️ ${club.nombre}${club.lema ? ` · ${club.lema}` : ""}`} titulo={`Comparte ${club.nombre}`} />
+        {club.privado ? null : <Compartir url={`${await direccionDelSitio()}/c/${club.slug}`} texto={`🏍️ ${club.nombre}${club.lema ? ` · ${club.lema}` : ""}`} titulo={`Comparte ${club.nombre}`} />}
       </main>
 
       <footer className="border-t">
@@ -324,6 +337,27 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
 }
 
 /** Un club o grupo que la administración de Jauría ha desactivado: ni su web ni sus pantallas están, y se dice. */
+function ClubPrivado({ nombre, esGrupo }: { nombre: string; esGrupo: boolean }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
+      <Simbolo className="size-14" />
+      <h1 className="titular text-3xl">{nombre}</h1>
+      <Card className="flex flex-col gap-3">
+        <p className="text-lg">{esGrupo ? "Este grupo es privado" : "Este club es privado"}: solo lo ven quienes son de él.</p>
+        <p className="text-muted-foreground">
+          Para entrar hace falta una invitación de quien lo lleva. Si ya eres {esGrupo ? "del grupo" : "socio"}, entra con tu cuenta.
+        </p>
+      </Card>
+      <Button asChild size="lg">
+        <Link href="/entrar">Entrar</Link>
+      </Button>
+      <Button asChild size="lg" variant="outline">
+        <Link href="/clubes">Ver clubes y grupos de Jauría</Link>
+      </Button>
+    </main>
+  );
+}
+
 function ClubDesactivado({ nombre, esGrupo }: { nombre: string; esGrupo: boolean }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">

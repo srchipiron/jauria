@@ -183,6 +183,18 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
                 </span>
               </label>
             )}
+            {/* Privado: nadie de fuera ve nada del club (ni web, ni salidas, ni «Quiero unirme»). */}
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-input p-4 has-checked:border-primary has-checked:bg-primary/10">
+              <input type="checkbox" name="privado" defaultChecked={club.privado} className="mt-1 size-5 accent-(--primary)" />
+              <span>
+                <span className="block font-bold">{pal.Club} privado</span>
+                <span className="text-sm text-muted-foreground">
+                  Solo lo ve quien es de dentro. Quien no lo es no ve vuestra web, ni las salidas, ni las noticias, ni puede
+                  pedir unirse; tampoco salís en la lista de clubes, en las rutas abiertas ni en la Liga. Para entrar hace
+                  falta una invitación vuestra.
+                </span>
+              </span>
+            </label>
             <Campo etiqueta="Nombre" htmlFor="nombre">
               <Input id="nombre" name="nombre" required maxLength={80} defaultValue={club.nombre} />
             </Campo>
