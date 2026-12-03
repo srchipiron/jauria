@@ -183,7 +183,9 @@ un turno (la auditoría, el turno de día, la supervisión), antes de irte:
 1. **Créditos, con reserva:** `get_session` sin id → `rate_limit_info`. Solo se encadena si `status` es exactamente
    `allowed` y `isUsingOverage` es false. En cuanto avise de que se acerca el límite (cualquier otro estado, como
    `allowed_warning`), se para: esa parte que queda es la **reserva para urgencias** del dueño (que pueda pedirle algo a
-   Juanjo en cualquier momento). Nunca se paga uso extra.
+   Juanjo en cualquier momento). Nunca se paga uso extra. **Si `rate_limit_info` no sale** (pasa: el 3/12/2026 la
+   sesión de la supervisora no lo traía), no se sabe cuánto queda: haz tu turno normal, pero **no encadenes** y dilo en
+   el parte («sin dato de créditos»).
 2. **¿Hay algo pequeño que hacer?** Mira `PENDIENTES.md` (leves y «Mejoras propuestas») y las peticiones abiertas de
    GitHub. Elige una sola cosa que no esté tocando otro agente (ni petición abierta sobre lo mismo) y que cumpla las
    reglas de «La mejora de cada noche».

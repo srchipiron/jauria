@@ -52,6 +52,8 @@ select is((select r.puntos from public.resumen_de_salida('3e000000-0000-4000-800
 -- 23 solo fue a la del sofá: 100 + 150 + 25 = 275 → 200. Los retos del mes no cuentan aquí
 -- (no tienen tope y, según el mes, esta salida completa alguno).
 select tests.como('10000000-0000-4000-8000-000000000023');
+-- Sin los retos del mes, que no entran en el tope: de madrugada la salida «de hace 3 horas» empieza antes de las 9 y
+-- cumple el reto del madrugón (+75), y la prueba fallaba según la hora a la que se pasara.
 select is((select sum(puntos)::int from public.mis_puntos('c0000000-0000-4000-8000-000000000002', 1000)
            where fecha > now() - interval '1 day' and concepto <> 'reto'), 200, 'a quien solo fue, también 200 ese día');
 
