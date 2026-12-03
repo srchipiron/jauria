@@ -42,6 +42,9 @@ logros) y Mi taller. Plan y precios: `docs/PLAN.md`.
   pgTAP en `supabase/tests/NN_nombre.test.sql`.
 - En la nube de Claude: Docker se arranca a mano (`bash scripts/auditoria-preparar.sh --seguir`; si `dockerd` no
   arranca, antes `containerd`). GitHub solo por `gh api` REST.
+- **Guardia** (`.claude/hooks/guardia.mjs`, puesta en `.claude/settings.json`): frena forzar al subir, subir a `main` o
+  `desarrollo`, parar todos los Supabase, desplegar al sitio real, modelos en commits y tocar otra base que la de
+  pruebas. Si frena algo, es que no se hace así. Sus pruebas: `node .claude/hooks/guardia.test.mjs`.
 - Email de git del repositorio: `36317679+srchipiron@users.noreply.github.com` (Vercel rechaza otros).
 
 ## Tecnología y comandos
