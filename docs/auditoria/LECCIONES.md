@@ -16,6 +16,8 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 
 - 3/12 · Juanjo — Si a un agente le bloquean el commit, que no lo rodee cambiando la configuración de git: que mande el contenido a Juanjo por `send_message` y lo sube él (le pasó a Paco el primer día).
 
+- 4/12 · Juanjo — El repositorio es público: el agujero de la clasificación estuvo a la vista unos 25 minutos (de la petición de Toni al arreglo). Lo que se pueda aprovechar para hacer daño, solo a Juanjo hasta que esté arreglado.
+
 ## Al probar en local
 
 - 3/12 · Juanjo — Antes de `next start`, para el que ya esté (`pkill -f next-server`): si el puerto está cogido, el nuevo no arranca y sigue sirviendo la versión vieja sin avisar.
