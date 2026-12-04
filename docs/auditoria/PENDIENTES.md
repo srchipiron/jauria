@@ -12,8 +12,6 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
-- **Leve** · «Lo que se mueve en tu club» invita a apuntarse a quien organiza la salida o ya va (4/12).
-- **Leve** · Primeros pasos del inicio: «estás listo para rodar» en masculino aunque no se haya elegido (4/12).
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
@@ -28,7 +26,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- «Lo que se mueve» que hable de ti: «Vas a Las Alpujarras con 2 más» si ya vas, «¿Te vienes?» si no (4/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
@@ -44,6 +41,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.63.18: «Lo que se mueve en tu club» ya no invita a apuntarse a quien va o la organiza: le dice «Vas a … con N más» (y «¿Te vienes?» a los demás); «Cinco minutos y a rodar» en los primeros pasos, sin masculino.
 - v0.63.16: cada reto cumplido sale en su mes (en España salía el día 1 del siguiente, y los de diciembre se iban a la
   temporada siguiente del historial) y dice «Reto de noviembre: …»; «Va Rosa» en el texto de los correos.
 - Migración 105: la clasificación de toda Jauría ya no nombra los clubes privados (lo encontró Toni el 4/12).

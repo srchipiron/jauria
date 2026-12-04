@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.18",
+    fecha: "2026-12-04",
+    titulo: "El correo de los jueves sabe si ya vas",
+    cambios: [
+      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas. Antes te invitaba a apuntarte aunque ya fueras o la organizaras tú; ahora, si vas, te dice «Vas a Las Alpujarras con 2 más» y, si no, «¿Te vienes?».",
+      "En «Tus primeros pasos» del inicio pone «Cinco minutos y a rodar», que vale para todo el mundo.",
+    ],
+  },
+  {
     version: "0.63.17",
     fecha: "2026-12-04",
     titulo: "El juego de boxes, con otra cara y otro sonido",
@@ -49,14 +58,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Me lo encontré mirando mis puntos: un reto de noviembre con fecha de diciembre. Cosas pequeñas, pero quiero que cuadre todo.",
   },
-  {
-    version: "0.63.15",
-    fecha: "2026-12-03",
-    titulo: "Los carteles, más ligeros",
-    cambios: [
-      "Cuando una salida lleva cartel, el fondo de arriba y la tarjeta de «Próxima salida» del inicio usan ya una versión ligera de la foto. Antes el móvil se bajaba el cartel entero solo para ponerlo de fondo, y con poca cobertura se notaba. El cartel para leerlo sigue saliendo en grande.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -75,6 +76,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Las fotos de fondo y las tarjetas de salida usan una versión ligera del cartel: se nota con poca cobertura.",
       "«Me apunto», «Me interesa», plazas, lista de espera, quién va y quién organiza. Al apuntarte ves con quién vas.",
       "Mientras rodáis, «Pedir parada» (gasolina, descansar, baño, comer) avisa a los que vais sin alarmar a nadie.",
       "El día se elige en un calendario, con «Hoy», «Mañana» y el fin de semana a un toque.",
