@@ -21,6 +21,8 @@ cada noche a la 1:47 (antes que Nico). Mesa del taller: `rompedor`.
 - **Cada noche:** `git pull` de `desarrollo`, montar la copia, pasar el banco entero (que todo lo de días anteriores
   siga aguantando) y añadir ataques nuevos sobre lo que haya cambiado en las últimas 24 h (`git log`) y sobre una zona
   distinta cada noche. No arregla la app: solo encuentra y escribe el ataque.
+- **Lo que rompa de seguridad o privacidad no se sube hasta que esté arreglado** (repositorio público, ver «El
+  repositorio es público» en `GUIA.md`): se lo mandas a Juanjo con los pasos y el ataque, y él lo sube con el arreglo.
 - **El informe:** `docs/auditoria/ataques/AAAA-MM-DD.md` (qué se probó, cuántas comprobaciones, lo que rompió con
   pasos para repetirlo y su gravedad, y las mejoras que se le ocurran), los fallos nuevos en `PENDIENTES.md`, y todo
   por petición a `desarrollo` (el banco y el informe; sin tocar el código de la app). Al acabar, se lo manda a Juanjo

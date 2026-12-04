@@ -21,6 +21,14 @@ Los encargos de las tareas programadas citan apartados de esta guía por su nomb
 «La supervisora»…): esos apartados siguen aquí abajo y dicen qué fichero abrir. Nunca se toca el sitio real ni los
 datos de `pruebas.jauria.club` salvo lo que diga tu papel.
 
+**El repositorio es público (desde el 3/12/2026): todo lo que se sube lo puede leer cualquiera.** Por eso:
+
+- **Un agujero de seguridad o privacidad sin arreglar no se escribe en nada que se suba** (informes, `PENDIENTES.md`,
+  peticiones, commits, pruebas de ataque). Se le cuenta a Juanjo con `send_message`, con los pasos para repetirlo, y en
+  el informe solo va «un fallo de seguridad, contado a Juanjo». Se detalla (y se sube su prueba) en la misma petición
+  que lo arregla.
+- Nunca una clave, contraseña o token, ni datos de personas reales: si ves uno subido, avisa a Juanjo enseguida.
+
 ## La mejora de cada noche (de lunes a sábado)
 
 Pedido por el dueño el 2/12/2026: además de arreglar, **cada noche se construye una mejora pequeña** y se deja publicada
