@@ -39,7 +39,7 @@ type TipoAdorno = "palmera" | "chumbera" | "pita" | "casa" | "casas" | "roca" | 
 type Adorno = { tipo: TipoAdorno; lado: number; giro?: number };
 type Coche = { lado: number; z: number; v: number; tipo: "coche" | "furgo" | "moto" | "caravana"; color: string; tramo: number };
 type Tramo = { i: number; p1: Punto; p2: Punto; curva: number; adornos: Adorno[]; coches: Coche[]; claro: boolean; tope: number; control?: string };
-type Polvo = { x: number; y: number; vx: number; vy: number; vida: number; tam: number; color: string };
+type Polvo = { x: number; y: number; vx: number; vy: number; vida: number; tam: number; color: string; grava?: boolean };
 
 // ---------------------------------------------------------------- Etapas
 type Etapa = {
@@ -51,6 +51,7 @@ type Etapa = {
   sierraCerca: string;
   mar: number; // 0 sin mar, 1 con mar
   pitacos: number; // cuántos pitacos se recortan en el horizonte (0 a 1)
+  estrellas: number; // cuánto se ven las estrellas arriba (0 a 1)
   asfalto: [string, string];
   adornos: [TipoAdorno, number][]; // tipo y peso
   especial?: TipoAdorno; // uno o dos por etapa, lejos
@@ -65,6 +66,7 @@ const ETAPAS: Etapa[] = [
     sierraCerca: "#4e3346",
     mar: 1,
     pitacos: 1,
+    estrellas: 0.25,
     asfalto: ["#55514d", "#4d4945"],
     adornos: [["pita", 7], ["palmera", 2], ["roca", 3], ["casa", 2], ["cartel", 1]],
     especial: "faro",
@@ -78,6 +80,7 @@ const ETAPAS: Etapa[] = [
     sierraCerca: "#6e3a2a",
     mar: 0,
     pitacos: 0.7,
+    estrellas: 0,
     asfalto: ["#5a524b", "#524a43"],
     adornos: [["chumbera", 4], ["roca", 4], ["pita", 4], ["cartel", 1]],
     especial: "oeste",
@@ -91,6 +94,7 @@ const ETAPAS: Etapa[] = [
     sierraCerca: "#45375a",
     mar: 1,
     pitacos: 0.45,
+    estrellas: 0.15,
     asfalto: ["#55514d", "#4d4945"],
     adornos: [["casas", 3], ["casa", 3], ["palmera", 3], ["pita", 2], ["indalo", 1]],
   },
@@ -103,6 +107,7 @@ const ETAPAS: Etapa[] = [
     sierraCerca: "#2f2f45",
     mar: 0,
     pitacos: 0,
+    estrellas: 1,
     asfalto: ["#4f4c4a", "#484543"],
     adornos: [["pino", 6], ["roca", 3], ["pita", 1], ["molino", 2]],
     especial: "cupula",
@@ -133,6 +138,17 @@ function poligono(ctx: CanvasRenderingContext2D, color: string, ...p: number[]) 
   ctx.fill();
 }
 const fmtKm = (km: number) => km.toFixed(1).replace(".", ",");
+/** Mezcla dos colores «#rrggbb» y devuelve otro «#rrggbb» (para poder volver a mezclarlo). */
+function tinte(a: string, b: string, t: number) {
+  const x = hex(a);
+  const y = hex(b);
+  return "#" + [0, 1, 2].map((n) => Math.round(entre(x[n]!, y[n]!, t)).toString(16).padStart(2, "0")).join("");
+}
+/** Estrellas fijas del cielo (x e y de 0 a 1, tamaño), siempre las mismas. */
+const ESTRELLAS = Array.from({ length: 70 }, (_, n) => {
+  const r = (m: number) => Math.abs(Math.sin(n * 91.7 + m * 47.3) * 43758.5453) % 1;
+  return [r(1), r(2) ** 1.7, r(3) < 0.15 ? 2 : 1] as const;
+});
 
 // ---------------------------------------------------------------- La carretera
 function construirCarretera() {
@@ -633,31 +649,67 @@ function dibujarControl(ctx: CanvasRenderingContext2D, tr: Tramo, u: number, col
   }
 }
 
+/** Hito de arista: el poste blanco con la franja negra y el captafaros naranja que marca el borde de la carretera. */
+function dibujarHito(ctx: CanvasRenderingContext2D, x: number, y: number, u: number, lado: number) {
+  const k = u * 160;
+  if (k < 0.15) return;
+  const w = Math.max(1, 0.3 * k);
+  const h = 1.8 * k;
+  ctx.fillStyle = "#f2efe8";
+  ctx.fillRect(x - w / 2, y - h, w, h);
+  ctx.fillStyle = "rgba(0,0,0,.22)";
+  ctx.fillRect(lado < 0 ? x : x - w / 2, y - h, w / 2, h);
+  ctx.fillStyle = "#1c1917";
+  ctx.fillRect(x - w / 2, y - h * 0.78, w, h * 0.16);
+  if (k > 0.5) {
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(x - w * 0.3, y - h * 0.74, w * 0.6, h * 0.08);
+  }
+}
+
 function dibujarCoche(ctx: CanvasRenderingContext2D, c: Coche, x: number, y: number, u: number) {
   // Los coches ocupan unos dos tercios de un carril (antes, carril y medio); la moto, su tamaño de moto.
   const k = u * 160 * (c.tipo === "moto" ? 1 : c.tipo === "coche" ? 0.6 : 0.66);
   if (k < 0.08) return;
   ctx.save();
   ctx.translate(x, y);
-  ctx.fillStyle = "rgba(0,0,0,.35)";
+  // Sombra en el asfalto: una más ancha y suave y otra oscura justo debajo.
+  const sombraW = c.tipo === "moto" ? 1.8 : c.tipo === "caravana" ? 6.4 : 5.8;
+  ctx.fillStyle = "rgba(0,0,0,.18)";
   ctx.beginPath();
-  ctx.ellipse(0, 0, (c.tipo === "moto" ? 1.4 : 5.4) * k, 0.7 * k, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0.1 * k, sombraW * 1.15 * k, 1.1 * k, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(0,0,0,.4)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, sombraW * 0.92 * k, 0.55 * k, 0, 0, Math.PI * 2);
   ctx.fill();
   if (c.tipo === "moto") {
+    // Rueda, colín con su piloto, espalda y casco, con la luz por la izquierda.
     ctx.fillStyle = "#111";
-    ctx.fillRect(-0.6 * k, -2.4 * k, 1.2 * k, 2.4 * k);
-    ctx.fillStyle = c.color;
+    ctx.beginPath();
+    ctx.roundRect(-0.6 * k, -2.4 * k, 1.2 * k, 2.4 * k, 0.5 * k);
+    ctx.fill();
     poligono(ctx, c.color, -1.4 * k, -2.6 * k, 1.4 * k, -2.6 * k, 1 * k, -3.6 * k, -1 * k, -3.6 * k);
-    ctx.fillStyle = "#262626";
-    ctx.beginPath();
-    ctx.roundRect(-1.6 * k, -6.4 * k, 3.2 * k, 3.2 * k, 0.8 * k);
-    ctx.fill();
-    ctx.fillStyle = c.color;
-    ctx.beginPath();
-    ctx.arc(0, -7.2 * k, 1.1 * k, 0, Math.PI * 2);
-    ctx.fill();
     ctx.fillStyle = "#ef4444";
     ctx.fillRect(-0.6 * k, -3 * k, 1.2 * k, 0.4 * k);
+    ctx.fillStyle = "#1a1a1a";
+    ctx.beginPath();
+    ctx.moveTo(-1.1 * k, -3.4 * k);
+    ctx.quadraticCurveTo(-2 * k, -5.6 * k, -1.5 * k, -6.6 * k);
+    ctx.lineTo(1.5 * k, -6.6 * k);
+    ctx.quadraticCurveTo(2 * k, -5.6 * k, 1.1 * k, -3.4 * k);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#2a2a2a";
+    ctx.fillRect(-1.5 * k, -6.6 * k, 0.7 * k, 2.6 * k);
+    ctx.fillStyle = c.color;
+    ctx.beginPath();
+    ctx.arc(0, -7.3 * k, 1.1 * k, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.3)";
+    ctx.beginPath();
+    ctx.arc(-0.35 * k, -7.65 * k, 0.45 * k, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     const ancho = c.tipo === "caravana" ? 5.4 : c.tipo === "furgo" ? 5 : 4.8;
     const alto = c.tipo === "caravana" ? 8.5 : c.tipo === "furgo" ? 6.6 : 3.6;
@@ -682,167 +734,317 @@ function dibujarCoche(ctx: CanvasRenderingContext2D, c: Coche, x: number, y: num
         ctx.fillRect(-1.2 * k, -(alto + 0.8) * k, 2.4 * k, 0.8 * k);
       }
     }
+    // Volumen: la parte de abajo más oscura (paragolpes), un filo de luz arriba y el lado derecho en sombra.
+    ctx.fillStyle = "rgba(0,0,0,.22)";
+    ctx.fillRect(-ancho * k, -2.6 * k, 2 * ancho * k, 1.8 * k);
+    ctx.fillStyle = "rgba(255,255,255,.18)";
+    ctx.fillRect(-(ancho - 0.4) * k, -alto * k, 2 * (ancho - 0.4) * k, Math.max(1, 0.3 * k));
+    ctx.fillStyle = "rgba(0,0,0,.14)";
+    ctx.fillRect((ancho * 0.45) * k, -(alto - 0.3) * k, ancho * 0.55 * k, (alto - 1.1) * k);
+    if (k > 0.5) poligono(ctx, "rgba(255,255,255,.12)", -1.6 * k, -(alto - 0.6) * k, -0.4 * k, -(alto - 0.6) * k, -2.4 * k, -(alto - 2.4) * k, -3.6 * k, -(alto - 2.4) * k);
+    // Pilotos con su reflejo rojo en la chapa (sin sombras borrosas, que son caras).
+    ctx.fillStyle = "rgba(255,60,40,.22)";
+    ctx.fillRect(-ancho * k, -(alto * 0.55 + 0.35) * k, 2.2 * k, 1.4 * k);
+    ctx.fillRect(ancho * k - 2.2 * k, -(alto * 0.55 + 0.35) * k, 2.2 * k, 1.4 * k);
     ctx.fillStyle = "#ef4444";
     ctx.fillRect(-ancho * k + 0.3 * k, -(alto * 0.55) * k, 1.2 * k, 0.7 * k);
     ctx.fillRect(ancho * k - 1.5 * k, -(alto * 0.55) * k, 1.2 * k, 0.7 * k);
+    ctx.fillStyle = "#fecaca";
+    ctx.fillRect(-ancho * k + 0.5 * k, -(alto * 0.55 - 0.15) * k, 0.6 * k, 0.3 * k);
+    ctx.fillRect(ancho * k - 1.1 * k, -(alto * 0.55 - 0.15) * k, 0.6 * k, 0.3 * k);
     ctx.fillStyle = "#f5f5f4";
     ctx.fillRect(-1.2 * k, -1.9 * k, 2.4 * k, 0.7 * k);
-    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.fillStyle = "#1d4ed8";
+    ctx.fillRect(-1.2 * k, -1.9 * k, 0.35 * k, 0.7 * k);
+    ctx.fillStyle = "rgba(0,0,0,.3)";
     ctx.fillRect(-ancho * k, -1.4 * k, 2 * ancho * k, 0.5 * k);
   }
   ctx.restore();
 }
 
-/** La moto del jugador, vista desde atrás e inclinada según tuerce. `t` es su alto en píxeles. */
-function dibujarMoto(ctx: CanvasRenderingContext2D, x: number, y: number, t: number, inclina: number, color: string, frenando: boolean, petardeo: number, fuente: string) {
+/**
+ * La moto del jugador, vista desde atrás e inclinada según tuerce. `t` es su alto en píxeles; `rueda` mueve el dibujo
+ * del neumático con lo recorrido. La luz viene de la izquierda (el sol de la tarde): ese lado más claro y el otro en
+ * sombra, para que tenga volumen. En curva, el piloto se cuelga hacia dentro y saca la rodilla.
+ */
+function dibujarMoto(ctx: CanvasRenderingContext2D, x: number, y: number, t: number, inclina: number, color: string, frenando: boolean, petardeo: number, fuente: string, rueda = 0) {
   const k = t / 62;
+  const luz = "rgba(255,255,255,.13)";
+  const umbra = "rgba(0,0,0,.32)";
+  /** Rellena una figura y le pone la luz a la izquierda y la sombra a la derecha (de `x0` a `x1`). */
+  const volumen = (figura: () => void, relleno: string, x0: number, x1: number, y0: number, y1: number) => {
+    ctx.fillStyle = relleno;
+    ctx.beginPath();
+    figura();
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    const w = x1 - x0;
+    ctx.fillStyle = luz;
+    ctx.fillRect(x0 * k, y0 * k, w * 0.3 * k, (y1 - y0) * k);
+    ctx.fillStyle = umbra;
+    ctx.fillRect((x0 + w * 0.68) * k, y0 * k, w * 0.32 * k, (y1 - y0) * k);
+    ctx.restore();
+  };
   ctx.save();
   ctx.translate(x, y);
-  // Sombra (no se inclina)
-  ctx.fillStyle = "rgba(0,0,0,.4)";
+  // Sombra en el suelo: no se inclina, se va hacia el lado de la curva.
+  ctx.fillStyle = "rgba(0,0,0,.28)";
   ctx.beginPath();
-  ctx.ellipse(-inclina * 6 * k, 0, 16 * k, 3.2 * k, 0, 0, Math.PI * 2);
+  ctx.ellipse(inclina * 10 * k, 0.6 * k, (15 + Math.abs(inclina) * 7) * k, 3.6 * k, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.rotate(inclina * 0.42);
+  ctx.fillStyle = "rgba(0,0,0,.45)";
+  ctx.beginPath();
+  ctx.ellipse(inclina * 2 * k, 0, 7 * k, 1.8 * k, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.rotate(inclina * 0.5);
 
-  // Rueda trasera con su dibujo
-  ctx.fillStyle = "#0b0a09";
+  // Rueda trasera: goma con el dibujo corriendo y el canto con algo de luz.
+  ctx.fillStyle = "#0c0b0a";
   ctx.beginPath();
-  ctx.roundRect(-5.5 * k, -19 * k, 11 * k, 19 * k, 5 * k);
+  ctx.roundRect(-6 * k, -21 * k, 12 * k, 21.4 * k, 5.6 * k);
   ctx.fill();
-  ctx.fillStyle = "#1f1c1a";
-  for (let r = 0; r < 5; r++) ctx.fillRect(-3.5 * k, (-16.5 + r * 3.4) * k, 7 * k, 1.2 * k);
-  // Basculante y tapabarro
-  ctx.fillStyle = "#3f3a36";
-  ctx.fillRect(-7.5 * k, -20 * k, 2 * k, 6 * k);
-  ctx.fillRect(5.5 * k, -20 * k, 2 * k, 6 * k);
-  poligono(ctx, "#1c1917", -6 * k, -19 * k, 6 * k, -19 * k, 4.5 * k, -23 * k, -4.5 * k, -23 * k);
-  // Matrícula
-  ctx.fillStyle = "#f5f5f4";
-  ctx.fillRect(-4.2 * k, -26.5 * k, 8.4 * k, 3.4 * k);
-  ctx.fillStyle = "#1d4ed8";
-  ctx.fillRect(-4.2 * k, -26.5 * k, 1.1 * k, 3.4 * k);
-  // Escapes bajo el colín
-  for (const lado of [-1, 1]) {
-    ctx.fillStyle = "#a8a29e";
-    ctx.beginPath();
-    ctx.roundRect(lado * 6.2 * k - 2.4 * k, -31 * k, 4.8 * k, 6.5 * k, 2 * k);
-    ctx.fill();
-    ctx.fillStyle = "#1c1917";
-    ctx.beginPath();
-    ctx.ellipse(lado * 6.2 * k, -27.6 * k, 1.5 * k, 2 * k, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (petardeo > 0) {
-      const g = ctx.createRadialGradient(lado * 6.2 * k, -27.6 * k, 0, lado * 6.2 * k, -27.6 * k, 5 * k * petardeo);
-      g.addColorStop(0, "rgba(255,240,180,1)");
-      g.addColorStop(0.4, "rgba(255,140,40,.9)");
-      g.addColorStop(1, "rgba(255,60,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(lado * 6.2 * k, -27.6 * k, 5 * k * petardeo, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  // Colín con el color del club y el piloto de freno
-  poligono(ctx, color, -10 * k, -31 * k, 10 * k, -31 * k, 7 * k, -38 * k, -7 * k, -38 * k);
-  poligono(ctx, "rgba(255,255,255,.28)", -7 * k, -38 * k, 7 * k, -38 * k, 6.4 * k, -36.8 * k, -6.4 * k, -36.8 * k);
-  poligono(ctx, "rgba(0,0,0,.25)", -10 * k, -31 * k, 10 * k, -31 * k, 9.4 * k, -32.4 * k, -9.4 * k, -32.4 * k);
   ctx.save();
-  ctx.fillStyle = frenando ? "#ff4040" : "#8b1c1c";
-  if (frenando) {
-    ctx.shadowColor = "#ff2020";
-    ctx.shadowBlur = 16 * k;
+  ctx.clip();
+  ctx.fillStyle = "#26221f";
+  for (let r = 0; r < 7; r++) {
+    const yy = -21 + ((r * 3.6 + rueda) % 25.2);
+    ctx.fillRect(-3.6 * k, yy * k, 7.2 * k, 1.1 * k);
   }
-  ctx.beginPath();
-  ctx.roundRect(-5.5 * k, -34.2 * k, 11 * k, 1.8 * k, 0.9 * k);
-  ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.12)";
+  ctx.fillRect(-5.4 * k, -20 * k, 1.4 * k, 19 * k);
+  ctx.fillStyle = "rgba(0,0,0,.45)";
+  ctx.fillRect(3.6 * k, -21 * k, 2.4 * k, 21.4 * k);
   ctx.restore();
-
-  // Piernas con las rodillas abiertas y las botas en los estribos
-  ctx.fillStyle = "#1a1a1a";
+  // Basculante a los lados del eje, con la cadena a la izquierda
   for (const lado of [-1, 1]) {
+    ctx.fillStyle = "#2f2b28";
+    ctx.fillRect((lado < 0 ? -8.8 : 6.2) * k, -12.5 * k, 2.6 * k, 5.5 * k);
+    ctx.fillStyle = lado < 0 ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.3)";
+    ctx.fillRect((lado < 0 ? -8.8 : 7.8) * k, -12.5 * k, 1 * k, 5.5 * k);
+  }
+  ctx.fillStyle = "#7a736c";
+  ctx.fillRect(-9.6 * k, -13.5 * k, 0.8 * k, 7.5 * k);
+  // Guardabarros pegado a la rueda
+  poligono(ctx, "#181614", -6.6 * k, -18.5 * k, 6.6 * k, -18.5 * k, 5.2 * k, -23.5 * k, -5.2 * k, -23.5 * k);
+  // Carenado: los costados asoman a los lados de las piernas, con un filo del color del club.
+  volumen(
+    () => {
+      ctx.moveTo(-11 * k, -24 * k);
+      ctx.lineTo(11 * k, -24 * k);
+      ctx.lineTo(13.6 * k, -33 * k);
+      ctx.lineTo(12.4 * k, -39 * k);
+      ctx.lineTo(-12.4 * k, -39 * k);
+      ctx.lineTo(-13.6 * k, -33 * k);
+      ctx.closePath();
+    },
+    "#1d1b1a",
+    -13.6,
+    13.6,
+    -39,
+    -24,
+  );
+  for (const lado of [-1, 1]) poligono(ctx, color, lado * 11 * k, -24 * k, lado * 12.2 * k, -24 * k, lado * 14.4 * k, -33 * k, lado * 13.2 * k, -33 * k);
+  // Matrícula colgada del portamatrículas, con sus intermitentes
+  ctx.fillStyle = "#2a2725";
+  ctx.fillRect(-0.6 * k, -30 * k, 1.2 * k, 4 * k);
+  ctx.fillStyle = "#f5f5f4";
+  ctx.fillRect(-4.4 * k, -27.4 * k, 8.8 * k, 3.6 * k);
+  ctx.fillStyle = "#1d4ed8";
+  ctx.fillRect(-4.4 * k, -27.4 * k, 1.1 * k, 3.6 * k);
+  ctx.fillStyle = "rgba(0,0,0,.18)";
+  ctx.fillRect(-4.4 * k, -24.6 * k, 8.8 * k, 0.8 * k);
+  if (k > 1.1) {
+    ctx.fillStyle = "#1c1917";
+    for (let l = 0; l < 6; l++) ctx.fillRect((-2.7 + l * 1.15) * k, -26.6 * k, 0.6 * k, 2 * k);
+  }
+  for (const lado of [-1, 1]) {
+    ctx.fillStyle = "#1c1917";
+    ctx.fillRect(lado * 6 * k - (lado < 0 ? 2.6 : 0) * k, -29.4 * k, 2.6 * k, 0.5 * k);
+    ctx.fillStyle = "#f59e0b";
     ctx.beginPath();
-    ctx.moveTo(lado * 7 * k, -38 * k);
-    ctx.quadraticCurveTo(lado * 15 * k, -36 * k, lado * 14 * k, -28 * k);
-    ctx.lineTo(lado * 11 * k, -22 * k);
-    ctx.lineTo(lado * 8.5 * k, -23 * k);
-    ctx.lineTo(lado * 10 * k, -30 * k);
-    ctx.lineTo(lado * 5 * k, -34 * k);
+    ctx.roundRect(lado * 8.6 * k - 1 * k, -30 * k, 2 * k, 1.5 * k, 0.5 * k);
+    ctx.fill();
+  }
+  // Escape: un silenciador a la derecha, de acero, con la boca negra
+  volumen(() => ctx.roundRect(7.6 * k, -28.4 * k, 5.6 * k, 10.5 * k, 2.6 * k), "#9a948e", 7.6, 13.2, -28.4, -17.9);
+  ctx.fillStyle = "#e7e5e4";
+  ctx.fillRect(8.6 * k, -27 * k, 0.8 * k, 7.8 * k);
+  ctx.fillStyle = "#1c1917";
+  ctx.beginPath();
+  ctx.ellipse(10.4 * k, -23 * k, 1.9 * k, 2.6 * k, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (petardeo > 0) {
+    const g = ctx.createRadialGradient(10.4 * k, -23 * k, 0, 10.4 * k, -23 * k, 6 * k * petardeo);
+    g.addColorStop(0, "rgba(255,240,180,1)");
+    g.addColorStop(0.4, "rgba(255,140,40,.9)");
+    g.addColorStop(1, "rgba(255,60,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(10.4 * k, -23 * k, 6 * k * petardeo, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Colín levantado, del color del club, con el piloto de freno debajo
+  volumen(
+    () => {
+      ctx.moveTo(-4 * k, -30 * k);
+      ctx.lineTo(4 * k, -30 * k);
+      ctx.lineTo(9.6 * k, -37.5 * k);
+      ctx.quadraticCurveTo(0, -39.5 * k, -9.6 * k, -37.5 * k);
+      ctx.closePath();
+    },
+    color,
+    -9.6,
+    9.6,
+    -39.5,
+    -30,
+  );
+  poligono(ctx, "rgba(0,0,0,.35)", -4 * k, -30 * k, 4 * k, -30 * k, 4.8 * k, -31 * k, -4.8 * k, -31 * k);
+  if (frenando) {
+    ctx.fillStyle = "rgba(255,50,30,.28)";
+    ctx.beginPath();
+    ctx.roundRect(-9 * k, -35 * k, 18 * k, 6 * k, 3 * k);
+    ctx.fill();
+  }
+  ctx.fillStyle = frenando ? "#ff3b30" : "#7f1d1d";
+  ctx.beginPath();
+  ctx.roundRect(-6 * k, -33 * k, 12 * k, 1.7 * k, 0.85 * k);
+  ctx.fill();
+  if (frenando) {
+    ctx.fillStyle = "#ffd0c8";
+    ctx.fillRect(-4.5 * k, -32.6 * k, 9 * k, 0.5 * k);
+  }
+
+  // El piloto se cuelga hacia dentro de la curva.
+  const cuelga = inclina * 3.2;
+  // Piernas: muslos abiertos, rodillas fuera (la de dentro más, con su deslizador) y botas en los estribos
+  for (const lado of [-1, 1]) {
+    const dentro = Math.sign(inclina) === lado ? Math.abs(inclina) : 0;
+    const rx = lado * (14 + dentro * 4.5) + cuelga * 0.5;
+    const ry = -30 + dentro * 2;
+    ctx.fillStyle = "#1a1a1a";
+    ctx.beginPath();
+    ctx.moveTo(lado * 4.5 * k + cuelga * k, -39 * k);
+    ctx.quadraticCurveTo(lado * 12 * k + cuelga * 0.8 * k, -39 * k, rx * k, ry * k);
+    ctx.lineTo(lado * 11.4 * k, -22.4 * k);
+    ctx.lineTo(lado * 8.4 * k, -23.2 * k);
+    ctx.quadraticCurveTo(lado * 10 * k, -29 * k, lado * 6 * k + cuelga * k, -34 * k);
     ctx.closePath();
     ctx.fill();
+    // Rodillera con el color del club y el deslizador
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.ellipse(lado * 14.3 * k, -30 * k, 1.1 * k, 2.2 * k, 0, 0, Math.PI * 2);
+    ctx.ellipse((rx - lado * 0.3) * k, (ry - 0.6) * k, 1.2 * k, 2.3 * k, 0, 0, Math.PI * 2);
     ctx.fill();
+    if (dentro > 0.35) {
+      ctx.fillStyle = "#d6d3d1";
+      ctx.fillRect((rx + lado * 0.4 - 0.6) * k, (ry - 1.2) * k, 1.2 * k, 2.4 * k);
+    }
+    // Bota
     ctx.fillStyle = "#e7e5e4";
-    ctx.fillRect(lado * 10.6 * k - 1.4 * k, -23.5 * k, 2.8 * k, 2.6 * k);
-    ctx.fillStyle = "#1a1a1a";
+    ctx.beginPath();
+    ctx.roundRect(lado * 10.2 * k - 1.5 * k, -24 * k, 3 * k, 3 * k, 0.6 * k);
+    ctx.fill();
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.fillRect(lado * 10.2 * k - 1.5 * k, -21.8 * k, 3 * k, 0.8 * k);
   }
-  // Espalda (chaqueta de cuero), con la joroba del color del club
-  ctx.fillStyle = "#1f1f1f";
-  ctx.beginPath();
-  ctx.moveTo(-8 * k, -37 * k);
-  ctx.quadraticCurveTo(-13.5 * k, -46 * k, -11.5 * k, -52 * k);
-  ctx.quadraticCurveTo(0, -57 * k, 11.5 * k, -52 * k);
-  ctx.quadraticCurveTo(13.5 * k, -46 * k, 8 * k, -37 * k);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(-6 * k, -40 * k);
-  ctx.quadraticCurveTo(0, -42 * k, 6 * k, -40 * k);
-  ctx.lineTo(4.5 * k, -51 * k);
-  ctx.quadraticCurveTo(0, -53 * k, -4.5 * k, -51 * k);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.fillRect(-11 * k, -47 * k, 2 * k, 6 * k);
-  ctx.fillRect(9 * k, -47 * k, 2 * k, 6 * k);
+
+  ctx.save();
+  ctx.translate(cuelga * k, 0);
+  // Espalda (mono de cuero) con la joroba del color del club
+  volumen(
+    () => {
+      ctx.moveTo(-8 * k, -37.5 * k);
+      ctx.quadraticCurveTo(-13.8 * k, -46 * k, -11.8 * k, -52.5 * k);
+      ctx.quadraticCurveTo(0, -57.5 * k, 11.8 * k, -52.5 * k);
+      ctx.quadraticCurveTo(13.8 * k, -46 * k, 8 * k, -37.5 * k);
+      ctx.quadraticCurveTo(0, -36 * k, -8 * k, -37.5 * k);
+      ctx.closePath();
+    },
+    "#1c1c1c",
+    -13.8,
+    13.8,
+    -57.5,
+    -36,
+  );
+  volumen(
+    () => {
+      ctx.moveTo(-5.6 * k, -40 * k);
+      ctx.quadraticCurveTo(0, -41.6 * k, 5.6 * k, -40 * k);
+      ctx.lineTo(4.4 * k, -51.5 * k);
+      ctx.quadraticCurveTo(0, -54 * k, -4.4 * k, -51.5 * k);
+      ctx.closePath();
+    },
+    color,
+    -5.6,
+    5.6,
+    -54,
+    -40,
+  );
+  // Costuras blancas a los lados y el cinturón
+  ctx.fillStyle = "rgba(255,255,255,.8)";
+  ctx.fillRect(-11.2 * k, -48 * k, 1.6 * k, 6.5 * k);
+  ctx.fillRect(9.6 * k, -48 * k, 1.6 * k, 6.5 * k);
+  ctx.fillStyle = "rgba(0,0,0,.4)";
+  ctx.fillRect(-8 * k, -39.4 * k, 16 * k, 1.1 * k);
   if (k > 1.6) {
     ctx.fillStyle = "#111";
-    ctx.font = `900 italic ${Math.round(2.6 * k)}px ${fuente}`;
+    ctx.font = `900 italic ${Math.round(2.4 * k)}px ${fuente}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("JAURÍA", 0, -45.5 * k);
+    ctx.fillText("JAURÍA", 0, -46 * k);
   }
-  // Brazos a los puños y guantes; retrovisores
-  ctx.fillStyle = "#1f1f1f";
+  // Brazos con los codos fuera hasta los semimanillares; retrovisores
   for (const lado of [-1, 1]) {
+    ctx.fillStyle = "#1c1c1c";
     ctx.beginPath();
-    ctx.moveTo(lado * 10 * k, -52 * k);
-    ctx.quadraticCurveTo(lado * 16 * k, -52 * k, lado * 17.5 * k, -46 * k);
-    ctx.lineTo(lado * 15 * k, -45 * k);
-    ctx.quadraticCurveTo(lado * 13 * k, -48 * k, lado * 9 * k, -48 * k);
+    ctx.moveTo(lado * 10 * k, -53 * k);
+    ctx.quadraticCurveTo(lado * 17.5 * k, -53 * k, lado * 18 * k, -46.5 * k);
+    ctx.lineTo(lado * 15.2 * k, -45.2 * k);
+    ctx.quadraticCurveTo(lado * 14 * k, -48.5 * k, lado * 9 * k, -48.5 * k);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = lado < 0 ? "rgba(255,255,255,.14)" : "rgba(0,0,0,.3)";
+    ctx.beginPath();
+    ctx.ellipse(lado * 16.6 * k, -50.2 * k, 1.2 * k, 2.2 * k, lado * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Guante
     ctx.fillStyle = "#2a2a2a";
     ctx.beginPath();
-    ctx.arc(lado * 16.8 * k, -45 * k, 1.8 * k, 0, Math.PI * 2);
+    ctx.arc(lado * 16.8 * k, -45.4 * k, 1.9 * k, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = color;
+    ctx.fillRect(lado * 16.8 * k - 1.2 * k, -47 * k, 2.4 * k, 0.7 * k);
+    // Retrovisor
     ctx.fillStyle = "#111";
-    ctx.fillRect(lado * 18 * k - 0.4 * k, -53 * k, 0.8 * k, 6 * k);
+    ctx.fillRect(lado * 18.2 * k - 0.35 * k, -53.5 * k, 0.7 * k, 6 * k);
     ctx.beginPath();
-    ctx.ellipse(lado * 18.4 * k, -54 * k, 2.2 * k, 1.3 * k, 0, 0, Math.PI * 2);
+    ctx.ellipse(lado * 18.8 * k, -54.4 * k, 2.4 * k, 1.4 * k, lado * -0.15, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#1f1f1f";
+    ctx.fillStyle = "rgba(170,200,230,.35)";
+    ctx.beginPath();
+    ctx.ellipse(lado * 18.8 * k, -54.4 * k, 1.6 * k, 0.8 * k, lado * -0.15, 0, Math.PI * 2);
+    ctx.fill();
   }
-  // Casco
-  ctx.fillStyle = "#0f0f10";
+  // Casco, un poco más colgado aún, con la franja, el alerón y el brillo
+  ctx.translate(cuelga * 0.5 * k, 0);
+  volumen(() => ctx.ellipse(0, -59.5 * k, 7.1 * k, 7.5 * k, 0, 0, Math.PI * 2), "#121213", -7.1, 7.1, -67, -52);
+  ctx.save();
   ctx.beginPath();
-  ctx.ellipse(0, -59 * k, 7 * k, 7.4 * k, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.ellipse(0, -59.5 * k, 7.1 * k, 7.5 * k, 0, 0, Math.PI * 2);
+  ctx.clip();
   ctx.fillStyle = color;
+  ctx.fillRect(-1.7 * k, -67 * k, 3.4 * k, 16 * k);
+  ctx.fillStyle = "#f5f5f4";
+  ctx.fillRect(-2.5 * k, -67 * k, 0.6 * k, 16 * k);
+  ctx.fillRect(1.9 * k, -67 * k, 0.6 * k, 16 * k);
+  ctx.restore();
+  poligono(ctx, "#0a0a0a", -3.4 * k, -54.6 * k, 3.4 * k, -54.6 * k, 2.6 * k, -52.6 * k, -2.6 * k, -52.6 * k);
+  ctx.fillStyle = "rgba(255,255,255,.28)";
   ctx.beginPath();
-  ctx.moveTo(-1.6 * k, -66.2 * k);
-  ctx.lineTo(1.6 * k, -66.2 * k);
-  ctx.lineTo(2.4 * k, -52 * k);
-  ctx.lineTo(-2.4 * k, -52 * k);
-  ctx.closePath();
+  ctx.ellipse(-3.2 * k, -63 * k, 2.4 * k, 1.3 * k, -0.6, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.22)";
-  ctx.beginPath();
-  ctx.ellipse(-3 * k, -62.5 * k, 2.2 * k, 1.4 * k, -0.5, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.restore();
   ctx.restore();
 }
 
@@ -938,7 +1140,8 @@ export function JuegoCarretera() {
       marcha: 1,
       petardeo: 0,
       cuenta: 0, // segundos de cuenta atrás que quedan
-      aviso: null as null | { texto: string; sub: string; desde: number; hasta: number },
+      aviso: null as null | { texto: string; sub: string; desde: number; hasta: number; rotulo?: string },
+      destello: -1e9, // cuándo se pasó el último control (un fogonazo blanco breve)
       choque: 0,
       polvo: [] as Polvo[],
     };
@@ -967,13 +1170,30 @@ export function JuegoCarretera() {
 
     let ancho = 0;
     let alto = 0;
+    let dpr = 1;
+    // La viñeta (bordes oscuros) se pinta una vez por tamaño en un lienzo aparte y luego solo se copia.
+    const vineta = document.createElement("canvas");
     const medir = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       ancho = Math.max(1, Math.round(r.width * dpr));
       alto = Math.max(1, Math.round(r.height * dpr));
       canvas.width = ancho;
       canvas.height = alto;
+      vineta.width = Math.max(1, Math.round(ancho / 4));
+      vineta.height = Math.max(1, Math.round(alto / 4));
+      const v = vineta.getContext("2d");
+      if (v) {
+        const W = vineta.width;
+        const H = vineta.height;
+        const g = v.createRadialGradient(W / 2, H * 0.55, H * 0.3, W / 2, H * 0.55, Math.max(W, H) * 0.8);
+        g.addColorStop(0, "rgba(0,0,0,0)");
+        g.addColorStop(0.55, "rgba(0,0,0,.25)");
+        g.addColorStop(1, "rgba(0,0,0,1)");
+        v.clearRect(0, 0, W, H);
+        v.fillStyle = g;
+        v.fillRect(0, 0, W, H);
+      }
     };
     medir();
     const ro = new ResizeObserver(medir);
@@ -999,14 +1219,17 @@ export function JuegoCarretera() {
         arena: [mezcla(A.arena[0], B.arena[0], t), mezcla(A.arena[1], B.arena[1], t)],
         asfalto: [mezcla(A.asfalto[0], B.asfalto[0], t), mezcla(A.asfalto[1], B.asfalto[1], t)],
         lejos: mezcla(A.sierraLejos, B.sierraLejos, t),
+        remoto: mezcla(tinte(A.sierraLejos, A.cielo[2], 0.45), tinte(B.sierraLejos, B.cielo[2], 0.45), t),
+        arcen: [mezcla(tinte(A.arena[0], "#5b4a3a", 0.3), tinte(B.arena[0], "#5b4a3a", 0.3), t), mezcla(tinte(A.arena[1], "#5b4a3a", 0.38), tinte(B.arena[1], "#5b4a3a", 0.38), t)],
+        estrellas: entre(A.estrellas, B.estrellas, t),
         cerca: mezcla(A.sierraCerca, B.sierraCerca, t),
         mar: entre(A.mar, B.mar, t),
         pitacos: entre(A.pitacos, B.pitacos, t),
       };
     };
-    const avisar = (texto: string, sub: string, dura = 2600) => {
+    const avisar = (texto: string, sub: string, dura = 2600, rotulo?: string) => {
       const ahora = performance.now();
-      j.aviso = { texto, sub, desde: ahora, hasta: ahora + dura };
+      j.aviso = { texto, sub, desde: ahora, hasta: ahora + dura, rotulo };
     };
     const terminar = () => {
       const km = j.recorrido * KM_POR_UNIDAD;
@@ -1033,7 +1256,7 @@ export function JuegoCarretera() {
         const antes = j.cuenta;
         const num = Math.ceil(j.cuenta - 0.6);
         j.cuenta -= dt;
-        if (antes > 0 && j.cuenta <= 0) avisar(ETAPAS[0]!.nombre, "¡Dale gas!", 2200);
+        if (antes > 0 && j.cuenta <= 0) avisar(ETAPAS[0]!.nombre, "¡Dale gas!", 2200, `Etapa 1 de ${ETAPAS.length}`);
         else if (j.cuenta > 0 && Math.ceil(j.cuenta - 0.6) !== num) j.petardeo = 0.6;
       }
       const enMarcha = rodando && j.cuenta <= 0;
@@ -1080,6 +1303,9 @@ export function JuegoCarretera() {
         // Polvo al ir por el campo
         if (j.v > MAXIMA * 0.1 && Math.random() < 0.6) {
           j.polvo.push({ x: ancho / 2 + (Math.random() - 0.5) * alto * 0.05, y: alto * 0.96, vx: (Math.random() - 0.5) * alto * 0.4, vy: -alto * (0.1 + Math.random() * 0.25), vida: 0.7, tam: alto * (0.015 + Math.random() * 0.025), color: paleta(anterior.i).arena[0]! });
+          // Y grava que salta de la rueda y cae.
+          for (let g = 0; g < 2; g++)
+            j.polvo.push({ x: ancho / 2 + (Math.random() - 0.5) * alto * 0.03, y: alto * 0.95, vx: (Math.random() - 0.5) * alto * 0.9, vy: -alto * (0.35 + Math.random() * 0.5), vida: 0.5, tam: Math.max(1.5, alto * (0.004 + Math.random() * 0.005)), color: Math.random() < 0.5 ? "#5b4a3a" : "#3b2f25", grava: true });
         }
       }
       for (const c of anterior.coches) {
@@ -1113,7 +1339,8 @@ export function JuegoCarretera() {
           if (tr.control) {
             j.tiempo += TIEMPO_CONTROL;
             j.controles += 1;
-            avisar(tr.control, `Control superado · +${TIEMPO_CONTROL} segundos`, 3000);
+            avisar(tr.control, `Control superado · +${TIEMPO_CONTROL} segundos`, 3000, `Etapa ${ETAPAS.findIndex((e) => e.nombre === tr.control) + 1} de ${ETAPAS.length}`);
+            j.destello = ahora;
           }
           if (i === ahoraT.i) break;
         }
@@ -1124,6 +1351,7 @@ export function JuegoCarretera() {
       for (const p of j.polvo) {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
+        if (p.grava) p.vy += alto * 2.6 * dt;
         p.vida -= dt;
       }
       j.polvo = j.polvo.filter((p) => p.vida > 0);
@@ -1147,7 +1375,19 @@ export function JuegoCarretera() {
       g.addColorStop(1, pal.cielo[2]!);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, ancho, alto);
-      // El sol, grande y bajo, con su halo
+      // Estrellas arriba, en las etapas que ya anochecen (se mueven muy poco con las curvas).
+      if (pal.estrellas > 0.02) {
+        ctx.fillStyle = "#fff8e7";
+        const corre = j.cielo * ancho * 0.6;
+        for (const [ex, ey, et] of ESTRELLAS) {
+          const yy = ey * horizonte * 0.55;
+          ctx.globalAlpha = pal.estrellas * (1 - ey) * 0.85;
+          const xx = (((ex * ancho * 1.3 - corre) % ancho) + ancho) % ancho;
+          ctx.fillRect(Math.round(xx), Math.round(yy), et * dpr, et * dpr);
+        }
+        ctx.globalAlpha = 1;
+      }
+      // El sol, grande y bajo, con su resplandor
       const sx = ancho * (0.62 - j.cielo * 2.5);
       const sy = horizonte - alto * 0.09;
       const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, alto * 0.42);
@@ -1162,8 +1402,31 @@ export function JuegoCarretera() {
       // Rayas del sol (cortadas por el horizonte, como en los carteles de los ochenta... a nuestra manera)
       ctx.fillStyle = pal.cielo[2]!;
       for (let r = 0; r < 4; r++) ctx.fillRect(sx - alto * 0.1, sy + alto * (0.012 + r * 0.02), alto * 0.2, alto * (0.004 + r * 0.002));
-      // Sierras
-      const sierra = (desplaza: number, base: number, altura: number, colorS: string, picos: number, semilla: number) => {
+      // Nubes alargadas de poniente, iluminadas desde abajo; van más despacio que los montes.
+      {
+        const corre = j.cielo * ancho * 3;
+        for (let n = 0; n < 5; n++) {
+          const r = Math.abs(Math.sin(n * 7.13) * 9871.3) % 1;
+          const w = ancho * (0.18 + r * 0.22);
+          const xx = ((((n * 0.27 + r * 0.3) * ancho * 1.6 - corre) % (ancho + w * 2)) + ancho + w * 2) % (ancho + w * 2) - w;
+          const yy = horizonte * (0.22 + r * 0.38);
+          const h = alto * (0.012 + r * 0.01);
+          ctx.globalAlpha = 0.5;
+          ctx.fillStyle = pal.cielo[1]!;
+          ctx.beginPath();
+          ctx.ellipse(xx, yy, w / 2, h, 0, 0, Math.PI * 2);
+          ctx.ellipse(xx + w * 0.18, yy - h * 0.9, w * 0.3, h * 0.9, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.45;
+          ctx.fillStyle = pal.sol;
+          ctx.beginPath();
+          ctx.ellipse(xx - w * 0.04, yy + h * 0.55, w * 0.42, h * 0.38, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      // Sierras en tres capas: cuanto más lejos, más despacio, más claras y más fundidas con el cielo.
+      const sierra = (desplaza: number, base: number, altura: number, colorS: string | CanvasGradient, picos: number, semilla: number) => {
         ctx.fillStyle = colorS;
         ctx.beginPath();
         ctx.moveTo(0, alto);
@@ -1176,15 +1439,33 @@ export function JuegoCarretera() {
           const n = n0 + i;
           const h = altura * (0.45 + 0.55 * Math.abs(Math.sin(n * 2.3 + semilla)));
           const h2 = altura * (0.25 + 0.4 * Math.abs(Math.sin(n * 3.1 + semilla * 2)));
+          const h3 = altura * (0.35 + 0.3 * Math.abs(Math.sin(n * 5.7 + semilla * 3)));
           ctx.lineTo(i * paso - d, base - h);
+          ctx.lineTo(i * paso - d + paso * 0.3, base - h3);
           ctx.lineTo(i * paso - d + paso * 0.55, base - h2);
+          ctx.lineTo(i * paso - d + paso * 0.78, base - (h2 + h) * 0.45);
         }
         ctx.lineTo(ancho + paso, base);
         ctx.lineTo(ancho, alto);
         ctx.closePath();
         ctx.fill();
       };
-      sierra(j.cielo, horizonte, alto * 0.17, pal.lejos, 4, 1);
+      const bruma = (arriba: number, abajo: number, fuerza: number) => {
+        const b = ctx.createLinearGradient(0, arriba, 0, abajo);
+        b.addColorStop(0, "rgba(0,0,0,0)");
+        b.addColorStop(1, pal.cielo[2]!);
+        ctx.globalAlpha = fuerza;
+        ctx.fillStyle = b;
+        ctx.fillRect(0, arriba, ancho, abajo - arriba);
+        ctx.globalAlpha = 1;
+      };
+      sierra(j.cielo * 0.5, horizonte, alto * 0.21, pal.remoto, 3, 7);
+      bruma(horizonte - alto * 0.2, horizonte, 0.55);
+      const lejos = ctx.createLinearGradient(0, horizonte - alto * 0.17, 0, horizonte);
+      lejos.addColorStop(0, pal.lejos);
+      lejos.addColorStop(1, pal.remoto);
+      sierra(j.cielo, horizonte, alto * 0.17, lejos, 4, 1);
+      bruma(horizonte - alto * 0.07, horizonte, 0.4);
       if (pal.mar > 0.01) {
         ctx.globalAlpha = pal.mar;
         const m = ctx.createLinearGradient(0, horizonte - alto * 0.03, 0, horizonte + alto * 0.05);
@@ -1251,7 +1532,8 @@ export function JuegoCarretera() {
       let maxY = alto;
       let x = 0;
       let dx = -(base.curva * basePct);
-      const temblor = (j.x < -1 || j.x > 1) && j.v > 0 ? (Math.random() - 0.5) * alto * 0.006 : 0;
+      // Por el campo todo tiembla (en píxeles enteros, para que no se abran rayas entre tramos).
+      const temblor = (j.x < -1 || j.x > 1) && j.v > 0 ? Math.round((Math.random() - 0.5) * alto * 0.006) : 0;
 
       for (let n = 0; n < VISTA; n++) {
         const tr = tramos[(base.i + n) % tramos.length]!;
@@ -1271,6 +1553,12 @@ export function JuegoCarretera() {
         ctx.fillRect(0, y2, ancho, y1 - y2);
         const b1 = w1 / 8;
         const b2 = w2 / 8;
+        // Arcén de tierra y grava junto al bordillo
+        const a1 = w1 / 3.2;
+        const a2 = w2 / 3.2;
+        const arcen = tr.claro ? pal.arcen[0]! : pal.arcen[1]!;
+        poligono(ctx, arcen, x1 - w1 - b1 - a1, y1, x1 - w1, y1, x2 - w2, y2, x2 - w2 - b2 - a2, y2);
+        poligono(ctx, arcen, x1 + w1 + b1 + a1, y1, x1 + w1, y1, x2 + w2, y2, x2 + w2 + b2 + a2, y2);
         const bordillo = tr.claro ? "#f4f1ea" : "#c8361b";
         poligono(ctx, bordillo, x1 - w1 - b1, y1, x1 - w1, y1, x2 - w2, y2, x2 - w2 - b2, y2);
         poligono(ctx, bordillo, x1 + w1 + b1, y1, x1 + w1, y1, x2 + w2, y2, x2 + w2 + b2, y2);
@@ -1310,6 +1598,8 @@ export function JuegoCarretera() {
         ctx.clip();
         ctx.globalAlpha = 1 - bruma * 0.85;
         if (tr.control) dibujarControl(ctx, tr, u, color, fuente);
+        // Hitos de arista a los dos lados, cada cuatro tramos: dan el ritmo de la velocidad.
+        if (tr.i % 4 === 0) for (const lado of [-1, 1]) dibujarHito(ctx, tr.p1.sx + tr.p1.escala * lado * 1.3 * ANCHO * (ancho / 2), tr.p1.sy, u, lado);
         for (const a of tr.adornos) dibujarAdorno(ctx, a, tr.p1.sx + tr.p1.escala * a.lado * ANCHO * (ancho / 2), tr.p1.sy, u, ahora, fuente);
         for (const c of tr.coches) {
           const p = (c.z % SEG) / SEG;
@@ -1321,6 +1611,12 @@ export function JuegoCarretera() {
 
       // Polvo del campo
       for (const p of j.polvo) {
+        if (p.grava) {
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.tam, p.tam);
+          continue;
+        }
         ctx.globalAlpha = Math.max(0, p.vida / 0.7) * 0.6;
         ctx.fillStyle = p.color;
         ctx.beginPath();
@@ -1330,82 +1626,114 @@ export function JuegoCarretera() {
       ctx.globalAlpha = 1;
 
       // Sensación de velocidad: rayas a los lados y bordes más oscuros.
+      // A partir de media punta, rayas a ras de suelo por los lados que huyen hacia el horizonte.
       const pct = j.v / MAXIMA;
-      if (pct > 0.6) {
-        const fuerza = (pct - 0.6) / 0.4;
-        ctx.strokeStyle = `rgba(255,255,255,${0.22 * fuerza})`;
-        ctx.lineWidth = Math.max(1, alto * 0.003);
+      if (pct > 0.55) {
+        const fuerza = (pct - 0.55) / 0.45;
+        const fx = ancho / 2;
+        const fy = alto * 0.56;
+        ctx.strokeStyle = `rgba(255,248,235,${0.28 * fuerza})`;
+        ctx.lineWidth = Math.max(1, alto * 0.0035);
         ctx.beginPath();
-        for (let r = 0; r < 10; r++) {
-          const ang = Math.random() * Math.PI * 2;
-          const r0 = alto * (0.45 + Math.random() * 0.2);
-          const cx = ancho / 2;
-          const cy = alto * 0.55;
-          ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0 * 0.6);
-          ctx.lineTo(cx + Math.cos(ang) * (r0 + alto * 0.18 * fuerza), cy + Math.sin(ang) * (r0 + alto * 0.18 * fuerza) * 0.6);
+        for (let r = 0; r < 12; r++) {
+          const lado = r % 2 ? 1 : -1;
+          const px = fx + lado * ancho * (0.3 + Math.random() * 0.22);
+          const py = alto * (0.66 + Math.random() * 0.34);
+          const dx = px - fx;
+          const dy = py - fy;
+          const largo = (0.12 + Math.random() * 0.18) * fuerza;
+          ctx.moveTo(px, py);
+          ctx.lineTo(px - dx * largo, py - dy * largo);
         }
         ctx.stroke();
       }
-      const vin = ctx.createRadialGradient(ancho / 2, alto * 0.55, alto * 0.35, ancho / 2, alto * 0.55, Math.max(ancho, alto) * 0.8);
-      vin.addColorStop(0, "rgba(0,0,0,0)");
-      vin.addColorStop(1, `rgba(0,0,0,${0.35 + pct * 0.25})`);
-      ctx.fillStyle = vin;
-      ctx.fillRect(0, 0, ancho, alto);
+      ctx.globalAlpha = Math.min(1, 0.4 + pct * 0.3);
+      ctx.drawImage(vineta, 0, 0, ancho, alto);
+      ctx.globalAlpha = 1;
+      // Fogonazo al pasar un control
+      const fogonazo = 1 - (ahora - j.destello) / 380;
+      if (fogonazo > 0) {
+        ctx.globalAlpha = fogonazo * 0.45;
+        ctx.fillStyle = "#fff8e7";
+        ctx.fillRect(0, 0, ancho, alto);
+        ctx.globalAlpha = 1;
+      }
 
       // La moto
       const golpe = ahora - j.choque < 350 ? (Math.random() - 0.5) * alto * 0.02 : 0;
       const vibra = (Math.random() - 0.5) * pct * alto * 0.002;
-      dibujarMoto(ctx, ancho / 2 + golpe, alto * 0.965 + vibra, Math.min(alto * 0.27, ancho * 0.3), j.inclina, color, (teclas.current.freno && j.v > 0) || faseRef.current !== "rodando" || j.cuenta > 0, j.petardeo, fuente);
+      dibujarMoto(ctx, ancho / 2 + golpe, alto * 0.965 + vibra, Math.min(alto * 0.27, ancho * 0.3), j.inclina, color, (teclas.current.freno && j.v > 0) || faseRef.current !== "rodando" || j.cuenta > 0, j.petardeo, fuente, (j.pos * 0.005) % 25.2);
 
-      // Marcadores
-      const r = Math.max(13, Math.round(Math.min(alto, ancho * 0.8) * 0.042));
-      const sombra = (fn: () => void) => {
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,.55)";
-        ctx.shadowBlur = r * 0.4;
-        ctx.shadowOffsetY = r * 0.08;
-        fn();
-        ctx.restore();
+      // Marcadores. Los textos llevan un filo oscuro (más barato que una sombra difuminada y se leen sobre cualquier
+      // cielo); en el móvil, nada por debajo de 11 px.
+      const r = Math.max(15 * dpr, Math.round(Math.min(alto, ancho * 0.8) * 0.042));
+      const m = Math.round(r * 0.8);
+      const texto = (s: string, tx: number, ty: number, tam: number, peso: string, colorT: string, alinea: CanvasTextAlign, f = fuente, linea: CanvasTextBaseline = "top") => {
+        ctx.font = `${peso} ${Math.round(tam)}px ${f}`;
+        ctx.textAlign = alinea;
+        ctx.textBaseline = linea;
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(2.5 * dpr, tam * 0.16);
+        ctx.strokeStyle = "rgba(0,0,0,.62)";
+        ctx.strokeText(s, tx, ty);
+        ctx.fillStyle = colorT;
+        ctx.fillText(s, tx, ty);
       };
-      sombra(() => {
-        ctx.textBaseline = "top";
-        ctx.fillStyle = "rgba(255,255,255,.75)";
-        ctx.font = `800 ${Math.round(r * 0.55)}px ${fuenteTexto}`;
-        ctx.textAlign = "left";
-        ctx.fillText("TIEMPO", r * 0.8, r * 0.7);
-        ctx.textAlign = "right";
-        ctx.fillText("KM/H", ancho - r * 0.8, r * 0.7);
-        ctx.textAlign = "center";
-        ctx.fillText(ETAPAS[pal.e]!.nombre.toUpperCase(), ancho / 2, r * 0.7);
-        ctx.font = `900 italic ${Math.round(r * 2.1)}px ${fuente}`;
-        ctx.textAlign = "left";
-        const poco = j.tiempo < 10 && faseRef.current === "rodando" && j.cuenta <= 0;
-        ctx.fillStyle = poco && Math.floor(ahora / 250) % 2 === 0 ? "#ff4d4d" : "#fff";
-        ctx.fillText(String(Math.ceil(j.tiempo)), r * 0.8, r * 1.25);
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#fff";
-        ctx.fillText(String(Math.round(pct * KMH_PUNTA)), ancho - r * 0.8, r * 1.25);
-        ctx.textAlign = "center";
-        ctx.font = `900 italic ${Math.round(r * 1.2)}px ${fuente}`;
-        ctx.fillText(`${fmtKm(j.recorrido * KM_POR_UNIDAD)} km`, ancho / 2, r * 1.35);
-      });
-      // Cuentavueltas y marcha, bajo la velocidad
-      const barraW = r * 4.6;
-      const bx = ancho - r * 0.8 - barraW;
-      const by = r * 3.6;
-      ctx.fillStyle = "rgba(0,0,0,.45)";
-      ctx.fillRect(bx - r * 1.6, by - r * 0.2, barraW + r * 1.8, r * 0.95);
-      const n = 12;
-      for (let s = 0; s < n; s++) {
-        const lleno = s / n < rpm;
-        ctx.fillStyle = lleno ? (s >= n - 2 ? "#ef4444" : s >= n - 4 ? "#f59e0b" : "#22c55e") : "rgba(255,255,255,.15)";
-        ctx.fillRect(bx + (barraW / n) * s, by, barraW / n - Math.max(1, r * 0.08), r * 0.55);
+      const tamRotulo = Math.max(11 * dpr, r * 0.62);
+      const tamGrande = r * 2.2;
+      const yNum = m + tamRotulo * 1.2;
+      const rotuloColor = "rgba(255,255,255,.92)";
+      texto("TIEMPO", m, m, tamRotulo, "800", rotuloColor, "left", fuenteTexto);
+      const poco = j.tiempo < 10 && faseRef.current === "rodando" && j.cuenta <= 0;
+      texto(String(Math.ceil(j.tiempo)), m, yNum, tamGrande, "900 italic", poco && Math.floor(ahora / 250) % 2 === 0 ? "#ff5a52" : "#fff", "left");
+      texto("KM/H", ancho - m, m, tamRotulo, "800", rotuloColor, "right", fuenteTexto);
+      texto(String(Math.round(pct * KMH_PUNTA)), ancho - m, yNum, tamGrande, "900 italic", "#fff", "right");
+      // En medio: la etapa, los kilómetros y cuánto falta para el control.
+      texto(ETAPAS[pal.e]!.nombre.toUpperCase(), ancho / 2, m, tamRotulo, "800", rotuloColor, "center", fuenteTexto);
+      texto(`${fmtKm(j.recorrido * KM_POR_UNIDAD)} km`, ancho / 2, yNum, r * 1.3, "900 italic", "#fff", "center");
+      {
+        const eJ = etapaDe(jugTramo.i);
+        const desde = inicioEtapa[eJ]!;
+        const meta = (eJ + 1 < inicioEtapa.length ? inicioEtapa[eJ + 1]! : tramos.length) - 8;
+        const avance = Math.max(0, Math.min(1, (jugTramo.i - desde) / (meta - desde)));
+        const pw = Math.round(Math.min(ancho * 0.28, r * 7));
+        const ph = Math.max(3 * dpr, Math.round(r * 0.22));
+        const px = Math.round(ancho / 2 - pw / 2);
+        const py = Math.round(yNum + r * 1.6);
+        ctx.fillStyle = "rgba(0,0,0,.5)";
+        ctx.fillRect(px - dpr, py - dpr, pw + ph * 2 + 2 * dpr, ph + 2 * dpr);
+        ctx.fillStyle = "rgba(255,255,255,.28)";
+        ctx.fillRect(px, py, pw, ph);
+        ctx.fillStyle = color;
+        ctx.fillRect(px, py, pw * avance, ph);
+        // La bandera del control al final
+        const c = ph / 2;
+        for (let a = 0; a < 4; a++) {
+          ctx.fillStyle = (a + (a >> 1)) % 2 ? "#111" : "#fff";
+          ctx.fillRect(px + pw + (a % 2) * c + c, py + (a >> 1) * c, c, c);
+        }
       }
-      ctx.fillStyle = "#fff";
-      ctx.font = `900 italic ${Math.round(r * 0.85)}px ${fuente}`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillText(`${j.marcha}ª`, bx - r * 1.4, by - r * 0.12);
+      // Marcha y cuentavueltas, bajo la velocidad
+      {
+        const barraW = r * 4.6;
+        const bh = Math.round(r * 0.5);
+        const bx = ancho - m - barraW;
+        const by = Math.round(yNum + tamGrande * 1.02);
+        const caja = Math.round(r * 1.25);
+        const cx = bx - caja - r * 0.3;
+        ctx.fillStyle = "rgba(0,0,0,.55)";
+        ctx.fillRect(cx, by + bh / 2 - caja / 2, caja, caja);
+        ctx.fillRect(bx - r * 0.15, by - r * 0.15, barraW + r * 0.3, bh + r * 0.3);
+        texto(`${j.marcha}`, cx + caja / 2, by + bh / 2 + r * 0.05, r * 1.05, "900 italic", "#fff", "center", fuente, "middle");
+        const n = 12;
+        const hueco = Math.max(1, Math.round(r * 0.09));
+        for (let s = 0; s < n; s++) {
+          const lleno = s / n < rpm;
+          ctx.fillStyle = lleno ? (s >= n - 2 ? "#ef4444" : s >= n - 4 ? "#f59e0b" : "#e7e5e4") : "rgba(255,255,255,.16)";
+          const sh = bh * (0.55 + (0.45 * s) / (n - 1));
+          ctx.fillRect(Math.round(bx + (barraW / n) * s), by + bh - sh, Math.round(barraW / n) - hueco, sh);
+        }
+      }
 
       // Cuenta atrás con semáforo
       if (faseRef.current === "rodando" && j.cuenta > -0.45) {
@@ -1413,52 +1741,52 @@ export function JuegoCarretera() {
         const cx = ancho / 2;
         const cy = alto * 0.36;
         const lr = r * 0.9;
-        ctx.fillStyle = "rgba(10,10,10,.85)";
+        ctx.fillStyle = "#111";
+        ctx.fillRect(cx - lr * 0.25, cy, lr * 0.5, alto * 0.2);
+        ctx.fillStyle = "rgba(10,10,10,.9)";
         ctx.beginPath();
         ctx.roundRect(cx - lr * 4.2, cy - lr * 1.5, lr * 8.4, lr * 3, lr * 0.6);
         ctx.fill();
         for (let l = 0; l < 3; l++) {
           const encendida = j.cuenta > 0 ? 3 - num >= l || num <= 0 : true;
           const verde = j.cuenta <= 0;
-          ctx.fillStyle = encendida ? (verde ? "#22c55e" : "#ef4444") : "#3f3f46";
+          const lx = cx + (l - 1) * lr * 2.6;
           if (encendida) {
-            ctx.shadowColor = ctx.fillStyle;
-            ctx.shadowBlur = lr;
+            ctx.fillStyle = verde ? "rgba(34,197,94,.3)" : "rgba(239,68,68,.3)";
+            ctx.beginPath();
+            ctx.arc(lx, cy, lr * 1.3, 0, Math.PI * 2);
+            ctx.fill();
           }
+          ctx.fillStyle = encendida ? (verde ? "#22c55e" : "#ef4444") : "#3f3f46";
           ctx.beginPath();
-          ctx.arc(cx + (l - 1) * lr * 2.6, cy, lr, 0, Math.PI * 2);
+          ctx.arc(lx, cy, lr, 0, Math.PI * 2);
           ctx.fill();
-          ctx.shadowBlur = 0;
+          if (encendida) {
+            ctx.fillStyle = "rgba(255,255,255,.45)";
+            ctx.beginPath();
+            ctx.arc(lx - lr * 0.3, cy - lr * 0.3, lr * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
-        if (num > 0) {
-          sombra(() => {
-            ctx.fillStyle = "#fff";
-            ctx.font = `900 italic ${Math.round(r * 3.6)}px ${fuente}`;
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(String(num), cx, cy + lr * 4.2);
-          });
-        }
+        if (num > 0) texto(String(num), cx, cy + lr * 4.4, r * 3.6, "900 italic", "#fff", "center", fuente, "middle");
       }
 
+      // Avisos (etapa nueva, control, choques): sobre una franja oscura para que se lean sobre el cielo.
       if (j.aviso && ahora < j.aviso.hasta && !(faseRef.current === "rodando" && j.cuenta > -0.45)) {
-        const vida = (ahora - j.aviso.desde) / (j.aviso.hasta - j.aviso.desde);
         const entra = Math.min(1, (ahora - j.aviso.desde) / 180);
         const sale = Math.min(1, (j.aviso.hasta - ahora) / 300);
+        const cy = Math.max(alto * 0.34, yNum + tamGrande * 1.02 + r * 3.4) - (1 - entra) * r;
+        const tamT = Math.min(r * 2.3, (ancho * 0.9) / Math.max(6, j.aviso.texto.length * 0.62));
+        const arriba = cy - tamT * 0.5 - (j.aviso.rotulo ? tamRotulo * 1.8 : r * 0.6);
+        const abajo = cy + tamT * 0.5 + r * 1.8;
+        ctx.globalAlpha = Math.min(entra, sale) * 0.3;
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, arriba, ancho, abajo - arriba);
         ctx.globalAlpha = Math.min(entra, sale);
-        const cy = alto * 0.3 - (1 - entra) * r;
-        sombra(() => {
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.font = `900 italic ${Math.round(r * 2.3)}px ${fuente}`;
-          ctx.fillStyle = "#fde68a";
-          ctx.fillText(j.aviso!.texto.toUpperCase(), ancho / 2, cy);
-          ctx.font = `800 ${Math.round(r * 0.75)}px ${fuenteTexto}`;
-          ctx.fillStyle = "#fff";
-          ctx.fillText(j.aviso!.sub, ancho / 2, cy + r * 1.7);
-        });
+        if (j.aviso.rotulo) texto(j.aviso.rotulo.toUpperCase(), ancho / 2, cy - tamT * 0.5 - tamRotulo * 1.3, tamRotulo, "800", rotuloColor, "center", fuenteTexto);
+        texto(j.aviso.texto.toUpperCase(), ancho / 2, cy, tamT, "900 italic", "#fde68a", "center", fuente, "middle");
+        texto(j.aviso.sub, ancho / 2, cy + tamT * 0.5 + r * 0.45, Math.max(13 * dpr, r * 0.8), "800", "#fff", "center", fuenteTexto);
         ctx.globalAlpha = 1;
-        void vida;
       }
     };
 
@@ -1545,11 +1873,11 @@ export function JuegoCarretera() {
     onLostPointerCapture: () => (teclas.current[que] = false),
     onContextMenu: (ev: React.MouseEvent) => ev.preventDefault(),
   });
-  const mando = "flex h-[4.5rem] touch-none items-center justify-center rounded-2xl border-2 border-white/10 bg-white/[0.05] text-lg font-bold select-none active:border-primary active:bg-primary/20";
+  const mando = "flex h-[4.5rem] touch-none items-center justify-center rounded-2xl border-2 border-tono/10 bg-tono/5 text-lg font-bold select-none active:border-primary active:bg-primary/20";
 
   return (
     <div className="flex w-full flex-col gap-3 select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]" onContextMenu={(ev) => ev.preventDefault()}>
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-black shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]">
+      <div className="relative overflow-hidden rounded-3xl border border-tono/10 bg-black shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]">
         <canvas
           ref={lienzo}
           className="block aspect-[4/5] w-full touch-none sm:aspect-[16/10] lg:aspect-auto lg:h-[clamp(24rem,calc(100dvh-19rem),46rem)]"
@@ -1560,34 +1888,60 @@ export function JuegoCarretera() {
           type="button"
           onClick={() => setSonido((s) => !s)}
           aria-label={sonido ? "Quitar el sonido" : "Poner el sonido"}
-          className="absolute bottom-3 left-3 z-20 flex size-11 items-center justify-center rounded-full border border-white/15 bg-black/55 backdrop-blur-sm"
+          className="absolute bottom-3 left-3 z-20 flex size-11 items-center justify-center rounded-full border border-tono/15 bg-black/60"
         >
           {sonido ? <Volume2 className="size-6 text-primary" /> : <VolumeX className="size-6 text-muted-foreground" />}
         </button>
 
         {fase !== "rodando" ? (
-          <div className="aparece absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/60 px-6 text-center backdrop-blur-[3px]">
+          // Sin difuminar lo de detrás: el lienzo sigue moviéndose y un desenfoque encima cuesta mucho en un móvil.
+          <div className="aparece absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/70 px-5 text-center">
             {fase === "fin" && resultado ? (
               <>
-                <p className="rotulo text-primary">Se acabó el tiempo · {resultado.etapa}</p>
-                <p className="titular text-6xl leading-none sm:text-7xl">{fmtKm(resultado.km)} km</p>
-                <p className="text-lg text-white/85">
-                  {resultado.controles === 0 ? "Ningún control esta vez." : resultado.controles === 1 ? "Un control superado." : `${resultado.controles} controles superados.`}
-                  {resultado.record ? <strong className="text-primary"> ¡Tu mejor marca!</strong> : null}
+                <p className="rotulo text-primary">Se acabó el tiempo</p>
+                <p className="titular mt-2 text-6xl leading-none sm:text-7xl">
+                  {fmtKm(resultado.km)}
+                  <span className="text-3xl sm:text-4xl"> km</span>
                 </p>
+                {resultado.record ? <p className="mt-2 text-lg font-bold text-primary">¡Tu mejor marca!</p> : null}
+                <dl className="mt-5 grid w-full max-w-sm grid-cols-3 divide-x divide-tono/10 border-y border-tono/10 py-3">
+                  <div className="px-1">
+                    <dt className="text-sm text-white/75">Controles</dt>
+                    <dd className="titular text-2xl">{resultado.controles}</dd>
+                  </div>
+                  <div className="px-1">
+                    <dt className="text-sm text-white/75">Llegaste a</dt>
+                    <dd className="text-base leading-tight font-bold">{resultado.etapa.replace(/^(Desierto|Sierra) de (los )?/, "")}</dd>
+                  </div>
+                  <div className="px-1">
+                    <dt className="text-sm text-white/75">Tu mejor</dt>
+                    <dd className="titular text-2xl">
+                      {mejor ? fmtKm(mejor) : "—"}
+                      {mejor ? <span className="text-base"> km</span> : null}
+                    </dd>
+                  </div>
+                </dl>
               </>
             ) : (
               <>
-                <p className="rotulo text-primary">Cabo de Gata · Tabernas · Mojácar · Los Filabres</p>
-                <p className="titular text-5xl leading-none sm:text-7xl">La carretera</p>
-                <p className="max-w-md text-lg text-white/85">Cuatro etapas por Almería. Pasa por cada control antes de que se acabe el tiempo y ojo con el tráfico.</p>
+                <p className="rotulo text-primary">Cuatro etapas por Almería</p>
+                <p className="titular mt-1 text-5xl leading-none sm:text-7xl">La carretera</p>
+                <ol className="mt-4 grid grid-cols-2 gap-x-6 gap-y-1 text-left text-base text-white/90 sm:grid-cols-4 sm:gap-x-5">
+                  {ETAPAS.map((e, n) => (
+                    <li key={e.nombre} className="flex items-baseline gap-2">
+                      <span className="titular text-primary">{n + 1}</span>
+                      {e.nombre.replace(/^(Desierto|Sierra) de (los )?/, "")}
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-4 max-w-sm text-base leading-snug text-white/85">Pasa por cada control antes de que se acabe el tiempo y ojo con el tráfico.</p>
               </>
             )}
-            <button type="button" onClick={empezar} className="mt-2 flex h-16 items-center justify-center rounded-2xl bg-primary px-12 text-primary-foreground">
+            <button type="button" onClick={empezar} className="mt-5 flex h-16 items-center justify-center rounded-2xl bg-primary px-12 text-primary-foreground active:scale-[0.98]">
               <span className="titular text-3xl">{fase === "fin" ? "Otra vez" : "Arrancar"}</span>
             </button>
-            <p className="hidden text-sm text-white/70 [@media(pointer:fine)]:block">Flechas para torcer, la de abajo para frenar. Espacio para arrancar.</p>
-            {mejor ? <p className="text-sm text-white/70">Tu mejor marca: {fmtKm(mejor)} km</p> : null}
+            <p className="mt-3 hidden text-sm text-white/75 [@media(pointer:fine)]:block">Flechas para torcer, la de abajo para frenar. Espacio para arrancar.</p>
+            {mejor && fase !== "fin" ? <p className="mt-2 text-sm text-white/75">Tu mejor marca: {fmtKm(mejor)} km</p> : null}
           </div>
         ) : null}
       </div>
