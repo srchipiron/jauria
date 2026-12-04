@@ -319,12 +319,12 @@ export async function resumenesDelClub(opciones: { sitio?: string; forzar?: bool
   for (const { id: clubId } of (clubes ?? []) as { id: string }[]) {
     if (correos >= TOPE_POR_TANDA) break;
     const [{ data: salidas }, { data: noticias }, { count: mensajes }] = await Promise.all([
-      servicio.from("salidas").select("titulo, fecha, apuntados").eq("club_id", clubId).eq("estado", "programada").eq("oficial", true)
+      servicio.from("salidas").select("id, titulo, fecha, apuntados").eq("club_id", clubId).eq("estado", "programada").eq("oficial", true)
         .gte("fecha", new Date(ahora).toISOString()).lte("fecha", new Date(ahora + 21 * 86400000).toISOString()).order("fecha").limit(3),
       servicio.from("noticias").select("titulo").eq("club_id", clubId).gte("publicada_en", hace(14)).order("publicada_en", { ascending: false }).limit(5),
       servicio.from("chat_mensajes").select("id", { count: "exact", head: true }).eq("club_id", clubId).eq("canal", "general").gte("creado_en", hace(14)),
     ]);
-    const proximas = (salidas ?? []) as { titulo: string; fecha: string; apuntados: number }[];
+    const proximas = (salidas ?? []) as { id: string; titulo: string; fecha: string; apuntados: number }[];
     const nuevas = (noticias ?? []) as { titulo: string }[];
     // Sin salida a la vista ni noticia reciente no hay nada que contar: no se escribe.
     if (!proximas.length && !nuevas.length) continue;
@@ -339,11 +339,16 @@ export async function resumenesDelClub(opciones: { sitio?: string; forzar?: bool
     if (sinAccesos) continue;
     const recientes = new Set(((accesos ?? []) as { usuario_id: string; ultimo_acceso: string | null }[]).filter((a) => a.ultimo_acceso && a.ultimo_acceso >= hace(10)).map((a) => a.usuario_id));
     const ids = candidatos.filter((u) => !recientes.has(u));
+    // Quién va ya a cada salida (quien la organiza va siempre): a esos no se les invita, se les recuerda.
+    const { data: vanYa } = proximas.length && ids.length
+      ? await servicio.from("asistencias").select("salida_id, usuario_id").in("salida_id", proximas.map((s) => s.id)).in("usuario_id", ids).limit(5000)
+      : { data: [] };
+    const va = new Set(((vanYa ?? []) as { salida_id: string; usuario_id: string }[]).map((a) => `${a.salida_id}:${a.usuario_id}`));
     for (const d of await destinatarios(ids)) {
       if (correos >= TOPE_POR_TANDA) break;
       if (!quiere(d, "club")) continue;
       const bajas = enlacesDeBaja(sitio, d.token, "club");
-      const { asunto, correo } = C.resumenDelClub({ sitio, club, nombre: d.nombre, salidas: proximas, noticias: { cuantas: nuevas.length, ultima: nuevas[0]?.titulo ?? null }, mensajes: mensajes ?? 0, baja: bajas.baja });
+      const { asunto, correo } = C.resumenDelClub({ sitio, club, nombre: d.nombre, salidas: proximas.map((s) => ({ ...s, vas: va.has(`${s.id}:${d.usuario_id}`) })), noticias: { cuantas: nuevas.length, ultima: nuevas[0]?.titulo ?? null }, mensajes: mensajes ?? 0, baja: bajas.baja });
       const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "resumen", ref: `${clubId}:${hoyPeninsular()}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
       if (r === "enviado") correos++;
       // Quien está en varios clubes recibe uno solo.

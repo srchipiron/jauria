@@ -274,18 +274,25 @@ export function resumenDelClub(p: {
   sitio: string;
   club: ClubEnCorreo;
   nombre: string;
-  salidas: { titulo: string; fecha: string; apuntados: number }[];
+  /** `vas`: ya está apuntado (o la organiza): se le recuerda en vez de invitarle. */
+  salidas: { titulo: string; fecha: string; apuntados: number; vas?: boolean }[];
   noticias: { cuantas: number; ultima: string | null };
   mensajes: number;
   baja?: string;
 }): Contenido {
   const pal = palabras(p.club.tipo);
   const proxima = p.salidas[0] ?? null;
+  const vas = !!proxima?.vas;
+  const conCuantos = (s: { apuntados: number; vas?: boolean }) => {
+    const otros = s.vas ? s.apuntados - 1 : s.apuntados;
+    if (s.vas) return otros <= 0 ? " · vas tú" : ` · vas tú y ${otros === 1 ? "1 más" : `${otros} más`}`;
+    return otros > 0 ? ` · ${otros === 1 ? "va 1" : `van ${otros}`}` : "";
+  };
   const ficha: FilaFicha[] = [
     ...p.salidas.slice(0, 3).map((s) => ({
       icono: "🗓️",
       titulo: s.titulo,
-      valor: `${diaLargo(s.fecha)}, a las ${hora(s.fecha)} h${s.apuntados > 0 ? ` · ${s.apuntados === 1 ? "va 1" : `van ${s.apuntados}`}` : ""}`,
+      valor: `${diaLargo(s.fecha)}, a las ${hora(s.fecha)} h${conCuantos(s)}`,
     })),
     ...(p.noticias.cuantas > 0
       ? [{ icono: "📰", titulo: p.noticias.cuantas === 1 ? "1 noticia nueva" : `${p.noticias.cuantas} noticias nuevas`, valor: p.noticias.ultima ? `«${p.noticias.ultima.slice(0, 90)}»` : "Están en el inicio." }]
@@ -298,12 +305,12 @@ export function resumenDelClub(p: {
       sitio: p.sitio,
       ...delClub(p.club),
       etiqueta: `Tu ${pal.club}`,
-      previo: proxima ? `Hay salida a la vista: ${proxima.titulo}. ¿Te apuntas?` : `Esto es lo último de ${p.club.nombre}.`,
-      titulo: proxima ? "Hay salida a la vista" : `Lo último de ${p.club.nombre}`,
+      previo: !proxima ? `Esto es lo último de ${p.club.nombre}.` : vas ? `Vas a ${proxima.titulo}${proxima.apuntados > 1 ? ` con ${proxima.apuntados - 1 === 1 ? "1 más" : `${proxima.apuntados - 1} más`}` : ""}.` : `Hay salida a la vista: ${proxima.titulo}. ¿Te vienes?`,
+      titulo: !proxima ? `Lo último de ${p.club.nombre}` : vas ? "Tu próxima salida" : "Hay salida a la vista",
       parrafos: [`Hola, ${p.nombre}. Hace días que no te vemos por **${p.club.nombre}** y hay cosas nuevas:`],
       fecha: proxima?.fecha,
       ficha,
-      boton: proxima ? { texto: "Ver las salidas y apuntarme", url: `${p.sitio}/c/${p.club.slug}/salidas` } : { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
+      boton: proxima ? { texto: vas ? "Ver las salidas" : "Ver las salidas y apuntarme", url: `${p.sitio}/c/${p.club.slug}/salidas` } : { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
       motivo: `Te escribimos de vez en cuando (como mucho una vez al mes) si llevas un tiempo sin entrar y hay novedades en ${p.club.nombre}.`,
       baja: p.baja,
     },

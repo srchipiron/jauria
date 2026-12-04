@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.19",
+    fecha: "2026-12-04",
+    titulo: "El correo de los jueves sabe si ya vas",
+    cambios: [
+      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas. Antes te invitaba a apuntarte aunque ya fueras o la organizaras tú; ahora, si vas, te dice «Vas a Las Alpujarras con 2 más» y, si no, «¿Te vienes?».",
+    ],
+  },
+  {
     version: "0.63.18",
     fecha: "2026-12-04",
     titulo: "Los primeros pasos, para todos",
@@ -45,16 +53,6 @@ export const NOVEDADES: Novedad[] = [
       "Y se ve mejor: la moto tiene volumen y el piloto se cuelga en las curvas, la sierra va en capas con bruma, hay hitos en el arcén que dan sensación de velocidad, los coches están mejor dibujados y el marcador se lee bien en el móvil, con lo que te falta hasta el siguiente control.",
     ],
     nota: "A mí el zumbido de antes me rallaba: siempre igual, como un mosquito. Ahora le doy al gas y me entran ganas de salir a rodar.",
-  },
-  {
-    version: "0.63.16",
-    fecha: "2026-12-04",
-    titulo: "Cada reto, en su mes",
-    cambios: [
-      "En tu historial de puntos, cada reto cumplido dice ya de qué mes es («Reto de noviembre: …») y sale con el último día de ese mes. Antes los de un mes aparecían con fecha del día 1 del siguiente y no había quien los entendiera.",
-      "Los correos de salida nueva, en su versión sin dibujos, dicen «Va Rosa» cuando va una sola persona.",
-    ],
-    nota: "Me lo encontré mirando mis puntos: un reto de noviembre con fecha de diciembre. Cosas pequeñas, pero quiero que cuadre todo.",
   },
 ];
 
@@ -74,6 +72,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Las fotos de fondo y las tarjetas de salida usan una versión ligera del cartel: se nota con poca cobertura.",
       "«Me apunto», «Me interesa», plazas, lista de espera, quién va y quién organiza. Al apuntarte ves con quién vas.",
       "Mientras rodáis, «Pedir parada» (gasolina, descansar, baño, comer) avisa a los que vais sin alarmar a nadie.",
       "El día se elige en un calendario, con «Hoy», «Mañana» y el fin de semana a un toque.",
