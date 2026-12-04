@@ -202,6 +202,8 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   // Entra directamente en el club y ve lo de los socios.
   await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
   await expect(page.getByRole("heading", { name: "Hola, Invitado" })).toBeVisible();
+  // Los primeros pasos hablan sin género: no se sabe cómo quiere que le nombren.
+  await expect(page.getByText("Cinco minutos y ya sales a rodar.")).toBeVisible();
   await expect(page.getByText("Cuota de 2027")).toBeVisible();
   await expect(page.getByRole("link", { name: "Junta", exact: true })).toHaveCount(0);
 
