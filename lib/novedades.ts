@@ -29,13 +29,19 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.63.18",
+    version: "0.63.19",
     fecha: "2026-12-04",
     titulo: "El correo de los jueves sabe si ya vas",
     cambios: [
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas. Antes te invitaba a apuntarte aunque ya fueras o la organizaras tú; ahora, si vas, te dice «Vas a Las Alpujarras con 2 más» y, si no, «¿Te vienes?».",
-      "En «Tus primeros pasos» del inicio pone «Cinco minutos y a rodar», que vale para todo el mundo.",
     ],
+  },
+  {
+    version: "0.63.18",
+    fecha: "2026-12-04",
+    titulo: "Los primeros pasos, para todos",
+    cambios: ["Al entrar en un club nuevo, la lista de primeros pasos ya no te habla en masculino: dice «Cinco minutos y ya sales a rodar»."],
+    nota: "Me lo apuntó alguien de la prueba: no todos los que se suben a la moto son «listos». Pequeño, pero a mí también me chirriaba.",
   },
   {
     version: "0.63.17",
@@ -47,16 +53,6 @@ export const NOVEDADES: Novedad[] = [
       "Y se ve mejor: la moto tiene volumen y el piloto se cuelga en las curvas, la sierra va en capas con bruma, hay hitos en el arcén que dan sensación de velocidad, los coches están mejor dibujados y el marcador se lee bien en el móvil, con lo que te falta hasta el siguiente control.",
     ],
     nota: "A mí el zumbido de antes me rallaba: siempre igual, como un mosquito. Ahora le doy al gas y me entran ganas de salir a rodar.",
-  },
-  {
-    version: "0.63.16",
-    fecha: "2026-12-04",
-    titulo: "Cada reto, en su mes",
-    cambios: [
-      "En tu historial de puntos, cada reto cumplido dice ya de qué mes es («Reto de noviembre: …») y sale con el último día de ese mes. Antes los de un mes aparecían con fecha del día 1 del siguiente y no había quien los entendiera.",
-      "Los correos de salida nueva, en su versión sin dibujos, dicen «Va Rosa» cuando va una sola persona.",
-    ],
-    nota: "Me lo encontré mirando mis puntos: un reto de noviembre con fecha de diciembre. Cosas pequeñas, pero quiero que cuadre todo.",
   },
 ];
 

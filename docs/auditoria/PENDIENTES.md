@@ -41,7 +41,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
-- v0.63.18: «Lo que se mueve en tu club» ya no invita a apuntarse a quien va o la organiza: le dice «Vas a … con N más» (y «¿Te vienes?» a los demás); «Cinco minutos y a rodar» en los primeros pasos, sin masculino.
+- v0.63.18: los primeros pasos del inicio dicen «ya sales a rodar», sin género.
+- v0.63.19: «Lo que se mueve en tu club» ya no invita a apuntarse a quien va o la organiza: le dice «Vas a … con N más» (y «¿Te vienes?» a los demás).
 - v0.63.16: cada reto cumplido sale en su mes (en España salía el día 1 del siguiente, y los de diciembre se iban a la
   temporada siguiente del historial) y dice «Reto de noviembre: …»; «Va Rosa» en el texto de los correos.
 - Migración 105: la clasificación de toda Jauría ya no nombra los clubes privados (lo encontró Toni el 4/12).

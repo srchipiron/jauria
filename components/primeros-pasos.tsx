@@ -57,7 +57,7 @@ export function PrimerosPasos({ slug, pasos }: { slug: string; pasos: PasoInicia
       </button>
       <p className="pr-8 text-xl font-bold">Tus primeros pasos</p>
       <p className="mt-1 text-sm text-foreground/80">
-        {hechos === 0 ? "Cinco minutos y a rodar." : `Llevas ${hechos} de ${lista.length}. ¡Vas muy bien!`}
+        {hechos === 0 ? "Cinco minutos y ya sales a rodar." : `Llevas ${hechos} de ${lista.length}. ¡Vas muy bien!`}
       </p>
       <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={lista.length} aria-valuenow={hechos}>
         <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.max(6, (hechos / lista.length) * 100)}%` }} />
