@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.17",
+    fecha: "2026-12-04",
+    titulo: "La moto del juego ya suena a moto",
+    cambios: [
+      "En «La carretera», el juego que sale mientras la app está en boxes, el motor suena ahora como un bicilíndrico: ronronea al ralentí en el semáforo y da algún acelerón, sube al dar gas, corta un instante al meter cada marcha, petardea al reducir y retiene cuando frenas. Nunca suena dos veces igual.",
+      "También se oye el viento según vas de rápido, la grava si te sales a la tierra, los coches al adelantarlos (por su lado), los pitidos del semáforo, cada control superado, los golpes y el final de la partida. Todo flojito y equilibrado, para el altavoz del móvil o con cascos.",
+    ],
+    nota: "A mí el zumbido de antes me rallaba: siempre igual, como un mosquito. Ahora le doy al gas y me entran ganas de salir a rodar.",
+  },
+  {
     version: "0.63.16",
     fecha: "2026-12-04",
     titulo: "Cada reto, en su mes",
@@ -45,15 +55,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Cuando una salida lleva cartel, el fondo de arriba y la tarjeta de «Próxima salida» del inicio usan ya una versión ligera de la foto. Antes el móvil se bajaba el cartel entero solo para ponerlo de fondo, y con poca cobertura se notaba. El cartel para leerlo sigue saliendo en grande.",
     ],
-  },
-  {
-    version: "0.63.14",
-    fecha: "2026-12-03",
-    titulo: "Abre antes",
-    cambios: [
-      "Las pantallas se ven antes, sobre todo con poca cobertura: la app ya no se queda esperando a bajarse todas las letras antes de enseñarte nada. La portada abre un 15 % antes y la de entrar, casi en la mitad de tiempo.",
-    ],
-    nota: "Lo probé con un móvil lento de mentira, como el que llevas en un puerto de montaña con una raya de cobertura. Se notaba.",
   },
 ];
 
@@ -118,7 +119,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
-      "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería mientras actualizo.",
+      "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
+      "Abre rápido aunque vayas con poca cobertura.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
       "Gratis hasta el 30 de abril de 2027, y los precios a la vista desde el principio.",
     ],

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
+import { SonidoMoto } from "@/lib/juego-sonido";
 
 /**
  * «La carretera»: el juego de «En boxes». Una carretera en falsa perspectiva (curvas, cuestas, tráfico y controles que
@@ -846,48 +847,7 @@ function dibujarMoto(ctx: CanvasRenderingContext2D, x: number, y: number, t: num
   ctx.restore();
 }
 
-// ---------------------------------------------------------------- Sonido: un motor sencillo con sus marchas
-class Motor {
-  private ctx: AudioContext;
-  private a: OscillatorNode;
-  private b: OscillatorNode;
-  private filtro: BiquadFilterNode;
-  private vol: GainNode;
-  constructor() {
-    const C = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    this.ctx = new C();
-    this.a = this.ctx.createOscillator();
-    this.a.type = "sawtooth";
-    this.b = this.ctx.createOscillator();
-    this.b.type = "square";
-    this.filtro = this.ctx.createBiquadFilter();
-    this.filtro.type = "lowpass";
-    this.filtro.Q.value = 4;
-    this.vol = this.ctx.createGain();
-    this.vol.gain.value = 0;
-    const mitad = this.ctx.createGain();
-    mitad.gain.value = 0.45;
-    this.a.connect(this.filtro);
-    this.b.connect(mitad).connect(this.filtro);
-    this.filtro.connect(this.vol).connect(this.ctx.destination);
-    this.a.start();
-    this.b.start();
-  }
-  poner(rpm: number, carga: number, activo: boolean) {
-    const t = this.ctx.currentTime;
-    const f = 42 + rpm * 190;
-    this.a.frequency.setTargetAtTime(f, t, 0.03);
-    this.b.frequency.setTargetAtTime(f * 0.5, t, 0.03);
-    this.filtro.frequency.setTargetAtTime(350 + rpm * 1600 * (0.55 + 0.45 * carga), t, 0.05);
-    this.vol.gain.setTargetAtTime(activo ? 0.035 + rpm * 0.05 * (0.6 + 0.4 * carga) : 0, t, 0.08);
-  }
-  reanudar() {
-    void this.ctx.resume();
-  }
-  cerrar() {
-    void this.ctx.close();
-  }
-}
+// El sonido (motor, viento y efectos) está en lib/juego-sonido.ts.
 
 // ---------------------------------------------------------------- El juego
 type Fase = "espera" | "rodando" | "fin";
@@ -900,7 +860,7 @@ export function JuegoCarretera() {
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [mejor, setMejor] = useState<number | null>(null);
   const [sonido, setSonido] = useState(true);
-  const motor = useRef<Motor | null>(null);
+  const motor = useRef<SonidoMoto | null>(null);
   const faseRef = useRef<Fase>("espera");
   const sonidoRef = useRef(true);
   const reiniciar = useRef<() => void>(() => {});
@@ -942,6 +902,8 @@ export function JuegoCarretera() {
       choque: 0,
       polvo: [] as Polvo[],
     };
+    // Para el sonido de adelantar: dónde estaba cada coche respecto a la moto en el fotograma anterior.
+    const relPrevio = new Float64Array(coches.length).fill(NaN);
     reiniciar.current = () => {
       j.pos = 0;
       j.x = 0;
@@ -953,6 +915,7 @@ export function JuegoCarretera() {
       j.cuenta = CUENTA_ATRAS + 0.6;
       j.aviso = null;
       j.polvo = [];
+      relPrevio.fill(NaN);
       // Que nadie espere parado delante en la salida.
       for (const c of coches) {
         if (c.z < 70 * SEG || c.z > largo - 10 * SEG) {
@@ -1021,6 +984,7 @@ export function JuegoCarretera() {
         // Sin almacenamiento: no se guarda.
       }
       if (record) setMejor(km);
+      motor.current?.fin();
       setResultado({ km, controles: j.controles, etapa: ETAPAS[etapaDe(tramoDe(j.pos + JUGADOR_Z).i)]!.nombre, record });
       faseRef.current = "fin";
       setFase("fin");
@@ -1033,8 +997,13 @@ export function JuegoCarretera() {
         const antes = j.cuenta;
         const num = Math.ceil(j.cuenta - 0.6);
         j.cuenta -= dt;
-        if (antes > 0 && j.cuenta <= 0) avisar(ETAPAS[0]!.nombre, "¡Dale gas!", 2200);
-        else if (j.cuenta > 0 && Math.ceil(j.cuenta - 0.6) !== num) j.petardeo = 0.6;
+        if (antes > 0 && j.cuenta <= 0) {
+          avisar(ETAPAS[0]!.nombre, "¡Dale gas!", 2200);
+          motor.current?.pitido(true);
+        } else if (j.cuenta > 0 && Math.ceil(j.cuenta - 0.6) !== num) {
+          j.petardeo = 0.6;
+          if (num > 1) motor.current?.pitido(false);
+        }
       }
       const enMarcha = rodando && j.cuenta <= 0;
       const anterior = tramoDe(j.pos + JUGADOR_Z);
@@ -1073,6 +1042,7 @@ export function JuegoCarretera() {
             j.v = MAXIMA / 7;
             j.pos = (anterior.p1.z - JUGADOR_Z + largo) % largo;
             j.choque = ahora;
+            motor.current?.choque();
             avisar("¡Uy!", "Mejor por el asfalto", 1200);
             break;
           }
@@ -1087,6 +1057,7 @@ export function JuegoCarretera() {
           j.v = c.v * (c.v / j.v) * 0.8;
           j.pos = (c.z - JUGADOR_Z - 20 + largo) % largo;
           j.choque = ahora;
+          motor.current?.choque();
           avisar("¡Cuidado!", "Adelanta con espacio", 1200);
           break;
         }
@@ -1114,6 +1085,7 @@ export function JuegoCarretera() {
             j.tiempo += TIEMPO_CONTROL;
             j.controles += 1;
             avisar(tr.control, `Control superado · +${TIEMPO_CONTROL} segundos`, 3000);
+            motor.current?.control();
           }
           if (i === ahoraT.i) break;
         }
@@ -1135,7 +1107,22 @@ export function JuegoCarretera() {
           terminar();
         }
       }
-      motor.current?.poner(rpm, enMarcha && !t.freno ? 1 : 0.2, sonidoRef.current && rodando);
+      // Sonido: un coche que pasa a nuestra altura (en un sentido u otro) suena al cruzarse, por su lado.
+      if (motor.current) {
+        const jz = j.pos + JUGADOR_Z;
+        for (let n = 0; n < coches.length; n++) {
+          const c = coches[n]!;
+          let rel = (c.z - jz) % largo;
+          if (rel > largo / 2) rel -= largo;
+          else if (rel < -largo / 2) rel += largo;
+          const previo = relPrevio[n]!;
+          relPrevio[n] = rel;
+          if (!enMarcha || Number.isNaN(previo) || ahora - j.choque < 600 || Math.abs(rel - previo) > SEG * 3) continue;
+          const lado = c.lado - j.x;
+          if ((previo > SEG * 2) !== (rel > SEG * 2) && Math.abs(lado) < 1.3) motor.current.adelantar(lado * 0.9, c.tipo === "furgo" || c.tipo === "caravana");
+        }
+        motor.current.poner({ rpm, marcha, enMarcha, rodando, frena: t.freno && j.v > 0, velocidad: p2, fuera: fuera && rodando, aceleron: j.petardeo, activo: sonidoRef.current });
+      }
       return rpm;
     };
 
@@ -1495,7 +1482,10 @@ export function JuegoCarretera() {
     const sube = (ev: KeyboardEvent) => tecla(ev, false);
     const suelta = () => (teclas.current = { izq: false, der: false, freno: false });
     const oculta = () => {
-      if (document.hidden) suelta();
+      if (document.hidden) {
+        suelta();
+        motor.current?.pausar();
+      } else motor.current?.reanudar();
     };
     window.addEventListener("keydown", baja);
     window.addEventListener("keyup", sube);
@@ -1516,8 +1506,9 @@ export function JuegoCarretera() {
 
   const empezar = () => {
     try {
-      if (!motor.current) motor.current = new Motor();
+      if (!motor.current) motor.current = new SonidoMoto();
       motor.current.reanudar();
+      if (sonidoRef.current) motor.current.pitido(false);
     } catch {
       // Sin sonido en este navegador: se juega igual.
     }
