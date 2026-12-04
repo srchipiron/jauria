@@ -29,6 +29,13 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.18",
+    fecha: "2026-12-04",
+    titulo: "Los primeros pasos, para todos",
+    cambios: ["Al entrar en un club nuevo, la lista de primeros pasos ya no te habla en masculino: dice «Cinco minutos y ya sales a rodar»."],
+    nota: "Me lo apuntó alguien de la prueba: no todos los que se suben a la moto son «listos». Pequeño, pero a mí también me chirriaba.",
+  },
+  {
     version: "0.63.17",
     fecha: "2026-12-04",
     titulo: "El juego de boxes, con otra cara y otro sonido",
@@ -48,14 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Los correos de salida nueva, en su versión sin dibujos, dicen «Va Rosa» cuando va una sola persona.",
     ],
     nota: "Me lo encontré mirando mis puntos: un reto de noviembre con fecha de diciembre. Cosas pequeñas, pero quiero que cuadre todo.",
-  },
-  {
-    version: "0.63.15",
-    fecha: "2026-12-03",
-    titulo: "Los carteles, más ligeros",
-    cambios: [
-      "Cuando una salida lleva cartel, el fondo de arriba y la tarjeta de «Próxima salida» del inicio usan ya una versión ligera de la foto. Antes el móvil se bajaba el cartel entero solo para ponerlo de fondo, y con poca cobertura se notaba. El cartel para leerlo sigue saliendo en grande.",
-    ],
   },
 ];
 

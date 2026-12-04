@@ -13,7 +13,6 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 ## Errores abiertos
 
 - **Leve** · «Lo que se mueve en tu club» invita a apuntarse a quien organiza la salida o ya va (4/12).
-- **Leve** · Primeros pasos del inicio: «estás listo para rodar» en masculino aunque no se haya elegido (4/12).
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
@@ -44,6 +43,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.63.18: los primeros pasos del inicio dicen «ya sales a rodar», sin género.
 - v0.63.16: cada reto cumplido sale en su mes (en España salía el día 1 del siguiente, y los de diciembre se iban a la
   temporada siguiente del historial) y dice «Reto de noviembre: …»; «Va Rosa» en el texto de los correos.
 - Migración 105: la clasificación de toda Jauría ya no nombra los clubes privados (lo encontró Toni el 4/12).
