@@ -56,8 +56,8 @@ export function ClasificacionJauria({
         <p className="font-semibold">{salgo ? "Sales en la clasificación de toda Jauría" : "No sales en la clasificación de toda Jauría"}</p>
         <p className="mt-1 text-sm text-muted-foreground">
           {salgo
-            ? `Los demás ven tu mote (o tu nombre y la inicial del apellido) y tu ${tu}. Nunca tu foto ni nada más.`
-            : `Si lo activas, los moteros de otros clubes y grupos verán tu mote (o tu nombre y la inicial del apellido) y tu ${tu}. Nada más. Puedes quitarlo cuando quieras.`}
+            ? `Los demás ven tu mote (o tu nombre y la inicial del apellido) y tu ${tu}, salvo que sea privado. Nunca tu foto ni nada más.`
+            : `Si lo activas, los moteros de otros clubes y grupos verán tu mote (o tu nombre y la inicial del apellido) y tu ${tu} (si es privado, no se nombra). Nada más. Puedes quitarlo cuando quieras.`}
         </p>
         <Formulario
           accion={salirEnJauria.bind(null, slug, !salgo)}
@@ -72,7 +72,7 @@ export function ClasificacionJauria({
         <ol className="flex flex-col border-t border-tono/10">
           {lista.map((f) => (
             <li
-              key={`${f.puesto}-${f.nombre}-${f.club_slug}`}
+              key={`${f.puesto}-${f.nombre}-${f.club_slug ?? "privado"}`}
               className={cn("flex items-center gap-3 border-b border-tono/10 px-1 py-3", f.soy_yo && "-ml-1 border-l-4 border-l-primary bg-card pl-2")}
             >
               <span className="w-8 shrink-0 text-center text-xl font-black">{f.puesto <= 3 ? ["🥇", "🥈", "🥉"][f.puesto - 1] : `${f.puesto}º`}</span>
@@ -81,10 +81,14 @@ export function ClasificacionJauria({
                   {f.nombre}
                   {f.soy_yo ? <span className="font-normal text-muted-foreground"> (tú{f.visible ? "" : ", no sales"})</span> : null}
                 </span>
-                <Link href={`/c/${f.club_slug}`} className="block truncate text-sm text-muted-foreground hover:underline">
-                  <span className="mr-1.5 inline-block size-2.5 rounded-full align-middle" style={{ background: f.color }} aria-hidden="true" />
-                  {f.club}
-                </Link>
+                {f.club_slug ? (
+                  <Link href={`/c/${f.club_slug}`} className="block truncate text-sm text-muted-foreground hover:underline">
+                    <span className="mr-1.5 inline-block size-2.5 rounded-full align-middle" style={{ background: f.color ?? undefined }} aria-hidden="true" />
+                    {f.club}
+                  </Link>
+                ) : (
+                  <span className="block truncate text-sm text-muted-foreground">Privado</span>
+                )}
               </span>
               <span className="shrink-0 text-right">
                 <span className="block text-xl leading-none font-black tabular-nums">{f.puntos.toLocaleString("es-ES")}</span>

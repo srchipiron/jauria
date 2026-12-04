@@ -52,9 +52,10 @@ export const rarezaEnJauria = cache(async () => {
 export type PuestoEnJauria = {
   puesto: number;
   nombre: string;
-  club: string;
-  club_slug: string;
-  color: string;
+  /** Sin club si es privado y quien mira no es de él. */
+  club: string | null;
+  club_slug: string | null;
+  color: string | null;
   salidas: number;
   km: number;
   puntos: number;

@@ -1482,8 +1482,8 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     // La clasificación de toda Jauría habla de su grupo, no de su club.
     await page.goto("/c/ejemplo-norte/logros");
     await page.getByRole("tab", { name: "En Jauría" }).click();
-    await expect(page.getByText(/y tu grupo\. (Nunca|Nada)/)).toBeVisible();
-    await expect(page.getByText(/y tu club\./)).toHaveCount(0);
+    await expect(page.getByText(/y tu grupo( \(si es privado|, salvo que sea privado)/)).toBeVisible();
+    await expect(page.getByText(/y tu club( \(si es privado|, salvo que sea privado|\.)/)).toHaveCount(0);
 
     // Las pantallas de club, a mano, llevan al inicio.
     for (const ruta of ["cuotas", "documentos", "comercios"]) {
