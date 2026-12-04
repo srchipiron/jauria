@@ -12,11 +12,8 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
-- **Media (privacidad) · Toni, 4/12** · La clasificación de toda Jauría destapa los clubes privados. Si alguien de un
-  club privado activa «Salir en la clasificación de Jauría», cualquiera de otro club ve su mote o nombre y el nombre,
-  la dirección y el color de su club privado (`clasificacion_jauria`, migración 99, no mira `clubes.privado`). Pasos:
-  `e2e/ataques/club-privado.spec.ts` → «la clasificación de toda Jauría no destapa el club privado». Arreglo propuesto:
-  en un club privado, que no salga (o que salga sin club, solo «club privado»), y avisarlo en la casilla.
+- **Leve** · «Lo que se mueve en tu club» invita a apuntarse a quien organiza la salida o ya va (4/12).
+- **Leve** · Primeros pasos del inicio: «estás listo para rodar» en masculino aunque no se haya elegido (4/12).
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
@@ -31,6 +28,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
+- «Lo que se mueve» que hable de ti: «Vas a Las Alpujarras con 2 más» si ya vas, «¿Te vienes?» si no (4/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
@@ -46,6 +44,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.63.16: cada reto cumplido sale en su mes (en España salía el día 1 del siguiente, y los de diciembre se iban a la
+  temporada siguiente del historial) y dice «Reto de noviembre: …»; «Va Rosa» en el texto de los correos.
+- Migración 105: la clasificación de toda Jauría ya no nombra los clubes privados (lo encontró Toni el 4/12).
 - v0.63.12: «Cuándo salimos» en la web pública sin salidas abiertas (migración 101) y qué cuenta en «En Jauría» para un grupo.
 
 - v0.63.3: en un grupo, quien no lleva el grupo ve «Proponer la salida» en el botón (antes «Crear la salida»).

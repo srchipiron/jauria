@@ -139,6 +139,9 @@ const CONCEPTO_DE_OTRO: Record<Movimiento["concepto"], string> = {
   traido: "Trajo a",
 };
 
+/** El mes de un reto cumplido («noviembre»): su línea lleva la fecha del último minuto de ese mes, o la de hoy. */
+const mesDelReto = (fecha: string) => new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", month: "long" }).format(new Date(fecha));
+
 /** De dónde salen tus puntos: lo último que has ganado, con su porqué. */
 export function UltimosPuntos({ movimientos, deOtro = false }: { movimientos: Movimiento[]; deOtro?: boolean }) {
   const conceptos = deOtro ? CONCEPTO_DE_OTRO : CONCEPTO;
@@ -152,7 +155,7 @@ export function UltimosPuntos({ movimientos, deOtro = false }: { movimientos: Mo
           </span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-2">
-              <span className="text-muted-foreground">{conceptos[m.concepto]} </span>
+              <span className="text-muted-foreground">{m.concepto === "reto" ? `Reto de ${mesDelReto(m.fecha)}:` : conceptos[m.concepto]} </span>
               <strong>{m.detalle}</strong>
             </span>
           </span>

@@ -1080,6 +1080,11 @@ test("la administración ajusta los puntos de un socio con motivo, él lo ve en 
   await expect(nuria.getByRole("heading", { level: 1, name: "Tu historial de puntos" })).toBeVisible();
   await expect(nuria.getByText(MOTIVO)).toBeVisible();
   await expect(nuria.getByText("Ajustes +40")).toBeVisible();
+  // Cada reto cumplido dice de qué mes es («Reto de noviembre: …»), no «Reto cumplido» con una fecha que confunde.
+  await expect(nuria.getByText("Reto cumplido:")).toHaveCount(0);
+  for (const linea of await nuria.locator("li", { hasText: /^[+-]?\d+\s*Reto de / }).all()) {
+    await expect(linea).toContainText(/Reto de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre):/);
+  }
   await suya.close();
 
   // La administración ve también su historial.

@@ -277,7 +277,9 @@ export function correoTexto(c: Correo): string {
     ...(c.fecha ? [new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", dateStyle: "full", timeStyle: "short" }).format(new Date(c.fecha)), ""] : []),
     ...(c.ficha ?? []).map((f) => `${f.titulo}: ${f.valor}`),
     ...(c.ficha?.length ? [""] : []),
-    ...(c.gente && c.gente.total > 0 ? [`Van: ${c.gente.nombres.slice(0, 6).join(", ")}${c.gente.total > 6 ? ` y ${c.gente.total - 6} más` : ""}`, ""] : []),
+    ...(c.gente && c.gente.total > 0
+      ? [`${c.gente.total === 1 ? "Va" : "Van"} ${c.gente.nombres.slice(0, 6).join(", ")}${c.gente.total > 6 ? ` y ${c.gente.total - 6} más` : ""}`, ""]
+      : []),
     ...(c.codigo ? [`Código: ${c.codigo}`, ""] : []),
     ...(c.boton ? [`${c.boton.texto}: ${c.boton.url}`, ""] : []),
     ...(c.enlace ? [`${c.enlace.texto}: ${c.enlace.url}`, ""] : []),
