@@ -31,10 +31,11 @@ export const NOVEDADES: Novedad[] = [
   {
     version: "0.63.17",
     fecha: "2026-12-04",
-    titulo: "La moto del juego ya suena a moto",
+    titulo: "El juego de boxes, con otra cara y otro sonido",
     cambios: [
       "En «La carretera», el juego que sale mientras la app está en boxes, el motor suena ahora como un bicilíndrico: ronronea al ralentí en el semáforo y da algún acelerón, sube al dar gas, corta un instante al meter cada marcha, petardea al reducir y retiene cuando frenas. Nunca suena dos veces igual.",
       "También se oye el viento según vas de rápido, la grava si te sales a la tierra, los coches al adelantarlos (por su lado), los pitidos del semáforo, cada control superado, los golpes y el final de la partida. Todo flojito y equilibrado, para el altavoz del móvil o con cascos.",
+      "Y se ve mejor: la moto tiene volumen y el piloto se cuelga en las curvas, la sierra va en capas con bruma, hay hitos en el arcén que dan sensación de velocidad, los coches están mejor dibujados y el marcador se lee bien en el móvil, con lo que te falta hasta el siguiente control.",
     ],
     nota: "A mí el zumbido de antes me rallaba: siempre igual, como un mosquito. Ahora le doy al gas y me entran ganas de salir a rodar.",
   },
