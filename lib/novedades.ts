@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.16",
+    fecha: "2026-12-04",
+    titulo: "Cada reto, en su mes",
+    cambios: [
+      "En tu historial de puntos, cada reto cumplido dice ya de qué mes es («Reto de noviembre: …») y sale con el último día de ese mes. Antes los de un mes aparecían con fecha del día 1 del siguiente y no había quien los entendiera.",
+      "Los correos de salida nueva, en su versión sin dibujos, dicen «Va Rosa» cuando va una sola persona.",
+    ],
+    nota: "Me lo encontré mirando mis puntos: un reto de noviembre con fecha de diciembre. Cosas pequeñas, pero quiero que cuadre todo.",
+  },
+  {
     version: "0.63.15",
     fecha: "2026-12-03",
     titulo: "Los carteles, más ligeros",
@@ -44,16 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Las pantallas se ven antes, sobre todo con poca cobertura: la app ya no se queda esperando a bajarse todas las letras antes de enseñarte nada. La portada abre un 15 % antes y la de entrar, casi en la mitad de tiempo.",
     ],
     nota: "Lo probé con un móvil lento de mentira, como el que llevas en un puerto de montaña con una raya de cobertura. Se notaba.",
-  },
-  {
-    version: "0.63.13",
-    fecha: "2026-12-03",
-    titulo: "Clubes privados",
-    cambios: [
-      "Quien lleva un club o grupo puede marcarlo como privado en «Web del club». Desde fuera solo se ve el nombre y que hace falta una invitación: ni la web, ni las salidas, ni las noticias, ni el «Quiero unirme».",
-      "Un club privado tampoco sale en la lista de clubes, en las rutas abiertas ni en la Liga. Dentro, todo sigue igual.",
-    ],
-    nota: "Hay clubes que no quieren escaparate, y me parece muy bien. Ahora cada uno decide.",
   },
 ];
 
