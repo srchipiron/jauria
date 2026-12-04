@@ -12,6 +12,12 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
+- **Media (privacidad) · Toni, 4/12** · La clasificación de toda Jauría destapa los clubes privados. Si alguien de un
+  club privado activa «Salir en la clasificación de Jauría», cualquiera de otro club ve su mote o nombre y el nombre,
+  la dirección y el color de su club privado (`clasificacion_jauria`, migración 99, no mira `clubes.privado`). Pasos:
+  `e2e/ataques/club-privado.spec.ts` → «la clasificación de toda Jauría no destapa el club privado». Arreglo propuesto:
+  en un club privado, que no salga (o que salga sin club, solo «club privado»), y avisarlo en la casilla.
+
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 
