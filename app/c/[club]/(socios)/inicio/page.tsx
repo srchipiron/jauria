@@ -1,26 +1,26 @@
 import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, CircleHelp, IdCard, Store, Trophy, UserPlus, Vote, Wallet, Wrench } from "lucide-react";
+import { CalendarDays, ChevronRight, CircleCheck, CircleHelp, IdCard, Store, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
 import { Campo, Textarea } from "@/components/ui/input";
-import { pedirSerSocio } from "@/lib/acciones";
-import { cuandoVence, cuandoVenceKm, diasHasta, DIAS_DE_AVISO, estaCerca, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
+import { apuntarse, pedirSerSocio } from "@/lib/acciones";
+import { diasHasta, DIAS_DE_AVISO, estaCerca, hoyPeninsular, kmHasta, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
+import { alSalir, horaPeninsular, previsionDeSalida } from "@/lib/tiempo";
+import { IconoTiempo } from "@/components/tiempo";
+import { CuadroChat } from "@/components/cuadro-chat";
 import { TarjetaEncuesta } from "@/components/encuesta";
-import { FondoGenerico } from "@/components/fondo-generico";
 import { PuestaEnMarcha } from "@/components/puesta-en-marcha";
 import { encuestasDelClub } from "@/lib/encuestas";
-import { InsigniaRango } from "@/components/insignia-rango";
 import { SubidaDeRango } from "@/components/subida-de-rango";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { MetaDelClub, TuRival } from "@/components/manada-piezas";
 import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, retosParaCelebrar } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
-import { urlDeFoto } from "@/lib/fotos";
-import { cuantos, cuantoFalta, fechaLarga, hora, textoPlazas } from "@/lib/formato";
-import { exigirSocio } from "@/lib/sesion";
+import { cuantoFalta, hora, trozosFecha } from "@/lib/formato";
+import { exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, esClub, nombreVisible, palabras, type Noticia, type Salida } from "@/lib/tipos";
 import { Avatar } from "@/components/avatar";
@@ -88,7 +88,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   // Segunda tanda, a la vez: quién va a la próxima (sus caras) y mi última salida de las dos últimas semanas (lo que me
   // queda por hacer en ella: fotos y moto del día).
   const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  const [{ data: vanALaProxima, count: vanALaProximaTotal }, { data: misUltimas }] = await Promise.all([
+  const [{ data: vanALaProxima, count: vanALaProximaTotal }, { data: misUltimas }, prevision, { data: ultimosDelChat }, ocultos] = await Promise.all([
     proxima
       ? supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta)", { count: "exact" }).eq("salida_id", proxima.id).not("fue", "is", false).order("apuntado_en").limit(6)
       : Promise.resolve({ data: [], count: null }),
@@ -103,7 +103,20 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           .eq("salidas.estado", "programada")
           .limit(5)
       : Promise.resolve({ data: [] }),
+    // El tiempo del día de la próxima salida en su punto de encuentro (Open-Meteo; si no contesta, no sale).
+    proxima ? previsionDeSalida(proxima.encuentro_lat, proxima.encuentro_lon, proxima.fecha) : Promise.resolve(null),
+    // Lo último del chat general, para su cuadro (sin la gente que he bloqueado, que se quita más abajo).
+    veoLoPrivado
+      ? supabase.from("chat_mensajes").select("texto, autor_id, audio_ruta, perfiles(nombre, mote)").eq("club_id", club.id).eq("canal", "general").order("creado_en", { ascending: false }).limit(5)
+      : Promise.resolve({ data: [] }),
+    veoLoPrivado ? misBloqueados() : Promise.resolve([] as string[]),
   ]);
+  type UltimoDelChat = { texto: string | null; autor_id: string; audio_ruta: string | null; perfiles: { nombre: string; mote: string | null } | null };
+  const ultimoDelChat = ((ultimosDelChat ?? []) as unknown as UltimoDelChat[]).find((m) => !ocultos.includes(m.autor_id)) ?? null;
+  const lineaDelChat = ultimoDelChat
+    ? `${ultimoDelChat.autor_id === usuario.id ? "Tú" : nombreVisible(ultimoDelChat.perfiles)}: ${ultimoDelChat.audio_ruta && !ultimoDelChat.texto ? "mensaje de voz" : `«${(ultimoDelChat.texto ?? "").trim()}»`}`
+    : null;
+  const tiempoAlSalir = proxima && prevision ? alSalir(prevision, horaPeninsular(proxima.fecha)) : null;
   type Cara = { usuario_id: string; perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
   const caras = ((vanALaProxima ?? []) as unknown as Cara[]).filter((c) => c.usuario_id !== usuario.id);
   // Quién va (sin quien, al pasar lista, no fue), sin contarme a mí.
@@ -151,15 +164,50 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const accesos = [
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
-    { href: "taller", texto: "Mi taller", Icono: Wrench, aviso: porVencer.length ? cuantos(porVencer.length, "fecha cerca", "fechas cerca") : null },
     // Cuotas y descuentos de comercios son cosa de clubes, no de un grupo de amigos.
     ...(deClub && (cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
     ...(deClub ? [{ href: "comercios", texto: "Descuentos", Icono: Store, aviso: null }] : []),
     { href: "calendario", texto: "Calendario", Icono: CalendarDays, aviso: null },
-    // La Manada es de la gente del club: al simpatizante no se le ofrece (luego le diría que no es para él).
-    ...(veoLoPrivado ? [{ href: "ranking", texto: "La Manada", Icono: Trophy, aviso: null }] : []),
+    // La Manada es de la gente del club: al simpatizante no se le ofrece (luego le diría que no es para él). Si tiene
+    // su cuadro arriba (con su rango), aquí sobra.
+    ...(veoLoPrivado && !miRango ? [{ href: "ranking", texto: "La Manada", Icono: Trophy, aviso: null }] : []),
     { href: "ayuda", texto: "Ayuda", Icono: CircleHelp, aviso: null },
   ];
+
+  // La próxima salida, en una tarjeta compacta: «Vie 11 dic · 09:00 h · faltan 6 días».
+  const trozos = proxima ? trozosFecha(proxima.fecha) : null;
+  const cuandoEs =
+    proxima && trozos
+      ? `${trozos.semana.charAt(0).toUpperCase()}${trozos.semana.slice(1)} ${trozos.dia} ${trozos.mes} · ${hora(proxima.fecha)} h · ${cuantoFalta(proxima.fecha).toLowerCase()}`
+      : "";
+  // «Me apunto» a un toque, aquí mismo, solo en el caso sencillo: oficial, con sitio, sin inscripción ni motos concretas.
+  // Lo demás (ruta libre, completa, inscripción…) se explica en la salida, así que el botón lleva allí.
+  const apuntoAqui =
+    !!proxima &&
+    !mia &&
+    !proximaEmpezada &&
+    puede("salidas.apuntarse") &&
+    proxima.oficial &&
+    !proxima.inscripcion &&
+    proxima.tipos_moto.length === 0 &&
+    (proxima.plazas === null || proxima.apuntados < proxima.plazas);
+
+  // Los cuatro cuadros de debajo: cada uno lleva a su sitio.
+  const CUADRO = "canto flex min-h-32 min-w-0 flex-col gap-1 rounded-xl p-4 transition-colors hover:border-primary/60";
+  const NUMERO = "text-3xl leading-tight font-extrabold tabular-nums";
+  const mes = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", month: "long" }).format(new Date());
+  const tallerPrimero = porVencer[0] ?? null;
+  const tallerCuando = (() => {
+    if (!tallerPrimero) return null;
+    const d = diasHasta(tallerPrimero.vence, hoy);
+    const falta = kmHasta(tallerPrimero.vence_km, kmPorMoto.get(tallerPrimero.moto_id) ?? null);
+    // Si llega antes por km que por fecha, se dicen los km.
+    if (d > DIAS_DE_AVISO && falta !== null) return falta < 0 ? { texto: "Pasada", mal: true } : { texto: `${falta.toLocaleString("es-ES")} km`, mal: false };
+    if (d < 0) return { texto: "Vencida", mal: true };
+    if (d === 0) return { texto: "Hoy", mal: true };
+    if (d === 1) return { texto: "Mañana", mal: true };
+    return { texto: `${d} días`, mal: false };
+  })();
 
   // Sus primeras dos semanas: una lista corta de primeros pasos con su barra (se tachan solos al hacerlos).
   const nuevo = !!miAlta?.alta_en && Date.now() - Date.parse(miAlta.alta_en as string) < 14 * 86_400_000;
@@ -224,59 +272,154 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           En un ordenador ancho (xl), dos columnas: la salida y las noticias a la izquierda; lo tuyo, a la derecha. */}
       <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-8">
       <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
-      <section className="order-1 xl:order-none">
-        <TituloSeccion>Próxima salida</TituloSeccion>
+      {/* La próxima salida, compacta: cuándo, el tiempo, quién va y «Me apunto» a un toque. */}
+      <section aria-label="Próxima salida" className="order-1 xl:order-none">
         {proxima ? (
-          <Link
-            href={`/c/${slug}/salidas/${proxima.id}`}
-            className="siempre-oscuro aparece relative isolate block overflow-hidden rounded-xl border border-tono/10 bg-background outline-none transition-[border-color] hover:border-primary/60 focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {proxima.cartel_ruta ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={urlDeFoto(proxima.cartel_ruta, "pequena")!} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-            ) : (
-              <FondoGenerico className="absolute inset-0 -z-20 opacity-80" />
-            )}
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/85 to-background/10" />
-            <div className="flex flex-col gap-2 p-5 pt-28 lg:p-7 lg:pt-44">
-              {/* Lo que falta y lo que da, en una línea de rótulo: sin pastillas de colores encima del cartel. */}
-              <p className="rotulo flex flex-wrap gap-x-2 text-primary">
-                <span>{cuantoFalta(proxima.fecha)}</span>
-                {mia ? <span className="text-exito">· Vas</span> : !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? <span className="text-foreground/80">· +{puntosDeSalida(proxima.ruta_km, aj, proxima.con_organizador === false)} puntos</span> : proxima.oficial ? null : <span className="text-foreground/80">· Libre · no oficial</span>}
-                {proxima.abierta ? null : <span className="text-foreground/80">· Solo {pal.socios}</span>}
-              </p>
-              <h2 className="titular text-4xl lg:text-5xl">{proxima.titulo}</h2>
-              <p className="font-semibold text-foreground/90">
-                {fechaLarga(proxima.fecha)} · {hora(proxima.fecha)} h
-              </p>
-              <p className="text-sm text-muted-foreground">{proxima.punto_encuentro}</p>
-              {caras.length ? (
-                // Las caras de quién va: ver a los amigos anima más que un número.
-                <p className="flex items-center gap-2 text-sm">
-                  <span className="flex -space-x-2">
-                    {caras.slice(0, 4).map((c) => (
-                      <Avatar key={c.usuario_id} nombre={nombreVisible(c.perfiles)} foto={c.perfiles?.foto_ruta} className="size-7 border-2 border-background text-xs" />
-                    ))}
-                  </span>
-                  <span className="font-semibold">
-                    Van {caras.slice(0, 2).map((c) => nombreVisible(c.perfiles)).join(", ")}
-                    {vanOtros > 2 ? ` y ${vanOtros - 2} más` : ""}
-                  </span>
-                </p>
+          <div className="canto aparece flex flex-col gap-3 rounded-xl p-4 lg:p-5">
+            <p className="flex items-start justify-between gap-3">
+              <span className="text-muted-foreground">{cuandoEs}</span>
+              {prevision && tiempoAlSalir ? (
+                <span className="flex shrink-0 items-center gap-1 font-bold tabular-nums" title={`Máxima prevista: ${prevision.maxima}°`}>
+                  <IconoTiempo codigo={tiempoAlSalir.codigo} className="size-5" />
+                  {prevision.maxima}°
+                </span>
               ) : null}
-              <p className="text-sm text-muted-foreground">
-                {textoPlazas(proxima.apuntados, proxima.plazas)}
-                {proxima.ruta_km ? ` · ruta de ${Number(proxima.ruta_km).toLocaleString("es-ES")} km` : ""}
+            </p>
+            <div>
+              <h2 className="text-2xl leading-tight font-bold">
+                <Link href={`/c/${slug}/salidas/${proxima.id}`} className="hover:text-primary">
+                  {proxima.titulo}
+                </Link>
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {proxima.punto_encuentro}
+                {proxima.ruta_km ? ` · ${Number(proxima.ruta_km).toLocaleString("es-ES")}\u00a0km` : ""}
               </p>
-              <span className="brillo mt-2 inline-flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground lg:self-start lg:px-10">
-                {mia ? "Ver quién va" : puede("salidas.apuntarse") && !proximaEmpezada ? "Ver y apuntarme" : "Ver la salida"}
-              </span>
             </div>
-          </Link>
+            {caras.length ? (
+              // Las caras de quién va: ver a los amigos anima más que un número.
+              <p className="flex items-center gap-2.5">
+                <span className="flex shrink-0 -space-x-2">
+                  {caras.slice(0, 4).map((c) => (
+                    <Avatar key={c.usuario_id} nombre={nombreVisible(c.perfiles)} foto={c.perfiles?.foto_ruta} className="size-8 border-2 border-card text-xs" />
+                  ))}
+                </span>
+                <span className="min-w-0 text-sm text-muted-foreground">
+                  {vanOtros <= 1 ? "Va" : "Van"} {caras.slice(0, 2).map((c) => nombreVisible(c.perfiles)).join(vanOtros > 2 ? ", " : " y ")}
+                  {vanOtros > 2 ? ` y ${vanOtros - 2} más` : ""}
+                  {proxima.plazas !== null
+                    ? ` · ${proxima.apuntados >= proxima.plazas ? "completa" : proxima.plazas - proxima.apuntados === 1 ? "queda 1 plaza" : `quedan ${proxima.plazas - proxima.apuntados} plazas`}`
+                    : ""}
+                </span>
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">{mia ? "De momento solo vas tú: ¡avisa al grupo!" : "Todavía no se ha apuntado nadie."}</p>
+            )}
+            {/* Lo que da o lo que es, en una línea: sin pastillas de colores. */}
+            {!mia && !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? (
+              <p className="-mt-1 text-sm font-semibold text-primary">Si vas: +{puntosDeSalida(proxima.ruta_km, aj, proxima.con_organizador === false)} puntos</p>
+            ) : !proxima.oficial ? (
+              <p className="-mt-1 text-sm text-muted-foreground">Ruta libre · no oficial{proxima.abierta ? "" : ` · solo ${pal.socios}`}</p>
+            ) : !proxima.abierta ? (
+              <p className="-mt-1 text-sm text-muted-foreground">Solo {pal.socios}</p>
+            ) : null}
+            {mia ? (
+              <Link
+                href={`/c/${slug}/salidas/${proxima.id}`}
+                className="flex h-12 items-center justify-center gap-2 rounded-xl border border-exito/50 bg-exito/10 font-bold text-exito"
+              >
+                <CircleCheck className="size-5" />
+                Ya vas · ver quién va
+              </Link>
+            ) : apuntoAqui ? (
+              <Formulario accion={apuntarse.bind(null, slug, proxima.id)} boton="Me apunto" tamano="lg" className="gap-2" />
+            ) : (
+              <Link href={`/c/${slug}/salidas/${proxima.id}`} className="flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">
+                {puede("salidas.apuntarse") && !proximaEmpezada ? "Ver y apuntarme" : "Ver la salida"}
+              </Link>
+            )}
+          </div>
         ) : (
-          <Vacio>No hay ninguna salida a la vista.</Vacio>
+          <>
+            <TituloSeccion>Próxima salida</TituloSeccion>
+            <Vacio>No hay ninguna salida a la vista.</Vacio>
+          </>
         )}
       </section>
+
+      {/* Cuatro cuadros, cada uno a su sitio: tus puntos, el chat, el reto del mes y lo que vence en Mi taller. */}
+      <nav aria-label="De un vistazo" className="order-1 grid grid-cols-2 gap-3 xl:order-none">
+        {miRango ? (
+          <Link href={`/c/${slug}/ranking`} className={CUADRO}>
+            <span className="text-sm text-muted-foreground">La Manada</span>
+            <span className={NUMERO}>
+              {misPuntos.toLocaleString("es-ES")} <span className="text-base font-semibold">pts</span>
+            </span>
+            <span className="text-sm font-semibold">
+              {nombreConEstrellas(miRango.actual.nombre, miRango.estrellas)} · nivel {miRango.actual.nivel}
+            </span>
+          </Link>
+        ) : null}
+        {veoLoPrivado ? <CuadroChat href={`/c/${slug}/chat`} ultimo={lineaDelChat} className={CUADRO} /> : null}
+        {veoLoPrivado && misRetos.length ? (
+          // El reto del mes: cuántos llevas y, en la barra, el que tienes más cerca.
+          <Link href={`/c/${slug}/ranking#retos`} className={CUADRO}>
+            <span className="text-sm text-muted-foreground first-letter:uppercase">Retos de {mes}</span>
+            <span className={NUMERO}>
+              {retosHechos} de {misRetos.length}
+            </span>
+            {retoCercano ? (
+              <>
+                <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                  <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(4, Math.min(100, (retoCercano.n / retoCercano.meta) * 100))}%` }} />
+                </span>
+                <span className="line-clamp-2 text-sm text-muted-foreground">
+                  {retoCercano.titulo}: {Math.min(retoCercano.n, retoCercano.meta)} de {retoCercano.meta}
+                </span>
+              </>
+            ) : (
+              <span className="text-sm font-semibold text-exito">¡Todos hechos!</span>
+            )}
+          </Link>
+        ) : veoLoPrivado && abiertas.length ? (
+          <Link href={`/c/${slug}/encuestas`} className={CUADRO}>
+            <span className="text-sm text-muted-foreground">Encuestas</span>
+            <span className={NUMERO}>{sinVotar.length ? `${sinVotar.length} por votar` : "Votado"}</span>
+            <span className="text-sm text-muted-foreground">{abiertas.length === 1 ? "1 abierta" : `${abiertas.length} abiertas`}</span>
+          </Link>
+        ) : cuotasPendientes > 0 ? (
+          <Link href={`/c/${slug}/cuotas`} className={CUADRO}>
+            <span className="text-sm text-muted-foreground">Cuotas</span>
+            <span className={`${NUMERO} text-destructive`}>{cuotasPendientes}</span>
+            <span className="text-sm">{cuotasPendientes === 1 ? "pendiente de pagar" : "pendientes de pagar"}</span>
+          </Link>
+        ) : (
+          <Link href={`/c/${slug}/calendario`} className={CUADRO}>
+            <span className="text-sm text-muted-foreground">Calendario</span>
+            <span className={`${NUMERO} first-letter:uppercase`}>{mes}</span>
+            <span className="text-sm text-muted-foreground">Las salidas del mes</span>
+          </Link>
+        )}
+        {/* Mi taller: lo primero que vence (solo lo ve su dueño). */}
+        <Link href={`/c/${slug}/taller`} className={CUADRO}>
+          <span className="text-sm text-muted-foreground">Mi taller</span>
+          {tallerPrimero && tallerCuando ? (
+            <>
+              <span className={`${NUMERO} ${tallerCuando.mal ? "text-destructive" : "text-primary"}`}>{tallerCuando.texto}</span>
+              <span className="line-clamp-2 text-sm font-semibold">
+                {nombreDeFecha(tallerPrimero)}
+                {tallerPrimero.motos?.nombre ? ` de ${tallerPrimero.motos.nombre}` : ""}
+                {porVencer.length > 1 ? <span className="font-normal text-muted-foreground"> · y {porVencer.length - 1} más</span> : null}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className={NUMERO}>Al día</span>
+              <span className="text-sm text-muted-foreground">Nada vence este mes</span>
+            </>
+          )}
+        </Link>
+      </nav>
 
       {/* Después de una salida: lo que te queda por hacer en ella (fotos, voto), mientras siga abierto el plazo. */}
       {ultima && pendientesDeUltima.length ? (
@@ -284,23 +427,6 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                     <span className="min-w-0 flex-1">
             <span className="block font-bold">Fuiste a «{ultima.salidas.titulo}»</span>
             <span className="text-foreground/85">Te queda: {pendientesDeUltima.join(" y ")}.</span>
-          </span>
-          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-        </Link>
-      ) : null}
-
-      {/* Mi taller: lo que está a punto de vencer (solo lo ve su dueño). */}
-      {porVencer.length ? (
-        <Link href={`/c/${slug}/taller`} className="order-4 flex items-center gap-3 border-l-4 border-destructive bg-card py-3 pr-3 pl-4 hover:bg-muted xl:order-none">
-          <span className="min-w-0 flex-1">
-            {porVencer.map((x) => (
-              <span key={x.id} className="block font-semibold">
-                {nombreDeFecha(x)}
-                {x.motos?.nombre ? ` de ${x.motos.nombre}` : ""}:{" "}
-                {diasHasta(x.vence, hoy) > DIAS_DE_AVISO && x.vence_km !== null ? cuandoVenceKm(x.vence_km, kmPorMoto.get(x.moto_id) ?? null) : cuandoVence(x.vence, hoy)}
-              </span>
-            ))}
-            <span className="text-sm text-muted-foreground">Está en «Mi taller». Solo lo ves tú.</span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
         </Link>
@@ -329,34 +455,11 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       </div>
 
       {/* La columna de la derecha en el ordenador: tu rango, tu rival, los retos, tu voto y los accesos. */}
-      <div className="contents xl:flex xl:flex-col xl:gap-8 xl:pt-11">
+      <div className="contents xl:flex xl:flex-col xl:gap-8">
       {miRango ? (
         <div className="order-2 flex flex-col gap-8 xl:order-none">
           <SubidaDeRango slug={slug} usuario={usuario.id} rango={miRango.actual} />
           <CelebrarLogros clave={`retos:${club.id}:${usuario.id}`} logros={retosParaCelebrar((retos ?? []) as Reto[], new Date().toISOString().slice(0, 7))} />
-          <Link
-            href={`/c/${slug}/ranking`}
-            className="canto flex items-center gap-4 rounded-xl p-4 transition-colors hover:border-primary/60"
-          >
-            <InsigniaRango rango={miRango.actual} className="size-16 shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="titular text-2xl" style={{ color: miRango.actual.color }}>
-                  {nombreConEstrellas(miRango.actual.nombre, miRango.estrellas)}
-                </span>
-                <span className="font-black tabular-nums">{misPuntos.toLocaleString("es-ES")} pts</span>
-              </span>
-              <span className="mt-1.5 block h-2.5 overflow-hidden rounded-full bg-muted">
-                <span
-                  className="block h-full rounded-full"
-                  style={{ width: `${Math.max(4, miRango.avance * 100)}%`, background: miRango.actual.color }}
-                />
-              </span>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                {miRango.siguiente ? `Te faltan ${miRango.faltan.toLocaleString("es-ES")} para ${miRango.siguiente.nombre}` : `Leyenda: te faltan ${miRango.faltan.toLocaleString("es-ES")} para la siguiente estrella`}
-              </span>
-            </span>
-          </Link>
           {miRival ? (
             <TuRival
               slug={slug}
@@ -365,31 +468,6 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
               proxima={proxima && !mia && !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) ? { titulo: proxima.titulo, puntos: puntosDeSalida(proxima.ruta_km, aj, proxima.con_organizador === false) } : null}
               compacto
             />
-          ) : null}
-          {misRetos.length ? (
-            // El reto que tienes más cerca, con lo que te falta (una meta cercana anima más que tres puntitos).
-            <Link href={`/c/${slug}/ranking#retos`} className="canto -mt-4 flex flex-col gap-2 rounded-xl px-4 py-3 hover:border-primary/60">
-              <span className="flex items-center justify-between gap-3">
-                <span className="font-semibold">Retos del mes</span>
-                <span className="flex items-center gap-1.5" aria-label={`${retosHechos} de ${misRetos.length} retos cumplidos`}>
-                  {misRetos.map((r) => (
-                    <span key={r.codigo} className={`size-3.5 rounded-full ${r.n >= r.meta ? "bg-exito" : "bg-muted"}`} />
-                  ))}
-                  <span className="ml-1 font-black tabular-nums">{retosHechos}/{misRetos.length}</span>
-                </span>
-              </span>
-              {retoCercano ? (
-                <span className="flex flex-col gap-1.5">
-                  <span className="text-sm text-foreground/85">
-                    {retoCercano.titulo}: {Math.min(retoCercano.n, retoCercano.meta)} de {retoCercano.meta}
-                    <strong className="text-primary"> · +{aj.puntos.reto}</strong>
-                  </span>
-                  <span className="h-2 overflow-hidden rounded-full bg-muted">
-                    <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (retoCercano.n / retoCercano.meta) * 100)}%` }} />
-                  </span>
-                </span>
-              ) : null}
-            </Link>
           ) : null}
           {meta ? <MetaDelClub km={kmHechos} meta={meta} anio={ANIO()} tipo={club.tipo} /> : null}
         </div>

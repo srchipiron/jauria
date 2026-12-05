@@ -165,6 +165,10 @@ export default function Privacidad() {
             Protomaps. Si en algún momento no está disponible, tu navegador pide las imágenes del mapa a los servidores de OpenStreetMap, que reciben tu
             dirección IP como en cualquier web.
           </li>
+          <li>
+            <strong>El tiempo</strong>: la previsión de las salidas la pide nuestro servidor a Open-Meteo (Suiza) solo con las coordenadas del punto de
+            encuentro y la fecha. No le llega ningún dato tuyo, ni tu dirección IP.
+          </li>
         </ul>
       </Apartado>
 

@@ -158,6 +158,36 @@ test("entrar → ver salida → apuntarse", async ({ page }) => {
   await expect(quienVa.getByText("Toni Herrera")).toHaveCount(0);
 });
 
+test("en el inicio, la próxima salida con «Me apunto» a un toque y los cuatro cuadros", async ({ page }) => {
+  await entrar(page, "socio4@demo.test");
+  const proxima = page.getByRole("region", { name: "Próxima salida" });
+  await expect(proxima.getByRole("heading", { name: SALIDA })).toBeVisible();
+  await expect(proxima).toContainText(/faltan \d+ días/);
+  // Los cuadros: La Manada, el chat, el reto del mes y Mi taller (cada uno lleva a su sitio).
+  const cuadros = page.getByRole("navigation", { name: "De un vistazo" });
+  await expect(cuadros.getByRole("link").filter({ hasText: "La Manada" })).toHaveAttribute("href", "/c/demo/ranking");
+  await expect(cuadros.getByRole("link").filter({ hasText: "Chat" })).toHaveAttribute("href", "/c/demo/chat");
+  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toHaveAttribute("href", "/c/demo/taller");
+
+  try {
+    await proxima.getByRole("button", { name: "Me apunto" }).click();
+    await expect(proxima.getByRole("link", { name: /Ya vas/ })).toBeVisible();
+    // En la salida, la barra de abajo dice «Ya vas» y lleva «Cómo llegar» si hay punto en el mapa.
+    await proxima.getByRole("link", { name: /Ya vas/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: SALIDA })).toBeVisible();
+    await expect(page.getByText("Vas a esta salida")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ya vas", exact: true })).toBeVisible();
+  } finally {
+    // Se deja como estaba.
+    await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");
+    const yaNoVoy = page.getByRole("button", { name: "Ya no voy" });
+    if (await yaNoVoy.isVisible()) {
+      await yaNoVoy.click();
+      await expect(page.getByRole("button", { name: "Me apunto" })).toBeVisible();
+    }
+  }
+});
+
 test("la junta publica una noticia y el socio raso no tiene panel", async ({ page }) => {
   await entrar(page, "junta@demo.test");
   await page.getByRole("link", { name: "Junta", exact: true }).click();
@@ -313,7 +343,10 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   const SALIDA_EDITADA = "Vuelta al cabo con paella";
   const PUNTO_ORIGINAL = "Aparcamiento del polideportivo de Berja";
   const PUNTO_NUEVO = "Puerta principal del polideportivo";
-  const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+  const irAEditar = async () => {
+    await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+    await page.waitForURL(/\/editar$/);
+  };
 
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
@@ -327,7 +360,7 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   await page.getByLabel("Punto de encuentro", { exact: true }).fill(PUNTO_NUEVO);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText(PUNTO_NUEVO)).toBeVisible();
-  await expect(page.getByText("A las 08:30 h")).toBeVisible();
+  await expect(page.getByText(/· 08:30 h/).first()).toBeVisible(); // la ficha nueva: «viernes, 11 de diciembre · 08:30 h»
 
   await irAEditar();
   await page.getByRole("button", { name: "Cancelar la salida" }).click();
@@ -349,12 +382,15 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
     <trkpt lat="36.75" lon="-2.05"></trkpt>
     <trkpt lat="36.8" lon="-2.0"></trkpt>
   </trkseg></trk></gpx>`;
-  const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+  const irAEditar = async () => {
+    await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+    await page.waitForURL(/\/editar$/);
+  };
 
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await page.getByRole("link", { name: /Vuelta al cabo con paella/ }).click();
-  await expect(page.getByRole("heading", { name: "Punto de encuentro y ruta" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "La ruta y cómo llegar" })).toHaveCount(0);
 
   // Importa el GPX: se lee en el propio móvil y propone quedar donde empieza la ruta.
   await irAEditar();
@@ -366,7 +402,7 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 
   // En la salida: mapa, enlaces para llegar, descarga del GPX y enlace a la otra app.
-  await expect(page.getByRole("heading", { name: "Punto de encuentro y ruta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "La ruta y cómo llegar" })).toBeVisible();
   await expect(page.getByRole("application", { name: "Mapa de la salida" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Google Maps" })).toHaveAttribute("href", /destination=36\.7,-2\.1$/);
   await expect(page.getByRole("link", { name: "Waze" })).toHaveAttribute("href", /ll=36\.7,-2\.1/);
@@ -383,7 +419,7 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
   await page.getByLabel("Enlace a la ruta en otra app (opcional)").fill("");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Vuelta al cabo con paella" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Punto de encuentro y ruta" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "La ruta y cómo llegar" })).toHaveCount(0);
 });
 
 // Una imagen diminuta (1 × 1) para probar las subidas sin depender de ficheros.
@@ -659,7 +695,10 @@ test("mi taller: un socio apunta un mantenimiento y una ITV que vence pronto, sa
   await page.getByRole("button", { name: "Guardar la fecha" }).click();
   await expect(page.getByText(/ya tiene apuntada esa fecha/)).toBeVisible();
   await page.goto("/c/demo/inicio");
-  await expect(page.getByText(/ITV de Honda CBR650R: vence en/)).toBeVisible();
+  // En su cuadro de «Mi taller», lo primero que vence y cuántos días le quedan.
+  const cuadroDelTaller = page.getByRole("navigation", { name: "De un vistazo" }).getByRole("link").filter({ hasText: "Mi taller" });
+  await expect(cuadroDelTaller).toContainText("ITV de Honda CBR650R");
+  await expect(cuadroDelTaller).toContainText(/\d+ días/);
 
   // Otra persona del club, aunque sea de la junta, no entra en el taller de esa moto.
   const otra = await browser.newContext({ baseURL });
@@ -766,7 +805,10 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
 });
 
 test("el jefe de ruta sube el cartel de una salida y sale en la salida", async ({ page, browser, baseURL }) => {
-  const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+  const irAEditar = async () => {
+    await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+    await page.waitForURL(/\/editar$/);
+  };
 
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();

@@ -49,12 +49,12 @@ export const GUIAS: Guia[] = [
       {
         icono: "🏠",
         titulo: "El inicio",
-        texto: "Es lo primero que ves: la próxima salida, las noticias y lo que tienes pendiente. La campana de arriba te dice lo que tienes sin ver.",
+        texto: "Es lo primero que ves: la próxima salida con el tiempo que hará y «Me apunto» a un toque, tus puntos, el chat, los retos del mes, lo que te vence en Mi taller y, debajo, las noticias. La campana de arriba te dice lo que tienes sin ver.",
       },
       {
         icono: "🏍️",
         titulo: "Apuntarte a una salida",
-        texto: "En «Salidas» están todas. Entra en una y pulsa «Me apunto». Ahí ves quién va, el mapa, cómo llegar y el chat de dudas.",
+        texto: "En «Salidas» están todas. Entra en una y pulsa «Me apunto», que está abajo, siempre a mano. Ahí ves el mapa de la ruta, el tiempo de ese día, quién va, cómo llegar y el chat de dudas.",
         ir: { texto: "Ver las salidas", ruta: "/salidas" },
       },
       {

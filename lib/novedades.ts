@@ -40,6 +40,17 @@ export const NOVEDADES: Novedad[] = [
     nota: "Lo de la racha lo copio de las apps de correr, que enganchan con eso. Aquí es más fácil: con salir una vez al mes ya vale.",
   },
   {
+    version: "0.64.2",
+    fecha: "2026-12-05",
+    titulo: "Inicio de un vistazo y la salida con su tiempo",
+    cambios: [
+      "Inicio cabe en una pantalla: arriba la próxima salida (cuándo, cuántos días faltan, el tiempo que va a hacer y quién va) con «Me apunto» a un toque, y debajo cuatro cuadros: tus puntos y tu rango, los mensajes del chat sin leer, los retos del mes y lo próximo que te vence en Mi taller.",
+      "La salida empieza por el mapa con la ruta. Debajo, el día, la hora y los km, el punto de encuentro, el tiempo de ese día de dos en dos horas y las caras de quién va (tócalas y vas a su ficha).",
+      "Abajo, encima del menú, «Cómo llegar» y «Me apunto» siempre a mano, aunque bajes a las dudas o a las fotos.",
+    ],
+    nota: "El tiempo lo saco de Open-Meteo, que es gratis y no pide nada vuestro: solo el sitio donde quedamos. Sale cuando la salida es en las dos próximas semanas y el punto está marcado en el mapa.",
+  },
+  {
     version: "0.64.1",
     fecha: "2026-12-05",
     titulo: "El chat, como los de siempre",
@@ -51,18 +62,7 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Es con lo que todos nos comparamos: el chat de toda la vida. Ahora un «🔥» vale más que diez «ok».",
   },
-  {
-    version: "0.64.0",
-    fecha: "2026-12-05",
-    titulo: "Jauría estrena cara (primera parte)",
-    cambios: [
-      "Arriba ya solo están el escudo y el nombre del club, y la campana de avisos: queda más sitio para lo que vienes a ver. Claro u oscuro y la ayuda siguen a un toque, en «Perfil».",
-      "El menú de abajo es más ligero: la pantalla en la que estás se marca en el color del club, sin el bloque macizo de antes.",
-      "Los títulos de cada apartado se leen más tranquilos; la letra gorda de Jauría se queda para lo importante.",
-      "Al cambiar de pantalla entra deslizando, y en Android el móvil vibra un poco cuando algo sale bien. Con la app instalada, tira hacia abajo desde arriba del todo para ver lo último.",
-    ],
-    nota: "Le he dado una vuelta al diseño de toda la app con lo que se lleva ahora, sin brillos ni adornos. Esta es la primera parte: en los próximos días cambian Inicio, las salidas, el chat, La Manada y Mi taller.",
-  },
+
 
 ];
 
@@ -94,6 +94,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
   {
@@ -121,6 +122,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
