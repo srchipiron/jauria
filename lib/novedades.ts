@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.3",
+    fecha: "2026-12-05",
+    titulo: "Tu racha y lo que vence, de un vistazo",
+    cambios: [
+      "En La Manada, «Tú» tiene un anillo que se va llenando hasta tu siguiente rango, con tus puntos en el centro y cuántos te faltan. Debajo, tu racha: los últimos 8 meses en cuadritos, lleno si saliste, y hasta qué día tienes para que siga. Y tres cifras: salidas, kilómetros y en qué puesto vas.",
+      "Mi taller enseña cada moto con su foto y, debajo, lo que vence ordenado por lo que llega antes, con los días que faltan: rojo si quedan menos de 15 (o ya ha vencido), naranja si menos de 60 y verde si vas sobrado. Si una moto no tiene fechas, un toque y pones la primera.",
+      "Cuando subes de rango, la pantalla que lo celebra es más tranquila: tu escudo, el nombre del rango y a rodar.",
+    ],
+    nota: "Lo de la racha lo copio de las apps de correr, que enganchan con eso. Aquí es más fácil: con salir una vez al mes ya vale.",
+  },
+  {
     version: "0.63.21",
     fecha: "2026-12-05",
     titulo: "Reportar, no denunciar",
@@ -46,14 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En la cabecera del móvil, tu papel en el club se lee entero («Simpatizante» salía cortado); si no cabe todo, se recorta tu nombre con «…».",
     ],
     nota: "Quien se queda mirando desde fuera es quien más ganas tiene de entrar. Que no se encuentre una puerta cerrada sin más.",
-  },
-  {
-    version: "0.63.19",
-    fecha: "2026-12-04",
-    titulo: "El correo de los jueves sabe si ya vas",
-    cambios: [
-      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas. Antes te invitaba a apuntarte aunque ya fueras o la organizaras tú; ahora, si vas, te dice «Vas a Las Alpujarras con 2 más» y, si no, «¿Te vienes?».",
-    ],
   },
 ];
 
@@ -119,6 +122,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
+      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
       "Abre rápido aunque vayas con poca cobertura.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
