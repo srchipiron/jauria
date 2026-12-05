@@ -159,7 +159,7 @@ export default async function SalidaAbierta({ params }: Props) {
 
         {salida.inscripcion && estadoInscripcion && !cancelada && !pasada ? (
           <section id="inscripcion">
-            <h2 className="titular mb-3 text-2xl">Inscripción</h2>
+            <h2 className="mb-3 text-xl font-bold">Inscripción</h2>
             <BloqueInscripcion slug={slug} salidaId={id} config={salida} estado={estadoInscripcion} deFuera />
           </section>
         ) : null}
