@@ -351,7 +351,7 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   await page.getByLabel("Punto de encuentro", { exact: true }).fill(PUNTO_NUEVO);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText(PUNTO_NUEVO)).toBeVisible();
-  await expect(page.getByText("A las 08:30 h")).toBeVisible();
+  await expect(page.getByText(/· 08:30 h/).first()).toBeVisible(); // la ficha nueva: «viernes, 11 de diciembre · 08:30 h»
 
   await irAEditar();
   await page.getByRole("button", { name: "Cancelar la salida" }).click();
