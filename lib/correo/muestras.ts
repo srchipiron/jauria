@@ -57,6 +57,13 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     m("recordatorio", "Recordatorio del día antes", "La tarde antes de cada salida, a quien va.", C.recordatorio({
       sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: true, baja,
     })),
+    m("recordatorio_lluvia", "Recordatorio con mal tiempo", "El mismo, cuando la previsión trae lluvia, tormenta, viento, frío, nieve o niebla en la ruta.", C.recordatorio({
+      sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: false, baja,
+      tiempo: [
+        { tipo: "lluvia", texto: "Puede llover pasado Ugíjar, sobre las 12:30 (60 %): lleva el traje de agua." },
+        { tipo: "viento", texto: "Rachas de 55 km/h en el puerto de la Ragua: cuidado en puentes y al adelantar camiones." },
+      ],
+    })),
     m("confirmar_correo", "Confirma tu correo", "Alguien entra por el enlace abierto o con una invitación sin email: hasta que confirme, no le llega nada más.", C.confirmarCorreo({
       sitio, club, nombre: "Carmen", enlace: `${sitio}/correo/confirmar/ejemplo`,
     })),
