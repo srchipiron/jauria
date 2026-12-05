@@ -24,7 +24,7 @@ function grupos(laboratorio: boolean): { titulo: string; secciones: Seccion[] }[
       secciones: [
         { href: "/admin", texto: "Portada", Icono: LayoutDashboard, ayuda: "Lo que pide tu atención" },
         { href: "/admin/clubes", texto: "Clubes", Icono: Building2, ayuda: "Todos, con su estado y su ficha" },
-        { href: "/admin/usuarios", texto: "Usuarios", Icono: Users, ayuda: "Buscar a alguien, contraseñas, suspender" },
+        { href: "/admin/usuarios", texto: "Usuarios", Icono: Users, ayuda: "La ficha de cada persona: arreglarle lo que pida" },
         { href: "/admin/avisos", texto: "Avisos", Icono: LifeBuoy, ayuda: "Problemas que os mandan y reportes" },
       ],
     },

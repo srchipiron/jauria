@@ -1216,8 +1216,9 @@ test("la administración ajusta los puntos de un socio con motivo, él lo ve en 
 
   // La administración ve también su historial.
   await page.reload();
-  await page.getByText(/Su historial de puntos/).first().click();
-  await expect(page.getByText("Ajustes +40").first()).toBeVisible();
+  await page.getByRole("button", { name: "Ver su historial de puntos" }).first().click();
+  await expect(page.getByRole("dialog").getByText("Ajustes +40")).toBeVisible();
+  await page.keyboard.press("Escape");
 
   // La administración lo deshace.
   await page.locator("li", { hasText: MOTIVO }).getByRole("button", { name: "Deshacer" }).click();
@@ -1786,7 +1787,46 @@ test("la administración ve los últimos usuarios sin tener que buscar", async (
   await page.goto("/admin/usuarios");
   await expect(page.getByRole("heading", { name: "Los últimos que han entrado" })).toBeVisible();
   await page.locator("section", { has: page.getByRole("heading", { name: "Los últimos que han entrado" }) }).getByRole("link").first().click();
-  await expect(page).toHaveURL(/\/admin\/usuarios\?q=/);
+  await expect(page).toHaveURL(/\/admin\/usuarios\/[0-9a-f-]{36}$/);
+});
+
+test("la administración arregla a alguien desde su ficha: datos, salida y lo que escribió", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const PEPE = "10000000-0000-4000-8000-000000000012";
+  const TEXTO = "Mensaje que la administración borra (recorrido)";
+  await servicio.from("chat_mensajes").delete().eq("texto", TEXTO);
+  // Pepe no va a ninguna salida en el seed: si una vuelta anterior se quedó a medias, se deja como estaba.
+  await servicio.from("asistencias").delete().eq("usuario_id", PEPE);
+  await servicio.from("chat_mensajes").insert({ club_id: "c0000000-0000-4000-8000-000000000001", canal: "general", autor_id: PEPE, texto: TEXTO });
+
+  await entrarComoAdmin(page);
+  // Buscando su email se va directo a su ficha.
+  await page.goto("/admin/usuarios?q=simpatizante%40demo.test");
+  await expect(page).toHaveURL(new RegExp(`/admin/usuarios/${PEPE}$`));
+
+  await page.getByLabel("Localidad").fill("Adra (recorrido)");
+  await page.getByRole("button", { name: "Guardar sus datos" }).click();
+  await expect(page.getByText("Guardado.")).toBeVisible();
+
+  // La apunta a una salida y la quita (las preguntas de «¿seguro?» se aceptan solas en estas pruebas).
+  const elegir = page.getByLabel("Salida a la que apuntarla");
+  const opcion = elegir.locator("option:not([disabled])").first();
+  const titulo = ((await opcion.textContent()) ?? "").split(" · ")[1]!.replace(/ \(.*$/, "");
+  await elegir.selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Apuntar" }).click();
+  const fila = page.locator("li", { has: page.getByText(titulo, { exact: true }) });
+  await expect(fila.getByRole("button", { name: "Quitarla" })).toBeVisible();
+  await fila.getByRole("button", { name: "Quitarla" }).click();
+  // La fila se va con su botón: ya no está apuntada.
+  await expect(page.getByRole("button", { name: "Quitarla" })).toHaveCount(0);
+
+  // Borra lo que escribió.
+  await page.locator("li", { hasText: TEXTO }).getByRole("button", { name: "Borrar" }).click();
+  await expect(page.getByText(TEXTO)).toHaveCount(0);
+
+  await servicio.from("perfiles").update({ localidad: null }).eq("id", PEPE);
 });
 
 test("mi taller por kilómetros: apunta los km, una revisión a los km avisa y el cuaderno se imprime", async ({ page }) => {
