@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿De dónde sale el tiempo que veo en una salida?",
+    respuesta:
+      "De Open-Meteo, un servicio gratuito de previsión. Sale en el inicio (el icono y la máxima) y en la salida (de dos en dos horas desde la hora de quedar) cuando la salida es en las dos próximas semanas y tiene el punto de encuentro marcado en el mapa. Se pide para ese punto, sin mandar nada tuyo, y se pone al día cada hora: mírala otra vez la víspera, que la previsión cambia. Si no sale, es que falta el punto en el mapa, que la salida queda lejos o que el servicio no ha contestado a tiempo.",
+    palabras: "tiempo prevision lluvia temperatura sol nubes meteo clima open-meteo",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué son los «Secretos de la manada»?",
     respuesta:
       "Son logros ocultos y muy difíciles: hasta que alguien los consigue solo se ve una pista. Se ganan rodando mucho y durante mucho tiempo (rutas muy largas, años sin fallar a una salida, muchos madrugones o muchas llegadas puntuales), ganando la liga varias veces o habiendo estado ahí desde el principio. No dan puntos: dan fama.",
@@ -254,7 +261,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es «Mi taller»?",
     respuesta:
-      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. Está en «Perfil» → «Mi taller» y en los accesos del inicio. Es privado del todo: solo lo ves tú.",
+      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. Está en «Perfil» → «Mi taller» y en su cuadro del inicio, que te dice lo próximo que vence. Es privado del todo: solo lo ves tú.",
     palabras: "taller mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto renovar pasada corregir editar apunte",
   },
   {
