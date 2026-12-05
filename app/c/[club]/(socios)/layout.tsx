@@ -56,7 +56,11 @@ export default async function MarcoDelSocio({ children, params }: Props) {
                   <Simbolo className="size-7" />
                 </span>
               )}
-              <span className="truncate text-lg leading-tight font-bold">{club.nombre}</span>
+              <span className="min-w-0">
+                <span className="block truncate text-lg leading-tight font-bold">{club.nombre}</span>
+                {/* Quien administra Jauría y entra en un club que no es el suyo lo ve siempre: está tocando lo de otros. */}
+                {miClub.cargo === "Administración de Jauría" ? <span className="block truncate text-sm font-semibold text-primary">Administración de Jauría</span> : null}
+              </span>
             </Link>
             <Campana slug={club.slug} />
           </div>

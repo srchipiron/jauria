@@ -200,10 +200,12 @@
 
 /* Cada pantalla del club entra con un deslizado corto (la plantilla de `app/c/[club]/(socios)/template.tsx`).
    Se mueve con `top` y no con `transform`: un `transform` haría que lo fijo de dentro (la barra de «Me apunto», una
-   hoja que sube) se colocara respecto a la pantalla y no a la ventana mientras dura el gesto. */
+   hoja que sube) se colocara respecto a la pantalla y no a la ventana mientras dura el gesto.
+   Con `backwards` y no `both`: si la animación se quedara puesta al acabar, la pantalla entera sería una capa aparte y lo
+   que sale por encima de todo desde dentro (una guía paso a paso, un diálogo) quedaba debajo de la cabecera. */
 .entra-pantalla {
   position: relative;
-  animation: entra-pantalla 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: entra-pantalla 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 @keyframes entra-pantalla {
   from {

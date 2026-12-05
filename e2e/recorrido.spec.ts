@@ -2198,6 +2198,9 @@ test("en claro, los avisos en ámbar se leen sobre papel; y /clubes sin resultad
 });
 
 test("el botón de arriba cambia de claro a oscuro de un toque", async ({ page }) => {
+  // En el ordenador el botón sigue arriba, en el menú de la izquierda; en el móvil, desde la nueva cara (5/12/2026),
+  // claro u oscuro está en Perfil (lo mira «cómo se ve: claro u oscuro a mano en Perfil»).
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ colorScheme: "dark" });
   await entrar(page, "socio2@demo.test");
   const claro = () => page.evaluate(() => document.documentElement.hasAttribute("data-claro"));
