@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.10",
+    fecha: "2026-12-05",
+    titulo: "En cada salida, quién abre, quién cierra y quién lleva el botiquín",
+    cambios: [
+      "Quien organiza la salida reparte, entre los que vais, quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica. Está en «Repartir quién abre, quién cierra…», debajo de los datos de la salida.",
+      "Todos lo veis en los datos de la salida, con su cara, y en «Quién va» sale al lado de su nombre.",
+      "Si alguien se borra de la salida, su papel queda libre para dárselo a otro.",
+    ],
+    nota: "Lo aconseja el RACE para rodar en grupo y es de lo primero que sale cuando se pregunta qué falla en las salidas: que nadie sepa quién va el último. Ahora queda dicho antes de arrancar.",
+  },
+  {
     version: "0.64.9",
     fecha: "2026-12-05",
     titulo: "Si estás en varios clubes o grupos, cambias de uno a otro de un toque",
@@ -49,18 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Mis logros», si en todo Jauría sale lo mismo que en tu club, se dice una vez y no dos.",
       "Con el tema claro, la caja para escribir en el chat ya no lleva esa sombra gris tan marcada.",
     ],
-  },
-  {
-    version: "0.64.7",
-    fecha: "2026-12-05",
-    titulo: "El tiempo de toda la ruta, con paradas, y rutas desde Kurviger",
-    cambios: [
-      "En la salida, «El tiempo en la ruta»: a qué hora pasáis por cada sitio desde que salís y qué tiempo hará justo entonces. Arriba, lo que importa: «Puede llover en la comida, sobre las 14:30», «Frío en el km 60, a 1.200 m», rachas de viento, calor o niebla.",
-      "Paradas: quien organiza pone dónde se desayuna, se toma café, se reposta o se come, en qué km y cuánto se tarda. Las horas de paso y la previsión las tienen en cuenta, y se ve a qué hora llegáis.",
-      "Si nadie pone paradas, la app pone las que tocan por la hora: el desayuno si se sale temprano y la ruta es larga, y la comida si a las dos seguís rodando (con el sitio de «Dónde se come», si está puesto).",
-      "¿Haces las rutas en Kurviger, Calimoto o Wikiloc? En Android, comparte la ruta como GPX y elige Jauría: se abre con la ruta dibujada, eliges día y sitio y la salida queda creada con su trazado. En el iPhone o en el ordenador, en «Nueva salida» → «¿Tienes la ruta en GPX?».",
-    ],
-    nota: "El tiempo del punto de encuentro sirve de poco cuando a mediodía estás a 1.200 metros y a cien kilómetros. Ahora sabéis si hay que meter el forro polar o el traje de agua, y en qué parte de la ruta.",
   },
 ];
 
@@ -89,6 +88,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "El día se elige en un calendario, con «Hoy», «Mañana» y el fin de semana a un toque.",
       "Punto de encuentro y ruta en un mapa de España propio, con los colores de Jauría, claro u oscuro, GPX para el GPS y botones para llegar con Google Maps, Waze o Apple Maps.",
       "Datos prácticos: dónde se come, qué cuesta, dónde se reposta, dificultad y qué llevar.",
+      "«El tiempo en la ruta»: a qué hora pasáis por cada sitio y qué tiempo hará entonces, con las paradas (desayuno, café, repostaje, comida) que pone quien organiza.",
+      "Las rutas de Kurviger, Calimoto o Wikiloc se comparten como GPX a Jauría y la salida queda creada con su trazado.",
       "Cartel, galería de fotos, la moto del día, «Estoy aquí» al llegar y «Ya estoy en casa» al volver.",
       "Ubicación en directo durante la ruta, para quien quiera compartirla: cada uno con su cara sobre el mapa.",
       "Hablar en ruta: mensajes de voz (mantén pulsado y habla, también con guantes) y una llamada del grupo por WhatsApp, Zello o BT Talk, que sigue con el móvil bloqueado.",

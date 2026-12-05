@@ -879,6 +879,27 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
   await expect(page.getByText(mensaje)).toHaveCount(0);
 });
 
+test("quien lleva la salida reparte quién abre y quién cierra", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");
+  await page.getByRole("button", { name: /quién abre, (quién )?cierra/ }).click();
+  const hoja = page.getByRole("dialog", { name: "Quién hace qué en ruta" });
+  await hoja.getByLabel("Cierra (escoba)").selectOption({ label: "Nuria Campos" });
+  await hoja.getByLabel("Abre la ruta").selectOption({ label: "Paco Ortega" });
+  await hoja.getByRole("button", { name: "Guardar" }).click();
+  await expect(hoja.getByText("Guardado: ya sale en la salida.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("link", { name: "Nuria Campos · cierra (escoba)" })).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "Nuria Campos" })).toBeVisible();
+
+  // Se deja como estaba.
+  await page.getByRole("button", { name: "Cambiar quién abre, cierra…" }).click();
+  await hoja.getByLabel("Cierra (escoba)").selectOption("");
+  await hoja.getByLabel("Abre la ruta").selectOption("");
+  await hoja.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByRole("link", { name: "Nuria Campos · cierra (escoba)" })).toHaveCount(0);
+});
+
 test("el jefe de ruta sube el cartel de una salida y sale en la salida", async ({ page, browser, baseURL }) => {
   const irAEditar = async () => {
     await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();

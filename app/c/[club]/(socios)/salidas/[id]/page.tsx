@@ -23,6 +23,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
+import { FilasDePapeles, PAPELES, RepartirPapeles, type Papel } from "@/components/papeles-de-la-salida";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { FilaDelTiempo } from "@/components/tiempo";
 import { horaPeninsular, previsionDeSalida } from "@/lib/tiempo";
@@ -126,6 +127,10 @@ export default async function DetalleDeSalida({
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const cartel = urlDeFoto(salida.cartel_ruta);
   const asistentes = (lista ?? []) as unknown as Asistente[];
+  // Quién abre, quién cierra, botiquín y mecánica (lo ven quienes ven quién va).
+  const papeles = puede("privado.ver")
+    ? (((await supabase.from("salida_papeles").select("papel, usuario_id").eq("salida_id", id)).data ?? []) as Papel[])
+    : [];
 
   const voy = asistentes.some((a) => a.usuario_id === usuario.id);
   const interesados = (interesadosData ?? []) as unknown as { usuario_id: string; perfiles: { nombre: string; mote: string | null } | null }[];
@@ -430,7 +435,9 @@ export default async function DetalleDeSalida({
             </dd>
           </>
         ) : null}
+        <FilasDePapeles papeles={papeles} asistentes={asistentes} slug={slug} />
       </dl>
+      {llevoEsta && !cancelada && !pasada ? <RepartirPapeles papeles={papeles} asistentes={asistentes} slug={slug} salidaId={salida.id} /> : null}
 
       {/* Lo principal (apuntarse) justo debajo de los datos: antes quedaba bajo el mapa y los botones de compartir. */}
       <section id="asistencia" aria-label="Tu asistencia" className="scroll-mt-24">
@@ -849,6 +856,13 @@ export default async function DetalleDeSalida({
                   <p className="truncate font-semibold">
                     {nombreVisible(a.perfiles)}
                     {a.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
+                    {papeles
+                      .filter((p) => p.usuario_id === a.usuario_id)
+                      .map((p) => (
+                        <span key={p.papel} className="font-normal text-muted-foreground">
+                          {" "}· {PAPELES.find((x) => x.papel === p.papel)!.largo.toLowerCase()}
+                        </span>
+                      ))}
                     {a.fue === false ? <span className="font-normal text-muted-foreground"> · no fue</span> : null}
                     {llegadas.has(a.usuario_id) ? (
                       <span className="font-normal text-exito">

@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",
+    respuesta:
+      "Quien lleva la salida, cuando ya hay gente apuntada, toca en la salida «Repartir quién abre, quién cierra…» y elige entre los que van: quién abre la ruta (va delante y marca el ritmo), quién cierra o hace de escoba (va el último para que nadie se quede atrás), quién lleva el botiquín y quién sabe de mecánica. Sale en la ficha de la salida y junto a su nombre en «Quién va», para que todos sepan a quién buscar. Si alguien se borra, su papel queda libre. Es lo que aconseja el RACE para rodar en grupo.",
+    palabras: "escoba cierra cierre abre guia lider delante detras ultimo botiquin primeros auxilios mecanico averia pinchazo papeles grupo",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
     respuesta:
       "En Android, con Jauría instalada: en Kurviger abre la ruta, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida» toca «¿Tienes la ruta en GPX?» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, lo mueves al editar.",
