@@ -10,7 +10,7 @@ app/
   recuperar/, nueva-contrasena/, auth/confirmar/   Recuperar la contraseña por correo
   carne/[token]/              Comprobar un carné escaneando su QR (pública)
   entrar/                     Entrada con email y contraseña
-  instalar/                   «Cómo instalarla» (iPhone y Android)
+  instalar/                   «Cómo instalarla» (iPhone y Android, y la APK en #apk)
   novedades/                  Novedades por versión (el «changelog»)
   manifest.ts                 Manifest de la web instalable
   c/[club]/page.tsx           Web pública del club: portada, noticias públicas, salidas abiertas, «quiero unirme»
@@ -57,5 +57,7 @@ supabase/
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright)
 .claude/launch.json           Para abrir la app en el visor de Claude
+movil/android/                APK de Android fuera de Google Play (TWA que abre pruebas); se monta en .github/workflows/apk.yml (docs/APK.md)
+public/descargas/jauria.apk   La APK que se descarga; public/.well-known/assetlinks.json, su huella
 ```
 
