@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.16",
+    fecha: "2026-12-05",
+    titulo: "Jauría para Android, como app para descargar",
+    cambios: [
+      "En «Cómo instalarla» tienes «Descargar para Android»: un archivo de instalación de los de siempre, que puedes pasar por WhatsApp a quien quieras.",
+      "No es de Google Play, lo ponemos nosotros. Por dentro es la misma Jauría, así que se actualiza sola: no hay que volver a descargarla nunca.",
+      "Los enlaces de Jauría que te manden (una invitación, una salida) se abren en la app, y sale en «Compartir» para mandarle un GPX desde otra app.",
+      "Al instalarla, el móvil avisará de que no viene de la tienda: en la misma página te explico qué tocar.",
+    ],
+    nota: "Mucha gente no se aclara con lo de «añadir a pantalla de inicio» y me pedía «la app». Pues aquí está, sin tienda y sin pagar nada.",
+  },
+  {
     version: "0.64.15",
     fecha: "2026-12-05",
     titulo: "Si alguien se queda atrás, al que cierra le vibra el móvil",
@@ -50,17 +62,6 @@ export const NOVEDADES: Novedad[] = [
       "Al lado de cada uno, un botón para llamarle (si enseña el teléfono en su ficha). Y se pone al día sola, sin tocar nada.",
     ],
     nota: "Cuando llevas a quince detrás, en cada parada acabas contando cascos y preguntando «¿y Fulano?». Ahora lo miras en el móvil y llamas al que falta.",
-  },
-  {
-    version: "0.64.13",
-    fecha: "2026-12-05",
-    titulo: "Si mañana va a llover en la ruta, el recordatorio te lo dice",
-    cambios: [
-      "El correo de la tarde antes de una salida a la que vas avisa del mal tiempo ya en el asunto: «(ojo: lluvia)», «(ojo: viento)»…",
-      "Dentro, dónde y a qué hora: si va a llover pasado tal pueblo sobre la una, o si hay rachas fuertes en el puerto. Con trazado, mira la ruta entera a la hora de paso; sin él, el punto de encuentro.",
-      "Y te recuerda que en la salida tienes «Antes de salir» para ir marcando.",
-    ],
-    nota: "Así da tiempo a sacar el traje de agua del armario la noche antes, y no en la gasolinera con las primeras gotas.",
   },
 ];
 
@@ -138,7 +139,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Lo corto (pedir parada, avisar de un problema, reportar, compartir la salida) se abre en una ventana que sube desde abajo, al alcance del pulgar.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
-      "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
+      "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes, que avisa si va a llover o a soplar en la ruta. Tú eliges cuáles.",
       "En la salida a la que vas, desde el día antes, «Antes de salir»: el repaso de la moto y de lo que llevar, que mira tu Mi taller y el tiempo de la ruta.",
       "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",

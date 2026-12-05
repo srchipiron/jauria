@@ -900,6 +900,21 @@ test("quien lleva la salida reparte quién abre y quién cierra", async ({ page 
   await expect(page.getByRole("link", { name: "Nuria Campos · cierra (escoba)" })).toHaveCount(0);
 });
 
+test("la APK de Android se descarga desde «Cómo instalarla» y Android la reconoce como de Jauría", async ({ page, request }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "App para Android" }).click();
+  await expect(page).toHaveURL(/\/instalar#apk$/);
+  const boton = page.getByRole("link", { name: "Descargar para Android" });
+  await expect(boton).toHaveAttribute("href", "/descargas/jauria.apk");
+  const apk = await request.get("/descargas/jauria.apk");
+  expect(apk.status()).toBe(200);
+  expect((await apk.body()).subarray(0, 2).toString()).toBe("PK");
+  // La huella de la firma, para que la app se abra sin barra de dirección.
+  const enlaces = await (await request.get("/.well-known/assetlinks.json")).json();
+  expect(enlaces[0].target.package_name).toBe("club.jauria.pruebas");
+  expect(enlaces[0].target.sha256_cert_fingerprints.length).toBeGreaterThan(0);
+});
+
 test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: "Que nadie se quede atrás" })).toBeVisible();
