@@ -16,6 +16,10 @@ horas de 9:07 a 23:07. Mesa del taller: `publicador`. Es la **única** que junta
    `lib/novedades.ts` a la siguiente libre (como mucho tres entradas; lo que sale, a `RESUMEN` si se nota); espera las
    comprobaciones de GitHub o, si no se lanzan, las pasa en local (`npm run typecheck`, `npm run test:db`,
    `npm run verificar:build` y el recorrido entero con una sola app encendida). Solo con todo en verde, la junta.
+   **Al juntar, escribe tú el mensaje** (`gh api -X PUT repos/srchipiron/jauria/pulls/<n>/merge -f merge_method=squash
+   -f commit_title="<título con la versión final> (#<n>)" -f commit_message="<dos o tres líneas de lo que trae>"`):
+   si lo deja GitHub, copia todos los commits de la rama (del 3 al 5/12 salían unas 45 líneas viejas en cada uno). Si
+   renumeraste, el título dice la versión nueva (la #99 se juntó como «v0.63.18» siendo la 0.63.19).
 3. **Publicar:** tras juntar, mira que «Publicar» corre para ese commit; si no, lo lanza a mano (Actions → Publicar,
    «En boxes» auto). Espera a que `https://pruebas.jauria.club/mantenimiento/estado` diga ese commit y su versión.
    Si algo falla en pruebas, vuelve a la versión anterior y lo cuenta.

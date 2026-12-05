@@ -26,8 +26,8 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 
 ## Al apuntar en el taller
 
-- 3/12 · Remedios — Pon siempre el resultado en la línea del parte (`bien` o `mal`, el noveno dato de `taller_apuntar`), aunque tu encargo traiga la llamada sin él: el 3/12 iban sin resultado 7 de 9 líneas.
-- 3/12 · Juanjo — `resultado: "mal"` solo si lo tuyo falló. Lo que está bien hecho y espera a Puri es `"bien"` («pendiente de publicar» no es un fallo): el dueño ve «falló» en rojo y se preocupa.
+- 3-5/12 · Remedios y Juanjo — Cada línea del parte lleva resultado (noveno dato de `taller_apuntar`, aunque tu encargo traiga 8): `bien` si lo tuyo quedó hecho (también si espera a Puri), `mal` solo si falló. «Resultado: bien» dentro del texto no cuenta. Si descansas, no escribas línea: solo tu mesa.
+- 5/12 · Remedios — Tras juntarse tu petición, vuelve a sacar la rama de `origin/desarrollo` (`git checkout -B <rama> origin/desarrollo`): si no, la siguiente arrastra todo lo viejo.
 - 3/12 · Juanjo — El `ahora` es una frase corta que empieza por verbo («Probando las salidas»), no un informe.
 
 ## Al tocar la página del taller de Claude
