@@ -981,7 +981,7 @@ export default async function DetalleDeSalida({
                     <img src={urlDeFoto(foto.ruta, "pequena")!} alt="Foto de la salida" loading="lazy" decoding="async" className="size-full object-cover" />
                   </a>
                   {foto.autor_id === usuario.id ? null : (
-                    <DenunciarRapido slug={slug} tipo="foto" referencia={foto.id} denunciado={foto.autor_id} etiqueta="Denunciar esta foto" className="absolute top-1 left-1" />
+                    <DenunciarRapido slug={slug} tipo="foto" referencia={foto.id} denunciado={foto.autor_id} etiqueta="Reportar esta foto" className="absolute top-1 left-1" />
                   )}
                   {foto.autor_id === usuario.id || puede("salidas.organizar") ? (
                     <form action={borrarFotoDeSalida.bind(null, slug, salida.id, foto.id)} className="absolute top-1 right-1">

@@ -43,7 +43,7 @@ export default function AvisoLegal() {
           <li>Se entra con una invitación del club. Cada persona es responsable de lo que publica (mensajes, fotos, rutas) y de mantener segura su contraseña.</li>
           <li>
             No está permitido publicar contenido ilegal, ofensivo, que vulnere derechos de otras personas (por ejemplo, fotos de alguien sin su permiso) o que no tenga
-            que ver con el club. Cualquiera puede denunciarlo desde la propia app; la junta del club y la administración de Jauría pueden retirarlo, suspender la
+            que ver con el club. Cualquiera puede reportarlo desde la propia app; la junta del club y la administración de Jauría pueden retirarlo, suspender la
             cuenta o darla de baja.
           </li>
           <li>

@@ -45,7 +45,7 @@ export default async function Correos() {
 
   const ajustes = [
     { ok: Boolean(process.env.CORREO_SMTP_HOST), texto: "Servidor de correo (CORREO_SMTP_HOST…)", falta: "Sin él no sale ningún correo de la app." },
-    { ok: Boolean(process.env.ADMIN_CORREO), texto: "Tu email para avisos (ADMIN_CORREO)", falta: "Sin él no te llegan las peticiones de alta, avisos ni denuncias." },
+    { ok: Boolean(process.env.ADMIN_CORREO), texto: "Tu email para avisos (ADMIN_CORREO)", falta: "Sin él no te llegan las peticiones de alta, avisos ni reportes." },
     { ok: Boolean(process.env.CRON_SECRET), texto: "Recordatorio diario (CRON_SECRET)", falta: "Sin él no sale el recordatorio del día antes." },
     { ok: Boolean(process.env.NEXT_PUBLIC_SITE_URL), texto: "Dirección fija del sitio (NEXT_PUBLIC_SITE_URL)", falta: "Recomendable: los enlaces de los correos del recordatorio la usan." },
   ];

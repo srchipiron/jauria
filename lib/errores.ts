@@ -16,7 +16,7 @@ const NEUTROS: Record<string, string> = {
   JAU042: "Ya estás dentro.",
   JAU043: "Para entrar hace falta una invitación o el enlace de entrada.",
   JAU044: "Ya has pedido entrar varias veces. Te contestarán pronto.",
-  JAU047: "Tienes muchas denuncias abiertas: espera a que las revisen.",
+  JAU047: "Tienes muchos reportes abiertos: espera a que los revisen.",
   JAU060: "Solo la gente de dentro marca las noticias como leídas.",
   JAU076: "Solo quien organiza salidas y fue a esta la hace oficial.",
   JAU103: "Solo vota la gente de dentro.",

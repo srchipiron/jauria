@@ -90,9 +90,9 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
       parrafos: ["Desde **Motoclub Viento Sur**:", "«No me deja subir la foto de mi moto desde el móvil.»"],
       club: { nombre: club.nombre, color: club.color }, ruta: "/admin/avisos",
     })),
-    m("admin_denuncia", "Para ti: denuncia", "Alguien denuncia un mensaje, foto, perfil…", C.paraLaAdministracion({
-      sitio, tipo: "denuncia", asunto: "Denuncia de un mensaje en Motoclub Viento Sur", titulo: "Han denunciado un mensaje",
-      parrafos: ["En **Motoclub Viento Sur** alguien ha denunciado un mensaje. Lo ve también la junta de ese club, en su panel.", "Motivo: «Insultos»"],
+    m("admin_denuncia", "Para ti: reporte", "Alguien reporta un mensaje, foto, perfil…", C.paraLaAdministracion({
+      sitio, tipo: "denuncia", asunto: "Reporte de un mensaje en Motoclub Viento Sur", titulo: "Han reportado un mensaje",
+      parrafos: ["En **Motoclub Viento Sur** alguien ha reportado un mensaje. Lo ve también la junta de ese club, en su panel.", "Motivo: «Insultos»"],
       club: { nombre: club.nombre, color: club.color }, ruta: "/admin/avisos",
     })),
     // Los de la cuenta los manda Supabase con estas mismas plantillas (supabase/templates).

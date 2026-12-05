@@ -69,7 +69,7 @@ export async function DenunciasDelClub({ slug, clubId }: { slug: string; clubId:
 
   return (
     <section>
-      <TituloSeccion id="denuncias">Denuncias ({denuncias.length})</TituloSeccion>
+      <TituloSeccion id="denuncias">Reportes ({denuncias.length})</TituloSeccion>
       {denuncias.length ? (
         <ul className="flex flex-col gap-3">
           {denuncias.map((d) => {
@@ -86,11 +86,11 @@ export async function DenunciasDelClub({ slug, clubId }: { slug: string; clubId:
                 {mensaje ? <p className="rounded-lg bg-card p-3 whitespace-pre-line">«{mensaje.texto}»</p> : null}
                 {foto ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={urlDeFoto(foto.ruta)!} alt="Foto denunciada" className="max-h-48 w-auto self-start rounded-lg border object-cover" />
+                  <img src={urlDeFoto(foto.ruta)!} alt="Foto reportada" className="max-h-48 w-auto self-start rounded-lg border object-cover" />
                 ) : null}
                 {(d.tipo === "mensaje" && !mensaje) || (d.tipo === "foto" && !foto) ? <p className="text-sm text-muted-foreground">Ya se ha borrado.</p> : null}
                 <p className="text-sm text-muted-foreground">
-                  Lo denunció {d.quien ? nombreVisible(d.quien) : "alguien"} el {fechaCorta(d.creada_en)} a las {hora(d.creada_en)}
+                  Lo reportó {d.quien ? nombreVisible(d.quien) : "alguien"} el {fechaCorta(d.creada_en)} a las {hora(d.creada_en)}
                   {d.motivo ? `: «${d.motivo}»` : "."}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -112,7 +112,7 @@ export async function DenunciasDelClub({ slug, clubId }: { slug: string; clubId:
           })}
         </ul>
       ) : (
-        <Vacio>No hay denuncias. Cuando alguien denuncie un mensaje, una foto o un perfil, saldrá aquí.</Vacio>
+        <Vacio>No hay reportes. Cuando alguien reporte un mensaje, una foto o un perfil, saldrá aquí.</Vacio>
       )}
     </section>
   );

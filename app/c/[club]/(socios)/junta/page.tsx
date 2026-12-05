@@ -86,7 +86,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   // Lo pendiente, arriba del todo: antes la solicitud de alguien quedaba a miles de píxeles, bajo los formularios.
   const teEspera = [
     (solicitudes?.length ?? 0) > 0 && { href: "#solicitudes", texto: solicitudes!.length === 1 ? "1 persona quiere entrar" : `${solicitudes!.length} personas quieren entrar` },
-    (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: denunciasAbiertas === 1 ? "1 denuncia por revisar" : `${denunciasAbiertas} denuncias por revisar` },
+    (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: denunciasAbiertas === 1 ? "1 reporte por revisar" : `${denunciasAbiertas} reportes por revisar` },
   ].filter(Boolean) as { href: string; texto: string }[];
   const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);
   const invitaciones = (pendientes ?? []) as Invitacion[];
@@ -99,7 +99,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     puede("noticias.publicar") && { href: "#noticia", texto: "Nueva noticia" },
     puede("noticias.publicar") && { href: "#noticias", texto: "Noticias publicadas" },
     puede("salidas.organizar") && { href: "#salida", texto: "Nueva salida" },
-    gestionaSocios && (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: `Denuncias (${denunciasAbiertas})` },
+    gestionaSocios && (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: `Reportes (${denunciasAbiertas})` },
     gestionaSocios && { href: "#invitar", texto: `Invitar a un ${club.tipo === "grupo" ? "miembro" : "socio"}` },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `${pal.Socios} (${socios.length})` },
@@ -132,7 +132,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
               </ul>
             </section>
           ) : (
-            <p className="mt-3 text-muted-foreground">Nada pendiente: ni solicitudes ni denuncias.</p>
+            <p className="mt-3 text-muted-foreground">Nada pendiente: ni solicitudes ni reportes.</p>
           )
         ) : null}
         {/* Las tres puertas grandes: una debajo de otra en el móvil, en fila en el ordenador. */}
