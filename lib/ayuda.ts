@@ -347,6 +347,13 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "claro oscuro modo tema blanco negro fondo apariencia noche dia colores",
   },
   {
+    pregunta: "¿Dónde está la ayuda o el botón de claro y oscuro que había arriba?",
+    respuesta:
+      "En «Perfil», en el menú de abajo: ahí tienes «Cómo se ve» (claro, oscuro o como el móvil) y la «Ayuda». Arriba ya solo están el escudo, el nombre y la campana de avisos, para dejar más sitio a lo demás. En el ordenador siguen también en el menú de la izquierda.",
+    palabras: "donde esta ayuda arriba cabecera boton claro oscuro luna sol tema desaparecido no encuentro cambiado nuevo diseño",
+    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+  },
+  {
     pregunta: "¿Cómo instalo la app en el móvil?",
     respuesta: "Tienes el paso a paso para iPhone y Android en «Cómo instalarla». Queda como una app más en tu pantalla de inicio.",
     palabras: "instalar descargar icono pantalla inicio iphone android",

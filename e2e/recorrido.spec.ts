@@ -1648,10 +1648,12 @@ test("la administración ve todos los clubes en una tabla, los busca y los filtr
 
 test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha", async ({ page, browser, baseURL }) => {
   await entrar(page, "simpatizante@demo.test");
-  // En la cabecera del móvil, su papel se lee entero (antes salía «Simpatizant», cortado a pelo).
-  const papel = page.locator('header a[href$="/perfil"] [data-slot="badge"]');
+  // En Perfil, su papel se lee entero (antes salía «Simpatizant», cortado a pelo). Desde la nueva cara (5/12/2026) la
+  // cabecera ya no lo lleva: solo el escudo, el nombre del club y la campana.
+  await page.goto("/c/demo/perfil");
+  const papel = page.locator('main [data-slot="badge"]').first();
   await expect(papel).toHaveText("Simpatizante");
-  expect(await papel.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.firstElementChild!.scrollWidth <= e.firstElementChild!.clientWidth + 1)).toBe(true);
+  expect(await papel.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   // Donde choca con «solo para los socios» (el chat, por ejemplo), se le dice cómo pedirlo y le lleva allí.
   await page.goto("/c/demo/chat");
   await expect(page.getByText("El chat del club es solo para los socios.")).toBeVisible();
@@ -1816,7 +1818,10 @@ test("en el chat se responde a un mensaje y la respuesta lo cita", async ({ page
 
 test("La Manada dice cómo ganar puntos ahora y la ayuda está siempre a un toque", async ({ page }) => {
   await entrar(page, "presidente@demo.test");
-  await page.getByRole("link", { name: "Ayuda", exact: true }).first().click();
+  // En el móvil, la ayuda está en Perfil (nueva cara, 5/12/2026): Perfil está siempre en el menú de abajo.
+  await page.getByRole("navigation", { name: "Menú del club" }).getByRole("link", { name: "Perfil" }).click();
+  await page.waitForURL(/\/c\/demo\/perfil$/);
+  await page.getByRole("link", { name: /^Ayuda/ }).first().click();
   await page.waitForURL(/\/c\/demo\/ayuda$/);
   await expect(page.getByRole("heading", { level: 1, name: "Ayuda" })).toBeVisible();
   await page.goto("/c/demo/ranking");
@@ -2126,9 +2131,11 @@ test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvi
   await expect(page.getByRole("radio", { name: /^Claro/ })).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toHaveAttribute("aria-checked", "false");
   await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toContainText("Tu móvil está ahora en oscuro");
-  // El botón de arriba (luna) lo cambia y aquí se marca lo nuevo.
-  await page.getByRole("button", { name: "Pasar a oscuro" }).first().click();
+  // Elegir otro lo cambia al momento (desde la nueva cara, 5/12/2026, el botón de la luna ya no está en la cabecera del
+  // móvil: tema y ayuda viven en Perfil).
+  await page.getByRole("radio", { name: /^Oscuro/ }).click();
   await expect(page.getByRole("radio", { name: /^Oscuro/ })).toHaveAttribute("aria-checked", "true");
+  expect(await claro()).toBe(false);
 
   // «Como el móvil» vuelve a seguirlo, también si cambia con la app abierta.
   await page.getByRole("radio", { name: /^Como el móvil/ }).click();
@@ -2224,6 +2231,9 @@ test("en claro, los avisos en ámbar se leen sobre papel; y /clubes sin resultad
 });
 
 test("el botón de arriba cambia de claro a oscuro de un toque", async ({ page }) => {
+  // En el ordenador el botón sigue arriba, en el menú de la izquierda; en el móvil, desde la nueva cara (5/12/2026),
+  // claro u oscuro está en Perfil (lo mira «cómo se ve: claro u oscuro a mano en Perfil»).
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ colorScheme: "dark" });
   await entrar(page, "socio2@demo.test");
   const claro = () => page.evaluate(() => document.documentElement.hasAttribute("data-claro"));
@@ -2243,8 +2253,8 @@ test("una socia elige que la nombren en femenino y su papel sale como «Socia»"
   await page.getByText("Socia, Presidenta…", { exact: true }).click();
   await page.getByRole("button", { name: "Guardar perfil" }).click();
   await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
-  await page.goto("/c/demo/inicio");
-  await expect(page.locator("header").getByText("Socia", { exact: true })).toBeVisible();
+  await page.goto("/c/demo/perfil");
+  await expect(page.locator('main [data-slot="badge"]').first()).toHaveText("Socia");
   // Y lo deja como estaba.
   await page.goto("/c/demo/perfil");
   await page.getByText("Me da igual", { exact: true }).click();
