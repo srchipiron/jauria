@@ -22,6 +22,7 @@ import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/forma
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, quitarFicheros, rutasDe, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
+import { leerParadas, type Parada } from "@/lib/tiempo-ruta";
 import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
 import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
@@ -417,6 +418,14 @@ function leerSalida(datos: FormData) {
     if (!ruta) return { error: "La ruta no se ha leído bien. Vuelve a importar el GPX." };
   }
   if (enlace && !/^https:\/\/\S+$/.test(enlace)) return { error: "El enlace a la ruta tiene que empezar por https://" };
+  // Las paradas (desayuno, café, repostaje, comida): llegan en JSON; lo que no tenga forma se queda fuera y la base de
+  // datos lo vuelve a comprobar (JAU116).
+  let paradas: Parada[] = [];
+  try {
+    paradas = leerParadas(JSON.parse(texto(datos, "paradas") || "[]")).map((p) => ({ ...p, km: Math.round(p.km), sitio: p.sitio ? p.sitio.slice(0, 120) : null }));
+  } catch {
+    return { error: "Las paradas no se han leído bien. Vuelve a ponerlas." };
+  }
   return {
     campos: {
       ...campos,
@@ -429,6 +438,7 @@ function leerSalida(datos: FormData) {
       precio: textoONada(datos, "precio"),
       repostaje: textoONada(datos, "repostaje"),
       vuelta: textoONada(datos, "vuelta"),
+      paradas,
       llevar: textoONada(datos, "llevar"),
       dificultad: DIFICULTADES.find((d) => d.valor === texto(datos, "dificultad"))?.valor ?? null,
     },

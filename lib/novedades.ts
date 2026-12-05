@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.7",
+    fecha: "2026-12-05",
+    titulo: "El tiempo de toda la ruta, con paradas",
+    cambios: [
+      "En la salida, «El tiempo en la ruta»: a qué hora pasáis por cada sitio desde que salís y qué tiempo hará justo entonces. Arriba, lo que importa: «Puede llover en la comida, sobre las 14:30», «Frío en el km 60, a 1.200 m», rachas de viento, calor o niebla.",
+      "Paradas: quien organiza pone dónde se desayuna, se toma café, se reposta o se come, en qué km y cuánto se tarda. Las horas de paso y la previsión las tienen en cuenta, y se ve a qué hora llegáis.",
+      "Si nadie pone paradas, la app pone las que tocan por la hora: el desayuno si se sale temprano y la ruta es larga, y la comida si a las dos seguís rodando (con el sitio de «Dónde se come», si está puesto).",
+    ],
+    nota: "El tiempo del punto de encuentro sirve de poco cuando a mediodía estás a 1.200 metros y a cien kilómetros. Ahora sabéis si hay que meter el forro polar o el traje de agua, y en qué parte de la ruta.",
+  },
+  {
     version: "0.64.6",
     fecha: "2026-12-05",
     titulo: "Ventanas que suben desde abajo",
@@ -48,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Con «La Manada» siempre había que explicar qué era. Con «Ranking» y «Descuentos» se entiende a la primera.",
   },
-  {
-    version: "0.64.4",
-    fecha: "2026-12-05",
-    titulo: "Modo en ruta y la salida como imagen",
-    cambios: [
-      "El día de la salida, si vas, en la salida sale «Modo en ruta»: la pantalla entera para cuatro botones enormes que se aciertan con guantes y el móvil en el manillar. «Estoy aquí», «Pedir parada», llamar a quien organiza (si enseña su teléfono) y el mapa en directo. La pantalla no se apaga mientras lo tengas abierto y cada toque vibra un poco.",
-      "Cada salida se puede compartir como una imagen para WhatsApp o historias: la ruta dibujada, el nombre, la fecha, los km y la web del club. Si la salida es solo para el club, la imagen no lleva el punto de encuentro ni quién va.",
-      "Y cuando termina: «Hicimos 180 km con 12 moteros», para presumir de ruta.",
-    ],
-    nota: "Con guantes no hay quien acierte un botón normal, y en los grupos de WhatsApp una foto con la ruta llama mucho más que un enlace. Las dos cosas me las pedía el cuerpo cada domingo.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -77,6 +77,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",
       "Inicio de un vistazo: la próxima salida con el tiempo que va a hacer y quién va, y «Me apunto» a un toque.",
       "La salida empieza por el mapa, con el tiempo de ese día de dos en dos horas y «Cómo llegar» siempre a mano.",
       "Las fotos de fondo y las tarjetas de salida usan una versión ligera del cartel: se nota con poca cobertura.",

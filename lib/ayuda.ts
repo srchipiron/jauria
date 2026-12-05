@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo se calcula a qué hora pasamos por cada sitio y dónde paramos a comer?",
+    respuesta:
+      "Desde la hora de salida, rodando a unos 60 km/h de media y sumando lo que dura cada parada. Si quien organiza pone la «Vuelta prevista» (por ejemplo, «sobre las 18:00»), la media sale de ahí. Las paradas (desayuno, café, repostaje o comida) las pone quien organiza al editar la salida, en «Paradas»: en qué km, dónde y cuánto se tarda. Si no pone ninguna, Jauría pone las que tocan: desayuno si se sale antes de las 9:30 y la ruta pasa de 120 km, y comida si a las dos aún se está rodando. Esas salen como «calculadas».",
+    palabras: "paradas desayuno comida cafe repostaje gasolina hora de paso llegada km media velocidad comer almorzar",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Dónde están los botones para compartir una salida?",
     respuesta:
       "En la salida, toca «Compartir la salida»: sube una ventana desde abajo con Facebook, WhatsApp, Telegram, «Copiar enlace» y la salida como imagen para historias. Esa ventana, como las de «Pedir parada» o «Reportar», se cierra deslizándola hacia abajo, tocando fuera o con la X.",
@@ -44,8 +51,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿De dónde sale el tiempo que veo en una salida?",
     respuesta:
-      "De Open-Meteo, un servicio gratuito de previsión. Sale en el inicio (el icono y la máxima) y en la salida (de dos en dos horas desde la hora de quedar) cuando la salida es en las dos próximas semanas y tiene el punto de encuentro marcado en el mapa. Se pide para ese punto, sin mandar nada tuyo, y se pone al día cada hora: mírala otra vez la víspera, que la previsión cambia. Si no sale, es que falta el punto en el mapa, que la salida queda lejos o que el servicio no ha contestado a tiempo.",
-    palabras: "tiempo prevision lluvia temperatura sol nubes meteo clima open-meteo",
+      "De Open-Meteo, un servicio gratuito de previsión. Si la salida tiene la ruta subida, ves «El tiempo en la ruta»: a qué hora pasáis por cada sitio, contando las paradas, y el tiempo que hará justo entonces, con avisos de lluvia, frío, calor, viento o niebla. Si no tiene ruta, sale el del punto de encuentro de dos en dos horas. Solo para salidas de las dos próximas semanas. Se pide sin mandar nada tuyo y se pone al día cada hora: mírala otra vez la víspera. Si no sale, falta la ruta o el punto en el mapa, la salida queda lejos o el servicio no ha contestado a tiempo.",
+    palabras: "tiempo prevision lluvia temperatura sol nubes meteo clima open-meteo ruta hora de paso frio viento",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {

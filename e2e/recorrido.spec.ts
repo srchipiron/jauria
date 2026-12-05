@@ -376,6 +376,33 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   await expect(page.getByText(PUNTO_ORIGINAL)).toBeVisible();
 });
 
+test("el jefe de ruta pone la comida en el km 50 de la ruta y ve a qué hora llegan", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-000000000001"; // Ruta de los pueblos blancos: 90 km, sale a las 9:00
+  try {
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${id}/editar`);
+    const paradas = page.getByRole("group", { name: "Paradas" });
+    await paradas.getByRole("button", { name: "+ Comida" }).click();
+    await paradas.getByLabel("Km de comida").fill("50");
+    await paradas.getByLabel("Dónde (opcional)").fill("Venta El Puerto");
+    await paradas.getByRole("radio", { name: "1 h 30" }).click();
+    // A 60 km/h, el km 50 queda a las 9:50.
+    await expect(paradas.getByText("llegáis sobre las 09:50")).toBeVisible();
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.waitForURL(new RegExp(`/salidas/${id}$`));
+
+    await page.goto(`/c/demo/salidas/${id}/editar`);
+    await expect(paradas.getByLabel("Km de comida")).toHaveValue("50");
+    await expect(paradas.getByLabel("Dónde (opcional)")).toHaveValue("Venta El Puerto");
+    await expect(paradas.getByRole("radio", { name: "1 h 30" })).toHaveAttribute("aria-checked", "true");
+  } finally {
+    await servicio.from("salidas").update({ paradas: [] }).eq("id", id);
+  }
+});
+
 test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", async ({ page }) => {
   const GPX = `<?xml version="1.0"?><gpx version="1.1" creator="prueba"><trk><name>Prueba</name><trkseg>
     <trkpt lat="36.7" lon="-2.1"><ele>10</ele></trkpt>

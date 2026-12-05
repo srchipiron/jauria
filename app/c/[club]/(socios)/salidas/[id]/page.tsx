@@ -26,6 +26,8 @@ import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { FilaDelTiempo } from "@/components/tiempo";
 import { horaPeninsular, previsionDeSalida } from "@/lib/tiempo";
+import { leerParadas, tiempoDeRuta } from "@/lib/tiempo-ruta";
+import { TiempoEnLaRuta } from "@/components/tiempo-ruta";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
@@ -117,7 +119,7 @@ export default async function DetalleDeSalida({
       </section>
     );
   }
-  const salida = fila as Salida & { ruta: unknown; creado_por: string | null; abrir_obligatorio: boolean; cancelada_en: string | null; con_organizador: boolean; fecha_puesta_en: string; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+  const salida = fila as Salida & { ruta: unknown; paradas: unknown; creado_por: string | null; abrir_obligatorio: boolean; cancelada_en: string | null; con_organizador: boolean; fecha_puesta_en: string; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
@@ -189,7 +191,7 @@ export default async function DetalleDeSalida({
   // Para pasar lista: el resto del club, por si vino alguien sin apuntarse.
   // Lo que solo hace falta en ciertas salidas, todo a la vez en una segunda tanda.
   const config = fila as unknown as ConfigInscripcion;
-  const [delClub, fotos, votos, mio, estadoIns, miaIns, prevision, navegador] = await Promise.all([
+  const [delClub, fotos, votos, mio, estadoIns, miaIns, prevision, navegador, tiempoRuta] = await Promise.all([
     pasada && !cancelada && llevoEsta
       ? supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)
       : Promise.resolve({ data: null }),
@@ -203,8 +205,13 @@ export default async function DetalleDeSalida({
       ? supabase.from("inscripciones").select(COLUMNAS_INSCRIPCION).eq("salida_id", id).eq("usuario_id", usuario.id).maybeSingle()
       : Promise.resolve({ data: null }),
     // El tiempo del día en el punto de encuentro (Open-Meteo): solo si queda por delante y está en las dos próximas semanas.
-    !cancelada && !terminada ? previsionDeSalida(salida.encuentro_lat, salida.encuentro_lon, salida.fecha) : Promise.resolve(null),
+    // Con trazado, el tiempo de toda la ruta sustituye al del punto de encuentro: no se piden los dos.
+    !cancelada && !terminada && !ruta ? previsionDeSalida(salida.encuentro_lat, salida.encuentro_lon, salida.fecha) : Promise.resolve(null),
     headers().then((h) => h.get("user-agent") ?? ""),
+    // El tiempo por toda la ruta a la hora de paso por cada sitio, con las paradas (las puestas o las que tocan por la hora).
+    !cancelada && !pasada && ruta
+      ? tiempoDeRuta({ ruta, salidaIso: salida.fecha, paradas: leerParadas(salida.paradas), vuelta: salida.vuelta, comida: salida.comida })
+      : Promise.resolve(null),
   ]);
   const estadoInscripcion = estadoIns.data as EstadoInscripcion | null;
   // Con inscripción, la salida está completa cuando lo está la inscripción (un solo cupo, desde la v0.60.7).
@@ -346,8 +353,13 @@ export default async function DetalleDeSalida({
         </Link>
       ) : null}
 
-      {/* El tiempo de ese día en el punto de encuentro, de dos en dos horas desde la de salida (Open-Meteo, sin claves). */}
-      {prevision ? (
+      {/* Con trazado: el tiempo por toda la ruta, a la hora de paso y con las paradas. Sin él: el del punto de encuentro. */}
+      {tiempoRuta ? (
+        <section aria-labelledby="el-tiempo">
+          <h2 id="el-tiempo" className="mb-3 text-lg font-bold">El tiempo en la ruta</h2>
+          <TiempoEnLaRuta tiempo={tiempoRuta} horaDeSalida={hora(salida.fecha)} editar={llevoEsta ? `/c/${slug}/salidas/${salida.id}/editar#paradas` : null} />
+        </section>
+      ) : prevision ? (
         <section aria-labelledby="el-tiempo">
           <h2 id="el-tiempo" className="mb-3 text-lg font-bold">El tiempo ese día</h2>
           <FilaDelTiempo prevision={prevision} horaDeSalida={horaPeninsular(salida.fecha)} />
