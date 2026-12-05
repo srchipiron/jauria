@@ -54,6 +54,8 @@ const config: NextConfig = {
   // Los formularios con fotos pasan del mega que admite Next por defecto. Las fotos llegan ya reducidas
   // desde el móvil (unos 300 KB cada una); 4 MB es también lo que admite el alojamiento.
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // La tarjeta de una salida (imagen para compartir) lee la letra de disco: que se publique con ella.
+  outputFileTracingIncludes: { "tarjeta.png": ["./lib/fuentes/*.ttf"] },
   // Cabeceras de seguridad: no se mete la app dentro de otra web, el navegador no adivina tipos de fichero,
   // y el enlace de una invitación (que lleva su secreto) no se cuela a otras webs.
   async headers() {

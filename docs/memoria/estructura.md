@@ -47,6 +47,8 @@ lib/
   fotos.ts                    Dirección pública de una imagen y constantes
   fotos-servidor.ts           Reducir (sharp), subir y borrar imágenes del almacén; solo servidor
   formato.ts, errores.ts, tipos.ts
+  tarjeta-salida.tsx          La salida como imagen para compartir (1080×1350, ruta en SVG)
+  fuentes/                    Barlow en TTF (licencia OFL) para las imágenes generadas
 public/                       icono.svg e iconos/ (PNG generados)
 supabase/
   config.toml                 Proyecto y puertos propios

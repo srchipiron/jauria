@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.4",
+    fecha: "2026-12-05",
+    titulo: "Modo en ruta y la salida como imagen",
+    cambios: [
+      "El día de la salida, si vas, en la salida sale «Modo en ruta»: la pantalla entera para cuatro botones enormes que se aciertan con guantes y el móvil en el manillar. «Estoy aquí», «Pedir parada», llamar a quien organiza (si enseña su teléfono) y el mapa en directo. La pantalla no se apaga mientras lo tengas abierto y cada toque vibra un poco.",
+      "Cada salida se puede compartir como una imagen para WhatsApp o historias: la ruta dibujada, el nombre, la fecha, los km y la web del club. Si la salida es solo para el club, la imagen no lleva el punto de encuentro ni quién va.",
+      "Y cuando termina: «Hicimos 180 km con 12 moteros», para presumir de ruta.",
+    ],
+    nota: "Con guantes no hay quien acierte un botón normal, y en los grupos de WhatsApp una foto con la ruta llama mucho más que un enlace. Las dos cosas me las pedía el cuerpo cada domingo.",
+  },
+  {
     version: "0.64.3",
     fecha: "2026-12-05",
     titulo: "Tu racha y lo que vence, de un vistazo",
@@ -50,20 +61,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "El tiempo lo saco de Open-Meteo, que es gratis y no pide nada vuestro: solo el sitio donde quedamos. Sale cuando la salida es en las dos próximas semanas y el punto está marcado en el mapa.",
   },
-  {
-    version: "0.64.1",
-    fecha: "2026-12-05",
-    titulo: "El chat, como los de siempre",
-    cambios: [
-      "Mantén pulsado un mensaje y reacciona con 👍 🔥 😂 ❤️ 🏍️ o 👏, o respóndele citándolo. Las reacciones salen debajo con su número; para quitar la tuya, tócala.",
-      "Los mensajes seguidos de la misma persona van juntos, con su nombre una sola vez, y los días se separan con «Hoy», «Ayer» o la fecha.",
-      "Si alguien pega el enlace de una salida, sale su tarjeta con el día y el nombre, y con un toque vas a ella.",
-      "Cuando alguien está escribiendo, lo veis debajo de los mensajes.",
-    ],
-    nota: "Es con lo que todos nos comparamos: el chat de toda la vida. Ahora un «🔥» vale más que diez «ok».",
-  },
-
-
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */

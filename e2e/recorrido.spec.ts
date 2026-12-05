@@ -2350,3 +2350,40 @@ test("un grupo pide entrar desde «Crea tu club» y la administración lo ve par
   await expect(admin.getByRole("listitem").filter({ hasText: NOMBRE })).toHaveCount(0);
   await otra.close();
 });
+
+test("durante la salida, el modo en ruta da los botones grandes, la tarjeta para compartir es una imagen y «Terminar» vuelve", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000e8";
+  await servicio.from("salidas").delete().eq("id", id);
+  const { error } = await servicio
+    .from("salidas")
+    .insert({ id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba en ruta", fecha: new Date(Date.now() + 3_600_000).toISOString(), punto_encuentro: "Local del club" });
+  expect(error).toBeNull();
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000006" });
+  try {
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${id}`);
+    // La tarjeta: una imagen vertical de 1080×1350 (el ancho y el alto van en la cabecera del PNG).
+    const tarjeta = await page.request.get(`/c/demo/salidas/${id}/tarjeta.png`);
+    expect(tarjeta.headers()["content-type"]).toContain("image/png");
+    const png = await tarjeta.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
+    await expect(page.getByRole("button", { name: "Compartir", exact: true })).toBeVisible();
+
+    await page.getByRole("link", { name: "Modo en ruta" }).click();
+    const modo = page.getByRole("dialog", { name: /Modo en ruta/ });
+    await expect(modo.getByText(/Sale en/)).toBeVisible();
+    await modo.getByRole("button", { name: "Pedir parada" }).click();
+    await expect(page.getByText("¿Por qué paramos?")).toBeVisible();
+    await page.getByRole("button", { name: "Cerrar" }).click();
+    await modo.getByRole("button", { name: "Ver el mapa" }).click();
+    await expect(modo.getByRole("button", { name: "Compartir mi ubicación" })).toBeVisible();
+    await modo.getByRole("button", { name: "Botones" }).click();
+    await modo.getByRole("link", { name: "Terminar" }).click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salidas/${id}$`));
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});

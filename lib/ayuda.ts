@@ -14,6 +14,20 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Qué es el «Modo en ruta»?",
+    respuesta:
+      "El día de la salida, si vas (desde 2 horas antes hasta que termina), en la salida sale el botón verde «Modo en ruta». Pone la pantalla entera con botones enormes para usarlos con guantes y el móvil en el manillar: «Estoy aquí», «Pedir parada», llamar a quien organiza (si enseña su teléfono), «Ver el mapa» y «Tengo un problema en ruta». Mientras lo tengas abierto la pantalla no se apaga (si tu móvil lo deja). Se sale con «Terminar», y se cierra solo cuando la salida acaba o marcas «Ya estoy en casa».",
+    palabras: "modo ruta guantes manillar soporte botones grandes pantalla encendida conducir moto directo",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "¿Cómo comparto una salida como imagen en WhatsApp o en historias?",
+    respuesta:
+      "En la salida, en «Compártela como imagen», toca «Compartir»: en el móvil se abre su menú para mandarla por WhatsApp o subirla a Instagram, con el enlace. En el ordenador se descarga la imagen y se copia el enlace. Lleva la ruta dibujada, el nombre, la fecha, los km y la web del club; nunca el punto de encuentro ni quién va. Cuando la salida termina, la imagen dice cuántos fuisteis y los km que hicisteis.",
+    palabras: "compartir imagen foto tarjeta whatsapp instagram historias stories ruta enlace presumir hicimos",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿De dónde sale el tiempo que veo en una salida?",
     respuesta:
       "De Open-Meteo, un servicio gratuito de previsión. Sale en el inicio (el icono y la máxima) y en la salida (de dos en dos horas desde la hora de quedar) cuando la salida es en las dos próximas semanas y tiene el punto de encuentro marcado en el mapa. Se pide para ese punto, sin mandar nada tuyo, y se pone al día cada hora: mírala otra vez la víspera, que la previsión cambia. Si no sale, es que falta el punto en el mapa, que la salida queda lejos o que el servicio no ha contestado a tiempo.",

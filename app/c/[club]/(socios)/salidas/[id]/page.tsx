@@ -31,6 +31,7 @@ import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, yaEnCasa } from "@/lib/acciones";
 import { Compartir } from "@/components/compartir";
+import { CompartirTarjeta } from "@/components/compartir-tarjeta";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
@@ -332,6 +333,17 @@ export default async function DetalleDeSalida({
           </span>
         </p>
       </header>
+
+      {/* Durante la salida, para quien va: la pantalla de los botones enormes (guantes, móvil en el manillar). */}
+      {enDirecto && voy && !miVuelta ? (
+        <Link
+          href={`/c/${slug}/salidas/${salida.id}/en-ruta`}
+          className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-xl font-black text-black"
+        >
+          <Navigation className="size-6 shrink-0" />
+          Modo en ruta
+        </Link>
+      ) : null}
 
       {/* El tiempo de ese día en el punto de encuentro, de dos en dos horas desde la de salida (Open-Meteo, sin claves). */}
       {prevision ? (
@@ -775,6 +787,25 @@ export default async function DetalleDeSalida({
             Avisar por WhatsApp
           </a>
         </Button>
+      ) : null}
+
+      {!cancelada ? (
+        // La salida como imagen (la ruta, la fecha, el club): para WhatsApp o historias. Una cerrada no lleva su enlace
+        // sino el de la web del club, y la imagen nunca lleva el punto de encuentro ni quién va.
+        <CompartirTarjeta
+          imagen={`/c/${slug}/salidas/${salida.id}/tarjeta.png`}
+          enlace={salida.abierta ? `${await direccionDelSitio()}/c/${slug}/salida/${salida.id}` : `${await direccionDelSitio()}/c/${slug}`}
+          texto={resumen.length >= 2 ? `🏍️ ${salida.titulo}: fuimos ${resumen.length}` : `🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`}
+          fichero={salida.titulo.normalize("NFD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "salida"}
+          rotulo={resumen.length >= 2 ? "Compartid lo que hicisteis" : "Compártela como imagen"}
+          detalle={
+            resumen.length >= 2
+              ? `La ruta y cuántos fuisteis, sin nombres. Lleva a la web del ${palabras(club.tipo).club}.`
+              : salida.abierta
+                ? "La ruta, la fecha y el enlace para apuntarse. Para WhatsApp o historias."
+                : `Sin el punto de encuentro ni quién va: lleva a la web del ${palabras(club.tipo).club}.`
+          }
+        />
       ) : null}
 
       {interesados.length && !pasada ? (
