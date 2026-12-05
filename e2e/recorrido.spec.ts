@@ -1615,6 +1615,15 @@ test("la administración ve todos los clubes en una tabla, los busca y los filtr
 
 test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha", async ({ page, browser, baseURL }) => {
   await entrar(page, "simpatizante@demo.test");
+  // En la cabecera del móvil, su papel se lee entero (antes salía «Simpatizant», cortado a pelo).
+  const papel = page.locator('header a[href$="/perfil"] [data-slot="badge"]');
+  await expect(papel).toHaveText("Simpatizante");
+  expect(await papel.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.firstElementChild!.scrollWidth <= e.firstElementChild!.clientWidth + 1)).toBe(true);
+  // Donde choca con «solo para los socios» (el chat, por ejemplo), se le dice cómo pedirlo y le lleva allí.
+  await page.goto("/c/demo/chat");
+  await expect(page.getByText("El chat del club es solo para los socios.")).toBeVisible();
+  await page.getByRole("link", { name: "Quiero ser socio" }).click();
+  await page.waitForURL(/\/c\/demo\/inicio#ser-socio$/);
   await expect(page.getByRole("heading", { name: "¿Quieres ser socio?" })).toBeVisible();
   await page.getByRole("button", { name: "Quiero ser socio" }).click();
   // La pantalla cambia sola: ya no sale el botón, sino que está pedido (y sigue así al volver).

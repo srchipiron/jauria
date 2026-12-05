@@ -60,7 +60,11 @@ export default async function MarcoDelSocio({ children, params }: Props) {
                 <Avatar nombre={nombre} foto={foto} className="size-6 text-xs" />
                 {/* Con la ayuda y los avisos a la derecha, si no caben, el nombre y el cargo se recortan los dos (ninguno desaparece). */}
                 <span className="min-w-10 truncate">{nombre}</span>
-                <Badge className="max-w-[55%] min-w-0 shrink truncate">{papelEnElClub(miClub, club.tipo)}</Badge>
+                {/* El recorte con «…» va en el texto de dentro: en la etiqueta (una caja flexible) cortaba la palabra a pelo
+                    («Simpatizant»). Si no cabe todo, cede el nombre: el papel no encoge (hasta el 60 %). */}
+                <Badge className="max-w-[60%] min-w-0 shrink-0">
+                  <span className="truncate">{papelEnElClub(miClub, club.tipo)}</span>
+                </Badge>
               </Link>
             </div>
             {/* Claro u oscuro a un toque, como en casi todas las apps (pedido por el dueño el 2/12/2026). */}
