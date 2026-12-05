@@ -1293,7 +1293,7 @@ type QueDenunciar = "mensaje" | "foto" | "perfil" | "salida" | "noticia" | "encu
 
 /** Denunciar algo a la junta del club (y a la administración de Jauría). */
 export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, denunciado: string | null, motivo = ""): Promise<{ error?: string; ok?: string }> {
-  if (!ES_UUID.test(ref) || (denunciado && !ES_UUID.test(denunciado))) return { error: "No se puede denunciar eso." };
+  if (!ES_UUID.test(ref) || (denunciado && !ES_UUID.test(denunciado))) return { error: "No se puede reportar eso." };
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
   const { error } = await supabase
@@ -1310,28 +1310,28 @@ export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, d
       sitio,
       tipo: "denuncia",
       ref: `${tipo}:${ref}`,
-      asunto: `Denuncia de ${que} en ${nombreClub}`,
-      titulo: `Han denunciado ${que}`,
+      asunto: `Reporte de ${que} en ${nombreClub}`,
+      titulo: `Han reportado ${que}`,
       parrafos: [
-        `En **${nombreClub}** alguien ha denunciado ${que}. Lo ve también ${quienLleva}, en su panel.`,
+        `En **${nombreClub}** alguien ha reportado ${que}. Lo ve también ${quienLleva}, en su panel.`,
         ...(motivo.trim() ? [`Motivo: «${motivo.trim().slice(0, 500)}»`] : []),
       ],
       club: club ? { nombre: nombreClub, color: club.color as string | null } : null,
       ruta: "/admin/avisos",
     }),
   );
-  return { ok: club?.tipo === "grupo" ? "Denunciado. Lo revisará quien lleva el grupo." : "Denunciado. Lo revisará la junta del club." };
+  return { ok: club?.tipo === "grupo" ? "Reportado. Lo revisará quien lleva el grupo." : "Reportado. Lo revisará la junta del club." };
 }
 
 /** Atender una denuncia (la junta): resuelta o descartada. */
 export async function atenderDenuncia(slug: string, id: string, estado: "resuelta" | "descartada", _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
-  if (!ES_UUID.test(id)) return { error: "No se encuentra la denuncia." };
+  if (!ES_UUID.test(id)) return { error: "No se encuentra el reporte." };
   const supabase = await crearCliente();
   const { data, error } = await supabase.from("denuncias").update({ estado }).eq("id", id).select("id");
-  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No puedes atender esa denuncia." };
+  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No puedes atender ese reporte." };
   revalidatePath(`/c/${slug}/junta`);
   revalidatePath("/admin/avisos");
-  return { ok: estado === "resuelta" ? "Hecho: denuncia resuelta." : "Denuncia descartada." };
+  return { ok: estado === "resuelta" ? "Hecho: reporte resuelto." : "Reporte descartado." };
 }
 
 /** Bloquear (o desbloquear) a alguien: dejas de ver sus mensajes y sus fotos. Solo lo sabes tú. */
@@ -1443,7 +1443,7 @@ export async function borrarMensajeDenunciado(slug: string, mensajeId: string, d
   await quitarFicheros((data ?? []).map((m) => m.audio_ruta as string | null).filter((r): r is string => Boolean(r)));
   await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: data?.length ? "Mensaje borrado y denuncia resuelta." : "El mensaje ya no estaba. Denuncia resuelta." };
+  return { ok: data?.length ? "Mensaje borrado y reporte resuelto." : "El mensaje ya no estaba. Reporte resuelto." };
 }
 
 /** Desde una denuncia: borrar la foto de galería denunciada (y su fichero) y darla por resuelta. */
@@ -1455,7 +1455,7 @@ export async function borrarFotoDenunciada(slug: string, fotoId: string, denunci
   if (data?.[0]) await borrarFotos(supabase, [data[0].ruta as string]);
   await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: data?.length ? "Foto borrada y denuncia resuelta." : "La foto ya no estaba. Denuncia resuelta." };
+  return { ok: data?.length ? "Foto borrada y reporte resuelto." : "La foto ya no estaba. Reporte resuelto." };
 }
 
 /** «Quiero ser socio»: el simpatizante lo pide con un toque. Le llega a la junta como una solicitud (con su cuenta). */

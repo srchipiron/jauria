@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.21",
+    fecha: "2026-12-05",
+    titulo: "Reportar, no denunciar",
+    cambios: [
+      "Donde ponía «Denunciar» ahora pone «Reportar»: en el chat, en las fotos, en las fichas, las salidas, las noticias y las encuestas. Y la junta los ve en «Reportes». Funciona igual que antes: le llega a quien organiza y no sabe quién lo mandó.",
+    ],
+    nota: "«Denuncia» sonaba a cuartelillo. Esto es para avisar de algo que no pega, no para meter a nadie en un lío.",
+  },
+  {
     version: "0.63.20",
     fecha: "2026-12-05",
     titulo: "Si eres simpatizante",
@@ -45,13 +54,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas. Antes te invitaba a apuntarte aunque ya fueras o la organizaras tú; ahora, si vas, te dice «Vas a Las Alpujarras con 2 más» y, si no, «¿Te vienes?».",
     ],
-  },
-  {
-    version: "0.63.18",
-    fecha: "2026-12-04",
-    titulo: "Los primeros pasos, para todos",
-    cambios: ["Al entrar en un club nuevo, la lista de primeros pasos ya no te habla en masculino: dice «Cinco minutos y ya sales a rodar»."],
-    nota: "Me lo apuntó alguien de la prueba: no todos los que se suben a la moto son «listos». Pequeño, pero a mí también me chirriaba.",
   },
 ];
 
@@ -94,7 +96,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso. Solo lo ves tú.",
       "Para clubes: comercios amigos con descuento, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
-      "Denunciar, bloquear y retirar lo que no debe estar.",
+      "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
   {

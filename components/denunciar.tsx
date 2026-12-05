@@ -37,7 +37,7 @@ export function Denunciar({
     return (
       <button type="button" onClick={() => setAbierto(true)} className={cn("inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", className)}>
         <Flag className="size-4" />
-        Denunciar {que}
+        Reportar {que}
       </button>
     );
   }
@@ -64,7 +64,7 @@ export function Denunciar({
           onClick={() => empezar(async () => setResultado(await denunciar(slug, tipo, referencia, denunciado, motivo)))}
           className="h-11 rounded-lg bg-destructive px-4 font-bold text-white disabled:opacity-60"
         >
-          Mandar la denuncia
+          Mandar el reporte
         </button>
         <button type="button" onClick={() => setAbierto(false)} className="h-11 rounded-lg border px-4 font-semibold">
           Cancelar

@@ -239,7 +239,7 @@ export function Chat({
 
   // Denunciar un mensaje a la junta: con confirmación, que es fácil tocarlo sin querer.
   async function alDenunciar(m: Mensaje) {
-    if (!window.confirm(tipo === "grupo" ? "¿Denunciar este mensaje a quien lleva el grupo?" : "¿Denunciar este mensaje a la junta del club?")) return;
+    if (!window.confirm(tipo === "grupo" ? "¿Reportar este mensaje a quien lleva el grupo?" : "¿Reportar este mensaje a la junta del club?")) return;
     const resultado = await denunciar(slug, "mensaje", m.id, m.autor_id);
     setAviso(resultado.error ?? resultado.ok ?? null);
   }
@@ -355,7 +355,7 @@ export function Chat({
                         </button>
                       )}
                       {mio || m.enviando ? null : (
-                        <button type="button" onClick={() => void alDenunciar(m)} aria-label="Denunciar mensaje" className="-m-2 p-2 opacity-60 hover:opacity-100">
+                        <button type="button" onClick={() => void alDenunciar(m)} aria-label="Reportar mensaje" className="-m-2 p-2 opacity-60 hover:opacity-100">
                           <Flag className="size-3.5" />
                         </button>
                       )}

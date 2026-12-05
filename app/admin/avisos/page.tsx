@@ -77,7 +77,7 @@ export default async function Avisos() {
         {abiertos.length ? <ul className="flex flex-col gap-3">{abiertos.map(tarjeta)}</ul> : <Vacio>No hay avisos pendientes.</Vacio>}
       </section>
       <section>
-        <TituloSeccion>Denuncias sin atender en los clubes ({[...porClub.values()].reduce((s, c) => s + c.total, 0)})</TituloSeccion>
+        <TituloSeccion>Reportes sin atender en los clubes ({[...porClub.values()].reduce((s, c) => s + c.total, 0)})</TituloSeccion>
         {porClub.size ? (
           <ul className="flex flex-col gap-2">
             {[...porClub.values()].map((c) => (
@@ -92,7 +92,7 @@ export default async function Avisos() {
             ))}
           </ul>
         ) : (
-          <Vacio>Ningún club tiene denuncias abiertas.</Vacio>
+          <Vacio>Ningún club tiene reportes abiertos.</Vacio>
         )}
         <p className="mt-2 text-sm text-muted-foreground">
           Las atiende la junta de cada club. Si llevan días sin atender, entra en el club y bórralo tú; para retirar fotos de un perfil o suspender una cuenta, ve a «Usuarios».

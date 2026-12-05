@@ -87,8 +87,8 @@ export default function Privacidad() {
             también el audio.
           </li>
           <li>
-            <strong>Avisos, denuncias y bloqueos:</strong> lo que escribes al avisar de un problema, las denuncias que haces o recibes (las ve la junta y la
-            administración, nunca la persona denunciada) y a quién has bloqueado (solo lo sabes tú).
+            <strong>Avisos, reportes y bloqueos:</strong> lo que escribes al avisar de un problema, los reportes que haces o recibes (las ve la junta y la
+            administración, nunca la persona reportada) y a quién has bloqueado (solo lo sabes tú).
           </li>
           <li>
             <strong>Uso de la app:</strong> qué pantallas abres y cuánto tardan en cargar, los fallos que salen, cuánto se usan los mensajes de voz y la ubicación en
@@ -116,7 +116,7 @@ export default function Privacidad() {
             (de ubicación o de micrófono). Puedes retirarlo cuando quieras: deja de compartir o quita el permiso en tu móvil.
           </li>
           <li>
-            <strong>La seguridad</strong> (evitar abusos, frenar robots, atender denuncias): por interés legítimo en que el servicio sea seguro para todos.
+            <strong>La seguridad</strong> (evitar abusos, frenar robots, atender reportes): por interés legítimo en que el servicio sea seguro para todos.
           </li>
           <li>
             <strong>Mejorar la app</strong> (saber qué pantallas se usan, cuáles van lentas y qué falla): por interés legítimo en mejorar el servicio. Se

@@ -384,8 +384,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "Alguien ha subido una foto o un mensaje que no toca, ¿qué hago?",
     respuesta:
-      "Denúncialo: en el chat, toca la banderita del mensaje; en la galería, la banderita de la foto; en una ficha, una salida o una noticia, «Denunciar». Le llega a la junta, que lo ve en «Junta» → «Denuncias» y puede borrarlo al momento. Quien lo subió no sabe quién lo denunció.",
-    palabras: "denunciar foto obscena ofensivo mensaje insulto spam borrar moderar reportar",
+      "Repórtalo: en el chat, toca la banderita del mensaje; en la galería, la banderita de la foto; en una ficha, una salida o una noticia, «Reportar». Le llega a la junta, que lo ve en «Junta» → «Reportes» y puede borrarlo al momento. Quien lo subió no sabe quién lo reportó.",
+    palabras: "reportar denunciar foto obscena ofensivo mensaje insulto spam borrar moderar reportar",
   },
   {
     pregunta: "¿Cómo dejo de ver a alguien que me molesta?",
