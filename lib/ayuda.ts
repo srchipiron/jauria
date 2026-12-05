@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
+    respuesta:
+      "En Android, con Jauría instalada: en Kurviger abre la ruta, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida» toca «¿Tienes la ruta en GPX?» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, lo mueves al editar.",
+    palabras: "kurviger calimoto wikiloc gpx compartir exportar importar ruta android crear salida trazado",
+    donde: { texto: "Crear con un GPX", ruta: "/compartir-ruta", fuera: true },
+  },
+  {
     pregunta: "¿Cómo se calcula a qué hora pasamos por cada sitio y dónde paramos a comer?",
     respuesta:
       "Desde la hora de salida, rodando a unos 60 km/h de media y sumando lo que dura cada parada. Si quien organiza pone la «Vuelta prevista» (por ejemplo, «sobre las 18:00»), la media sale de ahí. Las paradas (desayuno, café, repostaje o comida) las pone quien organiza al editar la salida, en «Paradas»: en qué km, dónde y cuánto se tarda. Si no pone ninguna, Jauría pone las que tocan: desayuno si se sale antes de las 9:30 y la ruta pasa de 120 km, y comida si a las dos aún se está rodando. Esas salen como «calculadas».",

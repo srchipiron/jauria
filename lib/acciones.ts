@@ -94,6 +94,8 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   if (ES_ENLACE_DE_INVITACION.test(siguiente)) redirect(siguiente);
   // Venía de un enlace a una pantalla de su club (una salida que le pasaron por WhatsApp): vuelve a ella.
   if (ES_RUTA_DEL_CLUB.test(siguiente)) redirect(siguiente);
+  // Venía de compartir una ruta desde otra app (Kurviger…) sin tener la sesión abierta.
+  if (siguiente === "/compartir-ruta") redirect(siguiente);
 
   const { data } = await supabase.rpc("mis_clubes");
   const clubes = (data ?? []) as MiClub[];
@@ -450,9 +452,27 @@ export async function crearSalida(slug: string, _previo: EstadoAccion, datos: Fo
   if ("error" in leido) return { error: leido.error };
   if (new Date(leido.campos.fecha) < new Date()) return { error: "Esa fecha ya ha pasado. Revisa el día y el año." };
 
+  // Con una ruta compartida desde otra app (Kurviger…): el trazado, su nombre y, de punto de encuentro en el mapa, el
+  // comienzo de la ruta (se puede mover al editar).
+  let conRuta = {};
+  if (datos.has("ruta_compartida")) {
+    let ruta: Punto[] | null = null;
+    try {
+      ruta = leerRuta(JSON.parse(texto(datos, "ruta_compartida")));
+    } catch {
+      ruta = null;
+    }
+    const enlace = texto(datos, "ruta_enlace");
+    if (!ruta && !enlace) return { error: "La ruta no se ha leído bien. Vuelve a compartirla." };
+    conRuta = {
+      ...(ruta ? { ruta, ruta_nombre: textoONada(datos, "ruta_nombre"), encuentro_lat: ruta[0]![0], encuentro_lon: ruta[0]![1] } : {}),
+      ...(/^https:\/\/\S+$/.test(enlace) ? { ruta_enlace: enlace.slice(0, 500) } : {}),
+    };
+  }
+
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
-  const { data, error } = await supabase.from("salidas").insert({ club_id: clubId, ...leido.campos }).select("id").single();
+  const { data, error } = await supabase.from("salidas").insert({ club_id: clubId, ...leido.campos, ...conRuta }).select("id").single();
   if (error) return { error: mensajeDeError(error) };
   // Correo a la gente del club (solo si es oficial; lo decide el aviso).
   const sitio = await direccionDelSitio();
@@ -460,6 +480,13 @@ export async function crearSalida(slug: string, _previo: EstadoAccion, datos: Fo
   revalidatePath(`/c/${slug}`, "layout");
   // A la pantalla de editar, por si quiere marcar el punto en el mapa o subir la ruta.
   redirect(`/c/${slug}/salidas/${data.id as string}/editar?nueva=1`);
+}
+
+/** «Crear salida con esta ruta» (lo compartido desde otra app): el club o grupo va en el formulario. */
+export async function crearSalidaConRuta(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const slug = texto(datos, "club");
+  if (!/^[a-z0-9-]{2,60}$/.test(slug)) return { error: "Elige en qué club o grupo la creas." };
+  return crearSalida(slug, _previo, datos);
 }
 
 export async function guardarSalida(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {

@@ -46,6 +46,27 @@ export function puntosDeGpx(xml: string): Punto[] {
   return [];
 }
 
+/** El nombre de la ruta que trae el GPX (el de la pista, el de la ruta o el del fichero), si trae alguno. */
+export function nombreDeGpx(xml: string): string | null {
+  for (const etiqueta of ["trk", "rte", "metadata"]) {
+    const bloque = new RegExp(`<${etiqueta}\\b[^>]*>([\\s\\S]*?)</${etiqueta}>`, "i").exec(xml)?.[1];
+    const nombre = bloque && /<name\b[^>]*>([\s\S]*?)<\/name>/i.exec(bloque)?.[1];
+    if (nombre) {
+      const limpio = nombre
+        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&amp;/g, "&")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (limpio) return limpio.slice(0, 120);
+    }
+  }
+  return null;
+}
+
 /** Deja la ruta en un número de puntos manejable (repartidos a lo largo del trazado) y con 5 decimales (cerca de 1 metro). */
 export function aligerar(puntos: Punto[], maximo = MAXIMO_DE_PUNTOS): Punto[] {
   const redondo = (p: Punto): Punto => [Math.round(p[0] * 1e5) / 1e5, Math.round(p[1] * 1e5) / 1e5];

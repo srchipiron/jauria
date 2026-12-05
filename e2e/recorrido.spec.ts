@@ -403,6 +403,52 @@ test("el jefe de ruta pone la comida en el km 50 de la ruta y ve a qué hora lle
   }
 });
 
+test("una ruta compartida desde otra app (Kurviger) crea la salida con su trazado", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const GPX = `<?xml version="1.0"?><gpx version="1.1" creator="Kurviger"><metadata><name>Exportado</name></metadata><rte><name>Curvas de los Filabres</name>
+    <rtept lat="37.30" lon="-2.40"/><rtept lat="37.35" lon="-2.30"/><rtept lat="37.40" lon="-2.20"/></rte></gpx>`;
+
+  // El móvil anuncia a Jauría en «Compartir» para ficheros GPX.
+  const manifiesto = await (await page.request.get("/manifest.webmanifest")).json();
+  expect(manifiesto.share_target.action).toBe("/compartir-ruta/recibir");
+  expect(manifiesto.share_target.params.files[0].accept).toContain(".gpx");
+
+  // Lo que manda Android al compartir: el GPX en un formulario. Se lee y se deja en la pestaña.
+  const recibido = await page.request.post("/compartir-ruta/recibir", {
+    multipart: { titulo: "Kurviger", gpx: { name: "curvas.gpx", mimeType: "application/octet-stream", buffer: Buffer.from(GPX) } },
+  });
+  expect(recibido.status()).toBe(200);
+  const html = await recibido.text();
+  expect(html).toContain("jauria:ruta-compartida");
+  expect(html).toContain("Curvas de los Filabres");
+  expect(html).not.toContain("<rtept");
+
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/compartir-ruta");
+  // Sin nada compartido, se explica y se puede elegir el GPX a mano.
+  await page.getByText("Elegir un fichero GPX").locator("input").setInputFiles({ name: "curvas.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(GPX) });
+  await expect(page.getByText("Curvas de los Filabres", { exact: true })).toBeVisible();
+  await expect(page.getByText(/unos \d+ km/)).toBeVisible();
+  await expect(page.getByLabel("Nombre de la salida")).toHaveValue("Curvas de los Filabres");
+  await page.getByRole("radio", { name: /Motoclub Viento Sur/ }).check().catch(() => {});
+  const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+  await page.locator(`[data-dia="${dia}"]`).click();
+  await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera de Tabernas");
+  await page.getByRole("button", { name: "Crear la salida" }).click();
+  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]+\/editar\?nueva=1$/);
+  const id = /salidas\/([0-9a-f-]+)\/editar/.exec(page.url())![1]!;
+  try {
+    const { data } = await servicio.from("salidas").select("titulo, ruta_nombre, encuentro_lat, encuentro_lon, ruta_km").eq("id", id).single();
+    expect(data).toMatchObject({ titulo: "Curvas de los Filabres", ruta_nombre: "Curvas de los Filabres", encuentro_lat: 37.3, encuentro_lon: -2.4 });
+    expect(Number(data!.ruta_km)).toBeGreaterThan(10);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", async ({ page }) => {
   const GPX = `<?xml version="1.0"?><gpx version="1.1" creator="prueba"><trk><name>Prueba</name><trkseg>
     <trkpt lat="36.7" lon="-2.1"><ele>10</ele></trkpt>

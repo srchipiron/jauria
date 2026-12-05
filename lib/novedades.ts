@@ -31,11 +31,12 @@ export const NOVEDADES: Novedad[] = [
   {
     version: "0.64.7",
     fecha: "2026-12-05",
-    titulo: "El tiempo de toda la ruta, con paradas",
+    titulo: "El tiempo de toda la ruta, con paradas, y rutas desde Kurviger",
     cambios: [
       "En la salida, «El tiempo en la ruta»: a qué hora pasáis por cada sitio desde que salís y qué tiempo hará justo entonces. Arriba, lo que importa: «Puede llover en la comida, sobre las 14:30», «Frío en el km 60, a 1.200 m», rachas de viento, calor o niebla.",
       "Paradas: quien organiza pone dónde se desayuna, se toma café, se reposta o se come, en qué km y cuánto se tarda. Las horas de paso y la previsión las tienen en cuenta, y se ve a qué hora llegáis.",
       "Si nadie pone paradas, la app pone las que tocan por la hora: el desayuno si se sale temprano y la ruta es larga, y la comida si a las dos seguís rodando (con el sitio de «Dónde se come», si está puesto).",
+      "¿Haces las rutas en Kurviger, Calimoto o Wikiloc? En Android, comparte la ruta como GPX y elige Jauría: se abre con la ruta dibujada, eliges día y sitio y la salida queda creada con su trazado. En el iPhone o en el ordenador, en «Nueva salida» → «¿Tienes la ruta en GPX?».",
     ],
     nota: "El tiempo del punto de encuentro sirve de poco cuando a mediodía estás a 1.200 metros y a cien kilómetros. Ahora sabéis si hay que meter el forro polar o el traje de agua, y en qué parte de la ruta.",
   },
