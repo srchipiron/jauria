@@ -85,7 +85,7 @@ test.describe("socio", () => {
 });
 
 test.describe("jefe de ruta", () => {
-  test("no ajusta puntos de La Manada (es cosa de la administración)", async () => {
+  test("no ajusta puntos del ranking (es cosa de la administración)", async () => {
     const r = await (await como("jefeRuta")).rpc("admin_ajustar_puntos", {
       p_club: CLUB,
       p_usuario: PERSONAS.socio.id,

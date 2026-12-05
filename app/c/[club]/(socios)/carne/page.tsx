@@ -78,7 +78,7 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
               ? " Pon la foto de tu moto en «Mis motos» y lucirá mucho más."
               : ""}
       </p>
-      {/* Los descuentos con el carné (comercios amigos) son de clubes, no de un grupo de amigos. */}
+      {/* Los descuentos con el carné son de clubes, no de un grupo de amigos. */}
       {esClub(club.tipo) ? (
         <Link
           href={`/c/${slug}/comercios`}

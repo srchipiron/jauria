@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 const COSAS = [
   { icono: CalendarCheck, titulo: "Salidas", texto: "«Me apunto», plazas, punto de encuentro y ruta en el mapa." },
   { icono: MessagesSquare, titulo: "Chat del club", texto: "Todo lo del grupo de WhatsApp, pero ordenado." },
-  { icono: Trophy, titulo: "La Manada", texto: "Puntos por rodar y rangos de Cachorro a Leyenda." },
-  { icono: IdCard, titulo: "Carné digital", texto: "Con QR, en el móvil, y descuentos en comercios amigos." },
+  { icono: Trophy, titulo: "Ranking", texto: "Puntos por rodar y rangos de Cachorro a Leyenda." },
+  { icono: IdCard, titulo: "Carné digital", texto: "Con QR, en el móvil, y descuentos en comercios." },
 ];
 
 /** El dibujo de Instagram (la cámara), con el mismo trazo que los demás iconos. */

@@ -3,7 +3,7 @@ import { AJUSTES_POR_DEFECTO, type AjustesManada, type PuntosManada, type Rango 
 import { crearCliente } from "@/lib/supabase/server";
 
 /**
- * Los rangos y los puntos de La Manada tal como los tiene puestos la administración de Jauría (`ajustes_manada`).
+ * Los rangos y los puntos del ranking tal como los tiene puestos la administración de Jauría (`ajustes_manada`).
  * Una consulta por petición (`cache`), compartida por toda la pantalla. Si no llegan, los de partida.
  */
 export const ajustesManada = cache(async (): Promise<AjustesManada> => {

@@ -7,7 +7,7 @@ import { juntarDatos, rarezas, type DatosLogro, type LogrosExtra } from "@/lib/l
 import type { Progreso } from "@/lib/manada";
 
 /**
- * Todo lo que hace falta para pintar logros en un club: los números de cada miembro (los de La Manada de siempre y los
+ * Todo lo que hace falta para pintar logros en un club: los números de cada miembro (los del ranking de siempre y los
  * extra de `logros_del_club`), la rareza de cada logro en el club y la vitrina que ha elegido cada uno.
  * Vacío para quien no ve lo privado del club (la base de datos no le da nada).
  */

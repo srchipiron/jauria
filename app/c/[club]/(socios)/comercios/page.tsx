@@ -12,14 +12,14 @@ import { COLUMNAS_COMERCIO, type Comercio } from "@/lib/comercios";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Comercios amigos" };
+export const metadata: Metadata = { title: "Descuentos" };
 
-// Comercios amigos: talleres, tiendas y bares que colaboran con el club y hacen descuento a los socios.
+// Descuentos: talleres, tiendas y bares que colaboran con el club y hacen descuento a los socios.
 // Los lleva quien publica noticias o administra el club (lo decide la base de datos).
 export default async function Comercios({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
-  // Los comercios amigos (descuentos con el carné) son de clubes, no de un grupo de amigos.
+  // Los descuentos con el carné son de clubes, no de un grupo de amigos.
   if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("noticias.publicar") || puede("club.administrar");
 
@@ -30,7 +30,7 @@ export default async function Comercios({ params }: { params: Promise<{ club: st
   return (
     <>
       <div>
-        <h1 className="titular text-3xl">Comercios amigos</h1>
+        <h1 className="titular text-3xl">Descuentos</h1>
         <p className="mt-1 text-lg text-muted-foreground">
           Talleres, tiendas y bares que colaboran con el club. Para el descuento, enseña tu carné.
         </p>
@@ -53,7 +53,7 @@ export default async function Comercios({ params }: { params: Promise<{ club: st
           <Vacio>
             {lleva
               ? "Todavía no hay comercios. Añade el taller o la tienda que os hace descuento: anima a hacerse socio y ayuda a pagar el club."
-              : "Todavía no hay comercios amigos. Si conoces alguno que quiera colaborar, díselo a la junta."}
+              : "Todavía no hay descuentos. Si conoces alguno que quiera colaborar, díselo a la junta."}
           </Vacio>
         )}
       </section>

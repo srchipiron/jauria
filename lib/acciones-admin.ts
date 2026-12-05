@@ -369,7 +369,7 @@ export async function entrarComoAdmin(usuarioId: string, _previo: EstadoAccion, 
   redirect("/");
 }
 
-/** Dar o quitar puntos de La Manada a un usuario de prueba en uno de sus clubes. */
+/** Dar o quitar puntos del ranking a un usuario de prueba en uno de sus clubes. */
 export async function darPuntosLabAdmin(usuarioId: string, clubId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const { supabase, ok, motivo } = await soyAdminDeLaboratorio();
   if (!ok) return { error: motivo! };
@@ -412,7 +412,7 @@ export async function retirarPerfilAdmin(usuarioId: string, que: "foto" | "moto"
   return { ok: que === "textos" ? "Textos retirados." : "Foto retirada." };
 }
 
-/** Suma o quita puntos de La Manada a alguien de verdad en uno de sus clubes, con motivo (la base de datos lo anota). */
+/** Suma o quita puntos del ranking a alguien de verdad en uno de sus clubes, con motivo (la base de datos lo anota). */
 export async function ajustarPuntosAdmin(usuarioId: string, clubId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(usuarioId) || !ES_UUID.test(clubId)) return { error: "No se encuentra a esa persona." };
   const puntos = Math.trunc(Number(texto(datos, "puntos").replace(/[.\s]/g, "").replace(/^\+/, "")));
@@ -488,7 +488,7 @@ export async function responderAvisoAdmin(id: string, _previo: EstadoAccion, dat
   return { ok: "Guardado. Quien avisó ya ve tu respuesta." };
 }
 
-/** Rangos y puntos de La Manada para todos los clubes. Lo comprueba y lo anota la base de datos. */
+/** Rangos y puntos del ranking para todos los clubes. Lo comprueba y lo anota la base de datos. */
 export async function guardarManadaAdmin(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const rangos = Array.from({ length: 7 }, (_, i) => ({
     nombre: texto(datos, `rango_nombre_${i + 1}`),

@@ -7,7 +7,7 @@ import { normalizar, parecido, type Pregunta } from "@/lib/ayuda";
 
 /**
  * Preguntas frecuentes con buscador: filtra mientras se escribe, sin importar tildes ni mayúsculas. Las preguntas
- * llegan ya con los puntos de La Manada rellenos (`preguntasConAjustes`).
+ * llegan ya con los puntos del ranking rellenos (`preguntasConAjustes`).
  */
 export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pregunta[] }) {
   const [busqueda, setBusqueda] = useState("");

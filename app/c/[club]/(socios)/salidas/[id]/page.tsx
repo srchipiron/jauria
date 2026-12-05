@@ -498,9 +498,9 @@ export default async function DetalleDeSalida({
           <div className="flex flex-col gap-2">
             <p className="text-center font-semibold text-primary">
               {cuenta
-                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj, !salida.con_organizador)} puntos para La Manada`
+                ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj, !salida.con_organizador)} puntos para el ranking`
                 : salida.oficial
-                  ? "Se propuso con menos de un día: no da puntos para La Manada."
+                  ? "Se propuso con menos de un día: no da puntos para el ranking."
                   : "Ruta libre: no da puntos mientras no se haga oficial."}
             </p>
             {/* Como en los eventos de Facebook: quien aún no lo sabe, avisa de que le interesa. */}
@@ -526,8 +526,8 @@ export default async function DetalleDeSalida({
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             {cuenta
-              ? "Cuenta para La Manada: se confirmó que se hizo."
-              : `No da puntos para La Manada, salvo que ${club.tipo === "grupo" ? "un guía de ruta" : "un jefe de ruta"} que vaya pase lista y la haga oficial, o que al menos 3 marquéis «Estoy aquí» en el punto de encuentro.`}
+              ? "Cuenta para el ranking: se confirmó que se hizo."
+              : `No da puntos para el ranking, salvo que ${club.tipo === "grupo" ? "un guía de ruta" : "un jefe de ruta"} que vaya pase lista y la haga oficial, o que al menos 3 marquéis «Estoy aquí» en el punto de encuentro.`}
           </p>
         </section>
       )}
@@ -895,7 +895,7 @@ export default async function DetalleDeSalida({
                 );
               })}
             </ol>
-            {!cuenta ? <p className="text-sm text-muted-foreground">Esta salida no da puntos para La Manada.</p> : null}
+            {!cuenta ? <p className="text-sm text-muted-foreground">Esta salida no da puntos para el ranking.</p> : null}
           </Card>
         </section>
       ) : null}

@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.5",
+    fecha: "2026-12-05",
+    titulo: "Nombres más claros: Ranking y Descuentos",
+    cambios: [
+      "«La Manada» ahora se llama «Ranking». Es lo mismo de siempre: tus puntos, tu rango (de Cachorro a Leyenda), los retos del mes y la liga. No pierdes nada.",
+      "«Comercios amigos» ahora se llama «Descuentos»: los talleres, tiendas y bares que os hacen descuento enseñando el carné.",
+    ],
+    nota: "Me lo dijisteis: con «La Manada» había que explicar qué era. Con «Ranking» y «Descuentos» se entiende a la primera.",
+  },
+  {
     version: "0.64.4",
     fecha: "2026-12-05",
     titulo: "Modo en ruta y la salida como imagen",
@@ -44,22 +54,11 @@ export const NOVEDADES: Novedad[] = [
     fecha: "2026-12-05",
     titulo: "Tu racha y lo que vence, de un vistazo",
     cambios: [
-      "En La Manada, «Tú» tiene un anillo que se va llenando hasta tu siguiente rango, con tus puntos en el centro y cuántos te faltan. Debajo, tu racha: los últimos 8 meses en cuadritos, lleno si saliste, y hasta qué día tienes para que siga. Y tres cifras: salidas, kilómetros y en qué puesto vas.",
+      "En el ranking, «Tú» tiene un anillo que se va llenando hasta tu siguiente rango, con tus puntos en el centro y cuántos te faltan. Debajo, tu racha: los últimos 8 meses en cuadritos, lleno si saliste, y hasta qué día tienes para que siga. Y tres cifras: salidas, kilómetros y en qué puesto vas.",
       "Mi taller enseña cada moto con su foto y, debajo, lo que vence ordenado por lo que llega antes, con los días que faltan: rojo si quedan menos de 15 (o ya ha vencido), naranja si menos de 60 y verde si vas sobrado. Si una moto no tiene fechas, un toque y pones la primera.",
       "Cuando subes de rango, la pantalla que lo celebra es más tranquila: tu escudo, el nombre del rango y a rodar.",
     ],
     nota: "Lo de la racha lo copio de las apps de correr, que enganchan con eso. Aquí es más fácil: con salir una vez al mes ya vale.",
-  },
-  {
-    version: "0.64.2",
-    fecha: "2026-12-05",
-    titulo: "Inicio de un vistazo y la salida con su tiempo",
-    cambios: [
-      "Inicio cabe en una pantalla: arriba la próxima salida (cuándo, cuántos días faltan, el tiempo que va a hacer y quién va) con «Me apunto» a un toque, y debajo cuatro cuadros: tus puntos y tu rango, los mensajes del chat sin leer, los retos del mes y lo próximo que te vence en Mi taller.",
-      "La salida empieza por el mapa con la ruta. Debajo, el día, la hora y los km, el punto de encuentro, el tiempo de ese día de dos en dos horas y las caras de quién va (tócalas y vas a su ficha).",
-      "Abajo, encima del menú, «Cómo llegar» y «Me apunto» siempre a mano, aunque bajes a las dudas o a las fotos.",
-    ],
-    nota: "El tiempo lo saco de Open-Meteo, que es gratis y no pide nada vuestro: solo el sitio donde quedamos. Sale cuando la salida es en las dos próximas semanas y el punto está marcado en el mapa.",
   },
 ];
 
@@ -79,6 +78,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Inicio de un vistazo: la próxima salida con el tiempo que va a hacer y quién va, y «Me apunto» a un toque.",
+      "La salida empieza por el mapa, con el tiempo de ese día de dos en dos horas y «Cómo llegar» siempre a mano.",
       "Las fotos de fondo y las tarjetas de salida usan una versión ligera del cartel: se nota con poca cobertura.",
       "«Me apunto», «Me interesa», plazas, lista de espera, quién va y quién organiza. Al apuntarte ves con quién vas.",
       "Mientras rodáis, «Pedir parada» (gasolina, descansar, baño, comer) avisa a los que vais sin alarmar a nadie.",
@@ -103,12 +104,12 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Chat del club, chat de la junta y dudas de cada salida, con reacciones y respuestas a un mensaje concreto.",
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso. Solo lo ves tú.",
-      "Para clubes: comercios amigos con descuento, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
+      "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
   {
-    tema: "La Manada",
+    tema: "Ranking",
     cosas: [
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada. Lo de rutas que se confirman solas tiene un tope de puntos al día, para que se gane rodando.",
       "Más de 40 logros como en un videojuego, algunos secretos y otros que ya no se podrán conseguir más adelante. Eliges 3 para tu vitrina.",

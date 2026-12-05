@@ -143,7 +143,7 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
 
           {podio.length ? (
             <section>
-              <TituloSeccion>Podio de La Manada</TituloSeccion>
+              <TituloSeccion>Podio del ranking</TituloSeccion>
               <ol className="flex flex-col gap-2">
                 {podio.map((m, i) => (
                   <li key={m.usuario_id} className="flex items-center gap-3 rounded-2xl border bg-card p-3">

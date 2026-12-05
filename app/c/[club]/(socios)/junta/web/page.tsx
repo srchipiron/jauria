@@ -32,7 +32,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
   const pal = palabras(club.tipo);
 
   const supabase = await crearCliente();
-  // Las imágenes usadas, lo de La Manada (meta de km y Liga de clubes) y los apartados propios, a la vez.
+  // Las imágenes usadas, lo del ranking (meta de km y Liga de clubes) y los apartados propios, a la vez.
   const [{ data: uso }, { data: manada }, { data: bloquesData }] = await Promise.all([
     supabase.rpc("uso_de_imagenes", { p_club: club.id }),
     supabase.from("clubes").select("meta_km, en_liga").eq("id", club.id).maybeSingle(),
@@ -259,7 +259,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         </section>
 
         <section>
-          <TituloSeccion>La Manada del {pal.club}</TituloSeccion>
+          <TituloSeccion>Ranking del {pal.club}</TituloSeccion>
           <Card className="flex flex-col gap-4">
             <Campo etiqueta="Meta de km para este año, entre todos (opcional)" htmlFor="meta_km" ayuda="Sale en el inicio con su barra: «Entre todos, 12.000 de 20.000 km». Cuenta cada salida por cada uno que va.">
               <Input id="meta_km" name="meta_km" inputMode="numeric" maxLength={9} placeholder="20000" defaultValue={manada?.meta_km ?? undefined} />

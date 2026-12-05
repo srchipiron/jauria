@@ -75,7 +75,7 @@ export function invitacion(p: { sitio: string; club: ClubEnCorreo; nombre: strin
       titulo: `¡Te esperan en el ${pal.club}!`,
       parrafos: [
         `Hola, **${p.nombre}**. ${p.quienInvita ? `**${p.quienInvita}** te` : "Te"} invita a entrar en **${p.club.nombre}** como ${nombresDeRol(p.club.tipo)[p.rol].toLowerCase()}.`,
-        "En Jauría está todo lo del grupo en un solo sitio: las salidas con su ruta y «me apunto», el chat, la llamada para hablar en ruta, las fotos y La Manada.",
+        "En Jauría está todo lo del grupo en un solo sitio: las salidas con su ruta y «me apunto», el chat, la llamada para hablar en ruta, las fotos y el ranking.",
       ],
       boton: { texto: "Crear mi cuenta y entrar", url: p.enlace },
       nota: `El enlace es solo para ti y vale hasta el **${diaLargo(p.caduca)}**. Si ya tienes cuenta en Jauría, entra con ella al abrirlo.`,
@@ -246,7 +246,7 @@ export function recordatorio(p: { sitio: string; club: ClubEnCorreo; salida: Sal
       ],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       enlaces: enlacesDeSalida(p.sitio, p.club, s),
-      nota: "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para La Manada.",
+      nota: "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para el ranking.",
       motivo: `Te escribimos porque estás apuntado a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },

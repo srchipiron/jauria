@@ -74,7 +74,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
           .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(6)
       : { data: [] },
     misClubes(),
-    // Comercios amigos marcados como públicos (los demás, solo para los socios).
+    // Descuentos marcados como públicos (los demás, solo para los socios).
     sale("comercios")
       ? supabase.from("comercios").select(COLUMNAS_COMERCIO).eq("club_id", club.id).eq("publico", true).order("nombre").limit(40)
       : { data: [] },
@@ -139,7 +139,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     comercios:
       club.tipo !== "grupo" && comercios.length ? (
         <section>
-          <TituloSeccion>Comercios amigos</TituloSeccion>
+          <TituloSeccion>Descuentos</TituloSeccion>
           <p className="mb-3 text-muted-foreground">Colaboran con el club. Los descuentos son para los socios, enseñando el carné.</p>
           <ul className="flex flex-col gap-3">
             {comercios.map((c) => (

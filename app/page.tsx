@@ -75,9 +75,9 @@ const FUNCIONES = [
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
-  { titulo: "La Manada", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
+  { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro y revisiones. Solo lo ve él." },
-  { titulo: "Cuotas, carné y documentos", texto: "Quién ha pagado, carné con QR, comercios amigos con descuento y los papeles del club. Solo en clubes." },
+  { titulo: "Cuotas, carné y documentos", texto: "Quién ha pagado, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana y, si quieres, por correo. Sin tener que leer el chat entero." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
@@ -87,7 +87,7 @@ const FUNCIONES = [
 const PASOS = [
   { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. Lo damos de alta y os llega el enlace para entrar; el logo y los colores los ponéis vosotros." },
   { titulo: "Invita por WhatsApp", texto: "Cada invitación es un enlace: se manda por WhatsApp y la persona entra en un minuto, sin tiendas de aplicaciones." },
-  { titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para La Manada." },
+  { titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para el ranking." },
 ];
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
@@ -151,7 +151,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               Cómo funciona
             </a>
             <a href="#manada" className="hover:text-primary">
-              La Manada
+              Ranking
             </a>
             <a href="#clubes" className="hover:text-primary">
               Clubes
@@ -291,11 +291,11 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           </ol>
         </section>
 
-        {/* La Manada: lo que engancha. Los rangos como en un videojuego. */}
+        {/* el ranking: lo que engancha. Los rangos como en un videojuego. */}
         <section id="manada" className="canto asfalto relative scroll-mt-6 overflow-hidden rounded-3xl p-5 lg:p-10">
           <div className="relative lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-10">
             <div>
-              <p className="rotulo text-primary">La Manada</p>
+              <p className="rotulo text-primary">Ranking</p>
               <h2 className="titular mt-1 text-4xl lg:text-6xl">Cada salida suma</h2>
               <p className="mt-3 text-lg text-foreground/85">
                 Puntos por ir, por los kilómetros, por organizar y por llegar a la hora. Siete rangos, de {aj.rangos[0]?.nombre} a {aj.rangos.at(-1)?.nombre} y una liga cada
@@ -310,7 +310,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
                 ))}
               </ul>
             </div>
-            <ul className="mt-6 grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-7 lg:mt-0 lg:grid-cols-4 xl:grid-cols-7" aria-label="Los rangos de La Manada">
+            <ul className="mt-6 grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-7 lg:mt-0 lg:grid-cols-4 xl:grid-cols-7" aria-label="Los rangos del ranking">
               {aj.rangos.map((r) => (
                 <li key={r.nivel} className="flex flex-col items-center gap-1 text-center">
                   <InsigniaRango rango={r} className="size-16 drop-shadow-[0_6px_14px_rgba(0,0,0,0.6)]" />

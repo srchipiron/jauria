@@ -1,7 +1,7 @@
 # CLAUDE.md — Jauría
 
 **Jauría · la app para rodar en grupo.** Una sola instalación para motoclubes, grupos y amigos: web pública de cada
-club, espacio privado de los socios, roles, noticias, chat, salidas con mapa y directo, La Manada (puntos, rangos,
+club, espacio privado de los socios, roles, noticias, chat, salidas con mapa y directo, Ranking (antes La Manada: puntos, rangos,
 logros) y Mi taller. Plan y precios: `docs/PLAN.md`.
 
 **Este fichero se carga en cada sesión: que no pase de ~200 líneas.** Lo demás está en `docs/memoria/` y se busca con

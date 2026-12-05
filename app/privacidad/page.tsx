@@ -53,7 +53,7 @@ export default function Privacidad() {
           <li>
             <strong>Tu actividad en el club:</strong> tu cargo, las salidas a las que te apuntas y si fuiste, lo que escribes en el chat y en los comentarios (y las
             reacciones que pones a los mensajes, que ven quienes leen ese chat), las fotos que subes, tus votos en encuestas y en la moto del día, las noticias que marcas como leídas y si estás al día en las cuotas (lo marca el tesorero:
-            en Jauría no se cobra ni se guardan datos del banco). Con todo ello se calculan tus puntos de La Manada. Mientras escribes en un chat, quienes lo
+            en Jauría no se cobra ni se guardan datos del banco). Con todo ello se calculan tus puntos del ranking. Mientras escribes en un chat, quienes lo
             tienen abierto ven «Fulano está escribiendo…»; eso no se guarda en ningún sitio.
           </li>
           <li>

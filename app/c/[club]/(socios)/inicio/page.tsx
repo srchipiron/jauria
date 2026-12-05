@@ -168,9 +168,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     ...(deClub && (cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
     ...(deClub ? [{ href: "comercios", texto: "Descuentos", Icono: Store, aviso: null }] : []),
     { href: "calendario", texto: "Calendario", Icono: CalendarDays, aviso: null },
-    // La Manada es de la gente del club: al simpatizante no se le ofrece (luego le diría que no es para él). Si tiene
+    // el ranking es de la gente del club: al simpatizante no se le ofrece (luego le diría que no es para él). Si tiene
     // su cuadro arriba (con su rango), aquí sobra.
-    ...(veoLoPrivado && !miRango ? [{ href: "ranking", texto: "La Manada", Icono: Trophy, aviso: null }] : []),
+    ...(veoLoPrivado && !miRango ? [{ href: "ranking", texto: "Ranking", Icono: Trophy, aviso: null }] : []),
     { href: "ayuda", texto: "Ayuda", Icono: CircleHelp, aviso: null },
   ];
 
@@ -257,7 +257,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             <p className="mt-2 text-foreground/85">Ya se lo has pedido a la junta. Te dirán algo pronto.</p>
           ) : (
             <>
-              <p className="mt-2 text-foreground/85">Como socio te apuntas a las salidas, entras en el chat y en La Manada. Pídeselo a la junta con un toque.</p>
+              <p className="mt-2 text-foreground/85">Como socio te apuntas a las salidas, entras en el chat y en el ranking. Pídeselo a la junta con un toque.</p>
               <Formulario accion={pedirSerSocio.bind(null, slug)} boton="Quiero ser socio" className="mt-3">
                 <Campo etiqueta="Cuéntales algo (si quieres)" htmlFor="mensaje-socio">
                   <Textarea id="mensaje-socio" name="mensaje" maxLength={1000} rows={2} />
@@ -351,7 +351,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       <nav aria-label="De un vistazo" className="order-1 grid grid-cols-2 gap-3 xl:order-none">
         {miRango ? (
           <Link href={`/c/${slug}/ranking`} className={CUADRO}>
-            <span className="text-sm text-muted-foreground">La Manada</span>
+            <span className="text-sm text-muted-foreground">Ranking</span>
             <span className={NUMERO}>
               {misPuntos.toLocaleString("es-ES")} <span className="text-base font-semibold">pts</span>
             </span>

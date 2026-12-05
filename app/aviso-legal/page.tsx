@@ -34,7 +34,7 @@ export default function AvisoLegal() {
       <Apartado titulo="Qué es Jauría">
         <p>
           Jauría es una aplicación web para que motoclubs y grupos de moteros organicen sus salidas, se comuniquen y lleven el club: salidas con «me apunto», mapa y
-          ruta, chat, noticias, encuestas, cuotas, carné de socio y La Manada (puntos y rangos). Cada club o grupo la administra por su cuenta.
+          ruta, chat, noticias, encuestas, cuotas, carné de socio y el ranking (puntos y rangos). Cada club o grupo la administra por su cuenta.
         </p>
       </Apartado>
 
