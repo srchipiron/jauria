@@ -1,3 +1,4 @@
+import { PideSerSocio } from "@/components/pide-ser-socio";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, Trophy } from "lucide-react";
@@ -28,7 +29,7 @@ const GRUPOS: { titulo: string; enGrupo: string; roles: Rol[] }[] = [
 // Directorio del club: quién es quién, con su moto. Cada fila lleva a la ficha.
 export default async function Socios({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { club, usuario, puede } = await exigirSocio(slug);
+  const { club, miClub, usuario, puede } = await exigirSocio(slug);
   const NOMBRE_ROL = nombresDeRol(club.tipo);
   const pal = palabras(club.tipo);
 
@@ -37,6 +38,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
       <>
         <h1 className="titular text-3xl">{pal.Socios}</h1>
         <Vacio>La lista de {pal.socios} solo la ven los {pal.socios} del {pal.club}.</Vacio>
+        <PideSerSocio slug={slug} tipo={club.tipo} rol={miClub.rol} genero={miClub.genero} />
       </>
     );
   }

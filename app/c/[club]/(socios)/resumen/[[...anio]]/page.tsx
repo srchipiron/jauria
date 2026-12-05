@@ -1,3 +1,4 @@
+import { PideSerSocio } from "@/components/pide-ser-socio";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,7 +37,7 @@ const MEDALLAS = ["🥇", "🥈", "🥉"];
 // El resumen del año del club: para la asamblea (se imprime o se guarda en PDF) y para presumir.
 export default async function ResumenDelAnio({ params }: { params: Promise<{ club: string; anio?: string[] }> }) {
   const { club: slug, anio: trozos } = await params;
-  const { club, puede } = await exigirSocio(slug);
+  const { club, miClub, puede } = await exigirSocio(slug);
   if (!puede("privado.ver")) {
     // El simpatizante no ve lo de dentro: se le explica en vez de un «no existe».
     const pal = palabras(club.tipo);
@@ -46,6 +47,7 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
         <p className="text-muted-foreground">
           El resumen del año es para los {pal.socios} del {pal.club}: cuenta las salidas, quién fue y las fotos, que solo ven por dentro.
         </p>
+        <PideSerSocio slug={slug} tipo={club.tipo} rol={miClub.rol} genero={miClub.genero} />
         <Link href={`/c/${slug}/inicio`} className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline-offset-4 hover:underline">
           Volver al inicio
         </Link>

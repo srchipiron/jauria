@@ -26,6 +26,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
+- Avisar al simpatizante (campana y, si quiere, correo) cuando la junta le hace socio (5/12).
+- Traer el revisor de seguridad de Supabase al repositorio (`supabase/splinter`) para pasarlo entero en local los sábados (5/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
@@ -41,6 +43,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.63.20: «Quiero ser socio» donde el simpatizante choca con «solo para los socios» (chat, socios, La Manada,
+  resumen); el papel entero en la cabecera del móvil («Simpatizant» salía cortado).
 - Migración 107: los topes de motos, avisos a la administración y denuncias ya no se saltan con muchas peticiones a la vez (lo encontró Toni el 5/12).
 - v0.63.18: los primeros pasos del inicio dicen «ya sales a rodar», sin género.
 - v0.63.19: «Lo que se mueve en tu club» ya no invita a apuntarse a quien va o la organiza: le dice «Vas a … con N más» (y «¿Te vienes?» a los demás).

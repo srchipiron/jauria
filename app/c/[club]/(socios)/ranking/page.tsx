@@ -1,3 +1,4 @@
+import { PideSerSocio } from "@/components/pide-ser-socio";
 import { Medalla, Vitrina } from "@/components/medalla";
 import { LOGROS, logrosConseguidos, logrosDe, vitrina } from "@/lib/logros";
 import { cargarLogros } from "@/lib/logros-servidor";
@@ -56,13 +57,14 @@ const anioDe = (d: Date) => Number(new Intl.DateTimeFormat("es-ES", { timeZone: 
 // tus últimos puntos, el palmarés del club, los rangos y las insignias. Las cuentas las hace la base de datos.
 export default async function LaManada({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const [{ club, usuario, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  const [{ club, miClub, usuario, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
 
   if (!puede("privado.ver")) {
     return (
       <>
         <h1 className="titular text-4xl">La Manada</h1>
         <Vacio>La Manada es para la gente del {palabras(club.tipo).club}.</Vacio>
+        <PideSerSocio slug={slug} tipo={club.tipo} rol={miClub.rol} genero={miClub.genero} />
       </>
     );
   }

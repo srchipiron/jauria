@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.63.20",
+    fecha: "2026-12-05",
+    titulo: "Si eres simpatizante",
+    cambios: [
+      "Si eres simpatizante de un club y abres el chat, la lista de socios, La Manada o el resumen del año, además de decirte que es para los socios te pone ahí mismo «Quiero ser socio», que te lleva a pedirlo con un toque.",
+      "En la cabecera del móvil, tu papel en el club se lee entero («Simpatizante» salía cortado); si no cabe todo, se recorta tu nombre con «…».",
+    ],
+    nota: "Quien se queda mirando desde fuera es quien más ganas tiene de entrar. Que no se encuentre una puerta cerrada sin más.",
+  },
+  {
     version: "0.63.19",
     fecha: "2026-12-04",
     titulo: "El correo de los jueves sabe si ya vas",
@@ -42,17 +52,6 @@ export const NOVEDADES: Novedad[] = [
     titulo: "Los primeros pasos, para todos",
     cambios: ["Al entrar en un club nuevo, la lista de primeros pasos ya no te habla en masculino: dice «Cinco minutos y ya sales a rodar»."],
     nota: "Me lo apuntó alguien de la prueba: no todos los que se suben a la moto son «listos». Pequeño, pero a mí también me chirriaba.",
-  },
-  {
-    version: "0.63.17",
-    fecha: "2026-12-04",
-    titulo: "El juego de boxes, con otra cara y otro sonido",
-    cambios: [
-      "En «La carretera», el juego que sale mientras la app está en boxes, el motor suena ahora como un bicilíndrico: ronronea al ralentí en el semáforo y da algún acelerón, sube al dar gas, corta un instante al meter cada marcha, petardea al reducir y retiene cuando frenas. Nunca suena dos veces igual.",
-      "También se oye el viento según vas de rápido, la grava si te sales a la tierra, los coches al adelantarlos (por su lado), los pitidos del semáforo, cada control superado, los golpes y el final de la partida. Todo flojito y equilibrado, para el altavoz del móvil o con cascos.",
-      "Y se ve mejor: la moto tiene volumen y el piloto se cuelga en las curvas, la sierra va en capas con bruma, hay hitos en el arcén que dan sensación de velocidad, los coches están mejor dibujados y el marcador se lee bien en el móvil, con lo que te falta hasta el siguiente control.",
-    ],
-    nota: "A mí el zumbido de antes me rallaba: siempre igual, como un mosquito. Ahora le doy al gas y me entran ganas de salir a rodar.",
   },
 ];
 

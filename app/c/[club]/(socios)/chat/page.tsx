@@ -1,3 +1,4 @@
+import { PideSerSocio } from "@/components/pide-ser-socio";
 import type { Metadata } from "next";
 import { COLUMNAS_MENSAJE } from "@/lib/tipos";
 import { type Mensaje } from "@/components/chat";
@@ -19,7 +20,7 @@ export default async function PantallaDeChat({
   searchParams: Promise<{ canal?: string }>;
 }) {
   const { club: slug } = await params;
-  const { club, usuario, puede } = await exigirSocio(slug);
+  const { club, miClub, usuario, puede } = await exigirSocio(slug);
   const esDeJunta = puede("socios.gestionar");
   const canal = (await searchParams).canal === "junta" && esDeJunta ? "junta" : "general";
 
@@ -28,6 +29,7 @@ export default async function PantallaDeChat({
       <>
         <h1 className="titular text-3xl">Chat</h1>
         <Vacio>El chat del {palabras(club.tipo).club} es solo para los {palabras(club.tipo).socios}.</Vacio>
+        <PideSerSocio slug={slug} tipo={club.tipo} rol={miClub.rol} genero={miClub.genero} />
       </>
     );
   }

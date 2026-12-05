@@ -55,7 +55,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "Soy simpatizante: ¿cómo paso a ser socio?",
     respuesta:
-      "En el inicio tienes «¿Quieres ser socio?»: pulsa «Quiero ser socio» y le llega a la junta, que te cambia el rol. No hace falta rellenar nada ni crear otra cuenta.",
+      "En el inicio tienes «¿Quieres ser socio?»: pulsa «Quiero ser socio» y le llega a la junta, que te cambia el rol. No hace falta rellenar nada ni crear otra cuenta. También te sale el botón cuando abres algo que es solo para los socios (el chat, la lista de socios, La Manada o el resumen del año).",
     palabras: "simpatizante socio hacerme pasar cambiar rol apuntarme pedir junta",
     donde: { texto: "Ir al inicio", ruta: "/inicio" },
   },
