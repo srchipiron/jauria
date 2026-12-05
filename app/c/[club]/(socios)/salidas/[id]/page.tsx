@@ -42,6 +42,7 @@ import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { ConEnlaces, Texto } from "@/components/texto";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { misAsistencias } from "@/lib/taller";
 import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, palabras, type Salida, type TipoMoto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
@@ -648,7 +649,7 @@ export default async function DetalleDeSalida({
         <section aria-label="Problema en ruta" className="flex flex-col gap-3">
           {/* Para lo que no es una emergencia: la reserva, descansar… */}
           <PedirParada slug={slug} salidaId={salida.id} />
-          <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} tipo={club.tipo} />
+          <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} tipo={club.tipo} asistencias={await misAsistencias(supabase, usuario.id)} />
         </section>
       ) : null}
 

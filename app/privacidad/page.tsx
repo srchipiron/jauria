@@ -43,7 +43,7 @@ export default function Privacidad() {
             aparcamiento o un percance. No la ven tus compañeros ni sale en ningún sitio público.
           </li>
           <li>
-            <strong>Mi taller</strong>, que solo ves tú: lo que apuntas del mantenimiento de tus motos (qué, cuándo, kilómetros, taller y coste) y las fechas que vencen (ITV, seguro, impuesto). No
+            <strong>Mi taller</strong>, que solo ves tú: lo que apuntas del mantenimiento de tus motos (qué, cuándo, kilómetros, taller y coste) y las fechas que vencen (ITV, seguro, impuesto y cuándo caduca tu carné), con el teléfono de asistencia en carretera de tu seguro si lo pones. No
             lo ve nadie de tu club ni se usa para nada más. Se borra al quitar la moto o al borrar tu cuenta.
           </li>
           <li>

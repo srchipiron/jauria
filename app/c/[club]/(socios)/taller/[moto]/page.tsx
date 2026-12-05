@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Gauge, Lock, Printer } from "lucide-react";
+import { ChevronLeft, Gauge, Lock, Phone, Printer } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { CamposDeApunte } from "@/components/campos-de-apunte";
-import { apuntarKm, apuntarMantenimiento, ponerFecha, quitarDelTaller, renovarFecha } from "@/lib/acciones-taller";
+import { apuntarKm, apuntarMantenimiento, ponerFecha, ponerTelefonoDeAsistencia, quitarDelTaller, renovarFecha } from "@/lib/acciones-taller";
+import { BotonConHoja } from "@/components/hoja";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import {
@@ -103,6 +104,11 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
                           {x.cada_km ? ` · cada ${x.cada_km.toLocaleString("es-ES")} km` : ""}
                         </p>
                       ) : null}
+                      {x.telefono ? (
+                        <a href={`tel:${x.telefono.replaceAll(" ", "")}`} className="mt-1 inline-flex min-h-11 items-center gap-2 font-semibold text-primary">
+                          <Phone className="size-4" /> Asistencia en carretera: {x.telefono}
+                        </a>
+                      ) : null}
                       {x.nota ? <p className="mt-1 text-sm text-muted-foreground">{x.nota}</p> : null}
                     </div>
                     <div className="flex w-full flex-wrap gap-2">
@@ -114,6 +120,16 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
                       />
                       {x.tipo === "itv" ? (
                         <Formulario accion={renovarFecha.bind(null, slug, x.id, 2)} boton="Dos años" tamano="sm" variante="outline" />
+                      ) : null}
+                      {x.tipo === "seguro" ? (
+                        <BotonConHoja texto={x.telefono ? "Cambiar el teléfono" : "Poner el teléfono de asistencia"} titulo="Asistencia en carretera" className="h-11 px-4 text-base">
+                          <p className="text-sm text-muted-foreground">Viene en la póliza o en la tarjeta del seguro. Te sale a mano en «Tengo un problema en ruta». Déjalo vacío para quitarlo.</p>
+                          <Formulario accion={ponerTelefonoDeAsistencia.bind(null, slug, x.id)} boton="Guardar" vaciar={false}>
+                            <Campo etiqueta="Teléfono de asistencia en carretera" htmlFor={`tel-${x.id}`}>
+                              <Input id={`tel-${x.id}`} name="telefono" type="tel" inputMode="tel" maxLength={24} placeholder="900 123 456" defaultValue={x.telefono ?? ""} />
+                            </Campo>
+                          </Formulario>
+                        </BotonConHoja>
                       ) : null}
                       <Formulario
                         accion={quitarDelTaller.bind(null, slug, "fecha", x.id)}
@@ -158,6 +174,13 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
             </div>
             <Campo etiqueta="Detalle (opcional)" htmlFor="titulo" ayuda="Por ejemplo, la compañía del seguro. Si has elegido «Otra», di de qué es.">
               <Input id="titulo" name="titulo" maxLength={80} />
+            </Campo>
+            <Campo
+              etiqueta="Teléfono de asistencia en carretera (solo el seguro)"
+              htmlFor="telefono"
+              ayuda="Viene en la póliza o en la tarjeta del seguro. Te sale a mano en «Tengo un problema en ruta»."
+            >
+              <Input id="telefono" name="telefono" type="tel" inputMode="tel" maxLength={24} placeholder="900 123 456" />
             </Campo>
           </Card>
         </Formulario>

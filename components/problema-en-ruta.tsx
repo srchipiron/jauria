@@ -7,6 +7,7 @@ import { enviarMensaje } from "@/lib/acciones";
 import { Hoja } from "@/components/hoja";
 import { enlaceWhatsApp, telefonoWhatsApp } from "@/lib/formato";
 import { palabras, type TipoClub } from "@/lib/tipos";
+import type { Asistencia } from "@/lib/taller";
 
 const PROBLEMAS = ["Avería", "Pinchazo", "Sin gasolina", "Me he caído", "Me he perdido", "Otra cosa"] as const;
 
@@ -21,12 +22,15 @@ export function ProblemaEnRuta({
   organizador,
   tipo,
   grande,
+  asistencias = [],
 }: {
   slug: string;
   salidaId: string;
   /** Quien organiza, con su teléfono si lo podemos enseñar (si no, WhatsApp deja elegir a quién). */
   organizador: { nombre: string; telefono: string | null } | null;
   tipo?: TipoClub | null;
+  /** Los teléfonos de asistencia en carretera de mis seguros (Mi taller). */
+  asistencias?: Asistencia[];
   /** En el modo en ruta: botón más alto y, al tocarlo, las opciones a pantalla completa (para guantes). */
   grande?: boolean;
 }) {
@@ -130,6 +134,13 @@ export function ProblemaEnRuta({
             Llamar a {organizador.nombre}
           </a>
         ) : null}
+        {asistencias.map((a) => (
+          <a key={a.telefono + (a.moto ?? "")} href={`tel:${a.telefono.replaceAll(" ", "")}`} className={`flex items-center justify-center gap-2 border bg-card px-2 text-center font-bold ${alto}`}>
+            <Phone className="size-5 shrink-0" />
+            Asistencia {a.compania ? `de ${a.compania}` : "del seguro"}
+            {asistencias.length > 1 && a.moto ? ` (${a.moto})` : ""}
+          </a>
+        ))}
         <a href="tel:112" className={`flex items-center justify-center gap-2 bg-destructive font-bold text-background ${alto}`}>
           <Phone className="size-5" />
           Llamar al 112

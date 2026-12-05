@@ -55,7 +55,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU035 | Una salida nueva no puede ser en el pasado |
 | JAU036 | Esa persona ya está en el club: no hace falta invitarla |
 | JAU037 | Como mucho 6 motos por persona |
-| JAU038 | Mi taller: la moto no es tuya, o demasiados apuntes (300) o fechas (20) por moto |
+| JAU038 | Mi taller: la moto no es tuya, o demasiados apuntes (300) o fechas (20) por moto. El carné (migración 113) va sin moto, uno por persona |
 | JAU050 | Las imágenes tienen que ser de este club |
 | JAU051 | La dirección del club, su estado y sus límites no se cambian desde el club |
 | JAU052 | Las fotos del perfil tienen que ser tuyas |

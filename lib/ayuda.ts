@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Dónde pongo el teléfono de la grúa (asistencia en carretera) del seguro?",
+    respuesta:
+      "En «Mi taller», en la moto: al apuntar la fecha del seguro, rellena «Teléfono de asistencia en carretera» (viene en la póliza o en la tarjeta del seguro). Si el seguro ya estaba apuntado, toca «Poner el teléfono de asistencia» en esa fecha. Luego, en una salida, «Tengo un problema en ruta» te enseña el botón «Asistencia de…» para llamar de un toque, junto al 112. Solo lo ves tú.",
+    palabras: "grua grúa asistencia carretera seguro telefono averia pinchazo remolque poliza aseguradora llamar",
+    donde: { texto: "Ir a Mi taller", ruta: "/taller" },
+  },
+  {
     pregunta: "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",
     respuesta:
       "Quien lleva la salida, cuando ya hay gente apuntada, toca en la salida «Repartir quién abre, quién cierra…» y elige entre los que van: quién abre la ruta (va delante y marca el ritmo), quién cierra o hace de escoba (va el último para que nadie se quede atrás), quién lleva el botiquín y quién sabe de mecánica. Sale en la ficha de la salida y junto a su nombre en «Quién va», para que todos sepan a quién buscar. Si alguien se borra, su papel queda libre. Es lo que aconseja el RACE para rodar en grupo.",
@@ -317,8 +324,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es «Mi taller»?",
     respuesta:
-      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. En «Lo que vence» cada fecha lleva su cuenta atrás y una raya de color: roja si faltan menos de 15 días o ya venció, naranja si faltan menos de 60 y verde si hay tiempo; arriba va lo que vence antes. Está en «Perfil» → «Mi taller» y en su cuadro del inicio, que te dice lo próximo que vence. Es privado del todo: solo lo ves tú.",
-    palabras: "taller mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto renovar pasada corregir editar apunte",
+      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Arriba del todo va «Tu carné de conducir», que no es de ninguna moto: pones cuándo caduca y también te avisamos. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. En «Lo que vence» cada fecha lleva su cuenta atrás y una raya de color: roja si faltan menos de 15 días o ya venció, naranja si faltan menos de 60 y verde si hay tiempo; arriba va lo que vence antes. Está en «Perfil» → «Mi taller» y en su cuadro del inicio, que te dice lo próximo que vence. Es privado del todo: solo lo ves tú.",
+    palabras: "taller carne carnet permiso conducir caduca mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto renovar pasada corregir editar apunte",
   },
   {
     pregunta: "Tengo más de una moto. ¿Puedo ponerlas todas?",

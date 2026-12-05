@@ -1,5 +1,6 @@
 // «Mi taller» (migración 68): el cuaderno de mantenimiento y las fechas que vencen de cada moto.
 // Es privado de cada persona. Sirve en servidor y en pantalla.
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { ZONA } from "@/lib/formato";
 
 export const CLASES_DE_APUNTE = [
@@ -23,17 +24,21 @@ export const TIPOS_DE_FECHA = [
   { tipo: "impuesto", nombre: "Impuesto" },
   { tipo: "otro", nombre: "Otra" },
 ] as const;
-export type TipoDeFecha = (typeof TIPOS_DE_FECHA)[number]["tipo"];
-export const NOMBRE_DE_FECHA = Object.fromEntries(TIPOS_DE_FECHA.map((c) => [c.tipo, c.nombre])) as Record<TipoDeFecha, string>;
+// El carné (migración 113) no sale entre las de una moto: es de la persona y va aparte, arriba de Mi taller.
+export type TipoDeFecha = (typeof TIPOS_DE_FECHA)[number]["tipo"] | "carne";
+export const NOMBRE_DE_FECHA = { ...Object.fromEntries(TIPOS_DE_FECHA.map((c) => [c.tipo, c.nombre])), carne: "Carné de conducir" } as Record<TipoDeFecha, string>;
 
 export type Apunte = { id: string; moto_id: string; fecha: string; clase: ClaseDeApunte; que: string; km: number | null; taller: string | null; coste: number | null; nota: string | null };
 export type FechaDelTaller = {
-  id: string; moto_id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; nota: string | null;
+  /** Sin moto solo el carné. */
+  id: string; moto_id: string | null; tipo: TipoDeFecha; titulo: string | null; vence: string; nota: string | null;
+  /** Solo en el seguro: el teléfono de asistencia en carretera. */
+  telefono: string | null;
   /** Vence también a estos km (lo que llegue antes) y, si se pone, se repite cada `cada_km`. */
   vence_km: number | null; cada_km: number | null;
 };
 export const COLUMNAS_APUNTE = "id, moto_id, fecha, clase, que, km, taller, coste, nota";
-export const COLUMNAS_FECHA = "id, moto_id, tipo, titulo, vence, nota, vence_km, cada_km";
+export const COLUMNAS_FECHA = "id, moto_id, tipo, titulo, vence, nota, vence_km, cada_km, telefono";
 
 /** Con cuántos km de antelación se empieza a avisar. */
 export const KM_DE_AVISO = 1000;
@@ -95,4 +100,14 @@ export function sumarAnios(dia: string, n: number) {
   const destino = a + n;
   const ultimo = new Date(Date.UTC(destino, m, 0)).getUTCDate();
   return `${destino}-${String(m).padStart(2, "0")}-${String(Math.min(d, ultimo)).padStart(2, "0")}`;
+}
+
+/** El teléfono de asistencia en carretera: cifras, espacios y un «+» delante (lo mismo que mira la base de datos). */
+export const ES_TELEFONO_DE_ASISTENCIA = /^\+?[0-9 ]{3,20}$/;
+
+/** Los teléfonos de asistencia en carretera de mis seguros, para «Tengo un problema en ruta». */
+export type Asistencia = { moto: string | null; compania: string | null; telefono: string };
+export async function misAsistencias(supabase: SupabaseClient, usuarioId: string): Promise<Asistencia[]> {
+  const { data } = await supabase.from("taller_fechas").select("titulo, telefono, motos(nombre)").eq("usuario_id", usuarioId).eq("tipo", "seguro").not("telefono", "is", null).limit(6);
+  return ((data ?? []) as unknown as { titulo: string | null; telefono: string; motos: { nombre: string | null } | null }[]).map((f) => ({ moto: f.motos?.nombre ?? null, compania: f.titulo, telefono: f.telefono }));
 }

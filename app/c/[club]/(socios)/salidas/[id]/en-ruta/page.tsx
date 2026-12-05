@@ -9,6 +9,7 @@ import { hora, telefonoWhatsApp } from "@/lib/formato";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { misAsistencias } from "@/lib/taller";
 import { ES_UUID, nombreVisible } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "En ruta" };
@@ -97,6 +98,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
             organizador={organizaOtro && nombreOrganizador ? { nombre: nombreOrganizador, telefono } : null}
             tipo={club.tipo}
             grande
+            asistencias={await misAsistencias(supabase, usuario.id)}
           />
         ) : null
       }

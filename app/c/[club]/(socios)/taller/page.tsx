@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarPlus, ChevronRight, Lock, Wrench } from "lucide-react";
+import { CalendarPlus, ChevronRight, IdCard, Lock, Phone, Wrench } from "lucide-react";
+import { Formulario } from "@/components/formulario";
+import { BotonConHoja } from "@/components/hoja";
 import { IconoMoto } from "@/components/icono-moto";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Campo, Input } from "@/components/ui/input";
+import { ponerCarne, quitarDelTaller } from "@/lib/acciones-taller";
 import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -51,16 +55,53 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
   const apuntes = (a ?? []) as Apunte[];
   const hoy = hoyPeninsular();
   const anio = hoy.slice(0, 4);
+  // El carné va aparte (no es de ninguna moto) y sale aunque no haya motos.
+  const carne = fechas.find((x) => x.tipo === "carne") ?? null;
+  const comoVaCarne = carne ? comoVa(carne, null, hoy) : null;
+  const formCarne = (
+    <Formulario accion={ponerCarne.bind(null, slug)} boton="Guardar" vaciar={false}>
+      <Campo etiqueta="Caduca el" htmlFor="carne-vence" ayuda="Viene en el carné, en el apartado 4b.">
+        <Input id="carne-vence" name="vence" type="date" required defaultValue={carne?.vence ?? ""} />
+      </Campo>
+    </Formulario>
+  );
 
   return (
     <>
       <div>
         <h1 className="titular text-3xl">Mi taller</h1>
-        <p className="mt-1.5 text-muted-foreground">El mantenimiento de tus motos y las fechas que no se te pueden pasar: ITV, seguro, revisiones.</p>
+        <p className="mt-1.5 text-muted-foreground">El mantenimiento de tus motos y las fechas que no se te pueden pasar: ITV, seguro, revisiones y el carné.</p>
         <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
           <Lock className="size-4 shrink-0" /> Solo lo ves tú. Nadie más: ni tus compañeros ni quien lleva esto.
         </p>
       </div>
+
+      <section aria-labelledby="mi-carne" className="canto rounded-xl">
+        <div className="flex items-center gap-3 px-4 py-3">
+          {comoVaCarne ? <span aria-hidden="true" className={cn("w-1 self-stretch rounded-full", RAYA[comoVaCarne.nivel])} /> : <IdCard className="size-6 shrink-0 text-primary" />}
+          <span className="min-w-0 flex-1">
+            <span id="mi-carne" className="block font-semibold">Tu carné de conducir</span>
+            <span className="block text-sm text-muted-foreground">
+              {carne ? `Caduca el ${diaLargo(carne.vence, anio)}` : "Pon cuándo caduca y te avisamos un mes antes."}
+            </span>
+          </span>
+          {comoVaCarne ? (
+            <span className={cn("shrink-0 text-right font-bold tabular-nums", TEXTO[comoVaCarne.nivel])}>
+              {comoVaCarne.falta}
+              <span className="sr-only">{comoVaCarne.nivel === "rojo" ? " (urgente)" : comoVaCarne.nivel === "naranja" ? " (pronto)" : " (con tiempo)"}</span>
+            </span>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-2 border-t border-tono/10 px-4 py-3">
+          <BotonConHoja texto={carne ? "Cambiar la fecha" : "Poner cuándo caduca"} titulo="Tu carné de conducir" className={carne ? "h-11 text-base" : "h-11 border-transparent bg-primary text-base text-primary-foreground hover:bg-primary/90"}>
+            <p className="text-sm text-muted-foreground">Solo lo ves tú. Cuando lo renueves, pon aquí la fecha nueva.</p>
+            {formCarne}
+          </BotonConHoja>
+          {carne ? (
+            <Formulario accion={quitarDelTaller.bind(null, slug, "fecha", carne.id)} boton="Quitar" variante="ghost" tamano="sm" confirmar="¿Quitar la fecha del carné?" />
+          ) : null}
+        </div>
+      </section>
 
       {motos.length ? (
         <ul className="flex flex-col gap-5">
@@ -111,6 +152,11 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
                                   {diaLargo(x.vence, anio)}
                                   {x.vence_km !== null ? ` · o a los ${x.vence_km.toLocaleString("es-ES")} km` : ""}
                                 </span>
+                                {x.telefono ? (
+                                  <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                                    <Phone className="size-3.5" /> Asistencia: {x.telefono}
+                                  </span>
+                                ) : null}
                               </span>
                               <span className={cn("shrink-0 text-right font-bold tabular-nums", TEXTO[nivel])}>
                                 {falta}
