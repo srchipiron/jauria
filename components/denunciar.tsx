@@ -4,9 +4,11 @@ import { useState, useTransition } from "react";
 import { Flag } from "lucide-react";
 import { denunciar } from "@/lib/acciones";
 import { cn } from "@/lib/utils";
+import { vibrar } from "@/lib/vibrar";
+import { Hoja } from "@/components/hoja";
 
 /**
- * «Denunciar»: un toque abre una caja para decir qué pasa (opcional) y se manda a la junta del club (y a la
+ * «Denunciar»: un toque abre una hoja desde abajo para decir qué pasa (opcional) y se manda a la junta del club (y a la
  * administración de Jauría). Para fotos, perfiles, salidas, noticias y encuestas.
  */
 export function Denunciar({
@@ -28,49 +30,62 @@ export function Denunciar({
 }) {
   const [abierto, setAbierto] = useState(false);
   const [motivo, setMotivo] = useState("");
-  const [resultado, setResultado] = useState<{ error?: string; ok?: string } | null>(null);
+  const [resultado, setResultado] = useState<{
+    error?: string;
+    ok?: string;
+  } | null>(null);
   const [enviando, empezar] = useTransition();
 
-  if (resultado?.ok) return <p className={cn("text-sm font-semibold text-exito", className)}>{resultado.ok}</p>;
-
-  if (!abierto) {
-    return (
-      <button type="button" onClick={() => setAbierto(true)} className={cn("inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", className)}>
-        <Flag className="size-4" />
-        Reportar {que}
-      </button>
-    );
-  }
-
   return (
-    <div className={cn("flex flex-col gap-2 rounded-xl border bg-card p-3", className)}>
-      <label htmlFor={`motivo-${referencia}`} className="text-sm font-semibold">
-        ¿Qué pasa con {que}? (opcional)
-      </label>
-      <textarea
-        id={`motivo-${referencia}`}
-        value={motivo}
-        onChange={(e) => setMotivo(e.target.value)}
-        maxLength={500}
-        rows={2}
-        className="rounded-lg border bg-background p-2 text-base"
-        placeholder="Por ejemplo: es ofensivo, no es de aquí…"
-      />
-      {resultado?.error ? <p className="text-sm text-destructive">{resultado.error}</p> : null}
-      <div className="flex gap-2">
+    <>
+      {resultado?.ok ? (
+        <p className={cn("text-sm font-semibold text-exito", className)}>{resultado.ok}</p>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAbierto(true)}
+          aria-haspopup="dialog"
+          className={cn("inline-flex min-h-11 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground", className)}
+        >
+          <Flag className="size-4" />
+          Reportar {que}
+        </button>
+      )}
+      <Hoja abierta={abierto && !resultado?.ok} alCerrar={() => setAbierto(false)} titulo={`Reportar ${que}`}>
+        <p className="text-muted-foreground">Le llega a quien organiza y a Jauría, para que lo miren.</p>
+        <label htmlFor={`motivo-${referencia}`} className="font-semibold">
+          ¿Qué pasa? (opcional)
+        </label>
+        <textarea
+          id={`motivo-${referencia}`}
+          value={motivo}
+          onChange={(e) => setMotivo(e.target.value)}
+          maxLength={500}
+          rows={3}
+          className="rounded-xl border border-input bg-background p-3 text-base"
+          placeholder="Por ejemplo: es ofensivo, no es de aquí…"
+        />
+        {resultado?.error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {resultado.error}
+          </p>
+        ) : null}
         <button
           type="button"
           disabled={enviando}
-          onClick={() => empezar(async () => setResultado(await denunciar(slug, tipo, referencia, denunciado, motivo)))}
-          className="h-11 rounded-lg bg-destructive px-4 font-bold text-white disabled:opacity-60"
+          onClick={() =>
+            empezar(async () => {
+              const r = await denunciar(slug, tipo, referencia, denunciado, motivo);
+              setResultado(r);
+              vibrar(r.error ? "error" : "hecho");
+            })
+          }
+          className="h-12 rounded-xl bg-destructive px-4 font-bold text-background disabled:opacity-60"
         >
-          Mandar el reporte
+          {enviando ? "Mandando…" : "Mandar el reporte"}
         </button>
-        <button type="button" onClick={() => setAbierto(false)} className="h-11 rounded-lg border px-4 font-semibold">
-          Cancelar
-        </button>
-      </div>
-    </div>
+      </Hoja>
+    </>
   );
 }
 

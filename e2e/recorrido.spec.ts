@@ -2044,9 +2044,13 @@ test("en ruta, «Pedir parada» avisa en las dudas de la salida sin ser una emer
     await entrar(page, "socio@demo.test");
     await page.goto(`/c/demo/salidas/${id}`);
     await page.getByRole("button", { name: "Pedir parada" }).click();
-    await expect(page.getByText("¿Por qué paramos?")).toBeVisible();
-    await page.getByRole("button", { name: "Gasolina" }).click();
-    await expect(page.getByText("Parada pedida")).toBeVisible();
+    // Sale en una hoja desde abajo, sin cambiar de pantalla.
+    const hoja = page.getByRole("dialog", { name: "¿Por qué paramos?" });
+    await expect(hoja).toBeVisible();
+    await hoja.getByRole("button", { name: "Gasolina" }).click();
+    await expect(page.getByRole("dialog", { name: "Parada pedida" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     // Sale en las dudas de la salida, como un mensaje suyo.
     // (el chat de dudas de una salida se refresca cada 15 s)
     await expect(page.getByRole("listitem").filter({ hasText: "Pido parada en cuanto se pueda: gasolina." })).toBeVisible({ timeout: 30_000 });
@@ -2370,7 +2374,12 @@ test("durante la salida, el modo en ruta da los botones grandes, la tarjeta para
     expect(tarjeta.headers()["content-type"]).toContain("image/png");
     const png = await tarjeta.body();
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1350]);
-    await expect(page.getByRole("button", { name: "Compartir", exact: true })).toBeVisible();
+    // Lo de compartir va en una hoja desde abajo: se abre, está la imagen y se cierra.
+    await page.getByRole("button", { name: "Compartir la salida" }).click();
+    const hoja = page.getByRole("dialog", { name: "Compartir la salida" });
+    await expect(hoja.getByRole("button", { name: "Compartir", exact: true })).toBeVisible();
+    await hoja.getByRole("button", { name: "Cerrar" }).click();
+    await expect(hoja).toBeHidden();
 
     await page.getByRole("link", { name: "Modo en ruta" }).click();
     const modo = page.getByRole("dialog", { name: /Modo en ruta/ });

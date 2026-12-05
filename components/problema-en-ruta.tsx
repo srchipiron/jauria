@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LifeBuoy, LoaderCircle, MessageCircle, Phone, X } from "lucide-react";
 import { enviarMensaje } from "@/lib/acciones";
+import { Hoja } from "@/components/hoja";
 import { enlaceWhatsApp, telefonoWhatsApp } from "@/lib/formato";
 import { palabras, type TipoClub } from "@/lib/tipos";
 
@@ -67,58 +68,33 @@ export function ProblemaEnRuta({
   const ocupado = buscando || enviando;
   const telefono = telefonoWhatsApp(organizador?.telefono);
 
-  if (!abierto) {
-    return (
-      <button
-        type="button"
-        onClick={() => setAbierto(true)}
-        className={`flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 font-black text-destructive ${grande ? "min-h-20 text-xl" : "h-14 text-lg"}`}
-      >
-        <LifeBuoy className={grande ? "size-7" : "size-6"} />
-        Tengo un problema en ruta
-      </button>
-    );
-  }
-
-  const boton = grande ? "min-h-20 rounded-2xl border-[3px] border-foreground bg-background px-2 text-xl font-black disabled:opacity-60" : "h-12 rounded-xl border bg-card px-2 font-bold disabled:opacity-60";
-  const alto = grande ? "min-h-20 rounded-2xl text-xl" : "h-12 rounded-xl";
-  return (
-    <div
-      role={grande ? "dialog" : undefined}
-      aria-modal={grande ? true : undefined}
-      aria-label={grande ? "Tengo un problema en ruta" : undefined}
-      className={
-        grande
-          ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))]"
-          : "flex flex-col gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 p-4"
-      }
+  const disparador = (
+    <button
+      type="button"
+      onClick={() => setAbierto(true)}
+      className={`flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 font-black text-destructive ${grande ? "min-h-20 text-xl" : "h-14 text-lg"}`}
     >
-      <div className="flex items-start justify-between gap-2">
-        <p className={`font-black text-destructive ${grande ? "text-3xl" : "text-lg"}`}>{enviado ? "Avisado en las dudas de la salida" : "¿Qué te pasa?"}</p>
-        <button
-          type="button"
-          onClick={() => setAbierto(false)}
-          aria-label="Cerrar"
-          className={grande ? "-m-1 flex size-16 shrink-0 items-center justify-center rounded-2xl border-[3px] border-foreground" : "-m-2 p-2 text-muted-foreground"}
-        >
-          <X className={grande ? "size-8" : "size-5"} />
-        </button>
-      </div>
+      <LifeBuoy className={grande ? "size-7" : "size-6"} />
+      Tengo un problema en ruta
+    </button>
+  );
 
+  const boton = grande
+    ? "min-h-20 rounded-2xl border-[3px] border-foreground bg-background px-2 text-xl font-black disabled:opacity-60"
+    : "h-12 rounded-xl border bg-card px-2 font-bold disabled:opacity-60";
+  const alto = grande ? "min-h-20 rounded-2xl text-xl" : "h-12 rounded-xl";
+  const cuerpo = (
+    <>
       {enviado ? (
         <p className="text-foreground/90">Les llega el aviso a quienes siguen la salida. Si es urgente, llama.</p>
       ) : (
         <>
-          <p className="text-foreground/90">Toca lo que pasa: lo escribimos en las dudas de la salida con tu ubicación exacta. Las dudas las lee todo el {club}, no solo quienes van.</p>
+          <p className="text-foreground/90">
+            Toca lo que pasa: lo escribimos en las dudas de la salida con tu ubicación exacta. Las dudas las lee todo el {club}, no solo quienes van.
+          </p>
           <div className="grid grid-cols-2 gap-2">
             {PROBLEMAS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                disabled={ocupado}
-                onClick={() => avisar(p)}
-                className={boton}
-              >
+              <button key={p} type="button" disabled={ocupado} onClick={() => avisar(p)} className={boton}>
                 {p}
               </button>
             ))}
@@ -154,11 +130,50 @@ export function ProblemaEnRuta({
             Llamar a {organizador.nombre}
           </a>
         ) : null}
-        <a href="tel:112" className={`flex items-center justify-center gap-2 bg-destructive font-bold text-white ${alto}`}>
+        <a href="tel:112" className={`flex items-center justify-center gap-2 bg-destructive font-bold text-background ${alto}`}>
           <Phone className="size-5" />
           Llamar al 112
         </a>
       </div>
+    </>
+  );
+
+  if (!grande) {
+    return (
+      <>
+        {disparador}
+        <Hoja abierta={abierto} alCerrar={() => setAbierto(false)} titulo={enviado ? "Avisado en las dudas de la salida" : "¿Qué te pasa?"}>
+          {cuerpo}
+        </Hoja>
+      </>
+    );
+  }
+  if (!abierto) return disparador;
+  return (
+    <div
+      role={grande ? "dialog" : undefined}
+      aria-modal={grande ? true : undefined}
+      aria-label={grande ? "Tengo un problema en ruta" : undefined}
+      className={
+        grande
+          ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))]"
+          : "flex flex-col gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 p-4"
+      }
+    >
+      <div className="flex items-start justify-between gap-2">
+        <p className={`font-black text-destructive ${grande ? "text-3xl" : "text-lg"}`}>{enviado ? "Avisado en las dudas de la salida" : "¿Qué te pasa?"}</p>
+        <button
+          type="button"
+          onClick={() => setAbierto(false)}
+          aria-label="Cerrar"
+          className={
+            grande ? "-m-1 flex size-16 shrink-0 items-center justify-center rounded-2xl border-[3px] border-foreground" : "-m-2 p-2 text-muted-foreground"
+          }
+        >
+          <X className={grande ? "size-8" : "size-5"} />
+        </button>
+      </div>
+      {cuerpo}
     </div>
   );
 }
