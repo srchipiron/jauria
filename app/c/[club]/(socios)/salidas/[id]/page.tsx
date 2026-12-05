@@ -43,6 +43,9 @@ import { ConEnlaces, Texto } from "@/components/texto";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { misAsistencias } from "@/lib/taller";
+import { AntesDeSalir } from "@/components/antes-de-salir";
+import { cosasAntesDeSalir, HORAS_ANTES_DE_SALIR, type PapelDelTaller } from "@/lib/antes-de-salir";
+import { ZONA } from "@/lib/formato";
 import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, palabras, type Salida, type TipoMoto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
@@ -249,6 +252,20 @@ export default async function DetalleDeSalida({
   // «Tengo un problema en ruta»: en esas mismas horas, para quien va. El teléfono de quien organiza sale si lo enseña
   // (o si quien mira también organiza): lo decide `ficha_socio`.
   const conProblema = enDirecto && voy && conChat && !miVuelta;
+  // «Antes de salir»: para quien va, desde el día antes hasta que se arranca. Mira sus papeles en Mi taller.
+  const conListaAntes = voy && !cancelada && !terminada && faltan <= HORAS_ANTES_DE_SALIR * HORA && faltan > 0;
+  const antesDeSalir = conListaAntes
+    ? cosasAntesDeSalir({
+        dia: new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(new Date(salida.fecha)),
+        papeles: ((await supabase.from("taller_fechas").select("tipo, vence, motos(nombre)").eq("usuario_id", usuario.id).in("tipo", ["itv", "seguro", "carne"])).data ??
+          []) as unknown as PapelDelTaller[],
+        avisos: tiempoRuta?.avisos ?? [],
+        prevision,
+        horaDeSalida: horaPeninsular(salida.fecha),
+        kmTotales: tiempoRuta?.kmTotales ?? null,
+        llevar: salida.llevar,
+      })
+    : null;
   const organizaOtro = conProblema && salida.creado_por && salida.creado_por !== usuario.id ? salida.creado_por : null;
   // La radio del grupo en otra app (WhatsApp, Zello…, o un grupo de BT Talk): se lee solo durante la salida y para quien va.
   const [{ data: fichaOrganizador }, { data: radio }, { data: misReservados }] = await Promise.all([
@@ -371,6 +388,8 @@ export default async function DetalleDeSalida({
           <FilaDelTiempo prevision={prevision} horaDeSalida={horaPeninsular(salida.fecha)} />
         </section>
       ) : null}
+
+      {antesDeSalir ? <AntesDeSalir salidaId={salida.id} cosas={antesDeSalir} taller={`/c/${slug}/taller`} /> : null}
 
       {/* Quién va, en caras: cada una lleva a su ficha. La lista entera (con motos y llegadas) está más abajo. */}
       {puede("privado.ver") && asistentes.length && !pasada ? (

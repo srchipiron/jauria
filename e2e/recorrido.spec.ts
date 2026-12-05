@@ -2526,6 +2526,38 @@ test("un grupo pide entrar desde «Crea tu club» y la administración lo ve par
   await otra.close();
 });
 
+test("el día antes, «Antes de salir» avisa de la ITV vencida y recuerda lo marcado", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const elena = "10000000-0000-4000-8000-000000000006";
+  const id = "30000000-0000-4000-8000-0000000000ea";
+  const vieja = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+  const limpiar = async () => {
+    await servicio.from("salidas").delete().eq("id", id);
+    await servicio.from("taller_fechas").delete().eq("usuario_id", elena).eq("tipo", "itv").eq("vence", vieja);
+  };
+  await limpiar();
+  const { data: moto } = await servicio.from("motos").select("id").eq("usuario_id", elena).limit(1).single();
+  await servicio.from("taller_fechas").insert({ usuario_id: elena, moto_id: moto!.id, tipo: "itv", vence: vieja });
+  await servicio
+    .from("salidas")
+    .insert({ id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba antes de salir", fecha: new Date(Date.now() + 20 * 3_600_000).toISOString(), punto_encuentro: "Local del club", llevar: "Bocadillo" });
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: elena });
+  try {
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${id}`);
+    const lista = page.getByRole("region", { name: "Antes de salir" });
+    await expect(lista.getByText(/ojo con la ITV/)).toBeVisible();
+    await expect(lista.getByText("Bocadillo")).toBeVisible();
+    await lista.getByText("Ruedas", { exact: true }).click();
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Antes de salir" }).getByRole("checkbox", { name: /Ruedas/ })).toBeChecked();
+  } finally {
+    await limpiar();
+  }
+});
+
 test("el carné avisa en Mi taller y la asistencia del seguro sale en «Tengo un problema en ruta»", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
