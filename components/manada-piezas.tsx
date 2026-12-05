@@ -7,7 +7,7 @@ import { type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/li
 import { nombreVisible, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
-// Piezas de «La Manada» (y del inicio): tu rival, los retos del mes, tus últimos puntos y el palmarés del club.
+// Piezas de «Ranking» (y del inicio): tu rival, los retos del mes, tus últimos puntos y el palmarés del club.
 
 const ICONO_RETO: Record<string, typeof Target> = { dos_salidas: Route, madrugar: CalendarCheck, fotos: Camera, larga: Flag, votar: Vote };
 
@@ -180,7 +180,7 @@ const RESUMEN_CONCEPTO: Record<Movimiento["concepto"], string> = {
 
 const anioDeMovimiento = (fecha: string) => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date(fecha)));
 
-/** El historial entero: total, de dónde sale (por tipo) y cada línea, por temporadas. Suma lo mismo que La Manada. */
+/** El historial entero: total, de dónde sale (por tipo) y cada línea, por temporadas. Suma lo mismo que el ranking. */
 export function HistorialDePuntos({ movimientos, deOtro = false }: { movimientos: Movimiento[]; deOtro?: boolean }) {
   if (!movimientos.length) return <p className="text-muted-foreground">Todavía no hay puntos.</p>;
   const total = movimientos.reduce((s, m) => s + m.puntos, 0);

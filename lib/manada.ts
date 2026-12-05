@@ -1,4 +1,4 @@
-// «La Manada»: rangos e insignias a partir de los números que calcula la base de datos (`public.manada`).
+// «Ranking»: rangos e insignias a partir de los números que calcula la base de datos (`public.manada`).
 // Sirve igual en el servidor que en la pantalla.
 
 export type Progreso = {
@@ -56,7 +56,7 @@ export const RANGOS: Rango[] = [
 /** Pasado Leyenda, una estrella cada tantos puntos: siempre queda algo por delante. */
 export const PUNTOS_POR_ESTRELLA = 4000;
 
-/** Lo que vale cada cosa en La Manada. Lo cambia la administración de Jauría (`ajustes_manada`). */
+/** Lo que vale cada cosa en el ranking. Lo cambia la administración de Jauría (`ajustes_manada`). */
 export type PuntosManada = {
   salida: number;
   km_tope: number;

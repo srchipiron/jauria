@@ -35,7 +35,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
       </div>
       {grupo && !oficial ? (
         <p className="rounded-xl border p-3 text-sm text-muted-foreground">
-          Para que dé puntos en La Manada, proponla con al menos <strong className="text-foreground">un día de antelación</strong>. Las de última hora se
+          Para que dé puntos en el ranking, proponla con al menos <strong className="text-foreground">un día de antelación</strong>. Las de última hora se
           pueden hacer igual, pero no puntúan (salvo las que crea quien organiza).
         </p>
       ) : null}
@@ -44,7 +44,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
           <Route className="mt-0.5 size-6 shrink-0 text-primary" />
           <div className="flex flex-col gap-1.5">
             <p className="font-black text-primary">Una ruta libre: la organizas tú</p>
-            <p>Si vais 3 o más y marcáis «Estoy aquí» en el punto de encuentro, da puntos para La Manada.</p>
+            <p>Si vais 3 o más y marcáis «Estoy aquí» en el punto de encuentro, da puntos para el ranking.</p>
             <details className="text-sm text-muted-foreground">
               <summary className="min-h-11 cursor-pointer py-2 font-semibold">Más información</summary>
               <p>

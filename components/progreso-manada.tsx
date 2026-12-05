@@ -4,7 +4,7 @@ import { ZONA } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
 /**
- * El anillo de «Tú» en La Manada: se llena hasta el siguiente rango (o la próxima estrella, en Leyenda) con tus puntos en
+ * El anillo de «Tú» en el ranking: se llena hasta el siguiente rango (o la próxima estrella, en Leyenda) con tus puntos en
  * el centro. Solo pinta lo que ya calcula la base de datos: aquí no se cuenta ningún punto.
  */
 export function AnilloDeRango({ puntos, hasta, avance, color }: { puntos: number; hasta: number; avance: number; color: string }) {

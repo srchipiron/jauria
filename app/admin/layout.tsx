@@ -26,7 +26,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
     { href: "/admin/clubes", texto: "Clubes", Icono: Building2 },
     { href: "/admin/usuarios", texto: "Usuarios", Icono: Users },
     { href: "/admin/avisos", texto: "Avisos", Icono: LifeBuoy },
-    { href: "/admin/manada", texto: "La Manada", Icono: Trophy },
+    { href: "/admin/manada", texto: "Ranking", Icono: Trophy },
     { href: "/admin/salud", texto: "Salud", Icono: HeartPulse },
     { href: "/admin/metricas", texto: "Métricas", Icono: ChartColumn },
     { href: "/admin/correos", texto: "Correos", Icono: Mail },

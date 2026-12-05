@@ -36,7 +36,7 @@ import { crearCliente } from "@/lib/supabase/server";
 import { palabras } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "La Manada" };
+export const metadata: Metadata = { title: "Ranking" };
 
 // Cómo se ganan los puntos, con los valores que tenga puestos la administración de Jauría.
 const comoSeGanan = ({ puntos: p }: AjustesManada) => [
@@ -54,7 +54,7 @@ const comoSeGanan = ({ puntos: p }: AjustesManada) => [
 const ZONA = "Europe/Madrid";
 const anioDe = (d: Date) => Number(new Intl.DateTimeFormat("es-ES", { timeZone: ZONA, year: "numeric" }).format(d));
 
-// «La Manada»: tu rango (de por vida), tu rival y los retos del mes, la liga de la temporada (empieza a cero cada año),
+// «Ranking»: tu rango (de por vida), tu rival y los retos del mes, la liga de la temporada (empieza a cero cada año),
 // tus últimos puntos, el palmarés del club, los rangos y las insignias. Las cuentas las hace la base de datos.
 export default async function LaManada({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
@@ -63,8 +63,8 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   if (!puede("privado.ver")) {
     return (
       <>
-        <h1 className="titular text-4xl">La Manada</h1>
-        <Vacio>La Manada es para la gente del {palabras(club.tipo).club}.</Vacio>
+        <h1 className="titular text-4xl">Ranking</h1>
+        <Vacio>El ranking es para la gente del {palabras(club.tipo).club}.</Vacio>
         <PideSerSocio slug={slug} tipo={club.tipo} rol={miClub.rol} genero={miClub.genero} />
       </>
     );
@@ -203,14 +203,14 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         {palabras(club.tipo).Socios}
       </Link>
 
-      <h1 className="titular text-4xl">La Manada</h1>
+      <h1 className="titular text-4xl">Ranking</h1>
 
       {miPuesto > 0 ? <MovimientoEnLaLiga clave={`${club.id}:${anio}`} puesto={miPuesto} delante={delanteEnLiga} misPuntos={misPuntosLiga} /> : null}
 
       {/* Tres pestañas para no tener que bajar tanto: lo tuyo, la clasificación y las reglas (se cambia en el propio
           móvil, sin recargar). El ancla #retos abre «Tú» y baja hasta los retos. */}
       <Pestanas
-        etiqueta="La Manada"
+        etiqueta="Ranking"
         pestanas={[
           {
             id: "tu",
@@ -229,7 +229,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
                 <InsigniaRango rango={progreso.actual} className="size-10 shrink-0 drop-shadow-none" />
                 <p className="text-muted-foreground">Nivel {progreso.actual.nivel}</p>
               </div>
-              <p className="titular mt-1 text-4xl break-words" style={{ color: progreso.actual.color }}>
+              <p className="titular mt-1 text-[1.65rem] leading-none sm:text-4xl" style={{ color: progreso.actual.color }}>
                 {nombreConEstrellas(progreso.actual.nombre, progreso.estrellas)}
               </p>
               <p className="mt-1 leading-snug">

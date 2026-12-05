@@ -4,7 +4,7 @@ import { RANGOS } from "@/lib/manada";
 
 /**
  * Un móvil dibujado con la app dentro, para la portada en el ordenador: la próxima salida con «me apunto», el rango
- * de La Manada y un mensaje del chat. Datos inventados; es un escaparate, no una pantalla de verdad.
+ * del ranking y un mensaje del chat. Datos inventados; es un escaparate, no una pantalla de verdad.
  */
 export function MovilDeMuestra() {
   const rango = RANGOS[3]!;

@@ -108,7 +108,7 @@ export default async function Laboratorio() {
           </fieldset>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1 text-sm font-semibold">
-              Puntos de La Manada para empezar
+              Puntos del ranking para empezar
               <Input name="puntos" inputMode="numeric" placeholder="0" />
             </label>
             <label className="flex flex-col gap-1 text-sm font-semibold">

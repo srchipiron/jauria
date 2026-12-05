@@ -48,7 +48,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
-  // La Manada y las salidas compartidas, solo para quien ve lo del club (el simpatizante no la tiene).
+  // el ranking y las salidas compartidas, solo para quien ve lo del club (el simpatizante no la tiene).
   const conManada = puede("privado.ver");
   const [{ data }, bloqueados, { data: susMotos }, { data: manada }, { data: idas }, aj, logros] = await Promise.all([
     supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: id }),
@@ -136,7 +136,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
             <div className="flex items-center gap-3">
               <InsigniaRango rango={suRango.actual} className="size-14 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">La Manada</p>
+                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Ranking</p>
                 <p className="text-lg leading-tight font-extrabold" style={{ color: suRango.actual.color }}>
                   {nombreConEstrellas(suRango.actual.nombre, suRango.estrellas)}
                 </p>

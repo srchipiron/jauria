@@ -2,7 +2,7 @@ import type { AjustesManada } from "@/lib/manada";
 
 // Preguntas frecuentes de la ayuda. El buscador mira la pregunta, la respuesta y las palabras clave.
 // `donde` es la pantalla a la que lleva: relativa al club (sin `/c/<club>`), salvo que lleve `fuera`.
-// Lo que vale cada cosa en La Manada no se escribe a mano: va entre llaves (`{salida}`, `{rangos}`…) y lo rellena
+// Lo que vale cada cosa en el ranking no se escribe a mano: va entre llaves (`{salida}`, `{rangos}`…) y lo rellena
 // `preguntasConAjustes` con los ajustes que tenga puestos la administración (`ajustes_manada`).
 
 export type Pregunta = {
@@ -13,6 +13,13 @@ export type Pregunta = {
 };
 
 export const PREGUNTAS: Pregunta[] = [
+  {
+    pregunta: "¿Dónde está La Manada? ¿Y los comercios amigos?",
+    respuesta:
+      "Han cambiado de nombre, nada más. La Manada ahora se llama «Ranking» (tus puntos, tu rango, los retos y la liga, igual que antes) y los comercios amigos ahora se llaman «Descuentos». Los encuentras en el mismo sitio.",
+    palabras: "manada ranking comercios amigos descuentos nombre cambiado donde esta",
+    donde: { texto: "Ir al ranking", ruta: "/ranking" },
+  },
   {
     pregunta: "¿Qué es el «Modo en ruta»?",
     respuesta:
@@ -76,7 +83,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "Soy simpatizante: ¿cómo paso a ser socio?",
     respuesta:
-      "En el inicio tienes «¿Quieres ser socio?»: pulsa «Quiero ser socio» y le llega a la junta, que te cambia el rol. No hace falta rellenar nada ni crear otra cuenta. También te sale el botón cuando abres algo que es solo para los socios (el chat, la lista de socios, La Manada o el resumen del año).",
+      "En el inicio tienes «¿Quieres ser socio?»: pulsa «Quiero ser socio» y le llega a la junta, que te cambia el rol. No hace falta rellenar nada ni crear otra cuenta. También te sale el botón cuando abres algo que es solo para los socios (el chat, la lista de socios, el ranking o el resumen del año).",
     palabras: "simpatizante socio hacerme pasar cambiar rol apuntarme pedir junta",
     donde: { texto: "Ir al inicio", ruta: "/inicio" },
   },
@@ -95,16 +102,16 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
   {
-    pregunta: "¿Cómo subo de rango en La Manada?",
+    pregunta: "¿Cómo subo de rango en el ranking?",
     respuesta:
       "Rodando: cada salida a la que vas da {salida} puntos, más 1 por kilómetro si es oficial (hasta {km_tope} por salida); organizar una salida que se celebra, {organizar} y {por_asistente} más por cada uno que va; cada reto del mes, {reto}; que voten tu moto como la del día, {moto_del_dia}, y cada foto en la galería, {foto} ({fotos_por_salida} por salida). En las rutas que no lleva quien organiza y se confirman solas con «Estoy aquí», como mucho {tope_dia_libre} puntos al día. El rango es tuyo para siempre: nunca se pierde. Pasado {ultimo}, ganas estrellas.",
     palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas tope dia",
-    donde: { texto: "Ir a La Manada", ruta: "/ranking" },
+    donde: { texto: "Ir al ranking", ruta: "/ranking" },
   },
   {
-    pregunta: "¿Qué es la racha de La Manada?",
+    pregunta: "¿Qué es la racha del ranking?",
     respuesta:
-      "Los meses seguidos que has salido con el grupo. En La Manada, en «Tú», ves tus últimos 8 meses en cuadritos: lleno si ese mes fuiste a alguna salida que cuenta. Si el mes en curso aún no lo tienes, te dice hasta qué día tienes para salir y que la racha siga. El anillo de arriba es lo que llevas hasta el siguiente rango, con tus puntos en el centro.",
+      "Los meses seguidos que has salido con el grupo. En el ranking, en «Tú», ves tus últimos 8 meses en cuadritos: lleno si ese mes fuiste a alguna salida que cuenta. Si el mes en curso aún no lo tienes, te dice hasta qué día tienes para salir y que la racha siga. El anillo de arriba es lo que llevas hasta el siguiente rango, con tus puntos en el centro.",
     palabras: "racha meses seguidos cuadritos anillo progreso rango siguiente fiel incansable",
     donde: { texto: "Ver mi racha", ruta: "/ranking" },
   },
@@ -118,7 +125,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es la liga y el palmarés?",
     respuesta:
-      "La liga es la clasificación de la temporada: empieza a cero el 1 de enero, así que cualquiera puede ganarla, también quien acaba de llegar. Al acabar el año, los tres primeros se quedan en el palmarés del club con su medalla, y también el fichaje del año (el nuevo que más puntos hizo). En La Manada y en el inicio ves a quién tienes delante y cuántos puntos te faltan para adelantarle.",
+      "La liga es la clasificación de la temporada: empieza a cero el 1 de enero, así que cualquiera puede ganarla, también quien acaba de llegar. Al acabar el año, los tres primeros se quedan en el palmarés del club con su medalla, y también el fichaje del año (el nuevo que más puntos hizo). En el ranking y en el inicio ves a quién tienes delante y cuántos puntos te faltan para adelantarle.",
     palabras: "liga temporada clasificacion palmares podio medalla campeon rival adelantar fichaje",
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
@@ -160,7 +167,7 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta:
       "No, para que nadie se invente rutas para sumar puntos. Una ruta libre empieza a dar puntos si un jefe de ruta que va pasa lista y pulsa «Hacer oficial», o si al menos 3 marcáis «Estoy aquí» en el punto de encuentro (el móvil de cada uno confirma que estabais allí).",
     palabras: "ruta libre puntos no oficial hacer oficial jefe de ruta pasar lista estoy aqui trampas",
-    donde: { texto: "Ver La Manada", ruta: "/ranking" },
+    donde: { texto: "Ver el ranking", ruta: "/ranking" },
   },
   {
     pregunta: "¿Para qué sirve «Estoy aquí»?",
@@ -173,7 +180,7 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta:
       "Hay dos ligas cada mes: la Liga de Clubes (clubes contra clubes) y la Liga de Grupos (grupos contra grupos), ordenadas por kilómetros por cabeza en salidas oficiales. Los km se reparten al menos entre 10 personas en los clubes y entre 5 en los grupos, para que unos pocos no ganen a todos. Solo sale el club (nombre, logo y km), nunca nadie del club. Quien administra el club puede sacarlo de la liga en «Web del club», y ahí también poner una meta de km para el año entre todos.",
     palabras: "liga clubes grupos otros clubes ranking club competir meta km entre todos",
-    donde: { texto: "Ver La Manada", ruta: "/ranking" },
+    donde: { texto: "Ver el ranking", ruta: "/ranking" },
   },
   {
     pregunta: "¿Qué es la clasificación de toda Jauría?",
@@ -185,30 +192,30 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué son los retos del mes?",
     respuesta:
-      "Cada mes hay tres retos, los mismos para todos (por ejemplo, ir a 2 salidas, salir antes de las 9 o votar la moto del día). Cada uno que cumples da {reto} puntos. Los ves con su barra en La Manada, y en el inicio cuántos llevas.",
+      "Cada mes hay tres retos, los mismos para todos (por ejemplo, ir a 2 salidas, salir antes de las 9 o votar la moto del día). Cada uno que cumples da {reto} puntos. Los ves con su barra en el ranking, y en el inicio cuántos llevas.",
     palabras: "retos reto mes mensual objetivos desafio puntos extra",
     donde: { texto: "Ver los retos", ruta: "/ranking" },
   },
   {
     pregunta: "¿Cuántos rangos hay y cuántos puntos necesito?",
     respuesta:
-      "Hay {rangos}. En La Manada los ves todos como niveles de un juego: los que tienes, el tuyo con lo que te falta y cuántas salidas son, más o menos.",
+      "Hay {rangos}. En el ranking los ves todos como niveles de un juego: los que tienes, el tuyo con lo que te falta y cuántas salidas son, más o menos.",
     palabras: "rangos niveles cuantos puntos necesito falta siguiente cachorro rodador lobo veterano alfa leyenda",
     donde: { texto: "Ver los rangos", ruta: "/ranking" },
   },
   {
     pregunta: "¿De dónde salen mis puntos?",
     respuesta:
-      "En La Manada, «Ver todo tu historial de puntos»: cuántos llevas desde siempre, cuánto viene de cada cosa (salidas, retos, fotos…) y cada línea con su porqué, por temporadas. Si algo no te cuadra, avísanos desde «Perfil» → «Avisar de un problema».",
+      "En el ranking, «Ver todo tu historial de puntos»: cuántos llevas desde siempre, cuánto viene de cada cosa (salidas, retos, fotos…) y cada línea con su porqué, por temporadas. Si algo no te cuadra, avísanos desde «Perfil» → «Avisar de un problema».",
     palabras: "historial puntos de donde salen como los he ganado no cuadra error mis puntos",
     donde: { texto: "Ver mi historial", ruta: "/ranking/historial" },
   },
   {
     pregunta: "¿Cómo presumo de rango?",
     respuesta:
-      "En La Manada, debajo de tu rango, tienes «Presume de rango»: lo mandas por WhatsApp, Telegram o Facebook. Sale tu escudo y tu club, sin tu nombre ni tus datos, y quien lo vea puede pedir unirse.",
+      "En el ranking, debajo de tu rango, tienes «Presume de rango»: lo mandas por WhatsApp, Telegram o Facebook. Sale tu escudo y tu club, sin tu nombre ni tus datos, y quien lo vea puede pedir unirse.",
     palabras: "presumir compartir rango escudo enseñar amigos whatsapp",
-    donde: { texto: "Ir a La Manada", ruta: "/ranking" },
+    donde: { texto: "Ir al ranking", ruta: "/ranking" },
   },
   {
     pregunta: "¿Cómo traigo a un amigo al club?",
@@ -326,7 +333,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo funciona el ranking?",
     respuesta:
-      "El ranking es La Manada: puntos por salir a rodar, con una liga que empieza de cero cada año y tu rango de siempre. Cuentan las salidas oficiales y las rutas libres que se confirman (las hace oficiales un jefe de ruta que fue, o al menos 3 marcan «Estoy aquí»). Los kilómetros solo suman en las oficiales. Lo que vale cada cosa está en La Manada → «Cómo se ganan puntos».",
+      "El ranking: puntos por salir a rodar, con una liga que empieza de cero cada año y tu rango de siempre. Cuentan las salidas oficiales y las rutas libres que se confirman (las hace oficiales un jefe de ruta que fue, o al menos 3 marcan «Estoy aquí»). Los kilómetros solo suman en las oficiales. Lo que vale cada cosa está en el ranking → «Cómo se ganan puntos».",
     palabras: "puntos clasificación quién va más",
     donde: { texto: "Ver el ranking", ruta: "/ranking" },
   },
@@ -467,10 +474,10 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "inscribirme inscripcion evento concentracion pagar camiseta quitar",
   },
   {
-    pregunta: "¿Qué son los comercios amigos?",
+    pregunta: "¿Qué son los descuentos?",
     respuesta:
-      "Talleres, tiendas, bares o gasolineras que colaboran con el club y hacen descuento a los socios. Para conseguirlo, enseña tu carné digital (el comercio puede escanear el QR para ver que estás al día). Los añade la junta en «Comercios amigos»; los que marque, salen también en la web del club.",
-    palabras: "comercios amigos descuento patrocinador patrocinadores taller tienda bar carne colaboradores",
+      "Talleres, tiendas, bares o gasolineras que colaboran con el club y hacen descuento a los socios. Para conseguirlo, enseña tu carné digital (el comercio puede escanear el QR para ver que estás al día). Los añade la junta en «Descuentos»; los que marque, salen también en la web del club.",
+    palabras: "descuentos comercios amigos patrocinador patrocinadores taller tienda bar carne colaboradores",
     donde: { texto: "Ver los comercios", ruta: "/comercios" },
   },
   {
@@ -529,7 +536,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Hay un resumen del año para la asamblea?",
     respuesta:
-      "Sí: «Resumen del año» (en el menú o en el panel de la junta). Salidas, km, cuánta gente fue, socios nuevos, noticias, fotos, la salida con más gente y el podio de La Manada; la junta ve también lo cobrado en cuotas. Se puede imprimir o guardar en PDF.",
+      "Sí: «Resumen del año» (en el menú o en el panel de la junta). Salidas, km, cuánta gente fue, socios nuevos, noticias, fotos, la salida con más gente y el podio del ranking; la junta ve también lo cobrado en cuotas. Se puede imprimir o guardar en PDF.",
     palabras: "resumen año anual asamblea memoria estadisticas imprimir pdf balance",
     donde: { texto: "Ver el resumen", ruta: "/resumen" },
   },
@@ -539,7 +546,7 @@ export const PREGUNTAS: Pregunta[] = [
 /** Un número como se lee en España, con punto de miles también en los de cuatro cifras (1.600). */
 const conPuntos = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-/** Las preguntas con lo que vale cada cosa en La Manada según los ajustes de la administración. */
+/** Las preguntas con lo que vale cada cosa en el ranking según los ajustes de la administración. */
 export function preguntasConAjustes(ajustes: AjustesManada): Pregunta[] {
   const { rangos, puntos } = ajustes;
   const valores: Record<string, string> = {

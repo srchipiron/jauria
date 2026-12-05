@@ -8,7 +8,7 @@ import { guardarManadaAdmin } from "@/lib/acciones-admin";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import type { PuntosManada } from "@/lib/manada";
 
-export const metadata: Metadata = { title: "La Manada" };
+export const metadata: Metadata = { title: "Ranking" };
 
 // Lo que vale cada cosa, con su explicación para quien lo cambia.
 const PUNTOS: { clave: keyof PuntosManada; etiqueta: string; ayuda: string }[] = [
@@ -27,7 +27,7 @@ const PUNTOS: { clave: keyof PuntosManada; etiqueta: string; ayuda: string }[] =
   { clave: "estrella", etiqueta: "Puntos por estrella", ayuda: "Pasado el último rango, una estrella cada tantos puntos." },
 ];
 
-// «La Manada» en la administración: los 7 rangos (nombre, desde cuántos puntos, lema y color) y lo que vale cada cosa.
+// «Ranking» en la administración: los 7 rangos (nombre, desde cuántos puntos, lema y color) y lo que vale cada cosa.
 // Vale para todos los clubes a la vez y queda anotado en el registro.
 export default async function ManadaAdmin() {
   const { rangos, puntos } = await ajustesManada();
@@ -35,7 +35,7 @@ export default async function ManadaAdmin() {
   return (
     <>
       <div>
-        <h1 className="titular text-3xl">La Manada</h1>
+        <h1 className="titular text-3xl">Ranking</h1>
         <p className="mt-1 text-muted-foreground">
           Rangos y puntos para todos los clubes. Los puntos se calculan al momento: al guardar, la clasificación de todos se recalcula con los valores
           nuevos (también lo ya hecho).

@@ -89,7 +89,7 @@ export type SeccionWeb = "salidas" | "noticias" | "quienes" | "bloques" | "galer
 export const SECCIONES_WEB: { clave: SeccionWeb; nombre: string; soloClub?: boolean }[] = [
   { clave: "salidas", nombre: "Próximas salidas" },
   { clave: "noticias", nombre: "Noticias" },
-  { clave: "comercios", nombre: "Comercios amigos", soloClub: true },
+  { clave: "comercios", nombre: "Descuentos", soloClub: true },
   { clave: "quienes", nombre: "Quiénes somos" },
   { clave: "bloques", nombre: "Apartados propios" },
   { clave: "galeria", nombre: "Galería de fotos" },
@@ -149,7 +149,7 @@ export function palabras(tipo: TipoClub | null | undefined) {
 }
 
 /**
- * ¿Es un club (con junta, cuotas y papeles) y no un grupo de amigos? Cuotas, documentos y comercios amigos son solo de
+ * ¿Es un club (con junta, cuotas y papeles) y no un grupo de amigos? Cuotas, documentos y descuentos son solo de
  * clubes: en un grupo no se enseñan en ningún menú y sus pantallas mandan al inicio.
  */
 export function esClub(tipo: TipoClub | null | undefined) {

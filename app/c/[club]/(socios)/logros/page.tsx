@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: "Mis logros" };
 export default async function MisLogros({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, miClub, usuario, puede } = await exigirSocio(slug);
-  // Los logros son de la gente del club (el simpatizante no tiene La Manada).
+  // Los logros son de la gente del club (el simpatizante no tiene ranking).
   if (!puede("privado.ver")) redirect(`/c/${slug}/inicio`);
-  // La administración de Jauría entra a arreglar en clubes que no son suyos: ahí no tiene logros (no sale en La Manada).
+  // La administración de Jauría entra a arreglar en clubes que no son suyos: ahí no tiene logros (no sale en el ranking).
   if (miClub.cargo === "Administración de Jauría") {
     return (
       <>

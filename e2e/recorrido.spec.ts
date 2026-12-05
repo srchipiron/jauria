@@ -163,9 +163,9 @@ test("en el inicio, la próxima salida con «Me apunto» a un toque y los cuatro
   const proxima = page.getByRole("region", { name: "Próxima salida" });
   await expect(proxima.getByRole("heading", { name: SALIDA })).toBeVisible();
   await expect(proxima).toContainText(/faltan \d+ días/);
-  // Los cuadros: La Manada, el chat, el reto del mes y Mi taller (cada uno lleva a su sitio).
+  // Los cuadros: el ranking, el chat, el reto del mes y Mi taller (cada uno lleva a su sitio).
   const cuadros = page.getByRole("navigation", { name: "De un vistazo" });
-  await expect(cuadros.getByRole("link").filter({ hasText: "La Manada" })).toHaveAttribute("href", "/c/demo/ranking");
+  await expect(cuadros.getByRole("link").filter({ hasText: "Ranking" })).toHaveAttribute("href", "/c/demo/ranking");
   await expect(cuadros.getByRole("link").filter({ hasText: "Chat" })).toHaveAttribute("href", "/c/demo/chat");
   await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toHaveAttribute("href", "/c/demo/taller");
 
@@ -756,8 +756,8 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
 
   // Ranking: las tres salidas ya celebradas de los datos de ejemplo.
   await page.getByRole("link", { name: "Socios", exact: true }).click();
-  await page.getByRole("link", { name: /ranking de salidas/i }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "La Manada" })).toBeVisible();
+  await page.getByRole("link", { name: /liga de salidas/i }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Ranking" })).toBeVisible();
   // El rango y las insignias de quien mira.
   await expect(page.getByRole("tabpanel", { name: "Tú" }).getByText(/^Nivel \d+$/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Racha" })).toBeVisible();
@@ -1107,7 +1107,7 @@ test("la administración entra en un club que no es el suyo y puede editar sus s
   await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
 });
 
-test("la administración ajusta los puntos de un socio con motivo, él lo ve en La Manada y se deshace", async ({ page, browser, baseURL }) => {
+test("la administración ajusta los puntos de un socio con motivo, él lo ve en el ranking y se deshace", async ({ page, browser, baseURL }) => {
   const MOTIVO = "Fue a la ruta y el móvil no marcó (recorrido)";
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -1121,7 +1121,7 @@ test("la administración ajusta los puntos de un socio con motivo, él lo ve en 
   await page.getByRole("button", { name: "Ajustar puntos" }).first().click();
   await expect(page.getByText(`+40 puntos, con el motivo «${MOTIVO}».`)).toBeVisible();
 
-  // Nuria lo ve en su historial de La Manada.
+  // Nuria lo ve en su historial del ranking.
   const suya = await browser.newContext({ baseURL });
   const nuria = await suya.newPage();
   await entrar(nuria, "socio3@demo.test");
@@ -1225,7 +1225,7 @@ test("la junta añade un comercio amigo, sale en la web del club, y hay document
     await expect(page.getByText("10 % en mano de obra")).toBeVisible();
 
     await page.goto("/c/demo");
-    await expect(page.getByRole("heading", { name: "Comercios amigos" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Descuentos" })).toBeVisible();
     await expect(page.getByText(COMERCIO)).toBeVisible();
 
     // Excel de socios para la junta.
@@ -1315,7 +1315,7 @@ test("el laboratorio crea un usuario de prueba solo con moto, le da puntos y ent
   await page.getByLabel("Mote (vacío = al azar o ninguno)").fill(`Probeta ${n}`);
   await page.getByRole("radio", { name: "Motoclub Viento Sur" }).first().check();
   await page.getByRole("radio", { name: "Solo la moto" }).check();
-  await page.getByLabel("Puntos de La Manada para empezar").fill("2000");
+  await page.getByLabel("Puntos del ranking para empezar").fill("2000");
   await page.getByRole("button", { name: "Crear usuario de prueba" }).click();
   await expect(page.getByText(/Creado: probador\.recorrido\./)).toBeVisible({ timeout: 20_000 });
 
@@ -1522,7 +1522,7 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await expect(page.getByRole("heading", { level: 1, name: "Mi perfil" })).toBeVisible();
     await expect(page.getByText("Mis cuotas")).toHaveCount(0);
     await expect(page.getByText("Documentos del club")).toHaveCount(0);
-    await expect(page.getByText("Comercios amigos y descuentos")).toHaveCount(0);
+    await expect(page.getByText("Descuentos")).toHaveCount(0);
     await expect(page.getByText("Que lo vean también los demás miembros")).toBeVisible();
     // Cómo quieres que te nombremos: sin ejemplos de club («Socio, Presidente…»).
     await expect(page.getByText("En femenino", { exact: true })).toBeVisible();
@@ -1838,7 +1838,7 @@ test("en el chat se responde a un mensaje y la respuesta lo cita", async ({ page
   await expect(page.getByText("¿Quién se viene el domingo?")).toHaveCount(0);
 });
 
-test("La Manada dice cómo ganar puntos ahora y la ayuda está siempre a un toque", async ({ page }) => {
+test("el ranking dice cómo ganar puntos ahora y la ayuda está siempre a un toque", async ({ page }) => {
   await entrar(page, "presidente@demo.test");
   // En el móvil, la ayuda está en Perfil (nueva cara, 5/12/2026): Perfil está siempre en el menú de abajo.
   await page.getByRole("navigation", { name: "Menú del club" }).getByRole("link", { name: "Perfil" }).click();
@@ -1902,7 +1902,7 @@ test("los textos de la salida: «1 apuntado», sin plazas libres si ya pasó y �
   }
 });
 
-test("la ficha dice el rango y cuántas veces habéis rodado juntos, y La Manada va por pestañas", async ({ page }) => {
+test("la ficha dice el rango y cuántas veces habéis rodado juntos, y el ranking va por pestañas", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   // La ficha de otro socio: su rango y lo rodado juntos (o que todavía no).
   await page.goto("/c/demo/socios");
@@ -1910,7 +1910,7 @@ test("la ficha dice el rango y cuántas veces habéis rodado juntos, y La Manada
   await page.waitForURL(/\/c\/demo\/socios\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("link", { name: /Rango: / })).toBeVisible();
   await expect(page.getByText(/Habéis rodado juntos|Todavía no habéis rodado juntos/)).toBeVisible();
-  // La Manada: tres pestañas; las reglas no se ven hasta tocar la suya.
+  // el ranking: tres pestañas; las reglas no se ven hasta tocar la suya.
   await page.goto("/c/demo/ranking");
   await expect(page.getByRole("heading", { name: "Gana puntos ahora" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Cómo se ganan puntos" })).toBeHidden();
@@ -1976,7 +1976,7 @@ test("logros en toda Jauría: la rareza de todos los clubes, la clasificación d
   await expect(page.getByText("Ya sales en la clasificación de Jauría.")).toBeVisible();
   await page.getByRole("button", { name: "Dejar de salir" }).click();
   await expect(page.getByText("Ya no sales en la clasificación de Jauría.")).toBeVisible();
-  // En La Manada, la liga es la de su tipo: un club compite en la Liga de Clubes.
+  // En el ranking, la liga es la de su tipo: un club compite en la Liga de Clubes.
   await page.goto("/c/demo/ranking#clasificacion");
   await expect(page.getByRole("heading", { name: /Liga de Clubes de/ })).toBeVisible();
 });

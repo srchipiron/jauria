@@ -36,7 +36,7 @@ export function ClasificacionJauria({
           organiza, avisadas con dos días y con 4 o más «Estoy aquí». Sumas si marcaste el tuyo: 100 puntos por cada una
           (una al día y 8 al mes como mucho) y 1 por km.
           {tipo === "grupo" &&
-            " En un grupo, cuentan las que crea quien lo lleva, quien ayuda a llevarlo o el guía de ruta; las que propone un miembro suman en vuestra Manada, pero no aquí."}
+            " En un grupo, cuentan las que crea quien lo lleva, quien ayuda a llevarlo o el guía de ruta; las que propone un miembro suman en vuestro ranking, pero no aquí."}
         </p>
       </div>
 

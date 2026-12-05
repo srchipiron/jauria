@@ -74,8 +74,8 @@ export const GUIAS: Guia[] = [
       },
       {
         icono: "🏆",
-        titulo: "La Manada: tus puntos",
-        texto: "Cada salida a la que vas suma puntos y vas subiendo de rango, de Cachorro a Leyenda. Mira cómo vas en «La Manada».",
+        titulo: "El ranking: tus puntos",
+        texto: "Cada salida a la que vas suma puntos y vas subiendo de rango, de Cachorro a Leyenda. Mira cómo vas en «Ranking».",
       },
       {
         icono: "🙂",
@@ -187,7 +187,7 @@ export const GUIAS: Guia[] = [
   {
     id: "puntos",
     titulo: "Cómo funcionan los puntos",
-    resumen: "Qué da puntos en La Manada, los rangos y los retos del mes.",
+    resumen: "Qué da puntos en el ranking, los rangos y los retos del mes.",
     para: ["privado.ver"],
     pasos: [
       {
@@ -213,8 +213,8 @@ export const GUIAS: Guia[] = [
       {
         icono: "🎯",
         titulo: "Retos del mes y rangos",
-        texto: "Cada mes hay retos que dan puntos. Con los puntos subes de rango, de Cachorro a Leyenda. Todo está en «La Manada».",
-        ir: { texto: "Ir a La Manada", ruta: "/ranking" },
+        texto: "Cada mes hay retos que dan puntos. Con los puntos subes de rango, de Cachorro a Leyenda. Todo está en «Ranking».",
+        ir: { texto: "Ir al ranking", ruta: "/ranking" },
       },
     ],
   },

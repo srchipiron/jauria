@@ -130,7 +130,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
         className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-5" />
-        {soyYo ? "La Manada" : `Ficha de ${nombre}`}
+        {soyYo ? "Ranking" : `Ficha de ${nombre}`}
       </Link>
 
       <header className="flex items-center gap-4">

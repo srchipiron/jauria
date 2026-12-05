@@ -117,7 +117,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <li>
                 <Link href={`/c/${slug}/comercios`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
                   <Store className="size-5 shrink-0 text-primary" />
-                  <span className="flex-1 font-semibold">Comercios amigos y descuentos</span>
+                  <span className="flex-1 font-semibold">Descuentos</span>
                   <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
                 </Link>
               </li>
@@ -191,7 +191,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       </section>
 
       {/* Trae a un amigo: la web del club con «Quiero unirme». Así crece el club (y Jauría) de boca en boca.
-          No al simpatizante: no está en La Manada, así que los puntos no le cuentan. */}
+          No al simpatizante: no está en el ranking, así que los puntos no le cuentan. */}
       {miClub.permisos.includes("privado.ver") ? (
       <section id="trae" className="canto asfalto scroll-mt-20 rounded-3xl p-5">
         <h2 className="titular text-3xl">Trae a un amigo</h2>

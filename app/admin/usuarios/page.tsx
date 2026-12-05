@@ -54,7 +54,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
     const supabase = await crearCliente();
     const { data } = await supabase.rpc("admin_usuarios", { p_texto: sinComodines(q) });
     usuarios = (data ?? []) as Usuario[];
-    // Sus clubes con los ajustes de puntos de La Manada que tenga.
+    // Sus clubes con los ajustes de puntos del ranking que tenga.
     const ajustes = await Promise.all(usuarios.slice(0, 30).map((u) => supabase.rpc("admin_ajustes_de", { p_usuario: u.id })));
     usuarios.slice(0, 30).forEach((u, i) => puntosDe.set(u.id, (ajustes[i]?.data ?? []) as ClubConAjustes[]));
     // Y su historial de puntos entero en cada uno (lo mismo que ve en «Tu historial de puntos»).
@@ -141,7 +141,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
               </Formulario>
               {puntosDe.get(u.id)?.length ? (
                 <div className="mt-3 rounded-lg border p-3">
-                  <p className="font-semibold">Puntos de La Manada</p>
+                  <p className="font-semibold">Puntos del ranking</p>
                   <p className="text-sm text-muted-foreground">
                     Para corregir lo que la app no ve: fue y el móvil no marcó, un premio del club, una trampa. Hasta 1.000 de una vez; para quitar, con un menos delante (-50). El motivo lo verá en su historial.
                   </p>

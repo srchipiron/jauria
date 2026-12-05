@@ -1,4 +1,4 @@
-// Logros: las insignias de La Manada, como los logros de un videojuego (pedido por el dueño el 30/11/2026).
+// Logros: las insignias del ranking, como los logros de un videojuego (pedido por el dueño el 30/11/2026).
 // Se calculan al momento con los números de `public.manada` (o `manada_con_rango`) y `public.logros_del_club`: no se
 // guardan, así que no hay forma de «darse» uno a mano. No dan puntos. Sirve igual en el servidor que en la pantalla.
 //

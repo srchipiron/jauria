@@ -9,7 +9,7 @@ import { borrarFotos, subirFotos } from "@/lib/fotos-servidor";
 import { CATEGORIAS_COMERCIO } from "@/lib/comercios";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 
-// Comercios amigos del club. Quién puede (la junta) lo decide la base de datos.
+// Descuentos del club. Quién puede (la junta) lo decide la base de datos.
 
 const texto = (datos: FormData, campo: string, largo: number) => String(datos.get(campo) ?? "").trim().slice(0, largo);
 

@@ -69,7 +69,7 @@ const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string 
   },
   "¿Cómo funciona el ranking?": {
     respuesta:
-      "El ranking es La Manada: puntos por salir a rodar, con una liga que empieza de cero cada año y tu rango de siempre. Lo que vale cada cosa está en La Manada → «Cómo se ganan puntos».",
+      "El ranking: puntos por salir a rodar, con una liga que empieza de cero cada año y tu rango de siempre. Lo que vale cada cosa está en el ranking → «Cómo se ganan puntos».",
   },
   "¿Para qué sirve el carné digital?": {
     respuesta:
@@ -87,7 +87,7 @@ const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string 
   "¿Hay un resumen del año para la asamblea?": {
     pregunta: "¿Hay un resumen del año?",
     respuesta:
-      "Sí: «Resumen del año» (en el menú o en «Organizar»). Salidas, km, cuánta gente fue, gente nueva, noticias, fotos, la salida con más gente y el podio de La Manada. Se puede imprimir o guardar en PDF.",
+      "Sí: «Resumen del año» (en el menú o en «Organizar»). Salidas, km, cuánta gente fue, gente nueva, noticias, fotos, la salida con más gente y el podio del ranking. Se puede imprimir o guardar en PDF.",
   },
 };
 
@@ -206,7 +206,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
       <section aria-label="Preguntas frecuentes">
         <BuscadorAyuda
           slug={slug}
-          // En un grupo de amigos no hay cuotas, comercios amigos ni documentos: sus preguntas no se enseñan.
+          // En un grupo de amigos no hay cuotas, descuentos ni documentos: sus preguntas no se enseñan.
           preguntas={
             esClub(club.tipo)
               ? preguntasConAjustes(aj).filter((p) => !club.sin_cuotas || p.donde?.ruta !== "/cuotas")

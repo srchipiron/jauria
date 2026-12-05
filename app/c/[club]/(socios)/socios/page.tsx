@@ -55,7 +55,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
 
   return (
     <>
-      {/* En el ordenador, el acceso a La Manada se pone a la derecha del título y las listas pasan a rejilla. */}
+      {/* En el ordenador, el acceso al ranking se pone a la derecha del título y las listas pasan a rejilla. */}
       <div data-pantalla-ancha className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
       <div>
         <h1 className="titular text-3xl lg:text-4xl">{pal.Socios}</h1>
@@ -65,7 +65,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
       <Link href={`/c/${slug}/ranking`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15 lg:max-w-md lg:flex-1">
         <Trophy className="size-6 shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">La Manada: rangos y ranking de salidas</span>
+          <span className="block font-semibold">Ranking: rangos y liga de salidas</span>
           <span className="text-sm text-muted-foreground">Puntos por cada ruta, insignias y quién va más.</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" />

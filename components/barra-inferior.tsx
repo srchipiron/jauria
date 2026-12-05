@@ -93,7 +93,7 @@ export function BarraInferior({ slug, conPanel, tipo = "club", veoLoPrivado = tr
 
 /**
  * En el ordenador, el menú va a la izquierda y siempre a la vista: el club arriba, lo principal, y debajo lo que en el
- * móvil está a un toque más (La Manada, calendario, encuestas, carné, cuotas y ayuda), porque aquí sí cabe.
+ * móvil está a un toque más (el ranking, calendario, encuestas, carné, cuotas y ayuda), porque aquí sí cabe.
  */
 export function BarraLateral({
   slug,
@@ -117,17 +117,17 @@ export function BarraLateral({
   const avisos = useAvisos();
   const base = `/c/${slug}`;
   const mas: Enlace[] = [
-    ...(veoLoPrivado ? [{ href: `${base}/ranking`, texto: "La Manada", Icono: Trophy }] : []),
+    ...(veoLoPrivado ? [{ href: `${base}/ranking`, texto: "Ranking", Icono: Trophy }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/logros`, texto: "Mis logros", Icono: Medal }] : []),
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
     ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },
     { href: `${base}/taller`, texto: "Mi taller", Icono: Wrench },
-    // Cuotas, comercios amigos y documentos son cosa de clubes: un grupo de amigos no los tiene.
+    // Cuotas, descuentos y documentos son cosa de clubes: un grupo de amigos no los tiene.
     ...(esClub(tipo)
       ? [
           ...(sinCuotas ? [] : [{ href: `${base}/cuotas`, texto: "Cuotas", Icono: Wallet }]),
-          { href: `${base}/comercios`, texto: "Comercios amigos", Icono: Store },
+          { href: `${base}/comercios`, texto: "Descuentos", Icono: Store },
           ...(veoLoPrivado ? [{ href: `${base}/documentos`, texto: "Documentos", Icono: FileText }] : []),
         ]
       : []),

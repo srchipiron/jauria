@@ -45,7 +45,7 @@ export function MovimientoEnLaLiga({
   /** Quienes van por delante de ti ahora. */
   delante: Delante[];
   misPuntos: number;
-  /** A dónde lleva el aviso (La Manada), si no se está ya en ella. */
+  /** A dónde lleva el aviso (el ranking), si no se está ya en ella. */
   enlace?: string;
 }) {
   const [aviso, setAviso] = useState<{ sube: boolean; texto: string } | null>(null);

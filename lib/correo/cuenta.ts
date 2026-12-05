@@ -49,7 +49,7 @@ export const PLANTILLAS_CUENTA: { fichero: string; nombre: string; asunto: strin
       previo: "Un toque y entras en tu club o grupo de Jauría.",
       etiqueta: "Bienvenida",
       titulo: "Ya casi estás dentro",
-      parrafos: ["Confirma que **{{ .Email }}** es tu email y entra en tu club o grupo: salidas, rutas, la radio y La Manada te esperan."],
+      parrafos: ["Confirma que **{{ .Email }}** es tu email y entra en tu club o grupo: salidas, rutas, la radio y el ranking te esperan."],
       boton: { texto: "Confirmar y entrar", url: `${S}/auth/confirmar?token_hash={{ .TokenHash }}&type=email&siguiente=/` },
       nota: "Si no te has apuntado a Jauría, olvida este correo.",
       motivo: "Te escribimos porque alguien creó una cuenta de Jauría con este email.",

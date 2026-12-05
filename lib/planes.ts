@@ -26,7 +26,7 @@ export const PLANES: Record<Plan, DatosPlan> = {
     mes: 0,
     anio: 0,
     para: "Grupos de amigos de hasta 15",
-    incluye: ["Salidas, mapa y ruta", "Chat y fotos", "La Manada"],
+    incluye: ["Salidas, mapa y ruta", "Chat y fotos", "Ranking"],
   },
   club: {
     nombre: "Club",
@@ -34,7 +34,7 @@ export const PLANES: Record<Plan, DatosPlan> = {
     mes: 19,
     anio: 190,
     para: "Clubes de hasta 50 socios",
-    incluye: ["Todo lo del gratis", "Web pública del club", "Cuotas, carné y encuestas", "Inscripciones a eventos y documentos", "Comercios amigos y resumen del año"],
+    incluye: ["Todo lo del gratis", "Web pública del club", "Cuotas, carné y encuestas", "Inscripciones a eventos y documentos", "Descuentos y resumen del año"],
   },
   grande: {
     nombre: "Club grande",

@@ -1,4 +1,4 @@
-// Comercios amigos del club (migración 43): lo que comparten la pantalla, la web pública y las acciones.
+// Descuentos del club (migración 43): lo que comparten la pantalla, la web pública y las acciones.
 
 export const CATEGORIAS_COMERCIO = [
   { valor: "taller", nombre: "Taller", emoji: "🔧" },

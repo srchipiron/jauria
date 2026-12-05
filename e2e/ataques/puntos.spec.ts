@@ -3,7 +3,7 @@ import { aguanta } from "./atacar";
 import { CLUB, como, GRUPO, PERSONAS } from "./personas";
 import { borrarSalida, salidaPasada, sql } from "./sql";
 
-// Zona de la noche del 3/12/2026: La Manada. Intentos de ponerse puntos sin ganarlos, con una salida que ya fue
+// Zona de la noche del 3/12/2026: el ranking. Intentos de ponerse puntos sin ganarlos, con una salida que ya fue
 // (montada por SQL: Rosa la organizó y fueron Miguel y Laura; la lista sin pasar).
 
 const enDias = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString();
@@ -115,7 +115,7 @@ test.describe("sellos y rangos", () => {
     const extra = await yo.from("puntos_extra").insert({ club_id: CLUB, usuario_id: PERSONAS.socio.id, puntos: 5000, motivo: "yo" }).select("id");
     aguanta("socio inserta puntos_extra", extra, { rechazo: true });
     const ajustes = await (await como("presidencia")).rpc("admin_guardar_ajustes_manada", { p_rangos: null, p_puntos: { salida: 100000 } });
-    aguanta("presidenta cambia los puntos de La Manada", ajustes, { rechazo: true });
+    aguanta("presidenta cambia los puntos del ranking", ajustes, { rechazo: true });
   });
 
   test("la clasificación y los logros de otro club no se leen", async () => {
