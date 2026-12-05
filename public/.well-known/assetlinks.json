@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "club.jauria.pruebas",
+      "sha256_cert_fingerprints": [
+        "B8:FB:0A:09:03:C8:2C:25:FB:FB:FB:EE:CA:41:56:5C:23:D2:0E:DA:A3:C2:B1:7C:B7:5C:B3:C9:D8:6F:C2:B2"
+      ]
+    }
+  }
+]
