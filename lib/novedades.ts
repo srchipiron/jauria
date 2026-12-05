@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.12",
+    fecha: "2026-12-05",
+    titulo: "«Antes de salir»: el repaso de la moto, en la salida",
+    cambios: [
+      "Si vas a una salida, desde el día antes te sale en ella «Antes de salir»: ruedas, luces, depósito, cadena, papeles, equipo y móvil cargado. Vas marcando y se queda guardado en tu móvil.",
+      "Mira tu Mi taller: si la ITV, el seguro o el carné vencen antes de la salida, te lo dice en rojo.",
+      "Mira el tiempo de la ruta: si se espera lluvia, añade el traje de agua; si hace frío o calor, lo que toca. Y lo que pida quien organiza en «Qué llevar».",
+    ],
+    nota: "Es lo que aconseja el RACE antes de rodar en grupo, y lo que acabamos repasando de memoria en la gasolinera. Mejor la noche antes.",
+  },
+  {
     version: "0.64.11",
     fecha: "2026-12-05",
     titulo: "Mi taller avisa del carné, y el teléfono de la grúa del seguro, a mano en ruta",
@@ -50,17 +61,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Lo aconseja el RACE para rodar en grupo y es de lo primero que sale cuando se pregunta qué falla en las salidas: que nadie sepa quién va el último. Ahora queda dicho antes de arrancar.",
   },
-  {
-    version: "0.64.9",
-    fecha: "2026-12-05",
-    titulo: "Si estás en varios clubes o grupos, cambias de uno a otro de un toque",
-    cambios: [
-      "Toca el nombre del club arriba del todo y sale la lista de todos tus clubes y grupos: eliges y estás dentro. En el ordenador, el nombre del menú de la izquierda.",
-      "En «Inicio», «En tus otros clubes y grupos»: las próximas salidas de los demás, con el día y de qué club son, sin tener que ir uno por uno.",
-      "En «Perfil», una sola fila, «Cambiar de club o grupo», en vez de una por cada club.",
-    ],
-    nota: "Hay quien sale con su motoclub y además con un grupo de amigos, o con dos clubes. Antes había que ir a Perfil para cambiar; ahora está donde se mira primero.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -68,6 +68,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
@@ -94,6 +95,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Ubicación en directo durante la ruta, para quien quiera compartirla: cada uno con su cara sobre el mapa.",
       "Hablar en ruta: mensajes de voz (mantén pulsado y habla, también con guantes) y una llamada del grupo por WhatsApp, Zello o BT Talk, que sigue con el móvil bloqueado.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
+      "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
