@@ -30,8 +30,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo respondo a un mensaje concreto del chat?",
     respuesta:
-      "Toca la flechita de «Responder» debajo del mensaje: sale encima de la caja de escribir y, al enviar, tu mensaje lo lleva citado. Tocando la cita vas al mensaje original. Para no responder, toca la ✕.",
-    palabras: "responder citar contestar mensaje chat flecha",
+      "Mantén pulsado el mensaje (en el ordenador, la carita que sale a su lado) y toca «Responder»: sale encima de la caja de escribir y, al enviar, tu mensaje lo lleva citado. Tocando la cita vas al mensaje original. Para no responder, toca la ✕.",
+    palabras: "responder citar contestar mensaje chat mantener pulsado",
     donde: { texto: "Ir al chat", ruta: "/chat" },
   },
   {
@@ -351,9 +351,16 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "noticias leído aviso sin leer",
   },
   {
+    pregunta: "¿Cómo reacciono a un mensaje del chat?",
+    respuesta:
+      "Mantén pulsado el mensaje (en el ordenador, la carita que sale a su lado) y elige 👍 🔥 😂 ❤️ 🏍️ o 👏. Debajo del mensaje se ve cuántos han puesto cada una. Para quitar la tuya, tócala otra vez. Ahí mismo tienes también «Responder», «Copiar», «Reportar» y, si es tuyo, «Borrar».",
+    palabras: "reaccion reacciones emoji me gusta pulgar fuego corazon chat mantener pulsado",
+    donde: { texto: "Ir al chat", ruta: "/chat" },
+  },
+  {
     pregunta: "¿Cómo uso el chat?",
     respuesta:
-      "«Chat» está en el menú de abajo. Hay un canal general para todo el club (y otro solo para la junta), en cada salida «Dudas sobre la salida» y, en cada noticia, sus comentarios. Puedes borrar tus mensajes; la junta modera.",
+      "«Chat» está en el menú de abajo. Hay un canal general para todo el club (y otro solo para la junta), en cada salida «Dudas sobre la salida» y, en cada noticia, sus comentarios. Si pegas el enlace de una salida, sale su tarjeta con la fecha y el nombre. Cuando alguien está escribiendo, lo pone debajo de los mensajes. Puedes borrar tus mensajes; la junta modera.",
     palabras: "chat mensajes hablar escribir conversación grupo",
     donde: { texto: "Ir al chat", ruta: "/chat" },
   },
@@ -384,7 +391,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "Alguien ha subido una foto o un mensaje que no toca, ¿qué hago?",
     respuesta:
-      "Repórtalo: en el chat, toca la banderita del mensaje; en la galería, la banderita de la foto; en una ficha, una salida o una noticia, «Reportar». Le llega a la junta, que lo ve en «Junta» → «Reportes» y puede borrarlo al momento. Quien lo subió no sabe quién lo reportó.",
+      "Repórtalo: en el chat, mantén pulsado el mensaje y toca «Reportar»; en la galería, la banderita de la foto; en una ficha, una salida o una noticia, «Reportar». Le llega a la junta, que lo ve en «Junta» → «Reportes» y puede borrarlo al momento. Quien lo subió no sabe quién lo reportó.",
     palabras: "reportar denunciar foto obscena ofensivo mensaje insulto spam borrar moderar reportar",
   },
   {

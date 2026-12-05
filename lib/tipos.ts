@@ -296,4 +296,8 @@ export function mismoPapel(a: string, b: string) {
 
 /** Lo que se pide de cada mensaje del chat: autor, voz y, si responde a otro, el citado (`cita`). */
 export const COLUMNAS_MENSAJE =
-  "id, texto, creado_en, autor_id, audio_ruta, audio_ms, responde_a, perfiles(nombre, mote, foto_ruta), cita:responde_a(id, texto, autor_id, audio_ruta, perfiles(nombre, mote))";
+  "id, texto, creado_en, autor_id, audio_ruta, audio_ms, responde_a, perfiles(nombre, mote, foto_ruta), cita:responde_a(id, texto, autor_id, audio_ruta, perfiles(nombre, mote)), reacciones:chat_reacciones(emoji, usuario_id)";
+
+/** Las reacciones del chat (mantener pulsado un mensaje). La misma lista que el `check` de `chat_reacciones`. */
+export const REACCIONES = ["👍", "🔥", "😂", "❤️", "🏍️", "👏"] as const;
+export type Reaccion = (typeof REACCIONES)[number];

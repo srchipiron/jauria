@@ -21,6 +21,8 @@ export function ChatConCanales({
   modero,
   ocultos = [],
   tipo,
+  clubId,
+  miNombre,
 }: {
   slug: string;
   /** Club o grupo de amigos: cambia cómo se llaman el canal de junta y la gente. */
@@ -33,6 +35,9 @@ export function ChatConCanales({
   modero: boolean;
   /** Gente que he bloqueado. */
   ocultos?: string[];
+  /** Para «Fulano está escribiendo…». */
+  clubId?: string;
+  miNombre?: string;
 }) {
   const [canal, setCanal] = useState<Canal>(junta ? inicial : "general");
   const canales = [
@@ -87,6 +92,8 @@ export function ChatConCanales({
         modero={modero}
         ocultos={ocultos}
         tipo={tipo}
+        clubId={clubId}
+        miNombre={miNombre}
       />
     </>
   );

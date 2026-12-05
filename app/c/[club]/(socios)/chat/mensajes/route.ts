@@ -38,7 +38,8 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   // Con `vivos=1`, también los mensajes que siguen existiendo entre los últimos 60: así la pantalla quita los que
   // alguien ha borrado mientras la tenía abierta. La pantalla lo pide una vuelta de cada dos.
   const conVivos = url.searchParams.get("vivos") === "1";
-  let vivos = supabase.from("chat_mensajes").select("id, creado_en, clubes!inner(slug)").eq("clubes.slug", slug).eq("canal", canal).order("creado_en", { ascending: false }).limit(60);
+  // Con ellos van sus reacciones, para que las que pongan o quiten los demás se vean sin recargar.
+  let vivos = supabase.from("chat_mensajes").select("id, creado_en, reacciones:chat_reacciones(emoji, usuario_id), clubes!inner(slug)").eq("clubes.slug", slug).eq("canal", canal).order("creado_en", { ascending: false }).limit(60);
   if (canal === "salida") vivos = vivos.eq("salida_id", sobre);
   if (canal === "noticia") vivos = vivos.eq("noticia_id", sobre);
   const comprobado = new Date().toISOString();
@@ -63,7 +64,12 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   // `hastaVivos` es la hora de la comprobación (no la del último que queda): si alguien borra el mensaje más reciente,
   // también se tiene que ir de las pantallas abiertas; solo se respeta lo escrito después de mirar.
   return Response.json(
-    { mensajes, vivos: siguen ? siguen.map((m) => m.id) : null, desdeVivos: siguen?.at(-1)?.creado_en ?? null, hastaVivos: siguen ? comprobado : null },
+    {
+      mensajes,
+      vivos: siguen ? siguen.map((m) => m.id) : null,
+      reacciones: siguen ? Object.fromEntries(siguen.map((m) => [m.id, m.reacciones ?? []])) : null,
+      desdeVivos: siguen?.at(-1)?.creado_en ?? null, hastaVivos: siguen ? comprobado : null,
+    },
     cabeceras,
   );
 }
