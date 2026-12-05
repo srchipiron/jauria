@@ -20,7 +20,17 @@ import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Club" };
 
-type Miembro = { usuario_id: string; nombre: string; mote: string | null; email: string; rol: Rol; cargo: string | null; activo: boolean; alta_en: string; ultimo_acceso: string | null };
+type Miembro = {
+  usuario_id: string;
+  nombre: string;
+  mote: string | null;
+  email: string;
+  rol: Rol;
+  cargo: string | null;
+  activo: boolean;
+  alta_en: string;
+  ultimo_acceso: string | null;
+};
 
 const ES_TOKEN = /^[0-9a-f]{64}$/;
 
@@ -72,7 +82,8 @@ export default async function ClubEnAdministracion({
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{club.nombre}</h1>
           <p className="text-sm text-muted-foreground">
-            {[club.localidad, club.provincia].filter(Boolean).join(" · ") || "Sin localidad"} · creado el {fechaCorta(club.creado_en)} · {club.imagenes} de {club.limite_imagenes} imágenes
+            {[club.localidad, club.provincia].filter(Boolean).join(" · ") || "Sin localidad"} · creado el {fechaCorta(club.creado_en)} · {club.imagenes} de{" "}
+            {club.limite_imagenes} imágenes
           </p>
         </div>
         {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
@@ -95,176 +106,198 @@ export default async function ClubEnAdministracion({
       </div>
       {club.activo ? (
         <p className="-mt-5 text-sm text-muted-foreground">
-          Dentro del club puedes hacer lo mismo que su presidente: editar, cancelar o borrar salidas y noticias, moderar los chats, cambiar roles y retocar su web. Todo lo que cambies se ve al momento.
+          Dentro del club puedes hacer lo mismo que su presidente: editar, cancelar o borrar salidas y noticias, moderar los chats, cambiar roles y retocar su
+          web. Todo lo que cambies se ve al momento.
         </p>
       ) : null}
 
       {enlace ? (
         <section>
           <TituloSeccion>Invitación de presidente</TituloSeccion>
-          <p className="mb-3 text-sm text-muted-foreground">Pásasela a quien preside el club. Vale 14 días y para una sola persona; al entrar, ya es presidente. Si el club venía de una petición de «Crea tu club o grupo» con email, ya le ha llegado por correo.</p>
-          <EnlaceDeInvitacion enlace={enlace} mensaje={`Hola. Ya tienes ${club.nombre} en Jauría. Abre este enlace para crear tu cuenta y entrar como ${tipo === "grupo" ? "quien lo lleva" : "presidente"}:`} />
+          <p className="mb-3 text-sm text-muted-foreground">
+            Pásasela a quien preside el club. Vale 14 días y para una sola persona; al entrar, ya es presidente. Si el club venía de una petición de «Crea tu
+            club o grupo» con email, ya le ha llegado por correo.
+          </p>
+          <EnlaceDeInvitacion
+            enlace={enlace}
+            mensaje={`Hola. Ya tienes ${club.nombre} en Jauría. Abre este enlace para crear tu cuenta y entrar como ${tipo === "grupo" ? "quien lo lleva" : "presidente"}:`}
+          />
         </section>
       ) : null}
 
-      <section>
-        <TituloSeccion>Datos del club</TituloSeccion>
-        <Card>
-          <Formulario accion={guardarClubAdmin.bind(null, club.id)} boton="Guardar" vaciar={false}>
-            <Campo etiqueta="Nombre" htmlFor="nombre">
-              <Input id="nombre" name="nombre" required maxLength={120} defaultValue={club.nombre} />
-            </Campo>
-            <Campo etiqueta="Dirección" htmlFor="direccion" ayuda="Cambiarla rompe los enlaces que ya se hayan pasado.">
-              <Input id="direccion" name="direccion" required maxLength={40} defaultValue={club.slug} autoCapitalize="none" spellCheck={false} />
-            </Campo>
-            <Campo etiqueta="Tope de imágenes" htmlFor="limite">
-              <Input id="limite" name="limite" type="number" inputMode="numeric" min={0} max={5000} defaultValue={club.limite_imagenes} />
-            </Campo>
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="activo" defaultChecked={club.activo} className="mt-1 size-5 shrink-0 accent-(--primary)" />
-              <span>
-                <span className="block font-semibold">Club activo</span>
-                <span className="text-sm text-muted-foreground">Desactivado, su web desaparece y nadie entra en él, pero no se borra nada.</span>
-              </span>
-            </label>
-          </Formulario>
-        </Card>
-      </section>
+      {/* En un ordenador ancho, dos columnas: el club (datos, plan, invitaciones y borrar) a la izquierda y su gente a la derecha. */}
+      <div data-ancho className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start">
+        <div className="flex min-w-0 flex-col gap-8">
+          <section>
+            <TituloSeccion>Datos del club</TituloSeccion>
+            <Card>
+              <Formulario accion={guardarClubAdmin.bind(null, club.id)} boton="Guardar" vaciar={false}>
+                <Campo etiqueta="Nombre" htmlFor="nombre">
+                  <Input id="nombre" name="nombre" required maxLength={120} defaultValue={club.nombre} />
+                </Campo>
+                <Campo etiqueta="Dirección" htmlFor="direccion" ayuda="Cambiarla rompe los enlaces que ya se hayan pasado.">
+                  <Input id="direccion" name="direccion" required maxLength={40} defaultValue={club.slug} autoCapitalize="none" spellCheck={false} />
+                </Campo>
+                <Campo etiqueta="Tope de imágenes" htmlFor="limite">
+                  <Input id="limite" name="limite" type="number" inputMode="numeric" min={0} max={5000} defaultValue={club.limite_imagenes} />
+                </Campo>
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+                  <input type="checkbox" name="activo" defaultChecked={club.activo} className="mt-1 size-5 shrink-0 accent-(--primary)" />
+                  <span>
+                    <span className="block font-semibold">Club activo</span>
+                    <span className="text-sm text-muted-foreground">Desactivado, su web desaparece y nadie entra en él, pero no se borra nada.</span>
+                  </span>
+                </label>
+              </Formulario>
+            </Card>
+          </section>
 
-      <section>
-        <TituloSeccion>Plan y pagos</TituloSeccion>
-        <Card>
-          <p className="mb-3 text-sm text-muted-foreground">
-            {(() => {
-              const i = importeAnual(plan.plan, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
-              const hasta = plan.pagado_hasta ? ` · pagado hasta el ${fechaConAnio(`${plan.pagado_hasta}T12:00:00`)}` : "";
-              const cuanto = i === null ? "un precio a medida" : `${euros(i)} al año`;
-              if (enAnioGratis()) return `Gratis hasta el 30 de abril de 2027; desde el 1 de mayo pagará ${cuanto}${hasta}. `;
-              return `Ahora le toca pagar ${cuanto}${hasta || " · no ha pagado nunca"}. `;
-            })()}
-            Cuando llegue su Bizum, pon aquí hasta qué día cubre.
-          </p>
-          <Formulario accion={guardarPlanAdmin.bind(null, club.id)} boton="Guardar el plan" vaciar={false}>
-            <Campo etiqueta="Plan" htmlFor="plan">
-              <select id="plan" name="plan" defaultValue={plan.plan} className="h-11 rounded-lg border border-input bg-background px-3 text-base">
-                {ORDEN_PLANES.map((p) => (
-                  <option key={p} value={p}>
-                    {PLANES[p].nombre} {PLANES[p].anio !== null ? `(${euros(PLANES[p].anio!)} al año)` : "(a medida)"}
-                  </option>
+          <section>
+            <TituloSeccion>Plan y pagos</TituloSeccion>
+            <Card>
+              <p className="mb-3 text-sm text-muted-foreground">
+                {(() => {
+                  const i = importeAnual(plan.plan, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
+                  const hasta = plan.pagado_hasta ? ` · pagado hasta el ${fechaConAnio(`${plan.pagado_hasta}T12:00:00`)}` : "";
+                  const cuanto = i === null ? "un precio a medida" : `${euros(i)} al año`;
+                  if (enAnioGratis()) return `Gratis hasta el 30 de abril de 2027; desde el 1 de mayo pagará ${cuanto}${hasta}. `;
+                  return `Ahora le toca pagar ${cuanto}${hasta || " · no ha pagado nunca"}. `;
+                })()}
+                Cuando llegue su Bizum, pon aquí hasta qué día cubre.
+              </p>
+              <Formulario accion={guardarPlanAdmin.bind(null, club.id)} boton="Guardar el plan" vaciar={false}>
+                <Campo etiqueta="Plan" htmlFor="plan">
+                  <select id="plan" name="plan" defaultValue={plan.plan} className="h-11 rounded-lg border border-input bg-background px-3 text-base">
+                    {ORDEN_PLANES.map((p) => (
+                      <option key={p} value={p}>
+                        {PLANES[p].nombre} {PLANES[p].anio !== null ? `(${euros(PLANES[p].anio!)} al año)` : "(a medida)"}
+                      </option>
+                    ))}
+                  </select>
+                </Campo>
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+                  <input type="checkbox" name="fundador" defaultChecked={plan.fundador} className="mt-1 size-5 shrink-0 accent-(--primary)" />
+                  <span>
+                    <span className="block font-semibold">Fundador</span>
+                    <span className="text-sm text-muted-foreground">Entró antes del 1 de mayo de 2027: paga la mitad mientras siga.</span>
+                  </span>
+                </label>
+                <Campo etiqueta="Precio pactado al año (€)" htmlFor="importe" ayuda="Vacío = el de la tarifa (a mitad si es fundador).">
+                  <Input id="importe" name="importe" inputMode="decimal" maxLength={10} defaultValue={plan.importe_anual ?? ""} />
+                </Campo>
+                <Campo etiqueta="Pagado hasta" htmlFor="pagado_hasta" ayuda="Último día que cubre lo que ha pagado. Vacío = nada pagado.">
+                  <Input id="pagado_hasta" name="pagado_hasta" type="date" defaultValue={plan.pagado_hasta ?? ""} />
+                </Campo>
+              </Formulario>
+            </Card>
+          </section>
+
+          {invitacionesDePresidente.length ? (
+            <section>
+              <TituloSeccion>Invitaciones de presidente sin usar ({invitacionesDePresidente.length})</TituloSeccion>
+              <p className="mb-3 text-sm text-muted-foreground">Si una se mandó a quien no era o se ha perdido, anúlala: ese enlace deja de servir.</p>
+              <ul className="flex flex-col gap-2">
+                {invitacionesDePresidente.map((i) => (
+                  <li key={i.id}>
+                    <Card className="flex flex-wrap items-center gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold">{i.nombre || "Sin nombre"}</p>
+                        <p className="text-sm text-muted-foreground">
+                          Creada el {fechaCorta(i.creada_en)} · caduca el {fechaCorta(i.caduca_en)}
+                          {i.email ? ` · ${i.email}` : ""}
+                        </p>
+                      </div>
+                      <Formulario
+                        accion={anularInvitacionAdmin.bind(null, club.id, i.id)}
+                        boton="Anular"
+                        variante="outline"
+                        tamano="sm"
+                        confirmar="¿Anular esta invitación? Su enlace dejará de servir."
+                      />
+                    </Card>
+                  </li>
                 ))}
-              </select>
-            </Campo>
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="fundador" defaultChecked={plan.fundador} className="mt-1 size-5 shrink-0 accent-(--primary)" />
-              <span>
-                <span className="block font-semibold">Fundador</span>
-                <span className="text-sm text-muted-foreground">Entró antes del 1 de mayo de 2027: paga la mitad mientras siga.</span>
-              </span>
-            </label>
-            <Campo etiqueta="Precio pactado al año (€)" htmlFor="importe" ayuda="Vacío = el de la tarifa (a mitad si es fundador).">
-              <Input id="importe" name="importe" inputMode="decimal" maxLength={10} defaultValue={plan.importe_anual ?? ""} />
-            </Campo>
-            <Campo etiqueta="Pagado hasta" htmlFor="pagado_hasta" ayuda="Último día que cubre lo que ha pagado. Vacío = nada pagado.">
-              <Input id="pagado_hasta" name="pagado_hasta" type="date" defaultValue={plan.pagado_hasta ?? ""} />
-            </Campo>
-          </Formulario>
-        </Card>
-      </section>
+              </ul>
+            </section>
+          ) : null}
 
-      {invitacionesDePresidente.length ? (
-        <section>
-          <TituloSeccion>Invitaciones de presidente sin usar ({invitacionesDePresidente.length})</TituloSeccion>
-          <p className="mb-3 text-sm text-muted-foreground">Si una se mandó a quien no era o se ha perdido, anúlala: ese enlace deja de servir.</p>
-          <ul className="flex flex-col gap-2">
-            {invitacionesDePresidente.map((i) => (
-              <li key={i.id}>
-                <Card className="flex flex-wrap items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold">{i.nombre || "Sin nombre"}</p>
-                    <p className="text-sm text-muted-foreground">
-                      Creada el {fechaCorta(i.creada_en)} · caduca el {fechaCorta(i.caduca_en)}
-                      {i.email ? ` · ${i.email}` : ""}
+          <section>
+            <TituloSeccion>Nueva invitación de presidente</TituloSeccion>
+            <Card>
+              <Formulario accion={invitarPresidenteAdmin.bind(null, club.id)} boton="Crear invitación de presidente" variante="outline">
+                <Campo etiqueta="Nombre" htmlFor="nombre-presidente" ayuda="Si se perdió el enlace o cambia la directiva.">
+                  <Input id="nombre-presidente" name="nombre" maxLength={120} />
+                </Campo>
+              </Formulario>
+            </Card>
+          </section>
+
+          <section>
+            <TituloSeccion>Borrar el club</TituloSeccion>
+            <Card className="border-destructive/40">
+              <p className="mb-3 text-sm text-muted-foreground">
+                Se borra todo: noticias, salidas, fotos, chat y la pertenencia de cada socio. Las cuentas de la gente no se borran.{" "}
+                <strong>No se puede deshacer.</strong> Si solo quieres pararlo, desactívalo arriba.
+              </p>
+              <Formulario accion={borrarClubAdmin.bind(null, club.id)} boton="Borrar el club para siempre" variante="outline">
+                <Campo etiqueta={`Para confirmar, escribe su dirección: ${club.slug}`} htmlFor="confirmacion">
+                  <Input id="confirmacion" name="confirmacion" required autoComplete="off" autoCapitalize="none" spellCheck={false} />
+                </Campo>
+              </Formulario>
+            </Card>
+          </section>
+        </div>
+        <div className="min-w-0">
+          <section>
+            <TituloSeccion>Gente del club ({miembros.filter((m) => m.activo).length})</TituloSeccion>
+            {miembros.length ? (
+              // Una fila por persona (antes, una tarjeta con su «Guardar» debajo): el rol, «En el club» y «Guardar» en la misma línea.
+              <ul className="flex flex-col border-t border-tono/10">
+                {miembros.map((m) => (
+                  <li key={m.usuario_id} className={`border-b border-tono/10 py-3 ${m.activo ? "" : "opacity-60"}`}>
+                    <p className="font-semibold">
+                      {m.mote ? `${m.mote} (${m.nombre})` : m.nombre}
+                      {m.cargo ? <span className="font-normal text-muted-foreground"> · {m.cargo}</span> : null}
                     </p>
-                  </div>
-                  <Formulario
-                    accion={anularInvitacionAdmin.bind(null, club.id, i.id)}
-                    boton="Anular"
-                    variante="outline"
-                    tamano="sm"
-                    confirmar="¿Anular esta invitación? Su enlace dejará de servir."
-                  />
-                </Card>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section>
-        <TituloSeccion>Nueva invitación de presidente</TituloSeccion>
-        <Card>
-          <Formulario accion={invitarPresidenteAdmin.bind(null, club.id)} boton="Crear invitación de presidente" variante="outline">
-            <Campo etiqueta="Nombre" htmlFor="nombre-presidente" ayuda="Si se perdió el enlace o cambia la directiva.">
-              <Input id="nombre-presidente" name="nombre" maxLength={120} />
-            </Campo>
-          </Formulario>
-        </Card>
-      </section>
-
-      <section>
-        <TituloSeccion>Gente del club ({miembros.filter((m) => m.activo).length})</TituloSeccion>
-        {miembros.length ? (
-          <ul className="flex flex-col gap-2">
-            {miembros.map((m) => (
-              <li key={m.usuario_id} className={`rounded-xl border bg-card p-3 ${m.activo ? "" : "opacity-60"}`}>
-                <p className="font-semibold">
-                  {m.mote ? `${m.mote} (${m.nombre})` : m.nombre}
-                  {m.cargo ? <span className="font-normal text-muted-foreground"> · {m.cargo}</span> : null}
-                </p>
-                <p className="mb-2 text-sm break-all text-muted-foreground">
-                  {m.email} · último acceso: {m.ultimo_acceso ? fechaCorta(m.ultimo_acceso) : "nunca"}
-                </p>
-                <Formulario accion={cambiarMiembroAdmin.bind(null, club.id, m.usuario_id)} boton="Guardar" variante="outline" tamano="sm" vaciar={false} className="gap-2">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <select
-                      name="rol"
-                      defaultValue={m.rol}
-                      aria-label={`Rol de ${m.nombre}`}
-                      className="h-11 rounded-lg border border-input bg-background px-3 text-base"
+                    <p className="mb-2 text-sm break-all text-muted-foreground">
+                      {m.email} · último acceso: {m.ultimo_acceso ? fechaCorta(m.ultimo_acceso) : "nunca"}
+                    </p>
+                    <Formulario
+                      accion={cambiarMiembroAdmin.bind(null, club.id, m.usuario_id)}
+                      boton="Guardar"
+                      variante="outline"
+                      tamano="sm"
+                      vaciar={false}
+                      className="gap-2 sm:grid sm:grid-cols-[1fr_auto] sm:items-center sm:[&>button]:w-auto sm:[&>p]:col-span-2"
                     >
-                      {ORDEN_ROL.map((r) => (
-                        <option key={r} value={r}>
-                          {NOMBRE_ROL[r]}
-                        </option>
-                      ))}
-                    </select>
-                    <label className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" name="activo" defaultChecked={m.activo} className="size-5 shrink-0 accent-(--primary)" />
-                      En el club
-                    </label>
-                  </div>
-                </Formulario>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Vacio>Todavía no ha entrado nadie.</Vacio>
-        )}
-      </section>
-
-      <section>
-        <TituloSeccion>Borrar el club</TituloSeccion>
-        <Card className="border-destructive/40">
-          <p className="mb-3 text-sm text-muted-foreground">
-            Se borra todo: noticias, salidas, fotos, chat y la pertenencia de cada socio. Las cuentas de la gente no se borran. <strong>No se puede deshacer.</strong> Si solo quieres pararlo, desactívalo arriba.
-          </p>
-          <Formulario accion={borrarClubAdmin.bind(null, club.id)} boton="Borrar el club para siempre" variante="outline">
-            <Campo etiqueta={`Para confirmar, escribe su dirección: ${club.slug}`} htmlFor="confirmacion">
-              <Input id="confirmacion" name="confirmacion" required autoComplete="off" autoCapitalize="none" spellCheck={false} />
-            </Campo>
-          </Formulario>
-        </Card>
-      </section>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <select
+                          name="rol"
+                          defaultValue={m.rol}
+                          aria-label={`Rol de ${m.nombre}`}
+                          className="h-11 rounded-lg border border-input bg-background px-3 text-base"
+                        >
+                          {ORDEN_ROL.map((r) => (
+                            <option key={r} value={r}>
+                              {NOMBRE_ROL[r]}
+                            </option>
+                          ))}
+                        </select>
+                        <label className="flex items-center gap-2 text-sm">
+                          <input type="checkbox" name="activo" defaultChecked={m.activo} className="size-5 shrink-0 accent-(--primary)" />
+                          En el club
+                        </label>
+                      </div>
+                    </Formulario>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Vacio>Todavía no ha entrado nadie.</Vacio>
+            )}
+          </section>
+        </div>
+      </div>
     </>
   );
 }

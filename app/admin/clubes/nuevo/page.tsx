@@ -103,9 +103,9 @@ export default async function NuevoClub({ searchParams }: { searchParams: Promis
           </div>
           <fieldset>
             <legend className="mb-1.5 text-sm font-medium">Color</legend>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {COLORES.map(({ valor, nombre }, i) => (
-                <label key={valor} className="flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-input px-2 text-sm has-checked:border-foreground has-checked:bg-muted">
+                <label key={valor} className="flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-input px-2 text-sm has-checked:border-2 has-checked:border-foreground has-checked:bg-muted has-checked:font-semibold">
                   <input type="radio" name="color" value={valor} defaultChecked={i === 0} className="sr-only" />
                   <span aria-hidden="true" className="size-5 shrink-0 rounded-full" style={{ background: valor }} />
                   {nombre}

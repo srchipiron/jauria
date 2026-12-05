@@ -82,7 +82,11 @@ export function TablaDeClubes({ filas }: { filas: FilaTablaClubes[] }) {
       type="button"
       onClick={() => poner(valor)}
       aria-pressed={actual === valor}
-      className={cn("h-10 rounded-full border px-3 text-sm font-semibold", actual === valor ? "border-primary bg-primary/15 text-primary" : "text-muted-foreground")}
+      // Segmentos dentro de una barra (sin pastillas sueltas): el elegido, en el color de Jauría sobre fondo tenue.
+      className={cn(
+        "h-10 shrink-0 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors",
+        actual === valor ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-tono/5 hover:text-foreground",
+      )}
     >
       {children}
     </button>
@@ -95,12 +99,13 @@ export function TablaDeClubes({ filas }: { filas: FilaTablaClubes[] }) {
         <span className="sr-only">Buscar club o grupo</span>
         <Input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar por nombre, dirección, provincia o presidencia" className="pl-9" />
       </label>
-      <div className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Qué enseñar" className="grid grid-cols-3 gap-1 rounded-xl border border-tono/10 bg-card p-1 sm:inline-grid sm:w-fit [&>button]:shrink">
         <Filtro valor="todos" actual={tipo} poner={setTipo}>Clubes y grupos</Filtro>
         <Filtro valor="club" actual={tipo} poner={setTipo}>Solo clubes</Filtro>
         <Filtro valor="grupo" actual={tipo} poner={setTipo}>Solo grupos</Filtro>
       </div>
-      <div className="flex flex-wrap gap-2">
+      {/* Los estados, en una fila que se desliza de lado en el móvil (en el ordenador caben todos). */}
+      <div role="group" aria-label="Estado" className="-mx-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         <Filtro valor="todos" actual={estado} poner={setEstado}>Todos</Filtro>
         <Filtro valor="activo" actual={estado} poner={setEstado}>Activos</Filtro>
         <Filtro valor="arrancando" actual={estado} poner={setEstado}>Arrancando</Filtro>

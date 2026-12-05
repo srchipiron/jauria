@@ -1,12 +1,12 @@
 import { ALMACEN_GRATIS_GB, PESO_MEDIO_MB } from "@/lib/fotos-servidor";
 import Link from "next/link";
-import { ChevronRight, CircleCheck, Plus, Wrench } from "lucide-react";
+import { Building2, ChevronRight, CircleCheck, Flag, HardDrive, LifeBuoy, Plus, UserPlus, Users, Wrench } from "lucide-react";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { urlDeFoto } from "@/lib/fotos";
-import { fechaCorta, hora } from "@/lib/formato";
+import { fechaCorta, fechaLarga, hora } from "@/lib/formato";
+import { BotonConHoja } from "@/components/hoja";
 import { crearCliente } from "@/lib/supabase/server";
 import { Formulario } from "@/components/formulario";
 import { copiarFotosAdmin, descartarPeticionAdmin, modoActualizacionAdmin } from "@/lib/acciones-admin";
@@ -31,15 +31,18 @@ export type ClubAdmin = {
   ultima_salida: string | null;
 };
 
-// Portada de la administración: cuántos clubes y socios hay, avisos sin contestar y la lista de clubes.
+// Portada de la administración (cara nueva, 5/12/2026): primero lo que pide tu atención, luego los números, las altas
+// pendientes y los clubes; a la derecha en el ordenador, el modo actualización y el registro.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }] = await Promise.all([
+  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_incidencias"),
     supabase.rpc("admin_registro"),
     supabase.rpc("admin_peticiones_alta"),
     supabase.from("estado_sitio").select("mantenimiento, mensaje, vuelve_hacia").maybeSingle(),
+    // Reportes de contenido que ninguna junta ha atendido todavía, en todos los clubes.
+    supabase.from("denuncias").select("id", { count: "exact", head: true }).eq("estado", "abierta"),
   ]);
   const enBoxes = Boolean(sitio?.mantenimiento);
   const pendientes = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
@@ -47,189 +50,294 @@ export default async function Administracion({ searchParams }: { searchParams: P
   const clubes = (data ?? []) as ClubAdmin[];
   const abiertos = ((avisos ?? []) as { estado: string }[]).filter((a) => a.estado === "abierta").length;
   const socios = clubes.reduce((suma, c) => suma + c.socios, 0);
+  const activos = clubes.filter((c) => c.activo).length;
   const { borrado } = await searchParams;
   // Cuánto llevan los clubes del almacén de fotos (a ojo: no se guarda el peso de cada una; las de los perfiles van aparte).
   const fotos = clubes.reduce((suma, c) => suma + c.imagenes, 0);
   const gigas = (fotos * PESO_MEDIO_MB) / 1024;
+  const porCiento = Math.max(1, Math.round((gigas / ALMACEN_GRATIS_GB) * 100));
+  const almacenLleno = gigas > ALMACEN_GRATIS_GB * 0.8;
+
+  // Lo que pide tu atención: solo lo que hay que hacer, cada cosa con su sitio.
+  const atencion = [
+    abiertos
+      ? {
+          href: "/admin/avisos",
+          Icono: LifeBuoy,
+          texto: `${abiertos} ${abiertos === 1 ? "aviso sin contestar" : "avisos sin contestar"}`,
+          ayuda: "Problemas o dudas que os mandan desde la app",
+        }
+      : null,
+    pendientes.length
+      ? {
+          href: "#altas",
+          Icono: UserPlus,
+          texto: `${pendientes.length} ${pendientes.length === 1 ? "club pide" : "clubes piden"} darse de alta`,
+          ayuda: "Desde la portada de Jauría",
+        }
+      : null,
+    reportes
+      ? {
+          href: "/admin/avisos",
+          Icono: Flag,
+          texto: `${reportes} ${reportes === 1 ? "reporte" : "reportes"} sin atender en los clubes`,
+          ayuda: "Los lleva la junta de cada club; míralos si se alargan",
+        }
+      : null,
+    almacenLleno
+      ? {
+          href: "#numeros",
+          Icono: HardDrive,
+          texto: `El almacén de fotos va por el ${porCiento} %`,
+          ayuda: "Pasado el tope gratis, cuesta unos 0,015 $ por GB y mes",
+        }
+      : null,
+  ].filter((x) => x !== null);
 
   return (
-    <>
-      <h1 className="titular text-3xl">Administración de Jauría</h1>
+    <div data-ancho className="flex flex-col gap-8">
+      <header>
+        <p className="text-muted-foreground">{fechaLarga(new Date().toISOString())}</p>
+        <h1 className="titular text-4xl">Administración</h1>
+      </header>
 
       {borrado ? (
-        <p role="status" className="flex items-center gap-2 rounded-lg bg-exito/10 p-3 text-sm text-exito">
-          <CircleCheck className="size-4 shrink-0" />
+        <p role="status" className="flex items-center gap-2 border-l-4 border-exito py-1 pl-3 font-semibold">
+          <CircleCheck className="size-5 shrink-0 text-exito" />
           Club borrado, con todo lo suyo.
         </p>
       ) : null}
 
-      <section aria-label="Resumen" className="grid grid-cols-3 gap-3">
-        {[
-          { valor: clubes.length, texto: clubes.length === 1 ? "club" : "clubes" },
-          { valor: socios, texto: "socios" },
-          { valor: abiertos, texto: abiertos === 1 ? "aviso abierto" : "avisos abiertos", href: "/admin/avisos" },
-        ].map(({ valor, texto, href }) => {
-          const caja = (
-            <Card className={`text-center ${href && valor ? "border-primary/50" : ""}`}>
-              <p className="text-3xl font-extrabold">{valor}</p>
-              <p className="text-sm text-muted-foreground">{texto}</p>
-            </Card>
-          );
-          return href ? (
-            <Link key={texto} href={href}>
-              {caja}
-            </Link>
-          ) : (
-            <div key={texto}>{caja}</div>
-          );
-        })}
-      </section>
-
-      <p className="-mt-2 text-sm text-muted-foreground">
-        Fotos de los clubes: <strong className="text-foreground">{fotos}</strong> · unos {gigas < 0.1 ? "0,1" : gigas.toFixed(1).replace(".", ",")} GB de los{" "}
-        {ALMACEN_GRATIS_GB} GB gratis del almacén ({Math.max(1, Math.round((gigas / ALMACEN_GRATIS_GB) * 100))} %).
-        {gigas > ALMACEN_GRATIS_GB * 0.8 ? <strong className="text-amber-300"> Se acerca al tope gratuito: pasado, cuesta unos 0,015 $ por GB y mes.</strong> : null}
-      </p>
-
-      {/* Modo actualización: lo que ve todo el mundo mientras se publican cambios. */}
-      <section className={`rounded-2xl border-2 p-4 ${enBoxes ? "border-primary bg-primary/10" : "border-tono/10 bg-card"}`}>
-        <div className="flex items-start gap-3">
-          <Wrench className={`mt-1 size-7 shrink-0 ${enBoxes ? "text-primary" : "text-muted-foreground"}`} />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold">{enBoxes ? "La app está en boxes" : "Modo actualización"}</h2>
-            <p className="text-muted-foreground">
-              {enBoxes
-                ? "Todo el mundo ve «Estamos en boxes». Tú sigues entrando para comprobar. Apágalo cuando esté todo bien."
-                : "Enciéndelo antes de publicar cambios grandes: todos verán «Estamos en boxes» menos tú, y cuando lo apagues la pantalla de cada uno se recarga sola."}
-            </p>
-            <Link href="/mantenimiento" target="_blank" className="mt-1 inline-block font-semibold text-primary">
-              Ver cómo se ve
-            </Link>
+      {/* En boxes, lo primero y en grande: mientras esté encendido, nadie más puede usar la app. */}
+      {enBoxes ? (
+        <section className="rounded-2xl border-2 border-primary bg-primary/10 p-4 lg:p-5">
+          <div className="flex items-start gap-3">
+            <Wrench className="mt-1 size-7 shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <h2 className="text-xl font-bold">La app está en boxes</h2>
+              <p className="text-foreground/85">Todo el mundo ve «Estamos en boxes». Tú sigues entrando para comprobar. Apágalo cuando esté todo bien.</p>
+              <Link href="/mantenimiento" target="_blank" className="mt-1 inline-block font-semibold text-primary underline underline-offset-2">
+                Ver cómo se ve
+              </Link>
+            </div>
           </div>
-        </div>
-        <div className="mt-4">
-          {enBoxes ? (
-            <Formulario accion={modoActualizacionAdmin.bind(null, false)} boton="Apagar: abrir la app a todos" tamano="lg" vaciar={false} />
-          ) : (
-            <Formulario accion={modoActualizacionAdmin.bind(null, true)} boton="Encender el modo actualización" variante="outline" tamano="lg" vaciar={false} confirmar="¿Encender «En boxes»? Nadie podrá usar la app hasta que lo apagues.">
-              <Campo etiqueta="Mensaje (opcional)" htmlFor="mensaje-boxes">
-                <Input id="mensaje-boxes" name="mensaje" maxLength={280} placeholder="Le estamos poniendo a punto el motor a Jauría…" />
-              </Campo>
-              <Campo etiqueta="Volvemos en (minutos, opcional)" htmlFor="minutos-boxes">
-                <Input id="minutos-boxes" name="minutos" inputMode="numeric" maxLength={4} placeholder="30" />
-              </Campo>
-            </Formulario>
-          )}
-        </div>
-      </section>
-
-      {process.env.NEXT_PUBLIC_FOTOS_URL ? (
-        <section className="rounded-2xl border p-4">
-          <h2 className="text-lg font-bold">Fotos de antes al almacén nuevo</h2>
-          <p className="mt-1 text-muted-foreground">
-            Copia al almacén nuevo las fotos que se subieron antes del cambio y hace su versión pequeña. Va por tandas: pulsa hasta que diga «¡Todas!». Se puede repetir sin miedo.
-          </p>
           <div className="mt-4">
-            <Formulario accion={copiarFotosAdmin} boton="Copiar fotos" variante="outline" tamano="lg" vaciar={false} />
+            <Formulario accion={modoActualizacionAdmin.bind(null, false)} boton="Apagar: abrir la app a todos" tamano="lg" vaciar={false} />
           </div>
         </section>
       ) : null}
 
-      {pendientes.length ? (
-        <section>
-          <TituloSeccion>Piden darse de alta ({pendientes.length})</TituloSeccion>
-          <ul className="flex flex-col gap-2">
-            {pendientes.map((p) => (
-              <li key={p.id} className="rounded-xl border border-primary/40 bg-card p-4">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold">{p.nombre_club}</span>
-                  <Badge variant="neutro">{p.tipo === "grupo" ? "Grupo" : "Motoclub"}</Badge>
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {[p.localidad, p.provincia].filter(Boolean).join(", ") || "Sin localidad"} · {p.contacto_nombre} ·{" "}
-                  {[p.contacto_email, p.contacto_telefono].filter(Boolean).join(" · ")} · {fechaCorta(p.creada_en)}
-                </p>
-                {p.mensaje ? <p className="mt-2 text-sm whitespace-pre-line">{p.mensaje}</p> : null}
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <Button asChild className="h-11">
-                    <Link href={`/admin/clubes/nuevo?peticion=${p.id}`}>Darlo de alta</Link>
-                  </Button>
-                  <Formulario accion={descartarPeticionAdmin.bind(null, p.id)} boton="Descartar" variante="outline" />
+      <div className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
+        <div className="flex min-w-0 flex-col gap-8">
+          <section aria-labelledby="atencion">
+            <TituloSeccion id="atencion">Lo que pide tu atención</TituloSeccion>
+            {atencion.length ? (
+              <ul className="flex flex-col border-t border-tono/10">
+                {atencion.map(({ href, Icono, texto, ayuda }) => (
+                  <li key={texto} className="border-b border-tono/10">
+                    <Link href={href} className="flex min-h-16 items-center gap-3 py-2 hover:text-primary">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                        <Icono className="size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold">{texto}</span>
+                        <span className="block text-sm text-muted-foreground">{ayuda}</span>
+                      </span>
+                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="flex items-center gap-2 border-l-4 border-exito py-1 pl-3 font-semibold">
+                <CircleCheck className="size-5 shrink-0 text-exito" />
+                Todo en orden: ni avisos, ni altas, ni reportes pendientes.
+              </p>
+            )}
+          </section>
+
+          {/* Los números, en una fila de cifras (sin cajas: se leen de un vistazo). */}
+          <section id="numeros" aria-label="Jauría en números" className="scroll-mt-24">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-tono/10 py-4 sm:grid-cols-4">
+              {[
+                {
+                  Icono: Building2,
+                  valor: clubes.length,
+                  texto: clubes.length === 1 ? "club o grupo" : "clubes y grupos",
+                  sub: activos === clubes.length ? "todos activos" : `${activos} activos`,
+                },
+                { Icono: Users, valor: socios, texto: socios === 1 ? "persona" : "personas", sub: "en algún club" },
+                { Icono: LifeBuoy, valor: abiertos, texto: abiertos === 1 ? "aviso abierto" : "avisos abiertos", sub: "sin contestar" },
+                {
+                  Icono: HardDrive,
+                  valor: `${porCiento} %`,
+                  texto: "del almacén",
+                  sub: `${fotos} ${fotos === 1 ? "foto" : "fotos"} · ${gigas < 0.1 ? "menos de 0,1" : gigas.toFixed(1).replace(".", ",")} de ${ALMACEN_GRATIS_GB} GB`,
+                },
+              ].map(({ Icono, valor, texto, sub }) => (
+                <div key={texto} className="min-w-0">
+                  <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Icono className="size-4 shrink-0" />
+                    {texto}
+                  </dt>
+                  <dd className="text-3xl font-extrabold tabular-nums">{valor}</dd>
+                  <dd className="truncate text-sm text-muted-foreground">{sub}</dd>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+              ))}
+            </dl>
+          </section>
 
-      <section>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <TituloSeccion>Clubes</TituloSeccion>
-          <Button asChild size="sm" variant="outline" className="ml-auto h-11">
-            <Link href="/admin/clubes">Ver en tabla</Link>
-          </Button>
-          <Button asChild size="sm" className="h-11">
-            <Link href="/admin/clubes/nuevo">
-              <Plus />
-              Nuevo club
-            </Link>
-          </Button>
+          {pendientes.length ? (
+            <section id="altas" className="scroll-mt-24">
+              <TituloSeccion>Piden darse de alta ({pendientes.length})</TituloSeccion>
+              <ul className="flex flex-col gap-2">
+                {pendientes.map((p) => (
+                  <li key={p.id} className="rounded-xl border border-l-4 border-tono/10 border-l-primary bg-card p-4">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold">{p.nombre_club}</span>
+                      <Badge variant="neutro">{p.tipo === "grupo" ? "Grupo" : "Motoclub"}</Badge>
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {[p.localidad, p.provincia].filter(Boolean).join(", ") || "Sin localidad"} · {p.contacto_nombre} ·{" "}
+                      {[p.contacto_email, p.contacto_telefono].filter(Boolean).join(" · ")} · {fechaCorta(p.creada_en)}
+                    </p>
+                    {p.mensaje ? <p className="mt-2 text-sm whitespace-pre-line">{p.mensaje}</p> : null}
+                    <div className="mt-3 grid grid-cols-2 gap-2 sm:max-w-sm">
+                      <Button asChild className="h-11">
+                        <Link href={`/admin/clubes/nuevo?peticion=${p.id}`}>Darlo de alta</Link>
+                      </Button>
+                      <Formulario accion={descartarPeticionAdmin.bind(null, p.id)} boton="Descartar" variante="outline" />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-xl leading-tight font-bold tracking-tight">Clubes y grupos</h2>
+              <Button asChild size="sm" className="h-11">
+                <Link href="/admin/clubes/nuevo">
+                  <Plus />
+                  Nuevo club
+                </Link>
+              </Button>
+            </div>
+            {clubes.length ? (
+              <>
+                <ul className="flex flex-col border-t border-tono/10">
+                  {clubes.slice(0, 8).map((club) => {
+                    const logo = urlDeFoto(club.logo_ruta, "pequena");
+                    return (
+                      <li key={club.id} className="border-b border-tono/10">
+                        <Link href={`/admin/clubes/${club.id}`} className="flex min-h-16 items-center gap-3 py-2 hover:text-primary">
+                          {logo ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={logo} alt="" className="size-10 shrink-0 rounded-lg border border-tono/10 bg-background object-contain p-0.5" />
+                          ) : (
+                            <span aria-hidden="true" className="size-10 shrink-0 rounded-lg border border-tono/10" style={{ background: club.color }} />
+                          )}
+                          <span className="min-w-0 flex-1">
+                            <span className="flex flex-wrap items-center gap-1.5">
+                              <span className="truncate font-bold">{club.nombre}</span>
+                              {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
+                              {club.avisos_abiertos ? <Badge variant="aviso">{club.avisos_abiertos} avisos</Badge> : null}
+                            </span>
+                            <span className="block truncate text-sm text-muted-foreground">
+                              {club.socios} {club.socios === 1 ? "persona" : "personas"} · {club.presidentes ? club.presidentes : "sin presidente todavía"} ·
+                              /c/{club.slug}
+                            </span>
+                          </span>
+                          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <Link href="/admin/clubes" className="mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-primary">
+                  {clubes.length > 8 ? `Ver los ${clubes.length}, con filtros y en tabla` : "Ver en tabla, con filtros"}
+                  <ChevronRight className="size-4" />
+                </Link>
+              </>
+            ) : (
+              <Vacio>Todavía no hay clubes.</Vacio>
+            )}
+          </section>
         </div>
-        {clubes.length ? (
-          <ul className="flex flex-col gap-2">
-            {clubes.map((club) => {
-              const logo = urlDeFoto(club.logo_ruta, "pequena");
-              return (
-                <li key={club.id}>
-                  <Link href={`/admin/clubes/${club.id}`} className="flex items-center gap-3 rounded-xl border bg-card p-3 hover:bg-muted">
-                    {logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={logo} alt="" className="size-12 shrink-0 rounded-lg border bg-background object-contain p-0.5" />
-                    ) : (
-                      <span aria-hidden="true" className="size-12 shrink-0 rounded-lg border" style={{ background: club.color }} />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate font-bold">{club.nombre}</span>
-                        {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
-                        {club.avisos_abiertos ? <Badge variant="aviso">{club.avisos_abiertos} avisos</Badge> : null}
-                      </span>
-                      <span className="block truncate text-sm text-muted-foreground">
-                        /c/{club.slug} · {club.socios} {club.socios === 1 ? "persona" : "personas"} · {club.presidentes ? `Presidencia: ${club.presidentes}` : "sin presidente todavía"}
-                      </span>
-                    </span>
-                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <Vacio>Todavía no hay clubes.</Vacio>
-        )}
-      </section>
 
-      <section>
-        <TituloSeccion>Registro de la administración</TituloSeccion>
-        <p className="mb-3 text-sm text-muted-foreground">Lo último que se ha hecho desde aquí. Si ves algo que no has hecho tú, cambia tu contraseña y avisa.</p>
-        {registro.length ? (
-          <ul className="divide-y rounded-xl border bg-card text-sm">
-            {registro.map((r, i) => (
-              <li key={i} className="px-4 py-3">
-                <p className="font-semibold">{r.accion}</p>
-                <p className="text-muted-foreground">
-                  {fechaCorta(r.creado_en)}, {hora(r.creado_en)} h · {r.quien}
-                  {Object.values(r.detalle).filter((v) => typeof v === "string").length
-                    ? ` · ${Object.values(r.detalle).filter((v) => typeof v === "string").join(" · ")}`
-                    : ""}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Vacio>Todavía no hay nada anotado.</Vacio>
-        )}
-      </section>
-    </>
+        {/* A la derecha en el ordenador (debajo en el móvil): las herramientas y lo último que se ha hecho. */}
+        <div className="flex min-w-0 flex-col gap-8">
+          {enBoxes ? null : (
+            <section className="rounded-2xl border border-tono/10 bg-card p-4">
+              <h2 className="flex items-center gap-2 text-lg font-bold">
+                <Wrench className="size-5 text-muted-foreground" />
+                Modo actualización
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Antes de publicar cambios grandes: todos ven «Estamos en boxes» menos tú, y al apagarlo la pantalla de cada uno se recarga sola.
+              </p>
+              <BotonConHoja texto="Poner la app en boxes" titulo="Poner la app en boxes" className="mt-3 w-full">
+                <Formulario
+                  accion={modoActualizacionAdmin.bind(null, true)}
+                  boton="Encender el modo actualización"
+                  tamano="lg"
+                  vaciar={false}
+                  confirmar="¿Encender «En boxes»? Nadie podrá usar la app hasta que lo apagues."
+                >
+                  <Campo etiqueta="Mensaje (opcional)" htmlFor="mensaje-boxes">
+                    <Input id="mensaje-boxes" name="mensaje" maxLength={280} placeholder="Le estamos poniendo a punto el motor a Jauría…" />
+                  </Campo>
+                  <Campo etiqueta="Volvemos en (minutos, opcional)" htmlFor="minutos-boxes">
+                    <Input id="minutos-boxes" name="minutos" inputMode="numeric" maxLength={4} placeholder="30" />
+                  </Campo>
+                </Formulario>
+                <Link href="/mantenimiento" target="_blank" className="font-semibold text-primary underline underline-offset-2">
+                  Ver cómo se ve
+                </Link>
+              </BotonConHoja>
+            </section>
+          )}
+
+          {process.env.NEXT_PUBLIC_FOTOS_URL ? (
+            <section className="rounded-2xl border border-tono/10 bg-card p-4">
+              <h2 className="text-lg font-bold">Fotos de antes al almacén nuevo</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Copia al almacén nuevo las fotos que se subieron antes del cambio y hace su versión pequeña. Va por tandas: pulsa hasta que diga «¡Todas!». Se
+                puede repetir sin miedo.
+              </p>
+              <div className="mt-3">
+                <Formulario accion={copiarFotosAdmin} boton="Copiar fotos" variante="outline" tamano="lg" vaciar={false} />
+              </div>
+            </section>
+          ) : null}
+
+          <section>
+            <TituloSeccion>Lo último que se ha hecho</TituloSeccion>
+            <p className="-mt-1 mb-3 text-sm text-muted-foreground">Desde la administración. Si ves algo que no has hecho tú, cambia tu contraseña y avisa.</p>
+            {registro.length ? (
+              <ol className="flex flex-col border-l-2 border-tono/10 text-sm">
+                {registro.slice(0, 12).map((r, i) => (
+                  <li key={i} className="relative pb-3 pl-4 last:pb-0">
+                    <span aria-hidden="true" className="absolute top-1.5 -left-[5px] size-2 rounded-full bg-tono/40" />
+                    <p className="font-semibold">{r.accion}</p>
+                    <p className="text-muted-foreground">
+                      {fechaCorta(r.creado_en)}, {hora(r.creado_en)} h · {r.quien}
+                      {Object.values(r.detalle).filter((v) => typeof v === "string").length
+                        ? ` · ${Object.values(r.detalle)
+                            .filter((v) => typeof v === "string")
+                            .join(" · ")}`
+                        : ""}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <Vacio>Todavía no hay nada anotado.</Vacio>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
   );
 }
