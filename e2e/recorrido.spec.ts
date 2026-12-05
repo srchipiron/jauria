@@ -432,7 +432,9 @@ test("una ruta compartida desde otra app (Kurviger) crea la salida con su trazad
   await expect(page.getByText("Curvas de los Filabres", { exact: true })).toBeVisible();
   await expect(page.getByText(/unos \d+ km/)).toBeVisible();
   await expect(page.getByLabel("Nombre de la salida")).toHaveValue("Curvas de los Filabres");
-  await page.getByRole("radio", { name: /Motoclub Viento Sur/ }).check().catch(() => {});
+  // Con un solo club donde crear salidas no se pregunta; con varios, se elige.
+  const enViento = page.getByRole("radio", { name: /Motoclub Viento Sur/ });
+  if (await enViento.count()) await enViento.check();
   const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
   if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
   await page.locator(`[data-dia="${dia}"]`).click();

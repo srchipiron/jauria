@@ -64,10 +64,17 @@ export function TiempoEnLaRuta({ tiempo, horaDeSalida, editar }: { tiempo: Tiemp
                   {p.nombre}
                   {p.parada?.sitio ? <span className="font-normal"> · {p.parada.sitio}</span> : null}
                 </span>
-                <span className="block text-sm text-muted-foreground">
-                  {p.parada ? `Km ${p.km} · hasta las ${p.hasta} (${duracion(p.parada.minutos)})${p.parada.estimada ? " · calculada" : ""}` : p.km ? `Km ${p.km}` : "Km 0"}
-                  {p.altitud !== null && p.altitud >= 600 ? ` · ${p.altitud.toLocaleString("es-ES")} m` : ""}
-                </span>
+                {/* Debajo, lo que no dice el nombre: en una parada, el km y hasta cuándo; en los demás, la altura si es de montaña. */}
+                {p.parada || (p.altitud !== null && p.altitud >= 600) || (p.km && !p.nombre.startsWith("Km")) ? (
+                  <span className="block text-sm text-muted-foreground">
+                    {[
+                      p.parada ? `Km ${p.km} · hasta las ${p.hasta} (${duracion(p.parada.minutos)})${p.parada.estimada ? " · calculada" : ""}` : p.km && !p.nombre.startsWith("Km") ? `Km ${p.km}` : null,
+                      p.altitud !== null && p.altitud >= 600 ? `${p.altitud.toLocaleString("es-ES")} m` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                ) : null}
               </span>
               <span className="flex items-center gap-1.5 pt-0.5">
                 <IconoTiempo codigo={p.codigo} className="size-5" />
