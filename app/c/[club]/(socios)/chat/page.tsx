@@ -20,7 +20,7 @@ export default async function PantallaDeChat({
   searchParams: Promise<{ canal?: string }>;
 }) {
   const { club: slug } = await params;
-  const { club, miClub, usuario, puede } = await exigirSocio(slug);
+  const { club, miClub, usuario, puede, nombre } = await exigirSocio(slug);
   const esDeJunta = puede("socios.gestionar");
   const canal = (await searchParams).canal === "junta" && esDeJunta ? "junta" : "general";
 
@@ -61,6 +61,8 @@ export default async function PantallaDeChat({
       junta={esDeJunta ? ((junta ?? []) as unknown as Mensaje[]).reverse() : null}
       yo={usuario.id}
       modero={esDeJunta}
+      clubId={club.id}
+      miNombre={nombre}
     />
   );
 }

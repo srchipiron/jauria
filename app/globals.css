@@ -185,10 +185,9 @@
 
   /* Rótulo pequeño de las hojas de ruta: «CUÁNDO», «DÓNDE»… */
   .rotulo {
-    font-family: var(--font-titular);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
@@ -196,6 +195,32 @@
   /* Las piezas entran con un gesto corto en vez de aparecer de golpe. */
   .aparece {
     animation: aparece 0.45s ease-out both;
+  }
+}
+
+/* Cada pantalla del club entra con un deslizado corto (la plantilla de `app/c/[club]/(socios)/template.tsx`).
+   Se mueve con `top` y no con `transform`: un `transform` haría que lo fijo de dentro (la barra de «Me apunto», una
+   hoja que sube) se colocara respecto a la pantalla y no a la ventana mientras dura el gesto.
+   Con `backwards` y no `both`: si la animación se quedara puesta al acabar, la pantalla entera sería una capa aparte y lo
+   que sale por encima de todo desde dentro (una guía paso a paso, un diálogo) quedaba debajo de la cabecera. */
+.entra-pantalla {
+  position: relative;
+  animation: entra-pantalla 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes entra-pantalla {
+  from {
+    opacity: 0;
+    top: 6px;
+  }
+  to {
+    opacity: 1;
+    top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entra-pantalla,
+  .aparece {
+    animation: none;
   }
 }
 

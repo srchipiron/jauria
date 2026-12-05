@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 // De dónde puede cargar cosas la app (CSP). Lo propio, la base de datos (fotos y el segundo paso de la
 // administración) y las teselas del mapa. Si alguien colara código en una página, no podría mandar nada fuera.
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+// El mismo sitio por websocket: «Fulano está escribiendo…» del chat (Realtime, sin guardar nada).
+const supabaseDirecto = supabase.replace(/^http/, "ws");
 // El almacén de las fotos (Cloudflare R2), si el sitio lo tiene.
 const fotos = (process.env.NEXT_PUBLIC_FOTOS_URL ?? "").replace(/\/+$/, "");
 const enDesarrollo = process.env.NODE_ENV !== "production";
@@ -32,7 +34,7 @@ const CSP = [
   "font-src 'self' data:",
   // Los mensajes de voz de la radio de la ruta, del mismo almacén que las fotos (y el sonido vacío que la enciende).
   `media-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}`,
-  `connect-src 'self' ${supabase}${mapa ? ` ${mapa}` : ""}${enDesarrollo ? " ws:" : ""} https://challenges.cloudflare.com`,
+  `connect-src 'self' ${supabase}${supabaseDirecto ? ` ${supabaseDirecto}` : ""}${mapa ? ` ${mapa}` : ""}${enDesarrollo ? " ws:" : ""} https://challenges.cloudflare.com`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

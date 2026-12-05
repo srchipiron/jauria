@@ -1,13 +1,9 @@
-import { letraDelNombre } from "@/lib/formato";
-import { BotonTema } from "@/components/elegir-tema";
 import Link from "next/link";
-import { CircleHelp } from "lucide-react";
-import { Avatar } from "@/components/avatar";
 import { Campana, ProveedorDeAvisos } from "@/components/avisos";
 import { Festejos } from "@/components/celebracion";
 import { BarraInferior, BarraLateral } from "@/components/barra-inferior";
 import { Pie } from "@/components/pie";
-import { Badge } from "@/components/ui/badge";
+import { Simbolo } from "@/components/marca";
 import { salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, usuarioActual } from "@/lib/sesion";
@@ -46,39 +42,27 @@ export default async function MarcoDelSocio({ children, params }: Props) {
             </button>
           </form>
         ) : null}
-        <header className="sticky top-0 z-20 border-b lg:hidden border-tono/[0.07] bg-background/80 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-xl items-center gap-2 px-4 py-3">
-            {logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt="" className="size-11 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
-            ) : null}
-            <div className="min-w-0 flex-1">
-              <Link href={`/c/${club.slug}/inicio`} title={club.nombre} className={`titular line-clamp-3 leading-tight text-balance [overflow-wrap:anywhere] ${letraDelNombre(club.nombre, "movil")}`}>
-                {club.nombre}
-              </Link>
-              <Link href={`/c/${club.slug}/perfil`} className="mt-1 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-                <Avatar nombre={nombre} foto={foto} className="size-6 text-xs" />
-                {/* Con la ayuda y los avisos a la derecha, si no caben, el nombre y el cargo se recortan los dos (ninguno desaparece). */}
-                <span className="min-w-10 truncate">{nombre}</span>
-                {/* El recorte con «…» va en el texto de dentro: en la etiqueta (una caja flexible) cortaba la palabra a pelo
-                    («Simpatizant»). Si no cabe todo, cede el nombre: el papel no encoge (hasta el 60 %). */}
-                <Badge className="max-w-[60%] min-w-0 shrink-0">
-                  <span className="truncate">{papelEnElClub(miClub, club.tipo)}</span>
-                </Badge>
-              </Link>
-            </div>
-            {/* Claro u oscuro a un toque, como en casi todas las apps (pedido por el dueño el 2/12/2026). */}
-            <BotonTema conTexto className="h-12 w-11" />
-            {/* La ayuda siempre a un toque, junto a los avisos (pedido por el dueño: que invite a leerla). */}
-            <Link
-              href={`/c/${club.slug}/ayuda`}
-              className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-tono/5 hover:text-foreground"
-            >
-              <CircleHelp className="size-5" />
-              Ayuda
+        {/* Cabecera de una línea (nueva cara, 5/12/2026, aprobada por el dueño): el escudo, el nombre y la campana. Lo
+            demás que había aquí (quién eres, claro u oscuro y la ayuda) está en Perfil, a un toque desde el menú de
+            abajo: arriba solo lo justo, y el sitio para lo que se viene a ver. */}
+        <header className="sticky top-0 z-20 border-b border-tono/[0.07] bg-background/80 backdrop-blur-xl lg:hidden">
+          <div className="mx-auto flex h-16 max-w-xl items-center gap-3 px-4">
+            <Link href={`/c/${club.slug}/inicio`} title={club.nombre} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logo} alt="" className="size-10 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
+              ) : (
+                <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15">
+                  <Simbolo className="size-7" />
+                </span>
+              )}
+              <span className="min-w-0">
+                <span className="block truncate text-lg leading-tight font-bold">{club.nombre}</span>
+                {/* Quien administra Jauría y entra en un club que no es el suyo lo ve siempre: está tocando lo de otros. */}
+                {miClub.cargo === "Administración de Jauría" ? <span className="block truncate text-sm font-semibold text-primary">Administración de Jauría</span> : null}
+              </span>
             </Link>
             <Campana slug={club.slug} />
-            {/* «Salir» está en Perfil: aquí se pulsaba sin querer. */}
           </div>
         </header>
 

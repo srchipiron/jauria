@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
@@ -97,6 +97,12 @@ async function entrar(pagina: Page, email: string) {
   await pagina.getByLabel("Contraseña").fill(CONTRASENA);
   await pagina.getByRole("button", { name: "Entrar" }).click();
   await expect(pagina).toHaveURL(/\/c\/demo\/inicio$/);
+}
+
+/** Las opciones de un mensaje del chat (en el móvil se mantiene pulsado; el botón pequeño hace lo mismo). */
+async function opcionDelMensaje(mensaje: Locator, opcion: string) {
+  await mensaje.getByRole("button", { name: "Más opciones del mensaje" }).first().click();
+  await mensaje.getByRole("button", { name: opcion }).click();
 }
 
 test("la web pública del club se ve sin entrar y no enseña lo de los socios", async ({ page }) => {
@@ -749,12 +755,12 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
   await page.getByLabel("Escribe un mensaje").fill(deJunta);
   await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText(deJunta)).toBeVisible();
-  await page.getByRole("listitem").filter({ hasText: deJunta }).getByRole("button", { name: "Borrar mensaje" }).click();
+  await opcionDelMensaje(page.getByRole("listitem").filter({ hasText: deJunta }), "Borrar mensaje");
   await expect(page.getByText(deJunta)).toHaveCount(0);
 
   // Y retira el del socio, para dejarlo como estaba.
   await page.getByRole("tab", { name: "General" }).click();
-  await page.getByRole("listitem").filter({ hasText: mensaje }).getByRole("button", { name: "Borrar mensaje" }).click();
+  await opcionDelMensaje(page.getByRole("listitem").filter({ hasText: mensaje }), "Borrar mensaje");
   await expect(page.getByText(mensaje)).toHaveCount(0);
 });
 
@@ -985,7 +991,8 @@ test("la salida dice quién la organiza y tiene su chat de dudas", async ({ page
   await page.getByLabel("Escribe tu duda").fill(`${TITULO_DE_PRUEBA} duda`);
   await page.getByRole("button", { name: "Enviar" }).click();
   await expect(page.getByText(`${TITULO_DE_PRUEBA} duda`)).toBeVisible();
-  await page.getByRole("button", { name: "Borrar mensaje" }).last().click();
+  await page.getByRole("button", { name: "Más opciones del mensaje" }).last().click();
+  await page.getByRole("button", { name: "Borrar mensaje" }).click();
   await expect(page.getByText(`${TITULO_DE_PRUEBA} duda`)).toHaveCount(0);
 });
 
@@ -1295,7 +1302,7 @@ test("un mensaje borrado desaparece también en la pantalla de quien tiene el ch
   await expect(suPagina.getByText(mensaje)).toBeVisible({ timeout: 15_000 });
 
   // Quien lo escribió lo borra: en la pantalla abierta del otro se va solo, sin recargar.
-  await page.getByRole("listitem").filter({ hasText: mensaje }).getByRole("button", { name: "Borrar mensaje" }).click();
+  await opcionDelMensaje(page.getByRole("listitem").filter({ hasText: mensaje }), "Borrar mensaje");
   await expect(page.getByText(mensaje)).toHaveCount(0);
   await expect(suPagina.getByText(mensaje)).toHaveCount(0, { timeout: 15_000 });
   await otro.close();
@@ -1553,7 +1560,7 @@ test("en el chat, tocar la cara de quien escribe lleva a su ficha", async ({ pag
 
   // Se deja como estaba.
   await page.goto("/c/demo/chat");
-  await page.getByRole("listitem").filter({ hasText: mensaje }).getByRole("button", { name: "Borrar mensaje" }).click();
+  await opcionDelMensaje(page.getByRole("listitem").filter({ hasText: mensaje }), "Borrar mensaje");
   await expect(page.getByText(mensaje)).toHaveCount(0);
 });
 
@@ -1615,10 +1622,12 @@ test("la administración ve todos los clubes en una tabla, los busca y los filtr
 
 test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha", async ({ page, browser, baseURL }) => {
   await entrar(page, "simpatizante@demo.test");
-  // En la cabecera del móvil, su papel se lee entero (antes salía «Simpatizant», cortado a pelo).
-  const papel = page.locator('header a[href$="/perfil"] [data-slot="badge"]');
+  // En Perfil, su papel se lee entero (antes salía «Simpatizant», cortado a pelo). Desde la nueva cara (5/12/2026) la
+  // cabecera ya no lo lleva: solo el escudo, el nombre del club y la campana.
+  await page.goto("/c/demo/perfil");
+  const papel = page.locator('main [data-slot="badge"]').first();
   await expect(papel).toHaveText("Simpatizante");
-  expect(await papel.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.firstElementChild!.scrollWidth <= e.firstElementChild!.clientWidth + 1)).toBe(true);
+  expect(await papel.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   // Donde choca con «solo para los socios» (el chat, por ejemplo), se le dice cómo pedirlo y le lleva allí.
   await page.goto("/c/demo/chat");
   await expect(page.getByText("El chat del club es solo para los socios.")).toBeVisible();
@@ -1767,7 +1776,12 @@ test("en el chat se responde a un mensaje y la respuesta lo cita", async ({ page
   // El original es el que tiene la pregunta y no «Yo sí» (la respuesta también la lleva, porque la cita).
   const original = page.getByRole("listitem").filter({ hasText: "¿Quién se viene el domingo?" }).filter({ hasNotText: "Yo sí" }).last();
   await expect(original).toBeVisible();
-  await original.getByRole("button", { name: "Responder" }).click();
+  // Mantener pulsado (o el botón pequeño): reaccionar y responder.
+  await opcionDelMensaje(original, "Reaccionar con 🔥");
+  await expect(original.getByRole("button", { name: "🔥 1. Quitar tu reacción" })).toBeVisible();
+  await original.getByRole("button", { name: "🔥 1. Quitar tu reacción" }).click();
+  await expect(original.getByRole("button", { name: /^🔥 1/ })).toHaveCount(0);
+  await opcionDelMensaje(original, "Responder");
   await expect(page.getByText("Respondiendo a ti")).toBeVisible();
   await caja.fill("Yo sí");
   await page.getByRole("button", { name: "Enviar" }).click();
@@ -1775,15 +1789,18 @@ test("en el chat se responde a un mensaje y la respuesta lo cita", async ({ page
   await expect(respuesta.getByRole("button", { name: /Tú ¿Quién se viene el domingo\?/ })).toBeVisible();
   await expect(respuesta).not.toContainText("Enviando…", { timeout: 10_000 });
   // Se deja como estaba.
-  await respuesta.getByRole("button", { name: "Borrar mensaje" }).click();
+  await opcionDelMensaje(respuesta, "Borrar mensaje");
   await expect(page.getByText("Yo sí", { exact: true })).toHaveCount(0);
-  await original.getByRole("button", { name: "Borrar mensaje" }).click();
+  await opcionDelMensaje(original, "Borrar mensaje");
   await expect(page.getByText("¿Quién se viene el domingo?")).toHaveCount(0);
 });
 
 test("La Manada dice cómo ganar puntos ahora y la ayuda está siempre a un toque", async ({ page }) => {
   await entrar(page, "presidente@demo.test");
-  await page.getByRole("link", { name: "Ayuda", exact: true }).first().click();
+  // En el móvil, la ayuda está en Perfil (nueva cara, 5/12/2026): Perfil está siempre en el menú de abajo.
+  await page.getByRole("navigation", { name: "Menú del club" }).getByRole("link", { name: "Perfil" }).click();
+  await page.waitForURL(/\/c\/demo\/perfil$/);
+  await page.getByRole("link", { name: /^Ayuda/ }).first().click();
   await page.waitForURL(/\/c\/demo\/ayuda$/);
   await expect(page.getByRole("heading", { level: 1, name: "Ayuda" })).toBeVisible();
   await page.goto("/c/demo/ranking");
@@ -2093,9 +2110,11 @@ test("cómo se ve: claro u oscuro a mano en Perfil, que se queda aunque el móvi
   await expect(page.getByRole("radio", { name: /^Claro/ })).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toHaveAttribute("aria-checked", "false");
   await expect(page.getByRole("radio", { name: /^Como el móvil/ })).toContainText("Tu móvil está ahora en oscuro");
-  // El botón de arriba (luna) lo cambia y aquí se marca lo nuevo.
-  await page.getByRole("button", { name: "Pasar a oscuro" }).first().click();
+  // Elegir otro lo cambia al momento (desde la nueva cara, 5/12/2026, el botón de la luna ya no está en la cabecera del
+  // móvil: tema y ayuda viven en Perfil).
+  await page.getByRole("radio", { name: /^Oscuro/ }).click();
   await expect(page.getByRole("radio", { name: /^Oscuro/ })).toHaveAttribute("aria-checked", "true");
+  expect(await claro()).toBe(false);
 
   // «Como el móvil» vuelve a seguirlo, también si cambia con la app abierta.
   await page.getByRole("radio", { name: /^Como el móvil/ }).click();
@@ -2191,6 +2210,9 @@ test("en claro, los avisos en ámbar se leen sobre papel; y /clubes sin resultad
 });
 
 test("el botón de arriba cambia de claro a oscuro de un toque", async ({ page }) => {
+  // En el ordenador el botón sigue arriba, en el menú de la izquierda; en el móvil, desde la nueva cara (5/12/2026),
+  // claro u oscuro está en Perfil (lo mira «cómo se ve: claro u oscuro a mano en Perfil»).
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ colorScheme: "dark" });
   await entrar(page, "socio2@demo.test");
   const claro = () => page.evaluate(() => document.documentElement.hasAttribute("data-claro"));
@@ -2210,8 +2232,8 @@ test("una socia elige que la nombren en femenino y su papel sale como «Socia»"
   await page.getByText("Socia, Presidenta…", { exact: true }).click();
   await page.getByRole("button", { name: "Guardar perfil" }).click();
   await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
-  await page.goto("/c/demo/inicio");
-  await expect(page.locator("header").getByText("Socia", { exact: true })).toBeVisible();
+  await page.goto("/c/demo/perfil");
+  await expect(page.locator('main [data-slot="badge"]').first()).toHaveText("Socia");
   // Y lo deja como estaba.
   await page.goto("/c/demo/perfil");
   await page.getByText("Me da igual", { exact: true }).click();
