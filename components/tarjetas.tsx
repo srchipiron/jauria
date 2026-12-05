@@ -138,13 +138,15 @@ export function Vacio({ children }: { children: React.ReactNode }) {
   return <p className="border-l-2 border-tono/15 py-1 pl-4 leading-relaxed text-muted-foreground">{children}</p>;
 }
 
-/** Título de un apartado: en mayúsculas estrechas y una raya que corre hasta el borde, como en una hoja de ruta. */
+/**
+ * Título de un apartado: en la letra de leer, gruesa y en frase normal («Próxima salida»), sin raya. La letra de marca
+ * (estrecha, cursiva y en mayúsculas) se queda para el título de cada pantalla y los números grandes: si todo grita, no
+ * se oye nada (nueva cara, 5/12/2026).
+ */
 export function TituloSeccion({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
-    <h2 id={id} className="titular mb-4 flex scroll-mt-24 items-center gap-3 text-xl not-italic tracking-wider text-foreground">
-      {/* El texto puede partirse en dos líneas (un título largo no debe ensanchar la pantalla); la raya ocupa lo que quede. */}
-      <span className="min-w-0">{children}</span>
-      <span aria-hidden="true" className="h-px min-w-8 flex-1 bg-tono/15" />
+    <h2 id={id} className="mb-3 scroll-mt-24 text-xl leading-tight font-bold tracking-tight text-foreground">
+      {children}
     </h2>
   );
 }

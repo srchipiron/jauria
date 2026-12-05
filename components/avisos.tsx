@@ -119,11 +119,11 @@ export function Campana({ slug }: { slug: string }) {
     <Link
       href={`/c/${slug}/avisos`}
       aria-label={total ? `Avisos: ${total} sin ver` : "Avisos"}
-      className="relative flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-xs font-bold text-muted-foreground hover:bg-tono/5 hover:text-foreground"
+      // Solo la campana (nueva cara, 5/12/2026): es el icono que todo el mundo reconoce; el nombre lo dice `aria-label`.
+      className="relative flex size-12 shrink-0 items-center justify-center rounded-xl text-foreground/80 hover:bg-tono/5 hover:text-foreground"
     >
-      <Bell className="size-5" />
-      Avisos
-      <Contador n={total} className="top-0 right-0" />
+      <Bell className="size-6" />
+      <Contador n={total} className="top-1 right-0.5" />
     </Link>
   );
 }
