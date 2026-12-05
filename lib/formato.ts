@@ -22,6 +22,23 @@ export const fechaCorta = (iso: string) => sinPunto(F_CORTA.format(new Date(iso)
 const F_CON_ANIO = formato({ day: "numeric", month: "short", year: "numeric" });
 /** «21 nov 2026»: con año, para lo que dura (el alta en el club, el carné). */
 export const fechaConAnio = (iso: string) => sinPunto(F_CON_ANIO.format(new Date(iso))).replaceAll(" de ", " ");
+const F_CLAVE_DIA = formato({ year: "numeric", month: "2-digit", day: "2-digit" });
+const F_LARGA_CON_ANIO = formato({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
+/** El día de una fecha en la península, para comparar («2026-12-05»). */
+const textoClave = (iso: string | Date) => {
+  const p = Object.fromEntries(F_CLAVE_DIA.formatToParts(new Date(iso)).map((t) => [t.type, t.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+};
+/** El separador de días del chat: «Hoy», «Ayer», «Sábado, 28 de noviembre» (con año si no es este). */
+export function diaDeChat(iso: string, ahora: Date = new Date()): string {
+  const suyo = textoClave(iso);
+  if (suyo === textoClave(ahora)) return "Hoy";
+  if (suyo === textoClave(new Date(ahora.getTime() - 86_400_000))) return "Ayer";
+  return mayuscula((suyo.slice(0, 4) === textoClave(ahora).slice(0, 4) ? F_LARGA : F_LARGA_CON_ANIO).format(new Date(iso)));
+}
+/** Mismo día peninsular. */
+export const mismoDia = (a: string, b: string) => textoClave(a) === textoClave(b);
+
 /** Trozos para el recuadro de fecha de una salida: «dom», «29», «nov». */
 export const trozosFecha = (iso: string) => {
   const fecha = new Date(iso);

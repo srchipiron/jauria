@@ -1074,6 +1074,8 @@ export default async function DetalleDeSalida({
             iniciales={iniciales}
             yo={usuario.id}
             modero={puede("socios.gestionar") || puede("salidas.organizar")}
+            clubId={club.id}
+            miNombre={miNombre}
             ocultos={ocultos}
           />
         </section>

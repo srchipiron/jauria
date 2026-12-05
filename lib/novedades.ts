@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.64.1",
+    version: "0.64.2",
     fecha: "2026-12-05",
     titulo: "Inicio de un vistazo y la salida con su tiempo",
     cambios: [
@@ -38,6 +38,18 @@ export const NOVEDADES: Novedad[] = [
       "Abajo, encima del menú, «Cómo llegar» y «Me apunto» siempre a mano, aunque bajes a las dudas o a las fotos.",
     ],
     nota: "El tiempo lo saco de Open-Meteo, que es gratis y no pide nada vuestro: solo el sitio donde quedamos. Sale cuando la salida es en las dos próximas semanas y el punto está marcado en el mapa.",
+  },
+  {
+    version: "0.64.1",
+    fecha: "2026-12-05",
+    titulo: "El chat, como los de siempre",
+    cambios: [
+      "Mantén pulsado un mensaje y reacciona con 👍 🔥 😂 ❤️ 🏍️ o 👏, o respóndele citándolo. Las reacciones salen debajo con su número; para quitar la tuya, tócala.",
+      "Los mensajes seguidos de la misma persona van juntos, con su nombre una sola vez, y los días se separan con «Hoy», «Ayer» o la fecha.",
+      "Si alguien pega el enlace de una salida, sale su tarjeta con el día y el nombre, y con un toque vas a ella.",
+      "Cuando alguien está escribiendo, lo veis debajo de los mensajes.",
+    ],
+    nota: "Es con lo que todos nos comparamos: el chat de toda la vida. Ahora un «🔥» vale más que diez «ok».",
   },
   {
     version: "0.64.0",
@@ -50,15 +62,6 @@ export const NOVEDADES: Novedad[] = [
       "Al cambiar de pantalla entra deslizando, y en Android el móvil vibra un poco cuando algo sale bien. Con la app instalada, tira hacia abajo desde arriba del todo para ver lo último.",
     ],
     nota: "Le he dado una vuelta al diseño de toda la app con lo que se lleva ahora, sin brillos ni adornos. Esta es la primera parte: en los próximos días cambian Inicio, las salidas, el chat, La Manada y Mi taller.",
-  },
-  {
-    version: "0.63.21",
-    fecha: "2026-12-05",
-    titulo: "Reportar, no denunciar",
-    cambios: [
-      "Donde ponía «Denunciar» ahora pone «Reportar»: en el chat, en las fotos, en las fichas, las salidas, las noticias y las encuestas. Y la junta los ve en «Reportes». Funciona igual que antes: le llega a quien organiza y no sabe quién lo mandó.",
-    ],
-    nota: "«Denuncia» sonaba a cuartelillo. Esto es para avisar de algo que no pega, no para meter a nadie en un lío.",
   },
 
 ];
@@ -97,10 +100,10 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
-      "Si eres simpatizante, donde algo es solo para los socios te sale «Quiero ser socio» para pedirlo con un toque.",
       "Ficha de cada uno con foto, mote y su garaje (hasta 6 motos), y cada uno elige si quiere salir en masculino o en femenino («Socia», «Presidenta»…). El teléfono, el contacto de emergencia y la matrícula, reservados.",
-      "Chat del club, chat de la junta y dudas de cada salida, con respuestas a un mensaje concreto.",
+      "Chat del club, chat de la junta y dudas de cada salida, con reacciones y respuestas a un mensaje concreto.",
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso. Solo lo ves tú.",
       "Para clubes: comercios amigos con descuento, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
