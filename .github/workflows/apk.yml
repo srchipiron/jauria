@@ -1,6 +1,7 @@
 # Monta la APK de Jauría para Android (fuera de Google Play): la web de pruebas a pantalla completa (movil/android).
 # Se lanza sola cuando cambia movil/android o este fichero, o a mano. Deja la APK y su huella como resultado
-# («jauria-apk»); Claude la copia a public/descargas y pone la huella en public/.well-known/assetlinks.json.
+# («jauria-apk») y, en las ramas de trabajo (no en desarrollo ni en main), la sube a la rama: public/descargas/jauria.apk
+# y la huella en public/.well-known/assetlinks.json (sin quitar las anteriores). Luego va a pruebas con su petición.
 # Firma: con la clave guardada en el secreto APK_ALMACEN_B64 (y APK_CLAVE) si el dueño la pone algún día; si no, con
 # una clave nueva que no se guarda. Como la app solo abre la web, la APK casi nunca hay que volver a montarla; si se
 # monta con otra clave, quien la tenga instalada la desinstala y pone la nueva (ver docs/APK.md).
@@ -14,7 +15,11 @@ on:
       - ".github/workflows/apk.yml"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   apk:
@@ -67,3 +72,23 @@ jobs:
           name: jauria-apk
           path: ${{ runner.temp }}/salida
           retention-days: 30
+
+      - name: Dejarla en la rama
+        if: github.ref_name != 'desarrollo' && github.ref_name != 'main'
+        run: |
+          mkdir -p public/descargas public/.well-known
+          cp "$RUNNER_TEMP/salida/jauria.apk" public/descargas/jauria.apk
+          HUELLA=$(cat "$RUNNER_TEMP/salida/huella.txt") node -e '
+            const fs = require("fs");
+            const f = "public/.well-known/assetlinks.json";
+            const hay = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [];
+            const dato = hay[0] ?? { relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "club.jauria.pruebas", sha256_cert_fingerprints: [] } };
+            const huellas = dato.target.sha256_cert_fingerprints;
+            if (!huellas.includes(process.env.HUELLA)) huellas.push(process.env.HUELLA);
+            fs.writeFileSync(f, JSON.stringify([dato], null, 2) + "\n");
+          '
+          git config user.name "Jauría (montaje de la APK)"
+          git config user.email "36317679+srchipiron@users.noreply.github.com"
+          git add public/descargas/jauria.apk public/.well-known/assetlinks.json
+          git commit -m "APK de Android $(cat "$RUNNER_TEMP/salida/version.txt") montada en GitHub"
+          git push
