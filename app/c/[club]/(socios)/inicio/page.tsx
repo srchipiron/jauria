@@ -20,7 +20,7 @@ import { MetaDelClub, TuRival } from "@/components/manada-piezas";
 import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, retosParaCelebrar } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { cuantoFalta, hora, trozosFecha } from "@/lib/formato";
-import { exigirSocio, misBloqueados } from "@/lib/sesion";
+import { exigirSocio, misBloqueados, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, esClub, nombreVisible, palabras, type Noticia, type Salida } from "@/lib/tipos";
 import { Avatar } from "@/components/avatar";
@@ -42,6 +42,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const enUnMes = new Date(Date.parse(`${hoy}T00:00:00Z`) + DIAS_DE_AVISO * 86400000).toISOString().slice(0, 10);
   const deClub = esClub(club.tipo);
   const pal = palabras(club.tipo);
+  // Las salidas de sus otros clubes y grupos, a la vez que lo demás (solo pregunta si está en más de uno).
+  const deOtrosClubes = salidasDeMisOtrosClubes(supabase, club.id);
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
   const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: fechasDelTaller }, { data: yaPedido }, { data: kmDelTaller }] =
@@ -73,6 +75,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       // Los km más altos apuntados en Mi taller (para lo que vence por km).
       supabase.from("taller_apuntes").select("moto_id, km").eq("usuario_id", usuario.id).not("km", "is", null).order("km", { ascending: false }).limit(200),
     ]);
+  const otrasSalidas = await deOtrosClubes;
   // Mi taller: lo que vence en un mes o le faltan menos de 1.000 km (como mucho 4).
   const kmPorMoto = new Map<string, number>();
   for (const a of (kmDelTaller ?? []) as { moto_id: string; km: number }[]) if (!kmPorMoto.has(a.moto_id)) kmPorMoto.set(a.moto_id, a.km);
@@ -442,6 +445,36 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         </Link>
       ) : null}
 
+      {otrasSalidas.length ? (
+        <section className="order-1 xl:order-none">
+          <TituloSeccion>En tus otros clubes y grupos</TituloSeccion>
+          <ul className="flex flex-col border-t border-tono/10">
+            {otrasSalidas.map((o) => {
+              const f = trozosFecha(o.fecha);
+              return (
+                <li key={o.id} className="border-b border-tono/10">
+                  <Link href={`/c/${o.club.slug}/salidas/${o.id}`} className="flex min-h-16 items-center gap-3 py-2 hover:text-primary">
+                    {/* El día con el color de ese club en el canto: se ve de un vistazo que es de otro sitio. */}
+                    <span className="flex w-12 shrink-0 flex-col items-center border-l-4 py-0.5 leading-none" style={{ borderColor: o.club.color }}>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase">{f.semana}</span>
+                      <span className="text-xl font-black tabular-nums">{f.dia}</span>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase">{f.mes}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-bold">{o.titulo}</span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {hora(o.fecha)} h · {o.club.nombre}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
       <section className="order-5 xl:order-none">
         <TituloSeccion>Últimas noticias</TituloSeccion>
         <div className="flex flex-col gap-3">
@@ -502,4 +535,30 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       </div>
     </>
   );
+}
+
+type OtraSalida = { id: string; titulo: string; fecha: string; club: { slug: string; nombre: string; color: string } };
+
+/**
+ * Para quien está en más de un club o grupo: las próximas salidas de los demás (como mucho 3), para no tener que ir
+ * club por club a mirar. Con un solo club no pregunta nada a la base de datos.
+ */
+async function salidasDeMisOtrosClubes(supabase: Awaited<ReturnType<typeof crearCliente>>, clubId: string): Promise<OtraSalida[]> {
+  const otros = (await misClubes()).filter((c) => c.club_id !== clubId);
+  if (!otros.length) return [];
+  const { data } = await supabase
+    .from("salidas")
+    .select("id, club_id, titulo, fecha")
+    .in(
+      "club_id",
+      otros.map((c) => c.club_id),
+    )
+    .eq("estado", "programada")
+    .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString())
+    .order("fecha")
+    .limit(3);
+  return ((data ?? []) as { id: string; club_id: string; titulo: string; fecha: string }[]).flatMap((s) => {
+    const c = otros.find((o) => o.club_id === s.club_id);
+    return c ? [{ id: s.id, titulo: s.titulo, fecha: s.fecha, club: { slug: c.slug, nombre: c.nombre, color: c.color } }] : [];
+  });
 }

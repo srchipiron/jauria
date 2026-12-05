@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal } from "lucide-react";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal } from "lucide-react";
 import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
+import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
 import { Compartir } from "@/components/compartir";
 import { Formulario } from "@/components/formulario";
@@ -13,7 +14,7 @@ import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, reenviarConfirmacion, salir, salirDelClub } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { direccionDelSitio, estadoAdmin, exigirSocio, misClubes } from "@/lib/sesion";
+import { clubesParaCambiar, direccionDelSitio, estadoAdmin, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombresDeRol, palabras, papelEnElClub, type Genero, type TipoMoto } from "@/lib/tipos";
 
@@ -31,15 +32,14 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
   const deClub = esClub(club.tipo);
   const supabase = await crearCliente();
   // Todo a la vez. Quien está en más de un club pasa de uno a otro desde aquí.
-  const [estado, clubes, { data: perfil }, { data: reservado }, { data: sinConfirmar }] = await Promise.all([
+  const [estado, paraCambiar, { data: perfil }, { data: reservado }, { data: sinConfirmar }] = await Promise.all([
     estadoAdmin(),
-    misClubes(),
+    clubesParaCambiar(),
     supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, localidad, sobre_mi, foto_ruta, moto_foto_ruta, genero").eq("id", usuario.id).maybeSingle(),
     supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono, bttalk").eq("usuario_id", usuario.id).maybeSingle(),
     supabase.rpc("mi_correo_sin_confirmar"),
   ]);
   const admin = estado !== null;
-  const otrosClubes = clubes.filter((c) => c.club_id !== club.id);
   const p = perfil as Perfil | null;
   const r = reservado as Reservado | null;
 
@@ -70,15 +70,23 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         {/* En el móvil, una lista; en el ordenador, botones sueltos en dos columnas. */}
         <ul className="divide-y rounded-xl border bg-card lg:grid lg:grid-cols-2 lg:gap-2 lg:divide-y-0 lg:border-0 lg:bg-transparent lg:[&>li>a]:h-full lg:[&>li>a]:rounded-xl lg:[&>li>a]:border lg:[&>li>a]:bg-card lg:[&>li>a]:transition-colors lg:[&>li>a:hover]:border-primary/60">
 
-          {otrosClubes.map((otro) => (
-            <li key={otro.club_id}>
-              <Link href={`/c/${otro.slug}/inicio`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-                <span aria-hidden="true" className="size-5 shrink-0 rounded-full border" style={{ background: otro.color }} />
-                <span className="flex-1 font-semibold">Ir a {otro.nombre}</span>
+          {/* Si está en más de un club o grupo, una sola fila que abre la lista (con ocho clubes, ocho filas serían un muro). */}
+          {paraCambiar ? (
+            <li>
+              <CambiarDeClub
+                actual={club.slug}
+                clubes={paraCambiar}
+                conFlechas={false}
+                className="flex w-full items-center gap-3 px-4 py-4 hover:bg-muted"
+              >
+                <ArrowLeftRight className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">
+                  Cambiar de club o grupo
+                </span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-              </Link>
+              </CambiarDeClub>
             </li>
-          ))}
+          ) : null}
           {admin ? (
             <li>
               <Link href="/admin" className="flex items-center gap-3 px-4 py-4 hover:bg-muted">

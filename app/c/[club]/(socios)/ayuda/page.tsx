@@ -51,7 +51,7 @@ const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string 
   },
   "Estoy en varios clubes, ¿cómo cambio de uno a otro?": {
     pregunta: "Estoy en varios grupos o clubes, ¿cómo cambio de uno a otro?",
-    respuesta: "En «Perfil», donde salen tus grupos y clubes, toca al que quieras ir.",
+    respuesta: "Toca el nombre de arriba del todo (en el ordenador, el del menú de la izquierda): sale la lista de tus grupos y clubes y vas al que quieras de un toque. También desde «Perfil» → «Cambiar de club o grupo». Y en «Inicio» ves las próximas salidas de los demás.",
   },
   "¿Cómo veo las rutas de otros clubes?": {
     pregunta: "¿Cómo veo las rutas de otros clubes y grupos?",

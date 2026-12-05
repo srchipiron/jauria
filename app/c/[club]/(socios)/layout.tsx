@@ -6,7 +6,8 @@ import { Pie } from "@/components/pie";
 import { Simbolo } from "@/components/marca";
 import { salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
-import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, usuarioActual } from "@/lib/sesion";
+import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, clubesParaCambiar, usuarioActual } from "@/lib/sesion";
+import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { nombresDeRol, papelEnElClub } from "@/lib/tipos";
 import { TutorialAlAbrir } from "@/components/guia-paso-a-paso";
 import { guiaPara, guiasPendientes } from "@/lib/guias";
@@ -18,20 +19,34 @@ type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
 export default async function MarcoDelSocio({ children, params }: Props) {
   const { club: slug } = await params;
   // A la vez: comprobar que es del club y pedir lo que tiene sin ver (el club ya está en memoria de esta petición).
-  const [{ club, miClub, nombre, foto }, avisosYPreferencias, yo, vistas] = await Promise.all([
+  const [{ club, miClub, nombre, foto }, avisosYPreferencias, yo, vistas, paraCambiar] = await Promise.all([
     exigirSocio(slug),
     clubPorSlug(slug).then((c) => (c ? misAvisos(c.id) : null)),
     usuarioActual(),
     // Qué guías paso a paso ha visto (para enseñarle la bienvenida o lo nuevo al abrir).
     crearCliente().then((s) => s.from("guias_vistas").select("guia")),
+    // Sus clubes y grupos, si tiene más de uno: el nombre de arriba deja cambiar de uno a otro.
+    clubesParaCambiar(),
   ]);
-  const guiasAlAbrir = vistas.error ? [] : guiasPendientes(miClub.permisos, (vistas.data ?? []).map((v) => v.guia as string)).map((g) => guiaPara(g, club.tipo));
+  const guiasAlAbrir = vistas.error
+    ? []
+    : guiasPendientes(
+        miClub.permisos,
+        (vistas.data ?? []).map((v) => v.guia as string),
+      ).map((g) => guiaPara(g, club.tipo));
   const NOMBRE_ROL = nombresDeRol(club.tipo);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const { avisos, preferencias } = avisosYPreferencias ?? (await misAvisos(club.id));
 
   return (
-    <ProveedorDeAvisos slug={club.slug} clubId={club.id} iniciales={avisos} icono={preferencias.en_el_icono} pantalla={preferencias.en_pantalla} tipo={club.tipo}>
+    <ProveedorDeAvisos
+      slug={club.slug}
+      clubId={club.id}
+      iniciales={avisos}
+      icono={preferencias.en_el_icono}
+      pantalla={preferencias.en_pantalla}
+      tipo={club.tipo}
+    >
       <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
         {guiasAlAbrir.length ? <TutorialAlAbrir guias={guiasAlAbrir} slug={club.slug} /> : null}
         {yo?.laboratorio ? (
@@ -47,21 +62,51 @@ export default async function MarcoDelSocio({ children, params }: Props) {
             abajo: arriba solo lo justo, y el sitio para lo que se viene a ver. */}
         <header className="sticky top-0 z-20 border-b border-tono/[0.07] bg-background/80 backdrop-blur-xl lg:hidden">
           <div className="mx-auto flex h-16 max-w-xl items-center gap-3 px-4">
-            <Link href={`/c/${club.slug}/inicio`} title={club.nombre} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              {logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={logo} alt="" className="size-10 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
-              ) : (
-                <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15">
-                  <Simbolo className="size-7" />
+            {paraCambiar ? (
+              <CambiarDeClub
+                actual={club.slug}
+                clubes={paraCambiar}
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logo} alt="" className="size-10 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
+                ) : (
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15">
+                    <Simbolo className="size-7" />
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-lg leading-tight font-bold">{club.nombre}</span>
+                  {/* Quien administra Jauría y entra en un club que no es el suyo lo ve siempre: está tocando lo de otros. */}
+                  {miClub.cargo === "Administración de Jauría" ? (
+                    <span className="block truncate text-sm font-semibold text-primary">Administración de Jauría</span>
+                  ) : null}
                 </span>
-              )}
-              <span className="min-w-0">
-                <span className="block truncate text-lg leading-tight font-bold">{club.nombre}</span>
-                {/* Quien administra Jauría y entra en un club que no es el suyo lo ve siempre: está tocando lo de otros. */}
-                {miClub.cargo === "Administración de Jauría" ? <span className="block truncate text-sm font-semibold text-primary">Administración de Jauría</span> : null}
-              </span>
-            </Link>
+              </CambiarDeClub>
+            ) : (
+              <Link
+                href={`/c/${club.slug}/inicio`}
+                title={club.nombre}
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logo} alt="" className="size-10 shrink-0 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
+                ) : (
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/40 bg-primary/15">
+                    <Simbolo className="size-7" />
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate text-lg leading-tight font-bold">{club.nombre}</span>
+                  {/* Quien administra Jauría y entra en un club que no es el suyo lo ve siempre: está tocando lo de otros. */}
+                  {miClub.cargo === "Administración de Jauría" ? (
+                    <span className="block truncate text-sm font-semibold text-primary">Administración de Jauría</span>
+                  ) : null}
+                </span>
+              </Link>
+            )}
             <Campana slug={club.slug} />
           </div>
         </header>
@@ -74,6 +119,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           veoLoPrivado={miClub.permisos.includes("privado.ver")}
           sinCuotas={club.sin_cuotas}
           club={{ nombre: club.nombre, logo }}
+          paraCambiar={paraCambiar}
           persona={{ nombre, foto, papel: papelEnElClub(miClub, club.tipo) }}
         />
         <div className="lg:pl-72">

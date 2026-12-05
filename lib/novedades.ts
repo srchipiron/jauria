@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.9",
+    fecha: "2026-12-05",
+    titulo: "Si estás en varios clubes o grupos, cambias de uno a otro de un toque",
+    cambios: [
+      "Toca el nombre del club arriba del todo y sale la lista de todos tus clubes y grupos: eliges y estás dentro. En el ordenador, el nombre del menú de la izquierda.",
+      "En «Inicio», «En tus otros clubes y grupos»: las próximas salidas de los demás, con el día y de qué club son, sin tener que ir uno por uno.",
+      "En «Perfil», una sola fila, «Cambiar de club o grupo», en vez de una por cada club.",
+    ],
+    nota: "Hay quien sale con su motoclub y además con un grupo de amigos, o con dos clubes. Antes había que ir a Perfil para cambiar; ahora está donde se mira primero.",
+  },
+  {
     version: "0.64.8",
     fecha: "2026-12-05",
     titulo: "Repaso de detalles en el perfil, los logros y el chat",
@@ -50,16 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "¿Haces las rutas en Kurviger, Calimoto o Wikiloc? En Android, comparte la ruta como GPX y elige Jauría: se abre con la ruta dibujada, eliges día y sitio y la salida queda creada con su trazado. En el iPhone o en el ordenador, en «Nueva salida» → «¿Tienes la ruta en GPX?».",
     ],
     nota: "El tiempo del punto de encuentro sirve de poco cuando a mediodía estás a 1.200 metros y a cien kilómetros. Ahora sabéis si hay que meter el forro polar o el traje de agua, y en qué parte de la ruta.",
-  },
-  {
-    version: "0.64.6",
-    fecha: "2026-12-05",
-    titulo: "Ventanas que suben desde abajo",
-    cambios: [
-      "«Pedir parada», «Tengo un problema en ruta» y «Reportar» se abren en una ventana que sube desde abajo, al alcance del pulgar, sin perder de vista la salida. Se cierra deslizándola hacia abajo, tocando fuera o con la X.",
-      "Todo lo de compartir una salida (Facebook, WhatsApp, Telegram, copiar el enlace y la salida como imagen) está ahora en un solo botón, «Compartir la salida». La ficha queda más limpia.",
-    ],
-    nota: "«Me apunto» lo he dejado como estaba: un toque y listo. Para eso no hace falta ninguna ventana.",
   },
 ];
 
@@ -130,6 +131,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
       "Tema claro u oscuro: sigue al móvil o lo eliges tú en «Perfil». Las fotos y el carné siempre en oscuro.",
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
+      "Lo corto (pedir parada, avisar de un problema, reportar, compartir la salida) se abre en una ventana que sube desde abajo, al alcance del pulgar.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",

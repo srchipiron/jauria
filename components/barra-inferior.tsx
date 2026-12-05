@@ -3,6 +3,7 @@
 import { letraDelNombre } from "@/lib/formato";
 import { BotonTema } from "@/components/elegir-tema";
 import Link from "next/link";
+import { CambiarDeClub, type ClubParaCambiar } from "@/components/cambiar-de-club";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
@@ -22,7 +23,9 @@ import {
   UserRound,
   Users,
   Vote,
-  Wallet, Medal } from "lucide-react";
+  Wallet,
+  Medal,
+} from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Campana, Contador, useAvisos } from "@/components/avisos";
 import { Simbolo } from "@/components/marca";
@@ -53,7 +56,17 @@ function principales(slug: string, conPanel: boolean, tipo: TipoClub, veoLoPriva
 }
 
 /** Menú de abajo de las pantallas del socio en el móvil: todo a un toque, nada escondido. Con el número de lo que hay sin ver. */
-export function BarraInferior({ slug, conPanel, tipo = "club", veoLoPrivado = true }: { slug: string; conPanel: boolean; tipo?: TipoClub; veoLoPrivado?: boolean }) {
+export function BarraInferior({
+  slug,
+  conPanel,
+  tipo = "club",
+  veoLoPrivado = true,
+}: {
+  slug: string;
+  conPanel: boolean;
+  tipo?: TipoClub;
+  veoLoPrivado?: boolean;
+}) {
   const ruta = usePathname();
   const avisos = useAvisos();
 
@@ -103,6 +116,7 @@ export function BarraLateral({
   persona,
   veoLoPrivado = true,
   sinCuotas = false,
+  paraCambiar = null,
 }: {
   slug: string;
   conPanel: boolean;
@@ -112,6 +126,8 @@ export function BarraLateral({
   sinCuotas?: boolean;
   club: { nombre: string; logo: string | null };
   persona: { nombre: string; foto: string | null; papel: string };
+  /** Sus clubes y grupos, si tiene más de uno: el nombre de arriba deja cambiar de uno a otro. */
+  paraCambiar?: ClubParaCambiar[] | null;
 }) {
   const ruta = usePathname();
   const avisos = useAvisos();
@@ -177,21 +193,40 @@ export function BarraLateral({
             )}
           </Link>
           <BotonTema className="size-10" />
-          <Link href={`${base}/ayuda`} aria-label="Ayuda" title="Ayuda" className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-tono/5 hover:text-foreground">
+          <Link
+            href={`${base}/ayuda`}
+            aria-label="Ayuda"
+            title="Ayuda"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:bg-tono/5 hover:text-foreground"
+          >
             <CircleHelp className="size-5" />
           </Link>
           <Campana slug={slug} />
         </div>
-        <Link
-          href={`${base}/inicio`}
-          title={club.nombre}
-          className={cn(
-            "titular mt-3 line-clamp-3 rounded-lg leading-[1.05] text-balance [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            letraDelNombre(club.nombre, "lateral"),
-          )}
-        >
-          {club.nombre}
-        </Link>
+        {paraCambiar ? (
+          <CambiarDeClub
+            actual={slug}
+            clubes={paraCambiar}
+            className="mt-3 flex w-full items-start gap-2 rounded-lg outline-none hover:bg-tono/5 focus-visible:ring-2 focus-visible:ring-ring [&>svg]:mt-1"
+          >
+            <span
+              className={cn("titular line-clamp-3 min-w-0 flex-1 leading-[1.05] text-balance [overflow-wrap:anywhere]", letraDelNombre(club.nombre, "lateral"))}
+            >
+              {club.nombre}
+            </span>
+          </CambiarDeClub>
+        ) : (
+          <Link
+            href={`${base}/inicio`}
+            title={club.nombre}
+            className={cn(
+              "titular mt-3 line-clamp-3 rounded-lg leading-[1.05] text-balance [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              letraDelNombre(club.nombre, "lateral"),
+            )}
+          >
+            {club.nombre}
+          </Link>
+        )}
         <span aria-hidden="true" className="absolute inset-x-5 bottom-0 h-px bg-tono/10" />
       </div>
 
@@ -213,7 +248,12 @@ export function BarraLateral({
           </span>
         </Link>
         <form action={salir}>
-          <button type="submit" aria-label="Salir" title="Salir" className="flex size-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-tono/5 hover:text-foreground">
+          <button
+            type="submit"
+            aria-label="Salir"
+            title="Salir"
+            className="flex size-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-tono/5 hover:text-foreground"
+          >
             <LogOut className="size-5" />
           </button>
         </form>
