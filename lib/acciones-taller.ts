@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { mensajeDeError } from "@/lib/errores";
 import { crearCliente } from "@/lib/supabase/server";
-import { CLASES_DE_APUNTE, hoyPeninsular, kmDeLaMoto, sumarAnios, TIPOS_DE_FECHA } from "@/lib/taller";
+import { CLASES_DE_APUNTE, ES_TELEFONO_DE_ASISTENCIA, hoyPeninsular, kmDeLaMoto, sumarAnios, TIPOS_DE_FECHA } from "@/lib/taller";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 import { leerEuros } from "@/lib/formato";
 
@@ -102,6 +102,9 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
   if (vence < "2000-01-01" || Date.parse(vence) > Date.now() + 15 * 365 * 86400000) return { error: "Esa fecha no puede ser: revisa el año." };
   const titulo = texto(datos, "titulo", 80) || null;
   if (tipo === "otro" && !titulo) return { error: "Di de qué es esa fecha (por ejemplo, «Cambio de ruedas»)." };
+  // El teléfono de asistencia en carretera, solo en el seguro (en lo demás se ignora).
+  const telefono = tipo === "seguro" ? texto(datos, "telefono", 24) || null : null;
+  if (telefono && !ES_TELEFONO_DE_ASISTENCIA.test(telefono)) return { error: "El teléfono de asistencia, solo con cifras (por ejemplo, 900 123 456)." };
 
   const supabase = await crearCliente();
   // Una sola ITV, un solo seguro… por moto: la vieja se renueva con «Hecha: renovar», no se apunta otra.
@@ -123,7 +126,7 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
     vence_km = ahora + cadaKm;
   }
   if (vence_km !== null && vence_km < 1) return { error: "Los kilómetros tienen que ser más de cero." };
-  const { error } = await supabase.from("taller_fechas").insert({ moto_id: motoId, tipo, titulo, vence, nota: texto(datos, "nota", 300) || null, vence_km, cada_km: cadaKm });
+  const { error } = await supabase.from("taller_fechas").insert({ moto_id: motoId, tipo, titulo, vence, nota: texto(datos, "nota", 300) || null, vence_km, cada_km: cadaKm, telefono });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
   // Si ya ha vencido no tiene sentido prometer un aviso «un mes antes».
@@ -131,6 +134,34 @@ export async function ponerFecha(slug: string, motoId: string, _previo: EstadoAc
     return { ok: "Fecha guardada. Ojo: ya ha vencido. Cuando la renueves, pulsa «Hecha: renovar» en ella y te avisaremos de la siguiente." };
   }
   return { ok: "Fecha guardada. Te avisaremos en el inicio y por correo cuando falte un mes." };
+}
+
+/** El carné de conducir (migración 113): uno por persona, sin moto. Si ya lo tenía, se cambia la fecha. */
+export async function ponerCarne(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const vence = texto(datos, "vence", 10);
+  if (!ES_DIA.test(vence) || Number.isNaN(Date.parse(vence))) return { error: "Pon el día en que caduca el carné." };
+  if (vence < "2000-01-01" || Date.parse(vence) > Date.now() + 16 * 365 * 86400000) return { error: "Esa fecha no puede ser: revisa el año." };
+  const supabase = await crearCliente();
+  const { data: ya } = await supabase.from("taller_fechas").select("id").eq("tipo", "carne").maybeSingle();
+  const { error } = ya
+    ? await supabase.from("taller_fechas").update({ vence }).eq("id", ya.id)
+    : await supabase.from("taller_fechas").insert({ moto_id: null, tipo: "carne", vence });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  if (vence < hoyPeninsular()) return { ok: "Guardado. Ojo: ya ha caducado. Cuando lo renueves, pon la fecha nueva." };
+  return { ok: "Guardado. Te avisaremos en el inicio y por correo un mes antes de que caduque." };
+}
+
+/** Poner, cambiar o quitar (vacío) el teléfono de asistencia en carretera de un seguro ya apuntado. */
+export async function ponerTelefonoDeAsistencia(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id)) return { error: "No se encuentra." };
+  const telefono = texto(datos, "telefono", 24) || null;
+  if (telefono && !ES_TELEFONO_DE_ASISTENCIA.test(telefono)) return { error: "Solo con cifras (por ejemplo, 900 123 456)." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("taller_fechas").update({ telefono }).eq("id", id).eq("tipo", "seguro").select("id");
+  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se encuentra." };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: telefono ? "Guardado: te sale en «Tengo un problema en ruta»." : "Teléfono quitado." };
 }
 
 /** «Hecha: renovar»: la ITV, el seguro o lo que sea ya se ha pasado o pagado, y la fecha salta al año que toca
@@ -145,7 +176,7 @@ export async function renovarFecha(slug: string, id: string, anios: number, _pre
   const vence = sumarAnios(base, anios);
   // Por km: si se repite cada tantos, la próxima es desde los km de ahora (o desde la anterior si no se sabe); si no, se quita.
   const cada = fila.cada_km as number | null;
-  const ahora = cada !== null ? await kmActuales(supabase, fila.moto_id as string) : null;
+  const ahora = cada !== null && fila.moto_id ? await kmActuales(supabase, fila.moto_id as string) : null;
   const vence_km = cada !== null ? Math.min(2000000, (ahora ?? (fila.vence_km as number | null) ?? 0) + cada) : null;
   const { data, error } = await supabase.from("taller_fechas").update({ vence, vence_km }).eq("id", id).select("id");
   if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se encuentra." };

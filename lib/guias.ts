@@ -251,7 +251,7 @@ export const GUIAS: Guia[] = [
   {
     id: "mi-taller",
     titulo: "Mi taller",
-    resumen: "El cuaderno de tu moto y las fechas que vencen (ITV, seguro, revisiones).",
+    resumen: "El cuaderno de tu moto y las fechas que vencen (ITV, seguro, revisiones y el carné).",
     para: "todos",
     pasos: [
       {
@@ -263,7 +263,7 @@ export const GUIAS: Guia[] = [
       {
         icono: "📅",
         titulo: "Lo que vence",
-        texto: "Pon cuándo vencen la ITV y el seguro, o la revisión a tantos km: te avisamos un mes antes (o 1.000 km antes).",
+        texto: "Pon cuándo vencen la ITV, el seguro y tu carné, o la revisión a tantos km: te avisamos un mes antes (o 1.000 km antes). En el seguro, apunta el teléfono de la grúa: te sale en «Tengo un problema en ruta».",
       },
       {
         icono: "🖨️",

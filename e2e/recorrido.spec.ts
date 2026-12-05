@@ -2526,6 +2526,42 @@ test("un grupo pide entrar desde «Crea tu club» y la administración lo ve par
   await otra.close();
 });
 
+test("el carné avisa en Mi taller y la asistencia del seguro sale en «Tengo un problema en ruta»", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const elena = "10000000-0000-4000-8000-000000000006";
+  const id = "30000000-0000-4000-8000-0000000000e9";
+  const limpiar = async () => {
+    await servicio.from("salidas").delete().eq("id", id);
+    await servicio.from("taller_fechas").delete().eq("usuario_id", elena).in("tipo", ["carne", "seguro"]);
+  };
+  await limpiar();
+  const { data: moto } = await servicio.from("motos").select("id").eq("usuario_id", elena).limit(1).single();
+  await servicio.from("taller_fechas").insert({ usuario_id: elena, moto_id: moto!.id, tipo: "seguro", titulo: "Mutua", vence: "2030-01-01", telefono: "900 555 010" });
+  await servicio
+    .from("salidas")
+    .insert({ id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba de asistencia", fecha: new Date(Date.now() + 3_600_000).toISOString(), punto_encuentro: "Local del club" });
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: elena });
+  try {
+    await entrar(page, "socio@demo.test");
+    await page.goto("/c/demo/taller");
+    await page.getByRole("button", { name: "Poner cuándo caduca" }).click();
+    const hoja = page.getByRole("dialog", { name: "Tu carné de conducir" });
+    await hoja.getByLabel("Caduca el").fill("2031-05-20");
+    await hoja.getByRole("button", { name: "Guardar" }).click();
+    await expect(hoja.getByText(/Te avisaremos en el inicio/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("Caduca el 20 de mayo de 2031")).toBeVisible();
+
+    await page.goto(`/c/demo/salidas/${id}`);
+    await page.getByRole("button", { name: "Tengo un problema en ruta" }).click();
+    await expect(page.getByRole("link", { name: "Asistencia de Mutua" })).toHaveAttribute("href", "tel:900555010");
+  } finally {
+    await limpiar();
+  }
+});
+
 test("durante la salida, el modo en ruta da los botones grandes, la tarjeta para compartir es una imagen y «Terminar» vuelve", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },

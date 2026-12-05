@@ -26,7 +26,7 @@ import { COLUMNAS_SALIDA, esClub, nombreVisible, palabras, type Noticia, type Sa
 import { Avatar } from "@/components/avatar";
 import { COLUMNAS_NOTICIA } from "@/lib/tipos";
 
-type FechaDeInicio = { id: string; moto_id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; vence_km: number | null; motos: { nombre: string | null } | null };
+type FechaDeInicio = { id: string; moto_id: string | null; tipo: TipoDeFecha; titulo: string | null; vence: string; vence_km: number | null; motos: { nombre: string | null } | null };
 
 export const metadata: Metadata = { title: "Inicio" };
 
@@ -80,7 +80,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const kmPorMoto = new Map<string, number>();
   for (const a of (kmDelTaller ?? []) as { moto_id: string; km: number }[]) if (!kmPorMoto.has(a.moto_id)) kmPorMoto.set(a.moto_id, a.km);
   const porVencer = ((fechasDelTaller ?? []) as unknown as FechaDeInicio[])
-    .filter((x) => estaCerca(x, kmPorMoto.get(x.moto_id) ?? null, hoy))
+    .filter((x) => estaCerca(x, kmPorMoto.get(x.moto_id ?? "") ?? null, hoy))
     .slice(0, 4);
   // La próxima salida del club: la oficial que antes venga (una ruta libre no le quita el sitio a la del club).
   const proximasSalidas = (proximas ?? []) as (Salida & { con_organizador: boolean; fecha_puesta_en: string })[];
@@ -203,7 +203,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const tallerCuando = (() => {
     if (!tallerPrimero) return null;
     const d = diasHasta(tallerPrimero.vence, hoy);
-    const falta = kmHasta(tallerPrimero.vence_km, kmPorMoto.get(tallerPrimero.moto_id) ?? null);
+    const falta = kmHasta(tallerPrimero.vence_km, kmPorMoto.get(tallerPrimero.moto_id ?? "") ?? null);
     // Si llega antes por km que por fecha, se dicen los km.
     if (d > DIAS_DE_AVISO && falta !== null) return falta < 0 ? { texto: "Pasada", mal: true } : { texto: `${falta.toLocaleString("es-ES")} km`, mal: false };
     if (d < 0) return { texto: "Vencida", mal: true };

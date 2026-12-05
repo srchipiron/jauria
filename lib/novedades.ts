@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.11",
+    fecha: "2026-12-05",
+    titulo: "Mi taller avisa del carné, y el teléfono de la grúa del seguro, a mano en ruta",
+    cambios: [
+      "Arriba de «Mi taller», «Tu carné de conducir»: pones cuándo caduca y te avisamos un mes antes, como con la ITV.",
+      "Al apuntar el seguro de una moto puedes poner el teléfono de asistencia en carretera (viene en la póliza). Si ya lo tenías apuntado, «Poner el teléfono de asistencia» en la fecha del seguro.",
+      "Ese teléfono sale en «Tengo un problema en ruta», junto a llamar al 112: un toque y llamas a la grúa.",
+    ],
+    nota: "Lo he sacado de juntar varios estudios sobre lo que más nos falla a los moteros: de la ITV y del seguro ya avisaba, pero del carné nos olvidamos todos. Y el teléfono de la grúa nunca está a mano cuando hace falta.",
+  },
+  {
     version: "0.64.10",
     fecha: "2026-12-05",
     titulo: "En cada salida, quién abre, quién cierra y quién lleva el botiquín",
@@ -49,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Perfil», una sola fila, «Cambiar de club o grupo», en vez de una por cada club.",
     ],
     nota: "Hay quien sale con su motoclub y además con un grupo de amigos, o con dos clubes. Antes había que ir a Perfil para cambiar; ahora está donde se mira primero.",
-  },
-  {
-    version: "0.64.8",
-    fecha: "2026-12-05",
-    titulo: "Repaso de detalles en el perfil, los logros y el chat",
-    cambios: [
-      "En tu perfil, «Cómo quieres que te nombremos» se lee entero: «Masculino» o «Femenino», con un ejemplo debajo de cómo saldrás.",
-      "Las casillas para marcar son más grandes en toda la app: se aciertan a la primera con el dedo, también con guantes finos.",
-      "En «Mis logros», si en todo Jauría sale lo mismo que en tu club, se dice una vez y no dos.",
-      "Con el tema claro, la caja para escribir en el chat ya no lleva esa sombra gris tan marcada.",
-    ],
   },
 ];
 
@@ -108,6 +108,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Chat del club, chat de la junta y dudas de cada salida, con reacciones y respuestas a un mensaje concreto.",
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
+      "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
