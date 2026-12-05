@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.2",
+    fecha: "2026-12-05",
+    titulo: "Inicio de un vistazo y la salida con su tiempo",
+    cambios: [
+      "Inicio cabe en una pantalla: arriba la próxima salida (cuándo, cuántos días faltan, el tiempo que va a hacer y quién va) con «Me apunto» a un toque, y debajo cuatro cuadros: tus puntos y tu rango, los mensajes del chat sin leer, los retos del mes y lo próximo que te vence en Mi taller.",
+      "La salida empieza por el mapa con la ruta. Debajo, el día, la hora y los km, el punto de encuentro, el tiempo de ese día de dos en dos horas y las caras de quién va (tócalas y vas a su ficha).",
+      "Abajo, encima del menú, «Cómo llegar» y «Me apunto» siempre a mano, aunque bajes a las dudas o a las fotos.",
+    ],
+    nota: "El tiempo lo saco de Open-Meteo, que es gratis y no pide nada vuestro: solo el sitio donde quedamos. Sale cuando la salida es en las dos próximas semanas y el punto está marcado en el mapa.",
+  },
+  {
     version: "0.64.1",
     fecha: "2026-12-05",
     titulo: "El chat, como los de siempre",
@@ -52,15 +63,7 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Le he dado una vuelta al diseño de toda la app con lo que se lleva ahora, sin brillos ni adornos. Esta es la primera parte: en los próximos días cambian Inicio, las salidas, el chat, La Manada y Mi taller.",
   },
-  {
-    version: "0.63.21",
-    fecha: "2026-12-05",
-    titulo: "Reportar, no denunciar",
-    cambios: [
-      "Donde ponía «Denunciar» ahora pone «Reportar»: en el chat, en las fotos, en las fichas, las salidas, las noticias y las encuestas. Y la junta los ve en «Reportes». Funciona igual que antes: le llega a quien organiza y no sabe quién lo mandó.",
-    ],
-    nota: "«Denuncia» sonaba a cuartelillo. Esto es para avisar de algo que no pega, no para meter a nadie en un lío.",
-  },
+
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -91,6 +94,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
   {
