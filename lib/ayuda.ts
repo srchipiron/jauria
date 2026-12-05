@@ -441,8 +441,8 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
-    respuesta: "En «Perfil», donde pone tus clubes, toca el otro club.",
-    palabras: "varios clubes cambiar club otro",
+    respuesta: "Toca el nombre del club arriba del todo (en el ordenador, el del menú de la izquierda): sale la lista de tus clubes y grupos y vas al que quieras de un toque. También desde «Perfil» → «Cambiar de club o grupo». Y en «Inicio», en «En tus otros clubes y grupos», ves las próximas salidas de los demás sin cambiar de club.",
+    palabras: "varios clubes grupos cambiar club otro lista salidas",
     donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
   },
   {

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
+import { urlDeFoto } from "@/lib/fotos";
 import { COLUMNAS_PREFERENCIAS, PREFERENCIAS_DE_PARTIDA, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
 import { COLUMNAS_CLUB, ES_RUTA_DEL_CLUB, nombreVisible, type Club, type MiClub, type Genero, type Permiso, type TipoMoto } from "@/lib/tipos";
 
@@ -29,13 +30,28 @@ export const misClubes = cache(async (): Promise<MiClub[]> => {
   return (data ?? []) as MiClub[];
 });
 
-export const clubPorSlug = cache(async (slug: string): Promise<Club | null> => {
+/**
+ * Sus clubes y grupos para cambiar de uno a otro (con el logo pequeño de cada uno), o `null` si solo está en uno: con
+ * uno no hay a dónde cambiar.
+ */
+export const clubesParaCambiar = cache(async (): Promise<{ slug: string; nombre: string; color: string; logo: string | null }[] | null> => {
+  const clubes = await misClubes();
+  if (clubes.length < 2) return null;
   const supabase = await crearCliente();
   const { data } = await supabase
     .from("clubes")
-    .select(COLUMNAS_CLUB)
-    .eq("slug", slug)
-    .maybeSingle();
+    .select("id, logo_ruta")
+    .in(
+      "id",
+      clubes.map((c) => c.club_id),
+    );
+  const logos = new Map((data ?? []).map((c) => [c.id as string, c.logo_ruta as string | null]));
+  return clubes.map((c) => ({ slug: c.slug, nombre: c.nombre, color: c.color, logo: urlDeFoto(logos.get(c.club_id) ?? null, "pequena") }));
+});
+
+export const clubPorSlug = cache(async (slug: string): Promise<Club | null> => {
+  const supabase = await crearCliente();
+  const { data } = await supabase.from("clubes").select(COLUMNAS_CLUB).eq("slug", slug).maybeSingle();
   return data as Club | null;
 });
 

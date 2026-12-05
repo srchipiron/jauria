@@ -2471,3 +2471,30 @@ test("durante la salida, el modo en ruta da los botones grandes, la tarjeta para
     await servicio.from("salidas").delete().eq("id", id);
   }
 });
+
+test("quien está en dos clubes cambia de uno a otro tocando el nombre de arriba y ve las salidas del otro en Inicio", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: norte } = await servicio.from("clubes").select("id").eq("slug", "ejemplo-norte").single();
+  const { data: lista } = await servicio.auth.admin.listUsers({ perPage: 200 });
+  const nuria = lista.users.find((u) => u.email === "socio3@demo.test")!;
+  await servicio.from("miembros").insert({ club_id: norte!.id, usuario_id: nuria.id, rol: "socio" });
+  try {
+    await entrar(page, "socio3@demo.test");
+    // En Inicio, las próximas salidas de su otro club, con su nombre.
+    const otras = page.locator("section", { has: page.getByRole("heading", { name: "En tus otros clubes y grupos" }) });
+    await expect(otras.getByRole("link").first()).toContainText("Moto Club Cabo Mayor");
+    // El nombre de arriba abre la lista de sus clubes y lleva al otro de un toque.
+    await page.getByRole("button", { name: /Cambiar de club o grupo \(ahora: Motoclub Viento Sur\)/ }).click();
+    const hoja = page.getByRole("dialog", { name: "Tus clubes y grupos" });
+    await expect(hoja.getByRole("link", { name: /Motoclub Viento Sur/ })).toHaveAttribute("aria-current", "page");
+    await hoja.getByRole("link", { name: /Moto Club Cabo Mayor/ }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+    // En Perfil, una sola fila para cambiar (no una por club).
+    await page.goto("/c/ejemplo-norte/perfil");
+    await expect(page.locator("main").getByRole("button", { name: /Cambiar de club o grupo/ })).toHaveCount(1);
+  } finally {
+    await servicio.from("miembros").delete().eq("club_id", norte!.id).eq("usuario_id", nuria.id);
+  }
+});
