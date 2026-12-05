@@ -19,12 +19,15 @@ export function ProblemaEnRuta({
   salidaId,
   organizador,
   tipo,
+  grande,
 }: {
   slug: string;
   salidaId: string;
   /** Quien organiza, con su teléfono si lo podemos enseñar (si no, WhatsApp deja elegir a quién). */
   organizador: { nombre: string; telefono: string | null } | null;
   tipo?: TipoClub | null;
+  /** En el modo en ruta: botón más alto y, al tocarlo, las opciones a pantalla completa (para guantes). */
+  grande?: boolean;
 }) {
   const club = palabras(tipo).club;
   const router = useRouter();
@@ -69,20 +72,36 @@ export function ProblemaEnRuta({
       <button
         type="button"
         onClick={() => setAbierto(true)}
-        className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 text-lg font-black text-destructive"
+        className={`flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 font-black text-destructive ${grande ? "min-h-20 text-xl" : "h-14 text-lg"}`}
       >
-        <LifeBuoy className="size-6" />
+        <LifeBuoy className={grande ? "size-7" : "size-6"} />
         Tengo un problema en ruta
       </button>
     );
   }
 
+  const boton = grande ? "min-h-20 rounded-2xl border-[3px] border-foreground bg-background px-2 text-xl font-black disabled:opacity-60" : "h-12 rounded-xl border bg-card px-2 font-bold disabled:opacity-60";
+  const alto = grande ? "min-h-20 rounded-2xl text-xl" : "h-12 rounded-xl";
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 p-4">
+    <div
+      role={grande ? "dialog" : undefined}
+      aria-modal={grande ? true : undefined}
+      aria-label={grande ? "Tengo un problema en ruta" : undefined}
+      className={
+        grande
+          ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))]"
+          : "flex flex-col gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 p-4"
+      }
+    >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-lg font-black text-destructive">{enviado ? "Avisado en las dudas de la salida" : "¿Qué te pasa?"}</p>
-        <button type="button" onClick={() => setAbierto(false)} aria-label="Cerrar" className="-m-2 p-2 text-muted-foreground">
-          <X className="size-5" />
+        <p className={`font-black text-destructive ${grande ? "text-3xl" : "text-lg"}`}>{enviado ? "Avisado en las dudas de la salida" : "¿Qué te pasa?"}</p>
+        <button
+          type="button"
+          onClick={() => setAbierto(false)}
+          aria-label="Cerrar"
+          className={grande ? "-m-1 flex size-16 shrink-0 items-center justify-center rounded-2xl border-[3px] border-foreground" : "-m-2 p-2 text-muted-foreground"}
+        >
+          <X className={grande ? "size-8" : "size-5"} />
         </button>
       </div>
 
@@ -98,7 +117,7 @@ export function ProblemaEnRuta({
                 type="button"
                 disabled={ocupado}
                 onClick={() => avisar(p)}
-                className="h-12 rounded-xl border bg-card px-2 font-bold disabled:opacity-60"
+                className={boton}
               >
                 {p}
               </button>
@@ -124,18 +143,18 @@ export function ProblemaEnRuta({
           href={enlaceWhatsApp(organizador?.telefono, enviado ?? "🆘 Tengo un problema en ruta.")}
           target="_blank"
           rel="noreferrer"
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#168043] font-bold text-white"
+          className={`flex items-center justify-center gap-2 bg-[#168043] font-bold text-white ${alto}`}
         >
           <MessageCircle className="size-5" />
           {telefono && organizador ? `WhatsApp a ${organizador.nombre}` : "Mandarlo por WhatsApp"}
         </a>
         {telefono && organizador ? (
-          <a href={`tel:+${telefono}`} className="flex h-12 items-center justify-center gap-2 rounded-xl border bg-card font-bold">
+          <a href={`tel:+${telefono}`} className={`flex items-center justify-center gap-2 border bg-card font-bold ${alto}`}>
             <Phone className="size-5" />
             Llamar a {organizador.nombre}
           </a>
         ) : null}
-        <a href="tel:112" className="flex h-12 items-center justify-center gap-2 rounded-xl bg-destructive font-bold text-white">
+        <a href="tel:112" className={`flex items-center justify-center gap-2 bg-destructive font-bold text-white ${alto}`}>
           <Phone className="size-5" />
           Llamar al 112
         </a>

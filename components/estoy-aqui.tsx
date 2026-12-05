@@ -10,7 +10,22 @@ import { estoyAqui } from "@/lib/acciones";
  * «Estoy aquí»: al llegar al punto de encuentro, un toque. El móvil da la posición, la base de datos mira que estés a
  * menos de 300 m y lo apunta (la posición no se guarda). Si llegas antes de la hora, +25 puntos de puntualidad.
  */
-export function EstoyAqui({ slug, salidaId, abrir, conRuta }: { slug: string; salidaId: string; /** Quien la creó: así abre la ruta. */ abrir?: boolean; /** Lleva la ruta cargada: se puede unir por el camino. */ conRuta?: boolean }) {
+export function EstoyAqui({
+  slug,
+  salidaId,
+  abrir,
+  conRuta,
+  grande,
+}: {
+  slug: string;
+  salidaId: string;
+  /** Quien la creó: así abre la ruta. */
+  abrir?: boolean;
+  /** Lleva la ruta cargada: se puede unir por el camino. */
+  conRuta?: boolean;
+  /** En el modo en ruta: botón enorme (para guantes) y la explicación en una línea. */
+  grande?: boolean;
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [buscando, setBuscando] = useState(false);
@@ -51,15 +66,21 @@ export function EstoyAqui({ slug, salidaId, abrir, conRuta }: { slug: string; sa
         type="button"
         onClick={marcar}
         disabled={ocupado}
-        className="brillo flex h-16 items-center justify-center gap-3 rounded-2xl bg-primary text-xl font-black text-primary-foreground disabled:opacity-70"
+        className={
+          grande
+            ? "flex min-h-32 w-full items-center justify-center gap-4 rounded-3xl bg-primary px-4 text-3xl font-black text-primary-foreground disabled:opacity-70"
+            : "brillo flex h-16 items-center justify-center gap-3 rounded-2xl bg-primary text-xl font-black text-primary-foreground disabled:opacity-70"
+        }
       >
-        {ocupado ? <LoaderCircle className="size-6 animate-spin" /> : <MapPinCheck className="size-7" />}
+        {ocupado ? <LoaderCircle className={grande ? "size-10 animate-spin" : "size-6 animate-spin"} /> : <MapPinCheck className={grande ? "size-10 shrink-0" : "size-7"} />}
         {buscando ? "Mirando dónde estás…" : enviando ? "Apuntando…" : abrir ? "Estoy aquí: abrir la ruta" : "Estoy aquí"}
       </button>
       {error ? (
-        <p role="alert" className="text-center font-semibold text-destructive">
+        <p role="alert" className={`text-center font-semibold text-destructive ${grande ? "text-lg" : ""}`}>
           {error}
         </p>
+      ) : grande ? (
+        <p className="text-center text-lg font-semibold">{abrir ? "Al llegar al punto de encuentro: abre la ruta." : "Antes de la hora: +25 puntos."}</p>
       ) : (
         <p className="text-center text-muted-foreground">
           {abrir ? "Púlsalo al llegar al punto de encuentro: si no, la salida se cancela sola. " : "Púlsalo al llegar al punto de encuentro. "}

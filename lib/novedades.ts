@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.4",
+    fecha: "2026-12-05",
+    titulo: "Modo en ruta y la salida como imagen",
+    cambios: [
+      "El día de la salida, si vas, en la salida sale «Modo en ruta»: la pantalla entera para cuatro botones enormes que se aciertan con guantes y el móvil en el manillar. «Estoy aquí», «Pedir parada», llamar a quien organiza (si enseña su teléfono) y el mapa en directo. La pantalla no se apaga mientras lo tengas abierto y cada toque vibra un poco.",
+      "Cada salida se puede compartir como una imagen para WhatsApp o historias: la ruta dibujada, el nombre, la fecha, los km y la web del club. Si la salida es solo para el club, la imagen no lleva el punto de encuentro ni quién va.",
+      "Y cuando termina: «Hicimos 180 km con 12 moteros», para presumir de ruta.",
+    ],
+    nota: "Con guantes no hay quien acierte un botón normal, y en los grupos de WhatsApp una foto con la ruta llama mucho más que un enlace. Las dos cosas me las pedía el cuerpo cada domingo.",
+  },
+  {
     version: "0.63.21",
     fecha: "2026-12-05",
     titulo: "Reportar, no denunciar",
@@ -46,14 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En la cabecera del móvil, tu papel en el club se lee entero («Simpatizante» salía cortado); si no cabe todo, se recorta tu nombre con «…».",
     ],
     nota: "Quien se queda mirando desde fuera es quien más ganas tiene de entrar. Que no se encuentre una puerta cerrada sin más.",
-  },
-  {
-    version: "0.63.19",
-    fecha: "2026-12-04",
-    titulo: "El correo de los jueves sabe si ya vas",
-    cambios: [
-      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas. Antes te invitaba a apuntarte aunque ya fueras o la organizaras tú; ahora, si vas, te dice «Vas a Las Alpujarras con 2 más» y, si no, «¿Te vienes?».",
-    ],
   },
 ];
 
@@ -85,6 +88,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
   {
