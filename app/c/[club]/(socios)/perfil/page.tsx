@@ -249,13 +249,21 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <legend className="mb-1 text-sm font-medium">Cómo quieres que te nombremos (opcional)</legend>
               <div className="grid grid-cols-3 gap-2">
                 {/* En un grupo no hay socios ni presidencia: se dice sin ejemplos de club. */}
-                {(club.tipo === "grupo"
-                  ? ([["m", "En masculino"], ["f", "En femenino"], ["", "Me da igual"]] as const)
-                  : ([["m", "Socio, Presidente…"], ["f", "Socia, Presidenta…"], ["", "Me da igual"]] as const)
-                ).map(([valor, texto]) => (
-                  <label key={valor || "nada"} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-input px-2 text-center text-sm font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10">
+                {/* En un club, debajo, un ejemplo de cómo saldrá; en un grupo no hay socios ni presidencia. */}
+                {(
+                  [
+                    ["m", "Masculino", club.tipo === "grupo" ? null : "socio"],
+                    ["f", "Femenino", club.tipo === "grupo" ? null : "socia"],
+                    ["", "Me da igual", null],
+                  ] as const
+                ).map(([valor, texto, ejemplo]) => (
+                  <label
+                    key={valor || "nada"}
+                    className="flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-input px-2 py-1.5 text-center text-sm leading-tight font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10"
+                  >
                     <input type="radio" name="genero" value={valor} defaultChecked={(p?.genero ?? "") === valor} className="sr-only" />
                     {texto}
+                    {ejemplo ? <span className="text-xs font-normal text-muted-foreground">«{ejemplo}»</span> : null}
                   </label>
                 ))}
               </div>
@@ -286,14 +294,14 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Input id="telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} defaultValue={r?.telefono ?? undefined} />
             </Campo>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="telefono_visible" defaultChecked={r?.telefono_visible ?? false} className="mt-1 size-4 accent-(--primary)" />
+              <input type="checkbox" name="telefono_visible" defaultChecked={r?.telefono_visible ?? false} className="mt-1 size-5 shrink-0 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">Que lo vean también los demás {pal.socios}</span>
                 <span className="text-sm text-muted-foreground">Si no lo marcas, tus compañeros no ven tu teléfono en tu ficha.</span>
               </span>
             </label>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="bttalk" defaultChecked={r?.bttalk ?? false} className="mt-1 size-4 accent-(--primary)" />
+              <input type="checkbox" name="bttalk" defaultChecked={r?.bttalk ?? false} className="mt-1 size-5 shrink-0 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">Tengo BT Talk (la app de Midland)</span>
                 <span className="text-sm text-muted-foreground">Regístrate en BT Talk con este mismo teléfono: así quien monta el grupo de BT Talk te puede meter.</span>

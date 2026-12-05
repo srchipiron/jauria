@@ -336,7 +336,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
                     <div className="grid grid-cols-2 gap-2">
                       {roles.map((rol) => (
                         <label key={rol} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-input p-3 font-semibold has-checked:border-primary has-checked:bg-primary/10">
-                          <input type="radio" name="rol" value={rol} defaultChecked={rol === ficha.rol} className="size-4 accent-(--primary)" />
+                          <input type="radio" name="rol" value={rol} defaultChecked={rol === ficha.rol} className="size-5 shrink-0 accent-(--primary)" />
                           {NOMBRE_ROL[rol]}
                         </label>
                       ))}

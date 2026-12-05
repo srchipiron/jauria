@@ -62,7 +62,11 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
             <ul className="flex flex-col gap-2">
               {deFamilia.map((l) => {
                 const escondida = l.oculta && !l.tiene;
-                const rareza = [textoRareza(l, rz.get(l.clave)), textoRarezaJauria(l, rzJauria.get(l.clave))].filter(Boolean).join(" · ");
+                const enClub = textoRareza(l, rz.get(l.clave));
+                const enJauria = textoRarezaJauria(l, rzJauria.get(l.clave));
+                // Si en Jauría sale el mismo porcentaje que en el club (pasa mientras hay pocos clubes), se dice una vez.
+                const repetido = enClub && enJauria && enClub.match(/el \d+ %$/)?.[0] === enJauria.match(/el \d+ %$/)?.[0];
+                const rareza = [enClub, repetido ? null : enJauria].filter(Boolean).join(" · ");
                 const enVitrina = susElegidos.includes(l.clave);
                 return (
                   <li

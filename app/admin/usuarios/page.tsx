@@ -135,7 +135,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
               </p>
               <Formulario accion={contrasenaTemporalAdmin.bind(null, u.id)} boton="Ponerle una contraseña temporal" variante="outline" tamano="sm">
                 <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="seguro" className="size-4 accent-(--primary)" />
+                  <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                   Sí, ha olvidado su contraseña y me lo ha pedido
                 </label>
               </Formulario>
@@ -196,7 +196,7 @@ export default async function Usuarios({ searchParams }: { searchParams: Promise
                     ) : (
                       <Formulario accion={suspenderUsuarioAdmin.bind(null, u.id, true)} boton="Suspender (no podrá entrar)" variante="outline" tamano="sm">
                         <label className="flex items-center gap-2 text-sm">
-                          <input type="checkbox" name="seguro" className="size-4 accent-(--primary)" />
+                          <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                           Sí, que no pueda entrar hasta que lo levante
                         </label>
                       </Formulario>

@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.8",
+    fecha: "2026-12-05",
+    titulo: "Repaso de detalles en el perfil, los logros y el chat",
+    cambios: [
+      "En tu perfil, «Cómo quieres que te nombremos» se lee entero: «Masculino» o «Femenino», con un ejemplo debajo de cómo saldrás.",
+      "Las casillas para marcar son más grandes en toda la app: se aciertan a la primera con el dedo, también con guantes finos.",
+      "En «Mis logros», si en todo Jauría sale lo mismo que en tu club, se dice una vez y no dos.",
+      "Con el tema claro, la caja para escribir en el chat ya no lleva esa sombra gris tan marcada.",
+    ],
+  },
+  {
     version: "0.64.7",
     fecha: "2026-12-05",
     titulo: "El tiempo de toda la ruta, con paradas, y rutas desde Kurviger",
@@ -49,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Todo lo de compartir una salida (Facebook, WhatsApp, Telegram, copiar el enlace y la salida como imagen) está ahora en un solo botón, «Compartir la salida». La ficha queda más limpia.",
     ],
     nota: "«Me apunto» lo he dejado como estaba: un toque y listo. Para eso no hace falta ninguna ventana.",
-  },
-  {
-    version: "0.64.5",
-    fecha: "2026-12-05",
-    titulo: "Nombres más claros: Ranking y Descuentos",
-    cambios: [
-      "«La Manada» ahora se llama «Ranking». Es lo mismo de siempre: tus puntos, tu rango (de Cachorro a Leyenda), los retos del mes y la liga. No pierdes nada.",
-      "«Comercios amigos» ahora se llama «Descuentos»: los talleres, tiendas y bares que os hacen descuento enseñando el carné.",
-    ],
-    nota: "Con «La Manada» siempre había que explicar qué era. Con «Ranking» y «Descuentos» se entiende a la primera.",
   },
 ];
 

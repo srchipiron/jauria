@@ -62,7 +62,7 @@ export default async function Avisos() {
       <Formulario accion={responderAvisoAdmin.bind(null, a.id)} boton="Guardar respuesta" variante="outline" tamano="sm" vaciar={false}>
         <Textarea name="respuesta" aria-label="Respuesta" placeholder="Lo que le contestas (lo verá en la app)" defaultValue={a.respuesta ?? undefined} maxLength={4000} className="min-h-20" />
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="resuelta" defaultChecked={a.estado === "resuelta"} className="size-4 accent-(--primary)" />
+          <input type="checkbox" name="resuelta" defaultChecked={a.estado === "resuelta"} className="size-5 shrink-0 accent-(--primary)" />
           Dar por resuelto
         </label>
       </Formulario>
