@@ -489,6 +489,26 @@ export async function crearSalidaConRuta(_previo: EstadoAccion, datos: FormData)
   return crearSalida(slug, _previo, datos);
 }
 
+/** Quién abre la ruta, quién cierra (escoba), quién lleva el botiquín y quién sabe de mecánica (vacío = nadie). */
+export async function repartirPapeles(slug: string, salidaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const quien = (campo: string) => {
+    const v = texto(datos, campo);
+    return ES_UUID.test(v) ? v : null;
+  };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("repartir_papeles", {
+    p_salida: salidaId,
+    p_guia: quien("guia"),
+    p_escoba: quien("escoba"),
+    p_botiquin: quien("botiquin"),
+    p_mecanico: quien("mecanico"),
+  });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}/salidas/${salidaId}`);
+  return { ok: "Guardado: ya sale en la salida." };
+}
+
 export async function guardarSalida(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const leido = leerSalida(datos);
   if ("error" in leido) return { error: leido.error };
