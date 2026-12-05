@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.0",
+    fecha: "2026-12-05",
+    titulo: "Jauría estrena cara (primera parte)",
+    cambios: [
+      "Arriba ya solo están el escudo y el nombre del club, y la campana de avisos: queda más sitio para lo que vienes a ver. Claro u oscuro y la ayuda siguen a un toque, en «Perfil».",
+      "El menú de abajo es más ligero: la pantalla en la que estás se marca en el color del club, sin el bloque macizo de antes.",
+      "Los títulos de cada apartado se leen más tranquilos; la letra gorda de Jauría se queda para lo importante.",
+      "Al cambiar de pantalla entra deslizando, y en Android el móvil vibra un poco cuando algo sale bien. Con la app instalada, tira hacia abajo desde arriba del todo para ver lo último.",
+    ],
+    nota: "Le he dado una vuelta al diseño de toda la app con lo que se lleva ahora, sin brillos ni adornos. Esta es la primera parte: en los próximos días cambian Inicio, las salidas, el chat, La Manada y Mi taller.",
+  },
+  {
     version: "0.63.21",
     fecha: "2026-12-05",
     titulo: "Reportar, no denunciar",
@@ -47,14 +59,7 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Quien se queda mirando desde fuera es quien más ganas tiene de entrar. Que no se encuentre una puerta cerrada sin más.",
   },
-  {
-    version: "0.63.19",
-    fecha: "2026-12-04",
-    titulo: "El correo de los jueves sabe si ya vas",
-    cambios: [
-      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas. Antes te invitaba a apuntarte aunque ya fueras o la organizaras tú; ahora, si vas, te dice «Vas a Las Alpujarras con 2 más» y, si no, «¿Te vienes?».",
-    ],
-  },
+
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -119,6 +124,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En el ordenador se ve a lo grande, con el menú a la izquierda y el color de tu club.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
+      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
       "Abre rápido aunque vayas con poca cobertura.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
