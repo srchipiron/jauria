@@ -343,7 +343,10 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   const SALIDA_EDITADA = "Vuelta al cabo con paella";
   const PUNTO_ORIGINAL = "Aparcamiento del polideportivo de Berja";
   const PUNTO_NUEVO = "Puerta principal del polideportivo";
-  const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+  const irAEditar = async () => {
+    await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+    await page.waitForURL(/\/editar$/);
+  };
 
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
@@ -379,7 +382,10 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
     <trkpt lat="36.75" lon="-2.05"></trkpt>
     <trkpt lat="36.8" lon="-2.0"></trkpt>
   </trkseg></trk></gpx>`;
-  const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+  const irAEditar = async () => {
+    await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+    await page.waitForURL(/\/editar$/);
+  };
 
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
@@ -798,7 +804,10 @@ test("chat del club: el general para los socios y el de la junta solo para la ju
 });
 
 test("el jefe de ruta sube el cartel de una salida y sale en la salida", async ({ page, browser, baseURL }) => {
-  const irAEditar = () => page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+  const irAEditar = async () => {
+    await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
+    await page.waitForURL(/\/editar$/);
+  };
 
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();

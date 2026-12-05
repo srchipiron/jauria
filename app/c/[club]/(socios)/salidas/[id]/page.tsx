@@ -323,8 +323,13 @@ export default async function DetalleDeSalida({
           {salida.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
         </div>
         <p className="mt-1 flex items-start gap-2 text-lg font-semibold">
-          <MapPin className="mt-1 size-5 shrink-0 text-primary" aria-label="Punto de encuentro" />
-          <span className="min-w-0">{salida.punto_encuentro}</span>
+          {/* El icono es adorno; el lector de pantalla oye «Punto de encuentro:» del texto oculto. Con `aria-label` en
+              el icono, la etiqueta chocaba con la del campo del formulario de editar (lo vio una prueba). */}
+          <MapPin aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+          <span className="min-w-0">
+            <span className="sr-only">Punto de encuentro: </span>
+            {salida.punto_encuentro}
+          </span>
         </p>
       </header>
 
