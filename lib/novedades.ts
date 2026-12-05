@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.13",
+    fecha: "2026-12-05",
+    titulo: "Si mañana va a llover en la ruta, el recordatorio te lo dice",
+    cambios: [
+      "El correo de la tarde antes de una salida a la que vas avisa del mal tiempo ya en el asunto: «(ojo: lluvia)», «(ojo: viento)»…",
+      "Dentro, dónde y a qué hora: si va a llover pasado tal pueblo sobre la una, o si hay rachas fuertes en el puerto. Con trazado, mira la ruta entera a la hora de paso; sin él, el punto de encuentro.",
+      "Y te recuerda que en la salida tienes «Antes de salir» para ir marcando.",
+    ],
+    nota: "Así da tiempo a sacar el traje de agua del armario la noche antes, y no en la gasolinera con las primeras gotas.",
+  },
+  {
     version: "0.64.12",
     fecha: "2026-12-05",
     titulo: "«Antes de salir»: el repaso de la moto, en la salida",
@@ -49,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Ese teléfono sale en «Tengo un problema en ruta», junto a llamar al 112: un toque y llamas a la grúa.",
     ],
     nota: "Lo he sacado de juntar varios estudios sobre lo que más nos falla a los moteros: de la ITV y del seguro ya avisaba, pero del carné nos olvidamos todos. Y el teléfono de la grúa nunca está a mano cuando hace falta.",
-  },
-  {
-    version: "0.64.10",
-    fecha: "2026-12-05",
-    titulo: "En cada salida, quién abre, quién cierra y quién lleva el botiquín",
-    cambios: [
-      "Quien organiza la salida reparte, entre los que vais, quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica. Está en «Repartir quién abre, quién cierra…», debajo de los datos de la salida.",
-      "Todos lo veis en los datos de la salida, con su cara, y en «Quién va» sale al lado de su nombre.",
-      "Si alguien se borra de la salida, su papel queda libre para dárselo a otro.",
-    ],
-    nota: "Lo aconseja el RACE para rodar en grupo y es de lo primero que sale cuando se pregunta qué falla en las salidas: que nadie sepa quién va el último. Ahora queda dicho antes de arrancar.",
   },
 ];
 
@@ -138,6 +138,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Lo corto (pedir parada, avisar de un problema, reportar, compartir la salida) se abre en una ventana que sube desde abajo, al alcance del pulgar.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
+      "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
       "Abre rápido aunque vayas con poca cobertura.",

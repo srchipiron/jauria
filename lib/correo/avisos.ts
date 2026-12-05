@@ -5,6 +5,9 @@ import type { Rol, TipoClub } from "@/lib/tipos";
 import * as C from "./contenidos";
 import type { FilaFicha } from "./diseno";
 import { enviarCorreo, sitioDeCorreos } from "./enviar";
+import { leerRuta } from "@/lib/gpx";
+import { previsionDeSalida } from "@/lib/tiempo";
+import { leerParadas, tiempoDeRuta, type AvisoDelTiempo } from "@/lib/tiempo-ruta";
 import { diasHasta, DIAS_DE_AVISO, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
 
 // Quién recibe cada correo de Jauría y cuándo. Lo que dice cada uno está en `contenidos.ts`.
@@ -258,6 +261,31 @@ export async function correoDeSolicitud(p: { sitio?: string; clubId: string; ema
   }
 }
 
+/**
+ * El mal tiempo de mañana para el recordatorio (v0.64.13, del compendio de los estudios: «aviso de la víspera si
+ * cambia el tiempo»). Con trazado, los avisos de la ruta a la hora de paso; sin él, la lluvia en el punto de encuentro
+ * desde la hora de salida. El calor no se cuenta aquí: no cambia el plan como la lluvia o el viento.
+ */
+async function malTiempoDeManana(id: string, fila: FilaSalida): Promise<AvisoDelTiempo[]> {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return [];
+  try {
+    const { data } = await servicio.from("salidas").select("ruta, paradas, vuelta, comida").eq("id", id).maybeSingle();
+    const ruta = leerRuta(data?.ruta);
+    if (ruta) {
+      const t = await tiempoDeRuta({ ruta, salidaIso: fila.fecha, paradas: leerParadas(data?.paradas), vuelta: data?.vuelta ?? null, comida: data?.comida ?? null });
+      return (t?.avisos ?? []).filter((a) => a.tipo !== "calor");
+    }
+    const p = await previsionDeSalida(fila.encuentro_lat, fila.encuentro_lon, fila.fecha);
+    const hora = Number(new Intl.DateTimeFormat("es-ES", { hour: "numeric", hourCycle: "h23", timeZone: "Europe/Madrid" }).format(new Date(fila.fecha)));
+    const lluvia = (p?.horas ?? []).filter((h) => h.hora >= hora && (h.lluvia ?? 0) >= 40).sort((a, b) => (b.lluvia ?? 0) - (a.lluvia ?? 0))[0];
+    return lluvia ? [{ tipo: "lluvia", texto: `Hasta un ${lluvia.lluvia} % de probabilidad de lluvia sobre las ${lluvia.hora}:00: lleva el traje de agua.` }] : [];
+  } catch {
+    // Sin previsión (Open-Meteo caído) el recordatorio sale igual, sin el tiempo.
+    return [];
+  }
+}
+
 /** Recordatorio del día antes a quien va (lo lanza `/api/cron/correos` una vez al día por la tarde). */
 export async function recordatoriosDeManana(sitioDado?: string) {
   const servicio = crearClienteDeServicio();
@@ -277,10 +305,12 @@ export async function recordatoriosDeManana(sitioDado?: string) {
       servicio.from("radio_del_club").select("club_id").eq("club_id", club.id).maybeSingle(),
     ]);
     const ids = ((apuntados ?? []) as { usuario_id: string }[]).map((a) => a.usuario_id);
+    if (!ids.length) continue;
+    const tiempo = await malTiempoDeManana(salida.id, fila);
     for (const d of await destinatarios(ids)) {
       if (!quiere(d, "recordatorios")) continue;
       const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
-      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio: Boolean(radio), baja: bajas.baja });
+      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio: Boolean(radio), tiempo, baja: bajas.baja });
       const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "recordatorio", ref: salida.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
       if (r === "enviado") correos++;
     }

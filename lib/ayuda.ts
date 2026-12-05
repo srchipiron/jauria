@@ -545,8 +545,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué correos me manda Jauría y cómo los quito?",
     respuesta:
-      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas y las respuestas a tus avisos. Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
-    palabras: "correo email mail emails correos avisos recordatorio baja darse de baja spam no me llegan notificaciones",
+      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
+    palabras: "correo email mail emails correos avisos recordatorio lluvia tiempo mañana baja darse de baja spam no me llegan notificaciones",
     donde: { texto: "Ir a los avisos", ruta: "/avisos#correo" },
   },
   {

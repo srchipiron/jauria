@@ -225,23 +225,38 @@ export function solicitud(p: { sitio: string; club: ClubEnCorreo; nombre: string
   };
 }
 
-export function recordatorio(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; conRadio: boolean; baja?: string }): Contenido {
+/** Lo primero que se dice del mal tiempo, para el asunto: «lluvia», «tormenta»… */
+const MAL_TIEMPO: Record<string, string> = { tormenta: "tormenta", lluvia: "lluvia", nieve: "nieve", viento: "viento", frio: "frío", niebla: "niebla" };
+
+export function recordatorio(p: {
+  sitio: string;
+  club: ClubEnCorreo;
+  salida: SalidaEnCorreo;
+  nombre: string;
+  conRadio: boolean;
+  /** El mal tiempo previsto en la ruta (vacío si hace bueno o no hay previsión). */
+  tiempo?: { tipo: string; texto: string }[];
+  baja?: string;
+}): Contenido {
   const s = p.salida;
+  const tiempo = p.tiempo ?? [];
+  const ojo = tiempo.length ? tiempo.map((t) => MAL_TIEMPO[t.tipo] ?? t.tipo).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2).join(" y ") : null;
   return {
-    asunto: `Mañana: ${s.titulo} a las ${hora(s.fecha)}`,
+    asunto: `Mañana: ${s.titulo} a las ${hora(s.fecha)}${ojo ? ` (ojo: ${ojo})` : ""}`,
     correo: {
       sitio: p.sitio,
       ...delClub(p.club),
       portada: s.cartel ?? p.club.portada ?? null,
       gente: s.gente,
       etiqueta: "Mañana se rueda",
-      previo: `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Gasolina, casco y a disfrutar.`,
+      previo: ojo ? `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Ojo, se espera ${ojo}: mira el tiempo en la salida.` : `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Gasolina, casco y a disfrutar.`,
       titulo: `Mañana: ${s.titulo}`,
       fecha: s.fecha,
       parrafos: [`¡${p.nombre}, mañana hay salida y vas! Lo que necesitas:`],
       ficha: [
         ...fichaDeSalida(s),
-        { icono: "⛽", titulo: "Antes de salir", valor: "Depósito lleno, ruedas, documentación y el móvil cargado." },
+        ...tiempo.slice(0, 3).map((t) => ({ icono: t.tipo === "tormenta" ? "⛈️" : t.tipo === "lluvia" ? "🌧️" : t.tipo === "viento" ? "💨" : t.tipo === "niebla" ? "🌫️" : "❄️", titulo: "El tiempo", valor: t.texto })),
+        { icono: "⛽", titulo: "Antes de salir", valor: "Depósito lleno, ruedas, documentación y el móvil cargado. En la salida tienes «Antes de salir» para ir marcando." },
         ...(p.conRadio ? [{ icono: "🎧", titulo: "Hablar en ruta", valor: "En la salida tienes el botón para entrar en la llamada del grupo." }] : []),
       ],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
