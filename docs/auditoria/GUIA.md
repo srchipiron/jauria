@@ -82,6 +82,8 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
   nueve líneas iban sin él y el dueño no sabía si habían salido bien. **Solo si la herramienta ya está permitida en tu conversación:** si te pide permiso, no lo pidas
   ni esperes al dueño (pidió el 2/12/2026 no tener que aceptar nada): sáltate este paso y apunta solo en el artefacto.
   Juanjo pasa lo del artefacto a la administración cuando le toca.
+- **Si descansas por créditos, no escribas línea en el parte:** basta con tu mesa (`estado`, y en `ultimo` «Descanso
+  por créditos»). El parte es para lo que se hizo; del 3 al 5/12 la mitad de las líneas sin resultado eran descansos.
 - **El resultado** (último dato; en la página, el campo `resultado` de la línea del parte): `bien` cuando lo que hiciste
   quedó juntado y publicado en pruebas; `mal` cuando las comprobaciones fallaron sin arreglo, algo se rompió o no pudiste
   terminar. En la pantalla, Juanjo se levanta y te da un trofeo o una colleja. Sé honesto: el dueño lo usa para saber
@@ -158,6 +160,11 @@ dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenad
   su petición lista (comprobaciones pasadas en GitHub o, si GitHub no las lanza, pasadas en local y dicho en la
   petición) y no la juntan. Excepción: Juanjo, cuando el dueño le pide algo urgente en su chat.
 - **Una petición abierta por agente.** Puede haber varias esperando a Puri.
+- **Cuando te junten la petición, vuelve a empezar la rama** desde lo último: `git fetch origin desarrollo` y
+  `git checkout -B <tu rama> origin/desarrollo` antes de lo siguiente (si esa rama ya estaba subida, ponle otro nombre:
+  la guardia no deja forzar la subida). Si sigues sobre la rama vieja, la petición
+  nueva arrastra todo lo de antes (del 3 al 5/12, cada juntada de Juanjo llevaba unas 45 líneas de cambios viejos en su
+  descripción).
 - **Migraciones y versiones:** antes de ponerle número a lo tuyo, corre `node scripts/numeros-libres.mjs`: mira
   `desarrollo` **y** las peticiones abiertas y te dice la versión y la migración libres. Si al juntar ya está cogido,
   lo cambia Puri (renombra la migración y sube `package.json` y `lib/novedades.ts` sobre lo que haya en `desarrollo`).
