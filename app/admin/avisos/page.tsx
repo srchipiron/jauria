@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { DenunciasDeTodos } from "@/components/denuncias-del-club";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
@@ -23,22 +23,12 @@ type Aviso = {
   club: string | null;
 };
 
-// Lo que avisan los usuarios desde «Avisar de un problema»: se contesta y se da por resuelto.
+// Lo que avisan los usuarios desde «Avisar de un problema» (se contesta y se da por resuelto) y los reportes de
+// contenido de todos los clubes, para atenderlos aquí mismo.
 export default async function Avisos() {
   const supabase = await crearCliente();
-  const [{ data }, { data: abiertasDeClubes }] = await Promise.all([
-    supabase.rpc("admin_incidencias"),
-    // Denuncias abiertas de todos los clubes (la administración las ve todas): por si una junta no las atiende.
-    supabase.from("denuncias").select("club_id, creada_en, club:clubes(nombre, slug)").eq("estado", "abierta").order("creada_en").limit(500),
-  ]);
+  const { data } = await supabase.rpc("admin_incidencias");
   const avisos = (data ?? []) as Aviso[];
-  const porClub = new Map<string, { nombre: string; slug: string; total: number; desde: string }>();
-  for (const d of (abiertasDeClubes ?? []) as unknown as { club_id: string; creada_en: string; club: { nombre: string; slug: string } | null }[]) {
-    if (!d.club) continue;
-    const c = porClub.get(d.club_id) ?? { nombre: d.club.nombre, slug: d.club.slug, total: 0, desde: d.creada_en };
-    c.total += 1;
-    porClub.set(d.club_id, c);
-  }
   const abiertos = avisos.filter((a) => a.estado === "abierta");
   const resueltos = avisos.filter((a) => a.estado === "resuelta");
 
@@ -76,28 +66,10 @@ export default async function Avisos() {
         <TituloSeccion>Sin resolver ({abiertos.length})</TituloSeccion>
         {abiertos.length ? <ul className="flex flex-col gap-3">{abiertos.map(tarjeta)}</ul> : <Vacio>No hay avisos pendientes.</Vacio>}
       </section>
-      <section>
-        <TituloSeccion>Reportes sin atender en los clubes ({[...porClub.values()].reduce((s, c) => s + c.total, 0)})</TituloSeccion>
-        {porClub.size ? (
-          <ul className="flex flex-col gap-2">
-            {[...porClub.values()].map((c) => (
-              <li key={c.slug}>
-                <Link href={`/c/${c.slug}/junta#denuncias`} className="flex items-center justify-between gap-3 rounded-xl border bg-card p-4 hover:bg-muted">
-                  <span className="font-semibold">{c.nombre}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {c.total} · la más antigua del {fechaCorta(c.desde)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Vacio>Ningún club tiene reportes abiertos.</Vacio>
-        )}
-        <p className="mt-2 text-sm text-muted-foreground">
-          Las atiende la junta de cada club. Si llevan días sin atender, entra en el club y bórralo tú; para retirar fotos de un perfil o suspender una cuenta, ve a «Usuarios».
-        </p>
-      </section>
+      <DenunciasDeTodos />
+      <p className="-mt-2 text-sm text-muted-foreground">
+        Los atiende la junta de cada club, pero tú puedes resolverlos desde aquí sin entrar en el club. Lo que hagas lo ve la junta como hecho.
+      </p>
       {resueltos.length ? (
         <section>
           <TituloSeccion>Resueltos</TituloSeccion>

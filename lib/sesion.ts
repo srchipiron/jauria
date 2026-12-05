@@ -68,6 +68,19 @@ export async function misAvisos(clubId: string): Promise<{ avisos: Aviso[]; pref
   };
 }
 
+/** Cómo entra la administración de Jauría en un club que no es suyo: con todo (menos apuntarse a salidas). */
+export function comoAdministracion(club: { id: string; slug: string; nombre: string; color: string }) {
+  return {
+    club_id: club.id,
+    slug: club.slug,
+    nombre: club.nombre,
+    color: club.color,
+    rol: "presidente" as const,
+    cargo: "Administración de Jauría",
+    permisos: ["club.administrar", "socios.gestionar", "noticias.publicar", "salidas.organizar", "privado.ver"] as Permiso[],
+  };
+}
+
 /** Para las pantallas privadas: exige sesión y pertenecer al club. */
 export const exigirSocio = cache(async (slug: string) => {
   // A la vez, no una detrás de otra: cada consulta es un viaje a la base de datos.
@@ -86,17 +99,7 @@ export const exigirSocio = cache(async (slug: string) => {
   let miClub = clubes.find((c) => c.club_id === club.id);
   // La administración de Jauría entra en cualquier club para arreglar cosas (la base de datos le da
   // todos los permisos menos apuntarse a salidas).
-  if (!miClub && (await soyAdmin())) {
-    miClub = {
-      club_id: club.id,
-      slug: club.slug,
-      nombre: club.nombre,
-      color: club.color,
-      rol: "presidente",
-      cargo: "Administración de Jauría",
-      permisos: ["club.administrar", "socios.gestionar", "noticias.publicar", "salidas.organizar", "privado.ver"],
-    };
-  }
+  if (!miClub && (await soyAdmin())) miClub = comoAdministracion(club);
   // Quien no es de aquí (o ha dejado de serlo con la app abierta) va a la web pública, con una explicación.
   if (!miClub) redirect(`/c/${slug}?fuera=1`);
   const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);

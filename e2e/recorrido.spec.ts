@@ -1782,6 +1782,38 @@ test("la ayuda encuentra respuestas aunque se escriba con faltas", async ({ page
   await expect(page.getByText("He olvidado mi contraseña")).toBeVisible();
 });
 
+test("la administración atiende los reportes de todos los clubes sin entrar en cada uno", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const NORTE = "c0000000-0000-4000-8000-000000000002";
+  const TEXTO = "Mensaje reportado en Cabo Mayor (recorrido)";
+  await servicio.from("chat_mensajes").delete().eq("texto", TEXTO);
+  const { data: m } = await servicio
+    .from("chat_mensajes")
+    .insert({ club_id: NORTE, canal: "general", autor_id: "10000000-0000-4000-8000-000000000022", texto: TEXTO })
+    .select("id")
+    .single();
+  await servicio.from("denuncias").insert({
+    club_id: NORTE,
+    tipo: "mensaje",
+    ref: m!.id,
+    denunciado: "10000000-0000-4000-8000-000000000022",
+    denunciante: "10000000-0000-4000-8000-000000000021",
+    motivo: "Falta al respeto",
+  });
+
+  await entrarComoAdmin(page);
+  await page.goto("/admin/avisos");
+  const reporte = page.locator("li", { hasText: TEXTO });
+  await expect(reporte.getByText("En Moto Club Cabo Mayor")).toBeVisible();
+  await expect(reporte.getByRole("link", { name: "Su ficha" })).toBeVisible();
+  await reporte.getByRole("button", { name: "Borrar el mensaje" }).click();
+  await expect(page.getByText(TEXTO)).toHaveCount(0);
+  const { count } = await servicio.from("chat_mensajes").select("id", { count: "exact", head: true }).eq("texto", TEXTO);
+  expect(count).toBe(0);
+});
+
 test("la administración ve los últimos usuarios sin tener que buscar", async ({ page }) => {
   await entrarComoAdmin(page);
   await page.goto("/admin/usuarios");

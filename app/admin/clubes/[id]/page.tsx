@@ -89,14 +89,12 @@ export default async function ClubEnAdministracion({
         {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
       </header>
       <div className="grid gap-2 sm:grid-cols-2">
-        {club.activo ? (
-          <Button asChild>
-            <Link href={`/c/${club.slug}/inicio`}>
-              <Wrench />
-              Entrar en el club para arreglar
-            </Link>
-          </Button>
-        ) : null}
+        <Button asChild>
+          <Link href={`/c/${club.slug}/inicio`}>
+            <Wrench />
+            Entrar en el club para arreglar
+          </Link>
+        </Button>
         <Button asChild variant="outline">
           <a href={`/c/${club.slug}`} target="_blank" rel="noreferrer">
             <ExternalLink />
@@ -104,12 +102,12 @@ export default async function ClubEnAdministracion({
           </a>
         </Button>
       </div>
-      {club.activo ? (
-        <p className="-mt-5 text-sm text-muted-foreground">
-          Dentro del club puedes hacer lo mismo que su presidente: editar, cancelar o borrar salidas y noticias, moderar los chats, cambiar roles y retocar su
-          web. Todo lo que cambies se ve al momento.
-        </p>
-      ) : null}
+      <p className="-mt-5 text-sm text-muted-foreground">
+        Dentro del club puedes hacer lo mismo que su presidente: editar, cancelar o borrar salidas y noticias, moderar los chats, cambiar roles y retocar su web.
+        {club.activo
+          ? " Todo lo que cambies se ve al momento."
+          : " Está desactivado: lo ves tú, pero su gente no entra ni su web se ve hasta que lo actives en «Datos del club»."}
+      </p>
 
       {enlace ? (
         <section>
