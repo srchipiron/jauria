@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Route } from "lucide-react";
+import { ArrowLeft, FileUp, Route } from "lucide-react";
 import { FormularioNuevaSalida } from "@/components/formulario-salida";
 import { Card } from "@/components/ui/card";
 import { exigirSocio } from "@/lib/sesion";
@@ -54,6 +54,17 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
           </div>
         </section>
       )}
+      {/* Con la ruta ya hecha en Kurviger, Calimoto… se crea la salida desde el GPX y nace con el trazado. */}
+      <Link
+        href="/compartir-ruta"
+        className="flex min-h-14 items-center gap-3 rounded-xl border border-tono/15 px-4 py-3 hover:bg-tono/5"
+      >
+        <FileUp className="size-6 shrink-0 text-primary" />
+        <span>
+          <span className="block font-bold">¿Tienes la ruta en GPX?</span>
+          <span className="text-sm text-muted-foreground">De Kurviger, Calimoto o Wikiloc: créala con la ruta ya dibujada.</span>
+        </span>
+      </Link>
       <Card>
         <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} />
       </Card>

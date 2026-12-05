@@ -9,6 +9,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - Permisos: `club.administrar`, `socios.gestionar`, `noticias.publicar`, `salidas.organizar`, `privado.ver`, `salidas.apuntarse`. El simpatizante no tiene ninguno.
 - En la RLS: `club_id = any ((select private.clubes_con('permiso'))::uuid[])`. Las funciones de apoyo viven en el esquema `private` (`puede`, `clubes_con`, `mis_clubes`, `comparte_club`). Para la interfaz: `public.mis_clubes()` devuelve los clubes del usuario con su rol y sus permisos.
 - `salidas.apuntados` lo mantiene un disparador; no se escribe a mano.
+- `salidas.paradas` (migración 109): desayuno, café, repostaje o comida con km, minutos y sitio; lo comprueba `private.paradas_validas` (JAU116). Sirve para la hora de paso y el tiempo de la ruta.
 - Sin sesión (`anon`) solo se leen clubes activos, noticias públicas y salidas abiertas, y se puede insertar una solicitud.
 - El perfil se crea solo al dar de alta un usuario en `auth.users` (nombre y moto de sus metadatos).
 - `invitaciones`: las lleva quien tiene `socios.gestionar`. El enlace secreto (`token`) lo pone la base de datos; valen 14 días y para una sola persona; no se invita como presidente. `public.invitacion_ver(token)` (sin sesión) da lo justo para la pantalla de bienvenida y `public.invitacion_aceptar(token)` mete en el club a quien tiene la sesión abierta. Invitar desde una solicitud la da por aceptada.
@@ -98,6 +99,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU113 | Faltan datos de la inscripción |
 | JAU114 | Demasiadas inscripciones seguidas |
 | JAU115 | Solo quien organiza salidas abre la inscripción (en oficiales) y lleva sus pagos |
+| JAU116 | Las paradas de una salida no están bien (tipo, km de 0 a 2000, de 5 a 240 minutos, como mucho 4) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

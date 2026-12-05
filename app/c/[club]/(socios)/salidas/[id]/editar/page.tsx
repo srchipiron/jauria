@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CircleCheck } from "lucide-react";
 import { EditorDeRuta } from "@/components/editor-de-ruta";
+import { EditarParadas } from "@/components/editar-paradas";
+import { leerParadas } from "@/lib/tiempo-ruta";
 import { CasillasDeTiposDeMoto } from "@/components/icono-moto";
 import { Formulario } from "@/components/formulario";
 import { CamposConfigInscripcion } from "@/components/inscripcion";
@@ -44,7 +46,7 @@ export default async function EditarSalida({
   if (!data) notFound();
   // En un grupo, quien propone salidas lleva solo las suyas.
   if (!puede("salidas.organizar") && (data as { creado_por: string | null }).creado_por !== usuario.id) redirect(`/c/${slug}/salidas/${id}`);
-  const salida = data as Salida & { ruta: unknown };
+  const salida = data as Salida & { ruta: unknown; paradas: unknown };
   const cancelada = salida.estado === "cancelada";
   // Una salida que ya ha empezado no se cancela, ni se vuelve a poner en pie, ni se borra (lo que pasó, pasó).
   const empezada = new Date(salida.fecha).getTime() < Date.now();
@@ -128,6 +130,7 @@ export default async function EditarSalida({
             <Campo etiqueta="Vuelta prevista" htmlFor="vuelta" ayuda="Por ejemplo: «sobre las 18:00».">
               <Input id="vuelta" name="vuelta" maxLength={200} defaultValue={salida.vuelta ?? undefined} />
             </Campo>
+            <EditarParadas inicial={leerParadas(salida.paradas)} salidaIso={salida.fecha} km={salida.ruta_km} vuelta={salida.vuelta} />
             <Campo etiqueta="Qué llevar" htmlFor="llevar" ayuda="Traje de agua, bañador, depósito lleno…">
               <Input id="llevar" name="llevar" maxLength={500} defaultValue={salida.llevar ?? undefined} />
             </Campo>

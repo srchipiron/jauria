@@ -166,8 +166,8 @@ export default function Privacidad() {
             dirección IP como en cualquier web.
           </li>
           <li>
-            <strong>El tiempo</strong>: la previsión de las salidas la pide nuestro servidor a Open-Meteo (Suiza) solo con las coordenadas del punto de
-            encuentro y la fecha. No le llega ningún dato tuyo, ni tu dirección IP.
+            <strong>El tiempo</strong>: la previsión de las salidas la pide nuestro servidor a Open-Meteo (Suiza) solo con coordenadas del punto de
+            encuentro o del trazado de la ruta y la fecha. No le llega ningún dato tuyo, ni tu dirección IP.
           </li>
         </ul>
       </Apartado>
