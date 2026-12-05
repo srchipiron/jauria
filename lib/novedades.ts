@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.14",
+    fecha: "2026-12-05",
+    titulo: "Quien lleva la salida ve de un vistazo a quién tiene que mirar",
+    cambios: [
+      "En la salida, mientras está en directo, quien la lleva tiene «El grupo en ruta: quién falta». En una pantalla: quién abre y quién cierra, quién ha llegado al punto de encuentro, quién comparte el directo y quién está ya en casa.",
+      "Arriba, en rojo, lo que hay que mirar: quien no ha llegado ni comparte el directo, quien lleva más de 5 minutos sin señal y quien se ha quedado a más de 5 km de quien abre.",
+      "Al lado de cada uno, un botón para llamarle (si enseña el teléfono en su ficha). Y se pone al día sola, sin tocar nada.",
+    ],
+    nota: "Cuando llevas a quince detrás, en cada parada acabas contando cascos y preguntando «¿y Fulano?». Ahora lo miras en el móvil y llamas al que falta.",
+  },
+  {
     version: "0.64.13",
     fecha: "2026-12-05",
     titulo: "Si mañana va a llover en la ruta, el recordatorio te lo dice",
@@ -49,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Mira el tiempo de la ruta: si se espera lluvia, añade el traje de agua; si hace frío o calor, lo que toca. Y lo que pida quien organiza en «Qué llevar».",
     ],
     nota: "Es lo que aconseja el RACE antes de rodar en grupo, y lo que acabamos repasando de memoria en la gasolinera. Mejor la noche antes.",
-  },
-  {
-    version: "0.64.11",
-    fecha: "2026-12-05",
-    titulo: "Mi taller avisa del carné, y el teléfono de la grúa del seguro, a mano en ruta",
-    cambios: [
-      "Arriba de «Mi taller», «Tu carné de conducir»: pones cuándo caduca y te avisamos un mes antes, como con la ITV.",
-      "Al apuntar el seguro de una moto puedes poner el teléfono de asistencia en carretera (viene en la póliza). Si ya lo tenías apuntado, «Poner el teléfono de asistencia» en la fecha del seguro.",
-      "Ese teléfono sale en «Tengo un problema en ruta», junto a llamar al 112: un toque y llamas a la grúa.",
-    ],
-    nota: "Lo he sacado de juntar varios estudios sobre lo que más nos falla a los moteros: de la ITV y del seguro ya avisaba, pero del carné nos olvidamos todos. Y el teléfono de la grúa nunca está a mano cuando hace falta.",
   },
 ];
 

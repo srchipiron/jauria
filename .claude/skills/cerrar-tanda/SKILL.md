@@ -13,7 +13,9 @@ description: Úsala al terminar un cambio de Jauría que vaya a pruebas, antes d
 3. **Versión**: la misma en `package.json` y en las dos primeras apariciones de `package-lock.json`.
 4. **Contarlo en toda la app** (ver `docs/auditoria/GUIA.md` → «Lo nuevo, en toda la app»): pregunta en
    `lib/ayuda.ts`; guía en `lib/guias.ts` si hay algo que aprender; portada `app/page.tsx` (`FUNCIONES`, `TABLA`,
-   preguntas) solo con lo que la app hace de verdad; `/privacidad` si se guardan datos de personas.
+   `RUTA`, preguntas) solo con lo que la app hace de verdad; `/privacidad` si se guardan datos de personas. **El dueño
+   (5/12/2026): cada cambio que se note mejora también la portada, para que llame más a clubes nuevos** (mirarla a
+   375 y 1366, en claro y oscuro).
 5. **Memoria**: entrada al final de «Estado» en `docs/memoria/historia.md` (versión, migración, fecha, quién lo
    pidió, qué se decidió y por qué, y los «ojo»). Si es una regla que vale siempre, una línea en `CLAUDE.md` o en
    `.claude/rules/` (CLAUDE.md por debajo de ~200 líneas). Migración nueva: a la lista de `docs/memoria/estructura.md`;

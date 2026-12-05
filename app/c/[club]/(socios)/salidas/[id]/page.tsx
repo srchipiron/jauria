@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
-import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Navigation, Pencil, Route, Share2, Trash2, Trophy, Utensils, Backpack, Euro, Fuel, Gauge, Headphones } from "lucide-react";
+import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Navigation, Pencil, Route, Share2, Trash2, Trophy, Utensils, Backpack, Euro, Fuel, Gauge, Headphones, Users } from "lucide-react";
 import { COLUMNAS_RADIO, leerRadio, nombreDeLaApp } from "@/lib/radio";
 import { BotonBtTalk } from "@/components/boton-bttalk";
 import { Avatar } from "@/components/avatar";
@@ -373,6 +373,17 @@ export default async function DetalleDeSalida({
         >
           <Navigation className="size-6 shrink-0" />
           Modo en ruta
+        </Link>
+      ) : null}
+
+      {/* Quien lleva la salida: el grupo de un vistazo (quién ha llegado, quién se ha quedado sin señal o lejos…). */}
+      {enDirecto && llevoEsta ? (
+        <Link
+          href={`/c/${slug}/salidas/${salida.id}/grupo`}
+          className="flex min-h-14 items-center justify-center gap-3 rounded-2xl border-2 border-primary/60 bg-primary/10 px-4 text-lg font-bold text-primary"
+        >
+          <Users className="size-6 shrink-0" />
+          El grupo en ruta: quién falta
         </Link>
       ) : null}
 
