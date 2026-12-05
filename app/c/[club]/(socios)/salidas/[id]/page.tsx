@@ -3,8 +3,8 @@ import { COLUMNAS_MENSAJE } from "@/lib/tipos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
-import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, Pencil, Route, Share2, Trash2, Trophy, Utensils, Backpack, Euro, Fuel, Gauge, Headphones, Navigation } from "lucide-react";
+import { cookies, headers } from "next/headers";
+import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Navigation, Pencil, Route, Share2, Trash2, Trophy, Utensils, Backpack, Euro, Fuel, Gauge, Headphones } from "lucide-react";
 import { COLUMNAS_RADIO, leerRadio, nombreDeLaApp } from "@/lib/radio";
 import { BotonBtTalk } from "@/components/boton-bttalk";
 import { Avatar } from "@/components/avatar";
@@ -23,7 +23,9 @@ import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
-import { RecuadroFecha, TituloSeccion, Vacio } from "@/components/tarjetas";
+import { TituloSeccion, Vacio } from "@/components/tarjetas";
+import { FilaDelTiempo } from "@/components/tiempo";
+import { horaPeninsular, previsionDeSalida } from "@/lib/tiempo";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
@@ -186,7 +188,7 @@ export default async function DetalleDeSalida({
   // Para pasar lista: el resto del club, por si vino alguien sin apuntarse.
   // Lo que solo hace falta en ciertas salidas, todo a la vez en una segunda tanda.
   const config = fila as unknown as ConfigInscripcion;
-  const [delClub, fotos, votos, mio, estadoIns, miaIns] = await Promise.all([
+  const [delClub, fotos, votos, mio, estadoIns, miaIns, prevision, navegador] = await Promise.all([
     pasada && !cancelada && llevoEsta
       ? supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)
       : Promise.resolve({ data: null }),
@@ -199,6 +201,9 @@ export default async function DetalleDeSalida({
     config.inscripcion
       ? supabase.from("inscripciones").select(COLUMNAS_INSCRIPCION).eq("salida_id", id).eq("usuario_id", usuario.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    // El tiempo del día en el punto de encuentro (Open-Meteo): solo si queda por delante y está en las dos próximas semanas.
+    !cancelada && !terminada ? previsionDeSalida(salida.encuentro_lat, salida.encuentro_lon, salida.fecha) : Promise.resolve(null),
+    headers().then((h) => h.get("user-agent") ?? ""),
   ]);
   const estadoInscripcion = estadoIns.data as EstadoInscripcion | null;
   // Con inscripción, la salida está completa cuando lo está la inscripción (un solo cupo, desde la v0.60.7).
@@ -245,6 +250,24 @@ export default async function DetalleDeSalida({
       ? { nombre: nombreVisible(salida.organizador), telefono: (fichaOrganizador as { telefono: string | null } | null)?.telefono ?? null }
       : null;
 
+  // «Cómo llegar» en la barra de abajo: en un iPhone, Apple Maps (la que trae); en lo demás, Google Maps.
+  const llegarCon = llegar ? (/iPhone|iPad|iPod/.test(navegador) ? llegar.apple : llegar.google) : null;
+  // «Me apunto» va en la barra en el caso de siempre (con sitio, sin inscripción y con una moto que vale).
+  const puedoApuntarmeYa =
+    !cancelada && !voy && !pasada && puedeApuntarse && miMotoVale && !(config.inscripcion && estadoInscripcion) && !completa;
+  const accionFija: "voy" | "apuntarme" | null = cancelada || pasada ? null : voy ? "voy" : puedoApuntarmeYa ? "apuntarme" : null;
+  const barraFija = !cancelada && !pasada && (llegar !== null || accionFija !== null);
+  // El cartel: arriba si no hay mapa; con mapa, debajo de la descripción.
+  const conMapaArriba = enDirecto || punto !== null || ruta !== null;
+  const cartelArriba = cartel ? (
+    <Visor>
+      <a data-foto href={cartel} target="_blank" rel="noreferrer" className="aparece block overflow-hidden rounded-xl bg-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
+      </a>
+    </Visor>
+  ) : null;
+
   // Lista de espera: si alguien se borra (o quita su inscripción), a quien espera le llega el aviso (campana y correo).
   const listaDeEspera = (
           <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4 text-center">
@@ -281,25 +304,34 @@ export default async function DetalleDeSalida({
         </p>
       ) : null}
 
-      {cartel ? (
-        <Visor>
-          <a data-foto href={cartel} target="_blank" rel="noreferrer" className="aparece block overflow-hidden rounded-xl bg-muted">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
-          </a>
-        </Visor>
-      ) : null}
+      {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
+      {enDirecto ? (
+        <section aria-label="En directo: la ruta y dónde va cada uno">
+          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} />
+        </section>
+      ) : punto || ruta ? (
+        <Mapa punto={punto} ruta={ruta} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
+      ) : cartelArriba}
 
-      <header className="flex gap-4">
-        <RecuadroFecha iso={salida.fecha} className="h-20 self-start" />
-        <div className="min-w-0">
-          <div className="mb-1 flex flex-wrap gap-1.5">
-            {salida.abierta ? <Badge variant="neutro"><Globe className="size-3" />Abierta</Badge> : <Badge variant="neutro"><Lock className="size-3" />Solo {palabras(club.tipo).socios}</Badge>}
-            {cancelada ? <Badge variant="aviso">Cancelada</Badge> : null}
-            {salida.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
-          </div>
-          <h1 className="titular text-3xl not-italic lg:text-5xl">{salida.titulo}</h1>
+      <header className="flex flex-col gap-2">
+        <p className="text-muted-foreground">
+          {fechaLarga(salida.fecha)} · {hora(salida.fecha)} h{salida.ruta_km ? ` · ${Number(salida.ruta_km).toLocaleString("es-ES")} km` : ""}
+        </p>
+        <h1 className="titular text-3xl not-italic lg:text-5xl">{salida.titulo}</h1>
+        <div className="flex flex-wrap gap-1.5">
+          {salida.abierta ? <Badge variant="neutro"><Globe className="size-3" />Abierta</Badge> : <Badge variant="neutro"><Lock className="size-3" />Solo {palabras(club.tipo).socios}</Badge>}
+          {cancelada ? <Badge variant="aviso">Cancelada</Badge> : null}
+          {salida.oficial ? null : <Badge variant="neutro">Libre · no oficial</Badge>}
         </div>
+        <p className="mt-1 flex items-start gap-2 text-lg font-semibold">
+          {/* El icono es adorno; el lector de pantalla oye «Punto de encuentro:» del texto oculto. Con `aria-label` en
+              el icono, la etiqueta chocaba con la del campo del formulario de editar (lo vio una prueba). */}
+          <MapPin aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
+          <span className="min-w-0">
+            <span className="sr-only">Punto de encuentro: </span>
+            {salida.punto_encuentro}
+          </span>
+        </p>
       </header>
 
       {/* Durante la salida, para quien va: la pantalla de los botones enormes (guantes, móvil en el manillar). */}
@@ -313,19 +345,46 @@ export default async function DetalleDeSalida({
         </Link>
       ) : null}
 
-      {/* Los datos como una hoja de ruta: qué es cada cosa en pequeño a la izquierda y el dato a la derecha. Sin un icono
-          delante de cada línea: se leen igual de rápido y la pantalla respira. En el ordenador, en dos columnas. */}
+      {/* El tiempo de ese día en el punto de encuentro, de dos en dos horas desde la de salida (Open-Meteo, sin claves). */}
+      {prevision ? (
+        <section aria-labelledby="el-tiempo">
+          <h2 id="el-tiempo" className="mb-3 text-lg font-bold">El tiempo ese día</h2>
+          <FilaDelTiempo prevision={prevision} horaDeSalida={horaPeninsular(salida.fecha)} />
+        </section>
+      ) : null}
+
+      {/* Quién va, en caras: cada una lleva a su ficha. La lista entera (con motos y llegadas) está más abajo. */}
+      {puede("privado.ver") && asistentes.length && !pasada ? (
+        <section aria-labelledby="van-caras">
+          <h2 id="van-caras" className="mb-3 text-lg font-bold">
+            {salida.apuntados === 1 ? "Va 1" : `Van ${salida.apuntados}`}
+            {salida.plazas !== null ? (
+              <span className="font-semibold text-muted-foreground">
+                {" "}· {salida.apuntados >= salida.plazas ? "completa" : salida.plazas - salida.apuntados === 1 ? "queda 1 plaza" : `quedan ${salida.plazas - salida.apuntados} plazas`}
+              </span>
+            ) : null}
+          </h2>
+          <ul className="flex flex-wrap gap-1.5" aria-label="Caras de quién va">
+            {asistentes.slice(0, asistentes.length > 6 ? 5 : 6).map((a) => (
+              <li key={a.usuario_id}>
+                <Link href={`/c/${slug}/socios/${a.usuario_id}`} aria-label={nombreVisible(a.perfiles)} title={nombreVisible(a.perfiles)} className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <Avatar nombre={nombreVisible(a.perfiles)} foto={a.perfiles?.foto_ruta} className="size-11 text-lg" />
+                </Link>
+              </li>
+            ))}
+            {asistentes.length > 6 ? (
+              <li>
+                <a href="#quien-va" aria-label={`Ver a los ${asistentes.length} que van`} className="flex size-11 items-center justify-center rounded-full bg-muted font-bold">
+                  +{asistentes.length - 5}
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        </section>
+      ) : null}
+
+      {/* Los datos que quedan, como una hoja de ruta: qué es cada cosa en pequeño y el dato al lado. */}
       <dl className="grid grid-cols-[6.5rem_1fr] border-t border-tono/10 lg:grid-cols-[7rem_1fr_7rem_1fr]">
-        <dt className="rotulo border-b border-tono/10 py-3 pr-3">Cuándo</dt>
-        <dd className="border-b border-tono/10 py-3">
-          <span className="block font-semibold first-letter:uppercase">{fechaLarga(salida.fecha)}</span>
-          <span className="text-muted-foreground">A las {hora(salida.fecha)} h</span>
-        </dd>
-        <dt className="rotulo border-b border-tono/10 py-3 pr-3">Dónde</dt>
-        <dd className="border-b border-tono/10 py-3">
-          <span className="block font-semibold">{salida.punto_encuentro}</span>
-          <span className="text-muted-foreground">Punto de encuentro</span>
-        </dd>
         <dt className="rotulo border-b border-tono/10 py-3 pr-3">Plazas</dt>
         <dd className="border-b border-tono/10 py-3">
           <span className="block font-semibold">{salida.plazas === null ? "Sin límite de plazas" : salida.plazas === 1 ? "1 plaza" : `${salida.plazas} plazas`}</span>
@@ -361,7 +420,7 @@ export default async function DetalleDeSalida({
       </dl>
 
       {/* Lo principal (apuntarse) justo debajo de los datos: antes quedaba bajo el mapa y los botones de compartir. */}
-      <section aria-label="Tu asistencia">
+      <section id="asistencia" aria-label="Tu asistencia" className="scroll-mt-24">
         {cancelada ? (
           <Vacio>{voy && !soyCreador ? "La salida está cancelada. Ibas a ir: no hace falta que hagas nada." : "La salida está cancelada."}</Vacio>
         ) : voy ? (
@@ -435,8 +494,8 @@ export default async function DetalleDeSalida({
         ) : completa ? (
           listaDeEspera
         ) : (
+          // «Me apunto» está en la barra de abajo (siempre a mano); aquí, lo que da y «Me interesa».
           <div className="flex flex-col gap-2">
-            <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" tamano="lg" />
             <p className="text-center font-semibold text-primary">
               {cuenta
                 ? `Si vas: +${puntosDeSalida(salida.ruta_km, aj, !salida.con_organizador)} puntos para La Manada`
@@ -455,6 +514,8 @@ export default async function DetalleDeSalida({
       </section>
 
       {salida.descripcion ? <Texto>{salida.descripcion}</Texto> : null}
+
+      {conMapaArriba ? cartelArriba : null}
 
       {salida.oficial ? null : (
         <section aria-label="Ruta libre" className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4">
@@ -635,17 +696,11 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {/* Un solo mapa: el punto y la ruta y, durante la salida, cada uno moviéndose sobre el track (ubicación en directo). */}
-      {punto || ruta || salida.ruta_enlace || enDirecto ? (
+      {/* El mapa ya está arriba: aquí, cómo llegar con cada app, la ruta para el GPS y el enlace a la otra app. */}
+      {llegar || ruta || salida.ruta_enlace ? (
         <section>
-          <TituloSeccion>{enDirecto ? "En directo: la ruta y dónde va cada uno" : ruta ? "Punto de encuentro y ruta" : "Punto de encuentro"}</TituloSeccion>
+          <TituloSeccion>{ruta ? "La ruta y cómo llegar" : "Cómo llegar"}</TituloSeccion>
           <div className="flex flex-col gap-3">
-            {enDirecto ? (
-              <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} />
-            ) : punto || ruta ? (
-              <Mapa punto={punto} ruta={ruta} className="lg:h-[28rem]" />
-            ) : null}
-
             {llegar ? (
               <div>
                 <p className="mb-1.5 text-sm font-medium">Cómo llegar al punto de encuentro</p>
@@ -760,7 +815,7 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      <section>
+      <section id="quien-va" className="scroll-mt-24">
         <TituloSeccion>{listaPasada ? `Quién fue (${fueron.length} de ${salida.apuntados})` : pasada ? `Quién iba (${salida.apuntados})` : `Quién va (${salida.apuntados})`}</TituloSeccion>
         {!puede("privado.ver") ? (
           <Vacio>La lista de quién va solo la ven los {palabras(club.tipo).socios}.</Vacio>
@@ -1066,6 +1121,37 @@ export default async function DetalleDeSalida({
 
       {puede("privado.ver") && salida.creado_por !== usuario.id ? (
         <Denunciar slug={slug} tipo="salida" referencia={salida.id} denunciado={salida.creado_por} que="esta salida" className="self-start" />
+      ) : null}
+
+      {/* Barra fija sobre el menú de abajo (en el ordenador, al pie de la pantalla): «Cómo llegar» y «Me apunto» o «Ya
+          vas», siempre a mano aunque se baje a las dudas o a las fotos. Al llegar al final se queda en su sitio. */}
+      {barraFija ? (
+        <div
+          className="sticky bottom-[calc(max(env(safe-area-inset-bottom),0.6rem)+4.75rem)] z-10 -mx-5 border-y border-tono/10 bg-background/95 px-5 py-3 backdrop-blur-xl lg:bottom-4 lg:mx-0 lg:rounded-xl lg:border-x"
+          data-barra-salida
+        >
+          <div className={`grid items-start gap-2.5 ${llegar && accionFija ? "grid-cols-[1fr_1.4fr]" : "grid-cols-1"}`}>
+            {llegar ? (
+              <a
+                href={llegarCon ?? undefined}
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-12 items-center justify-center gap-2 rounded-xl border border-tono/15 bg-card font-bold hover:bg-muted"
+              >
+                <Navigation className="size-5 shrink-0" />
+                Cómo llegar
+              </a>
+            ) : null}
+            {accionFija === "voy" ? (
+              <a href="#asistencia" className="flex h-12 items-center justify-center gap-2 rounded-xl border border-exito/50 bg-exito/10 font-bold text-exito">
+                <CircleCheck className="size-5 shrink-0" />
+                Ya vas
+              </a>
+            ) : accionFija === "apuntarme" ? (
+              <Formulario accion={apuntarse.bind(null, slug, salida.id)} boton="Me apunto" className="gap-2" />
+            ) : null}
+          </div>
+        </div>
       ) : null}
     </>
   );

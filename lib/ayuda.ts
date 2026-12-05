@@ -28,6 +28,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿De dónde sale el tiempo que veo en una salida?",
+    respuesta:
+      "De Open-Meteo, un servicio gratuito de previsión. Sale en el inicio (el icono y la máxima) y en la salida (de dos en dos horas desde la hora de quedar) cuando la salida es en las dos próximas semanas y tiene el punto de encuentro marcado en el mapa. Se pide para ese punto, sin mandar nada tuyo, y se pone al día cada hora: mírala otra vez la víspera, que la previsión cambia. Si no sale, es que falta el punto en el mapa, que la salida queda lejos o que el servicio no ha contestado a tiempo.",
+    palabras: "tiempo prevision lluvia temperatura sol nubes meteo clima open-meteo",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué son los «Secretos de la manada»?",
     respuesta:
       "Son logros ocultos y muy difíciles: hasta que alguien los consigue solo se ve una pista. Se ganan rodando mucho y durante mucho tiempo (rutas muy largas, años sin fallar a una salida, muchos madrugones o muchas llegadas puntuales), ganando la liga varias veces o habiendo estado ahí desde el principio. No dan puntos: dan fama.",
@@ -93,6 +100,13 @@ export const PREGUNTAS: Pregunta[] = [
       "Rodando: cada salida a la que vas da {salida} puntos, más 1 por kilómetro si es oficial (hasta {km_tope} por salida); organizar una salida que se celebra, {organizar} y {por_asistente} más por cada uno que va; cada reto del mes, {reto}; que voten tu moto como la del día, {moto_del_dia}, y cada foto en la galería, {foto} ({fotos_por_salida} por salida). En las rutas que no lleva quien organiza y se confirman solas con «Estoy aquí», como mucho {tope_dia_libre} puntos al día. El rango es tuyo para siempre: nunca se pierde. Pasado {ultimo}, ganas estrellas.",
     palabras: "puntos rango rangos nivel insignias manada ranking subir lobo alfa leyenda estrellas tope dia",
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
+  },
+  {
+    pregunta: "¿Qué es la racha de La Manada?",
+    respuesta:
+      "Los meses seguidos que has salido con el grupo. En La Manada, en «Tú», ves tus últimos 8 meses en cuadritos: lleno si ese mes fuiste a alguna salida que cuenta. Si el mes en curso aún no lo tienes, te dice hasta qué día tienes para salir y que la racha siga. El anillo de arriba es lo que llevas hasta el siguiente rango, con tus puntos en el centro.",
+    palabras: "racha meses seguidos cuadritos anillo progreso rango siguiente fiel incansable",
+    donde: { texto: "Ver mi racha", ruta: "/ranking" },
   },
   {
     pregunta: "¿Qué son los logros y cómo se consiguen?",
@@ -268,7 +282,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es «Mi taller»?",
     respuesta:
-      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. Está en «Perfil» → «Mi taller» y en los accesos del inicio. Es privado del todo: solo lo ves tú.",
+      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. En «Lo que vence» cada fecha lleva su cuenta atrás y una raya de color: roja si faltan menos de 15 días o ya venció, naranja si faltan menos de 60 y verde si hay tiempo; arriba va lo que vence antes. Está en «Perfil» → «Mi taller» y en su cuadro del inicio, que te dice lo próximo que vence. Es privado del todo: solo lo ves tú.",
     palabras: "taller mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto renovar pasada corregir editar apunte",
   },
   {

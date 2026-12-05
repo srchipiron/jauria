@@ -40,30 +40,27 @@ export const NOVEDADES: Novedad[] = [
     nota: "Con guantes no hay quien acierte un botón normal, y en los grupos de WhatsApp una foto con la ruta llama mucho más que un enlace. Las dos cosas me las pedía el cuerpo cada domingo.",
   },
   {
-    version: "0.64.1",
+    version: "0.64.3",
     fecha: "2026-12-05",
-    titulo: "El chat, como los de siempre",
+    titulo: "Tu racha y lo que vence, de un vistazo",
     cambios: [
-      "Mantén pulsado un mensaje y reacciona con 👍 🔥 😂 ❤️ 🏍️ o 👏, o respóndele citándolo. Las reacciones salen debajo con su número; para quitar la tuya, tócala.",
-      "Los mensajes seguidos de la misma persona van juntos, con su nombre una sola vez, y los días se separan con «Hoy», «Ayer» o la fecha.",
-      "Si alguien pega el enlace de una salida, sale su tarjeta con el día y el nombre, y con un toque vas a ella.",
-      "Cuando alguien está escribiendo, lo veis debajo de los mensajes.",
+      "En La Manada, «Tú» tiene un anillo que se va llenando hasta tu siguiente rango, con tus puntos en el centro y cuántos te faltan. Debajo, tu racha: los últimos 8 meses en cuadritos, lleno si saliste, y hasta qué día tienes para que siga. Y tres cifras: salidas, kilómetros y en qué puesto vas.",
+      "Mi taller enseña cada moto con su foto y, debajo, lo que vence ordenado por lo que llega antes, con los días que faltan: rojo si quedan menos de 15 (o ya ha vencido), naranja si menos de 60 y verde si vas sobrado. Si una moto no tiene fechas, un toque y pones la primera.",
+      "Cuando subes de rango, la pantalla que lo celebra es más tranquila: tu escudo, el nombre del rango y a rodar.",
     ],
-    nota: "Es con lo que todos nos comparamos: el chat de toda la vida. Ahora un «🔥» vale más que diez «ok».",
+    nota: "Lo de la racha lo copio de las apps de correr, que enganchan con eso. Aquí es más fácil: con salir una vez al mes ya vale.",
   },
   {
-    version: "0.64.0",
+    version: "0.64.2",
     fecha: "2026-12-05",
-    titulo: "Jauría estrena cara (primera parte)",
+    titulo: "Inicio de un vistazo y la salida con su tiempo",
     cambios: [
-      "Arriba ya solo están el escudo y el nombre del club, y la campana de avisos: queda más sitio para lo que vienes a ver. Claro u oscuro y la ayuda siguen a un toque, en «Perfil».",
-      "El menú de abajo es más ligero: la pantalla en la que estás se marca en el color del club, sin el bloque macizo de antes.",
-      "Los títulos de cada apartado se leen más tranquilos; la letra gorda de Jauría se queda para lo importante.",
-      "Al cambiar de pantalla entra deslizando, y en Android el móvil vibra un poco cuando algo sale bien. Con la app instalada, tira hacia abajo desde arriba del todo para ver lo último.",
+      "Inicio cabe en una pantalla: arriba la próxima salida (cuándo, cuántos días faltan, el tiempo que va a hacer y quién va) con «Me apunto» a un toque, y debajo cuatro cuadros: tus puntos y tu rango, los mensajes del chat sin leer, los retos del mes y lo próximo que te vence en Mi taller.",
+      "La salida empieza por el mapa con la ruta. Debajo, el día, la hora y los km, el punto de encuentro, el tiempo de ese día de dos en dos horas y las caras de quién va (tócalas y vas a su ficha).",
+      "Abajo, encima del menú, «Cómo llegar» y «Me apunto» siempre a mano, aunque bajes a las dudas o a las fotos.",
     ],
-    nota: "Le he dado una vuelta al diseño de toda la app con lo que se lleva ahora, sin brillos ni adornos. Esta es la primera parte: en los próximos días cambian Inicio, las salidas, el chat, La Manada y Mi taller.",
+    nota: "El tiempo lo saco de Open-Meteo, que es gratis y no pide nada vuestro: solo el sitio donde quedamos. Sale cuando la salida es en las dos próximas semanas y el punto está marcado en el mapa.",
   },
-
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -94,6 +91,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
   {
@@ -121,6 +119,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
