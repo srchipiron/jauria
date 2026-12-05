@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import {
   ArrowRight,
   Check,
+  Download,
   MapPin,
   Search,
   Smartphone,
@@ -110,7 +111,7 @@ const PASOS = [
 const PREGUNTAS = [
   { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan al año por Bizum o Revolut: 190 € hasta 50 socios (95 € si entrasteis antes, como fundadores)." },
   { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
-  { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más." },
+  { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar e instalar, que se actualiza sola." },
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
   { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },
@@ -566,6 +567,12 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               <Link href="/instalar">
                 <Smartphone />
                 Cómo se instala en el móvil
+              </Link>
+            </Button>
+            <Button asChild variant="ghost">
+              <Link href="/instalar#apk">
+                <Download />
+                App para Android
               </Link>
             </Button>
           </div>

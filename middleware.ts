@@ -25,5 +25,5 @@ export async function middleware(peticion: NextRequest) {
 export const config = {
   // Fuera: estáticos, iconos y el manifest.
   // Fuera también el ayudante del navegador (`sw.js`): se sirve tal cual.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw\\.js|iconos/|.*\\.(?:svg|png|jpg|ico|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw\\.js|iconos/|descargas/|\\.well-known/|.*\\.(?:svg|png|jpg|ico|webp)$).*)"],
 };
