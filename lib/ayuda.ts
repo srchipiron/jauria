@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Qué es «Antes de salir» y dónde está?",
+    respuesta:
+      "Es el repaso de la moto y de lo que hay que llevar: ruedas, luces, depósito, cadena, papeles, equipo y móvil cargado. Sale en la salida si vas, desde el día antes hasta la hora de salir. Mira tu Mi taller (si la ITV, el seguro o el carné vencen antes, lo dice en rojo) y el tiempo de la ruta (si va a llover, añade el traje de agua), y añade lo que pida quien organiza en «Qué llevar». Lo que marcas se guarda solo en tu móvil.",
+    palabras: "antes de salir lista comprobacion repaso revisar moto ruedas presion luces gasolina deposito cadena papeles itv seguro carne traje agua llevar checklist",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Dónde pongo el teléfono de la grúa (asistencia en carretera) del seguro?",
     respuesta:
       "En «Mi taller», en la moto: al apuntar la fecha del seguro, rellena «Teléfono de asistencia en carretera» (viene en la póliza o en la tarjeta del seguro). Si el seguro ya estaba apuntado, toca «Poner el teléfono de asistencia» en esa fecha. Luego, en una salida, «Tengo un problema en ruta» te enseña el botón «Asistencia de…» para llamar de un toque, junto al 112. Solo lo ves tú.",
