@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaCorta, fechaLarga } from "@/lib/formato";
-import { clubPorSlug, direccionDelSitio, entraEnElPanel, misAvisos, misBloqueados, misClubes, usuarioActual } from "@/lib/sesion";
+import { clubPorSlug, comoAdministracion, direccionDelSitio, entraEnElPanel, misAvisos, misBloqueados, misClubes, soyAdmin, usuarioActual } from "@/lib/sesion";
 import { Denunciar } from "@/components/denunciar";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
@@ -55,7 +55,9 @@ export default async function NoticiaCompleta({ params }: Props) {
   if (!cargado) notFound();
   const { club, noticia } = cargado;
 
-  const miClub = clubes.find((c) => c.club_id === club.id);
+  // La administración de Jauría la ve como quien está dentro (comentarios incluidos) aunque no sea de este club.
+  const esDelClub = clubes.some((c) => c.club_id === club.id);
+  const miClub = clubes.find((c) => c.club_id === club.id) ?? ((await usuarioActual()) && (await soyAdmin()) ? comoAdministracion(club) : undefined);
   const [portada, ...resto] = noticia.fotos.map((ruta) => urlDeFoto(ruta)!);
 
   // «Lo he leído»: cada socio ve la suya; quien publica noticias ve las de todos (lo decide la base de datos).
@@ -180,7 +182,7 @@ export default async function NoticiaCompleta({ params }: Props) {
           <Compartir url={`${await direccionDelSitio()}/c/${slug}/noticias/${noticia.id}`} texto={`${club.nombre}: ${noticia.titulo}`} titulo="Compártela" />
         ) : null}
 
-        {miClub && !esMia ? (
+        {miClub && esDelClub && !esMia ? (
           <section aria-label="Lectura">
             {yaLeida ? (
               <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 font-semibold text-exito">

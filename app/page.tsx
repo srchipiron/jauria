@@ -114,6 +114,8 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
   let consulta = supabase
     .from("clubes")
     .select("id, slug, nombre, lema, localidad, provincia, color, logo_ruta, portada_ruta, tipo", { count: "exact" })
+    // La administración ve también los desactivados (para arreglarlos): aquí, solo los que están en marcha.
+    .eq("activo", true)
     .order("nombre")
     .limit(TOPE);
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);

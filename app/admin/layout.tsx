@@ -23,13 +23,16 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
   const estado = await estadoAdmin();
   if (!estado) notFound();
   const verificado = estado === "ok";
-  const [clubes, avisos] = await Promise.all([
+  const [clubes, avisos, reportes] = await Promise.all([
     misClubes(),
-    // Los avisos sin contestar, para el número rojo de «Avisos» en el menú.
+    // Los avisos sin contestar y los reportes de los clubes sin atender, para el número rojo de «Avisos» en el menú.
     verificado ? crearCliente().then((s) => s.rpc("admin_incidencias")) : Promise.resolve({ data: [] }),
+    verificado
+      ? crearCliente().then((s) => s.from("denuncias").select("id", { count: "exact", head: true }).eq("estado", "abierta"))
+      : Promise.resolve({ count: 0 }),
   ]);
   const miClub = clubes[0]?.slug ?? null;
-  const abiertos = ((avisos.data ?? []) as { estado: string }[]).filter((a) => a.estado === "abierta").length;
+  const abiertos = ((avisos.data ?? []) as { estado: string }[]).filter((a) => a.estado === "abierta").length + (reportes.count ?? 0);
   const laboratorio = laboratorioPermitido();
 
   // Hasta hacer el segundo paso, ni menú: solo la verificación.

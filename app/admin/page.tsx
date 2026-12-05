@@ -78,10 +78,10 @@ export default async function Administracion({ searchParams }: { searchParams: P
       : null,
     reportes
       ? {
-          href: "/admin/avisos",
+          href: "/admin/avisos#denuncias",
           Icono: Flag,
           texto: `${reportes} ${reportes === 1 ? "reporte" : "reportes"} sin atender en los clubes`,
-          ayuda: "Los lleva la junta de cada club; míralos si se alargan",
+          ayuda: "Los atiendes tú desde aquí, sin entrar en cada club",
         }
       : null,
     almacenLleno

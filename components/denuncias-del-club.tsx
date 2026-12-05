@@ -17,6 +17,7 @@ type Denuncia = {
   denunciado: string | null;
   quien: { nombre: string; mote: string | null } | null;
   contra: { nombre: string; mote: string | null } | null;
+  club: { nombre: string; slug: string } | null;
 };
 
 const QUE: Record<Denuncia["tipo"], string> = {
@@ -32,16 +33,32 @@ const QUE: Record<Denuncia["tipo"], string> = {
  * Las denuncias abiertas del club, para la junta: qué se ha denunciado (con el mensaje o la foto a la vista), quién lo
  * puso y por qué, y lo que se puede hacer: borrarlo (y darla por resuelta), resolverla o descartarla.
  */
-export async function DenunciasDelClub({ slug, clubId }: { slug: string; clubId: string }) {
+export function DenunciasDelClub({ slug, clubId }: { slug: string; clubId: string }) {
+  return <ListaDeDenuncias club={{ slug, id: clubId }} />;
+}
+
+/**
+ * Las mismas, de todos los clubes a la vez, para la administración de Jauría: cada una dice de qué club es y quien
+ * está denunciado lleva a su ficha (suspender, retirar fotos, borrar lo que ha escrito).
+ */
+export function DenunciasDeTodos() {
+  return <ListaDeDenuncias club={null} />;
+}
+
+async function ListaDeDenuncias({ club }: { club: { slug: string; id: string } | null }) {
   const supabase = await crearCliente();
-  const { data } = await supabase
+  let consulta = supabase
     .from("denuncias")
-    .select("id, tipo, ref, motivo, creada_en, denunciado, quien:perfiles!denuncias_denunciante_fkey(nombre, mote), contra:perfiles!denuncias_denunciado_fkey(nombre, mote)")
-    .eq("club_id", clubId)
+    .select(
+      "id, tipo, ref, motivo, creada_en, denunciado, quien:perfiles!denuncias_denunciante_fkey(nombre, mote), contra:perfiles!denuncias_denunciado_fkey(nombre, mote), club:clubes(nombre, slug)",
+    )
     .eq("estado", "abierta")
     .order("creada_en", { ascending: false })
-    .limit(50);
-  const denuncias = (data ?? []) as unknown as Denuncia[];
+    .limit(club ? 50 : 200);
+  if (club) consulta = consulta.eq("club_id", club.id);
+  const { data } = await consulta;
+  const denuncias = ((data ?? []) as unknown as Denuncia[]).filter((d) => club || d.club);
+  const slugDe = (d: Denuncia) => club?.slug ?? d.club!.slug;
 
   // Lo denunciado, para verlo aquí mismo: el texto de los mensajes y las fotos.
   const idsMensajes = denuncias.filter((d) => d.tipo === "mensaje").map((d) => d.ref);
@@ -54,8 +71,8 @@ export async function DenunciasDelClub({ slug, clubId }: { slug: string; clubId:
   const fotoDe = new Map((fotos ?? []).map((f) => [f.id as string, f as { ruta: string; salida_id: string }]));
 
   const enlace = (d: Denuncia) => {
-    const base = `/c/${slug}`;
-    if (d.tipo === "perfil") return `${base}/socios/${d.ref}`;
+    const base = `/c/${slugDe(d)}`;
+    if (d.tipo === "perfil") return club ? `${base}/socios/${d.ref}` : `/admin/usuarios/${d.ref}`;
     if (d.tipo === "salida") return `${base}/salidas/${d.ref}`;
     if (d.tipo === "noticia") return `${base}/noticias/${d.ref}`;
     if (d.tipo === "encuesta") return `${base}/encuestas`;
@@ -69,13 +86,14 @@ export async function DenunciasDelClub({ slug, clubId }: { slug: string; clubId:
 
   return (
     <section>
-      <TituloSeccion id="denuncias">Reportes ({denuncias.length})</TituloSeccion>
+      <TituloSeccion id="denuncias">{club ? "Reportes" : "Reportes de los clubes"} ({denuncias.length})</TituloSeccion>
       {denuncias.length ? (
         <ul className="flex flex-col gap-3">
           {denuncias.map((d) => {
             const mensaje = d.tipo === "mensaje" ? mensajeDe.get(d.ref) : undefined;
             const foto = d.tipo === "foto" ? fotoDe.get(d.ref) : undefined;
             const ir = enlace(d);
+            const slug = slugDe(d);
             return (
               <li key={d.id} className="flex flex-col gap-2 rounded-xl border border-destructive/40 bg-destructive/5 p-4">
                 <p className="flex items-center gap-2 font-bold">
@@ -83,6 +101,7 @@ export async function DenunciasDelClub({ slug, clubId }: { slug: string; clubId:
                   {QUE[d.tipo]}
                   {d.contra ? <span className="font-normal text-muted-foreground">de {nombreVisible(d.contra)}</span> : null}
                 </p>
+                {club ? null : <p className="-mt-1 text-sm font-semibold text-muted-foreground">En {d.club!.nombre}</p>}
                 {mensaje ? <p className="rounded-lg bg-card p-3 whitespace-pre-line">«{mensaje.texto}»</p> : null}
                 {foto ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -99,20 +118,27 @@ export async function DenunciasDelClub({ slug, clubId }: { slug: string; clubId:
                       Ver dónde está
                     </Link>
                   ) : null}
+                  {!club && d.denunciado && d.tipo !== "perfil" ? (
+                    <Link href={`/admin/usuarios/${d.denunciado}`} className="inline-flex h-11 items-center rounded-lg border px-4 font-semibold hover:bg-muted">
+                      Su ficha
+                    </Link>
+                  ) : null}
                   {mensaje ? <Formulario accion={borrarMensajeDenunciado.bind(null, slug, d.ref, d.id)} boton="Borrar el mensaje" variante="outline" /> : null}
                   {foto ? <Formulario accion={borrarFotoDenunciada.bind(null, slug, d.ref, d.id)} boton="Borrar la foto" variante="outline" /> : null}
                   <Formulario accion={atenderDenuncia.bind(null, slug, d.id, "resuelta")} boton="Ya está resuelta" variante="outline" />
                   <Formulario accion={atenderDenuncia.bind(null, slug, d.id, "descartada")} boton="Descartar" variante="ghost" />
                 </div>
                 {d.tipo === "perfil" ? (
-                  <p className="text-sm text-muted-foreground">En su ficha puedes retirar su foto o sus textos, o darle de baja.</p>
+                  <p className="text-sm text-muted-foreground">
+                    {club ? "En su ficha puedes retirar su foto o sus textos, o darle de baja." : "En su ficha puedes retirar su foto o sus textos, suspender la cuenta o sacarla del club."}
+                  </p>
                 ) : null}
               </li>
             );
           })}
         </ul>
       ) : (
-        <Vacio>No hay reportes. Cuando alguien reporte un mensaje, una foto o un perfil, saldrá aquí.</Vacio>
+        <Vacio>{club ? "No hay reportes. Cuando alguien reporte un mensaje, una foto o un perfil, saldrá aquí." : "Ningún club tiene reportes sin atender."}</Vacio>
       )}
     </section>
   );

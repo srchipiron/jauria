@@ -1379,7 +1379,7 @@ export async function atenderDenuncia(slug: string, id: string, estado: "resuelt
   const { data, error } = await supabase.from("denuncias").update({ estado }).eq("id", id).select("id");
   if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No puedes atender ese reporte." };
   revalidatePath(`/c/${slug}/junta`);
-  revalidatePath("/admin/avisos");
+  revalidatePath("/admin", "layout");
   return { ok: estado === "resuelta" ? "Hecho: reporte resuelto." : "Reporte descartado." };
 }
 
@@ -1492,6 +1492,7 @@ export async function borrarMensajeDenunciado(slug: string, mensajeId: string, d
   await quitarFicheros((data ?? []).map((m) => m.audio_ruta as string | null).filter((r): r is string => Boolean(r)));
   await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
   revalidatePath(`/c/${slug}`, "layout");
+  revalidatePath("/admin", "layout");
   return { ok: data?.length ? "Mensaje borrado y reporte resuelto." : "El mensaje ya no estaba. Reporte resuelto." };
 }
 
@@ -1504,6 +1505,7 @@ export async function borrarFotoDenunciada(slug: string, fotoId: string, denunci
   if (data?.[0]) await borrarFotos(supabase, [data[0].ruta as string]);
   await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
   revalidatePath(`/c/${slug}`, "layout");
+  revalidatePath("/admin", "layout");
   return { ok: data?.length ? "Foto borrada y reporte resuelto." : "La foto ya no estaba. Reporte resuelto." };
 }
 
