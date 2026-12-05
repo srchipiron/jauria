@@ -23,7 +23,7 @@ import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { borrarFotos, carpetaDeUsuario, quitarFicheros, rutasDe, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
-import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL } from "@/lib/tipos";
+import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
 import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
@@ -1046,6 +1046,18 @@ export async function borrarMensaje(_slug: string, id: string): Promise<EstadoAc
   if (!data?.length) return { error: "No puedes borrar ese mensaje." };
   // Si era un mensaje de voz, su audio se va con él.
   await quitarFicheros(data.map((m) => m.audio_ruta as string | null).filter((r): r is string => Boolean(r)));
+  return {};
+}
+
+/** Poner o quitar una reacción a un mensaje del chat (quién la ve y la pone lo decide la base de datos). */
+export async function reaccionar(id: string, emoji: string, poner: boolean): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id) || !(REACCIONES as readonly string[]).includes(emoji)) return { error: "No se puede reaccionar a ese mensaje." };
+  const supabase = await crearCliente();
+  const { error } = poner
+    ? await supabase.from("chat_reacciones").upsert({ mensaje_id: id, emoji }, { onConflict: "mensaje_id,usuario_id,emoji", ignoreDuplicates: true })
+    : // Solo se pueden quitar las propias (la regla de borrar de la base de datos).
+      await supabase.from("chat_reacciones").delete().eq("mensaje_id", id).eq("emoji", emoji);
+  if (error) return { error: error.code === "42501" ? "No se puede reaccionar a ese mensaje." : mensajeDeError(error) };
   return {};
 }
 

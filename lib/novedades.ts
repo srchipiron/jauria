@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.1",
+    fecha: "2026-12-05",
+    titulo: "El chat, como los de siempre",
+    cambios: [
+      "Mantén pulsado un mensaje y reacciona con 👍 🔥 😂 ❤️ 🏍️ o 👏, o respóndele citándolo. Las reacciones salen debajo con su número; para quitar la tuya, tócala.",
+      "Los mensajes seguidos de la misma persona van juntos, con su nombre una sola vez, y los días se separan con «Hoy», «Ayer» o la fecha.",
+      "Si alguien pega el enlace de una salida, sale su tarjeta con el día y el nombre, y con un toque vas a ella.",
+      "Cuando alguien está escribiendo, lo veis debajo de los mensajes.",
+    ],
+    nota: "Es con lo que todos nos comparamos: el chat de toda la vida. Ahora un «🔥» vale más que diez «ok».",
+  },
+  {
     version: "0.64.0",
     fecha: "2026-12-05",
     titulo: "Jauría estrena cara (primera parte)",
@@ -49,17 +61,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "«Denuncia» sonaba a cuartelillo. Esto es para avisar de algo que no pega, no para meter a nadie en un lío.",
   },
-  {
-    version: "0.63.20",
-    fecha: "2026-12-05",
-    titulo: "Si eres simpatizante",
-    cambios: [
-      "Si eres simpatizante de un club y abres el chat, la lista de socios, La Manada o el resumen del año, además de decirte que es para los socios te pone ahí mismo «Quiero ser socio», que te lleva a pedirlo con un toque.",
-      "En la cabecera del móvil, tu papel en el club se lee entero («Simpatizante» salía cortado); si no cabe todo, se recorta tu nombre con «…».",
-    ],
-    nota: "Quien se queda mirando desde fuera es quien más ganas tiene de entrar. Que no se encuentre una puerta cerrada sin más.",
-  },
-
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -95,9 +96,10 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
       "Ficha de cada uno con foto, mote y su garaje (hasta 6 motos), y cada uno elige si quiere salir en masculino o en femenino («Socia», «Presidenta»…). El teléfono, el contacto de emergencia y la matrícula, reservados.",
-      "Chat del club, chat de la junta y dudas de cada salida, con respuestas a un mensaje concreto.",
+      "Chat del club, chat de la junta y dudas de cada salida, con reacciones y respuestas a un mensaje concreto.",
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso. Solo lo ves tú.",
       "Para clubes: comercios amigos con descuento, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
