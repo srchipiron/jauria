@@ -900,6 +900,53 @@ test("quien lleva la salida reparte quién abre y quién cierra", async ({ page 
   await expect(page.getByRole("link", { name: "Nuria Campos · cierra (escoba)" })).toHaveCount(0);
 });
 
+test("quien lleva una salida empezada ve en una pantalla a quién tiene que mirar del grupo", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const SALIDA = "30000000-0000-4000-8000-0000000000ed";
+  const u = (n: number) => `10000000-0000-4000-8000-00000000000${n}`;
+  await servicio.from("salidas").delete().eq("id", SALIDA);
+  // Se crea para dentro de una hora (para poder apuntar gente y compartir posición) y luego se pasa a hace 40 minutos.
+  await servicio.from("salidas").insert({
+    id: SALIDA, club_id: CLUB, titulo: "Prueba del grupo (recorrido)", fecha: new Date(Date.now() + 60 * 60_000).toISOString(),
+    punto_encuentro: "Local del club", encuentro_lat: 36.85, encuentro_lon: -2.95, creado_por: u(4),
+  });
+  await servicio.from("asistencias").insert([4, 6, 7, 1].map((n) => ({ salida_id: SALIDA, usuario_id: u(n), club_id: CLUB })));
+  await servicio.from("salida_papeles").insert({ salida_id: SALIDA, papel: "guia", usuario_id: u(4), club_id: CLUB });
+  await servicio.from("llegadas").insert([4, 6, 7].map((n) => ({ salida_id: SALIDA, usuario_id: u(n), club_id: CLUB, donde: "encuentro" })));
+  // Marta abre; Javi va a unos 15 km.
+  await servicio.from("ubicaciones").insert([
+    { salida_id: SALIDA, usuario_id: u(4), club_id: CLUB, lat: 36.9, lon: -2.8 },
+    { salida_id: SALIDA, usuario_id: u(7), club_id: CLUB, lat: 36.85, lon: -2.95 },
+  ]);
+  await servicio.from("vueltas").insert({ salida_id: SALIDA, usuario_id: u(6), club_id: CLUB });
+  await servicio.from("salidas").update({ fecha: new Date(Date.now() - 40 * 60_000).toISOString() }).eq("id", SALIDA);
+
+  try {
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${SALIDA}`);
+    await page.getByRole("link", { name: "El grupo en ruta: quién falta" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "El grupo en ruta" })).toBeVisible();
+    await expect(page.getByRole("status")).toHaveText("2 personas necesitan que las mires");
+    const fila = (nombre: string) => page.locator("main ul.canto > li").filter({ hasText: nombre });
+    await expect(fila("El Presi")).toContainText("No ha llegado al punto de encuentro ni comparte el directo");
+    await expect(fila("Javi")).toContainText(/A 1\d(,\d)? km de quien abre/);
+    await expect(fila("Elena Vargas")).toContainText("En casa desde las");
+    await expect(page.locator("main ul.canto > li").last()).toContainText("Elena Vargas");
+
+    // Quien solo va a la salida no la ve: vuelve a la ficha.
+    await page.context().clearCookies();
+    await entrar(page, "socio2@demo.test");
+    await page.goto(`/c/demo/salidas/${SALIDA}/grupo`);
+    await expect(page).toHaveURL(new RegExp(`/salidas/${SALIDA}$`));
+    await expect(page.getByRole("link", { name: "El grupo en ruta: quién falta" })).toHaveCount(0);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", SALIDA);
+  }
+});
+
 test("el jefe de ruta sube el cartel de una salida y sale en la salida", async ({ page, browser, baseURL }) => {
   const irAEditar = async () => {
     await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
