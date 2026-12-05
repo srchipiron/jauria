@@ -1044,7 +1044,7 @@ test("la junta crea una encuesta con más opciones, le añade otra después y la
 test("la administración crea un club, le saca la invitación de presidente y lo borra", async ({ page }) => {
   const direccion = "club-recorrido";
   await entrarComoAdmin(page);
-  await expect(page.getByRole("heading", { level: 1, name: "Administración de Jauría" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Administración" })).toBeVisible();
 
   await page.getByRole("link", { name: "Nuevo club" }).click();
   await page.getByLabel("Nombre", { exact: true }).fill("Club de Recorrido");
@@ -1356,9 +1356,12 @@ test("la administración pone la app en boxes, un socio lo ve y luego se vuelve 
   // El servidor tarda hasta 15 s en enterarse al encender y otros tantos al apagar.
   test.setTimeout(120_000);
   await entrarComoAdmin(page);
+  // El modo actualización se abre desde su botón en la portada (una hoja con el mensaje y los minutos).
+  await page.getByRole("button", { name: "Poner la app en boxes" }).click();
   await page.getByLabel("Mensaje (opcional)").fill("Prueba de recorrido: volvemos enseguida.");
   await page.getByRole("button", { name: "Encender el modo actualización" }).click();
-  await expect(page.getByText(/Modo actualización encendido/)).toBeVisible();
+  // Encendido, la portada lo dice arriba y en grande, con el botón para apagarlo.
+  await expect(page.getByRole("heading", { name: "La app está en boxes" })).toBeVisible();
 
   const otro = await browser.newContext({ baseURL });
   const socio = await otro.newPage();
@@ -1371,7 +1374,7 @@ test("la administración pone la app en boxes, un socio lo ve y luego se vuelve 
     await expect(socio.getByText("Prueba de recorrido: volvemos enseguida.")).toBeVisible();
   } finally {
     await page.getByRole("button", { name: "Apagar: abrir la app a todos" }).click();
-    await expect(page.getByText(/Modo actualización apagado/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Poner la app en boxes" })).toBeVisible();
   }
   await expect(async () => {
     await socio.goto("/c/demo");
