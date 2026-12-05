@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { FondoGenerico } from "@/components/fondo-generico";
+import { GrupoDeMuestra } from "@/components/grupo-de-muestra";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { LlamadaFija } from "@/components/llamada-fija";
 import { Marca } from "@/components/marca";
@@ -46,9 +47,12 @@ const TABLA: { que: string; wa: Valor; tg: Valor; fb: Valor }[] = [
   { que: "Salidas con «me apunto», plazas y quién va", wa: "no", tg: "no", fb: "medias" },
   { que: "Punto de encuentro en el mapa y ruta GPX", wa: "no", tg: "no", fb: "no" },
   { que: "Ver por dónde va cada uno en la ruta", wa: "medias", tg: "medias", fb: "no" },
+  { que: "Quién abre, quién cierra y quién falta en ruta", wa: "no", tg: "no", fb: "no" },
+  { que: "El tiempo en la ruta, a la hora en que pasáis", wa: "no", tg: "no", fb: "no" },
   { que: "Lo importante no se pierde entre mensajes", wa: "no", tg: "medias", fb: "medias" },
   { que: "Tu teléfono no lo ve todo el grupo", wa: "no", tg: "si", fb: "si" },
   { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no" },
+  { que: "Aviso de ITV, seguro y carné antes de que caduquen", wa: "no", tg: "no", fb: "no" },
   { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
   { que: "Encuestas", wa: "si", tg: "si", fb: "si" },
   { que: "Web del club para captar gente", wa: "no", tg: "no", fb: "medias" },
@@ -70,17 +74,28 @@ const FUNCIONES = [
   { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
   { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro, ruta para el navegador y botones para llegar con Google Maps, Waze o Apple Maps." },
   { titulo: "En ruta", texto: "Ubicación en directo de quien la comparte, «Estoy aquí» al llegar, pedir parada, avisar de un problema y «Ya estoy en casa»." },
+  { titulo: "Quién abre y quién cierra", texto: "Guía, escoba, botiquín y mecánico en cada salida, y una pantalla para quien la lleva con quién falta, quién no tiene señal y quién se ha quedado atrás." },
+  { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },
   { titulo: "Radio del grupo", texto: "Mensajes de voz en la salida y acceso directo a vuestra llamada de WhatsApp o a BT Talk." },
   { titulo: "Inscripciones", texto: "Para concentraciones y eventos: plazas, precio, talla de camiseta, quién ha pagado y lista en Excel." },
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
-  { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro y revisiones. Solo lo ve él." },
+  { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano. Solo lo ve él." },
   { titulo: "Cuotas, carné y documentos", texto: "Quién ha pagado, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana y, si quieres, por correo. Sin tener que leer el chat entero." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
+];
+
+// En la carretera: lo que hace Jauría para que el grupo vuelva entero. Por orden, de la víspera a casa.
+const RUTA = [
+  { titulo: "La víspera", texto: "El recordatorio de la tarde antes avisa si va a llover o a soplar en la ruta, y dónde. Y cada uno tiene su repaso «Antes de salir»: ruedas, luces, depósito y papeles." },
+  { titulo: "Los papeles, al día", texto: "Mi taller avisa un mes antes de que caduquen la ITV, el seguro o el carné. Si algo vence antes de la salida, lo dice en rojo." },
+  { titulo: "Cada uno sabe su sitio", texto: "Quien lleva la salida reparte quién abre, quién cierra, quién lleva el botiquín y quién entiende de mecánica." },
+  { titulo: "Quién falta, de un vistazo", texto: "Quien lleva la salida ve en una pantalla quién no ha llegado, quién se ha quedado sin señal y quién va lejos del grupo, con un botón para llamarle." },
+  { titulo: "Si pasa algo", texto: "«Tengo un problema en ruta» manda tu ubicación al grupo y deja a un toque la grúa de tu seguro y el 112." },
 ];
 
 // Cómo se empieza: de pedir el club a salir a rodar.
@@ -93,6 +108,7 @@ const PASOS = [
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
 const PREGUNTAS = [
   { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan al año por Bizum o Revolut: 190 € hasta 50 socios (95 € si entrasteis antes, como fundadores)." },
+  { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más." },
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
@@ -149,6 +165,9 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         <header className="flex items-center justify-between gap-4">
           <Marca />
           <nav aria-label="Secciones" className="hidden items-center gap-6 font-semibold text-foreground/80 lg:flex">
+            <a href="#ruta" className="hover:text-primary">
+              En la carretera
+            </a>
             <a href="#como" className="hover:text-primary">
               Cómo funciona
             </a>
@@ -186,7 +205,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             Las salidas del grupo, <span className="tinta block">en su sitio.</span>
           </h1>
           <p className="mt-5 text-xl leading-relaxed text-foreground/90">
-            Quién va a cada salida, el punto de encuentro y la ruta en el mapa, el chat, las encuestas y las fotos. En los clubes, además, cuotas y carné de socio.
+            Quién va a cada salida, el punto de encuentro y la ruta en el mapa, el chat y las fotos. Y en la carretera, quién abre, quién cierra y quién se ha quedado atrás. En los clubes, además, cuotas y carné de socio.
           </p>
           <div id="cta-principal" className="mt-7 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="h-16 text-xl lg:px-8">
@@ -269,6 +288,28 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* Lo que más diferencia: cuidar al grupo en la carretera (de los estudios de lo que necesitan los moteros). */}
+        <section id="ruta" className="scroll-mt-6 lg:grid lg:grid-cols-[1fr_0.9fr] lg:items-center lg:gap-14">
+          <div>
+            <p className="rotulo text-primary">En la carretera</p>
+            <h2 className="titular mt-1 text-4xl lg:text-6xl">Que nadie se quede atrás</h2>
+            <p className="mt-3 text-lg text-foreground/85">
+              Organizar la salida es la mitad. La otra mitad es volver todos. Jauría acompaña al grupo desde la víspera hasta que el último dice «ya estoy en casa».
+            </p>
+            <dl className="mt-5">
+              {RUTA.map(({ titulo, texto }) => (
+                <div key={titulo} className="border-t border-tono/10 py-3">
+                  <dt className="text-lg font-black">{titulo}</dt>
+                  <dd className="mt-0.5 text-foreground/85">{texto}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="mt-6 lg:mt-0">
+            <GrupoDeMuestra />
+          </div>
         </section>
 
         {/* Cómo se empieza */}

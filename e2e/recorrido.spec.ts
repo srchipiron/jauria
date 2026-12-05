@@ -900,6 +900,13 @@ test("quien lleva la salida reparte quién abre y quién cierra", async ({ page 
   await expect(page.getByRole("link", { name: "Nuria Campos · cierra (escoba)" })).toHaveCount(0);
 });
 
+test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 2, name: "Que nadie se quede atrás" })).toBeVisible();
+  await expect(page.getByText("Así lo ve quien lleva la salida, en plena ruta")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Quién abre, quién cierra y quién falta en ruta" })).toBeVisible();
+});
+
 test("quien lleva una salida empezada ve en una pantalla a quién tiene que mirar del grupo", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
