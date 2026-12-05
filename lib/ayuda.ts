@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Dónde están los botones para compartir una salida?",
+    respuesta:
+      "En la salida, toca «Compartir la salida»: sube una ventana desde abajo con Facebook, WhatsApp, Telegram, «Copiar enlace» y la salida como imagen para historias. Esa ventana, como las de «Pedir parada» o «Reportar», se cierra deslizándola hacia abajo, tocando fuera o con la X.",
+    palabras: "compartir salida whatsapp facebook telegram enlace imagen ventana hoja cerrar deslizar",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Dónde está La Manada? ¿Y los comercios amigos?",
     respuesta:
       "Han cambiado de nombre, nada más. La Manada ahora se llama «Ranking» (tus puntos, tu rango, los retos y la liga, igual que antes) y los comercios amigos ahora se llaman «Descuentos». Los encuentras en el mismo sitio.",

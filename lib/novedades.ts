@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.6",
+    fecha: "2026-12-05",
+    titulo: "Ventanas que suben desde abajo",
+    cambios: [
+      "«Pedir parada», «Tengo un problema en ruta» y «Reportar» se abren en una ventana que sube desde abajo, al alcance del pulgar, sin perder de vista la salida. Se cierra deslizándola hacia abajo, tocando fuera o con la X.",
+      "Todo lo de compartir una salida (Facebook, WhatsApp, Telegram, copiar el enlace y la salida como imagen) está ahora en un solo botón, «Compartir la salida». La ficha queda más limpia.",
+    ],
+    nota: "«Me apunto» lo he dejado como estaba: un toque y listo. Para eso no hace falta ninguna ventana.",
+  },
+  {
     version: "0.64.5",
     fecha: "2026-12-05",
     titulo: "Nombres más claros: Ranking y Descuentos",
@@ -36,7 +46,7 @@ export const NOVEDADES: Novedad[] = [
       "«La Manada» ahora se llama «Ranking». Es lo mismo de siempre: tus puntos, tu rango (de Cachorro a Leyenda), los retos del mes y la liga. No pierdes nada.",
       "«Comercios amigos» ahora se llama «Descuentos»: los talleres, tiendas y bares que os hacen descuento enseñando el carné.",
     ],
-    nota: "Me lo dijisteis: con «La Manada» había que explicar qué era. Con «Ranking» y «Descuentos» se entiende a la primera.",
+    nota: "Con «La Manada» siempre había que explicar qué era. Con «Ranking» y «Descuentos» se entiende a la primera.",
   },
   {
     version: "0.64.4",
@@ -48,17 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Y cuando termina: «Hicimos 180 km con 12 moteros», para presumir de ruta.",
     ],
     nota: "Con guantes no hay quien acierte un botón normal, y en los grupos de WhatsApp una foto con la ruta llama mucho más que un enlace. Las dos cosas me las pedía el cuerpo cada domingo.",
-  },
-  {
-    version: "0.64.3",
-    fecha: "2026-12-05",
-    titulo: "Tu racha y lo que vence, de un vistazo",
-    cambios: [
-      "En el ranking, «Tú» tiene un anillo que se va llenando hasta tu siguiente rango, con tus puntos en el centro y cuántos te faltan. Debajo, tu racha: los últimos 8 meses en cuadritos, lleno si saliste, y hasta qué día tienes para que siga. Y tres cifras: salidas, kilómetros y en qué puesto vas.",
-      "Mi taller enseña cada moto con su foto y, debajo, lo que vence ordenado por lo que llega antes, con los días que faltan: rojo si quedan menos de 15 (o ya ha vencido), naranja si menos de 60 y verde si vas sobrado. Si una moto no tiene fechas, un toque y pones la primera.",
-      "Cuando subes de rango, la pantalla que lo celebra es más tranquila: tu escudo, el nombre del rango y a rodar.",
-    ],
-    nota: "Lo de la racha lo copio de las apps de correr, que enganchan con eso. Aquí es más fácil: con salir una vez al mes ya vale.",
   },
 ];
 
@@ -103,7 +102,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Ficha de cada uno con foto, mote y su garaje (hasta 6 motos), y cada uno elige si quiere salir en masculino o en femenino («Socia», «Presidenta»…). El teléfono, el contacto de emergencia y la matrícula, reservados.",
       "Chat del club, chat de la junta y dudas de cada salida, con reacciones y respuestas a un mensaje concreto.",
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
-      "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso. Solo lo ves tú.",
+      "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
@@ -111,6 +110,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Ranking",
     cosas: [
+      "Tu rango en un anillo que se va llenando y tu racha de meses saliendo en cuadritos.",
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada. Lo de rutas que se confirman solas tiene un tope de puntos al día, para que se gane rodando.",
       "Más de 40 logros como en un videojuego, algunos secretos y otros que ya no se podrán conseguir más adelante. Eliges 3 para tu vitrina.",
       "«Gana puntos ahora» te dice qué puedes hacer ya, y la app te avisa cuando adelantas a alguien (o te adelantan).",

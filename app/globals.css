@@ -224,6 +224,59 @@
   }
 }
 
+/* Hoja que sube desde abajo (components/hoja.tsx): sube al abrirse y baja al cerrarse; el fondo se oscurece a la vez.
+   En el ordenador (sm) aparece en el centro, sin subir. */
+dialog.hoja::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+dialog.hoja[open] {
+  animation: hoja-sube 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.hoja[open]::backdrop {
+  animation: hoja-fondo 0.28s ease-out;
+}
+dialog.hoja[data-saliendo] {
+  animation: hoja-baja 0.18s ease-in forwards;
+}
+dialog.hoja[data-saliendo]::backdrop {
+  animation: hoja-fondo 0.18s ease-in reverse forwards;
+}
+@keyframes hoja-sube {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes hoja-baja {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes hoja-fondo {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 40rem) {
+  @keyframes hoja-sube {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  @keyframes hoja-baja {
+    to {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.hoja[open],
+  dialog.hoja[open]::backdrop {
+    animation: none;
+  }
+}
+
 @keyframes aparece {
   from {
     opacity: 0;

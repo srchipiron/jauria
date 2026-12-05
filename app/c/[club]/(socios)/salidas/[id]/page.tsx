@@ -31,6 +31,7 @@ import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, yaEnCasa } from "@/lib/acciones";
 import { Compartir } from "@/components/compartir";
+import { BotonConHoja } from "@/components/hoja";
 import { CompartirTarjeta } from "@/components/compartir-tarjeta";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
@@ -764,48 +765,54 @@ export default async function DetalleDeSalida({
         </Button>
       ) : null}
 
-      {!pasada && !cancelada && salida.abierta ? (
-        // Abierta: se comparte su página pública (con vista previa), para Facebook, WhatsApp o donde sea.
-        <Compartir
-          url={`${await direccionDelSitio()}/c/${slug}/salida/${salida.id}`}
-          texto={`🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`}
-          titulo="Compártela: es abierta, puede venir quien quiera"
-        />
-      ) : null}
-
-      {!pasada && !cancelada && !salida.abierta ? (
-        // Para avisar a quien todavía está en el grupo de WhatsApp: el enlace lleva a la salida en Jauría.
-        <Button asChild variant="outline">
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(
-              `🏍️ ${salida.titulo}\n📅 ${fechaLarga(salida.fecha)} · ${hora(salida.fecha)} h\n📍 ${salida.punto_encuentro}\n\n¿Te vienes? Apúntate aquí: ${await direccionDelSitio()}/c/${slug}/salidas/${salida.id}`,
-            )}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Share2 />
-            Avisar por WhatsApp
-          </a>
-        </Button>
-      ) : null}
-
       {!cancelada ? (
-        // La salida como imagen (la ruta, la fecha, el club): para WhatsApp o historias. Una cerrada no lleva su enlace
-        // sino el de la web del club, y la imagen nunca lleva el punto de encuentro ni quién va.
-        <CompartirTarjeta
-          imagen={`/c/${slug}/salidas/${salida.id}/tarjeta.png`}
-          enlace={salida.abierta ? `${await direccionDelSitio()}/c/${slug}/salida/${salida.id}` : `${await direccionDelSitio()}/c/${slug}`}
-          texto={resumen.length >= 2 ? `🏍️ ${salida.titulo}: fuimos ${resumen.length}` : `🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`}
-          fichero={salida.titulo.normalize("NFD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "salida"}
-          rotulo={resumen.length >= 2 ? "Compartid lo que hicisteis" : "Compártela como imagen"}
-          detalle={
-            resumen.length >= 2
-              ? `La ruta y cuántos fuisteis, sin nombres. Lleva a la web del ${palabras(club.tipo).club}.`
-              : salida.abierta
-                ? "La ruta, la fecha y el enlace para apuntarse. Para WhatsApp o historias."
-                : `Sin el punto de encuentro ni quién va: lleva a la web del ${palabras(club.tipo).club}.`
-          }
-        />
+        // Todo lo de compartir en una hoja desde abajo: el enlace (si es abierta) o el aviso por WhatsApp (si es del
+        // club) y la salida como imagen. Así la ficha no se llena de botones de compartir.
+        <BotonConHoja texto="Compartir la salida" titulo="Compartir la salida" icono={<Share2 />}>
+          {!pasada && !cancelada && salida.abierta ? (
+            // Abierta: se comparte su página pública (con vista previa), para Facebook, WhatsApp o donde sea.
+            <Compartir
+              url={`${await direccionDelSitio()}/c/${slug}/salida/${salida.id}`}
+              texto={`🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`}
+              titulo="Compártela: es abierta, puede venir quien quiera"
+            />
+          ) : null}
+
+          {!pasada && !cancelada && !salida.abierta ? (
+            // Para avisar a quien todavía está en el grupo de WhatsApp: el enlace lleva a la salida en Jauría.
+            <Button asChild variant="outline">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `🏍️ ${salida.titulo}\n📅 ${fechaLarga(salida.fecha)} · ${hora(salida.fecha)} h\n📍 ${salida.punto_encuentro}\n\n¿Te vienes? Apúntate aquí: ${await direccionDelSitio()}/c/${slug}/salidas/${salida.id}`,
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Share2 />
+                Avisar por WhatsApp
+              </a>
+            </Button>
+          ) : null}
+
+          {!cancelada ? (
+            // La salida como imagen (la ruta, la fecha, el club): para WhatsApp o historias. Una cerrada no lleva su enlace
+            // sino el de la web del club, y la imagen nunca lleva el punto de encuentro ni quién va.
+            <CompartirTarjeta
+              imagen={`/c/${slug}/salidas/${salida.id}/tarjeta.png`}
+              enlace={salida.abierta ? `${await direccionDelSitio()}/c/${slug}/salida/${salida.id}` : `${await direccionDelSitio()}/c/${slug}`}
+              texto={resumen.length >= 2 ? `🏍️ ${salida.titulo}: fuimos ${resumen.length}` : `🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`}
+              fichero={salida.titulo.normalize("NFD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase() || "salida"}
+              rotulo={resumen.length >= 2 ? "Compartid lo que hicisteis" : "Compártela como imagen"}
+              detalle={
+                resumen.length >= 2
+                  ? `La ruta y cuántos fuisteis, sin nombres. Lleva a la web del ${palabras(club.tipo).club}.`
+                  : salida.abierta
+                    ? "La ruta, la fecha y el enlace para apuntarse. Para WhatsApp o historias."
+                    : `Sin el punto de encuentro ni quién va: lleva a la web del ${palabras(club.tipo).club}.`
+              }
+            />
+          ) : null}
+        </BotonConHoja>
       ) : null}
 
       {interesados.length && !pasada ? (
