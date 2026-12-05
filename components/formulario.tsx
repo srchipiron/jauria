@@ -1,5 +1,6 @@
 "use client";
 
+import { vibrar } from "@/lib/vibrar";
 import { useActionState, useEffect, useId, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
 import { Button, type buttonVariants } from "@/components/ui/button";
@@ -47,6 +48,12 @@ export function Formulario({ accion, boton, children, className, variante, taman
   useEffect(() => {
     if (estado.ok && vaciar) formulario.current?.reset();
   }, [estado, vaciar]);
+
+  // Se nota en la mano que ha ido bien (o mal), sin tener que buscar el mensaje.
+  useEffect(() => {
+    if (estado.ok) vibrar("hecho");
+    else if (estado.error) vibrar("error");
+  }, [estado]);
 
   // Para saber qué formularios dan problemas: la pantalla y el texto del error (un mensaje genérico, sin datos de nadie).
   useEffect(() => {

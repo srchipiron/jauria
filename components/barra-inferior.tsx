@@ -59,7 +59,8 @@ export function BarraInferior({ slug, conPanel, tipo = "club", veoLoPrivado = tr
 
   return (
     <nav aria-label="Menú del club" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(env(safe-area-inset-bottom),0.6rem)] lg:hidden">
-      <ul className="pointer-events-auto mx-auto flex max-w-xl gap-1 rounded-2xl border border-tono/10 bg-card/85 p-1.5 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+      {/* Cristal: medio transparente y difuminado, deja ver pasar lo de debajo sin perder la lectura. */}
+      <ul className="pointer-events-auto mx-auto flex max-w-xl gap-1 rounded-[1.4rem] border border-tono/10 bg-card/75 p-1.5 shadow-[0_12px_32px_-14px_rgba(0,0,0,0.55)] backdrop-blur-2xl backdrop-saturate-150">
         {principales(slug, conPanel, tipo, veoLoPrivado).map(({ href, texto, Icono, avisos: tipos }) => {
           const activo = ruta.startsWith(href);
           const sinVer = tipos ? cuantosDe(avisos, tipos) : 0;
@@ -69,9 +70,11 @@ export function BarraInferior({ slug, conPanel, tipo = "club", veoLoPrivado = tr
                 href={href}
                 aria-current={activo ? "page" : undefined}
                 // El nombre del enlace se queda en su texto (el número lo anuncia la campana de arriba).
+                // La pestaña en la que estás, en el color del club sobre un fondo tenue (nueva cara, 5/12/2026): el bloque
+                // macizo de antes pesaba más que los botones de verdad («Me apunto», «Proponer»).
                 className={cn(
-                  "flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.7rem] font-bold transition-colors",
-                  activo ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-tono/5 hover:text-foreground",
+                  "flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-[0.72rem] font-bold transition-[color,background-color,transform] duration-150 active:scale-95",
+                  activo ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-tono/5 hover:text-foreground",
                 )}
               >
                 <span className="relative">
@@ -144,11 +147,11 @@ export function BarraLateral({
           className={cn(
             "group flex items-center gap-3 rounded-xl px-3 font-bold transition-colors",
             grande ? "h-11 text-base" : "h-[2.15rem] text-[0.95rem]",
-            activo ? "bg-primary text-primary-foreground shadow-[0_8px_24px_-10px_var(--primary)]" : "text-foreground/75 hover:bg-tono/5 hover:text-foreground",
+            activo ? "bg-primary/15 text-primary" : "text-foreground/75 hover:bg-tono/5 hover:text-foreground",
           )}
         >
           <span className="relative">
-            <Icono className={cn(grande ? "size-5" : "size-[1.1rem]", !activo && "text-primary/80 transition-colors group-hover:text-primary")} />
+            <Icono className={cn(grande ? "size-5" : "size-[1.1rem]", !activo && "text-muted-foreground transition-colors group-hover:text-foreground")} />
             <Contador n={sinVer} />
           </span>
           {texto}
@@ -189,7 +192,7 @@ export function BarraLateral({
         >
           {club.nombre}
         </Link>
-        <span aria-hidden="true" className="absolute inset-x-5 bottom-0 h-px bg-gradient-to-r from-primary/70 via-primary/20 to-transparent" />
+        <span aria-hidden="true" className="absolute inset-x-5 bottom-0 h-px bg-tono/10" />
       </div>
 
       <nav aria-label="Menú lateral del club" className="flex-1 overflow-y-auto px-3 pt-3 pb-3">

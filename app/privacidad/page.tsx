@@ -51,9 +51,10 @@ export default function Privacidad() {
             el resto solo si tú decides enseñarlo. El contacto de emergencia solo lo ven quienes organizan.
           </li>
           <li>
-            <strong>Tu actividad en el club:</strong> tu cargo, las salidas a las que te apuntas y si fuiste, lo que escribes en el chat y en los comentarios, las
-            fotos que subes, tus votos en encuestas y en la moto del día, las noticias que marcas como leídas y si estás al día en las cuotas (lo marca el tesorero:
-            en Jauría no se cobra ni se guardan datos del banco). Con todo ello se calculan tus puntos de La Manada.
+            <strong>Tu actividad en el club:</strong> tu cargo, las salidas a las que te apuntas y si fuiste, lo que escribes en el chat y en los comentarios (y las
+            reacciones que pones a los mensajes, que ven quienes leen ese chat), las fotos que subes, tus votos en encuestas y en la moto del día, las noticias que marcas como leídas y si estás al día en las cuotas (lo marca el tesorero:
+            en Jauría no se cobra ni se guardan datos del banco). Con todo ello se calculan tus puntos de La Manada. Mientras escribes en un chat, quienes lo
+            tienen abierto ven «Fulano está escribiendo…»; eso no se guarda en ningún sitio.
           </li>
           <li>
             <strong>Carné de socio:</strong> un enlace con QR que enseña tu nombre, mote, foto, club, cargo, desde cuándo eres socio y si estás al día. Nada más (ni
