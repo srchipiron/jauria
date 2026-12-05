@@ -25,3 +25,5 @@ Detalle completo: `docs/memoria/base-de-datos.md` (tablas, permisos, catálogo J
   que mira esa fila. Funciones `security definer` públicas nuevas: filtrar `not c.privado`.
 - Mensajes de error que ve un grupo: neutros (o añadirlos a `NEUTROS` en `lib/errores.ts`).
 - Ojo: la prueba de recorrido deja usuarios de laboratorio y entonces fallan la 01 y la 26: `npm run db:reset`.
+- Topes que cuentan filas de una persona (como mucho N motos, avisos…): disparador `a0_candado` con
+  `private.candado_por_persona(columna)` antes de contar, o peticiones a la vez se los saltan (migración 107).
