@@ -31,6 +31,7 @@ export default function Cookies() {
         <ul>
           <li>Tus preferencias de avisos y si ya has visto la celebración de tu último rango.</li>
           <li>En el juego de «En boxes»: la moto elegida, si quieres sonido, tu punta y tu mejor tiempo de 0 a 100.</li>
+          <li>Lo que marcas en «Antes de salir» de cada salida (ruedas, luces, gasolina…).</li>
         </ul>
       </Apartado>
 
