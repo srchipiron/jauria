@@ -7,12 +7,13 @@ import { CelebrarLogros } from "@/components/celebracion";
 import { cuantos } from "@/lib/formato";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Camera, ChevronRight, Flame, Hourglass, MapPinCheck, Route, Target, Trophy, UserPlus, Users } from "lucide-react";
-import { ContadorDePuntos, MovimientoEnLaLiga } from "@/components/manada-viva";
+import { ArrowLeft, Camera, ChevronRight, Hourglass, MapPinCheck, Route, Target, Trophy, UserPlus, Users } from "lucide-react";
+import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { CaminoRangos } from "@/components/camino-rangos";
 import { Clasificacion } from "@/components/clasificacion";
 import { Compartir } from "@/components/compartir";
 import { InsigniaRango } from "@/components/insignia-rango";
+import { AnilloDeRango, RachaDeMeses } from "@/components/progreso-manada";
 import { LigaDeClubes, Palmares, RetosDelMes, TuRival, UltimosPuntos, type Podio } from "@/components/manada-piezas";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import {
@@ -141,7 +142,9 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   }
 
   const progreso = yo ? rangoDe(yo.puntos, aj, yo.rango_max) : null;
-  const meses = yo ? racha(yo.meses) : 0;
+  const meses = yo ? racha(yo.meses, ahora) : 0;
+  // Tu puesto entre todos (empatados, el mismo puesto).
+  const miPuestoSiempre = yo ? 1 + todos.filter((p) => p.puntos > yo.puntos).length : 0;
   // Primero las conseguidas; después las que faltan, de la más cerca a la más lejos (la meta a la vista engancha).
   // Mis logros: la vitrina y los que tengo más cerca de conseguir (la meta a la vista engancha).
   const misDatos = logros.todos.find((d) => d.usuario_id === usuario.id) ?? null;
@@ -216,62 +219,49 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
             contenido: (
               <>
       {yo && progreso ? (
-        // Tu rango: un plano con la raya de arriba del color del rango (antes, un resplandor de ese color).
+        // Tu rango: el anillo que se llena hasta el siguiente con tus puntos en medio, el escudo y el rango al lado, tu
+        // racha en cuadritos y tres cifras. Todo sale de la clasificación que ya calcula la base de datos.
         <section className="aparece canto relative overflow-hidden rounded-xl border-t-4 p-5" style={{ borderTopColor: progreso.actual.color }}>
           <div className="flex items-center gap-4">
-            <InsigniaRango rango={progreso.actual} className="size-24 shrink-0" />
+            <AnilloDeRango puntos={yo.puntos} hasta={yo.puntos + progreso.faltan} avance={progreso.avance} color={progreso.actual.color} />
             <div className="min-w-0">
-              <p className="rotulo">Tu rango · nivel {progreso.actual.nivel}</p>
-              <p className="titular text-4xl" style={{ color: progreso.actual.color }}>
+              <div className="flex items-center gap-2">
+                <InsigniaRango rango={progreso.actual} className="size-10 shrink-0 drop-shadow-none" />
+                <p className="text-muted-foreground">Nivel {progreso.actual.nivel}</p>
+              </div>
+              <p className="titular mt-1 text-4xl break-words" style={{ color: progreso.actual.color }}>
                 {nombreConEstrellas(progreso.actual.nombre, progreso.estrellas)}
               </p>
-              <p className="text-foreground/85">{progreso.actual.lema}</p>
-            </div>
-          </div>
-
-          <div className="mt-5">
-            <div className="flex items-baseline justify-between">
-              <p className="text-3xl font-black tabular-nums">
-                <ContadorDePuntos valor={yo.puntos} /> <span className="text-base font-semibold text-muted-foreground">{yo.puntos === 1 ? "punto" : "puntos"}</span>
+              <p className="mt-1 leading-snug">
+                {progreso.siguiente ? (
+                  <>
+                    {cuantos(progreso.faltan, "punto", "puntos")} para <strong style={{ color: progreso.siguiente.color }}>{progreso.siguiente.nombre}</strong>
+                  </>
+                ) : (
+                  <>
+                    {cuantos(progreso.faltan, "punto", "puntos")} para tu {progreso.estrellas ? "siguiente" : "primera"} estrella ★
+                  </>
+                )}
               </p>
-              {meses ? (
-                <p className="flex items-center gap-1 font-bold text-primary">
-                  <Flame className="size-5" />
-                  {meses === 1 ? "1 mes seguido" : `${meses} meses seguidos`}
-                </p>
-              ) : null}
             </div>
-            <div className="mt-2 h-4 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(progreso.avance * 100)} aria-valuemin={0} aria-valuemax={100}>
-              <div
-                className="h-full rounded-full transition-[width] duration-1000"
-                style={{ width: `${Math.max(4, progreso.avance * 100)}%`, background: progreso.actual.color }}
-              />
-            </div>
-            <p className="mt-2 text-foreground/85">
-              {progreso.siguiente ? (
-                <>
-                  {progreso.faltan === 1 ? "Te falta" : "Te faltan"} <strong>{cuantos(progreso.faltan, "punto", "puntos")}</strong> para ser{" "}
-                  <strong style={{ color: progreso.siguiente.color }}>{progreso.siguiente.nombre}</strong>.
-                </>
-              ) : (
-                <>
-                  Eres Leyenda. {progreso.faltan === 1 ? "Te falta" : "Te faltan"} <strong>{cuantos(progreso.faltan, "punto", "puntos")}</strong> para tu{" "}
-                  {progreso.estrellas ? "siguiente" : "primera"} estrella ★.
-                </>
-              )}
-            </p>
           </div>
+          <p className="mt-3 text-foreground/85">{progreso.actual.lema}</p>
+
+          <RachaDeMeses meses={yo.meses} seguidos={meses} hoy={ahora} />
 
           {/* Las cifras en fila, separadas por rayas finas: sin tres cajitas iguales. */}
           <dl className="mt-5 grid grid-cols-3 divide-x divide-tono/10 border-y border-tono/10 text-center">
             {[
-              { valor: yo.rutas, texto: yo.rutas === 1 ? "salida" : "salidas" },
+              { valor: yo.rutas.toLocaleString("es-ES"), texto: yo.rutas === 1 ? "salida" : "salidas" },
               { valor: yo.km.toLocaleString("es-ES"), texto: "km" },
-              { valor: yo.retos, texto: yo.retos === 1 ? "reto" : "retos" },
+              // El puesto en la clasificación de siempre (la misma de los puntos y el rango); sin puntos, los retos.
+              yo.puntos > 0
+                ? { valor: `${miPuestoSiempre}.º`, texto: `del ${palabras(club.tipo).club}` }
+                : { valor: String(yo.retos), texto: yo.retos === 1 ? "reto" : "retos" },
             ].map((d) => (
               <div key={d.texto} className="py-3">
                 <dt className="sr-only">{d.texto}</dt>
-                <dd className="text-2xl font-black">{d.valor}</dd>
+                <dd className="font-titular text-2xl font-black tabular-nums">{d.valor}</dd>
                 <dd className="text-sm text-muted-foreground">{d.texto}</dd>
               </div>
             ))}

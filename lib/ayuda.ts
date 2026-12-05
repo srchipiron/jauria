@@ -88,6 +88,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a La Manada", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Qué es la racha de La Manada?",
+    respuesta:
+      "Los meses seguidos que has salido con el grupo. En La Manada, en «Tú», ves tus últimos 8 meses en cuadritos: lleno si ese mes fuiste a alguna salida que cuenta. Si el mes en curso aún no lo tienes, te dice hasta qué día tienes para salir y que la racha siga. El anillo de arriba es lo que llevas hasta el siguiente rango, con tus puntos en el centro.",
+    palabras: "racha meses seguidos cuadritos anillo progreso rango siguiente fiel incansable",
+    donde: { texto: "Ver mi racha", ruta: "/ranking" },
+  },
+  {
     pregunta: "¿Qué son los logros y cómo se consiguen?",
     respuesta:
       "Son como los logros de un videojuego: salen solos de lo que haces con el club (ir a salidas, kilómetros, madrugar, llegar el primero, organizar, fotos, la moto del día, traer a amigos…). Los hay de bronce, plata, oro y diamante; algunos son secretos hasta que los consigues; los exclusivos ya no se pueden conseguir más tarde (como «Fundador» o «Pionero de Jauría»), y los únicos solo los tiene una persona cada vez («Cabeza de la manada» o «Rey del kilómetro»). En «Mis logros» eliges los 3 que salen en tu ficha. No dan puntos: son para presumir.",
@@ -261,7 +268,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es «Mi taller»?",
     respuesta:
-      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. Está en «Perfil» → «Mi taller» y en su cuadro del inicio, que te dice lo próximo que vence. Es privado del todo: solo lo ves tú.",
+      "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. En «Lo que vence» cada fecha lleva su cuenta atrás y una raya de color: roja si faltan menos de 15 días o ya venció, naranja si faltan menos de 60 y verde si hay tiempo; arriba va lo que vence antes. Está en «Perfil» → «Mi taller» y en su cuadro del inicio, que te dice lo próximo que vence. Es privado del todo: solo lo ves tú.",
     palabras: "taller mantenimiento itv seguro revision aceite ruedas cuaderno gastos vence caduca papeles impuesto renovar pasada corregir editar apunte",
   },
   {

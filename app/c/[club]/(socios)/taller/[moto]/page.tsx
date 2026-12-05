@@ -132,7 +132,8 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
           <p className="mb-4 text-muted-foreground">Apunta cuándo vencen la ITV y el seguro: un mes antes te lo recordamos en el inicio. La revisión puede ir también por km.</p>
         )}
         <Formulario accion={ponerFecha.bind(null, slug, moto.id)} boton="Guardar la fecha">
-          <Card className="flex flex-col gap-4">
+          {/* «Mi taller» trae aquí con un toque cuando la moto no tiene fechas (#poner-fecha). */}
+          <Card id="poner-fecha" className="flex scroll-mt-24 flex-col gap-4">
             <fieldset>
               <legend className="mb-1.5 text-sm font-medium">¿De qué es la fecha?</legend>
               <div className="grid grid-cols-3 gap-2">

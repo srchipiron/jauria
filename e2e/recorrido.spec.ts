@@ -759,7 +759,8 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   await page.getByRole("link", { name: /ranking de salidas/i }).click();
   await expect(page.getByRole("heading", { level: 1, name: "La Manada" })).toBeVisible();
   // El rango y las insignias de quien mira.
-  await expect(page.getByText(/Tu rango · nivel \d/)).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Tú" }).getByText(/^Nivel \d+$/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Racha" })).toBeVisible();
   await expect(page.getByText("Primera ruta")).toBeVisible();
   // La clasificación va en su pestaña.
   await page.getByRole("tab", { name: "Clasificación" }).click();
