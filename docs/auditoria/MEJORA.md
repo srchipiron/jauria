@@ -40,3 +40,33 @@ Qué cambié (tres cosas):
 
 Para mirar el sábado: esas tres señales; si Toñi sigue sin poder trabajar casi nunca (¿sobran turnos?); si la prueba de
 fechas (retos del mes) da guerra a fin de mes.
+
+## 5/12/2026 · segunda visita (sábado)
+
+Sin dato de créditos en `get_session` (no sale `rate_limit_info`): turno normal, sin encadenar.
+
+Cómo fueron las señales del miércoles (del 3/12 a las 10:30 al 5/12):
+1. **La guía manda sobre los encargos:** Toñi ya apunta solo en `dia` (10 líneas, ninguna en `ayudantes`). Cumplido.
+   Los encargos programados siguen con 8 datos en `taller_apuntar` (el mío también): Juanjo no los ha cambiado.
+2. **Números libres:** un choque en 30 peticiones (#98 y #99 decían las dos 0.63.18; Puri lo arregló y la #99 quedó
+   como 0.63.19, pero con el título viejo). Antes, 6 en un día. Casi cumplido.
+3. **Resultado en el parte:** 7 de 18 líneas sin resultado (39 %; antes 78 %). Mejor, pero lejos del 10 %. La mitad
+   son descansos por créditos de Toñi; el resto, Vicenta (lo escribe en el texto) y Paco Pregones.
+
+Lo nuevo que vi:
+- **La rama de Juanjo no se reinicia:** unas 25 peticiones seguidas desde `ccr-9ba8a082-431k1x`, y cada juntada lleva en
+  su descripción ~45 líneas de cambios viejos (desde la v0.63.0). El historial de `desarrollo` cuesta de leer.
+- Toñi descansó por créditos 3 veces el 3/12; el resto de días sí trabajó. No sobran turnos.
+- La guardia no deja forzar la subida: para volver a empezar una rama ya subida, se usa una rama con nombre nuevo.
+
+Qué cambié (tres cosas):
+1. **Guía → Coordinación:** tras juntarse tu petición, vuelve a sacar la rama de `origin/desarrollo`. Y en el papel de
+   Puri: al juntar, escribe ella el título (con la versión final) y el mensaje. Señal: líneas de viñetas viejas en los
+   mensajes de las juntadas (hoy ~45 en cada una de Juanjo) y títulos con versión equivocada (hoy 1). Objetivo: 0.
+2. **Guía → El taller:** quien descansa por créditos no escribe línea en el parte, solo su mesa. Señal: líneas sin
+   resultado (39 %). Objetivo: menos del 10 %.
+3. **`LECCIONES.md`:** junto las dos lecciones del resultado en una y añado la de la rama (sigue en 39 líneas).
+
+Para Juanjo (no es cosa mía): poner al día el texto de las tareas programadas con los 9 datos de `taller_apuntar`.
+
+Para mirar el miércoles: esas señales; si Paco Pregones y Vicenta ya ponen el resultado.
