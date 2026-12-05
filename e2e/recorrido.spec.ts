@@ -2351,7 +2351,7 @@ test("el botón de arriba cambia de claro a oscuro de un toque", async ({ page }
 test("una socia elige que la nombren en femenino y su papel sale como «Socia»", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   await page.goto("/c/demo/perfil");
-  await page.getByText("Socia, Presidenta…", { exact: true }).click();
+  await page.getByText("Femenino", { exact: true }).click();
   await page.getByRole("button", { name: "Guardar perfil" }).click();
   await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
   await page.goto("/c/demo/perfil");

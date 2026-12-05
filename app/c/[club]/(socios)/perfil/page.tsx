@@ -262,7 +262,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
                     className="flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-input px-2 py-1.5 text-center text-sm leading-tight font-semibold has-[:checked]:border-primary has-[:checked]:bg-primary/10"
                   >
                     <input type="radio" name="genero" value={valor} defaultChecked={(p?.genero ?? "") === valor} className="sr-only" />
-                    {texto}
+                    <span>{texto}</span>
                     {ejemplo ? <span className="text-xs font-normal text-muted-foreground">«{ejemplo}»</span> : null}
                   </label>
                 ))}
