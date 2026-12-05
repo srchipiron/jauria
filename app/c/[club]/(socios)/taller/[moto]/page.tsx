@@ -65,7 +65,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
             {/* Solo hace falta si ya hay km apuntados: sin ellos no hay «menor» que confirmar. */}
             {kmMoto !== null ? (
               <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                <input type="checkbox" name="km_seguro" value="si" className="size-4 accent-(--primary)" />
+                <input type="checkbox" name="km_seguro" value="si" className="size-5 shrink-0 accent-(--primary)" />
                 Sí, es correcta aunque sea menos de {kmMoto.toLocaleString("es-ES")} km
               </label>
             ) : null}

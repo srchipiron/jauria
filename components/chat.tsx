@@ -761,7 +761,7 @@ export function Chat({
             {sinLeer === 1 ? "1 mensaje nuevo" : `${sinLeer} mensajes nuevos`}
           </button>
         ) : null}
-        <form onSubmit={alEnviar} className="flex flex-col gap-1.5 rounded-2xl border border-tono/10 bg-card/95 p-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+        <form onSubmit={alEnviar} className="flex flex-col gap-1.5 rounded-2xl border border-tono/10 bg-card/95 p-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl [:root[data-claro]_&]:border-tono/15 [:root[data-claro]_&]:shadow-[0_6px_16px_-10px_rgba(0,0,0,0.3)]">
           {respondiendo ? (
             <div className="flex items-center gap-2 rounded-xl border-l-4 border-primary bg-muted/60 px-3 py-1.5 text-sm">
               <span className="min-w-0 flex-1">

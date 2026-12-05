@@ -122,7 +122,7 @@ export function BloqueInscripcion({
               <div className="grid grid-cols-4 gap-2">
                 {TALLAS.map((t) => (
                   <label key={t} className={opcion}>
-                    <input type="radio" name="talla" value={t} required className="size-4 accent-(--primary)" />
+                    <input type="radio" name="talla" value={t} required className="size-5 shrink-0 accent-(--primary)" />
                     {t}
                   </label>
                 ))}
@@ -140,7 +140,7 @@ export function BloqueInscripcion({
             <div className="grid grid-cols-4 gap-2">
               {[0, 1, 2, 3].map((n) => (
                 <label key={n} className={opcion}>
-                  <input type="radio" name="acompanantes" value={n} defaultChecked={n === 0} className="size-4 accent-(--primary)" />
+                  <input type="radio" name="acompanantes" value={n} defaultChecked={n === 0} className="size-5 shrink-0 accent-(--primary)" />
                   {n === 0 ? "Solo" : `+${n}`}
                 </label>
               ))}

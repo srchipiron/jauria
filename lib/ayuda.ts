@@ -72,7 +72,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo salir como «Socia» o «Presidenta» en vez de «Socio» o «Presidente»?",
     respuesta:
-      "Sí. En Perfil, en «Lo que ven tus compañeros», elige «Cómo quieres que te nombremos»: «Socio, Presidente…» o «Socia, Presidenta…». Tu papel saldrá así en las listas, en tu ficha y en tu carné. Si no eliges nada, sale como hasta ahora.",
+      "Sí. En Perfil, en «Lo que ven tus compañeros», elige «Cómo quieres que te nombremos»: «Masculino» o «Femenino». Tu papel saldrá así en las listas, en tu ficha y en tu carné. Si no eliges nada, sale como hasta ahora.",
     palabras: "socia presidenta jefa femenino masculino mujer hombre nombre papel rol",
     donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
   },

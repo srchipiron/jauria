@@ -170,7 +170,7 @@ export default async function EditarSalida({
             />
           </div>
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-            <input type="checkbox" name="abierta" defaultChecked={salida.abierta} className="mt-1 size-4 accent-(--primary)" />
+            <input type="checkbox" name="abierta" defaultChecked={salida.abierta} className="mt-1 size-5 shrink-0 accent-(--primary)" />
             <span>
               <span className="block font-semibold">Salida abierta</span>
               <span className="text-sm text-muted-foreground">La ve cualquiera: sale en la web del {palabras(club.tipo).club} y, si es oficial, en «Rutas abiertas» de Jauría para moteros de otros clubes y grupos. Si no la marcas, solo la ven los {palabras(club.tipo).socios}.</span>

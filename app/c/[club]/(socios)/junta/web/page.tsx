@@ -144,7 +144,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
                 ))}
               </div>
               <label className="mt-2 flex cursor-pointer items-center gap-3 rounded-lg border border-input p-3 has-checked:border-foreground has-checked:bg-muted">
-                <input type="radio" name="color" value="otro" defaultChecked={colorPropio} className="size-4 accent-(--primary)" />
+                <input type="radio" name="color" value="otro" defaultChecked={colorPropio} className="size-5 shrink-0 accent-(--primary)" />
                 <span className="flex-1 font-semibold">Otro color</span>
                 <input type="color" name="color_otro" defaultValue={colorPropio ? club.color : "#f97316"} aria-label="Elegir otro color" className="h-9 w-14 cursor-pointer rounded border border-input bg-transparent" />
               </label>

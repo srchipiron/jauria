@@ -121,7 +121,7 @@ export default async function ClubEnAdministracion({
               <Input id="limite" name="limite" type="number" inputMode="numeric" min={0} max={5000} defaultValue={club.limite_imagenes} />
             </Campo>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="activo" defaultChecked={club.activo} className="mt-1 size-4 accent-(--primary)" />
+              <input type="checkbox" name="activo" defaultChecked={club.activo} className="mt-1 size-5 shrink-0 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">Club activo</span>
                 <span className="text-sm text-muted-foreground">Desactivado, su web desaparece y nadie entra en él, pero no se borra nada.</span>
@@ -155,7 +155,7 @@ export default async function ClubEnAdministracion({
               </select>
             </Campo>
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="fundador" defaultChecked={plan.fundador} className="mt-1 size-4 accent-(--primary)" />
+              <input type="checkbox" name="fundador" defaultChecked={plan.fundador} className="mt-1 size-5 shrink-0 accent-(--primary)" />
               <span>
                 <span className="block font-semibold">Fundador</span>
                 <span className="text-sm text-muted-foreground">Entró antes del 1 de mayo de 2027: paga la mitad mientras siga.</span>
@@ -239,7 +239,7 @@ export default async function ClubEnAdministracion({
                       ))}
                     </select>
                     <label className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" name="activo" defaultChecked={m.activo} className="size-4 accent-(--primary)" />
+                      <input type="checkbox" name="activo" defaultChecked={m.activo} className="size-5 shrink-0 accent-(--primary)" />
                       En el club
                     </label>
                   </div>

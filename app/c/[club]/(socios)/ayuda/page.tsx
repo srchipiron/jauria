@@ -61,7 +61,7 @@ const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string 
   "¿Puedo salir como «Socia» o «Presidenta» en vez de «Socio» o «Presidente»?": {
     pregunta: "¿Puedo salir en femenino?",
     respuesta:
-      "Sí. En Perfil, en «Lo que ven tus compañeros», elige «Cómo quieres que te nombremos»: «En masculino» o «En femenino». Si además estás en algún club, allí saldrás como «Socia», «Jefa de ruta»… Si no eliges nada, sale como hasta ahora.",
+      "Sí. En Perfil, en «Lo que ven tus compañeros», elige «Cómo quieres que te nombremos»: «Masculino» o «Femenino». Si además estás en algún club, allí saldrás como «Socia», «Jefa de ruta»… Si no eliges nada, sale como hasta ahora.",
   },
   "¿Puedo proponer yo una ruta?": {
     respuesta:
