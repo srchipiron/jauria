@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { VigilarGrupo } from "@/components/aviso-de-rezagados";
 import { EnDirecto } from "@/components/en-directo";
 import { EstoyAqui } from "@/components/estoy-aqui";
 import { LlegadaHecha, ModoEnRuta } from "@/components/modo-en-ruta";
@@ -28,7 +29,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
   const ficha = `/c/${slug}/salidas/${id}`;
 
   const supabase = await crearCliente();
-  const [{ data: fila }, { data: mia }, { data: llegada }, { data: vuelta }, { data: terminada }] = await Promise.all([
+  const [{ data: fila }, { data: mia }, { data: llegada }, { data: vuelta }, { data: terminada }, { data: papelesData }] = await Promise.all([
     supabase
       .from("salidas")
       .select("id, titulo, fecha, estado, creado_por, ruta, encuentro_lat, encuentro_lon, abrir_obligatorio, organizador:perfiles!salidas_creado_por_fkey(nombre, mote)")
@@ -39,6 +40,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
     supabase.from("llegadas").select("llegado_en, donde").eq("salida_id", id).eq("usuario_id", usuario.id).maybeSingle(),
     supabase.from("vueltas").select("vuelto_en").eq("salida_id", id).eq("usuario_id", usuario.id).maybeSingle(),
     supabase.rpc("salida_terminada", { p_salida: id }),
+    supabase.from("salida_papeles").select("papel, usuario_id").eq("salida_id", id),
   ]);
   if (!fila) notFound();
   const salida = fila as unknown as {
@@ -77,6 +79,14 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
   const nombreOrganizador = salida.organizador ? nombreVisible(salida.organizador) : null;
   const llamable = telefonoWhatsApp(telefono);
 
+  // Aviso de rezagado encima del mapa: para quien lleva la salida y para quien cierra (la escoba).
+  const papeles = (papelesData ?? []) as { papel: string; usuario_id: string }[];
+  const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
+  const vigilar =
+    llevoEsta || papeles.some((p) => p.papel === "escoba" && p.usuario_id === usuario.id)
+      ? { guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null, grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null }
+      : null;
+
   return (
     <ModoEnRuta
       ficha={ficha}
@@ -104,6 +114,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
       }
       llamar={llamable && nombreOrganizador ? { quien: "Llamar", nombre: nombreOrganizador, enlace: `tel:+${llamable}` } : null}
       mapa={<EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir punto={punto} ruta={ruta} />}
+      vigilar={vigilar ? <VigilarGrupo slug={slug} salidaId={salida.id} yo={usuario.id} vigilar={vigilar} /> : null}
     />
   );
 }

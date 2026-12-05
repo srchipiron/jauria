@@ -907,6 +907,51 @@ test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) 
   await expect(page.getByRole("cell", { name: "Quién abre, quién cierra y quién falta en ruta" })).toBeVisible();
 });
 
+test("quien cierra ve en el directo que alguien se ha quedado atrás, y los demás no", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const SALIDA = "30000000-0000-4000-8000-0000000000ee";
+  const u = (n: number) => `10000000-0000-4000-8000-00000000000${n}`;
+  await servicio.from("salidas").delete().eq("id", SALIDA);
+  await servicio.from("salidas").insert({
+    id: SALIDA, club_id: CLUB, titulo: "Prueba de rezagados (recorrido)", fecha: new Date(Date.now() + 60 * 60_000).toISOString(),
+    punto_encuentro: "Local del club", encuentro_lat: 36.85, encuentro_lon: -2.95, creado_por: u(4),
+  });
+  await servicio.from("asistencias").insert([4, 6, 7].map((n) => ({ salida_id: SALIDA, usuario_id: u(n), club_id: CLUB })));
+  await servicio.from("salida_papeles").insert([
+    { salida_id: SALIDA, papel: "guia", usuario_id: u(4), club_id: CLUB },
+    { salida_id: SALIDA, papel: "escoba", usuario_id: u(6), club_id: CLUB },
+  ]);
+  // Marta abre y Elena cierra cerca; Javi, a unos 15 km.
+  await servicio.from("ubicaciones").insert([
+    { salida_id: SALIDA, usuario_id: u(4), club_id: CLUB, lat: 36.9, lon: -2.8 },
+    { salida_id: SALIDA, usuario_id: u(6), club_id: CLUB, lat: 36.895, lon: -2.82 },
+    { salida_id: SALIDA, usuario_id: u(7), club_id: CLUB, lat: 36.85, lon: -2.95 },
+  ]);
+  await servicio.from("salidas").update({ fecha: new Date(Date.now() - 30 * 60_000).toISOString() }).eq("id", SALIDA);
+
+  try {
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${SALIDA}`);
+    const aviso = page.getByRole("region", { name: "Se ha quedado atrás" });
+    await expect(aviso).toContainText("Alguien se ha quedado atrás");
+    await expect(aviso).toContainText(/Javi\s*a 1\d(,\d)? km de quien abre/);
+    // Quien cierra no lleva la salida: no tiene la pantalla del grupo entero.
+    await expect(aviso.getByRole("link", { name: "Ver el grupo entero y llamar" })).toHaveCount(0);
+
+    // Javi, que solo va, no ve avisos de nadie.
+    await page.context().clearCookies();
+    await entrar(page, "socio2@demo.test");
+    await page.goto(`/c/demo/salidas/${SALIDA}`);
+    await expect(page.getByRole("button", { name: /Compartir mi ubicación|Dejar de compartir/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Se ha quedado atrás" })).toHaveCount(0);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", SALIDA);
+  }
+});
+
 test("quien lleva una salida empezada ve en una pantalla a quién tiene que mirar del grupo", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },

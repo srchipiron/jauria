@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.15",
+    fecha: "2026-12-05",
+    titulo: "Si alguien se queda atrás, al que cierra le vibra el móvil",
+    cambios: [
+      "Si cierras el grupo (la escoba) o llevas la salida, encima del mapa del directo te sale en rojo quién se ha quedado atrás: quien lleva más de 5 minutos sin señal o va a más de 5 km de quien abre.",
+      "Cuando aparece alguien nuevo en esa lista, el móvil vibra (en los que vibran), para que te enteres aunque lo lleves en el soporte.",
+      "En el modo en ruta sale arriba del todo, encima de los botones grandes. Y quien lleva la salida tiene al lado «Ver el grupo entero y llamar».",
+      "En el mapa del directo, a quien se queda sin señal se le sigue viendo en gris donde dio señal por última vez (hasta 3 horas), para saber por dónde buscar.",
+    ],
+    nota: "El que cierra va el último y no ve a nadie por detrás. Ahora, si uno se para o se desvía, se entera sin tener que ir mirando el móvil todo el rato.",
+  },
+  {
     version: "0.64.14",
     fecha: "2026-12-05",
     titulo: "Quien lleva la salida ve de un vistazo a quién tiene que mirar",
@@ -49,17 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Y te recuerda que en la salida tienes «Antes de salir» para ir marcando.",
     ],
     nota: "Así da tiempo a sacar el traje de agua del armario la noche antes, y no en la gasolinera con las primeras gotas.",
-  },
-  {
-    version: "0.64.12",
-    fecha: "2026-12-05",
-    titulo: "«Antes de salir»: el repaso de la moto, en la salida",
-    cambios: [
-      "Si vas a una salida, desde el día antes te sale en ella «Antes de salir»: ruedas, luces, depósito, cadena, papeles, equipo y móvil cargado. Vas marcando y se queda guardado en tu móvil.",
-      "Mira tu Mi taller: si la ITV, el seguro o el carné vencen antes de la salida, te lo dice en rojo.",
-      "Mira el tiempo de la ruta: si se espera lluvia, añade el traje de agua; si hace frío o calor, lo que toca. Y lo que pida quien organiza en «Qué llevar».",
-    ],
-    nota: "Es lo que aconseja el RACE antes de rodar en grupo, y lo que acabamos repasando de memoria en la gasolinera. Mejor la noche antes.",
   },
 ];
 
@@ -138,6 +139,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Lo corto (pedir parada, avisar de un problema, reportar, compartir la salida) se abre en una ventana que sube desde abajo, al alcance del pulgar.",
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes. Tú eliges cuáles.",
+      "En la salida a la que vas, desde el día antes, «Antes de salir»: el repaso de la moto y de lo que llevar, que mira tu Mi taller y el tiempo de la ruta.",
       "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",

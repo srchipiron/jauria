@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Crosshair, LocateFixed, LocateOff, Navigation, UserRound, Users, X } from "lucide-react";
+import { AvisoDeRezagados, type Vigilar } from "@/components/aviso-de-rezagados";
 import { Avatar } from "@/components/avatar";
 import { Mapa } from "@/components/mapa";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,11 @@ type Props = {
   puedoCompartir: boolean;
   punto: Punto | null;
   ruta: Punto[] | null;
+  /**
+   * Para quien lleva la salida y quien cierra: avisa encima del mapa (y con una vibración) de quien se queda sin señal
+   * o lejos de quien abre. `guia` es quien abre; `grupo`, el enlace a «El grupo en ruta» si lo puede abrir.
+   */
+  vigilar?: Vigilar | null;
 };
 
 // Casi en directo: tu posición sale cada 15 segundos y el mapa mira las de los demás cada 10.
@@ -59,8 +65,10 @@ function recordar(clave: string, si: boolean) {
   }
 }
 
-export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: Props) {
+export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
+  // Cuándo llegaron las posiciones: con eso se cuentan los minutos sin señal.
+  const [vistasEn, setVistasEn] = useState(0);
   // A quién se ha tocado (su tarjeta) y el encuadre pedido con «Centrar en mí» / «Ver a todos».
   const [elegido, setElegido] = useState<string | null>(null);
   const [vista, setVista] = useState<{ puntos: Punto[]; ts: number } | null>(null);
@@ -77,7 +85,10 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
   const mirar = useCallback(async () => {
     try {
       const respuesta = await fetch(`/c/${slug}/salidas/${salidaId}/ubicaciones`, { cache: "no-store" });
-      if (respuesta.ok) setPersonas((await respuesta.json()) as Persona[]);
+      if (respuesta.ok) {
+        setPersonas((await respuesta.json()) as Persona[]);
+        setVistasEn(Date.now());
+      }
     } catch {
       // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
     }
@@ -210,6 +221,19 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta }: P
 
   return (
     <div className="flex flex-col gap-3">
+      {vigilar ? (
+        <AvisoDeRezagados
+          personas={personas}
+          vistasEn={vistasEn}
+          yo={yo}
+          vigilar={vigilar}
+          alTocar={(p) => {
+            medir("ubicacion_tocar_persona", "rezagado");
+            setElegido(p.usuario_id);
+            setVista({ puntos: [[p.lat, p.lon]], ts: Date.now() });
+          }}
+        />
+      ) : null}
       <Mapa punto={punto} ruta={ruta} personas={enElMapa} alTocarPersona={(id) => {
           medir("ubicacion_tocar_persona", "mapa");
           setElegido(id);
