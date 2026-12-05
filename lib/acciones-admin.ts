@@ -422,7 +422,7 @@ export async function ajustarPuntosAdmin(usuarioId: string, clubId: string, _pre
   const supabase = await crearCliente();
   const { error } = await supabase.rpc("admin_ajustar_puntos", { p_club: clubId, p_usuario: usuarioId, p_puntos: puntos, p_motivo: motivo.slice(0, 120) });
   if (error) return { error: mensajeDeError(error) };
-  revalidatePath("/admin/usuarios");
+  revalidatePath("/admin/usuarios", "layout");
   return { ok: puntos > 0 ? `+${puntos} puntos, con el motivo «${motivo}».` : `${puntos} puntos, con el motivo «${motivo}».` };
 }
 
@@ -432,7 +432,7 @@ export async function quitarAjusteAdmin(id: string, _previo: EstadoAccion, _dato
   const supabase = await crearCliente();
   const { error } = await supabase.rpc("admin_quitar_ajuste", { p_id: id });
   if (error) return { error: mensajeDeError(error) };
-  revalidatePath("/admin/usuarios");
+  revalidatePath("/admin/usuarios", "layout");
   return { ok: "Ajuste deshecho." };
 }
 
@@ -449,7 +449,7 @@ export async function suspenderUsuarioAdmin(usuarioId: string, suspender: boolea
   const { error } = await servicio.auth.admin.updateUserById(usuarioId, { ban_duration: suspender ? "876000h" : "none" });
   if (error) return { error: "No se ha podido cambiar." };
   await supabase.rpc("admin_anotar", { p_accion: suspender ? "Cuenta suspendida" : "Suspensión levantada", p_detalle: { usuario: usuarioId } });
-  revalidatePath("/admin/usuarios");
+  revalidatePath("/admin/usuarios", "layout");
   return { ok: suspender ? "Cuenta suspendida: ya no puede entrar (la sesión que tenga abierta caduca en menos de una hora)." : "Ya puede volver a entrar." };
 }
 
@@ -468,7 +468,8 @@ export async function borrarUsuarioAdmin(usuarioId: string, email: string, _prev
   await borrarFotos(servicio, rutas);
   await supabase.rpc("admin_anotar", { p_accion: "Cuenta borrada", p_detalle: { usuario: usuarioId, email } });
   revalidatePath("/admin", "layout");
-  return { ok: "Cuenta borrada, con sus fotos." };
+  // Su ficha ya no existe: de vuelta a la lista.
+  redirect("/admin/usuarios?borrada=1");
 }
 
 export async function responderAvisoAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
@@ -506,4 +507,121 @@ export async function guardarManadaAdmin(_previo: EstadoAccion, datos: FormData)
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/", "layout");
   return { ok: "Guardado. Los rangos y los puntos ya valen así en todos los clubes." };
+}
+
+// ------------------------------------------------------------------------------------------------ Ficha de la persona
+// Lo que te piden arreglar de alguien («cámbiame el teléfono», «apúntame a la del domingo», «borra lo que puse»):
+// cada cosa con su función `admin_*`, que comprueba que administras y lo apunta en el registro.
+
+const fichaDe = (usuarioId: string) => `/admin/usuarios/${usuarioId}`;
+
+/** Sus datos: nombre, mote y localidad, y sus teléfonos (el suyo y el de emergencia). */
+export async function guardarPersonaAdmin(usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const nombre = texto(datos, "nombre");
+  if (!nombre) return { error: "Escribe su nombre." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_editar_perfil", {
+    p_usuario: usuarioId,
+    p_nombre: nombre.slice(0, 120),
+    p_mote: texto(datos, "mote").slice(0, 40),
+    p_localidad: texto(datos, "localidad").slice(0, 80),
+  });
+  if (error) return { error: mensajeDeError(error) };
+  const { error: e2 } = await supabase.rpc("admin_editar_reservado", {
+    p_usuario: usuarioId,
+    p_telefono: texto(datos, "telefono").slice(0, 30),
+    p_emergencia_nombre: texto(datos, "emergencia_nombre").slice(0, 120),
+    p_emergencia_telefono: texto(datos, "emergencia_telefono").slice(0, 30),
+  });
+  if (e2) return { error: mensajeDeError(e2) };
+  revalidatePath("/", "layout");
+  return { ok: "Guardado." };
+}
+
+/** Le cambia el correo con el que entra (se da por confirmado: lo cambias porque te lo ha pedido). */
+export async function cambiarCorreoAdmin(usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const email = texto(datos, "email").toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { error: "Escribe un email que valga (nombre@sitio.es)." };
+  const { supabase, ok } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  const { error } = await servicio.auth.admin.updateUserById(usuarioId, { email, email_confirm: true });
+  if (error) return { error: /already|registered|exists/i.test(error.message) ? "Ese email ya lo usa otra cuenta." : "No se ha podido cambiar el email." };
+  await servicio.from("correo_verificado").update({ verificado_en: new Date().toISOString() }).eq("usuario_id", usuarioId).is("verificado_en", null);
+  await supabase.rpc("admin_anotar", { p_accion: "Email cambiado", p_detalle: { usuario: usuarioId } });
+  revalidatePath(fichaDe(usuarioId));
+  return { ok: `Ahora entra con ${email}. Su contraseña sigue siendo la misma.` };
+}
+
+/** Da su correo por bueno (no le llega el correo de comprobar, o lo borró sin querer). */
+export async function confirmarCorreoAdmin(usuarioId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const { supabase, ok } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  await servicio.auth.admin.updateUserById(usuarioId, { email_confirm: true });
+  const { error } = await servicio.from("correo_verificado").update({ verificado_en: new Date().toISOString() }).eq("usuario_id", usuarioId);
+  if (error) return { error: "No se ha podido confirmar." };
+  await supabase.rpc("admin_anotar", { p_accion: "Email dado por bueno", p_detalle: { usuario: usuarioId } });
+  revalidatePath(fichaDe(usuarioId));
+  return { ok: "Email confirmado." };
+}
+
+/** La mete en un club o grupo sin invitación (o la devuelve si estaba de baja), con el papel que elijas. */
+export async function meterEnClubAdmin(usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const club = texto(datos, "club");
+  const rol = texto(datos, "rol");
+  if (!ES_UUID.test(usuarioId) || !ES_UUID.test(club)) return { error: "Elige el club o grupo." };
+  if (!(ORDEN_ROL as string[]).includes(rol)) return { error: "Elige su papel." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_meter_en_club", { p_club: club, p_usuario: usuarioId, p_rol: rol });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Dentro." };
+}
+
+/** La apunta a una salida de uno de sus clubes. */
+export async function apuntarAdmin(usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const salida = texto(datos, "salida");
+  if (!ES_UUID.test(usuarioId) || !ES_UUID.test(salida)) return { error: "Elige la salida." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_apuntar", { p_salida: salida, p_usuario: usuarioId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Apuntada." };
+}
+
+/** La quita de una salida (también de una pasada, si no fue). */
+export async function quitarDeSalidaAdmin(usuarioId: string, salidaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuarioId) || !ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_quitar", { p_salida: salidaId, p_usuario: usuarioId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Quitada." };
+}
+
+/** La pasa de una salida a otra de una vez (si la nueva no la admite, se queda donde estaba). */
+export async function cambiarDeSalidaAdmin(usuarioId: string, deId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const a = texto(datos, "salida");
+  if (!ES_UUID.test(usuarioId) || !ES_UUID.test(deId) || !ES_UUID.test(a)) return { error: "Elige la salida nueva." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_cambiar_de_salida", { p_de: deId, p_a: a, p_usuario: usuarioId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Cambiada de salida." };
+}
+
+/** Borra un mensaje suyo del chat o un comentario. */
+export async function borrarMensajeAdmin(mensajeId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(mensajeId)) return { error: "No se encuentra el mensaje." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_borrar_mensaje", { p_mensaje: mensajeId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Borrado." };
 }

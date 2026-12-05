@@ -100,6 +100,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU114 | Demasiadas inscripciones seguidas |
 | JAU115 | Solo quien organiza salidas abre la inscripción (en oficiales) y lleva sus pagos |
 | JAU116 | Las paradas de una salida no están bien (tipo, km de 0 a 2000, de 5 a 240 minutos, como mucho 4) |
+| JAU117 | Esa persona no está en el club de esa salida (la administración apunta o cambia a alguien de salida) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |
