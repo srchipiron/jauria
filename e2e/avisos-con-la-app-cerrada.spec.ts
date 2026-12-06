@@ -41,8 +41,9 @@ test("con la app cerrada, un aviso dice qué hay nuevo en el club", async ({ pag
       await navigator.serviceWorker.ready;
     });
     // El aviso del servicio de avisos (en el ordenador no hay: se le entrega a mano al ayudante del navegador), con
-    // Jauría en segundo plano.
-    const cdp = await context.newCDPSession(page);
+    // Jauría cerrada: solo queda abierta una página en blanco, que no es de Jauría.
+    const otra = await context.newPage();
+    const cdp = await context.newCDPSession(otra);
     const registros = new Promise<string>((resolver) =>
       cdp.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => {
         const r = registrations.find((x: { scopeURL: string; isDeleted: boolean }) => x.scopeURL.endsWith("/") && !x.isDeleted);
@@ -51,14 +52,15 @@ test("con la app cerrada, un aviso dice qué hay nuevo en el club", async ({ pag
     );
     await cdp.send("ServiceWorker.enable");
     const registrationId = await registros;
-    const otra = await context.newPage();
-    await otra.goto("about:blank");
-    await otra.bringToFront();
-    await cdp.send("ServiceWorker.deliverPushMessage", { origin: new URL(page.url()).origin, registrationId, data: JSON.stringify({ club: "demo" }) });
+    const origen = new URL(page.url()).origin;
+    await page.close();
+    await cdp.send("ServiceWorker.deliverPushMessage", { origin: origen, registrationId, data: JSON.stringify({ club: "demo" }) });
+    // Se vuelve a abrir Jauría y el aviso está en la bandeja del móvil.
+    const vuelta = await context.newPage();
+    await vuelta.goto("/c/demo/avisos");
     await expect
-      .poll(async () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => `${n.title} | ${n.body}`)), { timeout: 15_000 })
+      .poll(async () => vuelta.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => `${n.title} | ${n.body}`)), { timeout: 15_000 })
       .toContainEqual(expect.stringMatching(/^Motoclub Viento Sur \| Chat del club: \d+ mensajes? nuevos?/));
-    await otra.close();
   } finally {
     await servicio.from("preferencias_avisos").update({ en_pantalla: false }).eq("usuario_id", MARTA);
     if (mensaje) await servicio.from("chat_mensajes").delete().eq("id", mensaje.id);
