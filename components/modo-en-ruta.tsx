@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, MapPinCheck, Navigation, Phone } from "lucide-react";
+import { ArrowLeft, MapPinCheck, Moon, Navigation, Phone } from "lucide-react";
 
 /** «1 h 12 min», o «Sale en 25 min» si aún no es la hora. */
 function transcurrido(fecha: string, ahora: number) {
@@ -71,6 +71,9 @@ export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, ll
   const [verMapa, setVerMapa] = useState(false);
   // El directo se monta la primera vez que se abre el mapa (con su hueco ya a la vista) y luego se queda montado.
   const [mapaAbierto, setMapaAbierto] = useState(false);
+  // Modo bolsillo (v0.65.0): la pantalla en negro pero encendida. Bloqueado, el móvil deja de dar la posición a la web;
+  // así sigue mandándola (y vibrando si alguien se queda atrás) gastando muy poca batería.
+  const [bolsillo, setBolsillo] = useState(false);
   usePantallaEncendida();
 
   useEffect(() => {
@@ -153,9 +156,58 @@ export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, ll
               Ver el mapa
             </button>
             {problema}
+            <button
+              type="button"
+              onClick={() => {
+                setMapaAbierto(true);
+                setBolsillo(true);
+              }}
+              className="flex min-h-16 w-full items-center justify-center gap-3 rounded-3xl border-[3px] border-foreground/40 px-3 text-xl font-black"
+            >
+              <Moon className="size-7 shrink-0" />
+              Pantalla negra para el bolsillo
+            </button>
           </div>
         )}
       </div>
+      {bolsillo ? <Bolsillo alSalir={() => setBolsillo(false)} /> : null}
+    </div>
+  );
+}
+
+/**
+ * La pantalla en negro (en los móviles con pantalla OLED, apagada de verdad píxel a píxel) sin bloquear el móvil. Se
+ * sale manteniendo el dedo un segundo, para que no se quite sola dentro del bolsillo.
+ */
+function Bolsillo({ alSalir }: { alSalir: () => void }) {
+  const [pulsando, setPulsando] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => caja.current?.focus(), []);
+  useEffect(() => {
+    if (!pulsando) return;
+    const reloj = setTimeout(() => {
+      navigator.vibrate?.(30);
+      alSalir();
+    }, 1000);
+    return () => clearTimeout(reloj);
+  }, [pulsando, alSalir]);
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Pantalla negra para el bolsillo"
+      onPointerDown={() => setPulsando(true)}
+      onPointerUp={() => setPulsando(false)}
+      onPointerLeave={() => setPulsando(false)}
+      onPointerCancel={() => setPulsando(false)}
+      onKeyDown={(e) => (e.key === "Escape" || e.key === "Enter") && alSalir()}
+      tabIndex={-1}
+      ref={caja}
+      className="fixed inset-0 z-50 flex touch-none items-end justify-center bg-black p-6 pb-[max(2rem,env(safe-area-inset-bottom))] select-none"
+    >
+      <p className="max-w-xs text-center text-base leading-snug text-[#8a8a8a]">
+        Sigues en la salida: si compartes tu ubicación, se sigue mandando. No bloquees el móvil. <strong className="font-bold">Mantén el dedo para volver.</strong>
+      </p>
     </div>
   );
 }

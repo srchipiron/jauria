@@ -109,7 +109,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
           <Casilla
             campo="en_pantalla"
             titulo="Aviso en la pantalla del móvil"
-            detalle="Salta un aviso cuando llega algo y tienes Jauría abierta en segundo plano. Con la app cerrada todavía no llega."
+            detalle="Salta un aviso en el móvil cuando llega algo, también con la app cerrada. En el iPhone, con la app instalada."
             marcada={preferencias.en_pantalla}
           />
           {/* Las casillas apagadas no se envían: estas dicen qué se ha enseñado para no apagar lo que no está a la vista. */}

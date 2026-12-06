@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.64.18",
+    version: "0.65.1",
     fecha: "2026-12-06",
     titulo: "Que no se te cancele la primera salida por no marcar el punto",
     cambios: [
@@ -37,6 +37,19 @@ export const NOVEDADES: Novedad[] = [
       "En «Tus primeros pasos», «Apunta tu moto» ya sale hecho si la dijiste al crearte la cuenta.",
     ],
     nota: "He montado un club de mentira desde cero, como lo haría uno de verdad, y la primera salida se me habría cancelado sola: ponía «si quieres, marca el punto» y lo dejé para luego. Ya no os pasa.",
+  },
+  {
+    version: "0.65.0",
+    fecha: "2026-12-06",
+    titulo: "Avisos con la app cerrada, y el móvil al bolsillo sin dejar de compartir",
+    cambios: [
+      "En «Avisos» (la campana), enciende «Aviso en la pantalla del móvil» y dale permiso: te llega el aviso aunque tengas la app cerrada. Un mensaje en el chat, una noticia, una salida nueva o anulada, alguien que quiere unirse o un hueco en la lista de espera.",
+      "Solo de lo que tienes encendido en «Qué quieres que te avise», y nunca de lo que escribes tú. Si llegan varios seguidos, se juntan en uno, y al tocarlo vas directo a verlo.",
+      "Vale para Android (la web instalada y la app para descargar) y para el iPhone con Jauría instalada en la pantalla de inicio.",
+      "En el modo en ruta tienes «Pantalla negra para el bolsillo»: la pantalla se queda en negro, gastando mucho menos, y tu ubicación se sigue mandando al grupo. Para volver, mantén el dedo un segundo. Si bloqueas el móvil, deja de mandarla: por eso está esto.",
+      "La app para Android ya se pone encima de la anterior sin desinstalar nada. Si te bajaste la del 5 de diciembre, quítala una vez y pon la de ahora.",
+    ],
+    nota: "Era lo que más me pedíais: enteraros de que hay salida nueva sin tener que abrir la app a cada rato.",
   },
   {
     version: "0.64.17",
@@ -49,18 +62,6 @@ export const NOVEDADES: Novedad[] = [
       "No tienes que hacer nada: se guarda sola al abrir la salida, y se borra cuando ya ha pasado.",
     ],
     nota: "En la sierra se va la cobertura justo cuando hace falta saber dónde era la comida o el teléfono del que cierra. Ahora lo llevas encima.",
-  },
-  {
-    version: "0.64.16",
-    fecha: "2026-12-05",
-    titulo: "Jauría para Android, como app para descargar",
-    cambios: [
-      "En «Cómo instalarla» tienes «Descargar para Android»: un archivo de instalación de los de siempre, que puedes pasar por WhatsApp a quien quieras.",
-      "No es de Google Play, lo ponemos nosotros. Por dentro es la misma Jauría, así que se actualiza sola: no hay que volver a descargarla nunca.",
-      "Los enlaces de Jauría que te manden (una invitación, una salida) se abren en la app, y sale en «Compartir» para mandarle un GPX desde otra app.",
-      "Al instalarla, el móvil avisará de que no viene de la tienda: en la misma página te explico qué tocar.",
-    ],
-    nota: "Mucha gente no se aclara con lo de «añadir a pantalla de inicio» y me pedía «la app». Pues aquí está, sin tienda y sin pagar nada.",
   },
 ];
 
@@ -130,6 +131,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp y se actualiza sola.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",

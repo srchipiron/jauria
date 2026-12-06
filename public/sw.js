@@ -3,6 +3,8 @@
 // La única excepción son las hojas de ruta para ir sin cobertura (v0.64.17): las guarda el móvil de quien va a una
 // salida (components/guardar-sin-cobertura.tsx, en la caché «jauria-hojas») y, sin red, se enseñan en vez de la ficha
 // o del modo en ruta de esa salida. Todo lo demás va siempre a la red, como sin él.
+// Y los avisos con la app cerrada (v0.65.0, migración 115): el aviso solo trae el club; aquí se pregunta qué hay sin
+// ver (con la sesión de este móvil) y se enseña en la pantalla. Tocarlo abre la app donde toca.
 // Al cambiar este fichero, subir VERSION para que los móviles tiren lo guardado antes (las hojas no se tiran).
 const VERSION = "jauria-2";
 const HOJAS = "jauria-hojas";
@@ -59,4 +61,57 @@ self.addEventListener("fetch", (evento) => {
   // Solo las pantallas (navegar); fotos, datos y lo demás, como si no existiera.
   if (peticion.mode !== "navigate") return;
   evento.respondWith(fetch(peticion).catch(() => sinRed(peticion)));
+});
+
+self.addEventListener("push", (evento) => {
+  let club = null;
+  try {
+    club = evento.data?.json()?.club ?? null;
+  } catch {
+    club = null;
+  }
+  if (!club || !/^[a-z0-9-]+$/.test(club)) return;
+  evento.waitUntil(
+    (async () => {
+      // Si la app está a la vista, ya lo enseña ella (la campana y los números): no hace falta otro aviso.
+      const abiertas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      if (abiertas.some((c) => c.visibilityState === "visible" && c.focused)) return;
+      let movil = null;
+      try {
+        const r = await fetch(`/c/${club}/avisos/lista?para=movil`, { cache: "no-store", credentials: "same-origin" });
+        if (r.ok) movil = (await r.json()).movil;
+      } catch {
+        movil = null;
+      }
+      // Sin respuesta (sin sesión, sin red un momento o ya visto): un aviso corto igualmente. Los móviles quitan los
+      // avisos a quien recibe uno y no lo enseña.
+      if (!movil) movil = { titulo: "Jauría", cuerpo: "Hay algo nuevo para ti.", url: `/c/${club}/avisos` };
+      if (movil.cuantos && self.navigator.setAppBadge) self.navigator.setAppBadge(movil.cuantos).catch(() => undefined);
+      await self.registration.showNotification(movil.titulo, {
+        body: movil.cuerpo,
+        tag: `club-${club}`,
+        icon: "/iconos/icono-192.png",
+        badge: "/iconos/icono-192.png",
+        lang: "es",
+        data: { url: movil.url },
+      });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (evento) => {
+  evento.notification.close();
+  const destino = new URL(evento.notification.data?.url || "/", self.location.origin);
+  if (destino.origin !== self.location.origin) return;
+  evento.waitUntil(
+    (async () => {
+      const abiertas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const una = abiertas.find((c) => new URL(c.url).origin === self.location.origin);
+      if (una) {
+        await una.focus();
+        return una.navigate(destino.href).catch(() => undefined);
+      }
+      return self.clients.openWindow(destino.href);
+    })(),
+  );
 });

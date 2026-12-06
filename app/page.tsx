@@ -52,6 +52,7 @@ const TABLA: { que: string; wa: Valor; tg: Valor; fb: Valor }[] = [
   { que: "El tiempo en la ruta, a la hora en que pasáis", wa: "no", tg: "no", fb: "no" },
   { que: "La salida a mano aunque no haya cobertura", wa: "medias", tg: "medias", fb: "no" },
   { que: "Lo importante no se pierde entre mensajes", wa: "no", tg: "medias", fb: "medias" },
+  { que: "El móvil avisa de la salida nueva, no de cada «jaja»", wa: "no", tg: "medias", fb: "medias" },
   { que: "Tu teléfono no lo ve todo el grupo", wa: "no", tg: "si", fb: "si" },
   { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no" },
   { que: "Aviso de ITV, seguro y carné antes de que caduquen", wa: "no", tg: "no", fb: "no" },
@@ -87,7 +88,7 @@ const FUNCIONES = [
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano. Solo lo ve él." },
   { titulo: "Cuotas, carné y documentos", texto: "Quién ha pagado, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
-  { titulo: "Avisos", texto: "Lo nuevo sale en la campana y, si quieres, por correo. Sin tener que leer el chat entero." },
+  { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];
 
@@ -114,6 +115,7 @@ const PREGUNTAS = [
   { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan al año por Bizum o Revolut: 190 € hasta 50 socios (95 € si entrasteis antes, como fundadores)." },
   { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar e instalar, que se actualiza sola." },
+  { p: "¿Me entero sin abrir la app?", r: "Sí. El móvil te avisa de una salida nueva, un mensaje o una noticia aunque tengas Jauría cerrada, y solo de lo que tú elijas: sin pitidos por cada «jaja» del grupo." },
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
   { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell } from "lucide-react";
 import { cuantosDe, textoDeAviso, tituloDeAviso, type Aviso } from "@/lib/avisos";
+import { puedeRecibirAvisos, suscribirEsteMovil } from "@/lib/suscribir-avisos";
 import type { TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ type Props = {
 /**
  * Mantiene al día los avisos: los vuelve a pedir al cambiar de pantalla (la pantalla abierta ya se ha marcado como
  * vista) y cada 30 segundos. Pone el número en el icono de la app y, si se ha pedido, avisa en la pantalla.
- * Sin avisos push todavía: con la app cerrada no llega nada.
+ * Con el aviso en pantalla encendido y permitido, apunta además el móvil a los avisos con la app cerrada (v0.65.0).
  */
 export function ProveedorDeAvisos({ slug, clubId, iniciales, icono, pantalla, tipo, children }: Props) {
   const [avisos, setAvisos] = useState(iniciales);
@@ -74,6 +75,15 @@ export function ProveedorDeAvisos({ slug, clubId, iniciales, icono, pantalla, ti
     };
   }, [pedir, ajustes.pantalla]);
 
+  // Una vez por visita: si el aviso en pantalla está encendido y permitido, el móvil queda apuntado a los avisos con
+  // la app cerrada (y si en este móvil entra otra cuenta, pasan a ella).
+  const apuntado = useRef(false);
+  useEffect(() => {
+    if (!ajustes.pantalla || apuntado.current) return;
+    apuntado.current = true;
+    void suscribirEsteMovil();
+  }, [ajustes.pantalla]);
+
   const total = cuantosDe(avisos, TODOS);
   const anterior = useRef(total);
   useEffect(() => {
@@ -84,14 +94,14 @@ export function ProveedorDeAvisos({ slug, clubId, iniciales, icono, pantalla, ti
     if (ajustes.pantalla && total > anterior.current && document.visibilityState === "hidden" && avisos[0]) {
       try {
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(tituloDeAviso(avisos[0], tipo), { body: textoDeAviso(avisos[0]), icon: "/iconos/icono-192.png", tag: "jauria-avisos" });
+          new Notification(tituloDeAviso(avisos[0], tipo), { body: textoDeAviso(avisos[0]), icon: "/iconos/icono-192.png", tag: `club-${slug}` });
         }
       } catch {
         // Algunos móviles solo avisan con la app de las tiendas o con avisos push: no pasa nada.
       }
     }
     anterior.current = total;
-  }, [total, avisos, ajustes, tipo]);
+  }, [total, avisos, ajustes, tipo, slug]);
 
   return <Contexto.Provider value={avisos}>{children}</Contexto.Provider>;
 }
@@ -132,7 +142,7 @@ export function Campana({ slug }: { slug: string }) {
 export function PermisoDePantalla() {
   const [estado, setEstado] = useState<"pedir" | "si" | "no" | "imposible" | null>(null);
   useEffect(() => {
-    if (!("Notification" in window)) setEstado("imposible");
+    if (!("Notification" in window) || !puedeRecibirAvisos()) setEstado("imposible");
     else setEstado(Notification.permission === "granted" ? "si" : Notification.permission === "denied" ? "no" : "pedir");
   }, []);
 
@@ -145,7 +155,12 @@ export function PermisoDePantalla() {
   return (
     <button
       type="button"
-      onClick={() => void Notification.requestPermission().then((p) => setEstado(p === "granted" ? "si" : p === "denied" ? "no" : "pedir"))}
+      onClick={() =>
+        void Notification.requestPermission().then((p) => {
+          setEstado(p === "granted" ? "si" : p === "denied" ? "no" : "pedir");
+          if (p === "granted") void suscribirEsteMovil();
+        })
+      }
       className="h-11 rounded-xl border border-primary px-4 text-sm font-bold text-primary hover:bg-primary/10"
     >
       Permitir avisos en este móvil
