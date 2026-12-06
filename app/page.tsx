@@ -58,6 +58,7 @@ const TABLA: { que: string; wa: Valor; tg: Valor; fb: Valor }[] = [
   { que: "Cuentas del club con sus tickets, y a Excel", wa: "no", tg: "no", fb: "no" },
   { que: "Aviso de ITV, seguro y carné antes de que caduquen", wa: "no", tg: "no", fb: "no" },
   { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
+  { que: "Te llevas tus datos a Excel cuando quieras", wa: "medias", tg: "medias", fb: "medias" },
   { que: "Encuestas", wa: "si", tg: "si", fb: "si" },
   { que: "Web del club para captar gente", wa: "no", tg: "no", fb: "medias" },
   { que: "Puntos y rangos por salir a rodar", wa: "no", tg: "no", fb: "no" },
@@ -120,7 +121,8 @@ const PREGUNTAS = [
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
   { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },
-  { p: "¿Y nuestros datos?", r: "Guardados en Europa. Cada club ve lo suyo y nada más, y cualquiera puede irse del club o borrar su cuenta desde «Perfil»." },
+  { p: "¿Y nuestros datos?", r: "Guardados en Europa. Cada club ve lo suyo y nada más. Y son vuestros: desde «Perfil» cada uno descarga todo lo suyo (Mi taller, salidas, puntos) en un archivo que abre Excel, se va del club o borra su cuenta." },
+  { p: "¿Y si un día Jauría cierra?", r: "No os quedáis sin nada: cada uno se lleva lo suyo con «Descargar mis datos» y la junta saca socios, cuotas y cuentas a Excel cuando quiera." },
   { p: "¿Sirve para un grupo de amigos sin junta?", r: "Sí: elegid «grupo» al crearlo. Sin cargos ni cuotas, y cualquiera puede proponer una salida." },
 ];
 

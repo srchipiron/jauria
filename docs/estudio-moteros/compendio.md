@@ -27,7 +27,7 @@ grupo en la carretera**, pagado por el club y sin suscripción por persona. La r
 | Robos de motos | 4/5 | No (la matrícula ya va reservada). |
 | Lista de comprobación antes de salir | 3/5 | No. |
 | Asfalto, gravilla, obras y tramos peligrosos | 3/5 | No. |
-| No perder los datos si la app cierra (EatSleepRIDE cerró el 27/9/2024) | 3/5 | En parte: la junta exporta a Excel; falta que cada persona se lleve lo suyo. |
+| No perder los datos si la app cierra (EatSleepRIDE cerró el 27/9/2024) | 3/5 | Sí: la junta exporta a Excel y cada persona descarga lo suyo desde «Perfil» (v0.67.0). |
 
 ## 2. Lo que Jauría ya tiene y algún estudio pedía como nuevo
 
@@ -81,7 +81,7 @@ lo de poco trabajo. Nada cuesta dinero mantenerlo.
 6. **Aviso de rezagado**: si alguien queda lejos del grupo o lleva un rato sin mandar su posición, avisa al que cierra y al jefe de ruta.
 7. **Ruta guardada para ir sin cobertura**: ficha, paradas y teléfonos guardados en el móvil.
 8. ~~**Cuentas del club**: ingresos, gastos y justificantes, con la exportación que ya existe.~~ Hecho en v0.66.0.
-9. **Que cada persona se lleve sus datos** (Mi taller, salidas, puntos), para que no le pase lo de EatSleepRIDE.
+9. ~~**Que cada persona se lleve sus datos** (Mi taller, salidas, puntos), para que no le pase lo de EatSleepRIDE.~~ Hecho en v0.67.0.
 
 **Más adelante (mucho trabajo o hay que pensarlo bien):**
 10. Avisos de gravilla y obras puestos por los socios, que caducan solos (24–72 h). Necesitan moderación.

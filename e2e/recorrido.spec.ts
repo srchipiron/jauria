@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createHmac } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 
 // Usuarios y datos de supabase/seed.sql. `socio4` (Toni Herrera) no está apuntado a nada en los datos de ejemplo.
@@ -2934,4 +2935,21 @@ test("una socia no ve las cuentas del club", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   const respuesta = await page.goto("/c/demo/cuentas");
   expect(respuesta?.status()).toBe(404);
+});
+
+test("cada uno se lleva sus datos en un archivo desde su perfil", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/perfil#mis-datos");
+  const descarga = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Descargar mis datos" }).click();
+  const fichero = await descarga;
+  expect(fichero.suggestedFilename()).toMatch(/^jauria-mis-datos-\d{4}-\d{2}-\d{2}\.zip$/);
+  const contenido = await readFile((await fichero.path())!);
+  const { unzipSync, strFromU8 } = await import("fflate");
+  const dentro = unzipSync(new Uint8Array(contenido));
+  expect(Object.keys(dentro)).toEqual(expect.arrayContaining(["LEEME.txt", "todo.json", "mi-taller.csv", "salidas.csv", "puntos.csv"]));
+  const todo = JSON.parse(strFromU8(dentro["todo.json"]!));
+  expect(todo.cuenta.email).toBe("socio@demo.test");
+  expect(todo.perfil.nombre).toBe("Elena Vargas");
+  expect(strFromU8(dentro["salidas.csv"]!)).toContain("Motoclub Viento Sur");
 });
