@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { VigilarGrupo } from "@/components/aviso-de-rezagados";
 import { EnDirecto } from "@/components/en-directo";
+import { GuardarSinCobertura } from "@/components/guardar-sin-cobertura";
 import { EstoyAqui } from "@/components/estoy-aqui";
 import { LlegadaHecha, ModoEnRuta } from "@/components/modo-en-ruta";
 import { PedirParada } from "@/components/pedir-parada";
@@ -114,6 +115,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
       }
       llamar={llamable && nombreOrganizador ? { quien: "Llamar", nombre: nombreOrganizador, enlace: `tel:+${llamable}` } : null}
       mapa={<EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir punto={punto} ruta={ruta} />}
+      sinCobertura={<GuardarSinCobertura hoja={`/c/${slug}/salidas/${salida.id}/hoja`} callada />}
       vigilar={vigilar ? <VigilarGrupo slug={slug} salidaId={salida.id} yo={usuario.id} vigilar={vigilar} /> : null}
     />
   );

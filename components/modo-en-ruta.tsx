@@ -56,6 +56,8 @@ type Props = {
   mapa: ReactNode;
   /** Para quien lleva la salida o cierra: el aviso de quien se queda atrás, arriba, tanto en los botones como en el mapa. */
   vigilar?: ReactNode | null;
+  /** Pone al día la hoja para ir sin cobertura (no pinta nada). */
+  sinCobertura?: ReactNode;
 };
 
 /**
@@ -63,7 +65,7 @@ type Props = {
  * el soporte del manillar. Todo lo que hacen ya existía en la ficha («Estoy aquí», «Pedir parada», el directo): aquí
  * solo cambia el tamaño. La pantalla no se apaga y cada toque vibra un poco para saber que ha entrado.
  */
-export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, llamar, mapa, vigilar = null }: Props) {
+export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, llamar, mapa, vigilar = null, sinCobertura = null }: Props) {
   const router = useRouter();
   const [ahora, setAhora] = useState(() => Date.now());
   const [verMapa, setVerMapa] = useState(false);
@@ -122,6 +124,7 @@ export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, ll
         <h1 className={verMapa ? "sr-only" : "text-3xl leading-tight font-black text-balance"}>{titulo}</h1>
 
         {vigilar}
+        {sinCobertura}
 
         {/* El directo se queda montado aunque no se vea: así, si compartes tu ubicación, se sigue mandando al volver a los botones. */}
         {mapaAbierto ? <div className={verMapa ? "flex flex-col gap-3" : "hidden"}>{mapa}</div> : null}

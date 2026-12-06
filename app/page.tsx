@@ -50,6 +50,7 @@ const TABLA: { que: string; wa: Valor; tg: Valor; fb: Valor }[] = [
   { que: "Ver por dónde va cada uno en la ruta", wa: "medias", tg: "medias", fb: "no" },
   { que: "Quién abre, quién cierra y quién falta en ruta", wa: "no", tg: "no", fb: "no" },
   { que: "El tiempo en la ruta, a la hora en que pasáis", wa: "no", tg: "no", fb: "no" },
+  { que: "La salida a mano aunque no haya cobertura", wa: "medias", tg: "medias", fb: "no" },
   { que: "Lo importante no se pierde entre mensajes", wa: "no", tg: "medias", fb: "medias" },
   { que: "Tu teléfono no lo ve todo el grupo", wa: "no", tg: "si", fb: "si" },
   { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no" },
@@ -97,6 +98,7 @@ const RUTA = [
   { titulo: "Cada uno sabe su sitio", texto: "Quien lleva la salida reparte quién abre, quién cierra, quién lleva el botiquín y quién entiende de mecánica." },
   { titulo: "Quién falta, de un vistazo", texto: "Quien lleva la salida ve en una pantalla quién no ha llegado, quién se ha quedado sin señal y quién va lejos del grupo, con un botón para llamarle." },
   { titulo: "Nadie se pierde por detrás", texto: "Si alguien se para o se desvía, al que cierra el grupo le vibra el móvil y le sale en rojo quién es y dónde dio señal por última vez." },
+  { titulo: "Sin cobertura, también", texto: "La víspera, el móvil guarda la hoja de ruta de la salida: la hora, las paradas, el dibujo de la ruta y a quién llamar. Si en la sierra no hay red, sale igual." },
   { titulo: "Si pasa algo", texto: "«Tengo un problema en ruta» manda tu ubicación al grupo y deja a un toque la grúa de tu seguro y el 112." },
 ];
 
