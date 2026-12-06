@@ -1003,6 +1003,30 @@ test("la víspera, la salida se guarda en el móvil y sin cobertura se ve su hoj
   }
 });
 
+test("la app de Android vieja ve «App nueva» con «Actualizar» y el navegador no", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  // La app arranca en /app con su número: aquí, uno muy viejo.
+  await page.goto("/app?apk=100");
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  // En el navegador normal no sale nunca.
+  await expect(page.getByRole("region", { name: "Versión nueva de la app" })).toHaveCount(0);
+  // Dentro de la app (a pantalla completa), sí, con «Actualizar» que abre la app para bajarla e instalarla.
+  // (El navegador de las pruebas no sabe hacer de app: se le dice que va a pantalla completa.)
+  await page.addInitScript(() => {
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = (q: string) => (q.includes("display-mode: standalone") ? ({ matches: true, media: q } as MediaQueryList) : original(q));
+  });
+  await page.reload();
+  const aviso = page.getByRole("region", { name: "Versión nueva de la app" });
+  await expect(aviso.getByRole("link", { name: "Actualizar" })).toHaveAttribute("href", /^intent:\/\/actualizar#Intent;scheme=club\.jauria\.pruebas;package=club\.jauria\.pruebas;end$/);
+  await aviso.getByRole("button", { name: "Ahora no" }).click();
+  await expect(aviso).toHaveCount(0);
+  // Con la app al día, no sale.
+  await page.goto("/app?apk=9999999");
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Versión nueva de la app" })).toHaveCount(0);
+});
+
 test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: "Que nadie se quede atrás" })).toBeVisible();

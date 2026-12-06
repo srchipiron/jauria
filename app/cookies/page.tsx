@@ -23,6 +23,10 @@ export default function Cookies() {
             <strong>Aviso de una salida</strong>: si algo no ha salido bien en una salida (por ejemplo, al votar o borrar una foto), se guarda el aviso unos segundos
             para enseñártelo al volver a la pantalla. Se borra a los 30 segundos.
           </li>
+          <li>
+            <strong>Versión de la app de Android</strong> («jauria_apk»): solo si usas la app para descargar, el número de la versión que tienes, para avisarte
+            si hay una más nueva. Dura un año.
+          </li>
         </ul>
       </Apartado>
 
