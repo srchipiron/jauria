@@ -53,7 +53,7 @@ export default function Privacidad() {
           <li>
             <strong>Tu actividad en el club:</strong> tu cargo, las salidas a las que te apuntas y si fuiste, lo que escribes en el chat y en los comentarios (y las
             reacciones que pones a los mensajes, que ven quienes leen ese chat), las fotos que subes, tus votos en encuestas y en la moto del día, las noticias que marcas como leídas y si estás al día en las cuotas (lo marca el tesorero:
-            en Jauría no se cobra ni se guardan datos del banco). Si tu club lleva sus cuentas en Jauría, la junta puede guardar la foto de un ticket o una factura; solo la ve quien lleva las cuentas. Con todo ello se calculan tus puntos del ranking. Mientras escribes en un chat, quienes lo
+            en Jauría no se cobra ni se guardan datos del banco). Si apuntas la ficha antirrobo de una moto (bastidor, color, señas), solo la ves tú; si marcas que te la han robado, esos datos, la matrícula, la foto de la moto y el teléfono que pongas salen en un cartel que ve cualquiera con el enlace, hasta que la marcas como recuperada. Si tu club lleva sus cuentas en Jauría, la junta puede guardar la foto de un ticket o una factura; solo la ve quien lleva las cuentas. Con todo ello se calculan tus puntos del ranking. Mientras escribes en un chat, quienes lo
             tienen abierto ven «Fulano está escribiendo…»; eso no se guarda en ningún sitio.
           </li>
           <li>

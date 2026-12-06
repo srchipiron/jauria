@@ -2953,3 +2953,42 @@ test("cada uno se lleva sus datos en un archivo desde su perfil", async ({ page 
   expect(todo.perfil.nombre).toBe("Elena Vargas");
   expect(strFromU8(dentro["salidas.csv"]!)).toContain("Motoclub Viento Sur");
 });
+
+test("ficha antirrobo: si te roban la moto sale un cartel que se ve sin cuenta, y al recuperarla se quita", async ({ page, browser }) => {
+  page.on("dialog", (d) => void d.accept().catch(() => {}));
+  await entrar(page, "socio3@demo.test");
+  await page.goto("/c/demo/taller");
+  await page.getByRole("link", { name: /Ducati Scrambler 800/ }).first().click();
+  await expect(page.getByRole("heading", { name: "Si te la roban" })).toBeVisible();
+
+  await page.getByLabel("Número de bastidor").fill("zdm k100aa 1234567");
+  await page.getByLabel("Color").fill("Amarillo");
+  await page.getByLabel("Señas que la distinguen").fill("Maletas laterales de lona y pegatina del club");
+  await page.getByRole("button", { name: "Guardar la ficha" }).click();
+  await expect(page.getByText(/Ficha guardada/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Me la han robado" }).click();
+  const hoja = page.getByRole("dialog", { name: "Me han robado la moto" });
+  await hoja.getByLabel("Dónde estaba").fill("Calle Real, Berja");
+  await hoja.getByLabel("Teléfono para avisarte").fill("600 123 456");
+  await hoja.getByLabel(/Contarlo en el chat/).uncheck();
+  await hoja.getByRole("button", { name: "Sacar el cartel" }).click();
+  await expect(page.getByText(/Robada el/)).toBeVisible();
+  const cartel = (await page.getByRole("link", { name: "Ver el cartel" }).getAttribute("href"))!;
+
+  // Sin cuenta, el cartel se ve con lo que ayuda a reconocerla.
+  const fuera = await browser.newPage();
+  await fuera.goto(cartel);
+  await expect(fuera.getByText("Moto robada", { exact: true })).toBeVisible();
+  await expect(fuera.getByText("ZDMK100AA1234567")).toBeVisible();
+  await expect(fuera.getByText("Amarillo")).toBeVisible();
+  await expect(fuera.getByRole("link", { name: /Si la ves, llama al 600 123 456/ })).toHaveAttribute("href", "tel:600123456");
+
+  // Recuperada: el cartel ya no enseña nada.
+  await page.getByRole("button", { name: "La he recuperado" }).click();
+  await expect(page.getByRole("button", { name: "Me la han robado" })).toBeVisible();
+  await fuera.reload();
+  await expect(fuera.getByRole("heading", { name: "Este cartel ya no está" })).toBeVisible();
+  await expect(fuera.getByText("ZDMK100AA1234567")).toHaveCount(0);
+  await fuera.close();
+});

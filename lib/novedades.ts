@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.68.0",
+    fecha: "2026-12-07",
+    titulo: "Si te roban la moto, un cartel con un toque",
+    cambios: [
+      "En Mi taller, cada moto tiene «Si te la roban»: apunta el bastidor, el color y lo que la distingue (pegatinas, maletas, un arañazo). Solo lo ves tú.",
+      "Si un día te la roban, tocas «Me la han robado», dices dónde y un teléfono, y sale un cartel con su foto, la matrícula y el bastidor que se ve sin tener Jauría.",
+      "Lo pasas por WhatsApp con un botón y, si quieres, se cuenta solo en el chat de tus clubes con el enlace.",
+      "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
+    ],
+    nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
+  },
+  {
     version: "0.67.0",
     fecha: "2026-12-06",
     titulo: "Llévate tus datos cuando quieras",
@@ -50,17 +62,6 @@ export const NOVEDADES: Novedad[] = [
       "Cada año se saca a Excel con un toque, para la asamblea o para quien lleve los papeles.",
     ],
     nota: "Lo que más me contabais de las juntas es el lío de cuadrar Bizums, tickets y hojas de cálculo. Así está todo en un sitio, y lo cobrado no se apunta dos veces.",
-  },
-  {
-    version: "0.65.2",
-    fecha: "2026-12-06",
-    titulo: "La app de Android se actualiza desde dentro",
-    cambios: [
-      "Si tienes la app para descargar y hay una versión nueva, arriba te sale «App nueva» con el botón «Actualizar».",
-      "Lo tocas, la app se la baja sola y te sale la pantalla de Android para actualizar. La primera vez Android te pide dejar que Jauría instale apps: es una casilla y no lo vuelve a pedir.",
-      "Se instala encima de tu app, sin perder nada. Y lo de dentro (salidas, chat, avisos) se sigue actualizando solo, como siempre.",
-    ],
-    nota: "Casi nunca hará falta, porque la app es la misma web. Pero cuando haga falta, que sea con un toque y no buscando el archivo en «Descargas».",
   },
 ];
 
@@ -131,7 +132,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
-      "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp y se actualiza sola.",
+      "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
