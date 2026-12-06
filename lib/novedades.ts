@@ -31,11 +31,12 @@ export const NOVEDADES: Novedad[] = [
   {
     version: "0.65.0",
     fecha: "2026-12-06",
-    titulo: "Avisos en el móvil aunque tengas Jauría cerrada",
+    titulo: "Avisos con la app cerrada, y el móvil al bolsillo sin dejar de compartir",
     cambios: [
       "En «Avisos» (la campana), enciende «Aviso en la pantalla del móvil» y dale permiso: te llega el aviso aunque tengas la app cerrada. Un mensaje en el chat, una noticia, una salida nueva o anulada, alguien que quiere unirse o un hueco en la lista de espera.",
       "Solo de lo que tienes encendido en «Qué quieres que te avise», y nunca de lo que escribes tú. Si llegan varios seguidos, se juntan en uno, y al tocarlo vas directo a verlo.",
       "Vale para Android (la web instalada y la app para descargar) y para el iPhone con Jauría instalada en la pantalla de inicio.",
+      "En el modo en ruta tienes «Pantalla negra para el bolsillo»: la pantalla se queda en negro, gastando mucho menos, y tu ubicación se sigue mandando al grupo. Para volver, mantén el dedo un segundo. Si bloqueas el móvil, deja de mandarla: por eso está esto.",
       "La app para Android ya se pone encima de la anterior sin desinstalar nada. Si te bajaste la del 5 de diciembre, quítala una vez y pon la de ahora.",
     ],
     nota: "Era lo que más me pedíais: enteraros de que hay salida nueva sin tener que abrir la app a cada rato.",
