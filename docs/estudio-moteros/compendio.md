@@ -24,7 +24,7 @@ grupo en la carretera**, pagado por el club y sin suscripción por persona. La r
 | Ruta sin cobertura | 4/5 | No. |
 | Lluvia, viento y tiempo en la ruta | 4/5 | Sí: el tiempo por tramos y horas de paso. Falta el aviso de la víspera si cambia. |
 | Ritmos distintos y no presionar a nadie | 4/5 | En parte: hay dificultad de la salida (fácil, media, exigente). |
-| Robos de motos | 4/5 | No (la matrícula ya va reservada). |
+| Robos de motos | 4/5 | Sí: ficha antirrobo y cartel de «moto robada» para compartir (v0.68.0). |
 | Lista de comprobación antes de salir | 3/5 | No. |
 | Asfalto, gravilla, obras y tramos peligrosos | 3/5 | No. |
 | No perder los datos si la app cierra (EatSleepRIDE cerró el 27/9/2024) | 3/5 | Sí: la junta exporta a Excel y cada persona descarga lo suyo desde «Perfil» (v0.67.0). |
@@ -71,22 +71,22 @@ Criterio: lo que más piden, lo que más ayuda en la carretera y lo que justific
 lo de poco trabajo. Nada cuesta dinero mantenerlo.
 
 **Ya (poco trabajo):**
-1. **Carné de conducir en Mi taller**: añadir «carné» a las fechas que vencen (hoy: ITV, seguro, revisión e impuesto).
-2. **Lista de comprobación antes de salir**: neumáticos, luces, gasolina, papeles y móvil cargado. Sale en la salida el día antes y el mismo día, y se marca en el móvil.
-3. **Aviso de la víspera si cambia el tiempo** (lluvia o viento en la ruta), solo a los apuntados.
-4. **Teléfono de asistencia en carretera de la aseguradora** en Mi taller, con un botón para llamar desde «Tengo un problema en ruta».
+1. ~~**Carné de conducir en Mi taller**: añadir «carné» a las fechas que vencen (hoy: ITV, seguro, revisión e impuesto).~~ Hecho en v0.64.
+2. ~~**Lista de comprobación antes de salir**: neumáticos, luces, gasolina, papeles y móvil cargado. Sale en la salida el día antes y el mismo día, y se marca en el móvil.~~ Hecho en v0.64.
+3. ~~**Aviso de la víspera si cambia el tiempo** (lluvia o viento en la ruta), solo a los apuntados.~~ Hecho en v0.64.
+4. ~~**Teléfono de asistencia en carretera de la aseguradora** en Mi taller, con un botón para llamar desde «Tengo un problema en ruta».~~ Hecho en v0.64.
 
 **Después (trabajo medio, lo que más diferencia):**
-5. **Panel del jefe de ruta**: quién va, quién abre y quién cierra, quién no ha llegado al punto de encuentro, quién está en gris en el directo y quién no ha dicho «ya estoy en casa». Todo en una pantalla.
-6. **Aviso de rezagado**: si alguien queda lejos del grupo o lleva un rato sin mandar su posición, avisa al que cierra y al jefe de ruta.
-7. **Ruta guardada para ir sin cobertura**: ficha, paradas y teléfonos guardados en el móvil.
+5. ~~**Panel del jefe de ruta**: quién va, quién abre y quién cierra, quién no ha llegado al punto de encuentro, quién está en gris en el directo y quién no ha dicho «ya estoy en casa». Todo en una pantalla.~~ Hecho en v0.64.
+6. ~~**Aviso de rezagado**: si alguien queda lejos del grupo o lleva un rato sin mandar su posición, avisa al que cierra y al jefe de ruta.~~ Hecho en v0.64.
+7. ~~**Ruta guardada para ir sin cobertura**: ficha, paradas y teléfonos guardados en el móvil.~~ Hecho en v0.64.
 8. ~~**Cuentas del club**: ingresos, gastos y justificantes, con la exportación que ya existe.~~ Hecho en v0.66.0.
 9. ~~**Que cada persona se lleve sus datos** (Mi taller, salidas, puntos), para que no le pase lo de EatSleepRIDE.~~ Hecho en v0.67.0.
 
 **Más adelante (mucho trabajo o hay que pensarlo bien):**
 10. Avisos de gravilla y obras puestos por los socios, que caducan solos (24–72 h). Necesitan moderación.
 11. Cortes y obras oficiales en la ruta con los datos gratuitos de la DGT (nap.dgt.es).
-12. Ficha antirrobo (bastidor, fotos) y un cartel de «moto robada» para compartir.
+12. ~~Ficha antirrobo (bastidor, fotos) y un cartel de «moto robada» para compartir.~~ Hecho en v0.68.0.
 13. Libro de actas y de socios para clubes que son asociación.
 14. Salidas entre clubes y calendario de concentraciones.
 

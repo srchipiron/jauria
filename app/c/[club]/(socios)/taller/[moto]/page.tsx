@@ -10,7 +10,9 @@ import { Campo, Input } from "@/components/ui/input";
 import { CamposDeApunte } from "@/components/campos-de-apunte";
 import { apuntarKm, apuntarMantenimiento, ponerFecha, ponerTelefonoDeAsistencia, quitarDelTaller, renovarFecha } from "@/lib/acciones-taller";
 import { BotonConHoja } from "@/components/hoja";
-import { exigirSocio } from "@/lib/sesion";
+import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
+import { COLUMNAS_ANTIRROBO, type Antirrobo } from "@/lib/antirrobo";
+import { FichaAntirrobo } from "@/components/ficha-antirrobo";
 import { crearCliente } from "@/lib/supabase/server";
 import {
   COLUMNAS_APUNTE, COLUMNAS_FECHA, cuandoVence, cuandoVenceKm, diaCorto, diasHasta, estaCerca, euros, hoyPeninsular, kmDeLaMoto, kmHasta, KM_DE_AVISO, NOMBRE_DE_CLASE, nombreDeFecha, TIPOS_DE_FECHA,
@@ -29,11 +31,14 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
   const { usuario } = await exigirSocio(slug);
   if (!ES_UUID.test(motoId)) notFound();
   const supabase = await crearCliente();
-  const [{ data: m }, { data: f }, { data: a }] = await Promise.all([
+  const [{ data: m }, { data: f }, { data: a }, { data: r }, sitio] = await Promise.all([
     supabase.from("motos").select(COLUMNAS_MOTO).eq("id", motoId).eq("usuario_id", usuario.id).maybeSingle(),
     supabase.from("taller_fechas").select(COLUMNAS_FECHA).eq("moto_id", motoId).order("vence"),
     supabase.from("taller_apuntes").select(COLUMNAS_APUNTE).eq("moto_id", motoId).order("fecha", { ascending: false }).order("creado_en", { ascending: false }),
+    supabase.from("motos_antirrobo").select(COLUMNAS_ANTIRROBO).eq("moto_id", motoId).maybeSingle(),
+    direccionDelSitio(),
   ]);
+  const antirrobo = r as Antirrobo | null;
   if (!m) notFound();
   const moto = m as Moto;
   const fechas = (f ?? []) as FechaDelTaller[];
@@ -238,6 +243,8 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
           <CamposDeApunte hoy={hoy} kmMoto={kmMoto} />
         </Formulario>
       </section>
+
+      <FichaAntirrobo slug={slug} motoId={moto.id} nombre={moto.nombre} ficha={antirrobo} hoy={hoy} sitio={sitio} />
     </>
   );
 }

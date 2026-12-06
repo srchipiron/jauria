@@ -335,6 +335,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Cuotas", ruta: "/cuotas" },
   },
   {
+    pregunta: "¿Y si me roban la moto?",
+    respuesta:
+      "Lo primero, denúncialo en la Guardia Civil (062) o la Policía (091). En Mi taller, entra en tu moto y en «Si te la roban» toca «Me la han robado»: dices dónde fue y un teléfono, y sale un cartel con su foto, la matrícula, el bastidor y lo que la distingue, que se ve sin tener Jauría. Lo pasas por WhatsApp con un botón y, si quieres, se cuenta en el chat de tus clubes. Cuando aparezca, toca «La he recuperado» y el cartel deja de verse. Para que el cartel salga completo, apunta antes el bastidor, el color y las señas: solo lo ves tú.",
+    palabras: "robo robada robaron moto cartel bastidor matricula denuncia perdida antirrobo ladron",
+    donde: { texto: "Ir a Mi taller", ruta: "/taller" },
+  },
+  {
     pregunta: "¿Puedo llevarme mis datos?",
     respuesta:
       "Sí, cuando quieras. En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas, tus mensajes y la lista de tus fotos. Las hojas se abren con Excel, LibreOffice o Google Sheets, y lleva otro archivo completo que leen otras apps.",
