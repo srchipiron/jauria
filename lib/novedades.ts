@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.65.1",
+    fecha: "2026-12-06",
+    titulo: "Que no se te cancele la primera salida por no marcar el punto",
+    cambios: [
+      "Al crear una salida, si no has marcado el punto de encuentro en el mapa, ahora te lo pido en rojo: sin él, el día de la salida no puedes abrirla con «Estoy aquí» y se cancelaría sola.",
+      "En «Tus primeros pasos», «Apunta tu moto» ya sale hecho si la dijiste al crearte la cuenta.",
+    ],
+    nota: "He montado un club de mentira desde cero, como lo haría uno de verdad, y la primera salida se me habría cancelado sola: ponía «si quieres, marca el punto» y lo dejé para luego. Ya no os pasa.",
+  },
+  {
     version: "0.65.0",
     fecha: "2026-12-06",
     titulo: "Avisos con la app cerrada, y el móvil al bolsillo sin dejar de compartir",
@@ -53,18 +63,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "En la sierra se va la cobertura justo cuando hace falta saber dónde era la comida o el teléfono del que cierra. Ahora lo llevas encima.",
   },
-  {
-    version: "0.64.16",
-    fecha: "2026-12-05",
-    titulo: "Jauría para Android, como app para descargar",
-    cambios: [
-      "En «Cómo instalarla» tienes «Descargar para Android»: un archivo de instalación de los de siempre, que puedes pasar por WhatsApp a quien quieras.",
-      "No es de Google Play, lo ponemos nosotros. Por dentro es la misma Jauría, así que se actualiza sola: no hay que volver a descargarla nunca.",
-      "Los enlaces de Jauría que te manden (una invitación, una salida) se abren en la app, y sale en «Compartir» para mandarle un GPX desde otra app.",
-      "Al instalarla, el móvil avisará de que no viene de la tienda: en la misma página te explico qué tocar.",
-    ],
-    nota: "Mucha gente no se aclara con lo de «añadir a pantalla de inicio» y me pedía «la app». Pues aquí está, sin tienda y sin pagar nada.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -85,6 +83,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Salidas",
     cosas: [
       "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",
+      "Si alguien se queda atrás, al que cierra le sale en rojo y le vibra el móvil; en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",
       "Inicio de un vistazo: la próxima salida con el tiempo que va a hacer y quién va, y «Me apunto» a un toque.",
       "La salida empieza por el mapa, con el tiempo de ese día de dos en dos horas y «Cómo llegar» siempre a mano.",
       "Las fotos de fondo y las tarjetas de salida usan una versión ligera del cartel: se nota con poca cobertura.",
@@ -132,6 +131,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp y se actualiza sola.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",

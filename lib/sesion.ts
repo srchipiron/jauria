@@ -115,6 +115,8 @@ export const exigirSocio = cache(async (slug: string) => {
     foto: (perfil?.foto_ruta as string | null | undefined) ?? null,
     fotoDeMoto: (perfil?.moto_foto_ruta as string | null | undefined) ?? null,
     tipoDeMoto: (perfil?.moto_tipo as TipoMoto | null | undefined) ?? null,
+    // El nombre de su moto (lo da al crearse la cuenta o en Perfil).
+    nombreDeMoto: ((perfil?.moto as string | null | undefined) ?? "").trim() || null,
     puede,
   };
 });

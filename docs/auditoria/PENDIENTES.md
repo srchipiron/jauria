@@ -32,6 +32,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
+- Avisar a quien creó una salida que hay que abrir si a 24 horas sigue sin punto en el mapa: si no, se cancela sola (6/12).
+- En el inicio de alguien nuevo, mientras salen «Tus primeros pasos», no enseñar también la tarjeta «Pon tu foto y la de
+  tu moto»: repite lo mismo (6/12, leve).
 - Avisar al simpatizante (campana y, si quiere, correo) cuando la junta le hace socio (5/12).
 - Traer el revisor de seguridad de Supabase al repositorio (`supabase/splinter`) para pasarlo entero en local los sábados (5/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
@@ -49,6 +52,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.65.1: al crear una salida sin el punto en el mapa, aviso en rojo de que sin él no se podrá abrir y se cancelaría
+  sola (antes decía «Si quieres»); «Apunta tu moto» hecho si se dijo la moto al crearse la cuenta.
 - v0.63.20: «Quiero ser socio» donde el simpatizante choca con «solo para los socios» (chat, socios, La Manada,
   resumen); el papel entero en la cabecera del móvil («Simpatizant» salía cortado).
 - Migración 107: los topes de motos, avisos a la administración y denuncias ya no se saltan con muchas peticiones a la vez (lo encontró Toni el 5/12).
