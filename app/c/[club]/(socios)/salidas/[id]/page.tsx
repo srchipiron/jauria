@@ -44,6 +44,7 @@ import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { misAsistencias } from "@/lib/taller";
 import { AntesDeSalir } from "@/components/antes-de-salir";
+import { GuardarSinCobertura } from "@/components/guardar-sin-cobertura";
 import { cosasAntesDeSalir, HORAS_ANTES_DE_SALIR, type PapelDelTaller } from "@/lib/antes-de-salir";
 import { ZONA } from "@/lib/formato";
 import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, palabras, type Salida, type TipoMoto } from "@/lib/tipos";
@@ -260,6 +261,8 @@ export default async function DetalleDeSalida({
   const conProblema = enDirecto && voy && conChat && !miVuelta;
   // «Antes de salir»: para quien va, desde el día antes hasta que se arranca. Mira sus papeles en Mi taller.
   const conListaAntes = voy && !cancelada && !terminada && faltan <= HORAS_ANTES_DE_SALIR * HORA && faltan > 0;
+  // La hoja para ir sin cobertura: se guarda sola en el móvil de quien va, desde el día antes hasta que termina.
+  const conHoja = voy && !miVuelta && !cancelada && !terminada && faltan <= HORAS_ANTES_DE_SALIR * HORA && faltan > -14 * HORA;
   const antesDeSalir = conListaAntes
     ? cosasAntesDeSalir({
         dia: new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(new Date(salida.fecha)),
@@ -407,6 +410,7 @@ export default async function DetalleDeSalida({
       ) : null}
 
       {antesDeSalir ? <AntesDeSalir salidaId={salida.id} cosas={antesDeSalir} taller={`/c/${slug}/taller`} /> : null}
+      {conHoja ? <GuardarSinCobertura hoja={`/c/${slug}/salidas/${salida.id}/hoja`} /> : null}
 
       {/* Quién va, en caras: cada una lleva a su ficha. La lista entera (con motos y llegadas) está más abajo. */}
       {puede("privado.ver") && asistentes.length && !pasada ? (

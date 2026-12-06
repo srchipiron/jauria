@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Puedo ver la salida si en la ruta no hay cobertura?",
+    respuesta:
+      "Sí. Si vas a una salida, desde el día antes, al abrirla la app guarda en tu móvil su hoja de ruta (lo verás debajo de «Antes de salir»: «Guardada en este móvil para ir sin cobertura»). Lleva la hora, el punto de encuentro, las paradas, la comida, el dibujo de la ruta y a quién llamar: quien organiza, quien abre y quien cierra si enseñan su teléfono, la grúa de tu seguro y el 112. Sin red, al abrir la salida sale esa hoja; y en cualquier otra pantalla, en «Sin cobertura» tienes tus salidas guardadas. Lo que cambie después de guardarla no sale. No hay mapa debajo de la ruta (sin red no se puede cargar); para navegar sin red, lleva la ruta en tu navegador GPS. Se borra sola cuando la salida ha pasado.",
+    palabras: "sin cobertura sin red sin conexion offline datos guardada hoja ruta monte sierra telefono llamar paradas",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Cómo me entero si alguien se queda atrás en la ruta?",
     respuesta:
       "Si cierras el grupo (te han puesto de escoba en «Quién abre, quién cierra») o llevas la salida, encima del mapa del directo, y arriba del todo en el modo en ruta, te sale en rojo quién se ha quedado atrás: quien lleva más de 5 minutos sin mandar su posición o va a más de 5 km de quien abre (si no abre nadie, del resto del grupo). Cuando aparece alguien nuevo, el móvil vibra. Toca su nombre para verlo en el mapa. Solo cuenta a quien comparte su ubicación: si alguien no la comparte, Jauría no sabe por dónde va. Quien lleva la salida tiene además «Ver el grupo entero y llamar».",

@@ -915,6 +915,51 @@ test("la APK de Android se descarga desde «Cómo instalarla» y Android la reco
   expect(enlaces[0].target.sha256_cert_fingerprints.length).toBeGreaterThan(0);
 });
 
+test("la víspera, la salida se guarda en el móvil y sin cobertura se ve su hoja de ruta", async ({ page, context }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const SALIDA = "30000000-0000-4000-8000-0000000000ef";
+  await servicio.from("salidas").delete().eq("id", SALIDA);
+  await servicio.from("salidas").insert({
+    id: SALIDA, club_id: CLUB, titulo: "Prueba sin cobertura (recorrido)", fecha: new Date(Date.now() + 20 * 60 * 60_000).toISOString(),
+    punto_encuentro: "Gasolinera de la entrada", encuentro_lat: 36.85, encuentro_lon: -2.95, creado_por: "10000000-0000-4000-8000-000000000001",
+    comida: "Migas en la venta",
+    paradas: [{ tipo: "cafe", km: 10, minutos: 20, sitio: "Bar del puerto" }],
+  });
+  await servicio.from("asistencias").insert({ salida_id: SALIDA, usuario_id: "10000000-0000-4000-8000-000000000004", club_id: CLUB });
+
+  try {
+    await entrar(page, "ruta@demo.test");
+    // En el ordenador de desarrollo el ayudante del navegador no se pone solo; en la versión publicada, sí.
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+    });
+    const ficha = `/c/demo/salidas/${SALIDA}`;
+    await page.goto(ficha);
+    await expect(page.getByText("Guardada en este móvil para ir sin cobertura")).toBeVisible({ timeout: 20_000 });
+
+    await context.setOffline(true);
+    await page.goto(ficha);
+    await expect(page.getByRole("heading", { level: 1, name: "Prueba sin cobertura (recorrido)" })).toBeVisible();
+    await expect(page.getByText("Migas en la venta")).toBeVisible();
+    await expect(page.getByText("Bar del puerto")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Quien organiza/ })).toHaveAttribute("href", /^tel:/);
+    await expect(page.getByRole("link", { name: /Emergencias\s*112/ })).toHaveAttribute("href", "tel:112");
+
+    // Cualquier otra pantalla sin red: «Sin cobertura», con la salida guardada para abrirla.
+    await page.goto("/c/demo/inicio");
+    await expect(page.getByText("Tus salidas guardadas en el móvil")).toBeVisible();
+    await page.getByRole("link", { name: /Prueba sin cobertura \(recorrido\)/ }).click();
+    await expect(page.getByText("A quién llamar")).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+    await servicio.from("salidas").delete().eq("id", SALIDA);
+  }
+});
+
 test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: "Que nadie se quede atrás" })).toBeVisible();

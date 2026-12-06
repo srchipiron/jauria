@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.17",
+    fecha: "2026-12-06",
+    titulo: "La salida, guardada en el móvil para cuando no hay cobertura",
+    cambios: [
+      "Si vas a una salida, desde el día antes la app guarda en tu móvil su hoja de ruta: la hora, el punto de encuentro, las paradas, la comida, el dibujo de la ruta y a quién llamar.",
+      "A quién llamar: quien organiza, quien abre y quien cierra (si enseñan su teléfono), la grúa de tu seguro si la tienes en Mi taller, y el 112. Todo con un toque, sin red.",
+      "Si en la ruta te quedas sin cobertura y abres la salida, sale esa hoja. Y si abres otra pantalla, en «Sin cobertura» tienes tus salidas guardadas.",
+      "No tienes que hacer nada: se guarda sola al abrir la salida, y se borra cuando ya ha pasado.",
+    ],
+    nota: "En la sierra se va la cobertura justo cuando hace falta saber dónde era la comida o el teléfono del que cierra. Ahora lo llevas encima.",
+  },
+  {
     version: "0.64.16",
     fecha: "2026-12-05",
     titulo: "Jauría para Android, como app para descargar",
@@ -51,17 +63,6 @@ export const NOVEDADES: Novedad[] = [
       "En el mapa del directo, a quien se queda sin señal se le sigue viendo en gris donde dio señal por última vez (hasta 3 horas), para saber por dónde buscar.",
     ],
     nota: "El que cierra va el último y no ve a nadie por detrás. Ahora, si uno se para o se desvía, se entera sin tener que ir mirando el móvil todo el rato.",
-  },
-  {
-    version: "0.64.14",
-    fecha: "2026-12-05",
-    titulo: "Quien lleva la salida ve de un vistazo a quién tiene que mirar",
-    cambios: [
-      "En la salida, mientras está en directo, quien la lleva tiene «El grupo en ruta: quién falta». En una pantalla: quién abre y quién cierra, quién ha llegado al punto de encuentro, quién comparte el directo y quién está ya en casa.",
-      "Arriba, en rojo, lo que hay que mirar: quien no ha llegado ni comparte el directo, quien lleva más de 5 minutos sin señal y quien se ha quedado a más de 5 km de quien abre.",
-      "Al lado de cada uno, un botón para llamarle (si enseña el teléfono en su ficha). Y se pone al día sola, sin tocar nada.",
-    ],
-    nota: "Cuando llevas a quince detrás, en cada parada acabas contando cascos y preguntando «¿y Fulano?». Ahora lo miras en el móvil y llamas al que falta.",
   },
 ];
 
@@ -141,6 +142,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Una cara sobria, de asfalto: lo importante grande y primero, y los datos de la salida como una hoja de ruta.",
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes, que avisa si va a llover o a soplar en la ruta. Tú eliges cuáles.",
       "En la salida a la que vas, desde el día antes, «Antes de salir»: el repaso de la moto y de lo que llevar, que mira tu Mi taller y el tiempo de la ruta.",
+      "Quien lleva la salida tiene «El grupo en ruta»: quién ha llegado, quién no tiene señal, quién va lejos y quién está ya en casa, con botón para llamar.",
       "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
