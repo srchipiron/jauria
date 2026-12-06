@@ -102,6 +102,12 @@ export default function Privacidad() {
             quieres en «Avisos» → «Por correo» o con el enlace «No quiero recibir estos correos» de cada uno. Se mandan por Brevo (Sendinblue SAS, Francia).
           </li>
           <li>
+            <strong>Avisos con la app cerrada:</strong> si los pides en «Avisos» y das permiso, guardamos la dirección que tu móvil nos da para avisarle (la pone
+            el servicio de avisos de tu móvil: Google, Apple o Mozilla). El aviso que mandamos solo dice de qué club es: lo que pone lo pregunta tu móvil a Jauría
+            con tu sesión, así que ese servicio no ve tus mensajes. Se borra al quitar el permiso en el móvil, al borrar tu cuenta o si el servicio dice que ya no
+            existe.
+          </li>
+          <li>
             <strong>Datos técnicos:</strong> los que se registran al usar cualquier web (dirección IP, tipo de navegador, fecha), para la seguridad del servicio.
           </li>
         </ul>

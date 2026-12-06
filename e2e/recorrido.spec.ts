@@ -2788,6 +2788,14 @@ test("durante la salida, el modo en ruta da los botones grandes, la tarjeta para
     await modo.getByRole("button", { name: "Ver el mapa" }).click();
     await expect(modo.getByRole("button", { name: "Compartir mi ubicación" })).toBeVisible();
     await modo.getByRole("button", { name: "Botones" }).click();
+    // Pantalla negra para el bolsillo: no se quita con un toque, sí manteniendo el dedo.
+    await modo.getByRole("button", { name: "Pantalla negra para el bolsillo" }).click();
+    const negra = page.getByRole("dialog", { name: "Pantalla negra para el bolsillo" });
+    await expect(negra.getByText("Mantén el dedo para volver.")).toBeVisible();
+    await negra.click();
+    await expect(negra).toBeVisible();
+    await negra.click({ delay: 1300 });
+    await expect(negra).toBeHidden();
     await modo.getByRole("link", { name: "Terminar" }).click();
     await expect(page).toHaveURL(new RegExp(`/c/demo/salidas/${id}$`));
   } finally {
