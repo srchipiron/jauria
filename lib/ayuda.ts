@@ -128,7 +128,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Por qué se ha cancelado sola una salida?",
     respuesta:
-      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron.",
+      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron. Para poder abrirla, la salida tiene que tener el punto de encuentro marcado en el mapa (en «Editar la salida»): si no lo tiene, al crearla y en la propia salida te lo avisamos en rojo.",
     palabras: "cancelada sola abrir ruta estoy aqui creador organizar punto encuentro automatica",
   },
   {

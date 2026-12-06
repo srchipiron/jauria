@@ -250,6 +250,49 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   await expect(page.getByText("Esta invitación ya no sirve")).toBeVisible();
 });
 
+test("quien dice su moto al crearse la cuenta ya tiene hecho «Apunta tu moto»", async ({ page }) => {
+  await entrar(page, "junta@demo.test");
+  await page.getByRole("link", { name: "Junta", exact: true }).click();
+  await page.getByLabel("Nombre de la persona").fill(NOMBRE_INVITADO);
+  await page.getByRole("button", { name: "Crear invitación" }).click();
+  const ruta = new URL((await page.getByTestId("enlace-invitacion").innerText()).trim()).pathname;
+  await salirDeLaCuenta(page);
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goto(ruta);
+  await page.getByLabel("Email").fill(`moto-${Date.now()}${DOMINIO_INVITADO}`);
+  await page.getByLabel("Tu moto (opcional)").fill("Honda Transalp");
+  await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
+  await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  // Auditoría del 6/12/2026: se quedaba pendiente aunque ya la hubiera dicho.
+  await expect(page.getByText("Llevas 1 de 5. ¡Vas muy bien!")).toBeVisible();
+});
+
+test("al crear una salida sin el punto en el mapa se avisa de que sin él no se podrá abrir", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByLabel("Nombre de la salida").fill("Salida sin punto en el mapa");
+  const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+  await page.locator(`[data-dia="${dia}"]`).click();
+  await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera de Tabernas");
+  await page.getByRole("button", { name: "Crear la salida" }).click();
+  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]+\/editar\?nueva=1$/);
+  const id = /salidas\/([0-9a-f-]+)\/editar/.exec(page.url())![1]!;
+  try {
+    await expect(page.getByText("Salida creada: ya se pueden apuntar.")).toBeVisible();
+    // Auditoría del 6/12/2026: decía «Si quieres, marca el punto», y sin él la salida se cancela sola.
+    await expect(page.getByRole("alert").filter({ hasText: "Marca el punto de encuentro en el mapa" })).toBeVisible();
+    await expect(page.getByText(/Si quieres, marca/)).toHaveCount(0);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("la invitación con email llega por correo, al entrar llega la bienvenida y uno se da de baja con un toque", async ({ page }) => {
   const BUZON = "http://127.0.0.1:56324/api/v1"; // buzón de pruebas del Supabase local
   const EMAIL = `correo-${Date.now()}${DOMINIO_INVITADO}`;

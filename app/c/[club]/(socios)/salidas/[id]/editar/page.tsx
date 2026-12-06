@@ -46,7 +46,7 @@ export default async function EditarSalida({
   if (!data) notFound();
   // En un grupo, quien propone salidas lleva solo las suyas.
   if (!puede("salidas.organizar") && (data as { creado_por: string | null }).creado_por !== usuario.id) redirect(`/c/${slug}/salidas/${id}`);
-  const salida = data as Salida & { ruta: unknown; paradas: unknown };
+  const salida = data as Salida & { ruta: unknown; paradas: unknown; abrir_obligatorio: boolean };
   const cancelada = salida.estado === "cancelada";
   // Una salida que ya ha empezado no se cancela, ni se vuelve a poner en pie, ni se borra (lo que pasó, pasó).
   const empezada = new Date(salida.fecha).getTime() < Date.now();
@@ -87,8 +87,18 @@ export default async function EditarSalida({
       {nueva ? (
         <p role="status" className="flex items-start gap-2 rounded-lg bg-exito/10 p-3 text-sm text-exito">
           <CircleCheck className="mt-0.5 size-4 shrink-0" />
-          Salida creada: ya se pueden apuntar. Si quieres, marca aquí el punto de encuentro en el mapa y sube la ruta.
+          Salida creada: ya se pueden apuntar.
         </p>
+      ) : null}
+      {/* Sin el punto en el mapa no se puede abrir la ruta con «Estoy aquí», y la salida se cancelaría sola
+          (auditoría del 6/12/2026: la presidenta de un club nuevo leía «Si quieres» y lo dejaba para luego). */}
+      {salida.abrir_obligatorio && !cancelada && (salida.encuentro_lat === null || salida.encuentro_lon === null) ? (
+        <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm font-semibold text-destructive">
+          Marca el punto de encuentro en el mapa, más abajo: sin él, el día de la salida no podrás abrirla con «Estoy aquí» y se
+          cancelaría sola.
+        </p>
+      ) : nueva ? (
+        <p className="text-sm text-muted-foreground">Si quieres, sube también la ruta.</p>
       ) : null}
 
       <Card>

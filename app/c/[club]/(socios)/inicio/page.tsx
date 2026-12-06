@@ -33,7 +33,7 @@ export const metadata: Metadata = { title: "Inicio" };
 // Inicio del socio: la próxima salida y las últimas noticias. La base de datos ya filtra lo que puede ver.
 export default async function Inicio({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const [{ club, usuario, saludo, foto, fotoDeMoto, tipoDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  const [{ club, usuario, saludo, foto, fotoDeMoto, tipoDeMoto, nombreDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
 
   const supabase = await crearCliente();
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
@@ -221,7 +221,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const pasosIniciales: PasoInicial[] | null = nuevo
     ? [
         { clave: "foto", texto: "Pon tu foto, para que te reconozcan", href: `/c/${slug}/perfil`, hecho: !!foto },
-        { clave: "moto", texto: "Apunta tu moto", href: `/c/${slug}/perfil/motos`, hecho: !!(tipoDeMoto || fotoDeMoto) },
+        { clave: "moto", texto: "Apunta tu moto", href: `/c/${slug}/perfil/motos`, hecho: !!(nombreDeMoto || tipoDeMoto || fotoDeMoto) },
         ...(veoLoPrivado
           ? [
               { clave: "salida", texto: "Apúntate a tu primera salida", href: `/c/${slug}/salidas`, hecho: (misSalidas ?? []).length > 0 },

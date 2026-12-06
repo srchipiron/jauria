@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.64.18",
+    fecha: "2026-12-06",
+    titulo: "Que no se te cancele la primera salida por no marcar el punto",
+    cambios: [
+      "Al crear una salida, si no has marcado el punto de encuentro en el mapa, ahora te lo pido en rojo: sin él, el día de la salida no puedes abrirla con «Estoy aquí» y se cancelaría sola.",
+      "En «Tus primeros pasos», «Apunta tu moto» ya sale hecho si la dijiste al crearte la cuenta.",
+    ],
+    nota: "He montado un club de mentira desde cero, como lo haría uno de verdad, y la primera salida se me habría cancelado sola: ponía «si quieres, marca el punto» y lo dejé para luego. Ya no os pasa.",
+  },
+  {
     version: "0.64.17",
     fecha: "2026-12-06",
     titulo: "La salida, guardada en el móvil para cuando no hay cobertura",
@@ -52,18 +62,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Mucha gente no se aclara con lo de «añadir a pantalla de inicio» y me pedía «la app». Pues aquí está, sin tienda y sin pagar nada.",
   },
-  {
-    version: "0.64.15",
-    fecha: "2026-12-05",
-    titulo: "Si alguien se queda atrás, al que cierra le vibra el móvil",
-    cambios: [
-      "Si cierras el grupo (la escoba) o llevas la salida, encima del mapa del directo te sale en rojo quién se ha quedado atrás: quien lleva más de 5 minutos sin señal o va a más de 5 km de quien abre.",
-      "Cuando aparece alguien nuevo en esa lista, el móvil vibra (en los que vibran), para que te enteres aunque lo lleves en el soporte.",
-      "En el modo en ruta sale arriba del todo, encima de los botones grandes. Y quien lleva la salida tiene al lado «Ver el grupo entero y llamar».",
-      "En el mapa del directo, a quien se queda sin señal se le sigue viendo en gris donde dio señal por última vez (hasta 3 horas), para saber por dónde buscar.",
-    ],
-    nota: "El que cierra va el último y no ve a nadie por detrás. Ahora, si uno se para o se desvía, se entera sin tener que ir mirando el móvil todo el rato.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -84,6 +82,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Salidas",
     cosas: [
       "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",
+      "Si alguien se queda atrás, al que cierra le sale en rojo y le vibra el móvil; en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",
       "Inicio de un vistazo: la próxima salida con el tiempo que va a hacer y quién va, y «Me apunto» a un toque.",
       "La salida empieza por el mapa, con el tiempo de ese día de dos en dos horas y «Cómo llegar» siempre a mano.",
       "Las fotos de fondo y las tarjetas de salida usan una versión ligera del cartel: se nota con poca cobertura.",
