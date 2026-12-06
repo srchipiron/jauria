@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.67.0",
+    fecha: "2026-12-06",
+    titulo: "Llévate tus datos cuando quieras",
+    cambios: [
+      "En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes.",
+      "Viene en hojas que se abren con doble clic en Excel, LibreOffice o Google Sheets, y con la lista de tus fotos con su enlace.",
+      "Lleva también un archivo completo que leen otras apps, por si un día te quieres ir.",
+    ],
+    nota: "Una app de moteros cerró en 2024 y su gente perdió años de rutas. Lo vuestro es vuestro: os lo lleváis con un toque.",
+  },
+  {
     version: "0.66.0",
     fecha: "2026-12-06",
     titulo: "Las cuentas del club, con la foto del ticket",
@@ -50,16 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Se instala encima de tu app, sin perder nada. Y lo de dentro (salidas, chat, avisos) se sigue actualizando solo, como siempre.",
     ],
     nota: "Casi nunca hará falta, porque la app es la misma web. Pero cuando haga falta, que sea con un toque y no buscando el archivo en «Descargas».",
-  },
-  {
-    version: "0.65.1",
-    fecha: "2026-12-06",
-    titulo: "Que no se te cancele la primera salida por no marcar el punto",
-    cambios: [
-      "Al crear una salida, si no has marcado el punto de encuentro en el mapa, ahora te lo pido en rojo: sin él, el día de la salida no puedes abrirla con «Estoy aquí» y se cancelaría sola.",
-      "En «Tus primeros pasos», «Apunta tu moto» ya sale hecho si la dijiste al crearte la cuenta.",
-    ],
-    nota: "He montado un club de mentira desde cero, como lo haría uno de verdad, y la primera salida se me habría cancelado sola: ponía «si quieres, marca el punto» y lo dejé para luego. Ya no os pasa.",
   },
 ];
 
@@ -147,6 +148,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
       "Abre rápido aunque vayas con poca cobertura.",
+      "Al crear una salida, si falta el punto de encuentro en el mapa, te lo pido: sin él no se puede abrir con «Estoy aquí».",
       "Avisos en la pantalla del móvil aunque tengas la app cerrada (Android y iPhone con Jauría instalada), juntos si llegan varios, y «Pantalla negra para el bolsillo» en el modo en ruta para seguir compartiendo la ubicación gastando menos.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
       "Gratis hasta el 30 de abril de 2027, y los precios a la vista desde el principio.",

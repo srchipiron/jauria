@@ -335,6 +335,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Cuotas", ruta: "/cuotas" },
   },
   {
+    pregunta: "¿Puedo llevarme mis datos?",
+    respuesta:
+      "Sí, cuando quieras. En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas, tus mensajes y la lista de tus fotos. Las hojas se abren con Excel, LibreOffice o Google Sheets, y lleva otro archivo completo que leen otras apps.",
+    palabras: "descargar datos llevarme exportar copia guardar excel portabilidad cerrar irme otra app",
+    donde: { texto: "Ir a mi perfil", ruta: "/perfil#mis-datos" },
+  },
+  {
     pregunta: "¿Cómo llevo las cuentas del club?",
     respuesta:
       "Quien lleva a los socios entra en «Junta» → «Cuentas». Ahí apunta cada gasto o ingreso con su importe, de qué es y, si quiere, la foto del ticket o la factura en PDF. Lo cobrado de cuotas y de inscripciones entra solo al marcar el pago. Arriba ve lo que ha entrado y salido en el año, en qué se ha ido y lo que queda en caja, y con «Sacar a Excel» se lo lleva para la asamblea. Lo primero, apunta «Lo que ya había» en la caja. Los socios no ven las cuentas.",

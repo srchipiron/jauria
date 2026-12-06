@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal } from "lucide-react";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, Download } from "lucide-react";
 import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
@@ -384,9 +384,25 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       </section>
 
       <section>
+        <TituloSeccion id="mis-datos">Llévate tus datos</TituloSeccion>
+        <p className="mb-3 text-muted-foreground">
+          Todo lo tuyo en un archivo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes, en hojas que abre Excel, y la lista de tus fotos.
+          Para guardarlo, o por si un día quieres irte a otra app.
+        </p>
+        <a
+          href="/mis-datos"
+          download
+          className="inline-flex min-h-12 items-center gap-2 rounded-lg border px-4 font-semibold hover:bg-muted"
+        >
+          <Download className="size-5 text-primary" />
+          Descargar mis datos
+        </a>
+      </section>
+
+      <section>
         <TituloSeccion>Borrar mi cuenta</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">
-          Se borra todo lo tuyo en Jauría, en todos tus clubes y grupos: tu perfil, tus fotos, tus puntos y tus apuntes. No se puede deshacer.
+          Se borra todo lo tuyo en Jauría, en todos tus clubes y grupos: tu perfil, tus fotos, tus puntos y tus apuntes. No se puede deshacer: si quieres guardarlo, antes usa «Descargar mis datos».
         </p>
         <Formulario accion={borrarMiCuenta} boton="Borrar mi cuenta para siempre" variante="outline">
           <Campo etiqueta="Tu contraseña, para confirmar" htmlFor="contrasena-borrar">

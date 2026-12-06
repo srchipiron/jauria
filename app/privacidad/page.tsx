@@ -188,8 +188,8 @@ export default function Privacidad() {
 
       <Apartado titulo="Tus derechos">
         <p>
-          Puedes pedir ver tus datos, corregirlos, borrarlos, llevártelos, limitar su uso u oponerte a él. Casi todo lo puedes hacer tú desde «Perfil» (corregir y
-          borrar la cuenta). Para lo demás, escribe a {dato(TITULAR.email)}. Si algo es de tu club (por ejemplo, tu cargo o tus cuotas), también puedes pedírselo a su
+          Puedes pedir ver tus datos, corregirlos, borrarlos, llevártelos, limitar su uso u oponerte a él. Casi todo lo puedes hacer tú desde «Perfil»: corregir, llevártelo con
+          «Descargar mis datos» (un archivo con todo lo tuyo, que abre Excel y otras apps) y borrar la cuenta. Para lo demás, escribe a {dato(TITULAR.email)}. Si algo es de tu club (por ejemplo, tu cargo o tus cuotas), también puedes pedírselo a su
           junta.
         </p>
         <p>
