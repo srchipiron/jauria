@@ -21,7 +21,8 @@ select has_trigger('public', 'denuncias', 'a0_candado', 'denuncias: candado por 
 -- Los disparadores BEFORE van por orden alfabético: el candado tiene que ir antes que las reglas que cuentan.
 select ok('a0_candado' < 'a_reglas' collate "C", 'el candado va antes que las reglas');
 select is((select count(*)::int from pg_trigger t join pg_proc p on p.oid = t.tgfoid
-           where t.tgname = 'a0_candado' and p.proname = 'candado_por_persona'), 3, 'los tres usan la misma función');
+           where t.tgname = 'a0_candado' and p.proname = 'candado_por_persona'
+             and t.tgrelid in ('public.motos'::regclass, 'public.incidencias'::regclass, 'public.denuncias'::regclass)), 3, 'los tres usan la misma función');
 
 -- El tope de motos sigue igual: Elena (…06) con 6 motos no puede añadir la séptima.
 set local session_replication_role = replica;
