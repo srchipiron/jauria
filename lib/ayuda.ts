@@ -165,6 +165,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
   {
+    pregunta: "¿Me avisa el móvil aunque tenga la app cerrada?",
+    respuesta:
+      "Sí. En «Avisos» (la campana), marca «Aviso en la pantalla del móvil», guarda y toca «Permitir avisos en este móvil». Desde entonces te llega un aviso de lo que tienes encendido (chat, noticias, salidas nuevas o anuladas, huecos en la lista de espera) aunque Jauría esté cerrada. Funciona en Android y, en el iPhone, con la app instalada en la pantalla de inicio. Si no te llegan, mira que el móvil no tenga bloqueados los avisos de Jauría o del navegador, y que no esté en ahorro de batería.",
+    palabras: "notificaciones push avisos app cerrada movil bloqueado pantalla permiso no me llegan",
+    donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
+  },
+  {
     pregunta: "¿Cómo subo de rango en el ranking?",
     respuesta:
       "Rodando: cada salida a la que vas da {salida} puntos, más 1 por kilómetro si es oficial (hasta {km_tope} por salida); organizar una salida que se celebra, {organizar} y {por_asistente} más por cada uno que va; cada reto del mes, {reto}; que voten tu moto como la del día, {moto_del_dia}, y cada foto en la galería, {foto} ({fotos_por_salida} por salida). En las rutas que no lleva quien organiza y se confirman solas con «Estoy aquí», como mucho {tope_dia_libre} puntos al día. El rango es tuyo para siempre: nunca se pierde. Pasado {ultimo}, ganas estrellas.",

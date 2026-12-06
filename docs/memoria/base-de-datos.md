@@ -9,6 +9,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - Permisos: `club.administrar`, `socios.gestionar`, `noticias.publicar`, `salidas.organizar`, `privado.ver`, `salidas.apuntarse`. El simpatizante no tiene ninguno.
 - En la RLS: `club_id = any ((select private.clubes_con('permiso'))::uuid[])`. Las funciones de apoyo viven en el esquema `private` (`puede`, `clubes_con`, `mis_clubes`, `comparte_club`). Para la interfaz: `public.mis_clubes()` devuelve los clubes del usuario con su rol y sus permisos.
 - `salidas.apuntados` lo mantiene un disparador; no se escribe a mano.
+- `suscripciones_avisos` (migración 115): un móvil por fila (dirección del servicio de avisos y sus dos claves), las pone `guardar_suscripcion_avisos` y cada uno ve y quita las suyas. `private.empujes`: la cola de a quién avisar de qué club (la llenan los disparadores `zz_empujar` de `chat_mensajes`, `noticias`, `salidas`, `solicitudes` y `salida_espera`, solo para quien tiene móvil suscrito y `en_pantalla`; `private.miembro_puede` es `puede` para otra persona). La app la saca con `sacar_empujes` y lee las claves VAPID con `claves_de_avisos` (solo `service_role`). En la caja fuerte (Vault): `avisos_vapid`, `avisos_url` (a dónde llama pg_net) y, aparte, `apk_almacen`/`apk_clave` (la firma de la APK).
 - `salidas.paradas` (migración 109): desayuno, café, repostaje o comida con km, minutos y sitio; lo comprueba `private.paradas_validas` (JAU116). Sirve para la hora de paso y el tiempo de la ruta.
 - Sin sesión (`anon`) solo se leen clubes activos, noticias públicas y salidas abiertas, y se puede insertar una solicitud.
 - El perfil se crea solo al dar de alta un usuario en `auth.users` (nombre y moto de sus metadatos).
@@ -103,6 +104,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU117 | Esa persona no está en el club de esa salida (la administración apunta o cambia a alguien de salida) |
 | JAU118 | Solo quien lleva la salida reparte los papeles (abre, cierra, botiquín, mecánica) |
 | JAU119 | Los papeles de la salida son para quien va a ella |
+| JAU120 | Avisos con la app cerrada: sin cuenta, o el móvil no ha dado bien su suscripción (o faltan las claves) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

@@ -8,7 +8,7 @@ Plan para llevar Jauría a las tiendas (26/11/2026). Lo que ya está hecho, lo q
 
 | Función nativa | Para qué | Sin ella (web) |
 |---|---|---|
-| Avisos push | Que llegue «salida nueva», «te han escrito», «cancelada»… con la app cerrada | Solo con la app abierta |
+| Avisos push | Que llegue «salida nueva», «te han escrito», «cancelada»… con la app cerrada | **Hecho en la web (v0.65.0)**: Android y iPhone instalada; la app de las tiendas puede usar los mismos |
 | Ubicación en segundo plano durante la salida | Que se te vea en el mapa con el móvil en el bolsillo | Solo con la pantalla de la salida abierta |
 | Radio de la ruta nativa (fase 3) | Hablar con el grupo con el móvil bloqueado y un botón Bluetooth en el manillar | Solo con la pantalla abierta |
 | Enlaces que abren la app | Las invitaciones y el enlace de entrada abren la app, no el navegador | Abren el navegador |
@@ -17,7 +17,7 @@ Plan para llevar Jauría a las tiendas (26/11/2026). Lo que ya está hecho, lo q
 
 ## Lo que ya está hecho
 
-- **APK para Android fuera de Google Play (v0.64.16, `docs/APK.md`):** una TWA que abre pruebas, se descarga en `/instalar#apk` y se actualiza sola. No sustituye a la app de las tiendas (no trae avisos push ni ubicación en segundo plano), pero sirve ya, sin pagar los 25 $.
+- **APK para Android fuera de Google Play (v0.64.16, `docs/APK.md`):** una TWA que abre pruebas, se descarga en `/instalar#apk` y se actualiza sola. Con firma fija y los avisos con la app cerrada (v0.65.0). No sustituye a la app de las tiendas (no trae ubicación en segundo plano), pero sirve ya, sin pagar los 25 $.
 - Icono con el lobo en todos los tamaños, también el «adaptable» de Android (`npm run iconos`).
 - Pantalla «Sin conexión» en vez de la página de error del navegador (`public/sw.js` y `/sin-conexion`). Las tiendas lo miran.
 - Página pública `/borrar-cuenta`: Google pide una dirección web donde se explique cómo borrar la cuenta y los datos. En la app ya se puede («Perfil» → «Borrar mi cuenta»), que Apple exige.
