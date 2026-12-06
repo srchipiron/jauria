@@ -12,7 +12,7 @@ import { exigirSocio } from "@/lib/sesion";
 import { esClub, nombresDeRol, ORDEN_ROL, papelEnElClub, type Permiso, type Rol } from "@/lib/tipos";
 
 /** Pantallas que solo tienen los clubes (no los grupos de amigos): sus preguntas no salen en la ayuda de un grupo. */
-const SOLO_DE_CLUBES = ["/cuotas", "/comercios", "/documentos"];
+const SOLO_DE_CLUBES = ["/cuotas", "/cuentas", "/comercios", "/documentos"];
 
 /**
  * Las preguntas de la ayuda están escritas para un club. En un grupo de amigos se dicen con sus palabras: miembros en

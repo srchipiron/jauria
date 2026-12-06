@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.66.0",
+    fecha: "2026-12-06",
+    titulo: "Las cuentas del club, con la foto del ticket",
+    cambios: [
+      "La junta tiene «Cuentas» en su panel: apuntas lo que entra y lo que sale, de qué es (comidas, seguro, ropa…) y la foto del ticket o la factura en PDF.",
+      "Las cuotas y las inscripciones que marcas como pagadas entran solas en las cuentas. Si desmarcas un pago, se quita solo.",
+      "Arriba ves lo que ha entrado y salido en el año, en qué se ha ido el dinero y lo que queda en caja. Empieza apuntando «Lo que ya había».",
+      "Cada año se saca a Excel con un toque, para la asamblea o para quien lleve los papeles.",
+    ],
+    nota: "Lo que más me contabais de las juntas es el lío de cuadrar Bizums, tickets y hojas de cálculo. Así está todo en un sitio, y lo cobrado no se apunta dos veces.",
+  },
+  {
     version: "0.65.2",
     fecha: "2026-12-06",
     titulo: "La app de Android se actualiza desde dentro",
@@ -48,19 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Tus primeros pasos», «Apunta tu moto» ya sale hecho si la dijiste al crearte la cuenta.",
     ],
     nota: "He montado un club de mentira desde cero, como lo haría uno de verdad, y la primera salida se me habría cancelado sola: ponía «si quieres, marca el punto» y lo dejé para luego. Ya no os pasa.",
-  },
-  {
-    version: "0.65.0",
-    fecha: "2026-12-06",
-    titulo: "Avisos con la app cerrada, y el móvil al bolsillo sin dejar de compartir",
-    cambios: [
-      "En «Avisos» (la campana), enciende «Aviso en la pantalla del móvil» y dale permiso: te llega el aviso aunque tengas la app cerrada. Un mensaje en el chat, una noticia, una salida nueva o anulada, alguien que quiere unirse o un hueco en la lista de espera.",
-      "Solo de lo que tienes encendido en «Qué quieres que te avise», y nunca de lo que escribes tú. Si llegan varios seguidos, se juntan en uno, y al tocarlo vas directo a verlo.",
-      "Vale para Android (la web instalada y la app para descargar) y para el iPhone con Jauría instalada en la pantalla de inicio.",
-      "En el modo en ruta tienes «Pantalla negra para el bolsillo»: la pantalla se queda en negro, gastando mucho menos, y tu ubicación se sigue mandando al grupo. Para volver, mantén el dedo un segundo. Si bloqueas el móvil, deja de mandarla: por eso está esto.",
-      "La app para Android ya se pone encima de la anterior sin desinstalar nada. Si te bajaste la del 5 de diciembre, quítala una vez y pon la de ahora.",
-    ],
-    nota: "Era lo que más me pedíais: enteraros de que hay salida nueva sin tener que abrir la app a cada rato.",
   },
 ];
 
@@ -148,6 +147,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
       "Abre rápido aunque vayas con poca cobertura.",
+      "Avisos en la pantalla del móvil aunque tengas la app cerrada (Android y iPhone con Jauría instalada), juntos si llegan varios, y «Pantalla negra para el bolsillo» en el modo en ruta para seguir compartiendo la ubicación gastando menos.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
       "Gratis hasta el 30 de abril de 2027, y los precios a la vista desde el principio.",
     ],

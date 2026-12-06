@@ -3,8 +3,9 @@ import { csvParaExcel, descargaCsv } from "@/lib/exportar";
 import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { COLUMNAS_MOVIMIENTO, nombreDeCategoria, type Movimiento } from "@/lib/cuentas";
 import { COLUMNAS_INSCRIPCION, type Inscripcion } from "@/lib/inscripciones";
-import { ES_UUID, NOMBRE_TIPO_MOTO, nombresDeRol, type Rol, type TipoMoto, usaCuotas } from "@/lib/tipos";
+import { ES_UUID, esClub, NOMBRE_TIPO_MOTO, nombresDeRol, type Rol, type TipoMoto, usaCuotas } from "@/lib/tipos";
 
 type Socio = {
   usuario_id: string;
@@ -19,7 +20,7 @@ type Socio = {
   telefono: string | null;
 };
 
-// Listados de la junta a Excel: ?que=socios o ?que=cuotas (quien gestiona socios) y ?que=inscritos&salida=<id>
+// Listados de la junta a Excel: ?que=socios, ?que=cuotas o ?que=cuentas[&anio=2027] (quien gestiona socios) y ?que=inscritos&salida=<id>
 // (también quien organiza salidas).
 export async function GET(peticion: Request, { params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
@@ -62,6 +63,29 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   }
 
   if (!puede("socios.gestionar")) notFound();
+
+  // Las cuentas del club (de un año, o todas), con lo que entra solo de cuotas e inscripciones.
+  if (que === "cuentas" && esClub(club.tipo)) {
+    const anio = busqueda.get("anio") ?? "";
+    let consulta = supabase.from("movimientos").select(COLUMNAS_MOVIMIENTO).eq("club_id", club.id).order("fecha").order("anotado_en");
+    if (/^\d{4}$/.test(anio)) consulta = consulta.gte("fecha", `${anio}-01-01`).lte("fecha", `${anio}-12-31`);
+    const { data: lista } = await consulta;
+    return descargaCsv(
+      `cuentas-${club.slug}-${/^\d{4}$/.test(anio) ? anio : dia}.csv`,
+      csvParaExcel(
+        ["Fecha", "Concepto", "De qué", "Ingreso", "Gasto", "Justificante"],
+        ((lista ?? []) as Movimiento[]).map((m) => [
+          fechaConAnio(`${m.fecha}T12:00:00Z`),
+          m.concepto,
+          nombreDeCategoria(m.categoria),
+          m.tipo === "ingreso" ? Number(m.importe) : null,
+          m.tipo === "gasto" ? Number(m.importe) : null,
+          m.justificante_tipo ? "Sí" : m.origen === "a_mano" ? "No" : "Lo apunta la app",
+        ]),
+      ),
+    );
+  }
+
   const { data } = await supabase.rpc("listado_socios", { p_club: club.id });
   const socios = (data ?? []) as Socio[];
   const roles = nombresDeRol(club.tipo);

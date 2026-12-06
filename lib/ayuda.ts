@@ -335,6 +335,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Cuotas", ruta: "/cuotas" },
   },
   {
+    pregunta: "¿Cómo llevo las cuentas del club?",
+    respuesta:
+      "Quien lleva a los socios entra en «Junta» → «Cuentas». Ahí apunta cada gasto o ingreso con su importe, de qué es y, si quiere, la foto del ticket o la factura en PDF. Lo cobrado de cuotas y de inscripciones entra solo al marcar el pago. Arriba ve lo que ha entrado y salido en el año, en qué se ha ido y lo que queda en caja, y con «Sacar a Excel» se lo lleva para la asamblea. Lo primero, apunta «Lo que ya había» en la caja. Los socios no ven las cuentas.",
+    palabras: "cuentas gastos ingresos ticket factura justificante caja saldo tesorero dinero balance asamblea contabilidad",
+    donde: { texto: "Ir a Cuentas", ruta: "/cuentas" },
+  },
+  {
     pregunta: "¿Para qué sirve el carné digital?",
     respuesta:
       "Para demostrar que eres del club en un bar, un taller con descuento o una concentración. Enseña el QR: quien lo escanea ve tu nombre, tu foto, tu club y si estás al día. No enseña tu teléfono.",
