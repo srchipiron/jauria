@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ActualizarApp } from "@/components/actualizar-app";
 import { Campana, ProveedorDeAvisos } from "@/components/avisos";
 import { Festejos } from "@/components/celebracion";
 import { BarraInferior, BarraLateral } from "@/components/barra-inferior";
@@ -126,6 +127,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           {/* Formularios y chat se leen mejor estrechos (max-w-3xl). Las pantallas de tarjetas y listas que marcan
               `data-pantalla-ancha` se abren a lo ancho en pantallas grandes, con rejillas de 2-3 columnas. */}
           <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28 lg:max-w-3xl lg:px-10 lg:pt-10 lg:pb-12 xl:has-[[data-pantalla-ancha]]:max-w-5xl">
+            <ActualizarApp />
             {children}
             {/* En el chat (que marca `data-sin-pie`) el pie sobra: quedaba entre la caja de escribir y el menú. */}
             <Pie className="pt-4 [main:has([data-sin-pie])_&]:hidden" />

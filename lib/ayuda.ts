@@ -165,6 +165,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
   {
+    pregunta: "¿Cómo actualizo la app de Android?",
+    respuesta:
+      "Lo de dentro se actualiza solo, siempre. Si alguna vez hay una versión nueva de la propia app, arriba te sale «App nueva»: toca «Actualizar», se descarga sola y en la pantalla de Android tocas «Actualizar». La primera vez Android te pide dejar que Jauría instale apps («Permitir de esta fuente»): actívalo y vuelve atrás. No se pierde nada. Si tu app es de antes del 6 de diciembre, «Actualizar» te baja el archivo: ábrelo desde el aviso de la descarga.",
+    palabras: "actualizar app android apk version nueva instalar descargar",
+    donde: { texto: "Cómo instalarla", ruta: "/instalar#apk", fuera: true },
+  },
+  {
     pregunta: "¿Se sigue compartiendo mi ubicación con el móvil bloqueado?",
     respuesta:
       "No: con el móvil bloqueado, el teléfono no deja a la app saber dónde estás. Por eso, en el modo en ruta, toca «Pantalla negra para el bolsillo»: la pantalla se queda en negro, encendida pero gastando mucho menos, y tu ubicación se sigue mandando (y si cierras el grupo, el móvil sigue vibrando si alguien se queda atrás). Para volver, mantén el dedo un segundo. Si lo llevas en el soporte del manillar, mejor con la pantalla normal.",

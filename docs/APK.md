@@ -38,6 +38,20 @@ El montaje saca dos: `public/descargas/jauria.apk` (abre `pruebas.jauria.club`, 
 suya (`lib/apk.ts`, con `NEXT_PUBLIC_ENTORNO=real`) y `assetlinks.json` lleva las dos apps, así que **cuando exista el
 sitio real no hay que montar nada**. Son dos apps distintas: se pueden tener las dos a la vez.
 
+## Se actualiza desde dentro (v0.65.2)
+
+Lo de dentro (la web) se actualiza solo siempre. La app en sí casi nunca cambia, pero cuando cambia:
+- Al arrancar abre `https://<sitio>/app?apk=<número>` (el número es el `versionCode`: 0.65.2 → 6502). `app/app/route.ts` lo
+  guarda en la cookie `jauria_apk` y sigue a la portada.
+- El montaje escribe `public/descargas/version.json` con el número de la APK publicada (`lib/apk.ts` → `APK_NUMERO`).
+- `components/actualizar-app.tsx` (arriba de las pantallas del socio, **solo a pantalla completa**: en el navegador
+  normal nunca) enseña «App nueva · Actualizar» si la instalada es más vieja. «Actualizar» abre
+  `intent://actualizar#Intent;scheme=<id>;package=<id>;end`, que lanza `ActualizarActivity` (nativa, en
+  `movil/android/app/src/main/java/club/jauria/app`): descarga la APK de su sitio, pide la primera vez «instalar apps de
+  esta fuente» (`REQUEST_INSTALL_PACKAGES`) y abre el instalador de Android, que la pone encima (misma firma).
+- Las APK de antes de la 0.65.2 no dicen su número ni traen `ActualizarActivity`: se las reconoce por venir de la app
+  (`document.referrer` `android-app://club.jauria…`, número 0) y su «Actualizar» baja el archivo con el navegador.
+
 ## Avisos y ubicación
 
 La app lleva el permiso de avisos (`POST_NOTIFICATIONS` y `NotificationPermissionRequestActivity`): los avisos de la

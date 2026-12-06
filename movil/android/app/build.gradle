@@ -9,6 +9,10 @@ def appId = project.findProperty('jauria.id') ?: 'club.jauria.pruebas'
 def nombre = project.findProperty('jauria.nombre') ?: 'Jauría'
 def version = project.findProperty('jauria.version') ?: '0.0.0'
 def partes = version.tokenize('.').collect { it as int }
+// 0.64.16 → 6416: cada versión de Jauría con su número, siempre a más.
+def numero = partes[0] * 100000 + partes[1] * 100 + partes[2]
+// De dónde se baja la versión nueva para actualizarse (ActualizarActivity): la de pruebas o la del sitio real.
+def apkUrl = 'https://' + host + (host == 'pruebas.jauria.club' ? '/descargas/jauria.apk' : '/descargas/jauria-real.apk')
 def compartir = '{"action":"/compartir-ruta/recibir","method":"POST","enctype":"multipart/form-data","params":{"title":"titulo","text":"texto","url":"enlace","files":[{"name":"gpx","accept":[".gpx","application/gpx+xml","application/gpx","application/xml","text/xml","application/octet-stream"]}]}}'
 def relacion = '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://' + host + '"}}]'
 
@@ -20,10 +24,11 @@ android {
         applicationId appId
         minSdk 21
         targetSdk 35
-        // 0.64.16 → 6416: cada versión de Jauría con su número, siempre a más.
-        versionCode partes[0] * 100000 + partes[1] * 100 + partes[2]
+        versionCode numero
         versionName version
-        manifestPlaceholders = [host: host]
+        // La app abre `/app?apk=<número>`: así la web sabe qué versión de la app tienes y si hay una más nueva.
+        manifestPlaceholders = [host: host, numero: numero.toString()]
+        resValue 'string', 'apk_url', apkUrl
         resValue 'string', 'app_name', nombre
         resValue 'string', 'asset_statements', relacion.replace('"', '\\"')
         resValue 'string', 'share_target', compartir.replace('"', '\\"')
@@ -53,4 +58,5 @@ android {
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.core:core:1.13.1'
 }

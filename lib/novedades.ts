@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.65.2",
+    fecha: "2026-12-06",
+    titulo: "La app de Android se actualiza desde dentro",
+    cambios: [
+      "Si tienes la app para descargar y hay una versión nueva, arriba te sale «App nueva» con el botón «Actualizar».",
+      "Lo tocas, la app se la baja sola y te sale la pantalla de Android para actualizar. La primera vez Android te pide dejar que Jauría instale apps: es una casilla y no lo vuelve a pedir.",
+      "Se instala encima de tu app, sin perder nada. Y lo de dentro (salidas, chat, avisos) se sigue actualizando solo, como siempre.",
+    ],
+    nota: "Casi nunca hará falta, porque la app es la misma web. Pero cuando haga falta, que sea con un toque y no buscando el archivo en «Descargas».",
+  },
+  {
     version: "0.65.1",
     fecha: "2026-12-06",
     titulo: "Que no se te cancele la primera salida por no marcar el punto",
@@ -51,18 +62,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Era lo que más me pedíais: enteraros de que hay salida nueva sin tener que abrir la app a cada rato.",
   },
-  {
-    version: "0.64.17",
-    fecha: "2026-12-06",
-    titulo: "La salida, guardada en el móvil para cuando no hay cobertura",
-    cambios: [
-      "Si vas a una salida, desde el día antes la app guarda en tu móvil su hoja de ruta: la hora, el punto de encuentro, las paradas, la comida, el dibujo de la ruta y a quién llamar.",
-      "A quién llamar: quien organiza, quien abre y quien cierra (si enseñan su teléfono), la grúa de tu seguro si la tienes en Mi taller, y el 112. Todo con un toque, sin red.",
-      "Si en la ruta te quedas sin cobertura y abres la salida, sale esa hoja. Y si abres otra pantalla, en «Sin cobertura» tienes tus salidas guardadas.",
-      "No tienes que hacer nada: se guarda sola al abrir la salida, y se borra cuando ya ha pasado.",
-    ],
-    nota: "En la sierra se va la cobertura justo cuando hace falta saber dónde era la comida o el teléfono del que cierra. Ahora lo llevas encima.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -84,6 +83,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",
       "Si alguien se queda atrás, al que cierra le sale en rojo y le vibra el móvil; en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",
+      "Si vas a una salida, desde el día antes tu móvil guarda su hoja de ruta (hora, punto, paradas, comida, la ruta dibujada y a quién llamar), para verla aunque te quedes sin cobertura.",
       "Inicio de un vistazo: la próxima salida con el tiempo que va a hacer y quién va, y «Me apunto» a un toque.",
       "La salida empieza por el mapa, con el tiempo de ese día de dos en dos horas y «Cómo llegar» siempre a mano.",
       "Las fotos de fondo y las tarjetas de salida usan una versión ligera del cartel: se nota con poca cobertura.",

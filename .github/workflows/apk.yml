@@ -101,6 +101,8 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/salida/jauria-real.apk"
           keytool -list -v -keystore "$APK_ALMACEN" -storepass "$APK_CLAVE" -alias jauria | grep "SHA256:" | sed 's/.*SHA256: //' > "$RUNNER_TEMP/salida/huella.txt"
           echo "$VERSION" > "$RUNNER_TEMP/salida/version.txt"
+          # Lo que lee la web para saber si la app instalada se ha quedado vieja (lib/apk.ts): el mismo número que versionCode.
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number);console.log(JSON.stringify({version:process.argv[1],numero:a*100000+b*100+c}))' "$VERSION" > "$RUNNER_TEMP/salida/version.json"
           ls -la "$RUNNER_TEMP/salida"; cat "$RUNNER_TEMP/salida/huella.txt"
 
       - uses: actions/upload-artifact@v4
@@ -113,7 +115,7 @@ jobs:
         if: github.ref_name != 'desarrollo' && github.ref_name != 'main'
         run: |
           mkdir -p public/descargas public/.well-known
-          cp "$RUNNER_TEMP/salida/jauria.apk" "$RUNNER_TEMP/salida/jauria-real.apk" public/descargas/
+          cp "$RUNNER_TEMP/salida/jauria.apk" "$RUNNER_TEMP/salida/jauria-real.apk" "$RUNNER_TEMP/salida/version.json" public/descargas/
           # Una entrada por app (pruebas y real), las dos servidas por los dos sitios. Las huellas viejas se quedan.
           HUELLA=$(cat "$RUNNER_TEMP/salida/huella.txt") node -e '
             const fs = require("fs");
@@ -129,6 +131,6 @@ jobs:
           '
           git config user.name "Jauría (montaje de la APK)"
           git config user.email "36317679+srchipiron@users.noreply.github.com"
-          git add public/descargas/jauria.apk public/descargas/jauria-real.apk public/.well-known/assetlinks.json
+          git add public/descargas/jauria.apk public/descargas/jauria-real.apk public/descargas/version.json public/.well-known/assetlinks.json
           git commit -m "APK de Android $(cat "$RUNNER_TEMP/salida/version.txt") montadas en GitHub"
           git push
