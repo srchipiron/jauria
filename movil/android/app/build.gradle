@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
-// La dirección que abre la app. Hoy, el sitio de pruebas; cuando exista el sitio real, se monta otra con
-// `-Pjauria.host=jauria.club -Pjauria.id=club.jauria.app`.
+// La dirección que abre la app: por defecto, el sitio de pruebas. El montaje (.github/workflows/apk.yml) saca también
+// la del sitio real con `-Pjauria.host=jauria.club -Pjauria.id=club.jauria.app`.
 def host = project.findProperty('jauria.host') ?: 'pruebas.jauria.club'
 def appId = project.findProperty('jauria.id') ?: 'club.jauria.pruebas'
 def nombre = project.findProperty('jauria.nombre') ?: 'Jauría'

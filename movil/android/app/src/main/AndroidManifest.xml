@@ -2,6 +2,9 @@
 <!-- La app abre https://${host}/ a pantalla completa con el navegador del móvil (Chrome u otro compatible). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Android 13 o más: para que los avisos de la web (que pasan por la app) puedan salir en el móvil. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -56,6 +59,11 @@
         </activity>
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
+
+        <!-- Pide permiso para los avisos la primera vez que la web quiera mandar uno (Android 13 o más). -->
+        <activity
+            android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
+            android:exported="false" />
 
         <activity
             android:name="com.google.androidbrowserhelper.trusted.WebViewFallbackActivity"

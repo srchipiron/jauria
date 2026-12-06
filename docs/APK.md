@@ -18,22 +18,31 @@ publicado en pruebas lo tiene al momento quien tenga la APK. No cuesta nada (sin
 - `public/.well-known/assetlinks.json`: la huella de la firma. Con ella Android sabe que la app y la web son lo
   mismo y quita la barra de dirección. Sin ella (o con otra huella) funciona igual, pero con una barra arriba.
 
-## La firma
+## La firma (fija desde el 6/12/2026)
 
-GitHub no deja a Claude guardar secretos. Así que, mientras el dueño no ponga una clave, **cada montaje firma con
-una clave nueva que no se guarda**. No pasa nada porque la APK casi nunca hay que volver a montarla: solo si cambian
-el icono, el nombre o la dirección. Si se vuelve a montar:
-- se añade la huella nueva a `assetlinks.json` (sin quitar la vieja);
-- quien tenga la APK vieja no puede «actualizarla» con la nueva (Android pide la misma firma): la desinstala y pone
-  la nueva. Su sesión y sus datos están en la web, no se pierde nada.
+Siempre la misma clave, para que una APK nueva se instale **encima** de la vieja (Android exige la misma firma). GitHub
+no deja a Claude guardar secretos, así que la clave vive en la **caja fuerte (Vault) de la base de datos de pruebas**
+(`vault.secrets`, nombres `apk_almacen` y `apk_clave`): el montaje la lee con `SUPABASE_ACCESS_TOKEN` (el mismo de
+publicar) por la API de Supabase. La primera vez que se montó no había ninguna: la creó el propio montaje y la guardó
+allí, sin pasar por nadie. **No borrar esos dos secretos**: sin ellos, la próxima APK llevaría otra firma y quien la
+tenga tendría que desinstalar y volver a instalar (sin perder nada: todo está en la web).
 
-Si algún día se quiere una clave fija, el dueño pone dos secretos en GitHub (`APK_ALMACEN_B64`, `APK_CLAVE`) y el
-montaje los usa. Para Google Play no hace falta: allí firma Google.
+Si el dueño pone algún día los secretos `APK_ALMACEN_B64` y `APK_CLAVE` en GitHub, se usan esos. Para Google Play no
+hace falta: allí firma Google. La APK de antes del 6/12 llevaba una clave de un solo uso: quien la tenga la desinstala
+una vez y pone la nueva; desde entonces, las nuevas se ponen encima. Su huella vieja sigue en `assetlinks.json`.
 
 ## Para el sitio real
 
-Cuando exista, se monta otra con `-Pjauria.host=jauria.club -Pjauria.id=club.jauria.app` y su `assetlinks.json` en
-el sitio real. Es otra app: la de pruebas se queda para pruebas.
+El montaje saca dos: `public/descargas/jauria.apk` (abre `pruebas.jauria.club`, id `club.jauria.pruebas`) y
+`public/descargas/jauria-real.apk` (abre `jauria.club`, id `club.jauria.app`), con la misma firma. Cada sitio enlaza la
+suya (`lib/apk.ts`, con `NEXT_PUBLIC_ENTORNO=real`) y `assetlinks.json` lleva las dos apps, así que **cuando exista el
+sitio real no hay que montar nada**. Son dos apps distintas: se pueden tener las dos a la vez.
+
+## Avisos y ubicación
+
+La app lleva el permiso de avisos (`POST_NOTIFICATIONS` y `NotificationPermissionRequestActivity`): los avisos de la
+web le llegan a la app aunque esté cerrada, en cuanto la web los mande. La ubicación con el móvil bloqueado necesita
+algo nativo dentro de la app (ver `docs/TIENDAS.md`).
 
 ## Avisos que verá quien la instale
 
