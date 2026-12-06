@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// La dirección que abre la app. Hoy, el sitio de pruebas; cuando exista el sitio real, se monta otra con
+// `-Pjauria.host=jauria.club -Pjauria.id=club.jauria.app`.
+def host = project.findProperty('jauria.host') ?: 'pruebas.jauria.club'
+def appId = project.findProperty('jauria.id') ?: 'club.jauria.pruebas'
+def nombre = project.findProperty('jauria.nombre') ?: 'Jauría'
+def version = project.findProperty('jauria.version') ?: '0.0.0'
+def partes = version.tokenize('.').collect { it as int }
+def compartir = '{"action":"/compartir-ruta/recibir","method":"POST","enctype":"multipart/form-data","params":{"title":"titulo","text":"texto","url":"enlace","files":[{"name":"gpx","accept":[".gpx","application/gpx+xml","application/gpx","application/xml","text/xml","application/octet-stream"]}]}}'
+def relacion = '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://' + host + '"}}]'
+
+android {
+    namespace 'club.jauria.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId appId
+        minSdk 21
+        targetSdk 35
+        // 0.64.16 → 6416: cada versión de Jauría con su número, siempre a más.
+        versionCode partes[0] * 100000 + partes[1] * 100 + partes[2]
+        versionName version
+        manifestPlaceholders = [host: host]
+        resValue 'string', 'app_name', nombre
+        resValue 'string', 'asset_statements', relacion.replace('"', '\\"')
+        resValue 'string', 'share_target', compartir.replace('"', '\\"')
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('APK_ALMACEN') ?: 'jauria.jks')
+            storePassword System.getenv('APK_CLAVE') ?: ''
+            keyAlias 'jauria'
+            keyPassword System.getenv('APK_CLAVE') ?: ''
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

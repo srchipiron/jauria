@@ -17,6 +17,7 @@ Plan para llevar Jauría a las tiendas (26/11/2026). Lo que ya está hecho, lo q
 
 ## Lo que ya está hecho
 
+- **APK para Android fuera de Google Play (v0.64.16, `docs/APK.md`):** una TWA que abre pruebas, se descarga en `/instalar#apk` y se actualiza sola. No sustituye a la app de las tiendas (no trae avisos push ni ubicación en segundo plano), pero sirve ya, sin pagar los 25 $.
 - Icono con el lobo en todos los tamaños, también el «adaptable» de Android (`npm run iconos`).
 - Pantalla «Sin conexión» en vez de la página de error del navegador (`public/sw.js` y `/sin-conexion`). Las tiendas lo miran.
 - Página pública `/borrar-cuenta`: Google pide una dirección web donde se explique cómo borrar la cuenta y los datos. En la app ya se puede («Perfil» → «Borrar mi cuenta»), que Apple exige.

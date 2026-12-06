@@ -1,0 +1,17 @@
+// Jauría para Android fuera de Google Play: una «Trusted Web Activity», la web de Jauría a pantalla completa.
+// Todo lo que cambia en la web llega solo a la app; esta carpeta solo se toca si cambia el icono, el nombre o la dirección.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "jauria"
+include ":app"

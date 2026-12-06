@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, EllipsisVertical, MonitorSmartphone, PlusSquare, Share } from "lucide-react";
+import { ArrowLeft, Download, EllipsisVertical, MonitorSmartphone, PlusSquare, Share } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { APK } from "@/lib/apk";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Card, CardTitle } from "@/components/ui/card";
@@ -22,6 +24,26 @@ const ANDROID: Paso[] = [
   { texto: <>Toca los <strong>tres puntos</strong> de arriba a la derecha.</>, Icono: EllipsisVertical },
   { texto: <>Elige <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</>, Icono: MonitorSmartphone },
   { texto: <>Confirma con <strong>«Instalar»</strong>. Jauría aparece con su icono, como una app más.</> },
+];
+
+const APK_PASOS: Paso[] = [
+  { texto: <>Toca <strong>«Descargar para Android»</strong> y espera a que baje (pesa muy poco).</>, Icono: Download },
+  { texto: <>Abre el archivo <strong>jauria.apk</strong> desde el aviso de descarga o desde «Descargas».</> },
+  {
+    texto: (
+      <>
+        Si el móvil dice que no deja instalar apps de este origen, toca <strong>«Ajustes»</strong>, activa <strong>«Permitir de esta fuente»</strong> y vuelve atrás.
+      </>
+    ),
+  },
+  {
+    texto: (
+      <>
+        Toca <strong>«Instalar»</strong>. Si sale el aviso de Google Play Protect de «app no reconocida», es porque no viene de la tienda: toca{" "}
+        <strong>«Más detalles»</strong> y <strong>«Instalar de todas formas»</strong>.
+      </>
+    ),
+  },
 ];
 
 function Pasos({ titulo, pasos }: { titulo: string; pasos: Paso[] }) {
@@ -62,6 +84,22 @@ export default async function Instalar({ searchParams }: { searchParams: Promise
 
       <Pasos titulo="En iPhone" pasos={IPHONE} />
       <Pasos titulo="En Android" pasos={ANDROID} />
+
+      <section id="apk" className="flex scroll-mt-6 flex-col gap-3">
+        <h2 className="text-xl font-bold">En Android, también como app para descargar</h2>
+        <p className="text-muted-foreground">
+          Si prefieres una app de las de siempre, o se la quieres pasar a alguien por WhatsApp, aquí tienes el archivo de instalación. No es de Google Play: lo
+          ponemos nosotros. Por dentro es la misma Jauría, así que <strong className="text-foreground">se actualiza sola</strong>, sin volver a descargar nada.
+        </p>
+        <Button asChild size="lg" className="h-14 text-lg">
+          <a href={APK} download="jauria.apk">
+            <Download className="size-5!" />
+            Descargar para Android
+          </a>
+        </Button>
+        <Pasos titulo="Cómo se instala el archivo" pasos={APK_PASOS} />
+        <p className="text-sm text-muted-foreground">Necesita Chrome instalado (viene en casi todos los Android). En iPhone no hay archivo: usa los pasos de Safari.</p>
+      </section>
 
       <p className="text-sm text-muted-foreground">
         ¿No te sale la opción? Comprueba que has abierto la página en Safari (iPhone) o Chrome (Android) y no dentro de WhatsApp u otra app.

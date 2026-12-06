@@ -439,8 +439,8 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "¿Cómo instalo la app en el móvil?",
-    respuesta: "Tienes el paso a paso para iPhone y Android en «Cómo instalarla». Queda como una app más en tu pantalla de inicio.",
-    palabras: "instalar descargar icono pantalla inicio iphone android",
+    respuesta: "Tienes el paso a paso para iPhone y Android en «Cómo instalarla». Queda como una app más en tu pantalla de inicio. En Android también puedes descargar la app como archivo (APK) desde esa misma página, en «Descargar para Android»: no es de Google Play, pero se actualiza sola porque por dentro es la misma Jauría. Si el móvil avisa de «origen desconocido» o Play Protect dice «app no reconocida», los pasos para seguir están ahí.",
+    palabras: "instalar descargar icono pantalla inicio iphone android apk archivo google play play store tienda origen desconocido play protect",
     donde: { texto: "Cómo instalarla", ruta: "/instalar", fuera: true },
   },
   {
