@@ -141,6 +141,12 @@ export default async function DetalleDeSalida({
   const meInteresa = interesados.some((i) => i.usuario_id === usuario.id);
   // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
   const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
+  // Aviso de rezagado en el directo: para quien lleva la salida y para quien cierra (la escoba).
+  const cierroYo = papeles.some((p) => p.papel === "escoba" && p.usuario_id === usuario.id);
+  const vigilar =
+    llevoEsta || cierroYo
+      ? { guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null, grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null }
+      : null;
   // Pasar lista: mientras no se pase, estar apuntado cuenta como haber ido.
   const listaPasada = asistentes.some((a) => a.fue !== null);
   const fueron = asistentes.filter((a) => a.fue !== false);
@@ -338,7 +344,7 @@ export default async function DetalleDeSalida({
       {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
       {enDirecto ? (
         <section aria-label="En directo: la ruta y dónde va cada uno">
-          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} />
+          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} />
         </section>
       ) : punto || ruta ? (
         <Mapa punto={punto} ruta={ruta} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />

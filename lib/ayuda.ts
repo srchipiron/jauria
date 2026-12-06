@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo me entero si alguien se queda atrás en la ruta?",
+    respuesta:
+      "Si cierras el grupo (te han puesto de escoba en «Quién abre, quién cierra») o llevas la salida, encima del mapa del directo, y arriba del todo en el modo en ruta, te sale en rojo quién se ha quedado atrás: quien lleva más de 5 minutos sin mandar su posición o va a más de 5 km de quien abre (si no abre nadie, del resto del grupo). Cuando aparece alguien nuevo, el móvil vibra. Toca su nombre para verlo en el mapa. Solo cuenta a quien comparte su ubicación: si alguien no la comparte, Jauría no sabe por dónde va. Quien lleva la salida tiene además «Ver el grupo entero y llamar».",
+    palabras: "rezagado atras quedado escoba cierra aviso vibra vibracion sin senal lejos perdido grupo directo",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Cómo sé, en plena ruta, si falta alguien del grupo?",
     respuesta:
       "Si llevas la salida, mientras está en directo te sale en ella «El grupo en ruta: quién falta». Es una pantalla con todos los que van: quién abre y quién cierra, quién ha llegado al punto de encuentro, quién comparte el directo y quién ha dicho «ya estoy en casa». Arriba, en rojo, quien necesita que le mires: no ha llegado ni comparte el directo, lleva más de 5 minutos sin mandar su posición (puede ser la cobertura o que haya cerrado la app) o va a más de 5 km de quien abre. Al lado de cada uno tienes un botón para llamarle, si enseña su teléfono en la ficha. Se pone al día sola cada poco.",

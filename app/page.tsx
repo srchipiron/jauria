@@ -95,6 +95,7 @@ const RUTA = [
   { titulo: "Los papeles, al día", texto: "Mi taller avisa un mes antes de que caduquen la ITV, el seguro o el carné. Si algo vence antes de la salida, lo dice en rojo." },
   { titulo: "Cada uno sabe su sitio", texto: "Quien lleva la salida reparte quién abre, quién cierra, quién lleva el botiquín y quién entiende de mecánica." },
   { titulo: "Quién falta, de un vistazo", texto: "Quien lleva la salida ve en una pantalla quién no ha llegado, quién se ha quedado sin señal y quién va lejos del grupo, con un botón para llamarle." },
+  { titulo: "Nadie se pierde por detrás", texto: "Si alguien se para o se desvía, al que cierra el grupo le vibra el móvil y le sale en rojo quién es y dónde dio señal por última vez." },
   { titulo: "Si pasa algo", texto: "«Tengo un problema en ruta» manda tu ubicación al grupo y deja a un toque la grúa de tu seguro y el 112." },
 ];
 

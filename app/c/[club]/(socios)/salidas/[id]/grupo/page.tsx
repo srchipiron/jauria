@@ -6,7 +6,7 @@ import { Avatar } from "@/components/avatar";
 import { PAPELES, type PapelEnRuta } from "@/components/papeles-de-la-salida";
 import { RefrescarCada } from "@/components/refrescar-cada";
 import { hora, telefonoWhatsApp } from "@/lib/formato";
-import { kilometros, type Punto } from "@/lib/gpx";
+import { comoVa, conSenal as conSenalEn, km, LEJOS_KM, minutosSin, referenciaDelGrupo, type Posicion } from "@/lib/rezagados";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { ES_UUID, nombreVisible } from "@/lib/tipos";
@@ -15,16 +15,10 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: "El grupo en ruta" };
 
 const HORA = 60 * 60 * 1000;
-/** Sin posición nueva desde hace más de esto: sin señal (lo mismo que pinta en gris el mapa del directo). */
-const SIN_SENAL_MS = 5 * 60_000;
-/** Más lejos que esto de quien abre (o del resto, si nadie abre): se ha quedado atrás o se ha ido por otro lado. */
-const LEJOS_KM = 5;
 
 type Persona = { usuario_id: string; perfiles: { nombre: string; mote: string | null; foto_ruta: string | null; moto: string | null } | null };
-type Ubicacion = { usuario_id: string; lat: number; lon: number; actualizada_en: string };
+type Ubicacion = Posicion;
 
-const minutos = (ms: number) => Math.max(1, Math.round(ms / 60_000));
-const km = (n: number) => `${n.toLocaleString("es-ES", { maximumFractionDigits: 1 })} km`;
 
 /**
  * El grupo en ruta, para quien lleva la salida (v0.64.14, del compendio de los estudios: «panel del jefe de ruta»).
@@ -64,17 +58,11 @@ export default async function ElGrupoEnRuta({ params }: { params: Promise<{ club
   const ubicaciones = new Map(
     ((ubicacionesData ?? []) as Ubicacion[]).filter((u) => ahora - new Date(u.actualizada_en).getTime() < 3 * HORA).map((u) => [u.usuario_id, u]),
   );
-  const conSenal = (u: Ubicacion | undefined) => !!u && ahora - new Date(u.actualizada_en).getTime() <= SIN_SENAL_MS;
+  const conSenal = (u: Ubicacion | undefined) => conSenalEn(u, ahora);
 
   // Contra qué se mide «lejos»: quien abre, si comparte; si no, el centro de los que comparten con señal.
   const frescas = [...ubicaciones.values()].filter(conSenal);
-  const ubGuia = guia ? ubicaciones.get(guia) : undefined;
-  const referencia: { punto: Punto; de: string } | null =
-    ubGuia && conSenal(ubGuia)
-      ? { punto: [ubGuia.lat, ubGuia.lon], de: "de quien abre" }
-      : frescas.length >= 3
-        ? { punto: [frescas.reduce((s, u) => s + u.lat, 0) / frescas.length, frescas.reduce((s, u) => s + u.lon, 0) / frescas.length], de: "del grupo" }
-        : null;
+  const referencia = referenciaDelGrupo([...ubicaciones.values()], guia, ahora);
 
   // Teléfonos: los que la ficha de cada uno deja ver a quien organiza (lo decide `ficha_socio`).
   const telefonos = new Map(
@@ -94,18 +82,19 @@ export default async function ElGrupoEnRuta({ params }: { params: Promise<{ club
     const vuelta = vueltas.get(g.usuario_id) ?? null;
     const u = ubicaciones.get(g.usuario_id);
     const senal = conSenal(u);
-    const lejos = !vuelta && senal && referencia && g.usuario_id !== guia ? kilometros([referencia.punto, [u!.lat, u!.lon]]) : null;
+    const c = u && !vuelta ? comoVa(u, referencia, ahora) : null;
+    const lejos = c?.distancia ?? null;
     const avisos: string[] = [];
     if (!vuelta) {
       if (empezada && !llegada && !u && terminada !== true) avisos.push("No ha llegado al punto de encuentro ni comparte el directo");
-      if (u && !senal) avisos.push(`Sin señal desde hace ${minutos(ahora - new Date(u.actualizada_en).getTime())} min`);
-      if (lejos !== null && lejos > LEJOS_KM) avisos.push(`A ${km(lejos)} ${referencia!.de}`);
+      if (c?.sinSenal) avisos.push(`Sin señal desde hace ${c.sinSenal} min`);
+      if (c?.lejos) avisos.push(`A ${km(c.lejos)} ${referencia!.de}`);
     }
     const estado = vuelta
       ? `En casa desde las ${hora(vuelta)}`
       : [
           llegada ? (llegada.donde === "ruta" ? `Se unió por el camino a las ${hora(llegada.llegado_en)}` : `Llegó a las ${hora(llegada.llegado_en)}`) : empezada ? null : "Aún no ha llegado",
-          senal ? `Directo: hace ${minutos(ahora - new Date(u!.actualizada_en).getTime())} min${lejos !== null ? `, a ${km(lejos)} ${referencia!.de}` : ""}` : u || avisos.length ? null : "No comparte el directo",
+          senal ? `Directo: hace ${minutosSin(u!, ahora)} min${lejos !== null ? `, a ${km(lejos)} ${referencia!.de}` : ""}` : u || avisos.length ? null : "No comparte el directo",
         ]
           .filter(Boolean)
           .join(" · ");
