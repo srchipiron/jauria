@@ -35,7 +35,7 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si tienes la app para descargar y hay una versión nueva, arriba te sale «App nueva» con el botón «Actualizar».",
       "Lo tocas, la app se la baja sola y te sale la pantalla de Android para actualizar. La primera vez Android te pide dejar que Jauría instale apps: es una casilla y no lo vuelve a pedir.",
-      "Se pone encima de la que tienes, sin perder nada. Y lo de dentro (salidas, chat, avisos) se sigue actualizando solo, como siempre.",
+      "Se instala encima de tu app, sin perder nada. Y lo de dentro (salidas, chat, avisos) se sigue actualizando solo, como siempre.",
     ],
     nota: "Casi nunca hará falta, porque la app es la misma web. Pero cuando haga falta, que sea con un toque y no buscando el archivo en «Descargas».",
   },
