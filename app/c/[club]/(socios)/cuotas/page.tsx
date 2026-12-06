@@ -204,7 +204,8 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
             </Card>
             <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground">
               <Wallet className="mt-0.5 size-4 shrink-0" />
-              La app no cobra: es vuestro cuaderno. Quien está al día lo enseña en su carné digital.
+              La app no cobra: es vuestro cuaderno. Quien está al día lo enseña en su carné digital. Lo cobrado entra solo en las{" "}
+              <a href={`/c/${slug}/cuentas`} className="font-semibold text-primary underline underline-offset-4">cuentas del club</a>.
             </p>
           </section>
         </>

@@ -30,6 +30,7 @@ test.afterAll(async () => {
   await servicio.from("invitaciones").delete().eq("nombre", NOMBRE_INVITADO);
   await servicio.from("incidencias").delete().like("texto", `${TITULO_DE_PRUEBA} %`);
   await servicio.from("cuotas").delete().like("nombre", `${TITULO_DE_PRUEBA} %`);
+  await servicio.from("movimientos").delete().like("concepto", `${TITULO_DE_PRUEBA} %`);
   await servicio.from("clubes").delete().eq("slug", "club-recorrido");
 });
 
@@ -2895,4 +2896,42 @@ test("quien está en dos clubes cambia de uno a otro tocando el nombre de arriba
   } finally {
     await servicio.from("miembros").delete().eq("club_id", norte!.id).eq("usuario_id", nuria.id);
   }
+});
+
+test("la junta apunta un gasto con la foto del ticket, lo ve y lo quita", async ({ page }) => {
+  const concepto = `${TITULO_DE_PRUEBA} comida ${Date.now()}`;
+  page.on("dialog", (d) => void d.accept().catch(() => {}));
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/junta");
+  await page.getByRole("link", { name: "Cuentas", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cuentas del club" })).toBeVisible();
+
+  await page.getByLabel("Importe (€)").fill("312,50");
+  await page.getByLabel("En qué").fill(concepto);
+  await page.getByRole("radio", { name: "Comidas" }).check({ force: true });
+  // Si la pantalla aún se está preparando, la foto elegida no llega: se vuelve a elegir.
+  await expect(async () => {
+    await page.getByLabel("Foto del ticket o la factura").setInputFiles(FOTO);
+    await expect(page.getByRole("button", { name: "Quitar foto" })).toBeVisible({ timeout: 2000 });
+  }).toPass();
+  await page.getByRole("button", { name: "Apuntar el gasto" }).click();
+  await expect(page.getByText("Gasto apuntado.")).toBeVisible();
+
+  // Sale en la lista, con su justificante, que solo se descarga por la app.
+  const fila = page.getByRole("button", { name: new RegExp(concepto) });
+  await expect(fila).toContainText("−312,50");
+  await fila.click();
+  const enlace = page.getByRole("link", { name: "Ver el justificante" });
+  const respuesta = await page.request.get((await enlace.getAttribute("href"))!);
+  expect(respuesta.status()).toBe(200);
+  expect(respuesta.headers()["content-type"]).toMatch(/^image\//);
+
+  await page.getByRole("button", { name: "Quitar este apunte" }).click();
+  await expect(page.getByRole("button", { name: new RegExp(concepto) })).toHaveCount(0);
+});
+
+test("una socia no ve las cuentas del club", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  const respuesta = await page.goto("/c/demo/cuentas");
+  expect(respuesta?.status()).toBe(404);
 });

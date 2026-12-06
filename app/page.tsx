@@ -38,7 +38,7 @@ const CON_BUSCADOR_DESDE = 7;
 const COMPARATIVA = [
   { antes: "«¿Quién va el domingo?» se pierde entre 200 mensajes", ahora: "Lista de quién va, con plazas y un toque para apuntarse" },
   { antes: "El punto de encuentro, en un audio de hace tres días", ahora: "Mapa con el punto, la ruta GPX y botón para llegar" },
-  { antes: "Las cuotas, en la libreta del tesorero", ahora: "Quién ha pagado, de un vistazo, y carné con QR" },
+  { antes: "Las cuotas en una libreta y los tickets en un sobre", ahora: "Quién ha pagado, y las cuentas del club con la foto de cada ticket" },
   { antes: "Las fotos de la ruta, desperdigadas en cien móviles", ahora: "Galería de cada salida y la moto del día" },
 ];
 
@@ -55,6 +55,7 @@ const TABLA: { que: string; wa: Valor; tg: Valor; fb: Valor }[] = [
   { que: "El móvil avisa de la salida nueva, no de cada «jaja»", wa: "no", tg: "medias", fb: "medias" },
   { que: "Tu teléfono no lo ve todo el grupo", wa: "no", tg: "si", fb: "si" },
   { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no" },
+  { que: "Cuentas del club con sus tickets, y a Excel", wa: "no", tg: "no", fb: "no" },
   { que: "Aviso de ITV, seguro y carné antes de que caduquen", wa: "no", tg: "no", fb: "no" },
   { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
   { que: "Encuestas", wa: "si", tg: "si", fb: "si" },
@@ -86,7 +87,7 @@ const FUNCIONES = [
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano. Solo lo ve él." },
-  { titulo: "Cuotas, carné y documentos", texto: "Quién ha pagado, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
+  { titulo: "Cuotas, cuentas, carné y documentos", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
@@ -211,7 +212,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             Las salidas del grupo, <span className="tinta block">en su sitio.</span>
           </h1>
           <p className="mt-5 text-xl leading-relaxed text-foreground/90">
-            Quién va a cada salida, el punto de encuentro y la ruta en el mapa, el chat y las fotos. Y en la carretera, quién abre, quién cierra y quién se ha quedado atrás. En los clubes, además, cuotas y carné de socio.
+            Quién va a cada salida, el punto de encuentro y la ruta en el mapa, el chat y las fotos. Y en la carretera, quién abre, quién cierra y quién se ha quedado atrás. En los clubes, además, cuotas, cuentas y carné de socio.
           </p>
           <div id="cta-principal" className="mt-7 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="h-16 text-xl lg:px-8">

@@ -20,7 +20,7 @@ grupo en la carretera**, pagado por el club y sin suscripción por persona. La r
 | ITV, seguro y carné caducados | 5/5 | **ITV y seguro, sí** (Mi taller, desde la migración 68). **El carné, no.** |
 | Pedir ayuda si hay una caída o una avería | 5/5 | Sí: «Tengo un problema en ruta» (ubicación, WhatsApp, 112). |
 | No detectar caídas solo con el móvil (falsas alarmas, falsa seguridad) | 5/5 | No se hace, y no se hará en la web. |
-| Junta cuadrando Bizums, listas y Excel | 4/5 | En parte: cuotas, inscripciones con pago, exportar a Excel. Falta llevar las cuentas del club. |
+| Junta cuadrando Bizums, listas y Excel | 4/5 | Sí: cuotas, inscripciones con pago y las cuentas del club con sus tickets (v0.66.0), todo a Excel. |
 | Ruta sin cobertura | 4/5 | No. |
 | Lluvia, viento y tiempo en la ruta | 4/5 | Sí: el tiempo por tramos y horas de paso. Falta el aviso de la víspera si cambia. |
 | Ritmos distintos y no presionar a nadie | 4/5 | En parte: hay dificultad de la salida (fácil, media, exigente). |
@@ -80,7 +80,7 @@ lo de poco trabajo. Nada cuesta dinero mantenerlo.
 5. **Panel del jefe de ruta**: quién va, quién abre y quién cierra, quién no ha llegado al punto de encuentro, quién está en gris en el directo y quién no ha dicho «ya estoy en casa». Todo en una pantalla.
 6. **Aviso de rezagado**: si alguien queda lejos del grupo o lleva un rato sin mandar su posición, avisa al que cierra y al jefe de ruta.
 7. **Ruta guardada para ir sin cobertura**: ficha, paradas y teléfonos guardados en el móvil.
-8. **Cuentas del club**: ingresos, gastos y justificantes, con la exportación que ya existe.
+8. ~~**Cuentas del club**: ingresos, gastos y justificantes, con la exportación que ya existe.~~ Hecho en v0.66.0.
 9. **Que cada persona se lleve sus datos** (Mi taller, salidas, puntos), para que no le pase lo de EatSleepRIDE.
 
 **Más adelante (mucho trabajo o hay que pensarlo bien):**
