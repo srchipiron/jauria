@@ -1,10 +1,11 @@
-# Monta la APK de Jauría para Android (fuera de Google Play): la web de pruebas a pantalla completa (movil/android).
-# Se lanza sola cuando cambia movil/android o este fichero, o a mano. Deja la APK y su huella como resultado
-# («jauria-apk») y, en las ramas de trabajo (no en desarrollo ni en main), la sube a la rama: public/descargas/jauria.apk
-# y la huella en public/.well-known/assetlinks.json (sin quitar las anteriores). Luego va a pruebas con su petición.
-# Firma: con la clave guardada en el secreto APK_ALMACEN_B64 (y APK_CLAVE) si el dueño la pone algún día; si no, con
-# una clave nueva que no se guarda. Como la app solo abre la web, la APK casi nunca hay que volver a montarla; si se
-# monta con otra clave, quien la tenga instalada la desinstala y pone la nueva (ver docs/APK.md).
+# Monta las APK de Jauría para Android (fuera de Google Play): la web a pantalla completa (movil/android).
+# Dos: `jauria.apk` abre el sitio de pruebas y `jauria-real.apk` el sitio real (jauria.club), lista para cuando exista
+# (cada sitio enlaza la suya, lib/apk.ts). Se lanza sola cuando cambia movil/android o este fichero, o a mano. Deja las
+# APK y la huella como resultado («jauria-apk») y, en las ramas de trabajo (no en desarrollo ni en main), las sube a la
+# rama (public/descargas) con la huella en public/.well-known/assetlinks.json. Luego van a pruebas con su petición.
+# Firma: siempre la misma clave, para que quien tenga la APK pueda poner la nueva encima sin desinstalar nada. Está en
+# la caja fuerte (Vault) de la base de datos de pruebas: la primera vez se crea aquí y se guarda allí, y nadie la ve.
+# Si el dueño pone algún día los secretos APK_ALMACEN_B64 y APK_CLAVE en GitHub, se usan esos (ver docs/APK.md).
 name: APK de Android
 
 on:
@@ -41,28 +42,63 @@ jobs:
         env:
           ALMACEN_B64: ${{ secrets.APK_ALMACEN_B64 }}
           CLAVE_GUARDADA: ${{ secrets.APK_CLAVE }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          # Solo la base de pruebas: la clave vive allí aunque sea para las dos APK.
+          REF: ${{ vars.SUPABASE_REF_PRUEBAS || 'xaqslurfikonzbesmyru' }}
         run: |
+          set -euo pipefail
+          ALMACEN="$RUNNER_TEMP/jauria.jks"
+          consulta() {
+            jq -n --arg q "$1" '{query: $q}' | curl -sS --fail-with-body -X POST "https://api.supabase.com/v1/projects/$REF/database/query" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" -d @-
+          }
+          leer() {
+            consulta "select name, decrypted_secret as valor from vault.decrypted_secrets where name in ('apk_almacen', 'apk_clave')" > "$RUNNER_TEMP/caja.json"
+            B64=$(jq -r '.[] | select(.name == "apk_almacen") | .valor' "$RUNNER_TEMP/caja.json")
+            CLAVE=$(jq -r '.[] | select(.name == "apk_clave") | .valor' "$RUNNER_TEMP/caja.json")
+            rm -f "$RUNNER_TEMP/caja.json"
+            [ -n "$CLAVE" ] && echo "::add-mask::$CLAVE" || true
+          }
           if [ -n "$ALMACEN_B64" ] && [ -n "$CLAVE_GUARDADA" ]; then
-            echo "$ALMACEN_B64" | base64 -d > "$RUNNER_TEMP/jauria.jks"
-            echo "APK_CLAVE=$CLAVE_GUARDADA" >> "$GITHUB_ENV"
-            echo "Firma con la clave guardada."
+            echo "$ALMACEN_B64" | base64 -d > "$ALMACEN"
+            CLAVE="$CLAVE_GUARDADA"
+            echo "Firma con la clave de los secretos de GitHub."
+          elif [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+            leer
+            if [ -z "$B64" ] || [ -z "$CLAVE" ]; then
+              echo "No hay clave en la caja fuerte: se crea una y se guarda."
+              CLAVE=$(openssl rand -hex 24)
+              echo "::add-mask::$CLAVE"
+              keytool -genkeypair -keystore "$ALMACEN" -storetype PKCS12 -alias jauria -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass "$CLAVE" -keypass "$CLAVE" -dname "CN=Jauria, O=Jauria, C=ES" > /dev/null 2>&1
+              NUEVA=$(base64 -w0 "$ALMACEN")
+              # Si otro montaje la ha creado a la vez, falla el segundo create_secret y se usa la que quedó guardada.
+              consulta "select vault.create_secret('$NUEVA', 'apk_almacen', 'Almacén de la clave que firma las APK de Jauría (.github/workflows/apk.yml)'), vault.create_secret('$CLAVE', 'apk_clave', 'Contraseña del almacén de las APK de Jauría')" > /dev/null || true
+              leer
+            fi
+            [ -n "$B64" ] && [ -n "$CLAVE" ] || { echo "No se pudo leer la clave de la caja fuerte."; exit 1; }
+            echo "$B64" | base64 -d > "$ALMACEN"
+            echo "Firma con la clave de siempre (caja fuerte de pruebas)."
           else
             CLAVE=$(openssl rand -hex 24)
             echo "::add-mask::$CLAVE"
-            keytool -genkeypair -v -keystore "$RUNNER_TEMP/jauria.jks" -alias jauria -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "$CLAVE" -keypass "$CLAVE" -dname "CN=Jauria, O=Jauria, C=ES"
-            echo "APK_CLAVE=$CLAVE" >> "$GITHUB_ENV"
-            echo "Firma con una clave nueva (no se guarda)."
+            keytool -genkeypair -keystore "$ALMACEN" -storetype PKCS12 -alias jauria -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$CLAVE" -keypass "$CLAVE" -dname "CN=Jauria, O=Jauria, C=ES" > /dev/null 2>&1
+            echo "::warning::Sin acceso a la caja fuerte: firma con una clave de un solo uso."
           fi
-          echo "APK_ALMACEN=$RUNNER_TEMP/jauria.jks" >> "$GITHUB_ENV"
+          echo "APK_CLAVE=$CLAVE" >> "$GITHUB_ENV"
+          echo "APK_ALMACEN=$ALMACEN" >> "$GITHUB_ENV"
 
       - name: Montar
         working-directory: movil/android
         run: |
           VERSION=$(node -p "require('../../package.json').version")
-          gradle --no-daemon assembleRelease -Pjauria.version="$VERSION"
           mkdir -p "$RUNNER_TEMP/salida"
+          gradle --no-daemon assembleRelease -Pjauria.version="$VERSION"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/salida/jauria.apk"
+          # La del sitio real: otra app (otro id), con la misma clave.
+          gradle --no-daemon clean assembleRelease -Pjauria.version="$VERSION" -Pjauria.host=jauria.club -Pjauria.id=club.jauria.app
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/salida/jauria-real.apk"
           keytool -list -v -keystore "$APK_ALMACEN" -storepass "$APK_CLAVE" -alias jauria | grep "SHA256:" | sed 's/.*SHA256: //' > "$RUNNER_TEMP/salida/huella.txt"
           echo "$VERSION" > "$RUNNER_TEMP/salida/version.txt"
           ls -la "$RUNNER_TEMP/salida"; cat "$RUNNER_TEMP/salida/huella.txt"
@@ -73,22 +109,26 @@ jobs:
           path: ${{ runner.temp }}/salida
           retention-days: 30
 
-      - name: Dejarla en la rama
+      - name: Dejarlas en la rama
         if: github.ref_name != 'desarrollo' && github.ref_name != 'main'
         run: |
           mkdir -p public/descargas public/.well-known
-          cp "$RUNNER_TEMP/salida/jauria.apk" public/descargas/jauria.apk
+          cp "$RUNNER_TEMP/salida/jauria.apk" "$RUNNER_TEMP/salida/jauria-real.apk" public/descargas/
+          # Una entrada por app (pruebas y real), las dos servidas por los dos sitios. Las huellas viejas se quedan.
           HUELLA=$(cat "$RUNNER_TEMP/salida/huella.txt") node -e '
             const fs = require("fs");
             const f = "public/.well-known/assetlinks.json";
             const hay = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : [];
-            const dato = hay[0] ?? { relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: "club.jauria.pruebas", sha256_cert_fingerprints: [] } };
-            const huellas = dato.target.sha256_cert_fingerprints;
-            if (!huellas.includes(process.env.HUELLA)) huellas.push(process.env.HUELLA);
-            fs.writeFileSync(f, JSON.stringify([dato], null, 2) + "\n");
+            const salida = ["club.jauria.pruebas", "club.jauria.app"].map((id) => {
+              const dato = hay.find((d) => d.target?.package_name === id) ?? { relation: ["delegate_permission/common.handle_all_urls"], target: { namespace: "android_app", package_name: id, sha256_cert_fingerprints: [] } };
+              const huellas = dato.target.sha256_cert_fingerprints;
+              if (!huellas.includes(process.env.HUELLA)) huellas.push(process.env.HUELLA);
+              return dato;
+            });
+            fs.writeFileSync(f, JSON.stringify(salida, null, 2) + "\n");
           '
           git config user.name "Jauría (montaje de la APK)"
           git config user.email "36317679+srchipiron@users.noreply.github.com"
-          git add public/descargas/jauria.apk public/.well-known/assetlinks.json
-          git commit -m "APK de Android $(cat "$RUNNER_TEMP/salida/version.txt") montada en GitHub"
+          git add public/descargas/jauria.apk public/descargas/jauria-real.apk public/.well-known/assetlinks.json
+          git commit -m "APK de Android $(cat "$RUNNER_TEMP/salida/version.txt") montadas en GitHub"
           git push

@@ -7,7 +7,20 @@
       "namespace": "android_app",
       "package_name": "club.jauria.pruebas",
       "sha256_cert_fingerprints": [
-        "84:E1:83:27:3A:B6:A2:C8:84:0A:71:F5:68:FF:C0:FA:8C:F1:A0:40:00:41:C5:85:E2:65:45:A9:FB:60:DE:14"
+        "84:E1:83:27:3A:B6:A2:C8:84:0A:71:F5:68:FF:C0:FA:8C:F1:A0:40:00:41:C5:85:E2:65:45:A9:FB:60:DE:14",
+        "FE:C8:59:4E:DB:C0:3F:60:CF:A5:EB:BD:37:EB:82:66:53:31:EC:94:F3:7C:CD:05:69:8B:3D:F0:9B:70:D2:9C"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "club.jauria.app",
+      "sha256_cert_fingerprints": [
+        "FE:C8:59:4E:DB:C0:3F:60:CF:A5:EB:BD:37:EB:82:66:53:31:EC:94:F3:7C:CD:05:69:8B:3D:F0:9B:70:D2:9C"
       ]
     }
   }
