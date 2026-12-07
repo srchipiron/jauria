@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { crearCliente } from "@/lib/supabase/server";
+import { tinta } from "@/lib/utils";
 
 type Params = { params: Promise<{ club: string; nivel: string }> };
 
@@ -65,7 +66,7 @@ export default async function RangoCompartido(p: Params) {
           <p className="relative mt-5 font-bold tracking-[0.25em] text-muted-foreground uppercase">
             Rango {rango.nivel} de {rangos.length}
           </p>
-          <h1 className="titular relative mt-1 text-6xl" style={{ color: rango.color }}>
+          <h1 className="titular relative mt-1 text-6xl" style={tinta(rango.color)}>
             {rango.nombre}
           </h1>
           <p className="relative mt-3 text-xl text-foreground/90">{rango.lema}.</p>
@@ -91,7 +92,7 @@ export default async function RangoCompartido(p: Params) {
               return (
                 <li key={r.nivel} className={`flex items-center gap-3 rounded-xl px-3 py-2 ${r.nivel === rango.nivel ? "bg-tono/10" : ""}`}>
                   <InsigniaRango rango={r} className={`size-10 ${hasta ? "" : "opacity-40 grayscale"}`} />
-                  <span className="flex-1 font-bold" style={{ color: hasta ? r.color : undefined }}>
+                  <span className="flex-1 font-bold" style={tinta(hasta ? r.color : undefined)}>
                     {r.nombre}
                   </span>
                   <span className="text-muted-foreground tabular-nums">{r.desde.toLocaleString("es-ES")} pts</span>

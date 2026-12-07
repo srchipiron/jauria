@@ -57,10 +57,19 @@
 :root[data-claro] :is(.text-amber-100\/80, .text-amber-200, .text-amber-300, .text-amber-400):not(.siempre-oscuro *, [class*="bg-black"]) {
   color: #92400e;
 }
+/* Las etiquetas de estado («Vencida», «Desactivado», «Resuelto») llevan su color de fondo flojo: en claro la letra
+   se oscurece un poco más para llegar a 4,5:1 sobre ese fondo. */
+:root[data-claro] [data-slot="badge"].text-destructive:not(.siempre-oscuro *) {
+  color: color-mix(in oklab, var(--destructive) 78%, #000);
+}
+:root[data-claro] [data-slot="badge"].text-exito:not(.siempre-oscuro *) {
+  color: color-mix(in oklab, var(--exito) 85%, #000);
+}
 /* Los textos pintados con un color propio (el de cada rango o nivel de logro: plata, bronce, oro…) se oscurecen para
-   que se lean sobre papel. Solo los que llevan el color como único estilo en línea. */
-:root[data-claro] [style^="color:"]:not(.siempre-oscuro *) {
-  filter: brightness(0.6) saturate(1.4);
+   que se lean sobre papel: `tinta(color)` de lib/utils.ts deja el color en `--tinta`. Antes era un filtro, que se veía
+   bien pero no cambiaba el color de verdad (las comprobaciones de contraste lo daban por malo). */
+:root[data-claro] [style*="--tinta"]:not(.siempre-oscuro *) {
+  color: color-mix(in oklab, var(--tinta) 52%, #000) !important;
 }
 
 /* Lo que va sobre una foto o es una escena (cabecera del club, cartel de la próxima salida, el carné…) se queda oscuro

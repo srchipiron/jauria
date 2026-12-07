@@ -1,5 +1,5 @@
 import { COLOR_NIVEL, NOMBRE_NIVEL, type EstadoLogro, type Nivel } from "@/lib/logros";
-import { cn } from "@/lib/utils";
+import { cn, tinta } from "@/lib/utils";
 
 /**
  * Una medalla de logro: aro del color de su nivel (bronce, plata, oro, diamante; morado las exclusivas y rojo las
@@ -69,7 +69,7 @@ export function Vitrina({ logros, vacio }: { logros: EstadoLogro[]; vacio?: stri
         <li key={l.clave} className="flex flex-col items-center gap-1 text-center">
           <Medalla nivel={l.nivel} emoji={l.emoji} tiene className="size-16 text-base" />
           <span className="text-sm leading-tight font-bold">{l.nombre}</span>
-          <span className="text-xs leading-tight" style={{ color: COLOR_NIVEL[l.nivel].brillo }}>
+          <span className="text-xs leading-tight" style={tinta(COLOR_NIVEL[l.nivel].brillo)}>
             {l.texto ?? NOMBRE_NIVEL[l.nivel]}
           </span>
         </li>
