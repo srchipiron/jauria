@@ -3247,3 +3247,21 @@ test("la junta escribe un acta, la aprueba y la socia la lee en el libro; el lib
   expect((await socia.goto("/c/demo/junta/libro-socios"))?.status()).toBe(404);
   await otra.close();
 });
+
+test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qué tramos de riesgo para motos pasa", async ({ page }) => {
+  // Con JAURIA_DGT_FICHEROS=e2e/datos/dgt: obras con la carretera cortada y niebla cerca de la ruta de ejemplo, un
+  // accidente en Madrid (no debe salir) y un tramo de riesgo para motos cerca y otro en Canarias (tampoco).
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas");
+  await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).first().click();
+  const dgt = page.locator("section", { has: page.getByRole("heading", { name: "Según la DGT, cerca de la ruta" }) });
+  await expect(dgt).toBeVisible();
+  await expect(dgt).toContainText("Obras · carretera cortada");
+  await expect(dgt).toContainText("AL-4404, km 12,0 al 14,2 (Berja)");
+  await expect(dgt).toContainText("Niebla");
+  await expect(dgt).not.toContainText("M-30");
+  await expect(dgt.getByRole("heading", { name: "Pasáis por un tramo de riesgo para motos" })).toBeVisible();
+  await expect(dgt).toContainText("AL-5402");
+  await expect(dgt).not.toContainText("GC-240");
+  await expect(dgt).toContainText("Datos: DGT.");
+});

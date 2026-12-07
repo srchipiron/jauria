@@ -36,7 +36,17 @@ export type Peligro = {
 };
 
 /** Lo justo para pintarlo en un mapa. */
-export type AvisoEnMapa = { id: string; tipo: TipoDePeligro; nota: string | null; lat: number; lon: number };
+export type AvisoEnMapa = {
+  id: string;
+  tipo: TipoDePeligro;
+  nota: string | null;
+  lat: number;
+  lon: number;
+  /** De dónde sale: de un socio (amarillo), de la DGT (naranja) o un tramo de riesgo para motos (rojo). */
+  origen?: "socio" | "dgt" | "motos";
+  /** Lo que sale al tocarlo, si no es «tipo · nota». */
+  rotulo?: string;
+};
 
 /** Distancia en km entre dos puntos. */
 export function kmEntre(a: Punto, b: Punto) {

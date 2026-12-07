@@ -46,6 +46,8 @@ if [ ! -f .env.local ]; then
     echo "CORREO_SMTP_HOST=127.0.0.1"
     echo "CORREO_SMTP_PUERTO=56325"
     echo "ADMIN_CORREO=admin@jauria.test"
+    # Cortes y obras de la DGT: los de muestra (cerca de la ruta de ejemplo), sin pedir nada a la DGT de verdad.
+    echo "JAURIA_DGT_FICHEROS=e2e/datos/dgt"
   } > .env.local
 fi
 
