@@ -41,6 +41,17 @@ export const NOVEDADES: Novedad[] = [
     nota: "La gravilla de después de una tormenta se lleva más sustos que cualquier curva. Si la ve el primero que pasa, que no la pille el segundo.",
   },
   {
+    version: "0.69.0",
+    fecha: "2026-12-07",
+    titulo: "El libro de actas y el de socios, en la app",
+    cambios: [
+      "La junta tiene «Libro de actas»: escribes el acta de la asamblea o de la reunión de la junta como borrador y, cuando se aprueba, queda cerrada en el libro con su número.",
+      "Los socios leen las actas aprobadas desde «Documentos». Y el libro entero se imprime o se guarda en PDF de una vez.",
+      "El «Libro de socios» lo lleva la app sola: cada alta con su número por orden y, si alguien se va, su fecha de baja. Se imprime o se saca a Excel.",
+    ],
+    nota: "La ley pide a los clubes llevar estos dos libros, y casi todos los tienen en una libreta que nadie encuentra. Ahora están siempre al día y a mano.",
+  },
+  {
     version: "0.68.1",
     fecha: "2026-12-07",
     titulo: "Nadie se queda atrás, aunque seáis dos",
@@ -48,18 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "En el directo de una salida, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida. Antes, en una salida pequeña sin papeles repartidos, no saltaba nunca aunque quien la lleva fuera compartiendo su posición.",
     ],
     nota: "Las salidas de entre semana somos tres o cuatro y nadie reparte papeles. Justo ahí es cuando más fácil es perder a alguien en un cruce.",
-  },
-  {
-    version: "0.68.0",
-    fecha: "2026-12-07",
-    titulo: "Si te roban la moto, un cartel con un toque",
-    cambios: [
-      "En Mi taller, cada moto tiene «Si te la roban»: apunta el bastidor, el color y lo que la distingue (pegatinas, maletas, un arañazo). Solo lo ves tú.",
-      "Si un día te la roban, tocas «Me la han robado», dices dónde y un teléfono, y sale un cartel con su foto, la matrícula y el bastidor que se ve sin tener Jauría.",
-      "Lo pasas por WhatsApp con un botón y, si quieres, se cuenta solo en el chat de tus clubes con el enlace.",
-      "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
-    ],
-    nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
   },
 ];
 
@@ -115,8 +114,9 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
+      "«Descargar mis datos» en tu perfil: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
-      "«Descargar mis datos»: todo lo tuyo en un archivo que abre Excel, para llevártelo cuando quieras.",
+      "Si te roban la moto, «Me la han robado» saca un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp, que se ve sin tener Jauría.",
     ],
   },
   {

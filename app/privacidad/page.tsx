@@ -151,6 +151,11 @@ export default function Privacidad() {
           <li>
             Si <strong>borras tu cuenta</strong> (en «Perfil» → «Borrar mi cuenta»), se borran tu cuenta, tu perfil, tus fotos y lo que depende de ellos, al momento.
           </li>
+          <li>
+            Si tu club es una asociación, la ley le obliga a llevar un <strong>libro de socios</strong>: tu nombre, tu número de socio, el día de tu alta y el de tu
+            baja. Ese apunte (solo eso) se queda en el club aunque te vayas o borres tu cuenta, y solo lo ve su junta. Las actas de las reuniones también son del
+            club y pueden nombrarte si estuviste.
+          </li>
           <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones, uso de la app) están explicadas arriba.</li>
         </ul>
       </Apartado>

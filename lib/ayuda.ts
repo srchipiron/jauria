@@ -363,6 +363,20 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Cuentas", ruta: "/cuentas" },
   },
   {
+    pregunta: "¿Cómo llevo el libro de actas?",
+    respuesta:
+      "Quien lleva a los socios entra en «Junta» → «Libro de actas» y escribe el acta de la asamblea o de la reunión de la junta: qué reunión fue, el día, quiénes estaban, el orden del día y lo que se acordó. Se guarda como borrador y se puede corregir hasta aprobarla; al aprobarla queda cerrada en el libro con su número y ya no se cambia ni se borra (lo que haya que corregir, en la siguiente). Los socios leen las aprobadas desde «Documentos», y el libro entero se imprime o se guarda en PDF.",
+    palabras: "actas acta libro asamblea reunion junta acuerdos orden del dia aprobar imprimir pdf ley",
+    donde: { texto: "Ir al libro de actas", ruta: "/actas" },
+  },
+  {
+    pregunta: "¿Qué es el libro de socios?",
+    respuesta:
+      "La lista de todos los que han sido socios del club, con su número por orden de alta y, si se fueron, su fecha de baja: la ley pide a las asociaciones llevarlo. Lo lleva la app sola, sin que tengas que apuntar nada. La junta lo ve en «Junta» → «Libro de socios», lo imprime o lo saca a Excel. Los aspirantes y los simpatizantes no salen, porque aún no son socios.",
+    palabras: "libro socios registro altas bajas numero de socio ley asociacion listado",
+    donde: { texto: "Ir al libro de socios", ruta: "/junta/libro-socios" },
+  },
+  {
     pregunta: "¿Para qué sirve el carné digital?",
     respuesta:
       "Para demostrar que eres del club en un bar, un taller con descuento o una concentración. Enseña el QR: quien lo escanea ve tu nombre, tu foto, tu club y si estás al día. No enseña tu teléfono.",
