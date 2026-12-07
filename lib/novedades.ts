@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.71.3",
+    fecha: "2026-12-07",
+    titulo: "Retoques en lo nuevo de hoy",
+    cambios: [
+      "En «Peligros», tus propios avisos dicen «Lo pusiste tú» (antes salía «Lo puso ti»).",
+      "En una salida con otros clubes, el estado de cada club empieza con mayúscula: «Vienen · 3 apuntados».",
+      "El botón «¿Tienes club o grupo? Pide el tuyo» del pie de las páginas públicas, más sencillo.",
+    ],
+  },
+  {
     version: "0.71.2",
     fecha: "2026-12-07",
     titulo: "Repaso de todas las pantallas",
@@ -36,15 +46,6 @@ export const NOVEDADES: Novedad[] = [
       "He pasado por todas las pantallas en el móvil y en el ordenador, en claro y en oscuro, buscando textos cortados y cosas que se salen.",
       "La página de «esto no existe» ya sale en claro si tienes el tema claro.",
       "En Mi taller y en Peligros, los ejemplos de dentro de los campos ya no se cortan en el móvil.",
-    ],
-  },
-  {
-    version: "0.71.1",
-    fecha: "2026-12-07",
-    titulo: "Los colores de los rangos se leen mejor en claro",
-    cambios: [
-      "Con el tema claro, los nombres de los rangos (Lobo, Rodador, Cachorro…) y los niveles de los logros (bronce, plata, exclusiva…) salen un poco más oscuros para que se lean bien sobre el papel.",
-      "Las etiquetas de estado en rojo o en verde, igual.",
     ],
   },
   {
@@ -136,6 +137,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",
       "Salidas con otros clubes: quien organiza invita a otro club o grupo de Jauría y su gente se apunta desde «Salidas» → «Con otros clubes». Y una página pública con las concentraciones y eventos, mes a mes.",
+      "Con el tema claro, los colores de rangos y logros se oscurecen para que se lean bien sobre el papel.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
