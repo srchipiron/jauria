@@ -125,7 +125,7 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
           {invitacion.nombre} ya ha entrado en el {club.tipo === "grupo" ? "grupo" : "club"}.
         </p>
       ) : (
-        <p className="flex items-center gap-2 rounded-lg bg-destructive/10 p-4 font-semibold text-destructive">
+        <p className="flex items-center gap-2 border-l-4 border-destructive py-2 pl-4 font-semibold text-destructive">
           <CircleX className="size-6 shrink-0" />
           {caducada ? "Esta invitación ha caducado." : "Esta invitación está anulada."} El enlace ya no sirve; crea otra desde el panel.
         </p>

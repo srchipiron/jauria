@@ -38,7 +38,7 @@ export function PaginaLegal({ titulo, children }: { titulo: string; children: Re
           <p className="mt-2 text-muted-foreground">Última revisión: {REVISADO_EL}.</p>
         </div>
         {titularCompleto() ? null : (
-          <p role="note" className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-200">
+          <p role="note" className="flex items-start gap-3 border-l-4 border-amber-500 py-2 pl-4 text-amber-200">
             <TriangleAlert className="mt-0.5 size-6 shrink-0" />
             <span>
               Borrador pendiente de completar con los datos de quien presta el servicio y de revisar por un profesional antes de que Jauría trate datos de clubes
