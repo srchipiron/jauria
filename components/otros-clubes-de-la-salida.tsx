@@ -23,7 +23,7 @@ export async function OtrosClubesDeLaSalida({ slug, salidaId, puedeInvitar }: { 
             <li key={i.club_id} className="flex items-center gap-3 border-b border-tono/10 py-2">
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{i.nombre}</span>
-                <span className={i.estado === "acepta" ? "text-sm font-semibold text-exito" : "text-sm text-muted-foreground"}>
+                <span className={i.estado === "acepta" ? "block text-sm font-semibold text-exito first-letter:uppercase" : "block text-sm text-muted-foreground first-letter:uppercase"}>
                   {NOMBRE_ESTADO_INVITACION[i.estado]}
                   {i.estado === "acepta" ? ` · ${i.vienen.length === 1 ? "1 apuntado" : `${i.vienen.length} apuntados`}` : ""}
                 </span>

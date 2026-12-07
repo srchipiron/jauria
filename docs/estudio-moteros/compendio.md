@@ -85,7 +85,7 @@ lo de poco trabajo. Nada cuesta dinero mantenerlo.
 
 **Más adelante (mucho trabajo o hay que pensarlo bien):**
 10. ~~Avisos de gravilla y obras puestos por los socios, que caducan solos (24–72 h). Necesitan moderación.~~ Hecho en v0.71.0.
-11. ~~Cortes y obras oficiales en la ruta con los datos gratuitos de la DGT (nap.dgt.es).~~ Hecho en v0.72.1.
+11. ~~Cortes y obras oficiales en la ruta con los datos gratuitos de la DGT (nap.dgt.es).~~ Hecho en v0.72.0.
 12. ~~Ficha antirrobo (bastidor, fotos) y un cartel de «moto robada» para compartir.~~ Hecho en v0.68.0.
 13. ~~Libro de actas y de socios para clubes que son asociación.~~ Hecho en v0.69.0.
 14. ~~Salidas entre clubes y calendario de concentraciones.~~ Hecho en v0.70.0.
