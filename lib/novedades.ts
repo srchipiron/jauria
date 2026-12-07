@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.2",
+    fecha: "2026-12-07",
+    titulo: "Lo que no tiene vuelta atrás, en rojo",
+    cambios: [
+      "En «Tu cuenta», «Borrar mi cuenta para siempre» y «Dejar» el club o grupo van en rojo, para que no se pulsen sin querer pensando que es otra cosa.",
+      "Igual en «Borrar esta noticia» y «Borrar este apartado» de la web del club.",
+    ],
+  },
+  {
     version: "0.72.1",
     fecha: "2026-12-07",
     titulo: "El perfil, más corto",
@@ -49,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Es cómo está hoy: en una salida de dentro de unos días, échale otro vistazo la víspera. No vienen el País Vasco ni Cataluña, que tienen su propio servicio.",
     ],
     nota: "Encontrarse una carretera cortada a mitad de ruta con doce motos detrás no tiene gracia. Mejor saberlo antes del café.",
-  },
-  {
-    version: "0.71.3",
-    fecha: "2026-12-07",
-    titulo: "Retoques en lo nuevo de hoy",
-    cambios: [
-      "En «Peligros», tus propios avisos dicen «Lo pusiste tú» (antes salía «Lo puso ti»).",
-      "En una salida con otros clubes, el estado de cada club empieza con mayúscula: «Vienen · 3 apuntados».",
-      "El botón «¿Tienes club o grupo? Pide el tuyo» del pie de las páginas públicas, más sencillo.",
-    ],
   },
 ];
 

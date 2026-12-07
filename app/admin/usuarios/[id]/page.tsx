@@ -526,7 +526,7 @@ export default async function FichaDePersona({ params }: { params: Promise<{ id:
                   </Formulario>
                 )}
                 <BotonConHoja texto="Borrar la cuenta para siempre" titulo="Borrar la cuenta" className="w-full text-destructive">
-                  <Formulario accion={borrarUsuarioAdmin.bind(null, p.id, p.email)} boton="Borrar para siempre" variante="outline">
+                  <Formulario accion={borrarUsuarioAdmin.bind(null, p.id, p.email)} boton="Borrar para siempre" variante="peligro">
                     <label className="flex flex-col gap-1 text-sm">
                       Para confirmar, escribe su email ({p.email}). Se borran su cuenta y sus fotos; no se puede deshacer.
                       <Input name="confirmar" autoComplete="off" autoCapitalize="none" />
