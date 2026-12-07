@@ -11,7 +11,7 @@ export function CamposDeApunte({ hoy, apunte, kmMoto }: { hoy: string; apunte?: 
   return (
     <Card className="flex flex-col gap-4">
       <Campo etiqueta="¿Qué se le hizo?" htmlFor="que">
-        <Input id="que" name="que" required maxLength={160} placeholder="Por ejemplo, cambio de aceite y filtro" defaultValue={apunte?.que} />
+        <Input id="que" name="que" required maxLength={160} placeholder="Cambio de aceite y filtro" defaultValue={apunte?.que} />
       </Campo>
       {/* Un apunte rápido de «Kilómetros de hoy» se queda como tal al corregirlo. */}
       {apunte?.clase === "km" ? (

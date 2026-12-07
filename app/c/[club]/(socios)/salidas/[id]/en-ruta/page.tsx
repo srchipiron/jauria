@@ -9,6 +9,7 @@ import { PedirParada } from "@/components/pedir-parada";
 import { ProblemaEnRuta } from "@/components/problema-en-ruta";
 import { hora, telefonoWhatsApp } from "@/lib/formato";
 import { leerRuta, type Punto } from "@/lib/gpx";
+import { peligrosCercaDe } from "@/lib/peligros";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { misAsistencias } from "@/lib/taller";
@@ -65,6 +66,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
 
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
+  const avisos = puede("privado.ver") ? await peligrosCercaDe(supabase, club.id, ruta, punto) : [];
   // Las dudas de la salida (pedir parada, avisar de un problema) son para quien ve lo privado del club.
   const conChat = puede("privado.ver");
   // «Estoy aquí»: con las mismas reglas que en la ficha (la base de datos lo vuelve a comprobar al marcarlo).
@@ -114,7 +116,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
         ) : null
       }
       llamar={llamable && nombreOrganizador ? { quien: "Llamar", nombre: nombreOrganizador, enlace: `tel:+${llamable}` } : null}
-      mapa={<EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir punto={punto} ruta={ruta} />}
+      mapa={<EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir punto={punto} ruta={ruta} avisos={avisos} />}
       sinCobertura={<GuardarSinCobertura hoja={`/c/${slug}/salidas/${salida.id}/hoja`} callada />}
       vigilar={vigilar ? <VigilarGrupo slug={slug} salidaId={salida.id} yo={usuario.id} vigilar={vigilar} /> : null}
     />

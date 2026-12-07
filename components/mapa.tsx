@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { LayerGroup, Map as MapaLeaflet } from "leaflet";
 import type { Punto } from "@/lib/gpx";
+import { NOMBRE_DE_PELIGRO, type AvisoEnMapa } from "@/lib/peligros";
 import { crearMapa, prepararMapa, sinHtml } from "@/lib/mapa-base";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,12 @@ type Props = {
   alTocarPersona?: (id: string) => void;
   /** Encuadre pedido desde fuera («centrar en mí», «ver a todos»): se aplica cada vez que cambia `ts`. */
   vista?: { puntos: Punto[]; ts: number } | null;
+  /** Avisos de peligro (gravilla, obras…): un triángulo amarillo en cada uno. */
+  avisos?: AvisoEnMapa[];
+  /** Al tocar un aviso (su id). */
+  alTocarAviso?: (id: string) => void;
+  /** Lo que dice el lector de pantalla del mapa (por defecto, el del punto de encuentro o el de la salida). */
+  etiqueta?: string;
   /** Dónde empezar si todavía no hay punto ni ruta (la zona del club), con su zoom. Sin él, la península. */
   inicio?: { punto: Punto; zoom: number } | null;
   className?: string;
@@ -78,7 +85,7 @@ const NOMBRES_SIEMPRE_HASTA = 6;
 const CENTRO: Punto = [40.2, -3.7];
 
 /** Mapa (OpenStreetMap) con el punto de encuentro y la ruta. */
-export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, vista, inicio, className }: Props) {
+export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, avisos, alTocarAviso, etiqueta, vista, inicio, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
   const capa = useRef<LayerGroup | null>(null);
@@ -86,6 +93,8 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
   elegir.current = alElegir;
   const tocar = useRef(alTocarPersona);
   tocar.current = alTocarPersona;
+  const tocarAviso = useRef(alTocarAviso);
+  tocarAviso.current = alTocarAviso;
   // Lo último que se ajustó a la vista: para no mover el mapa cuando solo cambia el punto al tocarlo.
   const encuadre = useRef("");
   const personasAhora = useRef(personas);
@@ -163,6 +172,23 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
         .bindTooltip(rotulo ?? "Punto de encuentro", { className: "rotulo-mapa", direction: "top", offset: [0, -46], permanent: !personas?.length });
     }
 
+    // Peligros: un triángulo amarillo con su admiración; al pasar o tocar, qué es y su nota (como texto: la escribe un socio).
+    for (const aviso of avisos ?? []) {
+      const icono = L.divIcon({
+        className: "",
+        iconSize: [34, 32],
+        iconAnchor: [17, 28],
+        html: `<svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true" class="mapa-sombra"><path d="M17 2L32 29H2Z" fill="#facc15" stroke="#0c0a09" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 11v8" stroke="#0c0a09" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="24" r="1.9" fill="#0c0a09"/></svg>`,
+      });
+      const texto = document.createElement("span");
+      texto.textContent = NOMBRE_DE_PELIGRO[aviso.tipo] + (aviso.nota ? ` · ${aviso.nota}` : "");
+      const marcador = L.marker([aviso.lat, aviso.lon], { icon: icono, keyboard: false, title: NOMBRE_DE_PELIGRO[aviso.tipo], zIndexOffset: 300 })
+        .addTo(c)
+        .bindTooltip(texto, { direction: "top", offset: [0, -26], className: "rotulo-mapa" });
+      const id = aviso.id;
+      marcador.on("click", () => tocarAviso.current?.(id));
+    }
+
     // Un nombre se queda fijo solo si nadie está pegado a esa persona en la pantalla (si no, se pisan); los demás salen
     // al tocar o al acercar el mapa. El tuyo y el de quien has tocado, siempre.
     const enPantalla = (personas ?? []).map((q) => m.latLngToLayerPoint([q.lat, q.lon]));
@@ -220,7 +246,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
     if (!mapa.current) return;
     void import("leaflet").then(pintar);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [punto?.[0], punto?.[1], ruta, personas]);
+  }, [punto?.[0], punto?.[1], ruta, personas, avisos]);
 
   // «Centrar en mí» / «Ver a todos»: un punto se acerca; varios se encuadran.
   useEffect(() => {
@@ -237,7 +263,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
     <div
       ref={caja}
       role="application"
-      aria-label={alElegir ? "Mapa: toca para marcar el punto de encuentro" : "Mapa de la salida"}
+      aria-label={etiqueta ?? (alElegir ? "Mapa: toca para marcar el punto de encuentro" : "Mapa de la salida")}
       className={cn("mapa-jauria isolate z-0 h-72 w-full overflow-hidden rounded-xl border bg-muted", alElegir && "cursor-crosshair", className)}
     />
   );

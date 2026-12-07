@@ -2,7 +2,7 @@ import { cuantos } from "@/lib/formato";
 import { Check, Lock } from "lucide-react";
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { AjustesManada } from "@/lib/manada";
-import { cn } from "@/lib/utils";
+import { cn, tinta } from "@/lib/utils";
 
 /**
  * El camino de los rangos, como el mapa de niveles de un videojuego: de abajo (Cachorro) arriba (Leyenda), con los
@@ -50,12 +50,12 @@ export function CaminoRangos({ puntos, porRango, kmMedios, ajustes }: { puntos: 
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Nivel {r.nivel}</span>
                 {actual ? (
-                  <span className="rounded-full px-2 py-0.5 text-xs font-black text-black uppercase" style={{ background: r.color }}>
-                    Estás aquí
+                  <span className="rotulo" style={tinta(r.color)}>
+                    · Estás aquí
                   </span>
                 ) : null}
               </span>
-              <span className="titular block text-2xl leading-tight" style={{ color: conseguido ? r.color : undefined }}>
+              <span className="titular block text-2xl leading-tight" style={tinta(conseguido ? r.color : undefined)}>
                 {r.nombre}
               </span>
               <span className="block text-sm text-foreground/75">{r.lema}</span>

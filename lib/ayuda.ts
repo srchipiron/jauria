@@ -241,6 +241,27 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
   {
+    pregunta: "¿Cómo invito a otro club a una salida?",
+    respuesta:
+      "Abre la salida (tiene que ser oficial y aún por hacer) y baja a «Con otros clubes». Escribe el nombre del club o grupo y pulsa «Invitar». A quien organiza las salidas en ese club le sale en su panel; cuando contesten, verás «vienen» o «esta vez no», y quién se ha apuntado de cada club. Puedes invitar hasta a 10.",
+    palabras: "invitar otro club grupo salida conjunta juntos quedar con otro motoclub hermanado",
+    donde: { texto: "Ir a Salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "Otro club nos ha invitado a una salida: ¿cómo nos apuntamos?",
+    respuesta:
+      "Quien organiza las salidas en tu club ve la invitación en su panel y pulsa «Vamos». Desde ese momento, a todos os sale en «Salidas» → «Con otros clubes», con el mapa y «Me apunto». Contáis en las plazas como uno más, y quien la organiza ve tu nombre, tu club y tu moto.",
+    palabras: "invitacion otro club apuntarme salida de otro club visita vamos con otros clubes",
+    donde: { texto: "Ver salidas con otros clubes", ruta: "/con-otros-clubes" },
+  },
+  {
+    pregunta: "¿Dónde veo las concentraciones de otros clubes?",
+    respuesta:
+      "En el calendario de concentraciones, que es público: salen, mes a mes, las salidas abiertas con inscripción de todos los clubes de Jauría. Lo encuentras desde «Rutas abiertas».",
+    palabras: "concentraciones calendario eventos inscripcion otros clubes concentracion motera",
+    donde: { texto: "Ver concentraciones", ruta: "/concentraciones", fuera: true },
+  },
+  {
     pregunta: "¿Hay un mapa de clubes?",
     respuesta: "Sí: «Mapa de clubes» en la portada de Jauría. Salen todos los clubes y grupos por provincia, con un buscador.",
     palabras: "mapa clubes provincia buscar club cerca grupos",
@@ -326,6 +347,13 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta:
       "Es para cuando todavía no sabes si vas: quien organiza ve que te interesa y puede contar contigo. Si al final te apuntas, se quita solo.",
     palabras: "me interesa quizás quizá a lo mejor no sé evento",
+  },
+  {
+    pregunta: "¿Cómo aviso de gravilla, obras o un peligro en la carretera?",
+    respuesta:
+      "En «Peligros» (en «Inicio» o en «Perfil»), toca el mapa donde está o pulsa «Donde estoy», elige qué hay (gravilla, obras, aceite, animales, bache u otro), deja una nota corta y, si quieres, una foto. Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo si la ruta pasa cerca. Se quita solo a las 24, 48 o 72 horas. «Sigue ahí» lo alarga y, con dos que digan «Ya no está», se quita. Quien lo puso lo quita cuando quiera, y si alguien pone algo que no toca, se reporta. Como mucho 10 avisos al día por persona.",
+    palabras: "peligro gravilla grava obras aceite gasoil animales cabras jabalí bache carretera avisar mapa",
+    donde: { texto: "Ir a Peligros", ruta: "/peligros" },
   },
   {
     pregunta: "¿Cómo hago una encuesta?",

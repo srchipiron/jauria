@@ -740,7 +740,7 @@ export function Chat({
       <div ref={fin} className="scroll-mb-48 lg:scroll-mb-24" />
 
       {aviso ? (
-        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           {aviso}
         </p>
       ) : null}

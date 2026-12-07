@@ -123,7 +123,7 @@ export default async function SalidaAbierta({ params }: Props) {
             ) : null}
             {club.nombre}
           </Link>
-          <p className="mt-28 inline-block rounded-full bg-primary px-3 py-1 font-bold text-primary-foreground">
+          <p className="rotulo mt-28 border-l-4 border-primary pl-2 text-foreground">
             {cancelada ? "Cancelada" : pasada ? "Ya se celebró" : "Salida abierta · puede venir quien quiera"}
           </p>
           <h1 className="titular mt-3 text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">{salida.titulo}</h1>
@@ -143,7 +143,7 @@ export default async function SalidaAbierta({ params }: Props) {
           </Visor>
         ) : null}
         {salida.oficial ? null : (
-          <p className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-lg">
+          <p className="border-l-4 border-amber-400 py-2 pl-4 text-lg">
             <strong className="text-amber-300">Ruta libre, no oficial.</strong> La propone un {club.tipo === "grupo" ? "miembro" : "socio"} por su cuenta: {club.nombre} no la organiza ni se hace
             responsable. Cada uno va bajo su propia responsabilidad.
           </p>

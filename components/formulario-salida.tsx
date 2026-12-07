@@ -22,7 +22,7 @@ export function FormularioNuevaSalida({ slug, boton = "Crear salida", sinAbierta
         <Input id="salida-plazas" name="plazas" type="number" inputMode="numeric" min={1} step={1} />
       </Campo>
       <CasillasDeTiposDeMoto />
-      <p className="rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm">
+      <p className="border-l-4 border-primary py-1.5 pl-3 text-sm">
         <strong>Tú abres la ruta:</strong> vas en la lista desde el principio y, el día de la salida, en el punto de encuentro, pulsas «Estoy aquí».
         Si no la abres, o si solo vas tú, se cancela sola. Después de crearla, marca el punto en el mapa.
       </p>

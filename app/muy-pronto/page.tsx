@@ -37,15 +37,13 @@ function Instagram({ className }: { className?: string }) {
 export default function MuyPronto() {
   return (
     <main className="relative min-h-dvh overflow-hidden">
-      {/* Resplandor naranja de fondo y franja de carretera abajo. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,rgba(249,115,22,0.22),transparent_60%)]" />
+      {/* Franja de carretera abajo. */}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2 bg-[repeating-linear-gradient(90deg,#f97316_0_56px,transparent_56px_96px)] opacity-80" />
 
       <div className="relative mx-auto flex max-w-2xl flex-col items-center px-5 pt-8 pb-16 text-center">
         <Marca />
 
-        <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-4 py-1.5 text-sm font-bold text-orange-300">
-          <span className="size-2 animate-pulse rounded-full bg-primary" />
+        <p className="rotulo mt-5 flex items-center gap-2 text-orange-300">
           Muy pronto · ya la puedes probar
         </p>
 

@@ -13,7 +13,7 @@ import { COLOR_NIVEL, FAMILIAS, LOGROS, NOMBRE_NIVEL, logrosConseguidos, logrosD
 import { cargarLogros, clasificacionJauria, rarezaEnJauria } from "@/lib/logros-servidor";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, palabras, type Club } from "@/lib/tipos";
-import { cn } from "@/lib/utils";
+import { cn, tinta } from "@/lib/utils";
 
 /**
  * La pantalla de logros de una persona del club, como en un videojuego: cuántos tiene, su vitrina y todos los logros
@@ -40,7 +40,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
 
   const delClub = (
     <>
-      <section className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+      <section className="border-y border-tono/10 py-4">
         <h2 className="mb-3 text-sm font-bold tracking-widest text-muted-foreground uppercase">Vitrina</h2>
         <Vitrina
           logros={vitrina(lista, susElegidos, rz)}
@@ -82,7 +82,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-baseline gap-x-2 leading-tight">
                         <span className="font-bold">{escondida ? "Logro secreto" : l.nombre}</span>
-                        <span className="text-xs font-bold tracking-wide uppercase" style={{ color: COLOR_NIVEL[l.nivel].brillo }}>
+                        <span className="text-xs font-bold tracking-wide uppercase" style={tinta(COLOR_NIVEL[l.nivel].brillo)}>
                           {NOMBRE_NIVEL[l.nivel]}
                         </span>
                       </p>
@@ -147,7 +147,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
         </div>
       </header>
       <div className="-mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={LOGROS.length} aria-valuenow={tiene}>
-        <div className="h-full rounded-full bg-gradient-to-r from-primary to-amber-300" style={{ width: `${Math.max(3, (tiene / LOGROS.length) * 100)}%` }} />
+        <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(3, (tiene / LOGROS.length) * 100)}%` }} />
       </div>
 
       {soyYo ? (

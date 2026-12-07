@@ -20,7 +20,7 @@ export function Denunciar({
   className,
 }: {
   slug: string;
-  tipo: "foto" | "perfil" | "salida" | "noticia" | "encuesta";
+  tipo: "foto" | "perfil" | "salida" | "noticia" | "encuesta" | "peligro";
   /** Lo que se denuncia (su id). */
   referencia: string;
   denunciado?: string | null;
@@ -99,7 +99,7 @@ export function DenunciarRapido({
   className,
 }: {
   slug: string;
-  tipo: "foto" | "perfil" | "salida" | "noticia" | "encuesta";
+  tipo: "foto" | "perfil" | "salida" | "noticia" | "encuesta" | "peligro";
   referencia: string;
   denunciado?: string | null;
   etiqueta: string;

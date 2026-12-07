@@ -25,6 +25,7 @@ import { clubPorSlug, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, ORDEN_ROL, palabras, mismoPapel, papelEnElClub, type FichaSocio, type Genero, COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
+import { tinta } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
@@ -137,7 +138,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
               <InsigniaRango rango={suRango.actual} className="size-14 shrink-0" />
               <div className="min-w-0">
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Ranking</p>
-                <p className="text-lg leading-tight font-extrabold" style={{ color: suRango.actual.color }}>
+                <p className="text-lg leading-tight font-extrabold" style={tinta(suRango.actual.color)}>
                   {nombreConEstrellas(suRango.actual.nombre, suRango.estrellas)}
                 </p>
                 <p className="text-sm text-muted-foreground">
@@ -148,7 +149,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
             </div>
             {suVitrina.length ? <Vitrina logros={suVitrina} /> : null}
             {!soyYo ? (
-              <p className="rounded-lg bg-muted/60 p-3 text-sm">
+              <p className="border-t border-tono/10 pt-3 text-sm">
                 {juntas.length ? (
                   <>
                     <strong className="text-base">

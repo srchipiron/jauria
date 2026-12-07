@@ -4,6 +4,7 @@ import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_MOVIMIENTO, nombreDeCategoria, type Movimiento } from "@/lib/cuentas";
+import { COLUMNAS_LIBRO_SOCIOS, type FilaLibroSocios } from "@/lib/actas";
 import { COLUMNAS_INSCRIPCION, type Inscripcion } from "@/lib/inscripciones";
 import { ES_UUID, esClub, NOMBRE_TIPO_MOTO, nombresDeRol, type Rol, type TipoMoto, usaCuotas } from "@/lib/tipos";
 
@@ -20,7 +21,7 @@ type Socio = {
   telefono: string | null;
 };
 
-// Listados de la junta a Excel: ?que=socios, ?que=cuotas o ?que=cuentas[&anio=2027] (quien gestiona socios) y ?que=inscritos&salida=<id>
+// Listados de la junta a Excel: ?que=socios, ?que=cuotas o ?que=cuentas[&anio=2027], ?que=libro-socios (quien gestiona socios) y ?que=inscritos&salida=<id>
 // (también quien organiza salidas).
 export async function GET(peticion: Request, { params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
@@ -81,6 +82,25 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
           m.tipo === "ingreso" ? Number(m.importe) : null,
           m.tipo === "gasto" ? Number(m.importe) : null,
           m.justificante_tipo ? "Sí" : m.origen === "a_mano" ? "No" : "Lo apunta la app",
+        ]),
+      ),
+    );
+  }
+
+  // El libro de socios: cada alta con su número y, si se fue, su baja.
+  if (que === "libro-socios" && esClub(club.tipo)) {
+    const { data: libro } = await supabase.from("libro_socios").select(COLUMNAS_LIBRO_SOCIOS).eq("club_id", club.id).order("numero");
+    const roles = nombresDeRol(club.tipo);
+    return descargaCsv(
+      `libro-de-socios-${club.slug}-${dia}.csv`,
+      csvParaExcel(
+        ["N.º", "Nombre", "Alta", "Baja", "Condición"],
+        ((libro ?? []) as FilaLibroSocios[]).map((f) => [
+          f.numero,
+          f.nombre,
+          fechaConAnio(`${f.alta}T12:00:00Z`),
+          f.baja ? fechaConAnio(`${f.baja}T12:00:00Z`) : null,
+          roles[f.rol],
         ]),
       ),
     );

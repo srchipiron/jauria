@@ -6,6 +6,7 @@ import { Crosshair, LocateFixed, LocateOff, Navigation, UserRound, Users, X } fr
 import { AvisoDeRezagados, type Vigilar } from "@/components/aviso-de-rezagados";
 import { Avatar } from "@/components/avatar";
 import { Mapa } from "@/components/mapa";
+import type { AvisoEnMapa } from "@/lib/peligros";
 import { Button } from "@/components/ui/button";
 import { compartirUbicacion, dejarDeCompartirUbicacion } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
@@ -28,6 +29,8 @@ type Props = {
    * o lejos de quien abre. `guia` es quien abre; `grupo`, el enlace a «El grupo en ruta» si lo puede abrir.
    */
   vigilar?: Vigilar | null;
+  /** Avisos de peligro de los socios cerca de la ruta. */
+  avisos?: AvisoEnMapa[];
 };
 
 // Casi en directo: tu posición sale cada 15 segundos y el mapa mira las de los demás cada 10.
@@ -65,7 +68,7 @@ function recordar(clave: string, si: boolean) {
   }
 }
 
-export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null }: Props) {
+export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null, avisos }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
   // Cuándo llegaron las posiciones: con eso se cuentan los minutos sin señal.
   const [vistasEn, setVistasEn] = useState(0);
@@ -234,7 +237,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
           }}
         />
       ) : null}
-      <Mapa punto={punto} ruta={ruta} personas={enElMapa} alTocarPersona={(id) => {
+      <Mapa punto={punto} ruta={ruta} avisos={avisos} personas={enElMapa} alTocarPersona={(id) => {
           medir("ubicacion_tocar_persona", "mapa");
           setElegido(id);
         }} vista={vista} className="h-96" />
@@ -320,12 +323,12 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
       ) : null}
 
       {aviso ? (
-        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           {aviso}
         </p>
       ) : null}
       {compartiendo ? (
-        <p role="status" className="rounded-lg bg-exito/10 p-3 text-sm text-exito">
+        <p role="status" className="border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
           Estás compartiendo tu ubicación. Se renueva cada 15 segundos mientras tengas esta pantalla abierta; si cierras la app o bloqueas el móvil, se para.
         </p>
       ) : null}

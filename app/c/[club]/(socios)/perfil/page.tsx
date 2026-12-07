@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, Download } from "lucide-react";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, Download, TriangleAlert } from "lucide-react";
 import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
@@ -54,7 +54,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       </div>
 
       {sinConfirmar ? (
-        <section className="rounded-2xl border-2 border-amber-400/60 bg-amber-400/10 p-4">
+        <section className="border-l-4 border-amber-400 py-2 pl-4">
           <h2 className="font-bold text-amber-300">Confirma tu correo</h2>
           <p className="mt-1 text-sm text-foreground/90">
             Te mandamos un enlace a {usuario.email}. Hasta que lo confirmes no te llegarán por correo los avisos de las salidas ni los
@@ -108,6 +108,15 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Link href={`/c/${slug}/logros`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
                 <Medal className="size-5 shrink-0 text-primary" />
                 <span className="flex-1 font-semibold">Mis logros</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          {puede("privado.ver") ? (
+            <li>
+              <Link href={`/c/${slug}/peligros`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <TriangleAlert className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Peligros en la carretera</span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
               </Link>
             </li>

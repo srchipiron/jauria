@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Compartir } from "@/components/compartir";
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { Rango } from "@/lib/manada";
+import { tinta } from "@/lib/utils";
 
 /**
  * «¡Has subido a Lobo!»: cuando entras y tu rango es más alto que la última vez que lo viste en este móvil, lo celebra
@@ -38,7 +39,7 @@ export function SubidaDeRango({ slug, usuario, rango }: { slug: string; usuario:
       <div className="subida-entra relative flex max-w-sm flex-col items-center text-center">
         <InsigniaRango rango={rango} className="size-40" />
         <p className="mt-4 text-lg font-bold text-muted-foreground">Subes de rango</p>
-        <p className="titular mt-1 text-6xl" style={{ color: rango.color }}>
+        <p className="titular mt-1 text-6xl" style={tinta(rango.color)}>
           {rango.nombre}
         </p>
         <p className="mt-3 text-xl text-foreground/90">{rango.lema}.</p>

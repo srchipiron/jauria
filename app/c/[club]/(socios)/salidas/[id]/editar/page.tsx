@@ -85,7 +85,7 @@ export default async function EditarSalida({
       <h1 className="text-2xl font-extrabold tracking-tight">Editar salida</h1>
 
       {nueva ? (
-        <p role="status" className="flex items-start gap-2 rounded-lg bg-exito/10 p-3 text-sm text-exito">
+        <p role="status" className="flex items-start gap-2 border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
           <CircleCheck className="mt-0.5 size-4 shrink-0" />
           Salida creada: ya se pueden apuntar.
         </p>
@@ -93,7 +93,7 @@ export default async function EditarSalida({
       {/* Sin el punto en el mapa no se puede abrir la ruta con «Estoy aquí», y la salida se cancelaría sola
           (auditoría del 6/12/2026: la presidenta de un club nuevo leía «Si quieres» y lo dejaba para luego). */}
       {salida.abrir_obligatorio && !cancelada && (salida.encuentro_lat === null || salida.encuentro_lon === null) ? (
-        <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm font-semibold text-destructive">
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm font-semibold text-destructive">
           Marca el punto de encuentro en el mapa, más abajo: sin él, el día de la salida no podrás abrirla con «Estoy aquí» y se
           cancelaría sola.
         </p>

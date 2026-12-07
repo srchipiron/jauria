@@ -1409,7 +1409,7 @@ export async function hacerOficial(slug: string, salidaId: string, _previo: Esta
 // Moderación, denuncias, bloqueos y cuentas
 // ---------------------------------------------------------------------------------------------
 
-type QueDenunciar = "mensaje" | "foto" | "perfil" | "salida" | "noticia" | "encuesta";
+type QueDenunciar = "mensaje" | "foto" | "perfil" | "salida" | "noticia" | "encuesta" | "peligro";
 
 /** Denunciar algo a la junta del club (y a la administración de Jauría). */
 export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, denunciado: string | null, motivo = ""): Promise<{ error?: string; ok?: string }> {
@@ -1424,7 +1424,7 @@ export async function denunciar(slug: string, tipo: QueDenunciar, ref: string, d
   const [sitio, { data: club }] = await Promise.all([direccionDelSitio(), supabase.from("clubes").select("nombre, color, tipo").eq("id", clubId).maybeSingle()]);
   const nombreClub = (club?.nombre as string | undefined) ?? "un club";
   const quienLleva = club?.tipo === "grupo" ? "quien lleva ese grupo" : "la junta de ese club";
-  const que = { mensaje: "un mensaje", foto: "una foto", perfil: "un perfil", salida: "una salida", noticia: "una noticia", encuesta: "una encuesta" }[tipo];
+  const que = { mensaje: "un mensaje", foto: "una foto", perfil: "un perfil", salida: "una salida", noticia: "una noticia", encuesta: "una encuesta", peligro: "un aviso de peligro" }[tipo];
   after(() =>
     correoParaLaAdministracion({
       sitio,
