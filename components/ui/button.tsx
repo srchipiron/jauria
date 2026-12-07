@@ -13,6 +13,8 @@ const buttonVariants = cva(
         outline: "border border-tono/15 bg-tono/[0.04] text-foreground hover:bg-tono/10",
         secondary: "bg-muted text-foreground hover:bg-muted/70",
         ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
+        // Lo que no tiene vuelta atrás (borrar la cuenta, irse del club…): rojo en la letra y el borde, sin relleno.
+        peligro: "border border-destructive/50 text-destructive hover:bg-destructive/10",
       },
       size: {
         default: "h-12 px-5 text-base",

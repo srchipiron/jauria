@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.3",
+    fecha: "2026-12-07",
+    titulo: "Lo que no tiene vuelta atrás, en rojo",
+    cambios: [
+      "En «Tu cuenta», «Borrar mi cuenta para siempre» y «Dejar» el club o grupo van en rojo, para que no se pulsen sin querer pensando que es otra cosa.",
+      "Igual en «Borrar esta noticia» y «Borrar este apartado» de la web del club.",
+    ],
+  },
+  {
     version: "0.72.2",
     fecha: "2026-12-07",
     titulo: "Prepara la salida, paso a paso",
@@ -48,18 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En el inicio, el reto del mes pone primero cuántos llevas, para que no se corte, y «faltan 6 días» ya no se parte en dos líneas.",
     ],
     nota: "El perfil medía ocho pantallas en el móvil. Para cambiar la moto había que pasar por al lado de «Borrar mi cuenta», y eso no puede ser.",
-  },
-  {
-    version: "0.72.0",
-    fecha: "2026-12-07",
-    titulo: "Lo que dice la DGT, en tu ruta",
-    cambios: [
-      "En cada salida, debajo del mapa, «Según la DGT»: las obras, cortes, accidentes, niebla, hielo o desprendimientos que hay a menos de un kilómetro de la ruta, con la carretera, el kilómetro y el pueblo.",
-      "Y si pasáis por alguno de los tramos que la DGT marca como de riesgo para motos, también te lo dice.",
-      "En el mapa salen con un triángulo naranja (lo de la DGT) o rojo (los tramos de motos), junto a los amarillos que ponéis vosotros. También en el directo y en el modo en ruta.",
-      "Es cómo está hoy: en una salida de dentro de unos días, échale otro vistazo la víspera. No vienen el País Vasco ni Cataluña, que tienen su propio servicio.",
-    ],
-    nota: "Encontrarse una carretera cortada a mitad de ruta con doce motos detrás no tiene gracia. Mejor saberlo antes del café.",
   },
 ];
 

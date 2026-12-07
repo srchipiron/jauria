@@ -237,7 +237,7 @@ export default async function ClubEnAdministracion({
                 Se borra todo: noticias, salidas, fotos, chat y la pertenencia de cada socio. Las cuentas de la gente no se borran.{" "}
                 <strong>No se puede deshacer.</strong> Si solo quieres pararlo, desactívalo arriba.
               </p>
-              <Formulario accion={borrarClubAdmin.bind(null, club.id)} boton="Borrar el club para siempre" variante="outline">
+              <Formulario accion={borrarClubAdmin.bind(null, club.id)} boton="Borrar el club para siempre" variante="peligro">
                 <Campo etiqueta={`Para confirmar, escribe su dirección: ${club.slug}`} htmlFor="confirmacion">
                   <Input id="confirmacion" name="confirmacion" required autoComplete="off" autoCapitalize="none" spellCheck={false} />
                 </Campo>
