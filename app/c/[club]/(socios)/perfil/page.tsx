@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, Download, TriangleAlert } from "lucide-react";
-import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound } from "lucide-react";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
 import { Compartir } from "@/components/compartir";
@@ -12,7 +11,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { borrarMiCuenta, cambiarContrasena, guardarMiPerfil, reenviarConfirmacion, salir, salirDelClub } from "@/lib/acciones";
+import { guardarMiPerfil, reenviarConfirmacion, salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubesParaCambiar, direccionDelSitio, estadoAdmin, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -344,31 +343,14 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         </section>
       </Formulario>
 
-      <section>
-        <TituloSeccion>Tu contraseña</TituloSeccion>
-        <Card>
-          <Formulario accion={cambiarContrasena} boton="Cambiar contraseña" variante="outline">
-            <Campo etiqueta="Contraseña actual" htmlFor="actual">
-              <Input id="actual" name="actual" type="password" autoComplete="current-password" required />
-            </Campo>
-            <Campo etiqueta="Contraseña nueva" htmlFor="nueva" ayuda="Al menos 8 caracteres.">
-              <Input id="nueva" name="nueva" type="password" autoComplete="new-password" required />
-            </Campo>
-            <Campo etiqueta="Repítela" htmlFor="repetida">
-              <Input id="repetida" name="repetida" type="password" autoComplete="new-password" required />
-            </Campo>
-          </Formulario>
-        </Card>
-        <p className="mt-2 text-sm text-muted-foreground">Al cambiarla se cierra la sesión en tus otros dispositivos; en este sigues dentro.</p>
-      </section>
-
-      <section>
-        <TituloSeccion>Ayudar a mejorar Jauría</TituloSeccion>
-        <Card>
-          <AyudarAMejorar />
-        </Card>
-      </section>
-
+      <Link href={`/c/${slug}/perfil/cuenta`} className="flex items-center gap-3 rounded-xl border px-4 py-4 hover:bg-muted">
+        <KeyRound className="size-5 shrink-0 text-primary" />
+        <span className="flex-1">
+          <span className="block font-semibold">Tu cuenta</span>
+          <span className="block text-sm text-muted-foreground">Contraseña, descargar tus datos, dejar el {pal.club} o borrar la cuenta</span>
+        </span>
+        <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+      </Link>
 
       {/* Salir de la cuenta: aquí y no en la cabecera, donde se pulsaba sin querer (y había que volver a escribir la contraseña). */}
       <form action={salir}>
@@ -377,52 +359,6 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         </button>
       </form>
 
-      {/* Irse del club y borrar la cuenta: a la vista, pero al final y con confirmación. */}
-      <section>
-        <TituloSeccion>Dejar el {palabras(club.tipo).club}</TituloSeccion>
-        <p className="mb-3 text-sm text-muted-foreground">
-          Dejas de ver lo interno de {club.nombre} y sales de las salidas que vienen. Tu cuenta sigue (para otros clubes o grupos); si quieres volver, te tienen que
-          invitar de nuevo.
-        </p>
-        <Formulario accion={salirDelClub.bind(null, slug)} boton={`Dejar ${club.nombre}`} variante="outline">
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
-            <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
-            <span>Sí, quiero irme de {club.nombre}</span>
-          </label>
-        </Formulario>
-      </section>
-
-      <section>
-        <TituloSeccion id="mis-datos">Llévate tus datos</TituloSeccion>
-        <p className="mb-3 text-muted-foreground">
-          Todo lo tuyo en un archivo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes, en hojas que abre Excel, y la lista de tus fotos.
-          Para guardarlo, o por si un día quieres irte a otra app.
-        </p>
-        <a
-          href="/mis-datos"
-          download
-          className="inline-flex min-h-12 items-center gap-2 rounded-lg border px-4 font-semibold hover:bg-muted"
-        >
-          <Download className="size-5 text-primary" />
-          Descargar mis datos
-        </a>
-      </section>
-
-      <section>
-        <TituloSeccion>Borrar mi cuenta</TituloSeccion>
-        <p className="mb-3 text-sm text-muted-foreground">
-          Se borra todo lo tuyo en Jauría, en todos tus clubes y grupos: tu perfil, tus fotos, tus puntos y tus apuntes. No se puede deshacer: si quieres guardarlo, antes usa «Descargar mis datos».
-        </p>
-        <Formulario accion={borrarMiCuenta} boton="Borrar mi cuenta para siempre" variante="outline">
-          <Campo etiqueta="Tu contraseña, para confirmar" htmlFor="contrasena-borrar">
-            <Input id="contrasena-borrar" name="contrasena" type="password" autoComplete="current-password" required />
-          </Campo>
-          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
-            <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
-            <span>Sí, quiero borrar mi cuenta y todo lo mío</span>
-          </label>
-        </Formulario>
-      </section>
     </>
   );
 }

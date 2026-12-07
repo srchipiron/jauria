@@ -105,6 +105,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿Qué es «Según la DGT» en una salida?",
+    respuesta:
+      "Son las obras, cortes, accidentes, niebla, hielo o desprendimientos que tiene la DGT a menos de 1 km de la ruta o del punto de encuentro, y los tramos de riesgo para motos por los que pasáis (donde la DGT ha visto más accidentes de moto). Salen en la salida, en el mapa con un triángulo naranja (los tramos, rojo) y en el directo. Es cómo está hoy: en una salida de dentro de unos días puede cambiar. No vienen el País Vasco ni Cataluña, que tienen su propio servicio. Los peligros que ponen los socios (gravilla, animales…) van en amarillo.",
+    palabras: "dgt obras corte cortada carretera trafico tráfico accidente niebla hielo tramo riesgo motos peligroso incidencias",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué son los «Secretos de la manada»?",
     respuesta:
       "Son logros ocultos y muy difíciles: hasta que alguien los consigue solo se ve una pista. Se ganan rodando mucho y durante mucho tiempo (rutas muy largas, años sin fallar a una salida, muchos madrugones o muchas llegadas puntuales), ganando la liga varias veces o habiendo estado ahí desde el principio. No dan puntos: dan fama.",
@@ -372,9 +379,9 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo llevarme mis datos?",
     respuesta:
-      "Sí, cuando quieras. En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas, tus mensajes y la lista de tus fotos. Las hojas se abren con Excel, LibreOffice o Google Sheets, y lleva otro archivo completo que leen otras apps.",
+      "Sí, cuando quieras. En «Perfil» → «Tu cuenta», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas, tus mensajes y la lista de tus fotos. Las hojas se abren con Excel, LibreOffice o Google Sheets, y lleva otro archivo completo que leen otras apps.",
     palabras: "descargar datos llevarme exportar copia guardar excel portabilidad cerrar irme otra app",
-    donde: { texto: "Ir a mi perfil", ruta: "/perfil#mis-datos" },
+    donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta#mis-datos" },
   },
   {
     pregunta: "¿Cómo llevo las cuentas del club?",
@@ -504,9 +511,9 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "¿Cómo cambio mi contraseña?",
-    respuesta: "En «Perfil» → «Cambiar la contraseña». Pide la actual y la nueva (8 caracteres como mínimo). Al cambiarla se cierra tu sesión en los demás dispositivos.",
+    respuesta: "En «Perfil» → «Tu cuenta». Pide la actual y la nueva (8 caracteres como mínimo). Al cambiarla se cierra tu sesión en los demás dispositivos.",
     palabras: "contraseña clave password cambiar",
-    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+    donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta" },
   },
   {
     pregunta: "He olvidado mi contraseña",
@@ -599,9 +606,9 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo me salgo del club o borro mi cuenta?",
     respuesta:
-      "En «Perfil», abajo del todo: «Dejar el club» te saca de este club (y de las salidas que vienen) y «Borrar mi cuenta» lo borra todo, tus fotos incluidas, y no se puede deshacer. Si eres el único presidente, antes tienes que pasar el cargo a otro.",
+      "En «Perfil» → «Tu cuenta»: «Dejar el club» te saca de este club (y de las salidas que vienen) y «Borrar mi cuenta» lo borra todo, tus fotos incluidas, y no se puede deshacer. Si eres el único presidente, antes tienes que pasar el cargo a otro.",
     palabras: "salir dejar club baja borrar cuenta eliminar datos privacidad",
-    donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
+    donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta" },
   },
   {
     pregunta: "¿Hasta cuándo puedo subir fotos, votar o pasar lista?",

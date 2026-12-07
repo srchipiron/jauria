@@ -20,6 +20,8 @@ import { Denunciar, DenunciarRapido } from "@/components/denunciar";
 import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
 import { PeligrosEnLaRuta } from "@/components/peligros-en-la-ruta";
+import { DgtEnLaRuta } from "@/components/dgt-en-la-ruta";
+import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
 import { peligrosCercaDe } from "@/lib/peligros";
 import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
@@ -135,6 +137,12 @@ export default async function DetalleDeSalida({
   // Avisos de peligro de los socios que caen cerca de la ruta: mientras la salida no haya pasado (hasta un día después).
   const avisosCerca =
     puede("privado.ver") && new Date(salida.fecha).getTime() > Date.now() - 86_400_000 ? await peligrosCercaDe(supabase, club.id, ruta, punto) : [];
+  // Cortes, obras y tramos de riesgo para motos de la DGT cerca de la ruta: en salidas por hacer o en marcha (hasta
+  // 14 horas después de la hora de salida, lo que dura el directo). Es cómo está hoy.
+  const faltaParaSalir = new Date(salida.fecha).getTime() - Date.now();
+  const dgt =
+    salida.estado !== "cancelada" && faltaParaSalir > -14 * 3_600_000 ? await dgtCercaDe(ruta, punto) : { incidencias: [], tramos: [] };
+  const enElMapa = [...avisosCerca, ...avisosDeLaDgt(dgt)];
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const cartel = urlDeFoto(salida.cartel_ruta);
   const asistentes = (lista ?? []) as unknown as Asistente[];
@@ -357,12 +365,13 @@ export default async function DetalleDeSalida({
       {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
       {enDirecto ? (
         <section aria-label="En directo: la ruta y dónde va cada uno">
-          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} avisos={avisosCerca} />
+          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
         </section>
       ) : punto || ruta ? (
-        <Mapa punto={punto} ruta={ruta} avisos={avisosCerca} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
+        <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
       ) : cartelArriba}
       <PeligrosEnLaRuta slug={slug} avisos={avisosCerca} />
+      <DgtEnLaRuta dgt={dgt} lejana={faltaParaSalir > 36 * 3_600_000} />
 
       <header className="flex flex-col gap-2">
         <p className="text-muted-foreground">
