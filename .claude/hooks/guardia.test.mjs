@@ -28,6 +28,9 @@ const frena = [
   sql(P, "execute_sql", "delete from public.salidas where id = 'x'"),
   sql(P, "execute_sql", "insert into public.noticias (titulo) values ('x')"),
   sql(P, "execute_sql", "drop table public.x"),
+  { tool_name: "mcp__b6cd5463-0648-4454-9b84-a9428288a17d__execute_sql", tool_input: { project_id: P, query: "delete from public.socios" } },
+  { tool_name: "mcp__b6cd5463-0648-4454-9b84-a9428288a17d__apply_migration", tool_input: { project_id: P, query: "select 1" } },
+  { tool_name: "mcp__b6cd5463-0648-4454-9b84-a9428288a17d__execute_sql", tool_input: { project_id: "otroproyecto", query: "select 1" } },
   bash("gh api -X DELETE repos/srchipiron/jauria/git/refs/heads/x"),
   bash("gh api --method DELETE repos/srchipiron/jauria/issues/comments/1"),
   bash("gh api -X PATCH repos/srchipiron/jauria/git/refs/heads/main -f sha=abc"),
@@ -60,6 +63,7 @@ const deja = [
   bash("gh api repos/srchipiron/jauria/pulls -f base=desarrollo -f head=x -f title=y"),
   bash("gh api repos/srchipiron/jauria/git/refs/heads/desarrollo --jq .object.sha"),
   bash("gh api repos/srchipiron/jauria/pulls/7/files --paginate"),
+  { tool_name: "mcp__b6cd5463-0648-4454-9b84-a9428288a17d__execute_sql", tool_input: { project_id: P, query: "select public.taller_apuntar('nocturno','durmiendo','x','y',null,'z',null,null,'bien');" } },
 ];
 // La rama de cada petición, sin preguntar a GitHub: la 7 va a desarrollo, la 9 a main y la 8 no se sabe.
 const base = (n) => ({ 7: "desarrollo", 9: "main" })[n] ?? null;
