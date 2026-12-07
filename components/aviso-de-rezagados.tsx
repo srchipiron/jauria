@@ -8,7 +8,8 @@ import type { Persona } from "@/components/en-directo";
 import { rezagados } from "@/lib/rezagados";
 import { cn } from "@/lib/utils";
 
-export type Vigilar = { guia: string | null; grupo: string | null };
+/** `lleva`: quien lleva la salida; si nadie abre, «lejos» se mide desde su posición. */
+export type Vigilar = { guia: string | null; grupo: string | null; lleva?: string | null };
 
 /**
  * Aviso de rezagado (v0.64.15): para quien lleva la salida y quien cierra, quién se ha quedado sin señal o lejos de
@@ -34,9 +35,9 @@ export function AvisoDeRezagados({
   const atras = useMemo(
     () =>
       vistasEn
-        ? rezagados(personas, vigilar.guia, vistasEn, yo).map((r) => ({ ...r, persona: personas.find((p) => p.usuario_id === r.usuario_id)! }))
+        ? rezagados(personas, vigilar.guia, vistasEn, yo, vigilar.lleva ?? null).map((r) => ({ ...r, persona: personas.find((p) => p.usuario_id === r.usuario_id)! }))
         : [],
-    [personas, vigilar.guia, vistasEn, yo],
+    [personas, vigilar.guia, vigilar.lleva, vistasEn, yo],
   );
 
   const yaAvisados = useRef<Set<string>>(new Set());
@@ -46,7 +47,11 @@ export function AvisoDeRezagados({
     yaAvisados.current = ahora;
     if (nuevo) {
       try {
-        navigator.vibrate?.([300, 150, 300]);
+        // Los navegadores no dejan vibrar hasta que la persona ha tocado la pantalla (y lo apuntan como error en la
+        // consola): hasta entonces queda el aviso en pantalla.
+        const tocada = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
+        const menosMovimiento = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (tocada && !menosMovimiento) navigator.vibrate?.([300, 150, 300]);
       } catch {
         // Sin vibración: queda el aviso en pantalla.
       }

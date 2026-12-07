@@ -40,6 +40,15 @@ export const NOVEDADES: Novedad[] = [
     nota: "La ley pide a los clubes llevar estos dos libros, y casi todos los tienen en una libreta que nadie encuentra. Ahora están siempre al día y a mano.",
   },
   {
+    version: "0.68.1",
+    fecha: "2026-12-07",
+    titulo: "Nadie se queda atrás, aunque seáis dos",
+    cambios: [
+      "En el directo de una salida, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida. Antes, en una salida pequeña sin papeles repartidos, no saltaba nunca aunque quien la lleva fuera compartiendo su posición.",
+    ],
+    nota: "Las salidas de entre semana somos tres o cuatro y nadie reparte papeles. Justo ahí es cuando más fácil es perder a alguien en un cruce.",
+  },
+  {
     version: "0.68.0",
     fecha: "2026-12-07",
     titulo: "Si te roban la moto, un cartel con un toque",
@@ -50,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
     ],
     nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
-  },
-  {
-    version: "0.67.0",
-    fecha: "2026-12-06",
-    titulo: "Llévate tus datos cuando quieras",
-    cambios: [
-      "En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes.",
-      "Viene en hojas que se abren con doble clic en Excel, LibreOffice o Google Sheets, y con la lista de tus fotos con su enlace.",
-      "Lleva también un archivo completo que leen otras apps, por si un día te quieres ir.",
-    ],
-    nota: "Una app de moteros cerró en 2024 y su gente perdió años de rutas. Lo vuestro es vuestro: os lo lleváis con un toque.",
   },
 ];
 
@@ -82,7 +80,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Salidas",
     cosas: [
       "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",
-      "Si alguien se queda atrás, al que cierra le sale en rojo y le vibra el móvil; en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",
+      "Si alguien se queda atrás, a quien cierra y a quien lleva la salida le sale en rojo y le vibra el móvil (aunque no haya papeles repartidos); en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",
       "Si vas a una salida, desde el día antes tu móvil guarda su hoja de ruta (hora, punto, paradas, comida, la ruta dibujada y a quién llamar), para verla aunque te quedes sin cobertura.",
       "Inicio de un vistazo: la próxima salida con el tiempo que va a hacer y quién va, y «Me apunto» a un toque.",
       "La salida empieza por el mapa, con el tiempo de ese día de dos en dos horas y «Cómo llegar» siempre a mano.",
@@ -114,8 +112,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
-      "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
-      "Las cuentas del club: lo que entra y lo que sale con la foto del ticket, y las cuotas e inscripciones pagadas entran solas.",
+      "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
+      "«Descargar mis datos» en tu perfil: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },

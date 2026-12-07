@@ -9,15 +9,14 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 - Estreno (1/3/2027, `docs/captacion/estreno.md`): montar el sitio real si se quiere anunciar `jauria.club`; crear la página de Facebook (desde tu cuenta) y TikTok (desde el móvil) como @jauriamoto; ir subiendo 1-2 publicaciones por semana a Instagram desde diciembre.
 - Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta.
-- Auditoría del domingo 6/12 (Dominga): el trabajo está hecho pero sin guardar, porque el sistema de permisos de su
-  conversación le frenó el commit tres veces. Entra en la conversación de Dominga y dile «sí, guarda y sube»; ella abre
-  la petición y avisa a Puri. Trae el aviso en rojo de las salidas sin punto en el mapa y el primer informe semanal.
 - La firma de la app de Android, también la del sitio real, está guardada en la caja fuerte de la base de pruebas (#131).
   Funciona, pero conviene que antes de estrenar la pases a un sitio solo tuyo (los secretos de GitHub `APK_ALMACEN_B64`
   y `APK_CLAVE`, que la app ya usa si existen) y guardes una copia aparte: si se pierde, la app no se puede actualizar.
 
 ## Errores abiertos
 
+- **Leve** · En una salida que hay que abrir, durante la primera hora (hasta que la base de datos pasa lista sola), el
+  resumen cuenta como que fue a quien no llegó al punto, y puede votar la moto del día; luego se corrige solo (7/12).
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
@@ -52,6 +51,10 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 7/12 (sin cambio de versión): el aviso de rezagado ya no intenta vibrar antes de que se toque la pantalla ni con «menos
+  movimiento» (el navegador lo bloqueaba y lo apuntaba como error en la consola).
+- v0.68.1: el aviso de rezagado sin nadie que abra se mide desde quien lleva la salida (antes, en salidas pequeñas sin
+  papeles, no saltaba nunca).
 - v0.65.1: al crear una salida sin el punto en el mapa, aviso en rojo de que sin él no se podrá abrir y se cancelaría
   sola (antes decía «Si quieres»); «Apunta tu moto» hecho si se dijo la moto al crearse la cuenta.
 - v0.63.20: «Quiero ser socio» donde el simpatizante choca con «solo para los socios» (chat, socios, La Manada,
