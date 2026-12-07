@@ -37,7 +37,6 @@ export const NOVEDADES: Novedad[] = [
       "En el móvil, los nombres de WhatsApp, Telegram y Facebook van de pie, y cada cosa se lee en una o dos líneas en vez de cinco.",
       "En las tarjetas de los clubes, «Motoclub» o «Grupo» va encima del nombre en vez de en una etiqueta sobre la foto.",
     ],
-    nota: "Me la enseñó un amigo en el móvil y tuvo que bajar tres veces el dedo para llegar al final. Ahora se ve de una.",
   },
   {
     version: "0.69.0",
