@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.69.3",
+    fecha: "2026-12-07",
+    titulo: "Avisos más limpios",
+    cambios: [
+      "Los avisos de la app (lo que falta, lo que ha ido bien, «Pon en marcha tu club»…) ya no van en cajas de color: llevan una raya de color al margen, como los del inicio.",
+      "En «Cuotas», tus cuotas van en una lista: la pagada con una raya verde y la vencida con una roja. Y en la lista de quien lleva las cuotas, los nombres largos ya no se cortan.",
+      "La pantalla de «Avisos», como una lista con rayas, más fácil de leer de un vistazo.",
+    ],
+  },
+  {
     version: "0.69.2",
     fecha: "2026-12-07",
     titulo: "Menos etiquetas redondas",
@@ -37,17 +47,6 @@ export const NOVEDADES: Novedad[] = [
       "El índice de la guía va en dos columnas de texto, más fácil de tocar con guantes.",
       "Los filtros por provincia y la barra de tus logros, con cantos rectos y de un solo color.",
     ],
-  },
-  {
-    version: "0.69.1",
-    fecha: "2026-12-07",
-    titulo: "La portada, más fácil de leer en el móvil",
-    cambios: [
-      "La tabla «Frente a tu grupo de siempre» enseña primero lo que más se nota y, con un toque, la tabla entera ordenada por apartados: en la salida, en el grupo, en el club y tu moto.",
-      "En el móvil, los nombres de WhatsApp, Telegram y Facebook van de pie, y cada cosa se lee en una o dos líneas en vez de cinco.",
-      "En las tarjetas de los clubes, «Motoclub» o «Grupo» va encima del nombre en vez de en una etiqueta sobre la foto.",
-    ],
-    nota: "Me la enseñó un amigo en el móvil y tuvo que bajar tres veces el dedo para llegar al final. Ahora se ve de una.",
   },
   {
     version: "0.68.1",
@@ -130,6 +129,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Llévate tus datos: en «Perfil», «Descargar mis datos» te baja todo lo tuyo en hojas que se abren en Excel, y un archivo completo por si un día te quieres ir.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
+      "La portada cuenta de un vistazo, también en el móvil, qué hace Jauría frente a un grupo de WhatsApp, Telegram o Facebook.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
