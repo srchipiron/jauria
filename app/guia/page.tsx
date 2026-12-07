@@ -37,13 +37,16 @@ export default async function GuiaDeJauria() {
         </p>
       </div>
 
-      <nav aria-label="Índice" className="flex flex-wrap gap-2">
+      {/* El índice, como «Ir directo a» del panel: dos columnas de texto con rayas, sin pastillas ni iconos. */}
+      <nav aria-label="Índice" className="grid grid-cols-2 gap-x-5 sm:grid-cols-3">
         {guias.map((g) => (
-          <a key={g.id} href={`#${g.id}`} className="rounded-full border px-3 py-1.5 text-sm font-semibold hover:bg-muted">
-            {g.pasos[0]?.icono} {g.titulo}
+          <a key={g.id} href={`#${g.id}`} className="flex min-h-11 items-center border-t border-tono/10 py-2 font-semibold hover:text-primary">
+            {g.titulo}
           </a>
         ))}
-        <a href="#preguntas" className="rounded-full border px-3 py-1.5 text-sm font-semibold hover:bg-muted">❓ Preguntas frecuentes</a>
+        <a href="#preguntas" className="flex min-h-11 items-center border-t border-tono/10 py-2 font-semibold hover:text-primary">
+          Preguntas frecuentes
+        </a>
       </nav>
 
       {guias.map((g) => (

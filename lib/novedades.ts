@@ -41,26 +41,24 @@ export const NOVEDADES: Novedad[] = [
     nota: "Muchas de las mejores rutas del año son con los colegas de otro club. Hasta ahora eso iba por WhatsApp y nadie sabía cuántos íbamos a ser hasta el mismo día.",
   },
   {
-    version: "0.69.1",
+    version: "0.69.3",
     fecha: "2026-12-07",
-    titulo: "La portada, más fácil de leer en el móvil",
+    titulo: "Avisos más limpios",
     cambios: [
-      "La tabla «Frente a tu grupo de siempre» enseña primero lo que más se nota y, con un toque, la tabla entera ordenada por apartados: en la salida, en el grupo, en el club y tu moto.",
-      "En el móvil, los nombres de WhatsApp, Telegram y Facebook van de pie, y cada cosa se lee en una o dos líneas en vez de cinco.",
-      "En las tarjetas de los clubes, «Motoclub» o «Grupo» va encima del nombre en vez de en una etiqueta sobre la foto.",
+      "Los avisos de la app (lo que falta, lo que ha ido bien, «Pon en marcha tu club»…) ya no van en cajas de color: llevan una raya de color al margen, como los del inicio.",
+      "En «Cuotas», tus cuotas van en una lista: la pagada con una raya verde y la vencida con una roja. Y en la lista de quien lleva las cuotas, los nombres largos ya no se cortan.",
+      "La pantalla de «Avisos», como una lista con rayas, más fácil de leer de un vistazo.",
     ],
-    nota: "Me la enseñó un amigo en el móvil y tuvo que bajar tres veces el dedo para llegar al final. Ahora se ve de una.",
   },
   {
-    version: "0.69.0",
+    version: "0.69.2",
     fecha: "2026-12-07",
-    titulo: "El libro de actas y el de socios, en la app",
+    titulo: "Menos etiquetas redondas",
     cambios: [
-      "La junta tiene «Libro de actas»: escribes el acta de la asamblea o de la reunión de la junta como borrador y, cuando se aprueba, queda cerrada en el libro con su número.",
-      "Los socios leen las actas aprobadas desde «Documentos». Y el libro entero se imprime o se guarda en PDF de una vez.",
-      "El «Libro de socios» lo lleva la app sola: cada alta con su número por orden y, si alguien se va, su fecha de baja. Se imprime o se saca a Excel.",
+      "Las etiquetas sueltas («Junta» en Documentos, «Estás aquí» en el camino de rangos, la versión nueva en esta página) ahora son un rótulo pequeño, como «Cuándo» y «Dónde» en las salidas.",
+      "El índice de la guía va en dos columnas de texto, más fácil de tocar con guantes.",
+      "Los filtros por provincia y la barra de tus logros, con cantos rectos y de un solo color.",
     ],
-    nota: "La ley pide a los clubes llevar estos dos libros, y casi todos los tienen en una libreta que nadie encuentra. Ahora están siempre al día y a mano.",
   },
 ];
 
@@ -134,6 +132,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
+      "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
+      "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",

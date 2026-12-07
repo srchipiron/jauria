@@ -52,7 +52,7 @@ export default async function Rutas() {
         </header>
 
         <section className="aparece">
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-bold text-primary">
+          <p className="mb-3 rotulo flex items-center gap-2 text-primary">
             <IconoMapa className="size-4" />
             Comunidad Jauría
           </p>

@@ -65,7 +65,7 @@ export function BloqueInscripcion({
 
       {mia ? (
         <div className="flex flex-col gap-3">
-          <p className={`rounded-xl p-3 text-lg font-bold ${mia.pagada ? "bg-exito/15 text-exito" : "bg-amber-400/15 text-amber-300"}`}>
+          <p className={`border-l-4 py-1.5 pl-3 text-lg font-bold ${mia.pagada ? "border-exito text-exito" : "border-amber-400 text-amber-300"}`}>
             {mia.pagada ? "✓ Tienes tu inscripción, ya pagada." : config.inscripcion_precio ? "Tienes tu inscripción. Falta que la organización marque el pago." : "✓ Tienes tu inscripción."}
             {mia.talla ? ` Talla ${mia.talla}.` : ""}
             {mia.comida ? " Te quedas a comer." : ""}

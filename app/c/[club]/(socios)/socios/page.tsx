@@ -62,7 +62,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
         <p className="mt-1 text-muted-foreground">{miembros.length} personas en el {pal.club}</p>
       </div>
 
-      <Link href={`/c/${slug}/ranking`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15 lg:max-w-md lg:flex-1">
+      <Link href={`/c/${slug}/ranking`} className="flex items-center gap-3 border-y border-tono/10 py-3 hover:text-primary lg:max-w-md lg:flex-1">
         <Trophy className="size-6 shrink-0 text-primary" />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">Ranking: rangos y liga de salidas</span>

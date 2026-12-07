@@ -54,7 +54,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       </div>
 
       {sinConfirmar ? (
-        <section className="rounded-2xl border-2 border-amber-400/60 bg-amber-400/10 p-4">
+        <section className="border-l-4 border-amber-400 py-2 pl-4">
           <h2 className="font-bold text-amber-300">Confirma tu correo</h2>
           <p className="mt-1 text-sm text-foreground/90">
             Te mandamos un enlace a {usuario.email}. Hasta que lo confirmes no te llegarán por correo los avisos de las salidas ni los

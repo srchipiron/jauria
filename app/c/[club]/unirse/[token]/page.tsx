@@ -30,7 +30,7 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
   if (!invitacion?.valida) {
     return (
       <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-5 py-8">
-        <p className="flex items-start gap-3 rounded-xl bg-destructive/10 p-4 text-destructive">
+        <p className="flex items-start gap-3 border-l-4 border-destructive py-2 pl-4 text-destructive">
           <CircleX className="mt-0.5 size-6 shrink-0" />
           <span>
             <span className="block text-lg font-bold">Esta invitación ya no sirve</span>

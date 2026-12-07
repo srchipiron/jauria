@@ -339,12 +339,12 @@ export default async function DetalleDeSalida({
       </Link>
 
       {aviso ? (
-        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           {aviso}
         </p>
       ) : null}
       {hecho ? (
-        <p role="status" className="rounded-lg bg-exito/10 p-3 text-sm font-semibold text-exito">
+        <p role="status" className="border-l-4 border-exito py-1.5 pl-3 text-sm font-semibold text-exito">
           {hecho}
         </p>
       ) : null}
@@ -491,7 +491,7 @@ export default async function DetalleDeSalida({
           <Vacio>{voy && !soyCreador ? "La salida está cancelada. Ibas a ir: no hace falta que hagas nada." : "La salida está cancelada."}</Vacio>
         ) : voy ? (
           <div className="flex flex-col gap-3">
-            <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 text-lg font-semibold text-exito">
+            <p className="flex items-center gap-2 border-l-4 border-exito py-2 pl-4 text-lg font-semibold text-exito">
               <CircleCheck className="size-6 shrink-0" />
               {pasada ? (fui ? "Fuiste a esta salida" : "Te apuntaste a esta salida") : "Vas a esta salida"}
             </p>
@@ -584,7 +584,7 @@ export default async function DetalleDeSalida({
       {conMapaArriba ? cartelArriba : null}
 
       {salida.oficial ? null : (
-        <section aria-label="Ruta libre" className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4">
+        <section aria-label="Ruta libre" className="border-l-4 border-amber-400 py-2 pl-4">
           <p className="font-black text-amber-300">Ruta libre, no oficial</p>
           <p className="mt-1 text-foreground/90">
             La propone {salida.organizador ? nombreVisible(salida.organizador) : club.tipo === "grupo" ? "un miembro" : "un socio"} por su cuenta: el {club.tipo === "grupo" ? "grupo" : "club"} no la organiza ni se hace
@@ -599,11 +599,11 @@ export default async function DetalleDeSalida({
       )}
 
       {seCanceloSola ? (
-        <p className="rounded-2xl border border-destructive/50 bg-destructive/10 p-4">
+        <p className="border-l-4 border-destructive py-2 pl-4">
           <strong>Se canceló sola.</strong> Quien la organizaba no la abrió en el punto de encuentro, o iba una sola persona. No da puntos.
         </p>
       ) : faltaAbrirla && soyCreador ? (
-        <section aria-label="Abrir la ruta" className="rounded-2xl border border-primary/50 bg-primary/10 p-4">
+        <section aria-label="Abrir la ruta" className="border-l-4 border-primary py-2 pl-4">
           <p className="text-lg font-bold">Tienes que abrir la ruta</p>
           <p className="mt-1 text-foreground/85">
             El día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora).
@@ -626,7 +626,7 @@ export default async function DetalleDeSalida({
       {horaDeLlegar || miLlegada ? (
         <section aria-label="Llegada al punto de encuentro">
           {miLlegada ? (
-            <p className="flex items-center gap-3 rounded-2xl border border-exito/50 bg-exito/10 p-4 text-lg">
+            <p className="flex items-center gap-3 border-l-4 border-exito py-2 pl-4 text-lg">
               <span className="text-2xl" aria-hidden="true">📍</span>
               <span>
                 <strong>{enRuta.has(usuario.id) ? "Te has unido por el camino" : "Has llegado"}</strong> a las {hora(miLlegada)}.
@@ -643,7 +643,7 @@ export default async function DetalleDeSalida({
       {voy && pasada && !cancelada && (miVuelta || (!terminada && faltan > -24 * HORA)) ? (
         <section aria-label="Ya en casa">
           {miVuelta ? (
-            <p className="flex items-center gap-3 rounded-2xl border border-exito/50 bg-exito/10 p-4 text-lg">
+            <p className="flex items-center gap-3 border-l-4 border-exito py-2 pl-4 text-lg">
               <span className="text-2xl" aria-hidden="true">🏠</span>
               <span><strong>En casa</strong> desde las {hora(miVuelta)}. Tu ubicación ya no se comparte.</span>
             </p>
@@ -655,7 +655,7 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
       {terminada && pasada && !cancelada && vueltas.size > 0 && new Date(salida.fecha).getTime() + 14 * HORA > Date.now() ? (
-        <p className="rounded-2xl border border-exito/50 bg-exito/10 p-4 font-semibold">Ruta terminada: todos en casa. 🏁</p>
+        <p className="border-l-4 border-exito py-2 pl-4 font-semibold">Ruta terminada: todos en casa. 🏁</p>
       ) : null}
 
       {config.inscripcion && estadoInscripcion && !cancelada ? (
