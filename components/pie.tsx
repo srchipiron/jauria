@@ -16,8 +16,8 @@ export function Pie({ className }: { className?: string }) {
       <span
         data-testid="entorno"
         className={cn(
-          "rounded-full px-2 py-0.5 font-semibold",
-          sitio === "real" ? "bg-exito/15 text-exito" : sitio === "pruebas" ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground",
+          "font-semibold uppercase tracking-wider",
+          sitio === "real" ? "text-exito" : sitio === "pruebas" ? "text-primary" : "text-muted-foreground",
         )}
       >
         {NOMBRE_ENTORNO[sitio]}
