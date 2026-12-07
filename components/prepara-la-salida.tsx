@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { PasosParaPreparar } from "@/components/prepara-la-salida-pasos";
 import type { Punto } from "@/lib/gpx";
 import { crearCliente } from "@/lib/supabase/server";
@@ -40,8 +39,8 @@ export async function PreparaLaSalida({
   puedeCartel: boolean;
   /** La inscripción (precio, plazas, camiseta): solo en salidas oficiales y para quien las lleva. */
   conInscripcion: boolean;
-  /** El botón de repartir papeles, si ya hay gente apuntada con quien repartirlos (si no, el paso no sale). */
-  repartir: { hecho: boolean; boton: ReactNode } | null;
+  /** Si ya hay gente apuntada con quien repartir los papeles (si no, el paso no sale). El botón es el de la salida. */
+  repartir: { hecho: boolean } | null;
   recienCreada: boolean;
 }) {
   const inicio = punto ? null : await zonaDelClubParaElMapa(await crearCliente(), clubId);

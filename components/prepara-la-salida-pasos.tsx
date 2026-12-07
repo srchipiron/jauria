@@ -23,7 +23,7 @@ type Props = {
   cartel: boolean | null;
   paradas: boolean;
   inscripcion: boolean | null;
-  repartir: { hecho: boolean; boton: ReactNode } | null;
+  repartir: { hecho: boolean } | null;
   /** Se acaba de crear: la vista va a la lista (tras crearla, la página llega desplazada desde el formulario). */
   recienCreada: boolean;
 };
@@ -89,7 +89,8 @@ export function PasosParaPreparar(props: Props) {
             titulo: "Quién abre y quién cierra",
             frase: "Entre los que van: quién guía, quién cierra el grupo (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
             hecho: props.repartir.hecho,
-            contenido: props.repartir.boton,
+            // Lleva al botón de siempre, más abajo en la salida (un solo botón en pantalla).
+            contenido: <IrA href="#papeles">Repartir los papeles</IrA>,
           },
         ]
       : []),

@@ -365,7 +365,7 @@ export default async function DetalleDeSalida({
           puedeCartel={puede("salidas.organizar")}
           conInscripcion={llevoInscripciones && Boolean(salida.oficial)}
           recienCreada={hecho.startsWith("Salida creada")}
-          repartir={asistentes.length > 1 ? { hecho: papeles.length > 0, boton: <RepartirPapeles papeles={papeles} asistentes={asistentes} slug={slug} salidaId={salida.id} /> } : null}
+          repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
         />
       ) : null}
 
@@ -504,7 +504,11 @@ export default async function DetalleDeSalida({
         ) : null}
         <FilasDePapeles papeles={papeles} asistentes={asistentes} slug={slug} />
       </dl>
-      {llevoEsta && !cancelada && !pasada ? <RepartirPapeles papeles={papeles} asistentes={asistentes} slug={slug} salidaId={salida.id} /> : null}
+      {llevoEsta && !cancelada && !pasada ? (
+        <div id="papeles" className="scroll-mt-24">
+          <RepartirPapeles papeles={papeles} asistentes={asistentes} slug={slug} salidaId={salida.id} />
+        </div>
+      ) : null}
 
       {/* Lo principal (apuntarse) justo debajo de los datos: antes quedaba bajo el mapa y los botones de compartir. */}
       <section id="asistencia" aria-label="Tu asistencia" className="scroll-mt-24">
