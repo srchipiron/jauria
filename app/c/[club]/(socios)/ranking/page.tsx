@@ -34,7 +34,7 @@ import { ajustesManada } from "@/lib/ajustes-manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { palabras } from "@/lib/tipos";
-import { cn } from "@/lib/utils";
+import { cn, tinta } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Ranking" };
 
@@ -229,13 +229,13 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
                 <InsigniaRango rango={progreso.actual} className="size-10 shrink-0 drop-shadow-none" />
                 <p className="text-muted-foreground">Nivel {progreso.actual.nivel}</p>
               </div>
-              <p className="titular mt-1 text-[1.65rem] leading-none sm:text-4xl" style={{ color: progreso.actual.color }}>
+              <p className="titular mt-1 text-[1.65rem] leading-none sm:text-4xl" style={tinta(progreso.actual.color)}>
                 {nombreConEstrellas(progreso.actual.nombre, progreso.estrellas)}
               </p>
               <p className="mt-1 leading-snug">
                 {progreso.siguiente ? (
                   <>
-                    {cuantos(progreso.faltan, "punto", "puntos")} para <strong style={{ color: progreso.siguiente.color }}>{progreso.siguiente.nombre}</strong>
+                    {cuantos(progreso.faltan, "punto", "puntos")} para <strong style={tinta(progreso.siguiente.color)}>{progreso.siguiente.nombre}</strong>
                   </>
                 ) : (
                   <>

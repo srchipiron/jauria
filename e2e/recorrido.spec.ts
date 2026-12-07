@@ -2668,6 +2668,54 @@ test("accesibilidad: entrar, inicio, salidas, una salida, perfil y la web del cl
   }
 });
 
+// Lo mismo en las pantallas de la junta, el chat, el Ranking (sus tres pestañas y los logros) y la administración.
+test("accesibilidad: junta, chat, Ranking y administración se leen y todo tiene nombre", async ({ page }) => {
+  test.setTimeout(180_000);
+  const REGLAS = ["color-contrast", "button-name", "link-name", "label", "input-button-name", "select-name", "image-alt", "aria-input-field-name"];
+  const revisar = async (pantalla: string) => {
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => null)),
+      ),
+    );
+    const r = await new AxeBuilder({ page }).withRules(REGLAS).analyze();
+    const graves = r.violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${pantalla} · ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
+    expect(graves, graves.join("\n")).toEqual([]);
+  };
+  await entrar(page, "junta@demo.test");
+  for (const tema of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: tema });
+    await page.goto("/c/demo/junta");
+    await revisar(`junta (${tema})`);
+    await page.goto("/c/demo/chat");
+    await expect(page.getByRole("textbox").first()).toBeVisible();
+    await revisar(`chat (${tema})`);
+    await page.goto("/c/demo/ranking");
+    await revisar(`Ranking, Tú (${tema})`);
+    for (const pestana of ["Clasificación", "Reglas"]) {
+      await page.getByRole("tab", { name: new RegExp(pestana) }).click();
+      await revisar(`Ranking, ${pestana} (${tema})`);
+    }
+    await page.goto("/c/demo/logros");
+    await revisar(`logros (${tema})`);
+  }
+  // A la administración, con la sesión limpia (más rápido y seguro que «Salir» en un servidor cargado).
+  await page.context().clearCookies();
+  await entrarComoAdmin(page);
+  for (const tema of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: tema });
+    for (const ruta of ["/admin", "/admin/clubes", "/admin/salud", "/admin/avisos"]) {
+      await page.goto(ruta);
+      await revisar(`${ruta} (${tema})`);
+    }
+  }
+});
+
 test("la junta retira la foto de otra moto de alguien desde su ficha", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },

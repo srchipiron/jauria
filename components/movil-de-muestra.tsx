@@ -1,6 +1,7 @@
 import { Check, MapPin, MessagesSquare } from "lucide-react";
 import { InsigniaRango } from "@/components/insignia-rango";
 import { RANGOS } from "@/lib/manada";
+import { tinta } from "@/lib/utils";
 
 /**
  * Un móvil dibujado con la app dentro, para la portada en el ordenador: la próxima salida con «me apunto», el rango
@@ -57,7 +58,7 @@ export function MovilDeMuestra() {
             <InsigniaRango rango={rango} className="size-12" />
             <span className="min-w-0 flex-1">
               <span className="block text-[0.6rem] font-bold tracking-widest text-muted-foreground uppercase">Tu rango</span>
-              <span className="titular block text-xl leading-none" style={{ color: rango.color }}>
+              <span className="titular block text-xl leading-none" style={tinta(rango.color)}>
                 {rango.nombre}
               </span>
               <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-muted">
