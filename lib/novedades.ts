@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.0",
+    fecha: "2026-12-07",
+    titulo: "Lo que dice la DGT, en tu ruta",
+    cambios: [
+      "En cada salida, debajo del mapa, «Según la DGT»: las obras, cortes, accidentes, niebla, hielo o desprendimientos que hay a menos de un kilómetro de la ruta, con la carretera, el kilómetro y el pueblo.",
+      "Y si pasáis por alguno de los tramos que la DGT marca como de riesgo para motos, también te lo dice.",
+      "En el mapa salen con un triángulo naranja (lo de la DGT) o rojo (los tramos de motos), junto a los amarillos que ponéis vosotros. También en el directo y en el modo en ruta.",
+      "Es cómo está hoy: en una salida de dentro de unos días, échale otro vistazo la víspera. No vienen el País Vasco ni Cataluña, que tienen su propio servicio.",
+    ],
+    nota: "Encontrarse una carretera cortada a mitad de ruta con doce motos detrás no tiene gracia. Mejor saberlo antes del café.",
+  },
+  {
     version: "0.71.3",
     fecha: "2026-12-07",
     titulo: "Retoques en lo nuevo de hoy",
@@ -47,18 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "La página de «esto no existe» ya sale en claro si tienes el tema claro.",
       "En Mi taller y en Peligros, los ejemplos de dentro de los campos ya no se cortan en el móvil.",
     ],
-  },
-  {
-    version: "0.71.0",
-    fecha: "2026-12-07",
-    titulo: "Gravilla, obras o cabras: avísalo en el mapa",
-    cambios: [
-      "Nueva pantalla «Peligros en la carretera»: tocas el mapa (o «Donde estoy»), eliges qué hay (gravilla, obras, aceite, animales, un bache u otra cosa), dejas una nota corta y, si quieres, una foto.",
-      "Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo cuando la ruta pasa cerca, con un triángulo amarillo.",
-      "Se quita solo a las 24, 48 o 72 horas, como elijas. Si pasas y sigue ahí, «Sigue ahí» lo alarga; si ya lo han limpiado, con dos que digan «Ya no está», se quita.",
-      "Si alguien pone algo que no toca, se reporta como lo demás.",
-    ],
-    nota: "La gravilla de después de una tormenta se lleva más sustos que cualquier curva. Si la ve el primero que pasa, que no la pille el segundo.",
   },
 ];
 
@@ -100,6 +100,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
       "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
+      "En cada salida, lo que dice la DGT cerca de la ruta (obras, cortes, accidentes, niebla) y los tramos de riesgo para motos por los que pasáis.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },

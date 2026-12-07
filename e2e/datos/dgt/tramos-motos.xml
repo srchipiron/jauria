@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Muestra hecha a mano con la forma del XML de tramos de riesgo para motos de la DGT, para las pruebas sin red.
+     Uno cerca de la ruta de ejemplo de Berja (Almería) y otro en Canarias, que no debe salir. -->
+<d2:payload xmlns:d2="http://datex2.eu/schema/3/d2Payload" xsi:type="loc:PredefinedLocationsPublication" lang="es" xmlns:com="http://datex2.eu/schema/3/common" xmlns:loc="http://datex2.eu/schema/3/locationReferencing" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <loc:predefinedLocationReference xsi:type="loc:PredefinedLocation" id="Almería_AL-5402_8400.0" version="20220517">
+        <loc:location xsi:type="loc:SingleRoadLinearLocation">
+            <loc:tpegLinearLocation>
+                <loc:to xsi:type="loc:TpegJunction">
+                    <loc:pointCoordinates>
+                        <loc:latitude>36.990</loc:latitude>
+                        <loc:longitude>-2.473</loc:longitude>
+                    </loc:pointCoordinates>
+                </loc:to>
+                <loc:from xsi:type="loc:TpegJunction">
+                    <loc:pointCoordinates>
+                        <loc:latitude>37.011</loc:latitude>
+                        <loc:longitude>-2.482</loc:longitude>
+                    </loc:pointCoordinates>
+                </loc:from>
+            </loc:tpegLinearLocation>
+        </loc:location>
+    </loc:predefinedLocationReference>
+    <loc:predefinedLocationReference xsi:type="loc:PredefinedLocation" id="Las Palmas_GC-240_1500.0" version="20220517">
+        <loc:location xsi:type="loc:SingleRoadLinearLocation">
+            <loc:tpegLinearLocation>
+                <loc:to xsi:type="loc:TpegJunction">
+                    <loc:pointCoordinates>
+                        <loc:latitude>28.08877</loc:latitude>
+                        <loc:longitude>-15.55897</loc:longitude>
+                    </loc:pointCoordinates>
+                </loc:to>
+                <loc:from xsi:type="loc:TpegJunction">
+                    <loc:pointCoordinates>
+                        <loc:latitude>28.09159</loc:latitude>
+                        <loc:longitude>-15.54661</loc:longitude>
+                    </loc:pointCoordinates>
+                </loc:from>
+            </loc:tpegLinearLocation>
+        </loc:location>
+    </loc:predefinedLocationReference>
+</d2:payload>
