@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.69.1",
+    fecha: "2026-12-07",
+    titulo: "La portada, más fácil de leer en el móvil",
+    cambios: [
+      "La tabla «Frente a tu grupo de siempre» enseña primero lo que más se nota y, con un toque, la tabla entera ordenada por apartados: en la salida, en el grupo, en el club y tu moto.",
+      "En el móvil, los nombres de WhatsApp, Telegram y Facebook van de pie, y cada cosa se lee en una o dos líneas en vez de cinco.",
+      "En las tarjetas de los clubes, «Motoclub» o «Grupo» va encima del nombre en vez de en una etiqueta sobre la foto.",
+    ],
+    nota: "Me la enseñó un amigo en el móvil y tuvo que bajar tres veces el dedo para llegar al final. Ahora se ve de una.",
+  },
+  {
     version: "0.69.0",
     fecha: "2026-12-07",
     titulo: "El libro de actas y el de socios, en la app",
@@ -47,18 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "En el directo de una salida, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida. Antes, en una salida pequeña sin papeles repartidos, no saltaba nunca aunque quien la lleva fuera compartiendo su posición.",
     ],
     nota: "Las salidas de entre semana somos tres o cuatro y nadie reparte papeles. Justo ahí es cuando más fácil es perder a alguien en un cruce.",
-  },
-  {
-    version: "0.68.0",
-    fecha: "2026-12-07",
-    titulo: "Si te roban la moto, un cartel con un toque",
-    cambios: [
-      "En Mi taller, cada moto tiene «Si te la roban»: apunta el bastidor, el color y lo que la distingue (pegatinas, maletas, un arañazo). Solo lo ves tú.",
-      "Si un día te la roban, tocas «Me la han robado», dices dónde y un teléfono, y sale un cartel con su foto, la matrícula y el bastidor que se ve sin tener Jauría.",
-      "Lo pasas por WhatsApp con un botón y, si quieres, se cuenta solo en el chat de tus clubes con el enlace.",
-      "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
-    ],
-    nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
   },
 ];
 
@@ -130,6 +129,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
+      "Llévate tus datos: en «Perfil», «Descargar mis datos» te baja todo lo tuyo en hojas que se abren en Excel, y un archivo completo por si un día te quieres ir.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
