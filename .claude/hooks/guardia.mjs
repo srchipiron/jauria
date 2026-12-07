@@ -5,6 +5,7 @@
 // Solo mira lo que se va a ejecutar: el texto entre comillas y el de un «<<EOF … EOF» no cuenta (escribir un
 // informe, un commit o una prueba que nombre algo prohibido no se frena). Pedido por el dueño el 3/12/2026:
 // «que te deje trabajar tranquilo sin bloqueos». Sus pruebas: `node .claude/hooks/guardia.test.mjs`.
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const PRUEBAS = "xaqslurfikonzbesmyru";
@@ -34,8 +35,39 @@ export function ordenes(linea) {
     .filter(Boolean);
 }
 
+/** La rama a la que va una petición de GitHub («desarrollo», «main»…), o null si no se sabe. */
+function baseDe(numero) {
+  try {
+    return execFileSync("gh", ["api", `repos/srchipiron/jauria/pulls/${numero}`, "--jq", ".base.ref"], {
+      encoding: "utf8",
+      timeout: 7000,
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+/** Lo que no se hace por la API de GitHub (pedido por Puri el 7/12/2026, al abrir los permisos del taller). */
+export function revisarGh(o, base = baseDe) {
+  if (!/^gh\s+api\b/.test(o)) return null;
+  const metodo = (/(?:-X|--method)\s*=?\s*(\w+)/.exec(o)?.[1] ?? "").toUpperCase();
+  if (metodo === "DELETE") return "por la API de GitHub no se borra nada (ramas, peticiones, comentarios): díselo al dueño";
+  if (/\/git\/refs\b/.test(o) && metodo && metodo !== "GET") return "las ramas no se mueven por la API: se sube con git push a tu rama";
+  if (/\/merges\b/.test(o)) return "nada de juntar ramas por la API: se junta por petición a desarrollo";
+  const juntar = /\/pulls\/(\d+)\/merge\b/.exec(o);
+  if (juntar) {
+    const rama = base(juntar[1]);
+    if (rama !== "desarrollo") {
+      return rama
+        ? `la petición ${juntar[1]} va a ${rama}: solo se juntan peticiones a desarrollo (main es el sitio real)`
+        : `no se ha podido ver a qué rama va la petición ${juntar[1]}: sin saberlo no se junta`;
+    }
+  }
+  return null;
+}
+
 /** Devuelve por qué se frena la llamada, o null si puede seguir. */
-export function revisar(llamada) {
+export function revisar(llamada, base = baseDe) {
   const { tool_name: herramienta = "", tool_input: datos = {} } = llamada ?? {};
   if (herramienta === "Bash") {
     const orden = datos.command ?? "";
@@ -43,6 +75,8 @@ export function revisar(llamada) {
     for (const o of lista) {
       const regla = REGLAS.find(([patron]) => patron.test(o));
       if (regla) return regla[1];
+      const gh = revisarGh(o, base);
+      if (gh) return gh;
     }
     // El mensaje de un commit sí cuenta, aunque vaya entre comillas o en un «<<EOF».
     if (lista.some((o) => /^git\s+commit\b/.test(o)) && MODELO.test(orden)) return "sin identificadores de modelo en los commits";

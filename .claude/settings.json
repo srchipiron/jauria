@@ -1,73 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "permissions": {
-    "allow": [
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git show:*)",
-      "Bash(git fetch:*)",
-      "Bash(git checkout:*)",
-      "Bash(git switch:*)",
-      "Bash(git branch:*)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(git merge:*)",
-      "Bash(git push:*)",
-      "Bash(git stash:*)",
-      "Bash(git rm:*)",
-      "Bash(git mv:*)",
-      "Bash(git restore:*)",
-      "Bash(git ls-tree:*)",
-      "Bash(git grep:*)",
-      "Bash(git rev-parse:*)",
-      "Bash(npm run:*)",
-      "Bash(npm ci:*)",
-      "Bash(npx tsc:*)",
-      "Bash(npx playwright test:*)",
-      "Bash(node scripts/:*)",
-      "Bash(node .claude/hooks/:*)",
-      "Bash(bash scripts/:*)",
-      "Bash(gh api:*)",
-      "Bash(timeout:*)",
-      "Bash(ls:*)",
-      "Bash(cat:*)",
-      "Bash(grep:*)",
-      "Bash(head:*)",
-      "Bash(tail:*)",
-      "Bash(wc:*)",
-      "Bash(docker ps:*)",
-      "Bash(docker info:*)",
-      "Read",
-      "Edit",
-      "Write",
-      "Glob",
-      "Grep",
-      "mcp__Supabase__execute_sql",
-      "mcp__Supabase__list_tables",
-      "mcp__Supabase__list_migrations",
-      "mcp__Supabase__get_advisors",
-      "mcp__Supabase__get_project",
-      "mcp__claude-code-remote__send_message",
-      "mcp__claude-code-remote__send_later",
-      "mcp__claude-code-remote__get_session",
-      "mcp__claude-code-remote__list_sessions",
-      "mcp__claude-code-remote__list_events",
-      "mcp__claude-code-remote__subscribe_pr_activity",
-      "mcp__claude-code-remote__unsubscribe_pr_activity"
-    ]
-  },
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash|mcp__Supabase__.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardia.mjs\"",
-            "timeout": 10
-          }
-        ]
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardia.mjs\"", "timeout": 10 }]
       }
     ]
   }
