@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.1",
+    fecha: "2026-12-07",
+    titulo: "El perfil, más corto",
+    cambios: [
+      "Lo de la cuenta (cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta) tiene su propia pantalla, «Tu cuenta», con el enlace al final del perfil. El perfil se queda con lo tuyo: fotos, moto, teléfono y a quién avisar.",
+      "En el inicio, el reto del mes pone primero cuántos llevas, para que no se corte, y «faltan 6 días» ya no se parte en dos líneas.",
+    ],
+    nota: "El perfil medía ocho pantallas en el móvil. Para cambiar la moto había que pasar por al lado de «Borrar mi cuenta», y eso no puede ser.",
+  },
+  {
     version: "0.72.0",
     fecha: "2026-12-07",
     titulo: "Lo que dice la DGT, en tu ruta",
@@ -48,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Peligros», tus propios avisos dicen «Lo pusiste tú» (antes salía «Lo puso ti»).",
       "En una salida con otros clubes, el estado de cada club empieza con mayúscula: «Vienen · 3 apuntados».",
       "El botón «¿Tienes club o grupo? Pide el tuyo» del pie de las páginas públicas, más sencillo.",
-    ],
-  },
-  {
-    version: "0.71.2",
-    fecha: "2026-12-07",
-    titulo: "Repaso de todas las pantallas",
-    cambios: [
-      "He pasado por todas las pantallas en el móvil y en el ordenador, en claro y en oscuro, buscando textos cortados y cosas que se salen.",
-      "La página de «esto no existe» ya sale en claro si tienes el tema claro.",
-      "En Mi taller y en Peligros, los ejemplos de dentro de los campos ya no se cortan en el móvil.",
     ],
   },
 ];

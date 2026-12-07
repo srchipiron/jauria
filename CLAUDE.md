@@ -94,7 +94,8 @@ recorrido: no apuntarlo a nada en el seed. Las pruebas cuentan filas del seed: s
 - Móvil primero (375 px): botones grandes, letra de 16 px en campos, menú abajo; mirar también las dos columnas de `xl`.
 - En pantallas que ve un grupo, nada de «socios», «club» o «junta» a mano: `palabras(tipo)`, `nombresDeRol`,
   `papelEnElClub`, `nombreVisible()`.
-- Fechas siempre en hora peninsular (`lib/formato.ts`); para elegir fecha, `ElegirFecha`.
+- Fechas siempre en hora peninsular (`lib/formato.ts`); para quedar (día y hora), `ElegirFecha`; un día suelto lejano o pasado, el de
+  la fecha del móvil.
 - Nada recarga la página para cambiar algo dentro de ella (pestañas y filtros con estado en la pantalla).
 - Diseño sin «pinta de IA»: sin halos, degradados decorativos, pastillas ni un icono por línea. Rayas con
   `border-tono/10`, nunca `white/…`. Contraste de 4,5:1.
