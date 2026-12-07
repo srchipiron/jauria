@@ -50,8 +50,8 @@ export function CaminoRangos({ puntos, porRango, kmMedios, ajustes }: { puntos: 
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Nivel {r.nivel}</span>
                 {actual ? (
-                  <span className="rounded-full px-2 py-0.5 text-xs font-black text-black uppercase" style={{ background: r.color }}>
-                    Estás aquí
+                  <span className="rotulo" style={{ color: r.color }}>
+                    · Estás aquí
                   </span>
                 ) : null}
               </span>

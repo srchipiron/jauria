@@ -60,7 +60,7 @@ export default function Novedades() {
                 {fechaLarga(`${novedad.fecha}T12:00:00Z`)}
               </time>
               {i === 0 ? (
-                <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-bold text-primary">La que tienes</span>
+                <span className="rotulo text-primary">La que tienes</span>
               ) : null}
             </p>
             <h2 className="mt-1.5 text-2xl leading-tight font-extrabold">{novedad.titulo}</h2>

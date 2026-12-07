@@ -147,7 +147,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
         </div>
       </header>
       <div className="-mt-4 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={LOGROS.length} aria-valuenow={tiene}>
-        <div className="h-full rounded-full bg-gradient-to-r from-primary to-amber-300" style={{ width: `${Math.max(3, (tiene / LOGROS.length) * 100)}%` }} />
+        <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(3, (tiene / LOGROS.length) * 100)}%` }} />
       </div>
 
       {soyYo ? (
