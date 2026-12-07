@@ -24,6 +24,7 @@ import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
 import { FilasDePapeles, PAPELES, RepartirPapeles, type Papel } from "@/components/papeles-de-la-salida";
+import { OtrosClubesDeLaSalida } from "@/components/otros-clubes-de-la-salida";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { FilaDelTiempo } from "@/components/tiempo";
 import { horaPeninsular, previsionDeSalida } from "@/lib/tiempo";
@@ -884,6 +885,11 @@ export default async function DetalleDeSalida({
           <TituloSeccion>Les interesa ({interesados.length})</TituloSeccion>
           <p className="text-lg text-foreground/85">{interesados.map((i) => nombreVisible(i.perfiles)).join(", ")}</p>
         </section>
+      ) : null}
+
+      {/* Salidas entre clubes (migración 121): invitar a otros clubes y ver quién viene de visita. */}
+      {salida.oficial && !cancelada && !pasada && puede("salidas.organizar") ? (
+        <OtrosClubesDeLaSalida slug={slug} salidaId={salida.id} puedeInvitar />
       ) : null}
 
       <section id="quien-va" className="scroll-mt-24">

@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.70.0",
+    fecha: "2026-12-07",
+    titulo: "Salidas con otros clubes",
+    cambios: [
+      "Quien organiza una salida puede invitar a otro club o grupo de Jauría: lo busca por el nombre en la propia salida y le manda la invitación.",
+      "Al otro club le sale en su panel. Si dicen «Vamos», su gente la ve en «Salidas» → «Con otros clubes» y se apunta desde allí, con mapa y cómo llegar.",
+      "Quien organiza ve qué clubes vienen y quién se ha apuntado de cada uno. Los de fuera cuentan en las plazas, como uno más.",
+      "Nueva página pública con las concentraciones y salidas con inscripción de todos los clubes, mes a mes, para quien quiera ver qué se mueve sin tener cuenta.",
+    ],
+    nota: "Muchas de las mejores rutas del año son con los colegas de otro club. Hasta ahora eso iba por WhatsApp y nadie sabía cuántos íbamos a ser hasta el mismo día.",
+  },
+  {
     version: "0.68.1",
     fecha: "2026-12-07",
     titulo: "Nadie se queda atrás, aunque seáis dos",
@@ -48,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
     ],
     nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
-  },
-  {
-    version: "0.67.0",
-    fecha: "2026-12-06",
-    titulo: "Llévate tus datos cuando quieras",
-    cambios: [
-      "En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes.",
-      "Viene en hojas que se abren con doble clic en Excel, LibreOffice o Google Sheets, y con la lista de tus fotos con su enlace.",
-      "Lleva también un archivo completo que leen otras apps, por si un día te quieres ir.",
-    ],
-    nota: "Una app de moteros cerró en 2024 y su gente perdió años de rutas. Lo vuestro es vuestro: os lo lleváis con un toque.",
   },
 ];
 
@@ -142,6 +143,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes, que avisa si va a llover o a soplar en la ruta. Tú eliges cuáles.",
       "En la salida a la que vas, desde el día antes, «Antes de salir»: el repaso de la moto y de lo que llevar, que mira tu Mi taller y el tiempo de la ruta.",
       "Quien lleva la salida tiene «El grupo en ruta»: quién ha llegado, quién no tiene señal, quién va lejos y quién está ya en casa, con botón para llamar.",
+      "Te llevas tus datos cuando quieras: «Descargar mis datos» en «Perfil» baja todo lo tuyo en hojas que abre Excel o Google Sheets.",
       "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
