@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.71.1",
+    fecha: "2026-12-07",
+    titulo: "Los colores de los rangos se leen mejor en claro",
+    cambios: [
+      "Con el tema claro, los nombres de los rangos (Lobo, Rodador, Cachorro…) y los niveles de los logros (bronce, plata, exclusiva…) salen un poco más oscuros para que se lean bien sobre el papel.",
+      "Las etiquetas de estado en rojo o en verde, igual.",
+    ],
+  },
+  {
     version: "0.71.0",
     fecha: "2026-12-07",
     titulo: "Gravilla, obras o cabras: avísalo en el mapa",
@@ -51,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Nueva página pública con las concentraciones y salidas con inscripción de todos los clubes, mes a mes, para quien quiera ver qué se mueve sin tener cuenta.",
     ],
     nota: "Muchas de las mejores rutas del año son con los colegas de otro club. Hasta ahora eso iba por WhatsApp y nadie sabía cuántos íbamos a ser hasta el mismo día.",
-  },
-  {
-    version: "0.69.3",
-    fecha: "2026-12-07",
-    titulo: "Avisos más limpios",
-    cambios: [
-      "Los avisos de la app (lo que falta, lo que ha ido bien, «Pon en marcha tu club»…) ya no van en cajas de color: llevan una raya de color al margen, como los del inicio.",
-      "En «Cuotas», tus cuotas van en una lista: la pagada con una raya verde y la vencida con una roja. Y en la lista de quien lleva las cuotas, los nombres largos ya no se cortan.",
-      "La pantalla de «Avisos», como una lista con rayas, más fácil de leer de un vistazo.",
-    ],
   },
 ];
 
@@ -137,6 +136,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
+      "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",

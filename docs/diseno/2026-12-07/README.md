@@ -35,3 +35,11 @@ estilo «sin pinta de IA» de `docs/diseno/2026-12-02/README.md`. Capturas a 375
   la lista de la junta, el nombre ya no se corta («Andrés R…»): baja a otra línea si no cabe.
 - **Avisos:** lista con rayas y el icono suelto, sin el círculo de color.
 - Las opciones que marcas siguen teñidas: ahí el color dice qué has elegido.
+
+## 4. Accesibilidad de junta, chat, Ranking y administración (v0.71.1)
+
+- La comprobación de contraste y nombres (la de la v0.62.10) pasa ahora también por el panel de la junta, el chat, las
+  tres pestañas del Ranking, los logros y la administración, en claro y oscuro.
+- Lo que salió, todo en claro: los colores de rangos y logros (plata, bronce, «Exclusiva» en rosa…) se leían a 1,5:1
+  o 3:1 sobre el papel. Ahora se oscurecen de verdad (antes era un filtro, que engañaba a la comprobación) y llegan a
+  4,5:1. Las etiquetas rojas y verdes de estado de la administración, igual.

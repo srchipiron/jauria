@@ -7,7 +7,7 @@ import { InsigniaRango } from "@/components/insignia-rango";
 import { Vacio } from "@/components/tarjetas";
 import { rangoDe, type AjustesManada, type Progreso } from "@/lib/manada";
 import { nombreVisible } from "@/lib/tipos";
-import { cn } from "@/lib/utils";
+import { cn, tinta } from "@/lib/utils";
 
 const COLOR_DEL_PUESTO = ["text-primary", "text-foreground", "text-foreground"];
 
@@ -128,7 +128,7 @@ export function Clasificacion({
                       {soyYo ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
                     </span>
                     <span className="block text-sm text-muted-foreground">
-                      <span style={{ color: rango.color }} className="font-bold">
+                      <span style={tinta(rango.color)} className="font-bold">
                         {rango.nombre}
                       </span>
                       {" · "}

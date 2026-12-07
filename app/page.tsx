@@ -28,6 +28,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { estadoAdmin, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Club, type Salida } from "@/lib/tipos";
+import { tinta } from "@/lib/utils";
 
 type ClubDeLista = Pick<Club, "id" | "slug" | "nombre" | "lema" | "localidad" | "provincia" | "color" | "logo_ruta" | "portada_ruta" | "tipo">;
 
@@ -352,7 +353,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
               {aj.rangos.map((r) => (
                 <li key={r.nivel} className="flex flex-col items-center gap-1 text-center">
                   <InsigniaRango rango={r} className="size-16 drop-shadow-[0_6px_14px_rgba(0,0,0,0.6)]" />
-                  <span className="text-xs leading-tight font-bold" style={{ color: r.color }}>
+                  <span className="text-xs leading-tight font-bold" style={tinta(r.color)}>
                     {r.nombre}
                   </span>
                   <span className="text-[0.7rem] text-muted-foreground tabular-nums">{r.desde.toLocaleString("es-ES")}</span>

@@ -5,6 +5,7 @@ import { CircleAlert, CircleCheck, Hand, RotateCw, Smartphone } from "lucide-rea
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { Rango } from "@/lib/manada";
 import { medir } from "@/lib/medir";
+import { tinta } from "@/lib/utils";
 
 type Props = {
   club: { nombre: string; color: string; logo: string | null; esGrupo: boolean; /** Sin cuotas (un grupo, o un club que no las lleva): no se dice «al día». */ sinCuotas?: boolean };
@@ -290,7 +291,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
                 <footer className="mt-5 flex items-center justify-between gap-3 border-t border-white/15 pt-3 text-white">
                   <span className="min-w-0">
                     <span className="block text-[0.7rem] font-bold tracking-widest text-white/70 uppercase">Rango</span>
-                    <span className="block truncate font-black" style={{ color: rango.color }}>
+                    <span className="block truncate font-black" style={tinta(rango.color)}>
                       {rango.nombre}
                     </span>
                   </span>

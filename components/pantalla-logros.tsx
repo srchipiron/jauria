@@ -13,7 +13,7 @@ import { COLOR_NIVEL, FAMILIAS, LOGROS, NOMBRE_NIVEL, logrosConseguidos, logrosD
 import { cargarLogros, clasificacionJauria, rarezaEnJauria } from "@/lib/logros-servidor";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombreVisible, palabras, type Club } from "@/lib/tipos";
-import { cn } from "@/lib/utils";
+import { cn, tinta } from "@/lib/utils";
 
 /**
  * La pantalla de logros de una persona del club, como en un videojuego: cuántos tiene, su vitrina y todos los logros
@@ -82,7 +82,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-baseline gap-x-2 leading-tight">
                         <span className="font-bold">{escondida ? "Logro secreto" : l.nombre}</span>
-                        <span className="text-xs font-bold tracking-wide uppercase" style={{ color: COLOR_NIVEL[l.nivel].brillo }}>
+                        <span className="text-xs font-bold tracking-wide uppercase" style={tinta(COLOR_NIVEL[l.nivel].brillo)}>
                           {NOMBRE_NIVEL[l.nivel]}
                         </span>
                       </p>
