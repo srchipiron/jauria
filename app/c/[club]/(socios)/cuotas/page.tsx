@@ -60,7 +60,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
       <section>
         <TituloSeccion>Mis cuotas</TituloSeccion>
         {cuotas.length ? (
-          <ul className="flex flex-col gap-2">
+          <ul className="border-y border-tono/10">
             {cuotas.map((c) => {
               const mio = pagado(c.id, usuario.id);
               const vencida = !mio && c.vence !== null && c.vence < hoy;
@@ -68,8 +68,9 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                 <li
                   key={c.id}
                   className={cn(
-                    "flex items-center gap-4 rounded-2xl border p-4",
-                    mio ? "border-exito/40 bg-exito/10" : vencida ? "border-destructive/50 bg-destructive/10" : "bg-card",
+                    // Una lista con rayas; la pagada y la vencida, con una raya de su color al margen (sin caja teñida).
+                    "flex items-center gap-4 border-l-4 py-3 pl-3 not-first:border-t not-first:border-t-tono/10",
+                    mio ? "border-l-exito" : vencida ? "border-l-destructive" : "border-l-transparent",
                   )}
                 >
                   {mio ? <CircleCheck className="size-8 shrink-0 text-exito" /> : <CircleDashed className={cn("size-8 shrink-0", vencida ? "text-destructive" : "text-muted-foreground")} />}
@@ -127,14 +128,14 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                     Recordarlo a todos en el grupo
                   </a>
                 ) : null}
-                <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+                <ul className="divide-y divide-tono/10 border-y border-tono/10">
                   {miembros.map((m) => {
                     const pago = pagado(c.id, m.usuario_id);
                     return (
-                      <li key={m.usuario_id} className="flex items-center gap-3 px-4 py-2">
+                      <li key={m.usuario_id} className="flex items-center gap-3 py-2">
                         <Avatar nombre={nombreVisible(m.perfiles)} foto={m.perfiles?.foto_ruta ?? null} className="size-10" />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-lg font-semibold">{nombreVisible(m.perfiles)}</span>
+                          <span className="block text-lg leading-snug font-semibold break-words">{nombreVisible(m.perfiles)}</span>
                           {!pago ? (
                             <a
                               href={enlaceWhatsApp(

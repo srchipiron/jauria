@@ -19,6 +19,7 @@ import { MovilDeMuestra } from "@/components/movil-de-muestra";
 import type { ClubDeLiga } from "@/lib/manada";
 import { Pie } from "@/components/pie";
 import { Precios } from "@/components/precios";
+import { TablaFrente, type GrupoFrente } from "@/components/tabla-frente";
 import { TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,40 +44,50 @@ const COMPARATIVA = [
 ];
 
 // La comparación sin trampa: lo que de verdad hacen los grupos de siempre. «medias»: se puede, pero mal o a mano.
-type Valor = "si" | "medias" | "no";
-const TABLA: { que: string; wa: Valor; tg: Valor; fb: Valor }[] = [
-  { que: "Salidas con «me apunto», plazas y quién va", wa: "no", tg: "no", fb: "medias" },
-  { que: "Punto de encuentro en el mapa y ruta GPX", wa: "no", tg: "no", fb: "no" },
-  { que: "Ver por dónde va cada uno en la ruta", wa: "medias", tg: "medias", fb: "no" },
-  { que: "Quién abre, quién cierra y quién falta en ruta", wa: "no", tg: "no", fb: "no" },
-  { que: "El tiempo en la ruta, a la hora en que pasáis", wa: "no", tg: "no", fb: "no" },
-  { que: "La salida a mano aunque no haya cobertura", wa: "medias", tg: "medias", fb: "no" },
-  { que: "Gravilla y obras en el mapa, que se quitan solas", wa: "medias", tg: "medias", fb: "no" },
-  { que: "Lo importante no se pierde entre mensajes", wa: "no", tg: "medias", fb: "medias" },
-  { que: "El móvil avisa de la salida nueva, no de cada «jaja»", wa: "no", tg: "medias", fb: "medias" },
-  { que: "Tu teléfono no lo ve todo el grupo", wa: "no", tg: "si", fb: "si" },
-  { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no" },
-  { que: "Cuentas del club con sus tickets, y a Excel", wa: "no", tg: "no", fb: "no" },
-  { que: "Libro de actas y de socios, como pide la ley", wa: "no", tg: "no", fb: "no" },
-  { que: "Aviso de ITV, seguro y carné antes de que caduquen", wa: "no", tg: "no", fb: "no" },
-  { que: "Cartel de moto robada, listo en un toque", wa: "no", tg: "no", fb: "no" },
-  { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
-  { que: "Te llevas tus datos a Excel cuando quieras", wa: "medias", tg: "medias", fb: "medias" },
-  { que: "Encuestas", wa: "si", tg: "si", fb: "si" },
-  { que: "Web del club para captar gente", wa: "no", tg: "no", fb: "medias" },
-  { que: "Puntos y rangos por salir a rodar", wa: "no", tg: "no", fb: "no" },
+// Por apartados; «fuerte» son las que se ven primero en el móvil (lo que ningún grupo hace y más se usa).
+const TABLA: GrupoFrente[] = [
+  {
+    titulo: "En la salida",
+    filas: [
+      { que: "Salidas con «me apunto», plazas y quién va", wa: "no", tg: "no", fb: "medias", fuerte: true },
+      { que: "Salidas con otros clubes, cada uno se apunta desde el suyo", wa: "no", tg: "no", fb: "medias" },
+      { que: "Punto de encuentro en el mapa y ruta GPX", wa: "no", tg: "no", fb: "no", fuerte: true },
+      { que: "Quién abre, quién cierra y quién falta en ruta", wa: "no", tg: "no", fb: "no", fuerte: true },
+      { que: "Ver por dónde va cada uno en la ruta", wa: "medias", tg: "medias", fb: "no" },
+      { que: "El tiempo en la ruta, a la hora en que pasáis", wa: "no", tg: "no", fb: "no" },
+      { que: "La salida a mano aunque no haya cobertura", wa: "medias", tg: "medias", fb: "no" },
+      { que: "Gravilla y obras en el mapa, que se quitan solas", wa: "medias", tg: "medias", fb: "no" },
+    ],
+  },
+  {
+    titulo: "En el grupo",
+    filas: [
+      { que: "Lo importante no se pierde entre mensajes", wa: "no", tg: "medias", fb: "medias", fuerte: true },
+      { que: "El móvil avisa de la salida nueva, no de cada «jaja»", wa: "no", tg: "medias", fb: "medias" },
+      { que: "Tu teléfono no lo ve todo el grupo", wa: "no", tg: "si", fb: "si" },
+      { que: "Encuestas", wa: "si", tg: "si", fb: "si" },
+      { que: "Puntos y rangos por salir a rodar", wa: "no", tg: "no", fb: "no" },
+    ],
+  },
+  {
+    titulo: "En el club",
+    filas: [
+      { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no", fuerte: true },
+      { que: "Cuentas del club con sus tickets, y a Excel", wa: "no", tg: "no", fb: "no" },
+      { que: "Libro de actas y de socios, como pide la ley", wa: "no", tg: "no", fb: "no" },
+      { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
+      { que: "Web del club para captar gente", wa: "no", tg: "no", fb: "medias" },
+    ],
+  },
+  {
+    titulo: "Tu moto y tus datos",
+    filas: [
+      { que: "Aviso de ITV, seguro y carné antes de que caduquen", wa: "no", tg: "no", fb: "no", fuerte: true },
+      { que: "Cartel de moto robada, listo en un toque", wa: "no", tg: "no", fb: "no" },
+      { que: "Te llevas tus datos a Excel cuando quieras", wa: "medias", tg: "medias", fb: "medias" },
+    ],
+  },
 ];
-
-function Marca3({ v }: { v: Valor }) {
-  if (v === "si") return <Check aria-label="Sí" className="mx-auto size-6 text-exito" />;
-  if (v === "medias")
-    return (
-      <span aria-label="A medias" className="text-xl font-black text-amber-400">
-        ~
-      </span>
-    );
-  return <X aria-label="No" className="mx-auto size-5 text-destructive/80" />;
-}
 
 const FUNCIONES = [
   { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
@@ -86,6 +97,7 @@ const FUNCIONES = [
   { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },
   { titulo: "Radio del grupo", texto: "Mensajes de voz en la salida y acceso directo a vuestra llamada de WhatsApp o a BT Talk." },
   { titulo: "Inscripciones", texto: "Para concentraciones y eventos: plazas, precio, talla de camiseta, quién ha pagado y lista en Excel." },
+  { titulo: "Con otros clubes", texto: "Invitas a otro club o grupo a tu salida y su gente se apunta desde su Jauría. Y un calendario público de concentraciones, mes a mes." },
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
@@ -252,40 +264,10 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           <p className="mb-4 text-lg text-foreground/85">
             WhatsApp, Telegram y Facebook están bien para charlar. Para llevar un club o un grupo de rutas, se quedan cortos.
           </p>
-          {/* Una sola tabla, que en el móvil también cabe: la cosa a la izquierda y cómo lo hace cada uno. */}
-          <div className="mb-6 overflow-hidden rounded-2xl border border-tono/[0.06]">
-            <table className="w-full text-base lg:text-lg">
-              <thead>
-                <tr className="text-left text-muted-foreground">
-                  <th className="py-3 pl-3 font-bold lg:pl-5">Qué necesita un club o un grupo</th>
-                  {["WhatsApp", "Telegram", "Facebook"].map((app) => (
-                    <th key={app} className="w-[3.3rem] px-0.5 py-3 text-center text-[0.68rem] font-bold sm:w-28 sm:text-base lg:w-36">
-                      {app}
-                    </th>
-                  ))}
-                  <th className="w-[3.5rem] bg-primary/15 px-0.5 py-3 text-center text-[0.8rem] font-black text-primary sm:w-28 sm:text-base lg:w-36">Jauría</th>
-                </tr>
-              </thead>
-              <tbody>
-                {TABLA.map(({ que, wa, tg, fb }) => (
-                  <tr key={que} className="border-t border-tono/[0.06] odd:bg-tono/[0.02]">
-                    <td className="py-2.5 pr-1 pl-3 leading-snug font-semibold lg:py-3 lg:pl-5">{que}</td>
-                    {[wa, tg, fb].map((v, i) => (
-                      <td key={i} className="py-2.5 text-center lg:py-3">
-                        <Marca3 v={v} />
-                      </td>
-                    ))}
-                    <td className="bg-primary/10 py-2.5 text-center lg:py-3">
-                      <Marca3 v="si" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {/* Una sola tabla: en el móvil, primero lo que más se nota y «ver la tabla entera» sin salir de aquí. */}
+          <div className="mb-6">
+            <TablaFrente grupos={TABLA} />
           </div>
-          <p className="-mt-3 mb-6 text-sm text-muted-foreground">
-            <Check className="inline size-4 text-exito" /> sí · <span className="font-bold text-amber-400">~</span> a medias · <X className="inline size-4 text-destructive" /> no
-          </p>
           {/* El antes y el ahora: en el ordenador, debajo de la tabla (en el móvil la tabla ya lo dice). */}
           <ul className="hidden gap-3 lg:grid lg:grid-cols-2">
             {COMPARATIVA.map(({ antes, ahora }) => (
@@ -487,15 +469,13 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
                       )}
                       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/60 to-transparent" />
                       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
-                      <span className="absolute top-3 right-3 rounded-full bg-background/70 px-2.5 py-0.5 text-sm font-bold backdrop-blur">
-                        {club.tipo === "grupo" ? "Grupo" : "Motoclub"}
-                      </span>
                       <span className="flex items-end gap-3">
                         {logo ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={logo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl border border-tono/15 bg-background/70 object-contain p-0.5" />
                         ) : null}
                         <span className="min-w-0">
+                          <span className="rotulo block text-foreground/85">{club.tipo === "grupo" ? "Grupo" : "Motoclub"}</span>
                           <span className="titular block text-3xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{club.nombre}</span>
                           {club.localidad || club.provincia ? (
                             <span className="mt-1 flex items-center gap-1 font-medium text-foreground/90">

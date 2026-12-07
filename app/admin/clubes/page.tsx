@@ -64,7 +64,7 @@ export default async function TodosLosClubes() {
           </Link>
         </Button>
       </header>
-      {error ? <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">No se ha podido leer: {error.message}</p> : null}
+      {error ? <p className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">No se ha podido leer: {error.message}</p> : null}
       <TablaDeClubes filas={filas} />
     </div>
   );

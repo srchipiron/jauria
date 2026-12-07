@@ -87,7 +87,7 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
               aria-pressed={provincia === p}
               onClick={() => setProvincia(p)}
               className={cn(
-                "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-base font-semibold transition-colors",
+                "inline-flex h-11 items-center gap-1.5 rounded-lg border px-4 text-base font-semibold transition-colors",
                 provincia === p ? "border-primary bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted",
               )}
             >
@@ -119,15 +119,13 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
                   )}
                   <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/60 to-transparent" />
                   <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-primary" />
-                  <span className="absolute top-3 right-3 rounded-full bg-background/70 px-2.5 py-0.5 text-sm font-bold backdrop-blur">
-                    {club.tipo === "grupo" ? "Grupo" : "Motoclub"}
-                  </span>
                   <span className="flex items-end gap-3">
                     {logo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={logo} alt="" loading="lazy" className="size-11 shrink-0 rounded-xl border border-tono/15 bg-background/70 object-contain p-0.5" />
                     ) : null}
                     <span className="min-w-0">
+                      <span className="rotulo block text-foreground/85">{club.tipo === "grupo" ? "Grupo" : "Motoclub"}</span>
                       <span className="titular block truncate text-2xl">{club.nombre}</span>
                       {club.localidad || club.provincia ? (
                         <span className="mt-0.5 flex items-center gap-1 text-foreground/90">

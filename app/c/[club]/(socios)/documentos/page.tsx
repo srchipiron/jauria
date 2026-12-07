@@ -68,15 +68,15 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
                       </span>
                     </span>
                     {d.visibilidad === "junta" ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs font-semibold">
-                        <Lock className="size-3" />
+                      <span className="rotulo inline-flex shrink-0 items-center gap-1">
+                        <Lock className="size-3.5" />
                         Junta
                       </span>
                     ) : null}
                   </a>
                   {lleva ? (
                     <Formulario accion={quitarDocumento.bind(null, slug, d.id)} boton="Quitar" variante="ghost" tamano="sm" className="flex-row items-center gap-3">
-                      <label className="flex flex-1 items-center gap-2 text-sm text-muted-foreground">
+                      <label className="flex flex-1 items-center gap-2 text-sm whitespace-nowrap text-muted-foreground">
                         <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
                         Sí, quitarlo
                       </label>

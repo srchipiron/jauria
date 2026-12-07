@@ -29,7 +29,7 @@ function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => v
       aria-pressed={activo}
       onClick={onClick}
       className={cn(
-        "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-base font-semibold transition-colors",
+        "inline-flex h-11 items-center gap-1.5 rounded-lg border px-4 text-base font-semibold transition-colors",
         activo ? "border-primary bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted",
       )}
     >

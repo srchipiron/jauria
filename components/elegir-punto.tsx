@@ -66,7 +66,7 @@ export function ElegirPunto({ punto: inicial, prefijo }: Props) {
         <Input id={`${prefijo}_coordenadas`} inputMode="text" placeholder="36.8381, -2.4597" value={coordenadas} onChange={(e) => alEscribir(e.target.value)} />
       </Campo>
       {aviso ? (
-        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           {aviso}
         </p>
       ) : null}

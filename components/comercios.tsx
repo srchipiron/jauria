@@ -32,7 +32,7 @@ export function TarjetaComercio({ comercio, editar }: { comercio: Comercio; edit
         ) : null}
       </div>
       {comercio.descuento ? (
-        <p className="flex items-start gap-2 rounded-xl bg-primary/15 p-3 text-lg font-black text-primary">
+        <p className="flex items-start gap-2 border-l-4 border-primary py-1.5 pl-3 text-lg font-black text-primary">
           <Tag className="mt-1 size-5 shrink-0" />
           {comercio.descuento}
         </p>

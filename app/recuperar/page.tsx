@@ -24,7 +24,7 @@ export default async function Recuperar({ searchParams }: { searchParams: Promis
         <p className="mt-3 text-lg text-foreground/85">Escribe el email con el que entras y te mandamos un enlace para poner una nueva. Tarda un minuto.</p>
       </div>
       {caducado ? (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-4 text-destructive">
+        <p role="alert" className="border-l-4 border-destructive py-2 pl-4 text-destructive">
           Ese enlace ya no vale: ha caducado o ya se usó. Pide otro aquí abajo.
         </p>
       ) : null}

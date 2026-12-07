@@ -16,7 +16,7 @@ export default async function ElTaller() {
         <h1 className="titular text-3xl">El taller</h1>
         <p className="mt-1 text-muted-foreground">Quién está trabajando en la app ahora mismo y qué ha hecho cada uno. Se actualiza solo.</p>
       </header>
-      {error ? <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">No se ha podido leer el taller.</p> : null}
+      {error ? <p className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">No se ha podido leer el taller.</p> : null}
       <Taller
         inicial={{
           ...((data ?? { agentes: [], registro: [] }) as DatosDelTaller),

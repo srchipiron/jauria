@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Map, Plus } from "lucide-react";
+import { CalendarDays, ChevronRight, Map, Plus } from "lucide-react";
 import { TarjetaSalida, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { exigirSocio } from "@/lib/sesion";
@@ -15,11 +15,15 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
   const proponer = puede("salidas.organizar") || puede("salidas.proponer");
 
   const supabase = await crearCliente();
-  const [{ data: salidas }, { data: mias }] = await Promise.all([
+  const [{ data: salidas }, { data: mias }, { data: conjuntas }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha"),
     // Sin las salidas en las que, al pasar lista, se marcó que no fue (lo mismo en las caras de quién va).
     supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id).not("fue", "is", false),
+    // Salidas de otros clubes a las que han invitado a este (migración 121).
+    supabase.rpc("salidas_conjuntas", { p_club: club.id }),
   ]);
+  const deOtros = (conjuntas ?? []) as { invitacion: string; voy: boolean }[];
+  const osInvitan = deOtros.filter((s) => s.invitacion === "invitado").length;
   const voyA = new Set((mias ?? []).map((a) => a.salida_id as string));
   // Las caras de quién va a cada una (las primeras en apuntarse).
   const ids = ((salidas ?? []) as Salida[]).filter((s) => s.apuntados > 0).map((s) => s.id);
@@ -63,6 +67,19 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
             {puede("salidas.organizar") ? (club.tipo === "grupo" ? "Crear una salida" : "Crear una salida oficial") : club.tipo === "grupo" ? "Proponer una salida" : "Proponer una ruta libre"}
           </Link>
         </Button>
+      ) : null}
+      {deOtros.length ? (
+        <Link href={`/c/${slug}/con-otros-clubes`} className="flex min-h-14 items-center gap-3 border-l-4 border-primary bg-card py-2 pr-3 pl-4 hover:bg-muted">
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold">Con otros clubes</span>
+            <span className="text-sm text-muted-foreground">
+              {osInvitan
+                ? osInvitan === 1 ? "Os invitan a una salida: contesta si vais" : `Os invitan a ${osInvitan} salidas: contesta si vais`
+                : deOtros.length === 1 ? "1 salida de otro club a la que podéis ir" : `${deOtros.length} salidas de otros clubes a las que podéis ir`}
+            </span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
       ) : null}
       {/* Dos columnas en un ordenador ancho, con las tarjetas de cada fila a la misma altura. */}
       <div className="flex flex-col gap-3 xl:grid xl:grid-cols-2 xl:[&>a]:h-full xl:[&>a>*]:h-full">

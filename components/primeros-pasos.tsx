@@ -51,7 +51,7 @@ export function PrimerosPasos({ slug, pasos }: { slug: string; pasos: PasoInicia
     }
   };
   return (
-    <section aria-label="Primeros pasos" className="aparece relative rounded-2xl border border-primary/50 bg-primary/10 p-5">
+    <section aria-label="Primeros pasos" className="aparece relative border-l-4 border-primary py-2 pr-10 pl-4">
       <button type="button" onClick={cerrar} aria-label="Cerrar" className="absolute top-2 right-2 p-2 text-muted-foreground hover:text-foreground">
         <X className="size-5" />
       </button>
