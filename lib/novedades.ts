@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.69.3",
+    fecha: "2026-12-07",
+    titulo: "Avisos más limpios",
+    cambios: [
+      "Los avisos de la app (lo que falta, lo que ha ido bien, «Pon en marcha tu club»…) ya no van en cajas de color: llevan una raya de color al margen, como los del inicio.",
+      "En «Cuotas», tus cuotas van en una lista: la pagada con una raya verde y la vencida con una roja. Y en la lista de quien lleva las cuotas, los nombres largos ya no se cortan.",
+      "La pantalla de «Avisos», como una lista con rayas, más fácil de leer de un vistazo.",
+    ],
+  },
+  {
     version: "0.69.2",
     fecha: "2026-12-07",
     titulo: "Menos etiquetas redondas",
@@ -47,17 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En el móvil, los nombres de WhatsApp, Telegram y Facebook van de pie, y cada cosa se lee en una o dos líneas en vez de cinco.",
       "En las tarjetas de los clubes, «Motoclub» o «Grupo» va encima del nombre en vez de en una etiqueta sobre la foto.",
     ],
-  },
-  {
-    version: "0.69.0",
-    fecha: "2026-12-07",
-    titulo: "El libro de actas y el de socios, en la app",
-    cambios: [
-      "La junta tiene «Libro de actas»: escribes el acta de la asamblea o de la reunión de la junta como borrador y, cuando se aprueba, queda cerrada en el libro con su número.",
-      "Los socios leen las actas aprobadas desde «Documentos». Y el libro entero se imprime o se guarda en PDF de una vez.",
-      "El «Libro de socios» lo lleva la app sola: cada alta con su número por orden y, si alguien se va, su fecha de baja. Se imprime o se saca a Excel.",
-    ],
-    nota: "La ley pide a los clubes llevar estos dos libros, y casi todos los tienen en una libreta que nadie encuentra. Ahora están siempre al día y a mano.",
   },
 ];
 
@@ -133,6 +132,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Llévate tus datos: en «Perfil», «Descargar mis datos» te baja todo lo tuyo en hojas que se abren en Excel, y un archivo completo por si un día te quieres ir.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
+      "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",

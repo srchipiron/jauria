@@ -24,3 +24,14 @@ estilo «sin pinta de IA» de `docs/diseno/2026-12-02/README.md`. Capturas a 375
 - El índice de la guía: de pastillas con un emoji delante a dos columnas de texto con rayas (44 px de alto, para el guante).
 - Los filtros por provincia, con cantos rectos como los botones; la barra de logros, de un solo color.
 - «Muy pronto» pierde el resplandor naranja de fondo y el punto que late.
+
+## 3. Fuera las cajas teñidas (v0.69.3)
+
+`despues-cuotas-claro-375.jpg`, `despues-avisos-oscuro-375.jpg`.
+
+- Los avisos de toda la app (errores, «hecho», «Pon en marcha tu club», el plan, precios, la radio, el directo…) dejan
+  la caja con fondo de color y llevan la raya de color al margen, como los avisos del inicio desde el 2/12.
+- **Cuotas:** tus cuotas, en una lista con rayas; la pagada con una raya verde al margen y la vencida con una roja. En
+  la lista de la junta, el nombre ya no se corta («Andrés R…»): baja a otra línea si no cabe.
+- **Avisos:** lista con rayas y el icono suelto, sin el círculo de color.
+- Las opciones que marcas siguen teñidas: ahí el color dice qué has elegido.

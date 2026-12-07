@@ -8,7 +8,7 @@ import { euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/plan
 export function Precios({ destacado = "club" }: { destacado?: Plan }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="canto flex items-start gap-3 rounded-2xl border-primary/50 bg-primary/10 p-4 text-lg">
+      <p className="flex items-start gap-3 border-l-4 border-primary py-2 pl-4 text-lg">
         <Gift className="mt-0.5 size-7 shrink-0 text-primary" />
         <span>
           <strong>Gratis para todos hasta el 30 de abril de 2027.</strong> Los clubes que entren antes son <strong>fundadores</strong> y pagan la

@@ -19,7 +19,7 @@ export function GrupoDeMuestra() {
       <div aria-hidden="true" className="canto select-none rounded-2xl p-4">
         <p className="titular text-2xl">El grupo en ruta</p>
         <p className="mt-0.5 text-sm text-muted-foreground">Van 12 · 11 han llegado · 10 con el directo · 1 en casa</p>
-        <p className="mt-3 rounded-xl border border-destructive/60 bg-destructive/10 px-3 py-2 font-bold text-destructive">2 personas necesitan que las mires</p>
+        <p className="mt-3 border-l-4 border-destructive py-1.5 pl-3 font-bold text-destructive">2 personas necesitan que las mires</p>
         <ul className="mt-3 divide-y divide-tono/10">
           {FILAS.map((f) => (
             <li key={f.nombre} className="flex items-center gap-3 py-2.5">

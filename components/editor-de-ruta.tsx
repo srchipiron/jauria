@@ -109,7 +109,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
       <div>
         <p className="mb-1.5 text-sm font-medium">Ruta (fichero GPX)</p>
         {ruta ? (
-          <div className="flex items-center gap-3 rounded-lg border border-primary/50 bg-primary/10 p-3">
+          <div className="flex items-center gap-3 border-l-4 border-primary py-1.5 pl-3">
             <Route className="size-5 shrink-0 text-primary" />
             <p data-testid="estado-ruta" className="min-w-0 flex-1 text-sm">
               <span className="block truncate font-semibold">{nombre || "Ruta"}</span>
@@ -130,7 +130,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
       </div>
 
       {aviso ? (
-        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           {aviso}
         </p>
       ) : null}

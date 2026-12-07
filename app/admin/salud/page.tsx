@@ -54,7 +54,7 @@ export default async function SaludDeLosClubes() {
         <p className="mt-1 text-muted-foreground">Quién usa Jauría de verdad. Los números de personas salen de las métricas de uso (quien no las ha apagado).</p>
       </header>
 
-      {error ? <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">No se ha podido leer: {error.message}</p> : null}
+      {error ? <p className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">No se ha podido leer: {error.message}</p> : null}
 
       <section className="grid grid-cols-3 gap-2">
         {(["activo", "arrancando", "parado"] as const).map((e) => (

@@ -78,7 +78,7 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
         </section>
       ) : (
         // Quien no puede crearlas lo sabe y sabe a quién pedírselo, en vez de buscar un botón que no tiene.
-        <section className="flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-4">
+        <section className="flex items-start gap-3 border-l-4 border-primary py-2 pl-4">
           <Info className="mt-0.5 size-6 shrink-0 text-primary" />
           <div className="flex flex-col gap-3">
             <p className="text-lg">

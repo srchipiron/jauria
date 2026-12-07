@@ -320,12 +320,12 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
       ) : null}
 
       {aviso ? (
-        <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           {aviso}
         </p>
       ) : null}
       {compartiendo ? (
-        <p role="status" className="rounded-lg bg-exito/10 p-3 text-sm text-exito">
+        <p role="status" className="border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
           Estás compartiendo tu ubicación. Se renueva cada 15 segundos mientras tengas esta pantalla abierta; si cierras la app o bloqueas el móvil, se para.
         </p>
       ) : null}

@@ -110,7 +110,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
 
       {/* En boxes, lo primero y en grande: mientras esté encendido, nadie más puede usar la app. */}
       {enBoxes ? (
-        <section className="rounded-2xl border-2 border-primary bg-primary/10 p-4 lg:p-5">
+        <section className="border-l-4 border-primary py-2 pl-4 lg:pl-5">
           <div className="flex items-start gap-3">
             <Wrench className="mt-1 size-7 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">

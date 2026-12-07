@@ -38,7 +38,7 @@ export async function PuestaEnMarcha({ slug, club }: Props) {
   const siguiente = pasos.find((p) => !p.hecho)!;
 
   return (
-    <section aria-labelledby="puesta-en-marcha" className="rounded-2xl border border-primary/50 bg-primary/10 p-4">
+    <section aria-labelledby="puesta-en-marcha" className="border-l-4 border-primary py-2 pl-4">
       <div className="flex items-center gap-3">
         <Rocket className="size-6 shrink-0 text-primary" />
         <h2 id="puesta-en-marcha" className="flex-1 text-lg font-black">
