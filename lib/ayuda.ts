@@ -14,11 +14,11 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
-    pregunta: "¿Cómo creo una salida paso a paso?",
+    pregunta: "¿Qué es «Prepara la salida»?",
     respuesta:
-      "En «Salidas», toca «Crear una salida» (o «Proponer») y arriba elige «Paso a paso». Te pregunta una cosa cada vez: el nombre, el día y la hora, dónde quedáis (lo marcas en el mapa), la ruta (un GPX, un enlace o sin ruta por ahora) y, si quieres, plazas, tipo de moto y detalles. Con «Atrás» vuelves sin perder lo escrito, y al final lo repasas todo y con «Cambiar» corriges lo que haga falta antes de publicarla. Si lo prefieres todo junto, elige «Todo en una pantalla»: el móvil se acuerda de lo que elegiste. La primera vez que creas una salida empieza en paso a paso.",
-    palabras: "crear salida nueva paso a paso asistente tutorial ayuda facil una pantalla ruta mapa punto encuentro gpx",
-    donde: { texto: "Crear una salida paso a paso", ruta: "/salidas/nueva?modo=pasos" },
+      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX o un enlace, lo subes o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
+    palabras: "preparar prepara salida paso a paso lista falta punto encuentro mapa ruta gpx enlace cartel paradas papeles inscripcion ahora no saltar",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
     pregunta: "¿Puedo ver la salida si en la ruta no hay cobertura?",
@@ -135,7 +135,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Por qué se ha cancelado sola una salida?",
     respuesta:
-      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron. Para poder abrirla, la salida tiene que tener el punto de encuentro marcado en el mapa (en «Editar la salida»): si no lo tiene, al crearla y en la propia salida te lo avisamos en rojo.",
+      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron. Para poder abrirla, la salida tiene que tener el punto de encuentro marcado en el mapa (en «Prepara la salida», arriba en la salida, o en «Editar la salida»): si no lo tiene, al crearla y en la propia salida te lo avisamos en rojo.",
     palabras: "cancelada sola abrir ruta estoy aqui creador organizar punto encuentro automatica",
   },
   {
@@ -361,6 +361,20 @@ export const PREGUNTAS: Pregunta[] = [
       "Quien lleva a los socios entra en «Junta» → «Cuentas». Ahí apunta cada gasto o ingreso con su importe, de qué es y, si quiere, la foto del ticket o la factura en PDF. Lo cobrado de cuotas y de inscripciones entra solo al marcar el pago. Arriba ve lo que ha entrado y salido en el año, en qué se ha ido y lo que queda en caja, y con «Sacar a Excel» se lo lleva para la asamblea. Lo primero, apunta «Lo que ya había» en la caja. Los socios no ven las cuentas.",
     palabras: "cuentas gastos ingresos ticket factura justificante caja saldo tesorero dinero balance asamblea contabilidad",
     donde: { texto: "Ir a Cuentas", ruta: "/cuentas" },
+  },
+  {
+    pregunta: "¿Cómo llevo el libro de actas?",
+    respuesta:
+      "Quien lleva a los socios entra en «Junta» → «Libro de actas» y escribe el acta de la asamblea o de la reunión de la junta: qué reunión fue, el día, quiénes estaban, el orden del día y lo que se acordó. Se guarda como borrador y se puede corregir hasta aprobarla; al aprobarla queda cerrada en el libro con su número y ya no se cambia ni se borra (lo que haya que corregir, en la siguiente). Los socios leen las aprobadas desde «Documentos», y el libro entero se imprime o se guarda en PDF.",
+    palabras: "actas acta libro asamblea reunion junta acuerdos orden del dia aprobar imprimir pdf ley",
+    donde: { texto: "Ir al libro de actas", ruta: "/actas" },
+  },
+  {
+    pregunta: "¿Qué es el libro de socios?",
+    respuesta:
+      "La lista de todos los que han sido socios del club, con su número por orden de alta y, si se fueron, su fecha de baja: la ley pide a las asociaciones llevarlo. Lo lleva la app sola, sin que tengas que apuntar nada. La junta lo ve en «Junta» → «Libro de socios», lo imprime o lo saca a Excel. Los aspirantes y los simpatizantes no salen, porque aún no son socios.",
+    palabras: "libro socios registro altas bajas numero de socio ley asociacion listado",
+    donde: { texto: "Ir al libro de socios", ruta: "/junta/libro-socios" },
   },
   {
     pregunta: "¿Para qué sirve el carné digital?",

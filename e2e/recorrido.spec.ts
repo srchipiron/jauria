@@ -88,8 +88,6 @@ async function sinTutorial(pagina: Page) {
   await pagina.context().addInitScript(() => {
     try {
       localStorage.setItem("jauria:sin-tutorial", "1");
-      // Crear una salida: las pruebas de siempre usan el formulario de una pantalla; la del asistente lo cambia.
-      if (!localStorage.getItem("jauria:crear-salida")) localStorage.setItem("jauria:crear-salida", "todo");
     } catch {}
   });
 }
@@ -285,10 +283,14 @@ test("al crear una salida sin el punto en el mapa se avisa de que sin él no se 
   await page.locator(`[data-dia="${dia}"]`).click();
   await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera de Tabernas");
   await page.getByRole("button", { name: "Crear la salida" }).click();
-  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]+\/editar\?nueva=1$/);
-  const id = /salidas\/([0-9a-f-]+)\/editar/.exec(page.url())![1]!;
+  // Tras crearla, a la salida: arriba, «Prepara la salida» empieza por el punto en el mapa.
+  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+  const id = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
   try {
     await expect(page.getByText("Salida creada: ya se pueden apuntar.")).toBeVisible();
+    const preparar = page.getByRole("region", { name: "Prepara la salida" });
+    await expect(preparar.getByText(/Sin el punto en el mapa no se puede abrir/)).toBeVisible();
+    await page.goto(`/c/demo/salidas/${id}/editar`);
     // Auditoría del 6/12/2026: decía «Si quieres, marca el punto», y sin él la salida se cancela sola.
     await expect(page.getByRole("alert").filter({ hasText: "Marca el punto de encuentro en el mapa" })).toBeVisible();
     await expect(page.getByText(/Si quieres, marca/)).toHaveCount(0);
@@ -487,8 +489,8 @@ test("una ruta compartida desde otra app (Kurviger) crea la salida con su trazad
   await page.locator(`[data-dia="${dia}"]`).click();
   await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera de Tabernas");
   await page.getByRole("button", { name: "Crear la salida" }).click();
-  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]+\/editar\?nueva=1$/);
-  const id = /salidas\/([0-9a-f-]+)\/editar/.exec(page.url())![1]!;
+  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+  const id = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
   try {
     const { data } = await servicio.from("salidas").select("titulo, ruta_nombre, encuentro_lat, encuentro_lon, ruta_km").eq("id", id).single();
     expect(data).toMatchObject({ titulo: "Curvas de los Filabres", ruta_nombre: "Curvas de los Filabres", encuentro_lat: 37.3, encuentro_lon: -2.4 });
@@ -2182,82 +2184,59 @@ test("mi taller por kilómetros: apunta los km, una revisión a los km avisa y e
   await expect(page.getByRole("button", { name: "Imprimir o guardar en PDF" })).toBeVisible();
 });
 
-test("crear una salida paso a paso: una pregunta cada vez, nada se pierde al volver y sale con su mapa y su ruta", async ({ page }) => {
+test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo que no hace falta y «Ahora no»", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const GPX = `<?xml version="1.0"?><gpx version="1.1" creator="prueba"><trk><name>Curvas del asistente</name><trkseg>
+  const GPX = `<?xml version="1.0"?><gpx version="1.1" creator="prueba"><trk><name>Curvas de prepararla</name><trkseg>
     <trkpt lat="36.7" lon="-2.1"></trkpt>
     <trkpt lat="36.75" lon="-2.05"></trkpt>
     <trkpt lat="36.8" lon="-2.0"></trkpt>
   </trkseg></trk></gpx>`;
-  const siguiente = () => page.getByRole("button", { name: /^Siguiente/ }).click();
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
-  await page.getByRole("tab", { name: "Paso a paso" }).click();
-
-  // 1. El nombre: sin él no se pasa.
-  await expect(page.getByText("Paso 1 de 6")).toBeVisible();
-  await siguiente();
-  await expect(page.getByRole("alert").filter({ hasText: "Rellena «Nombre de la salida» para seguir." })).toBeVisible();
-  await expect(page.getByText("Paso 1 de 6")).toBeVisible();
-  await page.getByLabel("Nombre de la salida").fill("Salida del asistente");
-  await siguiente();
-
-  // 2. El día y la hora.
-  await expect(page.getByRole("heading", { name: "¿Qué día y a qué hora?" })).toBeVisible();
-  await siguiente();
-  await expect(page.getByRole("alert").filter({ hasText: "Elige el día en el calendario." })).toBeVisible();
+  await page.getByLabel("Nombre de la salida").fill("Salida para prepararla");
   const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
   if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
   await page.locator(`[data-dia="${dia}"]`).click();
-  await page.getByRole("button", { name: "9:30", exact: true }).click();
-  await siguiente();
-
-  // 3. Dónde: el sitio y el punto en el mapa.
-  await expect(page.getByText("Paso 3 de 6")).toBeVisible();
-  await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera del asistente");
-  await page.getByLabel("O pega las coordenadas").fill("36.8381, -2.4597");
-  await expect(page.getByTestId("estado-punto")).toContainText("Marcado");
-  await siguiente();
-
-  // 4. La ruta, desde un GPX.
-  await expect(page.getByRole("heading", { name: "¿Tienes la ruta?" })).toBeVisible();
-  await page.getByText("Subir el fichero GPX").click();
-  await siguiente();
-  await expect(page.getByRole("alert").filter({ hasText: "Elige el fichero GPX" })).toBeVisible();
-  await page.getByLabel("Fichero GPX de la ruta").setInputFiles({ name: "asistente.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(GPX) });
-  await expect(page.getByTestId("estado-ruta")).toContainText("Curvas del asistente");
-  await siguiente();
-
-  // 5. Lo opcional.
-  await page.getByLabel("Plazas").fill("12");
-  await siguiente();
-
-  // 6. El repaso; «Cambiar» vuelve al paso y lo escrito sigue ahí.
-  await expect(page.getByText("Paso 6 de 6")).toBeVisible();
-  await expect(page.getByText("Gasolinera del asistente")).toBeVisible();
-  await expect(page.getByText("Marcado en el mapa")).toBeVisible();
-  await expect(page.getByText(/Curvas del asistente · unos \d+ km/)).toBeVisible();
-  await expect(page.getByText(/a las 09:30/)).toBeVisible();
-  await page.getByRole("button", { name: "Cambiar: Salida" }).click();
-  await expect(page.getByLabel("Nombre de la salida")).toHaveValue("Salida del asistente");
-  await page.getByLabel("Nombre de la salida").fill("Salida del asistente cambiada");
-  for (let i = 0; i < 5; i++) await siguiente();
-  await expect(page.getByText("Salida del asistente cambiada")).toBeVisible();
-  await expect(page.locator("dd").filter({ hasText: /^12$/ })).toBeVisible();
+  await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera de prepararla");
   await page.getByRole("button", { name: "Crear la salida" }).click();
-
-  // Nace con todo: a la salida directamente, con su mapa y su ruta.
   await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
   const id = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+  const preparar = page.getByRole("region", { name: "Prepara la salida" });
   try {
-    await expect(page.getByRole("heading", { level: 1, name: "Salida del asistente cambiada" })).toBeVisible();
-    const { data } = await servicio.from("salidas").select("encuentro_lat, encuentro_lon, ruta_nombre, plazas").eq("id", id).single();
-    expect(data).toMatchObject({ encuentro_lat: 36.8381, encuentro_lon: -2.4597, ruta_nombre: "Curvas del asistente", plazas: 12 });
-    // Se recuerda en el móvil: la próxima vez empieza en «Paso a paso».
-    await page.goto("/c/demo/salidas/nueva");
-    await expect(page.getByRole("tab", { name: "Paso a paso" })).toHaveAttribute("aria-selected", "true");
+    // 1. El punto, abierto el primero.
+    await expect(preparar.getByText("0 de 5 hechos", { exact: false })).toBeVisible();
+    await preparar.getByLabel("O pega las coordenadas").fill("36.8381, -2.4597");
+    await expect(page.getByTestId("punto-preparar")).toContainText("Marcado");
+    await preparar.getByRole("button", { name: "Guardar el punto" }).click();
+    await expect(preparar.getByText("1 de 5 hechos", { exact: false })).toBeVisible();
+
+    // 2. La ruta, con su propio paso a paso: cómo la tienes → el fichero → mírala y guárdala.
+    await expect(preparar.getByText("Paso 1 de 3")).toBeVisible();
+    await expect(preparar.getByRole("button", { name: "Guardar la ruta" })).toBeHidden();
+    await preparar.getByText("Tengo el fichero GPX").click();
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await expect(preparar.getByRole("alert").filter({ hasText: "Elige el fichero GPX para seguir." })).toBeVisible();
+    await preparar.getByLabel("Fichero GPX de la ruta").setInputFiles({ name: "prepararla.gpx", mimeType: "application/gpx+xml", buffer: Buffer.from(GPX) });
+    await expect(page.getByTestId("ruta-preparar")).toContainText("Curvas de prepararla");
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await expect(preparar.getByRole("heading", { name: "Mírala y guárdala" })).toBeVisible();
+    await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
+    await expect(preparar.getByText("2 de 5 hechos", { exact: false })).toBeVisible();
+    const { data } = await servicio.from("salidas").select("encuentro_lat, encuentro_lon, ruta_nombre, titulo").eq("id", id).single();
+    expect(data).toMatchObject({ encuentro_lat: 36.8381, encuentro_lon: -2.4597, ruta_nombre: "Curvas de prepararla", titulo: "Salida para prepararla" });
+
+    // 3. Lo demás se salta, y la lista se va; también se puede esconder con «Ahora no».
+    await expect(preparar.getByRole("link", { name: "Poner las paradas" })).toBeVisible();
+    await preparar.getByRole("button", { name: "Me lo salto" }).click();
+    await expect(preparar.getByRole("link", { name: "Subir el cartel" })).toBeVisible();
+    await preparar.getByRole("button", { name: "Ahora no" }).click();
+    await expect(preparar).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Salida para prepararla" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Prepara la salida" })).toHaveCount(0);
   } finally {
     await servicio.from("salidas").delete().eq("id", id);
   }
@@ -2276,9 +2255,8 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   await expect(page.getByText(/a las 9:30/)).toBeVisible();
   await page.getByLabel("Punto de encuentro").fill("La gasolinera");
   await page.getByRole("button", { name: /Crear la salida|Proponer/ }).click();
-  await page.waitForURL(/\/salidas\/[0-9a-f-]{36}\/editar/);
-  const salida = page.url().replace(/\/editar.*$/, "");
-  await page.goto(salida);
+  await page.waitForURL(/\/salidas\/[0-9a-f-]{36}$/);
+  const salida = page.url();
   await expect(page.getByText("Tienes que abrir la ruta")).toBeVisible();
   await expect(page.getByText(/marca el punto de encuentro en el mapa/)).toBeVisible();
   await expect(page.getByText("Vas a esta salida")).toBeVisible();
@@ -2403,10 +2381,11 @@ test("los textos de la salida: «1 apuntado», sin plazas libres si ya pasó y �
     // En un grupo, quien no organiza «propone» (el botón no dice «Crear»).
     await expect(page.getByRole("button", { name: "Proponer la salida" })).toBeVisible();
     await page.getByRole("button", { name: "Proponer la salida" }).click();
-    await page.waitForURL(/\/salidas\/[0-9a-f-]{36}\/editar/);
+    await page.waitForURL(/\/salidas\/[0-9a-f-]{36}$/);
+    const salida = new URL(page.url()).pathname;
+    await page.goto(`${salida}/editar`);
     await expect(page.getByText("Ya hay 1 apuntado: no puede quedar por debajo.")).toBeVisible();
     // Lo ve otro miembro del grupo (a quien la propone le sale «Tienes que abrir la ruta»).
-    const salida = new URL(page.url()).pathname.replace(/\/editar.*$/, "");
     await salirDeLaCuenta(page);
     await page.goto("/entrar?club=ejemplo-norte");
     await page.getByLabel("Email").fill("socio2@norte.test");
@@ -3112,4 +3091,43 @@ test("ficha antirrobo: si te roban la moto sale un cartel que se ve sin cuenta, 
   await expect(fuera.getByRole("heading", { name: "Este cartel ya no está" })).toBeVisible();
   await expect(fuera.getByText("ZDMK100AA1234567")).toHaveCount(0);
   await fuera.close();
+});
+
+test("la junta escribe un acta, la aprueba y la socia la lee en el libro; el libro de socios va numerado", async ({ page, browser }) => {
+  const acuerdo = `${TITULO_DE_PRUEBA} acuerdo ${Date.now()}`;
+  page.on("dialog", (d) => void d.accept().catch(() => {}));
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/junta");
+  await page.getByRole("link", { name: "Libro de actas", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Libro de actas" })).toBeVisible();
+
+  await page.getByRole("radio", { name: "Reunión de la junta directiva" }).check({ force: true });
+  await page.getByLabel("Dónde (opcional)").fill("Sede del club");
+  await page.getByLabel("Qué se trató y se acordó").fill(acuerdo);
+  await page.getByRole("button", { name: "Guardar el borrador" }).click();
+  await expect(page.getByText("Borrador.", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("article").getByText(acuerdo)).toBeVisible();
+  await page.getByRole("button", { name: "Aprobar el acta" }).click();
+  await expect(page.getByRole("button", { name: "Aprobar el acta" })).toHaveCount(0);
+  await expect(page.getByText(/^Aprobada el /)).toBeVisible();
+
+  // El libro de socios: lo lleva la app sola, con su número.
+  await page.goto("/c/demo/junta/libro-socios");
+  await expect(page.getByRole("heading", { level: 1, name: "Libro de socios" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Elena Vargas/ })).toBeVisible();
+  const excel = await page.request.get("/c/demo/junta/exportar?que=libro-socios");
+  expect(excel.status()).toBe(200);
+  expect(await excel.text()).toContain("Elena Vargas");
+
+  // La socia la ve desde Documentos.
+  const otra = await browser.newContext();
+  const socia = await otra.newPage();
+  await entrar(socia, "socio@demo.test");
+  await socia.goto("/c/demo/documentos");
+  await socia.getByRole("link", { name: /Libro de actas/ }).click();
+  await socia.getByRole("link", { name: /Reunión de la junta directiva/ }).first().click();
+  await expect(socia.getByRole("article").getByText(acuerdo)).toBeVisible();
+  await expect(socia.getByRole("button", { name: "Aprobar el acta" })).toHaveCount(0);
+  expect((await socia.goto("/c/demo/junta/libro-socios"))?.status()).toBe(404);
+  await otra.close();
 });

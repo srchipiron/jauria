@@ -56,6 +56,7 @@ const TABLA: { que: string; wa: Valor; tg: Valor; fb: Valor }[] = [
   { que: "Tu teléfono no lo ve todo el grupo", wa: "no", tg: "si", fb: "si" },
   { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no" },
   { que: "Cuentas del club con sus tickets, y a Excel", wa: "no", tg: "no", fb: "no" },
+  { que: "Libro de actas y de socios, como pide la ley", wa: "no", tg: "no", fb: "no" },
   { que: "Aviso de ITV, seguro y carné antes de que caduquen", wa: "no", tg: "no", fb: "no" },
   { que: "Cartel de moto robada, listo en un toque", wa: "no", tg: "no", fb: "no" },
   { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
@@ -77,8 +78,8 @@ function Marca3({ v }: { v: Valor }) {
 }
 
 const FUNCIONES = [
-  { titulo: "Salidas con «me apunto»", texto: "Se crean paso a paso, una pregunta cada vez. Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
-  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro, ruta para el navegador y botones para llegar con Google Maps, Waze o Apple Maps." },
+  { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
+  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta, que se ponen paso a paso al crear la salida, y botones para llegar con Google Maps, Waze o Apple Maps." },
   { titulo: "En ruta", texto: "Ubicación en directo de quien la comparte, «Estoy aquí» al llegar, pedir parada, avisar de un problema y «Ya estoy en casa»." },
   { titulo: "Quién abre y quién cierra", texto: "Guía, escoba, botiquín y mecánico en cada salida, y una pantalla para quien la lleva con quién falta, quién no tiene señal y quién se ha quedado atrás." },
   { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },
@@ -89,7 +90,7 @@ const FUNCIONES = [
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano y, si se la roban, el cartel para compartir. Solo lo ve él." },
-  { titulo: "Cuotas, cuentas, carné y documentos", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
+  { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
@@ -119,7 +120,7 @@ const PREGUNTAS = [
   { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar e instalar: lo de dentro se actualiza solo y, si hay app nueva, se pone con un toque." },
   { p: "¿Me entero sin abrir la app?", r: "Sí. El móvil te avisa de una salida nueva, un mensaje o una noticia aunque tengas Jauría cerrada, y solo de lo que tú elijas: sin pitidos por cada «jaja» del grupo." },
-  { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos. Crear una salida se hace paso a paso, con una pregunta cada vez." },
+  { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
   { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },
   { p: "¿Y nuestros datos?", r: "Guardados en Europa. Cada club ve lo suyo y nada más. Y son vuestros: desde «Perfil» cada uno descarga todo lo suyo (Mi taller, salidas, puntos) en un archivo que abre Excel, se va del club o borra su cuenta." },

@@ -31,14 +31,24 @@ export const NOVEDADES: Novedad[] = [
   {
     version: "0.72.0",
     fecha: "2026-12-07",
-    titulo: "Crear una salida, paso a paso",
+    titulo: "Prepara la salida, paso a paso",
     cambios: [
-      "Al crear una salida puedes elegir «Paso a paso»: te pregunta una cosa cada vez (el nombre, el día y la hora, dónde quedáis, la ruta y lo demás), con botones grandes para seguir o volver.",
-      "El punto de encuentro se marca en el mapa y la ruta (un GPX o un enlace) se sube en el mismo sitio, sin tener que ir luego a editarla.",
-      "Al final lo repasas todo y, si algo no está bien, «Cambiar» te lleva a ese paso sin perder nada de lo escrito.",
-      "Si lo prefieres todo junto, «Todo en una pantalla» sigue ahí, y el móvil se acuerda de lo que elegiste.",
+      "Al crear una salida, arriba sale «Prepara la salida»: lo que falta, en orden, y cada cosa explicada en una frase.",
+      "El punto de encuentro se marca ahí mismo en el mapa, y la ruta se pone con su propio paso a paso: cómo la tienes, el fichero GPX o el enlace, y la ves en el mapa antes de guardarla.",
+      "Luego, quién abre y quién cierra, las paradas, el cartel y la inscripción. Lo que no haga falta, «Me lo salto»; y si no quieres la lista, «Ahora no».",
     ],
-    nota: "Hay quien crea una salida al año y se pierde con tanto campo. Así se hace como si te lo fuera preguntando alguien al lado.",
+    nota: "Mirando las salidas de pruebas, casi la mitad no tenía el punto en el mapa, y sin él no se puede abrir la ruta. Crear una salida ya era corto; lo que se quedaba a medias era lo de después.",
+  },
+  {
+    version: "0.69.0",
+    fecha: "2026-12-07",
+    titulo: "El libro de actas y el de socios, en la app",
+    cambios: [
+      "La junta tiene «Libro de actas»: escribes el acta de la asamblea o de la reunión de la junta como borrador y, cuando se aprueba, queda cerrada en el libro con su número.",
+      "Los socios leen las actas aprobadas desde «Documentos». Y el libro entero se imprime o se guarda en PDF de una vez.",
+      "El «Libro de socios» lo lleva la app sola: cada alta con su número por orden y, si alguien se va, su fecha de baja. Se imprime o se saca a Excel.",
+    ],
+    nota: "La ley pide a los clubes llevar estos dos libros, y casi todos los tienen en una libreta que nadie encuentra. Ahora están siempre al día y a mano.",
   },
   {
     version: "0.68.1",
@@ -48,18 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "En el directo de una salida, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida. Antes, en una salida pequeña sin papeles repartidos, no saltaba nunca aunque quien la lleva fuera compartiendo su posición.",
     ],
     nota: "Las salidas de entre semana somos tres o cuatro y nadie reparte papeles. Justo ahí es cuando más fácil es perder a alguien en un cruce.",
-  },
-  {
-    version: "0.68.0",
-    fecha: "2026-12-07",
-    titulo: "Si te roban la moto, un cartel con un toque",
-    cambios: [
-      "En Mi taller, cada moto tiene «Si te la roban»: apunta el bastidor, el color y lo que la distingue (pegatinas, maletas, un arañazo). Solo lo ves tú.",
-      "Si un día te la roban, tocas «Me la han robado», dices dónde y un teléfono, y sale un cartel con su foto, la matrícula y el bastidor que se ve sin tener Jauría.",
-      "Lo pasas por WhatsApp con un botón y, si quieres, se cuenta solo en el chat de tus clubes con el enlace.",
-      "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
-    ],
-    nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
   },
 ];
 
@@ -100,7 +98,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
-      "Crear una salida paso a paso, una pregunta cada vez y un repaso al final; o todo en una pantalla, como prefieras.",
+      "«Prepara la salida»: al crearla, lo que falta (el punto en el mapa, la ruta, los papeles, las paradas, el cartel), paso a paso y saltando lo que no haga falta.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
@@ -115,7 +113,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
-      "«Descargar mis datos» en «Perfil»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas y mensajes) en hojas que abre Excel, para llevártelo cuando quieras.",
+      "Si te roban la moto, desde Mi taller sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp y por el chat de tus clubes.",
+      "«Descargar mis datos» en tu perfil: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },

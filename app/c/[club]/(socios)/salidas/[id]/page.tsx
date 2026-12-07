@@ -24,6 +24,7 @@ import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
 import { FilasDePapeles, PAPELES, RepartirPapeles, type Papel } from "@/components/papeles-de-la-salida";
+import { PreparaLaSalida } from "@/components/prepara-la-salida";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { FilaDelTiempo } from "@/components/tiempo";
 import { horaPeninsular, previsionDeSalida } from "@/lib/tiempo";
@@ -346,6 +347,20 @@ export default async function DetalleDeSalida({
         <p role="status" className="rounded-lg bg-exito/10 p-3 text-sm font-semibold text-exito">
           {hecho}
         </p>
+      ) : null}
+      {/* A quien la lleva, mientras falte algo: el punto, la ruta, los papeles… paso a paso (se puede esconder). */}
+      {llevoEsta && !cancelada && !pasada ? (
+        <PreparaLaSalida
+          slug={slug}
+          clubId={club.id}
+          salida={salida}
+          punto={punto}
+          ruta={ruta}
+          puedeCartel={puede("salidas.organizar")}
+          conInscripcion={llevoInscripciones && Boolean(salida.oficial)}
+          recienCreada={hecho.startsWith("Salida creada")}
+          repartir={asistentes.length > 1 ? { hecho: papeles.length > 0, boton: <RepartirPapeles papeles={papeles} asistentes={asistentes} slug={slug} salidaId={salida.id} /> } : null}
+        />
       ) : null}
 
       {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
