@@ -10,7 +10,9 @@ description: Úsala al terminar un cambio de Jauría que vaya a pruebas, antes d
 2. **Novedad** en `lib/novedades.ts`: primera persona, voz de Javi (cercano, sin jerga ni frases de anuncio), `nota`
    a mano si hay algo que contar. Como mucho 3 entradas: la que sale por abajo, si se nota, pasa a `RESUMEN`.
    Nada de seguridad, administración ni detalles internos (es pública).
-3. **Versión**: la misma en `package.json` y en las dos primeras apariciones de `package-lock.json`.
+3. **Versión**: corre `node scripts/numeros-libres.mjs` (versión, migración, prueba y JAU libres, contando las
+   peticiones abiertas) y pon la misma versión en `package.json` y en las dos primeras apariciones de
+   `package-lock.json`.
 4. **Contarlo en toda la app** (ver `docs/auditoria/GUIA.md` → «Lo nuevo, en toda la app»): pregunta en
    `lib/ayuda.ts`; guía en `lib/guias.ts` si hay algo que aprender; portada `app/page.tsx` (`FUNCIONES`, `TABLA`,
    `RUTA`, preguntas) solo con lo que la app hace de verdad; `/privacidad` si se guardan datos de personas. **El dueño

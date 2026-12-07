@@ -71,3 +71,10 @@ Fotos de 54 pantallas (40 del club como presidente, 14 públicas, y Mi taller de
 
 **La mejor captura del antes y el después:** `antes-tabla-375.jpg` → `despues-tabla-375.jpg`. La misma tabla de la
 portada, de tres pantallazos de dedo a uno.
+
+## 7. Las pantallas de la tarde (v0.71.3)
+
+Con otros clubes (la pantalla y su parte en la salida), concentraciones, peligros y los libros de actas y de socios,
+con datos de ejemplo: pasan la comprobación de contraste y nombres en claro y oscuro, y no se sale nada. Tres retoques:
+«Lo puso ti» → «Lo pusiste tú» en tus propios peligros; «vienen» → «Vienen» en el estado de cada club invitado; y el
+botón «Pide el tuyo» del pie público, sin fondo de color.

@@ -271,6 +271,11 @@ export const GUIAS: Guia[] = [
         titulo: "Se quita solo",
         texto: "A las 24, 48 o 72 horas, como elijas. Si pasas y sigue ahí, toca «Sigue ahí» y dura más; si ya no está, «Ya no está»: con dos que lo digan, se quita.",
       },
+      {
+        icono: "🚧",
+        titulo: "Y lo que dice la DGT",
+        texto: "En cada salida salen también las obras, cortes, accidentes o niebla que tiene la DGT cerca de la ruta (triángulo naranja) y los tramos de riesgo para motos por los que pasáis (rojo).",
+      },
     ],
   },
   {

@@ -78,6 +78,9 @@ function totalKm(ruta: Punto[]) {
   return marcasDeKm(ruta, 1).length;
 }
 
+/** El triángulo de cada aviso: amarillo los de los socios, naranja los de la DGT y rojo los tramos de riesgo para motos. */
+const COLOR_DE_AVISO = { socio: "#facc15", dgt: "#fb923c", motos: "#f87171" } as const;
+
 /** Con mucha gente junta, los nombres solo salen al acercarse (si no, se tapan unos a otros y al mapa). */
 const NOMBRES_SIEMPRE_HASTA = 6;
 
@@ -178,11 +181,11 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
         className: "",
         iconSize: [34, 32],
         iconAnchor: [17, 28],
-        html: `<svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true" class="mapa-sombra"><path d="M17 2L32 29H2Z" fill="#facc15" stroke="#0c0a09" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 11v8" stroke="#0c0a09" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="24" r="1.9" fill="#0c0a09"/></svg>`,
+        html: `<svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true" class="mapa-sombra"><path d="M17 2L32 29H2Z" fill="${COLOR_DE_AVISO[aviso.origen ?? "socio"]}" stroke="#0c0a09" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 11v8" stroke="#0c0a09" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="24" r="1.9" fill="#0c0a09"/></svg>`,
       });
       const texto = document.createElement("span");
-      texto.textContent = NOMBRE_DE_PELIGRO[aviso.tipo] + (aviso.nota ? ` · ${aviso.nota}` : "");
-      const marcador = L.marker([aviso.lat, aviso.lon], { icon: icono, keyboard: false, title: NOMBRE_DE_PELIGRO[aviso.tipo], zIndexOffset: 300 })
+      texto.textContent = aviso.rotulo ?? NOMBRE_DE_PELIGRO[aviso.tipo] + (aviso.nota ? ` · ${aviso.nota}` : "");
+      const marcador = L.marker([aviso.lat, aviso.lon], { icon: icono, keyboard: false, title: aviso.rotulo ?? NOMBRE_DE_PELIGRO[aviso.tipo], zIndexOffset: 300 })
         .addTo(c)
         .bindTooltip(texto, { direction: "top", offset: [0, -26], className: "rotulo-mapa" });
       const id = aviso.id;
