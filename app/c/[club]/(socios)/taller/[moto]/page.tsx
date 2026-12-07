@@ -67,7 +67,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
         </p>
         <Formulario accion={apuntarKm.bind(null, slug, moto.id)} boton="Apuntar los km de hoy" tamano="sm" variante="outline">
           <div className="flex flex-col gap-2">
-            <Input name="km" inputMode="numeric" maxLength={14} required placeholder="Los km que marca hoy, por ejemplo 38200" aria-label="Los km que marca hoy" />
+            <Input name="km" inputMode="numeric" maxLength={14} required placeholder="Por ejemplo, 38200" aria-label="Los km que marca hoy" />
             {/* Solo hace falta si ya hay km apuntados: sin ellos no hay «menor» que confirmar. */}
             {kmMoto !== null ? (
               <label className="flex items-center gap-2 text-sm text-muted-foreground">
