@@ -1036,6 +1036,24 @@ test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) 
   await expect(page.getByRole("cell", { name: "Quién abre, quién cierra y quién falta en ruta" })).toBeVisible();
 });
 
+test("la tabla de la portada enseña en el móvil lo que más se nota y, con un toque, la tabla entera", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const tabla = page.getByRole("table");
+  await expect(tabla.getByRole("cell", { name: "Salidas con «me apunto», plazas y quién va" })).toBeVisible();
+  await expect(tabla.getByRole("cell", { name: "Encuestas", exact: true })).toBeHidden();
+  const boton = page.getByRole("button", { name: /Ver la tabla entera/ });
+  await boton.click();
+  await expect(tabla.getByRole("cell", { name: "Encuestas", exact: true })).toBeVisible();
+  await expect(tabla.getByRole("columnheader", { name: "En el club" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ver solo lo que más se nota" })).toHaveAttribute("aria-expanded", "true");
+  // En el ordenador va entera desde el principio y sin el botón.
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.reload();
+  await expect(tabla.getByRole("cell", { name: "Encuestas", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ver la tabla entera/ })).toBeHidden();
+});
+
 test("quien cierra ve en el directo que alguien se ha quedado atrás, y los demás no", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },

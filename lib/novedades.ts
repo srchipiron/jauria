@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.69.1",
+    fecha: "2026-12-07",
+    titulo: "La portada, más fácil de leer en el móvil",
+    cambios: [
+      "La tabla «Frente a tu grupo de siempre» enseña primero lo que más se nota y, con un toque, la tabla entera ordenada por apartados: en la salida, en el grupo, en el club y tu moto.",
+      "En el móvil, los nombres de WhatsApp, Telegram y Facebook van de pie, y cada cosa se lee en una o dos líneas en vez de cinco.",
+      "En las tarjetas de los clubes, «Motoclub» o «Grupo» va encima del nombre en vez de en una etiqueta sobre la foto.",
+    ],
+    nota: "Me la enseñó un amigo en el móvil y tuvo que bajar tres veces el dedo para llegar al final. Ahora se ve de una.",
+  },
+  {
     version: "0.68.1",
     fecha: "2026-12-07",
     titulo: "Nadie se queda atrás, aunque seáis dos",
@@ -48,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
     ],
     nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
-  },
-  {
-    version: "0.67.0",
-    fecha: "2026-12-06",
-    titulo: "Llévate tus datos cuando quieras",
-    cambios: [
-      "En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes.",
-      "Viene en hojas que se abren con doble clic en Excel, LibreOffice o Google Sheets, y con la lista de tus fotos con su enlace.",
-      "Lleva también un archivo completo que leen otras apps, por si un día te quieres ir.",
-    ],
-    nota: "Una app de moteros cerró en 2024 y su gente perdió años de rutas. Lo vuestro es vuestro: os lo lleváis con un toque.",
   },
 ];
 
@@ -129,6 +129,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Llévate tus datos: en «Perfil», «Descargar mis datos» te baja todo lo tuyo en hojas que se abren en Excel, y un archivo completo por si un día te quieres ir.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
