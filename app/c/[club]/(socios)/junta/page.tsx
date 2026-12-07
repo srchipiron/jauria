@@ -83,9 +83,17 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       ? supabase.from("denuncias").select("id", { count: "exact", head: true }).eq("club_id", club.id).eq("estado", "abierta")
       : Promise.resolve({ count: 0 }),
   ]);
+  // Invitaciones de otros clubes a una salida, sin contestar (migración 121).
+  const { data: invitacionesDeOtros } = puede("salidas.organizar")
+    ? await supabase.rpc("invitaciones_sin_contestar", { p_club: club.id })
+    : { data: 0 };
   // Lo pendiente, arriba del todo: antes la solicitud de alguien quedaba a miles de píxeles, bajo los formularios.
   const teEspera = [
     (solicitudes?.length ?? 0) > 0 && { href: "#solicitudes", texto: solicitudes!.length === 1 ? "1 persona quiere entrar" : `${solicitudes!.length} personas quieren entrar` },
+    Number(invitacionesDeOtros ?? 0) > 0 && {
+      href: `/c/${slug}/con-otros-clubes`,
+      texto: invitacionesDeOtros === 1 ? "Otro club os invita a una salida" : `Otros clubes os invitan a ${invitacionesDeOtros} salidas`,
+    },
     (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: denunciasAbiertas === 1 ? "1 reporte por revisar" : `${denunciasAbiertas} reportes por revisar` },
   ].filter(Boolean) as { href: string; texto: string }[];
   const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);

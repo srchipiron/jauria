@@ -50,6 +50,7 @@ const TABLA: GrupoFrente[] = [
     titulo: "En la salida",
     filas: [
       { que: "Salidas con «me apunto», plazas y quién va", wa: "no", tg: "no", fb: "medias", fuerte: true },
+      { que: "Salidas con otros clubes, cada uno se apunta desde el suyo", wa: "no", tg: "no", fb: "medias" },
       { que: "Punto de encuentro en el mapa y ruta GPX", wa: "no", tg: "no", fb: "no", fuerte: true },
       { que: "Quién abre, quién cierra y quién falta en ruta", wa: "no", tg: "no", fb: "no", fuerte: true },
       { que: "Ver por dónde va cada uno en la ruta", wa: "medias", tg: "medias", fb: "no" },
@@ -95,6 +96,7 @@ const FUNCIONES = [
   { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },
   { titulo: "Radio del grupo", texto: "Mensajes de voz en la salida y acceso directo a vuestra llamada de WhatsApp o a BT Talk." },
   { titulo: "Inscripciones", texto: "Para concentraciones y eventos: plazas, precio, talla de camiseta, quién ha pagado y lista en Excel." },
+  { titulo: "Con otros clubes", texto: "Invitas a otro club o grupo a tu salida y su gente se apunta desde su Jauría. Y un calendario público de concentraciones, mes a mes." },
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },

@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.70.0",
+    fecha: "2026-12-07",
+    titulo: "Salidas con otros clubes",
+    cambios: [
+      "Quien organiza una salida puede invitar a otro club o grupo de Jauría: lo busca por el nombre en la propia salida y le manda la invitación.",
+      "Al otro club le sale en su panel. Si dicen «Vamos», su gente la ve en «Salidas» → «Con otros clubes» y se apunta desde allí, con mapa y cómo llegar.",
+      "Quien organiza ve qué clubes vienen y quién se ha apuntado de cada uno. Los de fuera cuentan en las plazas, como uno más.",
+      "Nueva página pública con las concentraciones y salidas con inscripción de todos los clubes, mes a mes, para quien quiera ver qué se mueve sin tener cuenta.",
+    ],
+    nota: "Muchas de las mejores rutas del año son con los colegas de otro club. Hasta ahora eso iba por WhatsApp y nadie sabía cuántos íbamos a ser hasta el mismo día.",
+  },
+  {
     version: "0.69.3",
     fecha: "2026-12-07",
     titulo: "Avisos más limpios",
@@ -46,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Las etiquetas sueltas («Junta» en Documentos, «Estás aquí» en el camino de rangos, la versión nueva en esta página) ahora son un rótulo pequeño, como «Cuándo» y «Dónde» en las salidas.",
       "El índice de la guía va en dos columnas de texto, más fácil de tocar con guantes.",
       "Los filtros por provincia y la barra de tus logros, con cantos rectos y de un solo color.",
-    ],
-  },
-  {
-    version: "0.69.1",
-    fecha: "2026-12-07",
-    titulo: "La portada, más fácil de leer en el móvil",
-    cambios: [
-      "La tabla «Frente a tu grupo de siempre» enseña primero lo que más se nota y, con un toque, la tabla entera ordenada por apartados: en la salida, en el grupo, en el club y tu moto.",
-      "En el móvil, los nombres de WhatsApp, Telegram y Facebook van de pie, y cada cosa se lee en una o dos líneas en vez de cinco.",
-      "En las tarjetas de los clubes, «Motoclub» o «Grupo» va encima del nombre en vez de en una etiqueta sobre la foto.",
     ],
   },
 ];
@@ -129,7 +131,6 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil y en el ordenador",
     cosas: [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
-      "Llévate tus datos: en «Perfil», «Descargar mis datos» te baja todo lo tuyo en hojas que se abren en Excel, y un archivo completo por si un día te quieres ir.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
@@ -145,6 +146,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes, que avisa si va a llover o a soplar en la ruta. Tú eliges cuáles.",
       "En la salida a la que vas, desde el día antes, «Antes de salir»: el repaso de la moto y de lo que llevar, que mira tu Mi taller y el tiempo de la ruta.",
       "Quien lleva la salida tiene «El grupo en ruta»: quién ha llegado, quién no tiene señal, quién va lejos y quién está ya en casa, con botón para llamar.",
+      "Si nadie lleva el papel de abrir, el aviso de quien se queda atrás se mide desde quien lleva la salida: vale también para las salidas pequeñas.",
+      "Te llevas tus datos cuando quieras: «Descargar mis datos» en «Perfil» baja todo lo tuyo en hojas que abre Excel o Google Sheets.",
       "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",

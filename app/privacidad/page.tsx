@@ -79,6 +79,10 @@ export default function Privacidad() {
             organización del club. Se borra solo seis meses después del evento.
           </li>
           <li>
+            <strong>Si te apuntas a una salida de otro club</strong> (porque tu club ha aceptado su invitación): el club que la organiza ve tu nombre, tu
+            club y tu moto, y cuentas en sus plazas. No ve tu teléfono ni tus otros datos. Si tu club dice al final que no va, dejas de estar apuntado.
+          </li>
+          <li>
             <strong>«Tengo un problema en ruta»:</strong> si lo pulsas, se escribe un mensaje con tu ubicación en las dudas de esa salida, que ven los del club.
             Tu posición no se guarda aparte.
           </li>

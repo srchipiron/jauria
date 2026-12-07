@@ -15,6 +15,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - `motos_antirrobo` (migración 118): ficha antirrobo de cada moto (bastidor limpio y comprobado, color, señas), solo su dueño (JAU125). Si `robada_en` tiene fecha, `public.moto_robada(cartel)` (anon) da el cartel con la foto y la matrícula; al quitar la fecha se borran dónde y el aviso y el cartel deja de verse. `cartel`: 32 letras al azar, no cambia.
 - `libro_socios` (migración 119): el libro de socios de cada **club** (no grupo), solo lo ve `socios.gestionar`. Lo lleva `private.libro_socios_al_dia` desde los disparadores `zz_libro_socios` de `miembros`, `clubes` (al pasar a club) y `perfiles` (nombre): fila con número correlativo (candado por club) al ser socio activo que no es aspirante ni simpatizante; `baja` al irse, al quitarlo, al pasar a simpatizante o al borrar la cuenta (`a_libro_socios`, antes del borrado; la fila se queda con el nombre y `usuario_id` nulo). Nadie la escribe a mano.
 - `actas` (migración 119): libro de actas (asamblea ordinaria, extraordinaria o junta directiva). Las escribe `socios.gestionar` como borrador; aprobada (`aprobada`, `aprobada_en`) no se cambia ni se borra (JAU127). Número correlativo por club (candado), 500 como mucho (JAU128). Los socios (`privado.ver`) ven solo las aprobadas. Lleva `zz_registro_admin`.
+- Salidas entre clubes (migración 121): `private.salida_clubes` (qué club invita a cuál a qué salida, estado invitado/acepta/rechaza) y `private.visitas` (qué inscripción es de alguien de otro club). Van en `private` y solo por funciones (`invitar_club`, `quitar_invitacion`, `responder_invitacion`, `invitados_de_salida`, `salidas_conjuntas`, `ir_de_visita`, `clubes_para_invitar`, `invitaciones_sin_contestar`) porque **una tabla de `public` con enlace a `salidas` y a `clubes` (o un segundo enlace de `inscripciones` a `clubes`) vuelve ambiguo `salidas → clubes!inner(...)` en PostgREST (PGRST201) y rompe /rutas, la portada, el .ics, el GPX y la hoja de ruta**. Los de visita son inscripciones normales (cuentan en `private.plazas_ocupadas` y en `mis_datos`); si su club dice que no, `private.quitar_visitas` borra las no pagadas. Máximo 10 clubes por salida.
 - `salidas.paradas` (migración 109): desayuno, café, repostaje o comida con km, minutos y sitio; lo comprueba `private.paradas_validas` (JAU116). Sirve para la hora de paso y el tiempo de la ruta.
 - Sin sesión (`anon`) solo se leen clubes activos, noticias públicas y salidas abiertas, y se puede insertar una solicitud.
 - El perfil se crea solo al dar de alta un usuario en `auth.users` (nombre y moto de sus metadatos).
@@ -118,6 +119,10 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU126 | El bastidor no parece bien escrito (de 11 a 17 letras y números, sin I, O ni Q) |
 | JAU127 | Un acta aprobada no se cambia ni se borra |
 | JAU128 | Como mucho 500 actas por club |
+| JAU129 | Solo quien organiza invita a otros clubes, y a una salida oficial, programada y por hacer |
+| JAU130 | No se invita al propio club, a uno inactivo ni a más de 10 |
+| JAU131 | Esa salida no está abierta a tu club (no os han invitado o no habéis dicho que vais) |
+| JAU132 | Solo quien organiza salidas en el club invitado contesta la invitación |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |
