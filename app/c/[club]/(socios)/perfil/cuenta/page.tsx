@@ -78,7 +78,7 @@ export default async function TuCuenta({ params }: { params: Promise<{ club: str
           Dejas de ver lo interno de {club.nombre} y sales de las salidas que vienen. Tu cuenta sigue (para otros clubes o grupos); si quieres volver, te tienen que
           invitar de nuevo.
         </p>
-        <Formulario accion={salirDelClub.bind(null, slug)} boton={`Dejar ${club.nombre}`} variante="outline">
+        <Formulario accion={salirDelClub.bind(null, slug)} boton={`Dejar ${club.nombre}`} variante="peligro">
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
             <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
             <span>Sí, quiero irme de {club.nombre}</span>
@@ -92,7 +92,7 @@ export default async function TuCuenta({ params }: { params: Promise<{ club: str
         <p className="mb-3 text-sm text-muted-foreground">
           Se borra todo lo tuyo en Jauría, en todos tus clubes y grupos: tu perfil, tus fotos, tus puntos y tus apuntes. No se puede deshacer: si quieres guardarlo, antes usa «Descargar mis datos».
         </p>
-        <Formulario accion={borrarMiCuenta} boton="Borrar mi cuenta para siempre" variante="outline">
+        <Formulario accion={borrarMiCuenta} boton="Borrar mi cuenta para siempre" variante="peligro">
           <Campo etiqueta="Tu contraseña, para confirmar" htmlFor="contrasena-borrar">
             <Input id="contrasena-borrar" name="contrasena" type="password" autoComplete="current-password" required />
           </Campo>

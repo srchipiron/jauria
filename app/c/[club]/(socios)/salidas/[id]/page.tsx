@@ -28,6 +28,7 @@ import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
 import { FilasDePapeles, PAPELES, RepartirPapeles, type Papel } from "@/components/papeles-de-la-salida";
+import { PreparaLaSalida } from "@/components/prepara-la-salida";
 import { OtrosClubesDeLaSalida } from "@/components/otros-clubes-de-la-salida";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { FilaDelTiempo } from "@/components/tiempo";
@@ -361,6 +362,20 @@ export default async function DetalleDeSalida({
           {hecho}
         </p>
       ) : null}
+      {/* A quien la lleva, mientras falte algo: el punto, la ruta, los papeles… paso a paso (se puede esconder). */}
+      {llevoEsta && !cancelada && !pasada ? (
+        <PreparaLaSalida
+          slug={slug}
+          clubId={club.id}
+          salida={salida}
+          punto={punto}
+          ruta={ruta}
+          puedeCartel={puede("salidas.organizar")}
+          conInscripcion={llevoInscripciones && Boolean(salida.oficial)}
+          recienCreada={hecho.startsWith("Salida creada")}
+          repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
+        />
+      ) : null}
 
       {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
       {enDirecto ? (
@@ -498,7 +513,11 @@ export default async function DetalleDeSalida({
         ) : null}
         <FilasDePapeles papeles={papeles} asistentes={asistentes} slug={slug} />
       </dl>
-      {llevoEsta && !cancelada && !pasada ? <RepartirPapeles papeles={papeles} asistentes={asistentes} slug={slug} salidaId={salida.id} /> : null}
+      {llevoEsta && !cancelada && !pasada ? (
+        <div id="papeles" className="scroll-mt-24">
+          <RepartirPapeles papeles={papeles} asistentes={asistentes} slug={slug} salidaId={salida.id} />
+        </div>
+      ) : null}
 
       {/* Lo principal (apuntarse) justo debajo de los datos: antes quedaba bajo el mapa y los botones de compartir. */}
       <section id="asistencia" aria-label="Tu asistencia" className="scroll-mt-24">

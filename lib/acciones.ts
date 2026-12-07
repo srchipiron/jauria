@@ -478,8 +478,14 @@ export async function crearSalida(slug: string, _previo: EstadoAccion, datos: Fo
   const sitio = await direccionDelSitio();
   after(() => correoDeSalidaNueva({ sitio, salidaId: data.id as string }));
   revalidatePath(`/c/${slug}`, "layout");
-  // A la pantalla de editar, por si quiere marcar el punto en el mapa o subir la ruta.
-  redirect(`/c/${slug}/salidas/${data.id as string}/editar?nueva=1`);
+  // A la salida: arriba sale «Prepara la salida», con el punto en el mapa, la ruta y lo demás, paso a paso.
+  (await cookies()).set(`hecho-${data.id as string}`, "Salida creada: ya se pueden apuntar.", {
+    maxAge: 30,
+    httpOnly: true,
+    sameSite: "lax",
+    path: `/c/${slug}/salidas/${data.id as string}`,
+  });
+  redirect(`/c/${slug}/salidas/${data.id as string}`);
 }
 
 /** «Crear salida con esta ruta» (lo compartido desde otra app): el club o grupo va en el formulario. */
@@ -507,6 +513,51 @@ export async function repartirPapeles(slug: string, salidaId: string, _previo: E
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
   return { ok: "Guardado: ya sale en la salida." };
+}
+
+/**
+ * «Prepara la salida»: guarda solo lo que llega del mapa (el punto de encuentro, o la ruta y su enlace), sin tocar el
+ * resto de la salida. Cada paso manda lo suyo; lo que no viene en el formulario se queda como estaba.
+ */
+export async function guardarMapaDeSalida(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id)) return { error: "No se encuentra la salida." };
+  const cambios: Record<string, unknown> = {};
+  if (datos.has("encuentro_lat")) {
+    const lat = Number(texto(datos, "encuentro_lat"));
+    const lon = Number(texto(datos, "encuentro_lon"));
+    if (!texto(datos, "encuentro_lat") || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+      return { error: "Toca el mapa donde quedáis." };
+    }
+    cambios.encuentro_lat = lat;
+    cambios.encuentro_lon = lon;
+  }
+  if (datos.has("ruta")) {
+    let ruta: Punto[] | null = null;
+    const rutaTexto = texto(datos, "ruta");
+    if (rutaTexto) {
+      try {
+        ruta = leerRuta(JSON.parse(rutaTexto));
+      } catch {
+        ruta = null;
+      }
+      if (!ruta) return { error: "La ruta no se ha leído bien. Vuelve a elegir el GPX." };
+    }
+    const enlace = texto(datos, "ruta_enlace");
+    if (enlace && !/^https:\/\/\S+$/.test(enlace)) return { error: "El enlace a la ruta tiene que empezar por https://" };
+    if (!ruta && !enlace) return { error: "Elige el GPX o pega el enlace de la ruta." };
+    if (ruta) {
+      cambios.ruta = ruta;
+      cambios.ruta_nombre = textoONada(datos, "ruta_nombre");
+    }
+    if (enlace) cambios.ruta_enlace = enlace.slice(0, 500);
+  }
+  if (!Object.keys(cambios).length) return { error: "No hay nada que guardar." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("salidas").update(cambios).eq("id", id).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "No tienes permiso para cambiar esta salida." };
+  revalidatePath(`/c/${slug}/salidas/${id}`);
+  return { ok: "Guardado." };
 }
 
 export async function guardarSalida(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
