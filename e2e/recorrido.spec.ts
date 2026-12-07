@@ -3064,7 +3064,7 @@ test("una socia no ve las cuentas del club", async ({ page }) => {
 
 test("cada uno se lleva sus datos en un archivo desde su perfil", async ({ page }) => {
   await entrar(page, "socio@demo.test");
-  await page.goto("/c/demo/perfil#mis-datos");
+  await page.goto("/c/demo/perfil/cuenta#mis-datos");
   const descarga = page.waitForEvent("download");
   await page.getByRole("link", { name: "Descargar mis datos" }).click();
   const fichero = await descarga;
