@@ -3,7 +3,8 @@
 import { revisar } from "./guardia.mjs";
 
 const bash = (command) => ({ tool_name: "Bash", tool_input: { command } });
-const sql = (project_id, tool = "execute_sql") => ({ tool_name: `mcp__Supabase__${tool}`, tool_input: { project_id, query: "select 1" } });
+const sql = (project_id, tool = "execute_sql", query = "select 1") => ({ tool_name: `mcp__Supabase__${tool}`, tool_input: { project_id, query } });
+const P = "xaqslurfikonzbesmyru";
 const F = ["--", "force"].join("");
 const PUSH = ["git", "push"].join(" ");
 const STOP = ["supabase", "stop", "--all"].join(" ");
@@ -23,6 +24,10 @@ const frena = [
   bash(`git commit -q -F - <<'EOF'\nalgo\n\n${MOD}\nEOF`),
   sql("otroproyecto"),
   sql("xaqslurfikonzbesmyru", "apply_migration"),
+  sql(P, "execute_sql", "update public.socios set rol = 'presidente' where id = 'x'"),
+  sql(P, "execute_sql", "delete from public.salidas where id = 'x'"),
+  sql(P, "execute_sql", "insert into public.noticias (titulo) values ('x')"),
+  sql(P, "execute_sql", "drop table public.x"),
 ];
 const deja = [
   bash(`${PUSH} -u origin ccr-9ba8a082-431k1x`),
@@ -40,6 +45,10 @@ const deja = [
   bash(`grep -n "${PUSH}" docs/*.md`),
   bash(`gh api repos/x/y/pulls -f body="${MOD} no va en commits"`),
   sql("xaqslurfikonzbesmyru"),
+  sql(P, "execute_sql", "select public.taller_apuntar('jefe','trabajando','x','y','z','w','0.1','p','bien');"),
+  sql(P, "execute_sql", "select id, titulo from public.salidas where titulo ilike '%drop%' -- no update set"),
+  sql(P, "execute_sql", "select count(*) from public.socios where updated_at > now() - interval '1 day'"),
+  sql(P, "execute_sql", "-- con permiso del dueño\nupdate public.socios set rol = 'socio' where id = 'x'"),
   { tool_name: "Read", tool_input: { file_path: "x" } },
 ];
 

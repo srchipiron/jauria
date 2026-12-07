@@ -17,6 +17,9 @@ const REGLAS = [
   [/^(npx\s+)?vercel\b.*\s--prod(\s|$)/, "el sitio real no se toca sin el dueño"],
 ];
 const MODELO = /claude-(opus|sonnet|haiku|fable)-\d/i;
+// Cambiar datos o tablas de pruebas a mano (allí hay clubes con gente de verdad). Lo del taller y las lecturas pasan.
+const ESCRIBE = /\b(insert\s+into|update\s+\S+\s+set|delete\s+from|truncate|drop|alter|create|grant|revoke)\b/i;
+const PERMISO_DUENO = "-- con permiso del dueño";
 
 /** Quita los textos (lo de dentro de un «<<EOF … EOF» y de las comillas) y deja las órdenes, una por elemento. */
 export function ordenes(linea) {
@@ -50,6 +53,13 @@ export function revisar(llamada) {
   }
   if (herramienta.startsWith("mcp__Supabase__") && datos.project_id && datos.project_id !== PRUEBAS) {
     return `solo se toca jauria-pruebas (${PRUEBAS}); el sitio real, nunca sin el dueño`;
+  }
+  if (herramienta === "mcp__Supabase__execute_sql") {
+    // Sin comentarios ni textos entre comillas, para que un «drop» dentro de un apunte no cuente.
+    const q = (datos.query ?? "").replace(/--[^\n]*/g, "").replace(/'(?:[^']|'')*'/g, "''");
+    if (ESCRIBE.test(q) && !(datos.query ?? "").includes(PERMISO_DUENO)) {
+      return "en pruebas hay clubes de verdad: los datos no se cambian a mano (las tablas, por migración; el taller, con taller_apuntar). Si el dueño lo pide, añade el comentario «-- con permiso del dueño»";
+    }
   }
   return null;
 }
