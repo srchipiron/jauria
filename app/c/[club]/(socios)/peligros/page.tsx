@@ -71,7 +71,7 @@ export default async function Peligros({ params }: { params: Promise<{ club: str
                           <p className="font-bold">{NOMBRE_DE_PELIGRO[p.tipo]}</p>
                           {p.nota ? <p className="texto-libre">{p.nota}</p> : null}
                           <p className="mt-1 text-sm text-muted-foreground">
-                            Lo puso {nombre(p)} · {haceCuanto(p.creado_en).toLowerCase()} · {quedaPara(p.caduca_en).toLowerCase()}
+                            {p.usuario_id === usuario.id ? "Lo pusiste tú" : `Lo puso ${nombre(p)}`} · {haceCuanto(p.creado_en).toLowerCase()} · {quedaPara(p.caduca_en).toLowerCase()}
                             {p.sigue_en ? ` · confirmado ${haceCuanto(p.sigue_en).toLowerCase()}` : ""}
                             {p.no_esta ? ` · ${p.no_esta === 1 ? "una persona dice" : `${p.no_esta} dicen`} que ya no está` : ""}
                           </p>

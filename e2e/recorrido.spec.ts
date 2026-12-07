@@ -3134,7 +3134,7 @@ test("un socio marca gravilla en el mapa, otro dice que sigue ahí y quien lo pu
   await page.getByRole("button", { name: "Poner el aviso" }).click();
   await expect(page.getByText(/Aviso puesto/)).toBeVisible();
   const aviso = page.locator("li", { hasText: "Gravilla suelta en la curva de prueba" });
-  await expect(aviso).toContainText("Lo puso ti");
+  await expect(aviso).toContainText("Lo pusiste tú");
   await expect(aviso).toContainText("caduca en 24 h");
 
   // Otra socia lo ve y dice que sigue ahí.
