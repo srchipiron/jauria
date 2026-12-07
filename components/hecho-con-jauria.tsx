@@ -15,7 +15,7 @@ export function HechoConJauria() {
       </Link>
       <Link
         href="/crear"
-        className="inline-flex h-12 items-center gap-2 rounded-xl border border-primary/50 bg-primary/10 px-5 font-bold text-primary hover:bg-primary/20"
+        className="inline-flex h-12 items-center gap-2 rounded-xl border border-tono/15 px-5 font-bold text-primary hover:bg-muted"
       >
         ¿Tienes club o grupo? Pide el tuyo
         <ArrowRight className="size-5" />
