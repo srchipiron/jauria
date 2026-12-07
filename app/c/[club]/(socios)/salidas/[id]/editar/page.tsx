@@ -230,7 +230,7 @@ export default async function EditarSalida({
       <section>
         <TituloSeccion>Borrar la salida</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">Para una salida puesta por error o de prueba. Se borra del todo, con quién iba y sus dudas.</p>
-        <Formulario accion={borrarSalida.bind(null, slug, id)} boton="Borrar la salida" variante="outline">
+        <Formulario accion={borrarSalida.bind(null, slug, id)} boton="Borrar la salida" variante="peligro">
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-destructive has-checked:bg-destructive/10">
             <input type="checkbox" name="seguro" className="mt-1 size-5 accent-[var(--destructive)]" />
             <span>Sí, quiero borrarla para siempre</span>
