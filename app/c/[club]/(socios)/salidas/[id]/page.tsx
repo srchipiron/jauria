@@ -146,7 +146,11 @@ export default async function DetalleDeSalida({
   const cierroYo = papeles.some((p) => p.papel === "escoba" && p.usuario_id === usuario.id);
   const vigilar =
     llevoEsta || cierroYo
-      ? { guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null, grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null }
+      ? {
+          guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null,
+          grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null,
+          lleva: salida.creado_por ?? null,
+        }
       : null;
   // Pasar lista: mientras no se pase, estar apuntado cuenta como haber ido.
   const listaPasada = asistentes.some((a) => a.fue !== null);

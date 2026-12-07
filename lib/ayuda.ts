@@ -23,7 +23,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo me entero si alguien se queda atrás en la ruta?",
     respuesta:
-      "Si cierras el grupo (te han puesto de escoba en «Quién abre, quién cierra») o llevas la salida, encima del mapa del directo, y arriba del todo en el modo en ruta, te sale en rojo quién se ha quedado atrás: quien lleva más de 5 minutos sin mandar su posición o va a más de 5 km de quien abre (si no abre nadie, del resto del grupo). Cuando aparece alguien nuevo, el móvil vibra. Toca su nombre para verlo en el mapa. Solo cuenta a quien comparte su ubicación: si alguien no la comparte, Jauría no sabe por dónde va. Quien lleva la salida tiene además «Ver el grupo entero y llamar».",
+      "Si cierras el grupo (te han puesto de escoba en «Quién abre, quién cierra») o llevas la salida, encima del mapa del directo, y arriba del todo en el modo en ruta, te sale en rojo quién se ha quedado atrás: quien lleva más de 5 minutos sin mandar su posición o va a más de 5 km de quien abre (si no abre nadie, de quien lleva la salida; y si tampoco comparte su ubicación, del resto del grupo). Cuando aparece alguien nuevo, el móvil vibra. Toca su nombre para verlo en el mapa. Solo cuenta a quien comparte su ubicación: si alguien no la comparte, Jauría no sabe por dónde va. Quien lleva la salida tiene además «Ver el grupo entero y llamar».",
     palabras: "rezagado atras quedado escoba cierra aviso vibra vibracion sin senal lejos perdido grupo directo",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },

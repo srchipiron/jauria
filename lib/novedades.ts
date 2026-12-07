@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.68.1",
+    fecha: "2026-12-07",
+    titulo: "Nadie se queda atrás, aunque seáis dos",
+    cambios: [
+      "En el directo de una salida, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida. Antes, en una salida pequeña sin papeles repartidos, no saltaba nunca aunque quien la lleva fuera compartiendo su posición.",
+    ],
+    nota: "Las salidas de entre semana somos tres o cuatro y nadie reparte papeles. Justo ahí es cuando más fácil es perder a alguien en un cruce.",
+  },
+  {
     version: "0.68.0",
     fecha: "2026-12-07",
     titulo: "Si te roban la moto, un cartel con un toque",
@@ -51,18 +60,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Una app de moteros cerró en 2024 y su gente perdió años de rutas. Lo vuestro es vuestro: os lo lleváis con un toque.",
   },
-  {
-    version: "0.66.0",
-    fecha: "2026-12-06",
-    titulo: "Las cuentas del club, con la foto del ticket",
-    cambios: [
-      "La junta tiene «Cuentas» en su panel: apuntas lo que entra y lo que sale, de qué es (comidas, seguro, ropa…) y la foto del ticket o la factura en PDF.",
-      "Las cuotas y las inscripciones que marcas como pagadas entran solas en las cuentas. Si desmarcas un pago, se quita solo.",
-      "Arriba ves lo que ha entrado y salido en el año, en qué se ha ido el dinero y lo que queda en caja. Empieza apuntando «Lo que ya había».",
-      "Cada año se saca a Excel con un toque, para la asamblea o para quien lleve los papeles.",
-    ],
-    nota: "Lo que más me contabais de las juntas es el lío de cuadrar Bizums, tickets y hojas de cálculo. Así está todo en un sitio, y lo cobrado no se apunta dos veces.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -83,7 +80,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Salidas",
     cosas: [
       "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",
-      "Si alguien se queda atrás, al que cierra le sale en rojo y le vibra el móvil; en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",
+      "Si alguien se queda atrás, a quien cierra y a quien lleva la salida le sale en rojo y le vibra el móvil (aunque no haya papeles repartidos); en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",
       "Si vas a una salida, desde el día antes tu móvil guarda su hoja de ruta (hora, punto, paradas, comida, la ruta dibujada y a quién llamar), para verla aunque te quedes sin cobertura.",
       "Inicio de un vistazo: la próxima salida con el tiempo que va a hacer y quién va, y «Me apunto» a un toque.",
       "La salida empieza por el mapa, con el tiempo de ese día de dos en dos horas y «Cómo llegar» siempre a mano.",
@@ -115,7 +112,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
-      "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
+      "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
