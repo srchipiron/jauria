@@ -186,7 +186,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const trozos = proxima ? trozosFecha(proxima.fecha) : null;
   const cuandoEs =
     proxima && trozos
-      ? `${trozos.semana.charAt(0).toUpperCase()}${trozos.semana.slice(1)} ${trozos.dia} ${trozos.mes} · ${hora(proxima.fecha)} h · ${cuantoFalta(proxima.fecha).toLowerCase()}`
+      ? `${trozos.semana.charAt(0).toUpperCase()}${trozos.semana.slice(1)} ${trozos.dia} ${trozos.mes} · ${hora(proxima.fecha)}\u00a0h · ${cuantoFalta(proxima.fecha).toLowerCase().replaceAll(" ", "\u00a0")}`
       : "";
   // «Me apunto» a un toque, aquí mismo, solo en el caso sencillo: oficial, con sitio, sin inscripción ni motos concretas.
   // Lo demás (ruta libre, completa, inscripción…) se explica en la salida, así que el botón lleva allí.
@@ -382,7 +382,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                   <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(4, Math.min(100, (retoCercano.n / retoCercano.meta) * 100))}%` }} />
                 </span>
                 <span className="line-clamp-2 text-sm text-muted-foreground">
-                  {retoCercano.titulo}: {Math.min(retoCercano.n, retoCercano.meta)} de {retoCercano.meta}
+                  {Math.min(retoCercano.n, retoCercano.meta)} de {retoCercano.meta}: {retoCercano.titulo}
                 </span>
               </>
             ) : (

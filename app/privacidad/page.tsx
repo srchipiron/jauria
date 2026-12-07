@@ -153,7 +153,7 @@ export default function Privacidad() {
         <ul>
           <li>Mientras tengas tu cuenta. Si dejas un club, dejas de salir en él y quedas fuera de sus próximas salidas.</li>
           <li>
-            Si <strong>borras tu cuenta</strong> (en «Perfil» → «Borrar mi cuenta»), se borran tu cuenta, tu perfil, tus fotos y lo que depende de ellos, al momento.
+            Si <strong>borras tu cuenta</strong> (en «Perfil» → «Tu cuenta» → «Borrar mi cuenta»), se borran tu cuenta, tu perfil, tus fotos y lo que depende de ellos, al momento.
           </li>
           <li>
             Si tu club es una asociación, la ley le obliga a llevar un <strong>libro de socios</strong>: tu nombre, tu número de socio, el día de tu alta y el de tu
@@ -189,6 +189,10 @@ export default function Privacidad() {
             <strong>El tiempo</strong>: la previsión de las salidas la pide nuestro servidor a Open-Meteo (Suiza) solo con coordenadas del punto de
             encuentro o del trazado de la ruta y la fecha. No le llega ningún dato tuyo, ni tu dirección IP.
           </li>
+          <li>
+            <strong>Cortes y obras de la DGT</strong>: nuestro servidor descarga la lista pública de incidencias y de tramos de riesgo para motos de
+            la DGT (la misma para todo el mundo) y la compara aquí con la ruta. A la DGT no le llega nada de vosotros: ni la ruta, ni tu dirección IP.
+          </li>
         </ul>
       </Apartado>
 
@@ -202,7 +206,7 @@ export default function Privacidad() {
 
       <Apartado titulo="Tus derechos">
         <p>
-          Puedes pedir ver tus datos, corregirlos, borrarlos, llevártelos, limitar su uso u oponerte a él. Casi todo lo puedes hacer tú desde «Perfil»: corregir, llevártelo con
+          Puedes pedir ver tus datos, corregirlos, borrarlos, llevártelos, limitar su uso u oponerte a él. Casi todo lo puedes hacer tú desde «Perfil»: corregir y, en «Tu cuenta», llevártelo con
           «Descargar mis datos» (un archivo con todo lo tuyo, que abre Excel y otras apps) y borrar la cuenta. Para lo demás, escribe a {dato(TITULAR.email)}. Si algo es de tu club (por ejemplo, tu cargo o tus cuotas), también puedes pedírselo a su
           junta.
         </p>

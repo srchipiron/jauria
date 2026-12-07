@@ -174,7 +174,7 @@ test("en el inicio, la próxima salida con «Me apunto» a un toque y los cuatro
   await entrar(page, "socio4@demo.test");
   const proxima = page.getByRole("region", { name: "Próxima salida" });
   await expect(proxima.getByRole("heading", { name: SALIDA })).toBeVisible();
-  await expect(proxima).toContainText(/faltan \d+ días/);
+  await expect(proxima).toContainText(/faltan\s\d+\sdías/);
   // Los cuadros: el ranking, el chat, el reto del mes y Mi taller (cada uno lleva a su sitio).
   const cuadros = page.getByRole("navigation", { name: "De un vistazo" });
   await expect(cuadros.getByRole("link").filter({ hasText: "Ranking" })).toHaveAttribute("href", "/c/demo/ranking");
@@ -1302,6 +1302,7 @@ test("un socio cambia su contraseña desde el perfil y la vuelve a dejar como es
   const OTRA = "Otra-clave-2026";
   await entrar(page, "socio3@demo.test");
   await page.getByRole("link", { name: "Perfil", exact: true }).click();
+  await page.getByRole("link", { name: /Tu cuenta/ }).click();
   for (const [actual, nueva] of [[CONTRASENA, OTRA], [OTRA, CONTRASENA]] as const) {
     await page.getByLabel("Contraseña actual").fill(actual);
     await page.getByLabel("Contraseña nueva").fill(nueva);
@@ -1315,7 +1316,7 @@ test("un socio cambia su contraseña desde el perfil y la vuelve a dejar como es
 test("la administración cambia su contraseña y no pierde el segundo paso", async ({ page }) => {
   const OTRA = "Otra-clave-admin-2026";
   await entrarComoAdmin(page);
-  await page.goto("/c/demo/perfil");
+  await page.goto("/c/demo/perfil/cuenta");
   for (const [actual, nueva] of [[CONTRASENA, OTRA], [OTRA, CONTRASENA]] as const) {
     await page.getByLabel("Contraseña actual").fill(actual);
     await page.getByLabel("Contraseña nueva").fill(nueva);
@@ -2675,6 +2676,8 @@ test("accesibilidad: entrar, inicio, salidas, una salida, perfil y la web del cl
     await revisar(`una salida (${tema})`);
     await page.goto("/c/demo/perfil");
     await revisar(`perfil (${tema})`);
+    await page.goto("/c/demo/perfil/cuenta");
+    await revisar(`tu cuenta (${tema})`);
   }
 });
 
@@ -3061,7 +3064,7 @@ test("una socia no ve las cuentas del club", async ({ page }) => {
 
 test("cada uno se lleva sus datos en un archivo desde su perfil", async ({ page }) => {
   await entrar(page, "socio@demo.test");
-  await page.goto("/c/demo/perfil#mis-datos");
+  await page.goto("/c/demo/perfil/cuenta#mis-datos");
   const descarga = page.waitForEvent("download");
   await page.getByRole("link", { name: "Descargar mis datos" }).click();
   const fichero = await descarga;
@@ -3131,7 +3134,7 @@ test("un socio marca gravilla en el mapa, otro dice que sigue ahí y quien lo pu
   await page.getByRole("button", { name: "Poner el aviso" }).click();
   await expect(page.getByText(/Aviso puesto/)).toBeVisible();
   const aviso = page.locator("li", { hasText: "Gravilla suelta en la curva de prueba" });
-  await expect(aviso).toContainText("Lo puso ti");
+  await expect(aviso).toContainText("Lo pusiste tú");
   await expect(aviso).toContainText("caduca en 24 h");
 
   // Otra socia lo ve y dice que sigue ahí.
@@ -3246,4 +3249,22 @@ test("la junta escribe un acta, la aprueba y la socia la lee en el libro; el lib
   await expect(socia.getByRole("button", { name: "Aprobar el acta" })).toHaveCount(0);
   expect((await socia.goto("/c/demo/junta/libro-socios"))?.status()).toBe(404);
   await otra.close();
+});
+
+test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qué tramos de riesgo para motos pasa", async ({ page }) => {
+  // Con JAURIA_DGT_FICHEROS=e2e/datos/dgt: obras con la carretera cortada y niebla cerca de la ruta de ejemplo, un
+  // accidente en Madrid (no debe salir) y un tramo de riesgo para motos cerca y otro en Canarias (tampoco).
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas");
+  await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).first().click();
+  const dgt = page.locator("section", { has: page.getByRole("heading", { name: "Según la DGT, cerca de la ruta" }) });
+  await expect(dgt).toBeVisible();
+  await expect(dgt).toContainText("Obras · carretera cortada");
+  await expect(dgt).toContainText("AL-4404, km 12,0 al 14,2 (Berja)");
+  await expect(dgt).toContainText("Niebla");
+  await expect(dgt).not.toContainText("M-30");
+  await expect(dgt.getByRole("heading", { name: "Pasáis por un tramo de riesgo para motos" })).toBeVisible();
+  await expect(dgt).toContainText("AL-5402");
+  await expect(dgt).not.toContainText("GC-240");
+  await expect(dgt).toContainText("Datos: DGT.");
 });

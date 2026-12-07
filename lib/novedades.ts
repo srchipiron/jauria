@@ -29,35 +29,36 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.71.2",
+    version: "0.72.1",
     fecha: "2026-12-07",
-    titulo: "Repaso de todas las pantallas",
+    titulo: "El perfil, más corto",
     cambios: [
-      "He pasado por todas las pantallas en el móvil y en el ordenador, en claro y en oscuro, buscando textos cortados y cosas que se salen.",
-      "La página de «esto no existe» ya sale en claro si tienes el tema claro.",
-      "En Mi taller y en Peligros, los ejemplos de dentro de los campos ya no se cortan en el móvil.",
+      "Lo de la cuenta (cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta) tiene su propia pantalla, «Tu cuenta», con el enlace al final del perfil. El perfil se queda con lo tuyo: fotos, moto, teléfono y a quién avisar.",
+      "En el inicio, el reto del mes pone primero cuántos llevas, para que no se corte, y «faltan 6 días» ya no se parte en dos líneas.",
     ],
+    nota: "El perfil medía ocho pantallas en el móvil. Para cambiar la moto había que pasar por al lado de «Borrar mi cuenta», y eso no puede ser.",
   },
   {
-    version: "0.71.1",
+    version: "0.72.0",
     fecha: "2026-12-07",
-    titulo: "Los colores de los rangos se leen mejor en claro",
+    titulo: "Lo que dice la DGT, en tu ruta",
     cambios: [
-      "Con el tema claro, los nombres de los rangos (Lobo, Rodador, Cachorro…) y los niveles de los logros (bronce, plata, exclusiva…) salen un poco más oscuros para que se lean bien sobre el papel.",
-      "Las etiquetas de estado en rojo o en verde, igual.",
+      "En cada salida, debajo del mapa, «Según la DGT»: las obras, cortes, accidentes, niebla, hielo o desprendimientos que hay a menos de un kilómetro de la ruta, con la carretera, el kilómetro y el pueblo.",
+      "Y si pasáis por alguno de los tramos que la DGT marca como de riesgo para motos, también te lo dice.",
+      "En el mapa salen con un triángulo naranja (lo de la DGT) o rojo (los tramos de motos), junto a los amarillos que ponéis vosotros. También en el directo y en el modo en ruta.",
+      "Es cómo está hoy: en una salida de dentro de unos días, échale otro vistazo la víspera. No vienen el País Vasco ni Cataluña, que tienen su propio servicio.",
     ],
+    nota: "Encontrarse una carretera cortada a mitad de ruta con doce motos detrás no tiene gracia. Mejor saberlo antes del café.",
   },
   {
-    version: "0.71.0",
+    version: "0.71.3",
     fecha: "2026-12-07",
-    titulo: "Gravilla, obras o cabras: avísalo en el mapa",
+    titulo: "Retoques en lo nuevo de hoy",
     cambios: [
-      "Nueva pantalla «Peligros en la carretera»: tocas el mapa (o «Donde estoy»), eliges qué hay (gravilla, obras, aceite, animales, un bache u otra cosa), dejas una nota corta y, si quieres, una foto.",
-      "Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo cuando la ruta pasa cerca, con un triángulo amarillo.",
-      "Se quita solo a las 24, 48 o 72 horas, como elijas. Si pasas y sigue ahí, «Sigue ahí» lo alarga; si ya lo han limpiado, con dos que digan «Ya no está», se quita.",
-      "Si alguien pone algo que no toca, se reporta como lo demás.",
+      "En «Peligros», tus propios avisos dicen «Lo pusiste tú» (antes salía «Lo puso ti»).",
+      "En una salida con otros clubes, el estado de cada club empieza con mayúscula: «Vienen · 3 apuntados».",
+      "El botón «¿Tienes club o grupo? Pide el tuyo» del pie de las páginas públicas, más sencillo.",
     ],
-    nota: "La gravilla de después de una tormenta se lleva más sustos que cualquier curva. Si la ve el primero que pasa, que no la pille el segundo.",
   },
 ];
 
@@ -99,6 +100,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
       "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
+      "En cada salida, lo que dice la DGT cerca de la ruta (obras, cortes, accidentes, niebla) y los tramos de riesgo para motos por los que pasáis.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
@@ -136,6 +138,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",
       "Salidas con otros clubes: quien organiza invita a otro club o grupo de Jauría y su gente se apunta desde «Salidas» → «Con otros clubes». Y una página pública con las concentraciones y eventos, mes a mes.",
+      "Con el tema claro, los colores de rangos y logros se oscurecen para que se lean bien sobre el papel.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
