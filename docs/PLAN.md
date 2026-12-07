@@ -18,7 +18,7 @@ Una herramienta para que un motoclub de 20 a 150 socios lleve el club desde un s
 | Nombre Jauría, lema y dirección | Decidido |
 | Primero web instalable; después envoltorio para las tiendas (Google Play y App Store) | Decidido |
 | Club piloto: Sabinal (Almería) | Decidido |
-| Proyecto aparte de Aeroscan, en `G:\Jauria` | Decidido |
+| Proyecto propio, en `G:\Jauria` | Decidido |
 | Alcance de la primera versión (abajo) | Propuesto, pendiente de lo que cuente Sabinal |
 | Precios (abajo) | Propuesto |
 | Tecnología (abajo) | Propuesto |
@@ -128,7 +128,7 @@ Con cobros en línea, más adelante, una comisión pequeña por operación.
 ## Tecnología propuesta
 
 - Next.js (App Router) + TypeScript + Tailwind + shadcn/ui; Supabase (Postgres, Auth, Storage, Realtime para el chat).
-- Una sola base de datos para todos los clubes: `club_id` en cada tabla, RLS por club y roles y permisos por club. Es el mismo esquema multiempresa de Aeroscan (`G:\AEROSCAN\2026\Aeroscan Proyecto Claude 1`, migraciones 38-44), con «club» en lugar de «empresa».
+- Una sola base de datos para todos los clubes: `club_id` en cada tabla, RLS por club y roles y permisos por club.
 - Reglas en Postgres (triggers y RPC), no en la interfaz.
 - Web instalable (manifest, service worker, avisos push). Pensada para móvil desde el principio y sin depender de cosas que solo hace el navegador, para que el envoltorio de tiendas (Capacitor) sea barato.
 - Interfaz en español. Preferencia del dueño: cuantos menos clics mejor; nada escondido en desplegables.
