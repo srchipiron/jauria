@@ -41,6 +41,10 @@ export default function BorrarCuenta() {
             Lo que es del club y no tuyo se queda en el club, sin tu nombre: por ejemplo, que una salida se celebró. Los pagos de cuotas o de inscripciones que el
             club tenga apuntados los guarda el club el tiempo que le obligue la ley.
           </li>
+          <li>
+            Si tu club es una asociación, en su libro de socios se quedan tu nombre y las fechas de tu alta y tu baja, porque la ley le obliga a guardarlo. Solo lo
+            ve su junta.
+          </li>
         </ul>
         <p>
           Todo lo que guardamos y cuánto tiempo está en la <Link href="/privacidad" className="font-semibold text-primary underline">política de privacidad</Link>.

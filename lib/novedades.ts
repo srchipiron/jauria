@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.69.0",
+    fecha: "2026-12-07",
+    titulo: "El libro de actas y el de socios, en la app",
+    cambios: [
+      "La junta tiene «Libro de actas»: escribes el acta de la asamblea o de la reunión de la junta como borrador y, cuando se aprueba, queda cerrada en el libro con su número.",
+      "Los socios leen las actas aprobadas desde «Documentos». Y el libro entero se imprime o se guarda en PDF de una vez.",
+      "El «Libro de socios» lo lleva la app sola: cada alta con su número por orden y, si alguien se va, su fecha de baja. Se imprime o se saca a Excel.",
+    ],
+    nota: "La ley pide a los clubes llevar estos dos libros, y casi todos los tienen en una libreta que nadie encuentra. Ahora están siempre al día y a mano.",
+  },
+  {
     version: "0.68.0",
     fecha: "2026-12-07",
     titulo: "Si te roban la moto, un cartel con un toque",
@@ -50,18 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Lleva también un archivo completo que leen otras apps, por si un día te quieres ir.",
     ],
     nota: "Una app de moteros cerró en 2024 y su gente perdió años de rutas. Lo vuestro es vuestro: os lo lleváis con un toque.",
-  },
-  {
-    version: "0.66.0",
-    fecha: "2026-12-06",
-    titulo: "Las cuentas del club, con la foto del ticket",
-    cambios: [
-      "La junta tiene «Cuentas» en su panel: apuntas lo que entra y lo que sale, de qué es (comidas, seguro, ropa…) y la foto del ticket o la factura en PDF.",
-      "Las cuotas y las inscripciones que marcas como pagadas entran solas en las cuentas. Si desmarcas un pago, se quita solo.",
-      "Arriba ves lo que ha entrado y salido en el año, en qué se ha ido el dinero y lo que queda en caja. Empieza apuntando «Lo que ya había».",
-      "Cada año se saca a Excel con un toque, para la asamblea o para quien lleve los papeles.",
-    ],
-    nota: "Lo que más me contabais de las juntas es el lío de cuadrar Bizums, tickets y hojas de cálculo. Así está todo en un sitio, y lo cobrado no se apunta dos veces.",
   },
 ];
 
@@ -116,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), listados a Excel y el resumen del año para la asamblea.",
+      "Las cuentas del club: lo que entra y lo que sale con la foto del ticket, y las cuotas e inscripciones pagadas entran solas.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
