@@ -178,7 +178,7 @@ dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenad
   el último es `bien` o `mal`).
 - **Permisos:** si una herramienta te pide permiso y no hay nadie para aceptarlo (de noche, o el dueño con el móvil,
   que no deja aceptar esas tarjetas), no te quedes esperando: sáltate ese paso, sigue con lo demás y dilo en tu
-  informe o en la línea del parte. La lista de lo que se deja hacer sin preguntar la decide el dueño, no un agente.
+  informe o en la línea del parte. La lista de lo que se deja hacer sin preguntar está en `.claude/settings.json` (`permissions.allow`, aprobada por el dueño el 7/12/2026: git, npm, pruebas, `gh api`, mensajes entre sesiones y `execute_sql`, con la guardia delante); la cambia el dueño, no un agente.
 - **La base de pruebas no se cambia a mano:** la guardia frena `insert`, `update`, `delete` y cambios de tablas por
   `execute_sql` (allí hay clubes de verdad). Leer sí; apuntar en el taller con `taller_apuntar`, también. Solo si el
   dueño lo pide en su chat, con el comentario `-- con permiso del dueño` en la consulta.
