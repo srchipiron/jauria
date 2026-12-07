@@ -23,6 +23,7 @@ app/
     salidas/[id]/ruta.gpx/    Descarga de la ruta en GPX
     socios/, socios/[id]/     Directorio del club y ficha de cada socio (con cambio de rol y baja para la junta)
     perfil/                   Mi perfil: fotos, mote, moto y su tipo, teléfono y contacto de emergencia
+    perfil/cuenta/            Tu cuenta: contraseña, descargar tus datos, ayudar a mejorar, dejar el club y borrar la cuenta
     ranking/                  Ranking de asistencia a las salidas
     calendario/               Calendario del club: un mes a la vista con sus salidas
     avisos/                   Lo que hay sin ver (campana) y qué avisos quiere cada uno; avisos/lista la pide cada pantalla

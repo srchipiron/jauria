@@ -14,6 +14,9 @@ Antes de cambiar una pantalla, buscar su historia: `grep -n "nombre-del-fichero"
   `<Visor>`. No subir de 1920 px.
 - Formularios: `Formulario` (con `confirmar` si borra o cancela), `SelectorDeFotos`, `ElegirFecha`, teléfonos con
   `esTelefono`, euros con `leerEuros`.
+- `ElegirFecha` es para quedar (día y hora de algo que viene: salidas, cierres de encuesta o de inscripción). Para un
+  día suelto lejano o pasado (vencimientos de Mi taller, cuotas, cuentas, actas, robo) va el `type="date"` del móvil:
+  `ElegirFecha` no deja días pasados y para años vista habría que pasar meses uno a uno (decidido el 7/12/2026).
 - Grupos y clubes: `esClub(tipo)`, `usaCuotas(club)`, `palabras(tipo)`, `nombresDeRol(tipo, genero)`,
   `papelEnElClub(p, tipo, genero)`, `nombreVisible(p)`.
 - Listas de salidas piden `COLUMNAS_SALIDA` (sin el trazado); el detalle pide `ruta`.

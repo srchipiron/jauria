@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.71.3",
+    fecha: "2026-12-07",
+    titulo: "El perfil, más corto",
+    cambios: [
+      "Lo de la cuenta (cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta) tiene su propia pantalla, «Tu cuenta», con el enlace al final del perfil. El perfil se queda con lo tuyo: fotos, moto, teléfono y a quién avisar.",
+      "En el inicio, el reto del mes pone primero cuántos llevas, para que no se corte, y «faltan 6 días» ya no se parte en dos líneas.",
+    ],
+    nota: "El perfil medía ocho pantallas en el móvil. Para cambiar la moto había que pasar por al lado de «Borrar mi cuenta», y eso no puede ser.",
+  },
+  {
     version: "0.71.2",
     fecha: "2026-12-07",
     titulo: "Repaso de todas las pantallas",
@@ -46,18 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Con el tema claro, los nombres de los rangos (Lobo, Rodador, Cachorro…) y los niveles de los logros (bronce, plata, exclusiva…) salen un poco más oscuros para que se lean bien sobre el papel.",
       "Las etiquetas de estado en rojo o en verde, igual.",
     ],
-  },
-  {
-    version: "0.71.0",
-    fecha: "2026-12-07",
-    titulo: "Gravilla, obras o cabras: avísalo en el mapa",
-    cambios: [
-      "Nueva pantalla «Peligros en la carretera»: tocas el mapa (o «Donde estoy»), eliges qué hay (gravilla, obras, aceite, animales, un bache u otra cosa), dejas una nota corta y, si quieres, una foto.",
-      "Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo cuando la ruta pasa cerca, con un triángulo amarillo.",
-      "Se quita solo a las 24, 48 o 72 horas, como elijas. Si pasas y sigue ahí, «Sigue ahí» lo alarga; si ya lo han limpiado, con dos que digan «Ya no está», se quita.",
-      "Si alguien pone algo que no toca, se reporta como lo demás.",
-    ],
-    nota: "La gravilla de después de una tormenta se lleva más sustos que cualquier curva. Si la ve el primero que pasa, que no la pille el segundo.",
   },
 ];
 
