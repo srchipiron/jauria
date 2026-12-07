@@ -135,8 +135,8 @@ export const GUIAS: Guia[] = [
       },
       {
         icono: "🗺️",
-        titulo: "Marca el punto y la ruta",
-        texto: "Después, en «Editar la salida», toca el mapa para marcar el punto de encuentro y carga la ruta (el fichero GPX) si la tienes. Con la ruta, quien se une por el camino también cuenta.",
+        titulo: "Prepárala: el punto y la ruta",
+        texto: "Al crearla, arriba sale «Prepara la salida» con lo que falta, en orden. Toca el mapa donde quedáis y pon la ruta paso a paso (el fichero GPX o un enlace). Luego, si quieres, quién abre y quién cierra, las paradas y el cartel; lo que no haga falta, «Me lo salto». Con la ruta, quien se une por el camino también cuenta.",
       },
       {
         icono: "📣",

@@ -79,7 +79,7 @@ con datos de ejemplo: pasan la comprobación de contraste y nombres en claro y o
 «Lo puso ti» → «Lo pusiste tú» en tus propios peligros; «vienen» → «Vienen» en el estado de cada club invitado; y el
 botón «Pide el tuyo» del pie público, sin fondo de color.
 
-## 8. Tu cuenta, y lo que no tiene vuelta atrás en rojo (v0.72.2)
+## 8. Tu cuenta, y lo que no tiene vuelta atrás en rojo (v0.72.3)
 
 «Tu cuenta» (sacada del perfil por Juanjo) se lee bien en claro y oscuro y pasa la comprobación. Lo único: «Borrar mi
 cuenta para siempre» y «Dejar el club» parecían botones normales, iguales que «Cambiar contraseña». Ahora van con la

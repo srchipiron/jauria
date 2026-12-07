@@ -123,7 +123,7 @@ export default async function EditarSalida({
           <Campo etiqueta="Detalles (opcional)" htmlFor="descripcion">
             <Textarea id="descripcion" name="descripcion" maxLength={10000} defaultValue={salida.descripcion ?? undefined} />
           </Campo>
-          <div className="flex flex-col gap-4 border-t pt-4">
+          <div id="datos" className="flex scroll-mt-24 flex-col gap-4 border-t pt-4">
             <div>
               <p className="font-semibold">Datos prácticos</p>
               <p className="text-sm text-muted-foreground">Todos opcionales: rellena solo los que vengan a cuento.</p>
@@ -158,7 +158,7 @@ export default async function EditarSalida({
           </div>
           {/* El cartel lo sube quien organiza las salidas (es una imagen del club): a quien lleva solo su ruta no se le ofrece. */}
           {puede("salidas.organizar") ? (
-          <div className="border-t pt-4">
+          <div id="cartel" className="scroll-mt-24 border-t pt-4">
             <p className="mb-1.5 text-sm font-medium">Cartel de la salida (opcional)</p>
             <SelectorDeFotos
               key={`cartel-${salida.cartel_ruta}`}
