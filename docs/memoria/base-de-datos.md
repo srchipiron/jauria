@@ -2,7 +2,7 @@
 
 ## Base de datos
 
-Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa un club de otro (mismo esquema que el multiempresa de Aeroscan, con «club» en lugar de «empresa»).
+Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa un club de otro.
 
 - Tablas: `clubes`, `perfiles`, `miembros` (un rol por persona y club), `permisos`, `permisos_rol` (reparto por club; se rellena solo al crear el club), `permisos_miembro` (ajuste por persona), `noticias` (`publica` o `socios`), `salidas`, `asistencias`, `solicitudes` («quiero unirme»).
 - Roles (`rol_club`): presidente, junta, jefe_ruta, socio, aspirante, simpatizante.
