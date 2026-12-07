@@ -72,6 +72,7 @@ const TABLA: GrupoFrente[] = [
     filas: [
       { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no", fuerte: true },
       { que: "Cuentas del club con sus tickets, y a Excel", wa: "no", tg: "no", fb: "no" },
+      { que: "Libro de actas y de socios, como pide la ley", wa: "no", tg: "no", fb: "no" },
       { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
       { que: "Web del club para captar gente", wa: "no", tg: "no", fb: "medias" },
     ],
@@ -99,7 +100,7 @@ const FUNCIONES = [
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano y, si se la roban, el cartel para compartir. Solo lo ve él." },
-  { titulo: "Cuotas, cuentas, carné y documentos", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
+  { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
