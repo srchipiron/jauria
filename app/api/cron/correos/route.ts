@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { recordatoriosDelTaller, recordatoriosDeManana, resumenesDelClub } from "@/lib/correo/avisos";
+import { limpiarPeligrosCaducados } from "@/lib/peligros-servidor";
 
 // El recordatorio del día antes: Vercel lo llama una vez al día (vercel.json, «crons») con la cabecera
 // `Authorization: Bearer <CRON_SECRET>`. Sin CRON_SECRET puesto, no hace nada (así nadie de fuera lo dispara).
@@ -15,5 +16,7 @@ export async function GET(peticion: NextRequest) {
   const [salidas, taller] = await Promise.all([recordatoriosDeManana(), recordatoriosDelTaller()]);
   // Y, solo los jueves, «lo que se mueve en tu club» para quien lleva días sin entrar (`?resumen=1` lo fuerza, para probar).
   const resumen = await resumenesDelClub({ forzar: peticion.nextUrl.searchParams.get("resumen") === "1" });
-  return NextResponse.json({ ...salidas, taller, resumen });
+  // De paso, los avisos de peligro caducados que llevan foto (con su fichero).
+  const peligros = await limpiarPeligrosCaducados().catch(() => 0);
+  return NextResponse.json({ ...salidas, taller, resumen, peligros });
 }

@@ -13,6 +13,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - `movimientos` (migración 116): las cuentas del club, solo para `socios.gestionar` (ni los socios las ven). `origen` 'a_mano' (las apunta la junta) o 'cuota'/'inscripciones' (una fila por cuota o por salida que rehacen `private.cuenta_de_cuota` y `private.cuenta_de_inscripciones` desde los disparadores `zz_cuentas` de `cuota_pagos`, `cuotas`, `inscripciones` y `salidas`; se saltan las reglas con `jauria.cuentas_solas`). Quien borra su cuenta no saca su pago de la caja y la limpieza de inscripciones de más de 6 meses no lo toca. `categoria` 'caja' = lo que ya había (suma al saldo, no al año). El justificante va a R2 como `<club>/j.<uuid>.<ext>`; `justificante_ruta` no la lee nadie desde fuera (se descarga por `/c/<club>/cuentas/<id>`); `quitar_movimiento` y `quitar_justificante` devuelven la ruta para borrar el fichero.
 - `public.mis_datos()` (migración 117; desde la 118 es `private.mis_datos_base()` más `antirrobo`): todo lo de quien lo pide (`auth.uid()`, sin parámetro: no se puede pedir lo de otro) en un JSON: cuenta, perfil y reservados, motos con matrícula, Mi taller, clubes, salidas (con llegada y vuelta), salidas organizadas, puntos (`mis_puntos` club a club), palmarés, cuotas, inscripciones, votos, mensajes, noticias, rutas de fotos y preferencias. De los demás solo nombres de club y salida. **Al añadir una tabla con datos de una persona, añadirla aquí.**
 - `motos_antirrobo` (migración 118): ficha antirrobo de cada moto (bastidor limpio y comprobado, color, señas), solo su dueño (JAU125). Si `robada_en` tiene fecha, `public.moto_robada(cartel)` (anon) da el cartel con la foto y la matrícula; al quitar la fecha se borran dónde y el aviso y el cartel deja de verse. `cartel`: 32 letras al azar, no cambia.
+- `peligros` y `peligro_votos` (migración 122): avisos de peligro en la carretera que ponen los socios (`privado.ver`), con caducidad propia (24/48/72 h); los votos solo por `peligro_votar`. Ver `historia.md` → «Peligros en la carretera».
 - `salidas.paradas` (migración 109): desayuno, café, repostaje o comida con km, minutos y sitio; lo comprueba `private.paradas_validas` (JAU116). Sirve para la hora de paso y el tiempo de la ruta.
 - Sin sesión (`anon`) solo se leen clubes activos, noticias públicas y salidas abiertas, y se puede insertar una solicitud.
 - El perfil se crea solo al dar de alta un usuario en `auth.users` (nombre y moto de sus metadatos).
@@ -114,6 +115,9 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU124 | Llevarse los datos: hay que entrar con la cuenta |
 | JAU125 | Ficha antirrobo: esa moto no es tuya |
 | JAU126 | El bastidor no parece bien escrito (de 11 a 17 letras y números, sin I, O ni Q) |
+| JAU127 | Demasiados avisos de peligro seguidos (10 en 24 horas por persona) |
+| JAU128 | El aviso de peligro no está bien (qué es, dónde, nota de 140, 24/48/72 h, foto tuya y del club) |
+| JAU129 | Ese aviso de peligro ya no está (caducado, quitado o de un club que no es el tuyo) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

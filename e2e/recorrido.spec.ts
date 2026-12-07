@@ -3030,3 +3030,38 @@ test("ficha antirrobo: si te roban la moto sale un cartel que se ve sin cuenta, 
   await expect(fuera.getByText("ZDMK100AA1234567")).toHaveCount(0);
   await fuera.close();
 });
+
+test("un socio marca gravilla en el mapa, otro dice que sigue ahí y quien lo puso lo quita", async ({ page, browser }) => {
+  await entrar(page, "socio3@demo.test");
+  await page.goto("/c/demo/peligros");
+  await expect(page.getByRole("heading", { name: "Peligros en la carretera" })).toBeVisible();
+  // Se marca tocando el mapa.
+  const mapa = page.getByRole("application", { name: /Mapa de los peligros/ });
+  await expect(mapa.locator(".leaflet-container, .leaflet-pane").first()).toBeAttached();
+  const caja = (await mapa.boundingBox())!;
+  await page.mouse.click(caja.x + caja.width / 3, caja.y + caja.height / 2);
+  await expect(page.getByText("Marcado en el mapa.", { exact: false })).toBeVisible();
+  await page.getByLabel("Gravilla").check();
+  await page.getByLabel("3. Una nota (opcional)").fill("Gravilla suelta en la curva de prueba");
+  await page.getByLabel("24 h").check();
+  await page.getByRole("button", { name: "Poner el aviso" }).click();
+  await expect(page.getByText(/Aviso puesto/)).toBeVisible();
+  const aviso = page.locator("li", { hasText: "Gravilla suelta en la curva de prueba" });
+  await expect(aviso).toContainText("Lo puso ti");
+  await expect(aviso).toContainText("caduca en 24 h");
+
+  // Otra socia lo ve y dice que sigue ahí.
+  const otra = await browser.newPage();
+  await entrar(otra, "socio@demo.test");
+  await otra.goto("/c/demo/peligros");
+  const suyo = otra.locator("li", { hasText: "Gravilla suelta en la curva de prueba" });
+  await suyo.getByRole("button", { name: "Sigue ahí" }).click();
+  await expect(otra.getByText("Gracias: el aviso dura más.")).toBeVisible();
+  await otra.close();
+
+  // Quien lo puso lo quita.
+  await page.reload();
+  await expect(aviso).toContainText("confirmado");
+  await aviso.getByRole("button", { name: "Ya no está: quitarlo" }).click();
+  await expect(page.getByText("Gravilla suelta en la curva de prueba")).toHaveCount(0);
+});

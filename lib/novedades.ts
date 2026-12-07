@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.70.0",
+    fecha: "2026-12-07",
+    titulo: "Gravilla, obras o cabras: avísalo en el mapa",
+    cambios: [
+      "Nueva pantalla «Peligros en la carretera»: tocas el mapa (o «Donde estoy»), eliges qué hay (gravilla, obras, aceite, animales, un bache u otra cosa), dejas una nota corta y, si quieres, una foto.",
+      "Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo cuando la ruta pasa cerca, con un triángulo amarillo.",
+      "Se quita solo a las 24, 48 o 72 horas, como elijas. Si pasas y sigue ahí, «Sigue ahí» lo alarga; si ya lo han limpiado, con dos que digan «Ya no está», se quita.",
+      "Si alguien pone algo que no toca, se reporta como lo demás.",
+    ],
+    nota: "La gravilla de después de una tormenta se lleva más sustos que cualquier curva. Si la ve el primero que pasa, que no la pille el segundo.",
+  },
+  {
     version: "0.68.1",
     fecha: "2026-12-07",
     titulo: "Nadie se queda atrás, aunque seáis dos",
@@ -48,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
     ],
     nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
-  },
-  {
-    version: "0.67.0",
-    fecha: "2026-12-06",
-    titulo: "Llévate tus datos cuando quieras",
-    cambios: [
-      "En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes.",
-      "Viene en hojas que se abren con doble clic en Excel, LibreOffice o Google Sheets, y con la lista de tus fotos con su enlace.",
-      "Lleva también un archivo completo que leen otras apps, por si un día te quieres ir.",
-    ],
-    nota: "Una app de moteros cerró en 2024 y su gente perdió años de rutas. Lo vuestro es vuestro: os lo lleváis con un toque.",
   },
 ];
 
@@ -99,6 +100,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
@@ -114,6 +116,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
       "Reportar, bloquear y retirar lo que no debe estar.",
+      "«Descargar mis datos»: todo lo tuyo en un archivo que abre Excel, para llevártelo cuando quieras.",
     ],
   },
   {

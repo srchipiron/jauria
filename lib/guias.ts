@@ -249,6 +249,31 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    id: "peligros",
+    titulo: "Peligros en la carretera",
+    resumen: "Gravilla, obras, aceite o animales: márcalo en el mapa para que no pille al siguiente.",
+    para: ["privado.ver"],
+    nueva: "0.70.0",
+    pasos: [
+      {
+        icono: "⚠️",
+        titulo: "Avisa de lo que te encuentras",
+        texto: "En «Peligros» toca el mapa donde está (o «Donde estoy» si lo tienes delante), elige qué hay y deja una nota corta. Si quieres, una foto.",
+        ir: { texto: "Ir a Peligros", ruta: "/peligros" },
+      },
+      {
+        icono: "🗺️",
+        titulo: "Sale donde hace falta",
+        texto: "Los de tu {club} lo ven en el mapa de peligros, en el de las salidas y en el directo, si la ruta pasa cerca: un triángulo amarillo.",
+      },
+      {
+        icono: "⏱️",
+        titulo: "Se quita solo",
+        texto: "A las 24, 48 o 72 horas, como elijas. Si pasas y sigue ahí, toca «Sigue ahí» y dura más; si ya no está, «Ya no está»: con dos que lo digan, se quita.",
+      },
+    ],
+  },
+  {
     id: "mi-taller",
     titulo: "Mi taller",
     resumen: "El cuaderno de tu moto y las fechas que vencen (ITV, seguro, revisiones y el carné).",

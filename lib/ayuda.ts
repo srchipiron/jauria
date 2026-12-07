@@ -321,6 +321,13 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "me interesa quizás quizá a lo mejor no sé evento",
   },
   {
+    pregunta: "¿Cómo aviso de gravilla, obras o un peligro en la carretera?",
+    respuesta:
+      "En «Peligros» (en «Inicio» o en «Perfil»), toca el mapa donde está o pulsa «Donde estoy», elige qué hay (gravilla, obras, aceite, animales, bache u otro), deja una nota corta y, si quieres, una foto. Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo si la ruta pasa cerca. Se quita solo a las 24, 48 o 72 horas. «Sigue ahí» lo alarga y, con dos que digan «Ya no está», se quita. Quien lo puso lo quita cuando quiera, y si alguien pone algo que no toca, se reporta. Como mucho 10 avisos al día por persona.",
+    palabras: "peligro gravilla grava obras aceite gasoil animales cabras jabalí bache carretera avisar mapa",
+    donde: { texto: "Ir a Peligros", ruta: "/peligros" },
+  },
+  {
     pregunta: "¿Cómo hago una encuesta?",
     respuesta:
       "En «Inicio» → «Encuestas», abajo del todo tienes «Nueva encuesta»: escribe la pregunta y las opciones (con «Añadir otra opción», hasta 12). Cada uno vota una vez (puede cambiar su voto) y el resultado se ve al momento. Si falta alguna, quien la creó la añade después con «Añadir una opción» mientras siga abierta: va al final y los votos que hay no cambian.",
