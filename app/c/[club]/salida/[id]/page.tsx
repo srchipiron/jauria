@@ -143,7 +143,7 @@ export default async function SalidaAbierta({ params }: Props) {
           </Visor>
         ) : null}
         {salida.oficial ? null : (
-          <p className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 text-lg">
+          <p className="border-l-4 border-amber-400 py-2 pl-4 text-lg">
             <strong className="text-amber-300">Ruta libre, no oficial.</strong> La propone un {club.tipo === "grupo" ? "miembro" : "socio"} por su cuenta: {club.nombre} no la organiza ni se hace
             responsable. Cada uno va bajo su propia responsabilidad.
           </p>

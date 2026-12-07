@@ -40,7 +40,7 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
 
   const delClub = (
     <>
-      <section className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+      <section className="border-y border-tono/10 py-4">
         <h2 className="mb-3 text-sm font-bold tracking-widest text-muted-foreground uppercase">Vitrina</h2>
         <Vitrina
           logros={vitrina(lista, susElegidos, rz)}

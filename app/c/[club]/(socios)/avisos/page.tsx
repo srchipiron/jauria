@@ -70,15 +70,13 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
 
       {avisos.length ? (
         <section className="flex flex-col gap-3">
-          <ul className="flex flex-col gap-2">
+          <ul className="border-y border-tono/10">
             {avisos.map((a) => {
               const Icono = ICONO[a.tipo];
               return (
-                <li key={`${a.tipo}-${a.ref}`}>
-                  <Link href={enlaceDeAviso(slug, a)} className="aparece flex min-h-16 items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-                      <Icono className="size-5" />
-                    </span>
+                <li key={`${a.tipo}-${a.ref}`} className="not-first:border-t not-first:border-tono/10">
+                  <Link href={enlaceDeAviso(slug, a)} className="aparece flex min-h-16 items-center gap-3 py-3 transition-colors hover:text-primary">
+                    <Icono aria-hidden="true" className="size-5 shrink-0 text-primary" />
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 block font-bold leading-snug">{tituloDeAviso(a, club.tipo)}</span>
                       <span className="block text-sm text-muted-foreground">

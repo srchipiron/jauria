@@ -185,7 +185,7 @@ export default async function NoticiaCompleta({ params }: Props) {
         {miClub && esDelClub && !esMia ? (
           <section aria-label="Lectura">
             {yaLeida ? (
-              <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 font-semibold text-exito">
+              <p className="flex items-center gap-2 border-l-4 border-exito py-2 pl-4 font-semibold text-exito">
                 <CircleCheck className="size-6 shrink-0" />
                 Ya la has leído
               </p>

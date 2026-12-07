@@ -254,7 +254,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
       {/* El simpatizante de un club: pasar a socio con un toque (le llega a la junta). */}
       {deClub && miAlta?.rol === "simpatizante" ? (
-        <section id="ser-socio" className="scroll-mt-24 rounded-2xl border border-primary/50 bg-primary/10 p-5">
+        <section id="ser-socio" className="scroll-mt-24 border-l-4 border-primary py-2 pl-4">
           <h2 className="flex items-center gap-2 text-xl font-bold"><UserPlus className="size-6 text-primary" />¿Quieres ser socio?</h2>
           {yaPedido ? (
             <p className="mt-2 text-foreground/85">Ya se lo has pedido a la junta. Te dirán algo pronto.</p>

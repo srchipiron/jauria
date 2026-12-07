@@ -120,7 +120,7 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
           </section>
         </>
       ) : invitacion.estado === "aceptada" ? (
-        <p className="flex items-center gap-2 rounded-lg bg-exito/10 p-4 font-semibold text-exito">
+        <p className="flex items-center gap-2 border-l-4 border-exito py-2 pl-4 font-semibold text-exito">
           <CircleCheck className="size-6 shrink-0" />
           {invitacion.nombre} ya ha entrado en el {club.tipo === "grupo" ? "grupo" : "club"}.
         </p>

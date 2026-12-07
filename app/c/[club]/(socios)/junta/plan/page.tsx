@@ -72,7 +72,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
           {p.hasta !== null ? ` · el plan llega a ${p.hasta}` : ""}
         </p>
         {sePasa ? (
-          <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
+          <p className="border-l-4 border-amber-500 py-1.5 pl-3">
             Ya sois más de {p.hasta}: os corresponde el plan <strong>{PLANES[toca].nombre}</strong>. No se corta nada; os escribiremos para cambiarlo.
           </p>
         ) : null}
@@ -91,7 +91,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
       <section>
         <TituloSeccion>Cómo está</TituloSeccion>
         {gratis ? (
-          <p className="canto flex items-start gap-3 rounded-2xl border-primary/50 bg-primary/10 p-4 text-lg">
+          <p className="flex items-start gap-3 border-l-4 border-primary py-2 pl-4 text-lg">
             <Gift className="mt-0.5 size-6 shrink-0 text-primary" />
             <span>
               <strong>Gratis hasta el 30 de abril de 2027.</strong>{" "}

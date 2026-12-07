@@ -40,7 +40,7 @@ export function BotonBtTalk({ slug, grupo, nota, club, tengo }: { slug: string; 
           ✓ Tienes BT Talk. Si todavía no te ha llegado el aviso para entrar en el grupo, díselo a quien monta el grupo.
         </p>
       ) : (
-        <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm">
+        <div className="border-l-4 border-amber-400 py-1.5 pl-3 text-sm">
           <p className="mb-2">
             ¿Ya tienes BT Talk, registrada con el teléfono que tienes en Jauría? Márcalo para que quien monta el grupo te meta.
           </p>

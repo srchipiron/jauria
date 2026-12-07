@@ -85,13 +85,13 @@ export function Formulario({ accion, boton, children, className, variante, taman
     <form ref={formulario} onSubmit={alEnviar} className={cn("flex flex-col gap-4", className)}>
       {children}
       {pesado || estado.error ? (
-        <p role="alert" className="flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p role="alert" className="flex items-start gap-2 border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           <CircleAlert className="mt-0.5 size-4 shrink-0" />
           {pesado ?? estado.error}
         </p>
       ) : null}
       {estado.ok && !pesado && hechoVisto !== estado ? (
-        <p role="status" className="flex items-start gap-2 rounded-lg bg-exito/10 p-3 text-sm text-exito">
+        <p role="status" className="flex items-start gap-2 border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
           <CircleCheck className="mt-0.5 size-4 shrink-0" />
           {estado.ok}
         </p>
