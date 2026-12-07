@@ -44,6 +44,7 @@
       "Glob",
       "Grep",
       "mcp__Supabase__execute_sql",
+      "mcp__b6cd5463-0648-4454-9b84-a9428288a17d__execute_sql",
       "mcp__Supabase__list_tables",
       "mcp__Supabase__list_migrations",
       "mcp__Supabase__get_advisors",
@@ -60,7 +61,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|mcp__Supabase__.*",
+        "matcher": "Bash|mcp__Supabase__.*|mcp__b6cd5463-0648-4454-9b84-a9428288a17d__.*",
         "hooks": [
           {
             "type": "command",
