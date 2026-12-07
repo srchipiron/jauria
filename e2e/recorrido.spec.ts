@@ -1046,6 +1046,24 @@ test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) 
   await expect(page.getByRole("cell", { name: "Quién abre, quién cierra y quién falta en ruta" })).toBeVisible();
 });
 
+test("la tabla de la portada enseña en el móvil lo que más se nota y, con un toque, la tabla entera", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const tabla = page.getByRole("table");
+  await expect(tabla.getByRole("cell", { name: "Salidas con «me apunto», plazas y quién va" })).toBeVisible();
+  await expect(tabla.getByRole("cell", { name: "Encuestas", exact: true })).toBeHidden();
+  const boton = page.getByRole("button", { name: /Ver la tabla entera/ });
+  await boton.click();
+  await expect(tabla.getByRole("cell", { name: "Encuestas", exact: true })).toBeVisible();
+  await expect(tabla.getByRole("columnheader", { name: "En el club" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ver solo lo que más se nota" })).toHaveAttribute("aria-expanded", "true");
+  // En el ordenador va entera desde el principio y sin el botón.
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.reload();
+  await expect(tabla.getByRole("cell", { name: "Encuestas", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Ver la tabla entera/ })).toBeHidden();
+});
+
 test("quien cierra ve en el directo que alguien se ha quedado atrás, y los demás no", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -3098,4 +3116,43 @@ test("el calendario de concentraciones se ve sin cuenta", async ({ page }) => {
   const respuesta = await page.goto("/concentraciones");
   expect(respuesta?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1, name: "Concentraciones y eventos" })).toBeVisible();
+});
+
+test("la junta escribe un acta, la aprueba y la socia la lee en el libro; el libro de socios va numerado", async ({ page, browser }) => {
+  const acuerdo = `${TITULO_DE_PRUEBA} acuerdo ${Date.now()}`;
+  page.on("dialog", (d) => void d.accept().catch(() => {}));
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/junta");
+  await page.getByRole("link", { name: "Libro de actas", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Libro de actas" })).toBeVisible();
+
+  await page.getByRole("radio", { name: "Reunión de la junta directiva" }).check({ force: true });
+  await page.getByLabel("Dónde (opcional)").fill("Sede del club");
+  await page.getByLabel("Qué se trató y se acordó").fill(acuerdo);
+  await page.getByRole("button", { name: "Guardar el borrador" }).click();
+  await expect(page.getByText("Borrador.", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("article").getByText(acuerdo)).toBeVisible();
+  await page.getByRole("button", { name: "Aprobar el acta" }).click();
+  await expect(page.getByRole("button", { name: "Aprobar el acta" })).toHaveCount(0);
+  await expect(page.getByText(/^Aprobada el /)).toBeVisible();
+
+  // El libro de socios: lo lleva la app sola, con su número.
+  await page.goto("/c/demo/junta/libro-socios");
+  await expect(page.getByRole("heading", { level: 1, name: "Libro de socios" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Elena Vargas/ })).toBeVisible();
+  const excel = await page.request.get("/c/demo/junta/exportar?que=libro-socios");
+  expect(excel.status()).toBe(200);
+  expect(await excel.text()).toContain("Elena Vargas");
+
+  // La socia la ve desde Documentos.
+  const otra = await browser.newContext();
+  const socia = await otra.newPage();
+  await entrar(socia, "socio@demo.test");
+  await socia.goto("/c/demo/documentos");
+  await socia.getByRole("link", { name: /Libro de actas/ }).click();
+  await socia.getByRole("link", { name: /Reunión de la junta directiva/ }).first().click();
+  await expect(socia.getByRole("article").getByText(acuerdo)).toBeVisible();
+  await expect(socia.getByRole("button", { name: "Aprobar el acta" })).toHaveCount(0);
+  expect((await socia.goto("/c/demo/junta/libro-socios"))?.status()).toBe(404);
+  await otra.close();
 });

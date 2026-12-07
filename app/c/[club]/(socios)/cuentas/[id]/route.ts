@@ -19,7 +19,8 @@ export async function GET(_peticion: Request, { params }: { params: Promise<{ cl
   const { data: guardado } = servicio ? await servicio.from("movimientos").select("justificante_ruta").eq("id", apunte.id).maybeSingle() : { data: null };
   const ruta = (guardado?.justificante_ruta as string | undefined) ?? null;
   if (!ruta) notFound();
-  const fichero = await leerFichero(ruta);
+  // Una ruta rara (no debería haberla desde la migración 120) no es un error del servidor: no se encuentra.
+  const fichero = await leerFichero(ruta).catch(() => null);
   if (!fichero?.body) notFound();
   const extension = apunte.justificante_tipo === "application/pdf" ? "pdf" : apunte.justificante_tipo === "image/png" ? "png" : "jpg";
   return new Response(fichero.body, {
