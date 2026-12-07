@@ -107,6 +107,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     gestionaSocios && deClub && !club.sin_cuotas && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
     gestionaSocios && deClub && { href: `/c/${slug}/cuentas`, texto: "Cuentas" },
     gestionaSocios && deClub && { href: `/c/${slug}/documentos`, texto: "Documentos" },
+    gestionaSocios && deClub && { href: `/c/${slug}/actas`, texto: "Libro de actas" },
+    gestionaSocios && deClub && { href: `/c/${slug}/junta/libro-socios`, texto: "Libro de socios" },
     deClub && (puede("noticias.publicar") || puede("club.administrar")) && { href: `/c/${slug}/comercios`, texto: "Descuentos" },
     { href: `/c/${slug}/resumen`, texto: "Resumen del año" },
     (puede("noticias.publicar") || puede("salidas.organizar")) && { href: `/c/${slug}/encuestas#nueva`, texto: "Nueva encuesta" },
