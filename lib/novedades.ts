@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.71.2",
+    fecha: "2026-12-07",
+    titulo: "Repaso de todas las pantallas",
+    cambios: [
+      "He pasado por todas las pantallas en el móvil y en el ordenador, en claro y en oscuro, buscando textos cortados y cosas que se salen.",
+      "La página de «esto no existe» ya sale en claro si tienes el tema claro.",
+      "En Mi taller y en Peligros, los ejemplos de dentro de los campos ya no se cortan en el móvil.",
+    ],
+  },
+  {
     version: "0.71.1",
     fecha: "2026-12-07",
     titulo: "Los colores de los rangos se leen mejor en claro",
@@ -48,18 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Si alguien pone algo que no toca, se reporta como lo demás.",
     ],
     nota: "La gravilla de después de una tormenta se lleva más sustos que cualquier curva. Si la ve el primero que pasa, que no la pille el segundo.",
-  },
-  {
-    version: "0.70.0",
-    fecha: "2026-12-07",
-    titulo: "Salidas con otros clubes",
-    cambios: [
-      "Quien organiza una salida puede invitar a otro club o grupo de Jauría: lo busca por el nombre en la propia salida y le manda la invitación.",
-      "Al otro club le sale en su panel. Si dicen «Vamos», su gente la ve en «Salidas» → «Con otros clubes» y se apunta desde allí, con mapa y cómo llegar.",
-      "Quien organiza ve qué clubes vienen y quién se ha apuntado de cada uno. Los de fuera cuentan en las plazas, como uno más.",
-      "Nueva página pública con las concentraciones y salidas con inscripción de todos los clubes, mes a mes, para quien quiera ver qué se mueve sin tener cuenta.",
-    ],
-    nota: "Muchas de las mejores rutas del año son con los colegas de otro club. Hasta ahora eso iba por WhatsApp y nadie sabía cuántos íbamos a ser hasta el mismo día.",
   },
 ];
 
@@ -137,6 +135,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",
+      "Salidas con otros clubes: quien organiza invita a otro club o grupo de Jauría y su gente se apunta desde «Salidas» → «Con otros clubes». Y una página pública con las concentraciones y eventos, mes a mes.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
