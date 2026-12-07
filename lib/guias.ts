@@ -253,7 +253,7 @@ export const GUIAS: Guia[] = [
     titulo: "Peligros en la carretera",
     resumen: "Gravilla, obras, aceite o animales: márcalo en el mapa para que no pille al siguiente.",
     para: ["privado.ver"],
-    nueva: "0.70.0",
+    nueva: "0.71.0",
     pasos: [
       {
         icono: "⚠️",

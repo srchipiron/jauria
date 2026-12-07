@@ -119,9 +119,9 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU126 | El bastidor no parece bien escrito (de 11 a 17 letras y números, sin I, O ni Q) |
 | JAU127 | Un acta aprobada no se cambia ni se borra |
 | JAU128 | Como mucho 500 actas por club |
-| JAU129 | Demasiados avisos de peligro seguidos (10 en 24 horas por persona) |
-| JAU130 | El aviso de peligro no está bien (qué es, dónde, nota de 140, 24/48/72 h, foto tuya y del club) |
-| JAU131 | Ese aviso de peligro ya no está (caducado, quitado o de un club que no es el tuyo) |
+| JAU133 | Demasiados avisos de peligro seguidos (10 en 24 horas por persona) |
+| JAU134 | El aviso de peligro no está bien (qué es, dónde, nota de 140, 24/48/72 h, foto tuya y del club) |
+| JAU135 | Ese aviso de peligro ya no está (caducado, quitado o de un club que no es el tuyo) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

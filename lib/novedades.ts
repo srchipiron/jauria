@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.70.0",
+    version: "0.71.0",
     fecha: "2026-12-07",
     titulo: "Gravilla, obras o cabras: avísalo en el mapa",
     cambios: [

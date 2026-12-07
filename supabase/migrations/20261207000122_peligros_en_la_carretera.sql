@@ -15,9 +15,9 @@
 -- ya hay (la sube quien ve lo privado del club, con su cupo).
 --
 -- Errores nuevos (HINT):
---   JAU129  Demasiados avisos de peligro seguidos (10 en 24 horas)
---   JAU130  El aviso de peligro no está bien (qué es, dónde, nota de 140 letras, 24/48/72 h, foto tuya del club)
---   JAU131  Ese aviso de peligro ya no está (caducado, quitado o de otro club)
+--   JAU133  Demasiados avisos de peligro seguidos (10 en 24 horas)
+--   JAU134  El aviso de peligro no está bien (qué es, dónde, nota de 140 letras, 24/48/72 h, foto tuya del club)
+--   JAU135  Ese aviso de peligro ya no está (caducado, quitado o de otro club)
 
 create table public.peligros (
   id uuid primary key default gen_random_uuid(),
@@ -75,15 +75,15 @@ begin
      or new.lat is null or new.lon is null or new.lat not between -90 and 90 or new.lon not between -180 and 180
      or char_length(coalesce(new.nota, '')) > 140 or new.horas is null or new.horas not in (24, 48, 72) then
     raise exception 'El aviso no está bien: elige qué hay, márcalo en el mapa y deja una nota corta (140 letras como mucho).'
-      using hint = 'JAU130';
+      using hint = 'JAU134';
   end if;
   if new.foto is not null and not private.es_foto_de_galeria(new.foto, new.club_id, new.usuario_id) then
-    raise exception 'La foto del aviso tiene que ser tuya y de este club.' using hint = 'JAU130';
+    raise exception 'La foto del aviso tiene que ser tuya y de este club.' using hint = 'JAU134';
   end if;
   new.caduca_en := now() + make_interval(hours => new.horas);
   if (select count(*) from public.peligros p
       where p.usuario_id = new.usuario_id and p.creado_en > now() - interval '24 hours') >= 10 then
-    raise exception 'Ya has puesto 10 avisos de peligro hoy. Espera un poco para poner más.' using hint = 'JAU129';
+    raise exception 'Ya has puesto 10 avisos de peligro hoy. Espera un poco para poner más.' using hint = 'JAU133';
   end if;
   return new;
 end
@@ -131,7 +131,7 @@ begin
   select * into v_p from public.peligros p where p.id = p_peligro for update;
   if v_yo is null or v_p.id is null or v_p.caduca_en <= now() or p_sigue is null
      or not private.puede('privado.ver', v_p.club_id) then
-    raise exception 'Ese aviso ya no está: ha caducado o lo han quitado.' using hint = 'JAU131';
+    raise exception 'Ese aviso ya no está: ha caducado o lo han quitado.' using hint = 'JAU135';
   end if;
 
   -- Si lo dice quien lo puso, se quita al momento.
