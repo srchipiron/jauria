@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.2",
+    fecha: "2026-12-07",
+    titulo: "Prepara la salida, paso a paso",
+    cambios: [
+      "Al crear una salida, arriba sale «Prepara la salida»: lo que falta, en orden, y cada cosa explicada en una frase.",
+      "El punto de encuentro se marca ahí mismo en el mapa, y la ruta se pone con su propio paso a paso: cómo la tienes, el fichero GPX o el enlace, y la ves en el mapa antes de guardarla.",
+      "Luego, quién abre y quién cierra, las paradas, el cartel y la inscripción. Lo que no haga falta, «Me lo salto»; y si no quieres la lista, «Ahora no».",
+    ],
+    nota: "Mirando las salidas de pruebas, casi la mitad no tenía el punto en el mapa, y sin él no se puede abrir la ruta. Crear una salida ya era corto; lo que se quedaba a medias era lo de después.",
+  },
+  {
     version: "0.72.1",
     fecha: "2026-12-07",
     titulo: "El perfil, más corto",
@@ -49,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Es cómo está hoy: en una salida de dentro de unos días, échale otro vistazo la víspera. No vienen el País Vasco ni Cataluña, que tienen su propio servicio.",
     ],
     nota: "Encontrarse una carretera cortada a mitad de ruta con doce motos detrás no tiene gracia. Mejor saberlo antes del café.",
-  },
-  {
-    version: "0.71.3",
-    fecha: "2026-12-07",
-    titulo: "Retoques en lo nuevo de hoy",
-    cambios: [
-      "En «Peligros», tus propios avisos dicen «Lo pusiste tú» (antes salía «Lo puso ti»).",
-      "En una salida con otros clubes, el estado de cada club empieza con mayúscula: «Vienen · 3 apuntados».",
-      "El botón «¿Tienes club o grupo? Pide el tuyo» del pie de las páginas públicas, más sencillo.",
-    ],
   },
 ];
 
@@ -99,6 +100,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "«Prepara la salida»: al crearla, lo que falta (el punto en el mapa, la ruta, los papeles, las paradas, el cartel), paso a paso y saltando lo que no haga falta.",
       "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
       "En cada salida, lo que dice la DGT cerca de la ruta (obras, cortes, accidentes, niebla) y los tramos de riesgo para motos por los que pasáis.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",

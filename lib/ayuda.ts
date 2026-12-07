@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Qué es «Prepara la salida»?",
+    respuesta:
+      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX o un enlace, lo subes o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
+    palabras: "preparar prepara salida paso a paso lista falta punto encuentro mapa ruta gpx enlace cartel paradas papeles inscripcion ahora no saltar",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Puedo ver la salida si en la ruta no hay cobertura?",
     respuesta:
       "Sí. Si vas a una salida, desde el día antes, al abrirla la app guarda en tu móvil su hoja de ruta (lo verás debajo de «Antes de salir»: «Guardada en este móvil para ir sin cobertura»). Lleva la hora, el punto de encuentro, las paradas, la comida, el dibujo de la ruta y a quién llamar: quien organiza, quien abre y quien cierra si enseñan su teléfono, la grúa de tu seguro y el 112. Sin red, al abrir la salida sale esa hoja; y en cualquier otra pantalla, en «Sin cobertura» tienes tus salidas guardadas. Lo que cambie después de guardarla no sale. No hay mapa debajo de la ruta (sin red no se puede cargar); para navegar sin red, lleva la ruta en tu navegador GPS. Se borra sola cuando la salida ha pasado.",
@@ -135,7 +142,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Por qué se ha cancelado sola una salida?",
     respuesta:
-      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron. Para poder abrirla, la salida tiene que tener el punto de encuentro marcado en el mapa (en «Editar la salida»): si no lo tiene, al crearla y en la propia salida te lo avisamos en rojo.",
+      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron. Para poder abrirla, la salida tiene que tener el punto de encuentro marcado en el mapa (en «Prepara la salida», arriba en la salida, o en «Editar la salida»): si no lo tiene, al crearla y en la propia salida te lo avisamos en rojo.",
     palabras: "cancelada sola abrir ruta estoy aqui creador organizar punto encuentro automatica",
   },
   {

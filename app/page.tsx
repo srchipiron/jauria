@@ -93,7 +93,7 @@ const TABLA: GrupoFrente[] = [
 
 const FUNCIONES = [
   { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
-  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro, ruta para el navegador y botones para llegar con Google Maps, Waze o Apple Maps." },
+  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta, que se ponen paso a paso al crear la salida, y botones para llegar con Google Maps, Waze o Apple Maps." },
   { titulo: "En ruta", texto: "Ubicación en directo de quien la comparte, «Estoy aquí» al llegar, pedir parada, avisar de un problema y «Ya estoy en casa»." },
   { titulo: "Quién abre y quién cierra", texto: "Guía, escoba, botiquín y mecánico en cada salida, y una pantalla para quien la lleva con quién falta, quién no tiene señal y quién se ha quedado atrás." },
   { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },
