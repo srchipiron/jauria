@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { FileText, Lock } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, ChevronRight, FileText, Lock } from "lucide-react";
 import { esClub } from "@/lib/tipos";
 import { AdivinarCategoria } from "@/components/adivinar-categoria";
 import { Formulario } from "@/components/formulario";
@@ -39,6 +40,17 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
           Estatutos, actas, el seguro y lo que el club quiera tener a mano. Solo se abren desde la app.
         </p>
       </div>
+
+      {veLosDocumentos || lleva ? (
+        <Link href={`/c/${slug}/actas`} className="flex min-h-16 items-center gap-3 border-y border-tono/10 py-2 hover:bg-muted">
+          <BookOpen className="size-8 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg leading-tight font-bold">Libro de actas</span>
+            <span className="text-sm text-muted-foreground">Lo acordado en las asambleas y en la junta, escrito en la app.</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+        </Link>
+      ) : null}
 
       {grupos.length ? (
         grupos.map((g) => (

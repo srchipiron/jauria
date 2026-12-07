@@ -49,13 +49,14 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
-    version: "0.68.1",
+    version: "0.69.1",
     fecha: "2026-12-07",
-    titulo: "Nadie se queda atrás, aunque seáis dos",
+    titulo: "La portada, más fácil de leer en el móvil",
     cambios: [
-      "En el directo de una salida, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida. Antes, en una salida pequeña sin papeles repartidos, no saltaba nunca aunque quien la lleva fuera compartiendo su posición.",
+      "La tabla «Frente a tu grupo de siempre» enseña primero lo que más se nota y, con un toque, la tabla entera ordenada por apartados: en la salida, en el grupo, en el club y tu moto.",
+      "En el móvil, los nombres de WhatsApp, Telegram y Facebook van de pie, y cada cosa se lee en una o dos líneas en vez de cinco.",
+      "En las tarjetas de los clubes, «Motoclub» o «Grupo» va encima del nombre en vez de en una etiqueta sobre la foto.",
     ],
-    nota: "Las salidas de entre semana somos tres o cuatro y nadie reparte papeles. Justo ahí es cuando más fácil es perder a alguien en un cruce.",
   },
 ];
 
@@ -110,6 +111,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
+      "«Descargar mis datos» en tu perfil: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
@@ -129,7 +131,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Llévate tus datos: en «Perfil», «Descargar mis datos» te baja todo lo tuyo en hojas que se abren en Excel, y un archivo completo por si un día te quieres ir.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
-      "La portada cuenta de un vistazo, también en el móvil, qué hace Jauría frente a un grupo de WhatsApp, Telegram o Facebook.",
+      "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
+      "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
