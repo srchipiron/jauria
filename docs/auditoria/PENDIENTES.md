@@ -17,8 +17,6 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 - **Leve** · En una salida que hay que abrir, durante la primera hora (hasta que la base de datos pasa lista sola), el
   resumen cuenta como que fue a quien no llegó al punto, y puede votar la moto del día; luego se corrige solo (7/12).
-- **Leve** · El aviso de rezagado intenta vibrar antes de que se toque la pantalla y el navegador lo bloquea (lo apunta
-  como error en la consola); en cuanto se toca, vibra (7/12).
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
@@ -53,6 +51,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 7/12 (sin cambio de versión): el aviso de rezagado ya no intenta vibrar antes de que se toque la pantalla ni con «menos
+  movimiento» (el navegador lo bloqueaba y lo apuntaba como error en la consola).
 - v0.68.1: el aviso de rezagado sin nadie que abra se mide desde quien lleva la salida (antes, en salidas pequeñas sin
   papeles, no saltaba nunca).
 - v0.65.1: al crear una salida sin el punto en el mapa, aviso en rojo de que sin él no se podrá abrir y se cancelaría

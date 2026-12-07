@@ -1129,6 +1129,11 @@ test("quien lleva una salida empezada ve en una pantalla a quién tiene que mira
 });
 
 test("sin nadie que abra, el aviso de rezagado se mide desde quien lleva la salida", async ({ page }) => {
+  // El aviso no intenta vibrar antes de que se toque la pantalla (el navegador lo apunta como error en la consola).
+  const vibraciones: string[] = [];
+  page.on("console", (m) => {
+    if (/vibrate/i.test(m.text())) vibraciones.push(m.text());
+  });
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -1155,6 +1160,7 @@ test("sin nadie que abra, el aviso de rezagado se mide desde quien lleva la sali
     await expect(page.getByRole("heading", { level: 1, name: "El grupo en ruta" })).toBeVisible();
     const fila = page.locator("main ul.canto > li").filter({ hasText: "Javi" });
     await expect(fila).toContainText(/A 1\d(,\d)? km de quien lleva la salida/);
+    expect(vibraciones).toEqual([]);
   } finally {
     await servicio.from("salidas").delete().eq("id", SALIDA);
   }
