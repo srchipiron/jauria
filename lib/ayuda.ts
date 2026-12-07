@@ -105,6 +105,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿Qué es «Según la DGT» en una salida?",
+    respuesta:
+      "Son las obras, cortes, accidentes, niebla, hielo o desprendimientos que tiene la DGT a menos de 1 km de la ruta o del punto de encuentro, y los tramos de riesgo para motos por los que pasáis (donde la DGT ha visto más accidentes de moto). Salen en la salida, en el mapa con un triángulo naranja (los tramos, rojo) y en el directo. Es cómo está hoy: en una salida de dentro de unos días puede cambiar. No vienen el País Vasco ni Cataluña, que tienen su propio servicio. Los peligros que ponen los socios (gravilla, animales…) van en amarillo.",
+    palabras: "dgt obras corte cortada carretera trafico tráfico accidente niebla hielo tramo riesgo motos peligroso incidencias",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué son los «Secretos de la manada»?",
     respuesta:
       "Son logros ocultos y muy difíciles: hasta que alguien los consigue solo se ve una pista. Se ganan rodando mucho y durante mucho tiempo (rutas muy largas, años sin fallar a una salida, muchos madrugones o muchas llegadas puntuales), ganando la liga varias veces o habiendo estado ahí desde el principio. No dan puntos: dan fama.",

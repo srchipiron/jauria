@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Muestra hecha a mano con la forma del XML de incidencias de la DGT (DATEX II v3.7), para las pruebas sin red.
+     Dos cerca de la ruta de ejemplo «Ruta de los pueblos blancos» (Berja, Almería) y una lejos, que no debe salir. -->
+<d2:payload xsi:type="sit:SituationPublication" lang="es" xmlns:com="http://levelC/schema/3/common" xmlns:loc="http://levelC/schema/3/locationReferencing" xmlns:d2="http://levelC/schema/3/d2Payload" xmlns:sit="http://levelC/schema/3/situation" xmlns:lse="http://levelC/schema/3/locationReferencingSpanishExtension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <com:publicationTime>2026-12-07T21:00:00.000+01:00</com:publicationTime>
+    <sit:situation id="9000001">
+        <sit:situationRecord xsi:type="sit:RoadOrCarriagewayOrLaneManagement" id="9100001" version="1">
+            <sit:validity>
+                <com:validityStatus>active</com:validityStatus>
+                <com:validityTimeSpecification>
+                    <com:overallStartTime>2026-12-01T08:00:00.000+01:00</com:overallStartTime>
+                    <com:overallEndTime>2027-01-15T20:00:00.000+01:00</com:overallEndTime>
+                </com:validityTimeSpecification>
+            </sit:validity>
+            <sit:cause>
+                <sit:causeType>roadMaintenance</sit:causeType>
+                <sit:detailedCauseType>
+                    <sit:roadMaintenanceType>roadworks</sit:roadMaintenanceType>
+                </sit:detailedCauseType>
+            </sit:cause>
+            <sit:locationReference xsi:type="loc:SingleRoadLinearLocation">
+                <loc:supplementaryPositionalDescription>
+                    <loc:roadInformation>
+                        <loc:roadName>AL-4404</loc:roadName>
+                    </loc:roadInformation>
+                </loc:supplementaryPositionalDescription>
+                <loc:tpegLinearLocation>
+                    <loc:to xsi:type="loc:TpegNonJunctionPoint">
+                        <loc:pointCoordinates>
+                            <loc:latitude>36.945</loc:latitude>
+                            <loc:longitude>-2.556</loc:longitude>
+                        </loc:pointCoordinates>
+                        <loc:_tpegNonJunctionPointExtension>
+                            <loc:extendedTpegNonJunctionPoint>
+                                <lse:kilometerPoint>14.2</lse:kilometerPoint>
+                                <lse:municipality>Berja</lse:municipality>
+                                <lse:province>Almería</lse:province>
+                            </loc:extendedTpegNonJunctionPoint>
+                        </loc:_tpegNonJunctionPointExtension>
+                    </loc:to>
+                    <loc:from xsi:type="loc:TpegNonJunctionPoint">
+                        <loc:pointCoordinates>
+                            <loc:latitude>36.931</loc:latitude>
+                            <loc:longitude>-2.541</loc:longitude>
+                        </loc:pointCoordinates>
+                        <loc:_tpegNonJunctionPointExtension>
+                            <loc:extendedTpegNonJunctionPoint>
+                                <lse:kilometerPoint>12.0</lse:kilometerPoint>
+                                <lse:municipality>Berja</lse:municipality>
+                                <lse:province>Almería</lse:province>
+                            </loc:extendedTpegNonJunctionPoint>
+                        </loc:_tpegNonJunctionPointExtension>
+                    </loc:from>
+                </loc:tpegLinearLocation>
+            </sit:locationReference>
+            <sit:roadOrCarriagewayOrLaneManagementType>roadClosed</sit:roadOrCarriagewayOrLaneManagementType>
+        </sit:situationRecord>
+    </sit:situation>
+    <sit:situation id="9000002">
+        <sit:situationRecord xsi:type="sit:PoorEnvironmentConditions" id="9100002" version="1">
+            <sit:validity>
+                <com:validityStatus>active</com:validityStatus>
+            </sit:validity>
+            <sit:cause>
+                <sit:causeType>poorEnvironment</sit:causeType>
+                <sit:detailedCauseType>
+                    <sit:poorEnvironmentType>fog</sit:poorEnvironmentType>
+                </sit:detailedCauseType>
+            </sit:cause>
+            <sit:locationReference xsi:type="loc:PointLocation">
+                <loc:supplementaryPositionalDescription>
+                    <loc:roadInformation>
+                        <loc:roadName>A-337</loc:roadName>
+                    </loc:roadInformation>
+                </loc:supplementaryPositionalDescription>
+                <loc:tpegPointLocation xsi:type="loc:TpegSimplePoint">
+                    <loc:point xsi:type="loc:TpegNonJunctionPoint">
+                        <loc:pointCoordinates>
+                            <loc:latitude>37.0595</loc:latitude>
+                            <loc:longitude>-2.7385</loc:longitude>
+                        </loc:pointCoordinates>
+                        <loc:_tpegNonJunctionPointExtension>
+                            <loc:extendedTpegNonJunctionPoint>
+                                <lse:kilometerPoint>31.5</lse:kilometerPoint>
+                                <lse:municipality>Láujar de Andarax</lse:municipality>
+                                <lse:province>Almería</lse:province>
+                            </loc:extendedTpegNonJunctionPoint>
+                        </loc:_tpegNonJunctionPointExtension>
+                    </loc:point>
+                </loc:tpegPointLocation>
+            </sit:locationReference>
+        </sit:situationRecord>
+    </sit:situation>
+    <sit:situation id="9000003">
+        <sit:situationRecord xsi:type="sit:GenericSituationRecord" id="9100003" version="1">
+            <sit:validity>
+                <com:validityStatus>active</com:validityStatus>
+            </sit:validity>
+            <sit:cause>
+                <sit:causeType>accident</sit:causeType>
+                <sit:detailedCauseType>
+                    <sit:accidentType>accident</sit:accidentType>
+                </sit:detailedCauseType>
+            </sit:cause>
+            <sit:locationReference xsi:type="loc:PointLocation">
+                <loc:supplementaryPositionalDescription>
+                    <loc:roadInformation>
+                        <loc:roadName>M-30</loc:roadName>
+                    </loc:roadInformation>
+                </loc:supplementaryPositionalDescription>
+                <loc:tpegPointLocation xsi:type="loc:TpegSimplePoint">
+                    <loc:point xsi:type="loc:TpegNonJunctionPoint">
+                        <loc:pointCoordinates>
+                            <loc:latitude>40.4100</loc:latitude>
+                            <loc:longitude>-3.6900</loc:longitude>
+                        </loc:pointCoordinates>
+                        <loc:_tpegNonJunctionPointExtension>
+                            <loc:extendedTpegNonJunctionPoint>
+                                <lse:kilometerPoint>5.0</lse:kilometerPoint>
+                                <lse:municipality>Madrid</lse:municipality>
+                                <lse:province>Madrid</lse:province>
+                            </loc:extendedTpegNonJunctionPoint>
+                        </loc:_tpegNonJunctionPointExtension>
+                    </loc:point>
+                </loc:tpegPointLocation>
+            </sit:locationReference>
+        </sit:situationRecord>
+    </sit:situation>
+</d2:payload>

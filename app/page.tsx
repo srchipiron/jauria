@@ -58,6 +58,7 @@ const TABLA: GrupoFrente[] = [
       { que: "El tiempo en la ruta, a la hora en que pasáis", wa: "no", tg: "no", fb: "no" },
       { que: "La salida a mano aunque no haya cobertura", wa: "medias", tg: "medias", fb: "no" },
       { que: "Gravilla y obras en el mapa, que se quitan solas", wa: "medias", tg: "medias", fb: "no" },
+      { que: "Cortes de la DGT y tramos de riesgo para motos en vuestra ruta", wa: "no", tg: "no", fb: "no" },
     ],
   },
   {
@@ -119,6 +120,7 @@ const RUTA = [
   { titulo: "Nadie se pierde por detrás", texto: "Si alguien se para o se desvía, al que cierra el grupo le vibra el móvil y le sale en rojo quién es y dónde dio señal por última vez." },
   { titulo: "Sin cobertura, también", texto: "La víspera, el móvil guarda la hoja de ruta de la salida: la hora, las paradas, el dibujo de la ruta y a quién llamar. Si en la sierra no hay red, sale igual." },
   { titulo: "La gravilla, avisada", texto: "Quien se encuentra gravilla, obras, aceite o animales lo marca en el mapa con una nota y, si quiere, una foto. Sale en el mapa de la salida y en el directo si la ruta pasa cerca, y se quita solo en uno a tres días." },
+  { titulo: "Lo que dice la DGT", texto: "En la salida salen las obras, cortes, accidentes o niebla que tiene la DGT cerca de vuestra ruta, y los tramos de riesgo para motos por los que pasáis." },
   { titulo: "Si pasa algo", texto: "«Tengo un problema en ruta» manda tu ubicación al grupo y deja a un toque la grúa de tu seguro y el 112." },
 ];
 

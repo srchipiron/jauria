@@ -189,6 +189,10 @@ export default function Privacidad() {
             <strong>El tiempo</strong>: la previsión de las salidas la pide nuestro servidor a Open-Meteo (Suiza) solo con coordenadas del punto de
             encuentro o del trazado de la ruta y la fecha. No le llega ningún dato tuyo, ni tu dirección IP.
           </li>
+          <li>
+            <strong>Cortes y obras de la DGT</strong>: nuestro servidor descarga la lista pública de incidencias y de tramos de riesgo para motos de
+            la DGT (la misma para todo el mundo) y la compara aquí con la ruta. A la DGT no le llega nada de vosotros: ni la ruta, ni tu dirección IP.
+          </li>
         </ul>
       </Apartado>
 
