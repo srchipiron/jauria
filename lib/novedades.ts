@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.0",
+    fecha: "2026-12-07",
+    titulo: "Crear una salida, paso a paso",
+    cambios: [
+      "Al crear una salida puedes elegir «Paso a paso»: te pregunta una cosa cada vez (el nombre, el día y la hora, dónde quedáis, la ruta y lo demás), con botones grandes para seguir o volver.",
+      "El punto de encuentro se marca en el mapa y la ruta (un GPX o un enlace) se sube en el mismo sitio, sin tener que ir luego a editarla.",
+      "Al final lo repasas todo y, si algo no está bien, «Cambiar» te lleva a ese paso sin perder nada de lo escrito.",
+      "Si lo prefieres todo junto, «Todo en una pantalla» sigue ahí, y el móvil se acuerda de lo que elegiste.",
+    ],
+    nota: "Hay quien crea una salida al año y se pierde con tanto campo. Así se hace como si te lo fuera preguntando alguien al lado.",
+  },
+  {
     version: "0.68.1",
     fecha: "2026-12-07",
     titulo: "Nadie se queda atrás, aunque seáis dos",
@@ -48,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Cuando aparezca, «La he recuperado» y el cartel deja de verse.",
     ],
     nota: "Ojalá no lo uséis nunca. Pero cuando pasa, las primeras horas cuentan, y es cuando menos cabeza hay para hacer un cartel.",
-  },
-  {
-    version: "0.67.0",
-    fecha: "2026-12-06",
-    titulo: "Llévate tus datos cuando quieras",
-    cambios: [
-      "En «Perfil», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes.",
-      "Viene en hojas que se abren con doble clic en Excel, LibreOffice o Google Sheets, y con la lista de tus fotos con su enlace.",
-      "Lleva también un archivo completo que leen otras apps, por si un día te quieres ir.",
-    ],
-    nota: "Una app de moteros cerró en 2024 y su gente perdió años de rutas. Lo vuestro es vuestro: os lo lleváis con un toque.",
   },
 ];
 
@@ -99,6 +100,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "Crear una salida paso a paso, una pregunta cada vez y un repaso al final; o todo en una pantalla, como prefieras.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
@@ -113,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
+      "«Descargar mis datos» en «Perfil»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas y mensajes) en hojas que abre Excel, para llevártelo cuando quieras.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },

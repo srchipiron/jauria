@@ -130,13 +130,13 @@ export const GUIAS: Guia[] = [
       {
         icono: "➕",
         titulo: "Créala",
-        texto: "En «Salidas», pulsa «Crear una salida» (o «Proponer una ruta libre»). Pon el nombre, el día, la hora y dónde se queda. Tú vas en la lista desde el principio.",
-        ir: { texto: "Ir a salidas", ruta: "/salidas" },
+        texto: "En «Salidas», pulsa «Crear una salida» (o «Proponer una ruta libre»). Elige «Paso a paso» y te va preguntando: el nombre, el día y la hora, dónde quedáis, la ruta y lo demás. Al final lo repasas y la publicas. Tú vas en la lista desde el principio.",
+        ir: { texto: "Crear una salida paso a paso", ruta: "/salidas/nueva?modo=pasos" },
       },
       {
         icono: "🗺️",
         titulo: "Marca el punto y la ruta",
-        texto: "Después, en «Editar la salida», toca el mapa para marcar el punto de encuentro y carga la ruta (el fichero GPX) si la tienes. Con la ruta, quien se une por el camino también cuenta.",
+        texto: "En el asistente, o después en «Editar la salida»: toca el mapa para marcar el punto de encuentro y carga la ruta (el fichero GPX) si la tienes. Con la ruta, quien se une por el camino también cuenta.",
       },
       {
         icono: "📣",

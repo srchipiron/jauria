@@ -1,24 +1,50 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, FileUp, Route } from "lucide-react";
-import { FormularioNuevaSalida } from "@/components/formulario-salida";
-import { Card } from "@/components/ui/card";
+import { ArrowLeft, Route } from "lucide-react";
+import { CrearSalida } from "@/components/crear-salida";
+import type { Punto } from "@/lib/gpx";
+import { provinciaDe } from "@/lib/provincias";
 import { exigirSocio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Nueva salida" };
 
 // Crear una salida desde «Salidas». Quien organiza salidas (jefes de ruta, junta) crea salidas oficiales; cualquier otro
 // socio propone rutas libres: no oficiales, sin responsabilidad del club y sin puntos hasta que se hagan oficiales.
-export default async function NuevaSalida({ params }: { params: Promise<{ club: string }> }) {
+export default async function NuevaSalida({ params, searchParams }: { params: Promise<{ club: string }>; searchParams: Promise<{ modo?: string }> }) {
   const { club: slug } = await params;
-  const { club, puede } = await exigirSocio(slug);
+  const { modo } = await searchParams;
+  const { club, usuario, puede } = await exigirSocio(slug);
   const oficial = puede("salidas.organizar");
   const grupo = club.tipo === "grupo";
   // En un grupo de amigos lo que propone un miembro nace oficial (lo pone la base de datos): no es una ruta libre.
   const libre = !oficial && !grupo;
   const quien = grupo ? "el grupo" : "el club";
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas`);
+
+  // Quien nunca ha creado una salida empieza en «Paso a paso». Y el mapa empieza en la zona del club: su sede, si no el
+  // punto de su última salida y, si tampoco, el centro de su provincia (como al editar una salida).
+  const supabase = await crearCliente();
+  const [{ count: creadas }, { data: zona }, { data: ultima }] = await Promise.all([
+    supabase.from("salidas").select("id", { count: "exact", head: true }).eq("creado_por", usuario.id),
+    supabase.from("clubes").select("sede_lat, sede_lon, provincia").eq("id", club.id).maybeSingle(),
+    supabase
+      .from("salidas")
+      .select("encuentro_lat, encuentro_lon")
+      .eq("club_id", club.id)
+      .not("encuentro_lat", "is", null)
+      .order("fecha", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  const z = zona as { sede_lat: number | null; sede_lon: number | null; provincia: string | null } | null;
+  const u = ultima as { encuentro_lat: number; encuentro_lon: number } | null;
+  const provincia = provinciaDe(z?.provincia);
+  let inicio: { punto: Punto; zoom: number } | null = null;
+  if (z?.sede_lat != null && z.sede_lon != null) inicio = { punto: [z.sede_lat, z.sede_lon], zoom: 12 };
+  else if (u) inicio = { punto: [u.encuentro_lat, u.encuentro_lon], zoom: 11 };
+  else if (provincia) inicio = { punto: [provincia.lat, provincia.lon], zoom: 9 };
 
   return (
     <>
@@ -30,7 +56,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
         <h1 className="titular text-3xl">{grupo ? (oficial ? "Crear una salida" : "Proponer una salida") : oficial ? "Crear una salida oficial" : "Proponer una ruta libre"}</h1>
         {/* El cartel solo lo sube quien organiza salidas: a quien propone no se le promete. */}
         <p className="mt-1 text-muted-foreground">
-          Pon lo básico. Después podrás marcar el punto en el mapa{oficial ? ", subir la ruta y el cartel." : " y subir la ruta."}
+          Hazlo paso a paso, con una pregunta cada vez, o todo en una pantalla. Lo que no tengas ahora{oficial ? " (la ruta, el cartel…)" : " (la ruta…)"} lo pones después.
         </p>
       </div>
       {grupo && !oficial ? (
@@ -54,20 +80,14 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
           </div>
         </section>
       )}
-      {/* Con la ruta ya hecha en Kurviger, Calimoto… se crea la salida desde el GPX y nace con el trazado. */}
-      <Link
-        href="/compartir-ruta"
-        className="flex min-h-14 items-center gap-3 rounded-xl border border-tono/15 px-4 py-3 hover:bg-tono/5"
-      >
-        <FileUp className="size-6 shrink-0 text-primary" />
-        <span>
-          <span className="block font-bold">¿Tienes la ruta en GPX?</span>
-          <span className="text-sm text-muted-foreground">De Kurviger, Calimoto o Wikiloc: créala con la ruta ya dibujada.</span>
-        </span>
-      </Link>
-      <Card>
-        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} />
-      </Card>
+      <CrearSalida
+        slug={slug}
+        boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"}
+        sinAbierta={libre}
+        primeraVez={!creadas}
+        modoPedido={modo === "pasos" || modo === "todo" ? modo : null}
+        inicio={inicio}
+      />
     </>
   );
 }

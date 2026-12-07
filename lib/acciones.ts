@@ -478,7 +478,9 @@ export async function crearSalida(slug: string, _previo: EstadoAccion, datos: Fo
   const sitio = await direccionDelSitio();
   after(() => correoDeSalidaNueva({ sitio, salidaId: data.id as string }));
   revalidatePath(`/c/${slug}`, "layout");
-  // A la pantalla de editar, por si quiere marcar el punto en el mapa o subir la ruta.
+  // Desde el asistente «paso a paso» ya va todo (mapa y ruta): a la salida. Si no, a editarla, por si quiere marcar el
+  // punto en el mapa o subir la ruta.
+  if (datos.get("despues") === "salida") redirect(`/c/${slug}/salidas/${data.id as string}`);
   redirect(`/c/${slug}/salidas/${data.id as string}/editar?nueva=1`);
 }
 

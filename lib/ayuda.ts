@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo creo una salida paso a paso?",
+    respuesta:
+      "En «Salidas», toca «Crear una salida» (o «Proponer») y arriba elige «Paso a paso». Te pregunta una cosa cada vez: el nombre, el día y la hora, dónde quedáis (lo marcas en el mapa), la ruta (un GPX, un enlace o sin ruta por ahora) y, si quieres, plazas, tipo de moto y detalles. Con «Atrás» vuelves sin perder lo escrito, y al final lo repasas todo y con «Cambiar» corriges lo que haga falta antes de publicarla. Si lo prefieres todo junto, elige «Todo en una pantalla»: el móvil se acuerda de lo que elegiste. La primera vez que creas una salida empieza en paso a paso.",
+    palabras: "crear salida nueva paso a paso asistente tutorial ayuda facil una pantalla ruta mapa punto encuentro gpx",
+    donde: { texto: "Crear una salida paso a paso", ruta: "/salidas/nueva?modo=pasos" },
+  },
+  {
     pregunta: "¿Puedo ver la salida si en la ruta no hay cobertura?",
     respuesta:
       "Sí. Si vas a una salida, desde el día antes, al abrirla la app guarda en tu móvil su hoja de ruta (lo verás debajo de «Antes de salir»: «Guardada en este móvil para ir sin cobertura»). Lleva la hora, el punto de encuentro, las paradas, la comida, el dibujo de la ruta y a quién llamar: quien organiza, quien abre y quien cierra si enseñan su teléfono, la grúa de tu seguro y el 112. Sin red, al abrir la salida sale esa hoja; y en cualquier otra pantalla, en «Sin cobertura» tienes tus salidas guardadas. Lo que cambie después de guardarla no sale. No hay mapa debajo de la ruta (sin red no se puede cargar); para navegar sin red, lleva la ruta en tu navegador GPS. Se borra sola cuando la salida ha pasado.",

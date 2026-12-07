@@ -77,7 +77,7 @@ function Marca3({ v }: { v: Valor }) {
 }
 
 const FUNCIONES = [
-  { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
+  { titulo: "Salidas con «me apunto»", texto: "Se crean paso a paso, una pregunta cada vez. Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
   { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro, ruta para el navegador y botones para llegar con Google Maps, Waze o Apple Maps." },
   { titulo: "En ruta", texto: "Ubicación en directo de quien la comparte, «Estoy aquí» al llegar, pedir parada, avisar de un problema y «Ya estoy en casa»." },
   { titulo: "Quién abre y quién cierra", texto: "Guía, escoba, botiquín y mecánico en cada salida, y una pantalla para quien la lleva con quién falta, quién no tiene señal y quién se ha quedado atrás." },
@@ -119,7 +119,7 @@ const PREGUNTAS = [
   { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar e instalar: lo de dentro se actualiza solo y, si hay app nueva, se pone con un toque." },
   { p: "¿Me entero sin abrir la app?", r: "Sí. El móvil te avisa de una salida nueva, un mensaje o una noticia aunque tengas Jauría cerrada, y solo de lo que tú elijas: sin pitidos por cada «jaja» del grupo." },
-  { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
+  { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos. Crear una salida se hace paso a paso, con una pregunta cada vez." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
   { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },
   { p: "¿Y nuestros datos?", r: "Guardados en Europa. Cada club ve lo suyo y nada más. Y son vuestros: desde «Perfil» cada uno descarga todo lo suyo (Mi taller, salidas, puntos) en un archivo que abre Excel, se va del club o borra su cuenta." },
