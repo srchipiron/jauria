@@ -154,7 +154,7 @@ export function UltimosPuntos({ movimientos, deOtro = false }: { movimientos: Mo
             {m.puntos < 0 ? m.puntos : `+${m.puntos}`}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="line-clamp-2">
+            <span className="line-clamp-3">
               <span className="text-muted-foreground">{m.concepto === "reto" ? `Reto de ${mesDelReto(m.fecha)}:` : conceptos[m.concepto]} </span>
               <strong>{m.detalle}</strong>
             </span>
