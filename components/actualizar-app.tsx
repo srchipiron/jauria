@@ -34,7 +34,7 @@ export function ActualizarApp() {
   // La app nueva sabe actualizarse sola; la de antes, no: a esa se le baja el archivo y se instala encima.
   const enlace = instalada > 0 ? `intent://actualizar#Intent;scheme=${APK_ID};package=${APK_ID};end` : APK;
   return (
-    <section aria-label="Versión nueva de la app" className="flex items-center gap-3 rounded-2xl border border-primary/50 bg-primary/10 p-3">
+    <section aria-label="Versión nueva de la app" className="flex items-center gap-3 border-l-4 border-primary py-2 pl-3">
       <Download className="size-6 shrink-0 text-primary" aria-hidden="true" />
       <p className="min-w-0 flex-1 font-semibold leading-snug">
         App nueva<span className="hidden sm:inline">: hay una versión más reciente para instalar</span>

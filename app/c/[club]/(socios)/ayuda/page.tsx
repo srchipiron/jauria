@@ -12,7 +12,7 @@ import { exigirSocio } from "@/lib/sesion";
 import { esClub, nombresDeRol, ORDEN_ROL, papelEnElClub, type Permiso, type Rol } from "@/lib/tipos";
 
 /** Pantallas que solo tienen los clubes (no los grupos de amigos): sus preguntas no salen en la ayuda de un grupo. */
-const SOLO_DE_CLUBES = ["/cuotas", "/cuentas", "/comercios", "/documentos"];
+const SOLO_DE_CLUBES = ["/cuotas", "/cuentas", "/comercios", "/documentos", "/actas", "/junta/libro-socios"];
 
 /**
  * Las preguntas de la ayuda están escritas para un club. En un grupo de amigos se dicen con sus palabras: miembros en
@@ -195,7 +195,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
         <h1 className="titular text-3xl">Ayuda</h1>
         <p className="mt-2 text-muted-foreground">Busca tu duda, mira qué puede hacer cada uno en el {grupo ? "grupo" : "club"} y cómo sacarle partido a la app.</p>
       </div>
-      <Link href={`/c/${slug}/guias`} className="flex items-center gap-3 rounded-xl border border-primary/50 bg-primary/10 p-4 hover:bg-primary/15">
+      <Link href={`/c/${slug}/guias`} className="flex items-center gap-3 border-y border-tono/10 py-3 hover:text-primary">
         <span className="text-3xl" aria-hidden="true">🎓</span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">Guías paso a paso</span>

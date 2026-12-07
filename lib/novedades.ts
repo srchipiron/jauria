@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.69.4",
+    version: "0.71.1",
     fecha: "2026-12-07",
     titulo: "Los colores de los rangos se leen mejor en claro",
     cambios: [
@@ -38,23 +38,28 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
-    version: "0.69.3",
+    version: "0.71.0",
     fecha: "2026-12-07",
-    titulo: "Avisos más limpios",
+    titulo: "Gravilla, obras o cabras: avísalo en el mapa",
     cambios: [
-      "Los avisos de la app (lo que falta, lo que ha ido bien, «Pon en marcha tu club»…) ya no van en cajas de color: llevan una raya de color al margen, como los del inicio.",
-      "En «Cuotas», tus cuotas van en una lista: la pagada con una raya verde y la vencida con una roja. Y en la lista de quien lleva las cuotas, los nombres largos ya no se cortan.",
-      "La pantalla de «Avisos», como una lista con rayas, más fácil de leer de un vistazo.",
+      "Nueva pantalla «Peligros en la carretera»: tocas el mapa (o «Donde estoy»), eliges qué hay (gravilla, obras, aceite, animales, un bache u otra cosa), dejas una nota corta y, si quieres, una foto.",
+      "Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo cuando la ruta pasa cerca, con un triángulo amarillo.",
+      "Se quita solo a las 24, 48 o 72 horas, como elijas. Si pasas y sigue ahí, «Sigue ahí» lo alarga; si ya lo han limpiado, con dos que digan «Ya no está», se quita.",
+      "Si alguien pone algo que no toca, se reporta como lo demás.",
     ],
+    nota: "La gravilla de después de una tormenta se lleva más sustos que cualquier curva. Si la ve el primero que pasa, que no la pille el segundo.",
   },
   {
-    version: "0.68.1",
+    version: "0.70.0",
     fecha: "2026-12-07",
-    titulo: "Nadie se queda atrás, aunque seáis dos",
+    titulo: "Salidas con otros clubes",
     cambios: [
-      "En el directo de una salida, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida. Antes, en una salida pequeña sin papeles repartidos, no saltaba nunca aunque quien la lleva fuera compartiendo su posición.",
+      "Quien organiza una salida puede invitar a otro club o grupo de Jauría: lo busca por el nombre en la propia salida y le manda la invitación.",
+      "Al otro club le sale en su panel. Si dicen «Vamos», su gente la ve en «Salidas» → «Con otros clubes» y se apunta desde allí, con mapa y cómo llegar.",
+      "Quien organiza ve qué clubes vienen y quién se ha apuntado de cada uno. Los de fuera cuentan en las plazas, como uno más.",
+      "Nueva página pública con las concentraciones y salidas con inscripción de todos los clubes, mes a mes, para quien quiera ver qué se mueve sin tener cuenta.",
     ],
-    nota: "Las salidas de entre semana somos tres o cuatro y nadie reparte papeles. Justo ahí es cuando más fácil es perder a alguien en un cruce.",
+    nota: "Muchas de las mejores rutas del año son con los colegas de otro club. Hasta ahora eso iba por WhatsApp y nadie sabía cuántos íbamos a ser hasta el mismo día.",
   },
 ];
 
@@ -95,6 +100,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },
@@ -109,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
+      "«Descargar mis datos» en tu perfil: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
@@ -126,9 +133,9 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "En el móvil y en el ordenador",
     cosas: [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
-      "Llévate tus datos: en «Perfil», «Descargar mis datos» te baja todo lo tuyo en hojas que se abren en Excel, y un archivo completo por si un día te quieres ir.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
-      "La portada cuenta de un vistazo, también en el móvil, qué hace Jauría frente a un grupo de WhatsApp, Telegram o Facebook.",
+      "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
+      "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
@@ -142,6 +149,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Lo importante también llega por correo: invitación, bienvenida, salidas nuevas y un recordatorio la tarde antes, que avisa si va a llover o a soplar en la ruta. Tú eliges cuáles.",
       "En la salida a la que vas, desde el día antes, «Antes de salir»: el repaso de la moto y de lo que llevar, que mira tu Mi taller y el tiempo de la ruta.",
       "Quien lleva la salida tiene «El grupo en ruta»: quién ha llegado, quién no tiene señal, quién va lejos y quién está ya en casa, con botón para llamar.",
+      "Si nadie lleva el papel de abrir, el aviso de quien se queda atrás se mide desde quien lleva la salida: vale también para las salidas pequeñas.",
+      "Te llevas tus datos cuando quieras: «Descargar mis datos» en «Perfil» baja todo lo tuyo en hojas que abre Excel o Google Sheets.",
       "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
       "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",

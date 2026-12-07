@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, Download } from "lucide-react";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, Download, TriangleAlert } from "lucide-react";
 import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
@@ -108,6 +108,15 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Link href={`/c/${slug}/logros`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
                 <Medal className="size-5 shrink-0 text-primary" />
                 <span className="flex-1 font-semibold">Mis logros</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          {puede("privado.ver") ? (
+            <li>
+              <Link href={`/c/${slug}/peligros`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <TriangleAlert className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Peligros en la carretera</span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
               </Link>
             </li>

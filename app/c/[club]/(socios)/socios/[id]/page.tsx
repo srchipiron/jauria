@@ -149,7 +149,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
             </div>
             {suVitrina.length ? <Vitrina logros={suVitrina} /> : null}
             {!soyYo ? (
-              <p className="rounded-lg bg-muted/60 p-3 text-sm">
+              <p className="border-t border-tono/10 pt-3 text-sm">
                 {juntas.length ? (
                   <>
                     <strong className="text-base">

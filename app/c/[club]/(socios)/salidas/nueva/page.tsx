@@ -40,7 +40,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
         </p>
       ) : null}
       {!libre ? null : (
-        <section className="flex gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4">
+        <section className="flex gap-3 border-l-4 border-primary py-2 pl-4">
           <Route className="mt-0.5 size-6 shrink-0 text-primary" />
           <div className="flex flex-col gap-1.5">
             <p className="font-black text-primary">Una ruta libre: la organizas tú</p>

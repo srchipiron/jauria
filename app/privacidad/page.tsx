@@ -79,8 +79,17 @@ export default function Privacidad() {
             organización del club. Se borra solo seis meses después del evento.
           </li>
           <li>
+            <strong>Si te apuntas a una salida de otro club</strong> (porque tu club ha aceptado su invitación): el club que la organiza ve tu nombre, tu
+            club y tu moto, y cuentas en sus plazas. No ve tu teléfono ni tus otros datos. Si tu club dice al final que no va, dejas de estar apuntado.
+          </li>
+          <li>
             <strong>«Tengo un problema en ruta»:</strong> si lo pulsas, se escribe un mensaje con tu ubicación en las dudas de esa salida, que ven los del club.
             Tu posición no se guarda aparte.
+          </li>
+          <li>
+            <strong>Avisos de peligro en la carretera:</strong> si marcas uno (gravilla, obras, animales…), se guarda el punto del mapa que elijas (o
+            donde estés, si pulsas «Donde estoy»), qué hay, tu nota, la foto si pones una, quién lo puso y quién ha dicho «Sigue ahí» o «Ya no está». Lo ven
+            los de tu club. Deja de verse al caducar (de 24 a 72 horas) y se borra, con su foto, uno o dos días después. Puedes quitarlo tú antes.
           </li>
           <li>
             <strong>Mensajes de voz de la salida:</strong> solo si mantienes pulsado el botón de hablar en una salida. Se graba tu voz mientras lo
@@ -119,7 +128,7 @@ export default function Privacidad() {
             <strong>Prestarte el servicio</strong> (que tu club funcione en la app): es lo que pides al crear tu cuenta o aceptar la invitación de tu club.
           </li>
           <li>
-            <strong>La ubicación en directo, «Estoy aquí» y los mensajes de voz</strong>: con tu consentimiento, que das al pulsarlos y el móvil te pide permiso
+            <strong>La ubicación en directo, «Estoy aquí», los avisos de peligro y los mensajes de voz</strong>: con tu consentimiento, que das al pulsarlos y el móvil te pide permiso
             (de ubicación o de micrófono). Puedes retirarlo cuando quieras: deja de compartir o quita el permiso en tu móvil.
           </li>
           <li>
@@ -145,6 +154,11 @@ export default function Privacidad() {
           <li>Mientras tengas tu cuenta. Si dejas un club, dejas de salir en él y quedas fuera de sus próximas salidas.</li>
           <li>
             Si <strong>borras tu cuenta</strong> (en «Perfil» → «Borrar mi cuenta»), se borran tu cuenta, tu perfil, tus fotos y lo que depende de ellos, al momento.
+          </li>
+          <li>
+            Si tu club es una asociación, la ley le obliga a llevar un <strong>libro de socios</strong>: tu nombre, tu número de socio, el día de tu alta y el de tu
+            baja. Ese apunte (solo eso) se queda en el club aunque te vayas o borres tu cuenta, y solo lo ve su junta. Las actas de las reuniones también son del
+            club y pueden nombrarte si estuviste.
           </li>
           <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones, uso de la app) están explicadas arriba.</li>
         </ul>

@@ -105,7 +105,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
             <strong>Pagado hasta el {dia(s.pagado_hasta!)}.</strong> Gracias.
           </p>
         ) : (
-          <p className="canto rounded-2xl border-amber-500/50 bg-amber-500/10 p-4 text-lg">
+          <p className="border-l-4 border-amber-500 py-2 pl-4 text-lg">
             <strong>Pendiente de pago.</strong>
             {s.pagado_hasta ? ` Lo último pagado cubría hasta el ${dia(s.pagado_hasta)}.` : ""}
           </p>

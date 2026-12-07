@@ -234,6 +234,27 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
   {
+    pregunta: "¿Cómo invito a otro club a una salida?",
+    respuesta:
+      "Abre la salida (tiene que ser oficial y aún por hacer) y baja a «Con otros clubes». Escribe el nombre del club o grupo y pulsa «Invitar». A quien organiza las salidas en ese club le sale en su panel; cuando contesten, verás «vienen» o «esta vez no», y quién se ha apuntado de cada club. Puedes invitar hasta a 10.",
+    palabras: "invitar otro club grupo salida conjunta juntos quedar con otro motoclub hermanado",
+    donde: { texto: "Ir a Salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "Otro club nos ha invitado a una salida: ¿cómo nos apuntamos?",
+    respuesta:
+      "Quien organiza las salidas en tu club ve la invitación en su panel y pulsa «Vamos». Desde ese momento, a todos os sale en «Salidas» → «Con otros clubes», con el mapa y «Me apunto». Contáis en las plazas como uno más, y quien la organiza ve tu nombre, tu club y tu moto.",
+    palabras: "invitacion otro club apuntarme salida de otro club visita vamos con otros clubes",
+    donde: { texto: "Ver salidas con otros clubes", ruta: "/con-otros-clubes" },
+  },
+  {
+    pregunta: "¿Dónde veo las concentraciones de otros clubes?",
+    respuesta:
+      "En el calendario de concentraciones, que es público: salen, mes a mes, las salidas abiertas con inscripción de todos los clubes de Jauría. Lo encuentras desde «Rutas abiertas».",
+    palabras: "concentraciones calendario eventos inscripcion otros clubes concentracion motera",
+    donde: { texto: "Ver concentraciones", ruta: "/concentraciones", fuera: true },
+  },
+  {
     pregunta: "¿Hay un mapa de clubes?",
     respuesta: "Sí: «Mapa de clubes» en la portada de Jauría. Salen todos los clubes y grupos por provincia, con un buscador.",
     palabras: "mapa clubes provincia buscar club cerca grupos",
@@ -321,6 +342,13 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "me interesa quizás quizá a lo mejor no sé evento",
   },
   {
+    pregunta: "¿Cómo aviso de gravilla, obras o un peligro en la carretera?",
+    respuesta:
+      "En «Peligros» (en «Inicio» o en «Perfil»), toca el mapa donde está o pulsa «Donde estoy», elige qué hay (gravilla, obras, aceite, animales, bache u otro), deja una nota corta y, si quieres, una foto. Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo si la ruta pasa cerca. Se quita solo a las 24, 48 o 72 horas. «Sigue ahí» lo alarga y, con dos que digan «Ya no está», se quita. Quien lo puso lo quita cuando quiera, y si alguien pone algo que no toca, se reporta. Como mucho 10 avisos al día por persona.",
+    palabras: "peligro gravilla grava obras aceite gasoil animales cabras jabalí bache carretera avisar mapa",
+    donde: { texto: "Ir a Peligros", ruta: "/peligros" },
+  },
+  {
     pregunta: "¿Cómo hago una encuesta?",
     respuesta:
       "En «Inicio» → «Encuestas», abajo del todo tienes «Nueva encuesta»: escribe la pregunta y las opciones (con «Añadir otra opción», hasta 12). Cada uno vota una vez (puede cambiar su voto) y el resultado se ve al momento. Si falta alguna, quien la creó la añade después con «Añadir una opción» mientras siga abierta: va al final y los votos que hay no cambian.",
@@ -354,6 +382,20 @@ export const PREGUNTAS: Pregunta[] = [
       "Quien lleva a los socios entra en «Junta» → «Cuentas». Ahí apunta cada gasto o ingreso con su importe, de qué es y, si quiere, la foto del ticket o la factura en PDF. Lo cobrado de cuotas y de inscripciones entra solo al marcar el pago. Arriba ve lo que ha entrado y salido en el año, en qué se ha ido y lo que queda en caja, y con «Sacar a Excel» se lo lleva para la asamblea. Lo primero, apunta «Lo que ya había» en la caja. Los socios no ven las cuentas.",
     palabras: "cuentas gastos ingresos ticket factura justificante caja saldo tesorero dinero balance asamblea contabilidad",
     donde: { texto: "Ir a Cuentas", ruta: "/cuentas" },
+  },
+  {
+    pregunta: "¿Cómo llevo el libro de actas?",
+    respuesta:
+      "Quien lleva a los socios entra en «Junta» → «Libro de actas» y escribe el acta de la asamblea o de la reunión de la junta: qué reunión fue, el día, quiénes estaban, el orden del día y lo que se acordó. Se guarda como borrador y se puede corregir hasta aprobarla; al aprobarla queda cerrada en el libro con su número y ya no se cambia ni se borra (lo que haya que corregir, en la siguiente). Los socios leen las aprobadas desde «Documentos», y el libro entero se imprime o se guarda en PDF.",
+    palabras: "actas acta libro asamblea reunion junta acuerdos orden del dia aprobar imprimir pdf ley",
+    donde: { texto: "Ir al libro de actas", ruta: "/actas" },
+  },
+  {
+    pregunta: "¿Qué es el libro de socios?",
+    respuesta:
+      "La lista de todos los que han sido socios del club, con su número por orden de alta y, si se fueron, su fecha de baja: la ley pide a las asociaciones llevarlo. Lo lleva la app sola, sin que tengas que apuntar nada. La junta lo ve en «Junta» → «Libro de socios», lo imprime o lo saca a Excel. Los aspirantes y los simpatizantes no salen, porque aún no son socios.",
+    palabras: "libro socios registro altas bajas numero de socio ley asociacion listado",
+    donde: { texto: "Ir al libro de socios", ruta: "/junta/libro-socios" },
   },
   {
     pregunta: "¿Para qué sirve el carné digital?",

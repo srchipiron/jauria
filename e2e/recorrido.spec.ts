@@ -101,6 +101,16 @@ async function entrar(pagina: Page, email: string) {
   await expect(pagina).toHaveURL(/\/c\/demo\/inicio$/);
 }
 
+/** Entrar con alguien de otro club (Cabo Mayor): acaba en el inicio de su club. */
+async function entrarEnNorte(pagina: Page, email: string) {
+  await sinTutorial(pagina);
+  await pagina.goto("/entrar?club=ejemplo-norte");
+  await pagina.getByLabel("Email").fill(email);
+  await pagina.getByLabel("Contraseña").fill(CONTRASENA);
+  await pagina.getByRole("button", { name: "Entrar" }).click();
+  await expect(pagina).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+}
+
 /** Las opciones de un mensaje del chat (en el móvil se mantiene pulsado; el botón pequeño hace lo mismo). */
 async function opcionDelMensaje(mensaje: Locator, opcion: string) {
   await mensaje.getByRole("button", { name: "Más opciones del mensaje" }).first().click();
@@ -3095,4 +3105,137 @@ test("ficha antirrobo: si te roban la moto sale un cartel que se ve sin cuenta, 
   await expect(fuera.getByRole("heading", { name: "Este cartel ya no está" })).toBeVisible();
   await expect(fuera.getByText("ZDMK100AA1234567")).toHaveCount(0);
   await fuera.close();
+});
+
+test("un socio marca gravilla en el mapa, otro dice que sigue ahí y quien lo puso lo quita", async ({ page, browser }) => {
+  await entrar(page, "socio3@demo.test");
+  await page.goto("/c/demo/peligros");
+  await expect(page.getByRole("heading", { name: "Peligros en la carretera" })).toBeVisible();
+  // Se marca tocando el mapa.
+  const mapa = page.getByRole("application", { name: /Mapa de los peligros/ });
+  await expect(mapa.locator(".leaflet-container, .leaflet-pane").first()).toBeAttached();
+  const caja = (await mapa.boundingBox())!;
+  await page.mouse.click(caja.x + caja.width / 3, caja.y + caja.height / 2);
+  await expect(page.getByText("Marcado en el mapa.", { exact: false })).toBeVisible();
+  await page.getByLabel("Gravilla").check();
+  await page.getByLabel("3. Una nota (opcional)").fill("Gravilla suelta en la curva de prueba");
+  await page.getByLabel("24 h").check();
+  await page.getByRole("button", { name: "Poner el aviso" }).click();
+  await expect(page.getByText(/Aviso puesto/)).toBeVisible();
+  const aviso = page.locator("li", { hasText: "Gravilla suelta en la curva de prueba" });
+  await expect(aviso).toContainText("Lo puso ti");
+  await expect(aviso).toContainText("caduca en 24 h");
+
+  // Otra socia lo ve y dice que sigue ahí.
+  const otra = await browser.newPage();
+  await entrar(otra, "socio@demo.test");
+  await otra.goto("/c/demo/peligros");
+  const suyo = otra.locator("li", { hasText: "Gravilla suelta en la curva de prueba" });
+  await suyo.getByRole("button", { name: "Sigue ahí" }).click();
+  await expect(otra.getByText("Gracias: el aviso dura más.")).toBeVisible();
+  await otra.close();
+
+  // Quien lo puso lo quita.
+  await page.reload();
+  await expect(aviso).toContainText("confirmado");
+  await aviso.getByRole("button", { name: "Ya no está: quitarlo" }).click();
+  await expect(page.getByText("Gravilla suelta en la curva de prueba")).toHaveCount(0);
+});
+
+test("salida entre clubes: un club invita a otro, el otro dice que va y su socio se apunta de visita", async ({ page, browser }) => {
+  page.on("dialog", (d) => void d.accept().catch(() => {}));
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/salidas");
+  await page.getByRole("link", { name: /Vuelta al cabo con paella/ }).first().click();
+  const seccion = page.locator("#otros-clubes");
+  await expect(seccion.getByRole("heading", { name: "Con otros clubes" })).toBeVisible();
+  // Si quedó una invitación de otra vuelta, se quita antes.
+  const quitar = seccion.getByRole("button", { name: "Quitar" });
+  for (let n = await quitar.count(); n > 0; n--) {
+    await quitar.first().click();
+    await expect(quitar).toHaveCount(n - 1);
+  }
+  await seccion.getByLabel("Invitar a otro club o grupo").fill("Cabo Mayor");
+  await seccion.getByRole("button", { name: "Invitar" }).click();
+  await expect(seccion.getByText("Invitación enviada.", { exact: false })).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#otros-clubes").getByText("sin contestar")).toBeVisible();
+  const salidaDemo = page.url();
+
+  // Quien organiza en Cabo Mayor lo ve en su panel y dice que van.
+  const otroCtx = await browser.newContext();
+  const otro = await otroCtx.newPage();
+  await entrarEnNorte(otro, "presidente@norte.test");
+  await otro.goto("/c/ejemplo-norte/junta");
+  await otro.getByRole("link", { name: /os invita/ }).click();
+  const invitacion = otro.getByRole("listitem").filter({ hasText: "Vuelta al cabo con paella" });
+  await expect(invitacion.getByText("Motoclub Viento Sur os invita a")).toBeVisible();
+  // El botón manda el formulario por la propia pantalla: se espera a que esté lista antes de pulsar.
+  await otro.waitForLoadState("networkidle");
+  await invitacion.getByRole("button", { name: "Vamos" }).click();
+  await expect(otro.getByRole("heading", { level: 2, name: "Vuelta al cabo con paella" })).toBeVisible();
+  await otroCtx.close();
+
+  // Su socio la ve en «Salidas» y se apunta.
+  const socioCtx = await browser.newContext();
+  const socio = await socioCtx.newPage();
+  await entrarEnNorte(socio, "socio@norte.test");
+  await socio.goto("/c/ejemplo-norte/salidas");
+  await socio.getByRole("link", { name: /Con otros clubes/ }).click();
+  const vuelta = socio.locator("section").filter({ has: socio.getByRole("heading", { level: 2, name: "Vuelta al cabo con paella" }) });
+  await socio.waitForLoadState("networkidle");
+  await vuelta.getByRole("button", { name: "Me apunto" }).click();
+  await expect(vuelta.getByText("Vas.", { exact: false })).toBeVisible();
+  await socioCtx.close();
+
+  // A quien organiza le sale quién viene de visita; al quitar la invitación, deja de ir.
+  await page.goto(salidaDemo);
+  await expect(page.locator("#otros-clubes").getByText(/Iván Cobo \(Moto Club Cabo Mayor\)/)).toBeVisible();
+  await page.locator("#otros-clubes").getByRole("button", { name: "Quitar" }).click();
+  await expect(page.locator("#otros-clubes").getByText("Vienen de visita", { exact: false })).toHaveCount(0);
+});
+
+test("el calendario de concentraciones se ve sin cuenta", async ({ page }) => {
+  const respuesta = await page.goto("/concentraciones");
+  expect(respuesta?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Concentraciones y eventos" })).toBeVisible();
+});
+
+test("la junta escribe un acta, la aprueba y la socia la lee en el libro; el libro de socios va numerado", async ({ page, browser }) => {
+  const acuerdo = `${TITULO_DE_PRUEBA} acuerdo ${Date.now()}`;
+  page.on("dialog", (d) => void d.accept().catch(() => {}));
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/junta");
+  await page.getByRole("link", { name: "Libro de actas", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Libro de actas" })).toBeVisible();
+
+  await page.getByRole("radio", { name: "Reunión de la junta directiva" }).check({ force: true });
+  await page.getByLabel("Dónde (opcional)").fill("Sede del club");
+  await page.getByLabel("Qué se trató y se acordó").fill(acuerdo);
+  await page.getByRole("button", { name: "Guardar el borrador" }).click();
+  await expect(page.getByText("Borrador.", { exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("article").getByText(acuerdo)).toBeVisible();
+  await page.getByRole("button", { name: "Aprobar el acta" }).click();
+  await expect(page.getByRole("button", { name: "Aprobar el acta" })).toHaveCount(0);
+  await expect(page.getByText(/^Aprobada el /)).toBeVisible();
+
+  // El libro de socios: lo lleva la app sola, con su número.
+  await page.goto("/c/demo/junta/libro-socios");
+  await expect(page.getByRole("heading", { level: 1, name: "Libro de socios" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Elena Vargas/ })).toBeVisible();
+  const excel = await page.request.get("/c/demo/junta/exportar?que=libro-socios");
+  expect(excel.status()).toBe(200);
+  expect(await excel.text()).toContain("Elena Vargas");
+
+  // La socia la ve desde Documentos.
+  const otra = await browser.newContext();
+  const socia = await otra.newPage();
+  await entrar(socia, "socio@demo.test");
+  await socia.goto("/c/demo/documentos");
+  await socia.getByRole("link", { name: /Libro de actas/ }).click();
+  await socia.getByRole("link", { name: /Reunión de la junta directiva/ }).first().click();
+  await expect(socia.getByRole("article").getByText(acuerdo)).toBeVisible();
+  await expect(socia.getByRole("button", { name: "Aprobar el acta" })).toHaveCount(0);
+  expect((await socia.goto("/c/demo/junta/libro-socios"))?.status()).toBe(404);
+  await otra.close();
 });

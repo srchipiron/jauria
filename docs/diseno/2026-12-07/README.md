@@ -36,7 +36,7 @@ estilo «sin pinta de IA» de `docs/diseno/2026-12-02/README.md`. Capturas a 375
 - **Avisos:** lista con rayas y el icono suelto, sin el círculo de color.
 - Las opciones que marcas siguen teñidas: ahí el color dice qué has elegido.
 
-## 4. Accesibilidad de junta, chat, Ranking y administración (v0.69.4)
+## 4. Accesibilidad de junta, chat, Ranking y administración (v0.71.1)
 
 - La comprobación de contraste y nombres (la de la v0.62.10) pasa ahora también por el panel de la junta, el chat, las
   tres pestañas del Ranking, los logros y la administración, en claro y oscuro.

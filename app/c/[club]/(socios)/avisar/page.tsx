@@ -54,7 +54,7 @@ export default async function AvisarDeUnProblema({ params }: { params: Promise<{
                 </p>
                 <p className="whitespace-pre-line">{a.texto}</p>
                 {a.respuesta ? (
-                  <p className="mt-3 rounded-lg bg-primary/10 p-3 whitespace-pre-line">
+                  <p className="mt-3 border-l-4 border-primary py-1.5 pl-3 whitespace-pre-line">
                     <span className="block text-sm font-semibold text-primary">Respuesta</span>
                     {a.respuesta}
                   </p>

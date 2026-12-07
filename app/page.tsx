@@ -51,11 +51,13 @@ const TABLA: GrupoFrente[] = [
     titulo: "En la salida",
     filas: [
       { que: "Salidas con «me apunto», plazas y quién va", wa: "no", tg: "no", fb: "medias", fuerte: true },
+      { que: "Salidas con otros clubes, cada uno se apunta desde el suyo", wa: "no", tg: "no", fb: "medias" },
       { que: "Punto de encuentro en el mapa y ruta GPX", wa: "no", tg: "no", fb: "no", fuerte: true },
       { que: "Quién abre, quién cierra y quién falta en ruta", wa: "no", tg: "no", fb: "no", fuerte: true },
       { que: "Ver por dónde va cada uno en la ruta", wa: "medias", tg: "medias", fb: "no" },
       { que: "El tiempo en la ruta, a la hora en que pasáis", wa: "no", tg: "no", fb: "no" },
       { que: "La salida a mano aunque no haya cobertura", wa: "medias", tg: "medias", fb: "no" },
+      { que: "Gravilla y obras en el mapa, que se quitan solas", wa: "medias", tg: "medias", fb: "no" },
     ],
   },
   {
@@ -73,6 +75,7 @@ const TABLA: GrupoFrente[] = [
     filas: [
       { que: "Cuotas: quién ha pagado", wa: "no", tg: "no", fb: "no", fuerte: true },
       { que: "Cuentas del club con sus tickets, y a Excel", wa: "no", tg: "no", fb: "no" },
+      { que: "Libro de actas y de socios, como pide la ley", wa: "no", tg: "no", fb: "no" },
       { que: "Carné de socio con QR", wa: "no", tg: "no", fb: "no" },
       { que: "Web del club para captar gente", wa: "no", tg: "no", fb: "medias" },
     ],
@@ -95,12 +98,13 @@ const FUNCIONES = [
   { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },
   { titulo: "Radio del grupo", texto: "Mensajes de voz en la salida y acceso directo a vuestra llamada de WhatsApp o a BT Talk." },
   { titulo: "Inscripciones", texto: "Para concentraciones y eventos: plazas, precio, talla de camiseta, quién ha pagado y lista en Excel." },
+  { titulo: "Con otros clubes", texto: "Invitas a otro club o grupo a tu salida y su gente se apunta desde su Jauría. Y un calendario público de concentraciones, mes a mes." },
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano y, si se la roban, el cartel para compartir. Solo lo ve él." },
-  { titulo: "Cuotas, cuentas, carné y documentos", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
+  { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
@@ -114,6 +118,7 @@ const RUTA = [
   { titulo: "Quién falta, de un vistazo", texto: "Quien lleva la salida ve en una pantalla quién no ha llegado, quién se ha quedado sin señal y quién va lejos del grupo, con un botón para llamarle." },
   { titulo: "Nadie se pierde por detrás", texto: "Si alguien se para o se desvía, al que cierra el grupo le vibra el móvil y le sale en rojo quién es y dónde dio señal por última vez." },
   { titulo: "Sin cobertura, también", texto: "La víspera, el móvil guarda la hoja de ruta de la salida: la hora, las paradas, el dibujo de la ruta y a quién llamar. Si en la sierra no hay red, sale igual." },
+  { titulo: "La gravilla, avisada", texto: "Quien se encuentra gravilla, obras, aceite o animales lo marca en el mapa con una nota y, si quiere, una foto. Sale en el mapa de la salida y en el directo si la ruta pasa cerca, y se quita solo en uno a tres días." },
   { titulo: "Si pasa algo", texto: "«Tengo un problema en ruta» manda tu ubicación al grupo y deja a un toque la grúa de tu seguro y el 112." },
 ];
 

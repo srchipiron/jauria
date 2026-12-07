@@ -50,7 +50,7 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
 
       {abierto && enlace && qr ? (
         <>
-          <p className="-mt-3 flex items-center gap-2 rounded-xl border border-exito/40 bg-exito/10 p-3 font-semibold text-exito">
+          <p className="-mt-3 flex items-center gap-2 border-l-4 border-exito py-1.5 pl-3 font-semibold text-exito">
             <DoorOpen className="size-5 shrink-0" />
             {Number(data?.usos ?? 0) === 1 ? "Ha entrado 1 persona con este enlace." : `Han entrado ${Number(data?.usos ?? 0)} personas con este enlace.`}
           </p>
