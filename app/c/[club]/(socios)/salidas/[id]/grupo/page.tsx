@@ -60,9 +60,9 @@ export default async function ElGrupoEnRuta({ params }: { params: Promise<{ club
   );
   const conSenal = (u: Ubicacion | undefined) => conSenalEn(u, ahora);
 
-  // Contra qué se mide «lejos»: quien abre, si comparte; si no, el centro de los que comparten con señal.
+  // Contra qué se mide «lejos»: quien abre, si comparte; si no, quien lleva la salida; si no, el centro de los que comparten.
   const frescas = [...ubicaciones.values()].filter(conSenal);
-  const referencia = referenciaDelGrupo([...ubicaciones.values()], guia, ahora);
+  const referencia = referenciaDelGrupo([...ubicaciones.values()], guia, ahora, salida.creado_por ?? null);
 
   // Teléfonos: los que la ficha de cada uno deja ver a quien organiza (lo decide `ficha_socio`).
   const telefonos = new Map(
@@ -172,7 +172,7 @@ export default async function ElGrupoEnRuta({ params }: { params: Promise<{ club
 
       <p className="text-sm text-muted-foreground">
         «Sin señal» es que su móvil lleva más de 5 minutos sin mandar la posición: puede ser la cobertura o que haya cerrado la app. «Lejos» es a más de {LEJOS_KM} km
-        de quien abre (o del grupo, si nadie abre). El teléfono sale si esa persona lo enseña en su ficha.
+        de quien abre (si nadie abre, de quien lleva la salida, y si tampoco comparte, del grupo). El teléfono sale si esa persona lo enseña en su ficha.
       </p>
     </>
   );

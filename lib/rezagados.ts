@@ -15,13 +15,22 @@ export const minutosSin = (p: Posicion, ahora: number) => Math.max(1, Math.round
 export const km = (n: number) => `${n.toLocaleString("es-ES", { maximumFractionDigits: 1 })} km`;
 
 /**
- * Contra qué se mide «lejos»: quien abre, si tiene señal; si no, el centro de los que tienen señal (con 3 o más, para
- * que dos sueltos no se den por grupo).
+ * Contra qué se mide «lejos»: quien abre, si tiene señal; si nadie abre (o no tiene señal), quien lleva la salida, si
+ * tiene señal; y si no, el centro de los que tienen señal (con 3 o más, para que dos sueltos no se den por grupo).
+ * Lo de quien lleva la salida (4/12/2026, auditoría del lunes): en una salida pequeña sin papeles repartidos, con dos
+ * compartiendo, el aviso no saltaba nunca aunque quien la lleva estuviera ahí con su posición.
  */
-export function referenciaDelGrupo(posiciones: Posicion[], guia: string | null, ahora: number): { punto: Punto; de: string; quien: string | null } | null {
+export function referenciaDelGrupo(
+  posiciones: Posicion[],
+  guia: string | null,
+  ahora: number,
+  lleva: string | null = null,
+): { punto: Punto; de: string; quien: string | null } | null {
   const frescas = posiciones.filter((p) => conSenal(p, ahora));
   const deGuia = guia ? posiciones.find((p) => p.usuario_id === guia) : undefined;
   if (deGuia && conSenal(deGuia, ahora)) return { punto: [deGuia.lat, deGuia.lon], de: "de quien abre", quien: guia };
+  const deQuienLleva = lleva ? posiciones.find((p) => p.usuario_id === lleva) : undefined;
+  if (deQuienLleva && conSenal(deQuienLleva, ahora)) return { punto: [deQuienLleva.lat, deQuienLleva.lon], de: "de quien lleva la salida", quien: lleva };
   if (frescas.length < 3) return null;
   const media = (f: (p: Posicion) => number) => frescas.reduce((s, p) => s + f(p), 0) / frescas.length;
   return { punto: [media((p) => p.lat), media((p) => p.lon)], de: "del grupo", quien: null };
@@ -36,8 +45,8 @@ export function comoVa(p: Posicion, referencia: ReturnType<typeof referenciaDelG
 }
 
 /** Los que se han quedado atrás (sin señal o lejos), con el motivo ya escrito. Sin contar a quien mira. */
-export function rezagados(posiciones: Posicion[], guia: string | null, ahora: number, yo?: string) {
-  const referencia = referenciaDelGrupo(posiciones, guia, ahora);
+export function rezagados(posiciones: Posicion[], guia: string | null, ahora: number, yo?: string, lleva: string | null = null) {
+  const referencia = referenciaDelGrupo(posiciones, guia, ahora, lleva);
   return posiciones
     .filter((p) => p.usuario_id !== yo)
     .map((p) => {

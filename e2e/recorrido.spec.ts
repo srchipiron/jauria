@@ -1128,6 +1128,38 @@ test("quien lleva una salida empezada ve en una pantalla a quién tiene que mira
   }
 });
 
+test("sin nadie que abra, el aviso de rezagado se mide desde quien lleva la salida", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const SALIDA = "30000000-0000-4000-8000-0000000000ec";
+  const u = (n: number) => `10000000-0000-4000-8000-00000000000${n}`;
+  await servicio.from("salidas").delete().eq("id", SALIDA);
+  // Una salida pequeña de Marta, sin papeles repartidos: solo ella y Javi comparten (antes no saltaba nada).
+  await servicio.from("salidas").insert({
+    id: SALIDA, club_id: CLUB, titulo: "Prueba sin quien abra (recorrido)", fecha: new Date(Date.now() + 60 * 60_000).toISOString(),
+    punto_encuentro: "Local del club", encuentro_lat: 36.85, encuentro_lon: -2.95, creado_por: u(4),
+  });
+  await servicio.from("asistencias").insert([4, 7].map((n) => ({ salida_id: SALIDA, usuario_id: u(n), club_id: CLUB })));
+  await servicio.from("llegadas").insert([4, 7].map((n) => ({ salida_id: SALIDA, usuario_id: u(n), club_id: CLUB, donde: "encuentro" })));
+  await servicio.from("ubicaciones").insert([
+    { salida_id: SALIDA, usuario_id: u(4), club_id: CLUB, lat: 36.9, lon: -2.8 },
+    { salida_id: SALIDA, usuario_id: u(7), club_id: CLUB, lat: 36.85, lon: -2.95 },
+  ]);
+  await servicio.from("salidas").update({ fecha: new Date(Date.now() - 30 * 60_000).toISOString() }).eq("id", SALIDA);
+
+  try {
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${SALIDA}/grupo`);
+    await expect(page.getByRole("heading", { level: 1, name: "El grupo en ruta" })).toBeVisible();
+    const fila = page.locator("main ul.canto > li").filter({ hasText: "Javi" });
+    await expect(fila).toContainText(/A 1\d(,\d)? km de quien lleva la salida/);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", SALIDA);
+  }
+});
+
 test("el jefe de ruta sube el cartel de una salida y sale en la salida", async ({ page, browser, baseURL }) => {
   const irAEditar = async () => {
     await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
