@@ -47,7 +47,11 @@ export function AvisoDeRezagados({
     yaAvisados.current = ahora;
     if (nuevo) {
       try {
-        navigator.vibrate?.([300, 150, 300]);
+        // Los navegadores no dejan vibrar hasta que la persona ha tocado la pantalla (y lo apuntan como error en la
+        // consola): hasta entonces queda el aviso en pantalla.
+        const tocada = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true;
+        const menosMovimiento = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (tocada && !menosMovimiento) navigator.vibrate?.([300, 150, 300]);
       } catch {
         // Sin vibración: queda el aviso en pantalla.
       }
