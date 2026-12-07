@@ -2769,6 +2769,14 @@ test("en claro, los avisos en ámbar se leen sobre papel; y /clubes sin resultad
   await expect(page.getByText("No hay ningún club ni grupo con esos filtros.")).toBeVisible();
 });
 
+test("la página de «no existe» de dentro de un club respeta el tema claro", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/comercios/00000000-0000-4000-8000-000000000000");
+  await expect(page.getByRole("heading", { name: "Por aquí no hay carretera" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-claro"))).toBe(true);
+});
+
 test("el botón de arriba cambia de claro a oscuro de un toque", async ({ page }) => {
   // En el ordenador el botón sigue arriba, en el menú de la izquierda; en el móvil, desde la nueva cara (5/12/2026),
   // claro u oscuro está en Perfil (lo mira «cómo se ve: claro u oscuro a mano en Perfil»).

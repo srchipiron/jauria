@@ -108,7 +108,7 @@ export function MapaDePeligros({
           </fieldset>
 
           <Campo etiqueta="3. Una nota (opcional)" htmlFor="nota-peligro" ayuda="Por ejemplo: «en la salida de la curva, por la derecha».">
-            <Input id="nota-peligro" name="nota" maxLength={140} placeholder="Qué carretera, qué curva, en qué sentido…" />
+            <Input id="nota-peligro" name="nota" maxLength={140} placeholder="Carretera, curva, sentido…" />
           </Campo>
 
           <fieldset>
