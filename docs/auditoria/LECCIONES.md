@@ -20,6 +20,8 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 
 ## Al probar en local
 
+- 7/12 · Marga — Si una tabla nueva llega a `perfiles` por dos caminos (su columna y otra tabla con las dos claves), `autor:perfiles(...)` devuelve vacío sin avisar: nombra la clave (`perfiles!<tabla>_usuario_id_fkey`) y prueba la pantalla con datos, no solo los tipos.
+
 - 3/12 · Juanjo — Antes de `next start`, para el que ya esté (`pkill -f next-server`): si el puerto está cogido, el nuevo no arranca y sigue sirviendo la versión vieja sin avisar.
 - 3/12 · Juanjo — La prueba de recorrido deja datos en la base local: si `npm run test:db` falla después en pruebas que cuentan filas (Mi taller, laboratorio), haz `npx supabase db reset` y repite antes de dar nada por roto.
 - 3/12 · Juanjo — En pgTAP, no compares totales de puntos que puedan incluir retos del mes: filtra por `concepto`.

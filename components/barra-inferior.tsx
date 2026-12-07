@@ -25,6 +25,7 @@ import {
   Vote,
   Wallet,
   Medal,
+  TriangleAlert,
 } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import { Campana, Contador, useAvisos } from "@/components/avisos";
@@ -136,6 +137,7 @@ export function BarraLateral({
     ...(veoLoPrivado ? [{ href: `${base}/ranking`, texto: "Ranking", Icono: Trophy }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/logros`, texto: "Mis logros", Icono: Medal }] : []),
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
+    ...(veoLoPrivado ? [{ href: `${base}/peligros`, texto: "Peligros", Icono: TriangleAlert }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },
     { href: `${base}/taller`, texto: "Mi taller", Icono: Wrench },

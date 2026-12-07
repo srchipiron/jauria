@@ -1,7 +1,7 @@
 import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, CircleCheck, CircleHelp, IdCard, Store, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
@@ -164,6 +164,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       : (cuotas ?? []).filter((c) => !pagadas.has(c.id as string) && (!c.vence || (c.vence as string) >= altaDia)).length;
 
 
+  const { count: peligrosVivos } = veoLoPrivado
+    ? await supabase.from("peligros").select("id", { count: "exact", head: true }).eq("club_id", club.id).gt("caduca_en", new Date().toISOString())
+    : { count: 0 };
   const accesos = [
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
@@ -171,6 +174,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     ...(deClub && (cuotas ?? []).length ? [{ href: "cuotas", texto: "Cuotas", Icono: Wallet, aviso: cuotasPendientes > 0 ? `${cuotasPendientes} pendiente${cuotasPendientes === 1 ? "" : "s"}` : null }] : []),
     ...(deClub ? [{ href: "comercios", texto: "Descuentos", Icono: Store, aviso: null }] : []),
     { href: "calendario", texto: "Calendario", Icono: CalendarDays, aviso: null },
+    // Peligros en la carretera: con el número de avisos vivos, que es lo que hace mirarlos antes de salir.
+    ...(veoLoPrivado ? [{ href: "peligros", texto: "Peligros", Icono: TriangleAlert, aviso: peligrosVivos ? `${peligrosVivos} ahora` : null }] : []),
     // el ranking es de la gente del club: al simpatizante no se le ofrece (luego le diría que no es para él). Si tiene
     // su cuadro arriba (con su rango), aquí sobra.
     ...(veoLoPrivado && !miRango ? [{ href: "ranking", texto: "Ranking", Icono: Trophy, aviso: null }] : []),

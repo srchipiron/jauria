@@ -19,6 +19,8 @@ import { COLUMNAS_INSCRIPCION, type ConfigInscripcion, type EstadoInscripcion, t
 import { Denunciar, DenunciarRapido } from "@/components/denunciar";
 import { IconoMoto } from "@/components/icono-moto";
 import { Mapa } from "@/components/mapa";
+import { PeligrosEnLaRuta } from "@/components/peligros-en-la-ruta";
+import { peligrosCercaDe } from "@/lib/peligros";
 import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
@@ -130,6 +132,9 @@ export default async function DetalleDeSalida({
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
+  // Avisos de peligro de los socios que caen cerca de la ruta: mientras la salida no haya pasado (hasta un día después).
+  const avisosCerca =
+    puede("privado.ver") && new Date(salida.fecha).getTime() > Date.now() - 86_400_000 ? await peligrosCercaDe(supabase, club.id, ruta, punto) : [];
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const cartel = urlDeFoto(salida.cartel_ruta);
   const asistentes = (lista ?? []) as unknown as Asistente[];
@@ -352,11 +357,12 @@ export default async function DetalleDeSalida({
       {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
       {enDirecto ? (
         <section aria-label="En directo: la ruta y dónde va cada uno">
-          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} />
+          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} avisos={avisosCerca} />
         </section>
       ) : punto || ruta ? (
-        <Mapa punto={punto} ruta={ruta} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
+        <Mapa punto={punto} ruta={ruta} avisos={avisosCerca} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
       ) : cartelArriba}
+      <PeligrosEnLaRuta slug={slug} avisos={avisosCerca} />
 
       <header className="flex flex-col gap-2">
         <p className="text-muted-foreground">

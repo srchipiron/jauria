@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.71.0",
+    fecha: "2026-12-07",
+    titulo: "Gravilla, obras o cabras: avísalo en el mapa",
+    cambios: [
+      "Nueva pantalla «Peligros en la carretera»: tocas el mapa (o «Donde estoy»), eliges qué hay (gravilla, obras, aceite, animales, un bache u otra cosa), dejas una nota corta y, si quieres, una foto.",
+      "Lo ven los de tu club o grupo, también en el mapa de las salidas y en el directo cuando la ruta pasa cerca, con un triángulo amarillo.",
+      "Se quita solo a las 24, 48 o 72 horas, como elijas. Si pasas y sigue ahí, «Sigue ahí» lo alarga; si ya lo han limpiado, con dos que digan «Ya no está», se quita.",
+      "Si alguien pone algo que no toca, se reporta como lo demás.",
+    ],
+    nota: "La gravilla de después de una tormenta se lleva más sustos que cualquier curva. Si la ve el primero que pasa, que no la pille el segundo.",
+  },
+  {
     version: "0.70.0",
     fecha: "2026-12-07",
     titulo: "Salidas con otros clubes",
@@ -48,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Los avisos de la app (lo que falta, lo que ha ido bien, «Pon en marcha tu club»…) ya no van en cajas de color: llevan una raya de color al margen, como los del inicio.",
       "En «Cuotas», tus cuotas van en una lista: la pagada con una raya verde y la vencida con una roja. Y en la lista de quien lleva las cuotas, los nombres largos ya no se cortan.",
       "La pantalla de «Avisos», como una lista con rayas, más fácil de leer de un vistazo.",
-    ],
-  },
-  {
-    version: "0.69.2",
-    fecha: "2026-12-07",
-    titulo: "Menos etiquetas redondas",
-    cambios: [
-      "Las etiquetas sueltas («Junta» en Documentos, «Estás aquí» en el camino de rangos, la versión nueva en esta página) ahora son un rótulo pequeño, como «Cuándo» y «Dónde» en las salidas.",
-      "El índice de la guía va en dos columnas de texto, más fácil de tocar con guantes.",
-      "Los filtros por provincia y la barra de tus logros, con cantos rectos y de un solo color.",
     ],
   },
 ];
@@ -99,6 +101,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
     ],
   },

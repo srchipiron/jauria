@@ -87,6 +87,11 @@ export default function Privacidad() {
             Tu posición no se guarda aparte.
           </li>
           <li>
+            <strong>Avisos de peligro en la carretera:</strong> si marcas uno (gravilla, obras, animales…), se guarda el punto del mapa que elijas (o
+            donde estés, si pulsas «Donde estoy»), qué hay, tu nota, la foto si pones una, quién lo puso y quién ha dicho «Sigue ahí» o «Ya no está». Lo ven
+            los de tu club. Deja de verse al caducar (de 24 a 72 horas) y se borra, con su foto, uno o dos días después. Puedes quitarlo tú antes.
+          </li>
+          <li>
             <strong>Mensajes de voz de la salida:</strong> solo si mantienes pulsado el botón de hablar en una salida. Se graba tu voz mientras lo
             pulsas (como mucho 30 segundos) y queda como un mensaje en las dudas de esa salida, que ven los del club. Puedes borrarlo tú; al borrarlo se borra
             también el audio.
@@ -123,7 +128,7 @@ export default function Privacidad() {
             <strong>Prestarte el servicio</strong> (que tu club funcione en la app): es lo que pides al crear tu cuenta o aceptar la invitación de tu club.
           </li>
           <li>
-            <strong>La ubicación en directo, «Estoy aquí» y los mensajes de voz</strong>: con tu consentimiento, que das al pulsarlos y el móvil te pide permiso
+            <strong>La ubicación en directo, «Estoy aquí», los avisos de peligro y los mensajes de voz</strong>: con tu consentimiento, que das al pulsarlos y el móvil te pide permiso
             (de ubicación o de micrófono). Puedes retirarlo cuando quieras: deja de compartir o quita el permiso en tu móvil.
           </li>
           <li>
