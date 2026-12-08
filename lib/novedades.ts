@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.0",
+    fecha: "2026-12-08",
+    titulo: "Crear una salida, de una vez",
+    cambios: [
+      "Al crear una salida pones en la misma pantalla el punto de encuentro en el mapa, la ruta en GPX y las paradas. Ya no hay que crearla y luego volver a «Editar» para lo importante.",
+      "Debajo del punto de encuentro salen los sitios donde más soléis quedar: un toque y se pone el nombre y el punto en el mapa a la vez.",
+      "Dónde se desayuna, se come o se reposta va en las paradas, con su km y el sitio. Si hay ruta, la salida calcula a qué hora llegáis a cada una.",
+      "Los dibujos de los tipos de moto son nuevos: cada uno se distingue de un vistazo, y elegir para qué motos es una salida ocupa la mitad.",
+    ],
+    nota: "Casi siempre quedamos en los mismos dos o tres sitios, y escribir el nombre y buscarlo en el mapa cada vez era lo más pesado de montar una salida.",
+  },
+  {
     version: "0.73.3",
     fecha: "2026-12-08",
     titulo: "Botones más parejos",
@@ -49,18 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Si usas Jauría en Android sin la app, te lo digo donde se nota (en los avisos y al compartir la ubicación), con el botón para instalarla. Y en «Cómo instalarla» está «Por qué es segura»: qué permisos pide y para qué, que no lleva publicidad ni rastreadores, que la monta GitHub con nuestro código, que es público, y la huella de su firma para quien quiera comprobarlo.",
     ],
     nota: "Hasta ahora, si bloqueabas el móvil, dejabas de salir en el mapa, y en ruta nadie va mirando la pantalla. Es lo primero que la web sola no podía hacer, y también lo que hará falta para subirla a Google Play. Sé que da cosa instalar algo que el móvil llama «desconocido»: por eso lo he puesto todo a la vista.",
-  },
-  {
-    version: "0.72.5",
-    fecha: "2026-12-08",
-    titulo: "La ayuda, por temas",
-    cambios: [
-      "En «Ayuda» las preguntas salen ordenadas por temas: antes de salir, en ruta, el ranking, el chat y los avisos, tu cuenta, el club y la app. Si buscas, salen todas juntas, las que más se parecen primero.",
-      "En «Avisos», lo que quieres que te avise es una lista limpia: la casilla dice si está puesto, sin tanto naranja.",
-      "La portada se hace más corta en el móvil: de todo lo que trae, salen las seis cosas principales y el resto con un toque.",
-      "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
-    ],
-    nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
   },
 ];
 

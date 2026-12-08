@@ -309,6 +309,22 @@ test("al crear una salida sin el punto en el mapa se avisa de que sin él no se 
   }
 });
 
+test("al crear una salida, un toque en un sitio de siempre pone el nombre y el punto en el mapa", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  // El club ya ha quedado ahí otras veces (seed): sale debajo del punto de encuentro.
+  const habitual = page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first();
+  await expect(habitual).toBeVisible();
+  await expect(page.getByTestId("estado-punto")).toContainText("Toca el mapa donde quedáis");
+  await habitual.click();
+  await expect(page.getByLabel("Punto de encuentro", { exact: true })).toHaveValue(/Gasolinera de la rotonda/);
+  await expect(page.getByTestId("estado-punto")).toContainText("Marcado en");
+  await expect(habitual).toHaveAttribute("aria-pressed", "true");
+  // Las paradas también se ponen al crearla.
+  await page.getByRole("button", { name: "+ Comida" }).click();
+  await expect(page.getByLabel("Dónde (opcional)")).toBeVisible();
+});
+
 test("la invitación con email llega por correo, al entrar llega la bienvenida y uno se da de baja con un toque", async ({ page }) => {
   const BUZON = "http://127.0.0.1:56324/api/v1"; // buzón de pruebas del Supabase local
   const EMAIL = `correo-${Date.now()}${DOMINIO_INVITADO}`;
@@ -1265,14 +1281,21 @@ test("un socio sube una foto a la galería de una salida celebrada y vota la mot
 });
 
 test("el jefe de ruta pone dónde se come y sale en la salida", async ({ page }) => {
+  // Se empieza sin comida ni paradas, para poder repetir la prueba (las paradas tienen tope).
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await servicio.from("salidas").update({ comida: null, paradas: [] }).eq("titulo", "Vuelta al cabo con paella");
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await page.getByRole("link", { name: /Vuelta al cabo con paella/ }).click();
   await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
-  await page.getByLabel("Dónde se come").fill("Chiringuito La Isleta, a las 14:30");
+  // Dónde se come va como parada «Comida» (8/12/2026): con su sitio sale en «Dónde se come» de la salida.
+  await page.getByRole("button", { name: "+ Comida" }).click();
+  await page.getByLabel("Dónde (opcional)").last().fill("Chiringuito La Isleta, a las 14:30");
   await page.getByText("Media", { exact: true }).click();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByText("Chiringuito La Isleta, a las 14:30")).toBeVisible();
+  await expect(page.getByText(/Chiringuito La Isleta, a las 14:30 \(km \d+\)/)).toBeVisible();
   await expect(page.getByText("Dificultad")).toBeVisible();
 });
 test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context }) => {
@@ -2282,7 +2305,7 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   await page.locator(`[data-dia="${dia}"]`).click();
   await page.getByRole("button", { name: "9:30", exact: true }).click();
   await expect(page.getByText(/a las 9:30/)).toBeVisible();
-  await page.getByLabel("Punto de encuentro").fill("La gasolinera");
+  await page.getByLabel("Punto de encuentro", { exact: true }).fill("La gasolinera");
   await page.getByRole("button", { name: /Crear la salida|Proponer/ }).click();
   await page.waitForURL(/\/salidas\/[0-9a-f-]{36}$/);
   const salida = page.url();
@@ -2406,7 +2429,7 @@ test("los textos de la salida: «1 apuntado», sin plazas libres si ya pasó y �
     if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
     await page.locator(`[data-dia="${dia}"]`).click();
     await page.getByRole("button", { name: "9:30", exact: true }).click();
-    await page.getByLabel("Punto de encuentro").fill("La plaza");
+    await page.getByLabel("Punto de encuentro", { exact: true }).fill("La plaza");
     // En un grupo, quien no organiza «propone» (el botón no dice «Crear»).
     await expect(page.getByRole("button", { name: "Proponer la salida" })).toBeVisible();
     await page.getByRole("button", { name: "Proponer la salida" }).click();
