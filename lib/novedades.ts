@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.73.4",
+    fecha: "2026-12-08",
+    titulo: "La foto, una sola vez",
+    cambios: [
+      "Si acabas de llegar al club, el inicio ya no te pide la foto dos veces: te la piden «Tus primeros pasos» y no sale además el recuadro de «Pon tu foto y la de tu moto».",
+      "El cartel de «moto robada» dice ahora que Jauría es la app que usa tu club, no «la app de» tu club.",
+    ],
+  },
+  {
     version: "0.73.3",
     fecha: "2026-12-08",
     titulo: "Botones más parejos",
@@ -46,18 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Con la app de Android de la 0.73.0, «Estoy aquí» decía que no sabía dónde estabas aunque le dieras permiso. Arreglado: toca «Actualizar» arriba cuando te salga, y la primera vez te pedirá la ubicación.",
     ],
     nota: "Lo vi probándola yo mismo en una salida. Para eso están las pruebas.",
-  },
-  {
-    version: "0.73.0",
-    fecha: "2026-12-08",
-    titulo: "La app de Android ya no es solo la web",
-    cambios: [
-      "Con la app de Android, «Compartir mi ubicación» en una salida ya sigue mandándola aunque guardes el móvil en el bolsillo o cambies a otra app. Arriba ves un aviso fijo con «Parar».",
-      "Se para sola cuando acaba la salida o pulsas «Ya estoy en casa». Solo si lo enciendes tú, y solo durante esa salida.",
-      "Manteniendo pulsado el icono de Jauría tienes atajos a Salidas, Chat y Peligros.",
-      "Si usas Jauría en Android sin la app, te lo digo donde se nota (en los avisos y al compartir la ubicación), con el botón para instalarla. Y en «Cómo instalarla» está «Por qué es segura»: qué permisos pide y para qué, que no lleva publicidad ni rastreadores, que la monta GitHub con nuestro código, que es público, y la huella de su firma para quien quiera comprobarlo.",
-    ],
-    nota: "Hasta ahora, si bloqueabas el móvil, dejabas de salir en el mapa, y en ruta nadie va mirando la pantalla. Es lo primero que la web sola no podía hacer, y también lo que hará falta para subirla a Google Play. Sé que da cosa instalar algo que el móvil llama «desconocido»: por eso lo he puesto todo a la vista.",
   },
 ];
 
@@ -135,6 +132,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
+      "Con la app de Android, la ubicación de la salida sigue mandándose con el móvil en el bolsillo (solo si la enciendes, y se para sola al acabar), atajos a Salidas, Chat y Peligros en el icono, y en «Cómo instalarla», «Por qué es segura».",
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",
@@ -142,6 +140,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Con el tema claro, los colores de rangos y logros se oscurecen para que se lean bien sobre el papel.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
+      "Cuando paro la app un rato para hacerle algo, sale el cuentavueltas de la moto al ralentí, te dice cuándo volvemos y se abre sola en cuanto está lista.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
