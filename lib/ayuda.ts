@@ -584,7 +584,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Quién es «Equipo de Jauría» en el chat?",
     respuesta:
-      "Es alguien de quienes hacemos Jauría. A veces escribimos en el chat de un club o un grupo para dar la bienvenida, avisar de algo o echar una mano. No somos del club, así que al tocar su nombre no se abre ninguna ficha. Puedes contestarle ahí mismo, como a cualquiera.",
+      "Somos quienes hacemos y llevamos Jauría. A veces escribimos en el chat de un club o un grupo para dar la bienvenida, avisar de algo o echar una mano: el mensaje sale con un escudo, «Equipo de Jauría» junto al nombre y un borde de color. No somos del club: al tocar el nombre o la foto se abre «Novedades», donde Javi cuenta quién es y qué va cambiando. Puedes contestar ahí mismo, como a cualquiera.",
     palabras: "equipo jauria administrador administracion quien escribe chat mensaje desconocido soporte",
     donde: { texto: "Ir al chat", ruta: "/chat" },
   },

@@ -31,9 +31,9 @@ export const NOVEDADES: Novedad[] = [
   {
     version: "0.74.3",
     fecha: "2026-12-08",
-    titulo: "Se ve quién escribe desde Jauría",
+    titulo: "Se ve cuándo os escribe el equipo de Jauría",
     cambios: [
-      "Si alguien del equipo de Jauría os escribe en el chat del club o del grupo, junto a su nombre pone «Equipo de Jauría». Así sabéis que no es un socio más, sino quien hace la app.",
+      "Si el equipo de Jauría os escribe en el chat del club o del grupo, el mensaje sale con un escudo, «Equipo de Jauría» junto al nombre y un borde de color. Así sabéis que no es un socio más, sino quien hace la app.",
     ],
     nota: "Le escribí a un grupo recién llegado para darle la bienvenida y me di cuenta de que no tenían forma de saber quién era yo.",
   },

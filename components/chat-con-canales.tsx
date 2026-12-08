@@ -40,7 +40,7 @@ export function ChatConCanales({
   clubId?: string;
   miNombre?: string;
   /** Quien escribe desde el equipo de Jauría sin ser del club. */
-  deJauria?: string[];
+  deJauria?: { id: string; nombre: string; foto_ruta: string | null }[];
 }) {
   const [canal, setCanal] = useState<Canal>(junta ? inicial : "general");
   const canales = [

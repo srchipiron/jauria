@@ -1519,7 +1519,7 @@ test("la administración entra en un club que no es el suyo y puede editar sus s
   await page.getByRole("link", { name: /Moto Club Cabo Mayor/ }).click();
   await page.getByRole("link", { name: "Entrar en el club para arreglar" }).click();
   await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
-  await expect(page.getByText("Administración de Jauría").first()).toBeVisible();
+  await expect(page.getByText("Equipo de Jauría").first()).toBeVisible();
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await expect(page).toHaveURL(/\/c\/ejemplo-norte\/salidas$/);
   // La primera salida de la lista (no el botón «Proponer una salida»).
@@ -3405,9 +3405,11 @@ test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ pa
     await entrar(page, "socio2@demo.test");
     await page.goto("/c/demo/chat");
     const linea = page.getByRole("listitem").filter({ hasText: texto });
-    await expect(linea.getByText("· Equipo de Jauría")).toBeVisible();
-    // No es del club: su nombre y su cara no llevan a ninguna ficha.
+    await expect(linea.getByText("Equipo de Jauría")).toBeVisible();
+    // No es del club: su cara no lleva a una ficha del club, sino a «Novedades», donde está su carta.
     await expect(linea.getByRole("link", { name: /Ver la ficha/ })).toHaveCount(0);
+    await linea.getByRole("link", { name: /del equipo de Jauría/ }).click();
+    await expect(page).toHaveURL(/\/novedades/);
   } finally {
     await servicio.from("chat_mensajes").delete().eq("id", mensaje!.id);
   }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDown, LoaderCircle, SendHorizontal, SmilePlus, X } from "lucide-react";
+import { ShieldCheck, ArrowDown, LoaderCircle, SendHorizontal, SmilePlus, X } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { borrarMensaje, denunciar, enviarMensaje, reaccionar } from "@/lib/acciones";
 import { diaDeChat, hora as horaDe, mismoDia, trozosFecha } from "@/lib/formato";
@@ -55,8 +55,9 @@ type Props = {
   /** Para «Fulano está escribiendo…» (sin ellos, no se dice ni se oye). */
   clubId?: string;
   miNombre?: string;
-  /** Quien administra Jauría y escribe sin ser del club: sale «Equipo de Jauría» y no lleva a ninguna ficha. */
-  deJauria?: string[];
+  /** Quien administra Jauría y escribe sin ser del club: sale «Equipo de Jauría», con su nombre y su foto, y lleva a
+   * «Novedades» (su carta) en vez de a una ficha del club que no tiene. */
+  deJauria?: { id: string; nombre: string; foto_ruta: string | null }[];
 };
 
 /** Salida enlazada en un mensaje: se enseña su tarjeta en vez de la dirección pelada. */
@@ -500,7 +501,8 @@ export function Chat({
             // Seguido de la misma persona: sin repetir su nombre ni su cara, y con las esquinas de dentro más cerradas.
             const seguido = juntos(anterior, m);
             const sigueSuyo = juntos(m, visibles[i + 1]);
-            const foto = urlDeFoto(m.perfiles?.foto_ruta, "pequena");
+            const jauria = deJauria.find((d) => d.id === m.autor_id);
+            const foto = urlDeFoto(jauria ? jauria.foto_ruta : m.perfiles?.foto_ruta, "pequena");
             const citaOculta = m.cita && ocultos.includes(m.cita.autor_id);
             const enlace = ENLACE_A_SALIDA.exec(m.texto);
             const salida = enlace && enlace[1] === slug ? salidas[enlace[2]!.toLowerCase()] : null;
@@ -514,26 +516,32 @@ export function Chat({
             ).sort(([a], [b]) => (REACCIONES as readonly string[]).indexOf(a) - (REACCIONES as readonly string[]).indexOf(b));
             const horaTexto = m.enviando ? "Enviando…" : horaDe(m.creado_en);
             const fecha = salida ? trozosFecha(salida.fecha) : null;
-            const esDeJauria = deJauria.includes(m.autor_id);
+            const esDeJauria = Boolean(jauria);
+            // Su perfil no lo ven los del club: el nombre llega aparte.
+            const nombre = jauria ? jauria.nombre : nombreVisible(m.perfiles);
             const cara = foto ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={foto} alt="" className="size-9 rounded-full border object-cover" />
             ) : (
               <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
-                {nombreVisible(m.perfiles).charAt(0).toUpperCase()}
+                {nombre.charAt(0).toUpperCase()}
               </span>
             );
             return (
               <li key={m.id} id={`m-${m.id}`} className={cn("flex flex-col rounded-2xl transition-colors", seguido ? "mt-0.5" : "mt-3")}>
                 {cambiaDeDia ? <p className="mb-2 self-center text-sm font-semibold text-muted-foreground">{diaDeChat(m.creado_en, ahora)}</p> : null}
                 {mio || seguido ? null : esDeJauria ? (
-                  // No es del club: no tiene ficha aquí. Se dice que escribe alguien del equipo de Jauría.
-                  <p className="mb-0.5 ml-12 self-start text-sm font-semibold text-muted-foreground">
-                    {nombreVisible(m.perfiles)} <span className="text-primary">· Equipo de Jauría</span>
-                  </p>
+                  // No es del club: no tiene ficha aquí. Se dice que escribe el equipo de Jauría y lleva a su carta.
+                  <Link href="/novedades" tabIndex={-1} className="mb-0.5 ml-12 self-start text-sm font-semibold text-muted-foreground hover:underline">
+                    {nombre}{" "}
+                    <span className="inline-flex items-center gap-1 text-primary">
+                      <ShieldCheck className="size-4" aria-hidden="true" />
+                      Equipo de Jauría
+                    </span>
+                  </Link>
                 ) : (
                   <Link href={`/c/${slug}/socios/${m.autor_id}`} tabIndex={-1} className="mb-0.5 ml-12 self-start text-sm font-semibold text-muted-foreground hover:underline">
-                    {nombreVisible(m.perfiles)}
+                    {nombre}
                   </Link>
                 )}
                 <div className={cn("group flex items-end gap-2", mio && "flex-row-reverse")}>
@@ -541,9 +549,11 @@ export function Chat({
                   {mio ? null : seguido ? (
                     <span className="w-9 shrink-0 self-start" aria-hidden="true" />
                   ) : esDeJauria ? (
-                    <span className="-m-1.5 shrink-0 self-start rounded-full p-1.5">{cara}</span>
+                    <Link href="/novedades" aria-label={`Quién es ${nombre}, del equipo de Jauría`} className="-m-1.5 shrink-0 self-start rounded-full p-1.5">
+                      {cara}
+                    </Link>
                   ) : (
-                    <Link href={`/c/${slug}/socios/${m.autor_id}`} aria-label={`Ver la ficha de ${nombreVisible(m.perfiles)}`} className="-m-1.5 shrink-0 self-start rounded-full p-1.5">
+                    <Link href={`/c/${slug}/socios/${m.autor_id}`} aria-label={`Ver la ficha de ${nombre}`} className="-m-1.5 shrink-0 self-start rounded-full p-1.5">
                       {cara}
                     </Link>
                   )}
@@ -570,7 +580,7 @@ export function Chat({
                       }}
                       className={cn(
                         "relative max-w-full rounded-2xl px-3.5 py-2 [-webkit-touch-callout:none] [@media(pointer:coarse)]:select-none",
-                        mio ? "bg-primary text-primary-foreground" : "border border-tono/10 bg-card",
+                        mio ? "bg-primary text-primary-foreground" : esDeJauria ? "border-2 border-primary bg-card" : "border border-tono/10 bg-card",
                         mio ? cn("rounded-tr-[6px]", sigueSuyo && "rounded-br-[6px]") : cn("rounded-tl-[6px]", sigueSuyo && "rounded-bl-[6px]"),
                         m.enviando && "opacity-60",
                         abierto === m.id && "ring-2 ring-primary/50",

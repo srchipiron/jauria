@@ -55,11 +55,11 @@ export default async function PantallaDeChat({
   const autores = [...new Set([...(general ?? []), ...(junta ?? [])].map((m) => (m as unknown as Mensaje).autor_id))];
   const { data: deJauria } = autores.length
     ? await supabase.rpc("de_jauria", { p_club: club.id, p_ids: autores })
-    : { data: [] as string[] };
+    : { data: [] };
 
   return (
     <ChatConCanales
-      deJauria={(deJauria as string[] | null) ?? []}
+      deJauria={(deJauria as { id: string; nombre: string; foto_ruta: string | null }[] | null) ?? []}
       tipo={club.tipo}
       slug={slug}
       inicial={canal}
