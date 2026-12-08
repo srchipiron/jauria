@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Prueba la APK de pruebas en un emulador de Android (lo lanza .github/workflows/apk.yml, dentro de
+# android-emulator-runner). Instala la app, le da los permisos, pone una ubicación simulada, la abre y comprueba desde
+# la propia página de la app (por DevTools) que la web recibe la ubicación y los avisos, y que nada se cuelga.
+# Lo que deja (capturas y registros) va a $SALIDA_PRUEBA. Sale con error y una línea clara si algo falla.
+# Uso: probar.sh <ruta de jauria.apk>
+set -uo pipefail
+APK="$1"
+ID="club.jauria.pruebas"
+SALIDA="${SALIDA_PRUEBA:-$PWD/prueba-apk}"
+mkdir -p "$SALIDA"
+AQUI="$(cd "$(dirname "$0")" && pwd)"
+
+captura() { adb exec-out screencap -p > "$SALIDA/$1.png" 2>/dev/null || true; }
+fallo() {
+  echo "::error::$1"
+  captura "fallo"
+  adb logcat -d > "$SALIDA/logcat.txt" 2>/dev/null || true
+  adb logcat -b crash -d > "$SALIDA/cuelgues.txt" 2>/dev/null || true
+  exit 1
+}
+# Ubicación simulada: Berja (Almería), para reconocerla al leerla. Varias veces: el GPS del emulador tarda en tomarla.
+simular() { for i in 1 2 3; do adb emu geo fix -2.8467 36.8466 100 > /dev/null; sleep 1; done; }
+
+adb wait-for-device
+echo "Android $(adb shell getprop ro.build.version.release)"
+adb shell pm list packages | grep -q "com.android.chrome" || fallo "El emulador no trae Chrome: la app necesita Chrome para abrir Jauría."
+echo "Chrome: $(adb shell dumpsys package com.android.chrome | grep -m1 versionName | tr -d ' ')"
+
+# Sin la bienvenida de Chrome (lee este fichero porque es la «app de depuración»).
+adb shell am set-debug-app --persistent com.android.chrome
+adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-signin-promo' > /data/local/tmp/chrome-command-line"
+adb shell am force-stop com.android.chrome
+
+adb install -r "$APK" || fallo "No se ha podido instalar la APK."
+for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do
+  adb shell pm grant "$ID" "android.permission.$p" || fallo "No se ha podido dar el permiso $p a la app."
+done
+simular
+adb logcat -c
+
+adb shell am start -W -n "$ID/com.google.androidbrowserhelper.trusted.LauncherActivity" || fallo "La app no arranca."
+sleep 20
+simular
+captura "1-abierta"
+
+adb forward tcp:9222 localabstract:chrome_devtools_remote > /dev/null || fallo "No se llega a Chrome por DevTools."
+if ! node "$AQUI/probar.mjs" "$SALIDA"; then
+  captura "2-comprobacion"
+  fallo "La página de la app no ha pasado la comprobación (mira arriba qué)."
+fi
+captura "2-comprobada"
+
+# El enlace que abre «Compartir con el móvil bloqueado», con un pase falso: no debe colgarse.
+adb shell am start -W -a android.intent.action.VIEW -d "$ID://ubicacion?pase=prueba-falsa" > /dev/null || fallo "El enlace de la ubicación no abre la app."
+sleep 8
+captura "3-pase-falso"
+
+adb logcat -d > "$SALIDA/logcat.txt"
+adb logcat -b crash -d > "$SALIDA/cuelgues.txt"
+if grep -q "club.jauria" "$SALIDA/cuelgues.txt"; then
+  cat "$SALIDA/cuelgues.txt"
+  fallo "La app se ha colgado durante la prueba (ver cuelgues.txt)."
+fi
+echo "La APK pasa la prueba en el emulador."
