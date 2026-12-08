@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, CircleCheck } from "lucide-react";
 import { EditorDeRuta } from "@/components/editor-de-ruta";
-import { EditarParadas } from "@/components/editar-paradas";
 import { leerParadas } from "@/lib/tiempo-ruta";
 import { CasillasDeTiposDeMoto } from "@/components/icono-moto";
 import { Formulario } from "@/components/formulario";
@@ -13,8 +12,8 @@ import { guardarInscripcionSalida } from "@/lib/acciones-inscripciones";
 import type { ConfigInscripcion } from "@/lib/inscripciones";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { urlDeFoto } from "@/lib/fotos";
-import { leerRuta, type Punto } from "@/lib/gpx";
-import { provinciaDe } from "@/lib/provincias";
+import { leerRuta } from "@/lib/gpx";
+import { mapaDelClub } from "@/lib/inicio-mapa";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
@@ -52,28 +51,8 @@ export default async function EditarSalida({
   const empezada = new Date(salida.fecha).getTime() < Date.now();
   const { nueva } = await searchParams;
 
-  // Si la salida aún no tiene punto, el mapa empieza en la zona del club, no en media España: su sede, si no el
-  // punto de su última salida y, si tampoco, el centro de su provincia.
-  let inicio: { punto: Punto; zoom: number } | null = null;
-  if (salida.encuentro_lat === null || salida.encuentro_lon === null) {
-    const [{ data: zona }, { data: ultima }] = await Promise.all([
-      supabase.from("clubes").select("sede_lat, sede_lon, provincia").eq("id", club.id).maybeSingle(),
-      supabase
-        .from("salidas")
-        .select("encuentro_lat, encuentro_lon")
-        .eq("club_id", club.id)
-        .not("encuentro_lat", "is", null)
-        .order("fecha", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-    ]);
-    const z = zona as { sede_lat: number | null; sede_lon: number | null; provincia: string | null } | null;
-    const u = ultima as { encuentro_lat: number; encuentro_lon: number } | null;
-    const provincia = provinciaDe(z?.provincia);
-    if (z?.sede_lat != null && z.sede_lon != null) inicio = { punto: [z.sede_lat, z.sede_lon], zoom: 12 };
-    else if (u) inicio = { punto: [u.encuentro_lat, u.encuentro_lon], zoom: 11 };
-    else if (provincia) inicio = { punto: [provincia.lat, provincia.lon], zoom: 9 };
-  }
+  // Si la salida aún no tiene punto, el mapa empieza en la zona del club; y los sitios de siempre, a un toque.
+  const { inicio, habituales } = await mapaDelClub(club.id);
 
   return (
     <>
@@ -109,9 +88,17 @@ export default async function EditarSalida({
           <Campo etiqueta="Día y hora" htmlFor="fecha">
             <ElegirFecha id="fecha" name="fecha" requerido defaultValue={isoAFechaLocal(salida.fecha)} />
           </Campo>
-          <Campo etiqueta="Punto de encuentro" htmlFor="punto">
-            <Input id="punto" name="punto_encuentro" required maxLength={200} defaultValue={salida.punto_encuentro} />
-          </Campo>
+          {/* Dónde se queda, la ruta y las paradas, juntos y sobre el mismo mapa (igual que al crearla). */}
+          <EditorDeRuta
+            lugar={salida.punto_encuentro}
+            habituales={habituales}
+            punto={salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null}
+            ruta={leerRuta(salida.ruta)}
+            rutaNombre={salida.ruta_nombre}
+            rutaEnlace={salida.ruta_enlace}
+            inicio={inicio}
+            paradas={{ inicial: leerParadas(salida.paradas), salidaIso: salida.fecha, vuelta: salida.vuelta }}
+          />
           <Campo
             etiqueta="Plazas"
             htmlFor="plazas"
@@ -126,21 +113,26 @@ export default async function EditarSalida({
           <div id="datos" className="flex scroll-mt-24 flex-col gap-4 border-t pt-4">
             <div>
               <p className="font-semibold">Datos prácticos</p>
-              <p className="text-sm text-muted-foreground">Todos opcionales: rellena solo los que vengan a cuento.</p>
+              <p className="text-sm text-muted-foreground">Todos opcionales: rellena solo los que vengan a cuento. Dónde se desayuna, se come o se reposta va en las paradas, arriba.</p>
             </div>
-            <Campo etiqueta="Dónde se come" htmlFor="comida" ayuda="El sitio, la hora y si hay que avisar para reservar.">
-              <Input id="comida" name="comida" maxLength={300} defaultValue={salida.comida ?? undefined} />
-            </Campo>
+            {/* Dónde se come y dónde se reposta van ahora en las paradas (con su km y su hora). Estos dos campos solo salen
+                en las salidas que ya los tenían escritos, para poder cambiarlos o vaciarlos. */}
+            {salida.comida ? (
+              <Campo etiqueta="Dónde se come" htmlFor="comida" ayuda="Mejor como parada «Comida», arriba: así sale a qué hora llegáis.">
+                <Input id="comida" name="comida" maxLength={300} defaultValue={salida.comida} />
+              </Campo>
+            ) : null}
             <Campo etiqueta="Qué cuesta" htmlFor="precio" ayuda="Menú, entradas, peajes…">
               <Input id="precio" name="precio" maxLength={200} defaultValue={salida.precio ?? undefined} />
             </Campo>
-            <Campo etiqueta="Dónde se reposta" htmlFor="repostaje">
-              <Input id="repostaje" name="repostaje" maxLength={300} defaultValue={salida.repostaje ?? undefined} />
-            </Campo>
+            {salida.repostaje ? (
+              <Campo etiqueta="Dónde se reposta" htmlFor="repostaje" ayuda="Mejor como parada «Repostaje», arriba.">
+                <Input id="repostaje" name="repostaje" maxLength={300} defaultValue={salida.repostaje} />
+              </Campo>
+            ) : null}
             <Campo etiqueta="Vuelta prevista" htmlFor="vuelta" ayuda="Por ejemplo: «sobre las 18:00».">
               <Input id="vuelta" name="vuelta" maxLength={200} defaultValue={salida.vuelta ?? undefined} />
             </Campo>
-            <EditarParadas inicial={leerParadas(salida.paradas)} salidaIso={salida.fecha} km={salida.ruta_km} vuelta={salida.vuelta} />
             <Campo etiqueta="Qué llevar" htmlFor="llevar" ayuda="Traje de agua, bañador, depósito lleno…">
               <Input id="llevar" name="llevar" maxLength={500} defaultValue={salida.llevar ?? undefined} />
             </Campo>
@@ -170,15 +162,6 @@ export default async function EditarSalida({
             <p className="mt-1.5 text-sm text-muted-foreground">Sale en grande en la salida y de fondo en el inicio de los {palabras(club.tipo).socios}.</p>
           </div>
           ) : null}
-          <div className="border-t pt-4">
-            <EditorDeRuta
-              punto={salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null}
-              ruta={leerRuta(salida.ruta)}
-              rutaNombre={salida.ruta_nombre}
-              rutaEnlace={salida.ruta_enlace}
-              inicio={inicio}
-            />
-          </div>
           <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
             <input type="checkbox" name="abierta" defaultChecked={salida.abierta} className="mt-1 size-5 shrink-0 accent-(--primary)" />
             <span>

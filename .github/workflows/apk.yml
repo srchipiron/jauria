@@ -28,7 +28,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
 
@@ -103,6 +103,17 @@ jobs:
           echo "APK_CLAVE=$CLAVE" >> "$GITHUB_ENV"
           echo "APK_ALMACEN=$ALMACEN" >> "$GITHUB_ENV"
 
+      # Lint de Android: falla con errores de verdad (los avisos salen en el registro). Lo que se desactiva, con su
+      # porqué, en movil/android/app/build.gradle (bloque lint).
+      - name: Revisar el código de la app (lint)
+        working-directory: movil/android
+        run: |
+          if ! gradle --no-daemon -q lintRelease -Pjauria.version="$(node -p "require('../../package.json').version")"; then
+            cat app/build/reports/lint-results-release.txt || true
+            echo "::error::Lint de Android ha encontrado errores en el código de la app (la lista, arriba)."
+            exit 1
+          fi
+
       - name: Montar
         working-directory: movil/android
         run: |
@@ -144,6 +155,36 @@ jobs:
           name: jauria-apk
           path: ${{ runner.temp }}/salida
           retention-days: 30
+
+      # Antes de dejarla en ninguna parte, la APK de pruebas se prueba en un móvil Android de verdad (emulado): que abre
+      # Jauría a pantalla completa, que la web recibe la ubicación y los avisos (Chrome se los pide a la app) y que no se
+      # cuelga. Si falla, no se sube nada. Ver movil/android/prueba y docs/APK.md («Cómo se prueba antes de publicar»).
+      - name: Preparar el emulador (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Probar la APK en un móvil Android emulado
+        uses: reactivecircus/android-emulator-runner@v2.34.0
+        env:
+          SALIDA_PRUEBA: ${{ runner.temp }}/prueba-apk
+        with:
+          api-level: 34
+          target: playstore
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop qemu.hw.mainkeys=0
+          script: bash movil/android/prueba/probar.sh ${{ runner.temp }}/salida/jauria.apk
+
+      - name: Lo que ha visto la prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-apk
+          path: ${{ runner.temp }}/prueba-apk
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Dejarlas en la rama
         if: github.ref_name != 'desarrollo' && github.ref_name != 'main'

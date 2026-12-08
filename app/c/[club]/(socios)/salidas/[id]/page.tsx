@@ -212,10 +212,15 @@ export default async function DetalleDeSalida({
     : [];
   const miMotoVale = !soloCiertasMotos || tiposDeMisMotos.some((t) => salida.tipos_moto.includes(t));
 
+  // Dónde se come y se reposta: lo escrito a mano (salidas de antes) o, si no, la parada de ese tipo con su sitio.
+  const paradaCon = (tipo: "comida" | "repostaje") => {
+    const p = leerParadas(salida.paradas).find((x) => x.tipo === tipo && x.sitio);
+    return p ? `${p.sitio} (km ${p.km})` : null;
+  };
   const practicos = [
-    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida },
+    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida ?? paradaCon("comida") },
     { Icono: Euro, titulo: "Qué cuesta", valor: salida.precio },
-    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje },
+    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje ?? paradaCon("repostaje") },
     { Icono: Gauge, titulo: "Dificultad", valor: DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre ?? null },
     { Icono: Clock, titulo: "Vuelta prevista", valor: salida.vuelta },
     { Icono: Backpack, titulo: "Qué llevar", valor: salida.llevar },
@@ -451,12 +456,8 @@ export default async function DetalleDeSalida({
       {puede("privado.ver") && asistentes.length && !pasada ? (
         <section aria-labelledby="van-caras">
           <h2 id="van-caras" className="mb-3 text-lg font-bold">
+            {/* Solo cuántos van: las plazas que quedan ya están en la hoja de datos de abajo. */}
             {salida.apuntados === 1 ? "Va 1" : `Van ${salida.apuntados}`}
-            {salida.plazas !== null ? (
-              <span className="font-semibold text-muted-foreground">
-                {" "}· {salida.apuntados >= salida.plazas ? "completa" : salida.plazas - salida.apuntados === 1 ? "queda 1 plaza" : `quedan ${salida.plazas - salida.apuntados} plazas`}
-              </span>
-            ) : null}
           </h2>
           <ul className="flex flex-wrap gap-1.5" aria-label="Caras de quién va">
             {asistentes.slice(0, asistentes.length > 6 ? 5 : 6).map((a) => (
@@ -805,13 +806,13 @@ export default async function DetalleDeSalida({
               <div>
                 <p className="mb-1.5 text-sm font-medium">Cómo llegar al punto de encuentro</p>
                 <div className="grid grid-cols-3 gap-2">
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.google} target="_blank" rel="noreferrer">Google Maps</a>
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.waze} target="_blank" rel="noreferrer">Waze</a>
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.apple} target="_blank" rel="noreferrer">Apple Maps</a>
                   </Button>
                 </div>

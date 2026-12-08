@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, FileUp, Route } from "lucide-react";
+import { ArrowLeft, Route } from "lucide-react";
 import { FormularioNuevaSalida } from "@/components/formulario-salida";
 import { Card } from "@/components/ui/card";
+import { mapaDelClub } from "@/lib/inicio-mapa";
 import { exigirSocio } from "@/lib/sesion";
 
 export const metadata: Metadata = { title: "Nueva salida" };
@@ -19,6 +20,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
   const libre = !oficial && !grupo;
   const quien = grupo ? "el grupo" : "el club";
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas`);
+  const { inicio, habituales } = await mapaDelClub(club.id);
 
   return (
     <>
@@ -30,7 +32,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
         <h1 className="titular text-3xl">{grupo ? (oficial ? "Crear una salida" : "Proponer una salida") : oficial ? "Crear una salida oficial" : "Proponer una ruta libre"}</h1>
         {/* El cartel solo lo sube quien organiza salidas: a quien propone no se le promete. */}
         <p className="mt-1 text-muted-foreground">
-          Pon lo básico. Después podrás marcar el punto en el mapa{oficial ? ", subir la ruta y el cartel." : " y subir la ruta."}
+          Cuándo, dónde quedáis y, si las tienes, la ruta en GPX y las paradas. {oficial ? "El cartel y los datos prácticos (dónde se come, qué cuesta…), luego en «Editar»." : "Lo demás se puede añadir luego en «Editar»."}
         </p>
       </div>
       {grupo && !oficial ? (
@@ -54,19 +56,8 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
           </div>
         </section>
       )}
-      {/* Con la ruta ya hecha en Kurviger, Calimoto… se crea la salida desde el GPX y nace con el trazado. */}
-      <Link
-        href="/compartir-ruta"
-        className="flex min-h-14 items-center gap-3 rounded-xl border border-tono/15 px-4 py-3 hover:bg-tono/5"
-      >
-        <FileUp className="size-6 shrink-0 text-primary" />
-        <span>
-          <span className="block font-bold">¿Tienes la ruta en GPX?</span>
-          <span className="text-sm text-muted-foreground">De Kurviger, Calimoto o Wikiloc: créala con la ruta ya dibujada.</span>
-        </span>
-      </Link>
       <Card>
-        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} />
+        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} inicio={inicio} habituales={habituales} />
       </Card>
     </>
   );

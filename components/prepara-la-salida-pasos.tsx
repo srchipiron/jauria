@@ -99,7 +99,7 @@ export function PasosParaPreparar(props: Props) {
       titulo: "Las paradas",
       frase: "Desayuno, café, repostaje y comida. Con ellas sale a qué hora pasáis por cada sitio y qué tiempo hará.",
       hecho: props.paradas,
-      contenido: <IrA href={`${editar}#datos`}>Poner las paradas</IrA>,
+      contenido: <IrA href={`${editar}#paradas`}>Poner las paradas</IrA>,
     },
     ...(props.cartel !== null
       ? [

@@ -21,6 +21,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Crea tu club o grupo", ruta: "/crear", fuera: true },
   },
   {
+    pregunta: "¿Cómo creo una salida rápido?",
+    respuesta:
+      "En «Salidas», «Nueva salida». En la misma pantalla pones el nombre, el día y la hora, y el punto de encuentro: debajo salen los sitios donde más soléis quedar, y con un toque se pone el nombre y el punto en el mapa a la vez. Si tienes la ruta en GPX (de Kurviger, Calimoto, Wikiloc…), la importas ahí mismo y el punto se pone donde empieza. Las paradas (desayuno, café, repostaje o comida) también van ahí, con su km y dónde: ya no hay un campo aparte para dónde se come o se reposta. El cartel y los datos prácticos (qué cuesta, qué llevar, la vuelta) se añaden luego en «Editar».",
+    palabras: "crear nueva salida ruta rapido punto encuentro habitual siempre mapa gpx paradas comida comer repostar desayuno",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué es «Prepara la salida»?",
     respuesta:
       "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX o un enlace, lo subes o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
@@ -72,14 +79,14 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
     respuesta:
-      "En Android, con Jauría instalada: en Kurviger abre la ruta, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida» toca «¿Tienes la ruta en GPX?» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, lo mueves al editar.",
+      "En Android, con Jauría instalada: en Kurviger abre la ruta, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida» toca «Importar GPX» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, toca el mapa donde sea.",
     palabras: "kurviger calimoto wikiloc gpx compartir exportar importar ruta android crear salida trazado",
     donde: { texto: "Crear con un GPX", ruta: "/compartir-ruta", fuera: true },
   },
   {
     pregunta: "¿Cómo se calcula a qué hora pasamos por cada sitio y dónde paramos a comer?",
     respuesta:
-      "Desde la hora de salida, rodando a unos 60 km/h de media y sumando lo que dura cada parada. Si quien organiza pone la «Vuelta prevista» (por ejemplo, «sobre las 18:00»), la media sale de ahí. Las paradas (desayuno, café, repostaje o comida) las pone quien organiza al editar la salida, en «Paradas»: en qué km, dónde y cuánto se tarda. Si no pone ninguna, Jauría pone las que tocan: desayuno si se sale antes de las 9:30 y la ruta pasa de 120 km, y comida si a las dos aún se está rodando. Esas salen como «calculadas».",
+      "Desde la hora de salida, rodando a unos 60 km/h de media y sumando lo que dura cada parada. Si quien organiza pone la «Vuelta prevista» (por ejemplo, «sobre las 18:00»), la media sale de ahí. Las paradas (desayuno, café, repostaje o comida) las pone quien organiza al crear o editar la salida, en «Paradas»: en qué km, dónde y cuánto se tarda. Si no pone ninguna, Jauría pone las que tocan: desayuno si se sale antes de las 9:30 y la ruta pasa de 120 km, y comida si a las dos aún se está rodando. Esas salen como «calculadas».",
     palabras: "paradas desayuno comida cafe repostaje gasolina hora de paso llegada km media velocidad comer almorzar",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
@@ -730,6 +737,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
   {
     tema: "Antes de salir",
     preguntas: [
+      "¿Cómo creo una salida rápido?",
       "¿Qué es «Prepara la salida»?",
       "¿Qué es «Antes de salir» y dónde está?",
       "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",
