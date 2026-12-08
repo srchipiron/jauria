@@ -31,6 +31,8 @@ echo "Chrome: $(adb shell dumpsys package com.android.chrome | grep -m1 versionN
 adb shell am set-debug-app --persistent com.android.chrome
 adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-signin-promo' > /data/local/tmp/chrome-command-line"
 adb shell am force-stop com.android.chrome
+# Navegación con tres botones (no con gestos): así la barra de abajo se ve entera y barras.mjs mira su color de verdad.
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
 
 adb install -r "$APK" || fallo "No se ha podido instalar la APK."
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do
