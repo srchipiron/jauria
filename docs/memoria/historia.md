@@ -536,3 +536,9 @@ mensajes como siempre (a la derecha, en su color) y no sabía que los demás los
 mensajes en un club del que no es miembro, sale «Te ven como Equipo de Jauría» (`components/chat.tsx`). La prueba
 «en el chat se sabe quién escribe desde el equipo de Jauría» lo mira también desde el administrador. Sin versión: solo
 lo ve la administración.
+
+**v0.74.4 · Si ya estás en Jauría, no rellenas tus datos otra vez (8/12/2026, lo dijo Avox, de RODALMERIA, en el
+chat).** Quien ha entrado y abre la salida abierta de otro club (`/c/<club>/salida/<id>`, inscripción de fuera) o su
+«Quiero unirme» (`/c/<club>#unirme`) ve nombre, correo, teléfono, moto y su club ya puestos (`misDatosParaRellenar`
+en `lib/sesion.ts`; el teléfono solo se le enseña a él). Prueba de recorrido «quien ya tiene cuenta no vuelve a
+escribir sus datos…».
