@@ -40,6 +40,16 @@ export const NOVEDADES: Novedad[] = [
     nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
   },
   {
+    version: "0.72.4",
+    fecha: "2026-12-08",
+    titulo: "Al ralentí",
+    cambios: [
+      "Cuando paro la app un rato para hacerle algo, ya no sale aquel juego: sale el cuentavueltas de la moto. Barre al encenderse, se queda al ralentí y te dice cuándo volvemos. En cuanto está lista, se abre sola.",
+      "El lobo de Jauría tiene una versión más sencilla para cuando sale pequeño (el icono del móvil y la pestaña del navegador), que antes se emborronaba. Y el grande es un pelo más lobo: más oreja y más hocico.",
+    ],
+    nota: "El juego era gracioso, pero nadie se pone a jugar mientras espera. Prefiero algo que se vea de un vistazo y que sea nuestro.",
+  },
+  {
     version: "0.72.3",
     fecha: "2026-12-07",
     titulo: "Lo que no tiene vuelta atrás, en rojo",
@@ -47,17 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Tu cuenta», «Borrar mi cuenta para siempre» y «Dejar» el club o grupo van en rojo, para que no se pulsen sin querer pensando que es otra cosa.",
       "Igual en «Borrar esta noticia» y «Borrar este apartado» de la web del club, y en «Borrar la salida» al editar una salida.",
     ],
-  },
-  {
-    version: "0.72.2",
-    fecha: "2026-12-07",
-    titulo: "Prepara la salida, paso a paso",
-    cambios: [
-      "Al crear una salida, arriba sale «Prepara la salida»: lo que falta, en orden, y cada cosa explicada en una frase.",
-      "El punto de encuentro se marca ahí mismo en el mapa, y la ruta se pone con su propio paso a paso: cómo la tienes, el fichero GPX o el enlace, y la ves en el mapa antes de guardarla.",
-      "Luego, quién abre y quién cierra, las paradas, el cartel y la inscripción. Lo que no haga falta, «Me lo salto»; y si no quieres la lista, «Ahora no».",
-    ],
-    nota: "Mirando las salidas de pruebas, casi la mitad no tenía el punto en el mapa, y sin él no se puede abrir la ruta. Crear una salida ya era corto; lo que se quedaba a medias era lo de después.",
   },
 ];
 
@@ -156,7 +155,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Te llevas tus datos cuando quieras: «Descargar mis datos» en «Perfil» baja todo lo tuyo en hojas que abre Excel o Google Sheets.",
       "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
-      "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
+      "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil.",
       "Abre rápido aunque vayas con poca cobertura.",
       "Al crear una salida, si falta el punto de encuentro en el mapa, te lo pido: sin él no se puede abrir con «Estoy aquí».",
       "Avisos en la pantalla del móvil aunque tengas la app cerrada (Android y iPhone con Jauría instalada), juntos si llegan varios, y «Pantalla negra para el bolsillo» en el modo en ruta para seguir compartiendo la ubicación gastando menos.",

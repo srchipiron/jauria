@@ -1,30 +1,24 @@
-import { CARAS_DEL_LOBO, LOBO_EN_ICONO, NARIZ_DEL_LOBO, OJO_DEL_LOBO, espejo, puntosSvg } from "@/lib/lobo";
+import { CARAS_DEL_LOBO, CARAS_DEL_LOBO_SENCILLO, LOBO_EN_ICONO, NARIZ_DEL_LOBO, NARIZ_DEL_LOBO_SENCILLO, OJO_DEL_LOBO, OJO_DEL_LOBO_SENCILLO, espejo, puntosSvg } from "@/lib/lobo";
 import { cn } from "@/lib/utils";
 
-/** El símbolo de Jauría: la cabeza de lobo en facetas sobre el cuadro oscuro (el mismo dibujo que el icono y las redes). */
+/**
+ * El símbolo de Jauría junto al nombre (de 20 a 40 píxeles): el lobo sencillo, sin resplandor y con más contraste,
+ * que a ese tamaño se lee mejor que el del icono de la app (`lib/lobo.ts`).
+ */
 export function Simbolo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 512 512" className={cn("size-9", className)} aria-hidden="true">
-      {/* El mismo id en cada copia: todas definen el mismo resplandor, así que da igual cuál use el navegador. */}
-      <defs>
-        <radialGradient id="jauria-resplandor" cx="50%" cy="46%" r="60%">
-          <stop offset="0" stopColor="#f97316" stopOpacity="0.5" />
-          <stop offset="0.5" stopColor="#9a3412" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#0c0a09" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="512" height="512" rx="112" fill="#0c0a09" />
-      <rect width="512" height="512" rx="112" fill="url(#jauria-resplandor)" stroke="#f97316" strokeOpacity="0.35" strokeWidth="10" />
+      <rect x="8" y="8" width="496" height="496" rx="104" fill="#0c0a09" stroke="#f97316" strokeOpacity="0.45" strokeWidth="16" />
       <g transform={LOBO_EN_ICONO} strokeLinejoin="round">
-        {CARAS_DEL_LOBO.map((c, i) => (
+        {CARAS_DEL_LOBO_SENCILLO.map((c, i) => (
           <g key={i}>
             <polygon points={puntosSvg(c.puntos)} fill={c.izquierda} stroke={c.izquierda} strokeWidth="2" />
             <polygon points={puntosSvg(espejo(c.puntos))} fill={c.derecha} stroke={c.derecha} strokeWidth="2" />
           </g>
         ))}
-        <polygon points={puntosSvg(OJO_DEL_LOBO)} fill="#fff7d6" />
-        <polygon points={puntosSvg(espejo(OJO_DEL_LOBO))} fill="#fff7d6" />
-        <polygon points={NARIZ_DEL_LOBO} fill="#0c0a09" />
+        <polygon points={puntosSvg(OJO_DEL_LOBO_SENCILLO)} fill="#fff7d6" />
+        <polygon points={puntosSvg(espejo(OJO_DEL_LOBO_SENCILLO))} fill="#fff7d6" />
+        <polygon points={NARIZ_DEL_LOBO_SENCILLO} fill="#0c0a09" />
       </g>
     </svg>
   );
