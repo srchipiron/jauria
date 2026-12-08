@@ -9,6 +9,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { fechaConAnio } from "@/lib/formato";
 import { rangoDe, type Progreso } from "@/lib/manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
+import { SinPlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombresDeRol, palabras, papelEnElClub, type Rol } from "@/lib/tipos";
 
@@ -32,12 +33,15 @@ type Carne = {
 // rango de la manada. Por detrás, el QR: quien lo escanea ve que es de verdad, sin teléfono ni más datos.
 export default async function MiCarne({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const [{ club, miClub, usuario, fotoDeMoto }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  const [{ club, miClub, usuario, fotoDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   const supabase = await crearCliente();
-  const [{ data: token }, { data: manada }] = await Promise.all([
+  const [{ data: token }, { data: manada }, { data: completa }] = await Promise.all([
     supabase.rpc("mi_carne", { p_club: club.id }),
     supabase.rpc("manada_con_rango", { p_club: club.id }),
+    supabase.rpc("web_completa", { p_club: club.id }),
   ]);
+  // Desde mayo de 2027, el carné va con el plan en un club (en un grupo, siempre).
+  if (completa === false && esClub(club.tipo)) return <SinPlan titulo="Mi carné" que="El carné" slug={slug} administra={puede("club.administrar")} />;
   if (!token) return <Vacio>El carné es para la gente del {palabras(club.tipo).club}. Si administras Jauría, no tienes carné aquí.</Vacio>;
   const { data } = await supabase.rpc("ver_carne", { p_token: token as string });
   const carne = ((data ?? []) as Carne[])[0];

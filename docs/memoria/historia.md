@@ -620,3 +620,23 @@ avisos, «Modo en ruta», ranking y Mi taller) y lo demás (más de 15, web púb
 clubes, cuotas, carné, encuestas, documentos, descuentos y resumen) se queda quieto, sin borrar nada, con un mes de
 margen. `GRATIS_SIEMPRE` y `CON_PLAN` en `lib/planes.ts`; «Plan del club» lo enseña ya (sección «Desde el 1 de mayo
 de 2027»), la portada lo dice en `Precios`, pregunta nueva en la ayuda. Aplicarlo, en PENDIENTES (antes de mayo).
+
+**v0.77.0 · Sistema de pagos automático (8/12/2026; el dueño: «Hazme el sistema de pagos… cortes de servicio, emails
+de recordatorio… automatizar la app al máximo»; padrino «no regalarle el año sino un 50 %»; migración 133, prueba 117).**
+Decisiones de contable (simulador en artifact; 2027 cuesta unos 1.560 €: Claude 90 €/mes y el sitio real desde mayo):
+el **primer pago antes del 1/05/2027 cubre 13 meses** (hasta el 31/05/2028), para que el dinero de los fundadores pague
+enero-abril; **club padrino**: el club que trae a otro gana, cuando el nuevo paga por primera vez, un descuento en su
+siguiente pago de lo que pagó el nuevo, con tope de la mitad de su precio (`importeAPagar`, `PARTE_PADRINO`); no se
+acumulan (el mayor). Base: `private.hoy()` (las pruebas fingen el día con `jauria.hoy`), `private.estado_del_plan`
+(anio_gratis, gratis, al_dia, por_vencer, en_margen, cortado; vencimiento por defecto 30/04/2027 y 30 días de margen),
+tabla `pagos`, `admin_apuntar_pago` (alarga un año desde el vencimiento, o desde el pago si ya estaba cortado; borra el
+aviso; da el descuento al padrino), `admin_borrar_pago`, `avisar_de_pago` («Ya hemos pagado»), `admin_poner_padrino`,
+`planes_para_recordar` (solo servicio) y los cortes como disparadores `a1_*` (más de 15 activos, ubicaciones y pase de
+radio, inscripción, alta de cuotas, cobros, encuestas, documentos y comercios; JAU137). `web_completa` para la web
+pública (sin plan: solo «Quiénes somos» y contacto); carné y resumen del año de un club enseñan `SinPlan`. Pantallas:
+«Plan del club» con el estado, «Ya hemos pagado» (correo `admin_pago` a la administración), lo pagado y el enlace de
+padrino (`/crear?padrino=slug`, se guarda en `peticiones_alta.padrino` y al dar el alta se pone el padrino); ficha del
+club en la administración con estado, aviso, «Apuntar el pago» (importe ya calculado) e historial con borrar; portada
+de la administración avisa de cada «Ya hemos pagado»; «Te espera» en el panel avisa si vence, venció o está parado.
+Correos `plan_pago` (`recordatoriosDePago` en la tarea diaria): un mes y una semana antes, al vencer, una semana antes
+del corte y al cortar (este también a la administración); uno por etapa y vencimiento.

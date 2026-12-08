@@ -31,12 +31,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- **Antes del 1/05/2027: aplicar lo gratis y lo de pago** (decidido el 8/12/2026; lista en `GRATIS_SIEMPRE` y `CON_PLAN`
-  de `lib/planes.ts`). Una regla en Postgres, `private.club_de_pago(club)`: verdadero hasta el 30/04/2027, con plan
-  distinto de gratis y `pagado_hasta` + 30 días ≥ hoy, o con precio pactado. Con ella: web pública reducida (nombre,
-  logo y «Soy del club: entrar»), sin compartir ubicación ni radio, sin abrir inscripciones nuevas, sin nuevas
-  altas por encima de 15 y, en clubes, cuotas, carné, encuestas, documentos, descuentos y resumen en solo lectura.
-  No se borra nada. En abril, aviso en la campana a quien lleva cada club sin pagar.
+- **Pagos (hecho en 0.77.0, migración 133):** queda, si hace falta, el aviso en la campana además del correo, poner
+  padrino a mano a un club dado de alta sin petición (la función `admin_poner_padrino` ya está) y, el 1/05/2027,
+  mirar en pruebas que los cortes saltan bien (web reducida, directo, inscripciones, tope de 15).
 - Traer el revisor de seguridad de Supabase al repositorio (`supabase/splinter`) para pasarlo entero en local los sábados (5/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 

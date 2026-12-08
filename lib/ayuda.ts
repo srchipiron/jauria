@@ -211,6 +211,20 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
   },
   {
+    pregunta: "¿Cómo pagamos el plan y cómo sabe Jauría que hemos pagado?",
+    respuesta:
+      "En «Plan del club» tenéis el Bizum y el enlace de Revolut, con el importe y el concepto. Al pagar, pulsad «Ya hemos pagado» y decid cómo: lo comprobamos, lo apuntamos y ahí sale «Pagado hasta…» y lo que habéis pagado. Paga el club o el grupo, no cada persona. Si pagáis antes del 1 de mayo de 2027, el primer pago cubre 13 meses (hasta el 31 de mayo de 2028). Un mes antes de que venza, una semana antes y en el mes de margen, a quien lleva el club le llega un correo para que no se pase.",
+    palabras: "pagar pago bizum revolut ya hemos pagado recibo renovar vence vencimiento recordatorio correo cuota jauria plan adelantado",
+    donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
+  },
+  {
+    pregunta: "¿Cómo pagamos menos trayendo a otro club?",
+    respuesta:
+      "En «Plan del club», en «Traed a otro club y pagad menos», tenéis vuestro enlace para mandarlo por WhatsApp. Si otro club o grupo pide Jauría con él, cuando haga su primer pago os quitamos de vuestro siguiente pago lo que haya pagado, hasta la mitad de lo vuestro. No se suman: si traéis varios, cuenta el mayor.",
+    palabras: "padrino traer invitar otro club grupo descuento recomendar enlace mitad pagar menos",
+    donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
+  },
+  {
     pregunta: "¿Cómo sé si hay mensajes o noticias nuevas?",
     respuesta:
       "La campana de arriba enseña cuántas cosas tienes sin ver y, al tocarla, te lleva a cada una. El menú de abajo también pone el número en Inicio, Salidas y Chat. En «Mis avisos» eliges de qué quieres que te avisemos.",
@@ -914,6 +928,8 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿Es segura la app de Android? ¿Por qué el móvil dice «app desconocida»?",
       "¿Cuánto cuesta Jauría?",
       "¿Qué seguirá siendo gratis si no pagamos?",
+      "¿Cómo pagamos el plan y cómo sabe Jauría que hemos pagado?",
+      "¿Cómo pagamos menos trayendo a otro club?",
       "¿Cómo actualizo la app de Android?",
       "¿Se puede ver en claro, con el fondo blanco?",
       "¿Dónde está la ayuda o el botón de claro y oscuro que había arriba?",

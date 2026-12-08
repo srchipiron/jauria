@@ -129,6 +129,8 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU134 | El aviso de peligro no está bien (qué es, dónde, nota de 140, 24/48/72 h, foto tuya y del club) |
 | JAU135 | Ese aviso de peligro ya no está (caducado, quitado o de un club que no es el tuyo) |
 | JAU136 | El pase para compartir la ubicación con el móvil bloqueado solo lo pide quien va a la salida, el día de la salida y si no está ya en casa |
+| JAU137 | Esto va con un plan de pago y el club o grupo no lo tiene al día (desde el 1/5/2027, pasado el mes de margen) |
+| JAU138 | El pago no es válido (importe, cómo se pagó o el día), o quien avisa de un pago no lleva el club |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

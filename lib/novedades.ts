@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.77.0",
+    fecha: "2026-12-08",
+    titulo: "Pagar el plan, sin acordarse de nada",
+    cambios: [
+      "Quien lleva el club tiene en «Plan del club» cómo está, hasta cuándo y cómo se paga. Al pagar por Bizum o Revolut, pulsa «Ya hemos pagado» y lo apunto yo; ahí queda lo que habéis pagado.",
+      "Si pagáis antes del 1 de mayo de 2027, el primer pago os cubre 13 meses, hasta el 31 de mayo de 2028.",
+      "Traed a otro club o grupo con vuestro enlace: cuando haga su primer pago, os quito hasta la mitad del vuestro siguiente.",
+      "Os llega un correo un mes antes de que venza, una semana antes y, si se pasa, durante el mes de margen. Nadie tiene que estar pendiente.",
+    ],
+    nota: "Quería que esto no dependiera de que nadie se acuerde, ni vosotros ni yo. Lo del padrino es para que crezcamos entre nosotros: los clubes se conocen y nadie lo cuenta mejor que quien ya rueda con Jauría.",
+  },
+  {
     version: "0.76.1",
     fecha: "2026-12-08",
     titulo: "Qué será gratis siempre",
@@ -48,18 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "Si entráis antes de mayo sois fundadores y pagáis la mitad mientras sigáis: 49 € un club y 19 € un grupo.",
     ],
     nota: "He hecho números: Jauría me cuesta mantenerla unos 60 € al mes, y con unos pocos clubes pagando se cubre. Prefiero que esté al alcance de cualquier club, aunque tenga 20 socios y una cuota pequeña, a cobrar caro a unos pocos. Sale a menos de un café por socio al año.",
-  },
-  {
-    version: "0.75.0",
-    fecha: "2026-12-08",
-    titulo: "La radio de la ruta, con el móvil bloqueado",
-    cambios: [
-      "Con la app de Android, en la radio de la salida tienes «Radio con el móvil bloqueado»: bloqueas el móvil, lo metes en el soporte o en el bolsillo y te siguen sonando los mensajes de los demás por el casco, bajando la música un momento.",
-      "Para hablar no hace falta mirar la pantalla: pulsas el botón de pausa del intercomunicador (o «Hablar» en el aviso del móvil), hablas y lo pulsas otra vez para mandar. Suena un pitido al empezar y otro cuando ha llegado. Si el casco tiene micrófono, graba con el suyo.",
-      "Se apaga sola al acabar la salida o cuando pulsas «Ya estoy en casa».",
-      "Y de paso, el inicio y la ficha de cada salida cargan antes, la app de Android abre directamente tu club y, en la web de un grupo, «Dónde estamos» pasa a llamarse «Dónde quedamos», que un grupo no tiene sede.",
-    ],
-    nota: "Me lo pedisteis varios, y Avox el primero: hablar en ruta sin llevar la pantalla encendida. No es una llamada en directo (eso necesita un servidor que ahora no puedo pagar), son mensajes cortos tipo walkie, pero ya no hay que tocar el móvil para nada. Probadla y contadme qué tal se oye.",
   },
 
 
@@ -83,6 +83,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Con la app de Android, la radio de la salida sigue sonando por el casco con el móvil bloqueado, y se habla con el botón de pausa del intercomunicador, sin mirar la pantalla.",
       "El mapa de la ruta se ajusta a ella sin meterse bajo los botones, y en «Modo en ruta» ocupa casi toda la pantalla.",
       "Si llevas una salida y le falta el punto de encuentro en el mapa, te avisamos día y medio antes, en la campana y por correo.",
       "Crear una salida de una vez: el punto de encuentro en el mapa (con los sitios donde soléis quedar a un toque), la ruta en GPX y las paradas con su km, en la misma pantalla.",

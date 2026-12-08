@@ -68,7 +68,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const sale = (s: SeccionWeb) => secciones.includes(s) && !(club.privado && s === "unirme");
 
   const supabase = await crearCliente();
-  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }] = await Promise.all([
+  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }, { data: completa }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
     sale("noticias")
@@ -85,7 +85,10 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       : { data: [] },
     // Si no hay salidas abiertas a la vista, al menos cuándo suelen salir (un resumen sin datos de nadie).
     sale("salidas") ? supabase.rpc("cuando_salimos", { p_slug: club.slug }).maybeSingle() : { data: null },
+    // Desde mayo de 2027, sin plan al día la web se queda en lo básico: quiénes son y el contacto.
+    supabase.rpc("web_completa", { p_club: club.id }),
   ]);
+  const enLaWeb = completa === false ? secciones.filter((s) => s === "quienes" || s === "contacto") : secciones;
   const solemos = costumbre as { salidas: number; dia: number; hora: number; km: number | null } | null;
   const comercios = (comerciosData ?? []) as Comercio[];
   const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
@@ -329,7 +332,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
             Quien no lo es solo ve el nombre y que hace falta una invitación.
           </p>
         ) : null}
-        {secciones.map((s) => (apartados[s] ? <Fragment key={s}>{apartados[s]}</Fragment> : null))}
+        {enLaWeb.map((s) => (apartados[s] ? <Fragment key={s}>{apartados[s]}</Fragment> : null))}
 
         {club.privado ? null : <Compartir url={`${await direccionDelSitio()}/c/${club.slug}`} texto={`🏍️ ${club.nombre}${club.lema ? ` · ${club.lema}` : ""}`} titulo={`Comparte ${club.nombre}`} />}
       </main>

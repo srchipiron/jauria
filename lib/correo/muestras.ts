@@ -85,6 +85,15 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     m("respuesta", "Respuesta a un aviso", "La administración contesta a «Avisar de un problema».", C.respuesta({
       sitio, nombre: "Carmen", respuesta: "Ya está arreglado: la foto de tu moto se ve bien en el directorio. ¡Gracias por avisar!", enlace: `${sitio}/c/demo/avisar`, baja,
     })),
+    m("plan_pago", "Plan: se acerca el pago", "A quien lleva el club: un mes y una semana antes de que venza, al vencer, antes del corte y al cortar.", C.pagoDelPlan({
+      sitio, club, nombre: "Ramón", etapa: "semana", vence: "30 de abril de 2027", corte: "30 de mayo de 2027", importe: "49 €", primero: true, enlace: `${sitio}/c/demo/junta/plan`,
+    })),
+    m("admin_pago", "Para ti: dicen que han pagado", "Quien lleva un club pulsa «Ya hemos pagado» (o se le corta el plan).", C.paraLaAdministracion({
+      sitio, tipo: "pago", asunto: "Motoclub Viento Sur dice que ya ha pagado", titulo: "Motoclub Viento Sur dice que ya ha pagado",
+      parrafos: ["Míralo en la cuenta y, si ha llegado, apúntalo en su ficha: así se alarga su plan y le dejan de llegar recordatorios."],
+      ficha: [{ icono: "💶", titulo: "Cómo", valor: "Bizum" }],
+      ruta: "/admin",
+    })),
     m("admin_peticion", "Para ti: quieren entrar", "Alguien rellena «Crea tu club o grupo».", C.paraLaAdministracion({
       sitio, tipo: "peticion", asunto: "Un club quiere entrar: Moteros del Poniente", titulo: "Moteros del Poniente quiere Jauría",
       parrafos: ["**Antonio García** pide dar de alta su club. Contéstale cuanto antes: es un posible fundador."],

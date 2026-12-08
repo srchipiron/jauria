@@ -9,6 +9,7 @@ import { leerRuta } from "@/lib/gpx";
 import { previsionDeSalida } from "@/lib/tiempo";
 import { leerParadas, tiempoDeRuta, type AvisoDelTiempo } from "@/lib/tiempo-ruta";
 import { diasHasta, DIAS_DE_AVISO, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
+import { DIAS_DE_MARGEN, euros, importeAnual, importeAPagar, type Plan } from "@/lib/planes";
 
 // Quién recibe cada correo de Jauría y cuándo. Lo que dice cada uno está en `contenidos.ts`.
 // Se llaman con `after()` desde las acciones (la persona no espera a que salga el correo) y desde el recordatorio
@@ -458,6 +459,91 @@ export async function recordatoriosDelTaller(sitioDado?: string) {
     if (r === "enviado") correos++;
   }
   return { fechas: fechas.length, correos };
+}
+
+/** Quién lleva un club: sus miembros activos con «club.administrar» (por su rol o dado a mano). */
+async function quienesAdministran(clubId: string): Promise<string[]> {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return [];
+  const [{ data: miembros }, { data: roles }, { data: ajustes }] = await Promise.all([
+    servicio.from("miembros").select("usuario_id, rol").eq("club_id", clubId).eq("activo", true).limit(2000),
+    servicio.from("permisos_rol").select("rol").eq("club_id", clubId).eq("permiso", "club.administrar"),
+    servicio.from("permisos_miembro").select("usuario_id, concedido").eq("club_id", clubId).eq("permiso", "club.administrar"),
+  ]);
+  const conRol = new Set(((roles ?? []) as { rol: string }[]).map((r) => r.rol));
+  const ajuste = new Map(((ajustes ?? []) as { usuario_id: string; concedido: boolean }[]).map((a) => [a.usuario_id, a.concedido]));
+  return ((miembros ?? []) as { usuario_id: string; rol: string }[])
+    .filter((m) => ajuste.get(m.usuario_id) ?? conRol.has(m.rol))
+    .map((m) => m.usuario_id);
+}
+
+/** En qué momento del aviso de pago está un club, por los días que faltan para que venza (negativos: ya venció). */
+export function etapaDePago(dias: number): C.EtapaDePago | null {
+  if (dias > 31) return null;
+  if (dias > 7) return "mes";
+  if (dias >= 0) return "semana";
+  if (dias > -(DIAS_DE_MARGEN - 7)) return "vencido";
+  if (dias >= -DIAS_DE_MARGEN) return "corte_cerca";
+  return "cortado";
+}
+
+/**
+ * Recordatorios del plan (los lanza el recordatorio diario): a quien lleva cada club, un mes y una semana antes de que
+ * venza, al vencer, una semana antes del corte y al cortar. Cada uno una sola vez por vencimiento. Al cortar, también
+ * a la administración de Jauría. Nadie tiene que acordarse de nada.
+ */
+export async function recordatoriosDePago(sitioDado?: string) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { clubes: 0, correos: 0 };
+  const sitio = sitioDeCorreos(sitioDado);
+  const hoy = hoyPeninsular();
+  const { data, error } = await servicio.rpc("planes_para_recordar");
+  if (error) return { clubes: 0, correos: 0 };
+  const planes = (data ?? []) as { club_id: string; estado: string; vence: string; importe_anual: number | null; plan: Plan; fundador: boolean; descuento: number | null }[];
+  const F = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const dia = (fecha: string) => F.format(new Date(`${fecha}T00:00:00Z`));
+  const mas = (fecha: string, n: number) => new Date(Date.parse(`${fecha}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  let correos = 0;
+  for (const p of planes) {
+    if (p.estado === "gratis") continue;
+    const etapa = etapaDePago(diasHasta(p.vence, hoy));
+    if (!etapa) continue;
+    const club = await elClub(p.club_id);
+    if (!club) continue;
+    const anual = importeAnual(p.plan, p.fundador, p.importe_anual === null ? null : Number(p.importe_anual));
+    const toca = importeAPagar(anual, p.descuento === null ? null : Number(p.descuento));
+    const { count: pagados } = await servicio.from("pagos").select("id", { count: "exact", head: true }).eq("club_id", p.club_id).gt("importe", 0);
+    const ref = `${p.club_id}:${p.vence}:${etapa}`;
+    const textos = {
+      sitio,
+      club,
+      etapa,
+      vence: dia(p.vence),
+      corte: dia(mas(p.vence, DIAS_DE_MARGEN)),
+      importe: toca === null ? "lo acordado" : euros(toca),
+      primero: !pagados,
+      enlace: `${sitio}/c/${club.slug}/junta/plan`,
+    };
+    for (const d of await destinatarios(await quienesAdministran(p.club_id))) {
+      const { asunto, correo } = C.pagoDelPlan({ ...textos, nombre: d.nombre });
+      const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "plan_pago", ref, asunto, correo });
+      if (r === "enviado") correos++;
+    }
+    if (etapa === "cortado") {
+      await correoParaLaAdministracion({
+        sitio,
+        tipo: "pago",
+        ref,
+        asunto: `${club.nombre} se ha quedado sin plan`,
+        titulo: `${club.nombre}: lo del plan se ha parado`,
+        parrafos: [`Venció el ${textos.vence} y en el mes de margen no ha llegado el pago. Lo gratis le sigue funcionando. Si paga, apúntalo en su ficha y vuelve todo.`],
+        ficha: [{ icono: "💶", titulo: "Le toca pagar", valor: textos.importe }],
+        ruta: `/admin/clubes/${p.club_id}`,
+        club: { nombre: club.nombre, color: club.color },
+      });
+    }
+  }
+  return { clubes: planes.length, correos };
 }
 
 /** La administración ha contestado a un aviso de problema. */

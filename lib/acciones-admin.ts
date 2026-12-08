@@ -13,7 +13,7 @@ import { almacenListo } from "@/lib/almacen";
 import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
 import { titularCompleto } from "@/lib/legal";
 import { entorno, laboratorioPermitido } from "@/lib/novedades";
-import { ORDEN_PLANES } from "@/lib/planes";
+import { METODOS_DE_PAGO, ORDEN_PLANES } from "@/lib/planes";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { ES_UUID, ORDEN_ROL, type EstadoAccion, type Rol, type TipoMoto } from "@/lib/tipos";
@@ -101,6 +101,10 @@ export async function crearClubAdmin(_previo: EstadoAccion, datos: FormData): Pr
     const { data: peticiones } = await supabase.rpc("admin_peticiones_alta");
     const email = ((peticiones ?? []) as { id: string; contacto_email: string | null }[]).find((x) => x.id === peticion)?.contacto_email;
     const servicio = crearClienteDeServicio();
+    // Si la pidió con el enlace de otro club, ese club queda como su padrino (descuento cuando este pague).
+    const { data: dePeticion } = servicio ? await servicio.from("peticiones_alta").select("padrino").eq("id", peticion).maybeSingle() : { data: null };
+    const padrino = (dePeticion as { padrino: string | null } | null)?.padrino;
+    if (padrino) await supabase.rpc("admin_poner_padrino", { p_club: fila.club_id, p_padrino_slug: padrino });
     if (email && servicio) {
       const { data: inv } = await servicio.from("invitaciones").select("id").eq("token", fila.token).maybeSingle();
       const sitio = await direccionDelSitio();
@@ -154,6 +158,38 @@ export async function guardarPlanAdmin(id: string, _previo: EstadoAccion, datos:
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/", "layout");
   return { ok: "Plan guardado." };
+}
+
+/** Apunta un pago que ha llegado (Bizum, Revolut…): la base de datos alarga el «pagado hasta» y quita el aviso. */
+export async function apuntarPagoAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const importe = Number(texto(datos, "importe").replace(",", "."));
+  if (!Number.isFinite(importe) || importe < 0 || importe > 100000) return { error: "El importe va de 0 a 100.000 €." };
+  const metodo = texto(datos, "metodo");
+  if (!(metodo in METODOS_DE_PAGO)) return { error: "Elige cómo se pagó." };
+  const dia = texto(datos, "pagado_el");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return { error: "Pon el día del pago." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("admin_apuntar_pago", {
+    p_club: id,
+    p_importe: importe,
+    p_metodo: metodo,
+    p_pagado_el: dia,
+    p_nota: texto(datos, "nota") || null,
+  });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  const hasta = new Date(`${data as string}T12:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+  return { ok: `Pago apuntado: cubre hasta el ${hasta}.` };
+}
+
+/** Borra un pago mal apuntado: el vencimiento vuelve al del último pago que quede. */
+export async function borrarPagoAdmin(pago: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(pago)) return { error: "No se encuentra el pago." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_borrar_pago", { p_pago: pago });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Pago borrado." };
 }
 
 export async function invitarPresidenteAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {

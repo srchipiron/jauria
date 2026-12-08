@@ -1,6 +1,6 @@
 import { ALMACEN_GRATIS_GB, PESO_MEDIO_MB } from "@/lib/fotos-servidor";
 import Link from "next/link";
-import { Building2, ChevronRight, CircleCheck, Flag, HardDrive, LifeBuoy, Plus, UserPlus, Users, Wrench } from "lucide-react";
+import { Building2, ChevronRight, CircleCheck, Euro, Flag, HardDrive, LifeBuoy, Plus, UserPlus, Users, Wrench } from "lucide-react";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ export type ClubAdmin = {
 // pendientes y los clubes; a la derecha en el ordenador, el modo actualización y el registro.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }] = await Promise.all([
+  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }, { data: deAvisosDePago }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_incidencias"),
     supabase.rpc("admin_registro"),
@@ -43,7 +43,10 @@ export default async function Administracion({ searchParams }: { searchParams: P
     supabase.from("estado_sitio").select("mantenimiento, mensaje, vuelve_hacia").maybeSingle(),
     // Reportes de contenido que ninguna junta ha atendido todavía, en todos los clubes.
     supabase.from("denuncias").select("id", { count: "exact", head: true }).eq("estado", "abierta"),
+    // Clubes que han pulsado «Ya hemos pagado» y aún no tienen el pago apuntado.
+    supabase.from("suscripciones").select("club_id, pago_avisado_en").not("pago_avisado_en", "is", null).order("pago_avisado_en"),
   ]);
+  const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
   const parada = Boolean(sitio?.mantenimiento);
   const pendientes = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
   const registro = (anotado ?? []) as { creado_en: string; quien: string; accion: string; detalle: Record<string, unknown> }[];
@@ -92,6 +95,12 @@ export default async function Administracion({ searchParams }: { searchParams: P
           ayuda: "Pasado el tope gratis, cuesta unos 0,015 $ por GB y mes",
         }
       : null,
+    ...avisosDePago.map((a) => ({
+      href: `/admin/clubes/${a.club_id}`,
+      Icono: Euro,
+      texto: `${clubes.find((c) => c.id === a.club_id)?.nombre ?? "Un club"} dice que ya ha pagado`,
+      ayuda: `Desde el ${fechaCorta(a.pago_avisado_en)}: mira la cuenta y apunta el pago`,
+    })),
   ].filter((x) => x !== null);
 
   return (

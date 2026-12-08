@@ -401,7 +401,78 @@ export function vencimientoDelTaller(p: { sitio: string; nombre: string; que: st
   };
 }
 
-export type TipoAdmin = "peticion" | "alta" | "incidencia" | "denuncia";
+export type EtapaDePago = "mes" | "semana" | "vencido" | "corte_cerca" | "cortado";
+
+/**
+ * A quien lleva el club: el plan vence o ha vencido. Cinco momentos (un mes antes, una semana antes, al vencer, una
+ * semana antes del corte y al cortar), cada uno una sola vez. `primero`: es el primer pago (mayo de 2027).
+ */
+export function pagoDelPlan(p: {
+  sitio: string;
+  club: ClubEnCorreo;
+  nombre: string;
+  etapa: EtapaDePago;
+  vence: string;
+  corte: string;
+  importe: string;
+  primero: boolean;
+  enlace: string;
+}): Contenido {
+  const del = p.club.tipo === "grupo" ? "del grupo" : "del club";
+  const textos: Record<EtapaDePago, { asunto: string; titulo: string; parrafo: string }> = {
+    mes: p.primero
+      ? {
+          asunto: `${p.club.nombre}: el 1 de mayo empieza el plan de Jauría`,
+          titulo: "El año gratis se acaba el 30 de abril",
+          parrafo: `Hola, ${p.nombre}. Desde el 1 de mayo, el plan ${del} cuesta **${p.importe} al año**. Si lo pagáis antes de mayo, os cubre 13 meses (hasta el 31 de mayo de 2028).`,
+        }
+      : {
+          asunto: `${p.club.nombre}: el plan de Jauría vence el ${p.vence}`,
+          titulo: `Vuestro plan vence el ${p.vence}`,
+          parrafo: `Hola, ${p.nombre}. Dentro de un mes toca renovar el plan ${del}: **${p.importe}** por otro año.`,
+        },
+    semana: {
+      asunto: `${p.club.nombre}: el plan vence en una semana`,
+      titulo: `Queda una semana: vence el ${p.vence}`,
+      parrafo: `Hola, ${p.nombre}. Para que no se pare nada, pagad **${p.importe}** antes del ${p.vence}. Se tarda un minuto, por Bizum o Revolut.`,
+    },
+    vencido: {
+      asunto: `${p.club.nombre}: el plan ha vencido (tenéis un mes de margen)`,
+      titulo: "El plan ha vencido, pero no se ha parado nada",
+      parrafo: `Hola, ${p.nombre}. Tenéis margen hasta el **${p.corte}**. Si para entonces no ha llegado el pago (**${p.importe}**), lo del plan se queda quieto. No se borra nada.`,
+    },
+    corte_cerca: {
+      asunto: `${p.club.nombre}: el ${p.corte} se para lo del plan`,
+      titulo: `El ${p.corte} se para lo del plan`,
+      parrafo: `Hola, ${p.nombre}. Si no llega el pago (**${p.importe}**) antes del ${p.corte}, se paran la web pública, el directo, las inscripciones y lo demás del plan, y no podréis pasar de 15. Lo gratis sigue igual.`,
+    },
+    cortado: {
+      asunto: `${p.club.nombre}: lo del plan está parado`,
+      titulo: "Lo del plan se ha quedado quieto",
+      parrafo: `Hola, ${p.nombre}. No ha llegado el pago y lo del plan está parado: la web pública sale reducida y no se puede usar el directo ni lo demás del plan. Las salidas, el chat y lo gratis siguen. **En cuanto paguéis (${p.importe}), vuelve todo tal cual estaba.**`,
+    },
+  };
+  const t = textos[p.etapa];
+  return {
+    asunto: t.asunto,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: `Plan ${del}`,
+      previo: t.parrafo.replace(/\*\*/g, ""),
+      titulo: t.titulo,
+      parrafos: [t.parrafo, "En «Plan» tenéis el Bizum y el enlace de Revolut. Cuando paguéis, pulsad «Ya hemos pagado» y lo apuntamos."],
+      ficha: [
+        { icono: "💶", titulo: "Importe", valor: p.importe },
+        { icono: "📅", titulo: p.etapa === "cortado" ? "Parado desde" : p.etapa === "mes" || p.etapa === "semana" ? "Vence" : "Margen hasta", valor: p.etapa === "mes" || p.etapa === "semana" ? p.vence : p.corte },
+      ],
+      boton: { texto: "Ver el plan y pagar", url: p.enlace },
+      motivo: `Te escribimos porque llevas ${p.club.nombre} en Jauría (lo ve quien lo administra).`,
+    },
+  };
+}
+
+export type TipoAdmin = "peticion" | "alta" | "incidencia" | "denuncia" | "pago";
 
 export function paraLaAdministracion(p: {
   sitio: string;
@@ -414,7 +485,7 @@ export function paraLaAdministracion(p: {
   /** El club del que viene (su nombre y su color en la franja de arriba). */
   club?: { nombre: string; color?: string | null } | null;
 }): Contenido {
-  const etiqueta = { peticion: "Quieren entrar en Jauría", alta: "Club en marcha", incidencia: "Aviso de un problema", denuncia: "Reporte" }[p.tipo];
+  const etiqueta = { peticion: "Quieren entrar en Jauría", alta: "Club en marcha", incidencia: "Aviso de un problema", denuncia: "Reporte", pago: "Dicen que han pagado" }[p.tipo];
   return {
     asunto: `[Jauría] ${p.asunto}`,
     correo: {
