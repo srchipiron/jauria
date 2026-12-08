@@ -2051,7 +2051,7 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(19);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(21);
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
