@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.73.4",
+    fecha: "2026-12-08",
+    titulo: "La foto, una sola vez",
+    cambios: [
+      "Si acabas de llegar al club, el inicio ya no te pide la foto dos veces: te la piden «Tus primeros pasos» y no sale además el recuadro de «Pon tu foto y la de tu moto».",
+      "El cartel de «moto robada» dice ahora que Jauría es la app que usa tu club, no «la app de» tu club.",
+    ],
+  },
+  {
     version: "0.73.0",
     fecha: "2026-12-08",
     titulo: "La app de Android ya no es solo la web",
@@ -51,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
     ],
     nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
-  },
-  {
-    version: "0.72.4",
-    fecha: "2026-12-08",
-    titulo: "Al ralentí",
-    cambios: [
-      "Cuando paro la app un rato para hacerle algo, ya no sale aquel juego: sale el cuentavueltas de la moto. Barre al encenderse, se queda al ralentí y te dice cuándo volvemos. En cuanto está lista, se abre sola.",
-      "El lobo de Jauría tiene una versión más sencilla para cuando sale pequeño (el icono del móvil y la pestaña del navegador), que antes se emborronaba. Y el grande es un pelo más lobo: más oreja y más hocico.",
-    ],
-    nota: "El juego era gracioso, pero nadie se pone a jugar mientras espera. Prefiero algo que se vea de un vistazo y que sea nuestro.",
   },
 ];
 
@@ -145,6 +144,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Con el tema claro, los colores de rangos y logros se oscurecen para que se lean bien sobre el papel.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
+      "Cuando paro la app un rato para hacerle algo, sale el cuentavueltas de la moto al ralentí, te dice cuándo volvemos y se abre sola en cuanto está lista.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",
