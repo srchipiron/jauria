@@ -585,3 +585,7 @@ Con ella, guía nueva `hablar-en-ruta` en `lib/guias.ts` (`nueva: "0.75.0"`, sal
 Jauría con el móvil bloqueado y, para el directo, un canal de Zello o una llamada de WhatsApp en «Hablar en ruta».
 Decidido el 8/12 con el dueño: el directo propio (LiveKit en un servidor gratuito de Oracle o uno de ~5 €/mes) solo si
 los clubes usan de verdad la radio; mientras, Zello/WhatsApp, que ya están enlazados y son gratis.
+Rapidez en la misma versión (métricas de pruebas: el inicio, la pantalla más abierta, tardaba más de 2,6 s el 10 % de
+las veces): `inicio/page.tsx` pasa de 6 tandas seguidas de consultas a 3 (peligros vivos, «ya he escrito en el chat» y
+mis salidas de las dos últimas semanas van con la tanda grande; fotos y voto de la última salida, con la segunda), y
+`app/app/route.ts` (arranque de la APK) lleva derecho a `/c/<club>/inicio` en vez de pasar por la portada.

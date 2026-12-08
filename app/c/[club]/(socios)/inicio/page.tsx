@@ -44,9 +44,10 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const pal = palabras(club.tipo);
   // Las salidas de sus otros clubes y grupos, a la vez que lo demás (solo pregunta si está en más de uno).
   const deOtrosClubes = salidasDeMisOtrosClubes(supabase, club.id);
+  const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
-  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: fechasDelTaller }, { data: yaPedido }, { data: kmDelTaller }] =
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: fechasDelTaller }, { data: yaPedido }, { data: kmDelTaller }, , { count: peligrosVivos }, { data: miMensaje }, { data: misUltimas }] =
     await Promise.all([
       supabase.from("salidas").select(`${COLUMNAS_SALIDA}, con_organizador, fecha_puesta_en`).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(5),
@@ -76,6 +77,24 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       supabase.from("taller_apuntes").select("moto_id, km").eq("usuario_id", usuario.id).not("km", "is", null).order("km", { ascending: false }).limit(200),
       // Abrir el inicio da por visto el aviso «Ya eres de pleno derecho» (al pasar de simpatizante o aspirante a socio).
       supabase.rpc("marcar_visto", { p_canal: "socio", p_ref: club.id }),
+      // Los avisos de peligro vivos (para «Peligros» en los accesos) y si ya he escrito en el chat (primeros pasos):
+      // antes iban después, cada uno en su propio viaje a la base de datos; ahora a la vez que lo demás.
+      veoLoPrivado
+        ? supabase.from("peligros").select("id", { count: "exact", head: true }).eq("club_id", club.id).gt("caduca_en", new Date().toISOString())
+        : Promise.resolve({ count: 0 }),
+      veoLoPrivado ? supabase.from("chat_mensajes").select("id").eq("club_id", club.id).eq("autor_id", usuario.id).limit(1) : Promise.resolve({ data: null }),
+      // Mis salidas de las dos últimas semanas (lo que me queda por hacer en la última: fotos y moto del día).
+      veoLoPrivado
+        ? supabase
+            .from("asistencias")
+            .select("salida_id, fue, salidas!inner(id, titulo, fecha, estado)")
+            .eq("usuario_id", usuario.id)
+            .eq("club_id", club.id)
+            .gte("salidas.fecha", hace14)
+            .lt("salidas.fecha", new Date().toISOString())
+            .eq("salidas.estado", "programada")
+            .limit(5)
+        : Promise.resolve({ data: [] }),
     ]);
   const otrasSalidas = await deOtrosClubes;
   // Mi taller: lo que vence en un mes o le faltan menos de 1.000 km (como mucho 4).
@@ -90,24 +109,14 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
   // Ya empezada («En marcha»): no se puede apuntar nadie, así que ni «+N puntos» ni «Ver y apuntarme».
   const proximaEmpezada = !!proxima && new Date(proxima.fecha) <= new Date();
-  // Segunda tanda, a la vez: quién va a la próxima (sus caras) y mi última salida de las dos últimas semanas (lo que me
-  // queda por hacer en ella: fotos y moto del día).
-  const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  const [{ data: vanALaProxima, count: vanALaProximaTotal }, { data: misUltimas }, prevision, { data: ultimosDelChat }, ocultos] = await Promise.all([
+  // Segunda tanda, a la vez: quién va a la próxima (sus caras), el tiempo, el chat y lo que me queda por hacer en mi
+  // última salida (fotos y moto del día).
+  type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
+  const ultima = ((misUltimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
+  const [{ data: vanALaProxima, count: vanALaProximaTotal }, prevision, { data: ultimosDelChat }, ocultos, { count: misFotos }, { count: miVoto }] = await Promise.all([
     proxima
       ? supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta)", { count: "exact" }).eq("salida_id", proxima.id).not("fue", "is", false).order("apuntado_en").limit(6)
       : Promise.resolve({ data: [], count: null }),
-    veoLoPrivado
-      ? supabase
-          .from("asistencias")
-          .select("salida_id, fue, salidas!inner(id, titulo, fecha, estado)")
-          .eq("usuario_id", usuario.id)
-          .eq("club_id", club.id)
-          .gte("salidas.fecha", hace14)
-          .lt("salidas.fecha", new Date().toISOString())
-          .eq("salidas.estado", "programada")
-          .limit(5)
-      : Promise.resolve({ data: [] }),
     // El tiempo del día de la próxima salida en su punto de encuentro (Open-Meteo; si no contesta, no sale).
     proxima ? previsionDeSalida(proxima.encuentro_lat, proxima.encuentro_lon, proxima.fecha) : Promise.resolve(null),
     // Lo último del chat general, para su cuadro (sin la gente que he bloqueado, que se quita más abajo).
@@ -115,6 +124,13 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       ? supabase.from("chat_mensajes").select("texto, autor_id, audio_ruta, perfiles(nombre, mote)").eq("club_id", club.id).eq("canal", "general").order("creado_en", { ascending: false }).limit(5)
       : Promise.resolve({ data: [] }),
     veoLoPrivado ? misBloqueados() : Promise.resolve([] as string[]),
+    // En mi última salida: cuántas fotos he subido y si he votado la moto del día.
+    ultima
+      ? supabase.from("salida_fotos").select("id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("autor_id", usuario.id)
+      : Promise.resolve({ count: 0 }),
+    ultima
+      ? supabase.from("votos_moto_del_dia").select("salida_id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("votante_id", usuario.id)
+      : Promise.resolve({ count: 0 }),
   ]);
   type UltimoDelChat = { texto: string | null; autor_id: string; audio_ruta: string | null; perfiles: { nombre: string; mote: string | null } | null };
   const ultimoDelChat = ((ultimosDelChat ?? []) as unknown as UltimoDelChat[]).find((m) => !ocultos.includes(m.autor_id)) ?? null;
@@ -126,14 +142,6 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const caras = ((vanALaProxima ?? []) as unknown as Cara[]).filter((c) => c.usuario_id !== usuario.id);
   // Quién va (sin quien, al pasar lista, no fue), sin contarme a mí.
   const vanOtros = (vanALaProximaTotal ?? proxima?.apuntados ?? 0) - (mia ? 1 : 0);
-  type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
-  const ultima = ((misUltimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
-  const [{ count: misFotos }, { count: miVoto }] = ultima
-    ? await Promise.all([
-        supabase.from("salida_fotos").select("id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("autor_id", usuario.id),
-        supabase.from("votos_moto_del_dia").select("salida_id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("votante_id", usuario.id),
-      ])
-    : [{ count: 0 }, { count: 0 }];
   const pendientesDeUltima = ultima
     ? [
         (misFotos ?? 0) < aj.puntos.fotos_por_salida ? `sube tus fotos (+${aj.puntos.foto} cada una)` : null,
@@ -166,9 +174,6 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       : (cuotas ?? []).filter((c) => !pagadas.has(c.id as string) && (!c.vence || (c.vence as string) >= altaDia)).length;
 
 
-  const { count: peligrosVivos } = veoLoPrivado
-    ? await supabase.from("peligros").select("id", { count: "exact", head: true }).eq("club_id", club.id).gt("caduca_en", new Date().toISOString())
-    : { count: 0 };
   const accesos = [
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
@@ -221,10 +226,6 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
   // Sus primeras dos semanas: una lista corta de primeros pasos con su barra (se tachan solos al hacerlos).
   const nuevo = !!miAlta?.alta_en && Date.now() - Date.parse(miAlta.alta_en as string) < 14 * 86_400_000;
-  const { data: miMensaje } =
-    nuevo && veoLoPrivado
-      ? await supabase.from("chat_mensajes").select("id").eq("club_id", club.id).eq("autor_id", usuario.id).limit(1)
-      : { data: null };
   const pasosIniciales: PasoInicial[] | null = nuevo
     ? [
         { clave: "foto", texto: "Pon tu foto, para que te reconozcan", href: `/c/${slug}/perfil`, hecho: !!foto },
