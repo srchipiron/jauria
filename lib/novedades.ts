@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.73.2",
+    fecha: "2026-12-08",
+    titulo: "«Estoy aquí» en la app de Android",
+    cambios: [
+      "Con la app de Android de la 0.73.0, «Estoy aquí» decía que no sabía dónde estabas aunque le dieras permiso. Arreglado: toca «Actualizar» arriba cuando te salga, y la primera vez te pedirá la ubicación.",
+    ],
+    nota: "Lo vi probándola yo mismo en una salida. Para eso están las pruebas.",
+  },
+  {
     version: "0.73.0",
     fecha: "2026-12-08",
     titulo: "La app de Android ya no es solo la web",
@@ -51,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
     ],
     nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
-  },
-  {
-    version: "0.72.4",
-    fecha: "2026-12-08",
-    titulo: "Al ralentí",
-    cambios: [
-      "Cuando paro la app un rato para hacerle algo, ya no sale aquel juego: sale el cuentavueltas de la moto. Barre al encenderse, se queda al ralentí y te dice cuándo volvemos. En cuanto está lista, se abre sola.",
-      "El lobo de Jauría tiene una versión más sencilla para cuando sale pequeño (el icono del móvil y la pestaña del navegador), que antes se emborronaba. Y el grande es un pelo más lobo: más oreja y más hocico.",
-    ],
-    nota: "El juego era gracioso, pero nadie se pone a jugar mientras espera. Prefiero algo que se vea de un vistazo y que sea nuestro.",
   },
 ];
 

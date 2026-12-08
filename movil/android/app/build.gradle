@@ -60,5 +60,7 @@ android {
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    // La ubicación de la web dentro de la app: Chrome se la pide a la app (DelegationService).
+    implementation 'com.google.androidbrowserhelper:locationdelegation:1.1.2'
     implementation 'androidx.core:core:1.13.1'
 }
