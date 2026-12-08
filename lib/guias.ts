@@ -156,6 +156,36 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    id: "hablar-en-ruta",
+    titulo: "Hablar en ruta con el móvil bloqueado",
+    resumen: "Mensajes de voz con el botón del casco y, para hablar en directo, un canal de Zello o una llamada de WhatsApp.",
+    para: "todos",
+    nueva: "0.75.0",
+    pasos: [
+      {
+        icono: "🎙️",
+        titulo: "La radio de Jauría",
+        texto: "El día de la salida, en «Hablar en ruta», pulsa «Radio con el móvil bloqueado» (en la app de Android). Bloquea el móvil: lo que digan los demás te suena solo por el casco.",
+        ir: { texto: "Ver las salidas", ruta: "/salidas" },
+      },
+      {
+        icono: "🔘",
+        titulo: "Hablar sin mirar",
+        texto: "Pulsa el botón de pausa del intercomunicador (o «Hablar» en el aviso del móvil), habla y vuelve a pulsarlo para mandar. Un pitido al empezar y otro cuando ha llegado.",
+      },
+      {
+        icono: "📻",
+        titulo: "¿En directo, como un walkie?",
+        texto: "Cread un canal en Zello (gratis, Android e iPhone, pulsar para hablar) o un enlace de llamada de WhatsApp, y quien lleva el {club} lo pega en «{Junta}» → «Hablar en ruta». En cada salida os sale el botón para entrar.",
+      },
+      {
+        icono: "🏠",
+        titulo: "Se apaga sola",
+        texto: "La radio de Jauría se apaga al acabar la salida o cuando pulsas «Ya estoy en casa». También puedes apagarla desde su aviso.",
+      },
+    ],
+  },
+  {
     id: "invitar",
     titulo: "Cómo meter gente en el {club}",
     resumen: "Invitar a una persona, un enlace para el grupo de WhatsApp y las solicitudes de la web.",

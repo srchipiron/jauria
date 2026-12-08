@@ -581,3 +581,7 @@ pases de ubicación (`ubicacion_con_pase`, `parar_pase` solo borra la posición 
 `quitar_…`). Web: `components/radio-en-la-app.tsx` dentro de `RadioDeRuta`; acciones `paseDeRadio`,
 `laAppLlevaLaRadio`, `apagarLaRadioDeLaApp`. Android: `RadioActivity`, `RadioService`, `Web` (llamadas JSON y
 multipart), canal «Radio de la ruta». Sin probar en un móvil de verdad.
+Con ella, guía nueva `hablar-en-ruta` en `lib/guias.ts` (`nueva: "0.75.0"`, sale sola a todos al abrir): la radio de
+Jauría con el móvil bloqueado y, para el directo, un canal de Zello o una llamada de WhatsApp en «Hablar en ruta».
+Decidido el 8/12 con el dueño: el directo propio (LiveKit en un servidor gratuito de Oracle o uno de ~5 €/mes) solo si
+los clubes usan de verdad la radio; mientras, Zello/WhatsApp, que ya están enlazados y son gratis.
