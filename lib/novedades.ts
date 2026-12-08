@@ -36,7 +36,7 @@ export const NOVEDADES: Novedad[] = [
       "En «Ayuda» las preguntas salen ordenadas por temas: antes de salir, en ruta, el ranking, el chat y los avisos, tu cuenta, el club y la app. Si buscas, salen todas juntas, las que más se parecen primero.",
       "En «Avisos», lo que quieres que te avise es una lista limpia: la casilla dice si está puesto, sin tanto naranja.",
       "La portada se hace más corta en el móvil: de todo lo que trae, salen las seis cosas principales y el resto con un toque.",
-      "El lobo pequeño (el de la pestaña y el que sale junto al nombre) ya es el mismo que el grande, con menos piezas: antes tenía otro hocico.",
+      "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
     ],
     nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
   },

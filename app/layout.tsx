@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Jauría", statusBarStyle: "black-translucent" },
   icons: {
     icon: [
-      { url: "/icono-pequeno.svg", type: "image/svg+xml" },
+      { url: "/icono.svg", type: "image/svg+xml" },
       { url: "/iconos/icono-192.png", sizes: "192x192", type: "image/png" },
     ],
     apple: [{ url: "/iconos/apple-touch-icon.png", sizes: "180x180" }],
