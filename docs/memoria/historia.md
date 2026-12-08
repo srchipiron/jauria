@@ -590,3 +590,7 @@ Rapidez en la misma versión (métricas de pruebas: el inicio, la pantalla más 
 las veces): `inicio/page.tsx` pasa de 6 tandas seguidas de consultas a 3 (peligros vivos, «ya he escrito en el chat» y
 mis salidas de las dos últimas semanas van con la tanda grande; fotos y voto de la última salida, con la segunda), y
 `app/app/route.ts` (arranque de la APK) lleva derecho a `/c/<club>/inicio` en vez de pasar por la portada.
+La ficha de la salida (`salidas/[id]/page.tsx`, 2,4 s el 10 % de las veces) lanza a la vez, nada más leer la salida,
+avisos cerca, DGT, papeles, resumen, mis motos, matrículas y la segunda tanda, en vez de esperar una a una. La portada
+guarda la Liga (`liga_clubes`, 171 ms aunque no haya datos) 5 minutos con `unstable_cache` y un cliente sin sesión:
+como mucho, un club que se hace privado sigue saliendo ese rato.
