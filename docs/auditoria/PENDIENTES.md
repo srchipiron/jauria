@@ -32,7 +32,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
 - Avisar a quien creó una salida que hay que abrir si a 24 horas sigue sin punto en el mapa: si no, se cancela sola (6/12).
-- Avisar al simpatizante (campana y, si quiere, correo) cuando la junta le hace socio (5/12).
 - Traer el revisor de seguridad de Supabase al repositorio (`supabase/splinter`) para pasarlo entero en local los sábados (5/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
@@ -49,6 +48,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.74.5: el simpatizante o aspirante que pasa a socio se entera (campana, móvil y correo).
 - v0.73.4: el inicio no pide la foto dos veces a quien acaba de llegar; el cartel de moto robada dice «la app que usa»
   el club.
 - 7/12 (sin cambio de versión): el aviso de rezagado ya no intenta vibrar antes de que se toque la pantalla ni con «menos

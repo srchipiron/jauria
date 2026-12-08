@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.5",
+    fecha: "2026-12-08",
+    titulo: "Te enteras cuando ya eres de pleno derecho",
+    cambios: [
+      "Si eras simpatizante o aspirante y la junta te hace socio, te sale en la campana «Ya eres de pleno derecho», te llega al móvil si tienes los avisos puestos y te mandamos un correo. Hasta ahora pasabas a serlo sin que nadie te dijera nada.",
+    ],
+  },
+  {
     version: "0.74.4",
     fecha: "2026-12-08",
     titulo: "Si ya estás en Jauría, no rellenas tus datos otra vez",
@@ -45,16 +53,6 @@ export const NOVEDADES: Novedad[] = [
       "Si el equipo de Jauría os escribe en el chat del club o del grupo, el mensaje sale con un escudo, «Equipo de Jauría» junto al nombre y un borde de color. Así sabéis que no es un socio más, sino quien hace la app.",
     ],
     nota: "Le escribí a un grupo recién llegado para darle la bienvenida y me di cuenta de que no tenían forma de saber quién era yo.",
-  },
-  {
-    version: "0.74.2",
-    fecha: "2026-12-08",
-    titulo: "La app de Android te pregunta antes de compartir",
-    cambios: [
-      "Antes de empezar a compartir tu ubicación con el móvil bloqueado, la app de Android te enseña la salida, el club y de quién es el enlace, y te pregunta. Solo empieza si dices que sí.",
-      "Para usarlo hay que tener la app nueva: si te sale «Actualizar la app», tócalo y en un minuto la tienes.",
-    ],
-    nota: "Tu ubicación es cosa tuya: que la app no dé ni un paso sin que lo veas claro.",
   },
 
 ];
@@ -133,6 +131,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Con la app de Android puedes compartir tu ubicación con el móvil bloqueado: antes de empezar te enseña la salida, el club y de quién es el enlace, y te pregunta.",
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "Con la app de Android, la ubicación de la salida sigue mandándose con el móvil en el bolsillo (solo si la enciendes, y se para sola al acabar), atajos a Salidas, Chat y Peligros en el icono, y en «Cómo instalarla», «Por qué es segura».",

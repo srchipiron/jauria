@@ -14,6 +14,12 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "Era simpatizante y me han hecho socio: ¿cómo me entero?",
+    respuesta:
+      "Te sale en la campana «Ya eres de pleno derecho» y, si tienes puestos los avisos en el móvil, te llega también ahí. Además te mandamos un correo (salvo que hayas quitado los correos del club). Desde ese momento puedes apuntarte a las salidas y ver todo lo de dentro. El aviso se va al abrir el inicio.",
+    palabras: "simpatizante aspirante socio pasar hacer socio aviso campana correo pleno derecho rol cambio",
+  },
+  {
     pregunta: "Ya tengo cuenta: ¿tengo que rellenar mis datos para ir a la salida de otro club?",
     respuesta:
       "No. Si has entrado en Jauría con tu cuenta, al abrir la salida abierta de otro club o grupo (o su «Quiero unirme») tu nombre, tu correo, tu teléfono y tu moto ya salen puestos. Solo tienes que revisarlos y mandarlo. Si no salen, es que no has entrado: toca «Entrar» arriba y vuelve al enlace.",
@@ -820,6 +826,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
   {
     tema: "Chat, noticias y avisos",
     preguntas: [
+      "Era simpatizante y me han hecho socio: ¿cómo me entero?",
       "¿Cómo respondo a un mensaje concreto del chat?",
       "¿Cómo sé si hay mensajes o noticias nuevas?",
       "¿Me avisa el móvil aunque tenga la app cerrada?",
