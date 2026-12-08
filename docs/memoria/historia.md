@@ -675,3 +675,12 @@ ver los grupos como soy, pero si entro en administrar, ahí sí puedo ver y toca
 (club concreto, 4 horas, la pone «Entrar a arreglarlo todo» de la ficha del club en la administración) o en un club que
 no es suyo, `comoAdministracion` con todo. Dentro, una franja «Estás arreglándolo como administración» con «Verlo como
 soy» (quita la galleta). «Pon en marcha» no sale en modo arreglar. Prueba de recorrido nueva.
+
+**v0.79.0 · La web pública, con cifras y para buscadores (8/12/2026; el dueño: «mejorar toda jauría para que la gente
+quiera pagarla»; migración 136, prueba 120).** `public.club_en_cifras(slug)` (anon): gente (miembros activos sin
+simpatizantes), salidas de los últimos 12 meses no canceladas con 2 o más que fueron (`fue is not false`), km de esas
+salidas y motos que rodaron; solo clubes activos y no privados y solo con 3 salidas o más. En la web, `EnCifras` debajo
+de la portada (tres números; si no hay km, las motos) y `DatosParaBuscadores`: JSON-LD de schema.org
+(`SportsOrganization` con localidad, logo, portada, fundación y redes; cada salida abierta como `Event` con punto de
+encuentro y coordenadas), con `<` escapado. Las dos cosas solo con la web completa (plan al día desde mayo). Pendiente
+para otra tanda: «Rutas que hemos hecho» en la web (solo salidas que fueron abiertas).

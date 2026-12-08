@@ -68,7 +68,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const sale = (s: SeccionWeb) => secciones.includes(s) && !(club.privado && s === "unirme");
 
   const supabase = await crearCliente();
-  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }, { data: completa }] = await Promise.all([
+  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }, { data: completa }, { data: cifrasData }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
     sale("noticias")
@@ -87,7 +87,10 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     sale("salidas") ? supabase.rpc("cuando_salimos", { p_slug: club.slug }).maybeSingle() : { data: null },
     // Desde mayo de 2027, sin plan al día la web se queda en lo básico: quiénes son y el contacto.
     supabase.rpc("web_completa", { p_club: club.id }),
+    // Gente, salidas y kilómetros del último año (solo si ya tiene 3 salidas: nada de lucir ceros).
+    supabase.rpc("club_en_cifras", { p_slug: club.slug }).maybeSingle(),
   ]);
+  const cifras = completa === false ? null : (cifrasData as { gente: number; salidas: number; km: number; motos: number } | null);
   const enLaWeb = completa === false ? secciones.filter((s) => s === "quienes" || s === "contacto") : secciones;
   const solemos = costumbre as { salidas: number; dia: number; hora: number; km: number | null } | null;
   const comercios = (comerciosData ?? []) as Comercio[];
@@ -317,6 +320,8 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         </div>
       </header>
       <div aria-hidden="true" className="franjas h-2 opacity-90" />
+      {cifras ? <EnCifras cifras={cifras} gente={palabras(club.tipo).Socios} /> : null}
+      {completa === false || club.privado ? null : <DatosParaBuscadores club={club} logo={logo} portada={portada} salidas={(salidas ?? []) as Salida[]} url={`${await direccionDelSitio()}/c/${club.slug}`} redes={contactos.filter((c) => c.href.startsWith("http")).map((c) => c.href)} />}
 
       <main className="mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8">
         {/* Quien tenía la app abierta y ya no es de aquí (se fue o le dieron de baja) llega con ?fuera=1: se le explica. */}
@@ -343,6 +348,73 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       </footer>
     </div>
   );
+}
+
+/** «En cifras»: tres números grandes del último año, para que quien llega vea que el club se mueve. */
+function EnCifras({ cifras, gente }: { cifras: { gente: number; salidas: number; km: number; motos: number }; gente: string }) {
+  const numero = (n: number) => n.toLocaleString("es-ES");
+  const datos = [
+    { valor: numero(cifras.gente), texto: gente },
+    { valor: numero(cifras.salidas), texto: "Salidas en un año" },
+    cifras.km > 0 ? { valor: numero(cifras.km), texto: "Km en grupo" } : { valor: numero(cifras.motos), texto: "Motos rodando" },
+  ];
+  return (
+    <section aria-label="En cifras" className="border-b border-tono/10">
+      <dl className="mx-auto grid max-w-2xl grid-cols-3 divide-x divide-tono/10 px-2 py-5">
+        {datos.map((d) => (
+          <div key={d.texto} className="flex flex-col-reverse items-center gap-1 px-2 text-center">
+            <dt className="text-sm leading-tight text-muted-foreground">{d.texto}</dt>
+            <dd className="titular text-3xl text-primary tabular-nums sm:text-4xl">{d.valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/**
+ * Lo que leen Google y compañía (schema.org): quién es el club, dónde está y sus salidas abiertas como eventos. Así
+ * la web sale mejor al buscar «motoclub en …» y las salidas pueden salir como eventos. Solo con la web completa.
+ */
+function DatosParaBuscadores({ club, logo, portada, salidas, url, redes }: {
+  club: NonNullable<Awaited<ReturnType<typeof clubPorSlug>>>;
+  logo: string | null;
+  portada: string | null;
+  salidas: Salida[];
+  url: string;
+  redes: string[];
+}) {
+  const organizacion = {
+    "@type": "SportsOrganization",
+    name: club.nombre,
+    url,
+    sport: "Motociclismo",
+    ...(club.descripcion || club.lema ? { description: (club.descripcion ?? club.lema ?? "").slice(0, 300) } : {}),
+    ...(logo ? { logo } : {}),
+    ...(portada ? { image: portada } : {}),
+    ...(club.fundado_en ? { foundingDate: String(club.fundado_en) } : {}),
+    ...(club.localidad ? { address: { "@type": "PostalAddress", addressLocality: club.localidad, ...(club.provincia ? { addressRegion: club.provincia } : {}), addressCountry: "ES" } } : {}),
+    ...(redes.length ? { sameAs: redes } : {}),
+  };
+  const eventos = salidas.map((s) => ({
+    "@type": "Event",
+    name: s.titulo,
+    startDate: s.fecha,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    url: `${url}/salida/${s.id}`,
+    location: {
+      "@type": "Place",
+      name: s.punto_encuentro || club.localidad || club.nombre,
+      address: { "@type": "PostalAddress", addressLocality: club.localidad ?? undefined, addressCountry: "ES" },
+      ...(s.encuentro_lat !== null && s.encuentro_lon !== null ? { geo: { "@type": "GeoCoordinates", latitude: s.encuentro_lat, longitude: s.encuentro_lon } } : {}),
+    },
+    organizer: { "@type": "SportsOrganization", name: club.nombre, url },
+    ...(s.descripcion ? { description: s.descripcion.slice(0, 300) } : {}),
+  }));
+  const datos = { "@context": "https://schema.org", "@graph": [organizacion, ...eventos] };
+  // Dentro de <script>: cada «<» como \u003c para que ningún texto pueda cerrarlo.
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />;
 }
 
 /** Un club o grupo que la administración de Jauría ha desactivado: ni su web ni sus pantallas están, y se dice. */
