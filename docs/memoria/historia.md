@@ -516,3 +516,11 @@ Pedido por el dueño y sin empezar (23/11/2026):
 **Revisión de seguridad (8/12/2026, Toni Trampas, sin versión):** 20 puntos en `docs/auditoria/seguridad-2026-12-08.md`.
 Migración 127: `inscripcion_estado` ya no cuenta inscripciones de clubes privados (prueba 111). Audios de voz: se miran
 sus primeros bytes (WebM, Ogg, MP4). `crearInvitacion` compara el email exacto. Ataques en `e2e/ataques/seguridad.spec.ts`.
+
+**Correos a direcciones inventadas (8/12/2026, al mirar por qué al dueño no le llegó el aviso de RODALMERIA).** En pruebas,
+la app mandaba recordatorios y avisos a las cuentas ficticias (`sim.jauria.test`, `demo.test`, `norte.test`): unos 30
+desde el 27/11, todos rebotes. Desde el 26/11 no llega al Gmail del dueño ningún correo de Jauría, ni siquiera el de
+«contraseña nueva» que pide Supabase (probado el 8/12 a las 11:01 UTC: Supabase lo da por entregado a Brevo y no llega).
+Muchos rebotes hacen que Brevo bloquee la cuenta o las direcciones. `enviarCorreo` ya no manda nada a dominios `.test`,
+`.example`, `.invalid`, `.localhost`, `.local` ni `example.com/org/net`, salvo al buzón local (`esDireccionInventada`). El
+dueño tiene que mirar en Brevo los registros, los contactos bloqueados y si la cuenta está en revisión.
