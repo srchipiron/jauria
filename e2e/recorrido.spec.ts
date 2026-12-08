@@ -1755,7 +1755,7 @@ test("el laboratorio crea un usuario de prueba solo con moto, le da puntos y ent
   await expect(page.getByText("Puntos de partida").first()).toBeVisible();
 });
 
-test("un mensaje borrado desaparece también en la pantalla de quien tiene el chat abierto", async ({ page, browser }) => {
+test("un mensaje borrado desaparece también en la pantalla de quien tiene el chat abierto", async ({ page }) => {
   const mensaje = `Me he equivocado de chat ${Date.now()}`;
   // Otra persona tiene el chat abierto en su móvil.
   const otro = await browser.newContext({ viewport: { width: 412, height: 915 }, baseURL: test.info().project.use.baseURL });
@@ -3390,7 +3390,7 @@ test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qu�
   await expect(dgt).toContainText("Datos: DGT.");
 });
 
-test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ page }) => {
+test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ page, browser }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -3410,6 +3410,11 @@ test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ pa
     await expect(linea.getByRole("link", { name: /Ver la ficha/ })).toHaveCount(0);
     await linea.getByRole("link", { name: /del equipo de Jauría/ }).click();
     await expect(page).toHaveURL(/\/novedades/);
+    // Y quien lo escribió ve que los demás le ven así.
+    await page.context().clearCookies();
+    await entrarComoAdmin(page);
+    await page.goto("/c/demo/chat");
+    await expect(page.getByRole("listitem").filter({ hasText: texto }).getByText("Te ven como Equipo de Jauría")).toBeVisible();
   } finally {
     await servicio.from("chat_mensajes").delete().eq("id", mensaje!.id);
   }
