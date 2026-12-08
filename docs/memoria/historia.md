@@ -548,3 +548,12 @@ chat).** Quien ha entrado y abre la salida abierta de otro club (`/c/<club>/sali
 «Quiero unirme» (`/c/<club>#unirme`) ve nombre, correo, teléfono, moto y su club ya puestos (`misDatosParaRellenar`
 en `lib/sesion.ts`; el teléfono solo se le enseña a él). Prueba de recorrido «quien ya tiene cuenta no vuelve a
 escribir sus datos…».
+
+**v0.74.5 · Aviso al pasar a socio (8/12/2026, de los pendientes; migración 129, prueba 113).** `miembros.pasa_a_socio_en`
+lo pone la base (`b_paso_a_socio`, antes de cambiar `rol`) cuando alguien deja de ser simpatizante o aspirante; se lee
+con `grant select (pasa_a_socio_en)`. `mis_avisos` saca el tipo `socio` («Ya eres de pleno derecho», 30 días) hasta que
+abre el inicio (`marcar_visto('socio', club)`, canal nuevo en `chat_vistos`). `zz_empujar` en `miembros` le avisa en el
+móvil con la app cerrada. `cambiarRol` manda `correoDePasoASocio` (solo si `pasa_a_socio_en` es de hace menos de 10
+minutos; respeta la baja de correos del club). Muestra en `/admin/correos`. Prueba de recorrido «quien pasa de
+simpatizante a socio…». Ojo: esa prueba deja a Pepe en el libro de socios local; tras ella, `npm run db:reset` antes de
+`npm run test:db` (falla la 103).

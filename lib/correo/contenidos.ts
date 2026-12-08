@@ -108,6 +108,29 @@ export function bienvenida(p: { sitio: string; club: ClubEnCorreo; nombre: strin
   };
 }
 
+/** Era simpatizante o aspirante y ya es de pleno derecho (sin decir «socio»: vale para grupos y no da por hecho el género). */
+export function pasaASocio(p: { sitio: string; club: ClubEnCorreo; nombre: string; baja?: string }): Contenido {
+  const pal = palabras(p.club.tipo);
+  return {
+    asunto: `Ya eres de pleno derecho en ${p.club.nombre} 🏍️`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Ya eres de los nuestros",
+      previo: `Desde hoy puedes apuntarte a las salidas y verlo todo en ${p.club.nombre}.`,
+      titulo: `Ya es oficial, ${p.nombre}`,
+      parrafos: [`En **${p.club.nombre}** te han dado el paso: desde hoy eres de pleno derecho en el ${pal.club}.`],
+      ficha: [
+        { icono: "🗓️", titulo: "Apúntate a las salidas", valor: "Desde la app, con su ruta, punto de encuentro y quién va." },
+        { icono: "💬", titulo: "Todo a la vista", valor: `El chat, las noticias y la gente del ${pal.club}.` },
+      ],
+      boton: { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
+      motivo: `Te escribimos porque en ${p.club.nombre} te han cambiado el papel en Jauría.`,
+      baja: p.baja,
+    },
+  };
+}
+
 export function salidaNueva(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
   const pal = palabras(p.club.tipo);
   const s = p.salida;

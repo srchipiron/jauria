@@ -53,6 +53,7 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
       sitio, club, nombre: "Carmen", rol: "socio", quienInvita: "El Presi", enlace: `${sitio}/c/demo/unirse/ejemplo`, caduca: new Date(Date.now() + 14 * 24 * 3600_000).toISOString(),
     })),
     m("bienvenida", "Bienvenida", "Alguien entra en un club o grupo (invitación o enlace abierto).", C.bienvenida({ sitio, club: grupo, nombre: "Wolf", baja })),
+    m("pasa_a_socio", "Ya es de pleno derecho", "La junta hace socio a un simpatizante o a un aspirante.", C.pasaASocio({ sitio, club, nombre: "Carmen", baja })),
     m("salida_nueva", "Salida nueva", "Se crea una salida oficial: a toda la gente del club que lo quiera.", C.salidaNueva({ sitio, club, salida, nombre: "Carmen", baja })),
     m("recordatorio", "Recordatorio del día antes", "La tarde antes de cada salida, a quien va.", C.recordatorio({
       sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: true, baja,

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
   correoDeBienvenida,
+  correoDePasoASocio,
   correoParaConfirmar,
   correoDeHueco,
   correoDeSolicitud,
@@ -702,6 +703,11 @@ export async function cambiarRol(slug: string, usuarioId: string, _previo: Estad
     .select("usuario_id");
   if (error) return { error: mensajeDeError(error) };
   if (!data?.length) return { error: "No tienes permiso para cambiar el rol de esta persona." };
+  // Si era simpatizante o aspirante y ya no, le llega su correo (lo decide la base: `pasa_a_socio_en`).
+  if (antes && ["simpatizante", "aspirante"].includes(antes.rol as string) && !["simpatizante", "aspirante"].includes(rol)) {
+    const sitio = await direccionDelSitio();
+    after(() => correoDePasoASocio({ sitio, clubId, usuarioId }));
+  }
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Rol cambiado." };
 }

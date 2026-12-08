@@ -2051,14 +2051,14 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(19);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(20);
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 19 correos" }).click();
-  await expect(page.getByText(/Mandados los 19 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 20 correos" }).click();
+  await expect(page.getByText(/Mandados los 20 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {
@@ -3417,6 +3417,27 @@ test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ pa
     await expect(page.getByRole("listitem").filter({ hasText: texto }).getByText("Te ven como Equipo de Jauría")).toBeVisible();
   } finally {
     await servicio.from("chat_mensajes").delete().eq("id", mensaje!.id);
+  }
+});
+
+test("quien pasa de simpatizante a socio se entera en la campana", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const pepe = { club_id: "c0000000-0000-4000-8000-000000000001", usuario_id: "10000000-0000-4000-8000-000000000012" };
+  // Primero entra (entrar lleva al inicio, que da el aviso por visto) y luego la junta le hace socio.
+  await entrar(page, "simpatizante@demo.test");
+  const { error } = await servicio.from("miembros").update({ rol: "socio" }).match(pepe);
+  expect(error).toBeNull();
+  try {
+    await page.goto("/c/demo/avisos");
+    await expect(page.getByText("Ya eres de pleno derecho")).toBeVisible();
+    await page.getByText("Ya eres de pleno derecho").click();
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+    await page.goto("/c/demo/avisos");
+    await expect(page.getByText("Ya eres de pleno derecho")).toHaveCount(0);
+  } finally {
+    await servicio.from("miembros").update({ rol: "simpatizante" }).match(pepe);
   }
 });
 
