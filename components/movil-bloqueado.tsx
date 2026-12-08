@@ -9,7 +9,7 @@ import { APK, APK_CON_UBICACION, enlaceALaApp, numeroDeLaApp } from "@/lib/apk";
 import { medir } from "@/lib/medir";
 
 /** `alCambiar`: si la app la está mandando ahora (para que la pantalla esconda su propio «Compartir mi ubicación»). */
-type Props = { slug: string; salidaId: string; titulo: string; alCambiar: (activa: boolean) => void };
+type Props = { slug: string; salidaId: string; alCambiar: (activa: boolean) => void };
 
 /**
  * «Compartir mi ubicación» con el móvil bloqueado (v0.73.0). Solo dentro de la app de Android (ahí sustituye al botón
@@ -18,7 +18,7 @@ type Props = { slug: string; salidaId: string; titulo: string; alCambiar: (activ
  * posición cada 20 segundos con la pantalla apagada, con su aviso fijo y un botón «Parar». Se para solo al acabar la
  * salida o con «Ya estoy en casa». En el navegador no sale nada; con una app más vieja, «Actualizar».
  */
-export function MovilBloqueado({ slug, salidaId, titulo, alCambiar }: Props) {
+export function MovilBloqueado({ slug, salidaId, alCambiar }: Props) {
   const [app, setApp] = useState<number | null>(null);
   const [activa, setActiva] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -70,7 +70,7 @@ export function MovilBloqueado({ slug, salidaId, titulo, alCambiar }: Props) {
     medir("ubicacion_movil_bloqueado");
     setActiva(true);
     alCambiar(true);
-    window.location.href = enlaceALaApp("ubicacion", { pase, titulo: titulo.slice(0, 60) });
+    window.location.href = enlaceALaApp("ubicacion", { pase });
   }
 
   async function parar() {
