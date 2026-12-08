@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
 
 /**
  * Hoja que sube desde abajo (propuesta 5 de «Jauría, nueva cara»): para lo corto (reportar, pedir parada, compartir)
@@ -162,7 +163,9 @@ export function BotonConHoja({
         onClick={() => setAbierta(true)}
         aria-haspopup="dialog"
         className={cn(
-          "flex h-12 items-center justify-center gap-2 rounded-xl border border-tono/15 bg-card px-4 font-bold hover:bg-muted [&_svg]:size-5 [&_svg]:shrink-0",
+          // El mismo botón que los demás secundarios («Añadir a mi calendario», «Editar…»): antes era blanco y los otros
+          // grises, y en la ficha de la salida se veían dos estilos seguidos.
+          buttonVariants({ variant: "outline" }),
           className,
         )}
       >

@@ -38,28 +38,23 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
-    version: "0.73.0",
+    version: "0.73.3",
     fecha: "2026-12-08",
-    titulo: "La app de Android ya no es solo la web",
+    titulo: "Botones más parejos",
     cambios: [
-      "Con la app de Android, «Compartir mi ubicación» en una salida ya sigue mandándola aunque guardes el móvil en el bolsillo o cambies a otra app. Arriba ves un aviso fijo con «Parar».",
-      "Se para sola cuando acaba la salida o pulsas «Ya estoy en casa». Solo si lo enciendes tú, y solo durante esa salida.",
-      "Manteniendo pulsado el icono de Jauría tienes atajos a Salidas, Chat y Peligros.",
-      "Si usas Jauría en Android sin la app, te lo digo donde se nota (en los avisos y al compartir la ubicación), con el botón para instalarla. Y en «Cómo instalarla» está «Por qué es segura»: qué permisos pide y para qué, que no lleva publicidad ni rastreadores, que la monta GitHub con nuestro código, que es público, y la huella de su firma para quien quiera comprobarlo.",
+      "Los botones de al lado (añadir al calendario, compartir, editar…) son todos iguales, en claro y en oscuro. Antes unos salían blancos y otros grises, uno detrás de otro.",
+      "El botón naranja ya no lleva esa raya gris por debajo en el modo claro: el canto es del mismo color, un poco más oscuro.",
+      "En la ficha de la salida, arriba de las caras pone solo cuántos vais; las plazas que quedan, una sola vez, en los datos. Y «Google Maps», «Waze» y «Apple Maps» caben sin apretarse en un móvil pequeño.",
     ],
-    nota: "Hasta ahora, si bloqueabas el móvil, dejabas de salir en el mapa, y en ruta nadie va mirando la pantalla. Es lo primero que la web sola no podía hacer, y también lo que hará falta para subirla a Google Play. Sé que da cosa instalar algo que el móvil llama «desconocido»: por eso lo he puesto todo a la vista.",
   },
   {
-    version: "0.72.5",
+    version: "0.73.2",
     fecha: "2026-12-08",
-    titulo: "La ayuda, por temas",
+    titulo: "«Estoy aquí» en la app de Android",
     cambios: [
-      "En «Ayuda» las preguntas salen ordenadas por temas: antes de salir, en ruta, el ranking, el chat y los avisos, tu cuenta, el club y la app. Si buscas, salen todas juntas, las que más se parecen primero.",
-      "En «Avisos», lo que quieres que te avise es una lista limpia: la casilla dice si está puesto, sin tanto naranja.",
-      "La portada se hace más corta en el móvil: de todo lo que trae, salen las seis cosas principales y el resto con un toque.",
-      "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
+      "Con la app de Android de la 0.73.0, «Estoy aquí» decía que no sabía dónde estabas aunque le dieras permiso. Arreglado: toca «Actualizar» arriba cuando te salga, y la primera vez te pedirá la ubicación.",
     ],
-    nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
+    nota: "Lo vi probándola yo mismo en una salida. Para eso están las pruebas.",
   },
 ];
 
@@ -137,6 +132,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
+      "Con la app de Android, la ubicación de la salida sigue mandándose con el móvil en el bolsillo (solo si la enciendes, y se para sola al acabar), atajos a Salidas, Chat y Peligros en el icono, y en «Cómo instalarla», «Por qué es segura».",
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",

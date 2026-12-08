@@ -100,10 +100,36 @@ huella del archivo, el código y los montajes. Los datos los escribe el montaje 
 (`firma`, `sha256` de cada APK y `permisos`, sacados con `aapt2 dump permissions` de la APK ya montada) y salen también
 en su registro (`sha256sum`). Un permiso nuevo sale en la página con su nombre tal cual hasta que se le ponga
 explicación en `PERMISOS`. Antes de decir algo más ahí, comprobarlo (las dependencias de `build.gradle`, por ejemplo:
-hoy solo `androidbrowserhelper` y `androidx.core`).
+hoy `androidbrowserhelper`, `locationdelegation`, que trae `play-services-location`, y `androidx.core`).
 
 Probarlo: en el móvil con la APK nueva, una salida de hoy en pruebas a la que vayas → «Compartir mi
 ubicación» → bloquear el móvil → desde otro móvil, la salida enseña tu posición moviéndose.
+
+## Cómo se prueba antes de publicar (v0.73.2)
+
+La 0.73.0 salió con «Estoy aquí» roto dentro de la app (Chrome le pasaba la ubicación a la app y nadie contestaba) y
+nadie lo vio hasta que el dueño la probó. Desde la 0.73.2, `.github/workflows/apk.yml` no deja la APK en la rama sin
+pasar dos filtros:
+
+1. **Lint de Android** (`gradle lintRelease`, configurado en el bloque `lint` de `movil/android/app/build.gradle`): un
+   error de verdad para el montaje y la lista completa sale en el registro. El primer día encontró que el actualizador
+   usaba `getContentLengthLong`, que no existe antes de Android 7 (se colgaría al actualizar en Android 5 y 6).
+2. **Un móvil Android emulado** (`reactivecircus/android-emulator-runner`, Android 14 con Chrome de Google Play) que
+   corre `movil/android/prueba/probar.sh`:
+   - instala `jauria.apk`, le da ubicación y avisos (`pm grant`) y le pone una ubicación simulada (`adb emu geo fix`,
+     Almería);
+   - quita las pantallas de bienvenida de Chrome y abre la app como lo haría alguien desde el icono;
+   - por DevTools (`probar.mjs`), **desde la propia página de la app**, mira que va a pantalla completa (sin barra de
+     dirección: `assetlinks.json` verificado), que `getCurrentPosition` devuelve la posición simulada en menos de 30 s
+     y que los avisos están permitidos;
+   - abre `club.jauria.pruebas://ubicacion?pase=prueba-falsa` (un pase que no vale) y mira que no se cuelga;
+   - la abre con el móvil en tema claro y en oscuro y mira (`barras.mjs`) que las barras de Android de arriba y abajo
+     llevan el fondo de la página (`#F4F0EA` y `#0B0908`);
+   - al final, que `adb logcat -b crash` no tenga nada de `club.jauria`.
+
+Si algo falla, el paso sale en rojo con una línea en español que dice qué, y las capturas y registros se suben como
+«prueba-apk» en la ejecución. **Cualquier pieza nueva que la web pida a la app (cámara, micro, otro permiso, otro
+enlace `club.jauria…://`) se añade a esta prueba en la misma petición.**
 
 ## Avisos que verá quien la instale
 

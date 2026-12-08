@@ -87,7 +87,7 @@ export function PorQueEsSegura() {
       <div className="flex flex-col gap-2">
         <h3 className="font-bold">Sin anuncios ni rastreadores</h3>
         <p className="leading-relaxed">
-          Además de lo nuestro, solo lleva las librerías de Google para abrir una web como app (androidbrowserhelper) y las básicas de Android (androidx). Ni
+          Además de lo nuestro, solo lleva las librerías de Google para abrir una web como app (androidbrowserhelper), la de la ubicación del móvil (para darle tu posición a la web cuando la pide, como «Estoy aquí») y las básicas de Android (androidx). Ni
           publicidad ni analítica de nadie: está a la vista en <Enlace href={DEPENDENCIAS_APP}>sus dependencias</Enlace>.
         </p>
       </div>

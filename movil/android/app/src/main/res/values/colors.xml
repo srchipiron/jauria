@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- El mismo fondo que la web (theme_color del manifest). -->
-    <color name="fondo">#0C0A09</color>
+    <!-- Los mismos fondos que la web (el fondo de app/globals.css): claro bajo [data-claro], oscuro el de siempre.
+         Las barras de Android (arriba la de estado, abajo la de navegación) usan uno u otro según el tema del móvil,
+         igual que la web, para que no salga una barra negra bajo una página clara. -->
+    <color name="fondo">#F4F0EA</color>
+    <color name="fondo_oscuro">#0B0908</color>
+    <!-- La raya entre la página y la barra de abajo, en claro: casi invisible, como las rayas de la web. -->
+    <color name="raya_claro">#1F1A1613</color>
+    <!-- Fondo de la pantalla de arranque: sigue al tema del móvil (values-night lo pone oscuro). El lobo va en su
+         cuadro oscuro, así que se ve bien en los dos y no hay fogonazo al pasar a la página. -->
+    <color name="arranque">#F4F0EA</color>
 </resources>
