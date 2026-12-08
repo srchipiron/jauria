@@ -193,7 +193,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     sede:
       sede || club.sede_nombre ? (
         <section className="flex flex-col gap-3">
-          <TituloSeccion>Dónde estamos</TituloSeccion>
+          <TituloSeccion>{palabras(club.tipo).dondeEstamos}</TituloSeccion>
           {club.sede_nombre ? (
             <p className="flex items-start gap-2 text-lg font-semibold">
               <MapPin className="mt-1 size-5 shrink-0 text-primary" />

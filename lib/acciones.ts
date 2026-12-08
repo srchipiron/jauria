@@ -320,7 +320,7 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   const conPunto = texto(datos, "sede_lat") !== "" && texto(datos, "sede_lon") !== "" && Math.abs(sedeLat) <= 90 && Math.abs(sedeLon) <= 180;
   // Si se escribió algo y no es un punto válido, se dice (antes se ignoraba sin avisar).
   if ((texto(datos, "sede_lat") !== "" || texto(datos, "sede_lon") !== "") && (!conPunto || Number.isNaN(sedeLat) || Number.isNaN(sedeLon))) {
-    return { error: "El punto de «Dónde estamos» no es válido. Márcalo tocando el mapa o pega las coordenadas como 36.84, -2.95." };
+    return { error: "El punto del sitio en el mapa no es válido. Márcalo tocando el mapa o pega las coordenadas como 36.84, -2.95." };
   }
 
   const supabase = await crearCliente();

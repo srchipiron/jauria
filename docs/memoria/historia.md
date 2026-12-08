@@ -594,3 +594,5 @@ La ficha de la salida (`salidas/[id]/page.tsx`, 2,4 s el 10 % de las veces) lanz
 avisos cerca, DGT, papeles, resumen, mis motos, matrículas y la segunda tanda, en vez de esperar una a una. La portada
 guarda la Liga (`liga_clubes`, 171 ms aunque no haya datos) 5 minutos con `unstable_cache` y un cliente sin sesión:
 como mucho, un club que se hace privado sigue saliendo ese rato.
+En la web pública y en «Tu web», el apartado del sitio se llama «Dónde quedamos» en un grupo y «Dónde estamos» en un
+club (`palabras(tipo).dondeEstamos`; pedido por el dueño al ver la web de RODALMERIA).

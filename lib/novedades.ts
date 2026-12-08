@@ -36,7 +36,7 @@ export const NOVEDADES: Novedad[] = [
       "Con la app de Android, en la radio de la salida tienes «Radio con el móvil bloqueado»: bloqueas el móvil, lo metes en el soporte o en el bolsillo y te siguen sonando los mensajes de los demás por el casco, bajando la música un momento.",
       "Para hablar no hace falta mirar la pantalla: pulsas el botón de pausa del intercomunicador (o «Hablar» en el aviso del móvil), hablas y lo pulsas otra vez para mandar. Suena un pitido al empezar y otro cuando ha llegado. Si el casco tiene micrófono, graba con el suyo.",
       "Se apaga sola al acabar la salida o cuando pulsas «Ya estoy en casa».",
-      "Y de paso, el inicio carga antes y la app de Android abre directamente tu club, sin pasar por la portada.",
+      "Y de paso, el inicio y la ficha de cada salida cargan antes, la app de Android abre directamente tu club y, en la web de un grupo, «Dónde estamos» pasa a llamarse «Dónde quedamos», que un grupo no tiene sede.",
     ],
     nota: "Me lo pedisteis varios, y Avox el primero: hablar en ruta sin llevar la pantalla encendida. No es una llamada en directo (eso necesita un servidor que ahora no puedo pagar), son mensajes cortos tipo walkie, pero ya no hay que tocar el móvil para nada. Probadla y contadme qué tal se oye.",
   },
