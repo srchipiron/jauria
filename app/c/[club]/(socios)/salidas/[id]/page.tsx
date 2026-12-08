@@ -212,10 +212,15 @@ export default async function DetalleDeSalida({
     : [];
   const miMotoVale = !soloCiertasMotos || tiposDeMisMotos.some((t) => salida.tipos_moto.includes(t));
 
+  // Dónde se come y se reposta: lo escrito a mano (salidas de antes) o, si no, la parada de ese tipo con su sitio.
+  const paradaCon = (tipo: "comida" | "repostaje") => {
+    const p = leerParadas(salida.paradas).find((x) => x.tipo === tipo && x.sitio);
+    return p ? `${p.sitio} (km ${p.km})` : null;
+  };
   const practicos = [
-    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida },
+    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida ?? paradaCon("comida") },
     { Icono: Euro, titulo: "Qué cuesta", valor: salida.precio },
-    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje },
+    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje ?? paradaCon("repostaje") },
     { Icono: Gauge, titulo: "Dificultad", valor: DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre ?? null },
     { Icono: Clock, titulo: "Vuelta prevista", valor: salida.vuelta },
     { Icono: Backpack, titulo: "Qué llevar", valor: salida.llevar },

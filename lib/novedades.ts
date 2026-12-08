@@ -39,25 +39,26 @@ export const NOVEDADES: Novedad[] = [
     nota: "Tu ubicación es cosa tuya: que la app no dé ni un paso sin que lo veas claro.",
   },
   {
-    version: "0.73.3",
+    version: "0.74.1",
     fecha: "2026-12-08",
-    titulo: "Botones más parejos",
+    titulo: "Botones que se ven",
     cambios: [
-      "Los botones de al lado (añadir al calendario, compartir, editar…) son todos iguales, en claro y en oscuro. Antes unos salían blancos y otros grises, uno detrás de otro.",
-      "El botón naranja ya no lleva esa raya gris por debajo en el modo claro: el canto es del mismo color, un poco más oscuro.",
-      "En la ficha de la salida, arriba de las caras pone solo cuántos vais; las plazas que quedan, una sola vez, en los datos. Y «Google Maps», «Waze» y «Apple Maps» caben sin apretarse en un móvil pequeño.",
+      "Los botones sin borde («Quitar», «Ya no está», «Borrar», «Salir de la lista de espera»…) llevan su icono delante. Antes parecían texto suelto y no se sabía que se podían tocar.",
+      "Si pides Jauría para tu club o grupo, al mandarlo te digo que el enlace para entrar te llega por correo, y que mires también en «Correo no deseado».",
     ],
   },
   {
-    version: "0.73.2",
+    version: "0.74.0",
     fecha: "2026-12-08",
-    titulo: "«Estoy aquí» en la app de Android",
+    titulo: "Crear una salida, de una vez",
     cambios: [
-      "Con la app de Android de la 0.73.0, «Estoy aquí» decía que no sabía dónde estabas aunque le dieras permiso. Arreglado: toca «Actualizar» arriba cuando te salga, y la primera vez te pedirá la ubicación.",
+      "Al crear una salida pones en la misma pantalla el punto de encuentro en el mapa, la ruta en GPX y las paradas. Ya no hay que crearla y luego volver a «Editar» para lo importante.",
+      "Debajo del punto de encuentro salen los sitios donde más soléis quedar: un toque y se pone el nombre y el punto en el mapa a la vez.",
+      "Dónde se desayuna, se come o se reposta va en las paradas, con su km y el sitio. Si hay ruta, la salida calcula a qué hora llegáis a cada una.",
+      "Los dibujos de los tipos de moto son nuevos: cada uno se distingue de un vistazo, y elegir para qué motos es una salida ocupa la mitad.",
     ],
-    nota: "Lo vi probándola yo mismo en una salida. Para eso están las pruebas.",
+    nota: "Casi siempre quedamos en los mismos dos o tres sitios, y escribir el nombre y buscarlo en el mapa cada vez era lo más pesado de montar una salida.",
   },
-
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -134,7 +135,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
-      "Con la app de Android, tu ubicación en la salida se sigue mandando con el móvil bloqueado, con un aviso fijo y «Parar»; y atajos a Salidas, Chat y Peligros manteniendo pulsado el icono.",
+      "Con la app de Android, la ubicación de la salida sigue mandándose con el móvil en el bolsillo (solo si la enciendes, y se para sola al acabar), atajos a Salidas, Chat y Peligros en el icono, y en «Cómo instalarla», «Por qué es segura».",
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",
@@ -142,6 +143,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Con el tema claro, los colores de rangos y logros se oscurecen para que se lean bien sobre el papel.",
       "Una cara nueva: arriba solo el escudo, el nombre y la campana; el menú de abajo más ligero; y las pantallas entran deslizando.",
       "Se instala como una app, con avisos de lo que tienes sin ver y el número en el icono.",
+      "Cuando paro la app un rato para hacerle algo, sale el cuentavueltas de la moto al ralentí, te dice cuándo volvemos y se abre sola en cuanto está lista.",
       "En el mapa de clubes, cada club sale en su sede si la ha marcado en «Web del club».",
       "Claro u oscuro: como tengas el móvil o como elijas en «Perfil» → «Cómo se ve».",
       "Una cara sencilla y motera: asfalto, el dorsal con el día, los datos de cada salida como una hoja de ruta y las fotos de las rutas delante.",

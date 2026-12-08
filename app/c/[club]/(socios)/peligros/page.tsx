@@ -1,3 +1,4 @@
+import { Eye } from "lucide-react";
 import type { Metadata } from "next";
 import { Denunciar } from "@/components/denunciar";
 import { Formulario } from "@/components/formulario";
@@ -84,7 +85,7 @@ export default async function Peligros({ params }: { params: Promise<{ club: str
                         ) : null}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Formulario accion={votarPeligro.bind(null, slug, p.id, true)} boton={voto === true ? "Sigue ahí ✓" : "Sigue ahí"} variante="outline" />
+                        <Formulario accion={votarPeligro.bind(null, slug, p.id, true)} boton={voto === true ? "Sigue ahí ✓" : "Sigue ahí"} variante="outline" icono={<Eye />} />
                         {mio ? (
                           <Formulario accion={quitarPeligro.bind(null, slug, p.id, null)} boton="Ya no está: quitarlo" variante="ghost" confirmar="¿Quitar tu aviso del mapa?" />
                         ) : (
