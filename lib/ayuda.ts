@@ -186,6 +186,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Por qué es segura", ruta: "/instalar#segura", fuera: true },
   },
   {
+    pregunta: "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
+    respuesta:
+      "Que estamos poniendo Jauría a punto y la app está parada un rato. No se pierde nada de lo tuyo. No hace falta que hagas nada: deja la pantalla abierta y, en cuanto volvamos, la app se abre sola. Si pone la hora a la que volvemos, es más o menos esa.",
+    palabras: "al ralenti cuentavueltas parada mantenimiento no funciona no entra caida volvemos boxes",
+  },
+  {
     pregunta: "¿Cómo actualizo la app de Android?",
     respuesta:
       "Lo de dentro se actualiza solo, siempre. Si alguna vez hay una versión nueva de la propia app, arriba te sale «App nueva»: toca «Actualizar», se descarga sola y en la pantalla de Android tocas «Actualizar». La primera vez Android te pide dejar que Jauría instale apps («Permitir de esta fuente»): actívalo y vuelve atrás. No se pierde nada. Si tu app es de antes del 6 de diciembre, «Actualizar» te baja el archivo: ábrelo desde el aviso de la descarga.",
@@ -449,12 +455,6 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "matricula placa privacidad quien ve moto datos",
   },
   {
-    pregunta: "¿Qué correos me manda Jauría?",
-    respuesta:
-      "Pocos y con motivo: cuando hay una salida nueva, la tarde antes de una a la que vas, si se cancela, cuando vence algo que apuntaste en «Mi taller» y, como mucho una vez al mes, las novedades de tu club si llevas días sin entrar. En «Avisos» → «Por correo» apagas los que no quieras, y cada correo trae abajo un enlace para dejar de recibirlos.",
-    palabras: "correo email mail spam recibir baja dejar novedades resumen",
-  },
-  {
     pregunta: "¿Qué es «Mi taller»?",
     respuesta:
       "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Arriba del todo va «Tu carné de conducir», que no es de ninguna moto: pones cuándo caduca y también te avisamos. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. En «Lo que vence» cada fecha lleva su cuenta atrás y una raya de color: roja si faltan menos de 15 días o ya venció, naranja si faltan menos de 60 y verde si hay tiempo; arriba va lo que vence antes. Está en «Perfil» → «Mi taller» y en su cuadro del inicio, que te dice lo próximo que vence. Es privado del todo: solo lo ves tú.",
@@ -672,7 +672,7 @@ export const PREGUNTAS: Pregunta[] = [
     pregunta: "¿Qué correos me manda Jauría y cómo los quito?",
     respuesta:
       "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
-    palabras: "correo email mail emails correos avisos recordatorio lluvia tiempo mañana baja darse de baja spam no me llegan notificaciones",
+    palabras: "correo email mail emails correos avisos recordatorio lluvia tiempo mañana baja darse de baja spam no me llegan notificaciones novedades resumen mi taller",
     donde: { texto: "Ir a los avisos", ruta: "/avisos#correo" },
   },
   {
@@ -715,6 +715,154 @@ export const PREGUNTAS: Pregunta[] = [
 const conPuntos = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 /** Las preguntas con lo que vale cada cosa en el ranking según los ajustes de la administración. */
+/**
+ * Los temas de la ayuda: con el buscador vacío, las preguntas salen agrupadas así (en este orden). Van por el texto
+ * de la pregunta para no tocar cada entrada; la que no esté en ningún tema sale al final, en «Otras preguntas».
+ */
+export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
+  {
+    tema: "Antes de salir",
+    preguntas: [
+      "¿Qué es «Prepara la salida»?",
+      "¿Qué es «Antes de salir» y dónde está?",
+      "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",
+      "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
+      "¿Cómo se calcula a qué hora pasamos por cada sitio y dónde paramos a comer?",
+      "¿Dónde están los botones para compartir una salida?",
+      "¿Cómo comparto una salida como imagen en WhatsApp o en historias?",
+      "¿De dónde sale el tiempo que veo en una salida?",
+      "¿Qué es «Según la DGT» en una salida?",
+      "¿Por qué se ha cancelado sola una salida?",
+      "¿Qué ve de nuestras salidas quien entra en la web del club?",
+      "¿Puedo proponer yo una ruta?",
+      "¿Las rutas libres dan puntos?",
+      "¿Cómo comparto una salida en WhatsApp, Telegram o Facebook?",
+      "¿Qué es «Me interesa» en una salida?",
+      "¿Cómo me apunto a una salida?",
+      "No me deja apuntarme a una salida",
+      "¿Dónde es el punto de encuentro y cómo llego?",
+      "¿Cómo descargo la ruta para mi GPS?",
+      "¿Dónde veo las salidas pasadas?",
+      "¿Hasta cuándo puedo subir fotos, votar o pasar lista?",
+      "¿Cómo organizo una concentración o un evento con inscripción?",
+      "¿Cómo me inscribo en un evento del club?",
+    ],
+  },
+  {
+    tema: "En ruta",
+    preguntas: [
+      "¿Puedo ver la salida si en la ruta no hay cobertura?",
+      "¿Cómo me entero si alguien se queda atrás en la ruta?",
+      "¿Cómo sé, en plena ruta, si falta alguien del grupo?",
+      "¿Qué es el «Modo en ruta»?",
+      "Me uno a la ruta por el camino: ¿cuenta?",
+      "¿Para qué sirve «Ya estoy en casa»?",
+      "¿Se sigue compartiendo mi ubicación con el móvil bloqueado?",
+      "¿Para qué sirve «Estoy aquí»?",
+      "¿Cómo aviso de gravilla, obras o un peligro en la carretera?",
+      "¿Cómo comparto mi ubicación durante la salida?",
+      "¿Cómo subo fotos de una salida?",
+      "¿Qué es la moto del día?",
+      "¿Cómo se pasa lista en una salida?",
+      "¿Cómo hablo con el grupo durante la ruta?",
+      "¿Podemos hablar en ruta con el móvil bloqueado (llamada de WhatsApp)?",
+      "¿Podemos usar BT Talk (Midland) para hablar en ruta?",
+      "Tengo un problema en ruta, ¿cómo aviso?",
+      "Necesito parar (gasolina, descansar…), ¿cómo lo digo sin llamar a nadie?",
+    ],
+  },
+  {
+    tema: "Ranking y logros",
+    preguntas: [
+      "¿Qué son los «Secretos de la manada»?",
+      "¿Cómo subo de rango en el ranking?",
+      "¿Qué es la racha del ranking?",
+      "¿Qué son los logros y cómo se consiguen?",
+      "¿Qué es la liga y el palmarés?",
+      "¿Qué es la Liga de clubes y grupos?",
+      "¿Qué es la clasificación de toda Jauría?",
+      "¿Qué son los retos del mes?",
+      "¿Cuántos rangos hay y cuántos puntos necesito?",
+      "¿De dónde salen mis puntos?",
+      "¿Cómo presumo de rango?",
+      "¿Cómo funciona el ranking?",
+    ],
+  },
+  {
+    tema: "Chat, noticias y avisos",
+    preguntas: [
+      "¿Cómo respondo a un mensaje concreto del chat?",
+      "¿Cómo sé si hay mensajes o noticias nuevas?",
+      "¿Me avisa el móvil aunque tenga la app cerrada?",
+      "¿Puedo comentar una noticia?",
+      "¿Qué significa «Lo he leído» en las noticias?",
+      "¿Cómo reacciono a un mensaje del chat?",
+      "¿Cómo uso el chat?",
+      "Alguien ha subido una foto o un mensaje que no toca, ¿qué hago?",
+      "¿Cómo dejo de ver a alguien que me molesta?",
+      "¿Qué correos me manda Jauría y cómo los quito?",
+    ],
+  },
+  {
+    tema: "Tu perfil, tu moto y tu cuenta",
+    preguntas: [
+      "¿Puedo salir como «Socia» o «Presidenta» en vez de «Socio» o «Presidente»?",
+      "¿Dónde pongo el teléfono de la grúa (asistencia en carretera) del seguro?",
+      "¿Y si me roban la moto?",
+      "¿Puedo llevarme mis datos?",
+      "¿Para qué sirve el carné digital?",
+      "¿Quién ve la matrícula de mi moto?",
+      "¿Qué es «Mi taller»?",
+      "Tengo más de una moto. ¿Puedo ponerlas todas?",
+      "¿Cómo cambio mi foto, mi moto o mi mote?",
+      "¿Quién ve mi teléfono y mi contacto de emergencia?",
+      "¿Cómo cambio mi contraseña?",
+      "He olvidado mi contraseña",
+      "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
+      "¿Cómo me salgo del club o borro mi cuenta?",
+    ],
+  },
+  {
+    tema: "El club, la junta y otros clubes",
+    preguntas: [
+      "Soy simpatizante: ¿cómo paso a ser socio?",
+      "¿Podemos ser un club privado, que no vea nadie de fuera?",
+      "¿Cómo veo las rutas de otros clubes?",
+      "¿Cómo invito a otro club a una salida?",
+      "Otro club nos ha invitado a una salida: ¿cómo nos apuntamos?",
+      "¿Dónde veo las concentraciones de otros clubes?",
+      "¿Hay un mapa de clubes?",
+      "¿Cómo traigo a un amigo al club?",
+      "¿Cómo hago una encuesta?",
+      "¿Cómo llevo las cuotas del club?",
+      "¿Cómo llevo las cuentas del club?",
+      "¿Cómo llevo el libro de actas?",
+      "¿Qué es el libro de socios?",
+      "Somos un grupo de amigos, no un motoclub. ¿Nos vale?",
+      "¿Cómo invito a alguien al club?",
+      "¿Cómo retira la junta una foto o un mote de un perfil?",
+      "¿Qué son los descuentos?",
+      "¿Dónde están los estatutos, las actas o el seguro del club?",
+      "¿Cómo saco la lista de socios o las cuotas a Excel?",
+      "¿Hay un resumen del año para la asamblea?",
+      "¿Dónde está La Manada? ¿Y los comercios amigos?",
+    ],
+  },
+  {
+    tema: "La app",
+    preguntas: [
+      "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
+      "¿Es segura la app de Android? ¿Por qué el móvil dice «app desconocida»?",
+      "¿Cuánto cuesta Jauría?",
+      "¿Cómo actualizo la app de Android?",
+      "¿Se puede ver en claro, con el fondo blanco?",
+      "¿Dónde está la ayuda o el botón de claro y oscuro que había arriba?",
+      "¿Cómo instalo la app en el móvil?",
+      "Algo no funciona, ¿a quién aviso?",
+    ],
+  },
+];
+
 export function preguntasConAjustes(ajustes: AjustesManada): Pregunta[] {
   const { rangos, puntos } = ajustes;
   const valores: Record<string, string> = {

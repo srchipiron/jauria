@@ -9,9 +9,11 @@ import { Simbolo } from "@/components/marca";
 export function HechoConJauria() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-5 py-7 text-center">
-      <Link href="/" className="flex items-center gap-2 text-muted-foreground hover:text-foreground">
-        <Simbolo className="size-6" />
-        Hecho con Jauría · la app para rodar en grupo
+      <Link href="/" className="flex flex-col items-center gap-2 text-muted-foreground hover:text-foreground">
+        <Simbolo className="size-8" />
+        <span>
+          Hecho con <span className="font-bold text-foreground">Jauría</span> · la app para rodar en grupo
+        </span>
       </Link>
       <Link
         href="/crear"

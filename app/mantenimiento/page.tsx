@@ -1,62 +1,61 @@
 import type { Metadata } from "next";
-import { JuegoCarretera } from "@/components/juego-carretera";
+import { Wrench } from "lucide-react";
 import { Simbolo } from "@/components/marca";
+import { Tacometro } from "@/app/mantenimiento/tacometro";
 import { VueltaAutomatica } from "@/app/mantenimiento/vuelta";
 import { hora } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Estamos en boxes", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Al ralentí", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-// «Estamos en boxes»: lo que ve todo el mundo mientras la app se actualiza (modo actualización, que enciende la
-// administración en /admin). En el móvil, arriba lo justo y el juego entero a la vista; en el ordenador, a dos columnas.
-export default async function EnBoxes() {
+// «Al ralentí»: lo que ve todo el mundo mientras la app se actualiza (modo actualización, que enciende la
+// administración en /admin). Es el cuadro de una moto: el cuentavueltas hace el barrido de cuando das el contacto y se
+// queda al ralentí, con la N verde (punto muerto) y la llave de revisión. Antes era «Estamos en boxes» con un juego;
+// el 8/12/2026 el dueño pidió algo llamativo y quitar el juego («nadie se va a poner a jugar»).
+export default async function AlRalenti() {
   const supabase = await crearCliente();
   const { data } = await supabase.from("estado_sitio").select("mantenimiento, mensaje, vuelve_hacia").maybeSingle();
   const enMantenimiento = Boolean(data?.mantenimiento);
   const vuelve = enMantenimiento && data?.vuelve_hacia && new Date(data.vuelve_hacia as string).getTime() > Date.now() ? hora(data.vuelve_hacia as string) : null;
   const mensaje =
-    (enMantenimiento ? (data?.mensaje as string | null) : null) ?? "Le estamos poniendo a punto el motor a Jauría. Cambio de aceite, cadena tensada y en un rato volvemos a rodar.";
+    (enMantenimiento ? (data?.mensaje as string | null) : null) ??
+    "Estamos poniendo Jauría a punto: aceite, cadena y un par de tornillos. El motor sigue en marcha; en un rato volvemos a rodar.";
 
   return (
-    <main className="siempre-oscuro bg-background fondo-club asfalto relative min-h-dvh overflow-x-clip px-4 pt-4 pb-10 sm:px-6 lg:flex lg:flex-col lg:justify-center lg:px-10 lg:py-6">
-      <div className="mx-auto grid w-full max-w-md gap-4 lg:max-w-6xl lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-x-12 lg:gap-y-6">
-        <header className="text-center lg:col-start-1 lg:row-start-1 lg:text-left">
-          <p className="rotulo mb-2 inline-flex items-center gap-2 text-primary">
-            <span className="size-2 animate-pulse rounded-full bg-primary" />
-            {enMantenimiento ? "Actualizando" : "Taller abierto"}
-          </p>
-          <h1 className="titular text-[2.6rem] leading-[0.9] sm:text-6xl lg:text-6xl">
-            Estamos <span className="tinta">en boxes</span>
-          </h1>
-        </header>
-
-        {/* El mensaje, cuándo volvemos y los consejos: en el móvil, el mensaje bajo el título y los consejos bajo el juego
-            (el bloque se deshace con «contents» y los consejos van al final); en el ordenador, todo a la derecha del título. */}
-        <div className="contents lg:col-start-2 lg:row-start-1 lg:block lg:border-l lg:border-tono/10 lg:pb-1 lg:pl-8">
-          <div className="text-center lg:text-left">
-            <p className="mx-auto max-w-md text-base leading-snug text-foreground/85 lg:mx-0 lg:max-w-xl lg:text-xl">{mensaje}</p>
-            {vuelve ? (
-              <p className="mt-3 text-lg">
-                Volvemos hacia las <strong className="text-2xl text-primary">{vuelve}</strong>
-              </p>
-            ) : null}
+    <main className="siempre-oscuro bg-background asfalto flex min-h-dvh flex-col items-center justify-center overflow-x-clip px-4 py-8 sm:px-6">
+      <div className="flex w-full max-w-md flex-col items-center gap-5 text-center lg:max-w-5xl lg:flex-row lg:gap-16 lg:text-left">
+        {/* El cuadro: cuentavueltas, pantalla y testigos. */}
+        <div className="flex w-full max-w-sm shrink-0 flex-col items-center lg:max-w-md">
+          <Tacometro />
+          <div className="-mt-[18%] w-36 rounded-lg border border-tono/15 bg-black/40 px-3 py-2 text-center font-mono">
+            <p className="text-[11px] tracking-[0.2em] text-muted-foreground">{vuelve ? "VOLVEMOS" : "VOLVEMOS EN"}</p>
+            <p className="text-xl font-bold text-primary tabular-nums">{vuelve ?? "UN RATO"}</p>
           </div>
-          <div className="order-last flex flex-col items-center text-center lg:order-none lg:items-start lg:text-left">
-            <VueltaAutomatica enMantenimiento={enMantenimiento} />
+          <div className="mt-5 flex items-center gap-6 text-sm font-bold">
+            <span className="flex items-center gap-2 text-exito">
+              <span className="grid size-7 place-items-center rounded-full border-2 border-current font-titular text-base">N</span>
+              Punto muerto
+            </span>
+            <span className="testigo-parpadea flex items-center gap-2 text-primary">
+              <Wrench className="size-6" aria-hidden />
+              Revisión
+            </span>
           </div>
         </div>
 
-        {/* Para hacer tiempo: «La carretera», una moto por Almería. */}
-        <div className="flex justify-center lg:col-span-2 lg:row-start-2">
-          <JuegoCarretera />
+        <div className="flex flex-col items-center gap-4 lg:items-start">
+          <p className="rotulo inline-flex items-center gap-2 text-primary">
+            <Simbolo className="size-5" />
+            {enMantenimiento ? "Parada técnica" : "Taller abierto"}
+          </p>
+          <h1 className="titular text-6xl leading-[0.85] sm:text-7xl lg:text-8xl">
+            Al <span className="tinta">ralentí</span>
+          </h1>
+          <p className="max-w-md text-lg leading-snug text-foreground/85 lg:text-xl">{mensaje}</p>
+          <VueltaAutomatica enMantenimiento={enMantenimiento} />
         </div>
       </div>
-
-      <p className="mt-10 flex items-center justify-center gap-2 text-muted-foreground lg:mt-8">
-        <Simbolo className="size-5" />
-        Jauría · la app para rodar en grupo
-      </p>
     </main>
   );
 }

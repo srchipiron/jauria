@@ -6,7 +6,7 @@
 app/
   page.tsx                    Portada de Jauría, de venta (quien ya ha entrado va directo a su club)
   crear/                      «Crea tu club o grupo» (pública, sin cuenta)
-  mantenimiento/              «Estamos en boxes» (modo actualización)
+  mantenimiento/              «Al ralentí» (modo actualización, cuentavueltas)
   recuperar/, nueva-contrasena/, auth/confirmar/   Recuperar la contraseña por correo
   carne/[token]/              Comprobar un carné escaneando su QR (pública)
   entrar/                     Entrada con email y contraseña

@@ -100,17 +100,21 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
         <TituloSeccion>Qué quieres que te avise</TituloSeccion>
         <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus {grupo ? "grupos" : "clubes"}. Lo que apagues no sale en la campana ni en los números del menú.</p>
         <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar avisos de la app" vaciar={false}>
-          {opciones.map(({ campo, titulo, detalle }) => (
-            <Casilla key={campo} campo={campo} titulo={titulo} detalle={detalle} marcada={preferencias[campo]} />
-          ))}
+          <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
+            {opciones.map(({ campo, titulo, detalle }) => (
+              <Casilla key={campo} campo={campo} titulo={titulo} detalle={detalle} marcada={preferencias[campo]} />
+            ))}
+          </div>
           <h3 className="mt-3 text-sm font-bold tracking-wider text-muted-foreground uppercase">Cómo avisarte</h3>
-          <Casilla campo="en_el_icono" titulo="Número en el icono de la app" detalle="Con la app instalada, el icono enseña cuántas cosas tienes sin ver." marcada={preferencias.en_el_icono} />
-          <Casilla
-            campo="en_pantalla"
-            titulo="Aviso en la pantalla del móvil"
-            detalle="Salta un aviso en el móvil cuando llega algo, también con la app cerrada. En el iPhone, con la app instalada."
-            marcada={preferencias.en_pantalla}
-          />
+          <div className="-mt-2 divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
+            <Casilla campo="en_el_icono" titulo="Número en el icono de la app" detalle="Con la app instalada, el icono enseña cuántas cosas tienes sin ver." marcada={preferencias.en_el_icono} />
+            <Casilla
+              campo="en_pantalla"
+              titulo="Aviso en la pantalla del móvil"
+              detalle="Salta un aviso en el móvil cuando llega algo, también con la app cerrada. En el iPhone, con la app instalada."
+              marcada={preferencias.en_pantalla}
+            />
+          </div>
           {/* Las casillas apagadas no se envían: estas dicen qué se ha enseñado para no apagar lo que no está a la vista. */}
           {(["chat_general", "chat_junta", "chat_salidas", "noticias", "comentarios"] as const)
             .filter((c) => !opciones.some((o) => o.campo === c) && preferencias[c])
@@ -131,10 +135,12 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
           (recuperar la contraseña) llegan siempre.
         </p>
         <Formulario accion={guardarMisCorreos} boton="Guardar avisos por correo" vaciar={false}>
-          <Casilla campo="todo" titulo="Quiero correos de Jauría" detalle="Si lo apagas, no te llega ninguno de estos." marcada={correo.todo} />
-          <Casilla campo="salidas" titulo="Salidas nuevas y canceladas" detalle="Cuando se crea una salida oficial y si se cancela una a la que vas." marcada={correo.salidas} />
-          <Casilla campo="recordatorios" titulo="Recordatorios" detalle="La tarde antes de cada salida a la que vas, y lo que vence en «Mi taller» (ITV, seguro…)." marcada={correo.recordatorios} />
-          <Casilla campo="club" titulo={`Cosas del ${grupo ? "grupo" : "club"}`} detalle="La bienvenida, las respuestas a tus avisos y, como mucho una vez al mes, las novedades si llevas días sin entrar." marcada={correo.club} />
+          <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
+            <Casilla campo="todo" titulo="Quiero correos de Jauría" detalle="Si lo apagas, no te llega ninguno de estos." marcada={correo.todo} />
+            <Casilla campo="salidas" titulo="Salidas nuevas y canceladas" detalle="Cuando se crea una salida oficial y si se cancela una a la que vas." marcada={correo.salidas} />
+            <Casilla campo="recordatorios" titulo="Recordatorios" detalle="La tarde antes de cada salida a la que vas, y lo que vence en «Mi taller» (ITV, seguro…)." marcada={correo.recordatorios} />
+            <Casilla campo="club" titulo={`Cosas del ${grupo ? "grupo" : "club"}`} detalle="La bienvenida, las respuestas a tus avisos y, como mucho una vez al mes, las novedades si llevas días sin entrar." marcada={correo.club} />
+          </div>
         </Formulario>
       </section>
     </>
@@ -143,7 +149,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
 
 function Casilla({ campo, titulo, detalle, marcada }: { campo: string; titulo: string; detalle: string; marcada: boolean }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+    <label className="flex cursor-pointer items-start gap-3 px-4 py-3.5">
       <input type="checkbox" name={campo} defaultChecked={marcada} className="mt-1 size-5 shrink-0 accent-(--primary)" />
       <span>
         <span className="block font-semibold">{titulo}</span>

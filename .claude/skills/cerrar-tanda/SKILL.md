@@ -14,7 +14,7 @@ description: Úsala al terminar un cambio de Jauría que vaya a pruebas, antes d
    peticiones abiertas) y pon la misma versión en `package.json` y en las dos primeras apariciones de
    `package-lock.json`.
 4. **Contarlo en toda la app** (ver `docs/auditoria/GUIA.md` → «Lo nuevo, en toda la app»): pregunta en
-   `lib/ayuda.ts`; guía en `lib/guias.ts` si hay algo que aprender; portada `app/page.tsx` (`FUNCIONES`, `TABLA`,
+   `lib/ayuda.ts`, y su texto también en su tema de `TEMAS_DE_AYUDA` (mismo fichero); guía en `lib/guias.ts` si hay algo que aprender; portada `app/page.tsx` (`FUNCIONES`, `TABLA`,
    `RUTA`, preguntas) solo con lo que la app hace de verdad; `/privacidad` si se guardan datos de personas. **El dueño
    (5/12/2026): cada cambio que se note mejora también la portada, para que llame más a clubes nuevos** (mirarla a
    375 y 1366, en claro y oscuro).

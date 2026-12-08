@@ -18,7 +18,7 @@ import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { ES_UUID, ORDEN_ROL, type EstadoAccion, type Rol, type TipoMoto } from "@/lib/tipos";
 
-/** Enciende o apaga el modo actualización («En boxes») para toda la app. */
+/** Enciende o apaga el modo actualización («Al ralentí») para toda la app. */
 export async function modoActualizacionAdmin(activar: boolean, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const minutos = Number(texto(datos, "minutos"));
   const vuelve = activar && Number.isFinite(minutos) && minutos > 0 && minutos <= 24 * 60 ? new Date(Date.now() + minutos * 60_000).toISOString() : null;
@@ -32,7 +32,7 @@ export async function modoActualizacionAdmin(activar: boolean, _previo: EstadoAc
   revalidatePath("/admin");
   return {
     ok: activar
-      ? "Modo actualización encendido. En unos segundos todos verán «Estamos en boxes»; tú sigues entrando para comprobar."
+      ? "Modo actualización encendido. En unos segundos todos verán «Al ralentí»; tú sigues entrando para comprobar."
       : "Modo actualización apagado. La app vuelve a estar abierta para todos.",
   };
 }

@@ -555,6 +555,55 @@ dialog.hoja[data-saliendo]::backdrop {
   }
 }
 
+/* «Al ralentí» (/mantenimiento): la aguja del cuentavueltas barre hasta la zona roja al abrir, como al dar el contacto,
+   y luego tiembla al ralentí. Gira sobre el centro del reloj (200, 210 del dibujo). */
+.aguja-barrido,
+.aguja-ralenti {
+  transform-origin: 200px 210px;
+}
+.aguja-barrido {
+  transform: rotate(-96deg);
+  animation: aguja-barrido 1.8s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+.aguja-ralenti {
+  animation: aguja-ralenti 0.18s 1.8s ease-in-out infinite alternate;
+}
+@keyframes aguja-barrido {
+  0% {
+    transform: rotate(-120deg);
+  }
+  45% {
+    transform: rotate(120deg);
+  }
+  100% {
+    transform: rotate(-96deg);
+  }
+}
+@keyframes aguja-ralenti {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+/* El testigo de revisión, parpadeando despacio. */
+.testigo-parpadea {
+  animation: testigo 1.6s steps(1, end) infinite;
+}
+@keyframes testigo {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aguja-barrido,
+  .aguja-ralenti,
+  .testigo-parpadea {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aparece,
   .esqueleto,

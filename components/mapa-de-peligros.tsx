@@ -98,7 +98,7 @@ export function MapaDePeligros({
               {TIPOS_DE_PELIGRO.map((t) => (
                 <label
                   key={t}
-                  className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-input px-3 font-semibold has-checked:border-primary has-checked:bg-primary/10"
+                  className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-input px-2.5 leading-tight font-semibold has-checked:border-primary has-checked:bg-primary/10"
                 >
                   <input type="radio" name="tipo" value={t} required className="size-5 accent-(--primary)" />
                   {NOMBRE_DE_PELIGRO[t]}
