@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
+import { SeparadorDeCuenta, YaTengoCuenta } from "@/components/ya-tengo-cuenta";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
@@ -90,6 +91,9 @@ export default async function Unirse({
           </form>
         </section>
       ) : (
+        <>
+        <YaTengoCuenta volver={aqui} club={invitacion.club_nombre} />
+        <SeparadorDeCuenta />
         <section className="flex flex-col gap-4">
           <div>
             <h2 className="text-xl font-bold">Crea tu cuenta</h2>
@@ -109,10 +113,8 @@ export default async function Unirse({
               <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required />
             </Campo>
           </Formulario>
-          <p className="text-sm text-muted-foreground">
-            ¿Ya tienes cuenta en Jauría por otro club o grupo? <Link href={`/entrar?siguiente=${encodeURIComponent(aqui)}`} className="font-semibold text-primary">Entra con ella</Link> y volverás aquí para unirte.
-          </p>
         </section>
+        </>
       )}
 
       <footer className="mt-auto flex flex-col items-center gap-2 pt-4 text-sm text-muted-foreground">

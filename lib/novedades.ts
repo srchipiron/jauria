@@ -29,11 +29,12 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.79.0",
+    version: "0.79.1",
     fecha: "2026-12-08",
-    titulo: "Una web que se mueve",
+    titulo: "Una web que se mueve, y una cuenta para todo",
     cambios: [
       "Debajo de la portada de vuestra web salen ahora vuestras cifras del último año: cuánta gente sois, cuántas salidas y cuántos kilómetros en grupo. Quien llega ve de un vistazo que el club rueda.",
+      "Si te invitan a otro club o grupo y ya usas Jauría, la invitación te pone arriba «Ya tengo cuenta: entrar»: entras con la de siempre y te unes con un toque, sin crear otra.",
       "La web lleva por dentro lo que leen Google y compañía: quiénes sois, dónde estáis y vuestras salidas abiertas como eventos, para que salgáis mejor al buscar «motoclub en» vuestro pueblo.",
     ],
   },

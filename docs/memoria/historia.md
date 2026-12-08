@@ -684,3 +684,10 @@ de la portada (tres números; si no hay km, las motos) y `DatosParaBuscadores`: 
 (`SportsOrganization` con localidad, logo, portada, fundación y redes; cada salida abierta como `Event` con punto de
 encuentro y coordenadas), con `<` escapado. Las dos cosas solo con la web completa (plan al día desde mayo). Pendiente
 para otra tanda: «Rutas que hemos hecho» en la web (solo salidas que fueron abiertas).
+
+**v0.79.1 · «Ya tengo cuenta» arriba en invitaciones y enlaces (8/12/2026; el dueño: «si ya estoy en un grupo y me
+invita otro, ¿no es mejor un "ya tengo cuenta en Jauría" como hacen las webs serias?»).** Sin sesión, `/c/<club>/unirse/<token>`
+y `/c/<club>/entra/<token>` enseñan primero `YaTengoCuenta` (`components/ya-tengo-cuenta.tsx`: lleva a
+`/entrar?siguiente=` y vuelve a la invitación, donde se une con «Unirme a …») y, tras «o, si es tu primera vez», el
+formulario de crear cuenta. Se quita la línea pequeña de abajo. Prueba de recorrido nueva (socio2@norte.test se une a
+demo con su cuenta).

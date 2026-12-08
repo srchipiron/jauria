@@ -333,6 +333,32 @@ test("al crear una salida, un toque en un sitio de siempre pone el nombre y el p
   await expect(page.getByLabel("Dónde (opcional)")).toBeVisible();
 });
 
+test("quien ya está en otro club abre una invitación, entra con su cuenta de siempre y se une", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const { data: inv } = await servicio.from("invitaciones").insert({ club_id: club!.id, nombre: "Lucas Norte", email: "socio2@norte.test" }).select("token").single();
+  const { data: usuarios } = await servicio.auth.admin.listUsers({ perPage: 200 });
+  const lucas = usuarios.users.find((u) => u.email === "socio2@norte.test")!;
+  try {
+    await page.goto(`/c/demo/unirse/${inv!.token}`);
+    // Las dos puertas a la vista: primero «Ya tengo cuenta», luego crearla.
+    await page.getByRole("link", { name: "Ya tengo cuenta: entrar" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Entra en tu club o grupo" })).toBeVisible();
+    await page.getByLabel("Email").fill("socio2@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    // Vuelve a la invitación y se une con un toque, sin crear otra cuenta.
+    await expect(page).toHaveURL(/\/c\/demo\/unirse\//);
+    await page.getByRole("button", { name: "Unirme a Motoclub Viento Sur" }).click();
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  } finally {
+    await servicio.from("miembros").delete().eq("club_id", club!.id).eq("usuario_id", lucas.id);
+    await servicio.from("invitaciones").delete().eq("token", inv!.token);
+  }
+});
+
 test("la invitación con email llega por correo, al entrar llega la bienvenida y uno se da de baja con un toque", async ({ page }) => {
   const BUZON = "http://127.0.0.1:56324/api/v1"; // buzón de pruebas del Supabase local
   const EMAIL = `correo-${Date.now()}${DOMINIO_INVITADO}`;
