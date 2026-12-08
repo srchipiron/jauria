@@ -661,6 +661,12 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "invitar nuevo socio alta enlace whatsapp qr",
   },
   {
+    pregunta: "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",
+    respuesta:
+      "No. Una cuenta vale para todos tus clubes y grupos. Al abrir la invitación o el enlace, toca «Ya tengo cuenta: entrar», entra con tu email y tu contraseña de siempre y vuelves a la invitación para unirte con un toque. Si ya tenías Jauría abierta en el móvil, ni eso: sale directamente «Unirme».",
+    palabras: "invitacion otro club grupo cuenta nueva otra registrarme registro ya tengo entrar unirme varios",
+  },
+  {
     pregunta: "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
     respuesta: "Toca el nombre del club arriba del todo (en el ordenador, el del menú de la izquierda): sale la lista de tus clubes y grupos y vas al que quieras de un toque. También desde «Perfil» → «Cambiar de club o grupo». Y en «Inicio», en «En tus otros clubes y grupos», ves las próximas salidas de los demás sin cambiar de club.",
     palabras: "varios clubes grupos cambiar club otro lista salidas",
@@ -904,6 +910,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿Quién ve mi teléfono y mi contacto de emergencia?",
       "¿Cómo cambio mi contraseña?",
       "He olvidado mi contraseña",
+      "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",
       "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
       "¿Cómo me salgo del club o borro mi cuenta?",
     ],
