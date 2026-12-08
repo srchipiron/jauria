@@ -125,6 +125,11 @@ Con cobros en línea, más adelante, una comisión pequeña por operación.
 
 **Actualizado el 25/11/2026 (plan de negocio aprobado):** gratis para todos hasta el 30/04/2027. Desde el 1/05/2027 se cobra al club una vez al año por Bizum (190 € / 390 €), sin alta de autónomo el primer año. Los clubes que entren antes son fundadores y pagan la mitad mientras sigan. Detalle en el documento «Jauría · Proyecto de negocio» y en `lib/planes.ts`.
 
+**Actualizado el 8/12/2026 (estudio de precios, aprobado por el dueño):** precios rebajados para que cualquier club pueda
+pagarlos (unos 2 € por persona y año o menos) y siga siendo rentable (gastos de unos 650-750 € al año; se cubren con
+unos 15 clubes pagando). Gratis hasta 15; **Grupo** 39 €/año (grupos de amigos de hasta 50, plan nuevo); Club 99 €/año
+(hasta 50); Club grande 199 €/año (hasta 150); A medida. Fundadores: la mitad (19, 49 y 99 €). Solo precio al año.
+
 ## Tecnología propuesta
 
 - Next.js (App Router) + TypeScript + Tailwind + shadcn/ui; Supabase (Postgres, Auth, Storage, Realtime para el chat).

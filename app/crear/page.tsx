@@ -47,7 +47,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
       <p className="border-l-4 border-primary py-1 pl-4">
         <span>
           <strong>Gratis hasta el 30 de abril de 2027.</strong> Si entráis antes, sois <strong>fundadores</strong>: después pagáis la mitad
-          mientras sigáis ({euros(importeAnual("club", true) ?? 0)} al año un club de hasta 50). Los grupos de hasta 15, gratis siempre.{" "}
+          mientras sigáis ({euros(importeAnual("club", true) ?? 0)} al año un club de hasta 50 y {euros(importeAnual("grupo", true) ?? 0)} un grupo de hasta 50). Hasta 15 personas, gratis siempre.{" "}
           <Link href="/#precios" className="font-semibold text-primary">
             Ver precios
           </Link>

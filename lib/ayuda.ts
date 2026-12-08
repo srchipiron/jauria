@@ -199,7 +199,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cuánto cuesta Jauría?",
     respuesta:
-      "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan una vez al año por Bizum o Revolut: 190 € hasta 50 socios y 390 € hasta 150. Los que entran antes de mayo de 2027 son fundadores y pagan la mitad mientras sigan. Paga el club, no cada socio. Quien lleva el club lo ve todo en «Junta» → «Plan del club».",
+      "Nada hasta el 30 de abril de 2027. Después, hasta 15 personas sigue gratis y se paga una vez al año por Bizum o Revolut: 39 € un grupo de amigos de hasta 50, 99 € un club de hasta 50 socios y 199 € hasta 150. Los que entran antes de mayo de 2027 son fundadores y pagan la mitad mientras sigan. Paga el club, no cada socio. Quien lleva el club lo ve todo en «Junta» → «Plan del club».",
     palabras: "precio pagar pago cuota jauria plan gratis bizum fundador cobrar cuesta dinero suscripcion",
     donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
   },

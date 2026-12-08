@@ -602,3 +602,13 @@ derecha por los botones y arriba por el banderín), `zoomSnap: 0.25` en `crearMa
 `ResizeObserver` que vuelve a medir y encuadra si el mapa nació escondido (en «Modo en ruta», tras la pantalla negra,
 salía con el zoom de un mapa de 0 píxeles). Ficha: el mapa pasa de `h-52` a `h-64` en el móvil; «Modo en ruta»:
 `EnDirecto` lleva `alto` y allí es `h-[calc(100dvh-14rem)]`.
+
+**v0.76.0 · Precios más bajos y plan Grupo (8/12/2026; estudio de precios aprobado por el dueño: «Hazlo»; migración
+132, prueba 116).** Estudio: gastos del sitio real unos 650 € al año (Vercel Pro, Supabase Pro, dominio; unos 750 € con
+la cuenta de Apple); competencia unos 200-420 € al año (Two Wheels Collective, Berrly, Clupik, Playoff); un motoclub de
+20-30 socios con cuotas pequeñas no aprobaría 190 €. Precios nuevos en `lib/planes.ts`: Gratis hasta 15; **Grupo**
+39 € (plan nuevo, grupos de amigos de hasta 50); Club 99 € (antes 190); Club grande 199 € (antes 390); A medida.
+Fundadores, la mitad redondeada hacia abajo (19, 49, 99 €). Sin precio al mes (se cobra al año). `planPorTamano` mira
+el tipo (un grupo de 16-50, plan Grupo). Base: `suscripciones.plan` y `admin_guardar_suscripcion` admiten 'grupo' y
+`private.plan_al_cambiar_de_tipo` pasa un grupo en plan Grupo a Club si se hace club. Los grupos siguen naciendo en el
+gratis: no se corta ni se cambia nada solo. Con unos 15 clubes pagando, aunque sean fundadores, se cubren los gastos.
