@@ -44,7 +44,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
     // Reportes de contenido que ninguna junta ha atendido todavía, en todos los clubes.
     supabase.from("denuncias").select("id", { count: "exact", head: true }).eq("estado", "abierta"),
   ]);
-  const enBoxes = Boolean(sitio?.mantenimiento);
+  const parada = Boolean(sitio?.mantenimiento);
   const pendientes = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
   const registro = (anotado ?? []) as { creado_en: string; quien: string; accion: string; detalle: Record<string, unknown> }[];
   const clubes = (data ?? []) as ClubAdmin[];
@@ -108,14 +108,14 @@ export default async function Administracion({ searchParams }: { searchParams: P
         </p>
       ) : null}
 
-      {/* En boxes, lo primero y en grande: mientras esté encendido, nadie más puede usar la app. */}
-      {enBoxes ? (
+      {/* La parada, lo primero y en grande: mientras esté encendido, nadie más puede usar la app. */}
+      {parada ? (
         <section className="border-l-4 border-primary py-2 pl-4 lg:pl-5">
           <div className="flex items-start gap-3">
             <Wrench className="mt-1 size-7 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
-              <h2 className="text-xl font-bold">La app está en boxes</h2>
-              <p className="text-foreground/85">Todo el mundo ve «Estamos en boxes». Tú sigues entrando para comprobar. Apágalo cuando esté todo bien.</p>
+              <h2 className="text-xl font-bold">La app está parada</h2>
+              <p className="text-foreground/85">Todo el mundo ve «Al ralentí». Tú sigues entrando para comprobar. Apágalo cuando esté todo bien.</p>
               <Link href="/mantenimiento" target="_blank" className="mt-1 inline-block font-semibold text-primary underline underline-offset-2">
                 Ver cómo se ve
               </Link>
@@ -268,28 +268,28 @@ export default async function Administracion({ searchParams }: { searchParams: P
 
         {/* A la derecha en el ordenador (debajo en el móvil): las herramientas y lo último que se ha hecho. */}
         <div className="flex min-w-0 flex-col gap-8">
-          {enBoxes ? null : (
+          {parada ? null : (
             <section className="rounded-2xl border border-tono/10 bg-card p-4">
               <h2 className="flex items-center gap-2 text-lg font-bold">
                 <Wrench className="size-5 text-muted-foreground" />
                 Modo actualización
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Antes de publicar cambios grandes: todos ven «Estamos en boxes» menos tú, y al apagarlo la pantalla de cada uno se recarga sola.
+                Antes de publicar cambios grandes: todos ven «Al ralentí» menos tú, y al apagarlo la pantalla de cada uno se recarga sola.
               </p>
-              <BotonConHoja texto="Poner la app en boxes" titulo="Poner la app en boxes" className="mt-3 w-full">
+              <BotonConHoja texto="Parar la app un rato" titulo="Parar la app un rato" className="mt-3 w-full">
                 <Formulario
                   accion={modoActualizacionAdmin.bind(null, true)}
                   boton="Encender el modo actualización"
                   tamano="lg"
                   vaciar={false}
-                  confirmar="¿Encender «En boxes»? Nadie podrá usar la app hasta que lo apagues."
+                  confirmar="¿Parar la app? Nadie podrá usarla hasta que lo apagues."
                 >
-                  <Campo etiqueta="Mensaje (opcional)" htmlFor="mensaje-boxes">
-                    <Input id="mensaje-boxes" name="mensaje" maxLength={280} placeholder="Le estamos poniendo a punto el motor a Jauría…" />
+                  <Campo etiqueta="Mensaje (opcional)" htmlFor="mensaje-parada">
+                    <Input id="mensaje-parada" name="mensaje" maxLength={280} placeholder="Estamos poniendo Jauría a punto…" />
                   </Campo>
-                  <Campo etiqueta="Volvemos en (minutos, opcional)" htmlFor="minutos-boxes">
-                    <Input id="minutos-boxes" name="minutos" inputMode="numeric" maxLength={4} placeholder="30" />
+                  <Campo etiqueta="Volvemos en (minutos, opcional)" htmlFor="minutos-parada">
+                    <Input id="minutos-parada" name="minutos" inputMode="numeric" maxLength={4} placeholder="30" />
                   </Campo>
                 </Formulario>
                 <Link href="/mantenimiento" target="_blank" className="font-semibold text-primary underline underline-offset-2">

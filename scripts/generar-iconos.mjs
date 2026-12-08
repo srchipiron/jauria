@@ -4,12 +4,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { iconoSvg } from "../lib/lobo.ts";
+import { iconoSencilloSvg, iconoSvg } from "../lib/lobo.ts";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const destino = path.join(raiz, "public", "iconos");
 const svg = iconoSvg();
 await writeFile(path.join(raiz, "public", "icono.svg"), svg + "\n");
+// El de la pestaña del navegador (16 a 32 píxeles): el lobo sencillo, que a ese tamaño se lee mejor.
+await writeFile(path.join(raiz, "public", "icono-pequeno.svg"), iconoSencilloSvg() + "\n");
 
 // Para iPhone y para el icono «adaptable» de Android: cuadrado entero (el sistema recorta las esquinas) y el
 // dibujo más pequeño, dentro de la zona segura.
