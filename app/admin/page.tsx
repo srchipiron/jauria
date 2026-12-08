@@ -9,7 +9,8 @@ import { fechaCorta, fechaLarga, hora } from "@/lib/formato";
 import { BotonConHoja } from "@/components/hoja";
 import { crearCliente } from "@/lib/supabase/server";
 import { Formulario } from "@/components/formulario";
-import { copiarFotosAdmin, descartarPeticionAdmin, modoActualizacionAdmin } from "@/lib/acciones-admin";
+import { copiarFotosAdmin, descartarPeticionAdmin, guardarCobroAdmin, modoActualizacionAdmin } from "@/lib/acciones-admin";
+import { datosDeCobro } from "@/lib/cobro";
 import { Campo, Input } from "@/components/ui/input";
 import type { PeticionAlta } from "@/app/admin/clubes/nuevo/page";
 
@@ -35,7 +36,7 @@ export type ClubAdmin = {
 // pendientes y los clubes; a la derecha en el ordenador, el modo actualización y el registro.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }, { data: deAvisosDePago }] = await Promise.all([
+  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }, { data: deAvisosDePago }, cobro] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_incidencias"),
     supabase.rpc("admin_registro"),
@@ -45,6 +46,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
     supabase.from("denuncias").select("id", { count: "exact", head: true }).eq("estado", "abierta"),
     // Clubes que han pulsado «Ya hemos pagado» y aún no tienen el pago apuntado.
     supabase.from("suscripciones").select("club_id, pago_avisado_en").not("pago_avisado_en", "is", null).order("pago_avisado_en"),
+    datosDeCobro(),
   ]);
   const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
   const parada = Boolean(sitio?.mantenimiento);
@@ -307,6 +309,27 @@ export default async function Administracion({ searchParams }: { searchParams: P
               </BotonConHoja>
             </section>
           )}
+
+          <section className="rounded-2xl border border-tono/10 bg-card p-4">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <Euro className="size-5 text-muted-foreground" />
+              Cómo te pagan
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Lo ve quien lleva cada club en «Plan del club», con botones para copiar, y va en los recordatorios. El Bizum sirve también para escribirte por
+              WhatsApp.
+            </p>
+            <div className="mt-3">
+              <Formulario accion={guardarCobroAdmin} boton="Guardar" variante="outline" vaciar={false}>
+                <Campo etiqueta="Teléfono de Bizum" htmlFor="cobro-bizum">
+                  <Input id="cobro-bizum" name="bizum" type="tel" inputMode="tel" maxLength={20} defaultValue={cobro.bizum ?? ""} />
+                </Campo>
+                <Campo etiqueta="Enlace de Revolut" htmlFor="cobro-revolut" ayuda="Como https://revolut.me/tunombre">
+                  <Input id="cobro-revolut" name="revolut" inputMode="url" maxLength={120} defaultValue={cobro.revolut ?? ""} />
+                </Campo>
+              </Formulario>
+            </div>
+          </section>
 
           {process.env.NEXT_PUBLIC_FOTOS_URL ? (
             <section className="rounded-2xl border border-tono/10 bg-card p-4">

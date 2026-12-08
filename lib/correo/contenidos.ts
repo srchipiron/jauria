@@ -416,6 +416,10 @@ export function pagoDelPlan(p: {
   corte: string;
   importe: string;
   primero: boolean;
+  /** Es el fin del mes de prueba (club que entró desde mayo de 2027), no un vencimiento. */
+  prueba?: boolean;
+  /** Teléfono de Bizum, para pagar desde el mismo correo. */
+  bizum?: string | null;
   enlace: string;
 }): Contenido {
   const del = p.club.tipo === "grupo" ? "del grupo" : "del club";
@@ -431,7 +435,13 @@ export function pagoDelPlan(p: {
           titulo: `Vuestro plan vence el ${p.vence}`,
           parrafo: `Hola, ${p.nombre}. Dentro de un mes toca renovar el plan ${del}: **${p.importe}** por otro año.`,
         },
-    semana: {
+    semana: p.prueba
+      ? {
+          asunto: `${p.club.nombre}: queda una semana del mes de prueba`,
+          titulo: `El mes de prueba acaba el ${p.vence}`,
+          parrafo: `Hola, ${p.nombre}. Esperamos que os esté gustando. Para seguir con todo, el plan ${del} cuesta **${p.importe} al año**. Si no, lo gratis sigue funcionando.`,
+        }
+      : {
       asunto: `${p.club.nombre}: el plan vence en una semana`,
       titulo: `Queda una semana: vence el ${p.vence}`,
       parrafo: `Hola, ${p.nombre}. Para que no se pare nada, pagad **${p.importe}** antes del ${p.vence}. Se tarda un minuto, por Bizum o Revolut.`,
@@ -461,9 +471,10 @@ export function pagoDelPlan(p: {
       etiqueta: `Plan ${del}`,
       previo: t.parrafo.replace(/\*\*/g, ""),
       titulo: t.titulo,
-      parrafos: [t.parrafo, "En «Plan» tenéis el Bizum y el enlace de Revolut. Cuando paguéis, pulsad «Ya hemos pagado» y lo apuntamos."],
+      parrafos: [t.parrafo, "En «Plan» tenéis el Bizum y el enlace de Revolut, con botones para copiar. Cuando paguéis, pulsad «Ya hemos pagado» y lo apuntamos."],
       ficha: [
         { icono: "💶", titulo: "Importe", valor: p.importe },
+        ...(p.bizum ? [{ icono: "📲", titulo: "Bizum", valor: `${p.bizum} · concepto «Jauría ${p.club.slug}»` }] : []),
         { icono: "📅", titulo: p.etapa === "cortado" ? "Parado desde" : p.etapa === "mes" || p.etapa === "semana" ? "Vence" : "Margen hasta", valor: p.etapa === "mes" || p.etapa === "semana" ? p.vence : p.corte },
       ],
       boton: { texto: "Ver el plan y pagar", url: p.enlace },

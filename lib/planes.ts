@@ -87,11 +87,24 @@ export const INICIO_COBRO = "2027-05-01";
 /** Lo que paga un fundador: la mitad. */
 export const PARTE_FUNDADOR = 0.5;
 
+/**
+ * Hoy para los planes (AAAA-MM-DD, hora peninsular). Para ensayar cómo queda la app desde mayo de 2027, en local se
+ * puede fingir otro día con `JAURIA_HOY=2027-06-01` (y `jauria.hoy` en la base de datos: `scripts/ensayo-mayo.sh`).
+ * En el sitio real no vale nunca.
+ */
+export function diaDeJauria(): string {
+  const fingido = typeof process === "undefined" ? undefined : process.env.JAURIA_HOY;
+  if (fingido && /^\d{4}-\d{2}-\d{2}$/.test(fingido) && process.env.NEXT_PUBLIC_ENTORNO !== "real") return fingido;
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
+}
+
 /** ¿Seguimos en el año gratis? (hora peninsular, día entero). */
-export function enAnioGratis(hoy = new Date()) {
-  const dia = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(hoy);
+export function enAnioGratis(dia = diaDeJauria()) {
   return dia < INICIO_COBRO;
 }
+
+/** Días de prueba de un club que entra desde mayo de 2027 (luego, el mes de margen). */
+export const DIAS_DE_PRUEBA = 30;
 
 /** El plan que le toca a un club o grupo por su número de personas (un grupo de hasta 50, el plan Grupo). */
 export function planPorTamano(personas: number, tipo: "club" | "grupo" | null = "club"): Plan {
@@ -117,16 +130,27 @@ export function euros(n: number) {
   return `${n.toLocaleString("es-ES", { maximumFractionDigits: 2 })} €`;
 }
 
-/** Enlace de pago de Revolut (solo servidor; tiene que ser https://revolut.me/…). Sin él, no se enseña. */
-export function enlaceRevolut() {
+/** A qué Bizum (y WhatsApp) y a qué enlace de Revolut se paga. Los pone la administración en la app (tabla `cobro`). */
+export type DatosDeCobro = { bizum: string | null; revolut: string | null };
+
+/** Sin datos en la base de datos, los de la configuración del servidor (si los hay). */
+export function cobroDeRespaldo(): DatosDeCobro {
   const e = (process.env.REVOLUT_ENLACE ?? "").trim();
-  return /^https:\/\/revolut\.me\/[A-Za-z0-9_.-]+\/?$/.test(e) ? e : null;
+  const t = (process.env.BIZUM_TELEFONO ?? "").replace(/[^\d+]/g, "");
+  return { revolut: /^https:\/\/revolut\.me\/[A-Za-z0-9_.-]+\/?$/.test(e) ? e : null, bizum: t || null };
 }
 
-/** Teléfono de Bizum para pagar (solo servidor). Sin él, se dice que se avisará de cómo pagar. */
-export function telefonoBizum() {
-  const t = (process.env.BIZUM_TELEFONO ?? "").replace(/[^\d+ ]/g, "").trim();
-  return t || null;
+/** El teléfono, para leerlo: «659 31 01 44». */
+export function telefonoLegible(t: string) {
+  const solo = t.replace(/^\+34/, "").replace(/\D/g, "");
+  return solo.length === 9 ? `${solo.slice(0, 3)} ${solo.slice(3, 5)} ${solo.slice(5, 7)} ${solo.slice(7)}` : t;
+}
+
+/** Enlace de WhatsApp a ese teléfono (España si no lleva prefijo), con el mensaje ya escrito. */
+export function enlaceDeWhatsApp(telefono: string, mensaje: string) {
+  const solo = telefono.replace(/\D/g, "");
+  const conPrefijo = solo.length === 9 ? `34${solo}` : solo;
+  return `https://wa.me/${conPrefijo}?text=${encodeURIComponent(mensaje)}`;
 }
 
 /** Cómo está el plan de un club (lo calcula la base de datos: `private.estado_del_plan`). */

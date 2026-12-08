@@ -24,6 +24,8 @@ type Props = {
   yo: string;
   /** Está apuntado a la salida: puede compartir su ubicación. */
   puedoCompartir: boolean;
+  /** Iría a la salida pero el club no tiene el plan al día (desde mayo de 2027): se explica en vez del botón. */
+  sinPlan?: boolean;
   punto: Punto | null;
   ruta: Punto[] | null;
   /**
@@ -74,7 +76,7 @@ function recordar(clave: string, si: boolean) {
   }
 }
 
-export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null, avisos, alto = "h-96" }: Props) {
+export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false, punto, ruta, vigilar = null, avisos, alto = "h-96" }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
   // Cuándo llegaron las posiciones: con eso se cuentan los minutos sin señal.
   const [vistasEn, setVistasEn] = useState(0);
@@ -347,6 +349,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
         )
       ) : null}
 
+      {sinPlan ? <p className="text-sm text-muted-foreground">Compartir la ubicación en directo va con el plan de Jauría. El mapa y la ruta, sí.</p> : null}
       {puedoCompartir ? <MovilBloqueado slug={slug} salidaId={salidaId} alCambiar={alCambiarLaApp} /> : null}
 
       {aviso ? (

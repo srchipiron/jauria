@@ -1,3 +1,4 @@
+import { enAnioGratis } from "@/lib/planes";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
@@ -135,8 +136,14 @@ const PASOS = [
 ];
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
-const PREGUNTAS = [
-  { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, hasta 15 personas sigue gratis; un grupo de amigos de hasta 50 paga 39 € al año y un club de hasta 50 socios, 99 € (la mitad si entrasteis antes, como fundadores). Se paga una vez al año, por Bizum o Revolut." },
+// Es una función: el precio cambia solo el 1 de mayo de 2027 (si fuera una lista fija, se quedaría con el texto viejo).
+const preguntas = () => [
+  {
+    p: "¿Cuánto cuesta?",
+    r: enAnioGratis()
+      ? "Nada hasta el 30 de abril de 2027. Después, hasta 15 personas sigue gratis; un grupo de amigos de hasta 50 paga 39 € al año y un club de hasta 50 socios, 99 € (la mitad si entrasteis antes, como fundadores). Se paga una vez al año, por Bizum o Revolut."
+      : "Hasta 15 personas, gratis siempre. Un grupo de amigos de hasta 50 paga 39 € al año y un club de hasta 50 socios, 99 €, y el primer mes lo probáis con todo sin pagar. Se paga una vez al año, por Bizum o Revolut.",
+  },
   { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar: comparte tu ubicación en ruta aunque bloquees el móvil, lo de dentro se actualiza solo y la monta GitHub a partir de nuestro código público, para que cualquiera pueda comprobar qué hace." },
   { p: "¿Me entero sin abrir la app?", r: "Sí. El móvil te avisa de una salida nueva, un mensaje o una noticia aunque tengas Jauría cerrada, y solo de lo que tú elijas: sin pitidos por cada «jaja» del grupo." },
@@ -557,7 +564,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         <section id="preguntas" className="scroll-mt-6">
           <TituloSeccion>Preguntas de siempre</TituloSeccion>
           <dl className="grid lg:grid-cols-2 lg:gap-x-12">
-            {PREGUNTAS.map(({ p, r }) => (
+            {preguntas().map(({ p, r }) => (
               <div key={p} className="border-b border-tono/10 py-4">
                 <dt className="text-lg font-black">{p}</dt>
                 <dd className="mt-1 text-foreground/85">{r}</dd>

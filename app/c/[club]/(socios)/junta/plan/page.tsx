@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, BadgeCheck, CalendarClock, Check, Gift, HeartHandshake, Lock, Smartphone, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarClock, Check, Gift, HeartHandshake, Lock, MessageCircle, Smartphone, Users } from "lucide-react";
+import { CopiarDato } from "@/components/copiar-dato";
 import { EnlaceDeInvitacion } from "@/components/enlace-de-invitacion";
+import { datosDeCobro } from "@/lib/cobro";
 import { Formulario } from "@/components/formulario";
-import { Campo, Input } from "@/components/ui/input";
 import { avisarDePago } from "@/lib/acciones";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fechaConAnio } from "@/lib/formato";
-import { CON_PLAN, DIAS_DE_MARGEN, enAnioGratis, enlaceRevolut, GRATIS_SIEMPRE, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, PLANES, planPorTamano, telefonoBizum, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
+import { CON_PLAN, DIAS_DE_MARGEN, enAnioGratis, enlaceDeWhatsApp, GRATIS_SIEMPRE, telefonoLegible, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, PLANES, planPorTamano, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
 import { direccionDelSitio } from "@/lib/sesion";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -32,12 +33,13 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
   if (!puede("club.administrar")) redirect(`/c/${slug}/junta`);
 
   const supabase = await crearCliente();
-  const [{ data }, { count }, { data: deEstado }, { data: dePagos }, sitio] = await Promise.all([
+  const [{ data }, { count }, { data: deEstado }, { data: dePagos }, sitio, cobro] = await Promise.all([
     supabase.from("suscripciones").select("plan, fundador, importe_anual, pagado_hasta, pago_avisado_en, pago_avisado_metodo").eq("club_id", club.id).maybeSingle(),
     supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", club.id).eq("activo", true),
     supabase.rpc("estado_de_mi_plan", { p_club: club.id }).maybeSingle(),
-    supabase.from("pagos").select("id, importe, metodo, pagado_el, cubre_hasta").eq("club_id", club.id).order("pagado_el", { ascending: false }).limit(10),
+    supabase.from("pagos").select("id, importe, metodo, pagado_el, cubre_hasta, donativo").eq("club_id", club.id).order("pagado_el", { ascending: false }).limit(10),
     direccionDelSitio(),
+    datosDeCobro(),
   ]);
   const s = (data as Suscripcion | null) ?? {
     plan: club.tipo === "grupo" ? "gratis" : "club",
@@ -47,18 +49,16 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
     pago_avisado_en: null,
     pago_avisado_metodo: null,
   };
-  const estado = deEstado as { estado: EstadoPlan; vence: string; corte: string; descuento: number | null; padrino: string | null } | null;
-  const pagos = (dePagos ?? []) as { id: string; importe: number; metodo: MetodoDePago; pagado_el: string; cubre_hasta: string }[];
+  const estado = deEstado as { estado: EstadoPlan; vence: string; corte: string; descuento: number | null; padrino: string | null; en_prueba: boolean } | null;
+  const pagos = (dePagos ?? []) as { id: string; importe: number; metodo: MetodoDePago; pagado_el: string; cubre_hasta: string; donativo: boolean }[];
   const descuento = estado?.descuento ? Number(estado.descuento) : null;
   const p = PLANES[s.plan];
   const personas = count ?? 0;
   const importe = importeAnual(s.plan, s.fundador, s.importe_anual === null ? null : Number(s.importe_anual));
   const gratis = enAnioGratis();
-  const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
   const toca = planPorTamano(personas, club.tipo);
   const sePasa = p.hasta !== null && personas > p.hasta;
-  const bizum = telefonoBizum();
-  const revolut = enlaceRevolut();
+  const { bizum, revolut } = cobro;
   const concepto = `Jauría ${club.slug}`;
   const aPagar = importeAPagar(importe, descuento);
   const que = estado?.estado ?? (gratis ? "anio_gratis" : "al_dia");
@@ -131,7 +131,15 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
           </p>
         ) : que === "por_vencer" ? (
           <p className="border-l-4 border-amber-500 py-2 pl-4 text-lg">
-            <strong>Vence el {dia(estado!.vence)}.</strong> Para que no se pare nada, pagad antes{aPagar ? ` (${euros(aPagar)})` : ""}.
+            {estado!.en_prueba ? (
+              <>
+                <strong>Mes de prueba, con todo, hasta el {dia(estado!.vence)}.</strong> Para seguir igual, pagad antes{aPagar ? ` (${euros(aPagar)} al año)` : ""}.
+              </>
+            ) : (
+              <>
+                <strong>Vence el {dia(estado!.vence)}.</strong> Para que no se pare nada, pagad antes{aPagar ? ` (${euros(aPagar)})` : ""}.
+              </>
+            )}
           </p>
         ) : que === "en_margen" ? (
           <p className="border-l-4 border-amber-500 py-2 pl-4 text-lg">
@@ -146,43 +154,60 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
 
       {importe ? (
         <section>
-          <TituloSeccion>Cómo se paga</TituloSeccion>
-          <Card className="flex flex-col gap-3">
-            <p className="flex items-start gap-2 text-lg">
-              <Smartphone className="mt-1 size-5 shrink-0 text-primary" />
-              <span>
-                Una vez al año, por <strong>Bizum</strong> o con el <strong>enlace de Revolut</strong>. Nada de tarjetas ni cobros automáticos.
-              </span>
-            </p>
-            {revolut ? (
-              <a
-                href={revolut}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-5 text-lg font-bold text-primary-foreground"
-              >
-                Pagar {euros(aPagar ?? importe)} con Revolut
-              </a>
-            ) : null}
-            {bizum ? (
-              <dl className="grid gap-2 rounded-xl border p-3 text-lg sm:grid-cols-3">
-                <div>
-                  <dt className="text-sm text-muted-foreground">Bizum a</dt>
-                  <dd className="font-bold tabular-nums">{bizum}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-muted-foreground">Importe</dt>
-                  <dd className="font-bold">{euros(aPagar ?? importe)}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-muted-foreground">Concepto</dt>
-                  <dd className="font-bold break-all">{concepto}</dd>
-                </div>
-              </dl>
-            ) : revolut ? null : (
-              <p className="text-muted-foreground">Antes de mayo de 2027 os diremos aquí cómo pagar (Bizum o Revolut).</p>
+          <TituloSeccion>{gratis && !s.pagado_hasta ? "Si queréis apoyar Jauría" : "Cómo se paga"}</TituloSeccion>
+          <Card className="flex flex-col gap-4">
+            {gratis && !s.pagado_hasta ? (
+              <>
+                <p className="text-lg">
+                  Hasta el 30 de abril <strong>no tenéis que pagar nada</strong>. Si queréis echar una mano, un donativo voluntario ayuda a que Jauría siga
+                  adelante.
+                </p>
+                <p className="text-muted-foreground">
+                  Os cuento los gastos: ahora mismo mantenerla me cuesta unos 90 € al mes (la herramienta con la que la construyo y la mejoro cada día) más el
+                  dominio, y desde mayo se suman unos 50 € al mes del servidor y la base de datos del sitio de verdad. Sale todo de mi bolsillo: sin publicidad
+                  y sin vender datos de nadie.
+                </p>
+                <p className="flex items-start gap-2">
+                  <Gift className="mt-0.5 size-5 shrink-0 text-primary" />
+                  <span>
+                    Si el donativo llega a <strong>{euros(aPagar ?? importe)}</strong>, cuenta como vuestro primer año y os cubre hasta el 31 de mayo de 2028.
+                  </span>
+                </p>
+              </>
+            ) : (
+              <p className="flex items-start gap-2 text-lg">
+                <Smartphone className="mt-1 size-5 shrink-0 text-primary" />
+                <span>
+                  Una vez al año: <strong>{euros(aPagar ?? importe)}</strong> por <strong>Bizum</strong>
+                  {revolut ? <> o con <strong>Revolut</strong></> : null}. Nada de tarjetas ni cobros automáticos.
+                </span>
+              </p>
             )}
-            {revolut ? <p className="text-sm text-muted-foreground">En el pago, pon como concepto «{concepto}».</p> : null}
+            {bizum ? (
+              <div>
+                <p className="font-bold">Por Bizum</p>
+                <CopiarDato etiqueta="Teléfono" valor={telefonoLegible(bizum)} copia={bizum.replace(/^\+34/, "")} />
+                {gratis && !s.pagado_hasta ? null : <CopiarDato etiqueta="Importe" valor={euros(aPagar ?? importe)} copia={String(aPagar ?? importe).replace(".", ",")} />}
+                <CopiarDato etiqueta="Concepto" valor={concepto} />
+              </div>
+            ) : null}
+            {revolut ? (
+              <div className="flex flex-col gap-2">
+                <p className="font-bold">Con Revolut</p>
+                <a
+                  href={revolut}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border-2 border-primary px-5 text-lg font-bold text-primary"
+                >
+                  {gratis && !s.pagado_hasta ? "Abrir Revolut" : `Abrir Revolut y pagar ${euros(aPagar ?? importe)}`}
+                </a>
+                <p className="text-sm text-muted-foreground">
+                  {gratis && !s.pagado_hasta ? "Pon lo que queráis" : `Pon ${euros(aPagar ?? importe)}`} y como concepto «{concepto}». Se puede pagar con tarjeta aunque no tengáis Revolut.
+                </p>
+              </div>
+            ) : null}
+            {!bizum && !revolut ? <p className="text-muted-foreground">Muy pronto os diremos aquí cómo pagar (Bizum o Revolut).</p> : null}
             {descuento && aPagar !== null && aPagar < importe ? (
               <p className="flex items-start gap-2">
                 <HeartHandshake className="mt-0.5 size-5 shrink-0 text-primary" />
@@ -192,7 +217,8 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
               </p>
             ) : null}
             <p className="text-sm text-muted-foreground">
-              Cuando lo recibimos, lo apuntamos y aquí sale «Pagado hasta…». {club.tipo === "grupo" ? "Paga el grupo, no cada miembro." : "Paga el club, no cada socio."}
+              {gratis && !s.pagado_hasta ? "Cuando llega, lo apuntamos y sale aquí abajo." : "Cuando lo recibimos, lo apuntamos y aquí sale «Pagado hasta…»."}{" "}
+              {club.tipo === "grupo" ? "Paga el grupo, no cada miembro." : "Paga el club, no cada socio."}
             </p>
             {s.pago_avisado_en ? (
               <p className="border-l-4 border-primary py-1.5 pl-3">
@@ -200,24 +226,33 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
                 {s.pago_avisado_metodo ? ` (${METODOS_DE_PAGO[s.pago_avisado_metodo]})` : ""}. En cuanto lo veamos en la cuenta, lo apuntamos.
               </p>
             ) : !bizum && !revolut ? null : (
-              <div className="border-t border-tono/10 pt-3">
-                <p className="mb-2 font-semibold">¿Ya lo habéis pagado? Avisadnos y lo apuntamos.</p>
-                <Formulario accion={avisarDePago.bind(null, club.id, slug)} boton="Ya hemos pagado" vaciar={false}>
-                  <Campo etiqueta="Cómo lo habéis pagado" htmlFor="metodo">
-                    <select id="metodo" name="metodo" defaultValue={bizum ? "bizum" : "revolut"} className="h-11 rounded-lg border border-input bg-background px-3 text-base">
-                      {Object.entries(METODOS_DE_PAGO).map(([v, n]) => (
-                        <option key={v} value={v}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                  </Campo>
-                  <Campo etiqueta="Nota (opcional)" htmlFor="nota" ayuda="Por ejemplo, a nombre de quién va el Bizum.">
-                    <Input id="nota" name="nota" maxLength={300} />
-                  </Campo>
-                </Formulario>
+              <div className="flex flex-col gap-2 border-t border-tono/10 pt-3">
+                <p className="font-semibold">¿Ya lo habéis mandado? Avisadnos con un toque y lo apuntamos.</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {bizum ? (
+                    <Formulario accion={avisarDePago.bind(null, club.id, slug)} boton={gratis && !s.pagado_hasta ? "Ya lo hemos mandado por Bizum" : "Ya hemos pagado por Bizum"} vaciar={false}>
+                      <input type="hidden" name="metodo" value="bizum" />
+                    </Formulario>
+                  ) : null}
+                  {revolut ? (
+                    <Formulario accion={avisarDePago.bind(null, club.id, slug)} boton={gratis && !s.pagado_hasta ? "Ya lo hemos mandado con Revolut" : "Ya hemos pagado con Revolut"} vaciar={false}>
+                      <input type="hidden" name="metodo" value="revolut" />
+                    </Formulario>
+                  ) : null}
+                </div>
               </div>
             )}
+            {bizum ? (
+              <a
+                href={enlaceDeWhatsApp(bizum, `Hola, os escribo de ${club.nombre} por el plan de Jauría (${concepto}).`)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-primary"
+              >
+                <MessageCircle className="size-5" />
+                ¿Dudas con el pago? Escríbenos por WhatsApp
+              </a>
+            ) : null}
           </Card>
         </section>
       ) : null}
@@ -264,7 +299,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
                 <p className="font-semibold">
                   {euros(Number(g.importe))} · {METODOS_DE_PAGO[g.metodo]} · {dia(g.pagado_el)}
                 </p>
-                <p className="text-sm text-muted-foreground">Cubre hasta el {dia(g.cubre_hasta)}</p>
+                <p className="text-sm text-muted-foreground">{g.donativo ? "Donativo. ¡Gracias!" : `Cubre hasta el ${dia(g.cubre_hasta)}`}</p>
               </li>
             ))}
           </ul>

@@ -12,6 +12,8 @@ import { quitarDocumento, subirDocumento } from "@/lib/acciones-documentos";
 import { ACEPTA, CATEGORIAS_DOCUMENTO, COLUMNAS_DOCUMENTO, tamano, type Documento } from "@/lib/documentos";
 import { fechaConAnio } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
+import { clubConPlan } from "@/lib/cobro";
+import { CandadoDePlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Documentos" };
@@ -21,6 +23,7 @@ export const metadata: Metadata = { title: "Documentos" };
 export default async function Documentos({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
+  const conPlan = await clubConPlan(club.id);
   // Estatutos, actas y seguro son de clubes: un grupo de amigos no los tiene.
   if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("socios.gestionar") || puede("club.administrar");
@@ -97,8 +100,9 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
 
       {lleva ? (
         <section>
+          {conPlan ? null : <CandadoDePlan que="Subir documentos" slug={slug} administra={puede("club.administrar")} />}
           <TituloSeccion id="subir">Subir un documento</TituloSeccion>
-          <Card>
+          <Card hidden={!conPlan}>
             <Formulario accion={subirDocumento.bind(null, slug)} boton="Subir el documento" tamano="lg">
               <Campo etiqueta="Fichero" htmlFor="doc-fichero" ayuda="PDF, foto (JPG o PNG), Word o Excel. Hasta 4 MB.">
                 <Input id="doc-fichero" name="fichero" type="file" accept={ACEPTA} required className="h-auto py-3" />

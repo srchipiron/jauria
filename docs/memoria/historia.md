@@ -640,3 +640,23 @@ club en la administración con estado, aviso, «Apuntar el pago» (importe ya ca
 de la administración avisa de cada «Ya hemos pagado»; «Te espera» en el panel avisa si vence, venció o está parado.
 Correos `plan_pago` (`recordatoriosDePago` en la tarea diaria): un mes y una semana antes, al vencer, una semana antes
 del corte y al cortar (este también a la administración); uno por etapa y vencimiento.
+
+**v0.78.0 · Listo para mayo y donativos (8/12/2026; el dueño: «prepara la app para cuando llegue el momento… que no se
+rompa nada», «optimiza el sistema de pagos, por ahora Bizum o Revolut» y «en el periodo de pruebas ponlo como donación
+voluntaria y habla de los gastos»; migración 134, prueba 118).** Fallos que se habrían visto en mayo y quedan
+arreglados: un club creado desde el 1/05/2027 nacía cortado (sin `pagado_hasta` vencía el 30/04/2027): ahora tiene
+`prueba_hasta` = alta + 30 días y `private.vencimiento(club)` es el único cálculo del vencimiento; crear o copiar una
+salida con inscripción en un club sin plan fallaba entera: ahora se crea sin inscripción (encenderla a mano sí avisa);
+los textos de «gratis hasta el 30 de abril» (portada, preguntas, precios, «Crea tu club») cambian solos con
+`enAnioGratis()` (las preguntas de la portada pasan a función para no quedarse con el texto viejo); en el mes de prueba
+no sale el correo de «vence en un mes» el primer día. Pantallas con candado (`CandadoDePlan`, `clubConPlan` en
+`lib/cobro.ts`) en vez de botones que fallarían: cuotas, encuestas, documentos, descuentos, inscripción y compartir
+ubicación (`EnDirecto sinPlan`). Ensayo: `diaDeJauria()` lee `JAURIA_HOY` (nunca en el sitio real) y
+`bash scripts/ensayo-mayo.sh` pone `jauria.hoy` en la base local (con `supabase_admin`), reinicia la API y la app y
+pasa `e2e/ensayo/mayo.spec.ts` (5 pruebas: portada, web pública, junta cortada, lo gratis de un socio, club al día);
+`--dejar` y `--volver` para mirarlo a mano. Cobro: tabla `cobro` (Bizum y Revolut del dueño; se ponen en «Cómo te
+pagan» de la administración, nunca en el código), `datos_de_cobro()` (quien lleva un club, la administración y la tarea
+de correos). «Plan del club»: botones de copiar (teléfono, importe, concepto), Revolut (acepta tarjeta), «Ya lo hemos
+mandado por Bizum / con Revolut» de un toque y «Dudas por WhatsApp» al mismo teléfono. Hasta mayo, «Si queréis apoyar
+Jauría»: donativo voluntario con los gastos contados (unos 90 €/mes ahora; unos 50 €/mes más desde mayo); si llega al
+precio del plan, se apunta como pago (13 meses). `pagos.donativo`: se apunta sin alargar el plan.

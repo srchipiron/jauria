@@ -63,10 +63,10 @@ export default async function ClubEnAdministracion({
     supabase.from("suscripciones").select("plan, fundador, importe_anual, pagado_hasta, pago_avisado_en, pago_avisado_metodo").eq("club_id", id).maybeSingle(),
     supabase.rpc("admin_invitaciones_presidente", { p_club: id }),
     supabase.rpc("estado_de_mi_plan", { p_club: id }).maybeSingle(),
-    supabase.from("pagos").select("id, importe, metodo, pagado_el, cubre_hasta, descuento_padrino, nota").eq("club_id", id).order("pagado_el", { ascending: false }).limit(20),
+    supabase.from("pagos").select("id, importe, metodo, pagado_el, cubre_hasta, descuento_padrino, nota, donativo").eq("club_id", id).order("pagado_el", { ascending: false }).limit(20),
   ]);
   const estado = deEstado as { estado: EstadoPlan; vence: string; corte: string; descuento: number | null; padrino: string | null } | null;
-  const pagos = (dePagos ?? []) as { id: string; importe: number; metodo: MetodoDePago; pagado_el: string; cubre_hasta: string; descuento_padrino: number | null; nota: string | null }[];
+  const pagos = (dePagos ?? []) as { id: string; importe: number; metodo: MetodoDePago; pagado_el: string; cubre_hasta: string; descuento_padrino: number | null; nota: string | null; donativo: boolean }[];
   const aviso = suscripcion as { pago_avisado_en: string | null; pago_avisado_metodo: MetodoDePago | null } | null;
   const invitacionesDePresidente = (pendientes ?? []) as { id: string; nombre: string | null; email: string | null; creada_en: string; caduca_en: string }[];
   const plan = (suscripcion as { plan: Plan; fundador: boolean; importe_anual: number | null; pagado_hasta: string | null } | null) ?? {
@@ -227,6 +227,13 @@ export default async function ClubEnAdministracion({
                     <Campo etiqueta="Nota (opcional)" htmlFor="pago-nota">
                       <Input id="pago-nota" name="nota" maxLength={300} />
                     </Campo>
+                    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+                      <input type="checkbox" name="donativo" className="mt-1 size-5 shrink-0 accent-(--primary)" />
+                      <span>
+                        <span className="block font-semibold">Es un donativo</span>
+                        <span className="text-sm text-muted-foreground">Se apunta y se agradece, pero no alarga el plan. Si llega al precio de su plan, mejor como pago.</span>
+                      </span>
+                    </label>
                     <p className="text-sm text-muted-foreground">
                       Alarga un año desde que vencía (o desde hoy si ya estaba cortado). El primer pago antes del 1 de mayo de 2027 cubre hasta el 31 de mayo de 2028.
                     </p>
@@ -240,7 +247,7 @@ export default async function ClubEnAdministracion({
                               {euros(Number(g.importe))} · {METODOS_DE_PAGO[g.metodo]} · {dia(g.pagado_el)}
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              Cubre hasta el {dia(g.cubre_hasta)}
+                              {g.donativo ? "Donativo" : `Cubre hasta el ${dia(g.cubre_hasta)}`}
                               {g.descuento_padrino ? ` · con ${euros(Number(g.descuento_padrino))} de descuento de padrino` : ""}
                               {g.nota ? ` · ${g.nota}` : ""}
                             </p>

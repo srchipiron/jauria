@@ -213,8 +213,15 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo pagamos el plan y cómo sabe Jauría que hemos pagado?",
     respuesta:
-      "En «Plan del club» tenéis el Bizum y el enlace de Revolut, con el importe y el concepto. Al pagar, pulsad «Ya hemos pagado» y decid cómo: lo comprobamos, lo apuntamos y ahí sale «Pagado hasta…» y lo que habéis pagado. Paga el club o el grupo, no cada persona. Si pagáis antes del 1 de mayo de 2027, el primer pago cubre 13 meses (hasta el 31 de mayo de 2028). Un mes antes de que venza, una semana antes y en el mes de margen, a quien lleva el club le llega un correo para que no se pase.",
+      "En «Plan del club» tenéis el Bizum (con botones para copiar el teléfono, el importe y el concepto) y el enlace de Revolut, que también acepta tarjeta. Al pagar, pulsad «Ya hemos pagado por Bizum» o «con Revolut»: lo comprobamos, lo apuntamos y ahí sale «Pagado hasta…» y lo que habéis pagado. Si tenéis dudas, desde ahí mismo nos escribís por WhatsApp. Paga el club o el grupo, no cada persona. Si pagáis antes del 1 de mayo de 2027, el primer pago cubre 13 meses (hasta el 31 de mayo de 2028). Un mes antes de que venza, una semana antes y en el mes de margen, a quien lleva el club le llega un correo para que no se pase.",
     palabras: "pagar pago bizum revolut ya hemos pagado recibo renovar vence vencimiento recordatorio correo cuota jauria plan adelantado",
+    donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
+  },
+  {
+    pregunta: "¿Podemos ayudar a Jauría antes de mayo?",
+    respuesta:
+      "Sí, con un donativo voluntario: en «Plan del club», en «Si queréis apoyar Jauría», están el Bizum y el Revolut. Mantenerla cuesta unos 90 € al mes ahora y unos 50 € más desde mayo, y sale del bolsillo de quien la hace, sin publicidad ni venta de datos. Si el donativo llega al precio de vuestro plan, cuenta como el primer año y os cubre hasta el 31 de mayo de 2028. Si no, no pasa nada: hasta el 30 de abril todo es gratis.",
+    palabras: "donativo donar ayudar apoyar colaborar aportar gastos cuesta mantener bizum revolut voluntario",
     donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
   },
   {
@@ -930,6 +937,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿Qué seguirá siendo gratis si no pagamos?",
       "¿Cómo pagamos el plan y cómo sabe Jauría que hemos pagado?",
       "¿Cómo pagamos menos trayendo a otro club?",
+      "¿Podemos ayudar a Jauría antes de mayo?",
       "¿Cómo actualizo la app de Android?",
       "¿Se puede ver en claro, con el fondo blanco?",
       "¿Dónde está la ayuda o el botón de claro y oscuro que había arriba?",
