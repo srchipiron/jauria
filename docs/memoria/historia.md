@@ -536,3 +536,9 @@ mensajes como siempre (a la derecha, en su color) y no sabía que los demás los
 mensajes en un club del que no es miembro, sale «Te ven como Equipo de Jauría» (`components/chat.tsx`). La prueba
 «en el chat se sabe quién escribe desde el equipo de Jauría» lo mira también desde el administrador. Sin versión: solo
 lo ve la administración.
+
+**La causa de verdad de los correos que no llegaban al dueño (8/12/2026).** El registro de Brevo los marcaba como
+«Bloqueado» solo para el Gmail del dueño; a los demás les llegaba todo. En la ficha de ese contacto en Brevo (CRM →
+Contactos → la ficha → Preferences → Transaccional → Remitentes), solo podía recibir correos de un remitente: él mismo.
+`no-responder@jauria.club` no estaba, y Brevo bloqueaba todo lo de Jauría. El dueño pulsó «Aprobar todos los
+remitentes» y el correo de prueba llegó al momento. Si a alguien no le llegan, mirar ahí primero.
