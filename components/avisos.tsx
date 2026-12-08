@@ -9,7 +9,7 @@ import { puedeRecibirAvisos, suscribirEsteMovil } from "@/lib/suscribir-avisos";
 import type { TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
-const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios", "salida_nueva", "cancelada", "solicitud", "altas", "hueco", "socio"];
+const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios", "salida_nueva", "cancelada", "solicitud", "altas", "hueco", "socio", "sin_punto"];
 const Contexto = createContext<Aviso[]>([]);
 
 /** Lo que hay sin ver en el club (vacío fuera de las pantallas del socio). */

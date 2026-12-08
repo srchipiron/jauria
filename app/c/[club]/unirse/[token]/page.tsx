@@ -15,11 +15,21 @@ import { nombresDeRol, palabras, type Rol } from "@/lib/tipos";
 // Que los buscadores no guarden enlaces de invitación.
 export const metadata: Metadata = { title: "Invitación", robots: { index: false, follow: false } };
 
+const ES_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
 type Invitacion = { club_slug: string; club_nombre: string; club_color: string; nombre: string; email: string | null; rol: Rol; valida: boolean };
 
 // Donde llega la persona invitada con su enlace (o con el QR): se crea la cuenta y entra en el club.
-export default async function Unirse({ params }: { params: Promise<{ club: string; token: string }> }) {
+export default async function Unirse({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ club: string; token: string }>;
+  searchParams: Promise<{ email?: string }>;
+}) {
   const { club: slug, token } = await params;
+  // El correo de la invitación de quien pidió su club trae su email en el enlace: se deja escrito (puede cambiarlo).
+  const emailDelEnlace = ((await searchParams).email ?? "").trim().slice(0, 200);
   const supabase = await crearCliente();
   const { data } = await supabase.rpc("invitacion_ver", { p_token: token });
   const invitacion = ((data as Invitacion[] | null) ?? []).find((i) => i.club_slug === slug) ?? null;
@@ -90,7 +100,7 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
               <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} defaultValue={invitacion.nombre} />
             </Campo>
             <Campo etiqueta="Email" htmlFor="email">
-              <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required maxLength={200} defaultValue={invitacion.email ?? undefined} />
+              <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required maxLength={200} defaultValue={invitacion.email ?? (ES_EMAIL.test(emailDelEnlace) ? emailDelEnlace : undefined)} />
             </Campo>
             <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
               <Input id="moto" name="moto" maxLength={120} />

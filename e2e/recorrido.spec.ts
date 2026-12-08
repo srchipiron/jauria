@@ -2051,14 +2051,14 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(20);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(21);
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 20 correos" }).click();
-  await expect(page.getByText(/Mandados los 20 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 21 correos" }).click();
+  await expect(page.getByText(/Mandados los 21 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {

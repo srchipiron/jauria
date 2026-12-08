@@ -14,6 +14,12 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
+    respuesta:
+      "Llevas una salida que hay que abrir al llegar, y para abrirla hace falta el punto de encuentro en el mapa. Abre la salida y, en «Prepara la salida», toca el mapa donde quedáis (o elige uno de los sitios de siempre). En cuanto lo pones, el aviso se va. Si no lo pones, a la hora de salir la salida se cancela sola.",
+    palabras: "punto mapa encuentro falta aviso correo cancela sola abrir ruta salida",
+  },
+  {
     pregunta: "Era simpatizante y me han hecho socio: ¿cómo me entero?",
     respuesta:
       "Te sale en la campana «Ya eres de pleno derecho» y, si tienes puestos los avisos en el móvil, te llega también ahí. Además te mandamos un correo (salvo que hayas quitado los correos del club). Desde ese momento puedes apuntarte a las salidas y ver todo lo de dentro. El aviso se va al abrir el inicio.",
@@ -767,6 +773,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿De dónde sale el tiempo que veo en una salida?",
       "¿Qué es «Según la DGT» en una salida?",
       "¿Por qué se ha cancelado sola una salida?",
+      "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
       "¿Qué ve de nuestras salidas quien entra en la web del club?",
       "Ya tengo cuenta: ¿tengo que rellenar mis datos para ir a la salida de otro club?",
       "¿Puedo proponer yo una ruta?",

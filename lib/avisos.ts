@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco" | "socio";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -55,6 +55,8 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
       return `/c/${slug}/noticias/${a.ref}#comentarios`;
     case "socio":
       return `/c/${slug}/inicio`;
+    case "sin_punto":
+      return `/c/${slug}/salidas/${a.ref}#prepara-la-salida`;
     default:
       return `/c/${slug}/noticias/${a.ref}`;
   }
@@ -94,6 +96,8 @@ export function textoDeAviso(a: Aviso) {
       return n === 1 ? "Ha entrado 1 persona" : `Han entrado ${n} personas`;
     case "socio":
       return "Ya puedes apuntarte a las salidas y verlo todo";
+    case "sin_punto":
+      return "Pon el punto de encuentro en el mapa o se cancela sola";
     default:
       return "Noticia nueva";
   }
@@ -109,7 +113,7 @@ export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "notici
   if (a.tipo === "comentarios") return "noticia";
   // La gente nueva se da por vista al abrir el panel; el hueco se va al apuntarse o al salir de la lista de espera.
   if (a.tipo === "solicitud" || a.tipo === "altas") return "gente";
-  if (a.tipo === "hueco") return "salida";
+  if (a.tipo === "hueco" || a.tipo === "sin_punto") return "salida";
   // Abrir la salida da por vistas sus novedades (nueva o cancelada).
   if (a.tipo === "salida_nueva" || a.tipo === "cancelada") return "salida";
   return a.tipo;

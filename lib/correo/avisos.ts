@@ -119,7 +119,9 @@ export async function correoDeInvitacion(p: { sitio?: string; invitacionId: stri
     nombre: inv.nombre as string,
     rol: inv.rol as Rol,
     quienInvita: p.quienInvita ?? null,
-    enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}`,
+    // Si la invitación no lleva email (la de quien pidió su club), el enlace lo lleva para dejarlo ya escrito al crear la
+    // cuenta, sin atarla a él: puede usar otro.
+    enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}${inv.email ? "" : `?email=${encodeURIComponent(para)}`}`,
     caduca: inv.caduca_en as string,
   });
   return enviarCorreo({ para, tipo: "invitacion", ref: p.reenvio ? `${inv.id as string}:${Date.now()}` : (inv.id as string), asunto, correo });
@@ -330,6 +332,18 @@ export async function recordatoriosDeManana(sitioDado?: string) {
       const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "recordatorio", ref: salida.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
       if (r === "enviado") correos++;
     }
+  }
+  // A quien lleva una salida que hay que abrir y sigue sin el punto en el mapa: sin él se cancela sola.
+  const { data: sinPunto } = await servicio.from("salidas").select(`${COLUMNAS_SALIDA}, abrir_obligatorio`)
+    .eq("estado", "programada").eq("abrir_obligatorio", true).is("encuentro_lat", null).not("creado_por", "is", null)
+    .gt("fecha", new Date().toISOString()).lt("fecha", hasta);
+  for (const fila of (sinPunto ?? []) as FilaSalida[]) {
+    const [club, [d]] = await Promise.all([elClub(fila.club_id), destinatarios([fila.creado_por!])]);
+    if (!club || !d || !quiere(d, "recordatorios")) continue;
+    const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
+    const { asunto, correo } = C.salidaSinPunto({ sitio, club, salida: fila, nombre: d.nombre, baja: bajas.baja });
+    const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "sin_punto", ref: fila.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+    if (r === "enviado") correos++;
   }
   return { salidas: salidas.length, correos };
 }
