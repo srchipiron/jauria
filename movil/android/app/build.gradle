@@ -52,6 +52,15 @@ android {
         }
     }
 
+    // Lint (lo pasa apk.yml): con un error de verdad no se monta la APK. Todo lo que encuentra sale en el registro.
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+        textReport true
+        textOutput file('stdout')
+        explainIssues false
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

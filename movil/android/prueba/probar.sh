@@ -55,6 +55,16 @@ captura "2-comprobada"
 adb shell am start -W -a android.intent.action.VIEW -d "$ID://ubicacion?pase=prueba-falsa" > /dev/null || fallo "El enlace de la ubicación no abre la app."
 sleep 8
 captura "3-pase-falso"
+# Las barras de Android (arriba y abajo) en claro y en oscuro: se abre la app de nuevo con cada tema y se captura.
+for modo in no yes; do
+  adb shell cmd uimode night "$modo" > /dev/null
+  adb shell am force-stop "$ID"
+  adb shell am start -W -n "$ID/com.google.androidbrowserhelper.trusted.LauncherActivity" > /dev/null || fallo "La app no arranca con el tema cambiado."
+  sleep 15
+  if [ "$modo" = no ]; then nombre="4-tema-claro"; color="#F4F0EA"; else nombre="5-tema-oscuro"; color="#0B0908"; fi
+  captura "$nombre"
+  node "$AQUI/barras.mjs" "$SALIDA/$nombre.png" "$color" || fallo "Las barras de Android no van del color de la página en $nombre (mira la captura)."
+done
 
 adb logcat -d > "$SALIDA/logcat.txt"
 adb logcat -b crash -d > "$SALIDA/cuelgues.txt"

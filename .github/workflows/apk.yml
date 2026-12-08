@@ -104,7 +104,7 @@ jobs:
           echo "APK_ALMACEN=$ALMACEN" >> "$GITHUB_ENV"
 
       # Lint de Android: falla con errores de verdad (los avisos salen en el registro). Lo que se desactiva, con su
-      # porqué, en movil/android/app/lint.xml.
+      # porqué, en movil/android/app/build.gradle (bloque lint).
       - name: Revisar el código de la app (lint)
         working-directory: movil/android
         run: gradle --no-daemon lintRelease -Pjauria.version="$(node -p "require('../../package.json').version")"
