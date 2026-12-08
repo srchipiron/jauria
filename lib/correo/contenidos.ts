@@ -355,7 +355,7 @@ export function vencimientoDelTaller(p: { sitio: string; nombre: string; que: st
   };
 }
 
-export type TipoAdmin = "peticion" | "incidencia" | "denuncia";
+export type TipoAdmin = "peticion" | "alta" | "incidencia" | "denuncia";
 
 export function paraLaAdministracion(p: {
   sitio: string;
@@ -368,7 +368,7 @@ export function paraLaAdministracion(p: {
   /** El club del que viene (su nombre y su color en la franja de arriba). */
   club?: { nombre: string; color?: string | null } | null;
 }): Contenido {
-  const etiqueta = { peticion: "Quieren entrar en Jauría", incidencia: "Aviso de un problema", denuncia: "Reporte" }[p.tipo];
+  const etiqueta = { peticion: "Quieren entrar en Jauría", alta: "Club en marcha", incidencia: "Aviso de un problema", denuncia: "Reporte" }[p.tipo];
   return {
     asunto: `[Jauría] ${p.asunto}`,
     correo: {

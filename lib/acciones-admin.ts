@@ -163,6 +163,34 @@ export async function invitarPresidenteAdmin(id: string, _previo: EstadoAccion, 
   redirect(`/admin/clubes/${id}?invitacion=${data as string}`);
 }
 
+/**
+ * Vuelve a mandar por correo una invitación de presidente sin usar, al mismo email al que se mandó la primera vez
+ * (el de la petición de «Crea tu club o grupo»). Por si se perdió o cayó en «Correo no deseado».
+ */
+export async function reenviarInvitacionAdmin(clubId: string, invitacionId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(invitacionId)) return { error: "No se encuentra la invitación." };
+  const { ok } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Ahora mismo no se puede mandar. Inténtalo más tarde." };
+  const { data: inv } = await servicio.from("invitaciones").select("id, estado, rol").eq("id", invitacionId).eq("club_id", clubId).maybeSingle();
+  if (!inv || inv.estado !== "pendiente" || inv.rol !== "presidente") return { error: "Esa invitación ya no está pendiente." };
+  const { data: antes } = await servicio
+    .from("correos_enviados")
+    .select("email")
+    .eq("tipo", "invitacion")
+    .like("ref", `${invitacionId}%`)
+    .order("creado_en", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const para = (antes?.email as string | undefined) ?? null;
+  if (!para) return { error: "No sabemos a qué correo mandarla: pásale el enlace por WhatsApp." };
+  const sitio = await direccionDelSitio();
+  const resultado = await correoDeInvitacion({ sitio, invitacionId, quienInvita: "Jauría", para, reenvio: true });
+  revalidatePath(`/admin/clubes/${clubId}`);
+  return resultado === "enviado" ? { ok: "Mandada otra vez por correo." } : { error: "No se ha podido mandar. Pásale el enlace por WhatsApp." };
+}
+
 /** Anular una invitación de presidente que no se ha usado (se mandó a quien no era, se perdió…). */
 export async function anularInvitacionAdmin(clubId: string, invitacionId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(invitacionId)) return { error: "No se encuentra la invitación." };

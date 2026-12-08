@@ -2937,7 +2937,7 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
   }
 });
 
-test("un grupo pide entrar desde «Crea tu club» y la administración lo ve para darlo de alta", async ({ page, browser }) => {
+test("un grupo pide entrar desde «Crea tu club», la administración lo da de alta y se sabe cuándo entra quien lo lleva", async ({ page, browser }) => {
   const NOMBRE = `Los del Puerto ${Date.now() % 100000}`;
   await page.goto("/crear");
   await expect(page.getByRole("heading", { name: /Crea tu club/i })).toBeVisible();
@@ -2951,7 +2951,7 @@ test("un grupo pide entrar desde «Crea tu club» y la administración lo ve par
   await page.getByLabel("Tu nombre").fill("Quique Prueba");
   await page.getByLabel("Tu email").fill("quique@ejemplo.test");
   await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
-  await expect(page.getByText("¡Recibido! Lo revisamos y te escribimos con el enlace para entrar.")).toBeVisible();
+  await expect(page.getByText(/¡Recibido! Lo revisamos y te mandamos el enlace para entrar/)).toBeVisible();
 
   // La administración la tiene arriba, con su botón para darla de alta. Se descarta para no dejarla a la vista.
   const otra = await browser.newContext();
@@ -2961,10 +2961,41 @@ test("un grupo pide entrar desde «Crea tu club» y la administración lo ve par
   const ficha = admin.getByRole("listitem").filter({ hasText: NOMBRE });
   await expect(ficha).toContainText("Grupo");
   await expect(ficha).toContainText("Garrucha, Almería");
-  await expect(ficha.getByRole("link", { name: "Darlo de alta" })).toBeVisible();
-  await ficha.getByRole("button", { name: "Descartar" }).click();
-  await expect(admin.getByRole("listitem").filter({ hasText: NOMBRE })).toHaveCount(0);
-  await otra.close();
+  await ficha.getByRole("link", { name: "Darlo de alta" }).click();
+  await admin.getByRole("button", { name: "Crear y sacar su invitación" }).click();
+  await expect(admin).toHaveURL(/\/admin\/clubes\/[0-9a-f-]{36}\?invitacion=/);
+  const clubId = /clubes\/([0-9a-f-]{36})/.exec(admin.url())![1]!;
+  try {
+    // Se ve que la invitación salió por correo, se puede mandar otra vez y su enlace está a mano (8/12/2026, RODALMERIA).
+    await admin.goto(`/admin/clubes/${clubId}`);
+    await expect(admin.getByText(/Mandada por correo el .* Aún no la ha abierto/)).toBeVisible();
+    await expect(admin.getByText(/falta que quien lo lleva acepte la invitación/)).toBeVisible();
+    await admin.getByRole("button", { name: "Mandar otra vez" }).click();
+    await expect(admin.getByText("Mandada otra vez por correo.")).toBeVisible();
+    const ruta = new URL((await admin.getByTestId("enlace-invitacion").first().textContent())!.trim()).pathname;
+
+    // Quien lo pidió abre el enlace y entra.
+    await page.goto(ruta);
+    await page.getByLabel("Email").fill(`quique-${Date.now()}${DOMINIO_INVITADO}`);
+    await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
+    await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+
+    // Y a la administración le llega «ya está en marcha».
+    const BUZON = "http://127.0.0.1:56324/api/v1";
+    await expect(async () => {
+      const lista = (await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { Subject: string }[] };
+      expect(lista.messages.some((m) => m.Subject.includes(`${NOMBRE} ya tiene quien lo lleve`))).toBe(true);
+    }).toPass({ timeout: 20_000 });
+    await admin.reload();
+    await expect(admin.getByText("Quique Prueba")).toBeVisible();
+  } finally {
+    const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await servicio.from("clubes").delete().eq("id", clubId);
+    await otra.close();
+  }
 });
 
 test("el día antes, «Antes de salir» avisa de la ITV vencida y recuerda lo marcado", async ({ page }) => {

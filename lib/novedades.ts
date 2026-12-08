@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.1",
+    fecha: "2026-12-08",
+    titulo: "Botones que se ven",
+    cambios: [
+      "Los botones sin borde («Quitar», «Ya no está», «Borrar», «Salir de la lista de espera»…) llevan su icono delante. Antes parecían texto suelto y no se sabía que se podían tocar.",
+      "Si pides Jauría para tu club o grupo, al mandarlo te digo que el enlace para entrar te llega por correo, y que mires también en «Correo no deseado».",
+    ],
+  },
+  {
     version: "0.74.0",
     fecha: "2026-12-08",
     titulo: "Crear una salida, de una vez",
@@ -47,16 +56,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si acabas de llegar al club, el inicio ya no te pide la foto dos veces: te la piden «Tus primeros pasos» y no sale además el recuadro de «Pon tu foto y la de tu moto».",
       "El cartel de «moto robada» dice ahora que Jauría es la app que usa tu club, no «la app de» tu club.",
-    ],
-  },
-  {
-    version: "0.73.3",
-    fecha: "2026-12-08",
-    titulo: "Botones más parejos",
-    cambios: [
-      "Los botones de al lado (añadir al calendario, compartir, editar…) son todos iguales, en claro y en oscuro. Antes unos salían blancos y otros grises, uno detrás de otro.",
-      "El botón naranja ya no lleva esa raya gris por debajo en el modo claro: el canto es del mismo color, un poco más oscuro.",
-      "En la ficha de la salida, arriba de las caras pone solo cuántos vais; las plazas que quedan, una sola vez, en los datos. Y «Google Maps», «Waze» y «Apple Maps» caben sin apretarse en un móvil pequeño.",
     ],
   },
 ];

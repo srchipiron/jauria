@@ -792,12 +792,41 @@ export async function descartarSolicitud(slug: string, id: string, _previo: Esta
   return { ok: "Solicitud descartada y borrada." };
 }
 
+/**
+ * Si quien acaba de entrar lo hace con una invitación de presidente (las crea la administración al dar de alta un club),
+ * le llega un correo a la administración: así se sabe que el club ya está en marcha sin tener que ir a mirarlo. El
+ * 8/12/2026 se aceptó RODALMERIA y no había forma de enterarse de si su presidente había entrado.
+ */
+async function avisarSiEntraQuienPreside(token: string) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  const { data: inv } = await servicio.from("invitaciones").select("id, rol, nombre, club_id, estado").eq("token", token).maybeSingle();
+  if (!inv || inv.rol !== "presidente" || inv.estado !== "aceptada") return;
+  const { data: club } = await servicio.from("clubes").select("nombre, tipo, color").eq("id", inv.club_id as string).maybeSingle();
+  if (!club) return;
+  const sitio = await direccionDelSitio();
+  const grupo = club.tipo === "grupo";
+  after(() =>
+    correoParaLaAdministracion({
+      sitio,
+      tipo: "alta",
+      ref: inv.id as string,
+      asunto: `${club.nombre as string} ya tiene ${grupo ? "quien lo lleve" : "presidente"}`,
+      titulo: `${club.nombre as string} ya está en marcha`,
+      parrafos: [`**${(inv.nombre as string | null) || "Quien lo pidió"}** ha aceptado la invitación y ya está dentro ${grupo ? "del grupo" : "del club"}. Ahora le toca invitar a su gente.`],
+      ruta: `/admin/clubes/${inv.club_id as string}`,
+      club: { nombre: club.nombre as string, color: (club.color as string | null) ?? null },
+    }),
+  );
+}
+
 /** Quien ya tiene cuenta en Jauría (por otro club) acepta la invitación con ella. */
 export async function unirmeConMiCuenta(token: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
   const { data: slug, error } = await supabase.rpc("invitacion_aceptar", { p_token: token });
   if (error) return { error: mensajeDeError(error) };
   await programarBienvenida(slug as string);
+  await avisarSiEntraQuienPreside(token);
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }
@@ -865,6 +894,7 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
     const usuarioId = creada.user.id;
     after(() => correoParaConfirmar({ sitio, usuarioId, clubId, nueva: true }));
   }
+  await avisarSiEntraQuienPreside(token);
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }
@@ -1110,7 +1140,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
       ruta: "/admin",
     }),
   );
-  return { ok: "¡Recibido! Lo revisamos y te escribimos con el enlace para entrar." };
+  return { ok: "¡Recibido! Lo revisamos y te mandamos el enlace para entrar. Si nos has dejado el email, mira también en «Correo no deseado» o «Promociones»." };
 }
 
 /** Qué avisos quiere cada uno: se guardan para todos sus clubes. */
