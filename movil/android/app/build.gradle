@@ -29,6 +29,8 @@ android {
         // La app abre `/app?apk=<número>`: así la web sabe qué versión de la app tienes y si hay una más nueva.
         manifestPlaceholders = [host: host, numero: numero.toString()]
         resValue 'string', 'apk_url', apkUrl
+        // Adónde manda la ubicación el servicio y adónde llevan los atajos del icono.
+        resValue 'string', 'sitio', 'https://' + host
         resValue 'string', 'app_name', nombre
         resValue 'string', 'asset_statements', relacion.replace('"', '\\"')
         resValue 'string', 'share_target', compartir.replace('"', '\\"')

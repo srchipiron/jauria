@@ -17,6 +17,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - `actas` (migración 119): libro de actas (asamblea ordinaria, extraordinaria o junta directiva). Las escribe `socios.gestionar` como borrador; aprobada (`aprobada`, `aprobada_en`) no se cambia ni se borra (JAU127). Número correlativo por club (candado), 500 como mucho (JAU128). Los socios (`privado.ver`) ven solo las aprobadas. Lleva `zz_registro_admin`.
 - Salidas entre clubes (migración 121): `private.salida_clubes` (qué club invita a cuál a qué salida, estado invitado/acepta/rechaza) y `private.visitas` (qué inscripción es de alguien de otro club). Van en `private` y solo por funciones (`invitar_club`, `quitar_invitacion`, `responder_invitacion`, `invitados_de_salida`, `salidas_conjuntas`, `ir_de_visita`, `clubes_para_invitar`, `invitaciones_sin_contestar`) porque **una tabla de `public` con enlace a `salidas` y a `clubes` (o un segundo enlace de `inscripciones` a `clubes`) vuelve ambiguo `salidas → clubes!inner(...)` en PostgREST (PGRST201) y rompe /rutas, la portada, el .ics, el GPX y la hoja de ruta**. Los de visita son inscripciones normales (cuentan en `private.plazas_ocupadas` y en `mis_datos`); si su club dice que no, `private.quitar_visitas` borra las no pagadas. Máximo 10 clubes por salida.
 - `peligros` y `peligro_votos` (migración 122): avisos de peligro en la carretera que ponen los socios (`privado.ver`), con caducidad propia (24/48/72 h); los votos solo por `peligro_votar`. Ver `historia.md` → «Peligros en la carretera».
+- `private.pases_de_ubicacion` (migración 123): el pase de la app de Android para mandar la ubicación con el móvil bloqueado (solo su huella sha256, uno por persona y salida, caduca a las 14 h de la salida). Se pide con `pase_de_ubicacion` (con sesión) y se usa con `ubicacion_con_pase` y `parar_pase`, que solo llama el servidor con la clave de servicio (`app/app/ubicacion/route.ts`). `quitar_pase_de_ubicacion` y `tengo_pase_de_ubicacion` para la web.
 - `salidas.paradas` (migración 109): desayuno, café, repostaje o comida con km, minutos y sitio; lo comprueba `private.paradas_validas` (JAU116). Sirve para la hora de paso y el tiempo de la ruta.
 - Sin sesión (`anon`) solo se leen clubes activos, noticias públicas y salidas abiertas, y se puede insertar una solicitud.
 - El perfil se crea solo al dar de alta un usuario en `auth.users` (nombre y moto de sus metadatos).
@@ -127,6 +128,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU133 | Demasiados avisos de peligro seguidos (10 en 24 horas por persona) |
 | JAU134 | El aviso de peligro no está bien (qué es, dónde, nota de 140, 24/48/72 h, foto tuya y del club) |
 | JAU135 | Ese aviso de peligro ya no está (caducado, quitado o de un club que no es el tuyo) |
+| JAU136 | El pase para compartir la ubicación con el móvil bloqueado solo lo pide quien va a la salida, el día de la salida y si no está ya en casa |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |
