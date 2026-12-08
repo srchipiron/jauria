@@ -660,3 +660,9 @@ de correos). «Plan del club»: botones de copiar (teléfono, importe, concepto)
 mandado por Bizum / con Revolut» de un toque y «Dudas por WhatsApp» al mismo teléfono. Hasta mayo, «Si queréis apoyar
 Jauría»: donativo voluntario con los gastos contados (unos 90 €/mes ahora; unos 50 €/mes más desde mayo); si llega al
 precio del plan, se apunta como pago (13 meses). `pagos.donativo`: se apunta sin alargar el plan.
+
+**v0.78.1 · «Pon en marcha» solo para quien lleva el grupo (8/12/2026; el dueño: «si soy miembro, ¿por qué me sale
+esto en el grupo?»).** La administración de Jauría tiene todos los permisos en todos los clubes (`private.puede`), así
+que en «Pá onde vamos» (donde el dueño es miembro y lo lleva otro) le salía la lista de tareas de quien lo lleva. En el
+inicio, la lista sale con `club.administrar` y, si quien mira es la administración, solo cuando además su papel es
+presidente o junta. La entrada a la junta y lo demás de la administración no cambia (es para poder arreglar cosas).
