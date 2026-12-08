@@ -838,6 +838,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
   {
     tema: "La app",
     preguntas: [
+      "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
       "¿Cuánto cuesta Jauría?",
       "¿Cómo actualizo la app de Android?",
       "¿Se puede ver en claro, con el fondo blanco?",
