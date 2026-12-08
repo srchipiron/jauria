@@ -59,6 +59,27 @@ export const PLANES: Record<Plan, DatosPlan> = {
   },
 };
 
+/**
+ * Qué es gratis para siempre y qué va con un plan de pago (decidido el 8/12/2026). Hasta el 30/04/2027 todo el mundo
+ * lo tiene todo; desde el 1/05/2027, un club o grupo sin plan pagado se queda con lo gratis (lo que le gana a WhatsApp)
+ * y lo de pago se queda quieto, sin borrar nada, hasta que pague. `soloClub`: no sale a un grupo (no lo usa).
+ * Aplicarlo está en `docs/auditoria/PENDIENTES.md` (antes de mayo de 2027).
+ */
+export const GRATIS_SIEMPRE: string[] = [
+  "Salidas con mapa, ruta y «Me apunto»",
+  "Chat, fotos y avisos al móvil",
+  "«Modo en ruta», «Estoy aquí» y «Ya estoy en casa»",
+  "Ranking y Mi taller",
+];
+export const CON_PLAN: { que: string; soloClub?: boolean }[] = [
+  { que: "Más de 15 personas" },
+  { que: "La web pública, con «Quiero unirme»" },
+  { que: "Ubicación en directo y radio de la ruta" },
+  { que: "Inscripciones a salidas y eventos" },
+  { que: "Cuotas, carné, encuestas y documentos", soloClub: true },
+  { que: "Descuentos y resumen del año", soloClub: true },
+];
+
 export const ORDEN_PLANES: Plan[] = ["gratis", "grupo", "club", "grande", "medida"];
 
 /** Primer día en que se cobra. Antes, todo gratis. */

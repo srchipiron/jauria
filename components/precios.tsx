@@ -11,8 +11,8 @@ export function Precios({ destacado = "club" }: { destacado?: Plan }) {
       <p className="flex items-start gap-3 border-l-4 border-primary py-2 pl-4 text-lg">
         <Gift className="mt-0.5 size-7 shrink-0 text-primary" />
         <span>
-          <strong>Gratis para todos hasta el 30 de abril de 2027.</strong> Los clubes que entren antes son <strong>fundadores</strong> y pagan la
-          mitad mientras sigan.
+          <strong>Gratis para todos, y con todo, hasta el 30 de abril de 2027.</strong> Los clubes que entren antes son{" "}
+          <strong>fundadores</strong> y pagan la mitad mientras sigan. Después, salidas, mapa, chat y ranking siguen gratis para siempre.
         </span>
       </p>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
