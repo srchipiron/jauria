@@ -1,18 +1,28 @@
 import { Check, Gift } from "lucide-react";
-import { euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/planes";
+import { DIAS_DE_PRUEBA, enAnioGratis, euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/planes";
 
 /**
  * Los planes de Jauría, a la vista (sin desplegables): el año gratis arriba y una tarjeta por plan con su precio
  * al año (lo que se paga de verdad, por Bizum) y lo que pagan los fundadores. Sirve en la portada y en «Crea tu club».
  */
 export function Precios({ destacado = "club" }: { destacado?: Plan }) {
+  // Hasta el 30/04/2027, el año gratis y los fundadores; después, el mes de prueba (lo cambia solo, sin tocar nada).
+  const gratis = enAnioGratis();
   return (
     <div className="flex flex-col gap-4">
       <p className="flex items-start gap-3 border-l-4 border-primary py-2 pl-4 text-lg">
         <Gift className="mt-0.5 size-7 shrink-0 text-primary" />
         <span>
-          <strong>Gratis para todos, y con todo, hasta el 30 de abril de 2027.</strong> Los clubes que entren antes son{" "}
-          <strong>fundadores</strong> y pagan la mitad mientras sigan. Después, salidas, mapa, chat y ranking siguen gratis para siempre.
+          {gratis ? (
+            <>
+              <strong>Gratis para todos, y con todo, hasta el 30 de abril de 2027.</strong> Los clubes que entren antes son{" "}
+              <strong>fundadores</strong> y pagan la mitad mientras sigan. Después, salidas, mapa, chat y ranking siguen gratis para siempre.
+            </>
+          ) : (
+            <>
+              <strong>Probadla {DIAS_DE_PRUEBA} días con todo, sin pagar.</strong> Y hasta 15 personas, salidas, mapa, chat y ranking gratis para siempre.
+            </>
+          )}
         </span>
       </p>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -37,7 +47,7 @@ export function Precios({ destacado = "club" }: { destacado?: Plan }) {
               </p>
               {p.anio ? (
                 <p className="text-sm text-muted-foreground">
-                  Fundadores, {euros(fundador ?? 0)} al año
+                  {gratis ? `Fundadores, ${euros(fundador ?? 0)} al año` : "Al año, todo el club"}
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground">{p.anio === 0 ? "Para siempre" : "Hablamos y os decimos precio"}</p>

@@ -11,6 +11,7 @@ import { hora, telefonoWhatsApp } from "@/lib/formato";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { peligrosCercaDe } from "@/lib/peligros";
 import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
+import { clubConPlan } from "@/lib/cobro";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { misAsistencias } from "@/lib/taller";
@@ -28,6 +29,7 @@ const HORA = 60 * 60 * 1000;
 export default async function EnRuta({ params }: { params: Promise<{ club: string; id: string }> }) {
   const { club: slug, id } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  const conPlanP = clubConPlan(club.id);
   if (!ES_UUID.test(id)) notFound();
   const ficha = `/c/${slug}/salidas/${id}`;
 
@@ -118,7 +120,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
         ) : null
       }
       llamar={llamable && nombreOrganizador ? { quien: "Llamar", nombre: nombreOrganizador, enlace: `tel:+${llamable}` } : null}
-      mapa={<EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir punto={punto} ruta={ruta} avisos={avisos} alto="h-[calc(100dvh-14rem)] min-h-80" />}
+      mapa={<EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={await conPlanP} sinPlan={!(await conPlanP)} punto={punto} ruta={ruta} avisos={avisos} alto="h-[calc(100dvh-14rem)] min-h-80" />}
       sinCobertura={<GuardarSinCobertura hoja={`/c/${slug}/salidas/${salida.id}/hoja`} callada />}
       vigilar={vigilar ? <VigilarGrupo slug={slug} salidaId={salida.id} yo={usuario.id} vigilar={vigilar} /> : null}
     />

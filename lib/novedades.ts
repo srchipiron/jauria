@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.78.0",
+    fecha: "2026-12-08",
+    titulo: "Apoyar Jauría, si queréis",
+    cambios: [
+      "Hasta el 30 de abril no se paga nada. Si queréis echar una mano, en «Plan del club» tenéis el Bizum y el Revolut para un donativo voluntario, con botones para copiar el teléfono y el concepto.",
+      "Si el donativo llega al precio de vuestro plan, cuenta como el primer año y os cubre hasta el 31 de mayo de 2028.",
+      "Al mandarlo, un toque en «Ya lo hemos mandado» y lo apunto. Y si tenéis dudas, me escribís por WhatsApp desde ahí mismo.",
+      "Desde mayo, el club o grupo que entre nuevo tiene un mes de prueba con todo, sin pagar.",
+    ],
+    nota: "Os cuento los números tal cual: ahora mismo mantener Jauría me cuesta unos 90 € al mes de la herramienta con la que la construyo y la mejoro cada día, más el dominio, y desde mayo se suman unos 50 € al mes del servidor de verdad. Lo pago yo, sin publicidad y sin vender datos de nadie. Cualquier ayuda se agradece, y si no, seguid rodando con ella igual.",
+  },
+  {
     version: "0.77.0",
     fecha: "2026-12-08",
     titulo: "Pagar el plan, sin acordarse de nada",
@@ -49,17 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Con el plan van la web pública, el directo y la radio, las inscripciones, pasar de 15 personas y, en los clubes, cuotas, carné, encuestas y documentos. Quien lleva el club lo ve en «Plan del club».",
       "Si no se paga, no se borra nada: se queda quieto, con un mes de margen, y vuelve tal cual al pagar.",
     ],
-  },
-  {
-    version: "0.76.0",
-    fecha: "2026-12-08",
-    titulo: "Precios más bajos, y uno para grupos de amigos",
-    cambios: [
-      "Hasta el 30 de abril de 2027 todo sigue gratis. Después, un club de hasta 50 socios pagará 99 € al año (antes, 190 €) y uno de hasta 150, 199 € (antes, 390 €).",
-      "Plan nuevo para grupos de amigos de hasta 50, sin cuotas ni junta: 39 € al año. Y hasta 15 personas, gratis siempre.",
-      "Si entráis antes de mayo sois fundadores y pagáis la mitad mientras sigáis: 49 € un club y 19 € un grupo.",
-    ],
-    nota: "He hecho números: Jauría me cuesta mantenerla unos 60 € al mes, y con unos pocos clubes pagando se cubre. Prefiero que esté al alcance de cualquier club, aunque tenga 20 socios y una cuota pequeña, a cobrar caro a unos pocos. Sale a menos de un café por socio al año.",
   },
 
 

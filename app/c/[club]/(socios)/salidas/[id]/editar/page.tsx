@@ -20,6 +20,8 @@ import { Campo, Input, Textarea } from "@/components/ui/input";
 import { borrarSalida, cambiarEstadoDeSalida, guardarSalida } from "@/lib/acciones";
 import { isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
+import { clubConPlan } from "@/lib/cobro";
+import { CandadoDePlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
 import { DIFICULTADES, palabras, type Salida } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
@@ -37,6 +39,7 @@ export default async function EditarSalida({
 }) {
   const { club: slug, id } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  const conPlan = await clubConPlan(club.id);
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas/${id}`);
   if (!ES_UUID.test(id)) notFound();
 
@@ -175,7 +178,8 @@ export default async function EditarSalida({
       {puede("salidas.organizar") && salida.oficial && !cancelada ? (
         <section>
           <TituloSeccion id="inscripcion">Inscripción</TituloSeccion>
-          <Card>
+          {conPlan || salida.inscripcion ? null : <CandadoDePlan que="Abrir inscripciones" slug={slug} administra={puede("club.administrar")} />}
+          <Card hidden={!conPlan && !salida.inscripcion}>
             <Formulario accion={guardarInscripcionSalida.bind(null, slug, id)} boton="Guardar la inscripción" vaciar={false}>
               <CamposConfigInscripcion config={salida as unknown as ConfigInscripcion} tipo={club.tipo} />
             </Formulario>

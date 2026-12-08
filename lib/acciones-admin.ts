@@ -160,6 +160,15 @@ export async function guardarPlanAdmin(id: string, _previo: EstadoAccion, datos:
   return { ok: "Plan guardado." };
 }
 
+/** A qué Bizum y a qué Revolut se paga Jauría (lo ve quien lleva cada club en «Plan del club»). */
+export async function guardarCobroAdmin(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_guardar_cobro", { p_bizum: texto(datos, "bizum"), p_revolut: texto(datos, "revolut") });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Guardado. Ya sale en «Plan del club»." };
+}
+
 /** Apunta un pago que ha llegado (Bizum, Revolut…): la base de datos alarga el «pagado hasta» y quita el aviso. */
 export async function apuntarPagoAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const importe = Number(texto(datos, "importe").replace(",", "."));
@@ -175,9 +184,11 @@ export async function apuntarPagoAdmin(id: string, _previo: EstadoAccion, datos:
     p_metodo: metodo,
     p_pagado_el: dia,
     p_nota: texto(datos, "nota") || null,
+    p_donativo: datos.get("donativo") === "on",
   });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/", "layout");
+  if (datos.get("donativo") === "on") return { ok: "Donativo apuntado. El plan no cambia." };
   const hasta = new Date(`${data as string}T12:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
   return { ok: `Pago apuntado: cubre hasta el ${hasta}.` };
 }

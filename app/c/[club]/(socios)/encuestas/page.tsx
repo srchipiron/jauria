@@ -12,6 +12,8 @@ import { Campo, Input } from "@/components/ui/input";
 import { crearEncuesta } from "@/lib/acciones";
 import { encuestasDelClub } from "@/lib/encuestas";
 import { exigirSocio } from "@/lib/sesion";
+import { clubConPlan } from "@/lib/cobro";
+import { CandadoDePlan } from "@/components/sin-plan";
 import { palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Encuestas" };
@@ -20,6 +22,7 @@ export const metadata: Metadata = { title: "Encuestas" };
 export default async function Encuestas({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  const conPlan = await clubConPlan(club.id);
   if (!puede("privado.ver")) {
     return (
       <>
@@ -56,8 +59,9 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
 
       {crea ? (
         <section>
+          {conPlan ? null : <CandadoDePlan que="Crear encuestas" slug={slug} administra={puede("club.administrar")} />}
           <TituloSeccion id="nueva">Nueva encuesta</TituloSeccion>
-          <Card>
+          <Card hidden={!conPlan}>
             <Formulario accion={crearEncuesta.bind(null, slug)} boton="Publicar la encuesta" tamano="lg">
               <Campo etiqueta="Pregunta" htmlFor="pregunta">
                 <Input id="pregunta" name="pregunta" required maxLength={200} placeholder="¿Dónde comemos el domingo?" />

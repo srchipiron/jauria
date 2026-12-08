@@ -8,6 +8,8 @@ import { Campo, Input } from "@/components/ui/input";
 import { borrarCuota, crearCuota, marcarPago } from "@/lib/acciones";
 import { enlaceWhatsApp, fechaCorta, isoAFechaLocal, recordatorioDeCuotaParaElGrupo } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
+import { clubConPlan } from "@/lib/cobro";
+import { CandadoDePlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { usaCuotas, nombreVisible } from "@/lib/tipos";
@@ -26,6 +28,7 @@ const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR
 export default async function Cuotas({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  const conPlan = await clubConPlan(club.id);
   // Las cuotas son de clubes: un grupo de amigos no las tiene.
   if (!usaCuotas(club)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("socios.gestionar");
@@ -186,7 +189,8 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
             </a>
           ) : null}
 
-          <section>
+          {conPlan ? null : <CandadoDePlan que="Crear cuotas" slug={slug} administra={puede("club.administrar")} />}
+          <section hidden={!conPlan}>
             <TituloSeccion>Nueva cuota</TituloSeccion>
             <Card>
               <Formulario accion={crearCuota.bind(null, slug)} boton="Crear la cuota" tamano="lg">

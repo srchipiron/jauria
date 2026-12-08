@@ -47,6 +47,7 @@ import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { ConEnlaces, Texto } from "@/components/texto";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
+import { clubConPlan } from "@/lib/cobro";
 import { crearCliente } from "@/lib/supabase/server";
 import { misAsistencias } from "@/lib/taller";
 import { AntesDeSalir } from "@/components/antes-de-salir";
@@ -82,6 +83,8 @@ export default async function DetalleDeSalida({
   // Y el de una que ha salido bien cuando su botón desaparece con ella (quitar a alguien de la lista).
   const hecho = (galletas.get(`hecho-${id}`)?.value ?? "").slice(0, 300);
   const [{ club, usuario, puede, tipoDeMoto, nombre: miNombre }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  // Si el club tiene el plan (desde mayo de 2027): se pregunta ya y se espera al pintar el directo.
+  const conPlanP = clubConPlan(club.id);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
@@ -399,7 +402,7 @@ export default async function DetalleDeSalida({
       {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
       {enDirecto ? (
         <section aria-label="En directo: la ruta y dónde va cada uno">
-          <EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
+          <EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={voy && !miVuelta && (await conPlanP)} sinPlan={voy && !miVuelta && !(await conPlanP)} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
         </section>
       ) : punto || ruta ? (
         <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-64 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />

@@ -9,7 +9,8 @@ import { leerRuta } from "@/lib/gpx";
 import { previsionDeSalida } from "@/lib/tiempo";
 import { leerParadas, tiempoDeRuta, type AvisoDelTiempo } from "@/lib/tiempo-ruta";
 import { diasHasta, DIAS_DE_AVISO, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
-import { DIAS_DE_MARGEN, euros, importeAnual, importeAPagar, type Plan } from "@/lib/planes";
+import { DIAS_DE_MARGEN, diaDeJauria, euros, importeAnual, importeAPagar, telefonoLegible, type Plan } from "@/lib/planes";
+import { datosDeCobro } from "@/lib/cobro";
 
 // Quién recibe cada correo de Jauría y cuándo. Lo que dice cada uno está en `contenidos.ts`.
 // Se llaman con `after()` desde las acciones (la persona no espera a que salga el correo) y desde el recordatorio
@@ -496,18 +497,21 @@ export async function recordatoriosDePago(sitioDado?: string) {
   const servicio = crearClienteDeServicio();
   if (!servicio) return { clubes: 0, correos: 0 };
   const sitio = sitioDeCorreos(sitioDado);
-  const hoy = hoyPeninsular();
+  // El día de los planes (en local se puede fingir para ensayar mayo de 2027).
+  const hoy = diaDeJauria();
   const { data, error } = await servicio.rpc("planes_para_recordar");
   if (error) return { clubes: 0, correos: 0 };
-  const planes = (data ?? []) as { club_id: string; estado: string; vence: string; importe_anual: number | null; plan: Plan; fundador: boolean; descuento: number | null }[];
+  const planes = (data ?? []) as { club_id: string; estado: string; vence: string; importe_anual: number | null; plan: Plan; fundador: boolean; descuento: number | null; en_prueba: boolean }[];
   const F = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const cobro = planes.length ? await datosDeCobro(true) : { bizum: null, revolut: null };
   const dia = (fecha: string) => F.format(new Date(`${fecha}T00:00:00Z`));
   const mas = (fecha: string, n: number) => new Date(Date.parse(`${fecha}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
   let correos = 0;
   for (const p of planes) {
     if (p.estado === "gratis") continue;
     const etapa = etapaDePago(diasHasta(p.vence, hoy));
-    if (!etapa) continue;
+    // En el mes de prueba no se escribe al entrar (sería el primer día): solo a una semana de acabarla y después.
+    if (!etapa || (p.en_prueba && etapa === "mes")) continue;
     const club = await elClub(p.club_id);
     if (!club) continue;
     const anual = importeAnual(p.plan, p.fundador, p.importe_anual === null ? null : Number(p.importe_anual));
@@ -522,6 +526,8 @@ export async function recordatoriosDePago(sitioDado?: string) {
       corte: dia(mas(p.vence, DIAS_DE_MARGEN)),
       importe: toca === null ? "lo acordado" : euros(toca),
       primero: !pagados,
+      prueba: p.en_prueba,
+      bizum: cobro.bizum ? telefonoLegible(cobro.bizum) : null,
       enlace: `${sitio}/c/${club.slug}/junta/plan`,
     };
     for (const d of await destinatarios(await quienesAdministran(p.club_id))) {

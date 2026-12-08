@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirAlta } from "@/lib/acciones";
 import { Antirrobots } from "@/components/antirrobots";
-import { euros, importeAnual } from "@/lib/planes";
+import { enAnioGratis, euros, importeAnual } from "@/lib/planes";
 import { clubPorSlug } from "@/lib/sesion";
 
 export const metadata: Metadata = {
@@ -50,8 +50,17 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
       {/* Lo que cuesta, antes de pedirlo: el año gratis y el precio de fundador. */}
       <p className="border-l-4 border-primary py-1 pl-4">
         <span>
-          <strong>Gratis hasta el 30 de abril de 2027.</strong> Si entráis antes, sois <strong>fundadores</strong>: después pagáis la mitad
-          mientras sigáis ({euros(importeAnual("club", true) ?? 0)} al año un club de hasta 50 y {euros(importeAnual("grupo", true) ?? 0)} un grupo de hasta 50). Hasta 15 personas, gratis siempre.{" "}
+          {enAnioGratis() ? (
+            <>
+              <strong>Gratis hasta el 30 de abril de 2027.</strong> Si entráis antes, sois <strong>fundadores</strong>: después pagáis la mitad
+              mientras sigáis ({euros(importeAnual("club", true) ?? 0)} al año un club de hasta 50 y {euros(importeAnual("grupo", true) ?? 0)} un grupo de hasta 50). Hasta 15 personas, gratis siempre.{" "}
+            </>
+          ) : (
+            <>
+              <strong>El primer mes, con todo y sin pagar.</strong> Después, {euros(importeAnual("club", false) ?? 0)} al año un club de hasta 50 y{" "}
+              {euros(importeAnual("grupo", false) ?? 0)} un grupo de hasta 50. Hasta 15 personas, gratis siempre.{" "}
+            </>
+          )}
           <Link href="/#precios" className="font-semibold text-primary">
             Ver precios
           </Link>

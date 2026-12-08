@@ -33,7 +33,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 - **Pagos (hecho en 0.77.0, migración 133):** queda, si hace falta, el aviso en la campana además del correo, poner
   padrino a mano a un club dado de alta sin petición (la función `admin_poner_padrino` ya está) y, el 1/05/2027,
-  mirar en pruebas que los cortes saltan bien (web reducida, directo, inscripciones, tope de 15).
+  mirar en pruebas que los cortes saltan bien (web reducida, directo, inscripciones, tope de 15). Antes, en abril de
+  2027, pasar en local el ensayo: `bash scripts/ensayo-mayo.sh` (la app y la base creen que es el 15/06/2027).
 - Traer el revisor de seguridad de Supabase al repositorio (`supabase/splinter`) para pasarlo entero en local los sábados (5/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
