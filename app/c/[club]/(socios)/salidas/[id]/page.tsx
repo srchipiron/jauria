@@ -380,7 +380,7 @@ export default async function DetalleDeSalida({
       {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
       {enDirecto ? (
         <section aria-label="En directo: la ruta y dónde va cada uno">
-          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
+          <EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
         </section>
       ) : punto || ruta ? (
         <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />

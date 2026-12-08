@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.73.0",
+    fecha: "2026-12-08",
+    titulo: "La app de Android ya no es solo la web",
+    cambios: [
+      "Con la app de Android, «Compartir mi ubicación» en una salida ya sigue mandándola aunque guardes el móvil en el bolsillo o cambies a otra app. Arriba ves un aviso fijo con «Parar».",
+      "Se para sola cuando acaba la salida o pulsas «Ya estoy en casa». Solo si lo enciendes tú, y solo durante esa salida.",
+      "Manteniendo pulsado el icono de Jauría tienes atajos a Salidas, Chat y Peligros.",
+      "Si usas Jauría en Android sin la app, te lo digo donde se nota (en los avisos y al compartir la ubicación), con el botón para instalarla. Y en «Cómo instalarla» está «Por qué es segura»: qué permisos pide y para qué, que no lleva publicidad ni rastreadores, que la monta GitHub con nuestro código, que es público, y la huella de su firma para quien quiera comprobarlo.",
+    ],
+    nota: "Hasta ahora, si bloqueabas el móvil, dejabas de salir en el mapa, y en ruta nadie va mirando la pantalla. Es lo primero que la web sola no podía hacer, y también lo que hará falta para subirla a Google Play. Sé que da cosa instalar algo que el móvil llama «desconocido»: por eso lo he puesto todo a la vista.",
+  },
+  {
     version: "0.72.5",
     fecha: "2026-12-08",
     titulo: "La ayuda, por temas",
@@ -49,15 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "El lobo de Jauría tiene una versión más sencilla para cuando sale pequeño (el icono del móvil y la pestaña del navegador), que antes se emborronaba. Y el grande es un pelo más lobo: más oreja y más hocico.",
     ],
     nota: "El juego era gracioso, pero nadie se pone a jugar mientras espera. Prefiero algo que se vea de un vistazo y que sea nuestro.",
-  },
-  {
-    version: "0.72.3",
-    fecha: "2026-12-07",
-    titulo: "Lo que no tiene vuelta atrás, en rojo",
-    cambios: [
-      "En «Tu cuenta», «Borrar mi cuenta para siempre» y «Dejar» el club o grupo van en rojo, para que no se pulsen sin querer pensando que es otra cosa.",
-      "Igual en «Borrar esta noticia» y «Borrar este apartado» de la web del club, y en «Borrar la salida» al editar una salida.",
-    ],
   },
 ];
 

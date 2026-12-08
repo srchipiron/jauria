@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { APK } from "@/lib/apk";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
+import { PorQueEsSegura } from "@/app/instalar/segura";
 import { Card, CardTitle } from "@/components/ui/card";
 import { clubPorSlug } from "@/lib/sesion";
 
@@ -91,6 +92,10 @@ export default async function Instalar({ searchParams }: { searchParams: Promise
           Si prefieres una app de las de siempre, o se la quieres pasar a alguien por WhatsApp, aquí tienes el archivo de instalación. No es de Google Play: lo
           ponemos nosotros. Por dentro es la misma Jauría, así que <strong className="text-foreground">se actualiza sola</strong>, sin volver a descargar nada.
         </p>
+        <p className="text-muted-foreground">
+          Y hace lo que la web sola no puede: <strong className="text-foreground">seguir compartiendo tu ubicación con el móvil bloqueado</strong> durante una
+          salida, y que los avisos lleguen mejor. <a href="#segura" className="font-semibold text-primary underline">Por qué es segura</a>.
+        </p>
         <Button asChild size="lg" className="h-14 text-lg">
           <a href={APK} download="jauria.apk">
             <Download className="size-5!" />
@@ -100,6 +105,8 @@ export default async function Instalar({ searchParams }: { searchParams: Promise
         <Pasos titulo="Cómo se instala el archivo" pasos={APK_PASOS} />
         <p className="text-sm text-muted-foreground">Necesita Chrome instalado (viene en casi todos los Android). En iPhone no hay archivo: usa los pasos de Safari.</p>
       </section>
+
+      <PorQueEsSegura />
 
       <p className="text-sm text-muted-foreground">
         ¿No te sale la opción? Comprueba que has abierto la página en Safari (iPhone) o Chrome (Android) y no dentro de WhatsApp u otra app.

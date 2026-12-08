@@ -118,7 +118,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
         ) : null
       }
       llamar={llamable && nombreOrganizador ? { quien: "Llamar", nombre: nombreOrganizador, enlace: `tel:+${llamable}` } : null}
-      mapa={<EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir punto={punto} ruta={ruta} avisos={avisos} />}
+      mapa={<EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir punto={punto} ruta={ruta} avisos={avisos} />}
       sinCobertura={<GuardarSinCobertura hoja={`/c/${slug}/salidas/${salida.id}/hoja`} callada />}
       vigilar={vigilar ? <VigilarGrupo slug={slug} salidaId={salida.id} yo={usuario.id} vigilar={vigilar} /> : null}
     />

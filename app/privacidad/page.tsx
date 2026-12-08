@@ -63,7 +63,9 @@ export default function Privacidad() {
           <li>
             <strong>Ubicación en directo</strong>, solo si pulsas «Compartir mi ubicación» en una salida: tu última posición, mientras tengas la pantalla de la
             salida abierta y solo alrededor de la hora de la salida. La ven quienes van a esa salida y quienes la organizan. Se deja de enseñar a las 3 horas, se
-            borra en cuanto dejas de compartir y, en cualquier caso, a las 6 horas como mucho.
+            borra en cuanto dejas de compartir y, en cualquier caso, a las 6 horas como mucho. Con la app de Android, «Compartir mi ubicación» lo hace la app, que la sigue mandando con la pantalla apagada (cada 20 segundos, con un aviso fijo en el móvil y un botón «Parar») hasta que
+            acaba la salida, pulsas «Ya estoy en casa» o la paras. Para eso guarda en el móvil un pase que vale solo para ti y para esa salida; nunca se
+            usa fuera de ella.
           </li>
           <li>
             <strong>«Estoy aquí»:</strong> al pulsarlo, el móvil comprueba con tu posición que estás en el punto de encuentro. <strong>La posición no se guarda</strong>

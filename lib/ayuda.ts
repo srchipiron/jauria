@@ -179,6 +179,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
   {
+    pregunta: "¿Es segura la app de Android? ¿Por qué el móvil dice «app desconocida»?",
+    respuesta:
+      "Sí. El móvil avisa porque no viene de Google Play, no porque tenga nada. En «Cómo instalarla», en «Por qué es segura», está todo para comprobarlo: qué permisos pide y para qué (la ubicación, solo cuando la compartes en una salida y siempre con su aviso a la vista; los avisos; internet; e instalar sus propias actualizaciones), que no pide contactos, SMS, llamadas ni tus fotos, que no lleva publicidad ni rastreadores, que la monta GitHub a partir del código público y la huella de su firma, siempre la misma. Se desinstala cuando quieras sin perder nada: todo lo tuyo está en tu cuenta.",
+    palabras: "segura seguridad apk android app desconocida play protect no reconocida permisos virus fiar confianza firma huella",
+    donde: { texto: "Por qué es segura", ruta: "/instalar#segura", fuera: true },
+  },
+  {
     pregunta: "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
     respuesta:
       "Que estamos poniendo Jauría a punto y la app está parada un rato. No se pierde nada de lo tuyo. No hace falta que hagas nada: deja la pantalla abierta y, en cuanto volvamos, la app se abre sola. Si pone la hora a la que volvemos, es más o menos esa.",
@@ -194,8 +201,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Se sigue compartiendo mi ubicación con el móvil bloqueado?",
     respuesta:
-      "No: con el móvil bloqueado, el teléfono no deja a la app saber dónde estás. Por eso, en el modo en ruta, toca «Pantalla negra para el bolsillo»: la pantalla se queda en negro, encendida pero gastando mucho menos, y tu ubicación se sigue mandando (y si cierras el grupo, el móvil sigue vibrando si alguien se queda atrás). Para volver, mantén el dedo un segundo. Si lo llevas en el soporte del manillar, mejor con la pantalla normal.",
-    palabras: "ubicacion bloqueado bolsillo pantalla negra apagar bateria directo compartir segundo plano",
+      "Con la app de Android, sí: en la salida (o en el modo en ruta) toca «Compartir mi ubicación» (debajo pone «Se sigue mandando aunque bloquees el móvil»). La primera vez el móvil te pide el permiso de ubicación («Mientras se usa la app» basta) y el de avisos. Desde entonces tu ubicación se manda cada 20 segundos aunque bloquees el móvil o abras Google Maps, y arriba sale un aviso fijo «Jauría · compartiendo tu ubicación» con «Parar». Se para sola cuando acaba la salida, cuando pulsas «Ya estoy en casa» o «Dejar de compartir mi ubicación». Si te sale «Actualizar la app», pon la nueva primero. En iPhone, o desde el navegador, no se puede: el teléfono no deja a una web saber dónde estás con la pantalla apagada. Ahí, en el modo en ruta, toca «Pantalla negra para el bolsillo»: la pantalla se queda en negro, encendida pero gastando mucho menos, y tu ubicación se sigue mandando. Para volver, mantén el dedo un segundo.",
+    palabras: "ubicacion bloqueado bolsillo pantalla negra apagar bateria directo compartir segundo plano android app aviso parar permiso",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
@@ -845,6 +852,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
     tema: "La app",
     preguntas: [
       "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
+      "¿Es segura la app de Android? ¿Por qué el móvil dice «app desconocida»?",
       "¿Cuánto cuesta Jauría?",
       "¿Cómo actualizo la app de Android?",
       "¿Se puede ver en claro, con el fondo blanco?",

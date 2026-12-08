@@ -1,0 +1,35 @@
+import { NextResponse } from "next/server";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
+
+// La app de Android manda aquí tu posición con el móvil bloqueado (UbicacionService, movil/android), sin sesión: lleva
+// el pase que le dio la web para esa salida (migración 123). Contesta {"sigue": true} o {"sigue": false}; con false, la
+// app para el servicio y quita su aviso. Cualquier otra cosa (sin cobertura, «Al ralentí», un fallo) la app la reintenta.
+// Con {"parar": true} es el botón «Parar» de la notificación.
+const PASE = /^[0-9a-f]{64}$/;
+const SIN_CACHE = { "Cache-Control": "no-store" };
+
+export async function POST(peticion: Request) {
+  let datos: { pase?: unknown; lat?: unknown; lon?: unknown; parar?: unknown };
+  try {
+    datos = await peticion.json();
+  } catch {
+    return NextResponse.json({ error: "Petición mal hecha." }, { status: 400 });
+  }
+  const pase = typeof datos.pase === "string" ? datos.pase : "";
+  if (!PASE.test(pase)) return NextResponse.json({ sigue: false }, { headers: SIN_CACHE });
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return NextResponse.json({ error: "Sin configurar." }, { status: 503 });
+
+  if (datos.parar === true) {
+    await servicio.rpc("parar_pase", { p_pase: pase });
+    return NextResponse.json({ sigue: false }, { headers: SIN_CACHE });
+  }
+  const lat = Number(datos.lat);
+  const lon = Number(datos.lon);
+  if (typeof datos.lat !== "number" || typeof datos.lon !== "number" || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return NextResponse.json({ error: "Sin posición." }, { status: 400 });
+  }
+  const { data, error } = await servicio.rpc("ubicacion_con_pase", { p_pase: pase, p_lat: lat, p_lon: lon });
+  if (error) return NextResponse.json({ error: "No se ha podido guardar." }, { status: 502 });
+  return NextResponse.json({ sigue: data === "sigue" }, { headers: SIN_CACHE });
+}
