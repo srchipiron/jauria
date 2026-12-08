@@ -44,7 +44,7 @@ export const NOVEDADES: Novedad[] = [
     titulo: "Lo que no tiene vuelta atrás, en rojo",
     cambios: [
       "En «Tu cuenta», «Borrar mi cuenta para siempre» y «Dejar» el club o grupo van en rojo, para que no se pulsen sin querer pensando que es otra cosa.",
-      "Igual en «Borrar esta noticia» y «Borrar este apartado» de la web del club.",
+      "Igual en «Borrar esta noticia» y «Borrar este apartado» de la web del club, y en «Borrar la salida» al editar una salida.",
     ],
   },
   {
