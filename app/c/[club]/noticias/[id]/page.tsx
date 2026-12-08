@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!cargado) return {};
   // Las noticias de socios no se anuncian fuera ni se dejan a los buscadores.
   return cargado.noticia.visibilidad === "publica"
-    ? { title: cargado.noticia.titulo, openGraph: { title: cargado.noticia.titulo, images: cargado.noticia.fotos[0] ? [urlDeFoto(cargado.noticia.fotos[0])!] : undefined } }
+    ? { title: `${cargado.noticia.titulo} · ${cargado.club.nombre}`, description: (cargado.noticia.cuerpo ?? "").replace(/\s+/g, " ").trim().slice(0, 155) || undefined, alternates: { canonical: `/c/${club}/noticias/${id}` }, openGraph: { title: cargado.noticia.titulo, images: cargado.noticia.fotos[0] ? [urlDeFoto(cargado.noticia.fotos[0])!] : undefined } }
     : { title: cargado.noticia.titulo, robots: { index: false, follow: false } };
 }
 

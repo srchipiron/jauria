@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { enAnioGratis } from "@/lib/planes";
+import { sitioPublico } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
@@ -137,6 +139,41 @@ const PASOS = [
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
 // Es una función: el precio cambia solo el 1 de mayo de 2027 (si fuera una lista fija, se quedaría con el texto viejo).
+// Lo que sale en Google al buscar «app para motoclub» o «app para grupo motero».
+export const metadata: Metadata = {
+  title: { absolute: "Jauría · la app para motoclubs y grupos moteros" },
+  description:
+    "La app para rodar en grupo: salidas con ruta y punto de encuentro, «Me apunto», chat, avisos, ubicación en directo, la web del club y el ranking. Para motoclubs y grupos de amigos moteros, sin instalar nada.",
+  alternates: { canonical: "/" },
+};
+
+/** Lo que leen Google y compañía de la portada: quiénes somos, qué es la app y las preguntas frecuentes. */
+function DatosDeLaPortada() {
+  const sitio = sitioPublico();
+  const datos = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${sitio}/#jauria`, name: "Jauría", url: `${sitio}/`, logo: `${sitio}/iconos/icono-512.png`, email: "hola@jauria.club" },
+      { "@type": "WebSite", name: "Jauría", url: `${sitio}/`, inLanguage: "es-ES", publisher: { "@id": `${sitio}/#jauria` } },
+      {
+        "@type": "SoftwareApplication",
+        name: "Jauría",
+        applicationCategory: "SportsApplication",
+        operatingSystem: "Android, iOS, web",
+        url: `${sitio}/`,
+        description: "La app para motoclubs y grupos moteros: salidas, rutas, chat, avisos, ubicación en directo, web del club y ranking.",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+        publisher: { "@id": `${sitio}/#jauria` },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: preguntas().map(({ p, r }) => ({ "@type": "Question", name: p, acceptedAnswer: { "@type": "Answer", text: r } })),
+      },
+    ],
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />;
+}
+
 const preguntas = () => [
   {
     p: "¿Cuánto cuesta?",
@@ -219,6 +256,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="fondo-club">
+      <DatosDeLaPortada />
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-14 px-5 py-6 lg:max-w-6xl lg:gap-24 lg:px-10">
         <header className="flex items-center justify-between gap-4">
           <Marca />

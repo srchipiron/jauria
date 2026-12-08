@@ -12,8 +12,9 @@ import { enAnioGratis, euros, importeAnual } from "@/lib/planes";
 import { clubPorSlug } from "@/lib/sesion";
 
 export const metadata: Metadata = {
-  title: "Crea tu club o grupo",
-  description: "Pide Jauría para tu motoclub o para tu grupo de amigos moteros. Te lo dejamos listo.",
+  title: "Crea la app de tu motoclub o grupo motero",
+  description: "Pide Jauría para tu motoclub o para tu grupo de amigos moteros: salidas, chat, web del club y ranking. Te lo dejamos listo en un rato.",
+  alternates: { canonical: "/crear" },
 };
 
 // «Crea tu club o grupo»: cualquiera lo pide sin cuenta; la administración de Jauría lo da de alta y le manda

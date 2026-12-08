@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.80.0",
+    fecha: "2026-12-08",
+    titulo: "Que os encuentren en Google",
+    cambios: [
+      "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas: «Motoclubs y grupos moteros en Almería», por ejemplo. Están en «Clubes», abajo del todo.",
+      "La web de vuestro club sale en Google con su nombre, el pueblo y la provincia, y vuestras salidas abiertas y noticias públicas también se pueden encontrar. Lo de dentro del club sigue sin verse.",
+      "Quien lleva un grupo, aunque sea pequeño, tiene «Plan del grupo» en «Organizar».",
+    ],
+  },
+  {
     version: "0.79.1",
     fecha: "2026-12-08",
     titulo: "Una web que se mueve, y una cuenta para todo",
@@ -46,18 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "En el inicio, la lista de «Pon en marcha» solo le sale a quien lleva el club o grupo, no al resto.",
     ],
   },
-  {
-    version: "0.78.0",
-    fecha: "2026-12-08",
-    titulo: "Apoyar Jauría, si queréis",
-    cambios: [
-      "Hasta el 30 de abril no se paga nada. Si queréis echar una mano, en «Plan del club» tenéis el Bizum y el Revolut para un donativo voluntario, con botones para copiar el teléfono y el concepto.",
-      "Si el donativo llega al precio de vuestro plan, cuenta como el primer año y os cubre hasta el 31 de mayo de 2028.",
-      "Al mandarlo, un toque en «Ya lo hemos mandado» y lo apunto. Y si tenéis dudas, me escribís por WhatsApp desde ahí mismo.",
-      "Desde mayo, el club o grupo que entre nuevo tiene un mes de prueba con todo, sin pagar.",
-    ],
-    nota: "Os cuento los números tal cual: ahora mismo mantener Jauría me cuesta unos 90 € al mes de la herramienta con la que la construyo y la mejoro cada día, más el dominio, y desde mayo se suman unos 50 € al mes del servidor de verdad. Lo pago yo, sin publicidad y sin vender datos de nadie. Cualquier ayuda se agradece, y si no, seguid rodando con ella igual.",
-  },
 
 
 ];
@@ -68,6 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Tu club, a la vista",
     cosas: [
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
+      "Hasta el 30 de abril de 2027 no se paga nada; si queréis apoyar Jauría, en «Plan del club» está el Bizum y el Revolut para un donativo voluntario, y si llega al precio del plan cuenta como el primer año.",
       "Quien lleva el club tiene en «Plan del club» cómo está, hasta cuándo y cómo se paga, con avisos por correo antes de que venza; y si traéis a otro club o grupo con vuestro enlace, os quito hasta la mitad del siguiente pago.",
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",

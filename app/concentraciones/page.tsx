@@ -9,6 +9,7 @@ import { crearCliente } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Concentraciones y eventos moteros",
+  alternates: { canonical: "/concentraciones" },
   description: "El calendario de concentraciones, rutas con inscripción y eventos que organizan los motoclubes y grupos de Jauría, mes a mes.",
 };
 

@@ -4,6 +4,7 @@ import { Apartado, PaginaLegal } from "@/components/pagina-legal";
 
 export const metadata: Metadata = {
   title: "Borrar tu cuenta",
+  robots: { index: false, follow: true },
   description: "Cómo borrar tu cuenta de Jauría y tus datos, desde la app o pidiéndolo por correo.",
 };
 

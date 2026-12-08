@@ -8,6 +8,9 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
 
 - Estreno (1/3/2027, `docs/captacion/estreno.md`): montar el sitio real si se quiere anunciar `jauria.club`; crear la página de Facebook (desde tu cuenta) y TikTok (desde el móvil) como @jauriamoto; ir subiendo 1-2 publicaciones por semana a Instagram desde diciembre.
+- Google (v0.80.0): dar de alta `pruebas.jauria.club` en Google Search Console (gratis, con tu cuenta de Google; la
+  forma más fácil es el registro DNS en Cloudflare) y mandarle `https://pruebas.jauria.club/sitemap.xml`. Lo mismo en
+  Bing Webmaster Tools (puede copiarlo de Google). Al montar el sitio real, repetirlo con `jauria.club`.
 - Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta.
 - La firma de la app de Android, también la del sitio real, está guardada en la caja fuerte de la base de pruebas (#131).
   Funciona, pero conviene que antes de estrenar la pases a un sitio solo tuyo (los secretos de GitHub `APK_ALMACEN_B64`
