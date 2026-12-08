@@ -20,7 +20,7 @@ import { MetaDelClub, TuRival } from "@/components/manada-piezas";
 import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, retosParaCelebrar } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { cuantoFalta, hora, trozosFecha } from "@/lib/formato";
-import { exigirSocio, misBloqueados, misClubes, soyAdmin } from "@/lib/sesion";
+import { exigirSocio, misBloqueados, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, esClub, nombreVisible, palabras, type Noticia, type Salida } from "@/lib/tipos";
 import { Avatar } from "@/components/avatar";
@@ -33,10 +33,9 @@ export const metadata: Metadata = { title: "Inicio" };
 // Inicio del socio: la próxima salida y las últimas noticias. La base de datos ya filtra lo que puede ver.
 export default async function Inicio({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const [{ club, miClub, usuario, saludo, foto, fotoDeMoto, tipoDeMoto, nombreDeMoto, puede }, aj, admin] = await Promise.all([exigirSocio(slug), ajustesManada(), soyAdmin()]);
-  // «Pon en marcha»: para quien lleva el club o grupo. La administración de Jauría tiene todos los permisos en todos,
-  // pero donde es un miembro más no tiene que ver la lista de tareas de quien lo lleva.
-  const loLlevo = puede("club.administrar") && (!admin || miClub.rol === "presidente" || miClub.rol === "junta");
+  const [{ club, miClub, usuario, saludo, foto, fotoDeMoto, tipoDeMoto, nombreDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  // «Pon en marcha»: para quien lleva el club o grupo, no para la administración de Jauría cuando entra a arreglarlo.
+  const loLlevo = puede("club.administrar") && miClub.cargo !== "Administración de Jauría";
 
   const supabase = await crearCliente();
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));

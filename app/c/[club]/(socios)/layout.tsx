@@ -6,6 +6,8 @@ import { BarraInferior, BarraLateral } from "@/components/barra-inferior";
 import { Pie } from "@/components/pie";
 import { Simbolo } from "@/components/marca";
 import { salir } from "@/lib/acciones";
+import { dejarDeArreglar } from "@/lib/acciones-admin";
+import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, clubesParaCambiar, usuarioActual } from "@/lib/sesion";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
@@ -111,6 +113,17 @@ export default async function MarcoDelSocio({ children, params }: Props) {
             <Campana slug={club.slug} />
           </div>
         </header>
+        {/* Ha entrado a arreglar desde su panel en un club donde es un miembro más: un toque y vuelve a verlo como es. */}
+        {"esMiembro" in miClub && miClub.esMiembro ? (
+          <form action={dejarDeArreglar.bind(null, club.slug)} className="border-b border-tono/10 bg-card">
+            <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-2 text-sm">
+              <span className="flex-1">Estás arreglándolo como administración: lo ves y lo tocas todo.</span>
+              <Button type="submit" size="sm" variant="outline">
+                Verlo como soy
+              </Button>
+            </div>
+          </form>
+        ) : null}
 
         {/* En el ordenador: menú a la izquierda y la pantalla con más aire. */}
         <BarraLateral

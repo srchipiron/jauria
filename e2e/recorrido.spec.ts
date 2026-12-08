@@ -1517,7 +1517,7 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
 test("la administración entra en un club que no es el suyo y puede editar sus salidas", async ({ page }) => {
   await entrarComoAdmin(page);
   await page.getByRole("link", { name: /Moto Club Cabo Mayor/ }).click();
-  await page.getByRole("link", { name: "Entrar en el club para arreglar" }).click();
+  await page.getByRole("button", { name: "Entrar a arreglarlo todo" }).click();
   await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
   await expect(page.getByText("Administración de Jauría").first()).toBeVisible();
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
@@ -1526,6 +1526,32 @@ test("la administración entra en un club que no es el suyo y puede editar sus s
   await page.locator("main a[href*='/salidas/']:not([href$='/nueva'])").first().click();
   await expect(page.getByRole("link", { name: "Editar o cancelar la salida" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
+});
+
+test("la administración ve como es los clubes donde es miembro y entra a arreglarlos desde su panel", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data } = await servicio.auth.admin.listUsers({ perPage: 200 });
+  const admin = data.users.find((u) => u.email === "admin@jauria.test")!;
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  // Primero entra (con un club, al entrar iría a él y no a la administración) y luego se le hace socio.
+  await entrarComoAdmin(page);
+  await servicio.from("miembros").upsert({ club_id: club!.id, usuario_id: admin.id, rol: "socio", activo: true });
+  try {
+    await page.goto("/c/demo/inicio");
+    await expect(page.getByRole("banner").getByText("Administración de Jauría")).toHaveCount(0);
+    await expect(page.getByRole("region", { name: /Pon en marcha/ })).toHaveCount(0);
+    await page.goto(`/admin/clubes/${club!.id}`);
+    await page.getByRole("button", { name: "Entrar a arreglarlo todo" }).click();
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+    await expect(page.getByText("Administración de Jauría").first()).toBeVisible();
+    await page.getByRole("button", { name: "Verlo como soy" }).click();
+    await expect(page.getByRole("button", { name: "Verlo como soy" })).toHaveCount(0);
+    await expect(page.getByRole("banner").getByText("Administración de Jauría")).toHaveCount(0);
+  } finally {
+    await servicio.from("miembros").delete().eq("club_id", club!.id).eq("usuario_id", admin.id);
+  }
 });
 
 test("la administración ajusta los puntos de un socio con motivo, él lo ve en el ranking y se deshace", async ({ page, browser, baseURL }) => {
