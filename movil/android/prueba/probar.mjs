@@ -92,12 +92,17 @@ writeFileSync(`${salida}/pagina.json`, JSON.stringify({ ...datos, ubicacion }, n
 
 const fallos = [];
 if (!datos.pantallaCompleta) fallos.push(`La app no va a pantalla completa (modo «${datos.modo}»): Android no ha verificado la app con assetlinks.json y sale la barra de dirección.`);
-if (!ubicacion?.ok) fallos.push(`La web no recibe la ubicación dentro de la app (${ubicacion?.mensaje ?? "sin respuesta"}): como en la 0.73.0, «Estoy aquí» no funcionaría.`);
+// El fallo de la 0.73.0 era el permiso: Chrome lo pasaba a la app y nadie lo atendía (denegado, código 1). Eso es lo que
+// pone la prueba en rojo. Si el permiso está concedido pero el GPS del emulador no da posición a tiempo (código 3), es
+// el emulador, no la app: pasó en desarrollo el 8/12/2026 y en la ejecución «verde» hubo tres así antes de acertar.
+if (datos.permisoUbicacion !== "granted") fallos.push(`La página no tiene permiso de ubicación dentro de la app («${datos.permisoUbicacion}»): como en la 0.73.0, «Estoy aquí» no funcionaría.`);
+else if (!ubicacion?.ok && ubicacion?.codigo !== 3) fallos.push(`La web no recibe la ubicación dentro de la app (${ubicacion?.mensaje ?? "sin respuesta"}): como en la 0.73.0, «Estoy aquí» no funcionaría.`);
+else if (!ubicacion?.ok) console.log("::warning::El permiso de ubicación llega a la página, pero el GPS del emulador no ha dado posición a tiempo. No es la app; si pasa siempre, mira el emulador.");
 else if (Math.abs(ubicacion.lat - 36.8466) > 0.05 || Math.abs(ubicacion.lon + 2.8467) > 0.05) fallos.push(`La ubicación que llega no es la simulada (${ubicacion.lat}, ${ubicacion.lon}).`);
 if (datos.avisos !== "granted") fallos.push(`Los avisos no están permitidos en la página («${datos.avisos}») aunque la app tiene el permiso: Chrome no se lo pide bien a la app.`);
 for (const f of fallos) console.log(`::error::${f}`);
 if (fallos.length) process.exit(1);
-console.log("Bien: pantalla completa, la ubicación llega a la web y los avisos están permitidos.");
+console.log(`Bien: pantalla completa, la página tiene permiso de ubicación${ubicacion?.ok ? " y la recibe" : ""} y los avisos están permitidos.`);
 } catch (e) {
   console.log(`::error::No se ha podido comprobar la página: ${e.message}`);
   process.exit(1);
