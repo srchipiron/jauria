@@ -2032,6 +2032,17 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
 
     await page.goto("/c/ejemplo-norte/socios");
     await expect(page.getByRole("heading", { level: 1, name: "Miembros" })).toBeVisible();
+
+    // Quien lo lleva ve «Plan del grupo» aunque sean pocos: desde mayo la web y el directo van con plan.
+    await salirDeLaCuenta(page);
+    await page.goto("/entrar?club=ejemplo-norte");
+    await page.getByLabel("Email").fill("presidente@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+    await page.goto("/c/ejemplo-norte/junta");
+    await page.getByRole("link", { name: /Plan del grupo/ }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/junta\/plan$/);
   } finally {
     await servicio.from("clubes").update({ tipo: "club" }).eq("slug", "ejemplo-norte");
   }

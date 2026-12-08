@@ -218,8 +218,8 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
                       ...p,
                       pregunta: distinta?.pregunta ?? paraGrupo(p.pregunta),
                       respuesta: distinta?.respuesta ?? paraGrupo(p.respuesta),
-                      // El plan no le afecta a un grupo pequeño (gratis): la respuesta se queda, el botón al plan no.
-                      donde: p.donde && p.donde.ruta !== "/junta/plan" ? { ...p.donde, texto: paraGrupo(p.donde.texto) } : undefined,
+                      // Desde mayo, la web, el directo y las inscripciones van con plan también en un grupo pequeño.
+                      donde: p.donde ? { ...p.donde, texto: paraGrupo(p.donde.texto) } : undefined,
                     };
                   })
           }

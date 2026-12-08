@@ -17,7 +17,7 @@ import { fechaConAnio, fechaCorta } from "@/lib/formato";
 import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type Genero, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
-import { PLANES, type EstadoPlan } from "@/lib/planes";
+import { type EstadoPlan } from "@/lib/planes";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
@@ -171,8 +171,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>
         ) : null}
-        {/* El plan: en un club, siempre. En un grupo de amigos, solo si pasa del tope del plan gratis (si no, no le afecta). */}
-        {puede("club.administrar") && (deClub || socios.length > (PLANES.gratis.hasta ?? 15)) ? (
+        {/* El plan, siempre a quien lo lleva: también a un grupo pequeño, que desde mayo necesita plan para la web, el
+            directo, la radio y las inscripciones (antes solo salía en grupos de más de 15). */}
+        {puede("club.administrar") ? (
           <Link href={`/c/${slug}/junta/plan`} className="group flex items-center gap-3 border-b border-tono/10 py-3 lg:border-t">
             <Wallet className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
