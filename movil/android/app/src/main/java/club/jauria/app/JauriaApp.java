@@ -51,6 +51,7 @@ public class JauriaApp extends Application {
         }
     }
 
+    @androidx.annotation.RequiresApi(25) // solo se llama desde atajos(), que ya mira la versión
     private ShortcutInfo atajo(String sitio, String corto, String largo, int icono) {
         Intent abrir = new Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.sitio) + "/ir/" + sitio));
         abrir.setClassName(this, LANZADOR);

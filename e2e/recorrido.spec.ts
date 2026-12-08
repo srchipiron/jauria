@@ -252,6 +252,9 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   await expect(page.getByRole("heading", { name: "Hola, Invitado" })).toBeVisible();
   // Los primeros pasos hablan sin género: no se sabe cómo quiere que le nombren.
   await expect(page.getByText("Cinco minutos y ya sales a rodar.")).toBeVisible();
+  // La foto se la piden los primeros pasos: el inicio no repite la tarjeta de «Pon tu foto y la de tu moto».
+  await expect(page.getByText("Pon tu foto, para que te reconozcan")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Pon tu foto y la de tu moto/ })).toHaveCount(0);
   await expect(page.getByText("Cuota de 2027")).toBeVisible();
   await expect(page.getByRole("link", { name: "Junta", exact: true })).toHaveCount(0);
 
@@ -3193,6 +3196,8 @@ test("ficha antirrobo: si te roban la moto sale un cartel que se ve sin cuenta, 
   await expect(fuera.getByText("ZDMK100AA1234567")).toBeVisible();
   await expect(fuera.getByText("Amarillo")).toBeVisible();
   await expect(fuera.getByRole("link", { name: /Si la ves, llama al 600 123 456/ })).toHaveAttribute("href", "tel:600123456");
+  // Jauría no es «la app del club»: es la que usa.
+  await expect(fuera.getByText(/la app que usa Motoclub Viento Sur/)).toBeVisible();
 
   // Recuperada: el cartel ya no enseña nada.
   await page.getByRole("button", { name: "La he recuperado" }).click();

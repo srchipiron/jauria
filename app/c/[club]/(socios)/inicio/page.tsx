@@ -440,7 +440,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         </Link>
       ) : null}
 
-      {!foto || !fotoDeMoto ? (
+      {/* Sin repetir: en sus dos primeras semanas, la foto ya la piden «Tus primeros pasos» (auditoría del 8/12/2026). */}
+      {(!foto || !fotoDeMoto) && !(nuevo && !foto) ? (
         <Link href={`/c/${slug}/perfil`} className="order-4 flex items-center gap-3 border-l-4 border-primary/60 bg-card py-3 pr-3 pl-4 hover:bg-muted xl:order-none">
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
