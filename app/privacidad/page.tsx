@@ -96,7 +96,8 @@ export default function Privacidad() {
           <li>
             <strong>Mensajes de voz de la salida:</strong> solo si mantienes pulsado el botón de hablar en una salida. Se graba tu voz mientras lo
             pulsas (como mucho 30 segundos) y queda como un mensaje en las dudas de esa salida, que ven los del club. Puedes borrarlo tú; al borrarlo se borra
-            también el audio.
+            también el audio. Con la radio de la app de Android encendida, igual: solo se graba entre que pulsas «Hablar» (o el botón del casco) y lo
+            vuelves a pulsar, y el aviso fijo del móvil dice siempre que la radio está encendida.
           </li>
           <li>
             <strong>Avisos, reportes y bloqueos:</strong> lo que escribes al avisar de un problema, los reportes que haces o recibes (las ve la junta y la

@@ -141,11 +141,11 @@ export function papelEnElClub(p: { cargo?: string | null; rol: Rol; genero?: Gen
   return (tipo !== "grupo" && p.cargo?.trim()) || nombresDeRol(tipo, genero ?? p.genero)[p.rol];
 }
 
-/** Cómo se llama a la gente: socios en un club, miembros en un grupo. */
+/** Cómo se llama a la gente: socios en un club, miembros en un grupo. Y el sitio: un club tiene sede; un grupo, donde queda. */
 export function palabras(tipo: TipoClub | null | undefined) {
   return tipo === "grupo"
-    ? { socios: "miembros", Socios: "Miembros", socio: "miembro", club: "grupo", Club: "Grupo", junta: "quien lo lleva", Junta: "Organizar" }
-    : { socios: "socios", Socios: "Socios", socio: "socio", club: "club", Club: "Club", junta: "la junta", Junta: "Junta" };
+    ? { socios: "miembros", Socios: "Miembros", socio: "miembro", club: "grupo", Club: "Grupo", junta: "quien lo lleva", Junta: "Organizar", dondeEstamos: "Dónde quedamos" }
+    : { socios: "socios", Socios: "Socios", socio: "socio", club: "club", Club: "Club", junta: "la junta", Junta: "Junta", dondeEstamos: "Dónde estamos" };
 }
 
 /**

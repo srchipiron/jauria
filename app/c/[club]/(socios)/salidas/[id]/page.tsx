@@ -135,103 +135,50 @@ export default async function DetalleDeSalida({
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
-  // Avisos de peligro de los socios que caen cerca de la ruta: mientras la salida no haya pasado (hasta un día después).
-  const avisosCerca =
-    puede("privado.ver") && new Date(salida.fecha).getTime() > Date.now() - 86_400_000 ? await peligrosCercaDe(supabase, club.id, ruta, punto) : [];
-  // Cortes, obras y tramos de riesgo para motos de la DGT cerca de la ruta: en salidas por hacer o en marcha (hasta
-  // 14 horas después de la hora de salida, lo que dura el directo). Es cómo está hoy.
-  const faltaParaSalir = new Date(salida.fecha).getTime() - Date.now();
-  const dgt =
-    salida.estado !== "cancelada" && faltaParaSalir > -14 * 3_600_000 ? await dgtCercaDe(ruta, punto) : { incidencias: [], tramos: [] };
-  const enElMapa = [...avisosCerca, ...avisosDeLaDgt(dgt)];
-  const llegar = punto ? enlacesParaLlegar(punto) : null;
-  const cartel = urlDeFoto(salida.cartel_ruta);
-  const asistentes = (lista ?? []) as unknown as Asistente[];
-  // Quién abre, quién cierra, botiquín y mecánica (lo ven quienes ven quién va).
-  const papeles = puede("privado.ver")
-    ? (((await supabase.from("salida_papeles").select("papel, usuario_id").eq("salida_id", id)).data ?? []) as Papel[])
-    : [];
-
-  const voy = asistentes.some((a) => a.usuario_id === usuario.id);
-  const interesados = (interesadosData ?? []) as unknown as { usuario_id: string; perfiles: { nombre: string; mote: string | null } | null }[];
-  const meInteresa = interesados.some((i) => i.usuario_id === usuario.id);
-  // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
-  const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
-  // Aviso de rezagado en el directo: para quien lleva la salida y para quien cierra (la escoba).
-  const cierroYo = papeles.some((p) => p.papel === "escoba" && p.usuario_id === usuario.id);
-  const vigilar =
-    llevoEsta || cierroYo
-      ? {
-          guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null,
-          grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null,
-          lleva: salida.creado_por ?? null,
-        }
-      : null;
-  // Pasar lista: mientras no se pase, estar apuntado cuenta como haber ido.
-  const listaPasada = asistentes.some((a) => a.fue !== null);
-  const fueron = asistentes.filter((a) => a.fue !== false);
-  const fui = fueron.some((a) => a.usuario_id === usuario.id);
-  const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
-  const enEspera = ((esperaData ?? []) as { usuario_id: string }[]);
-  const espero = enEspera.some((e) => e.usuario_id === usuario.id);
+  // Lo que solo depende de la salida se pide ya, todo a la vez (antes iba en unas ocho tandas, una detrás de otra, y en
+  // el móvil con poca cobertura se notaba). Cada cosa se espera más abajo, donde se usa.
   const pasada = new Date(salida.fecha) < new Date();
   const cancelada = salida.estado === "cancelada";
-  const puedeApuntarse = puede("salidas.apuntarse");
-  const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string }[]).map((l) => [l.usuario_id, l.llegado_en]));
-  // Quien se unió por el camino (cerca de la ruta) en vez de en el punto de encuentro.
-  const enRuta = new Set(((llegadasData ?? []) as { usuario_id: string; donde: string }[]).filter((l) => l.donde === "ruta").map((l) => l.usuario_id));
-  const miLlegada = llegadas.get(usuario.id) ?? null;
-  const vueltas = new Map(((vueltasData ?? []) as { usuario_id: string; vuelto_en: string }[]).map((v) => [v.usuario_id, v.vuelto_en]));
-  const miVuelta = vueltas.get(usuario.id) ?? null;
   const terminada = terminadaData === true;
-  // Resumen de la ruta: cuando ha terminado, quién fue y cuántos puntos se llevó cada uno (lo ve la gente del club).
-  const resumen =
-    terminada && salida.estado === "programada" && conChat
-      ? (((await supabase.rpc("resumen_de_salida", { p_salida: id })).data ?? []) as { usuario_id: string; donde: string; puntos: number; organiza: boolean; moto_del_dia: boolean }[])
-      : [];
-  // Una salida libre (la propone un socio) solo da puntos si se hace oficial o si 3 marcan «Estoy aquí».
-  // En un grupo, la oficial de última hora de un miembro tampoco da puntos (ver `salidaDaPuntos`).
-  const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
-  const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
-  const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
-  // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
-  const msHasta = new Date(salida.fecha).getTime() - Date.now();
-  // Con la ruta cargada, quien se une por el camino también lo marca (cerca de la ruta, hasta 14 h después).
-  const horaDeLlegar =
-    voy && !cancelada && msHasta < 2 * 3600_000 && ((punto !== null && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
-  // Abrir la ruta (migración 81): quien la crea marca «Estoy aquí» en el punto de encuentro; si no, o si va una sola
-  // persona, a la hora y pico se cancela sola.
-  const soyCreador = salida.creado_por === usuario.id;
-  const rutaAbierta = salida.creado_por ? llegadas.has(salida.creado_por) && !enRuta.has(salida.creado_por) : llegadas.size > 0;
-  const faltaAbrirla = salida.abrir_obligatorio && !cancelada && !rutaAbierta && msHasta > -3600_000;
-  const seCanceloSola = cancelada && salida.abrir_obligatorio && !!salida.cancelada_en && new Date(salida.cancelada_en) > new Date(salida.fecha);
-  const soloCiertasMotos = salida.tipos_moto.length > 0;
-  // Vale cualquiera de mis motos, no solo la principal (lo mismo que comprueba la base de datos).
-  const tiposDeMisMotos = soloCiertasMotos
-    ? ((await supabase.from("motos").select("tipo").eq("usuario_id", usuario.id)).data ?? []).map((m) => m.tipo as TipoMoto | null).filter((t): t is TipoMoto => t !== null)
-    : [];
-  const miMotoVale = !soloCiertasMotos || tiposDeMisMotos.some((t) => salida.tipos_moto.includes(t));
-
-  // Dónde se come y se reposta: lo escrito a mano (salidas de antes) o, si no, la parada de ese tipo con su sitio.
-  const paradaCon = (tipo: "comida" | "repostaje") => {
-    const p = leerParadas(salida.paradas).find((x) => x.tipo === tipo && x.sitio);
-    return p ? `${p.sitio} (km ${p.km})` : null;
-  };
-  const practicos = [
-    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida ?? paradaCon("comida") },
-    { Icono: Euro, titulo: "Qué cuesta", valor: salida.precio },
-    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje ?? paradaCon("repostaje") },
-    { Icono: Gauge, titulo: "Dificultad", valor: DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre ?? null },
-    { Icono: Clock, titulo: "Vuelta prevista", valor: salida.vuelta },
-    { Icono: Backpack, titulo: "Qué llevar", valor: salida.llevar },
-  ].filter((p) => p.valor);
-
+  // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
+  const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
   // Fotos y moto del día: cuando la salida ya ha empezado, para los miembros del club.
   const conRecuerdos = pasada && !cancelada && puede("privado.ver");
-  // Para pasar lista: el resto del club, por si vino alguien sin apuntarse.
-  // Lo que solo hace falta en ciertas salidas, todo a la vez en una segunda tanda.
   const config = fila as unknown as ConfigInscripcion;
-  const [delClub, fotos, votos, mio, estadoIns, miaIns, prevision, navegador, tiempoRuta] = await Promise.all([
+  // Avisos de peligro de los socios que caen cerca de la ruta: mientras la salida no haya pasado (hasta un día después).
+  const pAvisosCerca =
+    puede("privado.ver") && new Date(salida.fecha).getTime() > Date.now() - 86_400_000 ? peligrosCercaDe(supabase, club.id, ruta, punto) : Promise.resolve([]);
+  // Cortes, obras y tramos de riesgo para motos de la DGT cerca de la ruta: en salidas por hacer o en marcha (hasta
+  // 14 horas después de la hora de salida, lo que dura el directo). Es cómo está hoy.
+  const pDgt =
+    !cancelada && new Date(salida.fecha).getTime() - Date.now() > -14 * 3_600_000
+      ? dgtCercaDe(ruta, punto)
+      : Promise.resolve({ incidencias: [], tramos: [] } as Awaited<ReturnType<typeof dgtCercaDe>>);
+  // Quién abre, quién cierra, botiquín y mecánica (lo ven quienes ven quién va).
+  const pPapeles: Promise<Papel[]> = puede("privado.ver")
+    ? Promise.resolve(supabase.from("salida_papeles").select("papel, usuario_id").eq("salida_id", id)).then((r) => (r.data ?? []) as Papel[])
+    : Promise.resolve([]);
+  // Resumen de la ruta: cuando ha terminado, quién fue y cuántos puntos se llevó cada uno (lo ve la gente del club).
+  type LineaDeResumen = { usuario_id: string; donde: string; puntos: number; organiza: boolean; moto_del_dia: boolean };
+  const pResumen: Promise<LineaDeResumen[]> =
+    terminada && salida.estado === "programada" && conChat
+      ? Promise.resolve(supabase.rpc("resumen_de_salida", { p_salida: id })).then((r) => (r.data ?? []) as LineaDeResumen[])
+      : Promise.resolve([]);
+  // Vale cualquiera de mis motos, no solo la principal (lo mismo que comprueba la base de datos).
+  const pTiposDeMisMotos: Promise<TipoMoto[]> =
+    salida.tipos_moto.length > 0
+      ? Promise.resolve(supabase.from("motos").select("tipo").eq("usuario_id", usuario.id)).then((r) =>
+          (r.data ?? []).map((m) => m.tipo as TipoMoto | null).filter((t): t is TipoMoto => t !== null),
+        )
+      : Promise.resolve([]);
+  // Matrículas: solo para quien organiza las salidas, y solo las de quienes van y la han puesto.
+  const pMatriculas: Promise<[string, string][]> = puede("salidas.organizar")
+    ? Promise.resolve(supabase.rpc("matriculas_de_salida", { p_salida: id })).then((r) =>
+        ((r.data ?? []) as { usuario_id: string; matricula: string }[]).map((x) => [x.usuario_id, x.matricula] as [string, string]),
+      )
+    : Promise.resolve([]);
+  // Lo que solo hace falta en ciertas salidas (pasar lista, fotos, inscripción, el tiempo), también a la vez.
+  const pSegunda = Promise.all([
     pasada && !cancelada && llevoEsta
       ? supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)
       : Promise.resolve({ data: null }),
@@ -253,17 +200,84 @@ export default async function DetalleDeSalida({
       ? tiempoDeRuta({ ruta, salidaIso: salida.fecha, paradas: leerParadas(salida.paradas), vuelta: salida.vuelta, comida: salida.comida })
       : Promise.resolve(null),
   ]);
+  const avisosCerca = await pAvisosCerca;
+  const faltaParaSalir = new Date(salida.fecha).getTime() - Date.now();
+  const dgt = await pDgt;
+  const enElMapa = [...avisosCerca, ...avisosDeLaDgt(dgt)];
+  const llegar = punto ? enlacesParaLlegar(punto) : null;
+  const cartel = urlDeFoto(salida.cartel_ruta);
+  const asistentes = (lista ?? []) as unknown as Asistente[];
+  const papeles = await pPapeles;
+
+  const voy = asistentes.some((a) => a.usuario_id === usuario.id);
+  const interesados = (interesadosData ?? []) as unknown as { usuario_id: string; perfiles: { nombre: string; mote: string | null } | null }[];
+  const meInteresa = interesados.some((i) => i.usuario_id === usuario.id);
+  // Aviso de rezagado en el directo: para quien lleva la salida y para quien cierra (la escoba).
+  const cierroYo = papeles.some((p) => p.papel === "escoba" && p.usuario_id === usuario.id);
+  const vigilar =
+    llevoEsta || cierroYo
+      ? {
+          guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null,
+          grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null,
+          lleva: salida.creado_por ?? null,
+        }
+      : null;
+  // Pasar lista: mientras no se pase, estar apuntado cuenta como haber ido.
+  const listaPasada = asistentes.some((a) => a.fue !== null);
+  const fueron = asistentes.filter((a) => a.fue !== false);
+  const fui = fueron.some((a) => a.usuario_id === usuario.id);
+  const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
+  const enEspera = ((esperaData ?? []) as { usuario_id: string }[]);
+  const espero = enEspera.some((e) => e.usuario_id === usuario.id);
+  const puedeApuntarse = puede("salidas.apuntarse");
+  const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string }[]).map((l) => [l.usuario_id, l.llegado_en]));
+  // Quien se unió por el camino (cerca de la ruta) en vez de en el punto de encuentro.
+  const enRuta = new Set(((llegadasData ?? []) as { usuario_id: string; donde: string }[]).filter((l) => l.donde === "ruta").map((l) => l.usuario_id));
+  const miLlegada = llegadas.get(usuario.id) ?? null;
+  const vueltas = new Map(((vueltasData ?? []) as { usuario_id: string; vuelto_en: string }[]).map((v) => [v.usuario_id, v.vuelto_en]));
+  const miVuelta = vueltas.get(usuario.id) ?? null;
+  const resumen = await pResumen;
+  // Una salida libre (la propone un socio) solo da puntos si se hace oficial o si 3 marcan «Estoy aquí».
+  // En un grupo, la oficial de última hora de un miembro tampoco da puntos (ver `salidaDaPuntos`).
+  const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
+  const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
+  const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
+  // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
+  const msHasta = new Date(salida.fecha).getTime() - Date.now();
+  // Con la ruta cargada, quien se une por el camino también lo marca (cerca de la ruta, hasta 14 h después).
+  const horaDeLlegar =
+    voy && !cancelada && msHasta < 2 * 3600_000 && ((punto !== null && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
+  // Abrir la ruta (migración 81): quien la crea marca «Estoy aquí» en el punto de encuentro; si no, o si va una sola
+  // persona, a la hora y pico se cancela sola.
+  const soyCreador = salida.creado_por === usuario.id;
+  const rutaAbierta = salida.creado_por ? llegadas.has(salida.creado_por) && !enRuta.has(salida.creado_por) : llegadas.size > 0;
+  const faltaAbrirla = salida.abrir_obligatorio && !cancelada && !rutaAbierta && msHasta > -3600_000;
+  const seCanceloSola = cancelada && salida.abrir_obligatorio && !!salida.cancelada_en && new Date(salida.cancelada_en) > new Date(salida.fecha);
+  const soloCiertasMotos = salida.tipos_moto.length > 0;
+  const tiposDeMisMotos = await pTiposDeMisMotos;
+  const miMotoVale = !soloCiertasMotos || tiposDeMisMotos.some((t) => salida.tipos_moto.includes(t));
+
+  // Dónde se come y se reposta: lo escrito a mano (salidas de antes) o, si no, la parada de ese tipo con su sitio.
+  const paradaCon = (tipo: "comida" | "repostaje") => {
+    const p = leerParadas(salida.paradas).find((x) => x.tipo === tipo && x.sitio);
+    return p ? `${p.sitio} (km ${p.km})` : null;
+  };
+  const practicos = [
+    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida ?? paradaCon("comida") },
+    { Icono: Euro, titulo: "Qué cuesta", valor: salida.precio },
+    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje ?? paradaCon("repostaje") },
+    { Icono: Gauge, titulo: "Dificultad", valor: DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre ?? null },
+    { Icono: Clock, titulo: "Vuelta prevista", valor: salida.vuelta },
+    { Icono: Backpack, titulo: "Qué llevar", valor: salida.llevar },
+  ].filter((p) => p.valor);
+
+  const [delClub, fotos, votos, mio, estadoIns, miaIns, prevision, navegador, tiempoRuta] = await pSegunda;
   const estadoInscripcion = estadoIns.data as EstadoInscripcion | null;
   // Con inscripción, la salida está completa cuando lo está la inscripción (un solo cupo, desde la v0.60.7).
   const inscripcionLlena = !!estadoInscripcion && estadoInscripcion.plazas !== null && estadoInscripcion.ocupadas >= estadoInscripcion.plazas;
   const miInscripcion = miaIns.data as Inscripcion | null;
   const llevoInscripciones = puede("salidas.organizar") || puede("socios.gestionar");
-  // Matrículas: solo para quien organiza las salidas, y solo las de quienes van y la han puesto.
-  const matriculas = new Map<string, string>(
-    puede("salidas.organizar")
-      ? (((await supabase.rpc("matriculas_de_salida", { p_salida: id })).data ?? []) as { usuario_id: string; matricula: string }[]).map((r) => [r.usuario_id, r.matricula])
-      : [],
-  );
+  const matriculas = new Map<string, string>(await pMatriculas);
   const otrosDelClub = (
     (delClub.data ?? []) as unknown as { usuario_id: string; rol: string; perfiles: { nombre: string; mote: string | null } | null }[]
   ).filter((m) => m.rol !== "simpatizante" && !asistentes.some((a) => a.usuario_id === m.usuario_id));

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { unstable_cache } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
 import {
   ArrowRight,
   Check,
@@ -146,6 +148,26 @@ const PREGUNTAS = [
   { p: "¿Sirve para un grupo de amigos sin junta?", r: "Sí: elegid «grupo» al crearlo. Sin cargos ni cuotas, y cualquiera puede proponer una salida." },
 ];
 
+/**
+ * La Liga de clubes y grupos de la portada: es igual para todo el que llega sin cuenta y calcularla cuesta (recorre las
+ * salidas de todos los clubes), así que se guarda 5 minutos en vez de hacerla en cada visita. Sin sesión: la pide
+ * como cualquiera de fuera.
+ */
+const ligaDeLaPortada = unstable_cache(
+  async (tipo: "club" | "grupo") => {
+    const anonimo = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await anonimo.rpc("liga_clubes", { p_mes: null, p_tipo: tipo });
+    // Un fallo no se guarda: se vuelve a intentar en la siguiente visita.
+    if (error) throw new Error(error.message);
+    return { data };
+  },
+  ["portada-liga-v1"],
+  // 5 minutos: si un club se hace privado, su nombre deja de salir aquí como mucho en ese rato.
+  { revalidate: 300 },
+);
+
 // Portada de Jauría. Quien ya ha entrado va directo a su club (es la pantalla que abre la app instalada).
 export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const mios = await misClubes();
@@ -167,8 +189,8 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
   // A la vez: los clubes y la Liga de clubes del mes (solo datos de clubes).
   const [{ data, count }, { data: liga }, { data: ligaGrupos }, aj, { data: proximas }] = await Promise.all([
     consulta,
-    supabase.rpc("liga_clubes", { p_mes: null, p_tipo: "club" }),
-    supabase.rpc("liga_clubes", { p_mes: null, p_tipo: "grupo" }),
+    ligaDeLaPortada("club").catch(() => ({ data: null })),
+    ligaDeLaPortada("grupo").catch(() => ({ data: null })),
     ajustesManada(),
     supabase
       .from("salidas")

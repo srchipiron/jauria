@@ -13,12 +13,13 @@ import android.os.Build;
 import java.util.Arrays;
 
 /**
- * Lo que la app prepara al arrancar (v0.73.0): el canal de avisos de la ubicación con el móvil bloqueado y los atajos
+ * Lo que la app prepara al arrancar (v0.73.0): los canales de avisos de la ubicación y de la radio con el móvil bloqueado y los atajos
  * del icono (mantenerlo pulsado: Salidas, Chat, Peligros). Los atajos abren `/ir/<sitio>` en la web, que sigue al sitio
  * de tu club (app/ir/[sitio]/page.tsx).
  */
 public class JauriaApp extends Application {
     static final String CANAL_UBICACION = "ubicacion";
+    static final String CANAL_RADIO = "radio";
     private static final String LANZADOR = "com.google.androidbrowserhelper.trusted.LauncherActivity";
 
     @Override
@@ -33,8 +34,15 @@ public class JauriaApp extends Application {
         NotificationChannel canal = new NotificationChannel(CANAL_UBICACION, "Ubicación en la salida", NotificationManager.IMPORTANCE_LOW);
         canal.setDescription("El aviso fijo mientras Jauría comparte tu ubicación con el móvil bloqueado.");
         canal.setShowBadge(false);
+        NotificationChannel radio = new NotificationChannel(CANAL_RADIO, "Radio de la ruta", NotificationManager.IMPORTANCE_LOW);
+        radio.setDescription("El aviso fijo con «Hablar» y «Apagar» mientras la radio de la salida va con el móvil bloqueado.");
+        radio.setShowBadge(false);
+        radio.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
         NotificationManager avisos = getSystemService(NotificationManager.class);
-        if (avisos != null) avisos.createNotificationChannel(canal);
+        if (avisos != null) {
+            avisos.createNotificationChannel(canal);
+            avisos.createNotificationChannel(radio);
+        }
     }
 
     private void atajos() {

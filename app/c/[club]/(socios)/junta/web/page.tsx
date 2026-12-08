@@ -45,7 +45,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
   const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
   const galeria = club.web_galeria ?? [];
   // Los apartados que puede tener esta web (comercios, solo en un club) y los que salen ahora.
-  const apartados = SECCIONES_WEB.filter((s) => !s.soloClub || esClub(club.tipo)).map(({ clave, nombre }) => ({ clave, nombre }));
+  const apartados = SECCIONES_WEB.filter((s) => !s.soloClub || esClub(club.tipo)).map(({ clave, nombre }) => ({ clave, nombre: clave === "sede" ? pal.dondeEstamos : nombre }));
   const visibles = seccionesDeLaWeb(club);
   const escondido = (clave: SeccionWeb) =>
     visibles.includes(clave) ? null : (
@@ -222,7 +222,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         </section>
 
         <section>
-          <TituloSeccion>Dónde estamos</TituloSeccion>
+          <TituloSeccion>{pal.dondeEstamos}</TituloSeccion>
           <Card className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">
               Opcional. La sede, el bar donde quedáis o el sitio de siempre: en la web sale con su mapa y los botones para llegar. Si no tenéis, deja el nombre vacío y quita el punto: este apartado no sale.

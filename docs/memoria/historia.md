@@ -570,3 +570,29 @@ presidente lleva el email de la petición en el enlace (`?email=`) y la página 
 invitación a él (atarla rompía usar otro email; lo vio la prueba de recorrido); la página pública de la salida dice «¿Ya tienes cuenta? Entra con ella» encima del
 formulario y los dos «entrar» vuelven a la misma salida (`siguiente=/c/<club>/salida/<id>`, que a quien es del club le
 manda por dentro y a quien no le deja el formulario relleno).
+
+**v0.75.0 · La radio de la ruta con el móvil bloqueado en la APK (8/12/2026; pedida por el dueño y por Avox; migración
+131, prueba 115).** Detalle en `docs/APK.md` («Lo nativo»). Base: `private.pases_de_ubicacion.para` (`ubicacion` o
+`radio`), `private.nuevo_pase` (las condiciones de siempre: el día de la salida, quien va, no en casa), `private.pase_vigente`
+(comprueba y borra el que ya no vale), `pase_de_radio`/`tengo_pase_de_radio`/`quitar_pase_de_radio` (con sesión) y
+`radio_con_pase`/`voz_con_pase`/`club_de_pase` (solo la clave de servicio, desde `app/app/radio/route.ts`).
+`voz_con_pase` inserta en `chat_mensajes` poniendo `request.jwt.claims` con la persona dentro de la llamada, para que
+los avisos no le lleguen a ella misma y las reglas del chat sean las de siempre. Los de la ubicación ya solo miran
+pases de ubicación (`ubicacion_con_pase`, `parar_pase` solo borra la posición si era de ubicación, `tengo_…`,
+`quitar_…`). Web: `components/radio-en-la-app.tsx` dentro de `RadioDeRuta`; acciones `paseDeRadio`,
+`laAppLlevaLaRadio`, `apagarLaRadioDeLaApp`. Android: `RadioActivity`, `RadioService`, `Web` (llamadas JSON y
+multipart), canal «Radio de la ruta». Sin probar en un móvil de verdad.
+Con ella, guía nueva `hablar-en-ruta` en `lib/guias.ts` (`nueva: "0.75.0"`, sale sola a todos al abrir): la radio de
+Jauría con el móvil bloqueado y, para el directo, un canal de Zello o una llamada de WhatsApp en «Hablar en ruta».
+Decidido el 8/12 con el dueño: el directo propio (LiveKit en un servidor gratuito de Oracle o uno de ~5 €/mes) solo si
+los clubes usan de verdad la radio; mientras, Zello/WhatsApp, que ya están enlazados y son gratis.
+Rapidez en la misma versión (métricas de pruebas: el inicio, la pantalla más abierta, tardaba más de 2,6 s el 10 % de
+las veces): `inicio/page.tsx` pasa de 6 tandas seguidas de consultas a 3 (peligros vivos, «ya he escrito en el chat» y
+mis salidas de las dos últimas semanas van con la tanda grande; fotos y voto de la última salida, con la segunda), y
+`app/app/route.ts` (arranque de la APK) lleva derecho a `/c/<club>/inicio` en vez de pasar por la portada.
+La ficha de la salida (`salidas/[id]/page.tsx`, 2,4 s el 10 % de las veces) lanza a la vez, nada más leer la salida,
+avisos cerca, DGT, papeles, resumen, mis motos, matrículas y la segunda tanda, en vez de esperar una a una. La portada
+guarda la Liga (`liga_clubes`, 171 ms aunque no haya datos) 5 minutos con `unstable_cache` y un cliente sin sesión:
+como mucho, un club que se hace privado sigue saliendo ese rato.
+En la web pública y en «Tu web», el apartado del sitio se llama «Dónde quedamos» en un grupo y «Dónde estamos» en un
+club (`palabras(tipo).dondeEstamos`; pedido por el dueño al ver la web de RODALMERIA).

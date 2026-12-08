@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.75.0",
+    fecha: "2026-12-08",
+    titulo: "La radio de la ruta, con el móvil bloqueado",
+    cambios: [
+      "Con la app de Android, en la radio de la salida tienes «Radio con el móvil bloqueado»: bloqueas el móvil, lo metes en el soporte o en el bolsillo y te siguen sonando los mensajes de los demás por el casco, bajando la música un momento.",
+      "Para hablar no hace falta mirar la pantalla: pulsas el botón de pausa del intercomunicador (o «Hablar» en el aviso del móvil), hablas y lo pulsas otra vez para mandar. Suena un pitido al empezar y otro cuando ha llegado. Si el casco tiene micrófono, graba con el suyo.",
+      "Se apaga sola al acabar la salida o cuando pulsas «Ya estoy en casa».",
+      "Y de paso, el inicio y la ficha de cada salida cargan antes, la app de Android abre directamente tu club y, en la web de un grupo, «Dónde estamos» pasa a llamarse «Dónde quedamos», que un grupo no tiene sede.",
+    ],
+    nota: "Me lo pedisteis varios, y Avox el primero: hablar en ruta sin llevar la pantalla encendida. No es una llamada en directo (eso necesita un servidor que ahora no puedo pagar), son mensajes cortos tipo walkie, pero ya no hay que tocar el móvil para nada. Probadla y contadme qué tal se oye.",
+  },
+  {
     version: "0.74.6",
     fecha: "2026-12-08",
     titulo: "Te avisamos si a tu salida le falta el punto en el mapa",
@@ -45,15 +57,7 @@ export const NOVEDADES: Novedad[] = [
       "Si eras simpatizante o aspirante y la junta te hace socio, te sale en la campana «Ya eres de pleno derecho», te llega al móvil si tienes los avisos puestos y te mandamos un correo. Hasta ahora pasabas a serlo sin que nadie te dijera nada.",
     ],
   },
-  {
-    version: "0.74.4",
-    fecha: "2026-12-08",
-    titulo: "Si ya estás en Jauría, no rellenas tus datos otra vez",
-    cambios: [
-      "Cuando abres la salida abierta de otro club o grupo, o su «Quiero unirme», tu nombre, tu correo, tu teléfono y tu moto ya salen puestos si has entrado con tu cuenta. Lo revisas y lo mandas.",
-    ],
-    nota: "Me lo dijo Avox, de RODALMERIA, el primer día: «es muy raro tener que rellenar de nuevo tu perfil, como si no estuvieses registrado». Tenía toda la razón.",
-  },
+
 
 ];
 
@@ -108,6 +112,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
+      "Si ya tienes cuenta en Jauría, al pedir unirte a otro club o apuntarte a una salida abierta tus datos salen ya puestos.",
       "Ficha de cada uno con foto, mote y su garaje (hasta 6 motos), y cada uno elige si quiere salir en masculino o en femenino («Socia», «Presidenta»…). El teléfono, el contacto de emergencia y la matrícula, reservados.",
       "Chat del club, chat de la junta y dudas de cada salida, con reacciones y respuestas a un mensaje concreto.",
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
