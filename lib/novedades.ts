@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.75.1",
+    fecha: "2026-12-08",
+    titulo: "El mapa de la ruta, a su medida",
+    cambios: [
+      "El mapa se ajusta a la ruta: la ruta llena el mapa y ya no se mete por debajo de los botones de la derecha.",
+      "En «Modo en ruta», el mapa ocupa casi toda la pantalla, y si habías puesto antes la pantalla negra, al abrirlo ya sale encuadrado en la ruta.",
+    ],
+  },
+  {
     version: "0.75.0",
     fecha: "2026-12-08",
     titulo: "La radio de la ruta, con el móvil bloqueado",
@@ -36,7 +45,7 @@ export const NOVEDADES: Novedad[] = [
       "Con la app de Android, en la radio de la salida tienes «Radio con el móvil bloqueado»: bloqueas el móvil, lo metes en el soporte o en el bolsillo y te siguen sonando los mensajes de los demás por el casco, bajando la música un momento.",
       "Para hablar no hace falta mirar la pantalla: pulsas el botón de pausa del intercomunicador (o «Hablar» en el aviso del móvil), hablas y lo pulsas otra vez para mandar. Suena un pitido al empezar y otro cuando ha llegado. Si el casco tiene micrófono, graba con el suyo.",
       "Se apaga sola al acabar la salida o cuando pulsas «Ya estoy en casa».",
-      "Y de paso, el inicio y la ficha de cada salida cargan antes, la app de Android abre directamente tu club, el mapa de la ruta se ajusta a ella sin meterse bajo los botones (y en «Modo en ruta» ocupa casi toda la pantalla) y, en la web de un grupo, «Dónde estamos» pasa a llamarse «Dónde quedamos», que un grupo no tiene sede.",
+      "Y de paso, el inicio y la ficha de cada salida cargan antes, la app de Android abre directamente tu club y, en la web de un grupo, «Dónde estamos» pasa a llamarse «Dónde quedamos», que un grupo no tiene sede.",
     ],
     nota: "Me lo pedisteis varios, y Avox el primero: hablar en ruta sin llevar la pantalla encendida. No es una llamada en directo (eso necesita un servidor que ahora no puedo pagar), son mensajes cortos tipo walkie, pero ya no hay que tocar el móvil para nada. Probadla y contadme qué tal se oye.",
   },
@@ -47,14 +56,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si llevas una salida que hay que abrir y falta día y medio sin el punto de encuentro en el mapa, te sale en la campana y la tarde antes te llega un correo. Sin ese punto no se puede abrir la ruta y se cancela sola, y nadie quiere quedarse sin salida por un despiste.",
       "Si te pasan una salida por WhatsApp y ya tienes cuenta, arriba del formulario te sale «Entra con ella»: entras y vuelves a la misma salida sin escribir tus datos. Y quien pide crear su club recibe la invitación con su email ya puesto.",
-    ],
-  },
-  {
-    version: "0.74.5",
-    fecha: "2026-12-08",
-    titulo: "Te enteras cuando ya eres de pleno derecho",
-    cambios: [
-      "Si eras simpatizante o aspirante y la junta te hace socio, te sale en la campana «Ya eres de pleno derecho», te llega al móvil si tienes los avisos puestos y te mandamos un correo. Hasta ahora pasabas a serlo sin que nadie te dijera nada.",
     ],
   },
 
@@ -109,6 +110,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
