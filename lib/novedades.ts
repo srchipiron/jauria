@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.4",
+    fecha: "2026-12-08",
+    titulo: "Al ralentí",
+    cambios: [
+      "Cuando paro la app un rato para hacerle algo, ya no sale aquel juego: sale el cuentavueltas de la moto. Barre al encenderse, se queda al ralentí y te dice cuándo volvemos. En cuanto está lista, se abre sola.",
+      "El lobo de Jauría tiene una versión más sencilla para cuando sale pequeño (el icono del móvil y la pestaña del navegador), que antes se emborronaba. Y el grande es un pelo más lobo: más oreja y más hocico.",
+    ],
+    nota: "El juego era gracioso, pero nadie se pone a jugar mientras espera. Prefiero algo que se vea de un vistazo y que sea nuestro.",
+  },
+  {
     version: "0.72.3",
     fecha: "2026-12-07",
     titulo: "Lo que no tiene vuelta atrás, en rojo",
@@ -47,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Luego, quién abre y quién cierra, las paradas, el cartel y la inscripción. Lo que no haga falta, «Me lo salto»; y si no quieres la lista, «Ahora no».",
     ],
     nota: "Mirando las salidas de pruebas, casi la mitad no tenía el punto en el mapa, y sin él no se puede abrir la ruta. Crear una salida ya era corto; lo que se quedaba a medias era lo de después.",
-  },
-  {
-    version: "0.72.1",
-    fecha: "2026-12-07",
-    titulo: "El perfil, más corto",
-    cambios: [
-      "Lo de la cuenta (cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta) tiene su propia pantalla, «Tu cuenta», con el enlace al final del perfil. El perfil se queda con lo tuyo: fotos, moto, teléfono y a quién avisar.",
-      "En el inicio, el reto del mes pone primero cuántos llevas, para que no se corte, y «faltan 6 días» ya no se parte en dos líneas.",
-    ],
-    nota: "El perfil medía ocho pantallas en el móvil. Para cambiar la moto había que pasar por al lado de «Borrar mi cuenta», y eso no puede ser.",
   },
 ];
 
@@ -114,7 +114,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
-      "«Descargar mis datos» en tu perfil: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
+      "«Tu cuenta», aparte del perfil: cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta.",
+      "«Descargar mis datos» en «Tu cuenta»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
@@ -154,7 +155,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Te llevas tus datos cuando quieras: «Descargar mis datos» en «Perfil» baja todo lo tuyo en hojas que abre Excel o Google Sheets.",
       "En Mi taller, el carné de conducir avisa antes de caducar, y el teléfono de la grúa del seguro sale en «Tengo un problema en ruta».",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas a alguna.",
-      "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil, y una pantalla de «En boxes» con un juego de carretera por Almería (con su sonido de motor) mientras actualizo.",
+      "Carné de socio (o de socia, si lo eliges en «Perfil») en el móvil.",
       "Abre rápido aunque vayas con poca cobertura.",
       "Al crear una salida, si falta el punto de encuentro en el mapa, te lo pido: sin él no se puede abrir con «Estoy aquí».",
       "Avisos en la pantalla del móvil aunque tengas la app cerrada (Android y iPhone con Jauría instalada), juntos si llegan varios, y «Pantalla negra para el bolsillo» en el modo en ruta para seguir compartiendo la ubicación gastando menos.",

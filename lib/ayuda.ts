@@ -179,6 +179,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
   {
+    pregunta: "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
+    respuesta:
+      "Que estamos poniendo Jauría a punto y la app está parada un rato. No se pierde nada de lo tuyo. No hace falta que hagas nada: deja la pantalla abierta y, en cuanto volvamos, la app se abre sola. Si pone la hora a la que volvemos, es más o menos esa.",
+    palabras: "al ralenti cuentavueltas parada mantenimiento no funciona no entra caida volvemos boxes",
+  },
+  {
     pregunta: "¿Cómo actualizo la app de Android?",
     respuesta:
       "Lo de dentro se actualiza solo, siempre. Si alguna vez hay una versión nueva de la propia app, arriba te sale «App nueva»: toca «Actualizar», se descarga sola y en la pantalla de Android tocas «Actualizar». La primera vez Android te pide dejar que Jauría instale apps («Permitir de esta fuente»): actívalo y vuelve atrás. No se pierde nada. Si tu app es de antes del 6 de diciembre, «Actualizar» te baja el archivo: ábrelo desde el aviso de la descarga.",

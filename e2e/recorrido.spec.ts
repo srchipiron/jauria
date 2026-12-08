@@ -1663,8 +1663,8 @@ test("la junta añade un comercio amigo, sale en la web del club, y hay document
 });
 
 // La última: mientras dura, el resto de la app está cerrada.
-test.describe("modo boxes", () => {
-  // Red de seguridad: pase lo que pase (también si se acaba el tiempo), la app no se queda en boxes para las pruebas
+test.describe("modo parada", () => {
+  // Red de seguridad: pase lo que pase (también si se acaba el tiempo), la app no se queda parada para las pruebas
   // que vienen detrás.
   test.afterEach(async () => {
     const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -1673,16 +1673,16 @@ test.describe("modo boxes", () => {
     await servicio.from("estado_sitio").update({ mantenimiento: false }).eq("id", true);
   });
 
-test("la administración pone la app en boxes, un socio lo ve y luego se vuelve a abrir", async ({ page, browser, baseURL }) => {
+test("la administración para la app, un socio lo ve y luego se vuelve a abrir", async ({ page, browser, baseURL }) => {
   // El servidor tarda hasta 15 s en enterarse al encender y otros tantos al apagar.
   test.setTimeout(120_000);
   await entrarComoAdmin(page);
   // El modo actualización se abre desde su botón en la portada (una hoja con el mensaje y los minutos).
-  await page.getByRole("button", { name: "Poner la app en boxes" }).click();
+  await page.getByRole("button", { name: "Parar la app un rato" }).click();
   await page.getByLabel("Mensaje (opcional)").fill("Prueba de recorrido: volvemos enseguida.");
   await page.getByRole("button", { name: "Encender el modo actualización" }).click();
   // Encendido, la portada lo dice arriba y en grande, con el botón para apagarlo.
-  await expect(page.getByRole("heading", { name: "La app está en boxes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "La app está parada" })).toBeVisible();
 
   const otro = await browser.newContext({ baseURL });
   const socio = await otro.newPage();
@@ -1690,16 +1690,16 @@ test("la administración pone la app en boxes, un socio lo ve y luego se vuelve 
     // El servidor lo mira cada 15 segundos como mucho.
     await expect(async () => {
       await socio.goto("/c/demo");
-      await expect(socio.getByRole("heading", { level: 1, name: /Estamos\s*en boxes/i })).toBeVisible({ timeout: 2_000 });
+      await expect(socio.getByRole("heading", { level: 1, name: /Al\s*ralentí/i })).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
     await expect(socio.getByText("Prueba de recorrido: volvemos enseguida.")).toBeVisible();
   } finally {
     await page.getByRole("button", { name: "Apagar: abrir la app a todos" }).click();
-    await expect(page.getByRole("button", { name: "Poner la app en boxes" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Parar la app un rato" })).toBeVisible();
   }
   await expect(async () => {
     await socio.goto("/c/demo");
-    await expect(socio.getByRole("heading", { level: 1, name: /Estamos\s*en boxes/i })).toHaveCount(0, { timeout: 2_000 });
+    await expect(socio.getByRole("heading", { level: 1, name: /Al\s*ralentí/i })).toHaveCount(0, { timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
   await otro.close();
 });

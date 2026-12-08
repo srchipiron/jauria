@@ -55,7 +55,7 @@ export default function AvisoLegal() {
             La ubicación en directo y «Estoy aquí» son ayudas: no sustituyen a la atención en la carretera ni a los servicios de emergencia. No uses el móvil mientras
             conduces.
           </li>
-          <li>Jauría puede pararse un rato para actualizarse («En boxes») y no garantiza que funcione sin interrupciones.</li>
+          <li>Jauría puede pararse un rato para actualizarse («Al ralentí») y no garantiza que funcione sin interrupciones.</li>
         </ul>
       </Apartado>
 
