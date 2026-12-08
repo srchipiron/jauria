@@ -530,3 +530,9 @@ desde el 27/11, todos rebotes. Desde el 26/11 no llega al Gmail del dueño ning�
 Muchos rebotes hacen que Brevo bloquee la cuenta o las direcciones. `enviarCorreo` ya no manda nada a dominios `.test`,
 `.example`, `.invalid`, `.localhost`, `.local` ni `example.com/org/net`, salvo al buzón local (`esDireccionInventada`). El
 dueño tiene que mirar en Brevo los registros, los contactos bloqueados y si la cuenta está en revisión.
+
+**«Te ven como Equipo de Jauría» (8/12/2026, el dueño: «se sigue viendo así»).** El administrador ve sus propios
+mensajes como siempre (a la derecha, en su color) y no sabía que los demás los ven con el escudo. Ahora, encima de sus
+mensajes en un club del que no es miembro, sale «Te ven como Equipo de Jauría» (`components/chat.tsx`). La prueba
+«en el chat se sabe quién escribe desde el equipo de Jauría» lo mira también desde el administrador. Sin versión: solo
+lo ve la administración.

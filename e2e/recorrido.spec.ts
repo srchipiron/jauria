@@ -3410,6 +3410,11 @@ test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ pa
     await expect(linea.getByRole("link", { name: /Ver la ficha/ })).toHaveCount(0);
     await linea.getByRole("link", { name: /del equipo de Jauría/ }).click();
     await expect(page).toHaveURL(/\/novedades/);
+    // Y quien lo escribió ve que los demás le ven así.
+    await page.context().clearCookies();
+    await entrarComoAdmin(page);
+    await page.goto("/c/demo/chat");
+    await expect(page.getByRole("listitem").filter({ hasText: texto }).getByText("Te ven como Equipo de Jauría")).toBeVisible();
   } finally {
     await servicio.from("chat_mensajes").delete().eq("id", mensaje!.id);
   }

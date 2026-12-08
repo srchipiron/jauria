@@ -530,7 +530,13 @@ export function Chat({
             return (
               <li key={m.id} id={`m-${m.id}`} className={cn("flex flex-col rounded-2xl transition-colors", seguido ? "mt-0.5" : "mt-3")}>
                 {cambiaDeDia ? <p className="mb-2 self-center text-sm font-semibold text-muted-foreground">{diaDeChat(m.creado_en, ahora)}</p> : null}
-                {mio || seguido ? null : esDeJauria ? (
+                {mio && esDeJauria && !seguido ? (
+                  // Quien escribe desde el equipo de Jauría ve cómo le ven los demás.
+                  <p className="mb-0.5 mr-2 inline-flex items-center gap-1 self-end text-sm font-semibold text-primary">
+                    <ShieldCheck className="size-4" aria-hidden="true" />
+                    Te ven como Equipo de Jauría
+                  </p>
+                ) : mio || seguido ? null : esDeJauria ? (
                   // No es del club: no tiene ficha aquí. Se dice que escribe el equipo de Jauría y lleva a su carta.
                   <Link href="/novedades" tabIndex={-1} className="mb-0.5 ml-12 self-start text-sm font-semibold text-muted-foreground hover:underline">
                     {nombre}{" "}
