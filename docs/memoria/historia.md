@@ -511,3 +511,7 @@ Pedido por el dueño y sin empezar (23/11/2026):
 
 - Instalarla de verdad en un iPhone y en un Android (hace falta publicarla con `https`; en local solo se ha comprobado que el manifest y los iconos se sirven bien).
 - No hay service worker: la app instalada necesita conexión. Hará falta para los avisos push.
+
+**Revisión de seguridad (8/12/2026, Toni Trampas, sin versión):** 20 puntos en `docs/auditoria/seguridad-2026-12-08.md`.
+Migración 127: `inscripcion_estado` ya no cuenta inscripciones de clubes privados (prueba 111). Audios de voz: se miran
+sus primeros bytes (WebM, Ogg, MP4). `crearInvitacion` compara el email exacto. Ataques en `e2e/ataques/seguridad.spec.ts`.
