@@ -1519,7 +1519,7 @@ test("la administración entra en un club que no es el suyo y puede editar sus s
   await page.getByRole("link", { name: /Moto Club Cabo Mayor/ }).click();
   await page.getByRole("link", { name: "Entrar en el club para arreglar" }).click();
   await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
-  await expect(page.getByText("Equipo de Jauría").first()).toBeVisible();
+  await expect(page.getByText("Administración de Jauría").first()).toBeVisible();
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await expect(page).toHaveURL(/\/c\/ejemplo-norte\/salidas$/);
   // La primera salida de la lista (no el botón «Proponer una salida»).
