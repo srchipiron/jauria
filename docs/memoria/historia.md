@@ -666,3 +666,12 @@ esto en el grupo?»).** La administración de Jauría tiene todos los permisos e
 que en «Pá onde vamos» (donde el dueño es miembro y lo lleva otro) le salía la lista de tareas de quien lo lleva. En el
 inicio, la lista sale con `club.administrar` y, si quien mira es la administración, solo cuando además su papel es
 presidente o junta. La entrada a la junta y lo demás de la administración no cambia (es para poder arreglar cosas).
+
+**v0.78.2 · La administración ve cada club como es, y entra a arreglarlo desde su panel (8/12/2026; el dueño: «quiero
+ver los grupos como soy, pero si entro en administrar, ahí sí puedo ver y tocar todo»; migración 135, prueba 119).**
+`mis_clubes()` reparte los permisos con `private.puede_por_papel` (papel y ajustes de la persona, sin `es_admin`);
+`private.puede` y la RLS no cambian, así que la base de datos le sigue dejando arreglar cualquier club. En la app,
+`miClubEn(club, clubes)` (`lib/sesion.ts`) decide: en un club suyo, sus permisos; con la galleta `jauria_arreglar`
+(club concreto, 4 horas, la pone «Entrar a arreglarlo todo» de la ficha del club en la administración) o en un club que
+no es suyo, `comoAdministracion` con todo. Dentro, una franja «Estás arreglándolo como administración» con «Verlo como
+soy» (quita la galleta). «Pon en marcha» no sale en modo arreglar. Prueba de recorrido nueva.

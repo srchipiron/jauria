@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.78.2",
+    fecha: "2026-12-08",
+    titulo: "Cada uno ve lo suyo",
+    cambios: [
+      "En el inicio, la lista de «Pon en marcha» solo le sale a quien lleva el club o grupo, no al resto.",
+    ],
+  },
+  {
     version: "0.78.0",
     fecha: "2026-12-08",
     titulo: "Apoyar Jauría, si queréis",
@@ -51,16 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Os llega un correo un mes antes de que venza, una semana antes y, si se pasa, durante el mes de margen. Nadie tiene que estar pendiente.",
     ],
     nota: "Quería que esto no dependiera de que nadie se acuerde, ni vosotros ni yo. Lo del padrino es para que crezcamos entre nosotros: los clubes se conocen y nadie lo cuenta mejor que quien ya rueda con Jauría.",
-  },
-  {
-    version: "0.76.1",
-    fecha: "2026-12-08",
-    titulo: "Qué será gratis siempre",
-    cambios: [
-      "Hasta el 30 de abril lo tenéis todo. Desde mayo, las salidas con su mapa y su ruta, el chat, las fotos, los avisos, «Modo en ruta», el ranking y Mi taller siguen gratis para siempre, paguéis o no.",
-      "Con el plan van la web pública, el directo y la radio, las inscripciones, pasar de 15 personas y, en los clubes, cuotas, carné, encuestas y documentos. Quien lleva el club lo ve en «Plan del club».",
-      "Si no se paga, no se borra nada: se queda quieto, con un mes de margen, y vuelve tal cual al pagar.",
-    ],
   },
 
 
@@ -177,7 +175,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Al crear una salida, si falta el punto de encuentro en el mapa, te lo pido: sin él no se puede abrir con «Estoy aquí».",
       "Avisos en la pantalla del móvil aunque tengas la app cerrada (Android y iPhone con Jauría instalada), juntos si llegan varios, y «Pantalla negra para el bolsillo» en el modo en ruta para seguir compartiendo la ubicación gastando menos.",
       "Ayuda con buscador, guías paso a paso y «Avisar de un problema», que me llega a mí.",
-      "Gratis hasta el 30 de abril de 2027, y los precios a la vista desde el principio.",
+      "Gratis hasta el 30 de abril de 2027, y los precios a la vista desde el principio. Desde mayo, las salidas con su mapa, el chat, las fotos, los avisos, «Modo en ruta», el ranking y Mi taller siguen gratis para siempre; si no se paga el plan no se borra nada.",
     ],
   },
 ];

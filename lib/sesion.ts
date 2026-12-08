@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { crearCliente } from "@/lib/supabase/server";
 import { urlDeFoto } from "@/lib/fotos";
@@ -94,7 +94,7 @@ export async function misAvisos(clubId: string): Promise<{ avisos: Aviso[]; pref
 }
 
 /** Cómo entra la administración de Jauría en un club que no es suyo: con todo (menos apuntarse a salidas). */
-export function comoAdministracion(club: { id: string; slug: string; nombre: string; color: string }) {
+export function comoAdministracion(club: { id: string; slug: string; nombre: string; color: string }, esMiembro = false) {
   return {
     club_id: club.id,
     slug: club.slug,
@@ -103,7 +103,23 @@ export function comoAdministracion(club: { id: string; slug: string; nombre: str
     rol: "presidente" as const,
     cargo: "Administración de Jauría",
     permisos: ["club.administrar", "socios.gestionar", "noticias.publicar", "salidas.organizar", "privado.ver"] as Permiso[],
+    // Si además es de este club, puede volver a verlo como es (botón «Verlo como soy»).
+    esMiembro,
   };
+}
+
+/** Galleta del modo «arreglar»: el club en el que la administración de Jauría ha entrado a tocarlo todo. */
+export const GALLETA_ARREGLAR = "jauria_arreglar";
+
+/**
+ * Con qué permisos ve el club: los de su papel (`mis_clubes`), o todos si es la administración de Jauría y ha entrado
+ * a arreglar (desde su panel) o no es de este club. Dentro de un club donde es un miembro más, lo ve como es.
+ */
+export async function miClubEn(club: { id: string; slug: string; nombre: string; color: string }, clubes: MiClub[]) {
+  const mio = clubes.find((c) => c.club_id === club.id);
+  if (mio && (await cookies()).get(GALLETA_ARREGLAR)?.value !== club.id) return mio;
+  if ((await usuarioActual()) && (await soyAdmin())) return comoAdministracion(club, Boolean(mio));
+  return mio;
 }
 
 /** Para las pantallas privadas: exige sesión y pertenecer al club. */
@@ -121,10 +137,9 @@ export const exigirSocio = cache(async (slug: string) => {
     misClubes(),
     supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta, genero").eq("id", usuario.id).maybeSingle(),
   ]);
-  let miClub = clubes.find((c) => c.club_id === club.id);
-  // La administración de Jauría entra en cualquier club para arreglar cosas (la base de datos le da
-  // todos los permisos menos apuntarse a salidas).
-  if (!miClub && (await soyAdmin())) miClub = comoAdministracion(club);
+  // La administración de Jauría entra en cualquier club para arreglar cosas (la base de datos le da todos los permisos
+  // menos apuntarse a salidas); en los suyos, solo si ha entrado a arreglar desde su panel.
+  const miClub = await miClubEn(club, clubes);
   // Quien no es de aquí (o ha dejado de serlo con la app abierta) va a la web pública, con una explicación.
   if (!miClub) redirect(`/c/${slug}?fuera=1`);
   const puede = (permiso: Permiso) => miClub.permisos.includes(permiso);

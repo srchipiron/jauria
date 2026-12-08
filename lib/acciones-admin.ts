@@ -2,11 +2,12 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { correoDeInvitacion, correoDeRespuesta } from "@/lib/correo/avisos";
-import { direccionDelSitio } from "@/lib/sesion";
+import { direccionDelSitio, GALLETA_ARREGLAR } from "@/lib/sesion";
 import { mensajeDeError } from "@/lib/errores";
 import { borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFicheros, rutasDe } from "@/lib/fotos-servidor";
 import { almacenListo } from "@/lib/almacen";
@@ -699,4 +700,17 @@ export async function borrarMensajeAdmin(mensajeId: string, _previo: EstadoAccio
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/", "layout");
   return { ok: "Borrado." };
+}
+
+/** Entra en un club a arreglarlo: dentro lo ve y lo toca todo, aunque sea un miembro más (hasta que salga). */
+export async function entrarAArreglar(clubId: string, slug: string) {
+  if (!ES_UUID.test(clubId) || !(await soyAdmin()).ok) redirect("/admin");
+  (await cookies()).set(GALLETA_ARREGLAR, clubId, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 4 * 60 * 60 });
+  redirect(`/c/${encodeURIComponent(slug)}/inicio`);
+}
+
+/** Vuelve a ver el club como es: con los permisos de su papel. */
+export async function dejarDeArreglar(slug: string) {
+  (await cookies()).delete(GALLETA_ARREGLAR);
+  redirect(`/c/${encodeURIComponent(slug)}/inicio`);
 }

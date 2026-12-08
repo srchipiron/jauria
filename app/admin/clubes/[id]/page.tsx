@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { anularInvitacionAdmin, apuntarPagoAdmin, borrarPagoAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { anularInvitacionAdmin, entrarAArreglar, apuntarPagoAdmin, borrarPagoAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
 import { enAnioGratis, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, ORDEN_PLANES, PLANES, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
 import { fechaConAnio, fechaCorta, hora } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
@@ -124,12 +124,12 @@ export default async function ClubEnAdministracion({
         {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
       </header>
       <div className="grid gap-2 sm:grid-cols-2">
-        <Button asChild>
-          <Link href={`/c/${club.slug}/inicio`}>
+        <form action={entrarAArreglar.bind(null, club.id, club.slug)} className="contents">
+          <Button type="submit">
             <Wrench />
-            Entrar en el club para arreglar
-          </Link>
-        </Button>
+            Entrar a arreglarlo todo
+          </Button>
+        </form>
         <Button asChild variant="outline">
           <a href={`/c/${club.slug}`} target="_blank" rel="noreferrer">
             <ExternalLink />
