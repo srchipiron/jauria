@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.4",
+    fecha: "2026-12-08",
+    titulo: "Si ya estás en Jauría, no rellenas tus datos otra vez",
+    cambios: [
+      "Cuando abres la salida abierta de otro club o grupo, o su «Quiero unirme», tu nombre, tu correo, tu teléfono y tu moto ya salen puestos si has entrado con tu cuenta. Lo revisas y lo mandas.",
+    ],
+    nota: "Me lo dijo Avox, de RODALMERIA, el primer día: «es muy raro tener que rellenar de nuevo tu perfil, como si no estuvieses registrado». Tenía toda la razón.",
+  },
+  {
     version: "0.74.3",
     fecha: "2026-12-08",
     titulo: "Se ve cuándo os escribe el equipo de Jauría",
@@ -47,15 +56,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Tu ubicación es cosa tuya: que la app no dé ni un paso sin que lo veas claro.",
   },
-  {
-    version: "0.74.1",
-    fecha: "2026-12-08",
-    titulo: "Botones que se ven",
-    cambios: [
-      "Los botones sin borde («Quitar», «Ya no está», «Borrar», «Salir de la lista de espera»…) llevan su icono delante. Antes parecían texto suelto y no se sabía que se podían tocar.",
-      "Si pides Jauría para tu club o grupo, al mandarlo te digo que el enlace para entrar te llega por correo, y que mires también en «Correo no deseado».",
-    ],
-  },
 
 ];
 
@@ -68,6 +68,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
+      "Si pides Jauría para tu club o grupo, el enlace para entrar te llega por correo (mira también en «Correo no deseado»).",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato.",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",

@@ -542,3 +542,9 @@ lo ve la administración.
 Contactos → la ficha → Preferences → Transaccional → Remitentes), solo podía recibir correos de un remitente: él mismo.
 `no-responder@jauria.club` no estaba, y Brevo bloqueaba todo lo de Jauría. El dueño pulsó «Aprobar todos los
 remitentes» y el correo de prueba llegó al momento. Si a alguien no le llegan, mirar ahí primero.
+
+**v0.74.4 · Si ya estás en Jauría, no rellenas tus datos otra vez (8/12/2026, lo dijo Avox, de RODALMERIA, en el
+chat).** Quien ha entrado y abre la salida abierta de otro club (`/c/<club>/salida/<id>`, inscripción de fuera) o su
+«Quiero unirme» (`/c/<club>#unirme`) ve nombre, correo, teléfono, moto y su club ya puestos (`misDatosParaRellenar`
+en `lib/sesion.ts`; el teléfono solo se le enseña a él). Prueba de recorrido «quien ya tiene cuenta no vuelve a
+escribir sus datos…».

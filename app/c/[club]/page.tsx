@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirUnirse } from "@/lib/acciones";
 import { Antirrobots } from "@/components/antirrobots";
-import { clubPorSlug, direccionDelSitio, misClubes } from "@/lib/sesion";
+import { clubPorSlug, direccionDelSitio, misClubes, misDatosParaRellenar } from "@/lib/sesion";
 import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
@@ -45,6 +45,8 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const vengo = (pedido.vengo ?? "").slice(0, 140);
   // «Trae a un amigo»: quién del club pasó el enlace (la base de datos lo comprueba). No se enseña su nombre aquí.
   const traidoPor = /^[0-9a-f-]{36}$/i.test(pedido.de ?? "") ? pedido.de! : "";
+  // Quien ya tiene cuenta en Jauría no vuelve a escribir sus datos para pedir unirse.
+  const datos = await misDatosParaRellenar();
   const club = await clubPorSlug(slug);
   if (!club) {
     // Si existe pero está desactivado, se dice (antes daba «no existe» sin más, también a quien era de él).
@@ -241,20 +243,24 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       <section>
         <TituloSeccion id="unirme">Quiero unirme</TituloSeccion>
         <div className="canto rounded-xl p-4">
-          <p className="mb-4 text-muted-foreground">Déjanos tus datos y {club.tipo === "grupo" ? "quien lo lleva" : "la junta"} te escribe. Sin compromiso.</p>
+          <p className="mb-4 text-muted-foreground">
+            {datos
+              ? `Lo hemos rellenado con tu cuenta de Jauría: revísalo y envíalo. ${club.tipo === "grupo" ? "Quien lo lleva" : "La junta"} te escribe. Sin compromiso.`
+              : `Déjanos tus datos y ${club.tipo === "grupo" ? "quien lo lleva" : "la junta"} te escribe. Sin compromiso.`}
+          </p>
           <Formulario accion={pedirUnirse.bind(null, club.slug)} boton={club.tipo === "grupo" ? "Enviar" : "Enviar a la junta"}>
             {traidoPor ? <input type="hidden" name="traido_por" value={traidoPor} /> : null}
             <Campo etiqueta="Nombre" htmlFor="nombre">
-              <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} />
+              <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} defaultValue={datos?.nombre} />
             </Campo>
             <Campo etiqueta="Email" htmlFor="email">
-              <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} />
+              <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} defaultValue={datos?.email} />
             </Campo>
             <Campo etiqueta="Teléfono (opcional)" htmlFor="telefono">
-              <Input id="telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} />
+              <Input id="telefono" name="telefono" type="tel" autoComplete="tel" inputMode="tel" maxLength={30} defaultValue={datos?.telefono} />
             </Campo>
             <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
-              <Input id="moto" name="moto" maxLength={120} />
+              <Input id="moto" name="moto" maxLength={120} defaultValue={datos?.moto} />
             </Campo>
             <Campo etiqueta="¿Algo que quieras contarnos? (opcional)" htmlFor="mensaje">
               <Textarea id="mensaje" name="mensaje" maxLength={2000} defaultValue={vengo ? `Me gustaría ir a la salida «${vengo}».` : undefined} />

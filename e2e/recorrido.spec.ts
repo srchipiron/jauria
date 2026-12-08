@@ -3419,3 +3419,11 @@ test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ pa
     await servicio.from("chat_mensajes").delete().eq("id", mensaje!.id);
   }
 });
+
+test("quien ya tiene cuenta no vuelve a escribir sus datos para pedir unirse a otro club", async ({ page }) => {
+  await entrarEnNorte(page, "socio@norte.test");
+  await page.goto("/c/demo#unirme");
+  await expect(page.getByText("Lo hemos rellenado con tu cuenta de Jauría")).toBeVisible();
+  await expect(page.locator("#unirme ~ div").getByLabel("Email")).toHaveValue("socio@norte.test");
+  await expect(page.locator("#unirme ~ div").getByLabel("Nombre")).not.toHaveValue("");
+});
