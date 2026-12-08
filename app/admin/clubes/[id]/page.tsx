@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { anularInvitacionAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
-import { enAnioGratis, euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/planes";
+import { anularInvitacionAdmin, apuntarPagoAdmin, borrarPagoAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { enAnioGratis, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, ORDEN_PLANES, PLANES, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
 import { fechaConAnio, fechaCorta, hora } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -20,6 +20,17 @@ import type { ClubAdmin } from "../../page";
 import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Club" };
+
+const ESTADO_ADMIN: Record<EstadoPlan, string> = {
+  anio_gratis: "Año gratis (hasta el 30/4/2027)",
+  gratis: "Plan gratis",
+  al_dia: "Al día",
+  por_vencer: "Vence pronto",
+  en_margen: "Vencido, en el mes de margen",
+  cortado: "Cortado: lo de pago está quieto",
+};
+
+const dia = (fecha: string) => fechaConAnio(`${fecha}T12:00:00Z`);
 
 type Miembro = {
   usuario_id: string;
@@ -46,12 +57,17 @@ export default async function ClubEnAdministracion({
   const { id } = await params;
   if (!ES_UUID.test(id)) notFound();
   const supabase = await crearCliente();
-  const [{ data: clubes }, { data: gente }, { data: suscripcion }, { data: pendientes }] = await Promise.all([
+  const [{ data: clubes }, { data: gente }, { data: suscripcion }, { data: pendientes }, { data: deEstado }, { data: dePagos }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_miembros", { p_club: id }),
-    supabase.from("suscripciones").select("plan, fundador, importe_anual, pagado_hasta").eq("club_id", id).maybeSingle(),
+    supabase.from("suscripciones").select("plan, fundador, importe_anual, pagado_hasta, pago_avisado_en, pago_avisado_metodo").eq("club_id", id).maybeSingle(),
     supabase.rpc("admin_invitaciones_presidente", { p_club: id }),
+    supabase.rpc("estado_de_mi_plan", { p_club: id }).maybeSingle(),
+    supabase.from("pagos").select("id, importe, metodo, pagado_el, cubre_hasta, descuento_padrino, nota").eq("club_id", id).order("pagado_el", { ascending: false }).limit(20),
   ]);
+  const estado = deEstado as { estado: EstadoPlan; vence: string; corte: string; descuento: number | null; padrino: string | null } | null;
+  const pagos = (dePagos ?? []) as { id: string; importe: number; metodo: MetodoDePago; pagado_el: string; cubre_hasta: string; descuento_padrino: number | null; nota: string | null }[];
+  const aviso = suscripcion as { pago_avisado_en: string | null; pago_avisado_metodo: MetodoDePago | null } | null;
   const invitacionesDePresidente = (pendientes ?? []) as { id: string; nombre: string | null; email: string | null; creada_en: string; caduca_en: string }[];
   const plan = (suscripcion as { plan: Plan; fundador: boolean; importe_anual: number | null; pagado_hasta: string | null } | null) ?? {
     plan: "club" as Plan,
@@ -171,6 +187,74 @@ export default async function ClubEnAdministracion({
 
           <section>
             <TituloSeccion>Plan y pagos</TituloSeccion>
+            {(() => {
+              const anual = importeAnual(plan.plan, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
+              const toca = importeAPagar(anual, estado?.descuento === null || estado?.descuento === undefined ? null : Number(estado.descuento));
+              const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
+              return (
+                <Card className="mb-4 flex flex-col gap-3">
+                  <p className="text-lg">
+                    <strong>{estado ? ESTADO_ADMIN[estado.estado] : "Sin plan"}</strong>
+                    {estado && estado.estado !== "gratis" ? ` · vence el ${dia(estado.vence)}, se corta el ${dia(estado.corte)}` : ""}
+                  </p>
+                  {estado?.padrino ? <p className="text-sm text-muted-foreground">Lo trajo {estado.padrino} (club padrino).</p> : null}
+                  {estado?.descuento ? (
+                    <p className="text-sm">Tiene {euros(Number(estado.descuento))} de descuento por traer a otro club (como mucho la mitad): en su próximo pago, {toca === null ? "a medida" : euros(toca)}.</p>
+                  ) : null}
+                  {aviso?.pago_avisado_en ? (
+                    <p className="border-l-4 border-amber-500 py-1.5 pl-3">
+                      Dice que ya ha pagado{aviso.pago_avisado_metodo ? ` por ${METODOS_DE_PAGO[aviso.pago_avisado_metodo]}` : ""} ({fechaCorta(aviso.pago_avisado_en)} a las {hora(aviso.pago_avisado_en)}). Cuando lo veas en la cuenta, apúntalo aquí abajo.
+                    </p>
+                  ) : null}
+                  <Formulario accion={apuntarPagoAdmin.bind(null, club.id)} boton="Apuntar el pago" vaciar={false}>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Campo etiqueta="Importe (€)" htmlFor="pago-importe">
+                        <Input id="pago-importe" name="importe" inputMode="decimal" maxLength={10} required defaultValue={toca ?? ""} />
+                      </Campo>
+                      <Campo etiqueta="Cómo" htmlFor="pago-metodo">
+                        <select id="pago-metodo" name="metodo" defaultValue={aviso?.pago_avisado_metodo ?? "bizum"} className="h-11 rounded-lg border border-input bg-background px-3 text-base">
+                          {Object.entries(METODOS_DE_PAGO).map(([v, n]) => (
+                            <option key={v} value={v}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                      </Campo>
+                      <Campo etiqueta="Día" htmlFor="pago-dia">
+                        <Input id="pago-dia" name="pagado_el" type="date" required defaultValue={hoy} />
+                      </Campo>
+                    </div>
+                    <Campo etiqueta="Nota (opcional)" htmlFor="pago-nota">
+                      <Input id="pago-nota" name="nota" maxLength={300} />
+                    </Campo>
+                    <p className="text-sm text-muted-foreground">
+                      Alarga un año desde que vencía (o desde hoy si ya estaba cortado). El primer pago antes del 1 de mayo de 2027 cubre hasta el 31 de mayo de 2028.
+                    </p>
+                  </Formulario>
+                  {pagos.length ? (
+                    <ul className="flex flex-col divide-y divide-tono/10 border-t border-tono/10">
+                      {pagos.map((g) => (
+                        <li key={g.id} className="flex flex-wrap items-center gap-3 py-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold">
+                              {euros(Number(g.importe))} · {METODOS_DE_PAGO[g.metodo]} · {dia(g.pagado_el)}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              Cubre hasta el {dia(g.cubre_hasta)}
+                              {g.descuento_padrino ? ` · con ${euros(Number(g.descuento_padrino))} de descuento de padrino` : ""}
+                              {g.nota ? ` · ${g.nota}` : ""}
+                            </p>
+                          </div>
+                          <Formulario accion={borrarPagoAdmin.bind(null, g.id)} boton="Borrar" variante="outline" tamano="sm" confirmar="¿Borrar este pago? El «pagado hasta» vuelve al del pago anterior." />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Aún no ha pagado nada.</p>
+                  )}
+                </Card>
+              );
+            })()}
             <Card>
               <p className="mb-3 text-sm text-muted-foreground">
                 {(() => {
@@ -180,7 +264,7 @@ export default async function ClubEnAdministracion({
                   if (enAnioGratis()) return `Gratis hasta el 30 de abril de 2027; desde el 1 de mayo pagará ${cuanto}${hasta}. `;
                   return `Ahora le toca pagar ${cuanto}${hasta || " · no ha pagado nunca"}. `;
                 })()}
-                Cuando llegue su Bizum, pon aquí hasta qué día cubre.
+                Aquí se cambia el plan o el precio pactado. Los pagos, mejor con «Apuntar el pago»: así queda el historial.
               </p>
               <Formulario accion={guardarPlanAdmin.bind(null, club.id)} boton="Guardar el plan" vaciar={false}>
                 <Campo etiqueta="Plan" htmlFor="plan">

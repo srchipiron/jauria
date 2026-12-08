@@ -28,6 +28,7 @@ import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, typ
 import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
+import { METODOS_DE_PAGO, type MetodoDePago } from "@/lib/planes";
 import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
 
 // La interfaz solo avisa rápido de lo evidente; quien manda es la base de datos (RLS y disparadores).
@@ -1121,6 +1122,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
     contacto_email: email || null,
     contacto_telefono: telefono || null,
     mensaje: textoONada(datos, "mensaje")?.slice(0, 1000) ?? null,
+    padrino: /^[a-z0-9-]{1,60}$/.test(texto(datos, "padrino")) ? texto(datos, "padrino") : null,
   });
   if (error) return { error: mensajeDeError(error) };
   // A la administración de Jauría, al momento.
@@ -1707,4 +1709,35 @@ export async function marcarGuiaVista(id: string): Promise<void> {
   if (!GUIAS.some((g) => g.id === id)) return;
   const supabase = await crearCliente();
   await supabase.from("guias_vistas").upsert(guiasQueSeDanPorVistas(id).map((guia) => ({ guia })), { onConflict: "usuario_id,guia", ignoreDuplicates: true });
+}
+
+/**
+ * «Ya hemos pagado» en «Plan del club»: queda anotado (con cómo se pagó) y le llega un correo a la administración para
+ * que lo mire en la cuenta y lo apunte. No da nada por pagado: eso solo lo hace la administración al apuntar el pago.
+ */
+export async function avisarDePago(clubId: string, slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(clubId)) return { error: "No se encuentra el club." };
+  const metodo = texto(datos, "metodo");
+  const supabase = await crearCliente();
+  const { data: nombre, error } = await supabase.rpc("avisar_de_pago", { p_club: clubId, p_metodo: metodo });
+  if (error) return { error: mensajeDeError(error) };
+  const sitio = await direccionDelSitio();
+  const nota = textoONada(datos, "nota");
+  after(() =>
+    correoParaLaAdministracion({
+      sitio,
+      tipo: "pago",
+      ref: `${clubId}:${new Date().toISOString().slice(0, 13)}`,
+      asunto: `${nombre as string} dice que ya ha pagado`,
+      titulo: `${nombre as string} dice que ya ha pagado`,
+      parrafos: ["Míralo en la cuenta y, si ha llegado, apúntalo en su ficha: así se alarga su plan y le dejan de llegar recordatorios."],
+      ficha: [
+        { icono: "💶", titulo: "Cómo", valor: METODOS_DE_PAGO[metodo as MetodoDePago] ?? metodo },
+        ...(nota ? [{ icono: "📝", titulo: "Nota", valor: nota.slice(0, 300) }] : []),
+      ],
+      ruta: `/admin/clubes/${clubId}`,
+    }),
+  );
+  revalidatePath(`/c/${slug}/junta/plan`);
+  return { ok: "Gracias. En cuanto lo veamos en la cuenta lo apuntamos y aquí saldrá «Pagado hasta…»." };
 }

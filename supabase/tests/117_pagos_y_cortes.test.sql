@@ -1,7 +1,7 @@
 -- Pruebas de la migración 133: pagos, estado del plan, cortes y padrino. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(19);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -98,6 +98,17 @@ set local jauria.hoy = '2027-03-01';
 select tests.como('10000000-0000-4000-8000-000000000099', 'aal2');
 select is(public.admin_apuntar_pago('c0000000-0000-4000-8000-000000000002', 49, 'bizum', date '2027-03-01'), date '2028-05-31',
   'pagando antes de mayo, 13 meses');
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+
+-- La web pública la pide la página sin sesión: sin plan, «no completa»; con plan, sí.
+update public.suscripciones set plan = 'gratis' where club_id = 'c0000000-0000-4000-8000-000000000002';
+set local jauria.hoy = '2027-06-01';
+set local role anon;
+select is(public.web_completa('c0000000-0000-4000-8000-000000000002'), false, 'sin plan, la web pública se queda en lo básico');
+select is(public.web_completa('c0000000-0000-4000-8000-000000000001'), true, 'con el plan al día, la web entera');
+reset role;
 
 select * from finish();
 rollback;

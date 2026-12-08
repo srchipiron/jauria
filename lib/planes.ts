@@ -63,7 +63,7 @@ export const PLANES: Record<Plan, DatosPlan> = {
  * Qué es gratis para siempre y qué va con un plan de pago (decidido el 8/12/2026). Hasta el 30/04/2027 todo el mundo
  * lo tiene todo; desde el 1/05/2027, un club o grupo sin plan pagado se queda con lo gratis (lo que le gana a WhatsApp)
  * y lo de pago se queda quieto, sin borrar nada, hasta que pague. `soloClub`: no sale a un grupo (no lo usa).
- * Aplicarlo está en `docs/auditoria/PENDIENTES.md` (antes de mayo de 2027).
+ * Se aplica en la base de datos (migración 133, `private.club_de_pago`) y en la web pública, el carné y el resumen.
  */
 export const GRATIS_SIEMPRE: string[] = [
   "Salidas con mapa, ruta y «Me apunto»",
@@ -127,4 +127,27 @@ export function enlaceRevolut() {
 export function telefonoBizum() {
   const t = (process.env.BIZUM_TELEFONO ?? "").replace(/[^\d+ ]/g, "").trim();
   return t || null;
+}
+
+/** Cómo está el plan de un club (lo calcula la base de datos: `private.estado_del_plan`). */
+export type EstadoPlan = "anio_gratis" | "gratis" | "al_dia" | "por_vencer" | "en_margen" | "cortado";
+
+export const METODOS_DE_PAGO = { bizum: "Bizum", revolut: "Revolut", transferencia: "Transferencia", otro: "Otro" } as const;
+export type MetodoDePago = keyof typeof METODOS_DE_PAGO;
+
+/** Días de margen tras vencer antes de que lo de pago se quede quieto. */
+export const DIAS_DE_MARGEN = 30;
+
+/**
+ * Club padrino (decidido el 8/12/2026): quien trae a otro club se lleva un descuento en su siguiente pago, de la mitad
+ * de su precio como mucho y nunca más de lo que pagó el club que trajo. Así el descuento siempre lo paga dinero que ya
+ * ha entrado y nunca se regala un año entero. No se acumulan: cuenta el mayor.
+ */
+export const PARTE_PADRINO = 0.5;
+
+/** Lo que toca pagar ahora: el precio del año menos el descuento de padrino que tenga. */
+export function importeAPagar(importe: number | null, descuento: number | null): number | null {
+  if (importe === null) return null;
+  const quita = Math.min(importe * PARTE_PADRINO, descuento ?? 0);
+  return Math.round((importe - quita) * 100) / 100;
 }

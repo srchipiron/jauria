@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { recordatoriosDelTaller, recordatoriosDeManana, resumenesDelClub } from "@/lib/correo/avisos";
+import { recordatoriosDePago, recordatoriosDelTaller, recordatoriosDeManana, resumenesDelClub } from "@/lib/correo/avisos";
 import { limpiarPeligrosCaducados } from "@/lib/peligros-servidor";
 
 // El recordatorio del día antes: Vercel lo llama una vez al día (vercel.json, «crons») con la cabecera
@@ -13,10 +13,11 @@ export async function GET(peticion: NextRequest) {
     return NextResponse.json({ error: "no" }, { status: 401 });
   }
   // Las salidas de mañana y, de «Mi taller», lo que vence en un mes o en una semana.
-  const [salidas, taller] = await Promise.all([recordatoriosDeManana(), recordatoriosDelTaller()]);
+  // Y los recordatorios del plan a quien lleva cada club (vence, margen, corte).
+  const [salidas, taller, pagos] = await Promise.all([recordatoriosDeManana(), recordatoriosDelTaller(), recordatoriosDePago()]);
   // Y, solo los jueves, «lo que se mueve en tu club» para quien lleva días sin entrar (`?resumen=1` lo fuerza, para probar).
   const resumen = await resumenesDelClub({ forzar: peticion.nextUrl.searchParams.get("resumen") === "1" });
   // De paso, los avisos de peligro caducados que llevan foto (con su fichero).
   const peligros = await limpiarPeligrosCaducados().catch(() => 0);
-  return NextResponse.json({ ...salidas, taller, resumen, peligros });
+  return NextResponse.json({ ...salidas, taller, pagos, resumen, peligros });
 }

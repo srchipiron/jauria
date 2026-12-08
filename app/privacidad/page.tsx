@@ -110,7 +110,7 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Correos que te mandamos:</strong> tu email se usa para mandarte la invitación de tu club, la bienvenida, las salidas nuevas y canceladas,
-            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
+            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos, si llevas el club, cuándo vence su plan y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
             quieres en «Avisos» → «Por correo» o con el enlace «No quiero recibir estos correos» de cada uno. Se mandan por Brevo (Sendinblue SAS, Francia).
           </li>
           <li>
@@ -118,6 +118,11 @@ export default function Privacidad() {
             el servicio de avisos de tu móvil: Google, Apple o Mozilla). El aviso que mandamos solo dice de qué club es: lo que pone lo pregunta tu móvil a Jauría
             con tu sesión, así que ese servicio no ve tus mensajes. Se borra al quitar el permiso en el móvil, al borrar tu cuenta o si el servicio dice que ya no
             existe.
+          </li>
+          <li>
+            <strong>Pagos del plan:</strong> si llevas el club, lo que ha pagado el club a Jauría (importe, cómo y cuándo) y, si pulsas «Ya hemos pagado», que
+            lo dijiste tú y cuándo. No guardamos datos de tarjetas ni de cuentas: el pago se hace por Bizum o Revolut, fuera de la app. Lo ve quien lleva el club
+            y la administración de Jauría, y se guarda mientras exista el club.
           </li>
           <li>
             <strong>Datos técnicos:</strong> los que se registran al usar cualquier web (dirección IP, tipo de navegador, fecha), para la seguridad del servicio.

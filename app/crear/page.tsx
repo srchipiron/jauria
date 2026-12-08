@@ -9,6 +9,7 @@ import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirAlta } from "@/lib/acciones";
 import { Antirrobots } from "@/components/antirrobots";
 import { euros, importeAnual } from "@/lib/planes";
+import { clubPorSlug } from "@/lib/sesion";
 
 export const metadata: Metadata = {
   title: "Crea tu club o grupo",
@@ -17,8 +18,11 @@ export const metadata: Metadata = {
 
 // «Crea tu club o grupo»: cualquiera lo pide sin cuenta; la administración de Jauría lo da de alta y le manda
 // el enlace para entrar al mando.
-export default async function CrearClub({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
-  const tipo = (await searchParams).tipo === "grupo" ? "grupo" : "club";
+export default async function CrearClub({ searchParams }: { searchParams: Promise<{ tipo?: string; padrino?: string }> }) {
+  const parametros = await searchParams;
+  const tipo = parametros.tipo === "grupo" ? "grupo" : "club";
+  // Con el enlace de un club que ya está en Jauría («Traed a otro club y pagad menos»): ese club es el padrino.
+  const padrino = parametros.padrino && /^[a-z0-9-]{1,60}$/.test(parametros.padrino) ? await clubPorSlug(parametros.padrino) : null;
   const opciones = [
     { valor: "club", titulo: "Un motoclub", detalle: "Con presidente, junta, socios y cuotas." },
     { valor: "grupo", titulo: "Un grupo de amigos", detalle: "Quedáis para rodar y tenéis nombre y logo, pero sin cargos ni cuotas." },
@@ -56,6 +60,14 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
 
       <Card className="p-5">
         <Formulario accion={pedirAlta} boton="Quiero Jauría para los míos" tamano="lg">
+          {padrino ? (
+            <>
+              <input type="hidden" name="padrino" value={padrino.slug} />
+              <p className="border-l-4 border-primary py-1 pl-3">
+                Venís de parte de <strong>{padrino.nombre}</strong>.
+              </p>
+            </>
+          ) : null}
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-lg font-bold">¿Qué sois?</legend>
             {opciones.map(({ valor, titulo, detalle }) => (

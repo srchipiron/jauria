@@ -13,11 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { crearInvitacion, descartarSolicitud, publicarNoticia } from "@/lib/acciones";
-import { fechaCorta } from "@/lib/formato";
+import { fechaConAnio, fechaCorta } from "@/lib/formato";
 import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type Genero, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
-import { PLANES } from "@/lib/planes";
+import { PLANES, type EstadoPlan } from "@/lib/planes";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
@@ -84,9 +84,21 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       : Promise.resolve({ count: 0 }),
   ]);
   // Invitaciones de otros clubes a una salida, sin contestar (migración 121).
-  const { data: invitacionesDeOtros } = puede("salidas.organizar")
-    ? await supabase.rpc("invitaciones_sin_contestar", { p_club: club.id })
-    : { data: 0 };
+  const [{ data: invitacionesDeOtros }, { data: dePlan }] = await Promise.all([
+    puede("salidas.organizar") ? supabase.rpc("invitaciones_sin_contestar", { p_club: club.id }) : Promise.resolve({ data: 0 }),
+    // Cómo está el plan: si vence pronto, ha vencido o está parado, sale arriba en «Te espera».
+    puede("club.administrar") ? supabase.rpc("estado_de_mi_plan", { p_club: club.id }).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const plan = dePlan as { estado: EstadoPlan; vence: string; corte: string } | null;
+  const diaDe = (fecha: string) => fechaConAnio(`${fecha}T12:00:00Z`);
+  const avisoDelPlan =
+    plan?.estado === "por_vencer"
+      ? `El plan vence el ${diaDe(plan.vence)}`
+      : plan?.estado === "en_margen"
+        ? `El plan ha vencido: margen hasta el ${diaDe(plan.corte)}`
+        : plan?.estado === "cortado"
+          ? "Lo del plan está parado: al pagar vuelve todo"
+          : null;
   // Lo pendiente, arriba del todo: antes la solicitud de alguien quedaba a miles de píxeles, bajo los formularios.
   const teEspera = [
     (solicitudes?.length ?? 0) > 0 && { href: "#solicitudes", texto: solicitudes!.length === 1 ? "1 persona quiere entrar" : `${solicitudes!.length} personas quieren entrar` },
@@ -94,6 +106,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       href: `/c/${slug}/con-otros-clubes`,
       texto: invitacionesDeOtros === 1 ? "Otro club os invita a una salida" : `Otros clubes os invitan a ${invitacionesDeOtros} salidas`,
     },
+    avisoDelPlan && { href: `/c/${slug}/junta/plan`, texto: avisoDelPlan },
     (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: denunciasAbiertas === 1 ? "1 reporte por revisar" : `${denunciasAbiertas} reportes por revisar` },
   ].filter(Boolean) as { href: string; texto: string }[];
   const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);
@@ -164,7 +177,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <Wallet className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
               <span className="block font-bold group-hover:text-primary">Plan del {club.tipo === "grupo" ? "grupo" : "club"}</span>
-              <span className="text-sm text-muted-foreground">Gratis hasta el 30 de abril de 2027. Lo que costará después y cómo se paga.</span>
+              <span className="text-sm text-muted-foreground">
+                {plan?.estado === "anio_gratis" || !plan ? "Gratis hasta el 30 de abril de 2027. Lo que costará después y cómo se paga." : "Lo que tenéis, hasta cuándo y cómo se paga. Y cómo pagar menos."}
+              </span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>
