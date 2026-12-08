@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.79.0",
+    fecha: "2026-12-08",
+    titulo: "Una web que se mueve",
+    cambios: [
+      "Debajo de la portada de vuestra web salen ahora vuestras cifras del último año: cuánta gente sois, cuántas salidas y cuántos kilómetros en grupo. Quien llega ve de un vistazo que el club rueda.",
+      "La web lleva por dentro lo que leen Google y compañía: quiénes sois, dónde estáis y vuestras salidas abiertas como eventos, para que salgáis mejor al buscar «motoclub en» vuestro pueblo.",
+    ],
+  },
+  {
     version: "0.78.2",
     fecha: "2026-12-08",
     titulo: "Cada uno ve lo suyo",
@@ -48,18 +57,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Os cuento los números tal cual: ahora mismo mantener Jauría me cuesta unos 90 € al mes de la herramienta con la que la construyo y la mejoro cada día, más el dominio, y desde mayo se suman unos 50 € al mes del servidor de verdad. Lo pago yo, sin publicidad y sin vender datos de nadie. Cualquier ayuda se agradece, y si no, seguid rodando con ella igual.",
   },
-  {
-    version: "0.77.0",
-    fecha: "2026-12-08",
-    titulo: "Pagar el plan, sin acordarse de nada",
-    cambios: [
-      "Quien lleva el club tiene en «Plan del club» cómo está, hasta cuándo y cómo se paga. Al pagar por Bizum o Revolut, pulsa «Ya hemos pagado» y lo apunto yo; ahí queda lo que habéis pagado.",
-      "Si pagáis antes del 1 de mayo de 2027, el primer pago os cubre 13 meses, hasta el 31 de mayo de 2028.",
-      "Traed a otro club o grupo con vuestro enlace: cuando haga su primer pago, os quito hasta la mitad del vuestro siguiente.",
-      "Os llega un correo un mes antes de que venza, una semana antes y, si se pasa, durante el mes de margen. Nadie tiene que estar pendiente.",
-    ],
-    nota: "Quería que esto no dependiera de que nadie se acuerde, ni vosotros ni yo. Lo del padrino es para que crezcamos entre nosotros: los clubes se conocen y nadie lo cuenta mejor que quien ya rueda con Jauría.",
-  },
 
 
 ];
@@ -70,6 +67,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Tu club, a la vista",
     cosas: [
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
+      "Quien lleva el club tiene en «Plan del club» cómo está, hasta cuándo y cómo se paga, con avisos por correo antes de que venza; y si traéis a otro club o grupo con vuestro enlace, os quito hasta la mitad del siguiente pago.",
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",

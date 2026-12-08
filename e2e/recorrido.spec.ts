@@ -119,6 +119,11 @@ async function opcionDelMensaje(mensaje: Locator, opcion: string) {
 
 test("la web pública del club se ve sin entrar y no enseña lo de los socios", async ({ page }) => {
   await page.goto("/c/demo");
+  // Las cifras del último año y los datos para buscadores (con las salidas abiertas como eventos).
+  await expect(page.getByRole("region", { name: "En cifras" })).toContainText("Salidas en un año");
+  const paraBuscadores = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(paraBuscadores["@graph"][0].name).toBe("Motoclub Viento Sur");
+  expect(paraBuscadores["@graph"].some((x: { "@type": string }) => x["@type"] === "Event")).toBe(true);
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Ya hay fecha para la concentración de primavera")).toBeVisible();
   await expect(page.getByText(SALIDA)).toBeVisible();
