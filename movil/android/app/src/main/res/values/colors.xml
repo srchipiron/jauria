@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Los mismos fondos que la web (--background de app/globals.css): claro bajo [data-claro], oscuro el de siempre.
+    <!-- Los mismos fondos que la web (el fondo de app/globals.css): claro bajo [data-claro], oscuro el de siempre.
          Las barras de Android (arriba la de estado, abajo la de navegación) usan uno u otro según el tema del móvil,
          igual que la web, para que no salga una barra negra bajo una página clara. -->
     <color name="fondo">#F4F0EA</color>
