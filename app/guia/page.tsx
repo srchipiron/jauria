@@ -11,6 +11,7 @@ import { NOVEDADES } from "@/lib/novedades";
 
 export const metadata: Metadata = {
   title: "Guía de Jauría",
+  alternates: { canonical: "/guia" },
   description: "Cómo se usa Jauría, la app para rodar en grupo: salidas, rutas, invitar a gente, los puntos y más.",
 };
 

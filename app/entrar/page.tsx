@@ -10,7 +10,7 @@ import { entrar } from "@/lib/acciones";
 import { clubPorSlug, misClubes } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = { title: "Entrar", robots: { index: false, follow: true } };
 
 // Usuarios del seed (supabase/seed.sql). Solo se enseñan en el equipo de desarrollo, nunca publicado.
 const CONTRASENA_LOCAL = "Jauria-local-2026";

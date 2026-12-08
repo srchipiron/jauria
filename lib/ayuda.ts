@@ -301,6 +301,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
   {
+    pregunta: "¿Sale nuestro club en Google?",
+    respuesta:
+      "Sí, si no es privado. La web del club, sus salidas abiertas y sus noticias públicas están en el mapa del sitio que leen Google y compañía, con el nombre, el pueblo y la provincia. Además hay una página por provincia («Motoclubs y grupos moteros en Almería») con todos los clubes y grupos de allí y sus rutas abiertas. Lo de dentro (chat, gente, cuotas, salidas para socios) no sale nunca. Para salir mejor: poned una buena descripción en «Quiénes somos», la localidad y la provincia en «Web del club», y abrid alguna salida. Google tarda unos días en encontrar lo nuevo.",
+    palabras: "google buscadores buscar encontrar salir aparecer posicionamiento seo provincia web publica internet",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
     pregunta: "¿Qué son las cifras que salen en nuestra web?",
     respuesta:
       "Debajo de la portada de la web del club salen tres números del último año: cuánta gente sois, cuántas salidas habéis hecho y los kilómetros en grupo (o cuántas motos han rodado, si las salidas no tienen ruta). Son solo números del club, nunca de nadie en concreto. Salen cuando ya lleváis 3 salidas con al menos dos personas, para no enseñar ceros al empezar. Además, la web lleva por dentro los datos que leen Google y compañía, para que el club salga mejor al buscar «motoclub en» vuestro pueblo y las salidas abiertas puedan salir como eventos.",
@@ -921,6 +928,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "He pedido Jauría para mi club o grupo: ¿cómo entro?",
       "Soy simpatizante: ¿cómo paso a ser socio?",
       "¿Podemos ser un club privado, que no vea nadie de fuera?",
+      "¿Sale nuestro club en Google?",
       "¿Qué son las cifras que salen en nuestra web?",
       "¿Cómo veo las rutas de otros clubes?",
       "¿Cómo invito a otro club a una salida?",

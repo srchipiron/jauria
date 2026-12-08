@@ -133,6 +133,26 @@ test("la web pública del club se ve sin entrar y no enseña lo de los socios", 
   await expect(page.getByRole("link", { name: "Quiero unirme" })).toBeVisible();
 });
 
+test("los buscadores: mapa del sitio, páginas por provincia y lo privado fuera", async ({ page, request }) => {
+  const mapa = await (await request.get("/sitemap.xml")).text();
+  expect(mapa).toContain("/c/demo</loc>");
+  expect(mapa).toContain("/clubes/almeria</loc>");
+  expect(mapa).not.toContain("/inicio");
+
+  await page.goto("/clubes");
+  await page.getByRole("link", { name: "Motoclubs en Almería" }).click();
+  await expect(page).toHaveURL(/\/clubes\/almeria$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Motoclubs y grupos moteros en Almería" })).toBeVisible();
+  await expect(page.getByText("Motoclub Viento Sur").first()).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/clubes\/almeria$/);
+  // Una provincia sin clubes se ve, pero no se deja a los buscadores.
+  await page.goto("/clubes/teruel");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  // La portada lleva las preguntas frecuentes para Google.
+  await page.goto("/");
+  expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain("FAQPage");
+});
+
 test("sin sesión, las pantallas del socio mandan a entrar", async ({ page }) => {
   await page.goto("/c/demo/salidas");
   await expect(page).toHaveURL(/\/entrar\?club=demo&siguiente=/);

@@ -31,7 +31,19 @@ type Props = { params: Promise<{ club: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
-  return club ? { title: club.nombre, description: club.lema ?? undefined } : {};
+  if (!club) return {};
+  // «Motoclub Viento Sur · Motoclub en Berja (Almería)»: lo que se busca es el tipo y el sitio.
+  const donde = [club.localidad, club.provincia && club.provincia !== club.localidad ? `(${club.provincia})` : null].filter(Boolean).join(" ");
+  const que = club.tipo === "grupo" ? "Grupo motero" : "Motoclub";
+  const descripcion =
+    (club.descripcion ?? "").replace(/\s+/g, " ").trim().slice(0, 155) ||
+    `${club.lema ? `${club.lema}. ` : ""}${que}${donde ? ` de ${donde}` : ""}: salidas en moto abiertas, noticias y cómo unirte.`;
+  return {
+    title: donde ? `${club.nombre} · ${que} en ${donde}` : club.nombre,
+    description: descripcion,
+    alternates: { canonical: `/c/${club.slug}` },
+    openGraph: { title: club.nombre, description: club.lema ?? descripcion },
+  };
 }
 
 const DIAS_EN_PLURAL = ["", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"];

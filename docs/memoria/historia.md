@@ -691,3 +691,17 @@ y `/c/<club>/entra/<token>` enseñan primero `YaTengoCuenta` (`components/ya-ten
 `/entrar?siguiente=` y vuelve a la invitación, donde se une con «Unirme a …») y, tras «o, si es tu primera vez», el
 formulario de crear cuenta. Se quita la línea pequeña de abajo. Prueba de recorrido nueva (socio2@norte.test se une a
 demo con su cuenta).
+
+**v0.80.0 · Para los buscadores (8/12/2026; el dueño: «optimiza Jauría para el SEO, vamos a ir abriendo la app poco a
+poco al público»).** `app/robots.ts` (en el ordenador, todo cerrado; fuera, todo menos `NO_MIRAR` de `lib/seo.ts`: lo de
+dentro de los clubes, la administración, entrar, invitaciones, carné…) y `app/sitemap.ts` (fijas, una por provincia con
+clubes, la web de cada club no privado, sus salidas abiertas y sus noticias públicas; con la clave pública, sin sesión,
+se rehace cada hora). Páginas por provincia `/clubes/<provincia>` («Motoclubs y grupos moteros en Almería»: clubes,
+rutas abiertas oficiales y «¿Tienes club en…?»; `noindex` si no hay clubes), enlazadas desde «Clubes» con enlaces de
+verdad (los botones filtran en la pantalla y no los siguen los buscadores). `lib/seo.ts`: `sitioPublico`,
+`slugDeProvincia`, `provinciaPorSlug`. Títulos y descripciones pensando en lo que se busca («Motoclub Viento Sur ·
+Motoclub en Berja (Almería)»), `canonical` en las páginas públicas, `noindex` en el marco de dentro de un club, la
+administración, entrar, recuperar y borrar cuenta. Portada con JSON-LD (Organization, WebSite, SoftwareApplication y
+FAQPage con las preguntas). Aparte: «Plan del grupo» sale siempre a quien lo lleva (antes solo con más de 15; desde mayo
+un grupo pequeño también necesita plan para la web y el directo) y la Ayuda de un grupo ya no quita el botón al plan.
+Pendiente del dueño: Search Console y Bing con el mapa del sitio.

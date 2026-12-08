@@ -63,7 +63,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { club, salida } = cargado;
   const descripcion = `${fechaLarga(salida.fecha)} · ${hora(salida.fecha)} h · ${salida.punto_encuentro}. Salida abierta de ${club.nombre}: ¡vente!`;
   // La imagen de la vista previa la pone `opengraph-image.tsx` de esta misma carpeta.
-  return { title: `${salida.titulo} · ${club.nombre}`, description: descripcion, openGraph: { title: salida.titulo, description: descripcion, type: "website" } };
+  return {
+    title: `${salida.titulo} · ${club.nombre}`,
+    description: descripcion,
+    alternates: { canonical: `/c/${slug}/salida/${id}` },
+    openGraph: { title: salida.titulo, description: descripcion, type: "website" },
+  };
 }
 
 // Página pública de una salida abierta: la que se comparte en Facebook, en WhatsApp o donde sea. Quien no es del club

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ActualizarApp } from "@/components/actualizar-app";
 import { Campana, ProveedorDeAvisos } from "@/components/avisos";
@@ -19,6 +20,10 @@ import { crearCliente } from "@/lib/supabase/server";
 type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
 
 // Marco de las pantallas privadas del club: exige sesión y pertenecer al club.
+
+// Lo de dentro de un club no es para los buscadores (además, pide entrar).
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default async function MarcoDelSocio({ children, params }: Props) {
   const { club: slug } = await params;
   // A la vez: comprobar que es del club y pedir lo que tiene sin ver (el club ya está en memoria de esta petición).

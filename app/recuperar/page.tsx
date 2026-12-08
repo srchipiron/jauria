@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { pedirRecuperacion } from "@/lib/acciones";
 
-export const metadata: Metadata = { title: "He olvidado mi contraseña" };
+export const metadata: Metadata = { title: "He olvidado mi contraseña", robots: { index: false, follow: false } };
 
 // «He olvidado mi contraseña»: se escribe el email y llega un correo con un enlace para poner una nueva.
 export default async function Recuperar({ searchParams }: { searchParams: Promise<{ caducado?: string }> }) {
