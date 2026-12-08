@@ -21,6 +21,13 @@ fallo() {
 }
 # Ubicación simulada: Berja (Almería), para reconocerla al leerla. Varias veces: el GPS del emulador tarda en tomarla.
 simular() { for i in 1 2 3; do adb emu geo fix -2.8467 36.8466 100 > /dev/null; sleep 1; done; }
+# Mientras la página pide la ubicación, el GPS falso tiene que seguir mandando posiciones: con `maximumAge: 0` la app
+# espera una nueva, y si el emulador solo la recibió antes, la petición se agota («Timeout expired», código 3). Así falló
+# en desarrollo el 8/12/2026 (run 47978441079) aunque la APK estaba bien; en las ejecuciones verdes llegó de chiripa.
+GPS=""
+gps_sin_parar() { ( while true; do adb emu geo fix -2.8467 36.8466 100 > /dev/null 2>&1; sleep 2; done ) & GPS=$!; }
+parar_gps() { [ -n "$GPS" ] && kill "$GPS" 2> /dev/null; GPS=""; }
+trap parar_gps EXIT
 
 adb wait-for-device
 echo "Android $(adb shell getprop ro.build.version.release)"
@@ -49,6 +56,7 @@ simular
 captura "1-abierta"
 
 adb forward tcp:9222 localabstract:chrome_devtools_remote > /dev/null || fallo "No se llega a Chrome por DevTools."
+gps_sin_parar
 # Dos intentos: en el emulador, Google Play Services a veces se reinicia en los primeros minutos y se lleva a Chrome
 # por delante. Si el primero falla, se cierra la app, se abre otra vez y se comprueba todo de nuevo (no se salta nada).
 if ! node "$AQUI/probar.mjs" "$SALIDA"; then
