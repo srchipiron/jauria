@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.0",
+    fecha: "2026-12-08",
+    titulo: "Crear una salida, de una vez",
+    cambios: [
+      "Al crear una salida pones en la misma pantalla el punto de encuentro en el mapa, la ruta en GPX y las paradas. Ya no hay que crearla y luego volver a «Editar» para lo importante.",
+      "Debajo del punto de encuentro salen los sitios donde más soléis quedar: un toque y se pone el nombre y el punto en el mapa a la vez.",
+      "Dónde se desayuna, se come o se reposta va en las paradas, con su km y el sitio. Si hay ruta, la salida calcula a qué hora llegáis a cada una.",
+      "Los dibujos de los tipos de moto son nuevos: cada uno se distingue de un vistazo, y elegir para qué motos es una salida ocupa la mitad.",
+    ],
+    nota: "Casi siempre quedamos en los mismos dos o tres sitios, y escribir el nombre y buscarlo en el mapa cada vez era lo más pesado de montar una salida.",
+  },
+  {
     version: "0.73.4",
     fecha: "2026-12-08",
     titulo: "La foto, una sola vez",
@@ -46,15 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "El botón naranja ya no lleva esa raya gris por debajo en el modo claro: el canto es del mismo color, un poco más oscuro.",
       "En la ficha de la salida, arriba de las caras pone solo cuántos vais; las plazas que quedan, una sola vez, en los datos. Y «Google Maps», «Waze» y «Apple Maps» caben sin apretarse en un móvil pequeño.",
     ],
-  },
-  {
-    version: "0.73.2",
-    fecha: "2026-12-08",
-    titulo: "«Estoy aquí» en la app de Android",
-    cambios: [
-      "Con la app de Android de la 0.73.0, «Estoy aquí» decía que no sabía dónde estabas aunque le dieras permiso. Arreglado: toca «Actualizar» arriba cuando te salga, y la primera vez te pedirá la ubicación.",
-    ],
-    nota: "Lo vi probándola yo mismo en una salida. Para eso están las pruebas.",
   },
 ];
 
