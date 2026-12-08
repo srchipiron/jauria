@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { APK_CON_UBICACION } from "@/lib/apk";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 
 // La app de Android manda aquí tu posición con el móvil bloqueado (UbicacionService, movil/android), sin sesión: lleva
@@ -10,7 +11,7 @@ const PASE = /^[0-9a-f]{64}$/;
 const SIN_CACHE = { "Cache-Control": "no-store" };
 
 export async function POST(peticion: Request) {
-  let datos: { pase?: unknown; lat?: unknown; lon?: unknown; parar?: unknown; ver?: unknown };
+  let datos: { pase?: unknown; lat?: unknown; lon?: unknown; parar?: unknown; ver?: unknown; app?: unknown };
   try {
     datos = await peticion.json();
   } catch {
@@ -32,6 +33,10 @@ export async function POST(peticion: Request) {
   }
   if (datos.parar === true) {
     await servicio.rpc("parar_pase", { p_pase: pase });
+    return NextResponse.json({ sigue: false }, { headers: SIN_CACHE });
+  }
+  // Las apps de antes de la 0.74.2 no preguntaban antes de empezar: a esas se les dice que paren.
+  if (typeof datos.app !== "number" || datos.app < APK_CON_UBICACION) {
     return NextResponse.json({ sigue: false }, { headers: SIN_CACHE });
   }
   const lat = Number(datos.lat);

@@ -183,6 +183,8 @@ public class UbicacionService extends Service implements LocationListener {
         HttpURLConnection conexion = null;
         try {
             JSONObject cuerpo = new JSONObject().put("pase", elPase);
+            // El número de esta app: la web no acepta posiciones de apps de antes de la 0.74.2, que no preguntaban.
+            cuerpo.put("app", numeroDeLaApp());
             if (parar) cuerpo.put("parar", true);
             if (donde != null) {
                 cuerpo.put("lat", Double.parseDouble(String.format(Locale.ROOT, "%.5f", donde.getLatitude())));
@@ -210,6 +212,16 @@ public class UbicacionService extends Service implements LocationListener {
             return null;
         } finally {
             if (conexion != null) conexion.disconnect();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private long numeroDeLaApp() {
+        try {
+            android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+        } catch (Exception e) {
+            return 0;
         }
     }
 

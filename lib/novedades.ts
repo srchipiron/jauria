@@ -33,7 +33,7 @@ export const NOVEDADES: Novedad[] = [
     fecha: "2026-12-08",
     titulo: "La app de Android te pregunta antes de compartir",
     cambios: [
-      "Antes de empezar a compartir tu ubicación con el móvil bloqueado, la app de Android te enseña la salida, el club y tu nombre, y te pregunta. Solo empieza si dices que sí.",
+      "Antes de empezar a compartir tu ubicación con el móvil bloqueado, la app de Android te enseña la salida, el club y de quién es el enlace, y te pregunta. Solo empieza si dices que sí.",
       "Para usarlo hay que tener la app nueva: si te sale «Actualizar la app», tócalo y en un minuto la tienes.",
     ],
     nota: "Tu ubicación es cosa tuya: que la app no dé ni un paso sin que lo veas claro.",

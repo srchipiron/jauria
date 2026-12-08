@@ -96,9 +96,9 @@ public class UbicacionActivity extends Activity {
         String quien = datos.optString("quien", "");
         new AlertDialog.Builder(this)
                 .setTitle("¿Compartir tu ubicación?")
-                .setMessage("Vas a compartir tu ubicación en directo como " + quien + " en «" + titulo + "»"
+                .setMessage("El enlace es de " + quien + ", para «" + titulo + "»"
                         + (club.isEmpty() ? "" : " (" + club + ")")
-                        + " hasta que acabe la salida. Lo verá quien va contigo. Si no eres tú o no lo has pedido, di que no.")
+                        + ". Tu ubicación irá a su nombre hasta que acabe la salida. Si no eres tú o no lo acabas de pedir, di que no.")
                 .setPositiveButton("Sí, compartir", (dialogo, cual) -> pedirPermisos())
                 .setNegativeButton("No", (dialogo, cual) -> finish())
                 .setOnCancelListener(dialogo -> finish())
