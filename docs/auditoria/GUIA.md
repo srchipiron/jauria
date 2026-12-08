@@ -171,11 +171,10 @@ dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenad
   después, en su rama**: renombra migración y prueba, cambia los JAU, sube `package.json`, `package-lock.json` y
   `lib/novedades.ts` sobre lo que haya en `desarrollo` (3 entradas como mucho) y avisa a Puri. No esperes a que lo haga
   ella si te lo pide.
-- **Si el encargo de tu tarea programada dice otra cosa que esta guía, manda la guía** (los encargos se escribieron
-  antes y no se ponen al día solos: solo se pueden cambiar desde la propia conversación de cada tarea). Lo que se sabe
-  que choca a 7/12/2026: los encargos de Nico y de Toñi dicen «júntala» (solo junta Puri); el de Toñi le da la mesa
-  `ayudantes` (la suya es `dia`); los de Toñi y Remedios traen `taller_apuntar` con 8 datos, sin el resultado (son 9:
-  el último es `bien` o `mal`).
+- **Si el encargo de tu tarea programada dice otra cosa que esta guía, manda la guía** (los encargos no se ponen al
+  día solos y solo se pueden cambiar desde la propia conversación de cada tarea, con el sí del dueño allí). El 7/12/2026
+  se pusieron todos al día (Nico, Toñi, Remedios y Vicenta, con el sí del dueño): nadie más que Puri junta, cada uno
+  apunta en su mesa y `taller_apuntar` lleva 9 datos.
 - **Permisos:** si una herramienta te pide permiso y no hay nadie para aceptarlo (de noche, o el dueño con el móvil,
   que no deja aceptar esas tarjetas), no te quedes esperando: sáltate ese paso, sigue con lo demás y dilo en tu
   informe o en la línea del parte. La lista de lo que se deja hacer sin preguntar está en `.claude/settings.json` (`permissions.allow`, aprobada por el dueño el 7/12/2026: git, npm, pruebas, `gh api`, mensajes entre sesiones y `execute_sql`, con la guardia delante); la cambia el dueño, no un agente.
