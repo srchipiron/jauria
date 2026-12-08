@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.75.1",
+    fecha: "2026-12-08",
+    titulo: "El mapa de la ruta, a su medida",
+    cambios: [
+      "El mapa se ajusta a la ruta: la ruta llena el mapa y ya no se mete por debajo de los botones de la derecha.",
+      "En «Modo en ruta», el mapa ocupa casi toda la pantalla, y si habías puesto antes la pantalla negra, al abrirlo ya sale encuadrado en la ruta.",
+    ],
+  },
+  {
     version: "0.75.0",
     fecha: "2026-12-08",
     titulo: "La radio de la ruta, con el móvil bloqueado",
@@ -47,14 +56,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si llevas una salida que hay que abrir y falta día y medio sin el punto de encuentro en el mapa, te sale en la campana y la tarde antes te llega un correo. Sin ese punto no se puede abrir la ruta y se cancela sola, y nadie quiere quedarse sin salida por un despiste.",
       "Si te pasan una salida por WhatsApp y ya tienes cuenta, arriba del formulario te sale «Entra con ella»: entras y vuelves a la misma salida sin escribir tus datos. Y quien pide crear su club recibe la invitación con su email ya puesto.",
-    ],
-  },
-  {
-    version: "0.74.5",
-    fecha: "2026-12-08",
-    titulo: "Te enteras cuando ya eres de pleno derecho",
-    cambios: [
-      "Si eras simpatizante o aspirante y la junta te hace socio, te sale en la campana «Ya eres de pleno derecho», te llega al móvil si tienes los avisos puestos y te mandamos un correo. Hasta ahora pasabas a serlo sin que nadie te dijera nada.",
     ],
   },
 
@@ -109,6 +110,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",

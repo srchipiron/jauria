@@ -149,7 +149,8 @@ export const ICONO_CERCA =
  * `caja` es el elemento donde va; la pantalla completa se la pone a él (clase `mapa-completo`).
  */
 export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, number]; zoom: number; ruedaDelRaton?: boolean }): MapaLeaflet {
-  const m = L.map(caja, { zoomControl: false, attributionControl: true, scrollWheelZoom: opciones.ruedaDelRaton ?? true }).setView(
+  // zoomSnap de un cuarto: al encuadrar una ruta se acerca lo justo para que llene el mapa, no un nivel entero menos.
+  const m = L.map(caja, { zoomControl: false, attributionControl: true, zoomSnap: 0.25, scrollWheelZoom: opciones.ruedaDelRaton ?? true }).setView(
     opciones.centro,
     opciones.zoom,
   );
