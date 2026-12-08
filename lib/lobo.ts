@@ -29,22 +29,25 @@ export const OJO_DEL_LOBO: readonly Punto[] = [[418, 546], [494, 562], [468, 582
 export const NARIZ_DEL_LOBO = "502,690 578,690 540,738";
 
 /**
- * El lobo sencillo, para verlo pequeño (el favicon y el símbolo junto al nombre, de 16 a 40 píxeles): las mismas
- * orejas y el mismo color, pero ocho caras en vez de quince, más contraste y los ojos algo más
- * grandes, para que a ese tamaño se lea «cabeza de lobo» y no una mancha naranja (repaso del 8/12/2026).
+ * El lobo sencillo, para verlo pequeño (el favicon y el símbolo junto al nombre, de 16 a 40 píxeles). Es **el mismo
+ * lobo**: los mismos puntos y la misma nariz, solo que con diez caras en vez de quince (se juntan la frente con la
+ * ceja, el ojo con la mejilla, la mandíbula con la barbilla y la mejilla baja con el pelo) y la mandíbula algo más
+ * oscura, para que a ese tamaño se lea «cabeza de lobo» y no una mancha naranja. El dueño vio el 8/12/2026 que la
+ * primera versión tenía otro hocico: si se toca el lobo grande, tocar aquí los mismos puntos.
  */
 export const CARAS_DEL_LOBO_SENCILLO: readonly Cara[] = [
-  cara([[300, 232], [455, 395], [345, 470]], "#f97316", "#ea580c"), // oreja
-  cara([[328, 288], [425, 402], [368, 446]], "#431407", "#2a0e05"), // dentro de la oreja
-  cara([[345, 470], [455, 395], [540, 368], [540, 540], [420, 540]], "#fb923c", "#f97316"), // frente
-  cara([[345, 470], [420, 540], [300, 612]], "#c2410c", "#9a3412"), // mejilla alta
-  cara([[300, 612], [420, 540], [540, 540], [540, 680], [440, 690]], "#ea580c", "#c2410c"), // cara
-  cara([[440, 690], [540, 680], [540, 760], [470, 748]], "#fdba74", "#fb923c"), // hocico
-  cara([[400, 742], [470, 748], [540, 760], [540, 880]], "#9a3412", "#7c2d12"), // mandíbula
-  cara([[300, 612], [440, 690], [400, 742], [222, 694]], "#7c2d12", "#5c200c"), // pelo de la mejilla
+  cara([[300, 232], [455, 395], [345, 460]], "#f97316", "#ea580c"), // oreja
+  cara([[328, 288], [430, 400], [364, 440]], "#431407", "#2a0e05"), // dentro de la oreja
+  cara([[345, 460], [455, 395], [540, 368], [540, 520], [450, 500], [400, 540]], "#fb923c", "#f97316"), // frente y ceja
+  cara([[345, 460], [400, 540], [298, 602]], "#c2410c", "#9a3412"), // mejilla alta
+  cara([[298, 602], [400, 540], [450, 500], [540, 520], [492, 606], [420, 688]], "#ea580c", "#c2410c"), // ojo y mejilla
+  cara([[492, 606], [540, 520], [540, 692]], "#fdba74", "#fb923c"), // hocico arriba
+  cara([[420, 688], [492, 606], [540, 692], [490, 762]], "#fb923c", "#f97316"), // hocico
+  cara([[388, 738], [420, 688], [490, 762], [540, 692], [540, 882]], "#9a3412", "#7c2d12"), // mandíbula y barbilla
+  cara([[298, 602], [420, 688], [388, 738], [300, 770], [222, 694]], "#7c2d12", "#5c200c"), // mejilla baja y pelo
 ];
-export const OJO_DEL_LOBO_SENCILLO: readonly Punto[] = [[404, 548], [500, 566], [466, 594]];
-export const NARIZ_DEL_LOBO_SENCILLO = "494,684 586,684 540,740";
+export const OJO_DEL_LOBO_SENCILLO: readonly Punto[] = [[412, 544], [498, 562], [468, 588]];
+export const NARIZ_DEL_LOBO_SENCILLO = NARIZ_DEL_LOBO;
 
 export const puntosSvg = (p: readonly Punto[]) => p.map(([x, y]) => `${x},${y}`).join(" ");
 export const espejo = (p: readonly Punto[]): Punto[] => p.map(([x, y]) => [1080 - x, y] as const);
