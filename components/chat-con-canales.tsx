@@ -23,6 +23,7 @@ export function ChatConCanales({
   tipo,
   clubId,
   miNombre,
+  deJauria,
 }: {
   slug: string;
   /** Club o grupo de amigos: cambia cómo se llaman el canal de junta y la gente. */
@@ -38,6 +39,8 @@ export function ChatConCanales({
   /** Para «Fulano está escribiendo…». */
   clubId?: string;
   miNombre?: string;
+  /** Quien escribe desde el equipo de Jauría sin ser del club. */
+  deJauria?: { id: string; nombre: string; foto_ruta: string | null }[];
 }) {
   const [canal, setCanal] = useState<Canal>(junta ? inicial : "general");
   const canales = [
@@ -94,6 +97,7 @@ export function ChatConCanales({
         tipo={tipo}
         clubId={clubId}
         miNombre={miNombre}
+        deJauria={deJauria}
       />
     </>
   );

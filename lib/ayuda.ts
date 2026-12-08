@@ -582,6 +582,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir al chat", ruta: "/chat" },
   },
   {
+    pregunta: "¿Quién es «Equipo de Jauría» en el chat?",
+    respuesta:
+      "Somos quienes hacemos y llevamos Jauría. A veces escribimos en el chat de un club o un grupo para dar la bienvenida, avisar de algo o echar una mano: el mensaje sale con un escudo, «Equipo de Jauría» junto al nombre y un borde de color. No somos del club: al tocar el nombre o la foto se abre «Novedades», donde Javi cuenta quién es y qué va cambiando. Puedes contestar ahí mismo, como a cualquiera.",
+    palabras: "equipo jauria administrador administracion quien escribe chat mensaje desconocido soporte",
+    donde: { texto: "Ir al chat", ruta: "/chat" },
+  },
+  {
     pregunta: "¿Cómo uso el chat?",
     respuesta:
       "«Chat» está en el menú de abajo. Hay un canal general para todo el club (y otro solo para la junta), en cada salida «Dudas sobre la salida» y, en cada noticia, sus comentarios. Si pegas el enlace de una salida, sale su tarjeta con la fecha y el nombre. Cuando alguien está escribiendo, lo pone debajo de los mensajes. Puedes borrar tus mensajes; la junta modera.",
@@ -813,6 +820,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿Qué significa «Lo he leído» en las noticias?",
       "¿Cómo reacciono a un mensaje del chat?",
       "¿Cómo uso el chat?",
+      "¿Quién es «Equipo de Jauría» en el chat?",
       "Alguien ha subido una foto o un mensaje que no toca, ¿qué hago?",
       "¿Cómo dejo de ver a alguien que me molesta?",
       "¿Qué correos me manda Jauría y cómo los quito?",
