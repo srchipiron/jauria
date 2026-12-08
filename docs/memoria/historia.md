@@ -522,6 +522,7 @@ En pruebas solo queda un club ficticio: **Lobos del Cabo** (`lobos-del-cabo`), c
 tesorero de junta, rayo jefe de ruta, fernando y piston socios, laura aspirante, rosa simpatizante) más el probador real
 aperez, que se queda. Se borraron los demás clubes y cuentas ficticios (sus fotos antes, por JAU053). Los clubes de gente
 de verdad (`pa-onde-vamos`, `sabinal`, `rodalmeria`) no se tocaron. `simulacion/personajes.json` queda con esos 8.
+
 **Correos a direcciones inventadas (8/12/2026, al mirar por qué al dueño no le llegó el aviso de RODALMERIA).** En pruebas,
 la app mandaba recordatorios y avisos a las cuentas ficticias (`sim.jauria.test`, `demo.test`, `norte.test`): unos 30
 desde el 27/11, todos rebotes. Desde el 26/11 no llega al Gmail del dueño ningún correo de Jauría, ni siquiera el de
