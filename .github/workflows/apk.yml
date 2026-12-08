@@ -174,7 +174,7 @@ jobs:
           target: playstore
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop qemu.hw.mainkeys=0
           script: bash movil/android/prueba/probar.sh ${{ runner.temp }}/salida/jauria.apk
 
       - name: Lo que ha visto la prueba

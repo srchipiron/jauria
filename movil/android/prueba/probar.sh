@@ -74,6 +74,8 @@ adb shell am start -W -a android.intent.action.VIEW -d "$ID://ubicacion?pase=pru
 sleep 8
 captura "3-pase-falso"
 # Las barras de Android (arriba y abajo) en claro y en oscuro: se abre la app de nuevo con cada tema y se captura.
+# Sin barra de navegación en el emulador, el color de abajo sería el de la página y no probaría nada.
+adb shell dumpsys window windows | grep -q "NavigationBar0" || fallo "El emulador no enseña la barra de navegación de abajo: la prueba de colores no valdría (mira qemu.hw.mainkeys en apk.yml)."
 for modo in no yes; do
   adb shell cmd uimode night "$modo" > /dev/null
   adb shell am force-stop "$ID"
