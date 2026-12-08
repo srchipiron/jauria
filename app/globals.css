@@ -188,8 +188,10 @@
   }
 
   /* Lo que se pulsa tiene peso: una sombra seca debajo, como una pieza de verdad (antes, un halo de neón). */
+  /* El canto de abajo de los botones principales: el mismo color del club, más oscuro. Antes era negro al 45 %, que en
+     claro ensuciaba el botón con una raya gris (8/12/2026). */
   .brillo {
-    box-shadow: 0 2px 0 rgb(0 0 0 / 0.45);
+    box-shadow: 0 2px 0 color-mix(in oklab, var(--primary) 60%, black);
   }
 
   /* Rótulo pequeño de las hojas de ruta: «CUÁNDO», «DÓNDE»… */

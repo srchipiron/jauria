@@ -451,12 +451,8 @@ export default async function DetalleDeSalida({
       {puede("privado.ver") && asistentes.length && !pasada ? (
         <section aria-labelledby="van-caras">
           <h2 id="van-caras" className="mb-3 text-lg font-bold">
+            {/* Solo cuántos van: las plazas que quedan ya están en la hoja de datos de abajo. */}
             {salida.apuntados === 1 ? "Va 1" : `Van ${salida.apuntados}`}
-            {salida.plazas !== null ? (
-              <span className="font-semibold text-muted-foreground">
-                {" "}· {salida.apuntados >= salida.plazas ? "completa" : salida.plazas - salida.apuntados === 1 ? "queda 1 plaza" : `quedan ${salida.plazas - salida.apuntados} plazas`}
-              </span>
-            ) : null}
           </h2>
           <ul className="flex flex-wrap gap-1.5" aria-label="Caras de quién va">
             {asistentes.slice(0, asistentes.length > 6 ? 5 : 6).map((a) => (
@@ -805,13 +801,13 @@ export default async function DetalleDeSalida({
               <div>
                 <p className="mb-1.5 text-sm font-medium">Cómo llegar al punto de encuentro</p>
                 <div className="grid grid-cols-3 gap-2">
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.google} target="_blank" rel="noreferrer">Google Maps</a>
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.waze} target="_blank" rel="noreferrer">Waze</a>
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.apple} target="_blank" rel="noreferrer">Apple Maps</a>
                   </Button>
                 </div>

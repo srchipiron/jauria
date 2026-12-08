@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.73.3",
+    fecha: "2026-12-08",
+    titulo: "Botones más parejos",
+    cambios: [
+      "Los botones de al lado (añadir al calendario, compartir, editar…) son todos iguales, en claro y en oscuro. Antes unos salían blancos y otros grises, uno detrás de otro.",
+      "El botón naranja ya no lleva esa raya gris por debajo en el modo claro: el canto es del mismo color, un poco más oscuro.",
+      "En la ficha de la salida, arriba de las caras pone solo cuántos vais; las plazas que quedan, una sola vez, en los datos. Y «Google Maps», «Waze» y «Apple Maps» caben sin apretarse en un móvil pequeño.",
+    ],
+  },
+  {
     version: "0.73.0",
     fecha: "2026-12-08",
     titulo: "La app de Android ya no es solo la web",
@@ -51,16 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
     ],
     nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
-  },
-  {
-    version: "0.72.4",
-    fecha: "2026-12-08",
-    titulo: "Al ralentí",
-    cambios: [
-      "Cuando paro la app un rato para hacerle algo, ya no sale aquel juego: sale el cuentavueltas de la moto. Barre al encenderse, se queda al ralentí y te dice cuándo volvemos. En cuanto está lista, se abre sola.",
-      "El lobo de Jauría tiene una versión más sencilla para cuando sale pequeño (el icono del móvil y la pestaña del navegador), que antes se emborronaba. Y el grande es un pelo más lobo: más oreja y más hocico.",
-    ],
-    nota: "El juego era gracioso, pero nadie se pone a jugar mientras espera. Prefiero algo que se vea de un vistazo y que sea nuestro.",
   },
 ];
 
