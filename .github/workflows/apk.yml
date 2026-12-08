@@ -107,7 +107,12 @@ jobs:
       # porqué, en movil/android/app/build.gradle (bloque lint).
       - name: Revisar el código de la app (lint)
         working-directory: movil/android
-        run: gradle --no-daemon lintRelease -Pjauria.version="$(node -p "require('../../package.json').version")"
+        run: |
+          if ! gradle --no-daemon -q lintRelease -Pjauria.version="$(node -p "require('../../package.json').version")"; then
+            cat app/build/reports/lint-results-release.txt || true
+            echo "::error::Lint de Android ha encontrado errores en el código de la app (la lista, arriba)."
+            exit 1
+          fi
 
       - name: Montar
         working-directory: movil/android
