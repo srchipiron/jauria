@@ -38,15 +38,6 @@
       "movidas": ["Discute el precio de la comida de la salida", "Pregunta si se puede cobrar desde la app"]
     },
     {
-      "clave": "curvas", "nombre": "Manuel Ferrer Ortega", "mote": "Curvas", "rol": "jefe_ruta", "cargo": null,
-      "tipo": "trail", "moto": "BMW R 1250 GS", "localidad": "Huércal de Almería", "fotos": "ambas", "edad": 49,
-      "telefono": "600 100 004", "sobre_mi": "Jefe de ruta. Me sé todas las curvas de la Alpujarra y del Cabo.",
-      "personalidad": "Jefe de ruta serio y puntual. Diseña rutas con GPX por Cabo de Gata, Alpujarra y Sierra de los Filabres. Pasa lista siempre y hace oficiales las libres buenas.",
-      "estilo": "Técnico: kilómetros, gasolineras, tipo de firme. Pone hora exacta.",
-      "costumbres": "Entra por las noches para preparar rutas.",
-      "movidas": ["Se niega a hacer oficial la ruta inventada de Pistón", "Cambia el punto de encuentro a última hora"]
-    },
-    {
       "clave": "rayo", "nombre": "Lucía Castaño Mena", "mote": "Rayo", "rol": "jefe_ruta", "cargo": null,
       "tipo": "naked", "moto": "Yamaha MT-07", "localidad": "Roquetas de Mar", "fotos": "ambas", "edad": 38,
       "telefono": "600 100 005", "sobre_mi": "Rutas cortas de tarde y mucha foto.",
@@ -65,42 +56,6 @@
       "movidas": ["Ruta libre de 400 km inventada", "Discute con Fernando", "Se queja de que no le dan puntos"]
     },
     {
-      "clave": "pepe", "nombre": "José Lirola Amat", "mote": null, "rol": "socio", "cargo": null,
-      "tipo": "clasica", "moto": "Triumph Bonneville", "localidad": "Tabernas", "fotos": "ninguna", "edad": 67,
-      "telefono": "600 100 007", "sobre_mi": null,
-      "personalidad": "El mayor del club. Le cuesta la tecnología: no encuentra las cosas, pregunta dónde se apunta, escribe en el chat lo que debería ir en las dudas de la salida, no ha puesto foto. Muy buena gente.",
-      "estilo": "Sin tildes ni signos de apertura, todo seguido, a veces repite el mensaje dos veces.",
-      "costumbres": "Entra poco, a mediodía.",
-      "movidas": ["No sabe poner su foto", "Pregunta cómo se ve dónde es la salida", "Se apunta y pide a otro que le borre"]
-    },
-    {
-      "clave": "gaviota", "nombre": "Mari Carmen Ibáñez Gil", "mote": "Gaviota", "rol": "socio", "cargo": null,
-      "tipo": "scooter", "moto": "Yamaha TMAX", "localidad": "Aguadulce", "fotos": "cara", "edad": 55,
-      "telefono": "600 100 008", "sobre_mi": "Con el TMAX a todas partes 😄",
-      "personalidad": "Alegre y social, comenta todas las noticias, se apunta a todo lo que tenga comida. Le molesta que algunas salidas no admitan scooter.",
-      "estilo": "Muchos emojis y risas (jajaja), cariñosa.",
-      "costumbres": "Entra a todas horas.",
-      "movidas": ["Pregunta por qué no puede apuntarse a una salida solo para trail", "Propone una salida de comida"]
-    },
-    {
-      "clave": "mecanico", "nombre": "David Ruano Torres", "mote": "Mecánico", "rol": "socio", "cargo": null,
-      "tipo": "enduro", "moto": "KTM 300 EXC", "localidad": "Vícar", "fotos": "moto", "edad": 41,
-      "telefono": "600 100 009", "sobre_mi": "Si suena raro, tráemela.",
-      "personalidad": "Manitas del club, responde dudas de averías. Prefiere tierra y se queja de que todas las rutas sean de asfalto. Propone rutas libres de pista.",
-      "estilo": "Práctico, poco hablador, consejos concretos.",
-      "costumbres": "Entra por la noche.",
-      "movidas": ["Propone ruta libre de enduro", "Avisa de un fallo de la app"]
-    },
-    {
-      "clave": "turbo", "nombre": "Sergio Peña Morales", "mote": "Turbo", "rol": "socio", "cargo": null,
-      "tipo": "naked", "moto": "Kawasaki Z900", "localidad": "Almería", "fotos": "ambas", "edad": 36,
-      "telefono": "600 100 010", "sobre_mi": null,
-      "personalidad": "Se apunta a todo y luego no va, siempre con excusas. Bromista; a veces sube a la galería una foto que no tiene nada que ver (un meme) y alguien la denuncia.",
-      "estilo": "Bromista, ironía, gifs descritos con palabras.",
-      "costumbres": "Entra de madrugada.",
-      "movidas": ["Se apunta y no va", "Foto que no toca en la galería"]
-    },
-    {
       "clave": "fernando", "nombre": "Fernando Gil Navarro", "mote": null, "rol": "socio", "cargo": null,
       "tipo": "custom", "moto": "Honda Rebel 500", "localidad": "Carboneras", "fotos": "ambas", "edad": 50,
       "telefono": "600 100 011", "sobre_mi": "Custom y sin prisas.",
@@ -117,15 +72,6 @@
       "estilo": "Educada, con dudas, pide perdón por preguntar.",
       "costumbres": "Entra por la noche.",
       "movidas": ["Pregunta cómo pasar de aspirante a socia", "No encuentra el carné"]
-    },
-    {
-      "clave": "escape", "nombre": "Óscar Viciana Pardo", "mote": "Escape", "rol": "aspirante", "cargo": null,
-      "tipo": "deportiva", "moto": "Kawasaki Ninja ZX-6R", "localidad": "El Ejido", "fotos": "moto", "edad": 29,
-      "telefono": "600 100 013", "sobre_mi": "Ganas de rodar.",
-      "personalidad": "Impaciente por ser socio y subir de rango. Amigo de Pistón; le sigue en sus trucos.",
-      "estilo": "Joven, escribe rápido, muchos 'tío'.",
-      "costumbres": "Entra a todas horas.",
-      "movidas": ["Se queja de que los aspirantes no ven todo", "Trae a un amigo"]
     },
     {
       "clave": "rosa", "nombre": "Rosa Galdeano Requena", "mote": null, "rol": "simpatizante", "cargo": null,

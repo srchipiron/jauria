@@ -515,3 +515,9 @@ Pedido por el dueño y sin empezar (23/11/2026):
 **Revisión de seguridad (8/12/2026, Toni Trampas, sin versión):** 20 puntos en `docs/auditoria/seguridad-2026-12-08.md`.
 Migración 127: `inscripcion_estado` ya no cuenta inscripciones de clubes privados (prueba 111). Audios de voz: se miran
 sus primeros bytes (WebM, Ogg, MP4). `crearInvitacion` compara el email exacto. Ataques en `e2e/ataques/seguridad.spec.ts`.
+
+**Un solo club de simulación en pruebas (8/12/2026, pedido por el dueño: «deja solo un club de simulación y ejemplos… el que maltrataremos»).**
+En pruebas solo queda un club ficticio: **Lobos del Cabo** (`lobos-del-cabo`), con una cuenta por papel (presi, secre y
+tesorero de junta, rayo jefe de ruta, fernando y piston socios, laura aspirante, rosa simpatizante) más el probador real
+aperez, que se queda. Se borraron los demás clubes y cuentas ficticios (sus fotos antes, por JAU053). Los clubes de gente
+de verdad (`pa-onde-vamos`, `sabinal`, `rodalmeria`) no se tocaron. `simulacion/personajes.json` queda con esos 8.
