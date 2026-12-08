@@ -2057,8 +2057,8 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 19 correos" }).click();
-  await expect(page.getByText(/Mandados los 19 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 21 correos" }).click();
+  await expect(page.getByText(/Mandados los 21 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {
