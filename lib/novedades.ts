@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.5",
+    fecha: "2026-12-08",
+    titulo: "La ayuda, por temas",
+    cambios: [
+      "En «Ayuda» las preguntas salen ordenadas por temas: antes de salir, en ruta, el ranking, el chat y los avisos, tu cuenta, el club y la app. Si buscas, salen todas juntas, las que más se parecen primero.",
+      "En «Avisos», lo que quieres que te avise es una lista limpia: la casilla dice si está puesto, sin tanto naranja.",
+      "La portada se hace más corta en el móvil: de todo lo que trae, salen las seis cosas principales y el resto con un toque.",
+    ],
+    nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
+  },
+  {
     version: "0.72.3",
     fecha: "2026-12-07",
     titulo: "Lo que no tiene vuelta atrás, en rojo",
@@ -47,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Luego, quién abre y quién cierra, las paradas, el cartel y la inscripción. Lo que no haga falta, «Me lo salto»; y si no quieres la lista, «Ahora no».",
     ],
     nota: "Mirando las salidas de pruebas, casi la mitad no tenía el punto en el mapa, y sin él no se puede abrir la ruta. Crear una salida ya era corto; lo que se quedaba a medias era lo de después.",
-  },
-  {
-    version: "0.72.1",
-    fecha: "2026-12-07",
-    titulo: "El perfil, más corto",
-    cambios: [
-      "Lo de la cuenta (cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta) tiene su propia pantalla, «Tu cuenta», con el enlace al final del perfil. El perfil se queda con lo tuyo: fotos, moto, teléfono y a quién avisar.",
-      "En el inicio, el reto del mes pone primero cuántos llevas, para que no se corte, y «faltan 6 días» ya no se parte en dos líneas.",
-    ],
-    nota: "El perfil medía ocho pantallas en el móvil. Para cambiar la moto había que pasar por al lado de «Borrar mi cuenta», y eso no puede ser.",
   },
 ];
 
@@ -114,7 +115,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
-      "«Descargar mis datos» en tu perfil: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
+      "«Tu cuenta», aparte del perfil: cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta.",
+      "«Descargar mis datos» en «Tu cuenta»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
