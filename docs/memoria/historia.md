@@ -557,3 +557,15 @@ móvil con la app cerrada. `cambiarRol` manda `correoDePasoASocio` (solo si `pas
 minutos; respeta la baja de correos del club). Muestra en `/admin/correos`. Prueba de recorrido «quien pasa de
 simpatizante a socio…». Ojo: esa prueba deja a Pepe en el libro de socios local; tras ella, `npm run db:reset` antes de
 `npm run test:db` (falla la 103).
+
+**v0.74.6 · Aviso si a la salida le falta el punto en el mapa (8/12/2026, de los pendientes; migración 130, prueba
+114).** `mis_avisos` saca el tipo `sin_punto` a quien creó una salida programada con `abrir_obligatorio`, sin
+`encuentro_lat` y a menos de 36 h (sin ese punto no se abre la ruta y se cancela sola). Enlaza a
+`/salidas/<id>#prepara-la-salida`. `recordatoriosDeManana` manda además el correo «Falta el punto en el mapa» al creador
+(respeta la baja de `recordatorios`); muestra en la galería de correos. **Y lo de Avox (RODALMERIA):** dijo que al
+entrar por una salida compartida tuvo que rellenar su perfil «como si no estuviese registrado». Solo había pedido el alta
+del club (con nombre y correo) y luego aceptado la invitación de presidente, que le pedía el correo otra vez; y el
+enlace de WhatsApp se abre en el navegador de WhatsApp, sin la sesión. Arreglado: `crearClubAdmin` pone en la
+invitación el correo de la petición; la página pública de la salida dice «¿Ya tienes cuenta? Entra con ella» encima del
+formulario y los dos «entrar» vuelven a la misma salida (`siguiente=/c/<club>/salida/<id>`, que a quien es del club le
+manda por dentro y a quien no le deja el formulario relleno).

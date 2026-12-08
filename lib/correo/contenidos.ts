@@ -131,6 +131,29 @@ export function pasaASocio(p: { sitio: string; club: ClubEnCorreo; nombre: strin
   };
 }
 
+/** A quien lleva una salida que hay que abrir: falta poco y sigue sin el punto de encuentro en el mapa. */
+export function salidaSinPunto(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
+  const s = p.salida;
+  return {
+    asunto: `Falta el punto en el mapa: ${s.titulo}`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Falta un paso",
+      previo: "Sin el punto de encuentro en el mapa no se puede abrir la ruta y se cancela sola.",
+      titulo: "Pon el punto de encuentro en el mapa",
+      fecha: s.fecha,
+      parrafos: [
+        `Hola, ${p.nombre}. **${s.titulo}** es ${diaLargo(s.fecha)} a las ${hora(s.fecha)} y aún no tiene el punto de encuentro en el mapa.`,
+        "Sin él no se puede abrir la ruta al llegar, y a la hora de salir se cancela sola. Ponerlo es un minuto: abre la salida y toca el mapa en «Prepara la salida».",
+      ],
+      boton: { texto: "Poner el punto", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}#prepara-la-salida` },
+      motivo: `Te escribimos porque llevas esta salida de ${p.club.nombre}.`,
+      baja: p.baja,
+    },
+  };
+}
+
 export function salidaNueva(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
   const pal = palabras(p.club.tipo);
   const s = p.salida;

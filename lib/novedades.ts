@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.6",
+    fecha: "2026-12-08",
+    titulo: "Te avisamos si a tu salida le falta el punto en el mapa",
+    cambios: [
+      "Si llevas una salida que hay que abrir y falta día y medio sin el punto de encuentro en el mapa, te sale en la campana y la tarde antes te llega un correo. Sin ese punto no se puede abrir la ruta y se cancela sola, y nadie quiere quedarse sin salida por un despiste.",
+      "Si te pasan una salida por WhatsApp y ya tienes cuenta, arriba del formulario te sale «Entra con ella»: entras y vuelves a la misma salida sin escribir tus datos. Y quien pide crear su club recibe la invitación con su email ya puesto.",
+    ],
+  },
+  {
     version: "0.74.5",
     fecha: "2026-12-08",
     titulo: "Te enteras cuando ya eres de pleno derecho",
@@ -44,15 +53,6 @@ export const NOVEDADES: Novedad[] = [
       "Cuando abres la salida abierta de otro club o grupo, o su «Quiero unirme», tu nombre, tu correo, tu teléfono y tu moto ya salen puestos si has entrado con tu cuenta. Lo revisas y lo mandas.",
     ],
     nota: "Me lo dijo Avox, de RODALMERIA, el primer día: «es muy raro tener que rellenar de nuevo tu perfil, como si no estuvieses registrado». Tenía toda la razón.",
-  },
-  {
-    version: "0.74.3",
-    fecha: "2026-12-08",
-    titulo: "Se ve cuándo os escribe el equipo de Jauría",
-    cambios: [
-      "Si el equipo de Jauría os escribe en el chat del club o del grupo, el mensaje sale con un escudo, «Equipo de Jauría» junto al nombre y un borde de color. Así sabéis que no es un socio más, sino quien hace la app.",
-    ],
-    nota: "Le escribí a un grupo recién llegado para darle la bienvenida y me di cuenta de que no tenían forma de saber quién era yo.",
   },
 
 ];
@@ -105,6 +105,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
       "Ficha de cada uno con foto, mote y su garaje (hasta 6 motos), y cada uno elige si quiere salir en masculino o en femenino («Socia», «Presidenta»…). El teléfono, el contacto de emergencia y la matrícula, reservados.",

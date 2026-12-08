@@ -103,6 +103,12 @@ export default async function SalidaAbierta({ params }: Props) {
     salida.precio ? { Icono: Euro, texto: salida.precio } : null,
   ].filter(Boolean) as { Icono: typeof Clock; texto: string }[];
 
+  // Sin sesión, el formulario va vacío; con cuenta (de otro club), relleno.
+  const misDatos = await misDatosParaRellenar();
+  // Tras entrar, de vuelta aquí: a quien es del club esta misma página le lleva a la salida por dentro, y a quien no, le
+  // deja el formulario relleno.
+  const entrarYVolver = `/entrar?club=${slug}&siguiente=${encodeURIComponent(`/c/${slug}/salida/${id}`)}`;
+
   return (
     <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
       <header className="siempre-oscuro relative isolate overflow-hidden bg-background">
@@ -160,7 +166,18 @@ export default async function SalidaAbierta({ params }: Props) {
         {salida.inscripcion && estadoInscripcion && !cancelada && !pasada ? (
           <section id="inscripcion">
             <h2 className="mb-3 text-xl font-bold">Inscripción</h2>
-            <BloqueInscripcion slug={slug} salidaId={id} config={salida} estado={estadoInscripcion} deFuera datos={await misDatosParaRellenar()} />
+            {misDatos ? null : (
+              // Quien abre el enlace desde WhatsApp lo ve en el navegador de WhatsApp, sin su sesión: que no crea que tiene
+              // que volver a escribir sus datos si ya tiene cuenta.
+              <p className="mb-4 text-muted-foreground">
+                ¿Ya tienes cuenta en Jauría?{" "}
+                <Link href={entrarYVolver} className="font-semibold text-primary">
+                  Entra con ella
+                </Link>{" "}
+                y no tendrás que escribir tus datos.
+              </p>
+            )}
+            <BloqueInscripcion slug={slug} salidaId={id} config={salida} estado={estadoInscripcion} deFuera datos={misDatos} />
           </section>
         ) : null}
 
@@ -172,7 +189,7 @@ export default async function SalidaAbierta({ params }: Props) {
               </Button>
             )}
             <Button asChild variant="outline" size="lg">
-              <Link href={`/entrar?club=${slug}`}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
+              <Link href={entrarYVolver}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
             </Button>
           </section>
         ) : null}
