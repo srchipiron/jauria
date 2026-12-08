@@ -243,7 +243,8 @@ export default async function ClubEnAdministracion({
                         confirmar="¿Anular esta invitación? Su enlace dejará de servir."
                       />
                     </Card>
-                    {extras.get(i.id)?.enlace ? (
+                    {/* La recién creada ya sale arriba, en «Invitación de presidente»: aquí no se repite. */}
+                    {extras.get(i.id)?.enlace && extras.get(i.id)!.enlace !== enlace ? (
                       <div className="mt-2">
                         <EnlaceDeInvitacion
                           enlace={extras.get(i.id)!.enlace!}
