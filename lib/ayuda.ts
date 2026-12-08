@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "He pedido Jauría para mi club o grupo: ¿cómo entro?",
+    respuesta:
+      "Cuando lo damos de alta, te llega un correo de Jauría con tu enlace para entrar como presidente (o como quien lleva el grupo). Ábrelo, crea tu cuenta con el email que quieras y ya estás dentro: desde ahí pones el logo y los colores e invitas a tu gente. Si no lo ves, mira en «Correo no deseado» o «Promociones». El enlace vale 14 días; si se te pasa o no te llega, escríbenos y te lo mandamos otra vez o por WhatsApp.",
+    palabras: "pedir alta crear club grupo enlace correo presidente entrar invitacion no llega spam correo no deseado",
+    donde: { texto: "Crea tu club o grupo", ruta: "/crear", fuera: true },
+  },
+  {
     pregunta: "¿Qué es «Prepara la salida»?",
     respuesta:
       "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX o un enlace, lo subes o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
@@ -825,6 +832,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
   {
     tema: "El club, la junta y otros clubes",
     preguntas: [
+      "He pedido Jauría para mi club o grupo: ¿cómo entro?",
       "Soy simpatizante: ¿cómo paso a ser socio?",
       "¿Podemos ser un club privado, que no vea nadie de fuera?",
       "¿Cómo veo las rutas de otros clubes?",

@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.1",
+    fecha: "2026-12-08",
+    titulo: "Botones que se ven",
+    cambios: [
+      "Los botones sin borde («Quitar», «Ya no está», «Borrar», «Salir de la lista de espera»…) llevan su icono delante. Antes parecían texto suelto y no se sabía que se podían tocar.",
+      "Si pides Jauría para tu club o grupo, al mandarlo te digo que el enlace para entrar te llega por correo, y que mires también en «Correo no deseado».",
+    ],
+  },
+  {
     version: "0.73.0",
     fecha: "2026-12-08",
     titulo: "La app de Android ya no es solo la web",
@@ -51,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
     ],
     nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
-  },
-  {
-    version: "0.72.4",
-    fecha: "2026-12-08",
-    titulo: "Al ralentí",
-    cambios: [
-      "Cuando paro la app un rato para hacerle algo, ya no sale aquel juego: sale el cuentavueltas de la moto. Barre al encenderse, se queda al ralentí y te dice cuándo volvemos. En cuanto está lista, se abre sola.",
-      "El lobo de Jauría tiene una versión más sencilla para cuando sale pequeño (el icono del móvil y la pestaña del navegador), que antes se emborronaba. Y el grande es un pelo más lobo: más oreja y más hocico.",
-    ],
-    nota: "El juego era gracioso, pero nadie se pone a jugar mientras espera. Prefiero algo que se vea de un vistazo y que sea nuestro.",
   },
 ];
 

@@ -9,11 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { anularInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { anularInvitacionAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
 import { enAnioGratis, euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/planes";
-import { fechaConAnio, fechaCorta } from "@/lib/formato";
+import { fechaConAnio, fechaCorta, hora } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { nombresDeRol, type Rol, type TipoClub } from "@/lib/tipos";
 import type { ClubAdmin } from "../../page";
 import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
@@ -69,6 +70,24 @@ export default async function ClubEnAdministracion({
   const { invitacion } = await searchParams;
   const sitio = await direccionDelSitio();
   const enlace = invitacion && ES_TOKEN.test(invitacion) ? `${sitio}/c/${club.slug}/unirse/${invitacion}` : null;
+
+  // De cada invitación de presidente sin usar: su enlace (para pasarlo por WhatsApp cuando se quiera, no solo al
+  // crearla) y si se mandó por correo, cuándo y si salió. Solo lo ve la administración (arriba ya se ha comprobado con
+  // `admin_clubes`). El 8/12/2026, con RODALMERIA, no había forma de saber si a su presidente le había llegado nada.
+  const servicio = invitacionesDePresidente.length ? crearClienteDeServicio() : null;
+  const extras = new Map<string, { enlace: string | null; correo: { creado_en: string; estado: string } | null }>();
+  if (servicio) {
+    const ids = invitacionesDePresidente.map((i) => i.id);
+    const [{ data: tokens }, { data: correos }] = await Promise.all([
+      servicio.from("invitaciones").select("id, token").in("id", ids),
+      servicio.from("correos_enviados").select("ref, creado_en, estado").eq("tipo", "invitacion").or(ids.map((x) => `ref.like.${x}*`).join(",")).order("creado_en", { ascending: false }),
+    ]);
+    for (const i of invitacionesDePresidente) {
+      const token = ((tokens ?? []) as { id: string; token: string }[]).find((t) => t.id === i.id)?.token;
+      const correo = ((correos ?? []) as { ref: string; creado_en: string; estado: string }[]).find((c) => c.ref.startsWith(i.id)) ?? null;
+      extras.set(i.id, { enlace: token ? `${sitio}/c/${club.slug}/unirse/${token}` : null, correo });
+    }
+  }
 
   return (
     <>
@@ -204,7 +223,18 @@ export default async function ClubEnAdministracion({
                           Creada el {fechaCorta(i.creada_en)} · caduca el {fechaCorta(i.caduca_en)}
                           {i.email ? ` · ${i.email}` : ""}
                         </p>
+                        <p className="text-sm">
+                          {(() => {
+                            const c = extras.get(i.id)?.correo;
+                            if (!c) return "No se ha mandado por correo: pásale el enlace.";
+                            if (c.estado === "enviado") return `Mandada por correo el ${fechaCorta(c.creado_en)} a las ${hora(c.creado_en)}. Aún no la ha abierto.`;
+                            return `El correo del ${fechaCorta(c.creado_en)} a las ${hora(c.creado_en)} no salió: pásale el enlace.`;
+                          })()}
+                        </p>
                       </div>
+                      {extras.get(i.id)?.correo ? (
+                        <Formulario accion={reenviarInvitacionAdmin.bind(null, club.id, i.id)} boton="Mandar otra vez" variante="outline" tamano="sm" />
+                      ) : null}
                       <Formulario
                         accion={anularInvitacionAdmin.bind(null, club.id, i.id)}
                         boton="Anular"
@@ -213,6 +243,14 @@ export default async function ClubEnAdministracion({
                         confirmar="¿Anular esta invitación? Su enlace dejará de servir."
                       />
                     </Card>
+                    {extras.get(i.id)?.enlace ? (
+                      <div className="mt-2">
+                        <EnlaceDeInvitacion
+                          enlace={extras.get(i.id)!.enlace!}
+                          mensaje={`Hola. Ya tienes ${club.nombre} en Jauría. Abre este enlace para crear tu cuenta y entrar como ${tipo === "grupo" ? "quien lo lleva" : "presidente"}:`}
+                        />
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -291,7 +329,11 @@ export default async function ClubEnAdministracion({
                 ))}
               </ul>
             ) : (
-              <Vacio>Todavía no ha entrado nadie.</Vacio>
+              <Vacio>
+                {invitacionesDePresidente.length
+                  ? `Todavía no ha entrado nadie: falta que ${tipo === "grupo" ? "quien lo lleva" : "su presidente"} acepte la invitación (en «Invitaciones de presidente sin usar»). Cuando entre, te llega un correo.`
+                  : "Todavía no ha entrado nadie."}
+              </Vacio>
             )}
           </section>
         </div>
