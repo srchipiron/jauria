@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Con el móvil en tema oscuro, la pantalla de arranque también oscura (ver values/colors.xml). -->
+    <color name="arranque">#0B0908</color>
+</resources>

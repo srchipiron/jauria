@@ -52,6 +52,14 @@ android {
         }
     }
 
+    // Lint (lo pasa apk.yml): con un error de verdad no se monta la APK. Todo lo que encuentra sale en el registro.
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+        textReport true
+        explainIssues false
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -60,5 +68,7 @@ android {
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    // La ubicación de la web dentro de la app: Chrome se la pide a la app (DelegationService).
+    implementation 'com.google.androidbrowserhelper:locationdelegation:1.1.2'
     implementation 'androidx.core:core:1.13.1'
 }

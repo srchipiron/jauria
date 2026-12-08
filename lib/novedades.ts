@@ -39,6 +39,15 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.73.2",
+    fecha: "2026-12-08",
+    titulo: "«Estoy aquí» en la app de Android",
+    cambios: [
+      "Con la app de Android de la 0.73.0, «Estoy aquí» decía que no sabía dónde estabas aunque le dieras permiso. Arreglado: toca «Actualizar» arriba cuando te salga, y la primera vez te pedirá la ubicación.",
+    ],
+    nota: "Lo vi probándola yo mismo en una salida. Para eso están las pruebas.",
+  },
+  {
     version: "0.73.0",
     fecha: "2026-12-08",
     titulo: "La app de Android ya no es solo la web",
@@ -49,18 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Si usas Jauría en Android sin la app, te lo digo donde se nota (en los avisos y al compartir la ubicación), con el botón para instalarla. Y en «Cómo instalarla» está «Por qué es segura»: qué permisos pide y para qué, que no lleva publicidad ni rastreadores, que la monta GitHub con nuestro código, que es público, y la huella de su firma para quien quiera comprobarlo.",
     ],
     nota: "Hasta ahora, si bloqueabas el móvil, dejabas de salir en el mapa, y en ruta nadie va mirando la pantalla. Es lo primero que la web sola no podía hacer, y también lo que hará falta para subirla a Google Play. Sé que da cosa instalar algo que el móvil llama «desconocido»: por eso lo he puesto todo a la vista.",
-  },
-  {
-    version: "0.72.5",
-    fecha: "2026-12-08",
-    titulo: "La ayuda, por temas",
-    cambios: [
-      "En «Ayuda» las preguntas salen ordenadas por temas: antes de salir, en ruta, el ranking, el chat y los avisos, tu cuenta, el club y la app. Si buscas, salen todas juntas, las que más se parecen primero.",
-      "En «Avisos», lo que quieres que te avise es una lista limpia: la casilla dice si está puesto, sin tanto naranja.",
-      "La portada se hace más corta en el móvil: de todo lo que trae, salen las seis cosas principales y el resto con un toque.",
-      "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
-    ],
-    nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
   },
 ];
 
