@@ -1,4 +1,5 @@
-# Monta las APK de Jauría para Android (fuera de Google Play): la web a pantalla completa (movil/android).
+# Monta las APK de Jauría para Android (fuera de Google Play): la web a pantalla completa (movil/android), con lo
+# nativo de la v0.73.0 (ubicación con el móvil bloqueado, atajos) y el .aab de la del sitio real para Google Play.
 # Dos: `jauria.apk` abre el sitio de pruebas y `jauria-real.apk` el sitio real (jauria.club), lista para cuando exista
 # (cada sitio enlaza la suya, lib/apk.ts). Se lanza sola cuando cambia movil/android o este fichero, o a mano. Deja las
 # APK y la huella como resultado («jauria-apk») y, en las ramas de trabajo (no en desarrollo ni en main), las sube a la
@@ -13,6 +14,8 @@ on:
   push:
     paths:
       - "movil/android/**"
+      - "public/iconos/icono-512.png"
+      - "scripts/iconos-android.mjs"
       - ".github/workflows/apk.yml"
 
 permissions:
@@ -28,6 +31,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
+      # El icono y el arranque, desde los de la web (scripts/iconos-android.mjs): la app lleva siempre el lobo de ahora.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Icono al día
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/iconos-android.mjs
 
       - uses: actions/setup-java@v4
         with:
@@ -96,9 +110,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/salida"
           gradle --no-daemon assembleRelease -Pjauria.version="$VERSION"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/salida/jauria.apk"
-          # La del sitio real: otra app (otro id), con la misma clave.
-          gradle --no-daemon clean assembleRelease -Pjauria.version="$VERSION" -Pjauria.host=jauria.club -Pjauria.id=club.jauria.app
+          # La del sitio real: otra app (otro id), con la misma clave. Y su .aab, el paquete que pide Google Play
+          # (docs/TIENDAS.md): se deja en el resultado, no en la rama.
+          gradle --no-daemon clean assembleRelease bundleRelease -Pjauria.version="$VERSION" -Pjauria.host=jauria.club -Pjauria.id=club.jauria.app
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/salida/jauria-real.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/salida/jauria-real.aab"
           keytool -list -v -keystore "$APK_ALMACEN" -storepass "$APK_CLAVE" -alias jauria | grep "SHA256:" | sed 's/.*SHA256: //' > "$RUNNER_TEMP/salida/huella.txt"
           echo "$VERSION" > "$RUNNER_TEMP/salida/version.txt"
           # Lo que lee la web para saber si la app instalada se ha quedado vieja (lib/apk.ts): el mismo número que versionCode.
@@ -131,6 +147,7 @@ jobs:
           '
           git config user.name "Jauría (montaje de la APK)"
           git config user.email "36317679+srchipiron@users.noreply.github.com"
+          git add movil/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png movil/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png movil/android/app/src/main/res/drawable-nodpi/splash.png
           git add public/descargas/jauria.apk public/descargas/jauria-real.apk public/descargas/version.json public/.well-known/assetlinks.json
           git commit -m "APK de Android $(cat "$RUNNER_TEMP/salida/version.txt") montadas en GitHub"
           git push

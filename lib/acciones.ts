@@ -1283,6 +1283,28 @@ export async function dejarDeCompartirUbicacion(salidaId: string): Promise<void>
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user) return;
   await supabase.from("ubicaciones").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
+  // Y si la app de Android la seguía mandando con el móvil bloqueado, su pase deja de valer: se para sola.
+  await supabase.rpc("quitar_pase_de_ubicacion", { p_salida: salidaId });
+}
+
+/** ¿La app de Android sigue mandando mi posición en esta salida con el móvil bloqueado? */
+export async function laAppComparte(salidaId: string): Promise<boolean> {
+  if (!ES_UUID.test(salidaId)) return false;
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("tengo_pase_de_ubicacion", { p_salida: salidaId });
+  return data === true;
+}
+
+/**
+ * Pase para que la app de Android siga mandando tu posición con el móvil bloqueado (migración 123). Vale solo para ti,
+ * para esta salida y hasta que acabe; la web se lo pasa a la app al abrir `intent://ubicacion`.
+ */
+export async function paseDeUbicacion(salidaId: string): Promise<{ pase?: string; error?: string }> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("pase_de_ubicacion", { p_salida: salidaId });
+  if (error) return { error: mensajeDeError(error) };
+  return typeof data === "string" ? { pase: data } : { error: "No se ha podido preparar. Prueba otra vez." };
 }
 
 /** Cambiar mi contraseña, sabiendo la actual. Cierra la sesión en los demás dispositivos. */
@@ -1611,6 +1633,7 @@ export async function yaEnCasa(slug: string, salidaId: string, _previo: EstadoAc
   const supabase = await crearCliente();
   const { error } = await supabase.rpc("ya_en_casa", { p_salida: salidaId });
   if (error) return { error: mensajeDeError(error) };
+  await supabase.rpc("quitar_pase_de_ubicacion", { p_salida: salidaId });
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
   return { ok: "¡Bien! Ya saben que estás en casa." };
 }

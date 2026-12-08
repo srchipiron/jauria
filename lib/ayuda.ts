@@ -188,8 +188,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Se sigue compartiendo mi ubicación con el móvil bloqueado?",
     respuesta:
-      "No: con el móvil bloqueado, el teléfono no deja a la app saber dónde estás. Por eso, en el modo en ruta, toca «Pantalla negra para el bolsillo»: la pantalla se queda en negro, encendida pero gastando mucho menos, y tu ubicación se sigue mandando (y si cierras el grupo, el móvil sigue vibrando si alguien se queda atrás). Para volver, mantén el dedo un segundo. Si lo llevas en el soporte del manillar, mejor con la pantalla normal.",
-    palabras: "ubicacion bloqueado bolsillo pantalla negra apagar bateria directo compartir segundo plano",
+      "Con la app de Android, sí: en la salida (o en el modo en ruta) toca «Compartir mi ubicación» (debajo pone «Se sigue mandando aunque bloquees el móvil»). La primera vez el móvil te pide el permiso de ubicación («Mientras se usa la app» basta) y el de avisos. Desde entonces tu ubicación se manda cada 20 segundos aunque bloquees el móvil o abras Google Maps, y arriba sale un aviso fijo «Jauría · compartiendo tu ubicación» con «Parar». Se para sola cuando acaba la salida, cuando pulsas «Ya estoy en casa» o «Dejar de compartir mi ubicación». Si te sale «Actualizar la app», pon la nueva primero. En iPhone, o desde el navegador, no se puede: el teléfono no deja a una web saber dónde estás con la pantalla apagada. Ahí, en el modo en ruta, toca «Pantalla negra para el bolsillo»: la pantalla se queda en negro, encendida pero gastando mucho menos, y tu ubicación se sigue mandando. Para volver, mantén el dedo un segundo.",
+    palabras: "ubicacion bloqueado bolsillo pantalla negra apagar bateria directo compartir segundo plano android app aviso parar permiso",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {

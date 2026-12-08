@@ -6,9 +6,11 @@ import { Crosshair, LocateFixed, LocateOff, Navigation, UserRound, Users, X } fr
 import { AvisoDeRezagados, type Vigilar } from "@/components/aviso-de-rezagados";
 import { Avatar } from "@/components/avatar";
 import { Mapa } from "@/components/mapa";
+import { MovilBloqueado } from "@/components/movil-bloqueado";
 import type { AvisoEnMapa } from "@/lib/peligros";
 import { Button } from "@/components/ui/button";
 import { compartirUbicacion, dejarDeCompartirUbicacion } from "@/lib/acciones";
+import { APK_CON_UBICACION, numeroDeLaApp } from "@/lib/apk";
 import { urlDeFoto } from "@/lib/fotos";
 import { medir } from "@/lib/medir";
 import { enlacesParaLlegar, kilometros, type Punto } from "@/lib/gpx";
@@ -31,6 +33,8 @@ type Props = {
   vigilar?: Vigilar | null;
   /** Avisos de peligro de los socios cerca de la ruta. */
   avisos?: AvisoEnMapa[];
+  /** El nombre de la salida, para el aviso fijo de la app de Android cuando comparte con el móvil bloqueado. */
+  titulo?: string;
 };
 
 // Casi en directo: tu posición sale cada 15 segundos y el mapa mira las de los demás cada 10.
@@ -68,7 +72,7 @@ function recordar(clave: string, si: boolean) {
   }
 }
 
-export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null, avisos }: Props) {
+export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null, avisos, titulo = "la salida" }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
   // Cuándo llegaron las posiciones: con eso se cuentan los minutos sin señal.
   const [vistasEn, setVistasEn] = useState(0);
@@ -76,6 +80,11 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
   const [elegido, setElegido] = useState<string | null>(null);
   const [vista, setVista] = useState<{ puntos: Punto[]; ts: number } | null>(null);
   const [compartiendo, setCompartiendo] = useState(false);
+  // La app de Android la manda ella sola con el móvil bloqueado (components/movil-bloqueado.tsx).
+  const [laApp, setLaApp] = useState(false);
+  // Dentro de la app de Android que sabe hacerlo, «Compartir mi ubicación» lo hace ella (sigue con el móvil bloqueado).
+  const [conLaApp, setConLaApp] = useState(false);
+  useEffect(() => setConLaApp((numeroDeLaApp() ?? 0) >= APK_CON_UBICACION), []);
   const [aviso, setAviso] = useState<string | null>(null);
   const vigilancia = useRef<number | null>(null);
   const reloj = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -165,6 +174,20 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
     reloj.current = setInterval(() => void enviar(), CADA_CUANTO_ENVIO);
     void noApagar();
   }, [recordado, enviar, parar, noApagar]);
+
+  // Si la app de Android se pone a mandarla, la pantalla deja de hacerlo (sin borrar la posición: la sigue la app).
+  const alCambiarLaApp = useCallback(
+    (activa: boolean) => {
+      setLaApp(activa);
+      if (activa && vigilancia.current !== null) {
+        soltar();
+        recordar(recordado, false);
+        setCompartiendo(false);
+      }
+      void mirar();
+    },
+    [soltar, recordado, mirar],
+  );
 
   // Mira las posiciones al abrir, cada medio minuto y al volver a la pantalla (que es cuando hay que volver a pedir que no se apague).
   useEffect(() => {
@@ -308,7 +331,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
         </div>
       ) : null}
 
-      {puedoCompartir ? (
+      {puedoCompartir && !laApp && (!conLaApp || compartiendo) ? (
         compartiendo ? (
           <Button type="button" variant="outline" onClick={() => void parar()}>
             <LocateOff />
@@ -321,6 +344,8 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
           </Button>
         )
       ) : null}
+
+      {puedoCompartir ? <MovilBloqueado salidaId={salidaId} titulo={titulo} alCambiar={alCambiarLaApp} /> : null}
 
       {aviso ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">

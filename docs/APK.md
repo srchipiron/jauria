@@ -5,8 +5,8 @@ Play, y que se actualice igual que Jauría».
 
 ## Qué es
 
-Una **Trusted Web Activity** (TWA): una app de Android mínima que abre `https://pruebas.jauria.club` a pantalla
-completa con el Chrome del móvil. No lleva la app dentro: carga la web. Por eso **se actualiza sola**: cada cambio
+Una **Trusted Web Activity** (TWA): una app de Android que abre `https://pruebas.jauria.club` a pantalla
+completa con el Chrome del móvil, más unas piezas nativas que la web abre cuando hacen falta (ver «Lo nativo»). No lleva la app dentro: carga la web. Por eso **se actualiza sola**: cada cambio
 publicado en pruebas lo tiene al momento quien tenga la APK. No cuesta nada (sin Google Play, sin cuentas).
 
 - Proyecto: `movil/android` (Gradle, `com.google.androidbrowserhelper`). Nombre «Jauría», id `club.jauria.pruebas`,
@@ -52,11 +52,42 @@ Lo de dentro (la web) se actualiza solo siempre. La app en sí casi nunca cambia
 - Las APK de antes de la 0.65.2 no dicen su número ni traen `ActualizarActivity`: se las reconoce por venir de la app
   (`document.referrer` `android-app://club.jauria…`, número 0) y su «Actualizar» baja el archivo con el navegador.
 
-## Avisos y ubicación
+## Avisos
 
 La app lleva el permiso de avisos (`POST_NOTIFICATIONS` y `NotificationPermissionRequestActivity`): los avisos de la
-web le llegan a la app aunque esté cerrada, en cuanto la web los mande. La ubicación con el móvil bloqueado necesita
-algo nativo dentro de la app (ver `docs/TIENDAS.md`).
+web le llegan a la app aunque esté cerrada, en cuanto la web los mande.
+
+## Lo nativo (v0.73.0): la web abre piezas de la app
+
+Pedido por el dueño el 8/12/2026: «el apk no deja de ser la web en un APK». Se queda la TWA (con ella siguen los avisos
+de la web, que dentro de un WebView no existen) y se le suman piezas nativas que la web abre con un enlace
+`intent://<pantalla>?…#Intent;scheme=<id>;package=<id>;end` (`enlaceALaApp` en `lib/apk.ts`), como `ActualizarActivity`.
+La web sabe qué app tiene el móvil por la cookie `jauria_apk` (`numeroDeLaApp`); con una más vieja que
+`APK_CON_UBICACION` (7300) ofrece «Actualizar la app».
+
+- **Ubicación con el móvil bloqueado** (`UbicacionActivity` + `UbicacionService`): en una salida, dentro de la app «Compartir mi ubicación» es el botón de
+  `components/movil-bloqueado.tsx` (dentro de `EnDirecto`, en lugar del de la pantalla), que pide un pase a la base de datos
+  (`pase_de_ubicacion`, migración 123: vale para esa persona y esa salida, caduca a las 14 h de la salida, allí solo
+  se guarda su huella) y abre `<id>://ubicacion?pase=…&titulo=…`. La pantalla nativa (transparente) pide el permiso de
+  ubicación (y el de avisos en Android 13+) y arranca un servicio en primer plano de tipo `location`, con su aviso fijo
+  «Jauría · compartiendo tu ubicación» y «Parar». Cada 20 s manda la última posición del GPS a `/app/ubicacion`
+  (`app/app/ubicacion/route.ts`), que la guarda con la clave de servicio (`ubicacion_con_pase`, con las reglas de
+  siempre de `ubicaciones`). La respuesta dice si sigue: al acabar la salida, con «Ya estoy en casa», con «Dejar de
+  compartir» (que llama a `quitar_pase_de_ubicacion`), si pasaron lista y no fuiste o si ya no estás en el club,
+  contesta que no y el servicio se para solo. Sin cobertura o con «Al ralentí», reintenta. No pide la ubicación «todo
+  el tiempo» (`ACCESS_BACKGROUND_LOCATION`): con el servicio en primer plano arrancado con la app delante basta.
+- **Atajos del icono** (`JauriaApp`): mantener pulsado el icono → Salidas, Chat, Peligros. Abren `/ir/<sitio>`
+  (`app/ir/[sitio]/page.tsx`), que sigue a ese sitio de tu primer club.
+- **Canal de avisos** «Ubicación en la salida» (importancia baja, sin globo).
+- **Icono y arranque al día**: el montaje los saca de `public/iconos/icono-512.png` con `scripts/iconos-android.mjs`
+  antes de montar, y los deja en la rama con las APK.
+- **Para Google Play**: el montaje saca también `jauria-real.aab` (la del sitio real) en el resultado «jauria-apk».
+  `targetSdk 35`, el servicio declara `foregroundServiceType="location"` y `FOREGROUND_SERVICE_LOCATION`. En la ficha
+  de Play habrá que explicar el uso de la ubicación en primer plano (un vídeo corto del botón y el aviso) y poner la
+  dirección de `/privacidad`.
+
+Probarlo: en el móvil con la APK nueva, una salida de hoy en pruebas a la que vayas → «Compartir mi
+ubicación» → bloquear el móvil → desde otro móvil, la salida enseña tu posición moviéndose.
 
 ## Avisos que verá quien la instale
 
