@@ -565,7 +565,8 @@ simpatizante a socio…». Ojo: esa prueba deja a Pepe en el libro de socios loc
 (respeta la baja de `recordatorios`); muestra en la galería de correos. **Y lo de Avox (RODALMERIA):** dijo que al
 entrar por una salida compartida tuvo que rellenar su perfil «como si no estuviese registrado». Solo había pedido el alta
 del club (con nombre y correo) y luego aceptado la invitación de presidente, que le pedía el correo otra vez; y el
-enlace de WhatsApp se abre en el navegador de WhatsApp, sin la sesión. Arreglado: `crearClubAdmin` pone en la
-invitación el correo de la petición; la página pública de la salida dice «¿Ya tienes cuenta? Entra con ella» encima del
+enlace de WhatsApp se abre en el navegador de WhatsApp, sin la sesión. Arreglado: el correo de la invitación de
+presidente lleva el email de la petición en el enlace (`?email=`) y la página de unirse lo deja escrito, sin atar la
+invitación a él (atarla rompía usar otro email; lo vio la prueba de recorrido); la página pública de la salida dice «¿Ya tienes cuenta? Entra con ella» encima del
 formulario y los dos «entrar» vuelven a la misma salida (`siguiente=/c/<club>/salida/<id>`, que a quien es del club le
 manda por dentro y a quien no le deja el formulario relleno).
