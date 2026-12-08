@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.5",
+    fecha: "2026-12-08",
+    titulo: "La ayuda, por temas",
+    cambios: [
+      "En «Ayuda» las preguntas salen ordenadas por temas: antes de salir, en ruta, el ranking, el chat y los avisos, tu cuenta, el club y la app. Si buscas, salen todas juntas, las que más se parecen primero.",
+      "En «Avisos», lo que quieres que te avise es una lista limpia: la casilla dice si está puesto, sin tanto naranja.",
+      "La portada se hace más corta en el móvil: de todo lo que trae, salen las seis cosas principales y el resto con un toque.",
+      "El lobo de Jauría es uno solo, igual en el icono del móvil, en la pestaña y junto al nombre. Sin el resplandor de detrás, se ve limpio también en pequeño.",
+    ],
+    nota: "Con más de cien preguntas, buscar a ojo en una lista sin orden no había quien lo hiciera.",
+  },
+  {
     version: "0.72.4",
     fecha: "2026-12-08",
     titulo: "Al ralentí",
@@ -46,17 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Tu cuenta», «Borrar mi cuenta para siempre» y «Dejar» el club o grupo van en rojo, para que no se pulsen sin querer pensando que es otra cosa.",
       "Igual en «Borrar esta noticia» y «Borrar este apartado» de la web del club, y en «Borrar la salida» al editar una salida.",
     ],
-  },
-  {
-    version: "0.72.2",
-    fecha: "2026-12-07",
-    titulo: "Prepara la salida, paso a paso",
-    cambios: [
-      "Al crear una salida, arriba sale «Prepara la salida»: lo que falta, en orden, y cada cosa explicada en una frase.",
-      "El punto de encuentro se marca ahí mismo en el mapa, y la ruta se pone con su propio paso a paso: cómo la tienes, el fichero GPX o el enlace, y la ves en el mapa antes de guardarla.",
-      "Luego, quién abre y quién cierra, las paradas, el cartel y la inscripción. Lo que no haga falta, «Me lo salto»; y si no quieres la lista, «Ahora no».",
-    ],
-    nota: "Mirando las salidas de pruebas, casi la mitad no tenía el punto en el mapa, y sin él no se puede abrir la ruta. Crear una salida ya era corto; lo que se quedaba a medias era lo de después.",
   },
 ];
 

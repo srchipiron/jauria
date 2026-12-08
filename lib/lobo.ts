@@ -28,48 +28,16 @@ export const CARAS_DEL_LOBO: readonly Cara[] = [
 export const OJO_DEL_LOBO: readonly Punto[] = [[418, 546], [494, 562], [468, 582]];
 export const NARIZ_DEL_LOBO = "502,690 578,690 540,738";
 
-/**
- * El lobo sencillo, para verlo pequeño (el favicon y el símbolo junto al nombre, de 16 a 40 píxeles): las mismas
- * orejas y el mismo color, pero ocho caras en vez de quince, más contraste y los ojos algo más
- * grandes, para que a ese tamaño se lea «cabeza de lobo» y no una mancha naranja (repaso del 8/12/2026).
- */
-export const CARAS_DEL_LOBO_SENCILLO: readonly Cara[] = [
-  cara([[300, 232], [455, 395], [345, 470]], "#f97316", "#ea580c"), // oreja
-  cara([[328, 288], [425, 402], [368, 446]], "#431407", "#2a0e05"), // dentro de la oreja
-  cara([[345, 470], [455, 395], [540, 368], [540, 540], [420, 540]], "#fb923c", "#f97316"), // frente
-  cara([[345, 470], [420, 540], [300, 612]], "#c2410c", "#9a3412"), // mejilla alta
-  cara([[300, 612], [420, 540], [540, 540], [540, 680], [440, 690]], "#ea580c", "#c2410c"), // cara
-  cara([[440, 690], [540, 680], [540, 760], [470, 748]], "#fdba74", "#fb923c"), // hocico
-  cara([[400, 742], [470, 748], [540, 760], [540, 880]], "#9a3412", "#7c2d12"), // mandíbula
-  cara([[300, 612], [440, 690], [400, 742], [222, 694]], "#7c2d12", "#5c200c"), // pelo de la mejilla
-];
-export const OJO_DEL_LOBO_SENCILLO: readonly Punto[] = [[404, 548], [500, 566], [466, 594]];
-export const NARIZ_DEL_LOBO_SENCILLO = "494,684 586,684 540,740";
-
 export const puntosSvg = (p: readonly Punto[]) => p.map(([x, y]) => `${x},${y}`).join(" ");
 export const espejo = (p: readonly Punto[]): Punto[] => p.map(([x, y]) => [1080 - x, y] as const);
-
-/** El lobo sencillo como texto SVG (cuadro de 512, fondo oscuro sin resplandor y borde naranja): el favicon. */
-export function iconoSencilloSvg() {
-  let caras = "";
-  for (const c of CARAS_DEL_LOBO_SENCILLO) {
-    caras += `<polygon points="${puntosSvg(c.puntos)}" fill="${c.izquierda}" stroke="${c.izquierda}" stroke-width="2"/>`;
-    caras += `<polygon points="${puntosSvg(espejo(c.puntos))}" fill="${c.derecha}" stroke="${c.derecha}" stroke-width="2"/>`;
-  }
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
-    `<rect x="8" y="8" width="496" height="496" rx="104" fill="#0c0a09" stroke="#f97316" stroke-opacity="0.45" stroke-width="16"/>` +
-    `<g transform="${LOBO_EN_ICONO}" stroke-linejoin="round">${caras}` +
-    `<g fill="#fff7d6"><polygon points="${puntosSvg(OJO_DEL_LOBO_SENCILLO)}"/><polygon points="${puntosSvg(espejo(OJO_DEL_LOBO_SENCILLO))}"/></g>` +
-    `<polygon points="${NARIZ_DEL_LOBO_SENCILLO}" fill="#0c0a09"/></g></svg>`
-  );
-}
 
 /** Encaja el lobo (cuadro de 1080) en el icono (cuadro de 512), centrado y grande. */
 export const LOBO_EN_ICONO = "translate(256 262) scale(0.6) translate(-540 -536)";
 
 /**
- * El icono de Jauría como texto SVG (cuadro de 512, fondo oscuro con resplandor naranja y el lobo dentro). Sirve
+ * El icono de Jauría como texto SVG (cuadro de 512, fondo oscuro liso y el lobo dentro). Es el mismo en todos los
+ * tamaños: el dueño vio el 8/12/2026 que tener uno para grande y otro para pequeño no tenía sentido, y sin el
+ * resplandor que llevaba antes el lobo se lee bien también a 16 píxeles. Sirve
  * donde no hay React: la vista previa al compartir enlaces (`data:` en un `<img>`) y `public/icono.svg`.
  */
 export function iconoSvg({ redondeo = 112 } = {}) {
@@ -80,9 +48,7 @@ export function iconoSvg({ redondeo = 112 } = {}) {
   }
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
-    `<defs><radialGradient id="r" cx="50%" cy="46%" r="60%"><stop offset="0" stop-color="#f97316" stop-opacity="0.5"/>` +
-    `<stop offset="0.5" stop-color="#9a3412" stop-opacity="0.2"/><stop offset="1" stop-color="#0c0a09" stop-opacity="0"/></radialGradient></defs>` +
-    `<rect width="512" height="512" rx="${redondeo}" fill="#0c0a09"/><rect width="512" height="512" rx="${redondeo}" fill="url(#r)"/>` +
+    `<rect width="512" height="512" rx="${redondeo}" fill="#0c0a09"/>` +
     `<g transform="${LOBO_EN_ICONO}" stroke-linejoin="round">${caras}` +
     `<g fill="#fff7d6"><polygon points="${puntosSvg(OJO_DEL_LOBO)}"/><polygon points="${puntosSvg(espejo(OJO_DEL_LOBO))}"/></g>` +
     `<polygon points="${NARIZ_DEL_LOBO}" fill="#0c0a09"/></g></svg>`
