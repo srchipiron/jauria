@@ -102,8 +102,6 @@ export async function crearClubAdmin(_previo: EstadoAccion, datos: FormData): Pr
     const email = ((peticiones ?? []) as { id: string; contacto_email: string | null }[]).find((x) => x.id === peticion)?.contacto_email;
     const servicio = crearClienteDeServicio();
     if (email && servicio) {
-      // Con su email ya puesto en la invitación, para que al crear la cuenta no tenga que volver a escribirlo.
-      await servicio.from("invitaciones").update({ email }).eq("token", fila.token);
       const { data: inv } = await servicio.from("invitaciones").select("id").eq("token", fila.token).maybeSingle();
       const sitio = await direccionDelSitio();
       if (inv) after(() => correoDeInvitacion({ sitio, invitacionId: inv.id as string, quienInvita: "Jauría", para: email }));

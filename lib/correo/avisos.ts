@@ -119,7 +119,9 @@ export async function correoDeInvitacion(p: { sitio?: string; invitacionId: stri
     nombre: inv.nombre as string,
     rol: inv.rol as Rol,
     quienInvita: p.quienInvita ?? null,
-    enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}`,
+    // Si la invitación no lleva email (la de quien pidió su club), el enlace lo lleva para dejarlo ya escrito al crear la
+    // cuenta, sin atarla a él: puede usar otro.
+    enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}${inv.email ? "" : `?email=${encodeURIComponent(para)}`}`,
     caduca: inv.caduca_en as string,
   });
   return enviarCorreo({ para, tipo: "invitacion", ref: p.reenvio ? `${inv.id as string}:${Date.now()}` : (inv.id as string), asunto, correo });
