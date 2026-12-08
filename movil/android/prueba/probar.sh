@@ -33,6 +33,8 @@ adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run --dis
 adb shell am force-stop com.android.chrome
 # Navegación con tres botones (no con gestos): así la barra de abajo se ve entera y barras.mjs mira su color de verdad.
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
+# Que Google Play no se ponga a actualizar cosas durante la prueba (reinicia Play Services y con él a Chrome).
+adb shell pm disable-user --user 0 com.android.vending > /dev/null 2>&1 || true
 
 adb install -r "$APK" || fallo "No se ha podido instalar la APK."
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do
@@ -47,9 +49,23 @@ simular
 captura "1-abierta"
 
 adb forward tcp:9222 localabstract:chrome_devtools_remote > /dev/null || fallo "No se llega a Chrome por DevTools."
+# Dos intentos: en el emulador, Google Play Services a veces se reinicia en los primeros minutos y se lleva a Chrome
+# por delante. Si el primero falla, se cierra la app, se abre otra vez y se comprueba todo de nuevo (no se salta nada).
 if ! node "$AQUI/probar.mjs" "$SALIDA"; then
-  captura "2-comprobacion"
-  fallo "La página de la app no ha pasado la comprobación (mira arriba qué)."
+  captura "2-primer-intento"
+  echo "::warning::El primer intento no ha pasado; se abre la app otra vez y se repite la comprobación entera."
+  adb shell am force-stop "$ID"
+  adb shell am force-stop com.android.chrome
+  sleep 10
+  simular
+  adb shell am start -W -n "$ID/com.google.androidbrowserhelper.trusted.LauncherActivity" > /dev/null || fallo "La app no arranca."
+  sleep 20
+  simular
+  adb forward tcp:9222 localabstract:chrome_devtools_remote > /dev/null || fallo "No se llega a Chrome por DevTools."
+  if ! node "$AQUI/probar.mjs" "$SALIDA"; then
+    captura "2-comprobacion"
+    fallo "La página de la app no ha pasado la comprobación (mira arriba qué)."
+  fi
 fi
 captura "2-comprobada"
 

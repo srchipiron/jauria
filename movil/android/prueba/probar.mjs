@@ -28,6 +28,12 @@ function cdp(url) {
   const ws = new WebSocket(url);
   let n = 0;
   const pendientes = new Map();
+  // Si Chrome se cierra (en el emulador pasa si Google Play Services se reinicia), lo pendiente falla con un motivo
+  // claro en vez de dejar a Node esperando para siempre.
+  ws.onclose = () => {
+    for (const [, r] of pendientes) r({ error: { message: "Chrome ha cerrado la página de la app" } });
+    pendientes.clear();
+  };
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
     if (d.id && pendientes.has(d.id)) {
@@ -53,12 +59,15 @@ function cdp(url) {
   };
 }
 
+try {
 const p = await pagina();
 console.log("Página de la app:", p.url);
 const c = cdp(p.webSocketDebuggerUrl);
 await c.listo;
 await c.evaluar(`new Promise((r) => document.readyState === "complete" ? r() : addEventListener("load", () => r()))`);
 
+// Chrome tarda un poco en preguntar a la app qué permisos tiene la primera vez tras instalarla: hasta 20 s.
+await c.evaluar(`(async () => { for (let i = 0; i < 20 && Notification.permission !== "granted"; i++) await new Promise((r) => setTimeout(r, 1000)); })()`);
 const datos = await c.evaluar(`(async () => ({
   url: location.href,
   referrer: document.referrer,
@@ -89,3 +98,7 @@ if (datos.avisos !== "granted") fallos.push(`Los avisos no están permitidos en 
 for (const f of fallos) console.log(`::error::${f}`);
 if (fallos.length) process.exit(1);
 console.log("Bien: pantalla completa, la ubicación llega a la web y los avisos están permitidos.");
+} catch (e) {
+  console.log(`::error::No se ha podido comprobar la página: ${e.message}`);
+  process.exit(1);
+}
