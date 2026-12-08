@@ -612,3 +612,11 @@ Fundadores, la mitad redondeada hacia abajo (19, 49, 99 €). Sin precio al mes 
 el tipo (un grupo de 16-50, plan Grupo). Base: `suscripciones.plan` y `admin_guardar_suscripcion` admiten 'grupo' y
 `private.plan_al_cambiar_de_tipo` pasa un grupo en plan Grupo a Club si se hace club. Los grupos siguen naciendo en el
 gratis: no se corta ni se cambia nada solo. Con unos 15 clubes pagando, aunque sean fundadores, se cubren los gastos.
+
+**v0.76.1 · Qué será gratis siempre (8/12/2026; el dueño: «limitamos funciones a los que pagan y no pagan? ingenia algo
+para este primer año»).** Decidido: este primer año todo el mundo lo tiene todo (la meta es tener clubes dentro en
+mayo); desde el 1/05/2027, sin plan pagado, se queda lo que le gana a WhatsApp (salidas con mapa y ruta, chat, fotos,
+avisos, «Modo en ruta», ranking y Mi taller) y lo demás (más de 15, web pública, directo y radio, inscripciones; en
+clubes, cuotas, carné, encuestas, documentos, descuentos y resumen) se queda quieto, sin borrar nada, con un mes de
+margen. `GRATIS_SIEMPRE` y `CON_PLAN` en `lib/planes.ts`; «Plan del club» lo enseña ya (sección «Desde el 1 de mayo
+de 2027»), la portada lo dice en `Precios`, pregunta nueva en la ayuda. Aplicarlo, en PENDIENTES (antes de mayo).

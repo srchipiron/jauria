@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.76.1",
+    fecha: "2026-12-08",
+    titulo: "Qué será gratis siempre",
+    cambios: [
+      "Hasta el 30 de abril lo tenéis todo. Desde mayo, las salidas con su mapa y su ruta, el chat, las fotos, los avisos, «Modo en ruta», el ranking y Mi taller siguen gratis para siempre, paguéis o no.",
+      "Con el plan van la web pública, el directo y la radio, las inscripciones, pasar de 15 personas y, en los clubes, cuotas, carné, encuestas y documentos. Quien lleva el club lo ve en «Plan del club».",
+      "Si no se paga, no se borra nada: se queda quieto, con un mes de margen, y vuelve tal cual al pagar.",
+    ],
+  },
+  {
     version: "0.76.0",
     fecha: "2026-12-08",
     titulo: "Precios más bajos, y uno para grupos de amigos",
@@ -38,15 +48,6 @@ export const NOVEDADES: Novedad[] = [
       "Si entráis antes de mayo sois fundadores y pagáis la mitad mientras sigáis: 49 € un club y 19 € un grupo.",
     ],
     nota: "He hecho números: Jauría me cuesta mantenerla unos 60 € al mes, y con unos pocos clubes pagando se cubre. Prefiero que esté al alcance de cualquier club, aunque tenga 20 socios y una cuota pequeña, a cobrar caro a unos pocos. Sale a menos de un café por socio al año.",
-  },
-  {
-    version: "0.75.1",
-    fecha: "2026-12-08",
-    titulo: "El mapa de la ruta, a su medida",
-    cambios: [
-      "El mapa se ajusta a la ruta: la ruta llena el mapa y ya no se mete por debajo de los botones de la derecha.",
-      "En «Modo en ruta», el mapa ocupa casi toda la pantalla, y si habías puesto antes la pantalla negra, al abrirlo ya sale encuadrado en la ruta.",
-    ],
   },
   {
     version: "0.75.0",
@@ -82,6 +83,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "El mapa de la ruta se ajusta a ella sin meterse bajo los botones, y en «Modo en ruta» ocupa casi toda la pantalla.",
       "Si llevas una salida y le falta el punto de encuentro en el mapa, te avisamos día y medio antes, en la campana y por correo.",
       "Crear una salida de una vez: el punto de encuentro en el mapa (con los sitios donde soléis quedar a un toque), la ruta en GPX y las paradas con su km, en la misma pantalla.",
       "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",

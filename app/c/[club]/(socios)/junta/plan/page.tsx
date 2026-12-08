@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, BadgeCheck, CalendarClock, Gift, Smartphone, Users } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarClock, Check, Gift, Lock, Smartphone, Users } from "lucide-react";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fechaConAnio } from "@/lib/formato";
-import { enAnioGratis, enlaceRevolut, euros, importeAnual, PLANES, planPorTamano, telefonoBizum, type Plan } from "@/lib/planes";
+import { CON_PLAN, enAnioGratis, enlaceRevolut, GRATIS_SIEMPRE, euros, importeAnual, PLANES, planPorTamano, telefonoBizum, type Plan } from "@/lib/planes";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 
@@ -153,6 +153,39 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
             {revolut ? <p className="text-sm text-muted-foreground">En el pago, pon como concepto «{concepto}».</p> : null}
             <p className="text-sm text-muted-foreground">
               Cuando lo recibimos, lo apuntamos y aquí sale «Pagado hasta…». {club.tipo === "grupo" ? "Paga el grupo, no cada miembro." : "Paga el club, no cada socio."}
+            </p>
+          </Card>
+        </section>
+      ) : null}
+
+      {gratis || importe === 0 ? (
+        <section>
+          <TituloSeccion>{gratis ? "Desde el 1 de mayo de 2027" : "Lo que tenéis y lo que va con un plan"}</TituloSeccion>
+          <Card className="flex flex-col gap-4">
+            <p className="text-lg">
+              {gratis
+                ? "Este año lo tenéis todo. Desde mayo, esto sigue gratis para siempre, paguéis o no:"
+                : "Gratis para siempre:"}
+            </p>
+            <ul className="flex flex-col gap-1.5">
+              {GRATIS_SIEMPRE.map((x) => (
+                <li key={x} className="flex items-start gap-2">
+                  <Check className="mt-0.5 size-5 shrink-0 text-primary" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+            <p className="text-lg">Y esto va con el plan {club.tipo === "grupo" ? "Grupo" : "Club"} o mayor:</p>
+            <ul className="flex flex-col gap-1.5">
+              {CON_PLAN.filter((x) => !x.soloClub || club.tipo !== "grupo").map(({ que }) => (
+                <li key={que} className="flex items-start gap-2">
+                  <Lock className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
+                  {que}
+                </li>
+              ))}
+            </ul>
+            <p className="text-muted-foreground">
+              Si no pagáis, no se borra nada: lo del plan se queda quieto, con un mes de margen, y vuelve tal cual en cuanto paguéis.
             </p>
           </Card>
         </section>

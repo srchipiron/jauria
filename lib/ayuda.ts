@@ -204,6 +204,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
   },
   {
+    pregunta: "¿Qué seguirá siendo gratis si no pagamos?",
+    respuesta:
+      "Hasta el 30 de abril de 2027 lo tenéis todo. Desde mayo, sin plan de pago, siguen gratis para siempre las salidas con mapa, ruta y «Me apunto», el chat, las fotos, los avisos al móvil, «Modo en ruta», «Estoy aquí», el ranking y Mi taller. Con el plan van la web pública, la ubicación en directo y la radio, las inscripciones, pasar de 15 personas y, en los clubes, cuotas, carné, encuestas, documentos, descuentos y el resumen del año. Si no se paga no se borra nada: se queda quieto, con un mes de margen, y vuelve tal cual al pagar.",
+    palabras: "gratis limite limitar pagar quitar funciones plan sin pagar que pasa mayo borrar perder",
+    donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
+  },
+  {
     pregunta: "¿Cómo sé si hay mensajes o noticias nuevas?",
     respuesta:
       "La campana de arriba enseña cuántas cosas tienes sin ver y, al tocarla, te lleva a cada una. El menú de abajo también pone el número en Inicio, Salidas y Chat. En «Mis avisos» eliges de qué quieres que te avisemos.",
@@ -906,6 +913,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
       "¿Es segura la app de Android? ¿Por qué el móvil dice «app desconocida»?",
       "¿Cuánto cuesta Jauría?",
+      "¿Qué seguirá siendo gratis si no pagamos?",
       "¿Cómo actualizo la app de Android?",
       "¿Se puede ver en claro, con el fondo blanco?",
       "¿Dónde está la ayuda o el botón de claro y oscuro que había arriba?",
