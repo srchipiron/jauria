@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
-import { clubPorSlug, direccionDelSitio, misClubes } from "@/lib/sesion";
+import { clubPorSlug, direccionDelSitio, misClubes, misDatosParaRellenar } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { DIFICULTADES, ES_UUID } from "@/lib/tipos";
 
@@ -160,7 +160,7 @@ export default async function SalidaAbierta({ params }: Props) {
         {salida.inscripcion && estadoInscripcion && !cancelada && !pasada ? (
           <section id="inscripcion">
             <h2 className="mb-3 text-xl font-bold">Inscripción</h2>
-            <BloqueInscripcion slug={slug} salidaId={id} config={salida} estado={estadoInscripcion} deFuera />
+            <BloqueInscripcion slug={slug} salidaId={id} config={salida} estado={estadoInscripcion} deFuera datos={await misDatosParaRellenar()} />
           </section>
         ) : null}
 

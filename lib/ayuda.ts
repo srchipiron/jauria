@@ -14,6 +14,12 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "Ya tengo cuenta: ¿tengo que rellenar mis datos para ir a la salida de otro club?",
+    respuesta:
+      "No. Si has entrado en Jauría con tu cuenta, al abrir la salida abierta de otro club o grupo (o su «Quiero unirme») tu nombre, tu correo, tu teléfono y tu moto ya salen puestos. Solo tienes que revisarlos y mandarlo. Si no salen, es que no has entrado: toca «Entrar» arriba y vuelve al enlace.",
+    palabras: "otro club grupo salida abierta inscripcion unirme datos rellenar otra vez cuenta registrado perfil",
+  },
+  {
     pregunta: "He pedido Jauría para mi club o grupo: ¿cómo entro?",
     respuesta:
       "Cuando lo damos de alta, te llega un correo de Jauría con tu enlace para entrar como presidente (o como quien lleva el grupo). Ábrelo, crea tu cuenta con el email que quieras y ya estás dentro: desde ahí pones el logo y los colores e invitas a tu gente. Si no lo ves, mira en «Correo no deseado» o «Promociones». El enlace vale 14 días; si se te pasa o no te llega, escríbenos y te lo mandamos otra vez o por WhatsApp.",
@@ -756,6 +762,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿Qué es «Según la DGT» en una salida?",
       "¿Por qué se ha cancelado sola una salida?",
       "¿Qué ve de nuestras salidas quien entra en la web del club?",
+      "Ya tengo cuenta: ¿tengo que rellenar mis datos para ir a la salida de otro club?",
       "¿Puedo proponer yo una ruta?",
       "¿Las rutas libres dan puntos?",
       "¿Cómo comparto una salida en WhatsApp, Telegram o Facebook?",

@@ -3440,3 +3440,11 @@ test("quien pasa de simpatizante a socio se entera en la campana", async ({ page
     await servicio.from("miembros").update({ rol: "simpatizante" }).match(pepe);
   }
 });
+
+test("quien ya tiene cuenta no vuelve a escribir sus datos para pedir unirse a otro club", async ({ page }) => {
+  await entrarEnNorte(page, "socio@norte.test");
+  await page.goto("/c/demo#unirme");
+  await expect(page.getByText("Lo hemos rellenado con tu cuenta de Jauría")).toBeVisible();
+  await expect(page.locator("#unirme ~ div").getByLabel("Email")).toHaveValue("socio@norte.test");
+  await expect(page.locator("#unirme ~ div").getByLabel("Nombre")).not.toHaveValue("");
+});

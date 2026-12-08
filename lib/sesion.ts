@@ -49,6 +49,31 @@ export const clubesParaCambiar = cache(async (): Promise<{ slug: string; nombre:
   return clubes.map((c) => ({ slug: c.slug, nombre: c.nombre, color: c.color, logo: urlDeFoto(logos.get(c.club_id) ?? null, "pequena") }));
 });
 
+/**
+ * Lo que ya sabemos de quien ha entrado, para no preguntárselo otra vez en los formularios de fuera (pedir unirse a
+ * otro club, inscribirse en su salida abierta). `null` sin sesión. El teléfono es suyo: solo se le enseña a él.
+ */
+export type MisDatos = { nombre: string; email: string; telefono: string; moto: string; club: string };
+export const misDatosParaRellenar = cache(async (): Promise<MisDatos | null> => {
+  const yo = await usuarioActual();
+  if (!yo) return null;
+  const supabase = await crearCliente();
+  const [{ data: perfil }, { data: reservado }, { data: motos }, clubes] = await Promise.all([
+    supabase.from("perfiles").select("nombre").eq("id", yo.id).maybeSingle(),
+    supabase.from("perfiles_reservados").select("telefono").eq("usuario_id", yo.id).maybeSingle(),
+    supabase.from("motos").select("nombre").eq("usuario_id", yo.id).order("principal", { ascending: false }).order("creado_en").limit(1),
+    misClubes(),
+  ]);
+  const nombre = ((perfil?.nombre as string | null) ?? "").trim();
+  return {
+    nombre,
+    email: yo.email ?? "",
+    telefono: (reservado?.telefono as string | null) ?? "",
+    moto: (motos?.[0]?.nombre as string | null) ?? "",
+    club: clubes[0]?.nombre ?? "",
+  };
+});
+
 export const clubPorSlug = cache(async (slug: string): Promise<Club | null> => {
   const supabase = await crearCliente();
   const { data } = await supabase.from("clubes").select(COLUMNAS_CLUB).eq("slug", slug).maybeSingle();
