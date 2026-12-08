@@ -3,7 +3,7 @@ import { euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/plan
 
 /**
  * Los planes de Jauría, a la vista (sin desplegables): el año gratis arriba y una tarjeta por plan con su precio
- * al año (lo que se paga de verdad, por Bizum) y al mes como referencia. Sirve en la portada y en «Crea tu club».
+ * al año (lo que se paga de verdad, por Bizum) y lo que pagan los fundadores. Sirve en la portada y en «Crea tu club».
  */
 export function Precios({ destacado = "club" }: { destacado?: Plan }) {
   return (
@@ -15,7 +15,7 @@ export function Precios({ destacado = "club" }: { destacado?: Plan }) {
           mitad mientras sigan.
         </span>
       </p>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {ORDEN_PLANES.map((id) => {
           const p = PLANES[id];
           const fundador = importeAnual(id, true);
@@ -37,7 +37,7 @@ export function Precios({ destacado = "club" }: { destacado?: Plan }) {
               </p>
               {p.anio ? (
                 <p className="text-sm text-muted-foreground">
-                  Unos {euros(Math.round(p.anio / 12))} al mes · fundadores, {euros(fundador ?? 0)} al año
+                  Fundadores, {euros(fundador ?? 0)} al año
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground">{p.anio === 0 ? "Para siempre" : "Hablamos y os decimos precio"}</p>

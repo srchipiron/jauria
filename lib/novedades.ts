@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.76.0",
+    fecha: "2026-12-08",
+    titulo: "Precios más bajos, y uno para grupos de amigos",
+    cambios: [
+      "Hasta el 30 de abril de 2027 todo sigue gratis. Después, un club de hasta 50 socios pagará 99 € al año (antes, 190 €) y uno de hasta 150, 199 € (antes, 390 €).",
+      "Plan nuevo para grupos de amigos de hasta 50, sin cuotas ni junta: 39 € al año. Y hasta 15 personas, gratis siempre.",
+      "Si entráis antes de mayo sois fundadores y pagáis la mitad mientras sigáis: 49 € un club y 19 € un grupo.",
+    ],
+    nota: "He hecho números: Jauría me cuesta mantenerla unos 60 € al mes, y con unos pocos clubes pagando se cubre. Prefiero que esté al alcance de cualquier club, aunque tenga 20 socios y una cuota pequeña, a cobrar caro a unos pocos. Sale a menos de un café por socio al año.",
+  },
+  {
     version: "0.75.1",
     fecha: "2026-12-08",
     titulo: "El mapa de la ruta, a su medida",
@@ -48,15 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Y de paso, el inicio y la ficha de cada salida cargan antes, la app de Android abre directamente tu club y, en la web de un grupo, «Dónde estamos» pasa a llamarse «Dónde quedamos», que un grupo no tiene sede.",
     ],
     nota: "Me lo pedisteis varios, y Avox el primero: hablar en ruta sin llevar la pantalla encendida. No es una llamada en directo (eso necesita un servidor que ahora no puedo pagar), son mensajes cortos tipo walkie, pero ya no hay que tocar el móvil para nada. Probadla y contadme qué tal se oye.",
-  },
-  {
-    version: "0.74.6",
-    fecha: "2026-12-08",
-    titulo: "Te avisamos si a tu salida le falta el punto en el mapa",
-    cambios: [
-      "Si llevas una salida que hay que abrir y falta día y medio sin el punto de encuentro en el mapa, te sale en la campana y la tarde antes te llega un correo. Sin ese punto no se puede abrir la ruta y se cancela sola, y nadie quiere quedarse sin salida por un despiste.",
-      "Si te pasan una salida por WhatsApp y ya tienes cuenta, arriba del formulario te sale «Entra con ella»: entras y vuelves a la misma salida sin escribir tus datos. Y quien pide crear su club recibe la invitación con su email ya puesto.",
-    ],
   },
 
 
@@ -80,6 +82,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si llevas una salida y le falta el punto de encuentro en el mapa, te avisamos día y medio antes, en la campana y por correo.",
       "Crear una salida de una vez: el punto de encuentro en el mapa (con los sitios donde soléis quedar a un toque), la ruta en GPX y las paradas con su km, en la misma pantalla.",
       "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",
       "Si alguien se queda atrás, a quien cierra y a quien lleva la salida le sale en rojo y le vibra el móvil (aunque no haya papeles repartidos); en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",

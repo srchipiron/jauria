@@ -38,7 +38,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
   const gratis = enAnioGratis();
   const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
   const alDia = s.pagado_hasta !== null && s.pagado_hasta >= hoy;
-  const toca = planPorTamano(personas);
+  const toca = planPorTamano(personas, club.tipo);
   const sePasa = p.hasta !== null && personas > p.hasta;
   const bizum = telefonoBizum();
   const revolut = enlaceRevolut();
