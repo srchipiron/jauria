@@ -51,8 +51,15 @@ export default async function PantallaDeChat({
     misBloqueados(),
   ]);
 
+  // Quien administra Jauría y ha escrito aquí sin ser del club: se le marca como «Equipo de Jauría».
+  const autores = [...new Set([...(general ?? []), ...(junta ?? [])].map((m) => (m as unknown as Mensaje).autor_id))];
+  const { data: deJauria } = autores.length
+    ? await supabase.rpc("de_jauria", { p_club: club.id, p_ids: autores })
+    : { data: [] as string[] };
+
   return (
     <ChatConCanales
+      deJauria={(deJauria as string[] | null) ?? []}
       tipo={club.tipo}
       slug={slug}
       inicial={canal}

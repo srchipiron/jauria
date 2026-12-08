@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.3",
+    fecha: "2026-12-08",
+    titulo: "Se ve quién escribe desde Jauría",
+    cambios: [
+      "Si alguien del equipo de Jauría os escribe en el chat del club o del grupo, junto a su nombre pone «Equipo de Jauría». Así sabéis que no es un socio más, sino quien hace la app.",
+    ],
+    nota: "Le escribí a un grupo recién llegado para darle la bienvenida y me di cuenta de que no tenían forma de saber quién era yo.",
+  },
+  {
     version: "0.74.2",
     fecha: "2026-12-08",
     titulo: "La app de Android te pregunta antes de compartir",
@@ -47,18 +56,7 @@ export const NOVEDADES: Novedad[] = [
       "Si pides Jauría para tu club o grupo, al mandarlo te digo que el enlace para entrar te llega por correo, y que mires también en «Correo no deseado».",
     ],
   },
-  {
-    version: "0.74.0",
-    fecha: "2026-12-08",
-    titulo: "Crear una salida, de una vez",
-    cambios: [
-      "Al crear una salida pones en la misma pantalla el punto de encuentro en el mapa, la ruta en GPX y las paradas. Ya no hay que crearla y luego volver a «Editar» para lo importante.",
-      "Debajo del punto de encuentro salen los sitios donde más soléis quedar: un toque y se pone el nombre y el punto en el mapa a la vez.",
-      "Dónde se desayuna, se come o se reposta va en las paradas, con su km y el sitio. Si hay ruta, la salida calcula a qué hora llegáis a cada una.",
-      "Los dibujos de los tipos de moto son nuevos: cada uno se distingue de un vistazo, y elegir para qué motos es una salida ocupa la mitad.",
-    ],
-    nota: "Casi siempre quedamos en los mismos dos o tres sitios, y escribir el nombre y buscarlo en el mapa cada vez era lo más pesado de montar una salida.",
-  },
+
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -78,6 +76,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Crear una salida de una vez: el punto de encuentro en el mapa (con los sitios donde soléis quedar a un toque), la ruta en GPX y las paradas con su km, en la misma pantalla.",
       "«Modo en ruta»: botones enormes para usar con guantes y la pantalla siempre encendida. Y cada salida se comparte como una imagen con la ruta dibujada.",
       "Si alguien se queda atrás, a quien cierra y a quien lleva la salida le sale en rojo y le vibra el móvil (aunque no haya papeles repartidos); en el mapa del directo, quien se queda sin señal sale en gris donde dio señal por última vez.",
       "Si vas a una salida, desde el día antes tu móvil guarda su hoja de ruta (hora, punto, paradas, comida, la ruta dibujada y a quién llamar), para verla aunque te quedes sin cobertura.",

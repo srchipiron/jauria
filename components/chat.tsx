@@ -55,6 +55,8 @@ type Props = {
   /** Para «Fulano está escribiendo…» (sin ellos, no se dice ni se oye). */
   clubId?: string;
   miNombre?: string;
+  /** Quien administra Jauría y escribe sin ser del club: sale «Equipo de Jauría» y no lleva a ninguna ficha. */
+  deJauria?: string[];
 };
 
 /** Salida enlazada en un mensaje: se enseña su tarjeta en vez de la dirección pelada. */
@@ -89,6 +91,7 @@ export function Chat({
   tipo,
   clubId,
   miNombre,
+  deJauria = [],
 }: Props) {
   const sobre = canal === "salida" ? salidaId : canal === "noticia" ? noticiaId : undefined;
   const [mensajes, setMensajes] = useState(iniciales);
@@ -511,10 +514,24 @@ export function Chat({
             ).sort(([a], [b]) => (REACCIONES as readonly string[]).indexOf(a) - (REACCIONES as readonly string[]).indexOf(b));
             const horaTexto = m.enviando ? "Enviando…" : horaDe(m.creado_en);
             const fecha = salida ? trozosFecha(salida.fecha) : null;
+            const esDeJauria = deJauria.includes(m.autor_id);
+            const cara = foto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={foto} alt="" className="size-9 rounded-full border object-cover" />
+            ) : (
+              <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
+                {nombreVisible(m.perfiles).charAt(0).toUpperCase()}
+              </span>
+            );
             return (
               <li key={m.id} id={`m-${m.id}`} className={cn("flex flex-col rounded-2xl transition-colors", seguido ? "mt-0.5" : "mt-3")}>
                 {cambiaDeDia ? <p className="mb-2 self-center text-sm font-semibold text-muted-foreground">{diaDeChat(m.creado_en, ahora)}</p> : null}
-                {mio || seguido ? null : (
+                {mio || seguido ? null : esDeJauria ? (
+                  // No es del club: no tiene ficha aquí. Se dice que escribe alguien del equipo de Jauría.
+                  <p className="mb-0.5 ml-12 self-start text-sm font-semibold text-muted-foreground">
+                    {nombreVisible(m.perfiles)} <span className="text-primary">· Equipo de Jauría</span>
+                  </p>
+                ) : (
                   <Link href={`/c/${slug}/socios/${m.autor_id}`} tabIndex={-1} className="mb-0.5 ml-12 self-start text-sm font-semibold text-muted-foreground hover:underline">
                     {nombreVisible(m.perfiles)}
                   </Link>
@@ -523,16 +540,11 @@ export function Chat({
                   {/* Su cara (o su inicial) lleva a su ficha; solo en el primero de una tanda seguida, junto a su nombre. */}
                   {mio ? null : seguido ? (
                     <span className="w-9 shrink-0 self-start" aria-hidden="true" />
+                  ) : esDeJauria ? (
+                    <span className="-m-1.5 shrink-0 self-start rounded-full p-1.5">{cara}</span>
                   ) : (
                     <Link href={`/c/${slug}/socios/${m.autor_id}`} aria-label={`Ver la ficha de ${nombreVisible(m.perfiles)}`} className="-m-1.5 shrink-0 self-start rounded-full p-1.5">
-                      {foto ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={foto} alt="" className="size-9 rounded-full border object-cover" />
-                      ) : (
-                        <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
-                          {nombreVisible(m.perfiles).charAt(0).toUpperCase()}
-                        </span>
-                      )}
+                      {cara}
                     </Link>
                   )}
                   <div className={cn("flex max-w-[78%] min-w-0 flex-col", mio ? "items-end" : "items-start")}>

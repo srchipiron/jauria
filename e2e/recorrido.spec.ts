@@ -3389,3 +3389,26 @@ test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qu�
   await expect(dgt).not.toContainText("GC-240");
   await expect(dgt).toContainText("Datos: DGT.");
 });
+
+test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const texto = `${TITULO_DE_PRUEBA} hola desde Jauría`;
+  const { data: mensaje, error } = await servicio
+    .from("chat_mensajes")
+    .insert({ club_id: "c0000000-0000-4000-8000-000000000001", canal: "general", autor_id: "10000000-0000-4000-8000-000000000099", texto })
+    .select("id")
+    .single();
+  expect(error).toBeNull();
+  try {
+    await entrar(page, "socio2@demo.test");
+    await page.goto("/c/demo/chat");
+    const linea = page.getByRole("listitem").filter({ hasText: texto });
+    await expect(linea.getByText("· Equipo de Jauría")).toBeVisible();
+    // No es del club: su nombre y su cara no llevan a ninguna ficha.
+    await expect(linea.getByRole("link", { name: /Ver la ficha/ })).toHaveCount(0);
+  } finally {
+    await servicio.from("chat_mensajes").delete().eq("id", mensaje!.id);
+  }
+});
