@@ -43,9 +43,10 @@ export function dondeEstoy(): "app" | "android" | "iphone" | "otro" {
 }
 /**
  * Desde qué APK la app sabe seguir mandando tu ubicación con el móvil bloqueado (v0.73.0, UbicacionService). Con una más
- * vieja, la web ofrece actualizarla.
+ * vieja, la web ofrece actualizarla. Desde la 0.74.2 la app enseña la salida y tu nombre y pregunta antes de empezar:
+ * con una de antes, primero hay que actualizar.
  */
-export const APK_CON_UBICACION = 7300;
+export const APK_CON_UBICACION = 7402;
 
 /** El número de la app de Android de este móvil, o null si no se está dentro de ella (solo en el navegador del móvil). */
 export function numeroDeLaApp(): number | null {

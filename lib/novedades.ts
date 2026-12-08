@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.74.2",
+    fecha: "2026-12-08",
+    titulo: "La app de Android te pregunta antes de compartir",
+    cambios: [
+      "Antes de empezar a compartir tu ubicación con el móvil bloqueado, la app de Android te enseña la salida, el club y de quién es el enlace, y te pregunta. Solo empieza si dices que sí.",
+      "Para usarlo hay que tener la app nueva: si te sale «Actualizar la app», tócalo y en un minuto la tienes.",
+    ],
+    nota: "Tu ubicación es cosa tuya: que la app no dé ni un paso sin que lo veas claro.",
+  },
+  {
     version: "0.74.1",
     fecha: "2026-12-08",
     titulo: "Botones que se ven",
@@ -48,15 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Los dibujos de los tipos de moto son nuevos: cada uno se distingue de un vistazo, y elegir para qué motos es una salida ocupa la mitad.",
     ],
     nota: "Casi siempre quedamos en los mismos dos o tres sitios, y escribir el nombre y buscarlo en el mapa cada vez era lo más pesado de montar una salida.",
-  },
-  {
-    version: "0.73.4",
-    fecha: "2026-12-08",
-    titulo: "La foto, una sola vez",
-    cambios: [
-      "Si acabas de llegar al club, el inicio ya no te pide la foto dos veces: te la piden «Tus primeros pasos» y no sale además el recuadro de «Pon tu foto y la de tu moto».",
-      "El cartel de «moto robada» dice ahora que Jauría es la app que usa tu club, no «la app de» tu club.",
-    ],
   },
 ];
 

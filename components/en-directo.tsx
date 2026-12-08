@@ -72,7 +72,7 @@ function recordar(clave: string, si: boolean) {
   }
 }
 
-export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null, avisos, titulo = "la salida" }: Props) {
+export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null, avisos }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
   // Cuándo llegaron las posiciones: con eso se cuentan los minutos sin señal.
   const [vistasEn, setVistasEn] = useState(0);
@@ -345,7 +345,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
         )
       ) : null}
 
-      {puedoCompartir ? <MovilBloqueado slug={slug} salidaId={salidaId} titulo={titulo} alCambiar={alCambiarLaApp} /> : null}
+      {puedoCompartir ? <MovilBloqueado slug={slug} salidaId={salidaId} alCambiar={alCambiarLaApp} /> : null}
 
       {aviso ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
