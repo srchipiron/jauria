@@ -402,7 +402,7 @@ export default async function DetalleDeSalida({
           <EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
         </section>
       ) : punto || ruta ? (
-        <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
+        <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-64 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
       ) : cartelArriba}
       <PeligrosEnLaRuta slug={slug} avisos={avisosCerca} />
       <DgtEnLaRuta dgt={dgt} lejana={faltaParaSalir > 36 * 3_600_000} />

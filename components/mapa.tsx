@@ -87,6 +87,12 @@ const NOMBRES_SIEMPRE_HASTA = 6;
 // Vista de partida cuando todavía no hay nada que enseñar: la península.
 const CENTRO: Punto = [40.2, -3.7];
 
+/**
+ * Margen al encuadrar: a la derecha van los botones (claro/oscuro, pantalla completa, + y −) y arriba hace falta sitio
+ * para el banderín del punto y su rótulo; así la ruta no se mete debajo de nada.
+ */
+const MARGEN = { paddingTopLeft: [20, 56] as [number, number], paddingBottomRight: [72, 32] as [number, number] };
+
 /** Mapa (OpenStreetMap) con el punto de encuentro y la ruta. */
 export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, avisos, alTocarAviso, etiqueta, vista, inicio, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
@@ -102,6 +108,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
   const encuadre = useRef("");
   const personasAhora = useRef(personas);
   personasAhora.current = personas;
+  const dejarDeVigilar = useRef<(() => void) | null>(null);
 
   // Monta el mapa una vez. Leaflet se carga aquí porque necesita el navegador.
   useEffect(() => {
@@ -118,9 +125,19 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
       capa.current = L.layerGroup().addTo(m);
       mapa.current = m;
       pintar(L);
+      // Si el mapa nace escondido (en «Modo en ruta», con la pantalla negra) o cambia de tamaño, se vuelve a medir y,
+      // si aún no se había encuadrado, se encuadra ahora: si no, sale con el zoom de un mapa de 0 píxeles.
+      const vigia = new ResizeObserver(() => {
+        if (!mapa.current || !caja.current?.clientHeight) return;
+        mapa.current.invalidateSize();
+        pintarAhora.current(L);
+      });
+      vigia.observe(caja.current);
+      dejarDeVigilar.current = () => vigia.disconnect();
     });
     return () => {
       vivo = false;
+      dejarDeVigilar.current?.();
       mapa.current?.remove();
       mapa.current = null;
       capa.current = null;
@@ -229,10 +246,12 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
       }
     }
 
+    // Escondido no se encuadra (no mide nada): se hará al enseñarlo.
+    if (!caja.current.clientHeight) return;
     // Sin ruta ni punto, la primera vez que hay gente se encuadra a la gente.
     if (!ruta?.length && !punto && personas?.length && !encuadre.current) {
       encuadre.current = "gente";
-      m.fitBounds(L.latLngBounds(personas.map((p) => [p.lat, p.lon] as Punto)), { padding: [40, 40], maxZoom: 14 });
+      m.fitBounds(L.latLngBounds(personas.map((p) => [p.lat, p.lon] as Punto)), { ...MARGEN, maxZoom: 14 });
       return;
     }
 
@@ -240,10 +259,13 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
     const firma = `${ruta?.length ?? 0}:${ruta?.[0]?.join(",") ?? ""}:${ruta ? "" : punto ? "p" : ""}`;
     if (firma !== encuadre.current) {
       encuadre.current = firma;
-      if (ruta?.length) m.fitBounds(L.latLngBounds([...ruta, ...(punto ? [punto] : [])]), { padding: [24, 24] });
+      if (ruta?.length) m.fitBounds(L.latLngBounds([...ruta, ...(punto ? [punto] : [])]), { ...MARGEN, maxZoom: 15 });
       else if (punto) m.setView(punto, 14);
     }
   }
+
+  const pintarAhora = useRef(pintar);
+  pintarAhora.current = pintar;
 
   useEffect(() => {
     if (!mapa.current) return;
@@ -258,7 +280,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
       const m = mapa.current;
       if (!m) return;
       if (vista.puntos.length === 1) m.setView(vista.puntos[0]!, Math.max(m.getZoom(), 15));
-      else m.fitBounds(L.latLngBounds(vista.puntos), { padding: [40, 40], maxZoom: 15 });
+      else m.fitBounds(L.latLngBounds(vista.puntos), { ...MARGEN, maxZoom: 15 });
     });
   }, [vista?.ts, vista?.puntos]);
 

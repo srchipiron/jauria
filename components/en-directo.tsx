@@ -35,6 +35,8 @@ type Props = {
   avisos?: AvisoEnMapa[];
   /** El nombre de la salida, para el aviso fijo de la app de Android cuando comparte con el móvil bloqueado. */
   titulo?: string;
+  /** Alto del mapa (en «Modo en ruta», casi toda la pantalla). */
+  alto?: string;
 };
 
 // Casi en directo: tu posición sale cada 15 segundos y el mapa mira las de los demás cada 10.
@@ -72,7 +74,7 @@ function recordar(clave: string, si: boolean) {
   }
 }
 
-export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null, avisos }: Props) {
+export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vigilar = null, avisos, alto = "h-96" }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
   // Cuándo llegaron las posiciones: con eso se cuentan los minutos sin señal.
   const [vistasEn, setVistasEn] = useState(0);
@@ -263,7 +265,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
       <Mapa punto={punto} ruta={ruta} avisos={avisos} personas={enElMapa} alTocarPersona={(id) => {
           medir("ubicacion_tocar_persona", "mapa");
           setElegido(id);
-        }} vista={vista} className="h-96" />
+        }} vista={vista} className={alto} />
 
       {personas.length ? (
         <div className="grid grid-cols-2 gap-2">

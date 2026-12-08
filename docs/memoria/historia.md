@@ -596,3 +596,8 @@ guarda la Liga (`liga_clubes`, 171 ms aunque no haya datos) 5 minutos con `unsta
 como mucho, un club que se hace privado sigue saliendo ese rato.
 En la web pública y en «Tu web», el apartado del sitio se llama «Dónde quedamos» en un grupo y «Dónde estamos» en un
 club (`palabras(tipo).dondeEstamos`; pedido por el dueño al ver la web de RODALMERIA).
+Mapa de la ruta (pedido por el dueño, «lo ves raro»): `components/mapa.tsx` encuadra con margen `MARGEN` (más a la
+derecha por los botones y arriba por el banderín), `zoomSnap: 0.25` en `crearMapa` para acercar lo justo, y un
+`ResizeObserver` que vuelve a medir y encuadra si el mapa nació escondido (en «Modo en ruta», tras la pantalla negra,
+salía con el zoom de un mapa de 0 píxeles). Ficha: el mapa pasa de `h-52` a `h-64` en el móvil; «Modo en ruta»:
+`EnDirecto` lleva `alto` y allí es `h-[calc(100dvh-14rem)]`.
