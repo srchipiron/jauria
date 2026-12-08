@@ -748,7 +748,7 @@ export async function crearInvitacion(slug: string, _previo: EstadoAccion, datos
       .select("id")
       .eq("club_id", clubId)
       .eq("estado", "pendiente")
-      .ilike("email", email)
+      .eq("email", email)
       .gt("caduca_en", new Date().toISOString())
       .limit(1)
       .maybeSingle();
