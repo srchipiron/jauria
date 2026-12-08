@@ -48,6 +48,9 @@ export function dondeEstoy(): "app" | "android" | "iphone" | "otro" {
  */
 export const APK_CON_UBICACION = 7402;
 
+/** Desde qué APK la app lleva la radio de la ruta con el móvil bloqueado (v0.75.0, RadioService). */
+export const APK_CON_RADIO = 7500;
+
 /** El número de la app de Android de este móvil, o null si no se está dentro de ella (solo en el navegador del móvil). */
 export function numeroDeLaApp(): number | null {
   try {

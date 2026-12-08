@@ -708,6 +708,12 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "radio hablar voz walkie intercomunicador casco auricular bluetooth mensaje de voz microfono grupo ruta escuchar",
   },
   {
+    pregunta: "¿Puedo oír y hablar por la radio de Jauría con el móvil bloqueado?",
+    respuesta:
+      "Sí, con la app de Android. En la salida, en «Hablar en ruta», pulsa «Radio con el móvil bloqueado» y di que sí al micrófono. Desde ahí puedes bloquear el móvil: los mensajes de los demás te suenan solos por el casco (bajando la música un momento). Para hablar, pulsa el botón de pausa del intercomunicador o «Hablar» en el aviso del móvil, habla y púlsalo otra vez para mandar (como mucho 30 segundos). Oirás un pitido al empezar y otro cuando ha llegado; si suena un pitido grave, no se ha mandado. Si el casco tiene micrófono, graba con el suyo. Se apaga sola al acabar la salida, con «Ya estoy en casa» o con «Apagar» en el aviso. Si el botón del casco cambia la canción en vez de hablar, para la música un momento: el botón va a la última app que ha sonado. En el iPhone todavía no se puede.",
+    palabras: "radio bloqueado bolsillo pantalla apagada boton casco intercomunicador pausa hablar walkie apk android pitido microfono segundo plano",
+  },
+  {
     pregunta: "¿Qué correos me manda Jauría y cómo los quito?",
     respuesta:
       "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
@@ -807,6 +813,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿Qué es la moto del día?",
       "¿Cómo se pasa lista en una salida?",
       "¿Cómo hablo con el grupo durante la ruta?",
+      "¿Puedo oír y hablar por la radio de Jauría con el móvil bloqueado?",
       "¿Podemos hablar en ruta con el móvil bloqueado (llamada de WhatsApp)?",
       "¿Podemos usar BT Talk (Midland) para hablar en ruta?",
       "Tengo un problema en ruta, ¿cómo aviso?",

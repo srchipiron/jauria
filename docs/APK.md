@@ -135,3 +135,15 @@ enlace `club.jauria…://`) se añade a esta prueba en la misma petición.**
 
 Android avisa de que viene de «origen desconocido» y Play Protect puede decir «app no reconocida». Los pasos para
 seguir están en `/instalar#apk`. En iPhone no hay APK: se instala desde Safari.
+- **Radio de la ruta con el móvil bloqueado (v0.75.0, `RadioActivity` + `RadioService`, migración 131).** En la radio de
+  la salida, dentro de la app, «Radio con el móvil bloqueado» (`components/radio-en-la-app.tsx`) pide un pase de radio
+  (`pase_de_radio`: los pases viven en `private.pases_de_ubicacion` con `para` = `radio`; no quita el de la ubicación)
+  y abre `<id>://radio?pase=…`. La pantalla nativa enseña de quién es el pase, pide el micrófono (y los avisos) y
+  arranca un servicio en primer plano de tipo `microphone|mediaPlayback` con su aviso fijo («Hablar»/«Mandar» y
+  «Apagar»). Cada 3 s pregunta a `/app/radio` (`radio_con_pase`) por las voces nuevas de los demás (sin bloqueados) y
+  las pone en cola con `USAGE_ASSISTANCE_NAVIGATION_GUIDANCE` (baja la música). Hablar: «Hablar» del aviso o el botón
+  de pausa del casco (`MediaSession`; el botón va a la última app que sonó); graba AAC en MP4 (30 s como mucho), con el
+  micrófono del intercomunicador si hay Bluetooth SCO, y lo sube a `/app/radio` (multipart; `voz_con_pase` lo guarda en
+  el chat de la salida a tu nombre). Pitido al empezar, al mandar y grave si falla. Se para sola cuando la web dice que
+  no sigue (fin de la salida, «Ya estoy en casa», «Apagar la radio de la app» en la pantalla). `APK_CON_RADIO` = 7500.
+  **Sin probar en un móvil de verdad**: sobre todo el botón del casco y el micrófono por Bluetooth.

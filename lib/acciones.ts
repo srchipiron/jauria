@@ -1343,6 +1343,33 @@ export async function paseDeUbicacion(salidaId: string): Promise<{ pase?: string
   return typeof data === "string" ? { pase: data } : { error: "No se ha podido preparar. Prueba otra vez." };
 }
 
+/**
+ * Pase para que la app de Android lleve la radio de la ruta con el móvil bloqueado (migración 131): oye las voces de
+ * los demás y manda las tuyas sin la pantalla. Como el de la ubicación: solo tuyo, de esta salida y hasta que acabe.
+ */
+export async function paseDeRadio(salidaId: string): Promise<{ pase?: string; error?: string }> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("pase_de_radio", { p_salida: salidaId });
+  if (error) return { error: mensajeDeError(error) };
+  return typeof data === "string" ? { pase: data } : { error: "No se ha podido preparar. Prueba otra vez." };
+}
+
+/** ¿La app de este móvil (u otro mío) lleva la radio de esta salida? */
+export async function laAppLlevaLaRadio(salidaId: string): Promise<boolean> {
+  if (!ES_UUID.test(salidaId)) return false;
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("tengo_pase_de_radio", { p_salida: salidaId });
+  return data === true;
+}
+
+/** «Apagar la radio» desde la pantalla: la app lo nota en la siguiente vuelta y quita su aviso. */
+export async function apagarLaRadioDeLaApp(salidaId: string): Promise<void> {
+  if (!ES_UUID.test(salidaId)) return;
+  const supabase = await crearCliente();
+  await supabase.rpc("quitar_pase_de_radio", { p_salida: salidaId });
+}
+
 /** Cambiar mi contraseña, sabiendo la actual. Cierra la sesión en los demás dispositivos. */
 export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const actual = String(datos.get("actual") ?? "");

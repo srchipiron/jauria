@@ -14,6 +14,14 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- La radio de la ruta con el móvil bloqueado (RadioService, v0.75.0): oír las voces de la salida y grabar las
+         tuyas solo mientras se ve su aviso fijo, y solo si la enciendes tú. MODIFY_AUDIO_SETTINGS, para grabar con el
+         micrófono del intercomunicador del casco. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:name=".JauriaApp"
@@ -111,6 +119,26 @@
             android:name=".UbicacionService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- «Radio con el móvil bloqueado» en la web (enlace <id de la app>://radio?pase=…): pide el micrófono y
+             arranca RadioService. Transparente: se vuelve a la web enseguida. -->
+        <activity
+            android:name=".RadioActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="radio" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".RadioService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|mediaPlayback" />
 
         <!-- Pide permiso para los avisos la primera vez que la web quiera mandar uno (Android 13 o más). -->
         <activity

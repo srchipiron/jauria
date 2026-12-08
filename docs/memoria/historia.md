@@ -569,3 +569,15 @@ enlace de WhatsApp se abre en el navegador de WhatsApp, sin la sesión. Arreglad
 invitación el correo de la petición; la página pública de la salida dice «¿Ya tienes cuenta? Entra con ella» encima del
 formulario y los dos «entrar» vuelven a la misma salida (`siguiente=/c/<club>/salida/<id>`, que a quien es del club le
 manda por dentro y a quien no le deja el formulario relleno).
+
+**v0.75.0 · La radio de la ruta con el móvil bloqueado en la APK (8/12/2026; pedida por el dueño y por Avox; migración
+131, prueba 115).** Detalle en `docs/APK.md` («Lo nativo»). Base: `private.pases_de_ubicacion.para` (`ubicacion` o
+`radio`), `private.nuevo_pase` (las condiciones de siempre: el día de la salida, quien va, no en casa), `private.pase_vigente`
+(comprueba y borra el que ya no vale), `pase_de_radio`/`tengo_pase_de_radio`/`quitar_pase_de_radio` (con sesión) y
+`radio_con_pase`/`voz_con_pase`/`club_de_pase` (solo la clave de servicio, desde `app/app/radio/route.ts`).
+`voz_con_pase` inserta en `chat_mensajes` poniendo `request.jwt.claims` con la persona dentro de la llamada, para que
+los avisos no le lleguen a ella misma y las reglas del chat sean las de siempre. Los de la ubicación ya solo miran
+pases de ubicación (`ubicacion_con_pase`, `parar_pase` solo borra la posición si era de ubicación, `tengo_…`,
+`quitar_…`). Web: `components/radio-en-la-app.tsx` dentro de `RadioDeRuta`; acciones `paseDeRadio`,
+`laAppLlevaLaRadio`, `apagarLaRadioDeLaApp`. Android: `RadioActivity`, `RadioService`, `Web` (llamadas JSON y
+multipart), canal «Radio de la ruta». Sin probar en un móvil de verdad.
