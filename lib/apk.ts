@@ -10,6 +10,37 @@ export const APK_ID = REAL ? "club.jauria.app" : "club.jauria.pruebas";
 export const APK_NUMERO: number = publicada.numero;
 /** La cookie donde la app dice qué número tiene (la pone `/app`, que es lo que abre la app al arrancar). */
 export const COOKIE_APK = "jauria_apk";
+
+// Para enseñar que es de fiar (/instalar#segura): lo escribe el montaje (.github/workflows/apk.yml) leyendo la APK ya
+// montada, nunca a mano.
+/** Huella SHA-256 del certificado con el que se firma (siempre la misma clave). */
+export const APK_FIRMA: string = publicada.firma;
+/** Huella SHA-256 del archivo que se descarga en este sitio. */
+export const APK_SHA256: string = publicada.sha256[REAL ? "jauria-real.apk" : "jauria.apk"];
+/** Los permisos que pide la APK, tal como salen de ella. */
+export const APK_PERMISOS: string[] = publicada.permisos;
+/** El código, público, de donde se monta (la rama del sitio: pruebas sale de `desarrollo`, el real de `main`). */
+export const CODIGO = "https://github.com/srchipiron/jauria";
+export const CODIGO_APP = `${CODIGO}/tree/${REAL ? "main" : "desarrollo"}/movil/android`;
+/** Las librerías que lleva la app (para ver que no hay publicidad ni analítica). */
+export const DEPENDENCIAS_APP = `${CODIGO}/blob/${REAL ? "main" : "desarrollo"}/movil/android/app/build.gradle`;
+export const MONTAJES = `${CODIGO}/actions/workflows/apk.yml`;
+
+/**
+ * Dónde se está mirando la web: dentro de la app de Android, en un Android sin ella (navegador o web instalada), en un
+ * iPhone o iPad, u otra cosa (ordenador). Solo en el navegador (useEffect).
+ */
+export function dondeEstoy(): "app" | "android" | "iphone" | "otro" {
+  try {
+    if (numeroDeLaApp() !== null) return "app";
+    const agente = navigator.userAgent;
+    if (/Android/i.test(agente)) return "android";
+    if (/iPhone|iPad|iPod/i.test(agente) || (/Macintosh/i.test(agente) && navigator.maxTouchPoints > 1)) return "iphone";
+  } catch {
+    // Sin navegador: nada.
+  }
+  return "otro";
+}
 /**
  * Desde qué APK la app sabe seguir mandando tu ubicación con el móvil bloqueado (v0.73.0, UbicacionService). Con una más
  * vieja, la web ofrece actualizarla.

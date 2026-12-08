@@ -86,6 +86,22 @@ La web sabe qué app tiene el móvil por la cookie `jauria_apk` (`numeroDeLaApp`
   de Play habrá que explicar el uso de la ubicación en primer plano (un vídeo corto del botón y el aviso) y poner la
   dirección de `/privacidad`.
 
+### Sin la app y «Por qué es segura» (v0.73.0)
+
+Pedido por el dueño: «pon que si no instalas el apk no va a poder funcionar bien ese sistema… pon también que es
+totalmente segura y demuéstralo». `components/sin-la-app.tsx` (con `dondeEstoy()` de `lib/apk.ts`: la app, un Android
+sin ella, un iPhone u otro) dice en un Android sin la app que con el móvil bloqueado no se comparte la ubicación y los
+avisos pueden llegar tarde, con «Instalar la app de Android» y «Por qué es segura». Sale en «Avisos», junto a «Compartir
+mi ubicación» y en «Modo en ruta». En el iPhone dice lo que vale allí (instalarla desde Safari, pantalla negra); dentro
+de la app o en un ordenador, nada.
+
+`/instalar#segura` (`app/instalar/segura.tsx`) lo enseña todo comprobable: los permisos que pide de verdad, la firma, la
+huella del archivo, el código y los montajes. Los datos los escribe el montaje en `public/descargas/version.json`
+(`firma`, `sha256` de cada APK y `permisos`, sacados con `aapt2 dump permissions` de la APK ya montada) y salen también
+en su registro (`sha256sum`). Un permiso nuevo sale en la página con su nombre tal cual hasta que se le ponga
+explicación en `PERMISOS`. Antes de decir algo más ahí, comprobarlo (las dependencias de `build.gradle`, por ejemplo:
+hoy solo `androidbrowserhelper` y `androidx.core`).
+
 Probarlo: en el móvil con la APK nueva, una salida de hoy en pruebas a la que vayas → «Compartir mi
 ubicación» → bloquear el móvil → desde otro móvil, la salida enseña tu posición moviéndose.
 

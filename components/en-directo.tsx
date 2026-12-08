@@ -345,7 +345,7 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, punto, ruta, vig
         )
       ) : null}
 
-      {puedoCompartir ? <MovilBloqueado salidaId={salidaId} titulo={titulo} alCambiar={alCambiarLaApp} /> : null}
+      {puedoCompartir ? <MovilBloqueado slug={slug} salidaId={salidaId} titulo={titulo} alCambiar={alCambiarLaApp} /> : null}
 
       {aviso ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">

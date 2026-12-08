@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Download, LocateFixed, LocateOff, Lock } from "lucide-react";
+import { SinLaApp } from "@/components/sin-la-app";
 import { Button } from "@/components/ui/button";
 import { dejarDeCompartirUbicacion, laAppComparte, paseDeUbicacion } from "@/lib/acciones";
 import { APK, APK_CON_UBICACION, enlaceALaApp, numeroDeLaApp } from "@/lib/apk";
 import { medir } from "@/lib/medir";
 
 /** `alCambiar`: si la app la está mandando ahora (para que la pantalla esconda su propio «Compartir mi ubicación»). */
-type Props = { salidaId: string; titulo: string; alCambiar: (activa: boolean) => void };
+type Props = { slug: string; salidaId: string; titulo: string; alCambiar: (activa: boolean) => void };
 
 /**
  * «Compartir mi ubicación» con el móvil bloqueado (v0.73.0). Solo dentro de la app de Android (ahí sustituye al botón
@@ -17,7 +18,7 @@ type Props = { salidaId: string; titulo: string; alCambiar: (activa: boolean) =>
  * posición cada 20 segundos con la pantalla apagada, con su aviso fijo y un botón «Parar». Se para solo al acabar la
  * salida o con «Ya estoy en casa». En el navegador no sale nada; con una app más vieja, «Actualizar».
  */
-export function MovilBloqueado({ salidaId, titulo, alCambiar }: Props) {
+export function MovilBloqueado({ slug, salidaId, titulo, alCambiar }: Props) {
   const [app, setApp] = useState<number | null>(null);
   const [activa, setActiva] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -41,7 +42,8 @@ export function MovilBloqueado({ salidaId, titulo, alCambiar }: Props) {
     return () => document.removeEventListener("visibilitychange", alVolver);
   }, [mirar]);
 
-  if (app === null) return null;
+  // Fuera de la app: en un Android, lo que se pierde y cómo instalarla; en el iPhone, lo que vale allí.
+  if (app === null) return <SinLaApp para="ubicacion" slug={slug} />;
 
   if (app < APK_CON_UBICACION) {
     // La app de antes no sabe: se ofrece la nueva (la de 0.65.2 en adelante se actualiza sola desde dentro).

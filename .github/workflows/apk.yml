@@ -106,7 +106,7 @@ jobs:
       - name: Montar
         working-directory: movil/android
         run: |
-          VERSION=$(node -p "require('../../package.json').version")
+          export VERSION=$(node -p "require('../../package.json').version")
           mkdir -p "$RUNNER_TEMP/salida"
           gradle --no-daemon assembleRelease -Pjauria.version="$VERSION"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/salida/jauria.apk"
@@ -117,9 +117,27 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/salida/jauria-real.aab"
           keytool -list -v -keystore "$APK_ALMACEN" -storepass "$APK_CLAVE" -alias jauria | grep "SHA256:" | sed 's/.*SHA256: //' > "$RUNNER_TEMP/salida/huella.txt"
           echo "$VERSION" > "$RUNNER_TEMP/salida/version.txt"
-          # Lo que lee la web para saber si la app instalada se ha quedado vieja (lib/apk.ts): el mismo número que versionCode.
-          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number);console.log(JSON.stringify({version:process.argv[1],numero:a*100000+b*100+c}))' "$VERSION" > "$RUNNER_TEMP/salida/version.json"
-          ls -la "$RUNNER_TEMP/salida"; cat "$RUNNER_TEMP/salida/huella.txt"
+          # Para comprobar que la APK es la de aquí (página /instalar#segura): la huella de cada archivo y los permisos que
+          # pide de verdad, leídos de la APK ya montada. Salen en este registro y en version.json.
+          SALIDA="$RUNNER_TEMP/salida"
+          ( cd "$SALIDA" && sha256sum jauria.apk jauria-real.apk jauria-real.aab | tee sumas.txt )
+          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$AAPT2" dump permissions "$SALIDA/jauria.apk" | tee "$SALIDA/permisos.txt"
+          echo "Firma (SHA-256 del certificado): $(cat "$SALIDA/huella.txt")"
+          # Lo que lee la web: el número (como versionCode, para avisar de app nueva, lib/apk.ts), la firma, las huellas y
+          # los permisos.
+          node -e '
+            const fs = require("fs");
+            const [s] = process.argv.slice(1);
+            const [a, b, c] = process.env.VERSION.split(".").map(Number);
+            const sumas = Object.fromEntries(fs.readFileSync(s + "/sumas.txt", "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).reverse()).filter(([n]) => n.endsWith(".apk")));
+            const permisos = [...new Set([...fs.readFileSync(s + "/permisos.txt", "utf8").matchAll(/uses-permission(?:-sdk-23)?: name=.([A-Za-z0-9_.]+)/g)].map((m) => m[1]))].sort();
+            if (!permisos.length) throw new Error("No se han podido leer los permisos de la APK");
+            const datos = { version: process.env.VERSION, numero: a * 100000 + b * 100 + c, firma: fs.readFileSync(s + "/huella.txt", "utf8").trim(), sha256: sumas, permisos };
+            fs.writeFileSync(s + "/version.json", JSON.stringify(datos) + "\n");
+            console.log(JSON.stringify(datos, null, 2));
+          ' "$SALIDA"
+          ls -la "$SALIDA"
 
       - uses: actions/upload-artifact@v4
         with:

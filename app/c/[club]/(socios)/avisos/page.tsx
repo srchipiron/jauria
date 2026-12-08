@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarCheck, CalendarDays, CalendarPlus, CalendarX, ChevronRight, Lock, MessageCircle, MessagesSquare, Newspaper, UserPlus, Users } from "lucide-react";
+import { SinLaApp } from "@/components/sin-la-app";
 import { PermisoDePantalla } from "@/components/avisos";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -117,8 +118,9 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
               <input key={c} type="hidden" name={c} value="on" />
             ))}
         </Formulario>
-        <div className="mt-3">
+        <div className="mt-3 flex flex-col gap-3">
           <PermisoDePantalla />
+          <SinLaApp para="avisos" slug={slug} />
         </div>
       </section>
 

@@ -36,8 +36,9 @@ export const NOVEDADES: Novedad[] = [
       "Con la app de Android, «Compartir mi ubicación» en una salida ya sigue mandándola aunque guardes el móvil en el bolsillo o cambies a otra app. Arriba ves un aviso fijo con «Parar».",
       "Se para sola cuando acaba la salida o pulsas «Ya estoy en casa». Solo si lo enciendes tú, y solo durante esa salida.",
       "Manteniendo pulsado el icono de Jauría tienes atajos a Salidas, Chat y Peligros.",
+      "Si usas Jauría en Android sin la app, te lo digo donde se nota (en los avisos y al compartir la ubicación), con el botón para instalarla. Y en «Cómo instalarla» está «Por qué es segura»: qué permisos pide y para qué, que no lleva publicidad ni rastreadores, que la monta GitHub con nuestro código, que es público, y la huella de su firma para quien quiera comprobarlo.",
     ],
-    nota: "Hasta ahora, si bloqueabas el móvil, dejabas de salir en el mapa, y en ruta nadie va mirando la pantalla. Es lo primero que la web sola no podía hacer, y también lo que hará falta para subirla a Google Play.",
+    nota: "Hasta ahora, si bloqueabas el móvil, dejabas de salir en el mapa, y en ruta nadie va mirando la pantalla. Es lo primero que la web sola no podía hacer, y también lo que hará falta para subirla a Google Play. Sé que da cosa instalar algo que el móvil llama «desconocido»: por eso lo he puesto todo a la vista.",
   },
   {
     version: "0.72.3",

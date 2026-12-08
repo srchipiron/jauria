@@ -179,6 +179,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
   {
+    pregunta: "¿Es segura la app de Android? ¿Por qué el móvil dice «app desconocida»?",
+    respuesta:
+      "Sí. El móvil avisa porque no viene de Google Play, no porque tenga nada. En «Cómo instalarla», en «Por qué es segura», está todo para comprobarlo: qué permisos pide y para qué (la ubicación, solo cuando la compartes en una salida y siempre con su aviso a la vista; los avisos; internet; e instalar sus propias actualizaciones), que no pide contactos, SMS, llamadas ni tus fotos, que no lleva publicidad ni rastreadores, que la monta GitHub a partir del código público y la huella de su firma, siempre la misma. Se desinstala cuando quieras sin perder nada: todo lo tuyo está en tu cuenta.",
+    palabras: "segura seguridad apk android app desconocida play protect no reconocida permisos virus fiar confianza firma huella",
+    donde: { texto: "Por qué es segura", ruta: "/instalar#segura", fuera: true },
+  },
+  {
     pregunta: "¿Cómo actualizo la app de Android?",
     respuesta:
       "Lo de dentro se actualiza solo, siempre. Si alguna vez hay una versión nueva de la propia app, arriba te sale «App nueva»: toca «Actualizar», se descarga sola y en la pantalla de Android tocas «Actualizar». La primera vez Android te pide dejar que Jauría instale apps («Permitir de esta fuente»): actívalo y vuelve atrás. No se pierde nada. Si tu app es de antes del 6 de diciembre, «Actualizar» te baja el archivo: ábrelo desde el aviso de la descarga.",
