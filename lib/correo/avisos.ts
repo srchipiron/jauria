@@ -142,6 +142,21 @@ export async function correoDeBienvenida(p: { sitio?: string; clubId: string; us
   await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "bienvenida", ref: club.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
 }
 
+/** Ya es de pleno derecho (era simpatizante o aspirante): lo mira la base de datos, no quien cambia el rol. */
+export async function correoDePasoASocio(p: { sitio?: string; clubId: string; usuarioId: string }) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  const { data: m } = await servicio.from("miembros").select("pasa_a_socio_en").eq("club_id", p.clubId).eq("usuario_id", p.usuarioId).eq("activo", true).maybeSingle();
+  // Solo si acaba de pasar (hace menos de 10 minutos): un cambio de rol cualquiera no manda nada.
+  if (!m?.pasa_a_socio_en || new Date(m.pasa_a_socio_en as string).getTime() < Date.now() - 10 * 60_000) return;
+  const [club, [d]] = await Promise.all([elClub(p.clubId), destinatarios([p.usuarioId])]);
+  if (!club || !d || !quiere(d, "club")) return;
+  const sitio = sitioDeCorreos(p.sitio);
+  const bajas = enlacesDeBaja(sitio, d.token, "club");
+  const { asunto, correo } = C.pasaASocio({ sitio, club, nombre: d.nombre, baja: bajas.baja });
+  await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "pasa_a_socio", ref: `${club.id}:${m.pasa_a_socio_en as string}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+}
+
 /** Salida oficial nueva: a la gente del club que quiere estos correos (menos a quien la ha creado). */
 export async function correoDeSalidaNueva(p: { sitio?: string; salidaId: string }) {
   const datos = await laSalida(p.salidaId);

@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco" | "socio";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -53,6 +53,8 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
       return `/c/${slug}/junta#socios`;
     case "comentarios":
       return `/c/${slug}/noticias/${a.ref}#comentarios`;
+    case "socio":
+      return `/c/${slug}/inicio`;
     default:
       return `/c/${slug}/noticias/${a.ref}`;
   }
@@ -90,6 +92,8 @@ export function textoDeAviso(a: Aviso) {
       return n === 1 ? "1 persona ha pedido entrar" : `${n} personas han pedido entrar`;
     case "altas":
       return n === 1 ? "Ha entrado 1 persona" : `Han entrado ${n} personas`;
+    case "socio":
+      return "Ya puedes apuntarte a las salidas y verlo todo";
     default:
       return "Noticia nueva";
   }
@@ -101,7 +105,7 @@ export function cuantosDe(avisos: Aviso[], tipos: Aviso["tipo"][]) {
 }
 
 /** El canal del chat al que corresponde cada aviso (para marcarlo como visto). */
-export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" | "gente" {
+export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" | "gente" | "socio" {
   if (a.tipo === "comentarios") return "noticia";
   // La gente nueva se da por vista al abrir el panel; el hueco se va al apuntarse o al salir de la lista de espera.
   if (a.tipo === "solicitud" || a.tipo === "altas") return "gente";

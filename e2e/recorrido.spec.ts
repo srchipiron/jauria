@@ -3419,3 +3419,24 @@ test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ pa
     await servicio.from("chat_mensajes").delete().eq("id", mensaje!.id);
   }
 });
+
+test("quien pasa de simpatizante a socio se entera en la campana", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const pepe = { club_id: "c0000000-0000-4000-8000-000000000001", usuario_id: "10000000-0000-4000-8000-000000000012" };
+  // Primero entra (entrar lleva al inicio, que da el aviso por visto) y luego la junta le hace socio.
+  await entrar(page, "simpatizante@demo.test");
+  const { error } = await servicio.from("miembros").update({ rol: "socio" }).match(pepe);
+  expect(error).toBeNull();
+  try {
+    await page.goto("/c/demo/avisos");
+    await expect(page.getByText("Ya eres de pleno derecho")).toBeVisible();
+    await page.getByText("Ya eres de pleno derecho").click();
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+    await page.goto("/c/demo/avisos");
+    await expect(page.getByText("Ya eres de pleno derecho")).toHaveCount(0);
+  } finally {
+    await servicio.from("miembros").update({ rol: "simpatizante" }).match(pepe);
+  }
+});

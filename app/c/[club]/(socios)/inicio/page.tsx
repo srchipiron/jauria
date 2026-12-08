@@ -74,6 +74,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       !veoLoPrivado && deClub ? supabase.rpc("he_pedido_ser_socio", { p_club: club.id }) : Promise.resolve({ data: null }),
       // Los km más altos apuntados en Mi taller (para lo que vence por km).
       supabase.from("taller_apuntes").select("moto_id, km").eq("usuario_id", usuario.id).not("km", "is", null).order("km", { ascending: false }).limit(200),
+      // Abrir el inicio da por visto el aviso «Ya eres de pleno derecho» (al pasar de simpatizante o aspirante a socio).
+      supabase.rpc("marcar_visto", { p_canal: "socio", p_ref: club.id }),
     ]);
   const otrasSalidas = await deOtrosClubes;
   // Mi taller: lo que vence en un mes o le faltan menos de 1.000 km (como mucho 4).
