@@ -145,6 +145,23 @@ test("la web pública del club se ve sin entrar y no enseña lo de los socios", 
   expect(ics).not.toContain("Cena de socios en el local");
 });
 
+test("un club sin salidas abiertas también ofrece su calendario", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "ejemplo-norte").single();
+  const { data: abiertas } = await servicio.from("salidas").select("id").eq("club_id", club!.id).eq("abierta", true);
+  const ids = (abiertas ?? []).map((s) => s.id as string);
+  try {
+    if (ids.length) await servicio.from("salidas").update({ abierta: false }).in("id", ids);
+    await page.goto("/c/ejemplo-norte");
+    await expect(page.getByText("Ahora no hay ninguna salida abierta a la vista.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "iPhone y otros calendarios" })).toHaveAttribute("href", /\/c\/ejemplo-norte\/calendario\.ics$/);
+  } finally {
+    if (ids.length) await servicio.from("salidas").update({ abierta: true }).in("id", ids);
+  }
+});
+
 test("los buscadores: mapa del sitio, páginas por provincia y lo privado fuera", async ({ page, request }) => {
   const mapa = await (await request.get("/sitemap.xml")).text();
   expect(mapa).toContain("/c/demo</loc>");

@@ -156,6 +156,16 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         </p>
         {club.privado ? null : <CalendarioDelClub calendario={calendario} />}
       </section>
+    ) : !club.privado ? (
+      // Recién empezados: sin salidas abiertas ni costumbre todavía. Al menos, que quien mira pueda enterarse de la
+      // próxima sin volver a entrar.
+      <section>
+        <TituloSeccion>Salidas</TituloSeccion>
+        <p className="text-muted-foreground">
+          Ahora no hay ninguna salida abierta a la vista.{sale("unirme") ? " Si quieres venir a la próxima, escríbenos más abajo." : ""}
+        </p>
+        <CalendarioDelClub calendario={calendario} />
+      </section>
     ) : null}
       {hechas.length ? <RutasHechas rutas={hechas} /> : null}
       </>

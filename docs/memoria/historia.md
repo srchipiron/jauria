@@ -749,3 +749,9 @@ Leaflet cuando el mapa está a menos de 600 px; se usa en la web del club (sede)
 No se usa en los demás mapas (el de «Modo en ruta» nace escondido y no se vería nunca). La portada del club lleva
 `fetchPriority="high"` (es lo más grande de la primera pantalla). Comprobado en local con la clave de pruebas de Turnstile:
 nada al cargar, sí al bajar; el mapa sale al bajar.
+
+**v0.82.2 · Salidas en la web aunque no haya ninguna abierta (9/12).** Al mirar desde fuera «Pá onde vamos?» y Sabinal
+tras publicar el calendario: un club recién empezado (sin salidas abiertas, sin «Cuándo salimos» ni rutas hechas) no
+enseñaba nada de salidas, y por tanto tampoco los botones del calendario. Ahora sale «Salidas» con «Ahora no hay ninguna
+salida abierta a la vista» y el calendario para suscribirse (no en privados). La novedad va en la misma entrada que
+0.82.1. Recorrido: la web pública mira que, sin salidas abiertas, sigue el enlace del calendario.
