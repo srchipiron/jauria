@@ -108,6 +108,7 @@ export function BarraInferior({
 /**
  * En el ordenador, el menú va a la izquierda y siempre a la vista: el club arriba, lo principal, y debajo lo que en el
  * móvil está a un toque más (el ranking, calendario, encuestas, carné, cuotas y ayuda), porque aquí sí cabe.
+ * En pantallas bajas (un portátil de 768 px) se aprieta y «Más» va en dos columnas: así se ve entero sin bajar.
  */
 export function BarraLateral({
   slug,
@@ -164,7 +165,7 @@ export function BarraLateral({
           aria-current={activo ? "page" : undefined}
           className={cn(
             "group flex items-center gap-3 rounded-xl px-3 font-bold transition-colors",
-            grande ? "h-11 text-base" : "h-[2.15rem] text-[0.95rem]",
+            grande ? "h-11 text-base [@media(max-height:940px)]:h-10" : "h-[2.15rem] text-[0.95rem] [@media(max-height:940px)]:gap-2 [@media(max-height:940px)]:px-2 [@media(max-height:940px)]:text-sm",
             activo ? "bg-primary/15 text-primary" : "text-foreground/75 hover:bg-tono/5 hover:text-foreground",
           )}
         >
@@ -172,7 +173,7 @@ export function BarraLateral({
             <Icono className={cn(grande ? "size-5" : "size-[1.1rem]", !activo && "text-muted-foreground transition-colors group-hover:text-foreground")} />
             <Contador n={sinVer} />
           </span>
-          {texto}
+          <span className="min-w-0 truncate">{texto}</span>
         </Link>
       </li>
     );
@@ -181,16 +182,16 @@ export function BarraLateral({
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col border-r border-tono/[0.07] bg-background/70 backdrop-blur-xl lg:flex">
       {/* El club arriba, con su logo (o el lobo en su color si aún no ha subido uno) y una franja de su color debajo. */}
-      <div className="relative px-5 pt-5 pb-4">
+      <div className="relative px-5 pt-5 pb-4 [@media(max-height:940px)]:pt-3 [@media(max-height:940px)]:pb-3">
         {/* Arriba el logo y los botones; debajo, el nombre a todo lo ancho, con la letra según lo largo que sea. */}
         <div className="flex items-center gap-1">
           <Link href={`${base}/inicio`} aria-hidden="true" tabIndex={-1} className="mr-auto shrink-0">
             {club.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={club.logo} alt="" className="size-14 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5" />
+              <img src={club.logo} alt="" className="size-14 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5 [@media(max-height:940px)]:size-11" />
             ) : (
-              <span className="flex size-14 items-center justify-center rounded-xl border border-primary/40 bg-primary/15">
-                <Simbolo className="size-10" />
+              <span className="flex size-14 items-center justify-center rounded-xl border border-primary/40 bg-primary/15 [@media(max-height:940px)]:size-11">
+                <Simbolo className="size-10 [@media(max-height:940px)]:size-8" />
               </span>
             )}
           </Link>
@@ -238,7 +239,7 @@ export function BarraLateral({
           Más
           <span aria-hidden="true" className="h-px flex-1 bg-tono/[0.07]" />
         </p>
-        <ul className="flex flex-col gap-0.5">{mas.map((e) => fila(e, false))}</ul>
+        <ul className="flex flex-col gap-0.5 [@media(max-height:940px)]:grid [@media(max-height:940px)]:grid-cols-2 [@media(max-height:940px)]:gap-x-1">{mas.map((e) => fila(e, false))}</ul>
       </nav>
 
       <div className="flex items-center gap-3 border-t border-tono/[0.07] px-4 py-3">
