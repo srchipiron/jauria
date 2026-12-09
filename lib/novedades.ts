@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.82.1",
+    fecha: "2026-12-09",
+    titulo: "La web del club, más ligera",
+    cambios: [
+      "La web de vuestro club y la de cada salida abierta cargan bastante más rápido en el móvil: el mapa y la comprobación contra robots del formulario de «Quiero unirme» ya no se cargan hasta que bajas hasta ellos.",
+    ],
+  },
+  {
     version: "0.82.0",
     fecha: "2026-12-09",
     titulo: "Vuestras salidas, en el calendario de quien quiera",
@@ -44,14 +52,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "La web de vuestro club enseña las últimas rutas que habéis hecho: cuándo, cuántos km y cuántas motos fueron. Es lo que más ganas da de venir a quien os mira.",
       "Solo salen rutas de verdad: las que organiza el club, con recorrido y con al menos dos motos. Nada de quién fue.",
-    ],
-  },
-  {
-    version: "0.80.2",
-    fecha: "2026-12-09",
-    titulo: "Traer a otro club, de verdad",
-    cambios: [
-      "El descuento por traer a otro club o grupo es por traer a gente nueva: si el club nuevo lo lleva la misma persona que el vuestro, no cuenta.",
     ],
   },
 

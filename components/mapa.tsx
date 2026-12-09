@@ -30,6 +30,8 @@ type Props = {
   etiqueta?: string;
   /** Dónde empezar si todavía no hay punto ni ruta (la zona del club), con su zoom. Sin él, la península. */
   inicio?: { punto: Punto; zoom: number } | null;
+  /** No cargarlo hasta que está cerca de verse (en páginas largas donde el mapa queda abajo, como la web del club). */
+  perezoso?: boolean;
   className?: string;
 };
 
@@ -94,7 +96,7 @@ const CENTRO: Punto = [40.2, -3.7];
 const MARGEN = { paddingTopLeft: [20, 56] as [number, number], paddingBottomRight: [72, 32] as [number, number] };
 
 /** Mapa (OpenStreetMap) con el punto de encuentro y la ruta. */
-export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, avisos, alTocarAviso, etiqueta, vista, inicio, className }: Props) {
+export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, avisos, alTocarAviso, etiqueta, vista, inicio, perezoso, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
   const capa = useRef<LayerGroup | null>(null);
@@ -113,30 +115,46 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
   // Monta el mapa una vez. Leaflet se carga aquí porque necesita el navegador.
   useEffect(() => {
     let vivo = true;
-    prepararMapa();
-    void import("leaflet").then((L) => {
-      if (!vivo || !caja.current || mapa.current) return;
-      const m = crearMapa(L, caja.current, { centro: inicio?.punto ?? CENTRO, zoom: inicio?.zoom ?? 6 });
-      // Al acercarse o alejarse cambia si caben los nombres de la gente.
-      m.on("zoomend", () => {
-        if (personasAhora.current?.length) pintar(L);
+    let cerca: IntersectionObserver | null = null;
+    const montar = () => {
+      prepararMapa();
+      void import("leaflet").then((L) => {
+        if (!vivo || !caja.current || mapa.current) return;
+        const m = crearMapa(L, caja.current, { centro: inicio?.punto ?? CENTRO, zoom: inicio?.zoom ?? 6 });
+        // Al acercarse o alejarse cambia si caben los nombres de la gente.
+        m.on("zoomend", () => {
+          if (personasAhora.current?.length) pintar(L);
+        });
+        m.on("click", (e) => elegir.current?.([Math.round(e.latlng.lat * 1e5) / 1e5, Math.round(e.latlng.lng * 1e5) / 1e5]));
+        capa.current = L.layerGroup().addTo(m);
+        mapa.current = m;
+        pintar(L);
+        // Si el mapa nace escondido (en «Modo en ruta», con la pantalla negra) o cambia de tamaño, se vuelve a medir y,
+        // si aún no se había encuadrado, se encuadra ahora: si no, sale con el zoom de un mapa de 0 píxeles.
+        const vigia = new ResizeObserver(() => {
+          if (!mapa.current || !caja.current?.clientHeight) return;
+          mapa.current.invalidateSize();
+          pintarAhora.current(L);
+        });
+        vigia.observe(caja.current);
+        dejarDeVigilar.current = () => vigia.disconnect();
       });
-      m.on("click", (e) => elegir.current?.([Math.round(e.latlng.lat * 1e5) / 1e5, Math.round(e.latlng.lng * 1e5) / 1e5]));
-      capa.current = L.layerGroup().addTo(m);
-      mapa.current = m;
-      pintar(L);
-      // Si el mapa nace escondido (en «Modo en ruta», con la pantalla negra) o cambia de tamaño, se vuelve a medir y,
-      // si aún no se había encuadrado, se encuadra ahora: si no, sale con el zoom de un mapa de 0 píxeles.
-      const vigia = new ResizeObserver(() => {
-        if (!mapa.current || !caja.current?.clientHeight) return;
-        mapa.current.invalidateSize();
-        pintarAhora.current(L);
-      });
-      vigia.observe(caja.current);
-      dejarDeVigilar.current = () => vigia.disconnect();
-    });
+    };
+    // Perezoso: Leaflet y el mapa (cientos de KB) solo cuando el mapa está a menos de una pantalla.
+    if (perezoso && caja.current && "IntersectionObserver" in window) {
+      cerca = new IntersectionObserver(
+        (e) => {
+          if (!e.some((x) => x.isIntersecting)) return;
+          cerca?.disconnect();
+          montar();
+        },
+        { rootMargin: "600px 0px" },
+      );
+      cerca.observe(caja.current);
+    } else montar();
     return () => {
       vivo = false;
+      cerca?.disconnect();
       dejarDeVigilar.current?.();
       mapa.current?.remove();
       mapa.current = null;
