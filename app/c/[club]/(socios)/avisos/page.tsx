@@ -71,80 +71,87 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
         <p className="mt-1 text-muted-foreground">Lo que hay nuevo desde la última vez que lo miraste.</p>
       </div>
 
-      {avisos.length ? (
-        <section className="flex flex-col gap-3">
-          <ul className="border-y border-tono/10">
-            {avisos.map((a) => {
-              const Icono = ICONO[a.tipo];
-              return (
-                <li key={`${a.tipo}-${a.ref}`} className="not-first:border-t not-first:border-tono/10">
-                  <Link href={enlaceDeAviso(slug, a)} className="aparece flex min-h-16 items-center gap-3 py-3 transition-colors hover:text-primary">
-                    <Icono aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                    <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 block font-bold leading-snug">{tituloDeAviso(a, club.tipo)}</span>
-                      <span className="block text-sm text-muted-foreground">
-                        {textoDeAviso(a)} · <span className="whitespace-nowrap">{fechaCorta(a.ultimo)}</span>
-                      </span>
-                    </span>
-                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-          <Formulario accion={marcarTodoVisto.bind(null, slug)} boton="Darlo todo por visto" variante="outline" />
-        </section>
-      ) : (
-        <Vacio>Estás al día: no hay nada nuevo.</Vacio>
-      )}
-
-      <section>
-        <TituloSeccion>Qué quieres que te avise</TituloSeccion>
-        <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus {grupo ? "grupos" : "clubes"}. Lo que apagues no sale en la campana ni en los números del menú.</p>
-        <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar avisos de la app" vaciar={false}>
-          <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
-            {opciones.map(({ campo, titulo, detalle }) => (
-              <Casilla key={campo} campo={campo} titulo={titulo} detalle={detalle} marcada={preferencias[campo]} />
-            ))}
-          </div>
-          <h3 className="mt-3 text-sm font-bold tracking-wider text-muted-foreground uppercase">Cómo avisarte</h3>
-          <div className="-mt-2 divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
-            <Casilla campo="en_el_icono" titulo="Número en el icono de la app" detalle="Con la app instalada, el icono enseña cuántas cosas tienes sin ver." marcada={preferencias.en_el_icono} />
-            <Casilla
-              campo="en_pantalla"
-              titulo="Aviso en la pantalla del móvil"
-              detalle="Salta un aviso en el móvil cuando llega algo, también con la app cerrada. En el iPhone, con la app instalada."
-              marcada={preferencias.en_pantalla}
-            />
-          </div>
-          {/* Las casillas apagadas no se envían: estas dicen qué se ha enseñado para no apagar lo que no está a la vista. */}
-          {(["chat_general", "chat_junta", "chat_salidas", "noticias", "comentarios"] as const)
-            .filter((c) => !opciones.some((o) => o.campo === c) && preferencias[c])
-            .map((c) => (
-              <input key={c} type="hidden" name={c} value="on" />
-            ))}
-        </Formulario>
-        <div className="mt-3 flex flex-col gap-3">
-          <PermisoDePantalla />
-          <SinLaApp para="avisos" slug={slug} />
+      {/* En el ordenador, lo nuevo a la izquierda y qué avisar a la derecha. */}
+      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-10">
+        <div className="flex min-w-0 flex-col">
+          <TituloSeccion>Lo nuevo</TituloSeccion>
+          {avisos.length ? (
+            <section className="flex flex-col gap-3">
+              <ul className="border-y border-tono/10">
+                {avisos.map((a) => {
+                  const Icono = ICONO[a.tipo];
+                  return (
+                    <li key={`${a.tipo}-${a.ref}`} className="not-first:border-t not-first:border-tono/10">
+                      <Link href={enlaceDeAviso(slug, a)} className="aparece flex min-h-16 items-center gap-3 py-3 transition-colors hover:text-primary">
+                        <Icono aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                        <span className="min-w-0 flex-1">
+                          <span className="line-clamp-2 block font-bold leading-snug">{tituloDeAviso(a, club.tipo)}</span>
+                          <span className="block text-sm text-muted-foreground">
+                            {textoDeAviso(a)} · <span className="whitespace-nowrap">{fechaCorta(a.ultimo)}</span>
+                          </span>
+                        </span>
+                        <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <Formulario accion={marcarTodoVisto.bind(null, slug)} boton="Darlo todo por visto" variante="outline" />
+            </section>
+          ) : (
+            <Vacio>Estás al día: no hay nada nuevo.</Vacio>
+          )}
         </div>
-      </section>
+        <div className="flex min-w-0 flex-col gap-8">
+          <section>
+            <TituloSeccion>Qué quieres que te avise</TituloSeccion>
+            <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus {grupo ? "grupos" : "clubes"}. Lo que apagues no sale en la campana ni en los números del menú.</p>
+            <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar avisos de la app" vaciar={false}>
+              <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
+                {opciones.map(({ campo, titulo, detalle }) => (
+                  <Casilla key={campo} campo={campo} titulo={titulo} detalle={detalle} marcada={preferencias[campo]} />
+                ))}
+              </div>
+              <h3 className="mt-3 text-sm font-bold tracking-wider text-muted-foreground uppercase">Cómo avisarte</h3>
+              <div className="-mt-2 divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
+                <Casilla campo="en_el_icono" titulo="Número en el icono de la app" detalle="Con la app instalada, el icono enseña cuántas cosas tienes sin ver." marcada={preferencias.en_el_icono} />
+                <Casilla
+                  campo="en_pantalla"
+                  titulo="Aviso en la pantalla del móvil"
+                  detalle="Salta un aviso en el móvil cuando llega algo, también con la app cerrada. En el iPhone, con la app instalada."
+                  marcada={preferencias.en_pantalla}
+                />
+              </div>
+              {/* Las casillas apagadas no se envían: estas dicen qué se ha enseñado para no apagar lo que no está a la vista. */}
+              {(["chat_general", "chat_junta", "chat_salidas", "noticias", "comentarios"] as const)
+                .filter((c) => !opciones.some((o) => o.campo === c) && preferencias[c])
+                .map((c) => (
+                  <input key={c} type="hidden" name={c} value="on" />
+                ))}
+            </Formulario>
+            <div className="mt-3 flex flex-col gap-3">
+              <PermisoDePantalla />
+              <SinLaApp para="avisos" slug={slug} />
+            </div>
+          </section>
 
-      <section id="correo">
-        <TituloSeccion>Por correo</TituloSeccion>
-        <p className="mb-3 text-sm text-muted-foreground">
-          Lo importante también te llega al email, aunque no abras la app. Vale para todos tus {grupo ? "grupos" : "clubes"}. Los correos de tu cuenta
-          (recuperar la contraseña) llegan siempre.
-        </p>
-        <Formulario accion={guardarMisCorreos} boton="Guardar avisos por correo" vaciar={false}>
-          <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
-            <Casilla campo="todo" titulo="Quiero correos de Jauría" detalle="Si lo apagas, no te llega ninguno de estos." marcada={correo.todo} />
-            <Casilla campo="salidas" titulo="Salidas nuevas y canceladas" detalle="Cuando se crea una salida oficial y si se cancela una a la que vas." marcada={correo.salidas} />
-            <Casilla campo="recordatorios" titulo="Recordatorios" detalle="La tarde antes de cada salida a la que vas, y lo que vence en «Mi taller» (ITV, seguro…)." marcada={correo.recordatorios} />
-            <Casilla campo="club" titulo={`Cosas del ${grupo ? "grupo" : "club"}`} detalle="La bienvenida, las respuestas a tus avisos y, como mucho una vez al mes, las novedades si llevas días sin entrar." marcada={correo.club} />
-          </div>
-        </Formulario>
-      </section>
+          <section id="correo">
+            <TituloSeccion>Por correo</TituloSeccion>
+            <p className="mb-3 text-sm text-muted-foreground">
+              Lo importante también te llega al email, aunque no abras la app. Vale para todos tus {grupo ? "grupos" : "clubes"}. Los correos de tu cuenta
+              (recuperar la contraseña) llegan siempre.
+            </p>
+            <Formulario accion={guardarMisCorreos} boton="Guardar avisos por correo" vaciar={false}>
+              <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
+                <Casilla campo="todo" titulo="Quiero correos de Jauría" detalle="Si lo apagas, no te llega ninguno de estos." marcada={correo.todo} />
+                <Casilla campo="salidas" titulo="Salidas nuevas y canceladas" detalle="Cuando se crea una salida oficial y si se cancela una a la que vas." marcada={correo.salidas} />
+                <Casilla campo="recordatorios" titulo="Recordatorios" detalle="La tarde antes de cada salida a la que vas, y lo que vence en «Mi taller» (ITV, seguro…)." marcada={correo.recordatorios} />
+                <Casilla campo="club" titulo={`Cosas del ${grupo ? "grupo" : "club"}`} detalle="La bienvenida, las respuestas a tus avisos y, como mucho una vez al mes, las novedades si llevas días sin entrar." marcada={correo.club} />
+              </div>
+            </Formulario>
+          </section>
+        </div>
+      </div>
     </>
   );
 }
