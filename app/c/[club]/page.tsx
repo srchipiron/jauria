@@ -6,7 +6,7 @@ import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { Mapa } from "@/components/mapa";
 import { enlacesParaLlegar, type Punto } from "@/lib/gpx";
 import { notFound } from "next/navigation";
-import { Camera, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react";
+import { CalendarPlus, Camera, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react";
 import { Texto } from "@/components/texto";
 import { urlDeFoto } from "@/lib/fotos";
 import { FondoGenerico } from "@/components/fondo-generico";
@@ -104,6 +104,8 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     // Las últimas rutas hechas: lo que más luce para quien piensa en venir.
     sale("salidas") ? supabase.rpc("rutas_hechas", { p_slug: club.slug }) : { data: [] },
   ]);
+  // El calendario de las salidas abiertas, para suscribirse desde el móvil.
+  const calendario = `${await direccionDelSitio()}/c/${club.slug}/calendario.ics`;
   const hechas = (hechasData ?? []) as { id: string; titulo: string; fecha: string; km: number; ruta_nombre: string | null; cartel_ruta: string | null; motos: number }[];
   const cifras = completa === false ? null : (cifrasData as { gente: number; salidas: number; km: number; motos: number } | null);
   const enLaWeb = completa === false ? secciones.filter((s) => s === "quienes" || s === "contacto") : secciones;
@@ -139,6 +141,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         <p className="mt-3 text-sm text-muted-foreground">
           A las salidas abiertas puede venir quien quiera conocernos.{sale("unirme") ? " Para apuntarte, escríbenos más abajo." : ""}
         </p>
+        {club.privado ? null : <CalendarioDelClub calendario={calendario} />}
       </section>
     ) : solemos ? (
       <section>
@@ -151,6 +154,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
           En los últimos seis meses, {solemos.salidas} salidas{solemos.km ? `, de unos ${solemos.km.toLocaleString("es-ES")} km` : ""}.
           {sale("unirme") ? " Ahora no hay ninguna abierta a la vista: si quieres venir a la próxima, escríbenos más abajo." : ""}
         </p>
+        {club.privado ? null : <CalendarioDelClub calendario={calendario} />}
       </section>
     ) : null}
       {hechas.length ? <RutasHechas rutas={hechas} /> : null}
@@ -366,6 +370,34 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         <HechoConJauria />
         <Pie className="pb-6" />
       </footer>
+    </div>
+  );
+}
+
+/**
+ * «A tu calendario»: suscribirse a las salidas abiertas del club. Google Calendar lo añade con un toque; el iPhone, el Mac
+ * y Outlook abren el enlace `webcal://`. Las salidas nuevas salen solas en el calendario de quien se suscribe.
+ */
+function CalendarioDelClub({ calendario }: { calendario: string }) {
+  const webcal = calendario.replace(/^https?:\/\//, "webcal://");
+  return (
+    <div className="mt-5 border-t border-tono/10 pt-4">
+      <p className="font-semibold">¿No quieres perderte ninguna?</p>
+      <p className="mb-3 text-muted-foreground">Lleva nuestras salidas abiertas a tu calendario: las nuevas te salen solas.</p>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <Button asChild variant="outline">
+          <a href={`https://calendar.google.com/calendar/render?cid=${webcal}`} target="_blank" rel="noopener noreferrer">
+            <CalendarPlus />
+            Google Calendar
+          </a>
+        </Button>
+        <Button asChild variant="outline">
+          <a href={webcal}>
+            <CalendarPlus />
+            iPhone y otros calendarios
+          </a>
+        </Button>
+      </div>
     </div>
   );
 }

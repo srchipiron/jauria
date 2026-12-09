@@ -322,6 +322,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
   },
   {
+    pregunta: "¿Cómo se lleva alguien nuestras salidas a su calendario?",
+    respuesta:
+      "En la web del club, debajo de las salidas, hay dos botones: «Google Calendar» y «iPhone y otros calendarios». Quien toca uno se suscribe al calendario del club y le van saliendo solas las salidas abiertas nuevas (el calendario las mira cada pocas horas); si canceláis una, se le tacha. Solo salen las salidas abiertas, que ya son públicas, y nunca quién va. Además, cada salida abierta tiene «Añadir a mi calendario», con aviso el día antes y dos horas antes. En un club privado no hay calendario público.",
+    palabras: "calendario google calendar iphone suscribir suscribirse agenda ics webcal outlook salidas abiertas recordatorio",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
     pregunta: "¿Podemos ser un club privado, que no vea nadie de fuera?",
     respuesta:
       "Sí. En «Web del club», quien administra el club marca «Club privado». Desde ese momento, quien no es de dentro solo ve el nombre y que hace falta una invitación: ni la web, ni las salidas, ni las noticias, ni «Quiero unirme». Tampoco salís en la lista de clubes, en las rutas abiertas ni en la Liga. Para que entre alguien, le mandáis una invitación (o abrís el enlace de entrada en «Invitar»).",
@@ -938,6 +945,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿Sale nuestro club en Google?",
       "¿Qué son las cifras que salen en nuestra web?",
       "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
+      "¿Cómo se lleva alguien nuestras salidas a su calendario?",
       "¿Cómo veo las rutas de otros clubes?",
       "¿Cómo invito a otro club a una salida?",
       "Otro club nos ha invitado a una salida: ¿cómo nos apuntamos?",
