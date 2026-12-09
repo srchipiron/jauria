@@ -860,3 +860,12 @@ izquierda. En el móvil, el orden del código, el de siempre. «Editar salida» 
 `/admin/taller` y en la página de Claude, las filas van por estado (trabajando, esperando, sin noticias, parado,
 descansando) y dentro, por llegada. Quien dice «trabajando» y lleva más de 3 horas sin apuntar sale como «Sin noticias»
 y no cuenta como que trabaja (`CALLADO_MS`): antes se quedaba días marcado si su turno se cortaba sin apuntar el final.
+
+**Mapas grandes en «Peligros» y en la página pública de la salida (v0.84.2, 9/12/2026; dueño: «Aquí el mapa lo mismo, no
+tiene sentido que se vea tan pequeño pudiendo meter lo de avisos debajo»).** En «Peligros» (`xl`), el mapa iba en una
+columna de ~440 px con «Avisos ahora» al lado, medio vacía. Ahora `MapaDePeligros` es `xl:contents`: su mapa entra en la
+rejilla de la página a lo ancho (`xl:col-span-2`, hasta 36rem de alto) y debajo van el formulario (izquierda) y los avisos
+(derecha). La página pública de una salida (`/c/[club]/salida/[id]`) era una columna de 672 px con un mapa de 288 px de
+alto: desde `lg`, dos columnas (`max-w-6xl`, `grid-rows-[auto_1fr]`), datos, botones y descripción a la izquierda, el mapa
+alto y quieto al bajar a la derecha (`lg:sticky`, `row-span-2`), y calendario y compartir debajo a la izquierda. En el
+móvil, el orden de siempre.

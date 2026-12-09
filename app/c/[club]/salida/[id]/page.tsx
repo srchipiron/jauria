@@ -125,7 +125,7 @@ export default async function SalidaAbierta({ params }: Props) {
           <FondoGenerico className="absolute inset-0 -z-20" />
         )}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/70 to-background/10" />
-        <div className="mx-auto max-w-2xl px-5 pt-6 pb-8">
+        <div className="mx-auto max-w-2xl px-5 pt-6 pb-8 lg:max-w-6xl">
           <Link href={`/c/${slug}`} className="inline-flex items-center gap-2 rounded-full bg-background/60 px-3 py-1.5 font-semibold backdrop-blur">
             <ArrowLeft className="size-5" />
             {logo ? (
@@ -142,68 +142,72 @@ export default async function SalidaAbierta({ params }: Props) {
       </header>
       <div aria-hidden="true" className="franjas h-2 opacity-90" />
 
-      <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-8">
-        {cartel ? (
-          // El cartel entero y a la vista: de fondo de la cabecera apenas se ve (va tapado y recortado).
-          <Visor>
-            <a data-foto href={cartel} target="_blank" rel="noreferrer" className="aparece block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
-              <span className="block py-2 text-center text-sm text-muted-foreground">Toca el cartel para verlo en grande</span>
-            </a>
-          </Visor>
-        ) : null}
-        {salida.oficial ? null : (
-          <p className="border-l-4 border-amber-400 py-2 pl-4 text-lg">
-            <strong className="text-amber-300">Ruta libre, no oficial.</strong> La propone un {club.tipo === "grupo" ? "miembro" : "socio"} por su cuenta: {club.nombre} no la organiza ni se hace
-            responsable. Cada uno va bajo su propia responsabilidad.
-          </p>
-        )}
-        <ul className="canto grid gap-3 rounded-2xl p-5 text-lg">
-          {datos.map(({ Icono, texto }) => (
-            <li key={texto} className="flex items-start gap-3">
-              <Icono className="mt-0.5 size-6 shrink-0 text-primary" />
-              <span className="first-letter:uppercase">{texto}</span>
-            </li>
-          ))}
-        </ul>
+      {/* En el ordenador, dos columnas: a la izquierda los datos y apuntarse; a la derecha el mapa grande, quieto al bajar.
+          En el móvil, el orden de siempre (el mapa, tras la descripción). */}
+      <main className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-8 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10">
+        <div className="flex flex-col gap-8 lg:col-start-1">
+          {cartel ? (
+            // El cartel entero y a la vista: de fondo de la cabecera apenas se ve (va tapado y recortado).
+            <Visor>
+              <a data-foto href={cartel} target="_blank" rel="noreferrer" className="aparece block overflow-hidden rounded-2xl border border-primary/40 bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={cartel} alt={`Cartel de ${salida.titulo}`} className="mx-auto max-h-[85vh] w-full object-contain" />
+                <span className="block py-2 text-center text-sm text-muted-foreground">Toca el cartel para verlo en grande</span>
+              </a>
+            </Visor>
+          ) : null}
+          {salida.oficial ? null : (
+            <p className="border-l-4 border-amber-400 py-2 pl-4 text-lg">
+              <strong className="text-amber-300">Ruta libre, no oficial.</strong> La propone un {club.tipo === "grupo" ? "miembro" : "socio"} por su cuenta: {club.nombre} no la organiza ni se hace
+              responsable. Cada uno va bajo su propia responsabilidad.
+            </p>
+          )}
+          <ul className="canto grid gap-3 rounded-2xl p-5 text-lg">
+            {datos.map(({ Icono, texto }) => (
+              <li key={texto} className="flex items-start gap-3">
+                <Icono className="mt-0.5 size-6 shrink-0 text-primary" />
+                <span className="first-letter:uppercase">{texto}</span>
+              </li>
+            ))}
+          </ul>
 
-        {salida.inscripcion && estadoInscripcion && !cancelada && !pasada ? (
-          <section id="inscripcion">
-            <h2 className="mb-3 text-xl font-bold">Inscripción</h2>
-            {misDatos ? null : (
-              // Quien abre el enlace desde WhatsApp lo ve en el navegador de WhatsApp, sin su sesión: que no crea que tiene
-              // que volver a escribir sus datos si ya tiene cuenta.
-              <p className="mb-4 text-muted-foreground">
-                ¿Ya tienes cuenta en Jauría?{" "}
-                <Link href={entrarYVolver} className="font-semibold text-primary">
-                  Entra con ella
-                </Link>{" "}
-                y no tendrás que escribir tus datos.
-              </p>
-            )}
-            <BloqueInscripcion slug={slug} salidaId={id} config={salida} estado={estadoInscripcion} deFuera datos={misDatos} />
-          </section>
-        ) : null}
+          {salida.inscripcion && estadoInscripcion && !cancelada && !pasada ? (
+            <section id="inscripcion">
+              <h2 className="mb-3 text-xl font-bold">Inscripción</h2>
+              {misDatos ? null : (
+                // Quien abre el enlace desde WhatsApp lo ve en el navegador de WhatsApp, sin su sesión: que no crea que tiene
+                // que volver a escribir sus datos si ya tiene cuenta.
+                <p className="mb-4 text-muted-foreground">
+                  ¿Ya tienes cuenta en Jauría?{" "}
+                  <Link href={entrarYVolver} className="font-semibold text-primary">
+                    Entra con ella
+                  </Link>{" "}
+                  y no tendrás que escribir tus datos.
+                </p>
+              )}
+              <BloqueInscripcion slug={slug} salidaId={id} config={salida} estado={estadoInscripcion} deFuera datos={misDatos} />
+            </section>
+          ) : null}
 
-        {!cancelada && !pasada ? (
-          <section className="flex flex-col gap-3">
-            {salida.inscripcion ? null : (
-              <Button asChild size="lg" className="h-16 text-xl">
-                <Link href={`/c/${slug}?vengo=${encodeURIComponent(salida.titulo)}#unirme`}>Quiero ir</Link>
+          {!cancelada && !pasada ? (
+            <section className="flex flex-col gap-3">
+              {salida.inscripcion ? null : (
+                <Button asChild size="lg" className="h-16 text-xl">
+                  <Link href={`/c/${slug}?vengo=${encodeURIComponent(salida.titulo)}#unirme`}>Quiero ir</Link>
+                </Button>
+              )}
+              <Button asChild variant="outline" size="lg">
+                <Link href={entrarYVolver}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
               </Button>
-            )}
-            <Button asChild variant="outline" size="lg">
-              <Link href={entrarYVolver}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
-            </Button>
-          </section>
-        ) : null}
+            </section>
+          ) : null}
 
-        {salida.descripcion ? <Texto className="text-lg">{salida.descripcion}</Texto> : null}
+          {salida.descripcion ? <Texto className="text-lg">{salida.descripcion}</Texto> : null}
+        </div>
 
         {punto || ruta ? (
-          <section className="flex flex-col gap-3">
-            <Mapa perezoso punto={punto} ruta={ruta} />
+          <section className="flex flex-col gap-3 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <Mapa perezoso punto={punto} ruta={ruta} className="lg:h-[min(calc(100dvh-8rem),40rem)]" />
             {llegar ? (
               <div className="grid grid-cols-3 gap-2">
                 <Button asChild variant="outline" className="h-12">
@@ -220,16 +224,18 @@ export default async function SalidaAbierta({ params }: Props) {
           </section>
         ) : null}
 
-        {!cancelada && !pasada ? (
-          <Button asChild variant="outline" size="lg">
-            <a href={`/c/${club.slug}/salida/${salida.id}/salida.ics`} download>
-              <CalendarPlus />
-              Añadir a mi calendario
-            </a>
-          </Button>
-        ) : null}
+        <div className="flex flex-col gap-8 empty:hidden lg:col-start-1">
+          {!cancelada && !pasada ? (
+            <Button asChild variant="outline" size="lg">
+              <a href={`/c/${club.slug}/salida/${salida.id}/salida.ics`} download>
+                <CalendarPlus />
+                Añadir a mi calendario
+              </a>
+            </Button>
+          ) : null}
 
-        {!cancelada && !pasada ? <Compartir url={enlace} texto={`🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`} titulo="Avisa a tus amigos" /> : null}
+          {!cancelada && !pasada ? <Compartir url={enlace} texto={`🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`} titulo="Avisa a tus amigos" /> : null}
+        </div>
       </main>
 
       <footer className="border-t">

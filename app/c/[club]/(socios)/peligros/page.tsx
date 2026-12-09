@@ -54,10 +54,10 @@ export default async function Peligros({ params }: { params: Promise<{ club: str
         </p>
       </div>
 
-      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start xl:gap-8">
+      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-10 xl:gap-y-8">
         <MapaDePeligros slug={slug} avisos={peligros.map(({ id, tipo, nota, lat, lon }) => ({ id, tipo, nota, lat, lon }))} inicio={inicio} />
 
-        <section aria-labelledby="avisos-vivos">
+        <section aria-labelledby="avisos-vivos" className="xl:col-start-2 xl:row-start-2">
           <TituloSeccion id="avisos-vivos">Avisos ahora ({peligros.length})</TituloSeccion>
           {peligros.length ? (
             <Visor>
