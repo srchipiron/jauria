@@ -64,6 +64,10 @@ export default function AvisoLegal() {
           La marca, el diseño y el código de Jauría son de su titular. Los logos, fotos y textos que sube cada club o socio siguen siendo suyos; al subirlos, nos dan
           permiso para guardarlos y enseñarlos dentro del servicio, solo para lo que se han subido.
         </p>
+        <p>
+          Los mapas se hacen con datos de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL) y Protomaps. La lista de pueblos y ciudades sale de
+          GeoNames (geonames.org), con licencia Creative Commons Atribución 4.0.
+        </p>
       </Apartado>
 
       <Apartado titulo="Datos personales y cookies">

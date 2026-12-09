@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { pedirAlta } from "@/lib/acciones";
 import { Antirrobots } from "@/components/antirrobots";
+import { ElegirLocalidad } from "@/components/elegir-localidad";
 import { enAnioGratis, euros, importeAnual } from "@/lib/planes";
 import { clubPorSlug } from "@/lib/sesion";
 
@@ -97,14 +98,10 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           <Campo etiqueta="Nombre del club o grupo" htmlFor="nombre_club">
             <Input id="nombre_club" name="nombre_club" required maxLength={80} placeholder="Moteros del Cabo" />
           </Campo>
-          <div className="grid grid-cols-2 gap-3">
-            <Campo etiqueta="Localidad" htmlFor="localidad">
-              <Input id="localidad" name="localidad" maxLength={80} placeholder="Níjar" />
-            </Campo>
-            <Campo etiqueta="Provincia" htmlFor="provincia">
-              <Input id="provincia" name="provincia" maxLength={80} placeholder="Almería" />
-            </Campo>
-          </div>
+          {/* Solo pueblos y ciudades de verdad: así el club sale ya en el mapa de clubes (el punto lo afinan en «Web del club»). */}
+          <Campo etiqueta="Pueblo o ciudad" htmlFor="localidad">
+            <ElegirLocalidad ayuda="Donde soléis quedar. Sale en el mapa de clubes; el sitio exacto lo afináis luego." />
+          </Campo>
           <Campo etiqueta="¿Cuántos sois, más o menos?" htmlFor="miembros">
             <Input id="miembros" name="miembros" inputMode="numeric" maxLength={40} placeholder="25" />
           </Campo>

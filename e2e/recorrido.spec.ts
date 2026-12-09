@@ -3139,8 +3139,9 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
   await expect(page.getByText(/menos de un día/)).toHaveCount(0);
   await page.getByText("Un grupo de amigos").click();
   await page.getByLabel("Nombre del club o grupo").fill(NOMBRE);
-  await page.getByLabel("Localidad").fill("Garrucha");
-  await page.getByLabel("Provincia").fill("Almería");
+  // El pueblo, de la lista de pueblos y ciudades de verdad.
+  await page.getByLabel("Pueblo o ciudad").fill("Garru");
+  await page.getByRole("option", { name: "Garrucha · Almería" }).click();
   await page.getByLabel("¿Cuántos sois, más o menos?").fill("8");
   await page.getByLabel("Tu nombre").fill("Quique Prueba");
   await page.getByLabel("Tu email").fill(EMAIL);
@@ -3162,16 +3163,23 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
   // A su invitación de quien lo lleva, con su email ya puesto.
   await expect(page).toHaveURL(/\/c\/los-del-puerto-\d+\/unirse\/[0-9a-f]+\?email=/);
   const slug = /\/c\/([a-z0-9-]+)\/unirse/.exec(page.url())![1]!;
-  const { data: club } = await servicio.from("clubes").select("id, tipo, localidad, privado, revisado").eq("slug", slug).single();
+  const { data: club } = await servicio.from("clubes").select("id, tipo, localidad, provincia, sede_lat, privado, revisado").eq("slug", slug).single();
   const clubId = (club as { id: string }).id;
   const otra = await browser.newContext();
   try {
     // Nace privado y sin revisar: no sale en la lista de clubes.
-    expect(club).toMatchObject({ tipo: "grupo", localidad: "Garrucha", privado: true, revisado: false });
+    expect(club).toMatchObject({ tipo: "grupo", localidad: "Garrucha", provincia: "Almería", privado: true, revisado: false });
+    // Sale en el mapa en su pueblo (luego lo afinan).
+    expect(Math.round((club as { sede_lat: number }).sede_lat)).toBe(37);
     await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
     await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
     await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
+    // Su correo ya está confirmado (tocó el botón): no le llega otro «Confirma tu correo».
+    await page.waitForTimeout(1500);
+    expect((await asuntos()).filter((m) => m.Subject.startsWith("Confirma tu correo para") && m.Subject.includes(NOMBRE)).map((m) => m.Subject)).toEqual([
+      `Confirma tu correo para crear ${NOMBRE}`,
+    ]);
 
     // Quien lo lleva no puede hacerlo público por su cuenta.
     await page.goto(`/c/${slug}/junta/web`);

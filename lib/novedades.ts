@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.85.3",
+    fecha: "2026-12-10",
+    titulo: "Escudos nuevos y vuestro pueblo en el mapa",
+    cambios: [
+      "Los escudos del Ranking estrenan diseño: llevan el lobo de Jauría en el color de tu rango y, según subes, ganan filete, pico, corona y alas. De un vistazo se ve quién lleva más kilómetros.",
+      "Al crear tu club o grupo, el pueblo o ciudad se elige de una lista de pueblos de verdad: escribes las primeras letras y tocas el tuyo. Así el club sale en el mapa de clubes desde el primer minuto, y el sitio exacto donde quedáis lo afináis luego en «Web del club».",
+      "Y al crear tu club ya solo te llega un correo para confirmar: antes, al hacerte la cuenta, te llegaba otro casi igual.",
+    ],
+  },
+  {
     version: "0.85.2",
     fecha: "2026-12-10",
     titulo: "Tu club, con tu correo",
@@ -48,24 +58,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Antes os hacía esperar a que yo os diera de alta a mano, y a veces era de madrugada. Si queréis probarla, que sea ya.",
   },
-  {
-    version: "0.84.7",
-    fecha: "2026-12-09",
-    titulo: "El color del club sale de su logo",
-    cambios: [
-      "En «Web del club», al subir el logo, la app mira qué color manda en él y lo deja elegido: toda la app se ve ya de ese color antes de guardar. Si no os convence, tocáis otro, como siempre.",
-      "Si el color del escudo es muy oscuro o muy claro, se ajusta un poco para que se lea bien en claro y en oscuro. Y si el logo es en blanco y negro, se queda el color que teníais.",
-      "En el ordenador, «Nueva salida» del panel de la junta va a lo ancho, con el mapa grande y empezando en vuestra zona, y todas las pantallas arrancan en la misma línea: ya no bailan al pasar de una a otra.",
-      "También en el ordenador: la salida se ve en dos columnas, con el nombre, el tiempo y quién va a la izquierda y el mapa grande a la derecha, que se queda quieto mientras bajas. Y en el chat, la caja de escribir está abajo, donde se busca, aunque haya pocos mensajes. «Mi perfil» y «Web del club» también van en dos columnas, con el formulario a la derecha: menos que bajar. «Peligros» abre el mapa a lo ancho, con los avisos debajo, y la página de una salida abierta enseña el mapa grande junto a los datos.",
-      "En la Ayuda, en el ordenador, tenéis los temas a la derecha para saltar al vuestro sin bajar a ciegas. «Mis logros» va de dos en dos y en «Encuestas» la nueva se escribe al lado de las que hay.",
-      "Más en dos columnas en el ordenador: en «Actas», «Descuentos», «Cuentas» y «Avisos», lo que hay a la izquierda y el formulario a la derecha. Y en la ficha de cada persona, quien lleva la gente tiene el rol y la baja al lado, sin bajar hasta el final.",
-      "El Ranking, en el ordenador, también en dos columnas: tu rango y cómo ganar puntos a la izquierda; los retos del mes, tus últimos puntos y tus logros a la derecha. Lo ves todo de un vistazo.",
-      "Y el «Plan del club» de la junta, también en el ordenador: lo que tenéis y cómo pagar a un lado, y qué va con el plan y cómo traer a otro club al otro.",
-      "En las salidas que se abren en el punto de encuentro, la moto del día la votan quienes han llegado, desde el primer minuto. Antes, en la primera hora, podía votar cualquiera de la lista y luego ese voto no contaba.",
-      "Y el mapa de «Rutas abiertas» y el de «Clubes» se acercan ya con la rueda del ratón, sin más: lo de Ctrl liaba más que ayudaba.",
-    ],
-    nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -78,6 +70,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
       "Hasta el 30 de abril de 2027 no se paga nada; si queréis apoyar Jauría, en «Plan del club» está el Bizum y el Revolut para un donativo voluntario, y si llega al precio del plan cuenta como el primer año.",
       "Quien lleva el club tiene en «Plan del club» cómo está, hasta cuándo y cómo se paga, con avisos por correo antes de que venza; y si traéis a otro club o grupo con vuestro enlace, os quito hasta la mitad del siguiente pago.",
+      "Al subir el logo, la app saca de él el color del club y viste toda la app de ese color; si no os convence, elegís otro.",
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",

@@ -17,6 +17,7 @@ import {
   correoParaLaAdministracion,
   correoParaCrearClub,
 } from "@/lib/correo/avisos";
+import { localidadReal } from "@/lib/localidades";
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
@@ -1123,6 +1124,9 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   const telefono = texto(datos, "contacto_telefono").slice(0, 30);
   if (!nombreClub) return { error: "Dinos cómo se llama vuestro club o grupo." };
   if (!contactoNombre) return { error: "Dinos tu nombre." };
+  // Solo pueblos y ciudades de verdad (de la lista): así sale en el mapa de clubes.
+  const lugarReal = localidadReal(texto(datos, "localidad"), texto(datos, "provincia"));
+  if (!lugarReal) return { error: "Elige vuestro pueblo o ciudad de la lista: escribe y toca el que es." };
   if (!email) return { error: "Déjanos tu email: con él entras." };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Ese email no parece bien escrito." };
   if (telefono && !esTelefono(telefono)) return { error: TELEFONO_MAL };
@@ -1135,8 +1139,8 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   const { data: nueva, error } = await supabase.from("peticiones_alta").insert({
     tipo: datos.get("tipo") === "grupo" ? "grupo" : "club",
     nombre_club: nombreClub,
-    localidad: textoONada(datos, "localidad")?.slice(0, 80) ?? null,
-    provincia: textoONada(datos, "provincia")?.slice(0, 80) ?? null,
+    localidad: lugarReal.nombre,
+    provincia: lugarReal.provincia,
     miembros: textoONada(datos, "miembros")?.slice(0, 40) ?? null,
     contacto_nombre: contactoNombre,
     contacto_email: email || null,
@@ -1224,6 +1228,11 @@ export async function confirmarAlta(clave: string, _previo: EstadoAccion, _datos
         ruta: r.club_id ? `/admin/clubes/${r.club_id}` : "/admin",
       }),
     );
+  }
+  // En el mapa de clubes desde el primer día: el punto de su pueblo (lo afinan en «Web del club»).
+  if (r.estado === "creado" && r.club_id) {
+    const punto = pet.localidad && pet.provincia ? localidadReal(pet.localidad as string, pet.provincia as string) : null;
+    if (punto) await servicio.from("clubes").update({ sede_lat: punto.lat, sede_lon: punto.lon }).eq("id", r.club_id).is("sede_lat", null);
   }
   if (r.estado === "revisar") {
     return { ok: "Correo confirmado. Antes de crearlo le echamos un ojo al nombre y te escribimos en cuanto esté (suele ser en el día)." };
