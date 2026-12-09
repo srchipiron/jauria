@@ -12,7 +12,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 - Google (v0.80.0): dar de alta `pruebas.jauria.club` en Google Search Console (gratis, con tu cuenta de Google; la
   forma más fácil es el registro DNS en Cloudflare) y mandarle `https://pruebas.jauria.club/sitemap.xml`. Lo mismo en
   Bing Webmaster Tools (puede copiarlo de Google). Al montar el sitio real, repetirlo con `jauria.club`.
-- Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta.
+- Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta. Tienes 30 mensajes listos (10 Almería, 10 Granada, 10 Málaga); comprueba cada enlace.
 - La firma de la app de Android, también la del sitio real, está guardada en la caja fuerte de la base de pruebas (#131).
   Funciona, pero conviene que antes de estrenar la pases a un sitio solo tuyo (los secretos de GitHub `APK_ALMACEN_B64`
   y `APK_CLAVE`, que la app ya usa si existen) y guardes una copia aparte: si se pierde, la app no se puede actualizar.
