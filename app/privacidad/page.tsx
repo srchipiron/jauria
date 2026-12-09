@@ -36,8 +36,9 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Si creas un club o grupo</strong> desde «Crea tu club o grupo»: su nombre y su pueblo, tu nombre, tu email y, si lo pones, tu teléfono, para
-            mandarte el correo con el que se crea y para escribirte. Si alguien lo usa para crear uno de broma u ofensivo, guardamos ese email para que no
-            pueda volver a pedirlo.
+            mandarte el correo con el que se crea y para escribirte. Para frenar abusos guardamos también una huella cifrada de tu conexión (no guardamos tu IP):
+            desde una misma conexión se pueden pedir como mucho tres al día. Si alguien lo usa para crear uno de broma u ofensivo, guardamos
+            ese email para que no pueda volver a pedirlo y esa conexión no puede pedir otro durante una semana.
           </li>
           <li>
             <strong>Perfil</strong>, que ven los compañeros de tus clubes: nombre, mote, moto y su tipo, localidad, «sobre mí», tu foto y tus motos (nombre, tipo y foto de cada una). Todo es

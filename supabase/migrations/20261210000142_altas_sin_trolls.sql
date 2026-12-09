@@ -5,8 +5,9 @@
 -- 2. Un club o grupo creado así nace privado y «sin revisar»: no sale en la lista de clubes, ni en el mapa del sitio,
 --    ni en las rutas abiertas. Quien lo lleva no puede hacerlo público ni darlo por revisado: solo la administración.
 -- 3. Un nombre feo (palabrotas, insultos) no se crea solo: queda para la administración. Y no se puede poner luego.
--- 4. «Es de broma»: la administración desactiva el club y veta los correos de quien lo pidió y de quien lo lleva, que
---    ya no pueden pedir otro.
+-- 4. «Es de broma»: la administración borra el club y veta los correos de quien lo pidió y de quien lo lleva (para
+--    siempre) y la conexión desde la que se pidió (7 días: las de los móviles las comparte mucha gente).
+-- 5. Por conexión (una huella cifrada de la IP, nunca la IP), como mucho 3 peticiones al día.
 
 -- ---------------------------------------------------------------------------------------------
 -- Columnas y tabla de vetados
@@ -16,6 +17,9 @@ alter table public.peticiones_alta
   add column confirmada_en timestamptz,
   add column club_id uuid references public.clubes (id) on delete set null;
 create index peticiones_alta_club_id_idx on public.peticiones_alta (club_id);
+alter table public.peticiones_alta add column ip_huella text check (ip_huella ~ '^[0-9a-f]{32}$');
+create index peticiones_alta_ip_huella_idx on public.peticiones_alta (ip_huella, creada_en);
+comment on column public.peticiones_alta.ip_huella is 'Huella cifrada de la conexión desde la que se pidió (no la IP): para el tope diario y el veto.';
 comment on column public.peticiones_alta.clave is 'Secreto del enlace «Confirma tu correo»: lo pone la base de datos.';
 
 alter table public.clubes add column revisado boolean not null default true;
@@ -29,6 +33,15 @@ create table private.vetados (
 comment on table private.vetados is 'Correos que no pueden pedir clubes («Es de broma» en la administración). Solo por funciones.';
 revoke all on private.vetados from public, anon, authenticated;
 grant all on private.vetados to service_role;
+
+create table private.conexiones_vetadas (
+  huella text primary key check (huella ~ '^[0-9a-f]{32}$'),
+  hasta timestamptz not null,
+  motivo text
+);
+comment on table private.conexiones_vetadas is 'Conexiones (huella cifrada de la IP) que no pueden pedir clubes hasta `hasta`. Solo por funciones.';
+revoke all on private.conexiones_vetadas from public, anon, authenticated;
+grant all on private.conexiones_vetadas to service_role;
 
 -- ---------------------------------------------------------------------------------------------
 -- Nombres feos
@@ -90,6 +103,9 @@ begin
   new.club_id := null;
   -- Un correo vetado recibe la misma respuesta que quien ya lo ha pedido: no se le dice que está vetado.
   if (new.contacto_email is not null and exists (select 1 from private.vetados v where v.email = lower(btrim(new.contacto_email))))
+     or (new.ip_huella is not null and (
+           exists (select 1 from private.conexiones_vetadas cv where cv.huella = new.ip_huella and cv.hasta > now())
+           or (select count(*) from public.peticiones_alta p where p.ip_huella = new.ip_huella and p.creada_en > now() - interval '1 day') >= 3))
      or (select count(*) from public.peticiones_alta p where p.creada_en > now() - interval '1 hour') >= 60
      or (select count(*) from public.peticiones_alta p
          where p.creada_en > now() - interval '1 day' and p.estado <> 'descartada'
@@ -220,7 +236,10 @@ begin
     -- Bueno: como cualquier club (público); su junta puede hacerlo privado si quiere.
     update public.clubes set revisado = true, privado = false where id = p_club;
   else
-    update public.clubes set activo = false, privado = true where id = p_club;
+    insert into private.conexiones_vetadas (huella, hasta, motivo)
+    select distinct p.ip_huella, now() + interval '7 days', 'De broma: ' || v_nombre
+    from public.peticiones_alta p where p.club_id = p_club and p.ip_huella is not null
+    on conflict (huella) do update set hasta = excluded.hasta, motivo = excluded.motivo;
     insert into private.vetados (email, motivo)
     select distinct lower(btrim(e.email)), 'De broma: ' || v_nombre
     from (
@@ -232,8 +251,10 @@ begin
     where e.email is not null
     on conflict (email) do nothing;
     get diagnostics v_vetados = row_count;
+    -- Fuera entero (sus fotos las quita el servidor, que tiene la lista antes de borrar).
+    delete from public.clubes where id = p_club;
   end if;
-  perform private.anotar(v_yo, case when p_bueno then 'Club revisado: está bien' else 'Club de broma: desactivado y vetado' end,
+  perform private.anotar(v_yo, case when p_bueno then 'Club revisado: está bien' else 'Club de broma: borrado y vetado' end,
     jsonb_build_object('club', v_nombre, 'correos_vetados', v_vetados));
 end
 $$;

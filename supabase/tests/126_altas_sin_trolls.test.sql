@@ -1,7 +1,7 @@
 -- Pruebas de la migración 142: «Crea tu club» a prueba de trolls. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(21);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated, service_role;
@@ -42,6 +42,7 @@ insert into public.peticiones_alta (id, tipo, nombre_club, contacto_nombre, cont
 values ('4a142000-0000-4000-8000-000000000001', 'grupo', 'Los del Faro', 'Quique', 'quique@ejemplo.test'),
        ('4a142000-0000-4000-8000-000000000002', 'club', 'Los Polla Gorda', 'Troll', 'troll@ejemplo.test'),
        ('4a142000-0000-4000-8000-000000000003', 'club', 'Club Viejo', 'Vieja', 'vieja@ejemplo.test');
+update public.peticiones_alta set ip_huella = repeat('ab', 16) where id = '4a142000-0000-4000-8000-000000000001';
 select ok((select clave ~ '^[0-9a-f]{48}$' and estado = 'pendiente' and club_id is null from public.peticiones_alta where id = '4a142000-0000-4000-8000-000000000001'),
   'la petición guarda su clave y no crea club');
 select is((select count(*)::int from public.clubes where nombre = 'Los del Faro'), 0, 'sin confirmar no hay club');
@@ -93,10 +94,19 @@ select tests.como('10000000-0000-4000-8000-000000000099', 'aal2');
 select public.admin_revisar_club((select club_id from r1), false);
 reset role;
 select set_config('request.jwt.claims', '', true);
-select ok((select not activo from public.clubes where id = (select club_id from r1))
-          and exists (select 1 from private.vetados where email = 'quique@ejemplo.test'), 'se desactiva y se veta su correo');
+select ok(not exists (select 1 from public.clubes where id = (select club_id from r1))
+          and exists (select 1 from private.vetados where email = 'quique@ejemplo.test'), 'se borra y se veta su correo');
+select ok((select hasta > now() + interval '6 days' from private.conexiones_vetadas where huella = repeat('ab', 16)), 'y su conexión, una semana');
+select is(tests.error_de($$insert into public.peticiones_alta (tipo, nombre_club, contacto_nombre, contacto_email, ip_huella) values ('club', 'Otro', 'Otro', 'otro@ejemplo.test', repeat('ab', 16))$$),
+  'JAU045', 'desde esa conexión no se pide otro aunque cambie de correo');
 select is(tests.error_de($$insert into public.peticiones_alta (tipo, nombre_club, contacto_nombre, contacto_email) values ('club', 'Otro', 'Quique', 'Quique@Ejemplo.test')$$),
   'JAU045', 'el correo vetado no puede pedir otro');
+
+-- Por conexión, como mucho 3 al día.
+insert into public.peticiones_alta (tipo, nombre_club, contacto_nombre, contacto_email, ip_huella)
+select 'club', 'Prueba ' || g, 'Prueba', 'p' || g || '@ejemplo.test', repeat('cd', 16) from generate_series(1, 3) g;
+select is(tests.error_de($$insert into public.peticiones_alta (tipo, nombre_club, contacto_nombre, contacto_email, ip_huella) values ('club', 'Cuarta', 'Prueba', 'p4@ejemplo.test', repeat('cd', 16))$$),
+  'JAU045', 'la cuarta del día desde la misma conexión, no');
 
 select * from finish();
 rollback;

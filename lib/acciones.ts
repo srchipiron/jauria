@@ -1103,6 +1103,18 @@ function aDireccion(nombre: string) {
   return nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ñ/g, "n").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36);
 }
 
+/**
+ * Huella de la conexión de quien pide un club (para el tope diario y el veto de «Es de broma»): la IP cifrada con un
+ * secreto del servidor, nunca la IP. Sin IP (en local a veces), nada.
+ */
+async function huellaDeConexion(): Promise<string | null> {
+  const cabeceras = await headers();
+  const ip = (cabeceras.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || cabeceras.get("x-real-ip")?.trim() || "";
+  if (!ip) return null;
+  const secreto = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "jauria";
+  return createHash("sha256").update(`${secreto}:${ip}`).digest("hex").slice(0, 32);
+}
+
 /** «Crea tu club o grupo»: cualquiera, sin cuenta, crea el suyo (con email, al momento; si no, lo atiende la administración). */
 export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombreClub = texto(datos, "nombre_club").slice(0, 80);
@@ -1131,6 +1143,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
     contacto_telefono: telefono || null,
     mensaje: textoONada(datos, "mensaje")?.slice(0, 1000) ?? null,
     padrino: /^[a-z0-9-]{1,60}$/.test(texto(datos, "padrino")) ? texto(datos, "padrino") : null,
+    ip_huella: await huellaDeConexion(),
   }).select("id, clave").single();
   if (error) return { error: mensajeDeError(error) };
   const esGrupo = datos.get("tipo") === "grupo";

@@ -951,7 +951,10 @@ apunta `peticiones_alta.club_id`. Otro toque lleva a la misma invitación. (3) `
 con números por letras y sin espacios) deja la petición para revisar, sin crear club. El disparador
 `a1_revision` de `clubes` impide ponérselo luego (JAU141), impide tocar `revisado` (JAU051) y mantiene privado un club
 sin revisar aunque se desmarque la casilla. (4) En `/admin/clubes/<id>`, «Sin revisar» con «Está bien: hacerlo
-público» o «Es de broma: desactivar y vetar» (`public.admin_revisar_club`): desactiva y mete en `private.vetados` el
-correo de la petición y el de quien lo lleva; una petición de un correo vetado recibe la misma respuesta que «ya lo has
-pedido». A la administración le llega el correo al confirmar, no al pedir. Prueba de recorrido de `/crear` rehecha (pasa
+público» o «Es de broma: borrar y vetar» (`public.admin_revisar_club`): mete en `private.vetados` el correo de la
+petición y el de quien lo lleva (para siempre) y en `private.conexiones_vetadas` la huella de la conexión (7 días), y
+borra el club (el servidor quita antes sus fotos). Una petición de un correo o conexión vetados recibe la misma
+respuesta que «ya lo has pedido». (5) `peticiones_alta.ip_huella`: sha256 de la IP con un secreto del servidor
+(`huellaDeConexion`), nunca la IP; como mucho 3 peticiones al día por conexión. Javi pidió vetar por IP para siempre: se
+dejó en 7 días porque las IP de móvil las comparte mucha gente (CGNAT) y un troll la cambia con el modo avión. A la administración le llega el correo al confirmar, no al pedir. Prueba de recorrido de `/crear` rehecha (pasa
 por el buzón de pruebas). Lleva novedad (la 0.85.1 no la tenía y `/mantenimiento/estado` seguía en 0.85.0).
