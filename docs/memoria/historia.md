@@ -776,3 +776,15 @@ sede), una sola columna de `max-w-3xl`.
 De paso, dos pruebas de recorrido que fallaban en local al navegar dentro de la app (en el modo de desarrollo, la
 etiqueta `og:image` o `canonical` de la página anterior se queda): ahora leen el HTML que manda el servidor, que es lo
 que leen Facebook y Google.
+
+**v0.83.1 · Repaso de pantallas en móvil y ordenador (dueño, 9/12: «sigue mejorando la interfaz gráfica; que se vea bien
+en móvil y en pc»).** Recorrido con Playwright por 44 pantallas (socios, junta, públicas) a 390 px (iPhone 13) y a
+1440 px, buscando desbordes a lo ancho y textos partidos por `flex` (un texto suelto y un enlace dentro de un `<p
+class="flex">` se vuelven columnas): ninguna desborda. Arreglos: (1) el menú lateral (`BarraLateral`) no cabía en un
+portátil (a 1366×768 al navegador le quedan ~650 px) y escondía Documentos, Resumen, Rutas abiertas y Ayuda; ahora con
+`[@media(max-height:1080px)]` «Más» va en dos columnas (los nombres de más de 12 letras a lo ancho) y Ayuda no se repite
+(ya está su icono arriba), y con `max-height:780px` también lo principal va en dos columnas. Comprobado: cabe sin bajar
+a 1366×650, 1440×780, 1366×768, 1920×960 y 1920×1081. (2) Cuotas: el aviso «La app no cobra… cuentas del club» partía
+el enlace en una columna aparte; el texto va en un `<span>`. (3) Carné holográfico en el móvil (la tarjeta mide ~275 px
+porque se ajusta al alto): con `@container`, por debajo de 18rem la foto baja de 128 a 96 px y el nombre del club pasa
+de `truncate` a dos líneas; antes el nombre salía en cuatro líneas y el club cortado.
