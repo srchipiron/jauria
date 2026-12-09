@@ -907,3 +907,11 @@ en dos, «Borrar mi cuenta» quedaba arriba a la derecha, demasiado a mano; va a
 #213 salió en rojo solo porque el paso de reserva «Apagar En boxes» recibió un `502 Bad gateway` de la API de Supabase
 (ya había pasado antes con otras). `scripts/publicar.mjs`: `sql()` reintenta hasta 4 veces (5, 10 y 20 s) cuando el
 fallo es un 5xx o de red; las consultas de ahí se pueden repetir sin daño.
+
+**v0.84.7 · La moto del día, solo entre quienes han llegado (9/12/2026; Juanjo, «lo que toque ahora»).** Migración 139
+(`votar_solo_quien_llego`, prueba 123). En una salida `abrir_obligatorio`, durante la primera hora (aún sin lista, `fue`
+nulo) podía votar, y ser votado, cualquiera apuntado; luego el voto no daba puntos porque `fue` pasaba a `false`.
+`private.votos_moto_reglas` pide ahora, en esas salidas, `fue` verdadero o una fila en `llegadas` (JAU073 si no). La
+pantalla de la salida enseña el voto y las motos solo de quienes han llegado («Votan quienes han llegado al punto de
+encuentro»). El resto de esa hora (resumen y puntos provisionales) se corrige solo al pasar la lista: ver PENDIENTES.
+

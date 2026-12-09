@@ -34,7 +34,7 @@ begin
      or not exists (select 1 from public.asistencias a
                      where a.salida_id = new.salida_id and a.usuario_id = new.elegido_id and a.fue is not false
                        and (a.fue or not v_salida.abrir_obligatorio
-                            or exists (select 1 from public.llegadas l where l.salida_id = a.salida_id and l.usuario_id = a.usuario_id)))) then
+                            or exists (select 1 from public.llegadas l where l.salida_id = a.salida_id and l.usuario_id = a.usuario_id))) then
     raise exception 'La moto del día se vota entre quienes fueron a la salida, y no vale votarse a uno mismo.' using hint = 'JAU073';
   end if;
   return new;

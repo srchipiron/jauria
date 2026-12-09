@@ -58,7 +58,9 @@ select is(tests.error_de($$insert into public.votos_moto_del_dia (salida_id, ele
 reset role;
 
 -- En una salida normal (sin abrir), estar apuntado sigue valiendo mientras no se pase lista.
+set local session_replication_role = replica;
 update public.salidas set abrir_obligatorio = false where id = '3f139000-0000-4000-8000-000000000001';
+set local session_replication_role = origin;
 select tests.como('10000000-0000-4000-8000-000000000008');
 select is(tests.error_de($$insert into public.votos_moto_del_dia (salida_id, elegido_id)
                            values ('3f139000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000006')$$),
