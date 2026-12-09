@@ -6,6 +6,7 @@ import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
 import { FormularioNuevaSalida } from "@/components/formulario-salida";
+import { mapaDelClub } from "@/lib/inicio-mapa";
 import { DenunciasDelClub } from "@/components/denuncias-del-club";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -60,6 +61,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   const gestionaSocios = puede("socios.gestionar");
   const nada = Promise.resolve({ data: null });
   // Todo a la vez: cada consulta es un viaje a la base de datos.
+  // Dónde empieza el mapa de «Nueva salida» y los sitios donde soléis quedar, como en «Crear salida» (antes aquí salía
+  // toda España). Se pide a la vez que lo demás.
+  const mapaPedido = puede("salidas.organizar") ? mapaDelClub(club.id) : Promise.resolve({ inicio: null, habituales: [] });
   const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }, , { count: denunciasAbiertas }] = await Promise.all([
     gestionaSocios
       ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en, usuario_id").eq("club_id", club.id)
@@ -84,6 +88,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       : Promise.resolve({ count: 0 }),
   ]);
   // Invitaciones de otros clubes a una salida, sin contestar (migración 121).
+  const mapa = await mapaPedido;
   const [{ data: invitacionesDeOtros }, { data: dePlan }] = await Promise.all([
     puede("salidas.organizar") ? supabase.rpc("invitaciones_sin_contestar", { p_club: club.id }) : Promise.resolve({ data: 0 }),
     // Cómo está el plan: si vence pronto, ha vencido o está parado, sale arriba en «Te espera».
@@ -255,15 +260,6 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                 </span>
               </label>
             </Formulario>
-          </Card>
-        </section>
-      ) : null}
-
-      {puede("salidas.organizar") ? (
-        <section className="order-4 xl:order-none">
-          <TituloSeccion id="salida">Nueva salida</TituloSeccion>
-          <Card>
-            <FormularioNuevaSalida slug={slug} />
           </Card>
         </section>
       ) : null}
@@ -458,6 +454,15 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         </>
       ) : null}
       </div>
+      {/* La salida nueva va a lo ancho: en el ordenador, lo de quedar a un lado y el mapa grande al otro. */}
+      {puede("salidas.organizar") ? (
+        <section className="order-4 xl:order-none xl:col-span-2">
+          <TituloSeccion id="salida">Nueva salida</TituloSeccion>
+          <Card>
+            <FormularioNuevaSalida slug={slug} inicio={mapa.inicio} habituales={mapa.habituales} />
+          </Card>
+        </section>
+      ) : null}
       </div>
     </>
   );

@@ -802,3 +802,17 @@ leerse como letra sobre el fondo oscuro (4,5:1; en claro lo oscurecen `text-prim
 (y al salir sin guardar vuelve el guardado). Todo en el navegador: el logo no va a ningún sitio más. «Pon en marcha tu
 club» lo dice («El color sale solo del logo»). Prueba de recorrido «al subir el logo, el color del club sale de él…» con
 PNG hechos en la prueba (`png()` con `zlib.crc32`, Node 22+).
+
+**v0.84.1 · El ordenador, más coherente (dueño, 9/12: «repasa y mejora el diseño gráfico de la web en pc… el mapa se
+ve en pequeño… que encuentre coherencia en el diseño»).** (1) Panel de la junta: «Nueva salida» iba metida en la columna
+izquierda (≈ 480 px, mapa de 448×288 enseñando toda España); ahora va debajo de las dos columnas a todo lo ancho
+(`xl:col-span-2`, en el móvil sigue en su `order-4`), y `FormularioNuevaSalida` se abre en dos columnas con un
+`@container` de 52rem: lo de quedar (nombre, día y hora, plazas, motos, detalles, abierta) a la izquierda y
+`EditorDeRuta` (punto, mapa, GPX, enlace, paradas) a la derecha. El panel le pasa ya `inicio` y `habituales`
+(`mapaDelClub`), como «Crear salida»: el mapa empieza en la zona del club con «Donde soléis quedar». «Crear salida»
+(`salidas/nueva`) marca su tarjeta `data-pantalla-ancha` y sale igual. (2) Los mapas para marcar un punto
+(`EditorDeRuta`, `ElegirPunto`) pasan de 288 a 416 px de alto en `lg`. Medidos todos a 1440: ninguno por debajo de
+440×440 salvo el de «Dónde estamos», ya igualado. (3) En `xl`, `main` es siempre `max-w-5xl` y, si la pantalla no marca
+`data-pantalla-ancha`, sus hijos se quedan en `max-w-3xl` a la izquierda (`xl:[&:not(:has([data-pantalla-ancha]))>*]`):
+antes cada pantalla se centraba a su ancho y el título y «Volver» saltaban 136 px al pasar de Salidas a una salida.
+Comprobado: el `h1` empieza en x=372 en las 10 pantallas medidas.
