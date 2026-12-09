@@ -664,8 +664,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo invito a alguien al club?",
     respuesta:
-      "Quien gestiona socios (la junta) va a «Junta» → «Invitar». Sale un enlace para mandar por WhatsApp, copiar o enseñar con un QR. La persona lo abre, se crea la cuenta y entra.",
-    palabras: "invitar nuevo socio alta enlace whatsapp qr",
+      "Quien gestiona socios (la junta) va a «Junta» → «Invitar». Sale un enlace para mandar por WhatsApp, copiar o enseñar con un QR. Si pones su correo, la invitación le llega sola y la pantalla te lo dice, para que no se la mandes otra vez. La persona lo abre, se crea la cuenta y entra.",
+    palabras: "invitar nuevo socio alta enlace whatsapp qr correo email",
   },
   {
     pregunta: "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",

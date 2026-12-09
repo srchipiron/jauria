@@ -705,3 +705,10 @@ administración, entrar, recuperar y borrar cuenta. Portada con JSON-LD (Organiz
 FAQPage con las preguntas). Aparte: «Plan del grupo» sale siempre a quien lo lleva (antes solo con más de 15; desde mayo
 un grupo pequeño también necesita plan para la web y el directo) y la Ayuda de un grupo ya no quita el botón al plan.
 Pendiente del dueño: Search Console y Bing con el mapa del sitio.
+
+**v0.80.1 · La invitación dice que ya se ha mandado por correo (9/12/2026, auditoría nocturna de «Llevar el club»).**
+Con email en la invitación (puesto a mano o venido de una solicitud), la app ya se la manda sola al crearla
+(`correoDeInvitacion`), pero `junta/invitacion/[id]/page.tsx` no lo decía y la junta se la podía mandar otra vez desde su
+correo. Ahora, si hay email y servicio de correo (`CORREO_SMTP_HOST`), sale «Ya le hemos mandado la invitación a su
+correo. Por si no lo mira, pásale también el enlace por WhatsApp.» y el botón del correo pasa a «Mandárselo también desde
+tu correo». Pruebas de recorrido: la de la invitación con email lo mira y la de sin email mira que no sale.

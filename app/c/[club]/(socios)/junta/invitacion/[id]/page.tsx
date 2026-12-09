@@ -51,6 +51,9 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
   const cifras = invitacion.solicitud?.telefono?.replace(/\D/g, "") ?? "";
   const telefono = cifras.length === 9 ? `34${cifras}` : cifras.length >= 10 ? cifras : null;
   const correo = invitacion.email ?? invitacion.solicitud?.email ?? null;
+  // Con email en la invitación, la app ya se la manda sola por correo al crearla (`correoDeInvitacion`), si hay
+  // servicio de correo. Se dice, para que nadie se la mande otra vez sin saberlo (auditoría del 9/12/2026).
+  const yaPorCorreo = Boolean(invitacion.email && process.env.CORREO_SMTP_HOST);
 
   const caducada = invitacion.estado === "pendiente" && new Date(invitacion.caduca_en) <= new Date();
   const abierta = invitacion.estado === "pendiente" && !caducada;
@@ -81,6 +84,11 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
           <section>
             <TituloSeccion>Pásale el enlace</TituloSeccion>
             <div className="flex flex-col gap-3">
+              {yaPorCorreo ? (
+                <p role="status" className="border-l-4 border-exito py-1 pl-3 text-foreground/85">
+                  Ya le hemos mandado la invitación a su correo. Por si no lo mira, pásale también el enlace por WhatsApp.
+                </p>
+              ) : null}
               <Button asChild size="lg" variant="outline" className="h-auto min-h-12 py-2 whitespace-normal">
                 <a href={`https://wa.me/${telefono ?? ""}?text=${encodeURIComponent(`${mensaje} ${enlace}`)}`} target="_blank" rel="noreferrer">
                   <MessageCircle />
@@ -92,7 +100,7 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
                   <a href={`mailto:${correo}?subject=${encodeURIComponent(`Invitación a ${club.nombre}`)}&body=${encodeURIComponent(`${mensaje}\n\n${enlace}`)}`}>
                     <Mail />
                     <span className="min-w-0 text-center">
-                      Enviar por correo
+                      {yaPorCorreo ? "Mandárselo también desde tu correo" : "Enviar por correo"}
                       <span className="block text-sm font-normal break-all text-muted-foreground">{correo}</span>
                     </span>
                   </a>
