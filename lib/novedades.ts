@@ -39,7 +39,7 @@ export const NOVEDADES: Novedad[] = [
       "También en el ordenador: la salida se ve en dos columnas, con el nombre, el tiempo y quién va a la izquierda y el mapa grande a la derecha, que se queda quieto mientras bajas. Y en el chat, la caja de escribir está abajo, donde se busca, aunque haya pocos mensajes. «Mi perfil» y «Web del club» también van en dos columnas, con el formulario a la derecha: menos que bajar. «Peligros» abre el mapa a lo ancho, con los avisos debajo, y la página de una salida abierta enseña el mapa grande junto a los datos.",
       "En la Ayuda, en el ordenador, tenéis los temas a la derecha para saltar al vuestro sin bajar a ciegas. «Mis logros» va de dos en dos y en «Encuestas» la nueva se escribe al lado de las que hay.",
       "Más en dos columnas en el ordenador: en «Actas», «Descuentos», «Cuentas» y «Avisos», lo que hay a la izquierda y el formulario a la derecha. Y en la ficha de cada persona, quien lleva la gente tiene el rol y la baja al lado, sin bajar hasta el final.",
-      "El Ranking, en el ordenador, también en dos columnas: tu rango y cómo ganar puntos a la izquierda; los retos del mes, tus últimos puntos y tus logros a la derecha. Lo ves todo de un vistazo.
+      "El Ranking, en el ordenador, también en dos columnas: tu rango y cómo ganar puntos a la izquierda; los retos del mes, tus últimos puntos y tus logros a la derecha. Lo ves todo de un vistazo.",
       "Y el mapa de «Rutas abiertas» y el de «Clubes» se acercan ya con la rueda del ratón, sin más: lo de Ctrl liaba más que ayudaba.",
     ],
     nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
