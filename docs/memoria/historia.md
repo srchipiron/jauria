@@ -737,4 +737,5 @@ las salidas abiertas del club de hace un mes en adelante, para suscribirse (Goog
 404 si el club es privado, no tiene «Salidas» en la web o no tiene la web completa. Botones en la web del club, bajo
 «Próximas salidas abiertas» o «Cuándo salimos» (no en privados). La página pública de una salida abierta tiene
 «Añadir a mi calendario» (`/c/[club]/salida/[id]/salida.ics`, solo abiertas). Lo común de los .ics pasa a `lib/ics.ts`
-(también lo usa el de dentro). Recorrido: la web pública, la de Facebook y una nueva del socio con su calendario.
+(también lo usa el de dentro). `app/robots.ts` deja `/c/*/calendario.ics` (sin eso, `Disallow: /c/*/calendario` lo
+tapaba). Recorrido: la web pública, la de Facebook y una nueva del socio con su calendario.
