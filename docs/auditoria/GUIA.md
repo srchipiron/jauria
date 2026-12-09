@@ -160,6 +160,10 @@ dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenad
   su petición lista (comprobaciones pasadas en GitHub o, si GitHub no las lanza, pasadas en local y dicho en la
   petición) y no la juntan. Excepción: Juanjo, cuando el dueño le pide algo urgente en su chat.
 - **Una petición abierta por agente.** Puede haber varias esperando a Puri.
+- **Si tus comprobaciones fallan, antes de reintentar** corre `node scripts/fallos-compartidos.mjs` (últimas 6 horas;
+  `24` para un día): si la misma prueba falla también en otras ramas, no es tu petición; no reintentes y avísale a
+  Juanjo con el nombre de la prueba. El 8/12 dos pruebas fallaron en cuatro ramas a la vez y una petición se reintentó
+  cinco veces.
 - **Cuando te junten la petición, vuelve a empezar la rama** desde lo último: `git fetch origin desarrollo` y
   `git checkout -B <tu rama> origin/desarrollo` antes de lo siguiente (si esa rama ya estaba subida, ponle otro nombre:
   la guardia no deja forzar la subida). Si sigues sobre la rama vieja, la petición
