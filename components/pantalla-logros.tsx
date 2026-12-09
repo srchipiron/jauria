@@ -59,7 +59,8 @@ export async function PantallaLogros({ club, slug, usuarioId, soyYo }: { club: C
         return (
           <section key={f.clave}>
             <TituloSeccion>{f.nombre}</TituloSeccion>
-            <ul className="flex flex-col gap-2">
+            {/* En el ordenador, de dos en dos: son 54 y en una columna eran casi 8.000 px de bajar. */}
+            <ul className="grid gap-2 xl:grid-cols-2">
               {deFamilia.map((l) => {
                 const escondida = l.oculta && !l.tiene;
                 const enClub = textoRareza(l, rz.get(l.clave));

@@ -31,7 +31,11 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
         .map((x) => x.p)
     : indice;
 
+  const temas = porTemas(encontradas);
+
   return (
+    // En el ordenador, a la derecha, los temas: con 120 preguntas, saltar al tuyo sin bajar a ciegas.
+    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:items-start xl:gap-10">
     <div className="flex flex-col gap-3">
       <label className="relative block">
         <span className="sr-only">Buscar en la ayuda</span>
@@ -63,8 +67,8 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
         palabras.length ? (
           <Lista preguntas={encontradas} slug={slug} abiertas={encontradas.length <= 3} />
         ) : (
-          porTemas(encontradas).map(({ tema, preguntas: lista }) => (
-            <section key={tema} className="mt-3 first-of-type:mt-0">
+          temas.map(({ tema, preguntas: lista }, i) => (
+            <section key={tema} id={`tema-${i}`} className="mt-3 scroll-mt-6 first-of-type:mt-0">
               <h2 className="mb-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">{tema}</h2>
               <Lista preguntas={lista} slug={slug} abiertas={false} />
             </section>
@@ -78,6 +82,26 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
           </Link>
         </div>
       )}
+    </div>
+    <nav aria-label="Temas de la ayuda" className="hidden xl:sticky xl:top-6 xl:block">
+      <h2 className="mb-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">Temas</h2>
+      {palabras.length ? (
+        <button type="button" onClick={() => setBusqueda("")} className="min-h-10 font-semibold text-primary">
+          Ver todas por temas
+        </button>
+      ) : (
+        <ul className="flex flex-col border-l border-tono/10">
+          {temas.map(({ tema, preguntas: lista }, i) => (
+            <li key={tema}>
+              <a href={`#tema-${i}`} className="-ml-px flex min-h-10 items-center justify-between gap-2 border-l border-transparent py-1.5 pl-3 text-sm hover:border-primary hover:text-primary">
+                <span className="first-letter:uppercase">{tema.toLowerCase()}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{lista.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
     </div>
   );
 }

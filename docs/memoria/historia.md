@@ -869,3 +869,13 @@ rejilla de la página a lo ancho (`xl:col-span-2`, hasta 36rem de alto) y debajo
 alto: desde `lg`, dos columnas (`max-w-6xl`, `grid-rows-[auto_1fr]`), datos, botones y descripción a la izquierda, el mapa
 alto y quieto al bajar a la derecha (`lg:sticky`, `row-span-2`), y calendario y compartir debajo a la izquierda. En el
 móvil, el orden de siempre.
+
+**v0.84.3 · Ayuda, logros y encuestas a lo ancho en el ordenador (9/12/2026; dueño: «Sigue repasando el diseño en
+pc»).** Medidas a 1440: «Ayuda» 10.800 px de alto y «Mis logros» 7.900, en una columna de 816 con hueco a la derecha.
+- Ayuda: la sección de preguntas es `data-pantalla-ancha`; `BuscadorAyuda` pone en `xl` un índice de temas a la derecha
+  (`xl:sticky`, enlaces a `#tema-N`, con cuántas preguntas tiene cada uno; al buscar, «Ver todas por temas»). Los papeles
+  de cada rol, «Tú, en este club» y «Para usarla bien», de dos en dos.
+- Mis logros (`pantalla-logros.tsx`, también la ficha de otro): cada familia en `xl:grid-cols-2` (7.900 → 5.800 px).
+- Encuestas: las que hay a la izquierda (con título «Votaciones», para que las dos columnas arranquen a la misma altura)
+  y «Nueva encuesta» a la derecha.
+En el móvil no cambia nada.

@@ -203,7 +203,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
         </span>
       </Link>
 
-      <section aria-label="Preguntas frecuentes">
+      <section aria-label="Preguntas frecuentes" data-pantalla-ancha>
         <BuscadorAyuda
           slug={slug}
           // En un grupo de amigos no hay cuotas, descuentos ni documentos: sus preguntas no se enseñan.
@@ -233,7 +233,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
             Entras como <Badge>{papelEnElClub(miClub, club.tipo)}</Badge>
           </p>
           {mios.length ? (
-            <ul className="mt-3 flex flex-col gap-2">
+            <ul className="mt-3 grid gap-2 xl:grid-cols-2">
               {mios.map(({ permiso, texto }) => (
                 <li key={permiso} className="flex items-start gap-2">
                   <Check className="mt-1 size-4 shrink-0 text-primary" />
@@ -249,7 +249,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
 
       <section>
         <TituloSeccion>Qué hace cada rol</TituloSeccion>
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-3 xl:grid-cols-2">
           {ORDEN_ROL.map((rol) => (
             <Card key={rol} className={rol === miClub.rol ? "border-primary/40" : undefined}>
               <p className="flex flex-wrap items-center gap-2">
@@ -273,7 +273,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
 
       <section>
         <TituloSeccion>Para usarla bien</TituloSeccion>
-        <ol className="flex flex-col gap-3">
+        <ol className="grid gap-3 xl:grid-cols-2">
           {consejos(grupo).map(({ titulo, texto }, i) => (
             <li key={titulo}>
               <Card className="flex gap-3">
