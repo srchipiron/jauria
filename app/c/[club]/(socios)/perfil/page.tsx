@@ -42,8 +42,11 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
   const p = perfil as Perfil | null;
   const r = reservado as Reservado | null;
 
+  // En el ordenador ancho (xl), dos columnas: a la izquierda los accesos, cómo se ve, «Trae a un amigo» y la cuenta; a
+  // la derecha, el formulario de tus datos. En el móvil, el orden de siempre (es el del código).
   return (
-    <>
+    <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-10">
+    <div className="flex flex-col gap-8 xl:col-start-1">
       <div>
         <h1 className="titular text-3xl">Mi perfil</h1>
         <p className="mt-1.5 flex flex-wrap items-center gap-2 text-muted-foreground">
@@ -220,7 +223,8 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       </section>
       ) : null}
 
-      <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" tamano="lg" vaciar={false} className="gap-8">
+    </div>
+      <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" tamano="lg" vaciar={false} className="gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
         <section>
           <TituloSeccion>Tus fotos</TituloSeccion>
           <Card className="flex flex-col gap-5">
@@ -343,6 +347,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         </section>
       </Formulario>
 
+    <div className="flex flex-col gap-8 xl:col-start-1">
       <Link href={`/c/${slug}/perfil/cuenta`} className="flex items-center gap-3 rounded-xl border px-4 py-4 hover:bg-muted">
         <KeyRound className="size-5 shrink-0 text-primary" />
         <span className="flex-1">
@@ -359,6 +364,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
         </button>
       </form>
 
-    </>
+    </div>
+    </div>
   );
 }

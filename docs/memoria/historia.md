@@ -816,3 +816,56 @@ izquierda (≈ 480 px, mapa de 448×288 enseñando toda España); ahora va debaj
 `data-pantalla-ancha`, sus hijos se quedan en `max-w-3xl` a la izquierda (`xl:[&:not(:has([data-pantalla-ancha]))>*]`):
 antes cada pantalla se centraba a su ancho y el título y «Volver» saltaban 136 px al pasar de Salidas a una salida.
 Comprobado: el `h1` empieza en x=372 en las 10 pantallas medidas.
+
+**v0.84.2 · Más repaso en el ordenador (dueño, 9/12: «Sigue repasando el diseño en pc»).** (1) Detalle de la salida
+(`salidas/[id]/page.tsx`): en `xl`, con mapa o cartel, dos columnas (`data-pantalla-ancha`, `1fr / 0.9fr`): a la
+izquierda «Volver», avisos, cabecera (fecha, nombre, punto), «Prepara la salida» y lo demás; a la derecha el mapa,
+`sticky top-6` y de `min(100dvh-3rem, 44rem)` de alto (en directo no es `sticky`: `EnDirecto` lleva más cosas
+debajo). Antes, a quien la lleva, «Prepara la salida» le empujaba el nombre de la salida fuera de la primera pantalla.
+En el móvil, el orden de siempre: la columna izquierda es `contents` y sus grupos llevan `order-1…6` (en `xl`,
+`xl:order-*` sube la cabecera por encima de «Prepara»). Ojo: `order` no vale en un `display: contents`, por eso los
+grupos son cajas `flex-col gap-8` (con `empty:hidden` los que pueden quedar vacíos). La ficha «Plazas / Organiza» vuelve
+a dos columnas en `xl`. (2) Chat (`Chat` con `bajarAlAbrir`, o sea, la pantalla del chat): en `lg`,
+`min-h-[calc(100dvh-16rem)]` y `mt-auto` antes de la caja: la caja de escribir queda abajo sin que la página baje
+(medido a 1366×650, 1440×900 y 1920×1080: alto de página = alto de pantalla). Dudas de la salida y comentarios no cambian.
+
+**El taller, en una lista sencilla (sin versión: es administración; 9/12/2026, dueño: «no hace falta hacer monigotes o
+simplifícalo al máximo… tienen muchos errores gráficos de mesas que se colocan por encima de la gente» y «hazlo
+simplificado y minimalista… totalmente funcional»).** `/admin/taller` deja el lienzo animado (lobos andando,
+bocadillos, Reche, ronda de Juanjo; `lib/taller-escena.ts`, 2.200 líneas, borrado con la letra de píxeles) y pasa a
+React sin dibujos: arriba quién trabaja y quién entra el próximo, la versión en pruebas, y una fila por agente
+(`id="mesa-<agente>"`, la prueba «el taller de la administración…» la mira) con su punto de color, nombre y papel, el
+estado y hace cuánto apuntó, cuándo entra, la tarea si trabaja y lo último (con «ver» si trae enlace); debajo «El parte»
+por días con «bien»/«falló» y quién ya no está. Los horarios, en `lib/taller-turnos.ts` (`TURNOS`, con `pregones`, que
+faltaba; `A_DEMANDA`; `proximoTurno`). Estado `parado` reconocido. **La página de Claude**
+(`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`, fuente en el scratchpad de esta sesión, `taller-cenital.html`)
+igual: mismos datos (`agentes`, `oficina/pizarra`, `registro`), mismas filas, claro y oscuro; `oficina/reche` y
+`oficina/ciclo` ya no los lee nadie.
+
+**La rueda del ratón acerca el mapa sin más (v0.84.2, 9/12/2026; dueño: «En /rutas siguen sin ir el zoom en el mapa»).**
+Lo de la v0.82.2 (Ctrl + rueda o clic antes) funcionaba, pero no es lo que se espera de un mapa. `mapa-puntos.tsx`
+(Rutas abiertas y Clubes) ya no pasa `ruedaDelRaton: false`; fuera `ruedaConCuidado` de `lib/mapa-base.ts` y el aviso
+`.mapa-aviso-rueda`. Todos los mapas se acercan con la rueda.
+
+**Más ancho en el ordenador: perfil, web del club y editar salida (v0.84.2, 9/12/2026; dueño: «Sigue repasando el
+diseño en pc»).** «Mi perfil» medía 3.800 px de alto a 1440 y «Web del club» 6.000, en una columna de 768 con hueco a la
+derecha. En `xl`, las dos van en dos columnas (`data-pantalla-ancha`, `grid-cols-2 grid-rows-[auto_1fr]`): a la izquierda
+lo de arriba (perfil: accesos, cómo se ve, «Trae a un amigo»; web: orden de la web) y debajo lo de abajo (perfil: cuenta y
+salir; web: apartados propios y galería); a la derecha, el formulario grande (`col-start-2 row-span-2 row-start-1`). El
+`1fr` de la segunda fila se lleva lo que sobre del formulario, para que no quede hueco entre los dos trozos de la
+izquierda. En el móvil, el orden del código, el de siempre. «Editar salida» marca su tarjeta `data-pantalla-ancha` como
+«Crear salida», y su formulario se abre en dos columnas (el `@container` de 52rem no llegaba en 768).
+
+**El taller: quien trabaja, arriba; y «Sin noticias» (9/12/2026, dueño: «Sigue optimizando el taller de jauria»).** En
+`/admin/taller` y en la página de Claude, las filas van por estado (trabajando, esperando, sin noticias, parado,
+descansando) y dentro, por llegada. Quien dice «trabajando» y lleva más de 3 horas sin apuntar sale como «Sin noticias»
+y no cuenta como que trabaja (`CALLADO_MS`): antes se quedaba días marcado si su turno se cortaba sin apuntar el final.
+
+**Mapas grandes en «Peligros» y en la página pública de la salida (v0.84.2, 9/12/2026; dueño: «Aquí el mapa lo mismo, no
+tiene sentido que se vea tan pequeño pudiendo meter lo de avisos debajo»).** En «Peligros» (`xl`), el mapa iba en una
+columna de ~440 px con «Avisos ahora» al lado, medio vacía. Ahora `MapaDePeligros` es `xl:contents`: su mapa entra en la
+rejilla de la página a lo ancho (`xl:col-span-2`, hasta 36rem de alto) y debajo van el formulario (izquierda) y los avisos
+(derecha). La página pública de una salida (`/c/[club]/salida/[id]`) era una columna de 672 px con un mapa de 288 px de
+alto: desde `lg`, dos columnas (`max-w-6xl`, `grid-rows-[auto_1fr]`), datos, botones y descripción a la izquierda, el mapa
+alto y quieto al bajar a la derecha (`lg:sticky`, `row-span-2`), y calendario y compartir debajo a la izquierda. En el
+móvil, el orden de siempre.

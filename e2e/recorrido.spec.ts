@@ -1546,7 +1546,7 @@ test("la administración crea un club, le saca la invitación de presidente y lo
   await expect(page.getByText("Club borrado, con todo lo suyo.")).toBeVisible();
 });
 
-test("el taller de la administración: resumen, quién trabaja con su tarea, fichas y parte por días", async ({ page }) => {
+test("el taller de la administración: resumen, una mesa por agente con su tarea y parte por días", async ({ page }) => {
   test.setTimeout(90_000);
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -1558,17 +1558,13 @@ test("el taller de la administración: resumen, quién trabaja con su tarea, fic
     await entrarComoAdmin(page);
     await page.goto("/admin/taller");
     await expect(page.getByRole("heading", { level: 1, name: "El taller" })).toBeVisible();
-    // Resumen de arriba, tarea encima de quien trabaja, su ficha la primera con la tarea, y el parte de hoy.
-    await expect(page.locator(".tr")).toContainText("trabajando");
-    await expect(page.locator(".t-nombre", { hasText: "Toñi" })).toContainText("Probando el taller nuevo");
-    await expect(page.locator(".tf").first()).toContainText("Toñi Arreglatodo");
-    await expect(page.locator("#ficha-dia")).toContainText("Probando el taller nuevo");
-    await expect(page.locator("#ficha-nocturno")).toContainText("Próximo turno");
-    await expect(page.locator(".tp-dia").first()).toHaveText("Hoy");
-    await expect(page.locator(".tp li", { hasText: `${TITULO_DE_PRUEBA} parte del taller` })).toContainText("bien");
-    // Tocar a alguien en el taller lleva a su ficha.
-    await page.locator('button[aria-label^="Toñi Arreglatodo"]').click();
-    await expect(page.locator("#ficha-dia")).toHaveClass(/sel/);
+    // Resumen de arriba, la mesa de quien trabaja con su tarea, cuándo entra quien descansa y el parte de hoy.
+    await expect(page.getByText(/trabajando:.*Toñi/)).toBeVisible();
+    await expect(page.locator("#mesa-dia")).toContainText("Trabajando");
+    await expect(page.locator("#mesa-dia")).toContainText("Probando el taller nuevo");
+    await expect(page.locator("#mesa-nocturno")).toContainText("Entra ");
+    await expect(page.getByRole("heading", { level: 3, name: "Hoy" })).toBeVisible();
+    await expect(page.locator("li", { hasText: `${TITULO_DE_PRUEBA} parte del taller` })).toContainText("bien");
   } finally {
     await servicio.from("taller_agentes").update({ estado: antes?.estado ?? "durmiendo", ahora: antes?.ahora ?? null }).eq("id", "dia");
     await servicio.from("taller_registro").delete().like("texto", `${TITULO_DE_PRUEBA} %`);

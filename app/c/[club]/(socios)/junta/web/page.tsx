@@ -52,8 +52,11 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
       </p>
     );
 
+  // En el ordenador ancho (xl), dos columnas: a la izquierda el orden de la web, los apartados propios y la galería; a la
+  // derecha, el formulario (imagen, textos, dónde, contacto). En el móvil, el orden de siempre (el del código).
   return (
-    <>
+    <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-10">
+    <div className="flex flex-col gap-8 xl:col-start-1">
       <Link href={`/c/${slug}/junta`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         {club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}
@@ -83,12 +86,13 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         </Card>
       </section>
 
+    </div>
       <Formulario
         accion={guardarWebDelClub.bind(null, slug)}
         boton={`Guardar la web del ${pal.club}`}
         tamano="lg"
         vaciar={false}
-        className="gap-8"
+        className="gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1"
         confirmarSi={{
           campo: "tipo",
           distintoDe: club.tipo,
@@ -257,6 +261,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         </section>
       </Formulario>
 
+    <div className="flex flex-col gap-8 xl:col-start-1">
       <section>
         <TituloSeccion id="apartados">Apartados propios</TituloSeccion>
         <Card className="flex flex-col gap-4">
@@ -329,6 +334,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
           {escondido("galeria")}
         </Card>
       </section>
-    </>
+    </div>
+    </div>
   );
 }

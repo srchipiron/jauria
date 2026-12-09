@@ -706,28 +706,6 @@ dialog.hoja[data-saliendo]::backdrop {
   color: #d6d3d1;
 }
 /* Pantalla completa (por CSS: así vale también en el iPhone). */
-/* Aviso «Ctrl + rueda» de los mapas que no se quedan con la rueda (lib/mapa-base.ts). */
-.mapa-aviso-rueda {
-  position: absolute;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: rgb(12 10 9 / 0.55);
-  color: #fff;
-  font-size: 1.125rem;
-  font-weight: 600;
-  text-align: center;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.mapa-aviso-rueda.visible {
-  opacity: 1;
-}
-
 .mapa-completo {
   position: fixed !important;
   inset: 0;

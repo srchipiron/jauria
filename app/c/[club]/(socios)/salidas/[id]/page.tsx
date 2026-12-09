@@ -367,8 +367,16 @@ export default async function DetalleDeSalida({
           </div>
   );
 
+  // En el ordenador ancho (xl), dos columnas: a la izquierda la salida (nombre, tiempo, quién va…) y a la derecha el
+  // mapa, alto y quieto al bajar. En el móvil, el orden de siempre: los grupos llevan `order-*` y la columna de la
+  // izquierda es `contents` hasta `xl`.
   return (
-    <>
+    <div
+      data-pantalla-ancha={conMapaArriba || cartelArriba ? "" : undefined}
+      className={`flex flex-col gap-8 xl:grid xl:items-start xl:gap-10 ${conMapaArriba || cartelArriba ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]" : "xl:grid-cols-1"}`}
+    >
+    <div className="contents xl:col-start-1 xl:row-start-1 xl:flex xl:flex-col xl:gap-8">
+    <div className="order-1 flex flex-col gap-8 xl:order-1">
       <Link href={`/c/${slug}/salidas`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Todas las salidas
@@ -384,8 +392,10 @@ export default async function DetalleDeSalida({
           {hecho}
         </p>
       ) : null}
+    </div>
       {/* A quien la lleva, mientras falte algo: el punto, la ruta, los papeles… paso a paso (se puede esconder). */}
       {llevoEsta && !cancelada && !pasada ? (
+        <div className="order-2 xl:order-3">
         <PreparaLaSalida
           slug={slug}
           clubId={club.id}
@@ -397,20 +407,14 @@ export default async function DetalleDeSalida({
           recienCreada={hecho.startsWith("Salida creada")}
           repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
         />
+        </div>
       ) : null}
-
-      {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
-      {enDirecto ? (
-        <section aria-label="En directo: la ruta y dónde va cada uno">
-          <EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={voy && !miVuelta && (await conPlanP)} sinPlan={voy && !miVuelta && !(await conPlanP)} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
-        </section>
-      ) : punto || ruta ? (
-        <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-64 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
-      ) : cartelArriba}
+      <div className="order-4 flex flex-col gap-8 empty:hidden xl:order-4">
       <PeligrosEnLaRuta slug={slug} avisos={avisosCerca} />
       <DgtEnLaRuta dgt={dgt} lejana={faltaParaSalir > 36 * 3_600_000} />
+      </div>
 
-      <header className="flex flex-col gap-2">
+      <header className="order-5 flex flex-col gap-2 xl:order-2">
         <p className="text-muted-foreground">
           {fechaLarga(salida.fecha)} · {hora(salida.fecha)} h{salida.ruta_km ? ` · ${Number(salida.ruta_km).toLocaleString("es-ES")} km` : ""}
         </p>
@@ -430,6 +434,7 @@ export default async function DetalleDeSalida({
           </span>
         </p>
       </header>
+      <div className="order-6 flex flex-col gap-8 xl:order-5">
 
       {/* Durante la salida, para quien va: la pantalla de los botones enormes (guantes, móvil en el manillar). */}
       {enDirecto && voy && !miVuelta ? (
@@ -496,7 +501,7 @@ export default async function DetalleDeSalida({
       ) : null}
 
       {/* Los datos que quedan, como una hoja de ruta: qué es cada cosa en pequeño y el dato al lado. */}
-      <dl className="grid grid-cols-[6.5rem_1fr] border-t border-tono/10 lg:grid-cols-[7rem_1fr_7rem_1fr]">
+      <dl className="grid grid-cols-[6.5rem_1fr] border-t border-tono/10 lg:grid-cols-[7rem_1fr_7rem_1fr] xl:grid-cols-[6.5rem_1fr]">
         <dt className="rotulo border-b border-tono/10 py-3 pr-3">Plazas</dt>
         <dd className="border-b border-tono/10 py-3">
           <span className="block font-semibold">{salida.plazas === null ? "Sin límite de plazas" : salida.plazas === 1 ? "1 plaza" : `${salida.plazas} plazas`}</span>
@@ -1289,6 +1294,18 @@ export default async function DetalleDeSalida({
           </div>
         </div>
       ) : null}
-    </>
+      </div>
+    </div>
+      {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
+      <div className={`order-3 flex flex-col gap-8 empty:hidden xl:col-start-2 xl:row-start-1 ${enDirecto ? "" : "xl:sticky xl:top-6"}`}>
+      {enDirecto ? (
+        <section aria-label="En directo: la ruta y dónde va cada uno">
+          <EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={voy && !miVuelta && (await conPlanP)} sinPlan={voy && !miVuelta && !(await conPlanP)} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
+        </section>
+      ) : punto || ruta ? (
+        <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-64 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x xl:h-[min(calc(100dvh-3rem),44rem)]" />
+      ) : cartelArriba}
+      </div>
+    </div>
   );
 }

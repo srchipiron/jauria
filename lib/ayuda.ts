@@ -351,7 +351,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo veo las rutas de otros clubes?",
     respuesta:
-      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas. En el ordenador, el mapa se acerca con Ctrl + rueda del ratón (⌘ en el Mac), o con la rueda sola después de hacer clic en él.",
+      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas. En el ordenador, el mapa se acerca y se aleja con la rueda del ratón, o con los botones + y −.",
     palabras: "otros clubes rutas abiertas comunidad mapa provincia filtrar quedar conocer gente",
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
