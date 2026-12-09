@@ -37,7 +37,7 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
-    version: "0.80.0",
+    version: "0.80.1",
     fecha: "2026-12-08",
     titulo: "Que os encuentren en Google",
     cambios: [

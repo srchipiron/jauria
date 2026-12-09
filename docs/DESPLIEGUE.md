@@ -80,7 +80,11 @@ Las cuentas, pagos y contraseñas las pone **el dueño**. Claude prepara todo lo
    - **Claude:** crear la rama `main` y comprobar que una subida llega sola a pruebas y, con aprobación, al real.
 6. **Segundo paso del dueño** en la administración del sitio real (dueño, 2 min, con el móvil).
 7. **Parte legal** (dueño con Claude): aviso legal, política de privacidad (incluida la ubicación en directo), cookies y contrato de encargado del tratamiento con cada club. Hace falta el nombre o razón social y el NIF de quien vende Jauría. **Sin esto no debe entrar ningún club con datos reales.**
-8. **Primer club real:** Sabinal (o «Pá onde vamos?»), con la invitación de su presidente.
+8. **Buscadores** (Claude, al encender el real): `pruebas.jauria.club` deja de estar en Google. En `app/robots.ts`,
+   con `NEXT_PUBLIC_ENTORNO !== "real"` devolver `disallow: "/"`, y añadir `robots: { index: false }` al marco cuando
+   no sea el real (si no, Google ve las dos como copias). El dueño da de alta `jauria.club` en Search Console (si ya
+   tiene la propiedad de dominio, solo enviar `https://jauria.club/sitemap.xml`).
+9. **Primer club real:** Sabinal (o «Pá onde vamos?»), con la invitación de su presidente.
 
 Pasos 1-6: una tarde. Paso 7: un par de días de revisión.
 
