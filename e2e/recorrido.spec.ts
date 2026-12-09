@@ -3125,8 +3125,12 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
   }
 });
 
-test("un grupo pide entrar desde «Crea tu club», la administración lo da de alta y se sabe cuándo entra quien lo lleva", async ({ page, browser }) => {
+test("un grupo se crea desde «Crea tu club», quien lo lleva entra al momento y la administración se entera", async ({ page, browser }) => {
   const NOMBRE = `Los del Puerto ${Date.now() % 100000}`;
+  const EMAIL = `quique-${Date.now()}${DOMINIO_INVITADO}`;
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   await page.goto("/crear");
   await expect(page.getByRole("heading", { name: /Crea tu club/i })).toBeVisible();
   // Sin plazos que no dependen de la app.
@@ -3137,50 +3141,34 @@ test("un grupo pide entrar desde «Crea tu club», la administración lo da de a
   await page.getByLabel("Provincia").fill("Almería");
   await page.getByLabel("¿Cuántos sois, más o menos?").fill("8");
   await page.getByLabel("Tu nombre").fill("Quique Prueba");
-  await page.getByLabel("Tu email").fill("quique@ejemplo.test");
+  await page.getByLabel("Tu email").fill(EMAIL);
   await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
-  await expect(page.getByText(/¡Recibido! Lo revisamos y te mandamos el enlace para entrar/)).toBeVisible();
 
-  // La administración la tiene arriba, con su botón para darla de alta. Se descarta para no dejarla a la vista.
+  // Al momento, a su invitación de quien lo lleva, con su email ya puesto (migración 140).
+  await expect(page).toHaveURL(/\/c\/los-del-puerto-\d+\/unirse\/[0-9a-f]+\?email=/);
+  const slug = /\/c\/([a-z0-9-]+)\/unirse/.exec(page.url())![1]!;
+  const { data: club } = await servicio.from("clubes").select("id, tipo, localidad").eq("slug", slug).single();
+  const clubId = (club as { id: string }).id;
   const otra = await browser.newContext();
-  const admin = await otra.newPage();
-  admin.on("dialog", (d) => void d.accept().catch(() => {}));
-  await entrarComoAdmin(admin);
-  const ficha = admin.getByRole("listitem").filter({ hasText: NOMBRE });
-  await expect(ficha).toContainText("Grupo");
-  await expect(ficha).toContainText("Garrucha, Almería");
-  await ficha.getByRole("link", { name: "Darlo de alta" }).click();
-  await admin.getByRole("button", { name: "Crear y sacar su invitación" }).click();
-  await expect(admin).toHaveURL(/\/admin\/clubes\/[0-9a-f-]{36}\?invitacion=/);
-  const clubId = /clubes\/([0-9a-f-]{36})/.exec(admin.url())![1]!;
   try {
-    // Se ve que la invitación salió por correo, se puede mandar otra vez y su enlace está a mano (8/12/2026, RODALMERIA).
-    await admin.goto(`/admin/clubes/${clubId}`);
-    await expect(admin.getByText(/Mandada por correo el .* Aún no la ha abierto/)).toBeVisible();
-    await expect(admin.getByText(/falta que quien lo lleva acepte la invitación/)).toBeVisible();
-    await admin.getByRole("button", { name: "Mandar otra vez" }).click();
-    await expect(admin.getByText("Mandada otra vez por correo.")).toBeVisible();
-    const ruta = new URL((await admin.getByTestId("enlace-invitacion").first().textContent())!.trim()).pathname;
-
-    // Quien lo pidió abre el enlace y entra.
-    await page.goto(ruta);
-    await page.getByLabel("Email").fill(`quique-${Date.now()}${DOMINIO_INVITADO}`);
+    expect(club).toMatchObject({ tipo: "grupo", localidad: "Garrucha" });
+    await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
     await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
     await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
 
-    // Y a la administración le llega «ya está en marcha».
+    // A la administración le llega que hay un grupo nuevo y que ya tiene quien lo lleve.
     const BUZON = "http://127.0.0.1:56324/api/v1";
     await expect(async () => {
       const lista = (await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { Subject: string }[] };
+      expect(lista.messages.some((m) => m.Subject.includes(`Grupo nuevo en Jauría: ${NOMBRE}`))).toBe(true);
       expect(lista.messages.some((m) => m.Subject.includes(`${NOMBRE} ya tiene quien lo lleve`))).toBe(true);
     }).toPass({ timeout: 20_000 });
-    await admin.reload();
+    const admin = await otra.newPage();
+    await entrarComoAdmin(admin);
+    await admin.goto(`/admin/clubes/${clubId}`);
     await expect(admin.getByText("Quique Prueba")).toBeVisible();
   } finally {
-    const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
     await servicio.from("clubes").delete().eq("id", clubId);
     await otra.close();
   }

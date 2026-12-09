@@ -32,9 +32,9 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "otro club grupo salida abierta inscripcion unirme datos rellenar otra vez cuenta registrado perfil",
   },
   {
-    pregunta: "He pedido Jauría para mi club o grupo: ¿cómo entro?",
+    pregunta: "He creado mi club o grupo: ¿cómo entro?",
     respuesta:
-      "Cuando lo damos de alta, te llega un correo de Jauría con tu enlace para entrar como presidente (o como quien lleva el grupo). Ábrelo, crea tu cuenta con el email que quieras y ya estás dentro: desde ahí pones el logo y los colores e invitas a tu gente. Si no lo ves, mira en «Correo no deseado» o «Promociones». El enlace vale 14 días; si se te pasa o no te llega, escríbenos y te lo mandamos otra vez o por WhatsApp.",
+      "Al mandar «Crea tu club o grupo» entras al momento: creas tu cuenta y ya eres el presidente (o quien lleva el grupo). Desde ahí pones el logo y los colores e invitas a tu gente. Por si cierras la pantalla, el mismo enlace te llega por correo (mira también en «Correo no deseado» o «Promociones»); vale 14 días. Si se te pasa o no te llega, escríbenos y te lo mandamos otra vez.",
     palabras: "pedir alta crear club grupo enlace correo presidente entrar invitacion no llega spam correo no deseado",
     donde: { texto: "Crea tu club o grupo", ruta: "/crear", fuera: true },
   },
