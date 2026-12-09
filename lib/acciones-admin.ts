@@ -278,6 +278,15 @@ export async function borrarClubAdmin(id: string, _previo: EstadoAccion, datos: 
   redirect("/admin?borrado=1");
 }
 
+/** Un club creado desde «Crea tu club»: está bien (se hace público) o es de broma (se desactiva y se vetan sus correos). */
+export async function revisarClubAdmin(id: string, bueno: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_revisar_club", { p_club: id, p_bueno: bueno });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: bueno ? "Revisado: ya es público." : "Desactivado. Su correo ya no puede pedir otro club ni grupo." };
+}
+
 /** Pasa al almacén nuevo (R2) las fotos que había antes en el de Supabase, por tandas. */
 export async function copiarFotosAdmin(_previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const { ok } = await soyAdmin();

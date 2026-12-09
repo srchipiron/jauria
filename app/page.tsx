@@ -622,7 +622,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Remate */}
         <section id="remate" className="border-t-4 border-primary pt-8 lg:pt-12">
           <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
-          <p className="mt-3 max-w-xl text-lg text-foreground/85">Dinos quiénes sois y entráis al momento, sin esperar a nadie.</p>
+          <p className="mt-3 max-w-xl text-lg text-foreground/85">Dinos quiénes sois, confirma tu correo y entráis, sin esperar a nadie.</p>
           <div className="mt-5 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="lg:px-10">
               <Link href="/crear">Crea tu club o grupo</Link>

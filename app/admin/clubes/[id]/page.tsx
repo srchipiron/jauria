@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { anularInvitacionAdmin, entrarAArreglar, apuntarPagoAdmin, borrarPagoAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { revisarClubAdmin, anularInvitacionAdmin, entrarAArreglar, apuntarPagoAdmin, borrarPagoAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
 import { enAnioGratis, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, ORDEN_PLANES, PLANES, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
 import { fechaConAnio, fechaCorta, hora } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
@@ -79,8 +79,10 @@ export default async function ClubEnAdministracion({
   if (!club) notFound();
   const miembros = (gente ?? []) as Miembro[];
   // Club o grupo de amigos: cambia cómo se llaman los roles (si no se puede leer, como un club).
-  const { data: deTipo } = await supabase.from("clubes").select("tipo").eq("id", id).maybeSingle();
+  const { data: deTipo } = await supabase.from("clubes").select("tipo, revisado").eq("id", id).maybeSingle();
   const tipo = (deTipo as { tipo: TipoClub } | null)?.tipo ?? "club";
+  // Creado desde «Crea tu club» y sin revisar: privado hasta que se dé por bueno (migración 142).
+  const sinRevisar = (deTipo as { revisado?: boolean } | null)?.revisado === false;
   const NOMBRE_ROL = nombresDeRol(tipo);
 
   const { invitacion } = await searchParams;
@@ -123,6 +125,24 @@ export default async function ClubEnAdministracion({
         </div>
         {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
       </header>
+      {sinRevisar && club.activo ? (
+        <Card className="flex flex-col gap-3 border-primary">
+          <h2 className="text-lg font-bold">Sin revisar</h2>
+          <p className="text-sm">
+            Lo han creado desde «Crea tu club». Hasta que lo des por bueno es privado: no sale en la lista de clubes, ni en Google, ni en las rutas, y
+            su gente no puede hacerlo público. Mira el nombre y su web.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Formulario accion={revisarClubAdmin.bind(null, club.id, true)} boton="Está bien: hacerlo público" />
+            <Formulario
+              accion={revisarClubAdmin.bind(null, club.id, false)}
+              boton="Es de broma: desactivar y vetar"
+              variante="peligro"
+              confirmar="Se desactiva y su correo ya no podrá pedir otro club ni grupo. ¿Seguro?"
+            />
+          </div>
+        </Card>
+      ) : null}
       <div className="grid gap-2 sm:grid-cols-2">
         <form action={entrarAArreglar.bind(null, club.id, club.slug)} className="contents">
           <Button type="submit">

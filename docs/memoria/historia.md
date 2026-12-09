@@ -939,3 +939,19 @@ Jauría. Sigue el interruptor «Ayudar a mejorar Jauría». `public.admin_llegad
 por web, por web y pantalla, y un embudo diario (llegadas, portada y «Crea tu club» sin cuenta, clubes creados), que
 sale arriba en `/admin/metricas`. Es un mínimo: algunas apps (WhatsApp, Telegram…) no dicen de dónde vienes. Para
 futuros anuncios, enlazar con `?de=sitio`. `/privacidad` lo cuenta.
+
+**v0.85.2 · «Crea tu club» a prueba de trolls (10/12/2026, migración 142, prueba 126; Juanjo, la noche del hilo de
+Forocoches).** Javi temía que alguien de Forocoches creara «Los Polla Gorda» para hacer la gracia o buscara un agujero.
+Con la 0.85.0 cualquiera creaba un club público al momento y sin confirmar el correo (las cuentas no lo confirman).
+Ahora: (1) `pedirAlta` solo guarda la petición, con una `clave` que pone la base de datos, y manda «Confirma tu correo
+para crear…» (`correoParaCrearClub`); hasta tocar el botón de `/crear/confirmar/<clave>` no se crea nada. El club se
+crea al tocar el botón, no al abrir el enlace, porque algunos programas de correo abren los enlaces solos. Caduca a
+las 48 h. (2) `public.confirmar_alta` (solo `service_role`) crea el club con `privado = true` y `revisado = false`, y
+apunta `peticiones_alta.club_id`. Otro toque lleva a la misma invitación. (3) `private.nombre_feo` (palabrotas, también
+con números por letras y sin espacios) deja la petición para revisar, sin crear club. El disparador
+`a1_revision` de `clubes` impide ponérselo luego (JAU141), impide tocar `revisado` (JAU051) y mantiene privado un club
+sin revisar aunque se desmarque la casilla. (4) En `/admin/clubes/<id>`, «Sin revisar» con «Está bien: hacerlo
+público» o «Es de broma: desactivar y vetar» (`public.admin_revisar_club`): desactiva y mete en `private.vetados` el
+correo de la petición y el de quien lo lleva; una petición de un correo vetado recibe la misma respuesta que «ya lo has
+pedido». A la administración le llega el correo al confirmar, no al pedir. Prueba de recorrido de `/crear` rehecha (pasa
+por el buzón de pruebas). Lleva novedad (la 0.85.1 no la tenía y `/mantenimiento/estado` seguía en 0.85.0).

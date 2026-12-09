@@ -15,6 +15,7 @@ import {
   correoDeSalidaCancelada,
   correoDeSalidaNueva,
   correoParaLaAdministracion,
+  correoParaCrearClub,
 } from "@/lib/correo/avisos";
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
@@ -1130,31 +1131,27 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
     contacto_telefono: telefono || null,
     mensaje: textoONada(datos, "mensaje")?.slice(0, 1000) ?? null,
     padrino: /^[a-z0-9-]{1,60}$/.test(texto(datos, "padrino")) ? texto(datos, "padrino") : null,
-  }).select("id").single();
+  }).select("id, clave").single();
   if (error) return { error: mensajeDeError(error) };
-  // Con email, el alta es al momento (migración 140): se crea el club y quien lo pide entra ya como presidente. En el
-  // sitio real, solo cuando el aviso legal diga quién presta el servicio; si no, o sin email, queda para la administración.
-  let alta: { club_id: string; token: string; direccion: string } | null = null;
-  if (email && (entorno() !== "real" || titularCompleto())) {
-    const { data } = await supabase.rpc("alta_desde_peticion", { p_peticion: (nueva as { id: string }).id, p_direccion: aDireccion(nombreClub) });
-    alta = ((data ?? []) as { club_id: string; token: string; direccion: string }[])[0] ?? null;
-  }
-  // A la administración de Jauría, al momento.
-  const sitio = await direccionDelSitio();
   const esGrupo = datos.get("tipo") === "grupo";
+  const sitio = await direccionDelSitio();
+  // Con email, se crea en cuanto confirma su correo (migraciones 140 y 142): hasta tocar el botón del correo no se crea
+  // nada. En el sitio real, solo cuando el aviso legal diga quién presta el servicio; si no, queda para la administración.
+  if (email && (entorno() !== "real" || titularCompleto())) {
+    const clave = (nueva as { clave: string }).clave;
+    after(() => correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave }));
+    return { ok: `Te hemos mandado un correo a ${email}. Toca el botón que trae y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. Si no lo ves, mira en «Correo no deseado» o «Promociones».` };
+  }
+  // Sin alta al momento: a la administración, para darlo de alta a mano.
   const lugar = [textoONada(datos, "localidad"), textoONada(datos, "provincia")].filter(Boolean).join(", ");
   after(() =>
     correoParaLaAdministracion({
       sitio,
       tipo: "peticion",
       ref: `${nombreClub}:${Date.now()}`,
-      asunto: alta ? `${esGrupo ? "Grupo" : "Club"} nuevo en Jauría: ${nombreClub}` : `${esGrupo ? "Un grupo" : "Un club"} quiere entrar: ${nombreClub}`,
-      titulo: alta ? `${nombreClub} ya está en Jauría` : `${nombreClub} quiere Jauría`,
-      parrafos: [
-        alta
-          ? `**${contactoNombre}** ha creado ${esGrupo ? "su grupo" : "su club"} (/c/${alta.direccion}) y ya tiene su enlace de presidente. Si es de broma, desactívalo en la administración.`
-          : `**${contactoNombre}** pide dar de alta ${esGrupo ? "su grupo" : "su club"}. Contéstale cuanto antes: es un posible fundador.`,
-      ],
+      asunto: `${esGrupo ? "Un grupo" : "Un club"} quiere entrar: ${nombreClub}`,
+      titulo: `${nombreClub} quiere Jauría`,
+      parrafos: [`**${contactoNombre}** pide dar de alta ${esGrupo ? "su grupo" : "su club"}. Contéstale cuanto antes: es un posible fundador.`],
       ficha: [
         { icono: esGrupo ? "👥" : "🏁", titulo: esGrupo ? "Grupo" : "Club", valor: nombreClub },
         ...(lugar ? [{ icono: "📍", titulo: "Dónde", valor: lugar }] : []),
@@ -1163,17 +1160,68 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
         ...(telefono ? [{ icono: "📞", titulo: "Teléfono", valor: telefono }] : []),
         ...(textoONada(datos, "mensaje") ? [{ icono: "💬", titulo: "Mensaje", valor: texto(datos, "mensaje").slice(0, 600) }] : []),
       ],
-      ruta: alta ? `/admin/clubes/${alta.club_id}` : "/admin",
+      ruta: "/admin",
     }),
   );
-  if (alta) {
-    // Por si cierra la pantalla: el enlace también le llega por correo. Y entra ya, sin esperar a nadie.
-    const servicio = supabase;
-    const { data: inv } = await servicio.from("invitaciones").select("id").eq("token", alta.token).maybeSingle();
-    if (inv) after(() => correoDeInvitacion({ sitio, invitacionId: inv.id as string, quienInvita: "Jauría", para: email }));
-    redirect(`/c/${alta.direccion}/unirse/${alta.token}?email=${encodeURIComponent(email)}`);
-  }
   return { ok: "¡Recibido! Lo revisamos y te mandamos el enlace para entrar. Si nos has dejado el email, mira también en «Correo no deseado» o «Promociones»." };
+}
+
+/**
+ * El botón del correo «Confirma tu correo para crear…» (migración 142): crea el club o grupo (privado y sin revisar) y
+ * lleva a su invitación de presidente. Con un nombre feo no se crea: queda para la administración.
+ */
+export async function confirmarAlta(clave: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!/^[0-9a-f]{48}$/.test(clave)) return { error: "Este enlace no vale." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Ahora mismo no se puede. Inténtalo más tarde." };
+  const { data: pet } = await servicio
+    .from("peticiones_alta")
+    .select("nombre_club, contacto_nombre, contacto_email, tipo, localidad, provincia, miembros")
+    .eq("clave", clave)
+    .maybeSingle();
+  if (!pet) return { error: "Este enlace ya no vale. Si quieres crear tu club o grupo, vuelve a pedirlo." };
+  const { data, error } = await servicio.rpc("confirmar_alta", { p_clave: clave, p_direccion: aDireccion(pet.nombre_club as string) });
+  if (error) return { error: mensajeDeError(error) };
+  const r = ((data ?? []) as { estado: string; club_id: string | null; token: string | null; direccion: string | null }[])[0];
+  if (!r) return { error: "Este enlace ya no vale." };
+  const email = pet.contacto_email as string;
+  const nombreClub = pet.nombre_club as string;
+  const esGrupo = pet.tipo === "grupo";
+  const sitio = await direccionDelSitio();
+  if (r.estado !== "ya") {
+    const lugar = [pet.localidad, pet.provincia].filter(Boolean).join(", ");
+    after(() =>
+      correoParaLaAdministracion({
+        sitio,
+        tipo: "peticion",
+        ref: `${clave}:${r.estado}`,
+        asunto: r.estado === "revisar" ? `Revisar nombre: ${nombreClub}` : `${esGrupo ? "Grupo" : "Club"} nuevo en Jauría: ${nombreClub}`,
+        titulo: r.estado === "revisar" ? `${nombreClub}: ¿va en serio?` : `${nombreClub} ya está en Jauría`,
+        parrafos: [
+          r.estado === "revisar"
+            ? `**${pet.contacto_nombre as string}** ha confirmado su correo, pero el nombre parece de broma y no se ha creado. Si va en serio, dalo de alta a mano; si no, descártalo.`
+            : `**${pet.contacto_nombre as string}** ha confirmado su correo y ha creado ${esGrupo ? "su grupo" : "su club"} (/c/${r.direccion}). Está **privado hasta que lo revises**: si está bien, dale a «Está bien»; si es de broma, «Es de broma» lo desactiva y veta su correo.`,
+        ],
+        ficha: [
+          { icono: esGrupo ? "👥" : "🏁", titulo: esGrupo ? "Grupo" : "Club", valor: nombreClub },
+          ...(lugar ? [{ icono: "📍", titulo: "Dónde", valor: lugar }] : []),
+          ...(pet.miembros ? [{ icono: "🏍️", titulo: "Cuántos son", valor: pet.miembros as string }] : []),
+          { icono: "✉️", titulo: "Email", valor: email },
+        ],
+        ruta: r.club_id ? `/admin/clubes/${r.club_id}` : "/admin",
+      }),
+    );
+  }
+  if (r.estado === "revisar") {
+    return { ok: "Correo confirmado. Antes de crearlo le echamos un ojo al nombre y te escribimos en cuanto esté (suele ser en el día)." };
+  }
+  if (!r.token) redirect(`/entrar?siguiente=${encodeURIComponent(`/c/${r.direccion}/inicio`)}`);
+  if (r.estado === "creado") {
+    // Por si cierra la pantalla: el enlace de entrar también le llega por correo.
+    const { data: inv } = await servicio.from("invitaciones").select("id").eq("token", r.token).maybeSingle();
+    if (inv) after(() => correoDeInvitacion({ sitio, invitacionId: inv.id as string, quienInvita: "Jauría", para: email }));
+  }
+  redirect(`/c/${r.direccion}/unirse/${r.token}?email=${encodeURIComponent(email)}`);
 }
 
 /** Qué avisos quiere cada uno: se guardan para todos sus clubes. */

@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.85.2",
+    fecha: "2026-12-10",
+    titulo: "Tu club, con tu correo",
+    cambios: [
+      "Al crear tu club o grupo te llega un correo con un botón: lo tocas y entras al mando. Así sabemos que el correo es tuyo y nadie crea clubes en tu nombre.",
+      "La web de un club o grupo recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día. Mientras, ya podéis usarlo todo por dentro.",
+    ],
+  },
+  {
     version: "0.85.0",
     fecha: "2026-12-09",
     titulo: "Tu club, al momento",
@@ -57,17 +66,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
   },
-  {
-    version: "0.83.1",
-    fecha: "2026-12-09",
-    titulo: "La web del club, a lo ancho en el ordenador",
-    cambios: [
-      "Vista en un ordenador, la web de vuestro club ya no es la del móvil estirada: las salidas, las rutas, las noticias y las fotos van a la izquierda, y «Quiero unirme», el contacto y dónde quedáis, a la derecha, a la vista desde el principio.",
-      "En el móvil sigue igual, en el orden que elegisteis.",
-      "En un portátil, el menú de la izquierda ya se ve entero sin tener que bajar: lo de «Más» va en dos columnas.",
-      "En el carné del móvil, la foto es un poco más pequeña y tu nombre y el del club se leen enteros.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -83,7 +81,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
-      "Creas tu club o grupo en un minuto desde «Crea tu club o grupo» y entras al momento al mando, sin esperar a nadie.",
+      "Creas tu club o grupo en un minuto desde «Crea tu club o grupo»: confirmas tu correo y entras al mando, sin esperar a nadie.",
+      "Vista en un ordenador, la web del club aprovecha el ancho: lo principal a la izquierda y «Quiero unirme», el contacto y dónde quedáis, a la derecha.",
       "La web del club carga rápido en el móvil: el mapa y el formulario de «Quiero unirme» no se cargan hasta que bajas hasta ellos, y ofrece apuntarse a vuestro calendario aunque aún no haya salidas abiertas.",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva.",
