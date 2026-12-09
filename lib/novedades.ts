@@ -35,7 +35,7 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Los escudos del Ranking estrenan diseño: llevan el lobo de Jauría en el color de tu rango y, según subes, ganan filete, pico, corona y alas. De un vistazo se ve quién lleva más kilómetros.",
       "Al crear tu club o grupo, el pueblo o ciudad se elige de una lista de pueblos de verdad: escribes las primeras letras y tocas el tuyo. Así el club sale en el mapa de clubes desde el primer minuto, y el sitio exacto donde quedáis lo afináis luego en «Web del club».",
-      "Y al crear tu club ya solo te llega un correo para confirmar: antes, al hacerte la cuenta, te llegaba otro casi igual.",
+      "Y al crear tu club te llega un solo correo para confirmar, y luego la bienvenida. Antes, al hacerte la cuenta, te llegaba otro casi igual y uno más con la invitación. Si lo pides dos veces sin querer, vale el mismo botón: no te llenamos el buzón.",
     ],
   },
   {

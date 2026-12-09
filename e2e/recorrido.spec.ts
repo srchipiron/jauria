@@ -3132,20 +3132,25 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const asuntos = async () => ((await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { ID: string; Subject: string }[] }).messages;
-  await page.goto("/crear");
-  await expect(page.getByRole("heading", { name: /Crea tu club/i })).toBeVisible();
-  // Sin plazos que no dependen de la app.
-  await expect(page.getByText(/menos de un día/)).toHaveCount(0);
-  await page.getByText("Un grupo de amigos").click();
-  await page.getByLabel("Nombre del club o grupo").fill(NOMBRE);
-  // El pueblo, de la lista de pueblos y ciudades de verdad.
-  await page.getByLabel("Pueblo o ciudad").fill("Garru");
-  await page.getByRole("option", { name: "Garrucha · Almería" }).click();
-  await page.getByLabel("¿Cuántos sois, más o menos?").fill("8");
-  await page.getByLabel("Tu nombre").fill("Quique Prueba");
-  await page.getByLabel("Tu email").fill(EMAIL);
-  await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
+  const asuntos = async () =>
+    ((await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { ID: string; Subject: string; To: { Address: string }[] }[] }).messages;
+  const pedirlo = async () => {
+    await page.goto("/crear");
+    await expect(page.getByRole("heading", { name: /Crea tu club/i })).toBeVisible();
+    // Sin plazos que no dependen de la app.
+    await expect(page.getByText(/menos de un día/)).toHaveCount(0);
+    await page.getByText("Un grupo de amigos").click();
+    await page.getByLabel("Nombre del club o grupo").fill(NOMBRE);
+    // El pueblo, de la lista de pueblos y ciudades de verdad.
+    await page.getByLabel("Pueblo o ciudad").fill("Garru");
+    await page.getByRole("option", { name: "Garrucha · Almería" }).click();
+    await page.getByLabel("¿Cuántos sois, más o menos?").fill("8");
+    await page.getByLabel("Tu nombre").fill("Quique Prueba");
+    await page.getByLabel("Tu email").fill(EMAIL);
+    await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
+  };
+  const paraQuique = async () => (await asuntos()).filter((m) => m.To.some((t) => t.Address === EMAIL)).map((m) => m.Subject).reverse();
+  await pedirlo();
 
   // Hasta confirmar el correo no se crea nada (migración 142).
   await expect(page.getByText(`Te hemos mandado un correo a ${EMAIL}`)).toBeVisible();
@@ -3157,6 +3162,10 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     const html = ((await (await fetch(`${BUZON}/message/${m!.ID}`)).json()) as { HTML: string }).HTML;
     enlace = /href="([^"]*\/crear\/confirmar\/[0-9a-f]{48})"/.exec(html)![1]!;
   }).toPass({ timeout: 20_000 });
+  // Si lo vuelve a pedir (no ve el correo, toca dos veces…), no sale otra petición ni otro correo igual.
+  await pedirlo();
+  await expect(page.getByText(`Ya te lo mandamos hace un momento a ${EMAIL}`)).toBeVisible();
+  expect((await servicio.from("peticiones_alta").select("id").eq("contacto_email", EMAIL)).data).toHaveLength(1);
   await page.goto(new URL(enlace).pathname);
   await page.getByRole("button", { name: "Crear mi grupo y entrar" }).click();
 
@@ -3175,11 +3184,10 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
     await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
-    // Su correo ya está confirmado (tocó el botón): no le llega otro «Confirma tu correo».
-    await page.waitForTimeout(1500);
-    expect((await asuntos()).filter((m) => m.Subject.startsWith("Confirma tu correo para") && m.Subject.includes(NOMBRE)).map((m) => m.Subject)).toEqual([
-      `Confirma tu correo para crear ${NOMBRE}`,
-    ]);
+    // Su correo ya está confirmado (tocó el botón): solo le llegan el de confirmar y la bienvenida, uno de cada.
+    await expect(async () => {
+      expect(await paraQuique()).toEqual([`Confirma tu correo para crear ${NOMBRE}`, expect.stringContaining(`bienvenida a ${NOMBRE}`)]);
+    }).toPass({ timeout: 20_000 });
 
     // Quien lo lleva no puede hacerlo público por su cuenta.
     await page.goto(`/c/${slug}/junta/web`);
@@ -3189,6 +3197,8 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     await expect(async () => {
       expect((await asuntos()).some((m) => m.Subject.includes(`Grupo nuevo en Jauría: ${NOMBRE}`))).toBe(true);
     }).toPass({ timeout: 20_000 });
+    // Y a la administración, uno solo (no otro de «ya tiene quien lo lleve»).
+    expect((await asuntos()).filter((m) => m.Subject.includes(NOMBRE) && m.To.some((t) => t.Address !== EMAIL))).toHaveLength(1);
     const admin = await otra.newPage();
     await entrarComoAdmin(admin);
     await admin.goto(`/admin/clubes/${clubId}`);

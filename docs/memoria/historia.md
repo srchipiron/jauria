@@ -972,3 +972,10 @@ mapa de clubes desde el principio (se afina en «Web del club»). (3) A Javi le 
 nacía sin email y la cuenta se daba por no comprobada. La 143 rehace `alta_desde_peticion` para que la invitación lleve
 el correo de la petición (ya confirmado al tocar el botón). (4) El correo de confirmar dice «Tienes dos días para
 tocarlo» en vez de «El enlace vale 48 horas».
+Repaso de correos repetidos al crear un club (Javi: «no son permisibles a estas alturas»). Antes, quien creaba su club
+recibía cuatro: confirmar, «Jauría te invita» (copia de seguridad de la 0.85.0, sobraba porque el botón de confirmar
+vuelve a llevar a la invitación), «Confirma tu correo para X» (arreglado con la 143) y la bienvenida. Ahora, solo
+confirmar y bienvenida. Pedirlo otra vez con el mismo correo y nombre en 47 h reutiliza la petición y su botón: si fue
+hace menos de 10 minutos no se manda nada; si no, se reenvía el mismo (`correoParaCrearClub` con `reenvio`). A la
+administración ya no le llega «ya tiene quien lo lleve» de un club que se creó solo (ya recibió «Club nuevo»). La
+prueba de recorrido mira la lista entera de correos de quien lo crea y de la administración.
