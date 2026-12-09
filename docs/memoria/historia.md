@@ -896,3 +896,9 @@ ahora»).** La pestaña «Tú» medía unos 2.700 px en una columna de 816. En `
 tarjeta del rango, «Gana puntos ahora» y el rival a la izquierda; retos del mes (`#retos`), «Tus últimos puntos» y
 «Tus logros» a la derecha (1.680 px). En el móvil, el orden de siempre. También: nota en `PENDIENTES.md` sobre por qué
 no se marca `fue=false` en `cancelar_salidas_sin_abrir` (lo apuntado el 9/12).
+
+**v0.84.6 · Plan del club en dos columnas en el ordenador (9/12/2026; dueño: «Sigue trabajando Juanjo, en lo que toque
+ahora»).** Medía 2.370 px en una columna. En `xl`: tarjeta del plan, «Cómo está» y cómo pagar a la izquierda; qué va con
+el plan, lo pagado y «Traed a otro club» a la derecha (1.700 px). «Tu cuenta» se probó igual y se dejó en una columna:
+en dos, «Borrar mi cuenta» quedaba arriba a la derecha, demasiado a mano; va al final a propósito. Repasadas también a
+1440 calendario, guías, radio y resumen del año: bien como están.

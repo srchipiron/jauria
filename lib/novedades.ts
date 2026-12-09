@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.84.5",
+    version: "0.84.6",
     fecha: "2026-12-09",
     titulo: "El color del club sale de su logo",
     cambios: [
@@ -40,6 +40,7 @@ export const NOVEDADES: Novedad[] = [
       "En la Ayuda, en el ordenador, tenéis los temas a la derecha para saltar al vuestro sin bajar a ciegas. «Mis logros» va de dos en dos y en «Encuestas» la nueva se escribe al lado de las que hay.",
       "Más en dos columnas en el ordenador: en «Actas», «Descuentos», «Cuentas» y «Avisos», lo que hay a la izquierda y el formulario a la derecha. Y en la ficha de cada persona, quien lleva la gente tiene el rol y la baja al lado, sin bajar hasta el final.",
       "El Ranking, en el ordenador, también en dos columnas: tu rango y cómo ganar puntos a la izquierda; los retos del mes, tus últimos puntos y tus logros a la derecha. Lo ves todo de un vistazo.",
+      "Y el «Plan del club» de la junta, también en el ordenador: lo que tenéis y cómo pagar a un lado, y qué va con el plan y cómo traer a otro club al otro.",
       "Y el mapa de «Rutas abiertas» y el de «Clubes» se acercan ya con la rueda del ratón, sin más: lo de Ctrl liaba más que ayudaba.",
     ],
     nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
