@@ -203,7 +203,7 @@ export default async function SalidaAbierta({ params }: Props) {
 
         {punto || ruta ? (
           <section className="flex flex-col gap-3">
-            <Mapa punto={punto} ruta={ruta} />
+            <Mapa perezoso punto={punto} ruta={ruta} />
             {llegar ? (
               <div className="grid grid-cols-3 gap-2">
                 <Button asChild variant="outline" className="h-12">

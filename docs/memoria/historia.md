@@ -739,3 +739,13 @@ las salidas abiertas del club de hace un mes en adelante, para suscribirse (Goog
 «Añadir a mi calendario» (`/c/[club]/salida/[id]/salida.ics`, solo abiertas). Lo común de los .ics pasa a `lib/ics.ts`
 (también lo usa el de dentro). `app/robots.ts` deja `/c/*/calendario.ics` (sin eso, `Disallow: /c/*/calendario` lo
 tapaba). Recorrido: la web pública, la de Facebook y una nueva del socio con su calendario.
+
+**v0.82.1 · La web pública, más ligera (dueño, 9/12: «sigue optimizando»).** Medido con Lighthouse en pruebas (móvil):
+SEO, accesibilidad y buenas prácticas ya a 100; rendimiento 67 en la web de Sabinal, con 2,6 MB de peso, de los que
+1,7 MB eran Turnstile (el antirrobots del «Quiero unirme», abajo del todo) y unos cientos de KB Leaflet y el mapa de la
+sede. `components/antirrobots.tsx` ya no usa `next/script`: mete el programa de Cloudflare cuando el formulario está a
+menos de 800 px o al tocar un campo (`focusin`), lo que pase antes. `components/mapa.tsx` tiene `perezoso`: monta
+Leaflet cuando el mapa está a menos de 600 px; se usa en la web del club (sede) y en la página pública de una salida.
+No se usa en los demás mapas (el de «Modo en ruta» nace escondido y no se vería nunca). La portada del club lleva
+`fetchPriority="high"` (es lo más grande de la primera pantalla). Comprobado en local con la clave de pruebas de Turnstile:
+nada al cargar, sí al bajar; el mapa sale al bajar.

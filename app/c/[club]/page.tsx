@@ -230,7 +230,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
               {club.sede_nombre}
             </p>
           ) : null}
-          {sede ? <Mapa punto={sede} rotulo={esClub(club.tipo) ? "Sede" : "Aquí quedamos"} /> : null}
+          {sede ? <Mapa perezoso punto={sede} rotulo={esClub(club.tipo) ? "Sede" : "Aquí quedamos"} /> : null}
           {llegar ? (
             <>
               <p className="text-sm font-medium text-muted-foreground">Cómo llegar:</p>
@@ -307,7 +307,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       <header className="siempre-oscuro relative isolate overflow-hidden bg-background">
         {portada ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={portada} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+          <img src={portada} alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
         ) : (
           // Sin foto propia: la portada genérica, con el color del club.
           <FondoGenerico className="absolute inset-0 -z-20" />
