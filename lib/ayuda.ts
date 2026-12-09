@@ -315,6 +315,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
   },
   {
+    pregunta: "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
+    respuesta:
+      "Las seis últimas rutas del último año que ya habéis hecho, con su fecha, sus kilómetros y cuántas motos fueron. Solo salen las salidas que organiza el club (no las rutas libres de un socio), que tienen recorrido (una cena en el local no) y a las que fueron al menos dos. Nunca sale quién fue. El cartel solo se ve si la salida era abierta. Están dentro del apartado «Salidas» de la web: si lo quitáis en «Web del club», tampoco salen.",
+    palabras: "rutas hechas hemos hecho web publica kilometros km motos historial pasadas anteriores salidas viejas",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
     pregunta: "¿Podemos ser un club privado, que no vea nadie de fuera?",
     respuesta:
       "Sí. En «Web del club», quien administra el club marca «Club privado». Desde ese momento, quien no es de dentro solo ve el nombre y que hace falta una invitación: ni la web, ni las salidas, ni las noticias, ni «Quiero unirme». Tampoco salís en la lista de clubes, en las rutas abiertas ni en la Liga. Para que entre alguien, le mandáis una invitación (o abrís el enlace de entrada en «Invitar»).",
@@ -930,6 +937,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "¿Podemos ser un club privado, que no vea nadie de fuera?",
       "¿Sale nuestro club en Google?",
       "¿Qué son las cifras que salen en nuestra web?",
+      "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
       "¿Cómo veo las rutas de otros clubes?",
       "¿Cómo invito a otro club a una salida?",
       "Otro club nos ha invitado a una salida: ¿cómo nos apuntamos?",
