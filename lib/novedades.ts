@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.84.0",
+    fecha: "2026-12-09",
+    titulo: "El color del club sale de su logo",
+    cambios: [
+      "En «Web del club», al subir el logo, la app mira qué color manda en él y lo deja elegido: toda la app se ve ya de ese color antes de guardar. Si no os convence, tocáis otro, como siempre.",
+      "Si el color del escudo es muy oscuro o muy claro, se ajusta un poco para que se lea bien en claro y en oscuro. Y si el logo es en blanco y negro, se queda el color que teníais.",
+    ],
+    nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
+  },
+  {
     version: "0.83.1",
     fecha: "2026-12-09",
     titulo: "La web del club, a lo ancho en el ordenador",
@@ -49,15 +59,7 @@ export const NOVEDADES: Novedad[] = [
       "En el ordenador, el mapa de «Rutas abiertas» y el de «Clubes» se acercan con Ctrl + rueda del ratón (⌘ en el Mac), o con la rueda sola después de hacer clic en el mapa. Así, al bajar por la página, el mapa no te atrapa.",
     ],
   },
-  {
-    version: "0.82.0",
-    fecha: "2026-12-09",
-    titulo: "Vuestras salidas, en el calendario de quien quiera",
-    cambios: [
-      "En la web de vuestro club, debajo de las salidas, hay dos botones para llevarse vuestras salidas abiertas al calendario del móvil (Google Calendar, iPhone y otros). Quien se suscribe ve las nuevas solas, sin tener que volver a mirar la web.",
-      "Cada salida abierta tiene también «Añadir a mi calendario», con aviso el día antes y dos horas antes, aunque no tengas cuenta.",
-    ],
-  },
+
 
 
 ];

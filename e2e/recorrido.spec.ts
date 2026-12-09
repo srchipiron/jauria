@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { crc32, deflateSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
 
 // Usuarios y datos de supabase/seed.sql. `socio4` (Toni Herrera) no está apuntado a nada en los datos de ejemplo.
@@ -735,6 +736,53 @@ test("el presidente personaliza la web del club", async ({ page }) => {
   await page.goto("/c/demo");
   await expect(page.getByText(LEMA_ORIGINAL)).toBeVisible();
   await expect(page.getByRole("img", { name: "Logo de Motoclub Viento Sur" })).toHaveCount(0);
+});
+
+/** Un PNG de `lado`×`lado` pintado por `pixel(x, y)` → [r, g, b], para probar con logos de verdad (no de un píxel). */
+function png(lado: number, pixel: (x: number, y: number) => [number, number, number]): Buffer {
+  const trozo = (tipo: string, datos: Buffer) => {
+    const largo = Buffer.alloc(4);
+    largo.writeUInt32BE(datos.length);
+    const cuerpo = Buffer.concat([Buffer.from(tipo), datos]);
+    const suma = Buffer.alloc(4);
+    suma.writeUInt32BE(crc32(cuerpo));
+    return Buffer.concat([largo, cuerpo, suma]);
+  };
+  const cabecera = Buffer.alloc(13);
+  cabecera.writeUInt32BE(lado, 0);
+  cabecera.writeUInt32BE(lado, 4);
+  cabecera.set([8, 2, 0, 0, 0], 8);
+  const filas = Buffer.alloc(lado * (lado * 3 + 1));
+  for (let y = 0; y < lado; y++)
+    for (let x = 0; x < lado; x++) filas.set(pixel(x, y), y * (lado * 3 + 1) + 1 + x * 3);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo("IHDR", cabecera), trozo("IDAT", deflateSync(filas)), trozo("IEND", Buffer.alloc(0))]);
+}
+
+test("al subir el logo, el color del club sale de él y se puede cambiar", async ({ page }) => {
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/junta/web");
+  await expect(page.getByRole("radio", { name: "Naranja" })).toBeChecked();
+  // Un escudo azul marino con letras blancas sobre fondo blanco: manda el azul (aclarado para que se lea en oscuro).
+  const escudo = png(96, (x, y) => (Math.hypot(x - 48, y - 48) < 40 ? ((x + y) % 9 === 0 ? [255, 255, 255] : [12, 35, 80]) : [255, 255, 255]));
+  await page.getByLabel("Subir logo").setInputFiles({ name: "escudo.png", mimeType: "image/png", buffer: escudo });
+  await expect(page.getByText("Color sacado de vuestro logo. Si no os convence, tocad otro.")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Otro color" })).toBeChecked();
+  const azul = await page.getByLabel("Elegir otro color").inputValue();
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(azul.slice(i, i + 2), 16));
+  expect(b).toBeGreaterThan(r! + 80);
+  expect(b).toBeGreaterThan(g!);
+  // La pantalla ya se ve de ese color antes de guardar.
+  expect(await page.locator(".fondo-club").first().evaluate((e) => (e as HTMLElement).style.getPropertyValue("--primary"))).toBe(azul);
+  // Se cambia como siempre, y un logo en blanco y negro no toca el color.
+  await page.getByText("Rojo", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Rojo" })).toBeChecked();
+  await expect(page.getByText("Color sacado de vuestro logo.", { exact: false })).toHaveCount(0);
+  await page.getByLabel("Subir logo").setInputFiles({ name: "bn.png", mimeType: "image/png", buffer: png(64, (x) => (x < 32 ? [0, 0, 0] : [255, 255, 255])) });
+  await expect(page.getByText(/Vuestro logo es en blanco y negro/)).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Rojo" })).toBeChecked();
+  // Sin guardar: el club sigue naranja.
+  await page.goto("/c/demo/junta/web");
+  await expect(page.getByRole("radio", { name: "Naranja" })).toBeChecked();
 });
 
 test("el presidente añade un apartado a la web, esconde las noticias y sube «Quiénes somos» arriba", async ({ page }) => {
