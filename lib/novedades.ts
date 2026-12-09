@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.85.0",
+    fecha: "2026-12-09",
+    titulo: "Tu club, al momento",
+    cambios: [
+      "«Crea tu club o grupo» ya no espera a nadie: rellenas el nombre, el pueblo, tu nombre y tu email, y entras en ese mismo momento como presidente (o como quien lleva el grupo). Desde ahí pones el logo y los colores e invitas a los tuyos.",
+      "Por si cierras la pantalla, el enlace para entrar te llega también por correo.",
+      "Al pie de la portada tenéis dónde estamos en redes: Instagram, YouTube, Telegram y X, todo como @jauriamoto.",
+    ],
+    nota: "Antes os hacía esperar a que yo os diera de alta a mano, y a veces era de madrugada. Si queréis probarla, que sea ya.",
+  },
+  {
     version: "0.84.7",
     fecha: "2026-12-09",
     titulo: "El color del club sale de su logo",
@@ -57,19 +68,6 @@ export const NOVEDADES: Novedad[] = [
       "En el carné del móvil, la foto es un poco más pequeña y tu nombre y el del club se leen enteros.",
     ],
   },
-  {
-    version: "0.82.2",
-    fecha: "2026-12-09",
-    titulo: "La web del club, más ligera",
-    cambios: [
-      "La web de vuestro club y la de cada salida abierta cargan bastante más rápido en el móvil: el mapa y la comprobación contra robots del formulario de «Quiero unirme» ya no se cargan hasta que bajas hasta ellos.",
-      "Aunque todavía no tengáis ninguna salida abierta, vuestra web ya ofrece apuntarse a vuestro calendario: quien se suscribe ve la próxima en cuanto la abráis.",
-      "En el ordenador, el mapa de «Rutas abiertas» y el de «Clubes» se acercan y se alejan con la rueda del ratón, como cualquier mapa.",
-    ],
-  },
-
-
-
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -85,7 +83,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
-      "Si pides Jauría para tu club o grupo, el enlace para entrar te llega por correo (mira también en «Correo no deseado»).",
+      "Creas tu club o grupo en un minuto desde «Crea tu club o grupo» y entras al momento al mando, sin esperar a nadie.",
+      "La web del club carga rápido en el móvil: el mapa y el formulario de «Quiero unirme» no se cargan hasta que bajas hasta ellos, y ofrece apuntarse a vuestro calendario aunque aún no haya salidas abiertas.",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva.",
       "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas, y la web de cada club sale en Google con su nombre, su pueblo, sus salidas abiertas y sus noticias públicas.",

@@ -7,7 +7,7 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
 
-- Nombre en redes (9/12/2026, `docs/captacion/nombre.md`): coger @jauriamoto en YouTube y Telegram (libres), Facebook, TikTok y X; dominios solo si hace falta.
+- Nombre en redes (9/12/2026, `docs/captacion/nombre.md`): hechos y comprobados desde fuera YouTube, Telegram y X (@jauriamoto); Instagram ya era nuestro. Facebook y TikTok no se ven sin cuenta: confirmar sus enlaces para ponerlos al pie de la portada. @jauria de Telegram sigue libre.
 - Estreno (1/3/2027, `docs/captacion/estreno.md`): montar el sitio real si se quiere anunciar `jauria.club`; crear la página de Facebook (desde tu cuenta) y TikTok (desde el móvil) como @jauriamoto; ir subiendo 1-2 publicaciones por semana a Instagram desde diciembre.
 - Google (v0.80.0): dar de alta `pruebas.jauria.club` en Google Search Console (gratis, con tu cuenta de Google; la
   forma más fácil es el registro DNS en Cloudflare) y mandarle `https://pruebas.jauria.club/sitemap.xml`. Lo mismo en

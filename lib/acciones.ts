@@ -28,6 +28,8 @@ import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, typ
 import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
+import { titularCompleto } from "@/lib/legal";
+import { entorno } from "@/lib/novedades";
 import { METODOS_DE_PAGO, type MetodoDePago } from "@/lib/planes";
 import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
 
@@ -1095,7 +1097,12 @@ export async function borrarCuota(slug: string, cuotaId: string, _previo: Estado
   return { ok: "Cuota borrada." };
 }
 
-/** «Crea tu club o grupo»: cualquiera, sin cuenta, pide el suyo. Lo atiende la administración de Jauría. */
+/** La dirección que se propone para un club nuevo a partir de su nombre: «Pá onde vamos?» → «pa-onde-vamos». */
+function aDireccion(nombre: string) {
+  return nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ñ/g, "n").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36);
+}
+
+/** «Crea tu club o grupo»: cualquiera, sin cuenta, crea el suyo (con email, al momento; si no, lo atiende la administración). */
 export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombreClub = texto(datos, "nombre_club").slice(0, 80);
   const contactoNombre = texto(datos, "contacto_nombre").slice(0, 80);
@@ -1103,7 +1110,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   const telefono = texto(datos, "contacto_telefono").slice(0, 30);
   if (!nombreClub) return { error: "Dinos cómo se llama vuestro club o grupo." };
   if (!contactoNombre) return { error: "Dinos tu nombre." };
-  if (!email && !telefono) return { error: "Déjanos un email o un teléfono para contestarte." };
+  if (!email) return { error: "Déjanos tu email: con él entras." };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Ese email no parece bien escrito." };
   if (telefono && !esTelefono(telefono)) return { error: TELEFONO_MAL };
   // Campo trampa: las personas no lo ven; los programas que rellenan todo, sí.
@@ -1112,7 +1119,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   // Se guarda desde el servidor (la base de datos ya no deja mandarla directamente sin pasar el control antirrobots).
   const supabase = crearClienteDeServicio();
   if (!supabase) return { error: "Ahora mismo no se puede mandar. Inténtalo más tarde." };
-  const { error } = await supabase.from("peticiones_alta").insert({
+  const { data: nueva, error } = await supabase.from("peticiones_alta").insert({
     tipo: datos.get("tipo") === "grupo" ? "grupo" : "club",
     nombre_club: nombreClub,
     localidad: textoONada(datos, "localidad")?.slice(0, 80) ?? null,
@@ -1123,8 +1130,15 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
     contacto_telefono: telefono || null,
     mensaje: textoONada(datos, "mensaje")?.slice(0, 1000) ?? null,
     padrino: /^[a-z0-9-]{1,60}$/.test(texto(datos, "padrino")) ? texto(datos, "padrino") : null,
-  });
+  }).select("id").single();
   if (error) return { error: mensajeDeError(error) };
+  // Con email, el alta es al momento (migración 140): se crea el club y quien lo pide entra ya como presidente. En el
+  // sitio real, solo cuando el aviso legal diga quién presta el servicio; si no, o sin email, queda para la administración.
+  let alta: { club_id: string; token: string; direccion: string } | null = null;
+  if (email && (entorno() !== "real" || titularCompleto())) {
+    const { data } = await supabase.rpc("alta_desde_peticion", { p_peticion: (nueva as { id: string }).id, p_direccion: aDireccion(nombreClub) });
+    alta = ((data ?? []) as { club_id: string; token: string; direccion: string }[])[0] ?? null;
+  }
   // A la administración de Jauría, al momento.
   const sitio = await direccionDelSitio();
   const esGrupo = datos.get("tipo") === "grupo";
@@ -1134,9 +1148,13 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
       sitio,
       tipo: "peticion",
       ref: `${nombreClub}:${Date.now()}`,
-      asunto: `${esGrupo ? "Un grupo" : "Un club"} quiere entrar: ${nombreClub}`,
-      titulo: `${nombreClub} quiere Jauría`,
-      parrafos: [`**${contactoNombre}** pide dar de alta ${esGrupo ? "su grupo" : "su club"}. Contéstale cuanto antes: es un posible fundador.`],
+      asunto: alta ? `${esGrupo ? "Grupo" : "Club"} nuevo en Jauría: ${nombreClub}` : `${esGrupo ? "Un grupo" : "Un club"} quiere entrar: ${nombreClub}`,
+      titulo: alta ? `${nombreClub} ya está en Jauría` : `${nombreClub} quiere Jauría`,
+      parrafos: [
+        alta
+          ? `**${contactoNombre}** ha creado ${esGrupo ? "su grupo" : "su club"} (/c/${alta.direccion}) y ya tiene su enlace de presidente. Si es de broma, desactívalo en la administración.`
+          : `**${contactoNombre}** pide dar de alta ${esGrupo ? "su grupo" : "su club"}. Contéstale cuanto antes: es un posible fundador.`,
+      ],
       ficha: [
         { icono: esGrupo ? "👥" : "🏁", titulo: esGrupo ? "Grupo" : "Club", valor: nombreClub },
         ...(lugar ? [{ icono: "📍", titulo: "Dónde", valor: lugar }] : []),
@@ -1145,9 +1163,16 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
         ...(telefono ? [{ icono: "📞", titulo: "Teléfono", valor: telefono }] : []),
         ...(textoONada(datos, "mensaje") ? [{ icono: "💬", titulo: "Mensaje", valor: texto(datos, "mensaje").slice(0, 600) }] : []),
       ],
-      ruta: "/admin",
+      ruta: alta ? `/admin/clubes/${alta.club_id}` : "/admin",
     }),
   );
+  if (alta) {
+    // Por si cierra la pantalla: el enlace también le llega por correo. Y entra ya, sin esperar a nadie.
+    const servicio = supabase;
+    const { data: inv } = await servicio.from("invitaciones").select("id").eq("token", alta.token).maybeSingle();
+    if (inv) after(() => correoDeInvitacion({ sitio, invitacionId: inv.id as string, quienInvita: "Jauría", para: email }));
+    redirect(`/c/${alta.direccion}/unirse/${alta.token}?email=${encodeURIComponent(email)}`);
+  }
   return { ok: "¡Recibido! Lo revisamos y te mandamos el enlace para entrar. Si nos has dejado el email, mira también en «Correo no deseado» o «Promociones»." };
 }
 

@@ -132,7 +132,7 @@ const RUTA = [
 
 // Cómo se empieza: de pedir el club a salir a rodar.
 const PASOS = [
-  { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. Lo damos de alta y os llega el enlace para entrar; el logo y los colores los ponéis vosotros." },
+  { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. Al darle, entras ya como presidente (o quien lleva el grupo); el logo y los colores los ponéis vosotros." },
   { titulo: "Invita por WhatsApp", texto: "Cada invitación es un enlace: se manda por WhatsApp y la persona entra en un minuto, sin tiendas de aplicaciones." },
   { titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para el ranking." },
 ];
@@ -140,6 +140,14 @@ const PASOS = [
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
 // Es una función: el precio cambia solo el 1 de mayo de 2027 (si fuera una lista fija, se quedaría con el texto viejo).
 // Lo que sale en Google al buscar «app para motoclub» o «app para grupo motero».
+// Dónde está Jauría en redes (@jauriamoto en todas). Facebook y TikTok, cuando se confirmen.
+const REDES = [
+  ["Instagram", "https://www.instagram.com/jauriamoto/"],
+  ["YouTube", "https://www.youtube.com/@jauriamoto"],
+  ["Telegram", "https://t.me/jauriamoto"],
+  ["X", "https://x.com/jauriamoto"],
+] as const;
+
 export const metadata: Metadata = {
   title: { absolute: "Jauría · la app para motoclubs y grupos moteros" },
   description:
@@ -614,7 +622,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Remate */}
         <section id="remate" className="border-t-4 border-primary pt-8 lg:pt-12">
           <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
-          <p className="mt-3 max-w-xl text-lg text-foreground/85">Cuéntanos quiénes sois, lo damos de alta y os llega el enlace para entrar.</p>
+          <p className="mt-3 max-w-xl text-lg text-foreground/85">Dinos quiénes sois y entráis al momento, sin esperar a nadie.</p>
           <div className="mt-5 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="lg:px-10">
               <Link href="/crear">Crea tu club o grupo</Link>
@@ -636,6 +644,14 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
 
         <footer className="mt-auto flex flex-col gap-2 pt-4 text-center text-muted-foreground">
           <span>Jauría · la app para rodar en grupo</span>
+          {/* Las redes de Jauría: el mismo nombre en todas (docs/captacion/nombre.md). */}
+          <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+            {REDES.map(([nombre, url]) => (
+              <a key={nombre} href={url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold text-foreground/80 hover:text-primary">
+                {nombre}
+              </a>
+            ))}
+          </p>
           <Pie />
         </footer>
       </main>

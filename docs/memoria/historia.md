@@ -915,3 +915,17 @@ nulo) podía votar, y ser votado, cualquiera apuntado; luego el voto no daba pun
 pantalla de la salida enseña el voto y las motos solo de quienes han llegado («Votan quienes han llegado al punto de
 encuentro»). El resto de esa hora (resumen y puntos provisionales) se corrige solo al pasar la lista: ver PENDIENTES.
 
+
+**v0.85.0 · «Crea tu club o grupo» da de alta al momento (9/12/2026, migración 140, prueba 124; Juanjo, antes de
+presentar Jauría en Forocoches).** Hasta ahora `/crear` guardaba una petición y el dueño la daba de alta a mano
+(«Darlo de alta» en `/admin`): con un anuncio en un foro, cada curioso esperaría horas y se iría. Ahora, con email (ya
+obligatorio en el formulario), `pedirAlta` inserta la petición y llama a `public.alta_desde_peticion(peticion,
+direccion)` (solo `service_role`): busca una dirección libre a partir de la que propone la app (`aDireccion`, sin
+tildes; «demo», «demo-2»…), crea el club y la invitación de presidente (sin `creada_por`), pone el padrino si lo trae y
+deja la petición «hecha» (JAU140 si ya no está pendiente). Luego redirige a `/c/<dirección>/unirse/<token>?email=…`,
+manda la invitación por correo por si cierra la pantalla, y a la administración le llega «Grupo/Club nuevo en Jauría»
+con enlace a su ficha (si es de broma, se desactiva allí). En el sitio real, solo si el titular está completo; si no,
+queda como antes, para la administración. El freno (`peticiones_alta_reglas`) pasa a 60 por hora entre todos y 3 al día
+por email o teléfono, estén pendientes o hechas. Portada, `/crear`, ayuda y prueba 19 al día; la prueba de recorrido
+de `/crear` ahora entra al momento. Además, enlaces a las redes (@jauriamoto: Instagram, YouTube, Telegram y X;
+Facebook y TikTok cuando se confirmen) al pie de la portada.
