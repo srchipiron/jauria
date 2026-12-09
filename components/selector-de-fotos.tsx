@@ -132,6 +132,8 @@ export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado 
     const tope = unica ? 1.2 * 1024 * 1024 : Math.floor(TOPE_DEL_ENVIO / Math.max(1, maximo));
     const listas = await Promise.all(elegidas.map((f) => reducir(f, lado, formato, tope)));
     const preparadas = listas.map((fichero) => ({ fichero, vista: URL.createObjectURL(fichero) }));
+    // Quien quiera enterarse (el color del club, que se saca del logo) lo oye en el formulario.
+    campo.current?.form?.dispatchEvent(new CustomEvent("fotos-elegidas", { detail: { nombre, ficheros: listas } }));
     if (unica) {
       setConservadas([]);
       setNuevas((antes) => (antes.forEach((n) => URL.revokeObjectURL(n.vista)), preparadas));

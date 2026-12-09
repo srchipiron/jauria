@@ -749,3 +749,70 @@ Leaflet cuando el mapa está a menos de 600 px; se usa en la web del club (sede)
 No se usa en los demás mapas (el de «Modo en ruta» nace escondido y no se vería nunca). La portada del club lleva
 `fetchPriority="high"` (es lo más grande de la primera pantalla). Comprobado en local con la clave de pruebas de Turnstile:
 nada al cargar, sí al bajar; el mapa sale al bajar.
+
+**v0.82.2 · Salidas en la web aunque no haya ninguna abierta (9/12).** Al mirar desde fuera «Pá onde vamos?» y Sabinal
+tras publicar el calendario: un club recién empezado (sin salidas abiertas, sin «Cuándo salimos» ni rutas hechas) no
+enseñaba nada de salidas, y por tanto tampoco los botones del calendario. Ahora sale «Salidas» con «Ahora no hay ninguna
+salida abierta a la vista» y el calendario para suscribirse (no en privados). La novedad va en la misma entrada que
+0.82.1. Recorrido: la web pública mira que, sin salidas abiertas, sigue el enlace del calendario.
+En la misma versión, el dueño (9/12): «en el pc no me deja hacer zoom al mapa con el ratón». El mapa de «Rutas
+abiertas» y el del directorio de clubes (`MapaPuntos`, `ruedaDelRaton: false`) tenían la rueda apagada para no atrapar
+el desplazamiento de la página, y no había otra forma que los botones + y −. `ruedaConCuidado` en `lib/mapa-base.ts`,
+como Google Maps: Ctrl/⌘ + rueda acerca siempre (los pasos pequeños del panel táctil se suman hasta un cuarto de nivel);
+tras un clic o un arrastre en el mapa, la rueda sola acerca hasta que el ratón sale; a pantalla completa, siempre; con la
+rueda sola sin más, aviso «Para acercar: Ctrl + rueda, o haz clic en el mapa» (`.mapa-aviso-rueda` en globals.css).
+Comprobado con Playwright en escritorio (1400 px) en /rutas: la rueda sola baja la página y enseña el aviso, Ctrl+rueda
+acerca sin mover la página, tras clic la rueda acerca, y fuera del mapa la página vuelve a bajar.
+
+**v0.83.0 · La web del club en el ordenador (dueño, 9/12: «mejora la versión web de …/c/pa-onde-vamos»).** En pantalla
+ancha era la del móvil estirada: una columna de 672 px en medio y el formulario de «Quiero unirme» larguísimo al final.
+Ahora, desde `lg` (1024 px), `main` es una rejilla de dos columnas (`minmax(0,1fr)` y 400 px, hasta `max-w-6xl`): a la
+izquierda lo que se lee (salidas, rutas hechas, noticias, quiénes somos, apartados, fotos, compartir) y a la derecha lo
+de actuar (`LATERAL`: unirme, contacto, sede), en el orden del club. En el móvil no cambia nada: las dos cajas son
+`display: contents` y cada apartado lleva `order` según su sitio en `web_secciones`. La portada y las cifras se alinean al
+mismo ancho, el título crece (`lg:text-8xl`) y los botones no se estiran (`lg:max-w-xl`). «Escríbenos más abajo» pasa a
+«escríbenos en “Quiero unirme”» (en el ordenador está a la derecha). Sin columna derecha (club privado sin contacto ni
+sede), una sola columna de `max-w-3xl`.
+De paso, dos pruebas de recorrido que fallaban en local al navegar dentro de la app (en el modo de desarrollo, la
+etiqueta `og:image` o `canonical` de la página anterior se queda): ahora leen el HTML que manda el servidor, que es lo
+que leen Facebook y Google.
+
+**v0.83.1 · Repaso de pantallas en móvil y ordenador (dueño, 9/12: «sigue mejorando la interfaz gráfica; que se vea bien
+en móvil y en pc»).** Recorrido con Playwright por 44 pantallas (socios, junta, públicas) a 390 px (iPhone 13) y a
+1440 px, buscando desbordes a lo ancho y textos partidos por `flex` (un texto suelto y un enlace dentro de un `<p
+class="flex">` se vuelven columnas): ninguna desborda. Arreglos: (1) el menú lateral (`BarraLateral`) no cabía en un
+portátil (a 1366×768 al navegador le quedan ~650 px) y escondía Documentos, Resumen, Rutas abiertas y Ayuda; ahora con
+`[@media(max-height:1080px)]` «Más» va en dos columnas (los nombres de más de 12 letras a lo ancho) y Ayuda no se repite
+(ya está su icono arriba), y con `max-height:780px` también lo principal va en dos columnas. Comprobado: cabe sin bajar
+a 1366×650, 1440×780, 1366×768, 1920×960 y 1920×1081. (2) Cuotas: el aviso «La app no cobra… cuentas del club» partía
+el enlace en una columna aparte; el texto va en un `<span>`. (3) Carné holográfico en el móvil (la tarjeta mide ~275 px
+porque se ajusta al alto): con `@container`, por debajo de 18rem la foto baja de 128 a 96 px y el nombre del club pasa
+de `truncate` a dos líneas; antes el nombre salía en cuatro líneas y el club cortado.
+
+**v0.84.0 · El color del club o del grupo sale del logo (dueño, 9/12: «que el color del club o del grupo se escoja
+automáticamente, aunque puedas cambiarlo, según los colores que predominen en el logo»).** En «Web del club/grupo», al
+elegir el logo, `SelectorDeFotos` lanza en su formulario el evento `fotos-elegidas` (`{ nombre, ficheros }`, ya
+reducidos) y `components/color-del-club.tsx` (el selector de color, ahora controlado) lo oye para `nombre === "logo"`.
+`lib/color-del-logo.ts`: el logo se pinta a 64×64 en un canvas, fuera lo transparente (alfa < 128), el blanco, el negro y
+los grises (s < 0,25, l < 0,12 o > 0,92); los píxeles con color se agrupan por tono en 24 grupos de 15°, pesando más los
+saturados, y gana el que más ocupa. Con menos del 3 % de color (logo en blanco y negro) devuelve null y se deja el color
+que había (con un aviso). El resultado se aviva (s ≥ 0,6), la luz va entre 0,45 y 0,62 y sube hasta luminancia ≥ 0,2 para
+leerse como letra sobre el fondo oscuro (4,5:1; en claro lo oscurecen `text-primary` y `.tinta`), y si queda a menos de 48
+(distancia RGB) de uno de `COLORES_DE_CLUB`, se usa ese. Mientras se elige, `--primary` del `.fondo-club` cambia en vivo
+(y al salir sin guardar vuelve el guardado). Todo en el navegador: el logo no va a ningún sitio más. «Pon en marcha tu
+club» lo dice («El color sale solo del logo»). Prueba de recorrido «al subir el logo, el color del club sale de él…» con
+PNG hechos en la prueba (`png()` con `zlib.crc32`, Node 22+).
+
+**v0.84.1 · El ordenador, más coherente (dueño, 9/12: «repasa y mejora el diseño gráfico de la web en pc… el mapa se
+ve en pequeño… que encuentre coherencia en el diseño»).** (1) Panel de la junta: «Nueva salida» iba metida en la columna
+izquierda (≈ 480 px, mapa de 448×288 enseñando toda España); ahora va debajo de las dos columnas a todo lo ancho
+(`xl:col-span-2`, en el móvil sigue en su `order-4`), y `FormularioNuevaSalida` se abre en dos columnas con un
+`@container` de 52rem: lo de quedar (nombre, día y hora, plazas, motos, detalles, abierta) a la izquierda y
+`EditorDeRuta` (punto, mapa, GPX, enlace, paradas) a la derecha. El panel le pasa ya `inicio` y `habituales`
+(`mapaDelClub`), como «Crear salida»: el mapa empieza en la zona del club con «Donde soléis quedar». «Crear salida»
+(`salidas/nueva`) marca su tarjeta `data-pantalla-ancha` y sale igual. (2) Los mapas para marcar un punto
+(`EditorDeRuta`, `ElegirPunto`) pasan de 288 a 416 px de alto en `lg`. Medidos todos a 1440: ninguno por debajo de
+440×440 salvo el de «Dónde estamos», ya igualado. (3) En `xl`, `main` es siempre `max-w-5xl` y, si la pantalla no marca
+`data-pantalla-ancha`, sus hijos se quedan en `max-w-3xl` a la izquierda (`xl:[&:not(:has([data-pantalla-ancha]))>*]`):
+antes cada pantalla se centraba a su ancho y el título y «Volver» saltaban 136 px al pasar de Salidas a una salida.
+Comprobado: el `h1` empieza en x=372 en las 10 pantallas medidas.

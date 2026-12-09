@@ -1,5 +1,4 @@
 import { Visor } from "@/components/visor-de-fotos";
-import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HechoConJauria } from "@/components/hecho-con-jauria";
@@ -139,7 +138,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
           {(salidas as Salida[]).map((salida) => <TarjetaSalida key={salida.id} salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />)}
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          A las salidas abiertas puede venir quien quiera conocernos.{sale("unirme") ? " Para apuntarte, escríbenos más abajo." : ""}
+          A las salidas abiertas puede venir quien quiera conocernos.{sale("unirme") ? " Para apuntarte, escríbenos en «Quiero unirme»." : ""}
         </p>
         {club.privado ? null : <CalendarioDelClub calendario={calendario} />}
       </section>
@@ -152,9 +151,19 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         </p>
         <p className="mt-1 text-muted-foreground">
           En los últimos seis meses, {solemos.salidas} salidas{solemos.km ? `, de unos ${solemos.km.toLocaleString("es-ES")} km` : ""}.
-          {sale("unirme") ? " Ahora no hay ninguna abierta a la vista: si quieres venir a la próxima, escríbenos más abajo." : ""}
+          {sale("unirme") ? " Ahora no hay ninguna abierta a la vista: si quieres venir a la próxima, escríbenos en «Quiero unirme»." : ""}
         </p>
         {club.privado ? null : <CalendarioDelClub calendario={calendario} />}
+      </section>
+    ) : !club.privado ? (
+      // Recién empezados: sin salidas abiertas ni costumbre todavía. Al menos, que quien mira pueda enterarse de la
+      // próxima sin volver a entrar.
+      <section>
+        <TituloSeccion>Salidas</TituloSeccion>
+        <p className="text-muted-foreground">
+          Ahora no hay ninguna salida abierta a la vista.{sale("unirme") ? " Si quieres venir a la próxima, escríbenos en «Quiero unirme»." : ""}
+        </p>
+        <CalendarioDelClub calendario={calendario} />
       </section>
     ) : null}
       {hechas.length ? <RutasHechas rutas={hechas} /> : null}
@@ -302,6 +311,9 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     ),
   };
 
+  // En el ordenador van a la derecha: lo de actuar.
+  const lateral = enLaWeb.filter((s) => LATERAL.includes(s) && apartados[s]);
+
   return (
     <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
       <header className="siempre-oscuro relative isolate overflow-hidden bg-background">
@@ -314,7 +326,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         )}
         {/* Velo oscuro para que el nombre se lea sobre cualquier fondo. */}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-background via-background/55 to-transparent" />
-        <div className="aparece mx-auto max-w-2xl px-5 pt-44 pb-9 sm:pt-60">
+        <div className="aparece mx-auto max-w-2xl px-5 pt-44 pb-9 sm:pt-60 lg:max-w-6xl lg:pb-14">
           {logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logo} alt={`Logo de ${club.nombre}`} className="mb-4 size-24 rounded-xl bg-background/80 object-contain p-1.5" />
@@ -322,9 +334,9 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
           <p className="rotulo text-foreground/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
             {[lugar, club.fundado_en ? `desde ${club.fundado_en}` : null].filter(Boolean).join(" · ")}
           </p>
-          <h1 className="titular mt-3 text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-7xl">{club.nombre}</h1>
+          <h1 className="titular mt-3 text-5xl drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] sm:text-7xl lg:max-w-4xl lg:text-8xl">{club.nombre}</h1>
           {club.lema ? <p className="mt-3 text-xl font-semibold text-foreground/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.8)]">«{club.lema}»</p> : null}
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:max-w-xl">
             {destinoDelBoton ? (
               <Button asChild size="lg" className="sm:flex-1">
                 <a href={destinoDelBoton}>{club.web_boton ?? "Quiero unirme"}</a>
@@ -347,23 +359,53 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       {cifras ? <EnCifras cifras={cifras} gente={palabras(club.tipo).Socios} /> : null}
       {completa === false || club.privado ? null : <DatosParaBuscadores club={club} logo={logo} portada={portada} salidas={(salidas ?? []) as Salida[]} url={`${await direccionDelSitio()}/c/${club.slug}`} redes={contactos.filter((c) => c.href.startsWith("http")).map((c) => c.href)} />}
 
-      <main className="mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8">
+      <main
+        className={
+          lateral.length
+            ? "mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-x-14 lg:py-12"
+            : "mx-auto flex max-w-2xl flex-col gap-10 px-5 py-8 lg:max-w-3xl lg:py-12"
+        }
+      >
+        {/*
+          En el móvil, una columna en el orden que eligió el club (`order`; las dos cajas son `contents`). En el ordenador,
+          dos columnas: lo que se lee a la izquierda y, a la derecha, lo de actuar (unirse, contacto, dónde estamos).
+        */}
+        <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-12">
         {/* Quien tenía la app abierta y ya no es de aquí (se fue o le dieron de baja) llega con ?fuera=1: se le explica. */}
         {pedido.fuera ? (
-          <p role="status" className="rounded-xl border border-dashed p-4 text-muted-foreground">
+          <p role="status" style={{ order: -1 }} className="rounded-xl border border-dashed p-4 text-muted-foreground">
             Con tu cuenta no estás dentro de {club.nombre}. Para entrar (o volver, si lo dejaste), pide a{" "}
             {club.tipo === "grupo" ? "quien lleva el grupo" : "la junta"} una invitación: con tu misma cuenta entras en un momento.
           </p>
         ) : null}
         {club.privado ? (
-          <p role="status" className="rounded-xl border border-dashed p-4 text-muted-foreground">
+          <p role="status" style={{ order: -1 }} className="rounded-xl border border-dashed p-4 text-muted-foreground">
             {club.tipo === "grupo" ? "Este grupo es privado" : "Este club es privado"}: esta página solo la veis quienes sois de dentro.
             Quien no lo es solo ve el nombre y que hace falta una invitación.
           </p>
         ) : null}
-        {enLaWeb.map((s) => (apartados[s] ? <Fragment key={s}>{apartados[s]}</Fragment> : null))}
-
-        {club.privado ? null : <Compartir url={`${await direccionDelSitio()}/c/${club.slug}`} texto={`🏍️ ${club.nombre}${club.lema ? ` · ${club.lema}` : ""}`} titulo={`Comparte ${club.nombre}`} />}
+          {enLaWeb.map((s, i) =>
+            apartados[s] && !lateral.includes(s) ? (
+              <div key={s} style={{ order: i }} className="flex min-w-0 flex-col gap-10">
+                {apartados[s]}
+              </div>
+            ) : null,
+          )}
+          {club.privado ? null : (
+            <div style={{ order: enLaWeb.length }}>
+              <Compartir url={`${await direccionDelSitio()}/c/${club.slug}`} texto={`🏍️ ${club.nombre}${club.lema ? ` · ${club.lema}` : ""}`} titulo={`Comparte ${club.nombre}`} />
+            </div>
+          )}
+        </div>
+        {lateral.length ? (
+          <aside aria-label="Únete y contacto" className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-10">
+            {lateral.map((s) => (
+              <div key={s} style={{ order: enLaWeb.indexOf(s) }} className="flex min-w-0 flex-col gap-10">
+                {apartados[s]}
+              </div>
+            ))}
+          </aside>
+        ) : null}
       </main>
 
       <footer className="border-t">
@@ -373,6 +415,9 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     </div>
   );
 }
+
+/** Apartados que en el ordenador van en la columna de la derecha. */
+const LATERAL: SeccionWeb[] = ["unirme", "contacto", "sede"];
 
 /**
  * «A tu calendario»: suscribirse a las salidas abiertas del club. Google Calendar lo añade con un toque; el iPhone, el Mac
@@ -444,7 +489,7 @@ function EnCifras({ cifras, gente }: { cifras: { gente: number; salidas: number;
   ];
   return (
     <section aria-label="En cifras" className="border-b border-tono/10">
-      <dl className="mx-auto grid max-w-2xl grid-cols-3 divide-x divide-tono/10 px-2 py-5">
+      <dl className="mx-auto grid max-w-2xl grid-cols-3 divide-x divide-tono/10 px-2 py-5 lg:max-w-6xl lg:py-7">
         {datos.map((d) => (
           <div key={d.texto} className="flex flex-col-reverse items-center gap-1 px-2 text-center">
             <dt className="text-sm leading-tight text-muted-foreground">{d.texto}</dt>

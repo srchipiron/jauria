@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ExternalLink, FileText, Pencil } from "lucide-react";
+import { ColorDelClub } from "@/components/color-del-club";
 import { ElegirPunto } from "@/components/elegir-punto";
 import { Formulario } from "@/components/formulario";
 import { OrdenDeLaWeb } from "@/components/orden-de-la-web";
@@ -15,14 +16,12 @@ import { crearBloque, guardarGaleria } from "@/lib/acciones-web";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLORES_DE_CLUB, esClub, palabras, SECCIONES_WEB, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
+import { esClub, palabras, SECCIONES_WEB, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
   return { title: `Web del ${palabras(club?.tipo).club}` };
 }
-
-const COLORES = COLORES_DE_CLUB;
 
 // «Web del club»: quien administra el club pone su nombre, sus textos, su color, su logo, su foto y su contacto.
 export default async function WebDelClub({ params }: { params: Promise<{ club: string }> }) {
@@ -39,7 +38,6 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
     supabase.from("web_bloques").select("id, titulo, texto, foto_ruta").eq("club_id", club.id).order("orden").order("creado_en"),
   ]);
   const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };
-  const colorPropio = !COLORES.some((c) => c.valor === club.color.toLowerCase());
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const portada = urlDeFoto(club.portada_ruta);
   const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
@@ -132,23 +130,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
               Sube las fotos tal como salen del móvil: la app las reduce sola antes de guardarlas. El {pal.club} lleva{" "}
               <strong className="text-foreground">{usadas} de {limite}</strong> imágenes (cuentan el logo, la portada, la galería, los apartados y las fotos de las noticias).
             </p>
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-medium">Color del {pal.club}</legend>
-              <div className="grid grid-cols-4 gap-2 lg:grid-cols-8">
-                {COLORES.map(({ valor, nombre }) => (
-                  <label key={valor} className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-input p-2 text-xs font-medium has-checked:border-foreground has-checked:bg-muted">
-                    <input type="radio" name="color" value={valor} defaultChecked={club.color.toLowerCase() === valor} className="sr-only" />
-                    <span className="size-8 rounded-full" style={{ background: valor }} />
-                    {nombre}
-                  </label>
-                ))}
-              </div>
-              <label className="mt-2 flex cursor-pointer items-center gap-3 rounded-lg border border-input p-3 has-checked:border-foreground has-checked:bg-muted">
-                <input type="radio" name="color" value="otro" defaultChecked={colorPropio} className="size-5 shrink-0 accent-(--primary)" />
-                <span className="flex-1 font-semibold">Otro color</span>
-                <input type="color" name="color_otro" defaultValue={colorPropio ? club.color : "#f97316"} aria-label="Elegir otro color" className="h-9 w-14 cursor-pointer rounded border border-input bg-transparent" />
-              </label>
-            </fieldset>
+            <ColorDelClub actual={club.color} leyenda={`Color del ${pal.club}`} />
           </Card>
         </section>
 

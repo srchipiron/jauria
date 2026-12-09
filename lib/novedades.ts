@@ -29,31 +29,38 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.82.1",
+    version: "0.84.1",
+    fecha: "2026-12-09",
+    titulo: "El color del club sale de su logo",
+    cambios: [
+      "En «Web del club», al subir el logo, la app mira qué color manda en él y lo deja elegido: toda la app se ve ya de ese color antes de guardar. Si no os convence, tocáis otro, como siempre.",
+      "Si el color del escudo es muy oscuro o muy claro, se ajusta un poco para que se lea bien en claro y en oscuro. Y si el logo es en blanco y negro, se queda el color que teníais.",
+      "En el ordenador, «Nueva salida» del panel de la junta va a lo ancho, con el mapa grande y empezando en vuestra zona, y todas las pantallas arrancan en la misma línea: ya no bailan al pasar de una a otra.",
+    ],
+    nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
+  },
+  {
+    version: "0.83.1",
+    fecha: "2026-12-09",
+    titulo: "La web del club, a lo ancho en el ordenador",
+    cambios: [
+      "Vista en un ordenador, la web de vuestro club ya no es la del móvil estirada: las salidas, las rutas, las noticias y las fotos van a la izquierda, y «Quiero unirme», el contacto y dónde quedáis, a la derecha, a la vista desde el principio.",
+      "En el móvil sigue igual, en el orden que elegisteis.",
+      "En un portátil, el menú de la izquierda ya se ve entero sin tener que bajar: lo de «Más» va en dos columnas.",
+      "En el carné del móvil, la foto es un poco más pequeña y tu nombre y el del club se leen enteros.",
+    ],
+  },
+  {
+    version: "0.82.2",
     fecha: "2026-12-09",
     titulo: "La web del club, más ligera",
     cambios: [
       "La web de vuestro club y la de cada salida abierta cargan bastante más rápido en el móvil: el mapa y la comprobación contra robots del formulario de «Quiero unirme» ya no se cargan hasta que bajas hasta ellos.",
+      "Aunque todavía no tengáis ninguna salida abierta, vuestra web ya ofrece apuntarse a vuestro calendario: quien se suscribe ve la próxima en cuanto la abráis.",
+      "En el ordenador, el mapa de «Rutas abiertas» y el de «Clubes» se acercan con Ctrl + rueda del ratón (⌘ en el Mac), o con la rueda sola después de hacer clic en el mapa. Así, al bajar por la página, el mapa no te atrapa.",
     ],
   },
-  {
-    version: "0.82.0",
-    fecha: "2026-12-09",
-    titulo: "Vuestras salidas, en el calendario de quien quiera",
-    cambios: [
-      "En la web de vuestro club, debajo de las salidas, hay dos botones para llevarse vuestras salidas abiertas al calendario del móvil (Google Calendar, iPhone y otros). Quien se suscribe ve las nuevas solas, sin tener que volver a mirar la web.",
-      "Cada salida abierta tiene también «Añadir a mi calendario», con aviso el día antes y dos horas antes, aunque no tengas cuenta.",
-    ],
-  },
-  {
-    version: "0.81.0",
-    fecha: "2026-12-09",
-    titulo: "Las rutas que habéis hecho, en vuestra web",
-    cambios: [
-      "La web de vuestro club enseña las últimas rutas que habéis hecho: cuándo, cuántos km y cuántas motos fueron. Es lo que más ganas da de venir a quien os mira.",
-      "Solo salen rutas de verdad: las que organiza el club, con recorrido y con al menos dos motos. Nada de quién fue.",
-    ],
-  },
+
 
 
 ];
@@ -75,6 +82,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva.",
       "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas, y la web de cada club sale en Google con su nombre, su pueblo, sus salidas abiertas y sus noticias públicas.",
+      "La web del club enseña las últimas rutas que habéis hecho, con sus km y cuántas motos fueron, y quien la mira puede llevarse vuestras salidas abiertas a su calendario.",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
     ],
   },
