@@ -890,3 +890,9 @@ En el móvil no cambia nada.
 - Avisos: «Lo nuevo» a la izquierda y qué avisar (app y correo) a la derecha.
 - Ficha de socio, para quien gestiona a la gente: la ficha a la izquierda y rol, baja, moderar y bloquear a la derecha.
 En el móvil, el orden de siempre.
+
+**v0.84.5 · Ranking en dos columnas en el ordenador (9/12/2026; dueño: «Sigue trabajando Juanjo, en lo que toque
+ahora»).** La pestaña «Tú» medía unos 2.700 px en una columna de 816. En `xl` (`data-pantalla-ancha`, `grid-cols-2`):
+tarjeta del rango, «Gana puntos ahora» y el rival a la izquierda; retos del mes (`#retos`), «Tus últimos puntos» y
+«Tus logros» a la derecha (1.680 px). En el móvil, el orden de siempre. También: nota en `PENDIENTES.md` sobre por qué
+no se marca `fue=false` en `cancelar_salidas_sin_abrir` (lo apuntado el 9/12).

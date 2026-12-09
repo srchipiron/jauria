@@ -218,139 +218,145 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
             anclas: ["retos"],
             contenido: (
               <>
-      {yo && progreso ? (
-        // Tu rango: el anillo que se llena hasta el siguiente con tus puntos en medio, el escudo y el rango al lado, tu
-        // racha en cuadritos y tres cifras. Todo sale de la clasificación que ya calcula la base de datos.
-        <section className="aparece canto relative overflow-hidden rounded-xl border-t-4 p-5" style={{ borderTopColor: progreso.actual.color }}>
-          <div className="flex items-center gap-4">
-            <AnilloDeRango puntos={yo.puntos} hasta={yo.puntos + progreso.faltan} avance={progreso.avance} color={progreso.actual.color} />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <InsigniaRango rango={progreso.actual} className="size-10 shrink-0 drop-shadow-none" />
-                <p className="text-muted-foreground">Nivel {progreso.actual.nivel}</p>
+      {/* En el ordenador, tu rango y cómo ganar puntos a la izquierda; retos, últimos puntos y logros a la derecha. */}
+      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-10">
+        <div className="flex min-w-0 flex-col gap-8">
+          {yo && progreso ? (
+            // Tu rango: el anillo que se llena hasta el siguiente con tus puntos en medio, el escudo y el rango al lado, tu
+            // racha en cuadritos y tres cifras. Todo sale de la clasificación que ya calcula la base de datos.
+            <section className="aparece canto relative overflow-hidden rounded-xl border-t-4 p-5" style={{ borderTopColor: progreso.actual.color }}>
+              <div className="flex items-center gap-4">
+                <AnilloDeRango puntos={yo.puntos} hasta={yo.puntos + progreso.faltan} avance={progreso.avance} color={progreso.actual.color} />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <InsigniaRango rango={progreso.actual} className="size-10 shrink-0 drop-shadow-none" />
+                    <p className="text-muted-foreground">Nivel {progreso.actual.nivel}</p>
+                  </div>
+                  <p className="titular mt-1 text-[1.65rem] leading-none sm:text-4xl" style={tinta(progreso.actual.color)}>
+                    {nombreConEstrellas(progreso.actual.nombre, progreso.estrellas)}
+                  </p>
+                  <p className="mt-1 leading-snug">
+                    {progreso.siguiente ? (
+                      <>
+                        {cuantos(progreso.faltan, "punto", "puntos")} para <strong style={tinta(progreso.siguiente.color)}>{progreso.siguiente.nombre}</strong>
+                      </>
+                    ) : (
+                      <>
+                        {cuantos(progreso.faltan, "punto", "puntos")} para tu {progreso.estrellas ? "siguiente" : "primera"} estrella ★
+                      </>
+                    )}
+                  </p>
+                </div>
               </div>
-              <p className="titular mt-1 text-[1.65rem] leading-none sm:text-4xl" style={tinta(progreso.actual.color)}>
-                {nombreConEstrellas(progreso.actual.nombre, progreso.estrellas)}
-              </p>
-              <p className="mt-1 leading-snug">
-                {progreso.siguiente ? (
-                  <>
-                    {cuantos(progreso.faltan, "punto", "puntos")} para <strong style={tinta(progreso.siguiente.color)}>{progreso.siguiente.nombre}</strong>
-                  </>
-                ) : (
-                  <>
-                    {cuantos(progreso.faltan, "punto", "puntos")} para tu {progreso.estrellas ? "siguiente" : "primera"} estrella ★
-                  </>
-                )}
-              </p>
-            </div>
-          </div>
-          <p className="mt-3 text-foreground/85">{progreso.actual.lema}</p>
+              <p className="mt-3 text-foreground/85">{progreso.actual.lema}</p>
 
-          <RachaDeMeses meses={yo.meses} seguidos={meses} hoy={ahora} />
+              <RachaDeMeses meses={yo.meses} seguidos={meses} hoy={ahora} />
 
-          {/* Las cifras en fila, separadas por rayas finas: sin tres cajitas iguales. */}
-          <dl className="mt-5 grid grid-cols-3 divide-x divide-tono/10 border-y border-tono/10 text-center">
-            {[
-              { valor: yo.rutas.toLocaleString("es-ES"), texto: yo.rutas === 1 ? "salida" : "salidas" },
-              { valor: yo.km.toLocaleString("es-ES"), texto: "km" },
-              // El puesto en la clasificación de siempre (la misma de los puntos y el rango); sin puntos, los retos.
-              yo.puntos > 0
-                ? { valor: `${miPuestoSiempre}.º`, texto: `del ${palabras(club.tipo).club}` }
-                : { valor: String(yo.retos), texto: yo.retos === 1 ? "reto" : "retos" },
-            ].map((d) => (
-              <div key={d.texto} className="py-3">
-                <dt className="sr-only">{d.texto}</dt>
-                <dd className="font-titular text-2xl font-black tabular-nums">{d.valor}</dd>
-                <dd className="text-sm text-muted-foreground">{d.texto}</dd>
+              {/* Las cifras en fila, separadas por rayas finas: sin tres cajitas iguales. */}
+              <dl className="mt-5 grid grid-cols-3 divide-x divide-tono/10 border-y border-tono/10 text-center">
+                {[
+                  { valor: yo.rutas.toLocaleString("es-ES"), texto: yo.rutas === 1 ? "salida" : "salidas" },
+                  { valor: yo.km.toLocaleString("es-ES"), texto: "km" },
+                  // El puesto en la clasificación de siempre (la misma de los puntos y el rango); sin puntos, los retos.
+                  yo.puntos > 0
+                    ? { valor: `${miPuestoSiempre}.º`, texto: `del ${palabras(club.tipo).club}` }
+                    : { valor: String(yo.retos), texto: yo.retos === 1 ? "reto" : "retos" },
+                ].map((d) => (
+                  <div key={d.texto} className="py-3">
+                    <dt className="sr-only">{d.texto}</dt>
+                    <dd className="font-titular text-2xl font-black tabular-nums">{d.valor}</dd>
+                    <dd className="text-sm text-muted-foreground">{d.texto}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              {/* Presumir de rango: una página pública con el rango y el club (sin tu nombre) que invita a unirse. */}
+              <div className="mt-5">
+                <Compartir
+                  url={`${await direccionDelSitio()}/c/${slug}/rango/${progreso.actual.nivel}`}
+                  texto={`🐺 Ya soy ${progreso.actual.nombre} en la manada de ${club.nombre}. ¿Te vienes a rodar?`}
+                  titulo="Presume de rango"
+                />
               </div>
-            ))}
-          </dl>
+            </section>
+          ) : null}
 
-          {/* Presumir de rango: una página pública con el rango y el club (sin tu nombre) que invita a unirse. */}
-          <div className="mt-5">
-            <Compartir
-              url={`${await direccionDelSitio()}/c/${slug}/rango/${progreso.actual.nivel}`}
-              texto={`🐺 Ya soy ${progreso.actual.nombre} en la manada de ${club.nombre}. ¿Te vienes a rodar?`}
-              titulo="Presume de rango"
+          <section>
+            <TituloSeccion>Gana puntos ahora</TituloSeccion>
+            {/* Lista con rayas: qué hacer a la izquierda y lo que da a la derecha, grande. Sin cajas, iconos ni pastillas. */}
+            <ul className="flex flex-col border-t border-tono/10">
+              {acciones.slice(0, 5).map((a) => (
+                <li key={a.texto} className="border-b border-tono/10">
+                  <Link href={a.href} className="group flex items-center gap-3 py-3">
+                    <span className="min-w-0 flex-1 leading-snug font-semibold group-hover:text-primary">{a.texto}</span>
+                    <span className="shrink-0 font-titular text-xl font-black whitespace-nowrap text-primary tabular-nums">{a.puntos}</span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {miRival ? (
+            <TuRival
+              slug={slug}
+              anio={anio}
+              r={miRival}
+              proxima={proxima ? { titulo: proxima.titulo as string, puntos: puntosDeSalida(proxima.ruta_km as number | null, aj, proxima.con_organizador === false) } : null}
             />
-          </div>
-        </section>
-      ) : null}
-
-      <section>
-        <TituloSeccion>Gana puntos ahora</TituloSeccion>
-        {/* Lista con rayas: qué hacer a la izquierda y lo que da a la derecha, grande. Sin cajas, iconos ni pastillas. */}
-        <ul className="flex flex-col border-t border-tono/10">
-          {acciones.slice(0, 5).map((a) => (
-            <li key={a.texto} className="border-b border-tono/10">
-              <Link href={a.href} className="group flex items-center gap-3 py-3">
-                <span className="min-w-0 flex-1 leading-snug font-semibold group-hover:text-primary">{a.texto}</span>
-                <span className="shrink-0 font-titular text-xl font-black whitespace-nowrap text-primary tabular-nums">{a.puntos}</span>
-                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {miRival ? (
-        <TuRival
-          slug={slug}
-          anio={anio}
-          r={miRival}
-          proxima={proxima ? { titulo: proxima.titulo as string, puntos: puntosDeSalida(proxima.ruta_km as number | null, aj, proxima.con_organizador === false) } : null}
-        />
-      ) : null}
-
-      {(retos ?? []).length ? (
-        <div id="retos" className="scroll-mt-20">
-          <RetosDelMes retos={retos as Reto[]} mes={nombreMes} puntosPorReto={aj.puntos.reto} />
+          ) : null}
         </div>
-      ) : null}
-      {(movimientos ?? []).length ? (
-        <section>
-          <TituloSeccion>Tus últimos puntos</TituloSeccion>
-          <UltimosPuntos movimientos={movimientos as Movimiento[]} />
-          <Link href={`/c/${slug}/ranking/historial`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary">
-            Ver todo tu historial de puntos
-          </Link>
-        </section>
-      ) : null}
-      {misDatos ? (
-        <section>
-          <TituloSeccion>Tus logros</TituloSeccion>
-          <div className="flex flex-col gap-4">
-            <Vitrina logros={miVitrina} vacio="Todavía no tienes logros: ve a tu primera salida y estrenarás el primero." />
-            {casiLos.length ? (
-              <div>
-                <p className="rotulo mb-2">Te falta poco</p>
-                <ul className="flex flex-col gap-2">
-                  {casiLos.map((l) => (
-                    <li key={l.clave} className="flex items-center gap-3">
-                      <Medalla nivel={l.nivel} emoji={l.emoji} tiene={false} className="size-11 text-sm" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block leading-tight font-semibold">{l.nombre}</span>
-                        <span className="mt-1 flex items-center gap-2">
-                          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                            <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round((l.n / l.meta) * 100))}%` }} />
+        <div className="flex min-w-0 flex-col gap-8">
+          {(retos ?? []).length ? (
+            <div id="retos" className="scroll-mt-20">
+              <RetosDelMes retos={retos as Reto[]} mes={nombreMes} puntosPorReto={aj.puntos.reto} />
+            </div>
+          ) : null}
+          {(movimientos ?? []).length ? (
+            <section>
+              <TituloSeccion>Tus últimos puntos</TituloSeccion>
+              <UltimosPuntos movimientos={movimientos as Movimiento[]} />
+              <Link href={`/c/${slug}/ranking/historial`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary">
+                Ver todo tu historial de puntos
+              </Link>
+            </section>
+          ) : null}
+          {misDatos ? (
+            <section>
+              <TituloSeccion>Tus logros</TituloSeccion>
+              <div className="flex flex-col gap-4">
+                <Vitrina logros={miVitrina} vacio="Todavía no tienes logros: ve a tu primera salida y estrenarás el primero." />
+                {casiLos.length ? (
+                  <div>
+                    <p className="rotulo mb-2">Te falta poco</p>
+                    <ul className="flex flex-col gap-2">
+                      {casiLos.map((l) => (
+                        <li key={l.clave} className="flex items-center gap-3">
+                          <Medalla nivel={l.nivel} emoji={l.emoji} tiene={false} className="size-11 text-sm" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block leading-tight font-semibold">{l.nombre}</span>
+                            <span className="mt-1 flex items-center gap-2">
+                              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                                <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.round((l.n / l.meta) * 100))}%` }} />
+                              </span>
+                              <span className="text-xs font-bold tabular-nums">
+                                {Math.min(l.n, l.meta).toLocaleString("es-ES")}/{l.meta.toLocaleString("es-ES")}
+                              </span>
+                            </span>
                           </span>
-                          <span className="text-xs font-bold tabular-nums">
-                            {Math.min(l.n, l.meta).toLocaleString("es-ES")}/{l.meta.toLocaleString("es-ES")}
-                          </span>
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                <Link href={`/c/${slug}/logros`} className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">
+                  Ver todos mis logros ({misLogros.filter((l) => l.tiene).length} de {LOGROS.length})
+                </Link>
               </div>
-            ) : null}
-            <Link href={`/c/${slug}/logros`} className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">
-              Ver todos mis logros ({misLogros.filter((l) => l.tiene).length} de {LOGROS.length})
-            </Link>
-          </div>
-        </section>
-      ) : null}
+            </section>
+          ) : null}
+        </div>
+      </div>
               </>
             ),
           },

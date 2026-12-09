@@ -21,6 +21,11 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 - **Leve** · En una salida que hay que abrir, durante la primera hora (hasta que la base de datos pasa lista sola), el
   resumen cuenta como que fue a quien no llegó al punto, y puede votar la moto del día; luego se corrige solo (7/12).
+  Mirado el 9/12 (Juanjo): **no** vale poner `fue = false` a quien no ha llegado nada más empezar (en el cron
+  `cancelar_salidas_sin_abrir`): la ubicación en directo y la radio piden `fue is not false` y dejaría fuera a quien va
+  con retraso hacia el punto. El arreglo bueno es que, en una salida `abrir_obligatorio` aún sin lista (`fue` nulo y
+  dentro de la primera hora), «fue» signifique «llegó» en `resumen_de_salida`, `manada`, `private.puntos_de` y el voto de
+  la moto del día (`private.votos_moto_reglas`), los cuatro a la vez.
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
