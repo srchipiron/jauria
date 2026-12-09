@@ -481,7 +481,9 @@ export function Chat({
   const ahora = new Date();
 
   return (
-    <div className="flex flex-col gap-3">
+    // En la pantalla del chat (la que baja a lo último), en el ordenador ocupa lo que queda de alto: la caja de escribir
+    // queda abajo, como en cualquier chat, y no a media pantalla cuando hay pocos mensajes.
+    <div className={`flex flex-col gap-3 ${bajarAlAbrir ? "lg:min-h-[calc(100dvh-16rem)]" : ""}`}>
       {hayAnteriores && visibles.length ? (
         <button
           type="button"
@@ -761,7 +763,7 @@ export function Chat({
         <Vacio>{vacio}</Vacio>
       )}
       {/* Siempre con su alto, para que la conversación no salte cuando alguien empieza o deja de escribir. */}
-      <p aria-live="polite" className="-mt-1 h-5 truncate text-sm text-muted-foreground">
+      <p aria-live="polite" className="-mt-1 h-5 truncate text-sm text-muted-foreground lg:mt-auto">
         {escribiendo}
       </p>
       {/* Al bajar a lo último, que no quede debajo de la caja de escribir y del menú de abajo. */}

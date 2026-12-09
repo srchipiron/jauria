@@ -816,3 +816,15 @@ izquierda (≈ 480 px, mapa de 448×288 enseñando toda España); ahora va debaj
 `data-pantalla-ancha`, sus hijos se quedan en `max-w-3xl` a la izquierda (`xl:[&:not(:has([data-pantalla-ancha]))>*]`):
 antes cada pantalla se centraba a su ancho y el título y «Volver» saltaban 136 px al pasar de Salidas a una salida.
 Comprobado: el `h1` empieza en x=372 en las 10 pantallas medidas.
+
+**v0.84.2 · Más repaso en el ordenador (dueño, 9/12: «Sigue repasando el diseño en pc»).** (1) Detalle de la salida
+(`salidas/[id]/page.tsx`): en `xl`, con mapa o cartel, dos columnas (`data-pantalla-ancha`, `1fr / 0.9fr`): a la
+izquierda «Volver», avisos, cabecera (fecha, nombre, punto), «Prepara la salida» y lo demás; a la derecha el mapa,
+`sticky top-6` y de `min(100dvh-3rem, 44rem)` de alto (en directo no es `sticky`: `EnDirecto` lleva más cosas
+debajo). Antes, a quien la lleva, «Prepara la salida» le empujaba el nombre de la salida fuera de la primera pantalla.
+En el móvil, el orden de siempre: la columna izquierda es `contents` y sus grupos llevan `order-1…6` (en `xl`,
+`xl:order-*` sube la cabecera por encima de «Prepara»). Ojo: `order` no vale en un `display: contents`, por eso los
+grupos son cajas `flex-col gap-8` (con `empty:hidden` los que pueden quedar vacíos). La ficha «Plazas / Organiza» vuelve
+a dos columnas en `xl`. (2) Chat (`Chat` con `bajarAlAbrir`, o sea, la pantalla del chat): en `lg`,
+`min-h-[calc(100dvh-16rem)]` y `mt-auto` antes de la caja: la caja de escribir queda abajo sin que la página baje
+(medido a 1366×650, 1440×900 y 1920×1080: alto de página = alto de pantalla). Dudas de la salida y comentarios no cambian.
