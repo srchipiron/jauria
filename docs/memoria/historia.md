@@ -763,3 +763,16 @@ tras un clic o un arrastre en el mapa, la rueda sola acerca hasta que el ratón 
 rueda sola sin más, aviso «Para acercar: Ctrl + rueda, o haz clic en el mapa» (`.mapa-aviso-rueda` en globals.css).
 Comprobado con Playwright en escritorio (1400 px) en /rutas: la rueda sola baja la página y enseña el aviso, Ctrl+rueda
 acerca sin mover la página, tras clic la rueda acerca, y fuera del mapa la página vuelve a bajar.
+
+**v0.83.0 · La web del club en el ordenador (dueño, 9/12: «mejora la versión web de …/c/pa-onde-vamos»).** En pantalla
+ancha era la del móvil estirada: una columna de 672 px en medio y el formulario de «Quiero unirme» larguísimo al final.
+Ahora, desde `lg` (1024 px), `main` es una rejilla de dos columnas (`minmax(0,1fr)` y 400 px, hasta `max-w-6xl`): a la
+izquierda lo que se lee (salidas, rutas hechas, noticias, quiénes somos, apartados, fotos, compartir) y a la derecha lo
+de actuar (`LATERAL`: unirme, contacto, sede), en el orden del club. En el móvil no cambia nada: las dos cajas son
+`display: contents` y cada apartado lleva `order` según su sitio en `web_secciones`. La portada y las cifras se alinean al
+mismo ancho, el título crece (`lg:text-8xl`) y los botones no se estiran (`lg:max-w-xl`). «Escríbenos más abajo» pasa a
+«escríbenos en “Quiero unirme”» (en el ordenador está a la derecha). Sin columna derecha (club privado sin contacto ni
+sede), una sola columna de `max-w-3xl`.
+De paso, dos pruebas de recorrido que fallaban en local al navegar dentro de la app (en el modo de desarrollo, la
+etiqueta `og:image` o `canonical` de la página anterior se queda): ahora leen el HTML que manda el servidor, que es lo
+que leen Facebook y Google.
