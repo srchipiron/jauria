@@ -17,6 +17,8 @@ import {
   correoParaLaAdministracion,
   correoParaCrearClub,
 } from "@/lib/correo/avisos";
+import { localidadReal } from "@/lib/localidades";
+import { normalizar } from "@/lib/provincias";
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
@@ -812,6 +814,10 @@ async function avisarSiEntraQuienPreside(token: string) {
   if (!servicio) return;
   const { data: inv } = await servicio.from("invitaciones").select("id, rol, nombre, club_id, estado").eq("token", token).maybeSingle();
   if (!inv || inv.rol !== "presidente" || inv.estado !== "aceptada") return;
+  // Si lo creó él mismo desde «Crea tu club», a la administración ya le llegó «Club nuevo»: no otro correo más.
+  const { count: propio } = await servicio.from("peticiones_alta").select("id", { count: "exact", head: true })
+    .eq("club_id", inv.club_id as string).not("confirmada_en", "is", null);
+  if ((propio ?? 0) > 0) return;
   const { data: club } = await servicio.from("clubes").select("nombre, tipo, color").eq("id", inv.club_id as string).maybeSingle();
   if (!club) return;
   const sitio = await direccionDelSitio();
@@ -1123,6 +1129,9 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   const telefono = texto(datos, "contacto_telefono").slice(0, 30);
   if (!nombreClub) return { error: "Dinos cómo se llama vuestro club o grupo." };
   if (!contactoNombre) return { error: "Dinos tu nombre." };
+  // Solo pueblos y ciudades de verdad (de la lista): así sale en el mapa de clubes.
+  const lugarReal = localidadReal(texto(datos, "localidad"), texto(datos, "provincia"));
+  if (!lugarReal) return { error: "Elige vuestro pueblo o ciudad de la lista: escribe y toca el que es." };
   if (!email) return { error: "Déjanos tu email: con él entras." };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Ese email no parece bien escrito." };
   if (telefono && !esTelefono(telefono)) return { error: TELEFONO_MAL };
@@ -1132,11 +1141,41 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   // Se guarda desde el servidor (la base de datos ya no deja mandarla directamente sin pasar el control antirrobots).
   const supabase = crearClienteDeServicio();
   if (!supabase) return { error: "Ahora mismo no se puede mandar. Inténtalo más tarde." };
+  const esGrupo = datos.get("tipo") === "grupo";
+  const sitio = await direccionDelSitio();
+  const alMomento = Boolean(email) && (entorno() !== "real" || titularCompleto());
+  const mirarCorreo = `Si no lo ves, mira en «Correo no deseado» o «Promociones».`;
+  // ¿Lo ha pedido ya (mismo correo y mismo nombre, en los dos días que vale el botón)? Entonces no se hace otra
+  // petición ni otro club: vale el mismo botón. Si fue hace nada, no se le manda otro correo igual; si no, se le
+  // reenvía el mismo (por si lo borró).
+  if (alMomento) {
+    const { data: previas } = await supabase
+      .from("peticiones_alta")
+      .select("clave, creada_en, nombre_club")
+      .ilike("contacto_email", email.replace(/[%_\\]/g, "\\$&"))
+      .neq("estado", "descartada")
+      .gte("creada_en", new Date(Date.now() - 47 * 3600_000).toISOString())
+      .order("creada_en", { ascending: false })
+      .limit(10);
+    const misma = (previas ?? []).find((x) => normalizar(x.nombre_club as string) === normalizar(nombreClub) && x.clave);
+    if (misma) {
+      const reciente = new Date(misma.creada_en as string).getTime() > Date.now() - 10 * 60_000;
+      if (!reciente) {
+        const clave = misma.clave as string;
+        after(() => correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave, reenvio: true }));
+      }
+      return {
+        ok: reciente
+          ? `Ya te lo mandamos hace un momento a ${email}: toca el botón de ese correo. ${mirarCorreo}`
+          : `Te hemos vuelto a mandar el correo a ${email}. Toca su botón y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. ${mirarCorreo}`,
+      };
+    }
+  }
   const { data: nueva, error } = await supabase.from("peticiones_alta").insert({
     tipo: datos.get("tipo") === "grupo" ? "grupo" : "club",
     nombre_club: nombreClub,
-    localidad: textoONada(datos, "localidad")?.slice(0, 80) ?? null,
-    provincia: textoONada(datos, "provincia")?.slice(0, 80) ?? null,
+    localidad: lugarReal.nombre,
+    provincia: lugarReal.provincia,
     miembros: textoONada(datos, "miembros")?.slice(0, 40) ?? null,
     contacto_nombre: contactoNombre,
     contacto_email: email || null,
@@ -1146,14 +1185,12 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
     ip_huella: await huellaDeConexion(),
   }).select("id, clave").single();
   if (error) return { error: mensajeDeError(error) };
-  const esGrupo = datos.get("tipo") === "grupo";
-  const sitio = await direccionDelSitio();
   // Con email, se crea en cuanto confirma su correo (migraciones 140 y 142): hasta tocar el botón del correo no se crea
   // nada. En el sitio real, solo cuando el aviso legal diga quién presta el servicio; si no, queda para la administración.
-  if (email && (entorno() !== "real" || titularCompleto())) {
+  if (alMomento) {
     const clave = (nueva as { clave: string }).clave;
     after(() => correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave }));
-    return { ok: `Te hemos mandado un correo a ${email}. Toca el botón que trae y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. Si no lo ves, mira en «Correo no deseado» o «Promociones».` };
+    return { ok: `Te hemos mandado un correo a ${email}. Toca el botón que trae y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. ${mirarCorreo}` };
   }
   // Sin alta al momento: a la administración, para darlo de alta a mano.
   const lugar = [textoONada(datos, "localidad"), textoONada(datos, "provincia")].filter(Boolean).join(", ");
@@ -1225,15 +1262,16 @@ export async function confirmarAlta(clave: string, _previo: EstadoAccion, _datos
       }),
     );
   }
+  // En el mapa de clubes desde el primer día: el punto de su pueblo (lo afinan en «Web del club»).
+  if (r.estado === "creado" && r.club_id) {
+    const punto = pet.localidad && pet.provincia ? localidadReal(pet.localidad as string, pet.provincia as string) : null;
+    if (punto) await servicio.from("clubes").update({ sede_lat: punto.lat, sede_lon: punto.lon }).eq("id", r.club_id).is("sede_lat", null);
+  }
   if (r.estado === "revisar") {
     return { ok: "Correo confirmado. Antes de crearlo le echamos un ojo al nombre y te escribimos en cuanto esté (suele ser en el día)." };
   }
   if (!r.token) redirect(`/entrar?siguiente=${encodeURIComponent(`/c/${r.direccion}/inicio`)}`);
-  if (r.estado === "creado") {
-    // Por si cierra la pantalla: el enlace de entrar también le llega por correo.
-    const { data: inv } = await servicio.from("invitaciones").select("id").eq("token", r.token).maybeSingle();
-    if (inv) after(() => correoDeInvitacion({ sitio, invitacionId: inv.id as string, quienInvita: "Jauría", para: email }));
-  }
+  // Sin más correos: si cierra la pantalla, el mismo botón del correo de confirmar le vuelve a traer aquí.
   redirect(`/c/${r.direccion}/unirse/${r.token}?email=${encodeURIComponent(email)}`);
 }
 

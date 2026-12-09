@@ -958,3 +958,24 @@ respuesta que «ya lo has pedido». (5) `peticiones_alta.ip_huella`: sha256 de l
 (`huellaDeConexion`), nunca la IP; como mucho 3 peticiones al día por conexión. Javi pidió vetar por IP para siempre: se
 dejó en 7 días porque las IP de móvil las comparte mucha gente (CGNAT) y un troll la cambia con el modo avión. A la administración le llega el correo al confirmar, no al pedir. Prueba de recorrido de `/crear` rehecha (pasa
 por el buzón de pruebas). Lleva novedad (la 0.85.1 no la tenía y `/mantenimiento/estado` seguía en 0.85.0).
+
+**v0.85.3 · Escudos nuevos, pueblos de verdad y un solo correo (10/12/2026, migración 143, prueba 127; Juanjo).**
+(1) `components/insignia-rango.tsx` rehecho con el lobo facetado de la marca (`lib/lobo.ts`), pintado en el color del
+rango con luces y sombras sacadas de las caras del lobo; adornos según el nivel: filete (3), pico (4), corona (6) y
+alas (7); rombos de nivel abajo. (2) En `/crear`, «Pueblo o ciudad» es un buscador (`components/elegir-localidad.tsx`
+→ `/api/localidades` → `lib/localidades.ts`) sobre `lib/datos/localidades.json`: 27.305 pueblos y ciudades de España
+de GeoNames (CC BY 4.0, crédito en `/aviso-legal`), hecho con `scripts/localidades.mjs` a partir de `ES.txt` y
+`admin2Codes.txt`. `pedirAlta` solo acepta un pueblo de la lista (`localidadReal`) y guarda su nombre y provincia
+oficiales; al crear el club, `confirmarAlta` le pone `sede_lat/sede_lon` del pueblo si no tenía, para que salga en el
+mapa de clubes desde el principio (se afina en «Web del club»). (3) A Javi le llegaron dos correos al crear un club
+(«Confirma tu correo para crear X» y, al hacerse la cuenta, «Confirma tu correo para X»): la invitación de presidente
+nacía sin email y la cuenta se daba por no comprobada. La 143 rehace `alta_desde_peticion` para que la invitación lleve
+el correo de la petición (ya confirmado al tocar el botón). (4) El correo de confirmar dice «Tienes dos días para
+tocarlo» en vez de «El enlace vale 48 horas».
+Repaso de correos repetidos al crear un club (Javi: «no son permisibles a estas alturas»). Antes, quien creaba su club
+recibía cuatro: confirmar, «Jauría te invita» (copia de seguridad de la 0.85.0, sobraba porque el botón de confirmar
+vuelve a llevar a la invitación), «Confirma tu correo para X» (arreglado con la 143) y la bienvenida. Ahora, solo
+confirmar y bienvenida. Pedirlo otra vez con el mismo correo y nombre en 47 h reutiliza la petición y su botón: si fue
+hace menos de 10 minutos no se manda nada; si no, se reenvía el mismo (`correoParaCrearClub` con `reenvio`). A la
+administración ya no le llega «ya tiene quien lo lleve» de un club que se creó solo (ya recibió «Club nuevo»). La
+prueba de recorrido mira la lista entera de correos de quien lo crea y de la administración.

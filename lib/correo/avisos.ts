@@ -130,10 +130,10 @@ export async function correoDeInvitacion(p: { sitio?: string; invitacionId: stri
 }
 
 /** «Crea tu club o grupo»: el correo con el botón que lo crea (migración 142). */
-export async function correoParaCrearClub(p: { sitio?: string; para: string; nombre: string; club: string; grupo: boolean; clave: string }) {
+export async function correoParaCrearClub(p: { sitio?: string; para: string; nombre: string; club: string; grupo: boolean; clave: string; reenvio?: boolean }) {
   const sitio = sitioDeCorreos(p.sitio);
   const { asunto, correo } = C.confirmarAlta({ sitio, nombre: p.nombre, club: p.club, grupo: p.grupo, enlace: `${sitio}/crear/confirmar/${p.clave}` });
-  return enviarCorreo({ para: p.para, tipo: "confirmar_alta", ref: p.clave, asunto, correo });
+  return enviarCorreo({ para: p.para, tipo: "confirmar_alta", ref: p.reenvio ? `${p.clave}:${Date.now()}` : p.clave, asunto, correo });
 }
 
 /** Bienvenida al entrar en un club o grupo. */

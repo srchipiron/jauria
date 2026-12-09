@@ -234,7 +234,8 @@ export function confirmarAlta(p: { sitio: string; nombre: string; club: string; 
       titulo: `Hola, ${p.nombre}`,
       parrafos: [
         `Toca el botón para confirmar que este correo es tuyo: en ese momento se crea **${p.club}** y entras a llevarlo.`,
-        "El enlace vale 48 horas. Si no has sido tú, no hagas nada: sin tocarlo no se crea nada.",
+        "Tienes dos días para tocarlo. Si se te pasa, vuelve a pedirlo desde «Crea tu club o grupo»: es un minuto.",
+        "¿No lo has pedido tú? Bórralo sin más: si nadie toca el botón, no se crea nada.",
       ],
       boton: { texto: p.grupo ? "Crear mi grupo" : "Crear mi club", url: p.enlace },
       motivo: "Te escribimos porque alguien ha pedido crear un club o grupo en Jauría con este correo.",
