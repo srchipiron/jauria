@@ -143,6 +143,13 @@ test("la web pública del club se ve sin entrar y no enseña lo de los socios", 
   expect(ics).toContain("X-WR-CALNAME:Salidas de Motoclub Viento Sur");
   expect(ics).toContain(SALIDA);
   expect(ics).not.toContain("Cena de socios en el local");
+
+  // En el ordenador, dos columnas: lo que se lee a la izquierda y «Quiero unirme» a la derecha, a la misma altura.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const salidas = (await page.getByRole("heading", { name: "Próximas salidas abiertas" }).boundingBox())!;
+  const unirme = (await page.getByRole("heading", { name: "Quiero unirme" }).boundingBox())!;
+  expect(unirme.x).toBeGreaterThan(salidas.x + 500);
+  expect(Math.abs(unirme.y - salidas.y)).toBeLessThan(5);
 });
 
 test("un club sin salidas abiertas también ofrece su calendario", async ({ page }) => {
@@ -173,7 +180,8 @@ test("los buscadores: mapa del sitio, páginas por provincia y lo privado fuera"
   await expect(page).toHaveURL(/\/clubes\/almeria$/);
   await expect(page.getByRole("heading", { level: 1, name: "Motoclubs y grupos moteros en Almería" })).toBeVisible();
   await expect(page.getByText("Motoclub Viento Sur").first()).toBeVisible();
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/clubes\/almeria$/);
+  // Como lo lee Google: de la página que manda el servidor.
+  expect(await (await request.get("/clubes/almeria")).text()).toMatch(/<link rel="canonical" href="[^"]*\/clubes\/almeria"/);
   // Una provincia sin clubes se ve, pero no se deja a los buscadores.
   await page.goto("/clubes/teruel");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
@@ -1691,10 +1699,11 @@ test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir
   await expect(page).toHaveURL(/\/c\/demo\/salida\//);
   await expect(page.getByRole("heading", { level: 1, name: SALIDA })).toBeVisible();
   await expect(page.getByRole("link", { name: "Facebook" })).toHaveAttribute("href", /facebook\.com\/sharer\/sharer\.php\?u=.*%2Fc%2Fdemo%2Fsalida%2F/);
-  // La vista previa que sale en Facebook es una imagen de verdad. (Al pasar de la web del club a la salida, la etiqueta
-  // de la página anterior tarda un momento en irse: se espera a que quede una.)
-  await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
-  const imagen = await page.locator('meta[property="og:image"]').getAttribute("content");
+  // La vista previa que sale en Facebook es una imagen de verdad. Se lee como la lee Facebook: de la página que manda el
+  // servidor (en el navegador, al pasar de una página a otra, la etiqueta de la anterior puede quedarse un rato).
+  const html = await (await page.request.get(page.url())).text();
+  const imagen = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
+  expect(imagen).toContain("/opengraph-image");
   expect((await page.request.get(imagen!)).headers()["content-type"]).toContain("image/png");
   // Y se la puede llevar a su calendario sin cuenta.
   const ics = await page.request.get((await page.getByRole("link", { name: "Añadir a mi calendario" }).getAttribute("href"))!);
