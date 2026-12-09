@@ -19,13 +19,14 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
-- **Leve** · En una salida que hay que abrir, durante la primera hora (hasta que la base de datos pasa lista sola), el
-  resumen cuenta como que fue a quien no llegó al punto, y puede votar la moto del día; luego se corrige solo (7/12).
-  Mirado el 9/12 (Juanjo): **no** vale poner `fue = false` a quien no ha llegado nada más empezar (en el cron
-  `cancelar_salidas_sin_abrir`): la ubicación en directo y la radio piden `fue is not false` y dejaría fuera a quien va
-  con retraso hacia el punto. El arreglo bueno es que, en una salida `abrir_obligatorio` aún sin lista (`fue` nulo y
-  dentro de la primera hora), «fue» signifique «llegó» en `resumen_de_salida`, `manada`, `private.puntos_de` y el voto de
-  la moto del día (`private.votos_moto_reglas`), los cuatro a la vez.
+- **Leve (casi todo arreglado en 0.84.7, migración 139)** · En una salida que hay que abrir, durante la primera hora
+  (hasta que la base de datos pasa lista sola), el resumen y los puntos cuentan como que fue a quien está apuntado aunque
+  no haya llegado; al pasar la lista se corrige solo, también los votos (los puntos de la moto del día ya miran `fue`).
+  Lo que confundía de verdad, que pudiera votar la moto del día quien no había llegado, ya no pasa: en esa hora solo votan,
+  y solo se vota a, quienes han llegado (`private.votos_moto_reglas` y la pantalla de la salida). **No** vale poner
+  `fue = false` nada más empezar: la ubicación en directo y la radio piden `fue is not false` y dejaría fuera a quien va
+  con retraso. Lo que queda es solo de esa hora y se arregla solo; no merece tocar `manada`, `puntos_de` y
+  `resumen_de_salida`.
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 

@@ -237,6 +237,10 @@ export default async function DetalleDeSalida({
   // Quien se unió por el camino (cerca de la ruta) en vez de en el punto de encuentro.
   const enRuta = new Set(((llegadasData ?? []) as { usuario_id: string; donde: string }[]).filter((l) => l.donde === "ruta").map((l) => l.usuario_id));
   const miLlegada = llegadas.get(usuario.id) ?? null;
+  // La moto del día: en una salida que hay que abrir, mientras la lista no se ha pasado sola (la primera hora), solo
+  // votan, y solo se vota a, quienes han llegado (lo mismo que comprueba la base de datos, migración 139).
+  const votan = salida.abrir_obligatorio && !listaPasada ? fueron.filter((a) => llegadas.has(a.usuario_id)) : fueron;
+  const voto = votan.some((a) => a.usuario_id === usuario.id);
   const vueltas = new Map(((vueltasData ?? []) as { usuario_id: string; vuelto_en: string }[]).map((v) => [v.usuario_id, v.vuelto_en]));
   const miVuelta = vueltas.get(usuario.id) ?? null;
   const resumen = await pResumen;
@@ -1126,7 +1130,7 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {conRecuerdos && fueron.length > 1 ? (
+      {conRecuerdos && votan.length > 1 ? (
         <section>
           <TituloSeccion>La moto del día</TituloSeccion>
           <p className="-mt-2 mb-3 text-sm font-semibold text-primary">Votar cuenta para el reto del mes, y la moto ganadora se lleva +{aj.puntos.moto_del_dia} puntos.</p>
@@ -1154,13 +1158,13 @@ export default async function DetalleDeSalida({
               {recuento.length ? "Aún no hay ganadora: hacen falta 2 votos o más y sin empate." : "Todavía no ha votado nadie."} Se vota en las dos semanas siguientes a la salida.
             </p>
           )}
-          {fui ? (
+          {voto ? (
             <>
               <p className="mb-2 text-sm text-muted-foreground">
                 {miVoto ? "Ya has votado. Si cambias de idea, toca otra moto." : "Toca la moto que más te gustó ese día (la tuya no vale)."}
               </p>
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {fueron
+                {votan
                   .filter((a) => a.usuario_id !== usuario.id)
                   .map((a) => (
                     <li key={a.usuario_id}>
@@ -1187,7 +1191,7 @@ export default async function DetalleDeSalida({
               </ul>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Votan quienes fueron a la salida.</p>
+            <p className="text-sm text-muted-foreground">{votan === fueron ? "Votan quienes fueron a la salida." : "Votan quienes han llegado al punto de encuentro."}</p>
           )}
         </section>
       ) : null}
