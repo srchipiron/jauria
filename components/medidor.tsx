@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { anotar, configurarMedidor, limpiarTexto, normalizarRuta, vaciarCola } from "@/lib/medir";
+import { anotar, configurarMedidor, deDondeLlega, limpiarTexto, normalizarRuta, vaciarCola } from "@/lib/medir";
 
 const CADA_CUANTO_MANDO = 10_000;
 /** Un error igual no se apunta más de estas veces por visita (para no llenar la cola con el mismo). */
@@ -132,6 +132,9 @@ export function Medidor({ version, entorno }: { version: string; entorno: string
 
     if (primera.current) {
       primera.current = false;
+      // De qué web llega (un foro, una red…): solo en la primera pantalla, que es la que trae el referente.
+      const origen = deDondeLlega(window.location.href, document.referrer, window.location.origin);
+      if (origen) anotar({ tipo: "accion", nombre: "llegada", detalle: `${origen} → ${nombre}`, club });
       const apuntar = () => anotar({ tipo: "vista", nombre, club, duracion_ms: tiempoDeCarga() });
       if (document.readyState === "complete") apuntar();
       else window.addEventListener("load", apuntar, { once: true });

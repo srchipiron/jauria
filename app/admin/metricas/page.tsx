@@ -21,6 +21,12 @@ type Metricas = {
   versiones: { version: string; eventos: number; usuarios: number; primera: string; ultima: string }[];
 };
 
+type Llegadas = {
+  por_origen: { origen: string; visitas: number; ultima: string }[];
+  por_pagina: { origen: string; pagina: string; visitas: number }[];
+  embudo: { dia: string; llegadas: number; portada: number; crear: number; clubes: number }[];
+};
+
 const PERIODOS = [1, 7, 30];
 
 function segundos(ms: number | null) {
@@ -64,6 +70,8 @@ export default async function MetricasAdmin({ searchParams }: { searchParams: Pr
   const supabase = await crearCliente();
   const { data } = await supabase.rpc("admin_metricas", { p_dias: dias });
   const m = data as Metricas | null;
+  const { data: datosLlegadas } = await supabase.rpc("admin_llegadas", { p_dias: dias });
+  const l = datosLlegadas as Llegadas | null;
 
   return (
     <>
@@ -99,6 +107,31 @@ export default async function MetricasAdmin({ searchParams }: { searchParams: Pr
               <p className="text-sm text-muted-foreground">cosas apuntadas</p>
             </Card>
           </section>
+
+          {l ? (
+            <section>
+              <TituloSeccion>De dónde llegan</TituloSeccion>
+              <p className="mb-2 text-sm text-muted-foreground">
+                Quien entra desde otra web (un foro, una red) o con un enlace marcado con <code>?de=nombre</code>. Algunas apps no dicen de dónde
+                vienes, así que es un mínimo.
+              </p>
+              <Tabla
+                cabeceras={["Web", "Visitas", "Última"]}
+                filas={l.por_origen.map((o) => [o.origen, o.visitas, `${fechaCorta(o.ultima)} ${hora(o.ultima)}`])}
+              />
+              {l.por_pagina.length ? (
+                <div className="mt-3">
+                  <Tabla cabeceras={["Web → pantalla", "Visitas"]} filas={l.por_pagina.map((p) => [`${p.origen} → ${p.pagina}`, p.visitas])} />
+                </div>
+              ) : null}
+              <h3 className="mt-4 mb-2 font-semibold">De la visita al club, cada día</h3>
+              <Tabla
+                cabeceras={["Día", "Llegadas", "Portada", "Crea tu club", "Creados"]}
+                filas={l.embudo.map((e) => [e.dia, e.llegadas, e.portada, e.crear, e.clubes])}
+              />
+              <p className="mt-1 text-xs text-muted-foreground">Portada y «Crea tu club»: visitas de quien aún no tiene cuenta. Creados: clubes y grupos nuevos.</p>
+            </section>
+          ) : null}
 
           <section>
             <TituloSeccion>Gente cada día</TituloSeccion>
