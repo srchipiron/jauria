@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.80.1",
+    fecha: "2026-12-09",
+    titulo: "La invitación ya va sola por correo",
+    cambios: [
+      "Cuando invitas a alguien poniendo su correo, la invitación le llega sola, y ahora la pantalla te lo dice: «Ya le hemos mandado la invitación a su correo». Así no se la mandas dos veces sin saberlo; si no mira el correo, el enlace para WhatsApp sigue a mano.",
+    ],
+  },
+  {
     version: "0.80.0",
     fecha: "2026-12-08",
     titulo: "Que os encuentren en Google",
@@ -48,14 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "La web lleva por dentro lo que leen Google y compañía: quiénes sois, dónde estáis y vuestras salidas abiertas como eventos, para que salgáis mejor al buscar «motoclub en» vuestro pueblo.",
     ],
   },
-  {
-    version: "0.78.2",
-    fecha: "2026-12-08",
-    titulo: "Cada uno ve lo suyo",
-    cambios: [
-      "En el inicio, la lista de «Pon en marcha» solo le sale a quien lleva el club o grupo, no al resto.",
-    ],
-  },
 
 
 ];
@@ -73,7 +73,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "Si pides Jauría para tu club o grupo, el enlace para entrar te llega por correo (mira también en «Correo no deseado»).",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
-      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato.",
+      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva.",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
     ],
   },

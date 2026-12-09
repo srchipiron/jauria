@@ -257,6 +257,8 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   // La pantalla de la invitación: enlace para pasarlo y código para enseñarlo.
   await expect(page.getByRole("heading", { level: 1, name: `Invitación para ${NOMBRE_INVITADO}` })).toBeVisible();
   await expect(page.getByRole("img", { name: "Código QR de la invitación" })).toBeVisible();
+  // Sin email no se ha mandado nada por correo: no se dice.
+  await expect(page.getByText("Ya le hemos mandado la invitación a su correo.", { exact: false })).toHaveCount(0);
   const enlace = (await page.getByTestId("enlace-invitacion").innerText()).trim();
   expect(enlace).toContain("/c/demo/unirse/");
   const ruta = new URL(enlace).pathname;
@@ -400,6 +402,9 @@ test("la invitación con email llega por correo, al entrar llega la bienvenida y
   await page.getByLabel("Email (opcional)").fill(EMAIL);
   await page.getByRole("button", { name: "Crear invitación" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Invitación para Correo Invitado" })).toBeVisible();
+  // La pantalla dice que ya se le ha mandado por correo (para que no se la manden otra vez sin saberlo).
+  await expect(page.getByText("Ya le hemos mandado la invitación a su correo.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Mandárselo también desde tu correo/ })).toBeVisible();
   await page.context().clearCookies();
 
   // La invitación llega por correo con el botón para entrar.

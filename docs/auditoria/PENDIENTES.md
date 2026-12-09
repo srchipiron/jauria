@@ -54,6 +54,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.80.1: la pantalla de una invitación con email dice que ya se le ha mandado por correo (no se la mandan dos veces).
 - v0.75.0: la radio de la ruta sigue con el móvil bloqueado en la app de Android (oír, y hablar con el botón del casco o el aviso), y guía «Hablar en ruta con el móvil bloqueado» (también Zello o WhatsApp para el directo).
 
 - v0.74.6: aviso (campana y correo de la tarde) a quien lleva una salida que hay que abrir y sigue sin punto en el mapa.
