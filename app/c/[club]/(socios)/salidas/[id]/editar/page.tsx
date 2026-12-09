@@ -83,7 +83,7 @@ export default async function EditarSalida({
         <p className="text-sm text-muted-foreground">Si quieres, sube también la ruta.</p>
       ) : null}
 
-      <Card>
+      <Card data-pantalla-ancha>
         <Formulario accion={guardarSalida.bind(null, slug, id)} boton="Guardar cambios" vaciar={false}>
           <Campo etiqueta="Nombre de la salida" htmlFor="titulo">
             <Input id="titulo" name="titulo" required maxLength={140} defaultValue={salida.titulo} />

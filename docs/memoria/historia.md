@@ -846,3 +846,17 @@ igual: mismos datos (`agentes`, `oficina/pizarra`, `registro`), mismas filas, cl
 Lo de la v0.82.2 (Ctrl + rueda o clic antes) funcionaba, pero no es lo que se espera de un mapa. `mapa-puntos.tsx`
 (Rutas abiertas y Clubes) ya no pasa `ruedaDelRaton: false`; fuera `ruedaConCuidado` de `lib/mapa-base.ts` y el aviso
 `.mapa-aviso-rueda`. Todos los mapas se acercan con la rueda.
+
+**Más ancho en el ordenador: perfil, web del club y editar salida (v0.84.2, 9/12/2026; dueño: «Sigue repasando el
+diseño en pc»).** «Mi perfil» medía 3.800 px de alto a 1440 y «Web del club» 6.000, en una columna de 768 con hueco a la
+derecha. En `xl`, las dos van en dos columnas (`data-pantalla-ancha`, `grid-cols-2 grid-rows-[auto_1fr]`): a la izquierda
+lo de arriba (perfil: accesos, cómo se ve, «Trae a un amigo»; web: orden de la web) y debajo lo de abajo (perfil: cuenta y
+salir; web: apartados propios y galería); a la derecha, el formulario grande (`col-start-2 row-span-2 row-start-1`). El
+`1fr` de la segunda fila se lleva lo que sobre del formulario, para que no quede hueco entre los dos trozos de la
+izquierda. En el móvil, el orden del código, el de siempre. «Editar salida» marca su tarjeta `data-pantalla-ancha` como
+«Crear salida», y su formulario se abre en dos columnas (el `@container` de 52rem no llegaba en 768).
+
+**El taller: quien trabaja, arriba; y «Sin noticias» (9/12/2026, dueño: «Sigue optimizando el taller de jauria»).** En
+`/admin/taller` y en la página de Claude, las filas van por estado (trabajando, esperando, sin noticias, parado,
+descansando) y dentro, por llegada. Quien dice «trabajando» y lleva más de 3 horas sin apuntar sale como «Sin noticias»
+y no cuenta como que trabaja (`CALLADO_MS`): antes se quedaba días marcado si su turno se cortaba sin apuntar el final.

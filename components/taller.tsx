@@ -42,7 +42,15 @@ const AGENTES_DE_PARTIDA = [
   { id: "publicador", apodo: "Puri Publica", corto: "Puri", nombre: "La de publicar", que: "Cada dos horas de día junta, de una en una y por orden, lo que los demás dejan listo, y lo publica en pruebas. Es la única que publica: así no hay choques.", c: "#e63946" },
 ];
 
-const ESTADOS: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Descansando", parado: "Parado" };
+const ESTADOS: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Descansando", parado: "Parado", callado: "Sin noticias" };
+/** Quien dice «trabajando» pero lleva 3 horas sin apuntar nada, seguramente se quedó así al cortarse su turno. */
+const CALLADO_MS = 3 * 3_600_000;
+const ORDEN_ESTADO: Record<string, number> = { trabajando: 0, esperando: 1, callado: 2, parado: 3, durmiendo: 4 };
+function estadoDe(d: Agente | null, ahora: number) {
+  const e = d && ESTADOS[d.estado] ? d.estado : "durmiendo";
+  if (e === "trabajando" && d?.actualizado && ahora - new Date(d.actualizado).getTime() > CALLADO_MS) return "callado";
+  return e;
+}
 const TZ = "Europe/Madrid";
 const sinTarea = (s?: string | null) => !s || /^(nada en marcha|sin noticias)/i.test(s.trim());
 
@@ -97,10 +105,13 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     };
   }, []);
 
-  const gente = plantilla(datos.agentes);
-  const trabajan = gente.filter((g) => g.dato?.estado === "trabajando");
+  // Primero quien trabaja, luego quien espera; dentro de cada estado, el orden de llegada.
+  const gente = plantilla(datos.agentes)
+    .map((g, i) => ({ ...g, estado: estadoDe(g.dato, ahora), i }))
+    .sort((a, b) => (ORDEN_ESTADO[a.estado] ?? 9) - (ORDEN_ESTADO[b.estado] ?? 9) || a.i - b.i);
+  const trabajan = gente.filter((g) => g.estado === "trabajando");
   const siguiente = gente
-    .filter((g) => g.dato?.estado !== "trabajando")
+    .filter((g) => g.estado !== "trabajando")
     .map((g) => ({ g, t: proximoTurno(g.id, new Date(ahora)) }))
     .filter((x) => x.t)
     .sort((a, b) => a.t!.faltan - b.t!.faltan)[0];
@@ -128,7 +139,7 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
       <ul aria-label="Quién es quién" className="divide-y divide-tono/10 border-y border-tono/10">
         {gente.map((g) => {
           const d = g.dato;
-          const estado = d && ESTADOS[d.estado] ? d.estado : "durmiendo";
+          const estado = g.estado;
           const t = proximoTurno(g.id, new Date(ahora));
           const turno = A_DEMANDA[g.id] ?? (t ? `Entra ${t.largo}` : null);
           const enlace = d?.enlace?.startsWith("https://") ? d.enlace : null;
