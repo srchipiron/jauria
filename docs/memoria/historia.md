@@ -879,3 +879,14 @@ pc»).** Medidas a 1440: «Ayuda» 10.800 px de alto y «Mis logros» 7.900, en 
 - Encuestas: las que hay a la izquierda (con título «Votaciones», para que las dos columnas arranquen a la misma altura)
   y «Nueva encuesta» a la derecha.
 En el móvil no cambia nada.
+
+**v0.84.4 · Actas, descuentos, cuentas, avisos y ficha de socio en dos columnas en el ordenador (9/12/2026; dueño:
+«Sigue repasando el diseño en pc»).** Todas eran la lista y el formulario uno debajo del otro en una columna de 816 px. En
+`xl` (`data-pantalla-ancha`, `grid-cols-2`):
+- Actas: «Las actas» a la izquierda y «Nueva acta» a la derecha (solo si eres de la junta; si no, una columna).
+- Descuentos: «Los que hay» y «Añadir un comercio» (solo si lo llevas).
+- Cuentas (`components/cuentas.tsx`): los apuntes a la izquierda y «Apuntar» a la derecha (`col-start`/`row-start`;
+  en el móvil, «Apuntar» sigue primero).
+- Avisos: «Lo nuevo» a la izquierda y qué avisar (app y correo) a la derecha.
+- Ficha de socio, para quien gestiona a la gente: la ficha a la izquierda y rol, baja, moderar y bloquear a la derecha.
+En el móvil, el orden de siempre.

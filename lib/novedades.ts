@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.84.3",
+    version: "0.84.4",
     fecha: "2026-12-09",
     titulo: "El color del club sale de su logo",
     cambios: [
@@ -38,6 +38,7 @@ export const NOVEDADES: Novedad[] = [
       "En el ordenador, «Nueva salida» del panel de la junta va a lo ancho, con el mapa grande y empezando en vuestra zona, y todas las pantallas arrancan en la misma línea: ya no bailan al pasar de una a otra.",
       "También en el ordenador: la salida se ve en dos columnas, con el nombre, el tiempo y quién va a la izquierda y el mapa grande a la derecha, que se queda quieto mientras bajas. Y en el chat, la caja de escribir está abajo, donde se busca, aunque haya pocos mensajes. «Mi perfil» y «Web del club» también van en dos columnas, con el formulario a la derecha: menos que bajar. «Peligros» abre el mapa a lo ancho, con los avisos debajo, y la página de una salida abierta enseña el mapa grande junto a los datos.",
       "En la Ayuda, en el ordenador, tenéis los temas a la derecha para saltar al vuestro sin bajar a ciegas. «Mis logros» va de dos en dos y en «Encuestas» la nueva se escribe al lado de las que hay.",
+      "Más en dos columnas en el ordenador: en «Actas», «Descuentos», «Cuentas» y «Avisos», lo que hay a la izquierda y el formulario a la derecha. Y en la ficha de cada persona, quien lleva la gente tiene el rol y la baja al lado, sin bajar hasta el final.",
       "Y el mapa de «Rutas abiertas» y el de «Clubes» se acercan ya con la rueda del ratón, sin más: lo de Ctrl liaba más que ayudaba.",
     ],
     nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
