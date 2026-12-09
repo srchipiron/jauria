@@ -2,10 +2,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { actualizarSesion } from "@/lib/supabase/middleware";
 
 // Mientras no exista el sitio real, quien entra en jauria.club ve «Muy pronto» (con el botón para probarla en el sitio
-// de pruebas). Cualquier otra dirección de jauria.club lleva a la misma en pruebas, para que un enlace compartido no
+// de pruebas). El mapa del sitio y robots.txt se sirven también aquí (Search Console no sigue un mapa que salta a
+// otra web). Cualquier otra dirección de jauria.club lleva a la misma en pruebas, para que un enlace compartido no
 // se pierda. En el sitio real (`NEXT_PUBLIC_ENTORNO=real`) no se aplica: allí jauria.club es la app.
 const DIRECCIONES_EN_ESPERA = new Set(["jauria.club", "www.jauria.club"]);
-const ABIERTO_EN_ESPERA = /^\/(muy-pronto|opengraph-image|robots\.txt)/;
+const ABIERTO_EN_ESPERA = /^\/(muy-pronto|opengraph-image|robots\.txt|sitemap\.xml)/;
 const PRUEBAS = "https://pruebas.jauria.club";
 
 export async function middleware(peticion: NextRequest) {

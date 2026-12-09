@@ -719,3 +719,5 @@ descuento no se da si alguien que lleva el club nuevo (presidente o junta) tambi
 (`private.misma_gente`), para que nadie se rebaje el plan trayendo un club suyo. `admin_apuntar_pago` se rehace igual con
 esa condición. Además, en `docs/DESPLIEGUE.md`, el paso de cerrar pruebas a los buscadores al encender el real
 (observación de Puri).
+En la misma versión: `jauria.club/sitemap.xml` se sirve tal cual en vez de saltar a pruebas (el dueño, al darlo en
+Search Console: «no se ha podido leer el sitemap»; Google no acepta un mapa que redirige a otra web).
