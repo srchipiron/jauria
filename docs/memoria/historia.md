@@ -788,3 +788,17 @@ a 1366×650, 1440×780, 1366×768, 1920×960 y 1920×1081. (2) Cuotas: el aviso 
 el enlace en una columna aparte; el texto va en un `<span>`. (3) Carné holográfico en el móvil (la tarjeta mide ~275 px
 porque se ajusta al alto): con `@container`, por debajo de 18rem la foto baja de 128 a 96 px y el nombre del club pasa
 de `truncate` a dos líneas; antes el nombre salía en cuatro líneas y el club cortado.
+
+**v0.84.0 · El color del club o del grupo sale del logo (dueño, 9/12: «que el color del club o del grupo se escoja
+automáticamente, aunque puedas cambiarlo, según los colores que predominen en el logo»).** En «Web del club/grupo», al
+elegir el logo, `SelectorDeFotos` lanza en su formulario el evento `fotos-elegidas` (`{ nombre, ficheros }`, ya
+reducidos) y `components/color-del-club.tsx` (el selector de color, ahora controlado) lo oye para `nombre === "logo"`.
+`lib/color-del-logo.ts`: el logo se pinta a 64×64 en un canvas, fuera lo transparente (alfa < 128), el blanco, el negro y
+los grises (s < 0,25, l < 0,12 o > 0,92); los píxeles con color se agrupan por tono en 24 grupos de 15°, pesando más los
+saturados, y gana el que más ocupa. Con menos del 3 % de color (logo en blanco y negro) devuelve null y se deja el color
+que había (con un aviso). El resultado se aviva (s ≥ 0,6), la luz va entre 0,45 y 0,62 y sube hasta luminancia ≥ 0,2 para
+leerse como letra sobre el fondo oscuro (4,5:1; en claro lo oscurecen `text-primary` y `.tinta`), y si queda a menos de 48
+(distancia RGB) de uno de `COLORES_DE_CLUB`, se usa ese. Mientras se elige, `--primary` del `.fondo-club` cambia en vivo
+(y al salir sin guardar vuelve el guardado). Todo en el navegador: el logo no va a ningún sitio más. «Pon en marcha tu
+club» lo dice («El color sale solo del logo»). Prueba de recorrido «al subir el logo, el color del club sale de él…» con
+PNG hechos en la prueba (`png()` con `zlib.crc32`, Node 22+).

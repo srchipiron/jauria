@@ -26,7 +26,7 @@ export async function PuestaEnMarcha({ slug, club }: Props) {
   ]);
 
   const pasos = [
-    { hecho: Boolean(club.logo_ruta), texto: "Pon el logo y el color", ayuda: `Así la app y la web se ven como tu ${pal.club}.`, href: "junta/web" },
+    { hecho: Boolean(club.logo_ruta), texto: "Pon el logo y el color", ayuda: `El color sale solo del logo. Así la app y la web se ven como tu ${pal.club}.`, href: "junta/web" },
     { hecho: (miembros.count ?? 0) >= 4, texto: "Mete a tu gente", ayuda: "Un solo enlace para el grupo de WhatsApp y cada uno se crea su cuenta.", href: "junta/entrada" },
     { hecho: (salidas.count ?? 0) > 0, texto: "Crea la primera salida", ayuda: "Con punto de encuentro y ruta: es lo que más se usa.", href: deClub ? "junta#salida" : "salidas/nueva" },
     ...(deClub ? [{ hecho: (noticias.count ?? 0) > 0, texto: "Publica una noticia", ayuda: "La bienvenida, las normas o la próxima concentración.", href: "junta#noticia" }] : []),

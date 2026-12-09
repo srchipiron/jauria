@@ -301,6 +301,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
   {
+    pregunta: "¿De qué color se ve nuestro club o grupo en la app?",
+    respuesta:
+      "Del que elijáis en «Web del club» (o «Web del grupo»): se ve en los botones, el menú, la web y el carné. Al subir el logo, la app mira qué color manda en él y lo deja elegido, y toda la pantalla se pone de ese color para que lo veáis antes de guardar. Si el escudo es muy oscuro o muy claro, el color se ajusta un poco para que se lea en el tema claro y en el oscuro; si es en blanco y negro, se queda el que teníais. Si no os convence, tocad otro de los de abajo o «Otro color» y elegid el vuestro. Hasta que no pulséis «Guardar» no cambia nada.",
+    palabras: "color colores logo escudo cambiar elegir automatico tono naranja azul verde rojo grupo club apariencia",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
     pregunta: "¿Sale nuestro club en Google?",
     respuesta:
       "Sí, si no es privado. La web del club, sus salidas abiertas y sus noticias públicas están en el mapa del sitio que leen Google y compañía, con el nombre, el pueblo y la provincia. Además hay una página por provincia («Motoclubs y grupos moteros en Almería») con todos los clubes y grupos de allí y sus rutas abiertas. Lo de dentro (chat, gente, cuotas, salidas para socios) no sale nunca. Para salir mejor: poned una buena descripción en «Quiénes somos», la localidad y la provincia en «Web del club», y abrid alguna salida. Google tarda unos días en encontrar lo nuevo.",
@@ -942,6 +949,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
       "He pedido Jauría para mi club o grupo: ¿cómo entro?",
       "Soy simpatizante: ¿cómo paso a ser socio?",
       "¿Podemos ser un club privado, que no vea nadie de fuera?",
+      "¿De qué color se ve nuestro club o grupo en la app?",
       "¿Sale nuestro club en Google?",
       "¿Qué son las cifras que salen en nuestra web?",
       "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
