@@ -86,7 +86,8 @@ Lo nuevo que vi:
 - **Reintentos inútiles:** el 8/12, entre las 12:56 y las 14:04, dos pruebas del recorrido fallaron en cuatro ramas a la
   vez; `aviso-sin-punto` se reintentó cinco veces y `rapidez` dos. La lección «si falla en todas las ramas, no es tuyo»
   ya existía, pero nadie tenía forma rápida de verlo. 9 de 73 comprobaciones fallaron en 4 días.
-- **Paco Pregones** juntó su trabajo de la semana 2 (#203) sin apuntar en el taller desde el 5/12: su papel no lo decía.
+- **Paco Pregones** no apunta en el taller desde el 5/12: su papel no lo decía. Esa semana su sesión no podía hacer
+  commit y la #203 la subió Juanjo con su contenido; apuntar en el taller no necesita commit, así que se le pide igual.
 - Choques de números: el 7/12 (0.70.0 y JAU129-131) y el 9/12 (0.80.1). Juanjo ya amplió `numeros-libres.mjs` con
   pruebas y JAU; lo vuelvo a mirar el sábado.
 
