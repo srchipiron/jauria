@@ -1104,7 +1104,7 @@ function aDireccion(nombre: string) {
 }
 
 /**
- * Huella de la conexión de quien pide un club (para el tope diario y el veto de «Es de broma»): la IP cifrada con un
+ * Huella de la conexión de quien pide un club (para el tope diario y el bloqueo de «Rechazar»): la IP cifrada con un
  * secreto del servidor, nunca la IP. Sin IP (en local a veces), nada.
  */
 async function huellaDeConexion(): Promise<string | null> {
@@ -1212,8 +1212,8 @@ export async function confirmarAlta(clave: string, _previo: EstadoAccion, _datos
         titulo: r.estado === "revisar" ? `${nombreClub}: ¿va en serio?` : `${nombreClub} ya está en Jauría`,
         parrafos: [
           r.estado === "revisar"
-            ? `**${pet.contacto_nombre as string}** ha confirmado su correo, pero el nombre parece de broma y no se ha creado. Si va en serio, dalo de alta a mano; si no, descártalo.`
-            : `**${pet.contacto_nombre as string}** ha confirmado su correo y ha creado ${esGrupo ? "su grupo" : "su club"} (/c/${r.direccion}). Está **privado hasta que lo revises**: si está bien, dale a «Está bien»; si es de broma, «Es de broma» lo desactiva y veta su correo.`,
+            ? `**${pet.contacto_nombre as string}** ha confirmado su correo, pero el nombre parece ofensivo y no se ha creado. Si va en serio, dalo de alta a mano; si no, descártalo.`
+            : `**${pet.contacto_nombre as string}** ha confirmado su correo y ha creado ${esGrupo ? "su grupo" : "su club"} (/c/${r.direccion}). Está **privado hasta que lo revises**: si está bien, dale a «Está bien»; si es falso u ofensivo, «Rechazar» lo borra y bloquea su correo.`,
         ],
         ficha: [
           { icono: esGrupo ? "👥" : "🏁", titulo: esGrupo ? "Grupo" : "Club", valor: nombreClub },

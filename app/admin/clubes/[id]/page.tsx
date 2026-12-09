@@ -136,9 +136,9 @@ export default async function ClubEnAdministracion({
             <Formulario accion={revisarClubAdmin.bind(null, club.id, true)} boton="Está bien: hacerlo público" />
             <Formulario
               accion={revisarClubAdmin.bind(null, club.id, false)}
-              boton="Es de broma: borrar y vetar"
+              boton="Rechazar: borrar y bloquear"
               variante="peligro"
-              confirmar="Se borra entero y su correo ya no podrá pedir otro club ni grupo. ¿Seguro?"
+              confirmar="Se borra entero y quien lo creó ya no podrá pedir otro club ni grupo con ese correo. ¿Seguro?"
             />
           </div>
         </Card>

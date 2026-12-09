@@ -279,7 +279,7 @@ export async function borrarClubAdmin(id: string, _previo: EstadoAccion, datos: 
 }
 
 /**
- * Un club creado desde «Crea tu club»: está bien (se hace público) o es de broma (se borra con sus fotos y se vetan su
+ * Un club creado desde «Crea tu club»: está bien (se hace público) o se rechaza por falso u ofensivo (se borra con sus fotos y se bloquean su
  * correo, para siempre, y su conexión, 7 días).
  */
 export async function revisarClubAdmin(id: string, bueno: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {

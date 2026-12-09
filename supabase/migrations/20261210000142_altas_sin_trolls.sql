@@ -5,7 +5,7 @@
 -- 2. Un club o grupo creado así nace privado y «sin revisar»: no sale en la lista de clubes, ni en el mapa del sitio,
 --    ni en las rutas abiertas. Quien lo lleva no puede hacerlo público ni darlo por revisado: solo la administración.
 -- 3. Un nombre feo (palabrotas, insultos) no se crea solo: queda para la administración. Y no se puede poner luego.
--- 4. «Es de broma»: la administración borra el club y veta los correos de quien lo pidió y de quien lo lleva (para
+-- 4. «Rechazar» (falso u ofensivo): la administración borra el club y veta los correos de quien lo pidió y de quien lo lleva (para
 --    siempre) y la conexión desde la que se pidió (7 días: las de los móviles las comparte mucha gente).
 -- 5. Por conexión (una huella cifrada de la IP, nunca la IP), como mucho 3 peticiones al día.
 
@@ -30,7 +30,7 @@ create table private.vetados (
   motivo text,
   creado_en timestamptz not null default now()
 );
-comment on table private.vetados is 'Correos que no pueden pedir clubes («Es de broma» en la administración). Solo por funciones.';
+comment on table private.vetados is 'Correos que no pueden pedir clubes («Rechazar» en la administración). Solo por funciones.';
 revoke all on private.vetados from public, anon, authenticated;
 grant all on private.vetados to service_role;
 
@@ -219,7 +219,7 @@ revoke all on function public.confirmar_alta(text, text) from public, anon, auth
 grant execute on function public.confirmar_alta(text, text) to service_role;
 
 -- ---------------------------------------------------------------------------------------------
--- La administración: darlo por bueno o «Es de broma»
+-- La administración: darlo por bueno o «Rechazar»
 -- ---------------------------------------------------------------------------------------------
 create function public.admin_revisar_club(p_club uuid, p_bueno boolean)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -237,11 +237,11 @@ begin
     update public.clubes set revisado = true, privado = false where id = p_club;
   else
     insert into private.conexiones_vetadas (huella, hasta, motivo)
-    select distinct p.ip_huella, now() + interval '7 days', 'De broma: ' || v_nombre
+    select distinct p.ip_huella, now() + interval '7 days', 'Rechazado: ' || v_nombre
     from public.peticiones_alta p where p.club_id = p_club and p.ip_huella is not null
     on conflict (huella) do update set hasta = excluded.hasta, motivo = excluded.motivo;
     insert into private.vetados (email, motivo)
-    select distinct lower(btrim(e.email)), 'De broma: ' || v_nombre
+    select distinct lower(btrim(e.email)), 'Rechazado: ' || v_nombre
     from (
       select p.contacto_email as email from public.peticiones_alta p where p.club_id = p_club
       union all
@@ -254,7 +254,7 @@ begin
     -- Fuera entero (sus fotos las quita el servidor, que tiene la lista antes de borrar).
     delete from public.clubes where id = p_club;
   end if;
-  perform private.anotar(v_yo, case when p_bueno then 'Club revisado: está bien' else 'Club de broma: borrado y vetado' end,
+  perform private.anotar(v_yo, case when p_bueno then 'Club revisado: está bien' else 'Club rechazado: borrado y bloqueado' end,
     jsonb_build_object('club', v_nombre, 'correos_vetados', v_vetados));
 end
 $$;
