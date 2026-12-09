@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound } from "lucide-react";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound, DoorOpen } from "lucide-react";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
 import { Compartir } from "@/components/compartir";
@@ -110,6 +110,15 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Link href={`/c/${slug}/logros`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
                 <Medal className="size-5 shrink-0 text-primary" />
                 <span className="flex-1 font-semibold">Mis logros</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          {puede("privado.ver") && esClub(club.tipo) && club.sede_activa ? (
+            <li>
+              <Link href={`/c/${slug}/sede`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <DoorOpen className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Sede</span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
               </Link>
             </li>

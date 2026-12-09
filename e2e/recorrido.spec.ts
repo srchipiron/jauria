@@ -3665,3 +3665,57 @@ test("quien ya tiene cuenta no vuelve a escribir sus datos para pedir unirse a o
   await expect(page.locator("#unirme ~ div").getByLabel("Email")).toHaveValue("socio@norte.test");
   await expect(page.locator("#unirme ~ div").getByLabel("Nombre")).not.toHaveValue("");
 });
+
+test("la sede: la junta da llave, un socio la abre de un toque, los demás la ven abierta con aviso en la app y queda el registro", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const clubId = (club as { id: string }).id;
+  await servicio.from("sede_aperturas").delete().eq("club_id", clubId);
+  try {
+    // El presidente enciende la sede en «Lo que usa el club» (desde su panel) y le da llave a Javi.
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta");
+    await page.getByRole("link", { name: "Lo que usa el club" }).click();
+    await page.getByLabel(/^Sede/).check();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/El menú y las pantallas ya enseñan solo lo que usáis/)).toBeVisible();
+    await page.goto("/c/demo/sede");
+    await expect(page.getByRole("heading", { name: "Sede cerrada" })).toBeVisible();
+    await page.getByLabel("Dar llave a").selectOption({ label: "Javi" });
+    await page.getByRole("button", { name: "Dar llave" }).click();
+    await expect(page.getByText("Hecho: ya puede abrir y cerrar la sede.")).toBeVisible();
+
+    // Javi la abre de un toque.
+    const javi = await browser.newPage();
+    await entrar(javi, "socio2@demo.test");
+    await javi.goto("/c/demo/sede");
+    await javi.getByRole("button", { name: "Abrir la sede" }).click();
+    await expect(javi.getByRole("heading", { name: "Sede abierta" })).toBeVisible();
+    await expect(javi.getByText(/La abrió ti|La abrió/)).toBeVisible();
+
+    // Elena la ve abierta en el inicio y le llega el aviso en la app (la campana), sin correo.
+    const elena = await browser.newPage();
+    await entrar(elena, "socio@demo.test");
+    await elena.goto("/c/demo/inicio");
+    await expect(elena.getByRole("link", { name: /Sede.*Abierta/ })).toBeVisible();
+    await elena.goto("/c/demo/avisos");
+    await expect(elena.getByText("Ya está abierta: pásate cuando quieras")).toBeVisible();
+    await elena.goto("/c/demo/sede");
+    await expect(elena.getByRole("heading", { name: "Sede abierta" })).toBeVisible();
+    await expect(elena.getByRole("button", { name: /Abrir la sede|Cerrar la sede/ })).toHaveCount(0);
+    await elena.close();
+
+    // Javi la cierra y el registro lo cuenta.
+    await javi.getByRole("button", { name: "Cerrar la sede" }).click();
+    await expect(javi.getByRole("heading", { name: "Sede cerrada" })).toBeVisible();
+    await expect(javi.locator("#registro + ol li").first()).toContainText("cerró ti");
+    await javi.close();
+  } finally {
+    await servicio.from("sede_aperturas").delete().eq("club_id", clubId);
+    await servicio.from("sede_llaves").delete().eq("club_id", clubId);
+    await servicio.from("chat_vistos").delete().eq("canal", "sede");
+    await servicio.from("clubes").update({ sede_activa: false, sede_en_la_web: false }).eq("id", clubId);
+  }
+});

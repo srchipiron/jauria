@@ -74,13 +74,17 @@ export type Club = {
   sin_cuotas: boolean;
   /** Club privado: solo lo ven sus miembros (sin web pública, sin «Quiero unirme», fuera de la Liga y del directorio). */
   privado: boolean;
+  /** El club usa «Sede»: abrir y cerrar el local desde la app, con su registro (migración 144). */
+  sede_activa: boolean;
+  /** Su web pública enseña «Abierto ahora» cuando la sede está abierta. */
+  sede_en_la_web: boolean;
 };
 
 export type TipoClub = "club" | "grupo";
 
 /** Columnas de un club que hacen falta para pintar su web y sus pantallas. */
 export const COLUMNAS_CLUB =
-  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto, tipo, web_secciones, web_boton, web_galeria, sede_nombre, sede_lat, sede_lon, sin_cuotas, privado";
+  "id, slug, nombre, lema, descripcion, localidad, provincia, fundado_en, color, logo_ruta, portada_ruta, enlace_instagram, enlace_facebook, enlace_web, email_contacto, telefono_contacto, tipo, web_secciones, web_boton, web_galeria, sede_nombre, sede_lat, sede_lon, sin_cuotas, privado, sede_activa, sede_en_la_web";
 
 /** Los apartados que puede tener la web pública de un club (los mismos que admite la base de datos). */
 export type SeccionWeb = "salidas" | "noticias" | "quienes" | "bloques" | "galeria" | "sede" | "contacto" | "unirme" | "comercios";

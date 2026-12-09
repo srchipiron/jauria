@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck, CalendarDays, CalendarPlus, CalendarX, ChevronRight, Lock, MapPinOff, MessageCircle, MessagesSquare, Newspaper, UserCheck, UserPlus, Users } from "lucide-react";
+import { CalendarCheck, CalendarDays, CalendarPlus, CalendarX, ChevronRight, DoorOpen, Lock, MapPinOff, MessageCircle, MessagesSquare, Newspaper, UserCheck, UserPlus, Users } from "lucide-react";
 import { SinLaApp } from "@/components/sin-la-app";
 import { PermisoDePantalla } from "@/components/avisos";
 import { Formulario } from "@/components/formulario";
@@ -11,6 +11,7 @@ import { crearCliente } from "@/lib/supabase/server";
 import { enlaceDeAviso, textoDeAviso, tituloDeAviso, type Aviso, type PreferenciasAvisos } from "@/lib/avisos";
 import { fechaCorta } from "@/lib/formato";
 import { exigirSocio, misAvisos } from "@/lib/sesion";
+import { esClub } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Avisos" };
 
@@ -27,6 +28,7 @@ const ICONO: Record<Aviso["tipo"], typeof MessagesSquare> = {
   altas: Users,
   socio: UserCheck,
   sin_punto: MapPinOff,
+  sede: DoorOpen,
 };
 
 // Lo que hay sin ver en el club, cada cosa con su enlace, y qué avisos quiere uno.
@@ -61,6 +63,9 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
     { campo: "noticias", titulo: "Noticias nuevas", detalle: "Cada noticia que se publica, hasta que la abres." },
     ...(puede("privado.ver")
       ? [{ campo: "comentarios" as const, titulo: "Comentarios en las noticias", detalle: "En las noticias que has abierto, escrito o comentado." }]
+      : []),
+    ...(puede("privado.ver") && esClub(club.tipo) && club.sede_activa
+      ? [{ campo: "sede" as const, titulo: "Sede abierta", detalle: "Cuando alguien abre la sede. Solo aquí y en el móvil, nunca por correo." }]
       : []),
   ];
 
@@ -123,7 +128,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
                 />
               </div>
               {/* Las casillas apagadas no se envían: estas dicen qué se ha enseñado para no apagar lo que no está a la vista. */}
-              {(["chat_general", "chat_junta", "chat_salidas", "noticias", "comentarios"] as const)
+              {(["chat_general", "chat_junta", "chat_salidas", "noticias", "comentarios", "sede"] as const)
                 .filter((c) => !opciones.some((o) => o.campo === c) && preferencias[c])
                 .map((c) => (
                   <input key={c} type="hidden" name={c} value="on" />
