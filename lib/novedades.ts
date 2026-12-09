@@ -29,11 +29,13 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.82.1",
+    version: "0.82.2",
     fecha: "2026-12-09",
     titulo: "La web del club, más ligera",
     cambios: [
       "La web de vuestro club y la de cada salida abierta cargan bastante más rápido en el móvil: el mapa y la comprobación contra robots del formulario de «Quiero unirme» ya no se cargan hasta que bajas hasta ellos.",
+      "Aunque todavía no tengáis ninguna salida abierta, vuestra web ya ofrece apuntarse a vuestro calendario: quien se suscribe ve la próxima en cuanto la abráis.",
+      "En el ordenador, el mapa de «Rutas abiertas» y el de «Clubes» se acercan con Ctrl + rueda del ratón (⌘ en el Mac), o con la rueda sola después de hacer clic en el mapa. Así, al bajar por la página, el mapa no te atrapa.",
     ],
   },
   {
