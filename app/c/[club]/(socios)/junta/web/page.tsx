@@ -34,12 +34,14 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
   // Las imágenes usadas, lo del ranking (meta de km y Liga de clubes) y los apartados propios, a la vez.
   const [{ data: uso }, { data: manada }, { data: bloquesData }] = await Promise.all([
     supabase.rpc("uso_de_imagenes", { p_club: club.id }),
-    supabase.from("clubes").select("meta_km, en_liga").eq("id", club.id).maybeSingle(),
+    supabase.from("clubes").select("meta_km, en_liga, revisado").eq("id", club.id).maybeSingle(),
     supabase.from("web_bloques").select("id, titulo, texto, foto_ruta").eq("club_id", club.id).order("orden").order("creado_en"),
   ]);
   const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const portada = urlDeFoto(club.portada_ruta);
+  // Creado desde «Crea tu club» y sin revisar: privado hasta que la administración lo vea (migración 142).
+  const sinRevisar = (manada as { revisado?: boolean } | null)?.revisado === false;
   const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
   const galeria = club.web_galeria ?? [];
   // Los apartados que puede tener esta web (comercios, solo en un club) y los que salen ahora.
@@ -171,7 +173,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
             )}
             {/* Privado: nadie de fuera ve nada del club (ni web, ni salidas, ni «Quiero unirme»). */}
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-input p-4 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="privado" defaultChecked={club.privado} className="mt-1 size-5 accent-(--primary)" />
+              <input type="checkbox" name="privado" defaultChecked={club.privado || sinRevisar} disabled={sinRevisar} className="mt-1 size-5 accent-(--primary)" />
               <span>
                 <span className="block font-bold">{pal.Club} privado</span>
                 <span className="text-sm text-muted-foreground">
@@ -179,6 +181,11 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
                   pedir unirse; tampoco salís en la lista de clubes, en las rutas abiertas ni en la Liga. Para entrar hace
                   falta una invitación vuestra.
                 </span>
+                {sinRevisar ? (
+                  <span className="mt-2 block text-sm font-semibold">
+                    De momento es privado: en cuanto lo revisemos (suele ser en el día) podréis hacerlo público.
+                  </span>
+                ) : null}
               </span>
             </label>
             <Campo etiqueta="Nombre" htmlFor="nombre">

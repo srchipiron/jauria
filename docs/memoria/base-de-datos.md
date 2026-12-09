@@ -133,6 +133,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU138 | El pago no es válido (importe, cómo se pagó o el día), o quien avisa de un pago no lleva el club |
 | JAU139 | Los datos de cobro (Bizum o enlace de Revolut) no son válidos |
 | JAU140 | Esa petición de alta ya no se puede dar de alta (ya hecha, descartada o sin email) |
+| JAU141 | Enlace de «Confirma tu correo para crear…» que ya no vale (caducado, descartado o vetado), o nombre de club feo al cambiarlo |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

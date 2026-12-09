@@ -3125,12 +3125,14 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
   }
 });
 
-test("un grupo se crea desde «Crea tu club», quien lo lleva entra al momento y la administración se entera", async ({ page, browser }) => {
+test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace privado y la administración lo da por bueno", async ({ page, browser }) => {
   const NOMBRE = `Los del Puerto ${Date.now() % 100000}`;
   const EMAIL = `quique-${Date.now()}${DOMINIO_INVITADO}`;
+  const BUZON = "http://127.0.0.1:56324/api/v1";
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const asuntos = async () => ((await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { ID: string; Subject: string }[] }).messages;
   await page.goto("/crear");
   await expect(page.getByRole("heading", { name: /Crea tu club/i })).toBeVisible();
   // Sin plazos que no dependen de la app.
@@ -3144,30 +3146,51 @@ test("un grupo se crea desde «Crea tu club», quien lo lleva entra al momento y
   await page.getByLabel("Tu email").fill(EMAIL);
   await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
 
-  // Al momento, a su invitación de quien lo lleva, con su email ya puesto (migración 140).
+  // Hasta confirmar el correo no se crea nada (migración 142).
+  await expect(page.getByText(`Te hemos mandado un correo a ${EMAIL}`)).toBeVisible();
+  expect((await servicio.from("clubes").select("id").eq("nombre", NOMBRE)).data).toHaveLength(0);
+  let enlace = "";
+  await expect(async () => {
+    const m = (await asuntos()).find((x) => x.Subject.includes(`Confirma tu correo para crear ${NOMBRE}`));
+    expect(m).toBeTruthy();
+    const html = ((await (await fetch(`${BUZON}/message/${m!.ID}`)).json()) as { HTML: string }).HTML;
+    enlace = /href="([^"]*\/crear\/confirmar\/[0-9a-f]{48})"/.exec(html)![1]!;
+  }).toPass({ timeout: 20_000 });
+  await page.goto(new URL(enlace).pathname);
+  await page.getByRole("button", { name: "Crear mi grupo y entrar" }).click();
+
+  // A su invitación de quien lo lleva, con su email ya puesto.
   await expect(page).toHaveURL(/\/c\/los-del-puerto-\d+\/unirse\/[0-9a-f]+\?email=/);
   const slug = /\/c\/([a-z0-9-]+)\/unirse/.exec(page.url())![1]!;
-  const { data: club } = await servicio.from("clubes").select("id, tipo, localidad").eq("slug", slug).single();
+  const { data: club } = await servicio.from("clubes").select("id, tipo, localidad, privado, revisado").eq("slug", slug).single();
   const clubId = (club as { id: string }).id;
   const otra = await browser.newContext();
   try {
-    expect(club).toMatchObject({ tipo: "grupo", localidad: "Garrucha" });
+    // Nace privado y sin revisar: no sale en la lista de clubes.
+    expect(club).toMatchObject({ tipo: "grupo", localidad: "Garrucha", privado: true, revisado: false });
     await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
     await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
     await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
 
-    // A la administración le llega que hay un grupo nuevo y que ya tiene quien lo lleve.
-    const BUZON = "http://127.0.0.1:56324/api/v1";
+    // Quien lo lleva no puede hacerlo público por su cuenta.
+    await page.goto(`/c/${slug}/junta/web`);
+    await expect(page.getByText(/De momento es privado/)).toBeVisible();
+
+    // A la administración le llega que hay un grupo nuevo.
     await expect(async () => {
-      const lista = (await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { Subject: string }[] };
-      expect(lista.messages.some((m) => m.Subject.includes(`Grupo nuevo en Jauría: ${NOMBRE}`))).toBe(true);
-      expect(lista.messages.some((m) => m.Subject.includes(`${NOMBRE} ya tiene quien lo lleve`))).toBe(true);
+      expect((await asuntos()).some((m) => m.Subject.includes(`Grupo nuevo en Jauría: ${NOMBRE}`))).toBe(true);
     }).toPass({ timeout: 20_000 });
     const admin = await otra.newPage();
     await entrarComoAdmin(admin);
     await admin.goto(`/admin/clubes/${clubId}`);
     await expect(admin.getByText("Quique Prueba")).toBeVisible();
+    await expect(admin.getByRole("heading", { name: "Sin revisar" })).toBeVisible();
+    await admin.getByRole("button", { name: "Está bien: hacerlo público" }).click();
+    // Revisado: el aviso se va.
+    await expect(admin.getByRole("heading", { name: "Sin revisar" })).toHaveCount(0);
+    const { data: despues } = await servicio.from("clubes").select("privado, revisado").eq("id", clubId).single();
+    expect(despues).toMatchObject({ privado: false, revisado: true });
   } finally {
     await servicio.from("clubes").delete().eq("id", clubId);
     await otra.close();

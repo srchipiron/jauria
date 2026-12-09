@@ -222,6 +222,26 @@ export function confirmarCorreo(p: { sitio: string; club: ClubEnCorreo | null; n
   };
 }
 
+/** «Crea tu club o grupo»: el botón para confirmar el correo y crearlo (hasta tocarlo, no se crea nada). */
+export function confirmarAlta(p: { sitio: string; nombre: string; club: string; grupo: boolean; enlace: string }): Contenido {
+  return {
+    asunto: `Confirma tu correo para crear ${p.club}`,
+    correo: {
+      sitio: p.sitio,
+      portada: null,
+      etiqueta: p.grupo ? "Tu grupo en Jauría" : "Tu club en Jauría",
+      previo: "Un toque y entras a llevarlo.",
+      titulo: `Hola, ${p.nombre}`,
+      parrafos: [
+        `Toca el botón para confirmar que este correo es tuyo: en ese momento se crea **${p.club}** y entras a llevarlo.`,
+        "El enlace vale 48 horas. Si no has sido tú, no hagas nada: sin tocarlo no se crea nada.",
+      ],
+      boton: { texto: p.grupo ? "Crear mi grupo" : "Crear mi club", url: p.enlace },
+      motivo: "Te escribimos porque alguien ha pedido crear un club o grupo en Jauría con este correo.",
+    },
+  };
+}
+
 /** Lista de espera: ha quedado sitio en una salida que estaba completa. */
 export function hueco(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
   const s = p.salida;

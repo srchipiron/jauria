@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/crear" },
 };
 
-// «Crea tu club o grupo»: cualquiera lo crea sin cuenta y entra al momento como presidente (migración 140); la
-// administración recibe el aviso y puede desactivar lo que sea de broma.
+// «Crea tu club o grupo»: cualquiera lo crea sin cuenta. Le llega un correo y, al tocar su botón, se crea y entra como
+// presidente (migraciones 140 y 142). Nace privado hasta que la administración lo revisa.
 export default async function CrearClub({ searchParams }: { searchParams: Promise<{ tipo?: string; padrino?: string }> }) {
   const parametros = await searchParams;
   const tipo = parametros.tipo === "grupo" ? "grupo" : "club";
@@ -44,7 +44,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           Crea tu <span className="text-primary">club</span> o tu <span className="text-primary">grupo</span>
         </h1>
         <p className="mt-4 text-lg text-foreground/85">
-          Dinos quiénes sois y entras al momento al mando: pones el logo, la foto y los colores, e invitas a tu gente por WhatsApp.
+          Dinos quiénes sois, confirma tu correo y entras al mando: pones el logo, la foto y los colores, e invitas a tu gente por WhatsApp.
         </p>
       </section>
 
@@ -114,7 +114,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           <Campo etiqueta="Tu teléfono (opcional)" htmlFor="contacto_telefono" ayuda="Por si necesitas ayuda para empezar: te escribimos por WhatsApp.">
             <Input id="contacto_telefono" name="contacto_telefono" type="tel" inputMode="tel" maxLength={30} autoComplete="tel" />
           </Campo>
-          <Campo etiqueta="Tu email" htmlFor="contacto_email" ayuda="Con él entras ahora y te mandamos también el enlace por correo.">
+          <Campo etiqueta="Tu email" htmlFor="contacto_email" ayuda="Te llega un correo con un botón: al tocarlo se crea y entras.">
             <Input id="contacto_email" name="contacto_email" type="email" required maxLength={160} autoComplete="email" />
           </Campo>
           <Campo etiqueta="¿Algo más? (opcional)" htmlFor="mensaje">
