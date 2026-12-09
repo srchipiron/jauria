@@ -37,6 +37,7 @@ export const NOVEDADES: Novedad[] = [
       "Si el color del escudo es muy oscuro o muy claro, se ajusta un poco para que se lea bien en claro y en oscuro. Y si el logo es en blanco y negro, se queda el color que teníais.",
       "En el ordenador, «Nueva salida» del panel de la junta va a lo ancho, con el mapa grande y empezando en vuestra zona, y todas las pantallas arrancan en la misma línea: ya no bailan al pasar de una a otra.",
       "También en el ordenador: la salida se ve en dos columnas, con el nombre, el tiempo y quién va a la izquierda y el mapa grande a la derecha, que se queda quieto mientras bajas. Y en el chat, la caja de escribir está abajo, donde se busca, aunque haya pocos mensajes.",
+      "Y el mapa de «Rutas abiertas» y el de «Clubes» se acercan ya con la rueda del ratón, sin más: lo de Ctrl liaba más que ayudaba.",
     ],
     nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
   },
@@ -58,7 +59,7 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "La web de vuestro club y la de cada salida abierta cargan bastante más rápido en el móvil: el mapa y la comprobación contra robots del formulario de «Quiero unirme» ya no se cargan hasta que bajas hasta ellos.",
       "Aunque todavía no tengáis ninguna salida abierta, vuestra web ya ofrece apuntarse a vuestro calendario: quien se suscribe ve la próxima en cuanto la abráis.",
-      "En el ordenador, el mapa de «Rutas abiertas» y el de «Clubes» se acercan con Ctrl + rueda del ratón (⌘ en el Mac), o con la rueda sola después de hacer clic en el mapa. Así, al bajar por la página, el mapa no te atrapa.",
+      "En el ordenador, el mapa de «Rutas abiertas» y el de «Clubes» se acercan y se alejan con la rueda del ratón, como cualquier mapa.",
     ],
   },
 

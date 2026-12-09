@@ -70,7 +70,7 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
   salidas», «Juntando la petición 65»): sale encima de tu cabeza en la escena y se corta a 30 letras. **Cámbialo cuando
   pases a otro paso** (como mucho cada 15 minutos; en la administración, con `taller_apuntar` y solo `p_ahora`), para que
   el dueño te vea avanzar. Al terminar no hace falta poner cuándo vuelves: la ficha ya enseña tu próximo turno (sale de
-  `TURNOS` en `lib/taller-escena.ts`; si cambia tu horario, cámbialo ahí). Deja `ahora` en «Nada en marcha.». Ids: `nocturno` (lunes a sábado), `domingo`, `dia` (turno de día), `supervisor`, `jefe`, `metricas`, `ayudantes`.
+  `TURNOS` en `lib/taller-turnos.ts`; si cambia tu horario, cámbialo ahí). Deja `ahora` en «Nada en marcha.». Ids: `nocturno` (lunes a sábado), `domingo`, `dia` (turno de día), `supervisor`, `jefe`, `metricas`, `ayudantes`.
 - Al terminar: `update` de lo mismo con `estado: "durmiendo"`, `ahora` («Nada en marcha.»), `ultimo` (lo que has hecho,
   una frase), `enlace` (el informe en GitHub, si lo hay) y `actualizado`; y una línea nueva en `registro` (`set` con
   `doc_id` nuevo, campos `agente`, `texto`, `cuando`). Si has publicado versión, `update` de `oficina/pizarra` con

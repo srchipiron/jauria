@@ -828,3 +828,21 @@ grupos son cajas `flex-col gap-8` (con `empty:hidden` los que pueden quedar vac�
 a dos columnas en `xl`. (2) Chat (`Chat` con `bajarAlAbrir`, o sea, la pantalla del chat): en `lg`,
 `min-h-[calc(100dvh-16rem)]` y `mt-auto` antes de la caja: la caja de escribir queda abajo sin que la página baje
 (medido a 1366×650, 1440×900 y 1920×1080: alto de página = alto de pantalla). Dudas de la salida y comentarios no cambian.
+
+**El taller, en una lista sencilla (sin versión: es administración; 9/12/2026, dueño: «no hace falta hacer monigotes o
+simplifícalo al máximo… tienen muchos errores gráficos de mesas que se colocan por encima de la gente» y «hazlo
+simplificado y minimalista… totalmente funcional»).** `/admin/taller` deja el lienzo animado (lobos andando,
+bocadillos, Reche, ronda de Juanjo; `lib/taller-escena.ts`, 2.200 líneas, borrado con la letra de píxeles) y pasa a
+React sin dibujos: arriba quién trabaja y quién entra el próximo, la versión en pruebas, y una fila por agente
+(`id="mesa-<agente>"`, la prueba «el taller de la administración…» la mira) con su punto de color, nombre y papel, el
+estado y hace cuánto apuntó, cuándo entra, la tarea si trabaja y lo último (con «ver» si trae enlace); debajo «El parte»
+por días con «bien»/«falló» y quién ya no está. Los horarios, en `lib/taller-turnos.ts` (`TURNOS`, con `pregones`, que
+faltaba; `A_DEMANDA`; `proximoTurno`). Estado `parado` reconocido. **La página de Claude**
+(`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`, fuente en el scratchpad de esta sesión, `taller-cenital.html`)
+igual: mismos datos (`agentes`, `oficina/pizarra`, `registro`), mismas filas, claro y oscuro; `oficina/reche` y
+`oficina/ciclo` ya no los lee nadie.
+
+**La rueda del ratón acerca el mapa sin más (v0.84.2, 9/12/2026; dueño: «En /rutas siguen sin ir el zoom en el mapa»).**
+Lo de la v0.82.2 (Ctrl + rueda o clic antes) funcionaba, pero no es lo que se espera de un mapa. `mapa-puntos.tsx`
+(Rutas abiertas y Clubes) ya no pasa `ruedaDelRaton: false`; fuera `ruedaConCuidado` de `lib/mapa-base.ts` y el aviso
+`.mapa-aviso-rueda`. Todos los mapas se acercan con la rueda.

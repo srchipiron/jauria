@@ -148,9 +148,9 @@ export const ICONO_CERCA =
  * Crea un mapa con el fondo de Jauría (claro u oscuro como la app), el botón claro/oscuro y el de pantalla completa.
  * `caja` es el elemento donde va; la pantalla completa se la pone a él (clase `mapa-completo`).
  */
-export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, number]; zoom: number; ruedaDelRaton?: boolean }): MapaLeaflet {
+export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, number]; zoom: number }): MapaLeaflet {
   // zoomSnap de un cuarto: al encuadrar una ruta se acerca lo justo para que llene el mapa, no un nivel entero menos.
-  const m = L.map(caja, { zoomControl: false, attributionControl: true, zoomSnap: 0.25, scrollWheelZoom: opciones.ruedaDelRaton ?? true }).setView(
+  const m = L.map(caja, { zoomControl: false, attributionControl: true, zoomSnap: 0.25, scrollWheelZoom: true }).setView(
     opciones.centro,
     opciones.zoom,
   );
@@ -262,51 +262,5 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
     document.removeEventListener("keydown", salirConEscape);
     document.documentElement.classList.remove("con-mapa-completo");
   });
-  if (opciones.ruedaDelRaton === false) ruedaConCuidado(m, caja);
   return m;
-}
-
-/**
- * Para mapas en mitad de una página larga (como «Rutas abiertas»): la rueda del ratón sigue bajando por la página, pero
- * se puede acercar como en Google Maps. Con Ctrl (⌘ en el Mac) + rueda siempre; y tras hacer clic en el mapa, con la
- * rueda sola hasta que el ratón sale de él. A pantalla completa, la rueda acerca siempre. Si alguien usa la rueda sin
- * más, un aviso le dice cómo.
- */
-function ruedaConCuidado(m: MapaLeaflet, caja: HTMLElement) {
-  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-  const aviso = document.createElement("div");
-  aviso.className = "mapa-aviso-rueda";
-  aviso.setAttribute("aria-hidden", "true");
-  aviso.textContent = `Para acercar: ${mac ? "⌘" : "Ctrl"} + rueda, o haz clic en el mapa`;
-  caja.appendChild(aviso);
-  let quitarAviso: ReturnType<typeof setTimeout> | undefined;
-  // Con el panel táctil del portátil llegan muchos pasos pequeños: se suman hasta un cuarto de nivel.
-  let acumulado = 0;
-  const completa = () => caja.classList.contains("mapa-completo");
-
-  caja.addEventListener(
-    "wheel",
-    (e) => {
-      if (m.scrollWheelZoom.enabled()) return;
-      if (e.ctrlKey || e.metaKey || completa()) {
-        e.preventDefault();
-        acumulado += Math.max(-1, Math.min(1, -e.deltaY / 100));
-        if (Math.abs(acumulado) < 0.25) return;
-        m.setZoomAround(m.mouseEventToContainerPoint(e), m.getZoom() + acumulado);
-        acumulado = 0;
-        return;
-      }
-      aviso.classList.add("visible");
-      clearTimeout(quitarAviso);
-      quitarAviso = setTimeout(() => aviso.classList.remove("visible"), 1600);
-    },
-    { passive: false },
-  );
-  const activar = () => {
-    m.scrollWheelZoom.enable();
-    aviso.classList.remove("visible");
-  };
-  m.on("click", activar);
-  m.on("dragstart", activar);
-  caja.addEventListener("mouseleave", () => m.scrollWheelZoom.disable());
 }
