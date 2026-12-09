@@ -755,3 +755,11 @@ tras publicar el calendario: un club recién empezado (sin salidas abiertas, sin
 enseñaba nada de salidas, y por tanto tampoco los botones del calendario. Ahora sale «Salidas» con «Ahora no hay ninguna
 salida abierta a la vista» y el calendario para suscribirse (no en privados). La novedad va en la misma entrada que
 0.82.1. Recorrido: la web pública mira que, sin salidas abiertas, sigue el enlace del calendario.
+En la misma versión, el dueño (9/12): «en el pc no me deja hacer zoom al mapa con el ratón». El mapa de «Rutas
+abiertas» y el del directorio de clubes (`MapaPuntos`, `ruedaDelRaton: false`) tenían la rueda apagada para no atrapar
+el desplazamiento de la página, y no había otra forma que los botones + y −. `ruedaConCuidado` en `lib/mapa-base.ts`,
+como Google Maps: Ctrl/⌘ + rueda acerca siempre (los pasos pequeños del panel táctil se suman hasta un cuarto de nivel);
+tras un clic o un arrastre en el mapa, la rueda sola acerca hasta que el ratón sale; a pantalla completa, siempre; con la
+rueda sola sin más, aviso «Para acercar: Ctrl + rueda, o haz clic en el mapa» (`.mapa-aviso-rueda` en globals.css).
+Comprobado con Playwright en escritorio (1400 px) en /rutas: la rueda sola baja la página y enseña el aviso, Ctrl+rueda
+acerca sin mover la página, tras clic la rueda acerca, y fuera del mapa la página vuelve a bajar.
