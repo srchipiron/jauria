@@ -70,3 +70,35 @@ Qué cambié (tres cosas):
 Para Juanjo (no es cosa mía): poner al día el texto de las tareas programadas con los 9 datos de `taller_apuntar`.
 
 Para mirar el miércoles: esas señales; si Paco Pregones y Vicenta ya ponen el resultado.
+
+## 9/12/2026 · tercera visita (miércoles)
+
+Sin dato de créditos en `get_session` (no sale `rate_limit_info`): turno normal, sin encadenar. Desde el 7/12 mi
+encargo programado ya pide el resultado en el parte (lo aprobó Javi en este chat).
+
+Cómo fueron las señales del sábado (del 5/12 a las 10:50 al 9/12):
+1. **Ramas que vuelven a empezar y mensajes de Puri:** ninguna juntada con líneas viejas en el mensaje (eran ~45 en
+   cada una de Juanjo) y ningún título con versión equivocada (unas 80 juntadas). Cumplido.
+2. **Descansos fuera del parte:** 1 línea sin resultado de 89 (1 %; antes 39 %). Ningún descanso en el parte. Cumplido.
+3. **Lecciones:** se cumplen, pero el fichero ha crecido a 51 líneas (tope 40).
+
+Lo nuevo que vi:
+- **Reintentos inútiles:** el 8/12, entre las 12:56 y las 14:04, dos pruebas del recorrido fallaron en cuatro ramas a la
+  vez; `aviso-sin-punto` se reintentó cinco veces y `rapidez` dos. La lección «si falla en todas las ramas, no es tuyo»
+  ya existía, pero nadie tenía forma rápida de verlo. 9 de 73 comprobaciones fallaron en 4 días.
+- **Paco Pregones** no apunta en el taller desde el 5/12: su papel no lo decía. Esa semana su sesión no podía hacer
+  commit y la #203 la subió Juanjo con su contenido; apuntar en el taller no necesita commit, así que se le pide igual.
+- Choques de números: el 7/12 (0.70.0 y JAU129-131) y el 9/12 (0.80.1). Juanjo ya amplió `numeros-libres.mjs` con
+  pruebas y JAU; lo vuelvo a mirar el sábado.
+
+Qué cambié (tres cosas):
+1. **`scripts/fallos-compartidos.mjs`** y la guía (Coordinación) mandan usarlo antes de reintentar: dice qué pruebas
+   fallaron en cada rama en las últimas horas y avisa si una falla en varias. Probado: con 24 horas encuentra las dos
+   del 8/12 en dos ramas cada una. Señal: reintentos de una petición con la misma prueba fallando en otras ramas (8/12:
+   5). Objetivo: 0.
+2. **Papel de Paco:** apuntar en su mesa y su línea del parte, como todos. Señal: líneas de `pregones` en el parte
+   cuando junta algo (5-9/12: 0 con una juntada). Objetivo: una por turno.
+3. **`LECCIONES.md` podado:** de 51 líneas a 40. Junto las de números libres, las de `next-server` y las de la guardia;
+   quito lo que ya dicen la guía y `CLAUDE.md` (que la guía está partida en papeles, que `CLAUDE.md` es corto).
+
+Para mirar el sábado: esas señales; choques de números tras la ampliación de Juanjo.
