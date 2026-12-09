@@ -80,7 +80,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const sale = (s: SeccionWeb) => secciones.includes(s) && !(club.privado && s === "unirme");
 
   const supabase = await crearCliente();
-  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }, { data: completa }, { data: cifrasData }] = await Promise.all([
+  const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }, { data: completa }, { data: cifrasData }, { data: hechasData }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
     sale("noticias")
@@ -101,7 +101,10 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
     supabase.rpc("web_completa", { p_club: club.id }),
     // Gente, salidas y kilómetros del último año (solo si ya tiene 3 salidas: nada de lucir ceros).
     supabase.rpc("club_en_cifras", { p_slug: club.slug }).maybeSingle(),
+    // Las últimas rutas hechas: lo que más luce para quien piensa en venir.
+    sale("salidas") ? supabase.rpc("rutas_hechas", { p_slug: club.slug }) : { data: [] },
   ]);
+  const hechas = (hechasData ?? []) as { id: string; titulo: string; fecha: string; km: number; ruta_nombre: string | null; cartel_ruta: string | null; motos: number }[];
   const cifras = completa === false ? null : (cifrasData as { gente: number; salidas: number; km: number; motos: number } | null);
   const enLaWeb = completa === false ? secciones.filter((s) => s === "quienes" || s === "contacto") : secciones;
   const solemos = costumbre as { salidas: number; dia: number; hora: number; km: number | null } | null;
@@ -125,7 +128,9 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
 
   // Cada apartado de la web, listo para ponerlo donde toque. Los vacíos no salen.
   const apartados: Record<SeccionWeb, React.ReactNode> = {
-    salidas: salidas?.length ? (
+    salidas: (
+      <>
+      {salidas?.length ? (
       <section>
         <TituloSeccion>Próximas salidas abiertas</TituloSeccion>
         <div className="flex flex-col gap-3">
@@ -147,7 +152,10 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
           {sale("unirme") ? " Ahora no hay ninguna abierta a la vista: si quieres venir a la próxima, escríbenos más abajo." : ""}
         </p>
       </section>
-    ) : null,
+    ) : null}
+      {hechas.length ? <RutasHechas rutas={hechas} /> : null}
+      </>
+    ),
     noticias: noticias?.length ? (
       <section>
         <TituloSeccion>Noticias</TituloSeccion>
@@ -359,6 +367,38 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         <Pie className="pb-6" />
       </footer>
     </div>
+  );
+}
+
+/** «Rutas que hemos hecho»: las últimas rutas oficiales ya hechas, con su fecha, sus km y cuántas motos fueron. */
+function RutasHechas({ rutas }: { rutas: { id: string; titulo: string; fecha: string; km: number; ruta_nombre: string | null; cartel_ruta: string | null; motos: number }[] }) {
+  const mes = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", day: "numeric", month: "long", year: "numeric" });
+  return (
+    <section aria-labelledby="rutas-hechas">
+      <TituloSeccion id="rutas-hechas">Rutas que hemos hecho</TituloSeccion>
+      <ul className="flex flex-col divide-y divide-tono/10 border-y border-tono/10">
+        {rutas.map((r) => {
+          const cartel = urlDeFoto(r.cartel_ruta, "pequena");
+          return (
+            <li key={r.id} className="flex items-center gap-4 py-3">
+              {cartel ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cartel} alt="" loading="lazy" className="size-16 shrink-0 rounded-lg object-cover" />
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-muted-foreground">{mes.format(new Date(r.fecha))}</p>
+                <p className="text-lg leading-snug font-bold">{r.titulo}</p>
+                {r.ruta_nombre && r.ruta_nombre !== r.titulo ? <p className="truncate text-muted-foreground">{r.ruta_nombre}</p> : null}
+              </div>
+              <p className="shrink-0 text-right tabular-nums">
+                <span className="block text-lg font-bold">{r.km.toLocaleString("es-ES")} km</span>
+                <span className="text-sm text-muted-foreground">{r.motos} motos</span>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

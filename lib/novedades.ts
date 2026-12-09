@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.81.0",
+    fecha: "2026-12-09",
+    titulo: "Las rutas que habéis hecho, en vuestra web",
+    cambios: [
+      "La web de vuestro club enseña las últimas rutas que habéis hecho: cuándo, cuántos km y cuántas motos fueron. Es lo que más ganas da de venir a quien os mira.",
+      "Solo salen rutas de verdad: las que organiza el club, con recorrido y con al menos dos motos. Nada de quién fue.",
+    ],
+  },
+  {
     version: "0.80.2",
     fecha: "2026-12-09",
     titulo: "Traer a otro club, de verdad",
@@ -42,16 +51,6 @@ export const NOVEDADES: Novedad[] = [
     titulo: "La invitación ya va sola por correo",
     cambios: [
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola, y ahora la pantalla te lo dice: «Ya le hemos mandado la invitación a su correo». Así no se la mandas dos veces sin saberlo; si no mira el correo, el enlace para WhatsApp sigue a mano.",
-    ],
-  },
-  {
-    version: "0.80.0",
-    fecha: "2026-12-08",
-    titulo: "Que os encuentren en Google",
-    cambios: [
-      "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas: «Motoclubs y grupos moteros en Almería», por ejemplo. Están en «Clubes», abajo del todo.",
-      "La web de vuestro club sale en Google con su nombre, el pueblo y la provincia, y vuestras salidas abiertas y noticias públicas también se pueden encontrar. Lo de dentro del club sigue sin verse.",
-      "Quien lleva un grupo, aunque sea pequeño, tiene «Plan del grupo» en «Organizar».",
     ],
   },
 
@@ -73,6 +72,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si pides Jauría para tu club o grupo, el enlace para entrar te llega por correo (mira también en «Correo no deseado»).",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva.",
+      "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas, y la web de cada club sale en Google con su nombre, su pueblo, sus salidas abiertas y sus noticias públicas.",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
     ],
   },

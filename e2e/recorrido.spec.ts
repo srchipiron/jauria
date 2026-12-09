@@ -127,6 +127,10 @@ test("la web pública del club se ve sin entrar y no enseña lo de los socios", 
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Ya hay fecha para la concentración de primavera")).toBeVisible();
   await expect(page.getByText(SALIDA)).toBeVisible();
+  // Las últimas rutas hechas, con sus km y cuántas motos fueron.
+  const hechas = page.getByRole("region", { name: "Rutas que hemos hecho" });
+  await expect(hechas).toContainText("Ruta de otoño por la costa");
+  await expect(hechas).toContainText("97 km");
   // Solo para socios: ni la noticia de la cuota ni la cena del local.
   await expect(page.getByText("Cuota de 2027")).toHaveCount(0);
   await expect(page.getByText("Cena de socios en el local")).toHaveCount(0);
