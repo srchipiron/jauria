@@ -29,12 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.83.0",
+    version: "0.83.1",
     fecha: "2026-12-09",
     titulo: "La web del club, a lo ancho en el ordenador",
     cambios: [
       "Vista en un ordenador, la web de vuestro club ya no es la del móvil estirada: las salidas, las rutas, las noticias y las fotos van a la izquierda, y «Quiero unirme», el contacto y dónde quedáis, a la derecha, a la vista desde el principio.",
       "En el móvil sigue igual, en el orden que elegisteis.",
+      "En un portátil, el menú de la izquierda ya se ve entero sin tener que bajar: lo de «Más» va en dos columnas.",
+      "En el carné del móvil, la foto es un poco más pequeña y tu nombre y el del club se leen enteros.",
     ],
   },
   {

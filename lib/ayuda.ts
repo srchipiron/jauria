@@ -633,7 +633,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Dónde está la ayuda o el botón de claro y oscuro que había arriba?",
     respuesta:
-      "En «Perfil», en el menú de abajo: ahí tienes «Cómo se ve» (claro, oscuro o como el móvil) y la «Ayuda». Arriba ya solo están el escudo, el nombre y la campana de avisos, para dejar más sitio a lo demás. En el ordenador siguen también en el menú de la izquierda.",
+      "En «Perfil», en el menú de abajo: ahí tienes «Cómo se ve» (claro, oscuro o como el móvil) y la «Ayuda». Arriba ya solo están el escudo, el nombre y la campana de avisos, para dejar más sitio a lo demás. En el ordenador siguen también en el menú de la izquierda, arriba del todo, junto a la campana. Si la pantalla es baja (un portátil), lo de «Más» va en dos columnas para que se vea todo sin bajar.",
     palabras: "donde esta ayuda arriba cabecera boton claro oscuro luna sol tema desaparecido no encuentro cambiado nuevo diseño",
     donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
   },

@@ -108,7 +108,8 @@ export function BarraInferior({
 /**
  * En el ordenador, el menú va a la izquierda y siempre a la vista: el club arriba, lo principal, y debajo lo que en el
  * móvil está a un toque más (el ranking, calendario, encuestas, carné, cuotas y ayuda), porque aquí sí cabe.
- * En pantallas bajas (un portátil de 768 px) se aprieta y «Más» va en dos columnas: así se ve entero sin bajar.
+ * En pantallas bajas se aprieta para verse entero sin bajar: «Más» en dos columnas (hasta 1080 px de alto) y, en un
+ * portátil de 768 px (al navegador le quedan unos 650), también lo principal.
  */
 export function BarraLateral({
   slug,
@@ -159,13 +160,21 @@ export function BarraLateral({
     const activo = ruta.startsWith(href);
     const sinVer = tipos ? cuantosDe(avisos, tipos) : 0;
     return (
-      <li key={href}>
+      // En dos columnas, los nombres largos («Resumen del año», «Rutas abiertas») van a lo ancho: si no, se cortan.
+      <li
+        key={href}
+        className={cn(
+          !grande && texto.length > 12 && "[@media(max-height:1080px)]:col-span-2",
+          // La ayuda ya está arriba, con su icono: en pantallas bajas no se repite.
+          href.endsWith("/ayuda") && "[@media(max-height:1080px)]:hidden",
+        )}
+      >
         <Link
           href={href}
           aria-current={activo ? "page" : undefined}
           className={cn(
             "group flex items-center gap-3 rounded-xl px-3 font-bold transition-colors",
-            grande ? "h-11 text-base [@media(max-height:940px)]:h-10" : "h-[2.15rem] text-[0.95rem] [@media(max-height:940px)]:gap-2 [@media(max-height:940px)]:px-2 [@media(max-height:940px)]:text-sm",
+            grande ? "h-11 text-base [@media(max-height:1080px)]:h-10 [@media(max-height:780px)]:gap-2 [@media(max-height:780px)]:px-2" : "h-[2.15rem] text-[0.95rem] [@media(max-height:1080px)]:gap-2 [@media(max-height:1080px)]:px-2 [@media(max-height:1080px)]:text-sm",
             activo ? "bg-primary/15 text-primary" : "text-foreground/75 hover:bg-tono/5 hover:text-foreground",
           )}
         >
@@ -182,16 +191,16 @@ export function BarraLateral({
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col border-r border-tono/[0.07] bg-background/70 backdrop-blur-xl lg:flex">
       {/* El club arriba, con su logo (o el lobo en su color si aún no ha subido uno) y una franja de su color debajo. */}
-      <div className="relative px-5 pt-5 pb-4 [@media(max-height:940px)]:pt-3 [@media(max-height:940px)]:pb-3">
+      <div className="relative px-5 pt-5 pb-4 [@media(max-height:1080px)]:pt-3 [@media(max-height:1080px)]:pb-3">
         {/* Arriba el logo y los botones; debajo, el nombre a todo lo ancho, con la letra según lo largo que sea. */}
         <div className="flex items-center gap-1">
           <Link href={`${base}/inicio`} aria-hidden="true" tabIndex={-1} className="mr-auto shrink-0">
             {club.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={club.logo} alt="" className="size-14 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5 [@media(max-height:940px)]:size-11" />
+              <img src={club.logo} alt="" className="size-14 rounded-xl border border-tono/10 bg-background/60 object-contain p-0.5 [@media(max-height:1080px)]:size-11" />
             ) : (
-              <span className="flex size-14 items-center justify-center rounded-xl border border-primary/40 bg-primary/15 [@media(max-height:940px)]:size-11">
-                <Simbolo className="size-10 [@media(max-height:940px)]:size-8" />
+              <span className="flex size-14 items-center justify-center rounded-xl border border-primary/40 bg-primary/15 [@media(max-height:1080px)]:size-11">
+                <Simbolo className="size-10 [@media(max-height:1080px)]:size-8" />
               </span>
             )}
           </Link>
@@ -233,13 +242,13 @@ export function BarraLateral({
         <span aria-hidden="true" className="absolute inset-x-5 bottom-0 h-px bg-tono/10" />
       </div>
 
-      <nav aria-label="Menú lateral del club" className="flex-1 overflow-y-auto px-3 pt-3 pb-3">
-        <ul className="flex flex-col gap-0.5">{principales(slug, conPanel, tipo, veoLoPrivado).map((e) => fila(e, true))}</ul>
-        <p className="mt-4 mb-1.5 flex items-center gap-2 px-3 text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
+      <nav aria-label="Menú lateral del club" className="flex-1 overflow-y-auto px-3 pt-3 pb-3 [@media(max-height:1080px)]:pt-2 [@media(max-height:1080px)]:pb-2">
+        <ul className="flex flex-col gap-0.5 [@media(max-height:780px)]:grid [@media(max-height:780px)]:grid-cols-2 [@media(max-height:780px)]:gap-x-1">{principales(slug, conPanel, tipo, veoLoPrivado).map((e) => fila(e, true))}</ul>
+        <p className="mt-4 mb-1.5 [@media(max-height:1080px)]:mt-2 [@media(max-height:1080px)]:mb-1 flex items-center gap-2 px-3 text-xs font-bold tracking-[0.2em] text-muted-foreground uppercase">
           Más
           <span aria-hidden="true" className="h-px flex-1 bg-tono/[0.07]" />
         </p>
-        <ul className="flex flex-col gap-0.5 [@media(max-height:940px)]:grid [@media(max-height:940px)]:grid-cols-2 [@media(max-height:940px)]:gap-x-1">{mas.map((e) => fila(e, false))}</ul>
+        <ul className="flex flex-col gap-0.5 [@media(max-height:1080px)]:grid [@media(max-height:1080px)]:grid-cols-2 [@media(max-height:1080px)]:gap-x-1">{mas.map((e) => fila(e, false))}</ul>
       </nav>
 
       <div className="flex items-center gap-3 border-t border-tono/[0.07] px-4 py-3">
