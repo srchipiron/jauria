@@ -117,7 +117,8 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
           </div>
         ) : null}
         <div>
-          <Mapa punto={punto} ruta={ruta} alElegir={setPunto} inicio={inicio} />
+          {/* En el ordenador, más alto: se apunta con el ratón y hay sitio. */}
+          <Mapa punto={punto} ruta={ruta} alElegir={setPunto} inicio={inicio} className="lg:h-[26rem]" />
           <p data-testid="estado-punto" className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
             <MapPin className="size-4 shrink-0" />
             {punto ? `Marcado en ${punto[0]}, ${punto[1]}. Toca en otro sitio para moverlo.` : "Toca el mapa donde quedáis: sin el punto no se puede abrir la ruta."}

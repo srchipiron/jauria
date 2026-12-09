@@ -45,7 +45,7 @@ export function ElegirPunto({ punto: inicial, prefijo }: Props) {
     <div className="flex flex-col gap-3">
       <input type="hidden" name={`${prefijo}_lat`} value={punto?.[0] ?? ""} />
       <input type="hidden" name={`${prefijo}_lon`} value={punto?.[1] ?? ""} />
-      <Mapa punto={punto} alElegir={setPunto} />
+      <Mapa punto={punto} alElegir={setPunto} className="lg:h-[26rem]" />
       <p data-testid="estado-sede" className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <MapPin className="size-4 shrink-0" />
         {punto ? `Marcado en ${punto[0]}, ${punto[1]}. Toca el mapa para cambiarlo.` : "Toca el mapa donde está el sitio."}

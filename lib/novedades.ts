@@ -29,12 +29,13 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.84.0",
+    version: "0.84.1",
     fecha: "2026-12-09",
     titulo: "El color del club sale de su logo",
     cambios: [
       "En «Web del club», al subir el logo, la app mira qué color manda en él y lo deja elegido: toda la app se ve ya de ese color antes de guardar. Si no os convence, tocáis otro, como siempre.",
       "Si el color del escudo es muy oscuro o muy claro, se ajusta un poco para que se lea bien en claro y en oscuro. Y si el logo es en blanco y negro, se queda el color que teníais.",
+      "En el ordenador, «Nueva salida» del panel de la junta va a lo ancho, con el mapa grande y empezando en vuestra zona, y todas las pantallas arrancan en la misma línea: ya no bailan al pasar de una a otra.",
     ],
     nota: "Si subes tu escudo, lo lógico es que la app se vista de sus colores sin tener que buscar cuál se le parece. Así se parece a vuestro club desde el primer minuto.",
   },

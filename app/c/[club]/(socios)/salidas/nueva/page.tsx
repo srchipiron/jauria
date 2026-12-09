@@ -56,7 +56,8 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
           </div>
         </section>
       )}
-      <Card>
+      {/* A lo ancho en el ordenador (`data-pantalla-ancha`): el formulario se abre en dos columnas, con el mapa grande. */}
+      <Card data-pantalla-ancha>
         <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} inicio={inicio} habituales={habituales} />
       </Card>
     </>
