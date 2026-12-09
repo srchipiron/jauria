@@ -721,3 +721,21 @@ esa condición. Además, en `docs/DESPLIEGUE.md`, el paso de cerrar pruebas a lo
 (observación de Puri).
 En la misma versión: `jauria.club/sitemap.xml` se sirve tal cual en vez de saltar a pruebas (el dueño, al darlo en
 Search Console: «no se ha podido leer el sitemap»; Google no acepta un mapa que redirige a otra web).
+
+**v0.81.0 · «Rutas que hemos hecho» en la web pública del club (dueño, 9/12: «sigue con las rutas que hemos hecho en la
+web»; migración 138, prueba 122).** `public.rutas_hechas(p_slug)`: las 6 últimas salidas oficiales del último año ya
+hechas, con recorrido (`ruta_km > 0`: una cena en el local no es una ruta), no canceladas y con 2 o más que fueron
+(`fue is not false`); devuelve título, fecha, km, nombre de la ruta, motos y el cartel solo si la salida era abierta
+(ya era público). Nada de personas. Solo clubes activos y no privados. En `app/c/[club]/page.tsx` va dentro del apartado
+«Salidas» (si el club lo quita de su web, no sale) y solo con la web completa; el apartado ya no desaparece si no hay
+salidas abiertas pero sí rutas hechas. Prueba de recorrido «la web pública del club se ve sin entrar» lo mira.
+
+**v0.82.0 · El calendario del club (dueño, 9/12: «sigue con la web pública de cada club»).** `/c/[club]/calendario.ics`:
+las salidas abiertas del club de hace un mes en adelante, para suscribirse (Google Calendar con
+`calendar.google.com/calendar/render?cid=webcal://…`; iPhone, Mac y Outlook con `webcal://`). Se refresca cada 6 h
+(`REFRESH-INTERVAL`, `X-PUBLISHED-TTL`), las canceladas van con `STATUS:CANCELLED` y Vercel lo guarda 1 h. Sin sesión:
+404 si el club es privado, no tiene «Salidas» en la web o no tiene la web completa. Botones en la web del club, bajo
+«Próximas salidas abiertas» o «Cuándo salimos» (no en privados). La página pública de una salida abierta tiene
+«Añadir a mi calendario» (`/c/[club]/salida/[id]/salida.ics`, solo abiertas). Lo común de los .ics pasa a `lib/ics.ts`
+(también lo usa el de dentro). `app/robots.ts` deja `/c/*/calendario.ics` (sin eso, `Disallow: /c/*/calendario` lo
+tapaba). Recorrido: la web pública, la de Facebook y una nueva del socio con su calendario.

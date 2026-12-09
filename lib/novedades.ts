@@ -29,29 +29,29 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.82.0",
+    fecha: "2026-12-09",
+    titulo: "Vuestras salidas, en el calendario de quien quiera",
+    cambios: [
+      "En la web de vuestro club, debajo de las salidas, hay dos botones para llevarse vuestras salidas abiertas al calendario del móvil (Google Calendar, iPhone y otros). Quien se suscribe ve las nuevas solas, sin tener que volver a mirar la web.",
+      "Cada salida abierta tiene también «Añadir a mi calendario», con aviso el día antes y dos horas antes, aunque no tengas cuenta.",
+    ],
+  },
+  {
+    version: "0.81.0",
+    fecha: "2026-12-09",
+    titulo: "Las rutas que habéis hecho, en vuestra web",
+    cambios: [
+      "La web de vuestro club enseña las últimas rutas que habéis hecho: cuándo, cuántos km y cuántas motos fueron. Es lo que más ganas da de venir a quien os mira.",
+      "Solo salen rutas de verdad: las que organiza el club, con recorrido y con al menos dos motos. Nada de quién fue.",
+    ],
+  },
+  {
     version: "0.80.2",
     fecha: "2026-12-09",
     titulo: "Traer a otro club, de verdad",
     cambios: [
       "El descuento por traer a otro club o grupo es por traer a gente nueva: si el club nuevo lo lleva la misma persona que el vuestro, no cuenta.",
-    ],
-  },
-  {
-    version: "0.80.1",
-    fecha: "2026-12-09",
-    titulo: "La invitación ya va sola por correo",
-    cambios: [
-      "Cuando invitas a alguien poniendo su correo, la invitación le llega sola, y ahora la pantalla te lo dice: «Ya le hemos mandado la invitación a su correo». Así no se la mandas dos veces sin saberlo; si no mira el correo, el enlace para WhatsApp sigue a mano.",
-    ],
-  },
-  {
-    version: "0.80.0",
-    fecha: "2026-12-08",
-    titulo: "Que os encuentren en Google",
-    cambios: [
-      "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas: «Motoclubs y grupos moteros en Almería», por ejemplo. Están en «Clubes», abajo del todo.",
-      "La web de vuestro club sale en Google con su nombre, el pueblo y la provincia, y vuestras salidas abiertas y noticias públicas también se pueden encontrar. Lo de dentro del club sigue sin verse.",
-      "Quien lleva un grupo, aunque sea pequeño, tiene «Plan del grupo» en «Organizar».",
     ],
   },
 
@@ -63,6 +63,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Una cuenta vale para todos tus clubes y grupos: si te invitan a otro, «Ya tengo cuenta: entrar» y te unes con un toque.",
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
       "Hasta el 30 de abril de 2027 no se paga nada; si queréis apoyar Jauría, en «Plan del club» está el Bizum y el Revolut para un donativo voluntario, y si llega al precio del plan cuenta como el primer año.",
@@ -73,6 +74,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si pides Jauría para tu club o grupo, el enlace para entrar te llega por correo (mira también en «Correo no deseado»).",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva.",
+      "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas, y la web de cada club sale en Google con su nombre, su pueblo, sus salidas abiertas y sus noticias públicas.",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
     ],
   },

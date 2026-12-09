@@ -117,7 +117,7 @@ async function opcionDelMensaje(mensaje: Locator, opcion: string) {
   await mensaje.getByRole("button", { name: opcion }).click();
 }
 
-test("la web pública del club se ve sin entrar y no enseña lo de los socios", async ({ page }) => {
+test("la web pública del club se ve sin entrar y no enseña lo de los socios", async ({ page, request }) => {
   await page.goto("/c/demo");
   // Las cifras del último año y los datos para buscadores (con las salidas abiertas como eventos).
   await expect(page.getByRole("region", { name: "En cifras" })).toContainText("Salidas en un año");
@@ -127,10 +127,22 @@ test("la web pública del club se ve sin entrar y no enseña lo de los socios", 
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Ya hay fecha para la concentración de primavera")).toBeVisible();
   await expect(page.getByText(SALIDA)).toBeVisible();
+  // Las últimas rutas hechas, con sus km y cuántas motos fueron.
+  const hechas = page.getByRole("region", { name: "Rutas que hemos hecho" });
+  await expect(hechas).toContainText("Ruta de otoño por la costa");
+  await expect(hechas).toContainText("97 km");
   // Solo para socios: ni la noticia de la cuota ni la cena del local.
   await expect(page.getByText("Cuota de 2027")).toHaveCount(0);
   await expect(page.getByText("Cena de socios en el local")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Quiero unirme" })).toBeVisible();
+  // El calendario del club para suscribirse: las salidas abiertas, y nada de lo de los socios.
+  await expect(page.getByRole("link", { name: "iPhone y otros calendarios" })).toHaveAttribute("href", /^webcal:\/\/.+\/c\/demo\/calendario\.ics$/);
+  const calendario = await request.get("/c/demo/calendario.ics");
+  expect(calendario.headers()["content-type"]).toContain("text/calendar");
+  const ics = await calendario.text();
+  expect(ics).toContain("X-WR-CALNAME:Salidas de Motoclub Viento Sur");
+  expect(ics).toContain(SALIDA);
+  expect(ics).not.toContain("Cena de socios en el local");
 });
 
 test("los buscadores: mapa del sitio, páginas por provincia y lo privado fuera", async ({ page, request }) => {
@@ -1662,12 +1674,25 @@ test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir
   await expect(page).toHaveURL(/\/c\/demo\/salida\//);
   await expect(page.getByRole("heading", { level: 1, name: SALIDA })).toBeVisible();
   await expect(page.getByRole("link", { name: "Facebook" })).toHaveAttribute("href", /facebook\.com\/sharer\/sharer\.php\?u=.*%2Fc%2Fdemo%2Fsalida%2F/);
-  // La vista previa que sale en Facebook es una imagen de verdad.
+  // La vista previa que sale en Facebook es una imagen de verdad. (Al pasar de la web del club a la salida, la etiqueta
+  // de la página anterior tarda un momento en irse: se espera a que quede una.)
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
   const imagen = await page.locator('meta[property="og:image"]').getAttribute("content");
   expect((await page.request.get(imagen!)).headers()["content-type"]).toContain("image/png");
+  // Y se la puede llevar a su calendario sin cuenta.
+  const ics = await page.request.get((await page.getByRole("link", { name: "Añadir a mi calendario" }).getAttribute("href"))!);
+  expect(await ics.text()).toContain(`SUMMARY:${SALIDA}`);
 
   await page.getByRole("link", { name: "Quiero ir" }).click();
   await expect(page.getByLabel(/Algo que quieras contarnos/)).toHaveValue(new RegExp(`Me gustaría ir a la salida «${SALIDA}»`));
+});
+
+test("el socio se lleva a su calendario una salida de dentro, con sus avisos", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");
+  const ics = await (await page.request.get((await page.getByRole("link", { name: "Añadir a mi calendario" }).getAttribute("href"))!)).text();
+  expect(ics).toContain(`SUMMARY:${SALIDA} · Motoclub Viento Sur`);
+  expect(ics).toContain("TRIGGER:-P1D");
 });
 
 test("la jefa de ruta abre la inscripción, alguien de fuera se inscribe y la junta marca el pago", async ({ page, browser, baseURL }) => {
