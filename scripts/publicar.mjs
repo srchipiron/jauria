@@ -41,7 +41,19 @@ const sql = (consulta) => {
   const fichero = path.join(tmpdir(), `jauria-publicar-${process.pid}.sql`);
   writeFileSync(fichero, consulta, "utf8");
   try {
-    return ejecutar(`npx supabase db query --linked${REF ? ` --project-ref ${REF}` : ""} --file "${fichero}"`);
+    // La API de Supabase da a veces un 502/503 suelto: se reintenta hasta 4 veces (5, 10 y 20 s). Todas las consultas de
+    // aquí se pueden repetir sin daño (lecturas y `update … where` que dejan lo mismo).
+    for (let intento = 1; ; intento++) {
+      try {
+        return ejecutar(`npx supabase db query --linked${REF ? ` --project-ref ${REF}` : ""} --file "${fichero}"`);
+      } catch (e) {
+        const texto = `${e.message ?? ""}${e.stderr ?? ""}`;
+        if (intento >= 4 || !/status 5\d\d|ECONNRESET|ETIMEDOUT|EAI_AGAIN/.test(texto)) throw e;
+        const espera = 5_000 * 2 ** (intento - 1);
+        decir(`La base de datos no ha respondido bien (intento ${intento}); repito en ${espera / 1000} s.`);
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, espera);
+      }
+    }
   } finally {
     rmSync(fichero, { force: true });
   }
