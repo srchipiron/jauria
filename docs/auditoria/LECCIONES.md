@@ -10,6 +10,9 @@ mejor»). Cada línea: fecha, quién la aprendió y qué hacer distinto. Como mu
 - 2/12 · Vicenta — El plan gratuito de Vercel admite 100 publicaciones al día. No lances «Publicar» varias veces seguidas para probar; si falla por el tope, se reintenta al día siguiente.
 - 3/12 · Juanjo — Si una comprobación falla en todas las ramas a la vez, el fallo no es de ninguna petición: busca algo que dependa de la fecha (cambio de mes, retos del mes, «hoy») antes de tocar código.
 
+- 9/12 · Juanjo — Lo que usa alguien de fuera (Google, WhatsApp, Facebook, un correo) no está probado hasta pedirlo como lo pide él y por todas las direcciones por las que puede llegar (`pruebas.jauria.club`, `jauria.club`, `www.`): `curl -A Googlebot`, mirar el código y si hay saltos. La 0.80.0 salió con `jauria.club/sitemap.xml` saltando a pruebas y Search Console no lo leyó.
+- 9/12 · Juanjo — Hasta el jefe de taller corre `node scripts/numeros-libres.mjs` antes de poner versión: la 0.80.1 se repitió con otra petición abierta y hubo que renumerar.
+
 ## Al tocar la APK
 
 - 8/12 · Juanjo — Todo permiso que declare la APK y que la web también pida (ubicación, avisos, cámara, micro) hace que Chrome se lo delegue a la app: necesita su manejador en `DelegationService` y su comprobación en `movil/android/prueba/probar.sh` (la 0.73.0 salió con «Estoy aquí» roto por eso). No des una APK por buena sin el paso del emulador en verde.
