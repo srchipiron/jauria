@@ -902,3 +902,8 @@ ahora»).** Medía 2.370 px en una columna. En `xl`: tarjeta del plan, «Cómo e
 el plan, lo pagado y «Traed a otro club» a la derecha (1.700 px). «Tu cuenta» se probó igual y se dejó en una columna:
 en dos, «Borrar mi cuenta» quedaba arriba a la derecha, demasiado a mano; va al final a propósito. Repasadas también a
 1440 calendario, guías, radio y resumen del año: bien como están.
+
+**Publicar reintenta si Supabase da un 502 suelto (9/12/2026, sin versión: no cambia la app).** La publicación de la
+#213 salió en rojo solo porque el paso de reserva «Apagar En boxes» recibió un `502 Bad gateway` de la API de Supabase
+(ya había pasado antes con otras). `scripts/publicar.mjs`: `sql()` reintenta hasta 4 veces (5, 10 y 20 s) cuando el
+fallo es un 5xx o de red; las consultas de ahí se pueden repetir sin daño.
