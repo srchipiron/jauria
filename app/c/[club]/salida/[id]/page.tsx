@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { BloqueInscripcion } from "@/components/inscripcion";
 import { COLUMNAS_CONFIG_INSCRIPCION, type ConfigInscripcion, type EstadoInscripcion } from "@/lib/inscripciones";
-import { ArrowLeft, CalendarDays, Clock, Euro, Gauge, MapPin, Route, Users, Utensils } from "lucide-react";
+import { ArrowLeft, CalendarDays, CalendarPlus, Clock, Euro, Gauge, MapPin, Route, Users, Utensils } from "lucide-react";
 import { Compartir } from "@/components/compartir";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Mapa } from "@/components/mapa";
@@ -218,6 +218,15 @@ export default async function SalidaAbierta({ params }: Props) {
               </div>
             ) : null}
           </section>
+        ) : null}
+
+        {!cancelada && !pasada ? (
+          <Button asChild variant="outline" size="lg">
+            <a href={`/c/${club.slug}/salida/${salida.id}/salida.ics`} download>
+              <CalendarPlus />
+              Añadir a mi calendario
+            </a>
+          </Button>
         ) : null}
 
         {!cancelada && !pasada ? <Compartir url={enlace} texto={`🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`} titulo="Avisa a tus amigos" /> : null}

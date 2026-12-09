@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.82.0",
+    fecha: "2026-12-09",
+    titulo: "Vuestras salidas, en el calendario de quien quiera",
+    cambios: [
+      "En la web de vuestro club, debajo de las salidas, hay dos botones para llevarse vuestras salidas abiertas al calendario del móvil (Google Calendar, iPhone y otros). Quien se suscribe ve las nuevas solas, sin tener que volver a mirar la web.",
+      "Cada salida abierta tiene también «Añadir a mi calendario», con aviso el día antes y dos horas antes, aunque no tengas cuenta.",
+    ],
+  },
+  {
     version: "0.81.0",
     fecha: "2026-12-09",
     titulo: "Las rutas que habéis hecho, en vuestra web",
@@ -45,14 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "El descuento por traer a otro club o grupo es por traer a gente nueva: si el club nuevo lo lleva la misma persona que el vuestro, no cuenta.",
     ],
   },
-  {
-    version: "0.80.1",
-    fecha: "2026-12-09",
-    titulo: "La invitación ya va sola por correo",
-    cambios: [
-      "Cuando invitas a alguien poniendo su correo, la invitación le llega sola, y ahora la pantalla te lo dice: «Ya le hemos mandado la invitación a su correo». Así no se la mandas dos veces sin saberlo; si no mira el correo, el enlace para WhatsApp sigue a mano.",
-    ],
-  },
 
 
 ];
@@ -62,6 +63,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Una cuenta vale para todos tus clubes y grupos: si te invitan a otro, «Ya tengo cuenta: entrar» y te unes con un toque.",
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
       "Hasta el 30 de abril de 2027 no se paga nada; si queréis apoyar Jauría, en «Plan del club» está el Bizum y el Revolut para un donativo voluntario, y si llega al precio del plan cuenta como el primer año.",
