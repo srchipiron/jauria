@@ -7,6 +7,9 @@ description: Úsala al terminar un cambio de Jauría que vaya a pruebas, antes d
 
 1. **Comprobar**: `npm run typecheck`; si tocó la base, `npm run test:db`; si tocó pantallas, las pruebas de recorrido
    que pasen por ahí (`npx playwright test -g "…" --trace off`). No decir «hecho» sin haberlo visto funcionar.
+   **Y desde fuera:** si lo usa alguien de fuera (buscadores, vistas previas de WhatsApp o Facebook, correos, enlaces que se
+   comparten), pedirlo como lo pide él y por todas las direcciones (`pruebas.jauria.club`, `jauria.club`, `www.`) una
+   vez publicado, y contarle al dueño solo lo comprobado así.
 2. **Novedad** en `lib/novedades.ts`: primera persona, voz de Javi (cercano, sin jerga ni frases de anuncio), `nota`
    a mano si hay algo que contar. Como mucho 3 entradas: la que sale por abajo, si se nota, pasa a `RESUMEN`.
    Nada de seguridad, administración ni detalles internos (es pública).

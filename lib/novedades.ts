@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.80.2",
+    fecha: "2026-12-09",
+    titulo: "Traer a otro club, de verdad",
+    cambios: [
+      "El descuento por traer a otro club o grupo es por traer a gente nueva: si el club nuevo lo lleva la misma persona que el vuestro, no cuenta.",
+    ],
+  },
+  {
     version: "0.80.1",
     fecha: "2026-12-09",
     titulo: "La invitación ya va sola por correo",
@@ -46,16 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Quien lleva un grupo, aunque sea pequeño, tiene «Plan del grupo» en «Organizar».",
     ],
   },
-  {
-    version: "0.79.1",
-    fecha: "2026-12-08",
-    titulo: "Una web que se mueve, y una cuenta para todo",
-    cambios: [
-      "Debajo de la portada de vuestra web salen ahora vuestras cifras del último año: cuánta gente sois, cuántas salidas y cuántos kilómetros en grupo. Quien llega ve de un vistazo que el club rueda.",
-      "Si te invitan a otro club o grupo y ya usas Jauría, la invitación te pone arriba «Ya tengo cuenta: entrar»: entras con la de siempre y te unes con un toque, sin crear otra.",
-      "La web lleva por dentro lo que leen Google y compañía: quiénes sois, dónde estáis y vuestras salidas abiertas como eventos, para que salgáis mejor al buscar «motoclub en» vuestro pueblo.",
-    ],
-  },
 
 
 ];
@@ -65,6 +63,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Una cuenta vale para todos tus clubes y grupos: si te invitan a otro, «Ya tengo cuenta: entrar» y te unes con un toque.",
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
       "Hasta el 30 de abril de 2027 no se paga nada; si queréis apoyar Jauría, en «Plan del club» está el Bizum y el Revolut para un donativo voluntario, y si llega al precio del plan cuenta como el primer año.",
       "Quien lleva el club tiene en «Plan del club» cómo está, hasta cuándo y cómo se paga, con avisos por correo antes de que venza; y si traéis a otro club o grupo con vuestro enlace, os quito hasta la mitad del siguiente pago.",

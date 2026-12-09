@@ -712,3 +712,12 @@ Con email en la invitación (puesto a mano o venido de una solicitud), la app ya
 correo. Ahora, si hay email y servicio de correo (`CORREO_SMTP_HOST`), sale «Ya le hemos mandado la invitación a su
 correo. Por si no lo mira, pásale también el enlace por WhatsApp.» y el botón del correo pasa a «Mandárselo también desde
 tu correo». Pruebas de recorrido: la de la invitación con email lo mira y la de sin email mira que no sale.
+
+**v0.80.2 · Dos huecos de la noche del 9/12 (Toni Trampas; migración 137, prueba 121).** `web_completa` ya no contesta
+sobre un club privado a quien no es de él (solo a su gente y a la administración; a los demás, nulo). Padrino: el
+descuento no se da si alguien que lleva el club nuevo (presidente o junta) también lleva el padrino
+(`private.misma_gente`), para que nadie se rebaje el plan trayendo un club suyo. `admin_apuntar_pago` se rehace igual con
+esa condición. Además, en `docs/DESPLIEGUE.md`, el paso de cerrar pruebas a los buscadores al encender el real
+(observación de Puri).
+En la misma versión: `jauria.club/sitemap.xml` se sirve tal cual en vez de saltar a pruebas (el dueño, al darlo en
+Search Console: «no se ha podido leer el sitemap»; Google no acepta un mapa que redirige a otra web).
