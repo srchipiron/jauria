@@ -929,3 +929,13 @@ queda como antes, para la administración. El freno (`peticiones_alta_reglas`) p
 por email o teléfono, estén pendientes o hechas. Portada, `/crear`, ayuda y prueba 19 al día; la prueba de recorrido
 de `/crear` ahora entra al momento. Además, enlaces a las redes (@jauriamoto: Instagram, YouTube, Telegram y X;
 Facebook y TikTok cuando se confirmen) al pie de la portada.
+
+**v0.85.1 · De dónde llega la gente (9/12/2026, migración 141, prueba 125; Juanjo, la noche del hilo de
+Forocoches).** Javi preguntó cuánta gente entraba desde el hilo y no había forma de saberlo. El medidor propio
+(`components/medidor.tsx`) apunta ahora, en la primera pantalla de cada visita, la acción `llegada` con «web →
+pantalla» (`forocoches.com → /`), sacada de `document.referrer` o del enlace (`?de=nombre` o `utm_source`) con
+`deDondeLlega` (`lib/medir.ts`): solo el nombre de la web, nunca la dirección entera; nada si se viene de la propia
+Jauría. Sigue el interruptor «Ayudar a mejorar Jauría». `public.admin_llegadas(dias)` (solo administración) lo junta
+por web, por web y pantalla, y un embudo diario (llegadas, portada y «Crea tu club» sin cuenta, clubes creados), que
+sale arriba en `/admin/metricas`. Es un mínimo: algunas apps (WhatsApp, Telegram…) no dicen de dónde vienes. Para
+futuros anuncios, enlazar con `?de=sitio`. `/privacidad` lo cuenta.

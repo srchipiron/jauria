@@ -146,3 +146,36 @@ export function vaciarCola() {
     }
   }
 }
+
+/**
+ * De qué web llega quien abre Jauría (`forocoches.com`), o lo que diga el enlace (`?de=forocoches` o `utm_source`).
+ * Solo el nombre de la web, nunca la dirección entera. `null` si se viene de la propia Jauría, se escribe a mano o el
+ * navegador no lo dice.
+ */
+export function deDondeLlega(direccion: string, referente: string, propio: string): string | null {
+  const limpio = (t: string) =>
+    t
+      .toLowerCase()
+      .replace(/^www\./, "")
+      .replace(/[^a-z0-9.-]/g, "")
+      .slice(0, 60) || null;
+  try {
+    const pedido = new URL(direccion).searchParams;
+    const marcado = pedido.get("de") ?? pedido.get("utm_source");
+    if (marcado) return limpio(marcado);
+  } catch {
+    // Sigue con el referente.
+  }
+  if (!referente) return null;
+  try {
+    const desde = new URL(referente);
+    if (!/^https?:$/.test(desde.protocol)) return null;
+    const host = desde.hostname.toLowerCase().replace(/^www\./, "");
+    const nuestro = new URL(propio).hostname.toLowerCase().replace(/^www\./, "");
+    if (host === nuestro || host.endsWith(".jauria.club") || host === "jauria.club") return null;
+    // Las apps de Android (WhatsApp, Telegram…) mandan `android-app://paquete`: no llegan aquí por el protocolo.
+    return limpio(host);
+  } catch {
+    return null;
+  }
+}

@@ -105,7 +105,7 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Uso de la app:</strong> qué pantallas abres y cuánto tardan en cargar, los fallos que salen, cuánto se usan los mensajes de voz y la ubicación en
-            directo, la versión de la app y el tipo de dispositivo (móvil Android, iPhone u ordenador, y si la tienes instalada). Nunca tus mensajes, tus
+            directo, la versión de la app, el tipo de dispositivo (móvil Android, iPhone u ordenador, y si la tienes instalada) y, si llegas desde otra web, solo el nombre de esa web (por ejemplo, un foro). Nunca tus mensajes, tus
             fotos ni dónde estás. Se guarda 90 días y lo puedes apagar en «Perfil» → «Ayudar a mejorar Jauría».
           </li>
           <li>
