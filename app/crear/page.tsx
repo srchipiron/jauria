@@ -95,7 +95,11 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
             ))}
           </fieldset>
 
-          <Campo etiqueta="Nombre del club o grupo" htmlFor="nombre_club">
+          <Campo
+            etiqueta="Nombre del club o grupo"
+            htmlFor="nombre_club"
+            ayuda="El de la peña, no el tuyo. Si sois amigos y no tenéis nombre, uno cualquiera: «Los de los domingos». Se cambia cuando queráis."
+          >
             <Input id="nombre_club" name="nombre_club" required maxLength={80} placeholder="Moteros del Cabo" />
           </Campo>
           {/* Solo pueblos y ciudades de verdad: así el club sale ya en el mapa de clubes (el punto lo afinan en «Web del club»). */}

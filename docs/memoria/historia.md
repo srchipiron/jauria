@@ -1079,6 +1079,11 @@ línea: «Solo la ven quienes van a esta salida y quien la organiza. Se borra al
 6 horas.» La ayuda «¿Cómo comparto mi ubicación…?» lo dice también. El recorrido mira que la línea salga. La otra idea
 del foro (Rutas abiertas a la vista en la portada) ya estaba: la portada enlaza `/rutas` arriba y enseña las próximas.
 
+**v0.87.2 · Al dar de alta vuestro grupo (10/12/2026, sin migración; Juanjo).** Javi: «Tenemos gente nueva». En
+pruebas entraron hoy dos grupos nuevos y uno puso su propio nombre como nombre del grupo (en `peticiones_alta`,
+`nombre_club` igual a `contacto_nombre`). En `/crear`, «Nombre del club o grupo» lleva ahora una ayuda: «El de la peña,
+no el tuyo. Si sois amigos y no tenéis nombre, uno cualquiera: «Los de los domingos». Se cambia cuando queráis.» (se
+cambia en «Web del grupo»). La 0.86.3 pasa al resumen («Tu club, a la vista»).
 **Sole Social, la de la gente (10/12/2026, sin versión: es del taller; migración 151; dueño: «Currate un agente que haga
 de social y se encargue de ver estas cosas»).** Agente nuevo (mesa `social`, sesión fija «Sole Social · gente nueva y
 foros», Sonnet, cada día a las 11:19 y a las 19:19). Papel en `docs/auditoria/papeles/social.md`. Cuida a los clubes y
