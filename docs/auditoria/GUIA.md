@@ -16,6 +16,7 @@ cero: aquí están las reglas de todos y, en `docs/auditoria/papeles/`, lo de ca
 | Consuelo Contrata | `docs/auditoria/papeles/contrataciones.md` |
 | Toni Trampas | `docs/auditoria/papeles/trampas.md` |
 | Paco Pregones (captación y estreno) | `docs/auditoria/papeles/pregones.md` |
+| Sole Social (gente nueva y foros) | `docs/auditoria/papeles/social.md` |
 
 Los encargos de las tareas programadas citan apartados de esta guía por su nombre («La de publicar (Puri Publica)»,
 «La supervisora»…): esos apartados siguen aquí abajo y dicen qué fichero abrir. Nunca se toca el sitio real ni los

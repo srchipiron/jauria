@@ -10,6 +10,7 @@ export const TURNOS: Record<string, { dias?: number[]; horas: string[] }> = {
   supervisor: { horas: ["8:43"] },
   personal: { dias: [1], horas: ["9:37"] },
   pregones: { dias: [3], horas: ["10:41"] },
+  social: { horas: ["11:19", "19:19"] },
   publicador: { horas: ["9:07", "11:07", "13:07", "15:07", "17:07", "19:07", "21:07", "23:07"] },
   dia: { horas: ["10:13", "13:13", "16:13", "19:13", "22:13"] },
 };
