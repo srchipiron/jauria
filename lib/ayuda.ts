@@ -582,8 +582,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo comparto mi ubicación durante la salida?",
     respuesta:
-      "Desde 2 horas antes de la salida, en su pantalla aparece «Compartir mi ubicación». El móvil te pide permiso y tu posición se ve en el mapa de la salida. Solo funciona con esa pantalla abierta.",
-    palabras: "directo en vivo localización gps seguir donde va cada uno",
+      "Desde 2 horas antes de la salida, en su pantalla aparece «Compartir mi ubicación». El móvil te pide permiso y tu posición se ve en el mapa de la salida. Solo funciona con esa pantalla abierta (con la app de Android, también con el móvil bloqueado). La ven solo quienes van a esa salida y quien la organiza, y se borra al dejar de compartir o, como mucho, a las 6 horas.",
+    palabras: "directo en vivo localización gps seguir donde va cada uno quien ve privacidad borra",
   },
   {
     pregunta: "¿Cómo subo fotos de una salida?",
