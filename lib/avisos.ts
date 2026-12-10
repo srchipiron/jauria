@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "buzon" | "buzon_respuesta";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -63,6 +63,8 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
     case "sede":
       return `/c/${slug}/sede`;
     case "falta":
+    case "normas":
+    case "version":
       return `/c/${slug}/normas`;
     case "buzon":
     case "buzon_respuesta":
@@ -112,6 +114,10 @@ export function textoDeAviso(a: Aviso) {
       return "Ya está abierta: pásate cuando quieras";
     case "falta":
       return "Mira en «Normas» cuántos puntos te quedan";
+    case "normas":
+      return "Léelas y toca «Las he leído»";
+    case "version":
+      return n === 1 ? "1 socio ha dado su versión" : `${n} han dado su versión`;
     case "buzon":
       return n === 1 ? "1 mensaje sin contestar" : `${n} mensajes sin contestar`;
     case "buzon_respuesta":
@@ -128,7 +134,7 @@ export function cuantosDe(avisos: Aviso[], tipos: Aviso["tipo"][]) {
 
 /** El canal del chat al que corresponde cada aviso (para marcarlo como visto). */
 export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" | "gente" | "socio" | "sede" | "normas" | "buzon" {
-  if (a.tipo === "falta") return "normas";
+  if (a.tipo === "falta" || a.tipo === "version") return "normas";
   if (a.tipo === "buzon_respuesta") return "buzon";
   if (a.tipo === "comentarios") return "noticia";
   // La gente nueva se da por vista al abrir el panel; el hueco se va al apuntarse o al salir de la lista de espera.

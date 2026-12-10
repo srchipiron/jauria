@@ -1,7 +1,7 @@
 -- Pruebas de la migración 146: normas con puntos y buzón anónimo. Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(29);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated, service_role;
@@ -61,6 +61,24 @@ select public.marcar_visto('normas', tests.club());
 select is((select count(*)::int from public.mis_avisos(tests.club()) where tipo = 'falta'), 0, 'al mirar las normas se va el aviso');
 select tests.como('10000000-0000-4000-8000-000000000007');
 select is((select count(*)::int from public.faltas), 0, 'otro socio no ve la falta');
+-- Da su versión; a la junta le llega el aviso. Otro no la puede dar por él.
+select tests.como('10000000-0000-4000-8000-000000000006');
+select lives_ok($$select public.falta_dar_version((select id from public.faltas limit 1), 'Iba a avisarle de un bache')$$, 'el afectado da su versión');
+select tests.como('10000000-0000-4000-8000-000000000007');
+select is(tests.error_de($$select public.falta_dar_version((select id from public.faltas where false), 'x')$$), 'JAU152', 'otro no da versión de lo que no es suyo');
+select tests.como('10000000-0000-4000-8000-000000000002');
+select is((select cuantos from public.mis_avisos(tests.club()) where tipo = 'version'), 1, 'a la junta le llega la versión');
+-- Leer las normas: aviso hasta tocar «Las he leído»; si la junta las cambia, vuelve.
+select tests.como('10000000-0000-4000-8000-000000000006');
+select is((select count(*)::int from public.mis_avisos(tests.club()) where tipo = 'normas'), 1, 'hay normas sin leer');
+select public.normas_aceptar(tests.club());
+select is((select count(*)::int from public.mis_avisos(tests.club()) where tipo = 'normas'), 0, 'al aceptarlas se va');
+select tests.como('10000000-0000-4000-8000-000000000002');
+update public.normas set texto = 'Casco siempre, también en la sede y en la explanada' where numero = 1;
+select tests.como('10000000-0000-4000-8000-000000000006');
+select is((select count(*)::int from public.mis_avisos(tests.club()) where tipo = 'normas'), 1, 'si la junta las cambia, hay que leerlas otra vez');
+select tests.como('10000000-0000-4000-8000-000000000002');
+select is((select count(*)::int from public.normas_aceptadas), 1, 'la junta ve quién las ha aceptado');
 -- Al año vuelven los puntos.
 reset role;
 update public.faltas set caduca_en = now() - interval '1 minute';

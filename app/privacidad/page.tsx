@@ -103,16 +103,16 @@ export default function Privacidad() {
             <strong>Si tu club usa la sede, la nevera, las normas o el buzón</strong> (los enciende quien lleva el club):
             <ul>
               <li>
-                <strong>Sede:</strong> quién la abrió y quién la cerró, y cuándo. Lo ven los del club y se borra al año. También quién tiene llave, que lo
-                decide la junta.
+                <strong>Sede:</strong> quién la abrió y quién la cerró, y cuándo, y si tocas «Estoy en la sede», a qué hora entraste y saliste. Lo
+                ven los del club y se borra al año. También quién tiene llave, que lo decide la junta.
               </li>
               <li>
-                <strong>Nevera:</strong> lo que apuntas que coges (qué, cuántos, a qué precio y cuándo) y si está pagado. Lo ves tú y la junta. Lo pagado
+                <strong>Nevera:</strong> lo que apuntas que coges (la cámara, si escaneas un código, solo lee el código: no se guarda ninguna imagen) (qué, cuántos, a qué precio y cuándo) y si está pagado. Lo ves tú y la junta. Lo pagado
                 se borra a los dos años.
               </li>
               <li>
-                <strong>Normas:</strong> las faltas que te apunta la junta (qué norma, cuántos puntos, su nota y quién la puso). Las ves tú y la junta, nadie
-                más; dejan de contar al año y se borran al segundo.
+                <strong>Normas:</strong> cuándo tocaste «Las he leído», las faltas que te apunta la junta (qué norma, cuántos puntos, su nota y quién la
+                puso) y tu versión si la das. Las ves tú y la junta, nadie más; las faltas dejan de contar al año y se borran al segundo.
               </li>
               <li>
                 <strong>Buzón anónimo:</strong> lo que escribes y la respuesta. Guardamos que lo escribiste tú solo para enseñarte la respuesta y frenar

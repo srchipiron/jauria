@@ -3705,14 +3705,21 @@ test("la sede: la junta da llave, un socio la abre de un toque, los demás la ve
     await elena.goto("/c/demo/sede");
     await expect(elena.getByRole("heading", { name: "Sede abierta" })).toBeVisible();
     await expect(elena.getByRole("button", { name: /Abrir la sede|Cerrar la sede/ })).toHaveCount(0);
+    // Elena dice que está dentro y Javi la ve en la lista.
+    await elena.getByRole("button", { name: "Estoy en la sede" }).click();
+    await expect(elena.getByRole("heading", { name: /Dentro ahora: 1/ })).toBeVisible();
+    await javi.reload();
+    await expect(javi.locator("#dentro").locator("..").getByText("Elena")).toBeVisible();
     await elena.close();
 
     // Javi la cierra y el registro lo cuenta.
     await javi.getByRole("button", { name: "Cerrar la sede" }).click();
     await expect(javi.getByRole("heading", { name: "Sede cerrada" })).toBeVisible();
     await expect(javi.locator("#registro + ol li").first()).toContainText("cerró ti");
+    await expect(javi.getByRole("heading", { name: /Dentro ahora/ })).toHaveCount(0);
     await javi.close();
   } finally {
+    await servicio.from("sede_presencias").delete().eq("club_id", clubId);
     await servicio.from("sede_aperturas").delete().eq("club_id", clubId);
     await servicio.from("sede_llaves").delete().eq("club_id", clubId);
     await servicio.from("chat_vistos").delete().eq("canal", "sede");
@@ -3738,8 +3745,10 @@ test("la nevera: la junta pone una cerveza, un socio la apunta de un toque (y pu
     await page.getByLabel("Nombre").fill("Cerveza");
     await page.getByLabel("Precio (€)").fill("1,50");
     await page.getByLabel("Cuántos hay").fill("10");
+    await page.getByLabel("Código de barras (si quieres)").fill("8410793210118");
     await page.getByRole("button", { name: "Añadir a la nevera" }).click();
     await expect(page.getByText("«Cerveza» ya está en la nevera.")).toBeVisible();
+    await expect(page.getByLabel("Código de barras (si quieres)").nth(1)).toHaveValue("8410793210118");
 
     // Javi la ve en el inicio, la toca y queda apuntada; se equivoca con la segunda y la deshace.
     const javi = await browser.newPage();
@@ -3805,6 +3814,11 @@ test("normas y buzón: la junta escribe una norma y apunta una falta, el socio v
     await javi.goto("/c/demo/normas");
     await expect(javi.locator("#mis-puntos + p")).toContainText("12 de 15");
     await expect(javi.getByText("Casco siempre, también en la explanada.").first()).toBeVisible();
+    await javi.getByRole("button", { name: "Las he leído" }).click();
+    await expect(javi.getByText("Ya las has leído.")).toBeVisible();
+    await javi.getByLabel("Lo que pasó, según tú (le llega a la junta)").fill("Se me olvidó en el coche y volví a por él");
+    await javi.getByRole("button", { name: "Dar mi versión" }).click();
+    await expect(javi.getByText("Enviada a la junta.")).toBeVisible();
     await javi.goto("/c/demo/carne");
     await expect(javi.getByText("12/15 puntos")).toBeVisible();
     await javi.goto("/c/demo/buzon");
@@ -3812,7 +3826,11 @@ test("normas y buzón: la junta escribe una norma y apunta una falta, el socio v
     await javi.getByRole("button", { name: "Enviar sin mi nombre" }).click();
     await expect(javi.getByText(/Enviado. No saben que eres tú/)).toBeVisible();
 
-    // La junta lo ve sin nombre y contesta.
+    // La junta ve su versión.
+    await page.goto("/c/demo/normas");
+    await expect(page.getByText("Su versión: Se me olvidó en el coche y volví a por él")).toBeVisible();
+
+    // La junta ve el buzón sin nombre y contesta.
     await page.goto("/c/demo/buzon");
     await expect(page.getByText("La nevera huele raro")).toBeVisible();
     await expect(page.locator("#recibidos").locator("..").getByText("Javi")).toHaveCount(0);
@@ -3829,6 +3847,7 @@ test("normas y buzón: la junta escribe una norma y apunta una falta, el socio v
   } finally {
     await servicio.from("buzon").delete().eq("club_id", clubId);
     await servicio.from("faltas").delete().eq("club_id", clubId);
+    await servicio.from("normas_aceptadas").delete().eq("club_id", clubId);
     await servicio.from("normas").delete().eq("club_id", clubId);
     await servicio.from("chat_vistos").delete().in("canal", ["normas", "buzon"]);
     await servicio.from("clubes").update({ normas_activas: false, buzon_activo: false }).eq("id", clubId);

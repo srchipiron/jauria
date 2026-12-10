@@ -1015,3 +1015,10 @@ para no complicar. Buzón: `buzon.autor_id` sin `grant select` a nadie (ni la ju
 ve lo suyo con `buzon_mios`), `para` = junta o presidencia (`private.lee_el_buzon`), una respuesta, 5 al día, sin
 fotos (la ruta y `imagenes.creada_por` delatarían al autor). Avisos `falta`, `buzon` y `buzon_respuesta`
 (`private.avisos_del_buzon`, aparte porque `mis_avisos` no es `security definer` y no puede leer `autor_id`).
+(5) Lo que había dejado fuera para no complicar, Javi: «Metelo». Migración 147 (prueba 131): `sede_presencias`
+(«Estoy en la sede» / «Me voy», la junta apunta, saca o vacía; salen todos al cerrarse, disparador en `sede_aperturas`)
+y `clubes.sede_aforo` (sin límite si es null; lleno → JAU153). `nevera_productos.codigo` (único por club) con
+`components/escaner.tsx`: usa el `BarcodeDetector` del navegador (Chrome de Android; en iPhone no sale el botón) y la
+APK pide `CAMERA`. En la 146: «Las he leído» (`normas_aceptadas`, `clubes.normas_cambiadas_en` lo pone un disparador al
+tocar normas; aviso `normas` hasta aceptarlas otra vez, con `clock_timestamp()` para que en una misma transacción
+cuente el orden) y la versión del socio en `faltas.version` (`falta_dar_version`, aviso `version` a la junta).

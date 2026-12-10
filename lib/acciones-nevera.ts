@@ -32,6 +32,18 @@ export async function tomar(slug: string, producto: string, nombre: string, _pre
   return { ok: `Apuntado: ${nombre}. Llevas ${enEuros(Number(data ?? 0))} sin pagar.` };
 }
 
+/** «Escanear»: busca el producto por su código de barras y lo apunta. */
+export async function tomarPorCodigo(slug: string, codigo: string): Promise<EstadoAccion> {
+  const limpio = codigo.trim();
+  if (!/^[0-9A-Za-z-]{4,32}$/.test(limpio)) return { error: "Ese código no lo entendemos. Toca la foto del producto." };
+  const supabase = await crearCliente();
+  const { data: club } = await supabase.from("clubes").select("id").eq("slug", slug).maybeSingle();
+  if (!club) return { error: "No encontramos el club." };
+  const { data: p } = await supabase.from("nevera_productos").select("id, nombre").eq("club_id", club.id).eq("codigo", limpio).eq("activo", true).maybeSingle();
+  if (!p) return { error: "Ese código no es de ningún producto de la nevera. Toca la foto del producto (y que la junta le ponga el código)." };
+  return tomar(slug, p.id as string, p.nombre as string, {}, new FormData());
+}
+
 export async function deshacer(slug: string, consumo: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(consumo)) return { error: "No encontramos eso." };
   const supabase = await crearCliente();
@@ -58,6 +70,8 @@ export async function guardarProducto(slug: string, id: string | null, _previo: 
   const precio = leerEuros(String(datos.get("precio") ?? ""));
   const quedanEscrito = String(datos.get("quedan") ?? "").trim();
   const quedan = quedanEscrito === "" ? null : Number(quedanEscrito);
+  const codigo = String(datos.get("codigo") ?? "").trim() || null;
+  if (codigo && !/^[0-9A-Za-z-]{4,32}$/.test(codigo)) return { error: "El código de barras, solo con números y letras (de 4 a 32)." };
   if (!nombre) return { error: "Ponle nombre (por ejemplo, «Cerveza»)." };
   if (precio === null || Number.isNaN(precio) || precio < 0 || precio > 1000) return { error: "Pon el precio en euros (por ejemplo, 1,50)." };
   if (quedan !== null && (!Number.isInteger(quedan) || quedan < 0 || quedan > 100000)) return { error: "¿Cuántos hay? Pon un número o déjalo vacío." };
@@ -83,12 +97,13 @@ export async function guardarProducto(slug: string, id: string | null, _previo: 
     const vieja = (viejo?.foto as string | null) ?? null;
     if (vieja && (foto || !datos.getAll("foto_conservar").includes(vieja))) anterior = vieja;
   }
-  const fila = { nombre, precio_centimos: Math.round(precio * 100), quedan, ...(foto ? { foto } : anterior ? { foto: null } : {}) };
+  const fila = { nombre, precio_centimos: Math.round(precio * 100), quedan, codigo, ...(foto ? { foto } : anterior ? { foto: null } : {}) };
   const { data, error } = id
     ? await supabase.from("nevera_productos").update(fila).eq("id", id).select("id")
     : await supabase.from("nevera_productos").insert({ club_id: club.id, ...fila }).select("id");
   if (error || !data?.length) {
     if (foto) await borrarFotos(supabase, [foto]);
+    if (error?.code === "23505") return { error: "Ese código de barras ya lo tiene otro producto." };
     return { error: error ? mensajeDeError(error) : "Solo la junta cambia los productos." };
   }
   if (anterior) await borrarFotos(supabase, [anterior]);

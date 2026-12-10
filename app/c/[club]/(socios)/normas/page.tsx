@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Campo, Textarea } from "@/components/ui/input";
-import { ponerFalta, quitarFalta } from "@/lib/acciones-normas";
+import { aceptarNormas, darMiVersion, ponerFalta, quitarFalta } from "@/lib/acciones-normas";
 import { fechaConAnio } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -13,7 +13,7 @@ import { esClub, nombreVisible } from "@/lib/tipos";
 export const metadata: Metadata = { title: "Normas" };
 
 type Norma = { id: string; numero: number; texto: string; puntos: number };
-type Falta = { id: string; usuario_id: string; norma_numero: number; norma_texto: string; puntos: number; nota: string | null; puesta_en: string; caduca_en: string };
+type Falta = { id: string; usuario_id: string; norma_numero: number; norma_texto: string; puntos: number; nota: string | null; puesta_en: string; caduca_en: string; version: string | null };
 type Persona = { id: string; nombre: string | null; mote: string | null };
 
 const puntosEn = (n: number) => (n === 1 ? "1 punto" : `${n} puntos`);
@@ -43,12 +43,15 @@ export default async function Normas({ params }: { params: Promise<{ club: strin
   const supabase = await crearCliente();
   const junta = puede("socios.gestionar");
   const ahora = new Date().toISOString();
-  const [{ data: normasCrudas }, { data: faltasCrudas }, { data: misPuntos }, { data: miembros }] = await Promise.all([
+  const [{ data: normasCrudas }, { data: faltasCrudas }, { data: misPuntos }, { data: miembros }, { data: aceptadas }, { data: cambio }] = await Promise.all([
     supabase.from("normas").select("id, numero, texto, puntos").eq("club_id", club.id).order("numero"),
     // La junta ve las de todos; cada uno, las suyas (la base de datos no deja ver más).
-    supabase.from("faltas").select("id, usuario_id, norma_numero, norma_texto, puntos, nota, puesta_en, caduca_en").eq("club_id", club.id).gt("caduca_en", ahora).order("puesta_en", { ascending: false }).limit(200),
+    supabase.from("faltas").select("id, usuario_id, norma_numero, norma_texto, puntos, nota, puesta_en, caduca_en, version").eq("club_id", club.id).gt("caduca_en", ahora).order("puesta_en", { ascending: false }).limit(200),
     supabase.rpc("puntos_del_carne", { p_club: club.id }),
     junta ? supabase.from("miembros").select("usuario_id, perfiles(id, nombre, mote)").eq("club_id", club.id).eq("activo", true) : Promise.resolve({ data: [] }),
+    // Quién las ha leído: cada uno ve lo suyo; la junta, el de todos.
+    supabase.from("normas_aceptadas").select("usuario_id, aceptadas_en").eq("club_id", club.id),
+    supabase.from("clubes").select("normas_cambiadas_en").eq("id", club.id).maybeSingle(),
     supabase.rpc("marcar_visto", { p_canal: "normas", p_ref: club.id }),
   ]);
   const normas = (normasCrudas ?? []) as Norma[];
@@ -59,6 +62,12 @@ export default async function Normas({ params }: { params: Promise<{ club: strin
     .sort((a, b) => nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"));
   const nombreDe = new Map(gente.map((m) => [m.usuario_id, nombreVisible(m.perfiles)]));
   const puntos = typeof misPuntos === "number" ? misPuntos : null;
+  const cambiadas = (cambio?.normas_cambiadas_en as string | null | undefined) ?? null;
+  const alDia = new Set(
+    ((aceptadas ?? []) as { usuario_id: string; aceptadas_en: string }[]).filter((a) => !cambiadas || a.aceptadas_en >= cambiadas).map((a) => a.usuario_id),
+  );
+  const lasHeLeido = alDia.has(usuario.id);
+  const sinLeer = gente.filter((m) => !alDia.has(m.usuario_id));
 
   return (
     <>
@@ -88,6 +97,12 @@ export default async function Normas({ params }: { params: Promise<{ club: strin
                         {f.norma_texto}
                         {f.nota ? ` · «${f.nota}»` : ""} · el {fechaConAnio(f.puesta_en)}. Vuelven el {fechaConAnio(f.caduca_en)}.
                       </p>
+                      {f.version ? <p className="mt-1 border-l-4 border-primary pl-3 text-sm">Tu versión: {f.version}</p> : null}
+                      <Formulario accion={darMiVersion.bind(null, slug, f.id)} boton={f.version ? "Cambiar mi versión" : "Dar mi versión"} variante="outline" className="mt-2" vaciar={false}>
+                        <Campo etiqueta="Lo que pasó, según tú (le llega a la junta)" htmlFor={`version-${f.id}`}>
+                          <Textarea id={`version-${f.id}`} name="version" required maxLength={1000} defaultValue={f.version ?? ""} />
+                        </Campo>
+                      </Formulario>
                     </li>
                   ))}
                 </ul>
@@ -115,6 +130,15 @@ export default async function Normas({ params }: { params: Promise<{ club: strin
             ) : (
               <Vacio>{junta ? "Aún no hay normas. Escríbelas en «Cambiar las normas»." : "La junta aún no ha escrito las normas."}</Vacio>
             )}
+            {normas.length ? (
+              lasHeLeido ? (
+                <p className="mt-3 text-muted-foreground">Ya las has leído.</p>
+              ) : (
+                <div className="mt-4">
+                  <Formulario accion={aceptarNormas.bind(null, slug)} boton="Las he leído" tamano="lg" />
+                </div>
+              )
+            ) : null}
             {junta ? (
               <Link href={`/c/${slug}/normas/cambiar`} className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl border border-tono/10 px-4 font-semibold">
                 <Pencil className="size-5" aria-hidden="true" /> Cambiar las normas
@@ -158,6 +182,15 @@ export default async function Normas({ params }: { params: Promise<{ club: strin
               </Formulario>
             </section>
 
+            <section aria-labelledby="sin-leer">
+              <TituloSeccion id="sin-leer">Sin leer las normas: {sinLeer.length}</TituloSeccion>
+              {sinLeer.length ? (
+                <p className="text-muted-foreground">{sinLeer.map((m) => nombreVisible(m.perfiles)).join(", ")}.</p>
+              ) : (
+                <p className="text-muted-foreground">Las ha leído todo el mundo.</p>
+              )}
+            </section>
+
             <section aria-labelledby="en-vigor">
               <TituloSeccion id="en-vigor">Faltas de este año</TituloSeccion>
               {faltas.length ? (
@@ -172,6 +205,7 @@ export default async function Normas({ params }: { params: Promise<{ club: strin
                           Norma {f.norma_numero} · {fechaConAnio(f.puesta_en)}
                           {f.nota ? ` · «${f.nota}»` : ""}
                         </span>
+                        {f.version && f.usuario_id !== usuario.id ? <span className="mt-1 block border-l-4 border-primary pl-3 text-sm">Su versión: {f.version}</span> : null}
                       </span>
                       <Formulario accion={quitarFalta.bind(null, slug, f.id)} boton="Quitar" variante="ghost" confirmar="¿Quitar esta falta? Le vuelven los puntos." />
                     </li>

@@ -157,7 +157,7 @@ export function BarraLateral({
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
     ...(veoLoPrivado && conSede ? [{ href: `${base}/sede`, texto: "Sede", Icono: DoorOpen, avisos: ["sede"] as Aviso["tipo"][] }] : []),
     ...(veoLoPrivado && conNevera ? [{ href: `${base}/nevera`, texto: "Nevera", Icono: CupSoda }] : []),
-    ...(veoLoPrivado && conNormas ? [{ href: `${base}/normas`, texto: "Normas", Icono: ScrollText, avisos: ["falta"] as Aviso["tipo"][] }] : []),
+    ...(veoLoPrivado && conNormas ? [{ href: `${base}/normas`, texto: "Normas", Icono: ScrollText, avisos: ["falta", "normas", "version"] as Aviso["tipo"][] }] : []),
     ...(conBuzon ? [{ href: `${base}/buzon`, texto: "Buzón", Icono: Inbox, avisos: ["buzon", "buzon_respuesta"] as Aviso["tipo"][] }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/peligros`, texto: "Peligros", Icono: TriangleAlert }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),

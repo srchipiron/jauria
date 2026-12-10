@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Formulario } from "@/components/formulario";
 import { ProductoDeNevera } from "@/components/nevera";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
-import { deshacer, saldar, tomar } from "@/lib/acciones-nevera";
+import { deshacer, saldar, tomar, tomarPorCodigo } from "@/lib/acciones-nevera";
+import { EscanerDeNevera } from "@/components/escaner";
 import { centimosEnEuros as enEuros, fechaCorta, hora, mismoDia } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
@@ -74,6 +75,7 @@ export default async function Nevera({ params }: { params: Promise<{ club: strin
       <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-10">
         <section aria-labelledby="hay">
           <h2 id="hay" className="sr-only">Lo que hay</h2>
+          {lista.length ? <div className="mb-4"><EscanerDeNevera accion={tomarPorCodigo.bind(null, slug)} /></div> : null}
           {lista.length ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {lista.map((p) => (

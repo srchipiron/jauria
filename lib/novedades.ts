@@ -34,9 +34,9 @@ export const NOVEDADES: Novedad[] = [
     titulo: "Cada club, a su manera: sede, nevera, normas y buzón",
     cambios: [
       "Quien lleva el club tiene «Lo que usa el club» en su panel: enciende solo lo que os sirve y lo demás no sale en ningún sitio. Un club con local y un grupo de amigos usan la misma app sin que a nadie le sobre nada.",
-      "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta (os llega un aviso en la app, nunca un correo) y queda apuntado quién abrió y quién cerró. Si nadie la cierra, se cierra sola de madrugada. Y si queréis, la web del club dice «Abierto ahora».",
-      "Nevera: la junta pone lo que hay, con foto y precio. Coges una cerveza, tocas su foto y queda apuntada; si te equivocas, «Deshacer». La junta ve lo que debe cada uno, lo marca como pagado y sabe qué hay que reponer.",
-      "Normas con puntos: vuestras normas numeradas, a mano de todos. Cada uno empieza con sus puntos (15, o los que digáis) y los ve en su carné; la junta apunta las faltas y los puntos vuelven solos al año.",
+      "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta (os llega un aviso en la app, nunca un correo) y queda apuntado quién abrió y quién cerró. Si nadie la cierra, se cierra sola de madrugada. Al llegar tocas «Estoy en la sede» y todos ven quién hay; si ponéis aforo, cuando se llena no deja entrar a más. Y si queréis, la web del club dice «Abierto ahora».",
+      "Nevera: la junta pone lo que hay, con foto y precio. Coges una cerveza, tocas su foto y queda apuntada (en Android también puedes escanear el código de barras de la lata); si te equivocas, «Deshacer». La junta ve lo que debe cada uno, lo marca como pagado y sabe qué hay que reponer.",
+      "Normas con puntos: vuestras normas numeradas, a mano de todos. Cada uno empieza con sus puntos (15, o los que digáis) y los ve en su carné; la junta apunta las faltas y los puntos vuelven solos al año. Cada uno toca «Las he leído» (y otra vez si cambian) y puede dar su versión de una falta.",
       "Buzón anónimo: cualquiera escribe a la junta, o solo a la presidencia, sin que se sepa quién es, y ve la respuesta en la app.",
     ],
     nota: "Me lo pidieron desde otro club que usaba otra app para esto. Lo he hecho a mi manera: todo de un toque, sin menús escondidos, y solo lo ve quien lo enciende.",

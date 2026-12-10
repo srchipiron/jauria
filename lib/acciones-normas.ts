@@ -86,3 +86,25 @@ export async function quitarFalta(slug: string, id: string, _previo: EstadoAccio
   repasar(slug);
   return { ok: "Falta quitada: le vuelven los puntos." };
 }
+
+/** «Las he leído». */
+export async function aceptarNormas(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No encontramos el club." };
+  const { error } = await supabase.rpc("normas_aceptar", { p_club: clubId });
+  if (error) return { error: mensajeDeError(error) };
+  repasar(slug);
+  return { ok: "Gracias. Si la junta las cambia, te avisamos para que les eches otro vistazo." };
+}
+
+/** Quien tiene la falta da su versión. */
+export async function darMiVersion(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const texto = String(datos.get("version") ?? "").trim();
+  if (!ES_UUID.test(id)) return { error: "No encontramos esa falta." };
+  if (!texto) return { error: "Escribe tu versión." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("falta_dar_version", { p_falta: id, p_texto: texto });
+  if (error) return { error: mensajeDeError(error) };
+  repasar(slug);
+  return { ok: "Enviada a la junta." };
+}

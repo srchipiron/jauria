@@ -30,6 +30,8 @@ const ICONO: Record<Aviso["tipo"], typeof MessagesSquare> = {
   sin_punto: MapPinOff,
   sede: DoorOpen,
   falta: ScrollText,
+  normas: ScrollText,
+  version: ScrollText,
   buzon: Inbox,
   buzon_respuesta: Inbox,
 };

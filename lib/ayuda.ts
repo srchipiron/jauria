@@ -772,22 +772,22 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo sé si la sede está abierta? ¿Cómo la abro?",
     respuesta:
-      "En «Sede» (en el inicio o en «Perfil») pone si está abierta o cerrada, quién la abrió y a qué hora se cierra sola. Cuando alguien la abre, te llega un aviso en la app (nunca un correo; lo puedes apagar en «Avisos»). Si tienes llave, la abres y la cierras con un botón. Las llaves las da la junta en esa misma pantalla.",
-    palabras: "sede local abrir cerrar abierta cerrada llave llaves registro quien abrio",
+      "En «Sede» (en el inicio o en «Perfil») pone si está abierta o cerrada, quién la abrió y a qué hora se cierra sola. Cuando alguien la abre, te llega un aviso en la app (nunca un correo; lo puedes apagar en «Avisos»). Si tienes llave, la abres y la cierras con un botón. Las llaves las da la junta en esa misma pantalla. Al llegar, toca «Estoy en la sede» y al irte «Me voy»: así todos saben quién hay. Si el club pone aforo, cuando se llena no deja entrar a más; al cerrar la sede salen todos de la lista.",
+    palabras: "sede local abrir cerrar abierta cerrada llave llaves registro quien abrio aforo dentro entrar salir estoy me voy",
     donde: { texto: "Ver la sede", ruta: "/sede" },
   },
   {
     pregunta: "¿Cómo apunto lo que cojo de la nevera?",
     respuesta:
-      "En «Nevera» toca la foto de lo que has cogido: queda apuntado y te dice cuánto llevas. Si te has equivocado, «Deshacer» (los primeros 10 minutos). Luego se lo pagas a la junta y lo marcan como pagado. La junta pone los productos, con foto y precio, en «Cambiar productos y precios».",
-    palabras: "nevera bebida cerveza refresco agua consumo apuntar deber deuda pagar productos precio reponer inventario",
+      "En «Nevera» toca la foto de lo que has cogido: queda apuntado y te dice cuánto llevas. Si te has equivocado, «Deshacer» (los primeros 10 minutos). Luego se lo pagas a la junta y lo marcan como pagado. La junta pone los productos, con foto y precio, en «Cambiar productos y precios». En Android, si el producto tiene su código de barras puesto, también vale «Escanear el código de barras» y apuntar a la lata.",
+    palabras: "nevera bebida cerveza refresco agua consumo apuntar deber deuda pagar productos precio reponer inventario escanear codigo barras camara",
     donde: { texto: "Ir a la nevera", ruta: "/nevera" },
   },
   {
     pregunta: "¿Qué son los puntos de las normas? ¿Cuántos me quedan?",
     respuesta:
-      "Si tu club usa «Normas con puntos», cada uno empieza con los mismos puntos (15, si el club no dice otra cosa). Saltarse una norma puede quitar puntos: lo apunta la junta y te llega un aviso. Los tuyos los ves en tu carné y en «Normas»; solo los ves tú y la junta. Vuelven solos al año.",
-    palabras: "normas puntos carne falta faltas sancion reglamento norma quitar recuperar",
+      "Si tu club usa «Normas con puntos», cada uno empieza con los mismos puntos (15, si el club no dice otra cosa). Saltarse una norma puede quitar puntos: lo apunta la junta y te llega un aviso. Los tuyos los ves en tu carné y en «Normas»; solo los ves tú y la junta. Vuelven solos al año. Si no estás de acuerdo con una falta, en «Normas» toca «Dar mi versión»: le llega a la junta, que puede quitarla. Cuando la junta cambia las normas, te avisamos para que las leas y toques «Las he leído».",
+    palabras: "normas puntos carne falta faltas sancion reglamento norma quitar recuperar version alegar leido aceptar",
     donde: { texto: "Ver las normas", ruta: "/normas" },
   },
   {

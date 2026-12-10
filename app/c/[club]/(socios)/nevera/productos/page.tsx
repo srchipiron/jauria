@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Formulario } from "@/components/formulario";
+import { CampoCodigo } from "@/components/escaner";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Campo, Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ import { esClub } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Productos de la nevera" };
 
-type Producto = { id: string; nombre: string; precio_centimos: number; quedan: number | null; foto: string | null };
+type Producto = { id: string; nombre: string; precio_centimos: number; quedan: number | null; foto: string | null; codigo: string | null };
 
 const precioEscrito = (c: number) => (c / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -34,6 +35,7 @@ function Campos({ p }: { p?: Producto }) {
           <Input id={`quedan-${sufijo}`} name="quedan" inputMode="numeric" pattern="[0-9]*" defaultValue={p?.quedan ?? ""} placeholder="Sin contar" />
         </Campo>
       </div>
+      <CampoCodigo id={`codigo-${sufijo}`} valor={p?.codigo} />
       <SelectorDeFotos
         key={`foto-${p?.foto ?? sufijo}`}
         nombre="foto"
@@ -53,7 +55,7 @@ export default async function ProductosDeNevera({ params }: { params: Promise<{ 
   const { club, puede } = await exigirSocio(slug);
   if (!esClub(club.tipo) || !club.nevera_activa || !puede("socios.gestionar")) redirect(`/c/${slug}/nevera`);
   const supabase = await crearCliente();
-  const { data } = await supabase.from("nevera_productos").select("id, nombre, precio_centimos, quedan, foto").eq("club_id", club.id).order("nombre");
+  const { data } = await supabase.from("nevera_productos").select("id, nombre, precio_centimos, quedan, foto, codigo").eq("club_id", club.id).order("nombre");
   const productos = (data ?? []) as Producto[];
 
   return (

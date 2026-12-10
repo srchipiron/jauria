@@ -143,6 +143,8 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU149 | Norma del club mal (texto, número, puntos o más de 100) |
 | JAU150 | Falta que no se puede apuntar (persona o norma de fuera, a uno mismo, nota larga) |
 | JAU151 | Mensaje del buzón mal (vacío, largo, o ya van 5 hoy) |
+| JAU152 | Versión de una falta que no se puede dar (no es tuya, ya no cuenta, vacía o larga) |
+| JAU153 | Sede cerrada o llena al decir «Estoy en la sede», o aforo raro |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

@@ -1,9 +1,10 @@
-import { DoorClosed, DoorOpen, KeyRound } from "lucide-react";
+import { DoorClosed, DoorOpen, KeyRound, LogIn, LogOut, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
-import { abrirSede, cerrarSede, darLlave, quitarLlave } from "@/lib/acciones-sede";
+import { Campo, Input } from "@/components/ui/input";
+import { abrirSede, cerrarSede, darLlave, entrarEnSede, ponerAforo, quitarLlave, salirDeSede, vaciarSede } from "@/lib/acciones-sede";
 import { fechaCorta, hora, mismoDia } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -39,22 +40,27 @@ export default async function Sede({ params }: { params: Promise<{ club: string 
   }
   const supabase = await crearCliente();
   const junta = puede("socios.gestionar");
-  const [{ data: estadoCrudo, error }, { data: registro }, { data: llaves }, { data: miembros }] = await Promise.all([
+  const [{ data: estadoCrudo, error }, { data: registro }, { data: llaves }, { data: miembros }, { data: dentroCrudo }] = await Promise.all([
     supabase.rpc("sede_estado", { p_club: club.id }),
     supabase.from("sede_aperturas").select("id, abierta_por, abierta_en, hasta, cerrada_en, cerrada_por").eq("club_id", club.id).order("abierta_en", { ascending: false }).limit(30),
     supabase.from("sede_llaves").select("usuario_id").eq("club_id", club.id),
     junta
       ? supabase.from("miembros").select("usuario_id, perfiles(id, nombre, mote)").eq("club_id", club.id).eq("activo", true).neq("rol", "simpatizante")
       : Promise.resolve({ data: [] }),
+    supabase.from("sede_presencias").select("usuario_id, entro_en").eq("club_id", club.id).is("salio_en", null).order("entro_en"),
     supabase.rpc("marcar_visto", { p_canal: "sede", p_ref: club.id }),
   ]);
   if (error) throw error;
   const estado = estadoCrudo as Estado;
   const aperturas = (registro ?? []) as Apertura[];
   const conLlave = new Set((llaves ?? []).map((l) => l.usuario_id as string));
+  // Quién está dentro (solo con la sede abierta: al cerrarse salen todos).
+  const dentro = estado.abierta ? ((dentroCrudo ?? []) as { usuario_id: string; entro_en: string }[]) : [];
+  const estoyDentro = dentro.some((d) => d.usuario_id === usuario.id);
+  const llena = club.sede_aforo !== null && dentro.length >= club.sede_aforo;
 
   // Los nombres de quien sale en el registro y en las llaves, de una vez.
-  const ids = [...new Set([...aperturas.flatMap((a) => [a.abierta_por, a.cerrada_por]), ...conLlave, estado.abierta_por].filter((x): x is string => !!x))];
+  const ids = [...new Set([...aperturas.flatMap((a) => [a.abierta_por, a.cerrada_por]), ...conLlave, ...dentro.map((d) => d.usuario_id), estado.abierta_por].filter((x): x is string => !!x))];
   const { data: perfiles } = ids.length ? await supabase.from("perfiles").select("id, nombre, mote").in("id", ids) : { data: [] };
   const porId = new Map(((perfiles ?? []) as Persona[]).map((p) => [p.id, p]));
   const quien = (id: string | null) => (!id ? "alguien que ya no está" : id === usuario.id ? "ti" : nombreVisible(porId.get(id), "alguien"));
@@ -63,9 +69,11 @@ export default async function Sede({ params }: { params: Promise<{ club: string 
     return q.charAt(0).toUpperCase() + q.slice(1);
   };
   const cuando = (iso: string) => (mismoDia(iso, new Date().toISOString()) ? `hoy a las ${hora(iso)}` : `el ${fechaCorta(iso)} a las ${hora(iso)}`);
-  const candidatos = ((miembros ?? []) as unknown as { usuario_id: string; perfiles: Persona | null }[])
-    .filter((m) => !conLlave.has(m.usuario_id))
-    .sort((a, b) => nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"));
+  const todos = ((miembros ?? []) as unknown as { usuario_id: string; perfiles: Persona | null }[]).sort((a, b) =>
+    nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"),
+  );
+  const candidatos = todos.filter((m) => !conLlave.has(m.usuario_id));
+  const fuera = todos.filter((m) => !dentro.some((d) => d.usuario_id === m.usuario_id));
 
   return (
     <>
@@ -104,6 +112,70 @@ export default async function Sede({ params }: { params: Promise<{ club: string 
               <p className="mt-4 text-sm text-muted-foreground">La abre y la cierra quien tiene llave. Cuando se abra, te avisamos en la app.</p>
             )}
           </section>
+
+          {estado.abierta ? (
+            <section aria-labelledby="dentro">
+              <TituloSeccion id="dentro">
+                Dentro ahora: {dentro.length}
+                {club.sede_aforo ? ` de ${club.sede_aforo}` : ""}
+              </TituloSeccion>
+              {estoyDentro ? (
+                <Formulario accion={salirDeSede.bind(null, slug, null)} boton="Me voy" variante="outline" tamano="lg" icono={<LogOut />} />
+              ) : llena ? (
+                <p className="font-semibold text-destructive">Está llena. Cuando salga alguien, podrás entrar.</p>
+              ) : (
+                <Formulario accion={entrarEnSede.bind(null, slug)} boton="Estoy en la sede" tamano="lg" icono={<LogIn />} />
+              )}
+              {dentro.length ? (
+                <ul className="mt-4 divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
+                  {dentro.map((d) => (
+                    <li key={d.usuario_id} className="flex items-center gap-3 px-4 py-2">
+                      <Users className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                      <span className="flex-1">
+                        <span className="font-semibold">{Quien(d.usuario_id)}</span>
+                        <span className="text-sm text-muted-foreground"> · desde las {hora(d.entro_en)}</span>
+                      </span>
+                      {junta && d.usuario_id !== usuario.id ? <Formulario accion={salirDeSede.bind(null, slug, d.usuario_id)} boton="Sacar" variante="ghost" /> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {junta ? (
+                <div className="mt-4 flex flex-col gap-4">
+                  {fuera.length && !llena ? (
+                    <Formulario accion={entrarEnSede.bind(null, slug)} boton="Apuntar" variante="outline">
+                      <Campo etiqueta="Apuntar a alguien que no lleva el móvil" htmlFor="entra">
+                        <select id="entra" name="usuario" required defaultValue="" className="h-12 w-full rounded-xl border border-input bg-background px-3 text-base">
+                          <option value="" disabled>
+                            Elige a alguien
+                          </option>
+                          {fuera.map((m) => (
+                            <option key={m.usuario_id} value={m.usuario_id}>
+                              {nombreVisible(m.perfiles)}
+                            </option>
+                          ))}
+                        </select>
+                      </Campo>
+                    </Formulario>
+                  ) : null}
+                  {dentro.length ? (
+                    <Formulario accion={vaciarSede.bind(null, slug)} boton="Vaciar la lista" variante="ghost" icono={<LogOut />} confirmar="¿Sacar a todos de la lista? (Para cuando alguien se fue sin tocar «Me voy».)" />
+                  ) : null}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
+          {junta ? (
+            <section aria-labelledby="aforo" className="rounded-xl border border-tono/10 bg-card p-5">
+              <TituloSeccion id="aforo">Aforo</TituloSeccion>
+              <Formulario accion={ponerAforo.bind(null, slug)} boton="Guardar el aforo" variante="outline" vaciar={false}>
+                <Campo etiqueta="Cuántos caben a la vez (vacío: sin límite)" htmlFor="aforo-n">
+                  <Input id="aforo-n" name="aforo" inputMode="numeric" pattern="[0-9]*" defaultValue={club.sede_aforo ?? ""} placeholder="Sin límite" />
+                </Campo>
+              </Formulario>
+            </section>
+          ) : null}
 
           {junta ? (
             <section aria-labelledby="llaves">

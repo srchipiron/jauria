@@ -55,3 +55,47 @@ export async function quitarLlave(slug: string, usuario: string, _previo: Estado
   repasar(slug);
   return { ok: "Llave quitada." };
 }
+
+/** «Estoy en la sede» (sin usuario) o, la junta, apuntar a alguien que no lleva el móvil. */
+export async function entrarEnSede(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const usuario = String(datos.get("usuario") ?? "");
+  if (usuario && !ES_UUID.test(usuario)) return { error: "Elige a quién apuntar." };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No encontramos el club." };
+  const { error } = await supabase.rpc("sede_entrar", { p_club: clubId, ...(usuario ? { p_usuario: usuario } : {}) });
+  if (error) return { error: mensajeDeError(error) };
+  repasar(slug);
+  return { ok: usuario ? "Apuntado." : "Apuntado: estás en la sede. Al irte, toca «Me voy»." };
+}
+
+/** «Me voy» (sin usuario) o, la junta, sacar a alguien de la lista. */
+export async function salirDeSede(slug: string, usuario: string | null, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (usuario && !ES_UUID.test(usuario)) return { error: "No encontramos a esa persona." };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No encontramos el club." };
+  const { error } = await supabase.rpc("sede_salir", { p_club: clubId, ...(usuario ? { p_usuario: usuario } : {}) });
+  if (error) return { error: mensajeDeError(error) };
+  repasar(slug);
+  return { ok: "Hecho." };
+}
+
+export async function vaciarSede(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No encontramos el club." };
+  const { error } = await supabase.rpc("sede_vaciar", { p_club: clubId });
+  if (error) return { error: mensajeDeError(error) };
+  repasar(slug);
+  return { ok: "Lista vaciada." };
+}
+
+export async function ponerAforo(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const escrito = String(datos.get("aforo") ?? "").trim();
+  const aforo = escrito === "" ? null : Number(escrito);
+  if (aforo !== null && (!Number.isInteger(aforo) || aforo < 1 || aforo > 1000)) return { error: "Pon cuántos caben (de 1 a 1.000) o déjalo vacío." };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No encontramos el club." };
+  const { error } = await supabase.rpc("sede_poner_aforo", { p_club: clubId, p_aforo: aforo });
+  if (error) return { error: mensajeDeError(error) };
+  repasar(slug);
+  return { ok: aforo ? `Hecho: caben ${aforo}.` : "Hecho: sin límite." };
+}

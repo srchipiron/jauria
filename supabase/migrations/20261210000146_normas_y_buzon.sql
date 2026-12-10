@@ -5,6 +5,8 @@
 -- Cada uno empieza con los puntos del club (`clubes.puntos_carne`, 15 si no se cambia) y los ve en su carné y en
 -- «Normas» (solo él y la junta). La junta apunta una falta eligiendo persona y norma; al afectado le llega un aviso en
 -- la app. Los puntos vuelven solos al año. La junta puede quitar una falta (si se equivocó o lo perdona).
+-- Cada uno toca «Las he leído» (y otra vez si la junta las cambia: le sale el aviso) y puede dar su versión de una
+-- falta suya, que le llega a la junta.
 --
 -- BUZÓN (`clubes.buzon_activo`): cualquiera del club escribe a la junta (o solo a la presidencia) sin que se sepa
 -- quién es. Se guarda quién lo envía solo para que vea la respuesta y para frenar abusos (como mucho 5 al día), pero
@@ -15,13 +17,16 @@
 --   JAU149  La norma no está bien (texto, número o puntos)
 --   JAU150  La falta no se puede poner (no es del club, norma de otro club, o a uno mismo)
 --   JAU151  El mensaje del buzón no está bien (vacío, largo o ya van 5 hoy)
+--   JAU152  La versión de una falta no se puede dar (no es tuya, ya no cuenta, vacía o larga)
 
 alter table public.clubes
   add column normas_activas boolean not null default false,
   add column puntos_carne int not null default 15 check (puntos_carne between 1 and 100),
-  add column buzon_activo boolean not null default false;
+  add column buzon_activo boolean not null default false,
+  add column normas_cambiadas_en timestamptz;
 comment on column public.clubes.normas_activas is 'El club usa «Normas»: normas numeradas con puntos que se quitan en el carné.';
 comment on column public.clubes.puntos_carne is 'Con cuántos puntos empieza cada uno en el carné (si el club usa normas).';
+comment on column public.clubes.normas_cambiadas_en is 'Última vez que la junta tocó las normas: quien las aceptó antes tiene que volver a leerlas.';
 comment on column public.clubes.buzon_activo is 'El club usa el buzón anónimo para escribir a la junta.';
 grant select (normas_activas, puntos_carne, buzon_activo) on public.clubes to anon;
 
@@ -73,6 +78,64 @@ create policy "las quita la junta" on public.normas for delete to authenticated
 create trigger zz_registro_admin after insert or update or delete on public.normas
   for each row execute function private.anotar_admin_en_club('norma del club', 'socios.gestionar');
 
+-- Al tocar las normas, hay que volver a leerlas.
+create function private.normas_cambiadas()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  update public.clubes set normas_cambiadas_en = clock_timestamp()
+  where id in (select club_id from nuevas union select club_id from viejas);
+  return null;
+end
+$$;
+revoke all on function private.normas_cambiadas() from public;
+create function private.normas_cambiadas_borrar()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  update public.clubes set normas_cambiadas_en = clock_timestamp() where id in (select club_id from viejas);
+  return null;
+end
+$$;
+revoke all on function private.normas_cambiadas_borrar() from public;
+create function private.normas_cambiadas_poner()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  update public.clubes set normas_cambiadas_en = clock_timestamp() where id in (select club_id from nuevas);
+  return null;
+end
+$$;
+revoke all on function private.normas_cambiadas_poner() from public;
+create trigger zz_cambiadas_insert after insert on public.normas referencing new table as nuevas
+  for each statement execute function private.normas_cambiadas_poner();
+create trigger zz_cambiadas_update after update on public.normas referencing new table as nuevas old table as viejas
+  for each statement execute function private.normas_cambiadas();
+create trigger zz_cambiadas_delete after delete on public.normas referencing old table as viejas
+  for each statement execute function private.normas_cambiadas_borrar();
+
+-- «Las he leído»: cuándo las aceptó cada uno (si es antes del último cambio, le toca leerlas otra vez).
+create table public.normas_aceptadas (
+  club_id uuid not null references public.clubes (id) on delete cascade,
+  usuario_id uuid not null references public.perfiles (id) on delete cascade,
+  aceptadas_en timestamptz not null default now(),
+  primary key (club_id, usuario_id)
+);
+comment on table public.normas_aceptadas is 'Cuándo leyó y aceptó cada uno las normas del club (solo por normas_aceptar).';
+create index normas_aceptadas_usuario_idx on public.normas_aceptadas (usuario_id);
+alter table public.normas_aceptadas enable row level security;
+grant select on public.normas_aceptadas to authenticated;
+create policy "las mías o la junta" on public.normas_aceptadas for select to authenticated
+  using (usuario_id = (select auth.uid()) or club_id = any ((select private.clubes_con('socios.gestionar'))::uuid[]));
+
+create function public.normas_aceptar(p_club uuid)
+returns void language sql security definer set search_path = '' as $$
+  insert into public.normas_aceptadas (club_id, usuario_id, aceptadas_en)
+  select p_club, (select auth.uid()), clock_timestamp()
+  where (select auth.uid()) is not null and private.puede('privado.ver', p_club)
+    and exists (select 1 from public.clubes c where c.id = p_club and c.normas_activas)
+  on conflict (club_id, usuario_id) do update set aceptadas_en = clock_timestamp()
+$$;
+revoke all on function public.normas_aceptar(uuid) from public, anon;
+grant execute on function public.normas_aceptar(uuid) to authenticated;
+
 create table public.faltas (
   id uuid primary key default gen_random_uuid(),
   club_id uuid not null references public.clubes (id) on delete cascade,
@@ -84,7 +147,9 @@ create table public.faltas (
   nota text check (char_length(nota) <= 500),
   puesta_por uuid references public.perfiles (id) on delete set null,
   puesta_en timestamptz not null default now(),
-  caduca_en timestamptz not null default now() + interval '1 year'
+  caduca_en timestamptz not null default now() + interval '1 year',
+  version text check (char_length(version) <= 1000),
+  version_en timestamptz
 );
 comment on table public.faltas is 'Faltas a las normas (solo por poner_falta). Quitan puntos del carné durante un año. Las ve el afectado y la junta.';
 create index faltas_club_usuario_idx on public.faltas (club_id, usuario_id, caduca_en);
@@ -145,6 +210,23 @@ returns int language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.puntos_del_carne(uuid, uuid) from public, anon;
 grant execute on function public.puntos_del_carne(uuid, uuid) to authenticated;
+
+-- Quien tiene la falta da su versión (y la puede cambiar mientras cuente). Le llega a la junta.
+create function public.falta_dar_version(p_falta uuid, p_texto text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if btrim(coalesce(p_texto, '')) = '' or char_length(btrim(p_texto)) > 1000 then
+    raise exception 'Escribe tu versión (1.000 letras como mucho).' using hint = 'JAU152';
+  end if;
+  update public.faltas set version = btrim(p_texto), version_en = now()
+  where id = p_falta and usuario_id = (select auth.uid()) and caduca_en > now();
+  if not found then
+    raise exception 'Esa falta ya no se puede contestar.' using hint = 'JAU152';
+  end if;
+end
+$$;
+revoke all on function public.falta_dar_version(uuid, text) from public, anon;
+grant execute on function public.falta_dar_version(uuid, text) to authenticated;
 
 -- Las faltas pasadas se borran a los dos años (ya no quitan puntos desde el primero).
 select cron.schedule('jauria-borrar-faltas', '50 3 * * *',
@@ -450,6 +532,24 @@ language sql stable set search_path = '' as $$
       and f.puesta_en > coalesce((select v.visto_en from vistos v where v.canal = 'normas' and v.ref = p_club), '-infinity')
     having count(*) > 0
   ),
+  -- Hay normas que no he leído (nunca o desde que la junta las cambió).
+  normas_nuevas as (
+    select 'normas'::text, p_club, 'Normas del club'::text, 1, c.normas_cambiadas_en
+    from public.clubes c, yo
+    where c.id = p_club and c.normas_activas and c.normas_cambiadas_en is not null and private.puede('privado.ver', p_club)
+      and exists (select 1 from public.normas n where n.club_id = p_club)
+      and c.normas_cambiadas_en > coalesce((select a.aceptadas_en from public.normas_aceptadas a
+                                            where a.club_id = p_club and a.usuario_id = yo.id), '-infinity')
+  ),
+  -- Para la junta: alguien ha dado su versión de una falta.
+  versiones as (
+    select 'version'::text, p_club, 'Versión de una falta'::text, count(*)::int, max(f.version_en)
+    from public.faltas f join public.clubes c on c.id = f.club_id, yo
+    where f.club_id = p_club and c.normas_activas and private.puede('socios.gestionar', p_club)
+      and f.usuario_id <> yo.id and f.version_en > now() - interval '30 days'
+      and f.version_en > coalesce((select v.visto_en from vistos v where v.canal = 'normas' and v.ref = p_club), '-infinity')
+    having count(*) > 0
+  ),
   -- El buzón (mensajes nuevos para quien lo lee; respuestas para quien escribió): aparte, porque mira el autor.
   buzon as (
     select * from private.avisos_del_buzon(p_club)
@@ -468,6 +568,8 @@ language sql stable set search_path = '' as $$
     union all select * from sin_punto
     union all select * from sede
     union all select * from faltas
+    union all select * from normas_nuevas
+    union all select * from versiones
     union all select * from buzon
   ) todo
   where (select id from yo) is not null
@@ -482,8 +584,12 @@ returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   v_a uuid[];
 begin
-  if tg_table_name = 'faltas' then
+  if tg_table_name = 'faltas' and tg_op = 'INSERT' then
     perform private.empujar(new.club_id, array[new.usuario_id]);
+  elsif tg_table_name = 'faltas' then
+    if new.version_en is distinct from old.version_en then
+      perform private.empujar(new.club_id, private.miembros_de(new.club_id, 'socios.gestionar'));
+    end if;
   elsif tg_op = 'INSERT' then
     select coalesce(array_agg(u), '{}') into v_a from unnest(private.miembros_de(new.club_id, 'socios.gestionar')) u
     where new.para = 'junta'
@@ -498,7 +604,7 @@ begin
 end
 $$;
 revoke execute on function private.empujar_normas_y_buzon() from public, anon, authenticated;
-create trigger zz_empujar after insert on public.faltas for each row execute function private.empujar_normas_y_buzon();
+create trigger zz_empujar after insert or update of version_en on public.faltas for each row execute function private.empujar_normas_y_buzon();
 create trigger zz_empujar after insert or update on public.buzon for each row execute function private.empujar_normas_y_buzon();
 
 -- ============================================================================================== Llévate tus datos
@@ -531,7 +637,8 @@ language sql stable security definer set search_path = '' as $$
     where n.usuario_id = (select auth.uid())), '[]'::jsonb))
   || jsonb_build_object('faltas', coalesce((
     select jsonb_agg(jsonb_build_object('club', c.nombre, 'norma', f.norma_numero || '. ' || f.norma_texto, 'puntos', f.puntos,
-                                        'nota', f.nota, 'puesta_en', f.puesta_en, 'caduca_en', f.caduca_en)
+                                        'nota', f.nota, 'puesta_en', f.puesta_en, 'caduca_en', f.caduca_en,
+                                        'mi_version', f.version)
                      order by f.puesta_en desc)
     from public.faltas f join public.clubes c on c.id = f.club_id
     where f.usuario_id = (select auth.uid())), '[]'::jsonb))
