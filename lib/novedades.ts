@@ -29,6 +29,19 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.86.0",
+    fecha: "2026-12-10",
+    titulo: "Cada club, a su manera: sede, nevera, normas y buzón",
+    cambios: [
+      "Quien lleva el club tiene «Lo que usa el club» en su panel: enciende solo lo que os sirve y lo demás no sale en ningún sitio. Un club con local y un grupo de amigos usan la misma app sin que a nadie le sobre nada.",
+      "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta (os llega un aviso en la app, nunca un correo) y queda apuntado quién abrió y quién cerró. Si nadie la cierra, se cierra sola de madrugada. Al llegar tocas «Estoy en la sede» y todos ven quién hay; si ponéis aforo, cuando se llena no deja entrar a más. Y si queréis, la web del club dice «Abierto ahora».",
+      "Nevera: la junta pone lo que hay, con foto y precio. Coges una cerveza, tocas su foto y queda apuntada (en Android también puedes escanear el código de barras de la lata); si te equivocas, «Deshacer». La junta ve lo que debe cada uno, lo marca como pagado y sabe qué hay que reponer.",
+      "Normas con puntos: vuestras normas numeradas, a mano de todos. Cada uno empieza con sus puntos (15, o los que digáis) y los ve en su carné; la junta apunta las faltas y los puntos vuelven solos al año. Cada uno toca «Las he leído» (y otra vez si cambian) y puede dar su versión de una falta.",
+      "Buzón anónimo: cualquiera escribe a la junta, o solo a la presidencia, sin que se sepa quién es, y ve la respuesta en la app.",
+    ],
+    nota: "Me lo pidieron desde otro club que usaba otra app para esto. Lo he hecho a mi manera: todo de un toque, sin menús escondidos, y solo lo ve quien lo enciende.",
+  },
+  {
     version: "0.85.4",
     fecha: "2026-12-10",
     titulo: "El lobo, a sangre en Android",
@@ -44,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Los escudos del Ranking estrenan diseño: llevan el lobo de Jauría en el color de tu rango y, según subes, ganan filete, pico, corona y alas. De un vistazo se ve quién lleva más kilómetros.",
       "Al crear tu club o grupo, el pueblo o ciudad se elige de una lista de pueblos de verdad: escribes las primeras letras y tocas el tuyo. Así el club sale en el mapa de clubes desde el primer minuto, y el sitio exacto donde quedáis lo afináis luego en «Web del club».",
       "Y al crear tu club te llega un solo correo para confirmar, y luego la bienvenida. Antes, al hacerte la cuenta, te llegaba otro casi igual y uno más con la invitación. Si lo pides dos veces sin querer, vale el mismo botón: no te llenamos el buzón.",
-    ],
-  },
-  {
-    version: "0.85.2",
-    fecha: "2026-12-10",
-    titulo: "Tu club, con tu correo",
-    cambios: [
-      "Al crear tu club o grupo te llega un correo con un botón: lo tocas y entras al mando. Así sabemos que el correo es tuyo y nadie crea clubes en tu nombre.",
-      "La web de un club o grupo recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día. Mientras, ya podéis usarlo todo por dentro.",
     ],
   },
 ];
@@ -71,6 +75,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
+      "La web de un club recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día.",
       "Creas tu club o grupo en un minuto desde «Crea tu club o grupo»: confirmas tu correo y entras al mando, sin esperar a nadie.",
       "Al pie de la portada, dónde estamos en redes: Instagram, YouTube, Telegram y X, todo como @jauriamoto.",
       "Vista en un ordenador, la web del club aprovecha el ancho: lo principal a la izquierda y «Quiero unirme», el contacto y dónde quedáis, a la derecha.",

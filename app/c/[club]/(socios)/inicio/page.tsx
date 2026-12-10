@@ -1,7 +1,7 @@
 import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, CupSoda, Inbox, ScrollText, DoorClosed, DoorOpen, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
@@ -38,6 +38,12 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const loLlevo = puede("club.administrar") && miClub.cargo !== "Administración de Jauría";
 
   const supabase = await crearCliente();
+  // La sede (si el club la usa): abierta o cerrada, para su acceso de abajo.
+  const conSede = esClub(club.tipo) && club.sede_activa && puede("privado.ver");
+  const sedeAbierta = conSede
+    ? supabase.from("sede_aperturas").select("id").eq("club_id", club.id).is("cerrada_en", null).gt("hasta", new Date().toISOString()).limit(1)
+        .then(({ data }) => (data ?? []).length > 0)
+    : Promise.resolve(false);
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
   const veoLoPrivado = puede("privado.ver");
   const hoy = hoyPeninsular();
@@ -176,7 +182,13 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       : (cuotas ?? []).filter((c) => !pagadas.has(c.id as string) && (!c.vence || (c.vence as string) >= altaDia)).length;
 
 
+  const abiertaLaSede = await sedeAbierta;
   const accesos = [
+    // La sede, primero: es lo que se mira al pensar en pasarse.
+    ...(conSede ? [{ href: "sede", texto: "Sede", Icono: abiertaLaSede ? DoorOpen : DoorClosed, aviso: abiertaLaSede ? "Abierta" : "Cerrada" }] : []),
+    ...(deClub && club.nevera_activa && veoLoPrivado ? [{ href: "nevera", texto: "Nevera", Icono: CupSoda, aviso: null }] : []),
+    ...(deClub && club.normas_activas && veoLoPrivado ? [{ href: "normas", texto: "Normas", Icono: ScrollText, aviso: null }] : []),
+    ...(deClub && club.buzon_activo ? [{ href: "buzon", texto: "Buzón", Icono: Inbox, aviso: null }] : []),
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
     // Cuotas y descuentos de comercios son cosa de clubes, no de un grupo de amigos.

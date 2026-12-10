@@ -5,7 +5,8 @@ import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { Mapa } from "@/components/mapa";
 import { enlacesParaLlegar, type Punto } from "@/lib/gpx";
 import { notFound } from "next/navigation";
-import { CalendarPlus, Camera, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react";
+import { CalendarPlus, Camera, DoorOpen, Globe, Mail, MapPin, Phone, ThumbsUp } from "lucide-react";
+import { hora } from "@/lib/formato";
 import { Texto } from "@/components/texto";
 import { urlDeFoto } from "@/lib/fotos";
 import { FondoGenerico } from "@/components/fondo-generico";
@@ -79,6 +80,10 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const sale = (s: SeccionWeb) => secciones.includes(s) && !(club.privado && s === "unirme");
 
   const supabase = await crearCliente();
+  // «Abierto ahora»: solo si el club tiene sede y quiere enseñarlo (lo decide la base de datos).
+  const abiertaHasta = club.sede_activa && club.sede_en_la_web
+    ? supabase.rpc("sede_abierta_hasta", { p_club: club.id }).then(({ data }) => (data as string | null) ?? null)
+    : Promise.resolve(null);
   const [{ data: salidas }, { data: noticias }, mios, { data: comerciosData }, { data: bloquesData }, { data: costumbre }, { data: completa }, { data: cifrasData }, { data: hechasData }] = await Promise.all([
     supabase.from("salidas").select(COLUMNAS_SALIDA).eq("club_id", club.id).eq("abierta", true).eq("estado", "programada")
       .gte("fecha", new Date().toISOString()).order("fecha").limit(6),
@@ -112,6 +117,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const comercios = (comerciosData ?? []) as Comercio[];
   const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
   const soySocio = mios.some((c) => c.club_id === club.id);
+  const sedeAbiertaHasta = await abiertaHasta;
   const sede: Punto | null = club.sede_lat !== null && club.sede_lon !== null ? [club.sede_lat, club.sede_lon] : null;
   const llegar = sede ? enlacesParaLlegar(sede) : null;
   const lugar = [club.localidad, club.provincia].filter(Boolean).join(", ");
@@ -233,6 +239,13 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       sede || club.sede_nombre ? (
         <section className="flex flex-col gap-3">
           <TituloSeccion>{palabras(club.tipo).dondeEstamos}</TituloSeccion>
+          {sedeAbiertaHasta ? (
+            <p className="flex items-center gap-2 border-l-4 border-primary pl-3 text-lg font-bold">
+              <DoorOpen className="size-5 shrink-0 text-primary" aria-hidden="true" />
+              Abierto ahora
+              <span className="font-normal text-muted-foreground">· hasta las {hora(sedeAbiertaHasta)} como mucho</span>
+            </p>
+          ) : null}
           {club.sede_nombre ? (
             <p className="flex items-start gap-2 text-lg font-semibold">
               <MapPin className="mt-1 size-5 shrink-0 text-primary" />

@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -17,6 +17,8 @@ export type PreferenciasAvisos = {
   chat_salidas: boolean;
   noticias: boolean;
   comentarios: boolean;
+  /** «Sede abierta»: solo en la app (campana y móvil), nunca por correo. */
+  sede: boolean;
   en_el_icono: boolean;
   en_pantalla: boolean;
 };
@@ -28,11 +30,12 @@ export const PREFERENCIAS_DE_PARTIDA: PreferenciasAvisos = {
   chat_salidas: true,
   noticias: true,
   comentarios: true,
+  sede: true,
   en_el_icono: true,
   en_pantalla: false,
 };
 
-export const COLUMNAS_PREFERENCIAS = "chat_general, chat_junta, chat_salidas, noticias, comentarios, en_el_icono, en_pantalla";
+export const COLUMNAS_PREFERENCIAS = "chat_general, chat_junta, chat_salidas, noticias, comentarios, sede, en_el_icono, en_pantalla";
 
 /** Dónde se ve cada aviso. */
 export function enlaceDeAviso(slug: string, a: Aviso) {
@@ -57,6 +60,15 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
       return `/c/${slug}/inicio`;
     case "sin_punto":
       return `/c/${slug}/salidas/${a.ref}#prepara-la-salida`;
+    case "sede":
+      return `/c/${slug}/sede`;
+    case "falta":
+    case "normas":
+    case "version":
+      return `/c/${slug}/normas`;
+    case "buzon":
+    case "buzon_respuesta":
+      return `/c/${slug}/buzon`;
     default:
       return `/c/${slug}/noticias/${a.ref}`;
   }
@@ -98,6 +110,18 @@ export function textoDeAviso(a: Aviso) {
       return "Ya puedes apuntarte a las salidas y verlo todo";
     case "sin_punto":
       return "Pon el punto de encuentro en el mapa o se cancela sola";
+    case "sede":
+      return "Ya está abierta: pásate cuando quieras";
+    case "falta":
+      return "Mira en «Normas» cuántos puntos te quedan";
+    case "normas":
+      return "Léelas y toca «Las he leído»";
+    case "version":
+      return n === 1 ? "1 socio ha dado su versión" : `${n} han dado su versión`;
+    case "buzon":
+      return n === 1 ? "1 mensaje sin contestar" : `${n} mensajes sin contestar`;
+    case "buzon_respuesta":
+      return "Mira la respuesta en «Buzón»";
     default:
       return "Noticia nueva";
   }
@@ -109,7 +133,9 @@ export function cuantosDe(avisos: Aviso[], tipos: Aviso["tipo"][]) {
 }
 
 /** El canal del chat al que corresponde cada aviso (para marcarlo como visto). */
-export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" | "gente" | "socio" {
+export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" | "gente" | "socio" | "sede" | "normas" | "buzon" {
+  if (a.tipo === "falta" || a.tipo === "version") return "normas";
+  if (a.tipo === "buzon_respuesta") return "buzon";
   if (a.tipo === "comentarios") return "noticia";
   // La gente nueva se da por vista al abrir el panel; el hueco se va al apuntarse o al salir de la lista de espera.
   if (a.tipo === "solicitud" || a.tipo === "altas") return "gente";

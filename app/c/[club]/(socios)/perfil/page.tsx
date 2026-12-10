@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound } from "lucide-react";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound, DoorOpen, CupSoda, Inbox, ScrollText } from "lucide-react";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
 import { Compartir } from "@/components/compartir";
@@ -110,6 +110,42 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Link href={`/c/${slug}/logros`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
                 <Medal className="size-5 shrink-0 text-primary" />
                 <span className="flex-1 font-semibold">Mis logros</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          {puede("privado.ver") && esClub(club.tipo) && club.sede_activa ? (
+            <li>
+              <Link href={`/c/${slug}/sede`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <DoorOpen className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Sede</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          {puede("privado.ver") && esClub(club.tipo) && club.nevera_activa ? (
+            <li>
+              <Link href={`/c/${slug}/nevera`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <CupSoda className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Nevera</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          {puede("privado.ver") && esClub(club.tipo) && club.normas_activas ? (
+            <li>
+              <Link href={`/c/${slug}/normas`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <ScrollText className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Normas</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          {esClub(club.tipo) && club.buzon_activo ? (
+            <li>
+              <Link href={`/c/${slug}/buzon`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <Inbox className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Buzón anónimo</span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
               </Link>
             </li>
