@@ -1112,3 +1112,11 @@ Menos pasos: en `/crear` se quita «¿Cuántos sois?» (se sigue guardando si ll
 crear (rol presidente con `?email=` del enlace) pone «Último paso para entrar en», no pide la moto y el cursor va a la
 contraseña. En «Pon en marcha», primero «Mete a tu gente» y «Crea la primera salida», y el logo después. Prueba 135 y
 el recorrido «un grupo se crea desde «Crea tu club»…» miran todo esto. La 0.87.0 pasa al resumen.
+
+**Sole revisa y da la bienvenida (10/12/2026, sin versión: es del taller; dueño: «¿Están todos los clubs y grupos
+revisados? Que lo haga la de social. Quiero que se sientan como en casa»).** Ese día no quedaba ninguno sin revisar.
+Sole Social puede ahora, en cada turno, dar por buenos los clubes y grupos nuevos que se vean de verdad (con
+`admin_revisar_club` a nombre del administrador, que deja el mensaje del equipo en su chat) y escribir una bienvenida
+personal en el chat general de cada uno, una sola vez. Nunca rechaza ni borra: lo dudoso, a Javi. Si alguien contesta
+en el chat, se lo pasa a Javi con una respuesta lista. Detalle en `docs/auditoria/papeles/social.md`. El ensayo en
+pruebas se hizo dentro de un bloque que se deshace solo.
