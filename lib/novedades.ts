@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.88.0",
+    fecha: "2026-12-10",
+    titulo: "Crear vuestro grupo, más corto y sin dudas",
+    cambios: [
+      "Al crear tu club o grupo, un campo menos al pedirlo y, al final, solo te falta poner la contraseña: tu nombre y tu correo ya van puestos y no te pregunto la moto (la pones luego en tu perfil).",
+      "Lo primero de la lista para ponerlo en marcha es meter a tu gente y crear la primera salida, que es lo que hace que arranque. El logo y lo demás, después.",
+      "Mientras lo reviso, en el inicio pone «Pendiente de revisar» y que ya podéis usarlo todo; solo la web pública espera. Cuando le doy el visto bueno os escribo en el chat (os salta el aviso al móvil) y te llega un correo.",
+    ],
+  },
+  {
     version: "0.87.2",
     fecha: "2026-12-10",
     titulo: "Al dar de alta vuestro grupo",
@@ -44,16 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Justo debajo de «Compartir mi ubicación» pone quién la ve y cuándo se borra: solo quienes van a esa salida y quien la organiza, y se borra al dejar de compartir o, como mucho, a las 6 horas. Me lo pedíais en el foro y tenéis razón: no hay que irse a la letra pequeña para saberlo.",
     ],
   },
-  {
-    version: "0.87.0",
-    fecha: "2026-12-10",
-    titulo: "La sede en verde y el material del club",
-    cambios: [
-      "Cuando la sede está abierta, sale lo primero en el inicio, en verde, con cuántos hay dentro, hasta qué hora y «Estoy en la sede» a un toque. Si tienes llave y está cerrada, una línea con «Abrir», sin tener que buscarla.",
-      "Material: la banderola, la carpa, los chalecos, las pegatinas… con su foto, cuántos hay y dónde se guardan. Si te llevas algo, «Me lo llevo», y todos saben quién lo tiene; al traerlo, «Lo devuelvo». Se enciende en «Lo que usa el club».",
-      "Y en el registro de la sede ya pone «Abriste tú · cerraste tú», que antes salía un «abrió ti» que no había quien lo leyera.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -67,6 +67,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Hasta el 30 de abril de 2027 no se paga nada; si queréis apoyar Jauría, en «Plan del club» está el Bizum y el Revolut para un donativo voluntario, y si llega al precio del plan cuenta como el primer año.",
       "Quien lleva el club tiene en «Plan del club» cómo está, hasta cuándo y cómo se paga, con avisos por correo antes de que venza; y si traéis a otro club o grupo con vuestro enlace, os quito hasta la mitad del siguiente pago.",
       "Un grupo de amigos no ve cosas de motoclub: ni sede, ni nevera, ni normas, ni buzón, ni simpatizantes, tampoco en la ayuda.",
+      "Cuando la sede está abierta sale lo primero en el inicio, en verde, con «Estoy en la sede» a un toque; y el material del club (banderola, carpa, chalecos…) con «Me lo llevo» y «Lo devuelvo», para saber siempre quién lo tiene.",
       "Al subir el logo, la app saca de él el color del club y viste toda la app de ese color; si no os convence, elegís otro.",
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",

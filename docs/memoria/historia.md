@@ -1097,3 +1097,18 @@ repositorio, que es público. Es la duodécima: la migración 151 la da de alta 
 dueño), por eso la migración usa `on conflict do nothing`. Pruebas 80 y 88 cuentan una más. Horario en
 `lib/taller-turnos.ts`. La primera sesión falló al arrancar porque se abrió antes de subir su rama: se archivó y la
 fija parte de `desarrollo`.
+
+**v0.88.0 · Crear vuestro grupo, más corto y sin dudas (10/12/2026, migración 152; Juanjo).** Javi: «Optimiza la
+manera en la que llegan nuevos usuarios… Sigue con que tenga que validar el grupo, pero avisa tanto de que tengo que
+validarlo como de que está validado». Se mantiene la revisión (no estorba: el club nace privado pero se usa entero desde
+el primer día; solo la web pública espera) y se avisa en los dos sentidos:
+- Quien lo crea: en el inicio, encima de «Pon en marcha», «Pendiente de revisar» con lo que ya puede hacer
+  (`components/puesta-en-marcha.tsx`, lee `clubes.revisado`). Al darlo por bueno, `admin_revisar_club` (migración 152)
+  deja en el chat general un mensaje de quien revisa (sale como «Equipo de Jauría» y salta el aviso al móvil como
+  cualquier mensaje), solo la primera vez; y `revisarClubAdmin` manda el correo nuevo `club_revisado`
+  (`correoDeClubRevisado`, a los presidentes; está en la galería de `/admin/correos`, que pasa a 24).
+- Javi: arriba de `/admin`, «Por revisar (n)» con los que esperan (además del correo que ya le llegaba).
+Menos pasos: en `/crear` se quita «¿Cuántos sois?» (se sigue guardando si llega); en la invitación de quien lo acaba de
+crear (rol presidente con `?email=` del enlace) pone «Último paso para entrar en», no pide la moto y el cursor va a la
+contraseña. En «Pon en marcha», primero «Mete a tu gente» y «Crea la primera salida», y el logo después. Prueba 135 y
+el recorrido «un grupo se crea desde «Crea tu club»…» miran todo esto. La 0.87.0 pasa al resumen.

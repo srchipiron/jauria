@@ -48,6 +48,9 @@ export default async function Administracion({ searchParams }: { searchParams: P
     supabase.from("suscripciones").select("club_id, pago_avisado_en").not("pago_avisado_en", "is", null).order("pago_avisado_en"),
     datosDeCobro(),
   ]);
+  // Creados desde «Crea tu club» y aún sin revisar (privados hasta que se den por buenos): lo primero de la portada.
+  const { data: deSinRevisar } = await supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en");
+  const sinRevisar = (deSinRevisar ?? []) as { id: string; nombre: string; tipo: string; creado_en: string }[];
   const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
   const parada = Boolean(sitio?.mantenimiento);
   const pendientes = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
@@ -117,6 +120,25 @@ export default async function Administracion({ searchParams }: { searchParams: P
           <CircleCheck className="size-5 shrink-0 text-exito" />
           Club borrado, con todo lo suyo.
         </p>
+      ) : null}
+
+      {sinRevisar.length ? (
+        <section aria-labelledby="por-revisar" className="border-l-4 border-primary py-2 pl-4 lg:pl-5">
+          <h2 id="por-revisar" className="text-xl font-bold">
+            Por revisar ({sinRevisar.length})
+          </h2>
+          <p className="text-sm text-muted-foreground">Ya lo pueden usar; su web sigue cerrada hasta que lo des por bueno. Al hacerlo les avisamos por su chat y por correo.</p>
+          <ul className="mt-2 flex flex-col border-t border-tono/10">
+            {sinRevisar.map((c) => (
+              <li key={c.id} className="border-b border-tono/10">
+                <Link href={`/admin/clubes/${c.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2 font-semibold hover:text-primary">
+                  <span className="truncate">{c.nombre}</span>
+                  <span className="shrink-0 text-sm font-normal text-muted-foreground">{c.tipo === "grupo" ? "Grupo" : "Club"} · {fechaLarga(c.creado_en)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       {/* La parada, lo primero y en grande: mientras esté encendido, nadie más puede usar la app. */}

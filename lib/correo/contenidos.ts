@@ -131,6 +131,29 @@ export function pasaASocio(p: { sitio: string; club: ClubEnCorreo; nombre: strin
   };
 }
 
+/** A quien creó el club o grupo desde «Crea tu club»: la administración lo ha revisado y ya es público. */
+export function clubRevisado(p: { sitio: string; club: ClubEnCorreo; nombre: string; baja?: string }): Contenido {
+  const pal = palabras(p.club.tipo);
+  return {
+    asunto: `${p.club.nombre} ya está revisado ✅`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Revisado",
+      previo: `Todo bien: ${p.club.nombre} ya sale en Jauría y su web está abierta.`,
+      titulo: `Todo en orden, ${p.nombre}`,
+      parrafos: [`Hemos revisado **${p.club.nombre}** y está todo bien. Desde ahora sale en Jauría y cualquiera puede ver su web.`],
+      ficha: [
+        { icono: "🌐", titulo: "Vuestra web", valor: `${p.sitio.replace(/^https?:\/\//, "")}/c/${p.club.slug}` },
+        { icono: "📲", titulo: "Mete a tu gente", valor: `Un solo enlace en el grupo de WhatsApp y cada uno se crea su cuenta.` },
+      ],
+      boton: { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
+      motivo: `Te escribimos porque creaste ${p.club.nombre} en Jauría.`,
+      baja: p.baja,
+    },
+  };
+}
+
 /** A quien lleva una salida que hay que abrir: falta poco y sigue sin el punto de encuentro en el mapa. */
 export function salidaSinPunto(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
   const s = p.salida;

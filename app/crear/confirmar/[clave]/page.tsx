@@ -43,7 +43,7 @@ export default async function ConfirmarAlta({ params }: { params: Promise<{ clav
             <p className="mt-4 text-lg text-foreground/85">
               {pet.estado === "hecha"
                 ? `Ya está creado. Toca para entrar a llevar tu ${grupo ? "grupo" : "club"}.`
-                : `Un toque y se crea tu ${grupo ? "grupo" : "club"}. Después pones el logo y los colores, e invitas a tu gente.`}
+                : `Un toque, pones tu contraseña y dentro. Podréis usarlo todo desde el primer día; la web pública se abre cuando el equipo de Jauría le eche un vistazo (suele ser en el día) y te avisamos.`}
             </p>
           </div>
           <Formulario accion={confirmarAlta.bind(null, clave)} boton={pet.estado === "hecha" ? "Entrar" : grupo ? "Crear mi grupo y entrar" : "Crear mi club y entrar"} tamano="lg" vaciar={false}>

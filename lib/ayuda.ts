@@ -36,8 +36,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "He creado mi club o grupo: ¿cómo entro?",
     respuesta:
-      "Al mandar «Crea tu club o grupo» te llega un correo con un botón (mira también en «Correo no deseado» o «Promociones»). Al tocarlo se crea y entras: creas tu cuenta y ya eres el presidente (o quien lleva el grupo). Desde ahí pones el logo y los colores e invitas a tu gente. Tienes dos días para tocar el botón; si se te pasa, vuelve a pedirlo. La web pública del club se abre en cuanto la revisamos, que suele ser en el día; por dentro podéis usarlo todo desde el primer momento.",
-    palabras: "pedir alta crear club grupo enlace correo confirmar boton presidente entrar invitacion no llega spam correo no deseado privado publico revisar",
+      "Al mandar «Crea tu club o grupo» te llega un correo con un botón (mira también en «Correo no deseado» o «Promociones»). Al tocarlo se crea y solo te falta poner una contraseña: ya eres el presidente (o quien lleva el grupo). En el inicio tienes los pasos para ponerlo en marcha, empezando por meter a tu gente con un enlace y crear la primera salida. Tienes dos días para tocar el botón; si se te pasa, vuelve a pedirlo. Mientras lo revisamos, en el inicio pone «Pendiente de revisar»: por dentro podéis usarlo todo desde el primer momento y solo la web pública espera. Cuando está revisado (suele ser en el día) os escribimos en el chat del club, con aviso al móvil, y te llega un correo.",
+    palabras: "pedir alta crear club grupo enlace correo confirmar boton presidente entrar invitacion no llega spam correo no deseado privado publico revisar pendiente validar validado revisado aviso",
     donde: { texto: "Crea tu club o grupo", ruta: "/crear", fuera: true },
   },
   {
