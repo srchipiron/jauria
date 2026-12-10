@@ -7,6 +7,8 @@ import type { AjustesManada } from "@/lib/manada";
 
 export type Pregunta = {
   pregunta: string;
+  /** La pregunta tal como está en `TEMAS_DE_AYUDA`, si se enseña dicha de otra forma (en un grupo): para su tema. */
+  clave?: string;
   respuesta: string;
   palabras?: string;
   donde?: { texto: string; ruta: string; fuera?: boolean };
@@ -867,7 +869,7 @@ const conPuntos = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!
  * Los temas de la ayuda: con el buscador vacío, las preguntas salen agrupadas así (en este orden). Van por el texto
  * de la pregunta para no tocar cada entrada; la que no esté en ningún tema sale al final, en «Otras preguntas».
  */
-export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
+export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string[] }[] = [
   {
     tema: "Antes de salir",
     preguntas: [
@@ -979,6 +981,7 @@ export const TEMAS_DE_AYUDA: { tema: string; preguntas: string[] }[] = [
   },
   {
     tema: "El club, la junta y otros clubes",
+    enGrupo: "El grupo y otros clubes",
     preguntas: [
       "He pedido Jauría para mi club o grupo: ¿cómo entro?",
       "Soy simpatizante: ¿cómo paso a ser socio?",

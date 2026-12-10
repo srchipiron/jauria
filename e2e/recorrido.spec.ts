@@ -2140,6 +2140,17 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     // Ni la pregunta de la Liga se queda en «entre 10 en un grupo y entre 5 en un grupo».
     await expect(page.getByText(/entre 10 personas en los clubes y entre 5 en los grupos/).first()).toBeAttached();
     await expect(page.getByText(/en un grupo y entre 5 en un grupo/)).toHaveCount(0);
+    // Ni preguntas de cosas de club (sede, nevera, normas, buzón, simpatizantes), y sus temas hablan de grupo
+    // (auditoría del 10/12/2026: salían «El club, la junta y otros clubes» y un montón en «Otras preguntas»).
+    await expect(page.getByText("¿Cómo sé si la sede está abierta? ¿Cómo la abro?")).toHaveCount(0);
+    await expect(page.getByText(/^Era simpatizante/)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "El grupo y otros clubes" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "El club, la junta y otros clubes" })).toHaveCount(0);
+    const temaPerfil = page.locator("section", { has: page.getByRole("heading", { name: "Tu perfil, tu moto y tu cuenta" }) });
+    await expect(temaPerfil.getByText("¿Puedo salir en femenino?")).toBeVisible();
+    // Y sin «otro grupo o grupo» al decir «club o grupo» con palabras de grupo.
+    await expect(page.getByText(/grupo o grupo/)).toHaveCount(0);
+    await expect(page.getByText("Me invitan a otro grupo o club y ya tengo cuenta, ¿me hago otra?")).toBeVisible();
 
     // La clasificación de toda Jauría habla de su grupo, no de su club.
     await page.goto("/c/ejemplo-norte/logros");
@@ -2148,7 +2159,7 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await expect(page.getByText(/y tu club( \(si es privado|, salvo que sea privado|\.)/)).toHaveCount(0);
 
     // Las pantallas de club, a mano, llevan al inicio.
-    for (const ruta of ["cuotas", "documentos", "comercios"]) {
+    for (const ruta of ["cuotas", "documentos", "comercios", "sede", "nevera", "normas", "buzon"]) {
       await page.goto(`/c/ejemplo-norte/${ruta}`);
       await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
     }
@@ -2164,8 +2175,12 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
     await page.goto("/c/ejemplo-norte/junta");
+    // «Lo que usa el club» es todo de clubes: en un grupo no sale (antes llevaba a una pantalla vacía).
+    await expect(page.getByRole("link", { name: /Lo que usa/ })).toHaveCount(0);
     await page.getByRole("link", { name: /Plan del grupo/ }).click();
     await expect(page).toHaveURL(/\/c\/ejemplo-norte\/junta\/plan$/);
+    await page.goto("/c/ejemplo-norte/junta/funciones");
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/junta$/);
   } finally {
     await servicio.from("clubes").update({ tipo: "club" }).eq("slug", "ejemplo-norte");
   }
