@@ -1,6 +1,7 @@
 import { Package, PackageCheck, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Campo, Input } from "@/components/ui/input";
@@ -23,6 +24,8 @@ export default async function MaterialDelClub({ params }: { params: Promise<{ cl
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
   const junta = puede("socios.gestionar");
+  // Un grupo de amigos no tiene esto: la dirección a mano lleva al inicio (como la sede).
+  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   if (!esClub(club.tipo) || !club.material_activo || !puede("privado.ver")) {
     return (
       <>

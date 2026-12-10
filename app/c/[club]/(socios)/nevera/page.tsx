@@ -1,6 +1,7 @@
 import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Formulario } from "@/components/formulario";
 import { ProductoDeNevera } from "@/components/nevera";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -25,6 +26,8 @@ type Persona = { id: string; nombre: string | null; mote: string | null };
 export default async function Nevera({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  // Un grupo de amigos no tiene esto: como cuotas o documentos, la dirección a mano lleva al inicio (auditoría 10/12/2026).
+  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   if (!esClub(club.tipo) || !club.nevera_activa || !puede("privado.ver")) {
     return (
       <>

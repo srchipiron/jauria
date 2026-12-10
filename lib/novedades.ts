@@ -39,19 +39,20 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.86.3",
+    fecha: "2026-12-10",
+    titulo: "Un grupo de amigos, sin cosas de club",
+    cambios: [
+      "La ayuda de un grupo ya no os pregunta por la sede, la nevera, las normas, el buzón o los simpatizantes, que son cosas de motoclub. Las preguntas salen ordenadas por temas, como en un club, y sin frases raras como «otro grupo o grupo».",
+      "Quien lleva un grupo ya no ve en «Organizar» un «Lo que usa el grupo» que llevaba a una pantalla vacía.",
+    ],
+  },
+  {
     version: "0.86.2",
     fecha: "2026-12-10",
     titulo: "La sede, también de madrugada",
     cambios: [
       "Si abríais la sede entre las tres menos cuarto y las tres de la madrugada, la app os pedía una hora de cierre que nadie había elegido. Ya abre a cualquier hora: si las tres están a la vuelta de la esquina, se cierra sola la noche siguiente.",
-    ],
-  },
-  {
-    version: "0.86.1",
-    fecha: "2026-12-10",
-    titulo: "Nombres que se pueden decir en voz alta",
-    cambios: [
-      "Al crear un club o grupo, la app se fija mejor en que el nombre se pueda leer en voz alta en cualquier sitio, también cuando alguien lo disfraza con puntos, números o letras raras. Los nombres de siempre, como «Repollo Racing» o «Pola de Siero», pasan sin problema.",
     ],
   },
 ];
@@ -71,7 +72,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "La web de un club recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día.",
-      "Creas tu club o grupo en un minuto desde «Crea tu club o grupo»: confirmas tu correo y entras al mando, sin esperar a nadie.",
+      "Creas tu club o grupo en un minuto desde «Crea tu club o grupo»: confirmas tu correo y entras al mando, sin esperar a nadie. Eso sí, con un nombre que se pueda decir en voz alta.",
       "Al crear tu club o grupo eliges tu pueblo de una lista de pueblos de verdad, y el club sale en el mapa de clubes desde el primer minuto.",
       "Al pie de la portada, dónde estamos en redes: Instagram, YouTube, Telegram y X, todo como @jauriamoto.",
       "Vista en un ordenador, la web del club aprovecha el ancho: lo principal a la izquierda y «Quiero unirme», el contacto y dónde quedáis, a la derecha.",

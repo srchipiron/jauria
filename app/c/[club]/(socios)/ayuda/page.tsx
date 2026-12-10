@@ -12,13 +12,17 @@ import { exigirSocio } from "@/lib/sesion";
 import { esClub, nombresDeRol, ORDEN_ROL, papelEnElClub, type Permiso, type Rol } from "@/lib/tipos";
 
 /** Pantallas que solo tienen los clubes (no los grupos de amigos): sus preguntas no salen en la ayuda de un grupo. */
-const SOLO_DE_CLUBES = ["/cuotas", "/cuentas", "/comercios", "/documentos", "/actas", "/junta/libro-socios"];
+const SOLO_DE_CLUBES = ["/cuotas", "/cuentas", "/comercios", "/documentos", "/actas", "/junta/libro-socios", "/sede", "/nevera", "/material", "/normas", "/buzon"];
 
 /**
  * Las preguntas de la ayuda están escritas para un club. En un grupo de amigos se dicen con sus palabras: miembros en
  * vez de socios, quien lo lleva en vez de la junta o el presidente, grupo en vez de club.
  */
 const EN_GRUPO: [RegExp, string][] = [
+  // Antes que «club» suelto: si no, sale «otro grupo o grupo» (auditoría del 10/12/2026).
+  [/\b(nuestro|mi|vuestro) club o grupo\b/g, "$1 grupo"],
+  [/(?<!Crea )\btu club o grupo\b/g, "tu grupo"],
+  [/\botro club o grupo\b/g, "otro grupo o club"],
   [/\bla junta y los jefes de ruta\b/g, "quienes organizan"],
   [/\bLa junta y los jefes de ruta\b/g, "Quienes organizan"],
   [/\bjefes de ruta\b/g, "guías de ruta"],
@@ -32,7 +36,8 @@ const EN_GRUPO: [RegExp, string][] = [
   [/\bSocios\b/g, "Miembros"],
   [/\bsocio\b/g, "miembro"],
   // «clubes» se deja: «Liga de clubes», «rutas de otros clubes» y los precios hablan de clubes de verdad.
-  [/\bclub\b/g, "grupo"],
+  // «club o grupo» que queda (el botón «Crea tu club o grupo», «el nombre del club o grupo» que invitas) se deja.
+  [/(?<!grupo o )\bclub\b(?! o grupo)/g, "grupo"],
 ];
 const paraGrupo = (texto: string) => EN_GRUPO.reduce((t, [antes, despues]) => t.replace(antes, despues), texto);
 
@@ -44,6 +49,9 @@ const paraGrupo = (texto: string) => EN_GRUPO.reduce((t, [antes, despues]) => t.
 const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string } | null> = {
   "¿Las rutas libres dan puntos?": null,
   "Soy simpatizante: ¿cómo paso a ser socio?": null,
+  "Era simpatizante y me han hecho socio: ¿cómo me entero?": null,
+  // Sede, nevera, normas, buzón y cuotas son cosa de clubes («Lo que usa el club» no sale en un grupo).
+  "¿Cómo enciendo o apago cosas del club (sede, nevera, material, normas, buzón, cuotas)?": null,
   // Un grupo de amigos de hasta 15 no paga: sin precios de club ni «plan del grupo».
   "¿Cuánto cuesta Jauría?": {
     respuesta:
@@ -206,6 +214,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
       <section aria-label="Preguntas frecuentes" data-pantalla-ancha>
         <BuscadorAyuda
           slug={slug}
+          grupo={!esClub(club.tipo)}
           // En un grupo de amigos no hay cuotas, descuentos ni documentos: sus preguntas no se enseñan.
           preguntas={
             esClub(club.tipo)
@@ -216,6 +225,7 @@ export default async function Ayuda({ params }: { params: Promise<{ club: string
                     const distinta = EN_GRUPO_DISTINTAS[p.pregunta];
                     return {
                       ...p,
+                      clave: p.pregunta,
                       pregunta: distinta?.pregunta ?? paraGrupo(p.pregunta),
                       respuesta: distinta?.respuesta ?? paraGrupo(p.respuesta),
                       // Desde mayo, la web, el directo y las inscripciones van con plan también en un grupo pequeño.

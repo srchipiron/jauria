@@ -1042,6 +1042,19 @@ fallo de verdad para quien abriera a esas horas, no solo de las pruebas 128 y 13
 con el tope de 18 horas. La 133 lo prueba a las 21:00, 01:00, 02:50 y 10:00. Lección: lo que depende de la hora se
 saca a una función que reciba «ahora» y se prueba con horas fijas.
 
+**v0.86.3 · Un grupo de amigos, sin cosas de club (10/12/2026, auditoría nocturna del bloque «grupo»).** En un grupo,
+la ayuda enseñaba las preguntas nuevas de la 0.86.0 (sede, nevera, normas, buzón, «Lo que usa el club») y la de
+«Era simpatizante…»; además, al decirlas con palabras de grupo (`paraGrupo`), su texto ya no coincidía con
+`TEMAS_DE_AYUDA` y muchas caían en «Otras preguntas», bajo un tema «El club, la junta y otros clubes». Ahora
+`/sede`, `/nevera`, `/normas` y `/buzon` están en `SOLO_DE_CLUBES`, las dos preguntas sueltas van a `null` en
+`EN_GRUPO_DISTINTAS`, cada pregunta lleva `clave` (su texto de club) para buscar su tema y `TEMAS_DE_AYUDA` tiene
+`enGrupo` («El grupo y otros clubes»). `EN_GRUPO` ya no deja «otro grupo o grupo»: «nuestro/mi/vuestro/tu club o grupo»
+pasa a «… grupo», «otro club o grupo» a «otro grupo o club», y «club» suelto no se toca junto a «o grupo» (así el botón
+«Crea tu club o grupo» se nombra como es). Aparte, el panel de un grupo ya no enseña «Lo que usa el grupo» (todas las
+funciones son `soloClub` y la pantalla salía con solo «Guardar»), `/junta/funciones` lleva al panel y `/sede`,
+`/nevera`, `/normas` y `/buzon` llevan al inicio en un grupo (decían «Este club no usa…»). La prueba de recorrido del
+grupo lo mira todo.
+
 **v0.87.0 · La sede en verde y el material del club (10/12/2026, migración 150, prueba 134; Juanjo).** Javi, con una
 captura del inicio: «Si está abierta que se vea verde… ¿un apartado propio en el menú?» y «lo de la banderola, el
 stock de objetos de la sede, no se ha metido». (1) Sede: no lleva botón propio en el menú de abajo (ya hay seis y a
