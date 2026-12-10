@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { correoDeInvitacion, correoDeRespuesta } from "@/lib/correo/avisos";
+import { correoDeClubRevisado, correoDeInvitacion, correoDeRespuesta } from "@/lib/correo/avisos";
 import { direccionDelSitio, GALLETA_ARREGLAR } from "@/lib/sesion";
 import { mensajeDeError } from "@/lib/errores";
 import { borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFicheros, rutasDe } from "@/lib/fotos-servidor";
@@ -290,7 +290,12 @@ export async function revisarClubAdmin(id: string, bueno: boolean, _previo: Esta
   const { error } = await supabase.rpc("admin_revisar_club", { p_club: id, p_bueno: bueno });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/", "layout");
-  if (bueno) return { ok: "Revisado: ya es público." };
+  if (bueno) {
+    // A quien lo creó: el correo de «ya está revisado» (en su chat ya le ha salido el mensaje del equipo, con aviso al móvil).
+    const sitio = await direccionDelSitio();
+    after(() => correoDeClubRevisado({ sitio, clubId: id }));
+    return { ok: "Revisado: ya es público. Se lo hemos dicho por su chat y por correo." };
+  }
   await quitarFicheros(rutas);
   redirect("/admin?borrado=1");
 }

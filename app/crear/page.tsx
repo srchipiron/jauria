@@ -106,9 +106,6 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           <Campo etiqueta="Pueblo o ciudad" htmlFor="localidad">
             <ElegirLocalidad ayuda="Donde soléis quedar. Sale en el mapa de clubes; el sitio exacto lo afináis luego." />
           </Campo>
-          <Campo etiqueta="¿Cuántos sois, más o menos?" htmlFor="miembros">
-            <Input id="miembros" name="miembros" inputMode="numeric" maxLength={40} placeholder="25" />
-          </Campo>
           <Campo etiqueta="Tu nombre" htmlFor="contacto_nombre">
             <Input id="contacto_nombre" name="contacto_nombre" required maxLength={80} autoComplete="name" />
           </Campo>

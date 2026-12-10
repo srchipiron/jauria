@@ -168,6 +168,23 @@ export async function correoDePasoASocio(p: { sitio?: string; clubId: string; us
   await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "pasa_a_socio", ref: `${club.id}:${m.pasa_a_socio_en as string}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
 }
 
+/** La administración ha dado por bueno un club o grupo nuevo: se lo cuenta a quien lo lleva. */
+export async function correoDeClubRevisado(p: { sitio?: string; clubId: string }) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  const { data: jefes } = await servicio.from("miembros").select("usuario_id").eq("club_id", p.clubId).eq("rol", "presidente").eq("activo", true);
+  const ids = ((jefes ?? []) as { usuario_id: string }[]).map((j) => j.usuario_id);
+  const [club, gente] = await Promise.all([elClub(p.clubId), destinatarios(ids)]);
+  if (!club) return;
+  const sitio = sitioDeCorreos(p.sitio);
+  for (const d of gente) {
+    if (!quiere(d, "club")) continue;
+    const bajas = enlacesDeBaja(sitio, d.token, "club");
+    const { asunto, correo } = C.clubRevisado({ sitio, club, nombre: d.nombre, baja: bajas.baja });
+    await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "club_revisado", ref: club.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+  }
+}
+
 /** Salida oficial nueva: a la gente del club que quiere estos correos (menos a quien la ha creado). */
 export async function correoDeSalidaNueva(p: { sitio?: string; salidaId: string }) {
   const datos = await laSalida(p.salidaId);

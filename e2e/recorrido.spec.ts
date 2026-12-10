@@ -2258,14 +2258,14 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(23);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(24);
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 23 correos" }).click();
-  await expect(page.getByText(/Mandados los 23 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 24 correos" }).click();
+  await expect(page.getByText(/Mandados los 24 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {
@@ -3163,7 +3163,6 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     // El pueblo, de la lista de pueblos y ciudades de verdad.
     await page.getByLabel("Pueblo o ciudad").fill("Garru");
     await page.getByRole("option", { name: "Garrucha · Almería" }).click();
-    await page.getByLabel("¿Cuántos sois, más o menos?").fill("8");
     await page.getByLabel("Tu nombre").fill("Quique Prueba");
     await page.getByLabel("Tu email").fill(EMAIL);
     await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
@@ -3199,10 +3198,16 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     expect(club).toMatchObject({ tipo: "grupo", localidad: "Garrucha", provincia: "Almería", privado: true, revisado: false });
     // Sale en el mapa en su pueblo (luego lo afinan).
     expect(Math.round((club as { sede_lat: number }).sede_lat)).toBe(37);
+    // Es su último paso, no una invitación: solo le falta la contraseña (sin pedirle la moto).
+    await expect(page.getByText("Último paso para entrar en")).toBeVisible();
+    await expect(page.getByLabel("Tu moto (opcional)")).toHaveCount(0);
     await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
     await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
     await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
     await expect(page).toHaveURL(/\/inicio$/);
+    // Sabe que está pendiente de revisar y que mientras tanto puede usarlo todo; lo primero, meter a su gente.
+    await expect(page.getByText("Pendiente de revisar")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Pon en marcha tu grupo" }).getByRole("link").first()).toContainText("Mete a tu gente");
     // Su correo ya está confirmado (tocó el botón): solo le llegan el de confirmar y la bienvenida, uno de cada.
     await expect(async () => {
       expect(await paraQuique()).toEqual([`Confirma tu correo para crear ${NOMBRE}`, expect.stringContaining(`bienvenida a ${NOMBRE}`)]);
@@ -3220,7 +3225,10 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     expect((await asuntos()).filter((m) => m.Subject.includes(NOMBRE) && m.To.some((t) => t.Address !== EMAIL))).toHaveLength(1);
     const admin = await otra.newPage();
     await entrarComoAdmin(admin);
-    await admin.goto(`/admin/clubes/${clubId}`);
+    // En la portada de la administración, arriba: lo que espera revisión.
+    await admin.goto("/admin");
+    await admin.getByRole("region", { name: /Por revisar/ }).getByRole("link", { name: new RegExp(NOMBRE) }).click();
+    await expect(admin).toHaveURL(new RegExp(`/admin/clubes/${clubId}$`));
     await expect(admin.getByText("Quique Prueba")).toBeVisible();
     await expect(admin.getByRole("heading", { name: "Sin revisar" })).toBeVisible();
     await admin.getByRole("button", { name: "Está bien: hacerlo público" }).click();
@@ -3228,6 +3236,15 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     await expect(admin.getByRole("heading", { name: "Sin revisar" })).toHaveCount(0);
     const { data: despues } = await servicio.from("clubes").select("privado, revisado").eq("id", clubId).single();
     expect(despues).toMatchObject({ privado: false, revisado: true });
+    // Y a quien lo creó se le dice: por su chat (con aviso al móvil) y por correo; el aviso de «pendiente» se va.
+    await expect(async () => {
+      expect(await paraQuique()).toContainEqual(`${NOMBRE} ya está revisado ✅`);
+    }).toPass({ timeout: 20_000 });
+    await page.goto(`/c/${slug}/chat`);
+    await expect(page.getByText(/Hemos revisado .* y está todo bien/)).toBeVisible();
+    await page.goto(`/c/${slug}/inicio`);
+    await expect(page.getByRole("heading", { name: /Hola/ })).toBeVisible();
+    await expect(page.getByText("Pendiente de revisar")).toHaveCount(0);
   } finally {
     await servicio.from("clubes").delete().eq("id", clubId);
     await otra.close();

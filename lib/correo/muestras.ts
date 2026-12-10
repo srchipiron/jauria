@@ -54,6 +54,7 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     })),
     m("bienvenida", "Bienvenida", "Alguien entra en un club o grupo (invitación o enlace abierto).", C.bienvenida({ sitio, club: grupo, nombre: "Wolf", baja })),
     m("pasa_a_socio", "Ya es de pleno derecho", "La junta hace socio a un simpatizante o a un aspirante.", C.pasaASocio({ sitio, club, nombre: "Carmen", baja })),
+    m("club_revisado", "Club o grupo revisado", "La administración da por bueno un club o grupo creado desde «Crea tu club».", C.clubRevisado({ sitio, club: grupo, nombre: "Wolf", baja })),
     m("salida_nueva", "Salida nueva", "Se crea una salida oficial: a toda la gente del club que lo quiera.", C.salidaNueva({ sitio, club, salida, nombre: "Carmen", baja })),
     m("recordatorio", "Recordatorio del día antes", "La tarde antes de cada salida, a quien va.", C.recordatorio({
       sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: true, baja,
