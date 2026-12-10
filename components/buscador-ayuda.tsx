@@ -10,7 +10,8 @@ import { normalizar, parecido, TEMAS_DE_AYUDA, type Pregunta } from "@/lib/ayuda
  * llegan ya con los puntos del ranking rellenos (`preguntasConAjustes`). Sin buscar, salen por temas
  * (`TEMAS_DE_AYUDA`); al buscar, todas juntas, las que más se parecen primero.
  */
-export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pregunta[] }) {
+/** `grupo`: la ayuda de un grupo de amigos, con sus nombres de tema. */
+export function BuscadorAyuda({ slug, preguntas, grupo = false }: { slug: string; preguntas: Pregunta[]; grupo?: boolean }) {
   const [busqueda, setBusqueda] = useState("");
 
   const indice = useMemo(
@@ -31,7 +32,7 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
         .map((x) => x.p)
     : indice;
 
-  const temas = porTemas(encontradas);
+  const temas = porTemas(encontradas, grupo);
 
   return (
     // En el ordenador, a la derecha, los temas: con 120 preguntas, saltar al tuyo sin bajar a ciegas.
@@ -106,11 +107,15 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
   );
 }
 
-function porTemas<T extends { pregunta: string }>(preguntas: T[]) {
+function porTemas<T extends { pregunta: string; clave?: string }>(preguntas: T[], grupo: boolean) {
   const sitio = new Map<string, number>();
   TEMAS_DE_AYUDA.forEach((t, i) => t.preguntas.forEach((p) => sitio.set(p, i)));
-  const grupos = [...TEMAS_DE_AYUDA.map((t) => ({ tema: t.tema, preguntas: [] as T[] })), { tema: "Otras preguntas", preguntas: [] as T[] }];
-  for (const p of preguntas) grupos[sitio.get(p.pregunta) ?? grupos.length - 1]!.preguntas.push(p);
+  const grupos = [
+    ...TEMAS_DE_AYUDA.map((t) => ({ tema: (grupo && t.enGrupo) || t.tema, preguntas: [] as T[] })),
+    { tema: "Otras preguntas", preguntas: [] as T[] },
+  ];
+  // En un grupo, la pregunta se enseña con otras palabras: su tema se busca por cómo está escrita para un club.
+  for (const p of preguntas) grupos[sitio.get(p.clave ?? p.pregunta) ?? grupos.length - 1]!.preguntas.push(p);
   return grupos.filter((g) => g.preguntas.length);
 }
 

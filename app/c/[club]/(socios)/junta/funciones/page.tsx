@@ -6,7 +6,7 @@ import { Formulario } from "@/components/formulario";
 import { guardarFunciones } from "@/lib/acciones-funciones";
 import { funcionesPara } from "@/lib/funciones";
 import { exigirSocio } from "@/lib/sesion";
-import { palabras } from "@/lib/tipos";
+import { esClub, palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Lo que usa el club" };
 
@@ -15,7 +15,8 @@ export const metadata: Metadata = { title: "Lo que usa el club" };
 export default async function Funciones({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
-  if (!puede("club.administrar")) redirect(`/c/${slug}/junta`);
+  // En un grupo de amigos todo esto es de clubes: la pantalla saldría vacía, con solo «Guardar» (auditoría 10/12/2026).
+  if (!puede("club.administrar") || !esClub(club.tipo)) redirect(`/c/${slug}/junta`);
   const pal = palabras(club.tipo);
   const valor = (columna: string) => Boolean((club as unknown as Record<string, unknown>)[columna]);
 

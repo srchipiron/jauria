@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Campo, Textarea } from "@/components/ui/input";
@@ -18,6 +19,8 @@ type Mensaje = { id: string; texto: string; para: "junta" | "presidencia"; cread
 export default async function Buzon({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
+  // Un grupo de amigos no tiene esto: como cuotas o documentos, la dirección a mano lleva al inicio (auditoría 10/12/2026).
+  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   if (!esClub(club.tipo) || !club.buzon_activo) {
     return (
       <>

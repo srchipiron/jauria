@@ -1,6 +1,7 @@
 import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Campo, Textarea } from "@/components/ui/input";
@@ -23,6 +24,8 @@ const puntosEn = (n: number) => (n === 1 ? "1 punto" : `${n} puntos`);
 export default async function Normas({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
+  // Un grupo de amigos no tiene esto: como cuotas o documentos, la dirección a mano lleva al inicio (auditoría 10/12/2026).
+  if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   if (!esClub(club.tipo) || !club.normas_activas || !puede("privado.ver")) {
     return (
       <>

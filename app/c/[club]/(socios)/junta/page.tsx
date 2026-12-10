@@ -129,7 +129,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     gestionaSocios && { href: "#invitar", texto: `Invitar a un ${club.tipo === "grupo" ? "miembro" : "socio"}` },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `${pal.Socios} (${socios.length})` },
-    puede("club.administrar") && { href: `/c/${slug}/junta/funciones`, texto: `Lo que usa el ${pal.club}` },
+    puede("club.administrar") && deClub && { href: `/c/${slug}/junta/funciones`, texto: "Lo que usa el club" },
     // Cuotas, cuentas, documentos y descuentos son cosa de clubes, no de un grupo de amigos.
     gestionaSocios && deClub && !club.sin_cuotas && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
     gestionaSocios && deClub && { href: `/c/${slug}/cuentas`, texto: "Cuentas" },
