@@ -24,7 +24,7 @@ end
 $$;
 grant execute on function tests.error_de(text) to anon, authenticated;
 
-select is((select count(*)::int from public.taller_agentes where activo), 10, 'empiezan 10 en plantilla: con la de contrataciones, el que intenta romperlo todo y la de publicar');
+select is((select count(*)::int from public.taller_agentes where activo), 11, 'empiezan 11 en plantilla: con la de contrataciones, el que intenta romperlo todo, la de publicar y Sole Social');
 
 -- Despedir: sale del taller y ya no apunta; su historial se queda.
 select is(tests.error_de($$select public.taller_despedir('metricas', 'no')$$), 'JAU099', 'despedir sin motivo, no');

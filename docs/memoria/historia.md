@@ -1078,3 +1078,16 @@ foros (`docs/memoria/lo-que-pide-la-gente.md`): que quede claro quién ve la ubi
 línea: «Solo la ven quienes van a esta salida y quien la organiza. Se borra al dejar de compartir y, como mucho, a las
 6 horas.» La ayuda «¿Cómo comparto mi ubicación…?» lo dice también. El recorrido mira que la línea salga. La otra idea
 del foro (Rutas abiertas a la vista en la portada) ya estaba: la portada enlaza `/rutas` arriba y enseña las próximas.
+
+**Sole Social, la de la gente (10/12/2026, sin versión: es del taller; migración 151; dueño: «Currate un agente que haga
+de social y se encargue de ver estas cosas»).** Agente nuevo (mesa `social`, sesión fija «Sole Social · gente nueva y
+foros», Sonnet, cada día a las 11:19 y a las 19:19). Papel en `docs/auditoria/papeles/social.md`. Cuida a los clubes y
+grupos que ya han entrado (Paco Pregones busca a los que no): mira en pruebas, solo leyendo, quién pide el alta, si
+confirma, si invita, si crea la primera salida, y deja a Javi mensajes listos para animarles; contesta en la voz de
+Javi los mensajes de foros que él le pegue y los apunta en `docs/memoria/lo-que-pide-la-gente.md`. Nunca escribe a
+nadie ni cambia datos; el seguimiento por club va en la base de la página del taller (colección `social`), no en el
+repositorio, que es público. Es la duodécima: la migración 151 la da de alta y sube el tope de `taller_contratar` a 12
+(`/admin/taller` ya es una lista; no hay mesas que dibujar). En pruebas su fila se metió a mano antes (con permiso del
+dueño), por eso la migración usa `on conflict do nothing`. Pruebas 80 y 88 cuentan una más. Horario en
+`lib/taller-turnos.ts`. La primera sesión falló al arrancar porque se abrió antes de subir su rama: se archivó y la
+fija parte de `desarrollo`.
