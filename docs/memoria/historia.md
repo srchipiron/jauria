@@ -991,8 +991,8 @@ dentro de los 66 dp seguros. `apk.yml` añade todos los `mipmap-*` y se lanza ta
 **v0.86.1 · Filtro de nombres feos más listo (10/12/2026, migración 148, prueba 132; Juanjo).** Toni encontró que
 `private.nombre_feo` (la 0.85.2, nombres de clubes nuevos) se saltaba con puntos entre letras («p.o.l.l.a.s»),
 asterisco («p*ta»), letras repetidas («PUTAAAS», «Mierdaaa»), un espacio dentro («Pol la») y letras cirílicas o griegas
-que se parecen a las nuestras. La 148 la rehace en plpgsql: pasa a minúsculas, cambia las letras parecidas, tildes y
-números (`0→o`, `1→i`, `3→e`, `4→a`, `5→s`, `7→t`, `@→a`, `$→s`, `!→i`, `|→l`), quita lo demás y prueba el asterisco
+que se parecen a las nuestras. La 148 la rehace en plpgsql: pasa por `normalize(…, NFKC)` (letras en círculo o anchas, segunda tanda de Toni), a minúsculas, cambia las letras parecidas, tildes y
+números (`0→o`, `1→i`, `3→e`, `4→a`, `5→s`, `7→t` y el 1 también como l, `@→a`, `$→s`, `!→i`, `|→l`), quita lo demás y prueba el asterisco
 como cada vocal. Cada prueba mira la lista de palabras sueltas, la misma con letras repetidas a una, con solo las
 vocales repetidas a una («Poolla» → «polla» sin que «polla» se vuelva «pola») y todo junto sin espacios contra las
 palabras que no salen dentro de nombres normales (`polla`, `mierda`…). Se quitó «nabos» de la lista («Nabos» es un
