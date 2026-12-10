@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.87.2",
+    fecha: "2026-12-10",
+    titulo: "Al dar de alta vuestro grupo",
+    cambios: [
+      "Al pedir Jauría, debajo de «Nombre del club o grupo» pone que va el de la peña y no el tuyo, y que si sois amigos sin nombre vale uno cualquiera. Se cambia cuando queráis en la web del grupo.",
+    ],
+  },
+  {
     version: "0.87.1",
     fecha: "2026-12-10",
     titulo: "Tu ubicación, clara desde el botón",
@@ -46,15 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Y en el registro de la sede ya pone «Abriste tú · cerraste tú», que antes salía un «abrió ti» que no había quien lo leyera.",
     ],
   },
-  {
-    version: "0.86.3",
-    fecha: "2026-12-10",
-    titulo: "Un grupo de amigos, sin cosas de club",
-    cambios: [
-      "La ayuda de un grupo ya no os pregunta por la sede, la nevera, las normas, el buzón o los simpatizantes, que son cosas de motoclub. Las preguntas salen ordenadas por temas, como en un club, y sin frases raras como «otro grupo o grupo».",
-      "Quien lleva un grupo ya no ve en «Organizar» un «Lo que usa el grupo» que llevaba a una pantalla vacía.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -67,6 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
       "Hasta el 30 de abril de 2027 no se paga nada; si queréis apoyar Jauría, en «Plan del club» está el Bizum y el Revolut para un donativo voluntario, y si llega al precio del plan cuenta como el primer año.",
       "Quien lleva el club tiene en «Plan del club» cómo está, hasta cuándo y cómo se paga, con avisos por correo antes de que venza; y si traéis a otro club o grupo con vuestro enlace, os quito hasta la mitad del siguiente pago.",
+      "Un grupo de amigos no ve cosas de motoclub: ni sede, ni nevera, ni normas, ni buzón, ni simpatizantes, tampoco en la ayuda.",
       "Al subir el logo, la app saca de él el color del club y viste toda la app de ese color; si no os convence, elegís otro.",
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
