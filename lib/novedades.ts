@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.86.1",
+    fecha: "2026-12-10",
+    titulo: "Nombres que se pueden decir en voz alta",
+    cambios: [
+      "Al crear un club o grupo, la app se fija mejor en que el nombre se pueda leer en voz alta en cualquier sitio, también cuando alguien lo disfraza con puntos, números o letras raras. Los nombres de siempre, como «Repollo Racing» o «Pola de Siero», pasan sin problema.",
+    ],
+  },
+  {
     version: "0.86.0",
     fecha: "2026-12-10",
     titulo: "Cada club, a su manera: sede, nevera, normas y buzón",
@@ -49,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "La app de Android estrena icono: el lobo sobre fondo negro ocupa todo el círculo, sin ese marco blanco alrededor. Y si tienes los iconos a juego con el tema del móvil, también se pinta a juego.",
     ],
   },
-  {
-    version: "0.85.3",
-    fecha: "2026-12-10",
-    titulo: "Escudos nuevos y vuestro pueblo en el mapa",
-    cambios: [
-      "Los escudos del Ranking estrenan diseño: llevan el lobo de Jauría en el color de tu rango y, según subes, ganan filete, pico, corona y alas. De un vistazo se ve quién lleva más kilómetros.",
-      "Al crear tu club o grupo, el pueblo o ciudad se elige de una lista de pueblos de verdad: escribes las primeras letras y tocas el tuyo. Así el club sale en el mapa de clubes desde el primer minuto, y el sitio exacto donde quedáis lo afináis luego en «Web del club».",
-      "Y al crear tu club te llega un solo correo para confirmar, y luego la bienvenida. Antes, al hacerte la cuenta, te llegaba otro casi igual y uno más con la invitación. Si lo pides dos veces sin querer, vale el mismo botón: no te llenamos el buzón.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -77,6 +75,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "La web de un club recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día.",
       "Creas tu club o grupo en un minuto desde «Crea tu club o grupo»: confirmas tu correo y entras al mando, sin esperar a nadie.",
+      "Al crear tu club o grupo eliges tu pueblo de una lista de pueblos de verdad, y el club sale en el mapa de clubes desde el primer minuto.",
       "Al pie de la portada, dónde estamos en redes: Instagram, YouTube, Telegram y X, todo como @jauriamoto.",
       "Vista en un ordenador, la web del club aprovecha el ancho: lo principal a la izquierda y «Quiero unirme», el contacto y dónde quedáis, a la derecha.",
       "La web del club carga rápido en el móvil: el mapa y el formulario de «Quiero unirme» no se cargan hasta que bajas hasta ellos, y ofrece apuntarse a vuestro calendario aunque aún no haya salidas abiertas.",
@@ -142,6 +141,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Ranking",
     cosas: [
+      "Los escudos del Ranking llevan el lobo de Jauría en el color de tu rango y, según subes, ganan filete, pico, corona y alas.",
       "Tu rango en un anillo que se va llenando y tu racha de meses saliendo en cuadritos.",
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada. Lo de rutas que se confirman solas tiene un tope de puntos al día, para que se gane rodando.",
       "Más de 40 logros como en un videojuego, algunos secretos y otros que ya no se podrán conseguir más adelante. Eliges 3 para tu vitrina.",
