@@ -1033,3 +1033,11 @@ vocales repetidas a una («Poolla» → «polla» sin que «polla» se vuelva «
 palabras que no salen dentro de nombres normales (`polla`, `mierda`…). Se quitó «nabos» de la lista («Nabos» es un
 grupo normal). La 132 comprueba que siguen pasando «Repollo Racing», «Pola de Siero», «Club Diputación», «Las Disputas
 MC», «Moto Club Puttanesca», «Moto Club 4x4» y «Club *Estrella*».
+
+**v0.86.2 · La sede, también de madrugada (10/12/2026, migración 149, prueba 133; Juanjo).** Las comprobaciones de
+desarrollo fallaron a las 02:50 de Madrid (lo vio Puri al juntar la #224): `sede_abrir` sin hora cerraba «a las 3 que
+vienen», que entre las 2:45 y las 3:00 quedaban a menos de 15 minutos, y la propia función saltaba con JAU143. Era un
+fallo de verdad para quien abriera a esas horas, no solo de las pruebas 128 y 131. La 149 saca el cálculo a
+`private.sede_cierre_por_defecto(ahora)`: las 3 que vienen, o la noche siguiente si quedan menos de una hora, siempre
+con el tope de 18 horas. La 133 lo prueba a las 21:00, 01:00, 02:50 y 10:00. Lección: lo que depende de la hora se
+saca a una función que reciba «ahora» y se prueba con horas fijas.

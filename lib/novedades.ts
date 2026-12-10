@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.86.2",
+    fecha: "2026-12-10",
+    titulo: "La sede, también de madrugada",
+    cambios: [
+      "Si abríais la sede entre las tres menos cuarto y las tres de la madrugada, la app os pedía una hora de cierre que nadie había elegido. Ya abre a cualquier hora: si las tres están a la vuelta de la esquina, se cierra sola la noche siguiente.",
+    ],
+  },
+  {
     version: "0.86.1",
     fecha: "2026-12-10",
     titulo: "Nombres que se pueden decir en voz alta",
@@ -48,14 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Buzón anónimo: cualquiera escribe a la junta, o solo a la presidencia, sin que se sepa quién es, y ve la respuesta en la app.",
     ],
     nota: "Me lo pidieron desde otro club que usaba otra app para esto. Lo he hecho a mi manera: todo de un toque, sin menús escondidos, y solo lo ve quien lo enciende.",
-  },
-  {
-    version: "0.85.4",
-    fecha: "2026-12-10",
-    titulo: "El lobo, a sangre en Android",
-    cambios: [
-      "La app de Android estrena icono: el lobo sobre fondo negro ocupa todo el círculo, sin ese marco blanco alrededor. Y si tienes los iconos a juego con el tema del móvil, también se pinta a juego.",
-    ],
   },
 ];
 
@@ -152,6 +152,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
       "Con la app de Android puedes compartir tu ubicación con el móvil bloqueado: antes de empezar te enseña la salida, el club y de quién es el enlace, y te pregunta.",
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
