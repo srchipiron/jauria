@@ -1084,3 +1084,16 @@ pruebas entraron hoy dos grupos nuevos y uno puso su propio nombre como nombre d
 `nombre_club` igual a `contacto_nombre`). En `/crear`, «Nombre del club o grupo» lleva ahora una ayuda: «El de la peña,
 no el tuyo. Si sois amigos y no tenéis nombre, uno cualquiera: «Los de los domingos». Se cambia cuando queráis.» (se
 cambia en «Web del grupo»). La 0.86.3 pasa al resumen («Tu club, a la vista»).
+
+**Sole Social, la de la gente (10/12/2026, sin versión: es del taller; migración 151; dueño: «Currate un agente que haga
+de social y se encargue de ver estas cosas»).** Agente nuevo (mesa `social`, sesión fija «Sole Social · gente nueva y
+foros», Sonnet, cada día a las 11:19 y a las 19:19). Papel en `docs/auditoria/papeles/social.md`. Cuida a los clubes y
+grupos que ya han entrado (Paco Pregones busca a los que no): mira en pruebas, solo leyendo, quién pide el alta, si
+confirma, si invita, si crea la primera salida, y deja a Javi mensajes listos para animarles; contesta en la voz de
+Javi los mensajes de foros que él le pegue y los apunta en `docs/memoria/lo-que-pide-la-gente.md`. Nunca escribe a
+nadie ni cambia datos; el seguimiento por club va en la base de la página del taller (colección `social`), no en el
+repositorio, que es público. Es la duodécima: la migración 151 la da de alta y sube el tope de `taller_contratar` a 12
+(`/admin/taller` ya es una lista; no hay mesas que dibujar). En pruebas su fila se metió a mano antes (con permiso del
+dueño), por eso la migración usa `on conflict do nothing`. Pruebas 80 y 88 cuentan una más. Horario en
+`lib/taller-turnos.ts`. La primera sesión falló al arrancar porque se abrió antes de subir su rama: se archivó y la
+fija parte de `desarrollo`.
