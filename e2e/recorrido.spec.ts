@@ -3768,3 +3768,69 @@ test("la nevera: la junta pone una cerveza, un socio la apunta de un toque (y pu
     await servicio.from("clubes").update({ nevera_activa: false }).eq("id", clubId);
   }
 });
+
+test("normas y buzón: la junta escribe una norma y apunta una falta, el socio ve sus puntos; el buzón llega sin nombre y se contesta", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const clubId = (club as { id: string }).id;
+  try {
+    // El presidente enciende las dos cosas y escribe una norma.
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta/funciones");
+    await page.getByLabel(/^Normas con puntos/).check();
+    await page.getByLabel(/^Buzón anónimo/).check();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/El menú y las pantallas ya enseñan solo lo que usáis/)).toBeVisible();
+    await page.goto("/c/demo/normas/cambiar");
+    await page.getByLabel("Puntos que quita").first().fill("3");
+    await page.getByLabel("La norma").first().fill("Casco siempre, también en la explanada.");
+    await page.getByRole("button", { name: "Añadir la norma" }).click();
+    await expect(page.getByText("Norma 1 añadida.")).toBeVisible();
+
+    // Le apunta una falta a Javi.
+    await page.goto("/c/demo/normas");
+    await page.getByLabel("Quién").selectOption({ label: "Javi" });
+    await page.getByLabel("Qué norma").selectOption({ index: 1 });
+    await page.getByLabel("Nota (si quieres)").fill("En la salida del domingo");
+    await page.getByRole("button", { name: "Apuntar la falta" }).click();
+    await expect(page.getByText("Falta apuntada. Le avisamos en la app.")).toBeVisible();
+
+    // Javi: aviso, 12 de 15 en «Normas» y en su carné. Escribe al buzón.
+    const javi = await browser.newPage();
+    await entrar(javi, "socio2@demo.test");
+    await javi.goto("/c/demo/avisos");
+    await expect(javi.getByText("Te han apuntado una falta")).toBeVisible();
+    await javi.goto("/c/demo/normas");
+    await expect(javi.locator("#mis-puntos + p")).toContainText("12 de 15");
+    await expect(javi.getByText("Casco siempre, también en la explanada.").first()).toBeVisible();
+    await javi.goto("/c/demo/carne");
+    await expect(javi.getByText("12/15 puntos")).toBeVisible();
+    await javi.goto("/c/demo/buzon");
+    await javi.getByLabel("Lo que quieras contar").fill("La nevera huele raro");
+    await javi.getByRole("button", { name: "Enviar sin mi nombre" }).click();
+    await expect(javi.getByText(/Enviado. No saben que eres tú/)).toBeVisible();
+
+    // La junta lo ve sin nombre y contesta.
+    await page.goto("/c/demo/buzon");
+    await expect(page.getByText("La nevera huele raro")).toBeVisible();
+    await expect(page.locator("#recibidos").locator("..").getByText("Javi")).toHaveCount(0);
+    await page.getByLabel("Respuesta").fill("Gracias, la limpiamos el sábado");
+    await page.getByRole("button", { name: "Contestar" }).click();
+    await expect(page.getByText("Contestado", { exact: true })).toBeVisible();
+
+    // Javi ve la respuesta.
+    await javi.goto("/c/demo/avisos");
+    await expect(javi.getByText("Te han contestado en el buzón")).toBeVisible();
+    await javi.goto("/c/demo/buzon");
+    await expect(javi.getByText("Gracias, la limpiamos el sábado")).toBeVisible();
+    await javi.close();
+  } finally {
+    await servicio.from("buzon").delete().eq("club_id", clubId);
+    await servicio.from("faltas").delete().eq("club_id", clubId);
+    await servicio.from("normas").delete().eq("club_id", clubId);
+    await servicio.from("chat_vistos").delete().in("canal", ["normas", "buzon"]);
+    await servicio.from("clubes").update({ normas_activas: false, buzon_activo: false }).eq("id", clubId);
+  }
+});
