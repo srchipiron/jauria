@@ -26,8 +26,7 @@ Antes de decidir algo de una pantalla, buscar aquí: `grep -n -i "palabra" docs/
   organiza; se borra al dejar de compartir y como mucho a las 6 h; en Android, aviso fijo con «Parar». Sin señal más de
   5 min: en gris en el mapa y «señal hace…»; «se ha quedado atrás» es aparte (más de 5 km de quien abre) y solo lo ven
   quien abre y quien cierra.
-- **Idea para pulir:** decirlo en la propia pantalla, al pulsar «Compartir mi ubicación» (quién la ve y cuándo se
-  acaba), no solo en `/privacidad`.
+- **Hecho (v0.87.1):** bajo «Compartir mi ubicación» pone quién la ve y cuándo se borra, no solo en `/privacidad`.
 
 ### 10/12/2026 · foro · «En ruta» y el GPS del móvil
 
@@ -45,5 +44,5 @@ Antes de decidir algo de una pantalla, buscar aquí: `grep -n -i "palabra" docs/
   para apuntarse. Sugiere preguntar también en el subforo de motos.
 - **Ya lo hace la app:** `/rutas` (Rutas abiertas, públicas, por provincia), `/concentraciones`, la página pública de
   cada salida abierta con «Quiero ir» (mensaje al organizador) e inscripción sin cuenta si la salida la tiene.
-- **Idea para pulir:** hay pocas salidas abiertas todavía; animar a los clubes a marcar salidas como abiertas y que se
-  vea «Rutas abiertas» desde la portada.
+- **Idea para pulir:** hay pocas salidas abiertas todavía; animar a los clubes a marcar salidas como abiertas. La
+  portada ya enlaza «Rutas abiertas» arriba y enseña las próximas.
