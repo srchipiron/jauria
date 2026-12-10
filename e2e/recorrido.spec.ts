@@ -1055,7 +1055,10 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   // El rango y las insignias de quien mira.
   await expect(page.getByRole("tabpanel", { name: "Tú" }).getByText(/^Nivel \d+$/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Racha" })).toBeVisible();
-  await expect(page.getByText("Primera ruta")).toBeVisible();
+  // La vitrina enseña los tres mejores logros (cuáles depende de la fecha: «Fiel» cuenta meses seguidos), así que
+  // se mira que haya alguno y el enlace a todos.
+  await expect(page.getByRole("list", { name: "Vitrina de logros" }).getByRole("listitem").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ver todos mis logros/ })).toHaveAttribute("href", "/c/demo/logros");
   // La clasificación va en su pestaña.
   await page.getByRole("tab", { name: "Clasificación" }).click();
   await page.getByRole("tab", { name: "Desde siempre" }).click();
