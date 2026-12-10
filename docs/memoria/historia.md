@@ -1078,3 +1078,9 @@ foros (`docs/memoria/lo-que-pide-la-gente.md`): que quede claro quién ve la ubi
 línea: «Solo la ven quienes van a esta salida y quien la organiza. Se borra al dejar de compartir y, como mucho, a las
 6 horas.» La ayuda «¿Cómo comparto mi ubicación…?» lo dice también. El recorrido mira que la línea salga. La otra idea
 del foro (Rutas abiertas a la vista en la portada) ya estaba: la portada enlaza `/rutas` arriba y enseña las próximas.
+
+**v0.87.2 · Al dar de alta vuestro grupo (10/12/2026, sin migración; Juanjo).** Javi: «Tenemos gente nueva». En
+pruebas entraron hoy dos grupos nuevos y uno puso su propio nombre como nombre del grupo (en `peticiones_alta`,
+`nombre_club` igual a `contacto_nombre`). En `/crear`, «Nombre del club o grupo» lleva ahora una ayuda: «El de la peña,
+no el tuyo. Si sois amigos y no tenéis nombre, uno cualquiera: «Los de los domingos». Se cambia cuando queráis.» (se
+cambia en «Web del grupo»). La 0.86.3 pasa al resumen («Tu club, a la vista»).
