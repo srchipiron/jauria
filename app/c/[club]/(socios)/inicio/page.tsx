@@ -1,7 +1,7 @@
 import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, CupSoda, Inbox, ScrollText, DoorClosed, DoorOpen, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, CupSoda, Package, Inbox, ScrollText, DoorClosed, DoorOpen, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
@@ -13,6 +13,7 @@ import { IconoTiempo } from "@/components/tiempo";
 import { CuadroChat } from "@/components/cuadro-chat";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { PuestaEnMarcha } from "@/components/puesta-en-marcha";
+import { SedeAhora, type SedeDeInicio } from "@/components/sede-ahora";
 import { encuestasDelClub } from "@/lib/encuestas";
 import { SubidaDeRango } from "@/components/subida-de-rango";
 import { ajustesManada } from "@/lib/ajustes-manada";
@@ -38,12 +39,26 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const loLlevo = puede("club.administrar") && miClub.cargo !== "Administración de Jauría";
 
   const supabase = await crearCliente();
-  // La sede (si el club la usa): abierta o cerrada, para su acceso de abajo.
+  // La sede (si el club la usa): arriba, en verde si está abierta, y en «Lo demás».
   const conSede = esClub(club.tipo) && club.sede_activa && puede("privado.ver");
-  const sedeAbierta = conSede
-    ? supabase.from("sede_aperturas").select("id").eq("club_id", club.id).is("cerrada_en", null).gt("hasta", new Date().toISOString()).limit(1)
-        .then(({ data }) => (data ?? []).length > 0)
-    : Promise.resolve(false);
+  const sedeAhora: Promise<SedeDeInicio | null> = conSede
+    ? Promise.all([
+        supabase.rpc("sede_estado", { p_club: club.id }),
+        supabase.from("sede_presencias").select("usuario_id").eq("club_id", club.id).is("salio_en", null),
+      ]).then(([{ data: e }, { data: p }]) => {
+        const estado = e as { abierta: boolean; hasta: string | null; tengo_llave: boolean } | null;
+        if (!estado) return null;
+        const dentro = estado.abierta ? ((p ?? []) as { usuario_id: string }[]) : [];
+        return {
+          abierta: estado.abierta,
+          hasta: estado.hasta,
+          tengoLlave: estado.tengo_llave,
+          dentro: dentro.length,
+          estoyDentro: dentro.some((d) => d.usuario_id === usuario.id),
+          aforo: club.sede_aforo,
+        };
+      })
+    : Promise.resolve(null);
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
   const veoLoPrivado = puede("privado.ver");
   const hoy = hoyPeninsular();
@@ -182,11 +197,14 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       : (cuotas ?? []).filter((c) => !pagadas.has(c.id as string) && (!c.vence || (c.vence as string) >= altaDia)).length;
 
 
-  const abiertaLaSede = await sedeAbierta;
-  const accesos = [
+  const sede = await sedeAhora;
+  const abiertaLaSede = !!sede?.abierta;
+  type Acceso = { href: string; texto: string; Icono: typeof CalendarDays; aviso: string | null; tono?: "bien" | "apagado" };
+  const accesos: Acceso[] = [
     // La sede, primero: es lo que se mira al pensar en pasarse.
-    ...(conSede ? [{ href: "sede", texto: "Sede", Icono: abiertaLaSede ? DoorOpen : DoorClosed, aviso: abiertaLaSede ? "Abierta" : "Cerrada" }] : []),
+    ...(conSede ? [{ href: "sede", texto: "Sede", Icono: abiertaLaSede ? DoorOpen : DoorClosed, aviso: abiertaLaSede ? "Abierta" : "Cerrada", tono: abiertaLaSede ? ("bien" as const) : ("apagado" as const) }] : []),
     ...(deClub && club.nevera_activa && veoLoPrivado ? [{ href: "nevera", texto: "Nevera", Icono: CupSoda, aviso: null }] : []),
+    ...(deClub && club.material_activo && veoLoPrivado ? [{ href: "material", texto: "Material", Icono: Package, aviso: null }] : []),
     ...(deClub && club.normas_activas && veoLoPrivado ? [{ href: "normas", texto: "Normas", Icono: ScrollText, aviso: null }] : []),
     ...(deClub && club.buzon_activo ? [{ href: "buzon", texto: "Buzón", Icono: Inbox, aviso: null }] : []),
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
@@ -270,6 +288,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           enlace={`/c/${slug}/ranking`}
         />
       ) : null}
+
+      {/* La sede, lo primero que se mira al pensar en pasarse: abierta en verde y «Estoy en la sede» de un toque. */}
+      {sede ? <SedeAhora slug={slug} sede={sede} /> : null}
 
       {/* Para quien lo administra: los pasos para que el club o grupo arranque. Desaparece al completarlos. */}
       {loLlevo ? <PuestaEnMarcha slug={slug} club={club} /> : null}
@@ -541,13 +562,15 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       <nav aria-label="Accesos rápidos" className="order-3 xl:order-none">
         <TituloSeccion>Lo demás</TituloSeccion>
         <ul className="grid grid-cols-2 gap-x-4 border-t border-tono/10">
-          {accesos.map(({ href, texto, Icono, aviso }) => (
+          {accesos.map(({ href, texto, Icono, aviso, tono }) => (
             <li key={href} className="border-b border-tono/10">
               <Link href={`/c/${slug}/${href}`} className="flex min-h-14 items-center gap-2.5 py-2 font-bold hover:text-primary">
                 <Icono className="size-5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 leading-tight">
                   {texto}
-                  {aviso ? <span className="block text-sm font-semibold text-destructive">{aviso}</span> : null}
+                  {aviso ? (
+                    <span className={`block text-sm font-semibold ${tono === "bien" ? "text-exito" : tono === "apagado" ? "text-muted-foreground" : "text-destructive"}`}>{aviso}</span>
+                  ) : null}
                 </span>
               </Link>
             </li>

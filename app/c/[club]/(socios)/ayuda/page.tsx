@@ -12,7 +12,7 @@ import { exigirSocio } from "@/lib/sesion";
 import { esClub, nombresDeRol, ORDEN_ROL, papelEnElClub, type Permiso, type Rol } from "@/lib/tipos";
 
 /** Pantallas que solo tienen los clubes (no los grupos de amigos): sus preguntas no salen en la ayuda de un grupo. */
-const SOLO_DE_CLUBES = ["/cuotas", "/cuentas", "/comercios", "/documentos", "/actas", "/junta/libro-socios", "/sede", "/nevera", "/normas", "/buzon"];
+const SOLO_DE_CLUBES = ["/cuotas", "/cuentas", "/comercios", "/documentos", "/actas", "/junta/libro-socios", "/sede", "/nevera", "/material", "/normas", "/buzon"];
 
 /**
  * Las preguntas de la ayuda están escritas para un club. En un grupo de amigos se dicen con sus palabras: miembros en
@@ -51,7 +51,7 @@ const EN_GRUPO_DISTINTAS: Record<string, { pregunta?: string; respuesta: string 
   "Soy simpatizante: ¿cómo paso a ser socio?": null,
   "Era simpatizante y me han hecho socio: ¿cómo me entero?": null,
   // Sede, nevera, normas, buzón y cuotas son cosa de clubes («Lo que usa el club» no sale en un grupo).
-  "¿Cómo enciendo o apago cosas del club (sede, nevera, normas, buzón, cuotas)?": null,
+  "¿Cómo enciendo o apago cosas del club (sede, nevera, material, normas, buzón, cuotas)?": null,
   // Un grupo de amigos de hasta 15 no paga: sin precios de club ni «plan del grupo».
   "¿Cuánto cuesta Jauría?": {
     respuesta:

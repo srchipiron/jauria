@@ -3711,13 +3711,15 @@ test("la sede: la junta da llave, un socio la abre de un toque, los demás la ve
     await javi.goto("/c/demo/sede");
     await javi.getByRole("button", { name: "Abrir la sede" }).click();
     await expect(javi.getByRole("heading", { name: "Sede abierta" })).toBeVisible();
-    await expect(javi.getByText(/La abrió ti|La abrió/)).toBeVisible();
+    await expect(javi.getByText(/La abriste tú/)).toBeVisible();
 
     // Elena la ve abierta en el inicio y le llega el aviso en la app (la campana), sin correo.
     const elena = await browser.newPage();
     await entrar(elena, "socio@demo.test");
     await elena.goto("/c/demo/inicio");
     await expect(elena.getByRole("link", { name: /Sede.*Abierta/ })).toBeVisible();
+    // Arriba del inicio, en verde y con «Estoy en la sede» a mano.
+    await expect(elena.getByRole("region", { name: "Sede abierta" }).getByRole("button", { name: "Estoy en la sede" })).toBeVisible();
     await elena.goto("/c/demo/avisos");
     await expect(elena.getByText("Ya está abierta: pásate cuando quieras")).toBeVisible();
     await elena.goto("/c/demo/sede");
@@ -3733,7 +3735,7 @@ test("la sede: la junta da llave, un socio la abre de un toque, los demás la ve
     // Javi la cierra y el registro lo cuenta.
     await javi.getByRole("button", { name: "Cerrar la sede" }).click();
     await expect(javi.getByRole("heading", { name: "Sede cerrada" })).toBeVisible();
-    await expect(javi.locator("#registro + ol li").first()).toContainText("cerró ti");
+    await expect(javi.locator("#registro + ol li").first()).toContainText("cerraste tú");
     await expect(javi.getByRole("heading", { name: /Dentro ahora/ })).toHaveCount(0);
     await javi.close();
   } finally {
@@ -3869,5 +3871,51 @@ test("normas y buzón: la junta escribe una norma y apunta una falta, el socio v
     await servicio.from("normas").delete().eq("club_id", clubId);
     await servicio.from("chat_vistos").delete().in("canal", ["normas", "buzon"]);
     await servicio.from("clubes").update({ normas_activas: false, buzon_activo: false }).eq("id", clubId);
+  }
+});
+
+test("material: la junta apunta la banderola, un socio se la lleva, otro la ve prestada y la devuelve", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const clubId = (club as { id: string }).id;
+  try {
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta/funciones");
+    await page.getByLabel(/^Material/).check();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/El menú y las pantallas ya enseñan solo lo que usáis/)).toBeVisible();
+    await page.goto("/c/demo/material/cambiar");
+    await page.getByLabel("Qué es").first().fill("Banderola");
+    await page.getByLabel("Dónde se guarda").first().fill("Armario de la sede");
+    await page.getByRole("button", { name: "Apuntar" }).click();
+    await expect(page.getByText("«Banderola» apuntado.")).toBeVisible();
+
+    // Javi se la lleva desde «Inicio → Material».
+    const javi = await browser.newPage();
+    await entrar(javi, "socio2@demo.test");
+    await javi.getByRole("link", { name: "Material" }).first().click();
+    await javi.waitForURL(/\/material$/);
+    await javi.getByRole("button", { name: "Me lo llevo" }).click();
+    await expect(javi.getByRole("heading", { name: "Lo tienes tú" })).toBeVisible();
+
+    // Elena la ve prestada y no puede llevársela.
+    const elena = await browser.newPage();
+    await entrar(elena, "socio@demo.test");
+    await elena.goto("/c/demo/material");
+    await expect(elena.getByText("Prestado")).toBeVisible();
+    await expect(elena.getByText("Javi")).toBeVisible();
+    await expect(elena.getByRole("button", { name: "Me lo llevo" })).toHaveCount(0);
+
+    // Javi la devuelve: vuelve a estar en su sitio.
+    await javi.getByRole("button", { name: "Lo devuelvo" }).first().click();
+    await expect(javi.getByText("En su sitio")).toBeVisible();
+    await expect(javi.getByRole("heading", { name: "Lo tienes tú" })).toHaveCount(0);
+    await javi.close();
+    await elena.close();
+  } finally {
+    await servicio.from("material").delete().eq("club_id", clubId);
+    await servicio.from("clubes").update({ material_activo: false }).eq("id", clubId);
   }
 });

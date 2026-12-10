@@ -7,6 +7,7 @@ import { CambiarDeClub, type ClubParaCambiar } from "@/components/cambiar-de-clu
 import { usePathname } from "next/navigation";
 import {
   CupSoda,
+  Package,
   Inbox,
   ScrollText,
   DoorOpen,
@@ -125,6 +126,7 @@ export function BarraLateral({
   sinCuotas = false,
   conSede = false,
   conNevera = false,
+  conMaterial = false,
   conNormas = false,
   conBuzon = false,
   paraCambiar = null,
@@ -138,6 +140,8 @@ export function BarraLateral({
   /** El club usa «Sede» (abrir y cerrar el local). */
   conSede?: boolean;
   /** El club usa «Nevera» (lo que cada uno coge del local). */
+  /** El club lleva su material (banderola, chalecos…). */
+  conMaterial?: boolean;
   conNevera?: boolean;
   /** El club usa «Normas con puntos». */
   conNormas?: boolean;
@@ -157,6 +161,7 @@ export function BarraLateral({
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
     ...(veoLoPrivado && conSede ? [{ href: `${base}/sede`, texto: "Sede", Icono: DoorOpen, avisos: ["sede"] as Aviso["tipo"][] }] : []),
     ...(veoLoPrivado && conNevera ? [{ href: `${base}/nevera`, texto: "Nevera", Icono: CupSoda }] : []),
+    ...(veoLoPrivado && conMaterial ? [{ href: `${base}/material`, texto: "Material", Icono: Package }] : []),
     ...(veoLoPrivado && conNormas ? [{ href: `${base}/normas`, texto: "Normas", Icono: ScrollText, avisos: ["falta", "normas", "version"] as Aviso["tipo"][] }] : []),
     ...(conBuzon ? [{ href: `${base}/buzon`, texto: "Buzón", Icono: Inbox, avisos: ["buzon", "buzon_respuesta"] as Aviso["tipo"][] }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/peligros`, texto: "Peligros", Icono: TriangleAlert }] : []),

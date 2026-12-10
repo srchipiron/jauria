@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.87.0",
+    fecha: "2026-12-10",
+    titulo: "La sede en verde y el material del club",
+    cambios: [
+      "Cuando la sede está abierta, sale lo primero en el inicio, en verde, con cuántos hay dentro, hasta qué hora y «Estoy en la sede» a un toque. Si tienes llave y está cerrada, una línea con «Abrir», sin tener que buscarla.",
+      "Material: la banderola, la carpa, los chalecos, las pegatinas… con su foto, cuántos hay y dónde se guardan. Si te llevas algo, «Me lo llevo», y todos saben quién lo tiene; al traerlo, «Lo devuelvo». Se enciende en «Lo que usa el club».",
+      "Y en el registro de la sede ya pone «Abriste tú · cerraste tú», que antes salía un «abrió ti» que no había quien lo leyera.",
+    ],
+  },
+  {
     version: "0.86.3",
     fecha: "2026-12-10",
     titulo: "Un grupo de amigos, sin cosas de club",
@@ -44,19 +54,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si abríais la sede entre las tres menos cuarto y las tres de la madrugada, la app os pedía una hora de cierre que nadie había elegido. Ya abre a cualquier hora: si las tres están a la vuelta de la esquina, se cierra sola la noche siguiente.",
     ],
-  },
-  {
-    version: "0.86.0",
-    fecha: "2026-12-10",
-    titulo: "Cada club, a su manera: sede, nevera, normas y buzón",
-    cambios: [
-      "Quien lleva el club tiene «Lo que usa el club» en su panel: enciende solo lo que os sirve y lo demás no sale en ningún sitio. Un club con local y un grupo de amigos usan la misma app sin que a nadie le sobre nada.",
-      "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta (os llega un aviso en la app, nunca un correo) y queda apuntado quién abrió y quién cerró. Si nadie la cierra, se cierra sola de madrugada. Al llegar tocas «Estoy en la sede» y todos ven quién hay; si ponéis aforo, cuando se llena no deja entrar a más. Y si queréis, la web del club dice «Abierto ahora».",
-      "Nevera: la junta pone lo que hay, con foto y precio. Coges una cerveza, tocas su foto y queda apuntada (en Android también puedes escanear el código de barras de la lata); si te equivocas, «Deshacer». La junta ve lo que debe cada uno, lo marca como pagado y sabe qué hay que reponer.",
-      "Normas con puntos: vuestras normas numeradas, a mano de todos. Cada uno empieza con sus puntos (15, o los que digáis) y los ve en su carné; la junta apunta las faltas y los puntos vuelven solos al año. Cada uno toca «Las he leído» (y otra vez si cambian) y puede dar su versión de una falta.",
-      "Buzón anónimo: cualquiera escribe a la junta, o solo a la presidencia, sin que se sepa quién es, y ve la respuesta en la app.",
-    ],
-    nota: "Me lo pidieron desde otro club que usaba otra app para esto. Lo he hecho a mi manera: todo de un toque, sin menús escondidos, y solo lo ve quien lo enciende.",
   },
 ];
 
@@ -118,6 +115,16 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
       "En cada salida, lo que dice la DGT cerca de la ruta (obras, cortes, accidentes, niebla) y los tramos de riesgo para motos por los que pasáis.",
       "Si llevas días sin entrar, algún jueves te llega «Lo que se mueve» con las próximas salidas, y sabe si ya vas.",
+    ],
+  },
+  {
+    tema: "El local y la convivencia",
+    cosas: [
+      "En «Lo que usa el club» encendéis solo lo que os sirve (sede, nevera, material, normas, buzón, cuotas); lo apagado no sale en ningún sitio.",
+      "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta con un aviso en la app, quién hay dentro y, si ponéis aforo, cuándo se llena. Si nadie la cierra, se cierra sola de madrugada.",
+      "Nevera: tocas la foto de lo que coges (o escaneas el código en Android) y la app lleva lo que debe cada uno; la junta lo marca como pagado y sabe qué reponer.",
+      "Normas con puntos en el carné: la junta apunta las faltas, los puntos vuelven al año, cada uno toca «Las he leído» y puede dar su versión.",
+      "Buzón anónimo para escribir a la junta, o solo a la presidencia, sin que se sepa quién eres.",
     ],
   },
   {

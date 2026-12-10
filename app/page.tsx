@@ -114,7 +114,7 @@ const FUNCIONES = [
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano y, si se la roban, el cartel para compartir. Solo lo ve él." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
-  { titulo: "Con local o sin él", texto: "Encendéis solo lo que usáis: sede abierta o cerrada con aviso en el móvil, nevera con lo que debe cada uno, normas con puntos en el carné y buzón anónimo para la junta. Lo apagado no sale." },
+  { titulo: "Con local o sin él", texto: "Encendéis solo lo que usáis: sede abierta o cerrada con aviso en el móvil, nevera con lo que debe cada uno, el material y quién se lo ha llevado, normas con puntos en el carné y buzón anónimo para la junta. Lo apagado no sale." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];
 
