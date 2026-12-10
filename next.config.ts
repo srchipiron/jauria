@@ -53,7 +53,14 @@ const config: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Los formularios con fotos pasan del mega que admite Next por defecto. Las fotos llegan ya reducidas
   // desde el móvil (unos 300 KB cada una); 4 MB es también lo que admite el alojamiento.
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+    // Volver a una pantalla vista hace menos de 30 segundos es al momento (sin volver a pedirla al servidor). Lo que se
+    // cambia con un botón (que llama a `revalidatePath`) borra esta memoria, así que no se ve nada viejo de uno mismo;
+    // lo de los demás llega como mucho 30 s tarde (el chat y el directo se refrescan solos). 10/12/2026: «la app va
+    // algo lentilla».
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   // La tarjeta de una salida (imagen para compartir) lee la letra de disco: que se publique con ella.
   outputFileTracingIncludes: { "tarjeta.png": ["./lib/fuentes/*.ttf"] },
   // Cabeceras de seguridad: no se mete la app dentro de otra web, el navegador no adivina tipos de fichero,
