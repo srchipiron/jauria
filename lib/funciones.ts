@@ -6,7 +6,7 @@ import type { TipoClub } from "@/lib/tipos";
 
 export type Funcion = {
   /** Nombre del campo del formulario y de la columna de `clubes`. */
-  columna: "sede_activa" | "sede_en_la_web" | "nevera_activa" | "normas_activas" | "buzon_activo" | "sin_cuotas";
+  columna: "sede_activa" | "sede_en_la_web" | "nevera_activa" | "material_activo" | "normas_activas" | "buzon_activo" | "sin_cuotas";
   titulo: string;
   detalle: string;
   /** Solo para clubes (un grupo de amigos no lo ve). */
@@ -38,6 +38,12 @@ export const FUNCIONES: { grupo: string; funciones: Funcion[] }[] = [
         columna: "nevera_activa",
         titulo: "Nevera",
         detalle: "Bebidas y picoteo con su foto y precio. Cada uno toca lo que coge y la app lleva lo que debe; la junta marca «Pagado».",
+        soloClub: true,
+      },
+      {
+        columna: "material_activo",
+        titulo: "Material",
+        detalle: "La banderola, la carpa, los chalecos… con su foto, cuántos hay y dónde se guardan. Quien se lleva algo toca «Me lo llevo» y todos saben quién lo tiene.",
         soloClub: true,
       },
     ],

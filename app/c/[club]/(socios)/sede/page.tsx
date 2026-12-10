@@ -63,7 +63,9 @@ export default async function Sede({ params }: { params: Promise<{ club: string 
   const ids = [...new Set([...aperturas.flatMap((a) => [a.abierta_por, a.cerrada_por]), ...conLlave, ...dentro.map((d) => d.usuario_id), estado.abierta_por].filter((x): x is string => !!x))];
   const { data: perfiles } = ids.length ? await supabase.from("perfiles").select("id, nombre, mote").in("id", ids) : { data: [] };
   const porId = new Map(((perfiles ?? []) as Persona[]).map((p) => [p.id, p]));
-  const quien = (id: string | null) => (!id ? "alguien que ya no está" : id === usuario.id ? "ti" : nombreVisible(porId.get(id), "alguien"));
+  const quien = (id: string | null) => (!id ? "alguien que ya no está" : id === usuario.id ? "tú" : nombreVisible(porId.get(id), "alguien"));
+  // «La abrió Elena» / «La abriste tú»: con uno mismo, el verbo va en «tú» (antes salía «Abrió ti»).
+  const hizo = (id: string | null, el: string, tu: string) => (id && id === usuario.id ? `${tu} tú` : `${el} ${quien(id)}`);
   const Quien = (id: string | null) => {
     const q = quien(id);
     return q.charAt(0).toUpperCase() + q.slice(1);
@@ -84,16 +86,16 @@ export default async function Sede({ params }: { params: Promise<{ club: string 
 
       <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-10">
         <div className="flex flex-col gap-8">
-          <section aria-labelledby="estado-sede" className={`canto rounded-xl p-5 ${estado.abierta ? "border-l-4 border-l-primary" : ""}`}>
+          <section aria-labelledby="estado-sede" className={`canto rounded-xl p-5 border-l-4 ${estado.abierta ? "border-l-exito" : "border-l-tono/20"}`}>
             <div className="flex items-center gap-4">
-              {estado.abierta ? <DoorOpen className="size-10 shrink-0 text-primary" aria-hidden="true" /> : <DoorClosed className="size-10 shrink-0 text-muted-foreground" aria-hidden="true" />}
+              {estado.abierta ? <DoorOpen className="size-10 shrink-0 text-exito" aria-hidden="true" /> : <DoorClosed className="size-10 shrink-0 text-muted-foreground" aria-hidden="true" />}
               <div className="min-w-0">
-                <h2 id="estado-sede" className="text-2xl font-extrabold">
+                <h2 id="estado-sede" className={`text-2xl font-extrabold ${estado.abierta ? "text-exito" : ""}`}>
                   {estado.abierta ? "Sede abierta" : "Sede cerrada"}
                 </h2>
                 {estado.abierta && estado.abierta_en ? (
                   <p className="text-muted-foreground">
-                    La abrió {quien(estado.abierta_por)} {cuando(estado.abierta_en)}.{estado.hasta ? ` Se cierra sola a las ${hora(estado.hasta)} si nadie la cierra antes.` : ""}
+                    {hizo(estado.abierta_por, "La abrió", "La abriste")} {cuando(estado.abierta_en)}.{estado.hasta ? ` Se cierra sola a las ${hora(estado.hasta)} si nadie la cierra antes.` : ""}
                   </p>
                 ) : aperturas[0]?.cerrada_en ? (
                   <p className="text-muted-foreground">Última vez abierta {cuando(aperturas[0].abierta_en)}.</p>
@@ -226,8 +228,8 @@ export default async function Sede({ params }: { params: Promise<{ club: string 
                     {a.cerrada_en ? ` – ${mismoDia(a.abierta_en, a.cerrada_en) ? "" : `${fechaCorta(a.cerrada_en)} · `}${hora(a.cerrada_en)}` : " · sigue abierta"}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Abrió {quien(a.abierta_por)}
-                    {a.cerrada_en ? (a.cerrada_por ? ` · cerró ${quien(a.cerrada_por)}` : " · se cerró sola") : ""}
+                    {hizo(a.abierta_por, "Abrió", "Abriste")}
+                    {a.cerrada_en ? (a.cerrada_por ? ` · ${hizo(a.cerrada_por, "cerró", "cerraste")}` : " · se cerró sola") : ""}
                   </p>
                 </li>
               ))}

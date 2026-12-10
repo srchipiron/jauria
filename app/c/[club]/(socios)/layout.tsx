@@ -139,6 +139,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           sinCuotas={club.sin_cuotas}
           conSede={esClub(club.tipo) && club.sede_activa}
           conNevera={esClub(club.tipo) && club.nevera_activa}
+          conMaterial={esClub(club.tipo) && club.material_activo}
           conNormas={esClub(club.tipo) && club.normas_activas}
           conBuzon={esClub(club.tipo) && club.buzon_activo}
           club={{ nombre: club.nombre, logo }}

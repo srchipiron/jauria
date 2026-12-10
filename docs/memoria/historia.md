@@ -1041,3 +1041,20 @@ fallo de verdad para quien abriera a esas horas, no solo de las pruebas 128 y 13
 `private.sede_cierre_por_defecto(ahora)`: las 3 que vienen, o la noche siguiente si quedan menos de una hora, siempre
 con el tope de 18 horas. La 133 lo prueba a las 21:00, 01:00, 02:50 y 10:00. Lección: lo que depende de la hora se
 saca a una función que reciba «ahora» y se prueba con horas fijas.
+
+**v0.87.0 · La sede en verde y el material del club (10/12/2026, migración 150, prueba 134; Juanjo).** Javi, con una
+captura del inicio: «Si está abierta que se vea verde… ¿un apartado propio en el menú?» y «lo de la banderola, el
+stock de objetos de la sede, no se ha metido». (1) Sede: no lleva botón propio en el menú de abajo (ya hay seis y a
+375 px no cabe un séptimo sin encoger todos; en el lateral del ordenador ya estaba). En su lugar,
+`components/sede-ahora.tsx` arriba del inicio: abierta, tarjeta con raya y letras en verde (`--exito`), «N de aforo
+dentro · hasta las HH:MM» y «Estoy en la sede» / «Me voy»; cerrada, solo para quien tiene llave, una línea con
+«Abrir» (una tarjeta con el botón grande arriba a todas horas sobraba para la junta, que siempre tiene llave). En «Lo
+demás», «Abierta» en verde y «Cerrada» en gris (antes las dos en rojo de aviso). La pantalla de la sede, también en
+verde abierta. (2) El registro decía «Abrió ti · cerró ti»: `quien()` devolvía «ti» para uno mismo. Ahora `hizo()`
+pone el verbo en «tú»: «La abriste tú», «Abriste tú · cerraste tú». (3) Material (`clubes.material_activo`, en «El
+local» de «Lo que usa el club»): `material` (nombre, cantidad, dónde, foto de la galería; lo lleva la junta con
+`socios.gestionar`, lo ven los del club) y `material_prestamos` (solo por `material_llevar(material, cuantos,
+usuario)` y `material_devolver(prestamo)`; los ven los del club, que es lo que hace falta para saber quién tiene la
+banderola). En la sede = cantidad − lo prestado sin devolver; JAU154 si no quedan tantos, JAU155 si está mal. La junta
+apunta y devuelve por otro. Lo devuelto se borra a los dos años; entra en `mis_datos` y en `/privacidad`. Pantallas
+`/material` (con «Lo tienes tú» arriba) y `/material/cambiar`.

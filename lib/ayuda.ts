@@ -764,15 +764,15 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver los documentos", ruta: "/documentos" },
   },
   {
-    pregunta: "¿Cómo enciendo o apago cosas del club (sede, nevera, normas, buzón, cuotas)?",
+    pregunta: "¿Cómo enciendo o apago cosas del club (sede, nevera, material, normas, buzón, cuotas)?",
     respuesta:
       "Quien administra el club entra en su panel y toca «Lo que usa el club». Marca lo que os sirve y «Guardar». Lo que apagas desaparece de los menús y pantallas de todos, sin borrar nada: si lo vuelves a encender, sigue como estaba.",
-    palabras: "lo que usa el club funciones encender apagar activar desactivar sede nevera normas buzon cuotas personalizar quitar menu",
+    palabras: "lo que usa el club funciones encender apagar activar desactivar sede nevera material normas buzon cuotas personalizar quitar menu",
   },
   {
     pregunta: "¿Cómo sé si la sede está abierta? ¿Cómo la abro?",
     respuesta:
-      "En «Sede» (en el inicio o en «Perfil») pone si está abierta o cerrada, quién la abrió y a qué hora se cierra sola. Cuando alguien la abre, te llega un aviso en la app (nunca un correo; lo puedes apagar en «Avisos»). Si tienes llave, la abres y la cierras con un botón. Las llaves las da la junta en esa misma pantalla. Al llegar, toca «Estoy en la sede» y al irte «Me voy»: así todos saben quién hay. Si el club pone aforo, cuando se llena no deja entrar a más; al cerrar la sede salen todos de la lista.",
+      "Cuando está abierta, sale arriba del todo en «Inicio», en verde, con «Estoy en la sede» a un toque. En «Sede» (en «Lo demás» del inicio) pone si está abierta o cerrada, quién la abrió y a qué hora se cierra sola. Cuando alguien la abre, te llega un aviso en la app (nunca un correo; lo puedes apagar en «Avisos»). Si tienes llave, la abres y la cierras con un botón. Las llaves las da la junta en esa misma pantalla. Al llegar, toca «Estoy en la sede» y al irte «Me voy»: así todos saben quién hay. Si el club pone aforo, cuando se llena no deja entrar a más; al cerrar la sede salen todos de la lista.",
     palabras: "sede local abrir cerrar abierta cerrada llave llaves registro quien abrio aforo dentro entrar salir estoy me voy",
     donde: { texto: "Ver la sede", ruta: "/sede" },
   },
@@ -782,6 +782,13 @@ export const PREGUNTAS: Pregunta[] = [
       "En «Nevera» toca la foto de lo que has cogido: queda apuntado y te dice cuánto llevas. Si te has equivocado, «Deshacer» (los primeros 10 minutos). Luego se lo pagas a la junta y lo marcan como pagado. La junta pone los productos, con foto y precio, en «Cambiar productos y precios». En Android, si el producto tiene su código de barras puesto, también vale «Escanear el código de barras» y apuntar a la lata.",
     palabras: "nevera bebida cerveza refresco agua consumo apuntar deber deuda pagar productos precio reponer inventario escanear codigo barras camara",
     donde: { texto: "Ir a la nevera", ruta: "/nevera" },
+  },
+  {
+    pregunta: "¿Quién tiene la banderola? ¿Cómo me llevo material del club?",
+    respuesta:
+      "Si tu club usa «Material», en «Material» (en «Lo demás» del inicio) está lo que tiene el club, con su foto, cuántos hay y dónde se guardan. Si te llevas algo, toca «Me lo llevo» (y cuántos, si hay varios): todos ven que lo tienes tú y desde cuándo. Al traerlo, «Lo devuelvo». La junta apunta el material en «Cambiar» y puede apuntar o devolver por otro.",
+    palabras: "material banderola carpa chalecos pegatinas herramientas prestar prestado llevar devolver inventario stock objetos quien lo tiene",
+    donde: { texto: "Ver el material", ruta: "/material" },
   },
   {
     pregunta: "¿Qué son los puntos de las normas? ¿Cuántos me quedan?",

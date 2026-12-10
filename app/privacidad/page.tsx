@@ -100,7 +100,7 @@ export default function Privacidad() {
             los de tu club. Deja de verse al caducar (de 24 a 72 horas) y se borra, con su foto, uno o dos días después. Puedes quitarlo tú antes.
           </li>
           <li>
-            <strong>Si tu club usa la sede, la nevera, las normas o el buzón</strong> (los enciende quien lleva el club):
+            <strong>Si tu club usa la sede, la nevera, el material, las normas o el buzón</strong> (los enciende quien lleva el club):
             <ul>
               <li>
                 <strong>Sede:</strong> quién la abrió y quién la cerró, y cuándo, y si tocas «Estoy en la sede», a qué hora entraste y saliste. Lo
@@ -109,6 +109,10 @@ export default function Privacidad() {
               <li>
                 <strong>Nevera:</strong> lo que apuntas que coges (la cámara, si escaneas un código, solo lee el código: no se guarda ninguna imagen) (qué, cuántos, a qué precio y cuándo) y si está pagado. Lo ves tú y la junta. Lo pagado
                 se borra a los dos años.
+              </li>
+              <li>
+                <strong>Material:</strong> lo que te llevas del club (qué, cuántos y desde cuándo) y cuándo lo devuelves. Lo ven los del club, para
+                saber quién lo tiene. Lo devuelto se borra a los dos años.
               </li>
               <li>
                 <strong>Normas:</strong> cuándo tocaste «Las he leído», las faltas que te apunta la junta (qué norma, cuántos puntos, su nota y quién la
@@ -195,7 +199,7 @@ export default function Privacidad() {
             baja. Ese apunte (solo eso) se queda en el club aunque te vayas o borres tu cuenta, y solo lo ve su junta. Las actas de las reuniones también son del
             club y pueden nombrarte si estuviste.
           </li>
-          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones, uso de la app, sede, nevera, normas y buzón) están explicadas arriba.</li>
+          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones, uso de la app, sede, nevera, material, normas y buzón) están explicadas arriba.</li>
         </ul>
       </Apartado>
 

@@ -145,6 +145,8 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU151 | Mensaje del buzón mal (vacío, largo, o ya van 5 hoy) |
 | JAU152 | Versión de una falta que no se puede dar (no es tuya, ya no cuenta, vacía o larga) |
 | JAU153 | Sede cerrada o llena al decir «Estoy en la sede», o aforo raro |
+| JAU154 | No quedan tantos de ese material en la sede (están prestados) |
+| JAU155 | Material mal (nombre, cantidad, dónde, foto) o sin encender |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |
