@@ -6,6 +6,10 @@ import Link from "next/link";
 import { CambiarDeClub, type ClubParaCambiar } from "@/components/cambiar-de-club";
 import { usePathname } from "next/navigation";
 import {
+  CupSoda,
+  Inbox,
+  ScrollText,
+  DoorOpen,
   CalendarDays,
   CalendarRange,
   CircleHelp,
@@ -119,6 +123,10 @@ export function BarraLateral({
   persona,
   veoLoPrivado = true,
   sinCuotas = false,
+  conSede = false,
+  conNevera = false,
+  conNormas = false,
+  conBuzon = false,
   paraCambiar = null,
 }: {
   slug: string;
@@ -127,6 +135,14 @@ export function BarraLateral({
   veoLoPrivado?: boolean;
   /** El club ha apagado las cuotas. */
   sinCuotas?: boolean;
+  /** El club usa «Sede» (abrir y cerrar el local). */
+  conSede?: boolean;
+  /** El club usa «Nevera» (lo que cada uno coge del local). */
+  conNevera?: boolean;
+  /** El club usa «Normas con puntos». */
+  conNormas?: boolean;
+  /** El club usa el buzón anónimo. */
+  conBuzon?: boolean;
   club: { nombre: string; logo: string | null };
   persona: { nombre: string; foto: string | null; papel: string };
   /** Sus clubes y grupos, si tiene más de uno: el nombre de arriba deja cambiar de uno a otro. */
@@ -139,6 +155,10 @@ export function BarraLateral({
     ...(veoLoPrivado ? [{ href: `${base}/ranking`, texto: "Ranking", Icono: Trophy }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/logros`, texto: "Mis logros", Icono: Medal }] : []),
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
+    ...(veoLoPrivado && conSede ? [{ href: `${base}/sede`, texto: "Sede", Icono: DoorOpen, avisos: ["sede"] as Aviso["tipo"][] }] : []),
+    ...(veoLoPrivado && conNevera ? [{ href: `${base}/nevera`, texto: "Nevera", Icono: CupSoda }] : []),
+    ...(veoLoPrivado && conNormas ? [{ href: `${base}/normas`, texto: "Normas", Icono: ScrollText, avisos: ["falta", "normas", "version"] as Aviso["tipo"][] }] : []),
+    ...(conBuzon ? [{ href: `${base}/buzon`, texto: "Buzón", Icono: Inbox, avisos: ["buzon", "buzon_respuesta"] as Aviso["tipo"][] }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/peligros`, texto: "Peligros", Icono: TriangleAlert }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },

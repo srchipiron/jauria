@@ -1288,6 +1288,7 @@ export async function guardarAvisos(slug: string, _previo: EstadoAccion, datos: 
     chat_salidas: si("chat_salidas"),
     noticias: si("noticias"),
     comentarios: si("comentarios"),
+    sede: si("sede"),
     en_el_icono: si("en_el_icono"),
     en_pantalla: si("en_pantalla"),
     actualizado_en: new Date().toISOString(),
