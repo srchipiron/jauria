@@ -1,7 +1,7 @@
 import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, DoorClosed, DoorOpen, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, CupSoda, DoorClosed, DoorOpen, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
@@ -186,6 +186,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const accesos = [
     // La sede, primero: es lo que se mira al pensar en pasarse.
     ...(conSede ? [{ href: "sede", texto: "Sede", Icono: abiertaLaSede ? DoorOpen : DoorClosed, aviso: abiertaLaSede ? "Abierta" : "Cerrada" }] : []),
+    ...(deClub && club.nevera_activa && veoLoPrivado ? [{ href: "nevera", texto: "Nevera", Icono: CupSoda, aviso: null }] : []),
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
     // Cuotas y descuentos de comercios son cosa de clubes, no de un grupo de amigos.

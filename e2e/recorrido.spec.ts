@@ -3719,3 +3719,52 @@ test("la sede: la junta da llave, un socio la abre de un toque, los demás la ve
     await servicio.from("clubes").update({ sede_activa: false, sede_en_la_web: false }).eq("id", clubId);
   }
 });
+
+test("la nevera: la junta pone una cerveza, un socio la apunta de un toque (y puede deshacer) y la junta lo da por pagado", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const clubId = (club as { id: string }).id;
+  try {
+    // El presidente enciende la nevera y pone una cerveza a 1,50 con 10 unidades.
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta/funciones");
+    await page.getByLabel(/^Nevera/).check();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/El menú y las pantallas ya enseñan solo lo que usáis/)).toBeVisible();
+    await page.goto("/c/demo/nevera");
+    await page.getByRole("link", { name: "Cambiar productos y precios" }).click();
+    await page.getByLabel("Nombre").fill("Cerveza");
+    await page.getByLabel("Precio (€)").fill("1,50");
+    await page.getByLabel("Cuántos hay").fill("10");
+    await page.getByRole("button", { name: "Añadir a la nevera" }).click();
+    await expect(page.getByText("«Cerveza» ya está en la nevera.")).toBeVisible();
+
+    // Javi la ve en el inicio, la toca y queda apuntada; se equivoca con la segunda y la deshace.
+    const javi = await browser.newPage();
+    await entrar(javi, "socio2@demo.test");
+    await javi.goto("/c/demo/inicio");
+    await javi.getByRole("link", { name: /Nevera/ }).first().click();
+    await javi.getByRole("button", { name: /Me he tomado Cerveza/ }).click();
+    await expect(javi.getByText("Apuntado: Cerveza. Llevas 1,50 € sin pagar.")).toBeVisible();
+    await javi.getByRole("button", { name: /Me he tomado Cerveza/ }).click();
+    await expect(javi.getByText("Apuntado: Cerveza. Llevas 3,00 € sin pagar.")).toBeVisible();
+    await javi.getByRole("button", { name: "Deshacer" }).first().click();
+    await expect(javi.locator("#llevas + p")).toHaveText("1,50 €");
+    await expect(javi.getByRole("heading", { name: "Quién debe" })).toHaveCount(0);
+
+    // La junta ve que Javi debe 1,50 y lo marca como pagado.
+    await page.goto("/c/demo/nevera");
+    await expect(page.getByText("Javi · 1,50 €")).toBeVisible();
+    await page.getByRole("button", { name: "Ya ha pagado" }).click();
+    await expect(page.getByText("Nadie debe nada.")).toBeVisible();
+    await javi.reload();
+    await expect(javi.getByText("No debes nada.")).toBeVisible();
+    await javi.close();
+  } finally {
+    await servicio.from("nevera_consumos").delete().eq("club_id", clubId);
+    await servicio.from("nevera_productos").delete().eq("club_id", clubId);
+    await servicio.from("clubes").update({ nevera_activa: false }).eq("id", clubId);
+  }
+});

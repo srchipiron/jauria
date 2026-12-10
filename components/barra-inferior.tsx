@@ -6,6 +6,7 @@ import Link from "next/link";
 import { CambiarDeClub, type ClubParaCambiar } from "@/components/cambiar-de-club";
 import { usePathname } from "next/navigation";
 import {
+  CupSoda,
   DoorOpen,
   CalendarDays,
   CalendarRange,
@@ -121,6 +122,7 @@ export function BarraLateral({
   veoLoPrivado = true,
   sinCuotas = false,
   conSede = false,
+  conNevera = false,
   paraCambiar = null,
 }: {
   slug: string;
@@ -131,6 +133,8 @@ export function BarraLateral({
   sinCuotas?: boolean;
   /** El club usa «Sede» (abrir y cerrar el local). */
   conSede?: boolean;
+  /** El club usa «Nevera» (lo que cada uno coge del local). */
+  conNevera?: boolean;
   club: { nombre: string; logo: string | null };
   persona: { nombre: string; foto: string | null; papel: string };
   /** Sus clubes y grupos, si tiene más de uno: el nombre de arriba deja cambiar de uno a otro. */
@@ -144,6 +148,7 @@ export function BarraLateral({
     ...(veoLoPrivado ? [{ href: `${base}/logros`, texto: "Mis logros", Icono: Medal }] : []),
     { href: `${base}/calendario`, texto: "Calendario", Icono: CalendarRange },
     ...(veoLoPrivado && conSede ? [{ href: `${base}/sede`, texto: "Sede", Icono: DoorOpen, avisos: ["sede"] as Aviso["tipo"][] }] : []),
+    ...(veoLoPrivado && conNevera ? [{ href: `${base}/nevera`, texto: "Nevera", Icono: CupSoda }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/peligros`, texto: "Peligros", Icono: TriangleAlert }] : []),
     ...(veoLoPrivado ? [{ href: `${base}/encuestas`, texto: "Encuestas", Icono: Vote }] : []),
     { href: `${base}/carne`, texto: "Mi carné", Icono: IdCard },

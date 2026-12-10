@@ -138,6 +138,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           veoLoPrivado={miClub.permisos.includes("privado.ver")}
           sinCuotas={club.sin_cuotas}
           conSede={esClub(club.tipo) && club.sede_activa}
+          conNevera={esClub(club.tipo) && club.nevera_activa}
           club={{ nombre: club.nombre, logo }}
           paraCambiar={paraCambiar}
           persona={{ nombre, foto, papel: papelEnElClub(miClub, club.tipo) }}
