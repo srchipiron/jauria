@@ -1463,6 +1463,7 @@ test("quien va a una salida comparte su ubicación y sale en la lista", async ({
     await context.setGeolocation({ latitude: 36.84, longitude: -2.46 });
     await entrar(page, "socio@demo.test");
     await page.goto(`/c/demo/salidas/${id}`);
+    await expect(page.getByText("Solo la ven quienes van a esta salida y quien la organiza", { exact: false }).first()).toBeVisible();
     await page.getByRole("button", { name: "Compartir mi ubicación" }).click();
     await expect(page.getByText("ahora mismo")).toBeVisible();
     await page.getByRole("button", { name: "Dejar de compartir mi ubicación" }).click();

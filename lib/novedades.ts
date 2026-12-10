@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.87.1",
+    fecha: "2026-12-10",
+    titulo: "Tu ubicación, clara desde el botón",
+    cambios: [
+      "Justo debajo de «Compartir mi ubicación» pone quién la ve y cuándo se borra: solo quienes van a esa salida y quien la organiza, y se borra al dejar de compartir o, como mucho, a las 6 horas. Me lo pedíais en el foro y tenéis razón: no hay que irse a la letra pequeña para saberlo.",
+    ],
+  },
+  {
     version: "0.87.0",
     fecha: "2026-12-10",
     titulo: "La sede en verde y el material del club",
@@ -45,14 +53,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "La ayuda de un grupo ya no os pregunta por la sede, la nevera, las normas, el buzón o los simpatizantes, que son cosas de motoclub. Las preguntas salen ordenadas por temas, como en un club, y sin frases raras como «otro grupo o grupo».",
       "Quien lleva un grupo ya no ve en «Organizar» un «Lo que usa el grupo» que llevaba a una pantalla vacía.",
-    ],
-  },
-  {
-    version: "0.86.2",
-    fecha: "2026-12-10",
-    titulo: "La sede, también de madrugada",
-    cambios: [
-      "Si abríais la sede entre las tres menos cuarto y las tres de la madrugada, la app os pedía una hora de cierre que nadie había elegido. Ya abre a cualquier hora: si las tres están a la vuelta de la esquina, se cierra sola la noche siguiente.",
     ],
   },
 ];

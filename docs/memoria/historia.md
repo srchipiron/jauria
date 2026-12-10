@@ -1071,3 +1071,10 @@ usuario)` y `material_devolver(prestamo)`; los ven los del club, que es lo que h
 banderola). En la sede = cantidad − lo prestado sin devolver; JAU154 si no quedan tantos, JAU155 si está mal. La junta
 apunta y devuelve por otro. Lo devuelto se borra a los dos años; entra en `mis_datos` y en `/privacidad`. Pantallas
 `/material` (con «Lo tienes tú» arriba) y `/material/cambiar`.
+
+**v0.87.1 · Tu ubicación, clara desde el botón (10/12/2026, sin migración; Juanjo).** De lo que pide la gente en los
+foros (`docs/memoria/lo-que-pide-la-gente.md`): que quede claro quién ve la ubicación y cuándo se acaba. Bajo
+«Compartir mi ubicación» (web, `components/en-directo.tsx`, y app de Android, `components/movil-bloqueado.tsx`) va una
+línea: «Solo la ven quienes van a esta salida y quien la organiza. Se borra al dejar de compartir y, como mucho, a las
+6 horas.» La ayuda «¿Cómo comparto mi ubicación…?» lo dice también. El recorrido mira que la línea salga. La otra idea
+del foro (Rutas abiertas a la vista en la portada) ya estaba: la portada enlaza `/rutas` arriba y enseña las próximas.

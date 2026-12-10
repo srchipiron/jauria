@@ -103,6 +103,7 @@ export function MovilBloqueado({ slug, salidaId, alCambiar }: Props) {
             <Lock className="size-4 shrink-0" aria-hidden="true" />
             Se sigue mandando aunque bloquees el móvil.
           </p>
+          <p className="text-sm text-muted-foreground">Solo la ven quienes van a esta salida y quien la organiza. Se borra al dejar de compartir y, como mucho, a las 6 horas.</p>
         </>
       )}
       {aviso ? (

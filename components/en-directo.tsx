@@ -342,10 +342,13 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
             Dejar de compartir mi ubicación
           </Button>
         ) : (
-          <Button type="button" size="lg" onClick={empezar}>
-            <LocateFixed />
-            Compartir mi ubicación
-          </Button>
+          <>
+            <Button type="button" size="lg" onClick={empezar}>
+              <LocateFixed />
+              Compartir mi ubicación
+            </Button>
+            <p className="text-sm text-muted-foreground">Solo la ven quienes van a esta salida y quien la organiza. Se borra al dejar de compartir y, como mucho, a las 6 horas.</p>
+          </>
         )
       ) : null}
 
