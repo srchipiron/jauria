@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Store } from "lucide-react";
+import { ScrollText, Store } from "lucide-react";
 import QRCode from "qrcode";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { CarneHolografico } from "@/components/carne-holografico";
@@ -35,10 +35,12 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
   const { club: slug } = await params;
   const [{ club, miClub, usuario, fotoDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   const supabase = await crearCliente();
-  const [{ data: token }, { data: manada }, { data: completa }] = await Promise.all([
+  const conNormas = esClub(club.tipo) && club.normas_activas;
+  const [{ data: token }, { data: manada }, { data: completa }, { data: misPuntos }] = await Promise.all([
     supabase.rpc("mi_carne", { p_club: club.id }),
     supabase.rpc("manada_con_rango", { p_club: club.id }),
     supabase.rpc("web_completa", { p_club: club.id }),
+    conNormas ? supabase.rpc("puntos_del_carne", { p_club: club.id }) : Promise.resolve({ data: null }),
   ]);
   // Desde mayo de 2027, el carné va con el plan en un club (en un grupo, siempre).
   if (completa === false && esClub(club.tipo)) return <SinPlan titulo="Mi carné" que="El carné" slug={slug} administra={puede("club.administrar")} />;
@@ -70,6 +72,15 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
         qr={qr}
         rango={rangoDe(yo?.puntos ?? 0, aj, yo?.rango_max).actual}
       />
+      {/* Los puntos de las normas del club: solo los ve su dueño (y la junta, en «Normas»), no van en el QR. */}
+      {typeof misPuntos === "number" ? (
+        <Link href={`/c/${slug}/normas`} className="flex items-center justify-between gap-3 self-center rounded-xl border border-tono/10 bg-card px-5 py-3">
+          <ScrollText className="size-6 text-primary" aria-hidden="true" />
+          <span className="text-lg font-bold">
+            {misPuntos}/{club.puntos_carne} puntos
+          </span>
+        </Link>
+      ) : null}
       <p className="text-center text-muted-foreground">
         {/* Lo de moverlo lo dice el propio carné, y solo si el móvil manda el movimiento. */}
         Toca el carné para darle la vuelta y enseñar el QR: quien lo escanee verá que eres de {carne.club_nombre}, sin tu

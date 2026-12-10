@@ -43,6 +43,11 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
+- **Funciones por club (0.86.0):** si otros clubes piden más cosas propias, meterlas como columna en
+  `lib/funciones.ts` y solo si de verdad se van a usar. Javi pidió no complicar la app. (Aforo, escáner, aceptar
+  normas y versión de una falta ya entraron en la 0.86.0.) El escáner no va en iPhone (Safari no trae lector de
+  códigos): si lo piden, meter una librería que lea con la cámara.
+
 - **Pagos (hecho en 0.77.0, migración 133):** queda, si hace falta, el aviso en la campana además del correo, poner
   padrino a mano a un club dado de alta sin petición (la función `admin_poner_padrino` ya está) y, el 1/05/2027,
   mirar en pruebas que los cortes saltan bien (web reducida, directo, inscripciones, tope de 15). Antes, en abril de

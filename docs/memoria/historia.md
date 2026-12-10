@@ -988,6 +988,41 @@ encoge los iconos antiguos dentro de un círculo blanco. `scripts/iconos-android
 Android 13, `ic_launcher_monochrome.png`). El lobo va al 62 % del icono de 512 y subido 19/512 para que quede centrado
 dentro de los 66 dp seguros. `apk.yml` añade todos los `mipmap-*` y se lanza también al cambiar `lib/lobo.ts`.
 
+**v0.86.0 · Cada club, a su manera: «Lo que usa el club», sede, nevera, normas con puntos y buzón (10/12/2026,
+migraciones 144-146, pruebas 128-130; Juanjo).** Pedido de Javi a partir de capturas de la app de otro club
+(«Deslimitados Juguetones»: carné con 15/15 puntos, denuncias, sede con abrir/cerrar y aforo, inventario de bebidas).
+Javi: «centrate en que nuestra app sea personalizable para todo tipo de clubes» y «no compliques mucho la app, que
+los que suelen usarla es gente torpe con las tecnologías». Decisiones:
+(1) `lib/funciones.ts` + `/junta/funciones` («Lo que usa el club», atajo en el panel para `club.administrar`): cada
+función es una columna booleana de `clubes` (`sede_activa`, `sede_en_la_web`, `nevera_activa`, `normas_activas`,
+`buzon_activo` y `sin_cuotas` al revés). Lo apagado no sale en menú, inicio ni perfil, y su pantalla explica cómo
+encenderlo. Para añadir otra: columna + entrada en `FUNCIONES`. Todo solo en clubes (un grupo no lo ve).
+(2) Sede (144): `sede_llaves` (las da la junta), `sede_aperturas` con un abierto por club; abrir sin elegir hora (se
+cierra sola a las 3 de la madrugada, tope 18 h, cron cada 10 min); registro de un año. Sin aforo ni entradas y salidas
+(Javi: «como llevar un registro y que en la app aparezca que la sede está abierta o cerrada»). Aviso «Sede abierta» en
+la campana y en la pantalla del móvil, nunca por correo (Javi: «no bombardear a correos»), con su casilla en
+«Avisos» (`preferencias_avisos.sede`). «Abierto ahora» en la web pública si se enciende `sede_en_la_web`
+(`sede_abierta_hasta`, también para `anon`).
+(3) Nevera (145): `nevera_productos` (foto de galería `g.<uid>.`, precio en céntimos, `quedan` o sin contar) y
+`nevera_consumos` solo por `nevera_tomar` (guarda nombre y precio del momento), `nevera_deshacer` (10 minutos) y
+`nevera_saldar` (la junta, todo lo pendiente de alguien). Sin aviso de existencias: la junta ve «Hay que reponer»
+(3 o menos) en su lista. La tarjeta entera del producto es el botón (`components/nevera.tsx`), sin preguntar: el
+«Deshacer» está debajo. Sin escáner de códigos: tocar la foto es más fácil. Lo pagado se borra a los dos años.
+(4) Normas y buzón (146). `normas` (número, texto, puntos que quita) y `faltas` solo por `poner_falta` (copia la norma
+del momento; caducan al año; la junta no se pone faltas a sí misma). `puntos_del_carne` = `clubes.puntos_carne` (15)
+menos las faltas vivas; en el carné, debajo de la tarjeta (no va en el QR). Sin «aceptar las normas» ni alegaciones,
+para no complicar. Buzón: `buzon.autor_id` sin `grant select` a nadie (ni la junta ni el autor por la tabla; el autor
+ve lo suyo con `buzon_mios`), `para` = junta o presidencia (`private.lee_el_buzon`), una respuesta, 5 al día, sin
+fotos (la ruta y `imagenes.creada_por` delatarían al autor). Avisos `falta`, `buzon` y `buzon_respuesta`
+(`private.avisos_del_buzon`, aparte porque `mis_avisos` no es `security definer` y no puede leer `autor_id`).
+(5) Lo que había dejado fuera para no complicar, Javi: «Metelo». Migración 147 (prueba 131): `sede_presencias`
+(«Estoy en la sede» / «Me voy», la junta apunta, saca o vacía; salen todos al cerrarse, disparador en `sede_aperturas`)
+y `clubes.sede_aforo` (sin límite si es null; lleno → JAU153). `nevera_productos.codigo` (único por club) con
+`components/escaner.tsx`: usa el `BarcodeDetector` del navegador (Chrome de Android; en iPhone no sale el botón) y la
+APK pide `CAMERA`. En la 146: «Las he leído» (`normas_aceptadas`, `clubes.normas_cambiadas_en` lo pone un disparador al
+tocar normas; aviso `normas` hasta aceptarlas otra vez, con `clock_timestamp()` para que en una misma transacción
+cuente el orden) y la versión del socio en `faltas.version` (`falta_dar_version`, aviso `version` a la junta).
+
 **v0.86.1 · Filtro de nombres feos más listo (10/12/2026, migración 148, prueba 132; Juanjo).** Toni encontró que
 `private.nombre_feo` (la 0.85.2, nombres de clubes nuevos) se saltaba con puntos entre letras («p.o.l.l.a.s»),
 asterisco («p*ta»), letras repetidas («PUTAAAS», «Mierdaaa»), un espacio dentro («Pol la») y letras cirílicas o griegas

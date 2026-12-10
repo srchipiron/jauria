@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, clubesParaCambiar, usuarioActual } from "@/lib/sesion";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
-import { nombresDeRol, papelEnElClub } from "@/lib/tipos";
+import { esClub, nombresDeRol, papelEnElClub } from "@/lib/tipos";
 import { TutorialAlAbrir } from "@/components/guia-paso-a-paso";
 import { guiaPara, guiasPendientes } from "@/lib/guias";
 import { crearCliente } from "@/lib/supabase/server";
@@ -137,6 +137,10 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           tipo={club.tipo}
           veoLoPrivado={miClub.permisos.includes("privado.ver")}
           sinCuotas={club.sin_cuotas}
+          conSede={esClub(club.tipo) && club.sede_activa}
+          conNevera={esClub(club.tipo) && club.nevera_activa}
+          conNormas={esClub(club.tipo) && club.normas_activas}
+          conBuzon={esClub(club.tipo) && club.buzon_activo}
           club={{ nombre: club.nombre, logo }}
           paraCambiar={paraCambiar}
           persona={{ nombre, foto, papel: papelEnElClub(miClub, club.tipo) }}
