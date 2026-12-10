@@ -10,4 +10,6 @@
     <!-- Fondo de la pantalla de arranque: sigue al tema del móvil (values-night lo pone oscuro). El lobo va en su
          cuadro oscuro, así que se ve bien en los dos y no hay fogonazo al pasar a la página. -->
     <color name="arranque">#F4F0EA</color>
+    <!-- Fondo del icono adaptable (el mismo oscuro del icono de la web). -->
+    <color name="fondo_icono">#0C0A09</color>
 </resources>

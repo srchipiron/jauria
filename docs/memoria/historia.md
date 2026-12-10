@@ -979,3 +979,11 @@ confirmar y bienvenida. Pedirlo otra vez con el mismo correo y nombre en 47 h re
 hace menos de 10 minutos no se manda nada; si no, se reenvía el mismo (`correoParaCrearClub` con `reenvio`). A la
 administración ya no le llega «ya tiene quien lo lleve» de un club que se creó solo (ya recibió «Club nuevo»). La
 prueba de recorrido mira la lista entera de correos de quien lo crea y de la administración.
+
+**v0.85.4 · Icono adaptable en la app de Android (10/12/2026; Juanjo).** Javi vio en su Pixel el icono de la APK
+dentro de un círculo blanco: la app solo traía `ic_launcher.png` (cuadro oscuro con esquinas redondas) y Android 8+
+encoge los iconos antiguos dentro de un círculo blanco. `scripts/iconos-android.mjs` genera ahora el icono adaptable
+(`mipmap-anydpi-v26/ic_launcher.xml`: fondo `@color/fondo_icono` #0C0A09, el lobo sin cuadro como primer plano en
+`mipmap-*/ic_launcher_foreground.png` y la silueta de un color con ojos y nariz huecos para los iconos temáticos de
+Android 13, `ic_launcher_monochrome.png`). El lobo va al 62 % del icono de 512 y subido 19/512 para que quede centrado
+dentro de los 66 dp seguros. `apk.yml` añade todos los `mipmap-*` y se lanza también al cambiar `lib/lobo.ts`.

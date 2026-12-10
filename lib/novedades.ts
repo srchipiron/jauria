@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.85.4",
+    fecha: "2026-12-10",
+    titulo: "El lobo, a sangre en Android",
+    cambios: [
+      "La app de Android estrena icono: el lobo sobre fondo negro ocupa todo el círculo, sin ese marco blanco alrededor. Y si tienes los iconos a juego con el tema del móvil, también se pinta a juego.",
+    ],
+  },
+  {
     version: "0.85.3",
     fecha: "2026-12-10",
     titulo: "Escudos nuevos y vuestro pueblo en el mapa",
@@ -47,17 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "La web de un club o grupo recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día. Mientras, ya podéis usarlo todo por dentro.",
     ],
   },
-  {
-    version: "0.85.0",
-    fecha: "2026-12-09",
-    titulo: "Tu club, al momento",
-    cambios: [
-      "«Crea tu club o grupo» ya no espera a nadie: rellenas el nombre, el pueblo, tu nombre y tu email, y entras en ese mismo momento como presidente (o como quien lleva el grupo). Desde ahí pones el logo y los colores e invitas a los tuyos.",
-      "Por si cierras la pantalla, el enlace para entrar te llega también por correo.",
-      "Al pie de la portada tenéis dónde estamos en redes: Instagram, YouTube, Telegram y X, todo como @jauriamoto.",
-    ],
-    nota: "Antes os hacía esperar a que yo os diera de alta a mano, y a veces era de madrugada. Si queréis probarla, que sea ya.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -75,13 +72,14 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "Creas tu club o grupo en un minuto desde «Crea tu club o grupo»: confirmas tu correo y entras al mando, sin esperar a nadie.",
+      "Al pie de la portada, dónde estamos en redes: Instagram, YouTube, Telegram y X, todo como @jauriamoto.",
       "Vista en un ordenador, la web del club aprovecha el ancho: lo principal a la izquierda y «Quiero unirme», el contacto y dónde quedáis, a la derecha.",
       "La web del club carga rápido en el móvil: el mapa y el formulario de «Quiero unirme» no se cargan hasta que bajas hasta ellos, y ofrece apuntarse a vuestro calendario aunque aún no haya salidas abiertas.",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva.",
       "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas, y la web de cada club sale en Google con su nombre, su pueblo, sus salidas abiertas y sus noticias públicas.",
       "La web del club enseña las últimas rutas que habéis hecho, con sus km y cuántas motos fueron, y quien la mira puede llevarse vuestras salidas abiertas a su calendario.",
-      "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
+      "El lobo es nuestro.",
     ],
   },
   {
