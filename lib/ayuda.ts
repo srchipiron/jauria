@@ -764,6 +764,40 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver los documentos", ruta: "/documentos" },
   },
   {
+    pregunta: "¿Cómo enciendo o apago cosas del club (sede, nevera, normas, buzón, cuotas)?",
+    respuesta:
+      "Quien administra el club entra en su panel y toca «Lo que usa el club». Marca lo que os sirve y «Guardar». Lo que apagas desaparece de los menús y pantallas de todos, sin borrar nada: si lo vuelves a encender, sigue como estaba.",
+    palabras: "lo que usa el club funciones encender apagar activar desactivar sede nevera normas buzon cuotas personalizar quitar menu",
+  },
+  {
+    pregunta: "¿Cómo sé si la sede está abierta? ¿Cómo la abro?",
+    respuesta:
+      "En «Sede» (en el inicio o en «Perfil») pone si está abierta o cerrada, quién la abrió y a qué hora se cierra sola. Cuando alguien la abre, te llega un aviso en la app (nunca un correo; lo puedes apagar en «Avisos»). Si tienes llave, la abres y la cierras con un botón. Las llaves las da la junta en esa misma pantalla.",
+    palabras: "sede local abrir cerrar abierta cerrada llave llaves registro quien abrio",
+    donde: { texto: "Ver la sede", ruta: "/sede" },
+  },
+  {
+    pregunta: "¿Cómo apunto lo que cojo de la nevera?",
+    respuesta:
+      "En «Nevera» toca la foto de lo que has cogido: queda apuntado y te dice cuánto llevas. Si te has equivocado, «Deshacer» (los primeros 10 minutos). Luego se lo pagas a la junta y lo marcan como pagado. La junta pone los productos, con foto y precio, en «Cambiar productos y precios».",
+    palabras: "nevera bebida cerveza refresco agua consumo apuntar deber deuda pagar productos precio reponer inventario",
+    donde: { texto: "Ir a la nevera", ruta: "/nevera" },
+  },
+  {
+    pregunta: "¿Qué son los puntos de las normas? ¿Cuántos me quedan?",
+    respuesta:
+      "Si tu club usa «Normas con puntos», cada uno empieza con los mismos puntos (15, si el club no dice otra cosa). Saltarse una norma puede quitar puntos: lo apunta la junta y te llega un aviso. Los tuyos los ves en tu carné y en «Normas»; solo los ves tú y la junta. Vuelven solos al año.",
+    palabras: "normas puntos carne falta faltas sancion reglamento norma quitar recuperar",
+    donde: { texto: "Ver las normas", ruta: "/normas" },
+  },
+  {
+    pregunta: "¿De verdad el buzón es anónimo?",
+    respuesta:
+      "Sí. En «Buzón» escribes a toda la junta o solo a la presidencia, y nadie del club puede ver quién lo envía, ni la junta ni la presidencia. La app lo guarda solo para enseñarte a ti la respuesta y para que nadie mande más de 5 al día. Por eso no lleva fotos: una foto puede delatar quién la hizo.",
+    palabras: "buzon anonimo denuncia queja sugerencia junta presidente secreto quien",
+    donde: { texto: "Ir al buzón", ruta: "/buzon" },
+  },
+  {
     pregunta: "¿Cómo saco la lista de socios o las cuotas a Excel?",
     respuesta:
       "En «Junta» → «Socios», «Sacar la lista a Excel». En «Cuotas», «Sacar las cuotas a Excel». En «Cuotas», «Recordar» debajo de quien no ha pagado le manda un WhatsApp ya escrito, y «Recordarlo a todos en el grupo» deja un solo mensaje, sin nombres, para pegar en el grupo del club.",

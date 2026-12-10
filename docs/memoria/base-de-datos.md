@@ -134,6 +134,15 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU139 | Los datos de cobro (Bizum o enlace de Revolut) no son válidos |
 | JAU140 | Esa petición de alta ya no se puede dar de alta (ya hecha, descartada o sin email) |
 | JAU141 | Enlace de «Confirma tu correo para crear…» que ya no vale (caducado, descartado o vetado), o nombre de club feo al cambiarlo |
+| JAU142 | La sede no está encendida en «Lo que usa el club» (o no es un club) |
+| JAU143 | Hora de cierre de la sede rara (pasada o a más de 18 horas) |
+| JAU145 | Abrir o cerrar la sede sin tener llave |
+| JAU146 | Producto de la nevera mal (nombre, precio de 0 a 1.000 €, cantidades, foto de fuera, más de 200) |
+| JAU147 | Producto de la nevera que ya no está o del que no quedan |
+| JAU148 | Consumo de la nevera que ya no se puede deshacer (más de 10 minutos, pagado o de otro) |
+| JAU149 | Norma del club mal (texto, número, puntos o más de 100) |
+| JAU150 | Falta que no se puede apuntar (persona o norma de fuera, a uno mismo, nota larga) |
+| JAU151 | Mensaje del buzón mal (vacío, largo, o ya van 5 hoy) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |
