@@ -69,6 +69,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 11/12 (sin versión pública): el medidor ya no apunta como error lo que mete el propio navegador del móvil en la página
+  (`window.__firefox__`, el modo lectura de Firefox en iPhone): eran 7 avisos de una sola sesión del 9/12, no de Jauría.
 - v0.88.4: la racha no cuenta como «no saliste» los meses de antes de entrar; los correos de una salida sin «apuntado».
 - v0.86.3: en un grupo, la ayuda sin preguntas de club y con sus temas; sin «Lo que usa el grupo» vacío; sede, nevera, normas y buzón llevan al inicio.
 - v0.80.1: la pantalla de una invitación con email dice que ya se le ha mandado por correo (no se la mandan dos veces).
