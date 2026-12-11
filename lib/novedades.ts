@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.0",
+    fecha: "2026-12-11",
+    titulo: "La ruta, dibujada en el mapa",
+    cambios: [
+      "Al crear o editar una salida ya no hace falta tener el GPX: toca «Dibujarla en el mapa» y ve tocando los sitios por donde vais a pasar. La línea va sola por las carreteras y te dice los km.",
+      "Si quieres que vaya por otra carretera, toca un punto en ella o arrastra una marca. Con «Volver a la salida» la cierras en redondo.",
+    ],
+    nota: "Muchos no usamos Kurviger ni Calimoto: la ruta la llevamos en la cabeza. Ahora se pinta en un momento desde el móvil y la ve todo el grupo.",
+  },
+  {
     version: "0.88.4",
     fecha: "2026-12-11",
     titulo: "Recién llegado, sin fallos que no son tuyos",
@@ -47,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Al acercarte salen las gasolineras y los miradores, con su nombre.",
       "Nuevo botón de foto aérea: cambia el mapa por la foto de satélite del Instituto Geográfico Nacional, para ver cómo es el sitio donde se queda o qué pinta tiene esa carretera antes de ir.",
       "Y va mucho más suelto: el mapa llega en trocitos que se guardan cerca de donde estás, así que la zona que ya ha mirado alguien carga casi al momento.",
-    ],
-  },
-  {
-    version: "0.88.1",
-    fecha: "2026-12-10",
-    titulo: "Más ligera",
-    cambios: [
-      "Al tocar el menú de abajo, la pantalla se empieza a pedir en cuanto pones el dedo, sin esperar a que lo levantes. Y si vuelves a una pantalla que acabas de ver, sale al momento.",
-      "Y el servidor ya no se queda dormido cuando hay poco movimiento: la primera vez que abríais la app tras un rato tardaba un segundo y pico de más.",
     ],
   },
 ];
@@ -166,6 +167,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
       "Con la app de Android puedes compartir tu ubicación con el móvil bloqueado: antes de empezar te enseña la salida, el club y de quién es el enlace, y te pregunta.",
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",

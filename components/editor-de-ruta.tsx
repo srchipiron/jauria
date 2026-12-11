@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { ClipboardPaste, FileUp, LocateFixed, MapPin, Route, Trash2 } from "lucide-react";
+import { ClipboardPaste, FileUp, LocateFixed, MapPin, PenLine, Route, Trash2 } from "lucide-react";
+import { DibujarRuta } from "@/components/dibujar-ruta";
 import { EditarParadas } from "@/components/editar-paradas";
 import { Mapa } from "@/components/mapa";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
   const [nombre, setNombre] = useState(rutaNombre ?? "");
   const [aviso, setAviso] = useState<string | null>(null);
   const [coordenadas, setCoordenadas] = useState("");
+  const [dibujando, setDibujando] = useState(false);
   const fichero = useRef<HTMLInputElement>(null);
 
   async function alElegirFichero(evento: ChangeEvent<HTMLInputElement>) {
@@ -168,6 +170,27 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
             </Button>
           </div>
         ) : null}
+        {dibujando ? (
+          <div className="mt-2">
+            <DibujarRuta
+              desde={punto}
+              inicio={inicio}
+              alCancelar={() => setDibujando(false)}
+              alTerminar={(puntos) => {
+                setRuta(puntos);
+                setNombre("Ruta dibujada en Jauría");
+                if (fichero.current) fichero.current.value = "";
+                if (!punto) setPunto(puntos[0]!);
+                setDibujando(false);
+              }}
+            />
+          </div>
+        ) : (
+          <Button type="button" variant="outline" className="mt-2 h-12 w-full font-semibold" onClick={() => setDibujando(true)}>
+            <PenLine className="size-5" />
+            {ruta ? "Dibujar otra en el mapa" : "Dibujarla en el mapa"}
+          </Button>
+        )}
         <label className="mt-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-input font-semibold hover:bg-muted">
           <FileUp className="size-5" />
           {ruta ? "Cambiar por otro GPX" : "Importar GPX"}

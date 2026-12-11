@@ -67,7 +67,8 @@ export default function AvisoLegal() {
         <p>
           Los mapas se hacen con datos de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL) y Protomaps. La lista de pueblos y ciudades sale de
           GeoNames (geonames.org), con licencia Creative Commons Atribución 4.0. El relieve y la foto aérea (PNOA) del mapa son del Instituto Geográfico Nacional (© IGN,
-          servicios.idee.es e ign.es), con licencia Creative Commons Atribución 4.0.
+          servicios.idee.es e ign.es), con licencia Creative Commons Atribución 4.0. Al dibujar una ruta, el camino por carretera lo calcula el servidor de
+          rutas de FOSSGIS (routing.openstreetmap.de, OSRM), con datos de OpenStreetMap.
         </p>
       </Apartado>
 

@@ -44,7 +44,7 @@ const CSP = [
   "font-src 'self' data:",
   // Los mensajes de voz de la radio de la ruta, del mismo almacén que las fotos (y el sonido vacío que la enciende).
   `media-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}`,
-  `connect-src 'self' ${supabase}${supabaseDirecto ? ` ${supabaseDirecto}` : ""}${mapa ? ` ${mapa}` : ""}${teselas ? ` ${teselas}` : ""}${enDesarrollo ? " ws:" : ""} https://challenges.cloudflare.com`,
+  `connect-src 'self' ${supabase}${supabaseDirecto ? ` ${supabaseDirecto}` : ""}${mapa ? ` ${mapa}` : ""}${teselas ? ` ${teselas}` : ""}${enDesarrollo ? " ws:" : ""} https://routing.openstreetmap.de https://challenges.cloudflare.com`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

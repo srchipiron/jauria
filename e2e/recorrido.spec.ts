@@ -393,6 +393,46 @@ test("al crear una salida, un toque en un sitio de siempre pone el nombre y el p
   await expect(page.getByLabel("Dónde (opcional)")).toBeVisible();
 });
 
+test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carreteras", async ({ page }) => {
+  // El servidor de rutas es de fuera: aquí contesta la prueba, con un camino que da un rodeo (no es la línea recta).
+  let pedidas = 0;
+  await page.route("https://routing.openstreetmap.de/**", async (ruta) => {
+    pedidas++;
+    const [a, b] = new URL(ruta.request().url()).pathname.split("/").pop()!.split(";").map((c) => c.split(",").map(Number));
+    await ruta.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({
+        code: "Ok",
+        routes: [{ distance: 12345, geometry: { coordinates: [a, [a![0]! + 0.05, a![1]! + 0.05], b] } }],
+      }),
+    });
+  });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
+  await page.getByRole("button", { name: "Dibujarla en el mapa" }).click();
+  const dibujo = page.getByRole("application", { name: /dibujar la ruta/ });
+  await expect(dibujo.locator(".leaflet-container, .leaflet-pane").first()).toBeAttached();
+  // El punto de encuentro ya es la salida: con un toque más hay ruta.
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
+  await dibujo.scrollIntoViewIfNeeded();
+  const caja = (await dibujo.boundingBox())!;
+  await page.mouse.click(caja.x + caja.width * 0.8, caja.y + caja.height * 0.3);
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos · unos [\d,]+ km/);
+  expect(pedidas).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Quitar el último" }).click();
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
+  // Al pulsar el botón la pantalla se ha podido mover: se vuelve a medir el mapa.
+  await dibujo.scrollIntoViewIfNeeded();
+  const otra = (await dibujo.boundingBox())!;
+  await page.mouse.click(otra.x + otra.width * 0.2, otra.y + otra.height * 0.7);
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos · unos [\d,]+ km/);
+  await page.getByRole("button", { name: "Usar esta ruta" }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta dibujada en Jauría");
+  await expect(page.getByRole("button", { name: "Dibujar otra en el mapa" })).toBeVisible();
+});
+
 test("quien ya está en otro club abre una invitación, entra con su cuenta de siempre y se une", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -2517,6 +2557,56 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: "Salida para prepararla" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Prepara la salida" })).toHaveCount(0);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
+test("en «Prepara la salida», la ruta también se puede dibujar en el mapa", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  // El servidor de rutas es de fuera: contesta la prueba.
+  await page.route("https://routing.openstreetmap.de/**", async (ruta) => {
+    const [a, b] = new URL(ruta.request().url()).pathname.split("/").pop()!.split(";").map((c) => c.split(",").map(Number));
+    await ruta.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ code: "Ok", routes: [{ distance: 9000, geometry: { coordinates: [a, [a![0]! - 0.03, a![1]! + 0.04], b] } }] }),
+    });
+  });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByLabel("Nombre de la salida").fill("Salida para dibujarla");
+  const dia = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
+  if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+  await page.locator(`[data-dia="${dia}"]`).click();
+  await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
+  await page.getByRole("button", { name: "Crear la salida" }).click();
+  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+  const id = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+  const preparar = page.getByRole("region", { name: "Prepara la salida" });
+  try {
+    await preparar.getByText("La dibujo en el mapa").click();
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    const dibujo = page.getByRole("application", { name: /dibujar la ruta/ });
+    await dibujo.scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
+    // Sin dibujarla no se sigue.
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await expect(preparar.getByRole("alert").filter({ hasText: "Dibuja la ruta" })).toBeVisible();
+    await dibujo.scrollIntoViewIfNeeded();
+    const caja = (await dibujo.boundingBox())!;
+    await page.mouse.click(caja.x + caja.width * 0.3, caja.y + caja.height * 0.75);
+    await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos/);
+    await page.getByRole("button", { name: "Usar esta ruta" }).click();
+    await expect(page.getByTestId("ruta-preparar")).toContainText("Ruta dibujada");
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
+    await expect(preparar.getByText("2 de 5 hechos", { exact: false })).toBeVisible();
+    const { data } = await servicio.from("salidas").select("ruta_nombre, ruta").eq("id", id).single();
+    expect(data?.ruta_nombre).toBe("Ruta dibujada en Jauría");
+    expect(JSON.stringify(data?.ruta).length).toBeGreaterThan(20);
   } finally {
     await servicio.from("salidas").delete().eq("id", id);
   }
