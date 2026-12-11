@@ -2,7 +2,7 @@
 // (lib/correo/avisos.ts) y la galería de la administración (/admin/correos), que así enseña exactamente lo que se manda.
 
 import { enlacesParaLlegar } from "@/lib/gpx";
-import { nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
+import { esClub, nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
 import type { Correo, FilaFicha } from "./diseno";
 
 export type ClubEnCorreo = {
@@ -149,6 +149,53 @@ export function clubRevisado(p: { sitio: string; club: ClubEnCorreo; nombre: str
       ],
       boton: { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
       motivo: `Te escribimos porque creaste ${p.club.nombre} en Jauría.`,
+      baja: p.baja,
+    },
+  };
+}
+
+/**
+ * A quien creó un club o grupo que no arranca (a los 3 y a los 10 días, solo si no ha vuelto a entrar): qué le falta y
+ * un botón al siguiente paso. `gente`: personas dentro (con quien lo creó); `salidas`: las creadas.
+ */
+export function arranqueDelClub(p: { sitio: string; club: ClubEnCorreo; nombre: string; vez: 1 | 2; gente: number; salidas: number; baja?: string }): Contenido {
+  const deClub = esClub(p.club.tipo);
+  const sola = p.gente <= 1;
+  const faltaGente = p.gente < 4;
+  const estado = sola
+    ? `De momento en **${p.club.nombre}** solo estás tú. Jauría se nota cuando entra la gente con la que ya sales.`
+    : faltaGente
+      ? `En **${p.club.nombre}** ya sois ${p.gente}. Cuantos más entréis, más útil es: quién viene, el punto, la ruta y el chat, en un sitio.`
+      : `En **${p.club.nombre}** ya sois ${p.gente}: falta la primera salida para que todo eso se use.`;
+  const paso = faltaGente
+    ? {
+        parrafo: "Lo más rápido: saca el enlace de entrada y pégalo en vuestro grupo de WhatsApp. Cada uno se crea su cuenta en un minuto, sin instalar nada de las tiendas.",
+        boton: { texto: "Sacar el enlace para WhatsApp", url: `${p.sitio}/c/${p.club.slug}/junta/entrada` },
+      }
+    : {
+        parrafo: "Crea la próxima salida que tengáis pensada: el día, el punto en el mapa y, si quieres, la ruta (se dibuja con el dedo, sin GPX). A los demás les llega el aviso.",
+        boton: { texto: "Crear la primera salida", url: `${p.sitio}/c/${p.club.slug}/${deClub ? "junta#salida" : "salidas/nueva"}` },
+      };
+  const ficha = [
+    { icono: faltaGente ? "⬜" : "✅", titulo: "Tu gente dentro", valor: sola ? "Solo tú, por ahora" : `${p.gente} personas` },
+    { icono: p.salidas ? "✅" : "⬜", titulo: "Primera salida", valor: p.salidas ? "Hecha" : "Sin crear todavía" },
+  ];
+  return {
+    asunto: p.vez === 1 ? `${p.club.nombre}: el siguiente paso` : `¿Arrancamos ${p.club.nombre}?`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Puesta en marcha",
+      previo: faltaGente ? "Un enlace en el grupo de WhatsApp y tu gente entra sola." : "Solo falta la primera salida.",
+      titulo: p.vez === 1 ? `Hola, ${p.nombre}` : `${p.nombre}, ¿lo intentamos?`,
+      parrafos: [
+        estado,
+        paso.parrafo,
+        ...(p.vez === 2 ? [`Si algo no te convence o no sabes por dónde seguir, contesta a este correo y te echamos una mano. Y si al final no lo vais a usar, no pasa nada: no te volvemos a escribir por esto.`] : []),
+      ],
+      ficha,
+      boton: paso.boton,
+      motivo: `Te escribimos porque llevas ${p.club.nombre} en Jauría, que se creó hace poco. Para esto, como mucho dos veces.`,
       baja: p.baja,
     },
   };
