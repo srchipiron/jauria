@@ -16,6 +16,12 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Qué son los cartelitos de colores y las sombras del mapa?",
+    respuesta:
+      "Los cartelitos son el número de cada carretera, con el color de su señal: azul las autovías y autopistas (A-7, AP-7), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Las sombras son el relieve, para ver de un vistazo las sierras y los puertos. Al acercarte salen también las gasolineras y los miradores, con un punto naranja y su nombre.",
+    palabras: "mapa carretera numero cartel señal autovia nacional relieve montaña sierra puerto sombra gasolinera gasolina repostar mirador",
+  },
+  {
     pregunta: "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
     respuesta:
       "Llevas una salida que hay que abrir al llegar, y para abrirla hace falta el punto de encuentro en el mapa. Abre la salida y, en «Prepara la salida», toca el mapa donde quedáis (o elige uno de los sitios de siempre). En cuanto lo pones, el aviso se va. Si no lo pones, a la hora de salir la salida se cancela sola.",
