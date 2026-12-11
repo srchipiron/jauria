@@ -1126,3 +1126,5 @@ uso, 1,4-1,7 s (el servidor de Vercel se duerme). Las métricas de los móviles 
   cinco pantallas de servidor por cada una vista, y el plan gratuito de Vercel tiene tope de tiempo de servidor.
 Lo que queda por mirar si sigue lenta: el peso de la portada (157 dibujos SVG, unos 140 KB sin comprimir, sobre todo
 las insignias de rango, que además van repetidas en los datos de la página) y el tiempo de cada consulta del inicio.
+
+**v0.88.2 · Datos del titular en las páginas legales (11/12/2026, sin migración; Juanjo). Javi: «Pídeme los menos datos posibles… que cumpla la legalidad en España».** `lib/legal.ts` (`TITULAR`): el dueño como persona física, con nombre, NIF y domicilio, que es lo mínimo de la LSSI (art. 10); de contacto, `hola@jauria.club` (Cloudflare lo reenvía a su Gmail), sin teléfono ni delegado de protección de datos. En `/privacidad` solo salen el nombre y el correo, con enlace al aviso legal. Cookies: solo técnicas, así que no hace falta cartel. Con `titularCompleto()` cierto se quita el aviso de «borrador» de las tres páginas y el sitio real ya podrá crear clubes. Si un día hay empresa, se cambia solo `TITULAR` (y `registro`).

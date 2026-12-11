@@ -20,7 +20,7 @@ export type Titular = {
 export const TITULAR: Titular = {
   nombre: "Javier Álvarez Laredo",
   nif: "77158737Q",
-  domicilio: null, // Calle Antonio Gaudí 1 · falta el código postal y la localidad
+  domicilio: "Calle Antonio Gaudí 1, 04006 Almería",
   email: "hola@jauria.club",
   registro: null,
 };
