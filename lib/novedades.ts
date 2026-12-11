@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.88.4",
+    fecha: "2026-12-11",
+    titulo: "Recién llegado, sin fallos que no son tuyos",
+    cambios: [
+      "En la racha del ranking, los meses de antes de entrar en el club salen vacíos y no en gris como si no hubieras salido. Quien acaba de llegar ya no ve una fila de fallos el primer día.",
+      "Los correos de una salida (el recordatorio de la tarde antes y el de «no se hace») ya no dicen «apuntado»: valen igual para ellas que para ellos.",
+    ],
+  },
+  {
     version: "0.88.1",
     fecha: "2026-12-10",
     titulo: "Más ligera",
@@ -45,14 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Al crear tu club o grupo, un campo menos al pedirlo y, al final, solo te falta poner la contraseña: tu nombre y tu correo ya van puestos y no te pregunto la moto (la pones luego en tu perfil).",
       "Lo primero de la lista para ponerlo en marcha es meter a tu gente y crear la primera salida, que es lo que hace que arranque. El logo y lo demás, después.",
       "Mientras lo reviso, en el inicio pone «Pendiente de revisar» y que ya podéis usarlo todo; solo la web pública espera. Cuando le doy el visto bueno os escribo en el chat (os salta el aviso al móvil) y te llega un correo.",
-    ],
-  },
-  {
-    version: "0.87.2",
-    fecha: "2026-12-10",
-    titulo: "Al dar de alta vuestro grupo",
-    cambios: [
-      "Al pedir Jauría, debajo de «Nombre del club o grupo» pone que va el de la peña y no el tuyo, y que si sois amigos sin nombre vale uno cualquiera. Se cambia cuando queráis en la web del grupo.",
     ],
   },
 ];

@@ -1126,3 +1126,13 @@ uso, 1,4-1,7 s (el servidor de Vercel se duerme). Las métricas de los móviles 
   cinco pantallas de servidor por cada una vista, y el plan gratuito de Vercel tiene tope de tiempo de servidor.
 Lo que queda por mirar si sigue lenta: el peso de la portada (157 dibujos SVG, unos 140 KB sin comprimir, sobre todo
 las insignias de rango, que además van repetidas en los datos de la página) y el tiempo de cada consulta del inicio.
+
+**v0.88.4 · La racha del recién llegado y correos sin «apuntado» (11/12/2026, auditoría nocturna de La Manada y los
+correos).** `RachaDeMeses` (`components/progreso-manada.tsx`) recibe `desde` (el `alta_en` de `miembros`, que ahora
+pide `ranking/page.tsx`): los meses anteriores al de alta salen vacíos (`border border-tono/10`) y se leen «aún no
+estabas» en vez de «no saliste». Antes, quien entraba hoy veía siete cuadritos grises. En `lib/correo/contenidos.ts`,
+el recordatorio dice «Te escribimos porque vas a esta salida» y el de salida cancelada «ibas a ir»: el perfil no
+siempre dice el género y el correo salía en masculino a todas. Pruebas de recorrido: una nueva para la racha
+(`aspirante2@demo.test`, que entró hace un mes, y `socio@demo.test`, que no ve ninguno) y la galería de correos de
+la administración mira las dos frases.
+

@@ -214,9 +214,9 @@ export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: 
       previo: `La salida del ${diaLargo(s.fecha)} no se hace.`,
       titulo: `Se cancela: ${s.titulo}`,
       fecha: s.fecha,
-      parrafos: [`Hola, ${p.nombre}. La salida a la que te habías apuntado **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
+      parrafos: [`Hola, ${p.nombre}. La salida a la que ibas a ir **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
-      motivo: `Te escribimos porque estabas apuntado a esta salida de ${p.club.nombre}.`,
+      motivo: `Te escribimos porque ibas a ir a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },
   };
@@ -352,7 +352,7 @@ export function recordatorio(p: {
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       enlaces: enlacesDeSalida(p.sitio, p.club, s),
       nota: "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para el ranking.",
-      motivo: `Te escribimos porque estás apuntado a esta salida de ${p.club.nombre}.`,
+      motivo: `Te escribimos porque vas a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },
   };
