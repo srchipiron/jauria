@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.1",
+    fecha: "2026-12-11",
+    titulo: "La ruta, en Google Maps",
+    cambios: [
+      "En la salida, «Seguir la ruta con Google Maps»: te lleva hasta el comienzo y luego por la ruta, pasando por ocho puntos de ella, con la voz de Google diciéndote por dónde. Para quien no lleva GPS ni quiere cargar el GPX.",
+    ],
+  },
+  {
     version: "0.89.0",
     fecha: "2026-12-11",
     titulo: "La ruta, dibujada en el mapa",
@@ -45,18 +53,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En la racha del ranking, los meses de antes de entrar en el club salen vacíos y no en gris como si no hubieras salido. Quien acaba de llegar ya no ve una fila de fallos el primer día.",
       "Los correos de una salida (el recordatorio de la tarde antes y el de «no se hace») ya no dicen «apuntado»: valen igual para ellas que para ellos.",
-    ],
-  },
-  {
-    version: "0.88.3",
-    fecha: "2026-12-11",
-    titulo: "El mapa, hecho para ir en moto",
-    cambios: [
-      "Ahora se ven las sierras y los puertos: el mapa lleva el relieve de España del Instituto Geográfico Nacional, suave para que no tape nada.",
-      "Cada carretera con su número en un cartelito como el de la señal: azul las autovías (A-7, A-92), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Para quedar «en la salida de la A-92» sin liarse.",
-      "Al acercarte salen las gasolineras y los miradores, con su nombre.",
-      "Nuevo botón de foto aérea: cambia el mapa por la foto de satélite del Instituto Geográfico Nacional, para ver cómo es el sitio donde se queda o qué pinta tiene esa carretera antes de ir.",
-      "Y va mucho más suelto: el mapa llega en trocitos que se guardan cerca de donde estás, así que la zona que ya ha mirado alguien carga casi al momento.",
     ],
   },
 ];
@@ -94,6 +90,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Un mapa hecho para ir en moto: relieve para ver las sierras, el número de cada carretera en un cartelito del color de su señal, gasolineras y miradores, y un botón para ver la foto aérea.",
       "Con la app de Android, la radio de la salida sigue sonando por el casco con el móvil bloqueado, y se habla con el botón de pausa del intercomunicador, sin mirar la pantalla.",
       "El mapa de la ruta se ajusta a ella sin meterse bajo los botones, y en «Modo en ruta» ocupa casi toda la pantalla.",
       "Si llevas una salida y le falta el punto de encuentro en el mapa, te avisamos día y medio antes, en la campana y por correo.",
