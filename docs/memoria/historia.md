@@ -1126,3 +1126,11 @@ uso, 1,4-1,7 s (el servidor de Vercel se duerme). Las métricas de los móviles 
   cinco pantallas de servidor por cada una vista, y el plan gratuito de Vercel tiene tope de tiempo de servidor.
 Lo que queda por mirar si sigue lenta: el peso de la portada (157 dibujos SVG, unos 140 KB sin comprimir, sobre todo
 las insignias de rango, que además van repetidas en los datos de la página) y el tiempo de cada consulta del inicio.
+
+**Sole revisa y da la bienvenida (10/12/2026, sin versión: es del taller; dueño: «¿Están todos los clubs y grupos
+revisados? Que lo haga la de social. Quiero que se sientan como en casa»).** Ese día no quedaba ninguno sin revisar.
+Sole Social puede ahora, en cada turno, dar por buenos los clubes y grupos nuevos que se vean de verdad (con
+`admin_revisar_club` a nombre del administrador, que deja el mensaje del equipo en su chat) y escribir una bienvenida
+personal en el chat general de cada uno, una sola vez. Nunca rechaza ni borra: lo dudoso, a Javi. Si alguien contesta
+en el chat, se lo pasa a Javi con una respuesta lista. Detalle en `docs/auditoria/papeles/social.md`. El ensayo en
+pruebas se hizo dentro de un bloque que se deshace solo.
