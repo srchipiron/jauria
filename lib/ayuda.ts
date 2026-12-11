@@ -589,8 +589,8 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "¿Cómo descargo la ruta para mi GPS?",
-    respuesta: "En el detalle de la salida, si quien organiza subió la ruta, tienes «Descargar la ruta (GPX)». Se abre con casi cualquier GPS o app de rutas.",
-    palabras: "gpx gps track garmin calimoto wikiloc descargar",
+    respuesta: "En el detalle de la salida, si quien organiza puso la ruta, tienes «Descargar la ruta (GPX)». Se abre con casi cualquier GPS o app de rutas. Si no llevas GPS, «Seguir la ruta con Google Maps» te lleva hasta el comienzo y luego por la ruta, pasando por ocho puntos de ella; entre punto y punto va por donde diga Google, así que para ir clavado, el GPX.",
+    palabras: "gpx gps track garmin calimoto wikiloc descargar google maps navegar seguir ruta voz",
   },
   {
     pregunta: "¿Cómo comparto mi ubicación durante la salida?",

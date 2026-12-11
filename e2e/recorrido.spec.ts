@@ -691,7 +691,11 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
   // En la salida: mapa, enlaces para llegar, descarga del GPX y enlace a la otra app.
   await expect(page.getByRole("heading", { name: "La ruta y cómo llegar" })).toBeVisible();
   await expect(page.getByRole("application", { name: "Mapa de la salida" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Google Maps" })).toHaveAttribute("href", /destination=36\.7,-2\.1$/);
+  await expect(page.getByRole("link", { name: "Google Maps", exact: true })).toHaveAttribute("href", /destination=36\.7,-2\.1$/);
+  // Y la ruta entera en Google Maps: al comienzo, por puntos de ella y hasta el final.
+  const navegar = new URL((await page.getByTestId("navegar-ruta").getAttribute("href"))!);
+  expect(navegar.searchParams.get("waypoints")!.split("|")[0]).toBe("36.70000,-2.10000");
+  expect(navegar.searchParams.get("destination")).toMatch(/^36\.\d+,-?\d/);
   await expect(page.getByRole("link", { name: "Waze" })).toHaveAttribute("href", /ll=36\.7,-2\.1/);
   await expect(page.getByText(/Ruta de \d+([.,]\d)? km/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Abrir la ruta en rutas.test" })).toBeVisible();
