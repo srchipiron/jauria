@@ -28,6 +28,11 @@ const RELIEVE_IGN =
   "https://servicios.idee.es/wmts/mdt?service=WMTS&request=GetTile&version=1.0.0&layer=Relieve&style=default" +
   "&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}&format=image/jpeg";
 const ATRIBUCION_IGN = 'Relieve © <a href="https://www.ign.es">IGN</a>';
+/** La foto aérea (PNOA) del IGN directamente, por si el Worker no está. */
+const SATELITE_IGN =
+  "https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&layer=OI.OrthoimageCoverage&style=default" +
+  "&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}&format=image/jpeg";
+const ATRIBUCION_PNOA = 'Foto aérea PNOA © <a href="https://www.ign.es">IGN</a>';
 const ATRIBUCION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const ATRIBUCION_PROTOMAPS = `${ATRIBUCION} · <a href="https://protomaps.com">Protomaps</a>`;
 
@@ -274,6 +279,10 @@ const ICONO_SOL =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const ICONO_LUNA =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>';
+const ICONO_SATELITE =
+  '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 3-3 6 5"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>';
+const ICONO_MAPA =
+  '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>';
 export const ICONO_CERCA =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';
 
@@ -425,5 +434,36 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
     document.removeEventListener("keydown", salirConEscape);
     document.documentElement.classList.remove("con-mapa-completo");
   });
+
+  // Satélite: la foto aérea del IGN en lugar del mapa (para ver cómo es un sitio antes de ir). Tapa el mapa y el
+  // relieve; las rutas, los puntos y los marcadores siguen encima. Se pide al pulsar, no antes.
+  let satelite: import("leaflet").TileLayer | null = null;
+  boton(L, {
+    titulo: "Ver la foto aérea",
+    icono: ICONO_SATELITE,
+    alPulsar: (b) => {
+      void mapaPropio().then((propio) => {
+        if (!vivo) return;
+        if (!satelite) {
+          const panel = m.getPane("satelite") ?? m.createPane("satelite");
+          panel.style.zIndex = "260";
+          panel.style.pointerEvents = "none";
+          satelite = L.tileLayer(typeof propio?.fuente === "string" ? `${TESELAS_URL}/satelite/{z}/{x}/{y}.jpg` : SATELITE_IGN, {
+            pane: "satelite",
+            maxNativeZoom: 19,
+            maxZoom: 19,
+            attribution: ATRIBUCION_PNOA,
+          });
+        }
+        const ahora = !m.hasLayer(satelite);
+        if (ahora) satelite.addTo(m);
+        else satelite.remove();
+        b.innerHTML = ahora ? ICONO_MAPA : ICONO_SATELITE;
+        b.title = ahora ? "Volver al mapa" : "Ver la foto aérea";
+        b.setAttribute("aria-label", b.title);
+        b.setAttribute("aria-pressed", String(ahora));
+      });
+    },
+  }).addTo(m);
   return m;
 }

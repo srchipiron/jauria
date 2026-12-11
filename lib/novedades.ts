@@ -36,6 +36,7 @@ export const NOVEDADES: Novedad[] = [
       "Ahora se ven las sierras y los puertos: el mapa lleva el relieve de España del Instituto Geográfico Nacional, suave para que no tape nada.",
       "Cada carretera con su número en un cartelito como el de la señal: azul las autovías (A-7, A-92), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Para quedar «en la salida de la A-92» sin liarse.",
       "Al acercarte salen las gasolineras y los miradores, con su nombre.",
+      "Nuevo botón de foto aérea: cambia el mapa por la foto de satélite del Instituto Geográfico Nacional, para ver cómo es el sitio donde se queda o qué pinta tiene esa carretera antes de ir.",
       "Y va mucho más suelto: el mapa llega en trocitos que se guardan cerca de donde estás, así que la zona que ya ha mirado alguien carga casi al momento.",
     ],
   },

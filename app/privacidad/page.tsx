@@ -221,8 +221,8 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Mapas</strong>: el mapa de España lo guardamos en nuestro propio almacén (Cloudflare), hecho con los datos libres de OpenStreetMap y
-            Protomaps, y el relieve, del Instituto Geográfico Nacional, también pasa por nuestro almacén. Si en algún momento no está disponible, tu
-            navegador pide las imágenes del mapa a los servidores de OpenStreetMap y el relieve a los del Instituto Geográfico Nacional, que reciben tu
+            Protomaps, y el relieve y la foto aérea, del Instituto Geográfico Nacional, también pasan por nuestro almacén. Si en algún momento no está disponible, tu
+            navegador pide las imágenes del mapa a los servidores de OpenStreetMap y el relieve y la foto aérea a los del Instituto Geográfico Nacional, que reciben tu
             dirección IP como en cualquier web.
           </li>
           <li>

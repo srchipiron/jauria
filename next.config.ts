@@ -40,7 +40,7 @@ const CSP = [
   `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
   "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}${teselas ? ` ${teselas}` : ""} https://servicios.idee.es https://tile.openstreetmap.org`,
+  `img-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}${teselas ? ` ${teselas}` : ""} https://servicios.idee.es https://www.ign.es https://tile.openstreetmap.org`,
   "font-src 'self' data:",
   // Los mensajes de voz de la radio de la ruta, del mismo almacén que las fotos (y el sonido vacío que la enciende).
   `media-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}`,

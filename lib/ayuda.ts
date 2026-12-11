@@ -18,8 +18,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué son los cartelitos de colores y las sombras del mapa?",
     respuesta:
-      "Los cartelitos son el número de cada carretera, con el color de su señal: azul las autovías y autopistas (A-7, AP-7), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Las sombras son el relieve, para ver de un vistazo las sierras y los puertos. Al acercarte salen también las gasolineras y los miradores, con un punto naranja y su nombre.",
-    palabras: "mapa carretera numero cartel señal autovia nacional relieve montaña sierra puerto sombra gasolinera gasolina repostar mirador",
+      "Los cartelitos son el número de cada carretera, con el color de su señal: azul las autovías y autopistas (A-7, AP-7), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Las sombras son el relieve, para ver de un vistazo las sierras y los puertos. Al acercarte salen también las gasolineras y los miradores, con un punto naranja y su nombre. Con el botón del cuadrito con montañas cambias el mapa por la foto aérea (satélite) y, con el mismo botón, vuelves al mapa.",
+    palabras: "mapa carretera numero cartel señal autovia nacional relieve montaña sierra puerto sombra gasolinera gasolina repostar mirador satelite foto aerea",
   },
   {
     pregunta: "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
