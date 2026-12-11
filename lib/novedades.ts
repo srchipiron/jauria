@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.88.3",
+    fecha: "2026-12-11",
+    titulo: "El mapa, hecho para ir en moto",
+    cambios: [
+      "Ahora se ven las sierras y los puertos: el mapa lleva el relieve de España del Instituto Geográfico Nacional, suave para que no tape nada.",
+      "Cada carretera con su número en un cartelito como el de la señal: azul las autovías (A-7, A-92), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Para quedar «en la salida de la A-92» sin liarse.",
+      "Al acercarte salen las gasolineras y los miradores, con su nombre.",
+      "Nuevo botón de foto aérea: cambia el mapa por la foto de satélite del Instituto Geográfico Nacional, para ver cómo es el sitio donde se queda o qué pinta tiene esa carretera antes de ir.",
+      "Y va mucho más suelto: el mapa llega en trocitos que se guardan cerca de donde estás, así que la zona que ya ha mirado alguien carga casi al momento.",
+    ],
+  },
+  {
     version: "0.88.1",
     fecha: "2026-12-10",
     titulo: "Más ligera",
@@ -45,14 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "Al crear tu club o grupo, un campo menos al pedirlo y, al final, solo te falta poner la contraseña: tu nombre y tu correo ya van puestos y no te pregunto la moto (la pones luego en tu perfil).",
       "Lo primero de la lista para ponerlo en marcha es meter a tu gente y crear la primera salida, que es lo que hace que arranque. El logo y lo demás, después.",
       "Mientras lo reviso, en el inicio pone «Pendiente de revisar» y que ya podéis usarlo todo; solo la web pública espera. Cuando le doy el visto bueno os escribo en el chat (os salta el aviso al móvil) y te llega un correo.",
-    ],
-  },
-  {
-    version: "0.87.2",
-    fecha: "2026-12-10",
-    titulo: "Al dar de alta vuestro grupo",
-    cambios: [
-      "Al pedir Jauría, debajo de «Nombre del club o grupo» pone que va el de la peña y no el tuyo, y que si sois amigos sin nombre vale uno cualquiera. Se cambia cuando queráis en la web del grupo.",
     ],
   },
 ];
