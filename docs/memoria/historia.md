@@ -1112,3 +1112,25 @@ Menos pasos: en `/crear` se quita «¿Cuántos sois?» (se sigue guardando si ll
 crear (rol presidente con `?email=` del enlace) pone «Último paso para entrar en», no pide la moto y el cursor va a la
 contraseña. En «Pon en marcha», primero «Mete a tu gente» y «Crea la primera salida», y el logo después. Prueba 135 y
 el recorrido «un grupo se crea desde «Crea tu club»…» miran todo esto. La 0.87.0 pasa al resumen.
+
+**v0.88.1 · Más ligera (10/12/2026, sin migración; Juanjo). Javi: «La app va algo lentilla».** Medido en pruebas: la
+portada llega comprimida en 39 KB y, con el servidor despierto, tarda 0,2-0,4 s; la primera visita tras un rato sin
+uso, 1,4-1,7 s (el servidor de Vercel se duerme). Las métricas de los móviles de 3 días: la portada (la más vista) con
+1,7 s de mediana para lo grande y 5,5 s el 10 % de las veces; el inicio 1,6 s y 4,1 s. Cambios:
+- `.github/workflows/calentar.yml`: una visita a `/` y `/entrar` cada 10 minutos de 7 a 1 (hora de España), para que
+  el servidor no se duerma. Gratis (repositorio público).
+- `next.config.ts`: `experimental.staleTimes` `{ dynamic: 30, static: 180 }`: volver a una pantalla vista hace menos
+  de 30 s no pide nada al servidor. Lo que uno cambia con un botón llama a `revalidatePath`, que borra esa memoria.
+- `components/enlace-rapido.tsx` (`EnlaceRapido`): los enlaces del menú (abajo en el móvil y el lateral) piden su
+  pantalla al poner el dedo o el ratón encima (`router.prefetch`). No se piden todas por adelantado al cargar: serían
+  cinco pantallas de servidor por cada una vista, y el plan gratuito de Vercel tiene tope de tiempo de servidor.
+Lo que queda por mirar si sigue lenta: el peso de la portada (157 dibujos SVG, unos 140 KB sin comprimir, sobre todo
+las insignias de rango, que además van repetidas en los datos de la página) y el tiempo de cada consulta del inicio.
+
+**Sole revisa y da la bienvenida (10/12/2026, sin versión: es del taller; dueño: «¿Están todos los clubs y grupos
+revisados? Que lo haga la de social. Quiero que se sientan como en casa»).** Ese día no quedaba ninguno sin revisar.
+Sole Social puede ahora, en cada turno, dar por buenos los clubes y grupos nuevos que se vean de verdad (con
+`admin_revisar_club` a nombre del administrador, que deja el mensaje del equipo en su chat) y escribir una bienvenida
+personal en el chat general de cada uno, una sola vez. Nunca rechaza ni borra: lo dudoso, a Javi. Si alguien contesta
+en el chat, se lo pasa a Javi con una respuesta lista. Detalle en `docs/auditoria/papeles/social.md`. El ensayo en
+pruebas se hizo dentro de un bloque que se deshace solo.

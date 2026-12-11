@@ -1,0 +1,28 @@
+# Calentar: cada 10 minutos, de 7 de la mañana a 1 de la noche (hora de España), una visita al sitio de pruebas para
+# que el servidor no se duerma. Dormido, la primera persona que abre la app espera 1-1,5 s más (medido el
+# 10/12/2026: 1,4-1,7 s la primera visita y 0,2-0,4 s las siguientes). Gratis: el repositorio es público y cada
+# vuelta dura unos segundos. GitHub puede retrasar estas tareas unos minutos; no pasa nada.
+# Cuando exista el sitio real: añadir su dirección a la lista.
+name: Calentar
+
+on:
+  schedule:
+    - cron: "*/10 6-23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calentar:
+    name: Despertar el servidor
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Visitar
+        run: |
+          for sitio in https://pruebas.jauria.club; do
+            for ruta in / /entrar; do
+              curl -s -o /dev/null --max-time 20 -w "$sitio$ruta %{http_code} %{time_total}s\n" "$sitio$ruta" || true
+            done
+          done

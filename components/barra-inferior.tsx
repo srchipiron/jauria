@@ -2,7 +2,7 @@
 
 import { letraDelNombre } from "@/lib/formato";
 import { BotonTema } from "@/components/elegir-tema";
-import Link from "next/link";
+import { EnlaceRapido as Link } from "@/components/enlace-rapido";
 import { CambiarDeClub, type ClubParaCambiar } from "@/components/cambiar-de-club";
 import { usePathname } from "next/navigation";
 import {
