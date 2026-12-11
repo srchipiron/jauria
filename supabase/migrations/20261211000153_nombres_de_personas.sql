@@ -27,12 +27,14 @@ declare
     || '|cipote|chupamela|comepollas|tontopolla)';
   -- Para nombres de personas: solo lo que no sale dentro de apellidos ni nombres de verdad («Pollán», «Nazario»).
   v_juntas_persona constant text := '(hijoputa|hijodeputa|hijosdeputa|gilipollas|maricon|follamos|hitler|chupamela|comepollas|pollagorda)';
+  v_pegadas text;
   v_base text;
   v_n text;
   v_prueba text;
   v_vocal text;
   v_uno text;
 begin
+  v_pegadas := case when p_persona then v_juntas_persona else v_juntas end;
   -- NFKC deja las letras en círculo («Ⓟⓞⓛⓛⓐ») y las anchas («ｐｏｌｌａ») como letras normales.
   v_base := lower(normalize(coalesce(p_nombre, ''), NFKC));
   -- El 1 puede hacer de i («M1erda») o de l («Pö11ä»): se prueban las dos.
@@ -52,8 +54,8 @@ begin
          or regexp_replace(v_prueba, '([a-z])\1+', '\1', 'g') ~ v_palabras
          -- «Poolla», «putaaas»: vocales repetidas a una, las consonantes como están.
          or regexp_replace(v_prueba, '([aeiou])\1+', '\1', 'g') ~ v_palabras
-         or replace(regexp_replace(v_prueba, '([aeiou])\1+', '\1', 'g'), ' ', '') ~ case when p_persona then v_juntas_persona else v_juntas end
-         or replace(v_prueba, ' ', '') ~ case when p_persona then v_juntas_persona else v_juntas end then
+         or replace(regexp_replace(v_prueba, '([aeiou])\1+', '\1', 'g'), ' ', '') ~ v_pegadas
+         or replace(v_prueba, ' ', '') ~ v_pegadas then
         return true;
       end if;
     end loop;
