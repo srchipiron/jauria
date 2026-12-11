@@ -23,6 +23,11 @@ const FOTOS = (process.env.NEXT_PUBLIC_FOTOS_URL ?? "").replace(/\/+$/, "");
 const TESELAS_URL = (
   process.env.NEXT_PUBLIC_MAPA_TESELAS || (/^https:\/\/fotos[.-]/.test(FOTOS) ? FOTOS.replace(/^https:\/\/fotos/, "https://mapa") : "")
 ).replace(/\/+$/, "");
+/** El relieve del IGN directamente, por si el Worker no está (el Worker lo guarda un mes cerca de cada usuario). */
+const RELIEVE_IGN =
+  "https://servicios.idee.es/wmts/mdt?service=WMTS&request=GetTile&version=1.0.0&layer=Relieve&style=default" +
+  "&tilematrixset=GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}&format=image/jpeg";
+const ATRIBUCION_IGN = 'Relieve © <a href="https://www.ign.es">IGN</a>';
 const ATRIBUCION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const ATRIBUCION_PROTOMAPS = `${ATRIBUCION} · <a href="https://protomaps.com">Protomaps</a>`;
 
@@ -93,6 +98,107 @@ function pintura(pl: MapaPropio["pl"], f: ReturnType<typeof estiloJauria>, claro
     if (tipo && color && typeof color.str === "string") color.str = colores[tipo];
   }
   return reglas;
+}
+
+/** Lo que tiene un elemento del mapa (las propiedades de cada carretera o sitio). */
+type Rasgo = { props: Record<string, unknown> };
+
+/**
+ * Deja en el elemento los textos que se pintan (protomaps-leaflet pinta propiedades, no textos sueltos): el número de
+ * la carretera, solo el primero si tiene varios («A-7;E-15» → «A-7»), y el nombre de la gasolinera o del mirador.
+ * Devuelve su tipo (`kind`).
+ */
+function preparar(r: Rasgo) {
+  const p = r.props;
+  const tipo = String(p.kind ?? "");
+  if (p.__numero === undefined) p.__numero = String(p.ref ?? "").split(";")[0]?.trim() ?? "";
+  if ((tipo === "fuel" || tipo === "viewpoint") && p.__sitio === undefined) {
+    const nombre = String(p["name:es"] ?? p.name ?? "").trim();
+    p.__sitio = tipo === "fuel" ? nombre || "Gasolinera" : nombre ? `Mirador ${nombre.replace(/^mirador\s+(de\s+)?/i, "")}` : "Mirador";
+  }
+  return tipo;
+}
+
+/**
+ * El número de una carretera en un cartelito con los colores de las señales: azul las autovías y autopistas
+ * (A-7, AP-7, A-92N), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Va en el punto del medio del
+ * tramo más largo: el rótulo de Protomaps que sigue la línea necesita un tramo recto y casi nunca lo encuentra.
+ */
+type Colocar = import("protomaps-leaflet").LineLabelSymbolizer["place"];
+class Cartel {
+  constructor(
+    private readonly fuente: string,
+    private readonly claro: boolean,
+  ) {}
+  place(...[layout, geom, f]: Parameters<Colocar>): ReturnType<Colocar> {
+    const texto = String(f.props.__numero ?? "");
+    let linea = geom[0];
+    for (const l of geom) if (l.length > (linea?.length ?? 0)) linea = l;
+    if (!texto || !linea || linea.length < 2) return undefined;
+    const anchor = linea[Math.floor(linea.length / 2)]!;
+    layout.scratch.font = this.fuente;
+    const m = layout.scratch.measureText(texto);
+    const ancho = m.width;
+    const alto = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    const hueco = 3;
+    const color = /^(AP?|E)-\d{1,2}[A-Z]?$/.test(texto)
+      ? { fondo: "#1d5fae", tinta: "#ffffff", borde: "#ffffff" }
+      : /^N-\d/.test(texto)
+        ? { fondo: "#c8312b", tinta: "#ffffff", borde: "#ffffff" }
+        : { fondo: "#ffffff", tinta: "#1f1a16", borde: this.claro ? "#8a7f74" : "#ffffff" };
+    const caja = { minX: -ancho / 2 - hueco, minY: -alto / 2 - hueco, maxX: ancho / 2 + hueco, maxY: alto / 2 + hueco };
+    return [
+      {
+        anchor,
+        bboxes: [{ minX: anchor.x + caja.minX - 2, minY: anchor.y + caja.minY - 2, maxX: anchor.x + caja.maxX + 2, maxY: anchor.y + caja.maxY + 2 }],
+        draw: (ctx: CanvasRenderingContext2D) => {
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.roundRect(caja.minX, caja.minY, caja.maxX - caja.minX, caja.maxY - caja.minY, 3);
+          ctx.fillStyle = color.fondo;
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = color.borde;
+          ctx.stroke();
+          ctx.font = this.fuente;
+          ctx.fillStyle = color.tinta;
+          ctx.textBaseline = "middle";
+          ctx.fillText(texto, -ancho / 2, 0.5);
+        },
+        // El mismo número no se repite a menos de 300 px.
+        deduplicationKey: texto,
+        deduplicationDistance: 300,
+      },
+    ];
+  }
+}
+
+/**
+ * Los rótulos del mapa: los de Protomaps (ciudades, calles, mar…) y, además, lo que mira un motero:
+ * - el número de la carretera (A-7, N-340, AL-3301) en su cartelito (`Cartel`): autovías desde el zoom 8 y
+ *   carreteras desde el 10;
+ * - las gasolineras y los miradores, con un punto y su nombre, al acercarse (zoom 13).
+ */
+function etiquetas(pl: MapaPropio["pl"], f: ReturnType<typeof estiloJauria>, claro: boolean) {
+  const tinta = claro ? "#3b342e" : "#e7ddd2";
+  const halo = claro ? "#f4f0ea" : "#17130f";
+  const naranja = claro ? "#b45309" : "#f59e0b";
+  const fuente = "Arial, Helvetica, sans-serif";
+  const escudo = new Cartel(`700 11px ${fuente}`, claro);
+  return [
+    ...pl.labelRules(f, "es"),
+    { dataLayer: "roads", minzoom: 8, filter: (_z: number, r: Rasgo) => preparar(r) === "highway" && r.props.__numero !== "", symbolizer: escudo },
+    { dataLayer: "roads", minzoom: 10, filter: (_z: number, r: Rasgo) => preparar(r) === "major_road" && r.props.__numero !== "", symbolizer: escudo },
+    {
+      dataLayer: "pois",
+      minzoom: 13,
+      filter: (_z: number, r: Rasgo) => ["fuel", "viewpoint"].includes(preparar(r)),
+      symbolizer: new pl.GroupSymbolizer([
+        new pl.CircleSymbolizer({ radius: 4, fill: naranja, stroke: halo, width: 1.5 }),
+        new pl.OffsetTextSymbolizer({ labelProps: ["__sitio"], font: `600 11px ${fuente}`, fill: tinta, stroke: halo, width: 2, offsetX: 6 }),
+      ]),
+    },
+  ];
 }
 
 /**
@@ -210,7 +316,7 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
       const capa = pl.leafletLayer({
         url: fuente,
         paintRules: pintura(pl, inicial, claro),
-        labelRules: pl.labelRules(inicial, "es"),
+        labelRules: etiquetas(pl, inicial, claro),
         backgroundColor: inicial.background,
         maxDataZoom: zoomDatos,
         maxZoom: 19,
@@ -218,10 +324,40 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
         devicePixelRatio: Math.min(2, window.devicePixelRatio || 1),
         attribution: ATRIBUCION_PROTOMAPS,
       });
+      // El relieve (sombreado del terreno del IGN) por encima del mapa y por debajo de rutas y marcadores, mezclado
+      // para que solo oscurezca las laderas: se ven las sierras y los puertos sin tapar nada. En oscuro, al revés.
+      const panel = m.getPane("relieve") ?? m.createPane("relieve");
+      panel.style.zIndex = "250";
+      panel.style.pointerEvents = "none";
+      const tonoRelieve = (claro: boolean) => {
+        panel.style.mixBlendMode = claro ? "multiply" : "screen";
+        panel.style.filter = claro ? "" : "invert(1)";
+        panel.style.opacity = claro ? "0.5" : "0.22";
+      };
+      tonoRelieve(claro);
+      L.tileLayer(typeof fuente === "string" ? `${TESELAS_URL}/relieve/{z}/{x}/{y}.jpg` : RELIEVE_IGN, {
+        pane: "relieve",
+        // De cerca (calles) el relieve ya no aporta y se vería borroso: hasta el zoom 15.
+        minZoom: 5,
+        maxNativeZoom: 14,
+        maxZoom: 15,
+        attribution: ATRIBUCION_IGN,
+      })
+        // Con zoom a cuartos, entre cuadro y cuadro quedaba una raya clara: Leaflet suma los bordes de los cuadros
+        // (`mix-blend-mode: plus-lighter`), que con la mezcla del relieve se ve. Cada cuadro se pinta normal y un píxel
+        // más grande, para que se monten.
+        .on("tileload", (e: import("leaflet").TileEvent) => {
+          const t = e.tile;
+          t.style.mixBlendMode = "normal";
+          t.style.width = `${parseFloat(t.style.width) + 1}px`;
+          t.style.height = `${parseFloat(t.style.height) + 1}px`;
+        })
+        .addTo(m);
       cambiarEstilo = (claro) => {
+        tonoRelieve(claro);
         const f = estiloJauria(estilo, claro);
         capa.paintRules = pintura(pl, f, claro);
-        capa.labelRules = pl.labelRules(f, "es");
+        capa.labelRules = etiquetas(pl, f, claro);
         capa.backgroundColor = f.background;
         capa.clearLayout();
         capa.rerenderTiles();

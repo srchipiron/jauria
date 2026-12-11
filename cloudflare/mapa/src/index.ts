@@ -38,6 +38,21 @@ const memoria = new ResolvedValueCache(50, undefined, async (buf, compresion) =>
 });
 
 const TESELA = /^\/espana\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.mvt$/;
+const RELIEVE = /^\/relieve\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.jpg$/;
+
+/**
+ * El relieve de España (sombreado del terreno) del Instituto Geográfico Nacional (CC BY 4.0, servicios.idee.es),
+ * pasado por aquí para que Cloudflare lo guarde un mes cerca de cada usuario: el IGN no pone tiempo de caché.
+ */
+async function relieve(z: number, x: number, y: number): Promise<Response> {
+  if (z < 5 || z > 14) return new Response(null, { status: 204 });
+  const url =
+    "https://servicios.idee.es/wmts/mdt?service=WMTS&request=GetTile&version=1.0.0&layer=Relieve&style=default" +
+    `&tilematrixset=GoogleMapsCompatible&tilematrix=${z}&tilerow=${y}&tilecol=${x}&format=image/jpeg`;
+  const r = await fetch(url, { cf: { cacheEverything: true, cacheTtl: 2592000 } });
+  if (!r.ok || !(r.headers.get("Content-Type") ?? "").startsWith("image/")) return new Response(null, { status: 204 });
+  return new Response(r.body, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=2592000" } });
+}
 
 function cabecerasCors(peticion: Request, entorno: Entorno): Record<string, string> {
   const origen = peticion.headers.get("Origin") ?? "";
@@ -60,6 +75,9 @@ export default {
       const h = await mapa.getHeader();
       return Response.json({ minzoom: h.minZoom, maxzoom: h.maxZoom }, { headers: { ...cors, "Cache-Control": "public, max-age=3600" } });
     }
+
+    const r = RELIEVE.exec(url.pathname);
+    if (r) return relieve(Number(r[1]), Number(r[2]), Number(r[3]));
 
     const m = TESELA.exec(url.pathname);
     if (!m) return new Response("No existe", { status: 404 });
