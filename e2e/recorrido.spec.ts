@@ -2259,6 +2259,9 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
   await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(24);
+  // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
+  await expect(page.frameLocator("iframe[title='Correo: Recordatorio del día antes']").getByText(/Te escribimos porque vas a esta salida/)).toBeVisible();
+  await expect(page.frameLocator("iframe[title='Correo: Salida cancelada']").getByText(/Te escribimos porque ibas a ir a esta salida/)).toBeVisible();
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
@@ -2266,6 +2269,21 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
   await page.getByRole("button", { name: "Mandar los 24 correos" }).click();
   await expect(page.getByText(/Mandados los 24 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+});
+
+test("la racha de quien acaba de llegar no le cuenta como fallos los meses de antes de entrar", async ({ page }) => {
+  // aspirante2@demo.test entró hace un mes (datos de ejemplo): los meses de antes salen vacíos, «aún no estabas».
+  await entrar(page, "aspirante2@demo.test");
+  await page.goto("/c/demo/ranking");
+  const racha = page.getByRole("list", { name: "Tus últimos 8 meses" });
+  await expect(racha.getByRole("listitem").first()).toContainText("aún no estabas");
+  await expect(racha.getByRole("listitem").nth(5)).toContainText("aún no estabas");
+  await expect(racha.getByRole("listitem").last()).toContainText("aún no");
+  // Quien lleva años en el club no ve ninguno.
+  await salirDeLaCuenta(page);
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/ranking");
+  await expect(page.getByRole("list", { name: "Tus últimos 8 meses" })).not.toContainText("aún no estabas");
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {

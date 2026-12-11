@@ -98,7 +98,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   const proximasIds = proximas;
   // Para «Gana puntos ahora»: a cuáles de las próximas voy, y mi última salida (para sus fotos y la moto del día).
   const hace14 = new Date(ahora.getTime() - 14 * 86_400_000).toISOString();
-  const [{ data: misApuntes }, { data: ultimas }] = await Promise.all([
+  const [{ data: misApuntes }, { data: ultimas }, { data: miAlta }] = await Promise.all([
     supabase.from("asistencias").select("salida_id").eq("usuario_id", usuario.id).in("salida_id", ((proximasIds ?? []) as { id: string }[]).map((x) => x.id)),
     supabase
       .from("asistencias")
@@ -110,6 +110,8 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       .eq("salidas.estado", "programada")
       .order("fecha", { referencedTable: "salidas", ascending: false })
       .limit(3),
+    // Desde cuándo está en el club: la racha no cuenta como «no saliste» los meses de antes.
+    supabase.from("miembros").select("alta_en").eq("club_id", club.id).eq("usuario_id", usuario.id).maybeSingle(),
   ]);
   type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
   const ultima = ((ultimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
@@ -250,7 +252,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
               </div>
               <p className="mt-3 text-foreground/85">{progreso.actual.lema}</p>
 
-              <RachaDeMeses meses={yo.meses} seguidos={meses} hoy={ahora} />
+              <RachaDeMeses meses={yo.meses} seguidos={meses} hoy={ahora} desde={(miAlta as { alta_en: string } | null)?.alta_en ?? null} />
 
               {/* Las cifras en fila, separadas por rayas finas: sin tres cajitas iguales. */}
               <dl className="mt-5 grid grid-cols-3 divide-x divide-tono/10 border-y border-tono/10 text-center">

@@ -1141,3 +1141,12 @@ Sole Social puede ahora, en cada turno, dar por buenos los clubes y grupos nuevo
 personal en el chat general de cada uno, una sola vez. Nunca rechaza ni borra: lo dudoso, a Javi. Si alguien contesta
 en el chat, se lo pasa a Javi con una respuesta lista. Detalle en `docs/auditoria/papeles/social.md`. El ensayo en
 pruebas se hizo dentro de un bloque que se deshace solo.
+
+**v0.88.4 · La racha del recién llegado y correos sin «apuntado» (11/12/2026, auditoría nocturna de La Manada y los
+correos).** `RachaDeMeses` (`components/progreso-manada.tsx`) recibe `desde` (el `alta_en` de `miembros`, que ahora
+pide `ranking/page.tsx`): los meses anteriores al de alta salen vacíos (`border border-tono/10`) y se leen «aún no
+estabas» en vez de «no saliste». Antes, quien entraba hoy veía siete cuadritos grises. En `lib/correo/contenidos.ts`,
+el recordatorio dice «Te escribimos porque vas a esta salida» y el de salida cancelada «ibas a ir»: el perfil no
+siempre dice el género y el correo salía en masculino a todas. Pruebas de recorrido: una nueva para la racha
+(`aspirante2@demo.test`, que entró hace un mes, y `socio@demo.test`, que no ve ninguno) y la galería de correos de
+la administración mira las dos frases.

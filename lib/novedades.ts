@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.88.4",
+    fecha: "2026-12-11",
+    titulo: "Recién llegado, sin fallos que no son tuyos",
+    cambios: [
+      "En la racha del ranking, los meses de antes de entrar en el club salen vacíos y no en gris como si no hubieras salido. Quien acaba de llegar ya no ve una fila de fallos el primer día.",
+      "Los correos de una salida (el recordatorio de la tarde antes y el de «no se hace») ya no dicen «apuntado»: valen igual para ellas que para ellos.",
+    ],
+  },
+  {
     version: "0.88.3",
     fecha: "2026-12-11",
     titulo: "El mapa, hecho para ir en moto",
@@ -47,16 +56,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Al tocar el menú de abajo, la pantalla se empieza a pedir en cuanto pones el dedo, sin esperar a que lo levantes. Y si vuelves a una pantalla que acabas de ver, sale al momento.",
       "Y el servidor ya no se queda dormido cuando hay poco movimiento: la primera vez que abríais la app tras un rato tardaba un segundo y pico de más.",
-    ],
-  },
-  {
-    version: "0.88.0",
-    fecha: "2026-12-10",
-    titulo: "Crear vuestro grupo, más corto y sin dudas",
-    cambios: [
-      "Al crear tu club o grupo, un campo menos al pedirlo y, al final, solo te falta poner la contraseña: tu nombre y tu correo ya van puestos y no te pregunto la moto (la pones luego en tu perfil).",
-      "Lo primero de la lista para ponerlo en marcha es meter a tu gente y crear la primera salida, que es lo que hace que arranque. El logo y lo demás, después.",
-      "Mientras lo reviso, en el inicio pone «Pendiente de revisar» y que ya podéis usarlo todo; solo la web pública espera. Cuando le doy el visto bueno os escribo en el chat (os salta el aviso al móvil) y te llega un correo.",
     ],
   },
 ];
@@ -79,7 +78,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "La web de un club recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día.",
-      "Creas tu club o grupo en un minuto desde «Crea tu club o grupo»: confirmas tu correo y entras al mando, sin esperar a nadie. Eso sí, con un nombre que se pueda decir en voz alta.",
+      "Creas tu club o grupo en un minuto desde «Crea tu club o grupo»: confirmas tu correo y entras al mando, sin esperar a nadie. Eso sí, con un nombre que se pueda decir en voz alta. Mientras lo reviso ya podéis usarlo todo; solo la web pública espera.",
       "Al crear tu club o grupo eliges tu pueblo de una lista de pueblos de verdad, y el club sale en el mapa de clubes desde el primer minuto.",
       "Al pie de la portada, dónde estamos en redes: Instagram, YouTube, Telegram y X, todo como @jauriamoto.",
       "Vista en un ordenador, la web del club aprovecha el ancho: lo principal a la izquierda y «Quiero unirme», el contacto y dónde quedáis, a la derecha.",
