@@ -37,6 +37,45 @@ const memoria = new ResolvedValueCache(50, undefined, async (buf, compresion) =>
   throw new Error("Compresión del mapa que no se conoce");
 });
 
+/** España con Canarias, Baleares, Ceuta y Melilla, con algo de margen: fuera de aquí no hay nada que servir. */
+const ESPANA = { sur: 27.3, norte: 44.3, oeste: -18.7, este: 4.7 };
+
+/**
+ * Si el trocito pedido tiene sentido: «no» (x o y que no existen en ese zoom), «fuera» (no toca España) o «vale».
+ * Se mira antes de leer el cubo o de pedir al IGN, para que nadie gaste nuestra cuota pidiendo trocitos al azar.
+ */
+function comoEs(z: number, x: number, y: number): "no" | "fuera" | "vale" {
+  const n = 2 ** z;
+  if (z > 22 || x >= n || y >= n) return "no";
+  const lon = (i: number) => (i / n) * 360 - 180;
+  const lat = (j: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * j) / n))) * 180) / Math.PI;
+  const [oeste, este, norte, sur] = [lon(x), lon(x + 1), lat(y), lat(y + 1)];
+  return este < ESPANA.oeste || oeste > ESPANA.este || norte < ESPANA.sur || sur > ESPANA.norte ? "fuera" : "vale";
+}
+
+/** Respuesta a un trocito que no hay que buscar: vacío (guardable) o mal pedido. */
+function sinBuscar(como: "no" | "fuera", cors: Record<string, string> = {}) {
+  return como === "no"
+    ? new Response("Ese trozo de mapa no existe", { status: 400, headers: cors })
+    : new Response(null, { status: 204, headers: { ...cors, "Cache-Control": "public, max-age=604800" } });
+}
+
+/**
+ * Las fotos del IGN (relieve y satélite) se piden con <img>, que no mira CORS: para que otra web no las sirva a
+ * costa de nuestra cuota, si el navegador dice desde qué web viene (Referer) tiene que ser una de las nuestras. Sin
+ * Referer se deja pasar (hay navegadores y ajustes de privacidad que no lo mandan).
+ */
+function deOtraWeb(peticion: Request, entorno: Entorno) {
+  const referer = peticion.headers.get("Referer");
+  if (!referer) return false;
+  try {
+    const origen = new URL(referer).origin;
+    return !entorno.ORIGENES.split(",").map((o) => o.trim()).includes(origen);
+  } catch {
+    return true;
+  }
+}
+
 const TESELA = /^\/espana\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.mvt$/;
 const RELIEVE = /^\/relieve\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.jpg$/;
 const SATELITE = /^\/satelite\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.jpg$/;
@@ -63,7 +102,8 @@ async function satelite(z: number, x: number, y: number): Promise<Response> {
 }
 
 async function delIgn(url: string): Promise<Response> {
-  const r = await fetch(url, { cf: { cacheEverything: true, cacheTtl: 2592000 } });
+  // Un mes lo bueno; los errores del IGN, solo un minuto (si no, un fallo suyo se quedaría un mes).
+  const r = await fetch(url, { cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 2592000, "300-599": 60 } } });
   if (!r.ok || !(r.headers.get("Content-Type") ?? "").startsWith("image/")) return new Response(null, { status: 204 });
   return new Response(r.body, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=2592000" } });
 }
@@ -90,13 +130,19 @@ export default {
       return Response.json({ minzoom: h.minZoom, maxzoom: h.maxZoom }, { headers: { ...cors, "Cache-Control": "public, max-age=3600" } });
     }
 
-    const r = RELIEVE.exec(url.pathname);
-    if (r) return relieve(Number(r[1]), Number(r[2]), Number(r[3]));
-    const sa = SATELITE.exec(url.pathname);
-    if (sa) return satelite(Number(sa[1]), Number(sa[2]), Number(sa[3]));
+    const foto = RELIEVE.exec(url.pathname) ?? SATELITE.exec(url.pathname);
+    if (foto) {
+      if (deOtraWeb(peticion, entorno)) return new Response("Solo para Jauría", { status: 403 });
+      const [z, x, y] = [Number(foto[1]), Number(foto[2]), Number(foto[3])];
+      const como = comoEs(z, x, y);
+      if (como !== "vale") return sinBuscar(como);
+      return url.pathname.startsWith("/relieve/") ? relieve(z, x, y) : satelite(z, x, y);
+    }
 
     const m = TESELA.exec(url.pathname);
     if (!m) return new Response("No existe", { status: 404 });
+    const como = comoEs(Number(m[1]), Number(m[2]), Number(m[3]));
+    if (como !== "vale") return sinBuscar(como, cors);
 
     // Sin la cabecera Origin en la clave: la caché es la misma para todos; el CORS se pone al responder.
     const clave = new Request(`${url.origin}${url.pathname}`);

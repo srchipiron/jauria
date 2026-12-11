@@ -9,8 +9,9 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 - Nombre en redes (9/12/2026, `docs/captacion/nombre.md`): hechos y comprobados desde fuera YouTube, Telegram y X (@jauriamoto); Instagram ya era nuestro. Facebook y TikTok no se ven sin cuenta: confirmar sus enlaces para ponerlos al pie de la portada. @jauria de Telegram sigue libre.
 - De dónde llega la gente (9/12/2026, v0.85.1): en `/admin/metricas` → «De dónde llegan». Para próximos anuncios, enlazar con `?de=sitio` (p. ej. `https://pruebas.jauria.club/?de=instagram`) y así se cuenta aunque la app no diga de dónde viene.
-- Altas a prueba de trolls (10/12/2026, v0.85.2): los clubes nuevos nacen privados y «Sin revisar». Javi tiene que mirarlos en `/admin/clubes/<id>` (le llega correo) y darles «Está bien» o «Rechazar». Mejorable: lista de «sin revisar» en `/admin` y filtro de nombres feos también en los nombres de las personas (el de clubes se afinó en la 0.86.1 con los trucos que encontró Toni: puntos, asteriscos, letras repetidas y letras cirílicas).
+- Altas a prueba de trolls (10/12/2026, v0.85.2): los clubes nuevos nacen privados y «Sin revisar». Javi tiene que mirarlos en `/admin/clubes/<id>` (le llega correo) y darles «Está bien» o «Rechazar». La lista «Por revisar» ya sale arriba de `/admin` (v0.88.0) y el filtro de nombres feos vale también para los nombres y motes de las personas (migración 153; el de clubes se afinó en la 0.86.1).
 - Estreno (1/3/2027, `docs/captacion/estreno.md`): montar el sitio real si se quiere anunciar `jauria.club`; crear la página de Facebook (desde tu cuenta) y TikTok (desde el móvil) como @jauriamoto; ir subiendo 1-2 publicaciones por semana a Instagram desde diciembre.
+- Freno del mapa en Cloudflare (11/12/2026, opcional y gratis): en Cloudflare, zona `jauria.club` → Security → WAF → «Rate limiting rules», crear la regla gratis: si la dirección contiene `mapa-pruebas.jauria.club`, más de 300 peticiones en 10 s de la misma IP → bloquear 10 s. La clave que tiene Claude no puede tocarlo. El Worker ya no gasta nada en trozos fuera de España ni en fotos pedidas desde otras webs; esto frena además a quien pida a lo loco.
 - Google (v0.80.0): dar de alta `pruebas.jauria.club` en Google Search Console (gratis, con tu cuenta de Google; la
   forma más fácil es el registro DNS en Cloudflare) y mandarle `https://pruebas.jauria.club/sitemap.xml`. Lo mismo en
   Bing Webmaster Tools (puede copiarlo de Google). Al montar el sitio real, repetirlo con `jauria.club`.
@@ -68,6 +69,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 11/12 (sin versión pública, de administración; migración 153): el filtro de nombres feos vale también para el nombre y el mote
+  de las personas (en «Mi perfil» da JAU156; al dar de alta la cuenta no la rompe: queda «Sin nombre»). Para personas no mira
+  las palabras pegadas dentro de otras (frenaba «Pollán», «Nazario»).
 - v0.88.4: la racha no cuenta como «no saliste» los meses de antes de entrar; los correos de una salida sin «apuntado».
 - v0.86.3: en un grupo, la ayuda sin preguntas de club y con sus temas; sin «Lo que usa el grupo» vacío; sede, nevera, normas y buzón llevan al inicio.
 - v0.80.1: la pantalla de una invitación con email dice que ya se le ha mandado por correo (no se la mandan dos veces).
