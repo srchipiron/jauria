@@ -99,7 +99,7 @@ const TABLA: GrupoFrente[] = [
 
 const FUNCIONES = [
   { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
-  { titulo: "Mapa y ruta", texto: "Punto de encuentro y ruta: la subes en GPX o la dibujas tocando el mapa y va sola por las carreteras. Mapa con relieve, número de cada carretera y foto aérea, y botones para llegar con Google Maps, Waze o Apple Maps, o para seguir la ruta entera con Google Maps." },
+  { titulo: "Mapa y ruta", texto: "Punto de encuentro y ruta: la subes en GPX, la dibujas tocando el mapa y va sola por las carreteras, o repites con un toque una de otras veces. Mapa con relieve, número de cada carretera y foto aérea, y botones para llegar con Google Maps, Waze o Apple Maps, o para seguir la ruta entera con Google Maps." },
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
