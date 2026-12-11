@@ -14,6 +14,15 @@ type L = typeof import("leaflet");
 const MAPA_URL =
   process.env.NEXT_PUBLIC_MAPA_URL ||
   (process.env.NEXT_PUBLIC_FOTOS_URL ? `${process.env.NEXT_PUBLIC_FOTOS_URL.replace(/\/+$/, "")}/mapas/espana.pmtiles` : "");
+/**
+ * El mismo mapa en trocitos, servido por el Worker de Cloudflare (`cloudflare/mapa`), que los guarda cerca de cada
+ * usuario: mucho más rápido que leer a trozos el fichero grande. `NEXT_PUBLIC_MAPA_TESELAS` o, por defecto, el dominio de
+ * las fotos con «mapa» en vez de «fotos». Si no responde, se usa el fichero como siempre.
+ */
+const FOTOS = (process.env.NEXT_PUBLIC_FOTOS_URL ?? "").replace(/\/+$/, "");
+const TESELAS_URL = (
+  process.env.NEXT_PUBLIC_MAPA_TESELAS || (/^https:\/\/fotos[.-]/.test(FOTOS) ? FOTOS.replace(/^https:\/\/fotos/, "https://mapa") : "")
+).replace(/\/+$/, "");
 const ATRIBUCION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const ATRIBUCION_PROTOMAPS = `${ATRIBUCION} · <a href="https://protomaps.com">Protomaps</a>`;
 
@@ -23,18 +32,35 @@ const ATRIBUCION_PROTOMAPS = `${ATRIBUCION} · <a href="https://protomaps.com">P
  * OpenStreetMap). Al ser el mismo fichero para todos los mapas de la visita, lo ya leído no se vuelve a pedir.
  */
 type MapaPropio = {
-  pm: import("pmtiles").PMTiles;
+  /** La dirección de los trocitos (`…/{z}/{x}/{y}.mvt`) o el fichero entero. */
+  fuente: string | import("pmtiles").PMTiles;
+  /** Hasta qué zoom tiene datos el mapa (de ahí en adelante se amplía lo que hay). */
+  zoomDatos: number;
   pl: typeof import("protomaps-leaflet");
   estilo: typeof import("@protomaps/basemaps").namedFlavor;
 };
 let mapaPropioListo: Promise<MapaPropio | null> | null = null;
 function mapaPropio(): Promise<MapaPropio | null> {
-  if (!MAPA_URL) return Promise.resolve(null);
-  mapaPropioListo ??= Promise.all([import("pmtiles"), import("protomaps-leaflet"), import("@protomaps/basemaps")])
-    .then(async ([{ PMTiles }, pl, { namedFlavor }]) => {
+  if (!MAPA_URL && !TESELAS_URL) return Promise.resolve(null);
+  mapaPropioListo ??= Promise.all([
+    import("pmtiles"),
+    import("protomaps-leaflet"),
+    import("@protomaps/basemaps"),
+    // Primero, los trocitos del Worker; si no está (o tarda más de 3 s), el fichero.
+    TESELAS_URL
+      ? fetch(`${TESELAS_URL}/espana.json`, { signal: AbortSignal.timeout(3000) })
+          .then((r) => (r.ok ? (r.json() as Promise<{ maxzoom?: number }>) : null))
+          .catch(() => null)
+      : Promise.resolve(null),
+  ])
+    .then(async ([{ PMTiles }, pl, { namedFlavor }, worker]) => {
+      if (worker && typeof worker.maxzoom === "number") {
+        return { fuente: `${TESELAS_URL}/espana/{z}/{x}/{y}.mvt`, zoomDatos: Math.min(worker.maxzoom, 14), pl, estilo: namedFlavor };
+      }
+      if (!MAPA_URL) return null;
       const pm = new PMTiles(MAPA_URL);
-      await pm.getHeader();
-      return { pm, pl, estilo: namedFlavor };
+      const cabecera = await pm.getHeader();
+      return { fuente: pm, zoomDatos: Math.min(cabecera.maxZoom || 14, 14), pl, estilo: namedFlavor };
     })
     .catch(() => null);
   return mapaPropioListo;
@@ -42,11 +68,12 @@ function mapaPropio(): Promise<MapaPropio | null> {
 
 /** Empieza a buscar el mapa propio antes de que haga falta (al abrir una pantalla con mapa). */
 export function prepararMapa() {
-  if (MAPA_URL && typeof document !== "undefined" && !document.querySelector("link[data-mapa]")) {
+  const destino = TESELAS_URL || MAPA_URL;
+  if (destino && typeof document !== "undefined" && !document.querySelector("link[data-mapa]")) {
     // Abre ya la conexión con el almacén del mapa, mientras se carga lo demás.
     const l = document.createElement("link");
     l.rel = "preconnect";
-    l.href = new URL(MAPA_URL, location.href).origin;
+    l.href = new URL(destino, location.href).origin;
     l.crossOrigin = "anonymous";
     l.dataset.mapa = "";
     document.head.appendChild(l);
@@ -175,17 +202,17 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
     if (!vivo) return;
     if (!propio) return conOpenStreetMap();
     try {
-      const { pm, pl, estilo } = propio;
+      const { fuente, zoomDatos, pl, estilo } = propio;
       // protomaps-leaflet construye su capa sobre el Leaflet global.
       (globalThis as unknown as { L: L }).L = L;
       const claro = !caja.classList.contains("mapa-oscuro");
       const inicial = estiloJauria(estilo, claro);
       const capa = pl.leafletLayer({
-        url: pm,
+        url: fuente,
         paintRules: pintura(pl, inicial, claro),
         labelRules: pl.labelRules(inicial, "es"),
         backgroundColor: inicial.background,
-        maxDataZoom: 14,
+        maxDataZoom: zoomDatos,
         maxZoom: 19,
         // Las pantallas de 3x pintan más del doble que las de 2x y no se nota: menos batería y más soltura.
         devicePixelRatio: Math.min(2, window.devicePixelRatio || 1),
