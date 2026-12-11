@@ -10,7 +10,7 @@ Antes de decidir algo de una pantalla, buscar aquí: `grep -n -i "palabra" docs/
 
 | Tema | Veces | Qué hacer con ello |
 |---|---|---|
-| Privacidad de la ubicación en directo | 1 | Que se vea claro quién la ve y cuándo se acaba |
+| Privacidad de la ubicación en directo | 2 | Que se vea claro quién la ve y cuándo se acaba |
 | No depender del móvil en ruta | 1 | La app ayuda antes y después; en ruta, lo mínimo |
 | Moteros sin grupo que buscan con quién salir | 1 | Dar a conocer «Rutas abiertas» y el calendario de concentraciones |
 
@@ -27,6 +27,21 @@ Antes de decidir algo de una pantalla, buscar aquí: `grep -n -i "palabra" docs/
   5 min: en gris en el mapa y «señal hace…»; «se ha quedado atrás» es aparte (más de 5 km de quien abre) y solo lo ven
   quien abre y quien cierra.
 - **Hecho (v0.87.1):** bajo «Compartir mi ubicación» pone quién la ve y cuándo se borra, no solo en `/privacidad`.
+
+### 10/12/2026 · foro · seguimiento: señal antigua frente a distancia (mismo forero de la ubicación)
+
+- **Dice:** que el «Parar» y el borrado a las 6 h responden a lo que preguntaba. Propone dos pruebas con móviles quietos
+  antes de llevarlo a una salida: (1) quien abre sigue avanzando y del otro solo queda una posición antigua: ¿se quita
+  el aviso de distancia y queda solo el de señal antigua?; (2) distinguir «ha dejado de compartir» de «no recibimos
+  datos», para que parar a propósito no parezca una incidencia.
+- **Ya lo hace la app (`lib/rezagados.ts`):** (1) sí: con más de 5 min sin posición solo sale «sin señal desde hace X
+  min» y no se calcula la distancia con una posición vieja; la distancia («a X km de quien abre») solo se mira con
+  posiciones frescas. (2) sí: «Dejar de compartir» borra la posición en el acto, así que esa persona sale del mapa y no
+  provoca aviso; «sin señal» solo es para quien sigue compartiendo y deja de llegar.
+- **Contestado:** que las dos pruebas son las buenas y que la app ya se porta así; que lo probamos con móviles quietos.
+- **Idea para pulir:** quien cierra no se entera de que alguien paró a propósito (simplemente desaparece). Una línea
+  discreta «X ha dejado de compartir» en la lista, sin alarma ni vibración, lo dejaría claro. Pendiente de ver si
+  alguien más lo pide.
 
 ### 10/12/2026 · foro · «En ruta» y el GPS del móvil
 
