@@ -45,7 +45,7 @@ const CON_BUSCADOR_DESDE = 7;
 // Lo que pasa hoy en el grupo de WhatsApp, Telegram o Facebook, y cómo queda en Jauría.
 const COMPARATIVA = [
   { antes: "«¿Quién va el domingo?» se pierde entre 200 mensajes", ahora: "Lista de quién va, con plazas y un toque para apuntarse" },
-  { antes: "El punto de encuentro, en un audio de hace tres días", ahora: "Mapa con el punto, la ruta GPX y botón para llegar" },
+  { antes: "El punto de encuentro, en un audio de hace tres días", ahora: "Mapa con el punto, la ruta (GPX o dibujada a dedo) y botón para llegar" },
   { antes: "Las cuotas en una libreta y los tickets en un sobre", ahora: "Quién ha pagado, y las cuentas del club con la foto de cada ticket" },
   { antes: "Las fotos de la ruta, desperdigadas en cien móviles", ahora: "Galería de cada salida y la moto del día" },
 ];
@@ -99,7 +99,7 @@ const TABLA: GrupoFrente[] = [
 
 const FUNCIONES = [
   { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
-  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta, que se ponen paso a paso al crear la salida, y botones para llegar con Google Maps, Waze o Apple Maps." },
+  { titulo: "Mapa y ruta", texto: "Punto de encuentro y ruta: la subes en GPX o la dibujas tocando el mapa y va sola por las carreteras. Mapa con relieve, número de cada carretera y foto aérea, y botones para llegar con Google Maps, Waze o Apple Maps." },
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },

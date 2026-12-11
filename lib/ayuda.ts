@@ -16,6 +16,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
+    respuesta:
+      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
+    palabras: "dibujar ruta mapa tocar sin gpx trazar carretera camino pasos marcas km redondo circular crear salida",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué son los cartelitos de colores y las sombras del mapa?",
     respuesta:
       "Los cartelitos son el número de cada carretera, con el color de su señal: azul las autovías y autopistas (A-7, AP-7), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Las sombras son el relieve, para ver de un vistazo las sierras y los puertos. Al acercarte salen también las gasolineras y los miradores, con un punto naranja y su nombre. Con el botón del cuadrito con montañas cambias el mapa por la foto aérea (satélite) y, con el mismo botón, vuelves al mapa.",
@@ -49,14 +56,14 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo creo una salida rápido?",
     respuesta:
-      "En «Salidas», «Nueva salida». En la misma pantalla pones el nombre, el día y la hora, y el punto de encuentro: debajo salen los sitios donde más soléis quedar, y con un toque se pone el nombre y el punto en el mapa a la vez. Si tienes la ruta en GPX (de Kurviger, Calimoto, Wikiloc…), la importas ahí mismo y el punto se pone donde empieza. Las paradas (desayuno, café, repostaje o comida) también van ahí, con su km y dónde: ya no hay un campo aparte para dónde se come o se reposta. El cartel y los datos prácticos (qué cuesta, qué llevar, la vuelta) se añaden luego en «Editar».",
+      "En «Salidas», «Nueva salida». En la misma pantalla pones el nombre, el día y la hora, y el punto de encuentro: debajo salen los sitios donde más soléis quedar, y con un toque se pone el nombre y el punto en el mapa a la vez. Si tienes la ruta en GPX (de Kurviger, Calimoto, Wikiloc…), la importas ahí mismo y el punto se pone donde empieza; si no, la dibujas tocando el mapa y va sola por las carreteras. Las paradas (desayuno, café, repostaje o comida) también van ahí, con su km y dónde: ya no hay un campo aparte para dónde se come o se reposta. El cartel y los datos prácticos (qué cuesta, qué llevar, la vuelta) se añaden luego en «Editar».",
     palabras: "crear nueva salida ruta rapido punto encuentro habitual siempre mapa gpx paradas comida comer repostar desayuno",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
     pregunta: "¿Qué es «Prepara la salida»?",
     respuesta:
-      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX o un enlace, lo subes o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
+      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX, si la dibujas en el mapa o si tienes un enlace, la subes, la dibujas o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
     palabras: "preparar prepara salida paso a paso lista falta punto encuentro mapa ruta gpx enlace cartel paradas papeles inscripcion ahora no saltar",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
@@ -887,6 +894,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
     tema: "Antes de salir",
     preguntas: [
       "¿Cómo creo una salida rápido?",
+      "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
       "¿Qué es «Prepara la salida»?",
       "¿Qué es «Antes de salir» y dónde está?",
       "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",

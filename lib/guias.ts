@@ -136,7 +136,7 @@ export const GUIAS: Guia[] = [
       {
         icono: "🗺️",
         titulo: "Prepárala: el punto y la ruta",
-        texto: "Al crearla, arriba sale «Prepara la salida» con lo que falta, en orden. Toca el mapa donde quedáis y pon la ruta paso a paso (el fichero GPX o un enlace). Luego, si quieres, quién abre y quién cierra, las paradas y el cartel; lo que no haga falta, «Me lo salto». Con la ruta, quien se une por el camino también cuenta.",
+        texto: "Al crearla, arriba sale «Prepara la salida» con lo que falta, en orden. Toca el mapa donde quedáis y pon la ruta paso a paso (el fichero GPX, dibujada en el mapa tocando por dónde pasáis, o un enlace). Luego, si quieres, quién abre y quién cierra, las paradas y el cartel; lo que no haga falta, «Me lo salto». Con la ruta, quien se une por el camino también cuenta.",
       },
       {
         icono: "📣",

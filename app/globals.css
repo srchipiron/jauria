@@ -753,6 +753,10 @@ html.con-mapa-completo body {
   background: #22c55e;
   color: #052e16;
 }
+.mapa-paso {
+  background: #fafaf9;
+  color: #0c0a09;
+}
 .mapa-llegada {
   background: repeating-conic-gradient(#0c0a09 0 25%, #fafaf9 0 50%) 50% / 10px 10px;
 }
