@@ -18,8 +18,12 @@ export default function Privacidad() {
       <Apartado titulo="Quién es responsable de tus datos">
         <ul>
           <li>
-            <strong>Tu cuenta de Jauría</strong> (email, contraseña y perfil): {dato(TITULAR.nombre)}, NIF {dato(TITULAR.nif)}, {dato(TITULAR.domicilio)}. Contacto:{" "}
-            {dato(TITULAR.email)}.
+            <strong>Tu cuenta de Jauría</strong> (email, contraseña y perfil): {dato(TITULAR.nombre)}. Contacto: {dato(TITULAR.email)}. El resto de sus
+            datos están en el{" "}
+            <Link href="/aviso-legal" className="font-semibold text-primary underline">
+              aviso legal
+            </Link>
+            .
           </li>
           <li>
             <strong>Lo que pasa dentro de tu club</strong> (quién es socio, salidas, cuotas, chat, fotos): el responsable es <strong>tu club</strong>, que usa Jauría
