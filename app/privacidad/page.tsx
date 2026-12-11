@@ -18,8 +18,12 @@ export default function Privacidad() {
       <Apartado titulo="Quién es responsable de tus datos">
         <ul>
           <li>
-            <strong>Tu cuenta de Jauría</strong> (email, contraseña y perfil): {dato(TITULAR.nombre)}, NIF {dato(TITULAR.nif)}, {dato(TITULAR.domicilio)}. Contacto:{" "}
-            {dato(TITULAR.email)}.
+            <strong>Tu cuenta de Jauría</strong> (email, contraseña y perfil): {dato(TITULAR.nombre)}. Contacto: {dato(TITULAR.email)}. El resto de sus
+            datos están en el{" "}
+            <Link href="/aviso-legal" className="font-semibold text-primary underline">
+              aviso legal
+            </Link>
+            .
           </li>
           <li>
             <strong>Lo que pasa dentro de tu club</strong> (quién es socio, salidas, cuotas, chat, fotos): el responsable es <strong>tu club</strong>, que usa Jauría
@@ -221,7 +225,8 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Mapas</strong>: el mapa de España lo guardamos en nuestro propio almacén (Cloudflare), hecho con los datos libres de OpenStreetMap y
-            Protomaps. Si en algún momento no está disponible, tu navegador pide las imágenes del mapa a los servidores de OpenStreetMap, que reciben tu
+            Protomaps, y el relieve y la foto aérea, del Instituto Geográfico Nacional, también pasan por nuestro almacén. Si en algún momento no está disponible, tu
+            navegador pide las imágenes del mapa a los servidores de OpenStreetMap y el relieve y la foto aérea a los del Instituto Geográfico Nacional, que reciben tu
             dirección IP como en cualquier web.
           </li>
           <li>
