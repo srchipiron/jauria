@@ -145,7 +145,7 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Correos que te mandamos:</strong> tu email se usa para mandarte la invitación de tu club, la bienvenida, las salidas nuevas y canceladas,
-            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos, si llevas el club, cuándo vence su plan y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
+            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos, si llevas el club, cuándo vence su plan y, si lo acabáis de crear y no arranca, dos avisos con el siguiente paso (a los 3 y a los 10 días); y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
             quieres en «Avisos» → «Por correo» o con el enlace «No quiero recibir estos correos» de cada uno. Se mandan por Brevo (Sendinblue SAS, Francia).
           </li>
           <li>
