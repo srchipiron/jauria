@@ -51,7 +51,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Moter@s Almería
 
 > Hola, Moter@s Almería. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Os escribo porque tenéis el listado de grupos de la provincia: si os parece bien, me encantaría que probarais la app y, si os gusta, que lo contéis a los grupos que os visitan.
@@ -63,7 +63,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Moto Club Almería
 
 > Hola, Moto Club Almería. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Vosotros que juntáis rutas y concentraciones de toda la provincia, creo que las salidas con mapa y «me apunto» os ahorrarían muchos mensajes.
@@ -75,7 +75,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Fugitivos MC Almería
 
 > Hola, Fugitivos MC Almería. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Como tenéis vuestra sede en Roquetas, os vendría bien una web propia del club y un sitio donde los socios vean las salidas y se apunten.
@@ -87,7 +87,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Los Piratas de Adra
 
 > Hola, Los Piratas de Adra. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Os escribo por vuestra concentración de agosto en el puerto: con la app podéis tener vuestra web pública y las salidas del año en un solo lugar.
@@ -99,7 +99,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Custom Poniente Peña Motera
 
 > Hola, Custom Poniente Peña Motera. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con vuestras rutas y el aniversario de junio, la app os deja avisar a todos al móvil y ver quién va, sin perseguir a nadie.
@@ -111,7 +111,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Moto Grupo Los Tigres
 
 > Hola, Moto Grupo Los Tigres. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Vosotros salís de ruta domingos y festivos: publicáis la salida con su mapa y cada uno pulsa «me apunto».
@@ -123,7 +123,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Peña Motera Indálicos Almería
 
 > Hola, Peña Motera Indálicos Almería. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Os escribo por vuestros «Pollos Salvajes» de Mojácar: la app sirve para organizar la concentración y las rutas del año con todos los que vais.
@@ -135,7 +135,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### MotoClub Bajo Andarax
 
 > Hola, MotoClub Bajo Andarax. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con 27 años de club, tendréis mucha historia y mucho socio: la app os da una web del club y un sitio donde juntarlo todo.
@@ -147,7 +147,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Motoclub Bajo Almanzora
 
 > Hola, Motoclub Bajo Almanzora. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Creo que a un club del Almanzora le sirve tener sus salidas y avisos en el móvil de todos, en vez de repartidos por grupos de WhatsApp.
@@ -159,7 +159,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Arboleanos por el Mundo
 
 > Hola, Arboleanos por el Mundo. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con vuestra concentración de agosto en Arboleas, la app os deja tener la web del grupo y las salidas del año a mano para todos.
@@ -173,7 +173,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Asociación Motera de Granada
 
 > Hola, Asociación Motera de Granada. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con rutas todos los domingos, la app os deja publicar cada salida con su mapa y que cada uno pulse «me apunto».
@@ -185,7 +185,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Raiders Granada
 
 > Hola, Raiders Granada. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Como club mototurístico, os sirve tener las rutas con mapa y los avisos al móvil en un solo sitio.
@@ -197,7 +197,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Duendes MG Granada
 
 > Hola, Duendes MG Granada. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Ya tenéis web; con Jauría la web del club y las salidas con quién va quedan juntas.
@@ -209,7 +209,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Moto Club MotoGranada
 
 > Hola, Moto Club MotoGranada. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Tenéis foro y WhatsApp; la app junta las salidas, el chat y los avisos en un único lugar.
@@ -221,10 +221,10 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Club Kawasaki Granada
 
 > Hola, Club Kawasaki Granada. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
-> Para un club de marca, las salidas con mapa y La Manada (puntos y rangos) dan algo más que un grupo de WhatsApp.
+> Para un club de marca, las salidas con mapa y el ranking (puntos y rangos) dan algo más que un grupo de WhatsApp.
 >
 > Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
 > Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
@@ -233,7 +233,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Las Alpujarras Moto Club
 
 > Hola, Las Alpujarras Moto Club. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con vuestra concentración de la Alpujarra, la app os deja tener la web del club y las salidas del año a mano.
@@ -245,7 +245,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Motoclub Gremlin's Motril
 
 > Hola, Motoclub Gremlin's Motril. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con el aniversario de septiembre en Motril, podéis organizar la concentración y las rutas del año con todos.
@@ -257,7 +257,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Moto Club Tiburones
 
 > Hola, Moto Club Tiburones. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con vuestra concentración de junio, la app os da la web del club y avisos al móvil de todos.
@@ -269,7 +269,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Ruta Sur Moto Club
 
 > Hola, Ruta Sur Moto Club. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Como club federado, os sirve tener la web pública y las salidas del año en un solo lugar.
@@ -281,7 +281,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Moto Club El Pozo Guadix
 
 > Hola, Moto Club El Pozo Guadix. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Para un club de Guadix, tener la web y las salidas en el móvil de todos os ahorra perseguir a la gente por WhatsApp.
@@ -293,7 +293,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Club Motero Malagueño · Locos por la Gasolina
 
 > Hola, Club Motero Malagueño · Locos por la Gasolina. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con web propia ya os va bien; con Jauría, las salidas con mapa y quién se apunta quedan en el móvil de todos.
@@ -305,7 +305,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Club Motoboquerones
 
 > Hola, Club Motoboquerones. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Si salís casi todos los fines de semana, publicar la ruta con su mapa y que cada uno pulse «me apunto» os ahorra mucho mensaje.
@@ -317,7 +317,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Málaga Motoclub 1948
 
 > Hola, Málaga Motoclub 1948. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con tantos años de club, tendréis mucha historia y mucho socio: la app os da una web del club y un sitio donde juntarlo todo.
@@ -329,7 +329,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### MotoClub Coyotes Málaga
 
 > Hola, MotoClub Coyotes Málaga. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Ya tenéis web; con Jauría la web del club y las salidas con quién va quedan juntas.
@@ -341,7 +341,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### MotoClub Los Mentirosos
 
 > Hola, MotoClub Los Mentirosos. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con más de 30 años de club y vuestra concentración de Marbella, la app os deja tener la web y las salidas del año en un solo sitio.
@@ -353,7 +353,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Moteros Alhaurín
 
 > Hola, Moteros Alhaurín. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con una concentración tan grande, la app os ayuda a juntar a los vuestros y avisarles al móvil durante el año.
@@ -365,7 +365,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Moto Club Komando Amimoto
 
 > Hola, Moto Club Komando Amimoto. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con un festival así, la app os da una web del club y avisos al móvil de todos los que vais.
@@ -377,7 +377,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Peña Motera Rincón de la Victoria
 
 > Hola, Peña Motera Rincón de la Victoria. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Si coincidís con otros clubes de la zona, la app os deja tener la web de la peña y las salidas con mapa a mano.
@@ -389,7 +389,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Asociación Moto Club Puerto de la Torre
 
 > Hola, Asociación Moto Club Puerto de la Torre. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con tanto socio, la app os deja avisarles al móvil y ver quién va a cada salida sin perseguir a nadie.
@@ -401,7 +401,7 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 ### Peña Motera Colonia Santa Inés
 
 > Hola, Peña Motera Colonia Santa Inés. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
-> la web del club, las salidas con su ruta y quién se apunta, el mapa en directo, el chat y La Manada (puntos y rangos
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 >
 > Con vuestra concentración de octubre, la app os deja tener la web de la peña y las salidas del año a mano.
