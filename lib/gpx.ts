@@ -109,6 +109,39 @@ export function aGpx(nombre: string, puntos: Punto[]): string {
   ].join("\n");
 }
 
+/** Cuántos puntos de la ruta se le pasan a Google Maps: la app admite hasta 9 paradas además del destino. */
+export const PASOS_PARA_NAVEGAR = 8;
+
+/**
+ * Google Maps con la ruta entera: desde donde estés, al comienzo de la ruta, por unos puntos repartidos a la misma
+ * distancia y hasta el final. No la sigue al metro (Google busca su camino entre punto y punto), pero sí por dónde va.
+ */
+export function navegarLaRuta(ruta: Punto[], pasos = PASOS_PARA_NAVEGAR): string | null {
+  if (ruta.length < 2) return null;
+  const rad = (g: number) => (g * Math.PI) / 180;
+  const acumulado = [0];
+  for (let i = 1; i < ruta.length; i++) {
+    const [a1, o1] = ruta[i - 1]!;
+    const [a2, o2] = ruta[i]!;
+    const h = Math.sin(rad(a2 - a1) / 2) ** 2 + Math.cos(rad(a1)) * Math.cos(rad(a2)) * Math.sin(rad(o2 - o1) / 2) ** 2;
+    acumulado.push(acumulado[i - 1]! + 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h))));
+  }
+  const total = acumulado[acumulado.length - 1]!;
+  const texto = ([lat, lon]: Punto) => `${lat.toFixed(5)},${lon.toFixed(5)}`;
+  // El comienzo y, a partes iguales, los demás (sin el final, que es el destino).
+  const elegidos: Punto[] = [ruta[0]!];
+  let j = 0;
+  for (let k = 1; k < pasos; k++) {
+    const meta = (total * k) / pasos;
+    while (j < acumulado.length - 1 && acumulado[j]! < meta) j++;
+    const p = ruta[j]!;
+    if (texto(p) !== texto(elegidos[elegidos.length - 1]!)) elegidos.push(p);
+  }
+  const destino = ruta[ruta.length - 1]!;
+  const parametros = new URLSearchParams({ api: "1", destination: texto(destino), travelmode: "driving", waypoints: elegidos.map(texto).join("|") });
+  return `https://www.google.com/maps/dir/?${parametros.toString()}`;
+}
+
 /** Enlaces para ir a un punto con la app de navegación que use cada uno. */
 export function enlacesParaLlegar([lat, lon]: Punto) {
   return {

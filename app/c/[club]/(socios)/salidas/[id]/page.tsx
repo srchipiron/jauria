@@ -24,7 +24,7 @@ import { DgtEnLaRuta } from "@/components/dgt-en-la-ruta";
 import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
 import { peligrosCercaDe } from "@/lib/peligros";
 import { urlDeFoto } from "@/lib/fotos";
-import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
+import { enlacesParaLlegar, leerRuta, navegarLaRuta, PASOS_PARA_NAVEGAR, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
 import { FilasDePapeles, PAPELES, RepartirPapeles, type Papel } from "@/components/papeles-de-la-salida";
@@ -858,6 +858,21 @@ export default async function DetalleDeSalida({
                     GPX
                   </a>
                 </Button>
+              </div>
+            ) : null}
+
+            {ruta && navegarLaRuta(ruta) ? (
+              <div>
+                <Button asChild variant="outline" className="h-12 w-full">
+                  <a href={navegarLaRuta(ruta)!} target="_blank" rel="noreferrer" data-testid="navegar-ruta">
+                    <Navigation />
+                    Seguir la ruta con Google Maps
+                  </a>
+                </Button>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Te lleva al comienzo y luego por la ruta, pasando por {PASOS_PARA_NAVEGAR} puntos de ella. Entre punto y punto va por donde
+                  diga Google: para ir clavado, el GPX.
+                </p>
               </div>
             ) : null}
 

@@ -5,7 +5,7 @@ import { Formulario } from "@/components/formulario";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { crearSalida } from "@/lib/acciones";
 import type { Punto } from "@/lib/gpx";
-import type { PuntoHabitual } from "@/lib/inicio-mapa";
+import type { PuntoHabitual, RutaDeAntes } from "@/lib/inicio-mapa";
 
 /**
  * Crear una salida en un solo paso: lo de quedar, el punto en el mapa y, si la hay, la ruta (GPX o enlace). Antes el
@@ -19,12 +19,15 @@ export function FormularioNuevaSalida({
   sinAbierta = false,
   inicio = null,
   habituales = [],
+  rutas = [],
 }: {
   slug: string;
   boton?: string;
   sinAbierta?: boolean;
   inicio?: { punto: Punto; zoom: number } | null;
   habituales?: PuntoHabitual[];
+  /** Rutas que el club ya hizo, para repetir una. */
+  rutas?: RutaDeAntes[];
 }) {
   return (
     <Formulario accion={crearSalida.bind(null, slug)} boton={boton} tamano="lg">
@@ -69,7 +72,7 @@ export function FormularioNuevaSalida({
             </div>
           </div>
           <div className="order-3 min-w-0 @[52rem]:order-none">
-            <EditorDeRuta lugar="" habituales={habituales} punto={null} ruta={null} rutaNombre={null} rutaEnlace={null} inicio={inicio} paradas={{ inicial: [], salidaIso: null, vuelta: null }} />
+            <EditorDeRuta lugar="" habituales={habituales} rutasDeAntes={rutas} slug={slug} punto={null} ruta={null} rutaNombre={null} rutaEnlace={null} inicio={inicio} paradas={{ inicial: [], salidaIso: null, vuelta: null }} />
           </div>
         </div>
       </div>

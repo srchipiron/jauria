@@ -16,6 +16,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Puedo repetir una ruta que ya hicimos otra vez?",
+    respuesta:
+      "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla.",
+    palabras: "repetir ruta anterior antes otra vez misma de siempre reutilizar copiar gpx crear salida",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
     respuesta:
       "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
@@ -589,8 +596,8 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "¿Cómo descargo la ruta para mi GPS?",
-    respuesta: "En el detalle de la salida, si quien organiza subió la ruta, tienes «Descargar la ruta (GPX)». Se abre con casi cualquier GPS o app de rutas.",
-    palabras: "gpx gps track garmin calimoto wikiloc descargar",
+    respuesta: "En el detalle de la salida, si quien organiza puso la ruta, tienes «Descargar la ruta (GPX)». Se abre con casi cualquier GPS o app de rutas. Si no llevas GPS, «Seguir la ruta con Google Maps» te lleva hasta el comienzo y luego por la ruta, pasando por ocho puntos de ella; entre punto y punto va por donde diga Google, así que para ir clavado, el GPX.",
+    palabras: "gpx gps track garmin calimoto wikiloc descargar google maps navegar seguir ruta voz",
   },
   {
     pregunta: "¿Cómo comparto mi ubicación durante la salida?",
@@ -895,6 +902,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
     preguntas: [
       "¿Cómo creo una salida rápido?",
       "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
+      "¿Puedo repetir una ruta que ya hicimos otra vez?",
       "¿Qué es «Prepara la salida»?",
       "¿Qué es «Antes de salir» y dónde está?",
       "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",

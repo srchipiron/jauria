@@ -393,6 +393,20 @@ test("al crear una salida, un toque en un sitio de siempre pone el nombre y el p
   await expect(page.getByLabel("Dónde (opcional)")).toBeVisible();
 });
 
+test("al crear una salida, se repite con un toque una ruta que el club ya hizo", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  const antes = page.getByTestId("rutas-de-antes");
+  await expect(antes.getByRole("button")).toHaveCount(3);
+  await expect(antes.getByRole("button", { name: /Ruta de los pueblos blancos.*90 km/ })).toBeVisible();
+  await antes.getByRole("button", { name: /Ruta de otoño por la costa/ }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta de otoño por la costa");
+  await expect(antes.getByRole("button", { name: /Ruta de otoño por la costa/ })).toHaveAttribute("aria-pressed", "true");
+  // Viaja con el formulario, y el punto de encuentro se propone donde empieza.
+  expect(JSON.parse(await page.locator('input[name="ruta"]').inputValue()).length).toBeGreaterThan(1);
+  await expect(page.getByTestId("estado-punto")).toContainText("Marcado en");
+});
+
 test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carreteras", async ({ page }) => {
   // El servidor de rutas es de fuera: aquí contesta la prueba, con un camino que da un rodeo (no es la línea recta).
   let pedidas = 0;
@@ -691,7 +705,11 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
   // En la salida: mapa, enlaces para llegar, descarga del GPX y enlace a la otra app.
   await expect(page.getByRole("heading", { name: "La ruta y cómo llegar" })).toBeVisible();
   await expect(page.getByRole("application", { name: "Mapa de la salida" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Google Maps" })).toHaveAttribute("href", /destination=36\.7,-2\.1$/);
+  await expect(page.getByRole("link", { name: "Google Maps", exact: true })).toHaveAttribute("href", /destination=36\.7,-2\.1$/);
+  // Y la ruta entera en Google Maps: al comienzo, por puntos de ella y hasta el final.
+  const navegar = new URL((await page.getByTestId("navegar-ruta").getAttribute("href"))!);
+  expect(navegar.searchParams.get("waypoints")!.split("|")[0]).toBe("36.70000,-2.10000");
+  expect(navegar.searchParams.get("destination")).toMatch(/^36\.\d+,-?\d/);
   await expect(page.getByRole("link", { name: "Waze" })).toHaveAttribute("href", /ll=36\.7,-2\.1/);
   await expect(page.getByText(/Ruta de \d+([.,]\d)? km/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Abrir la ruta en rutas.test" })).toBeVisible();
@@ -2240,6 +2258,11 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   await entrar(page, "socio@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).first().click();
   await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
+  // Un error de la app se apunta; el que mete el propio navegador del móvil (`__firefox__`) no.
+  await page.evaluate(() => {
+    window.dispatchEvent(new ErrorEvent("error", { message: "ReferenceError: Can't find variable: __firefox__" }));
+    window.dispatchEvent(new ErrorEvent("error", { message: "Error de prueba del recorrido" }));
+  });
   await page.waitForTimeout(12_000);
 
   await expect
@@ -2251,6 +2274,10 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
       { timeout: 15_000 },
     )
     .toEqual(expect.arrayContaining(["/c/:club/inicio", "/c/:club/salidas"]));
+  const { data: errores } = await servicio.from("metricas").select("detalle").eq("usuario_id", elena).eq("tipo", "error").gte("creado_en", desde);
+  const textos = (errores ?? []).map((m) => String(m.detalle));
+  expect(textos.some((t) => t.includes("Error de prueba del recorrido"))).toBe(true);
+  expect(textos.some((t) => t.includes("__firefox__"))).toBe(false);
 
   await servicio.from("metricas").delete().eq("usuario_id", elena).gte("creado_en", desde);
 });
