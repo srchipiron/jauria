@@ -14,7 +14,8 @@ test.describe("nombres y motes de personas", () => {
   let nombre = "";
   let mote = "";
   test.beforeAll(() => {
-    [nombre, mote] = sql(`select nombre, coalesce(mote, '') from public.perfiles where id = '${yo.id}';`)[0]!.split("|");
+    const [n = "", m = ""] = sql(`select nombre, coalesce(mote, '') from public.perfiles where id = '${yo.id}';`)[0]!.split("|");
+    [nombre, mote] = [n, m];
   });
   test.afterAll(() => {
     sql(`begin; set local session_replication_role = replica;
