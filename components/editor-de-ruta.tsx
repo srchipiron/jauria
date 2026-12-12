@@ -1,14 +1,15 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent } from "react";
-import { ClipboardPaste, FileUp, LocateFixed, MapPin, PenLine, Route, Trash2 } from "lucide-react";
+import { ClipboardPaste, FileUp, History, LocateFixed, MapPin, PenLine, Route, Trash2 } from "lucide-react";
 import { DibujarRuta } from "@/components/dibujar-ruta";
 import { EditarParadas } from "@/components/editar-paradas";
 import { Mapa } from "@/components/mapa";
 import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
 import { aligerar, kilometros, leerCoordenadas, puntosDeGpx, type Punto } from "@/lib/gpx";
-import type { PuntoHabitual } from "@/lib/inicio-mapa";
+import { fechaCorta } from "@/lib/formato";
+import type { PuntoHabitual, RutaDeAntes } from "@/lib/inicio-mapa";
 import type { Parada } from "@/lib/tiempo-ruta";
 
 type Props = {
@@ -22,6 +23,10 @@ type Props = {
   lugar: string;
   /** Donde más ha quedado el club: se eligen con un toque (nombre y punto a la vez). */
   habituales?: PuntoHabitual[];
+  /** Rutas que el club ya hizo: se repite una con un toque (su trazado se descarga entonces). */
+  rutasDeAntes?: RutaDeAntes[];
+  /** El club, para descargar el trazado de una ruta de antes. */
+  slug?: string;
   /** Las paradas, aquí para que sepan los km de la ruta en cuanto se importa el GPX. */
   paradas: { inicial: Parada[]; salidaIso: string | null; vuelta: string | null };
 };
@@ -31,7 +36,7 @@ type Props = {
  * encuentro (nombre y sitio, o uno de los de siempre con un toque), la ruta desde un GPX o un enlace, y las paradas.
  * Lo elegido viaja en campos ocultos con el resto del formulario.
  */
-export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombre, rutaEnlace, inicio, lugar: lugarInicial, habituales = [], paradas }: Props) {
+export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombre, rutaEnlace, inicio, lugar: lugarInicial, habituales = [], rutasDeAntes = [], slug, paradas }: Props) {
   const [punto, setPunto] = useState<Punto | null>(puntoInicial);
   const [lugar, setLugar] = useState(lugarInicial);
   const [pegar, setPegar] = useState(false);
@@ -40,6 +45,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
   const [aviso, setAviso] = useState<string | null>(null);
   const [coordenadas, setCoordenadas] = useState("");
   const [dibujando, setDibujando] = useState(false);
+  const [cargando, setCargando] = useState<string | null>(null);
   const fichero = useRef<HTMLInputElement>(null);
 
   async function alElegirFichero(evento: ChangeEvent<HTMLInputElement>) {
@@ -53,6 +59,27 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
     setNombre(elegido.name.slice(0, 120));
     // Lo normal es quedar donde empieza la ruta: se propone si aún no hay punto.
     if (!punto) setPunto(aligerar([puntos[0]!, puntos[1]!])[0]!);
+  }
+
+  // Repetir una ruta que el club ya hizo: se baja su GPX (la base de datos decide si se puede ver) y se usa tal cual.
+  async function usarRutaDeAntes(r: RutaDeAntes) {
+    if (!slug || cargando) return;
+    setAviso(null);
+    setCargando(r.id);
+    try {
+      const respuesta = await fetch(`/c/${slug}/salidas/${r.id}/ruta.gpx`, { cache: "no-store" });
+      const puntos = respuesta.ok ? puntosDeGpx(await respuesta.text()) : [];
+      if (puntos.length < 2) return setAviso("No hemos podido traer esa ruta. Prueba otra vez en un momento.");
+      setRuta(puntos);
+      setNombre(r.nombre);
+      setDibujando(false);
+      if (fichero.current) fichero.current.value = "";
+      if (!punto) setPunto(puntos[0]!);
+    } catch {
+      setAviso("No hemos podido traer esa ruta. Mira si tienes conexión.");
+    } finally {
+      setCargando(null);
+    }
   }
 
   function quitarRuta() {
@@ -197,6 +224,38 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
           <input ref={fichero} type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" className="sr-only" onChange={alElegirFichero} aria-label="Fichero GPX de la ruta" />
         </label>
         <p className="mt-1.5 text-sm text-muted-foreground">El que exportan Calimoto, Kurviger, Wikiloc, Google My Maps o tu GPS.</p>
+        {slug && rutasDeAntes.length ? (
+          <div className="mt-4">
+            <p className="mb-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+              <History className="size-4 shrink-0" />
+              O repite una que ya hicisteis:
+            </p>
+            <ul className="flex flex-col divide-y divide-tono/10 rounded-lg border border-tono/15" data-testid="rutas-de-antes">
+              {rutasDeAntes.map((r) => {
+                const elegida = !!ruta && nombre === r.nombre && Math.abs(kilometros(ruta) - r.km) < 2;
+                return (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      aria-pressed={elegida}
+                      disabled={!!cargando}
+                      onClick={() => usarRutaDeAntes(r)}
+                      className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left hover:bg-tono/5 disabled:opacity-60 aria-pressed:bg-primary/10"
+                    >
+                      <Route className="size-4 shrink-0 text-primary" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{r.titulo}</span>
+                        <span className="text-sm text-muted-foreground">
+                          {Math.round(r.km).toLocaleString("es-ES")} km · {cargando === r.id ? "trayéndola…" : fechaCorta(r.fecha)}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       {aviso ? (

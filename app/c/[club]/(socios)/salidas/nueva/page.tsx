@@ -20,7 +20,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
   const libre = !oficial && !grupo;
   const quien = grupo ? "el grupo" : "el club";
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas`);
-  const { inicio, habituales } = await mapaDelClub(club.id);
+  const { inicio, habituales, rutas } = await mapaDelClub(club.id);
 
   return (
     <>
@@ -58,7 +58,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
       )}
       {/* A lo ancho en el ordenador (`data-pantalla-ancha`): el formulario se abre en dos columnas, con el mapa grande. */}
       <Card data-pantalla-ancha>
-        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} inicio={inicio} habituales={habituales} />
+        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} inicio={inicio} habituales={habituales} rutas={rutas} />
       </Card>
     </>
   );

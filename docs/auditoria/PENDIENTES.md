@@ -70,6 +70,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 ## Arreglado
 
 - v0.89.4: un club que se hace privado sale del mapa del sitio al momento; la frase de la nevera en «Privacidad».
+- 11/12 (sin versión pública): el medidor ya no apunta como error lo que mete el propio navegador del móvil en la página
+  (`window.__firefox__`, el modo lectura de Firefox en iPhone): eran 7 avisos de una sola sesión del 9/12, no de Jauría.
 - 11/12 (sin versión pública, de administración; migración 153): el filtro de nombres feos vale también para el nombre y el mote
   de las personas (en «Mi perfil» da JAU156; al dar de alta la cuenta no la rompe: queda «Sin nombre»). Para personas no mira
   las palabras pegadas dentro de otras (frenaba «Pollán», «Nazario»).

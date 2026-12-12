@@ -402,6 +402,20 @@ test("al crear una salida, un toque en un sitio de siempre pone el nombre y el p
   await expect(page.getByLabel("Dónde (opcional)")).toBeVisible();
 });
 
+test("al crear una salida, se repite con un toque una ruta que el club ya hizo", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  const antes = page.getByTestId("rutas-de-antes");
+  await expect(antes.getByRole("button")).toHaveCount(3);
+  await expect(antes.getByRole("button", { name: /Ruta de los pueblos blancos.*90 km/ })).toBeVisible();
+  await antes.getByRole("button", { name: /Ruta de otoño por la costa/ }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta de otoño por la costa");
+  await expect(antes.getByRole("button", { name: /Ruta de otoño por la costa/ })).toHaveAttribute("aria-pressed", "true");
+  // Viaja con el formulario, y el punto de encuentro se propone donde empieza.
+  expect(JSON.parse(await page.locator('input[name="ruta"]').inputValue()).length).toBeGreaterThan(1);
+  await expect(page.getByTestId("estado-punto")).toContainText("Marcado en");
+});
+
 test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carreteras", async ({ page }) => {
   // El servidor de rutas es de fuera: aquí contesta la prueba, con un camino que da un rodeo (no es la línea recta).
   let pedidas = 0;
@@ -2253,6 +2267,11 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   await entrar(page, "socio@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).first().click();
   await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
+  // Un error de la app se apunta; el que mete el propio navegador del móvil (`__firefox__`) no.
+  await page.evaluate(() => {
+    window.dispatchEvent(new ErrorEvent("error", { message: "ReferenceError: Can't find variable: __firefox__" }));
+    window.dispatchEvent(new ErrorEvent("error", { message: "Error de prueba del recorrido" }));
+  });
   await page.waitForTimeout(12_000);
 
   await expect
@@ -2264,6 +2283,10 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
       { timeout: 15_000 },
     )
     .toEqual(expect.arrayContaining(["/c/:club/inicio", "/c/:club/salidas"]));
+  const { data: errores } = await servicio.from("metricas").select("detalle").eq("usuario_id", elena).eq("tipo", "error").gte("creado_en", desde);
+  const textos = (errores ?? []).map((m) => String(m.detalle));
+  expect(textos.some((t) => t.includes("Error de prueba del recorrido"))).toBe(true);
+  expect(textos.some((t) => t.includes("__firefox__"))).toBe(false);
 
   await servicio.from("metricas").delete().eq("usuario_id", elena).gte("creado_en", desde);
 });
@@ -2311,7 +2334,7 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(24);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(25);
   // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
   await expect(page.frameLocator("iframe[title='Correo: Recordatorio del día antes']").getByText(/Te escribimos porque vas a esta salida/)).toBeVisible();
   await expect(page.frameLocator("iframe[title='Correo: Salida cancelada']").getByText(/Te escribimos porque ibas a ir a esta salida/)).toBeVisible();
@@ -2320,8 +2343,8 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 24 correos" }).click();
-  await expect(page.getByText(/Mandados los 24 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 25 correos" }).click();
+  await expect(page.getByText(/Mandados los 25 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la racha de quien acaba de llegar no le cuenta como fallos los meses de antes de entrar", async ({ page }) => {
