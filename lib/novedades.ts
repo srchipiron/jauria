@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.4",
+    fecha: "2026-12-12",
+    titulo: "Privado es privado desde el primer minuto",
+    cambios: [
+      "Si marcáis «Club privado» en la web del club, deja de ofrecerse a Google en ese mismo momento. Antes podía tardar hasta una hora.",
+      "En «Privacidad», lo que guardamos de la nevera se lee de corrido.",
+    ],
+  },
+  {
     version: "0.89.3",
     fecha: "2026-12-12",
     titulo: "Un empujón para arrancar",
@@ -45,14 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Al crear o editar una salida, debajo de «Importar GPX» salen las últimas rutas que ya hicisteis, con sus km. Tocas una y es la de esta salida, sin buscar el GPX otra vez.",
     ],
     nota: "Casi todos los clubes tenemos cuatro o cinco rutas de siempre. Ahora se repiten de un toque.",
-  },
-  {
-    version: "0.89.1",
-    fecha: "2026-12-11",
-    titulo: "La ruta, en Google Maps",
-    cambios: [
-      "En la salida, «Seguir la ruta con Google Maps»: te lleva hasta el comienzo y luego por la ruta, pasando por ocho puntos de ella, con la voz de Google diciéndote por dónde. Para quien no lleva GPS ni quiere cargar el GPX.",
-    ],
   },
 ];
 
@@ -89,6 +90,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
       "La ruta, en GPX o dibujada con el dedo en el mapa: la línea va sola por las carreteras y te dice los km.",
       "Un mapa hecho para ir en moto: relieve para ver las sierras, el número de cada carretera en un cartelito del color de su señal, gasolineras y miradores, y un botón para ver la foto aérea.",
       "Con la app de Android, la radio de la salida sigue sonando por el casco con el móvil bloqueado, y se habla con el botón de pausa del intercomunicador, sin mirar la pantalla.",

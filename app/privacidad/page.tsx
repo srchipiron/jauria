@@ -111,7 +111,7 @@ export default function Privacidad() {
                 ven los del club y se borra al año. También quién tiene llave, que lo decide la junta.
               </li>
               <li>
-                <strong>Nevera:</strong> lo que apuntas que coges (la cámara, si escaneas un código, solo lee el código: no se guarda ninguna imagen) (qué, cuántos, a qué precio y cuándo) y si está pagado. Lo ves tú y la junta. Lo pagado
+                <strong>Nevera:</strong> lo que apuntas que coges (qué, cuántos, a qué precio y cuándo) y si está pagado. Lo ves tú y la junta. Si escaneas un código, la cámara solo lee el código: no se guarda ninguna imagen. Lo pagado
                 se borra a los dos años.
               </li>
               <li>

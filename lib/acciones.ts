@@ -393,6 +393,9 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   await borrarFotos(supabase, sobran);
   revalidatePath(`/c/${slug}`, "layout");
   revalidatePath("/");
+  // El mapa del sitio se guarda una hora: si el club se hace privado (o deja de serlo), que Google lo sepa ya
+  // (auditoría del 12/12/2026).
+  revalidatePath("/sitemap.xml");
   return { ok: "Guardado. Ya se ve en la web pública." };
 }
 
