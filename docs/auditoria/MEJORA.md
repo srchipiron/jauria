@@ -102,3 +102,30 @@ Qué cambié (tres cosas):
    quito lo que ya dicen la guía y `CLAUDE.md` (que la guía está partida en papeles, que `CLAUDE.md` es corto).
 
 Para mirar el sábado: esas señales; choques de números tras la ampliación de Juanjo.
+
+## 12/12/2026 · cuarta visita (sábado)
+
+Sin dato de créditos: turno normal, sin encadenar.
+
+Cómo fueron las señales del miércoles (del 9/12 a las 10:45 al 12/12):
+1. **Fallos compartidos:** un solo fallo repetido de verdad en dos ramas («versión al pie…», `claude/sede` y
+   `claude/icono-android`), y ninguna rama con más de dos fallos. Antes, una petición se reintentó cinco veces. Cumplido.
+   Al usar la herramienta vi un hueco: 4 de los 9 fallos salían «sin detalle» porque la comprobación no llegó a
+   arrancar (GitHub no creó ningún trabajo).
+2. **Paco en el parte:** sigue sin líneas. La causa no es su papel: su sesión no puede hacer commit sola y lo está
+   pidiendo a Javi (sesión nueva). Lo vuelvo a mirar cuando esté arreglado.
+3. **Lecciones:** siguen en 40 líneas.
+- Parte del taller: 0 líneas sin resultado de 48. Choques de números: ninguna versión repetida en los títulos.
+
+Lo nuevo que vi:
+- **A nadie le sale el dato de créditos desde el 5/12** (Sole, Vicenta, Toñi, yo). La guía dice que entonces no se
+  encadena, así que el taller funciona solo con turnos fijos. Es una decisión de Javi (créditos): apuntado en
+  `PENDIENTES.md` → «Para el dueño».
+
+Qué cambié (dos cosas):
+1. **`scripts/fallos-compartidos.mjs`:** las comprobaciones que no llegan a arrancar salen aparte («suele ser cosa de
+   GitHub; vuelve a lanzarla una vez»), y el resto enseña al menos el paso que falló aunque no se pueda leer el
+   registro. Probado con 72 horas: lo que salía «sin detalle» ahora sale como «no llegó a arrancar».
+2. **«Para el dueño»:** lo de los turnos encadenados parados.
+
+Para mirar el miércoles: si Javi decide algo sobre encadenar; Paco, cuando tenga sesión nueva.

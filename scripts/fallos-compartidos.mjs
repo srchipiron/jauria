@@ -22,18 +22,25 @@ const porPrueba = new Map();
 const sinDetalle = [];
 for (const r of ejecuciones) {
   let pruebas = [];
+  let trabajos = [];
   try {
-    for (const job of JSON.parse(gh(`repos/${REPO}/actions/runs/${r.id}/jobs`)).jobs) {
-      if (job.conclusion !== "failure") continue;
+    trabajos = JSON.parse(gh(`repos/${REPO}/actions/runs/${r.id}/jobs`)).jobs.filter((j) => j.conclusion === "failure");
+  } catch {}
+  // Sin ningún trabajo: la comprobación no llegó a arrancar (lo que pasó en GitHub, no en tu petición).
+  if (!trabajos.length) pruebas.push("(no llegó a arrancar: suele ser cosa de GitHub; vuelve a lanzarla una vez)");
+  for (const job of trabajos) {
+    const antes = pruebas.length;
+    try {
       const log = gh(`repos/${REPO}/actions/jobs/${job.id}/logs`);
       // Playwright resume los fallos al final como «  1) [movil] › e2e/fichero.spec.ts:12:1 › nombre de la prueba».
       for (const m of log.matchAll(/^\S+\s+\d+\) \[\w+\] › (\S+?):\d+:\d+ › (.+?)\s*$/gm)) pruebas.push(`${m[1]} › ${m[2]}`);
-      if (!pruebas.length) {
-        const paso = job.steps?.find((s) => s.conclusion === "failure")?.name;
-        if (paso) pruebas.push(`(paso «${paso}»)`);
-      }
+    } catch {}
+    // Sin registro (caducado o sin permiso) o sin pruebas con nombre: al menos el paso que falló.
+    if (pruebas.length === antes) {
+      const paso = job.steps?.find((s) => s.conclusion === "failure")?.name;
+      if (paso) pruebas.push(`(paso «${paso}»)`);
     }
-  } catch {}
+  }
   if (!pruebas.length) sinDetalle.push(r.head_branch);
   for (const p of new Set(pruebas)) {
     if (!porPrueba.has(p)) porPrueba.set(p, new Set());
@@ -48,10 +55,10 @@ if (!ejecuciones.length) {
 console.log(`Comprobaciones que fallaron en las últimas ${horas} horas: ${ejecuciones.length}.`);
 const lista = [...porPrueba].sort((a, b) => b[1].size - a[1].size);
 for (const [prueba, ramas] of lista) {
-  const marca = ramas.size > 1 ? "  ⚠ en varias ramas: no es de tu petición" : "";
+  const marca = ramas.size > 1 && !prueba.startsWith("(no llegó") ? "  ⚠ en varias ramas: no es de tu petición" : "";
   console.log(`- ${prueba}\n    ${[...ramas].join(", ")}${marca}`);
 }
 if (sinDetalle.length) console.log(`Sin detalle (no se pudo leer el registro): ${[...new Set(sinDetalle)].join(", ")}`);
-if (lista.some(([, ramas]) => ramas.size > 1)) {
+if (lista.some(([prueba, ramas]) => ramas.size > 1 && !prueba.startsWith("(no llegó"))) {
   console.log("\nHay fallos compartidos: no reintentes; avisa a Juanjo con el nombre de la prueba.");
 }
