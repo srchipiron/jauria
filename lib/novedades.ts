@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.2",
+    fecha: "2026-12-11",
+    titulo: "Repetir una ruta de otras veces",
+    cambios: [
+      "Al crear o editar una salida, debajo de «Importar GPX» salen las últimas rutas que ya hicisteis, con sus km. Tocas una y es la de esta salida, sin buscar el GPX otra vez.",
+    ],
+    nota: "Casi todos los clubes tenemos cuatro o cinco rutas de siempre. Ahora se repiten de un toque.",
+  },
+  {
     version: "0.89.1",
     fecha: "2026-12-11",
     titulo: "La ruta, en Google Maps",
@@ -45,15 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Si quieres que vaya por otra carretera, toca un punto en ella o arrastra una marca. Con «Volver a la salida» la cierras en redondo.",
     ],
     nota: "Muchos no usamos Kurviger ni Calimoto: la ruta la llevamos en la cabeza. Ahora se pinta en un momento desde el móvil y la ve todo el grupo.",
-  },
-  {
-    version: "0.88.4",
-    fecha: "2026-12-11",
-    titulo: "Recién llegado, sin fallos que no son tuyos",
-    cambios: [
-      "En la racha del ranking, los meses de antes de entrar en el club salen vacíos y no en gris como si no hubieras salido. Quien acaba de llegar ya no ve una fila de fallos el primer día.",
-      "Los correos de una salida (el recordatorio de la tarde antes y el de «no se hace») ya no dicen «apuntado»: valen igual para ellas que para ellos.",
-    ],
   },
 ];
 
@@ -155,6 +155,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Los escudos del Ranking llevan el lobo de Jauría en el color de tu rango y, según subes, ganan filete, pico, corona y alas.",
       "Tu rango en un anillo que se va llenando y tu racha de meses saliendo en cuadritos.",
+      "En la racha, los meses de antes de entrar en el club salen vacíos: quien acaba de llegar no ve una fila de fallos.",
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada. Lo de rutas que se confirman solas tiene un tope de puntos al día, para que se gane rodando.",
       "Más de 40 logros como en un videojuego, algunos secretos y otros que ya no se podrán conseguir más adelante. Eliges 3 para tu vitrina.",
       "«Gana puntos ahora» te dice qué puedes hacer ya, y la app te avisa cuando adelantas a alguien (o te adelantan).",

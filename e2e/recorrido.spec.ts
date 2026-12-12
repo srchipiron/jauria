@@ -393,6 +393,20 @@ test("al crear una salida, un toque en un sitio de siempre pone el nombre y el p
   await expect(page.getByLabel("Dónde (opcional)")).toBeVisible();
 });
 
+test("al crear una salida, se repite con un toque una ruta que el club ya hizo", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  const antes = page.getByTestId("rutas-de-antes");
+  await expect(antes.getByRole("button")).toHaveCount(3);
+  await expect(antes.getByRole("button", { name: /Ruta de los pueblos blancos.*90 km/ })).toBeVisible();
+  await antes.getByRole("button", { name: /Ruta de otoño por la costa/ }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta de otoño por la costa");
+  await expect(antes.getByRole("button", { name: /Ruta de otoño por la costa/ })).toHaveAttribute("aria-pressed", "true");
+  // Viaja con el formulario, y el punto de encuentro se propone donde empieza.
+  expect(JSON.parse(await page.locator('input[name="ruta"]').inputValue()).length).toBeGreaterThan(1);
+  await expect(page.getByTestId("estado-punto")).toContainText("Marcado en");
+});
+
 test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carreteras", async ({ page }) => {
   // El servidor de rutas es de fuera: aquí contesta la prueba, con un camino que da un rodeo (no es la línea recta).
   let pedidas = 0;

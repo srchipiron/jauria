@@ -55,7 +55,7 @@ export default async function EditarSalida({
   const { nueva } = await searchParams;
 
   // Si la salida aún no tiene punto, el mapa empieza en la zona del club; y los sitios de siempre, a un toque.
-  const { inicio, habituales } = await mapaDelClub(club.id);
+  const { inicio, habituales, rutas } = await mapaDelClub(club.id, id);
 
   return (
     <>
@@ -95,6 +95,8 @@ export default async function EditarSalida({
           <EditorDeRuta
             lugar={salida.punto_encuentro}
             habituales={habituales}
+            rutasDeAntes={rutas}
+            slug={slug}
             punto={salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null}
             ruta={leerRuta(salida.ruta)}
             rutaNombre={salida.ruta_nombre}
