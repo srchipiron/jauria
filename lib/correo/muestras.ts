@@ -69,6 +69,9 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     m("confirmar_correo", "Confirma tu correo", "Alguien entra por el enlace abierto o con una invitación sin email: hasta que confirme, no le llega nada más.", C.confirmarCorreo({
       sitio, club, nombre: "Carmen", enlace: `${sitio}/correo/confirmar/ejemplo`,
     })),
+    m("arranque", "Pon en marcha tu club", "A quien creó un club o grupo hace 3 días (y otra vez a los 10) si aún no ha arrancado y no ha vuelto a entrar.", C.arranqueDelClub({
+      sitio, club, nombre: "Ramón", vez: 1, gente: 1, salidas: 0, baja,
+    })),
     m("sin_punto", "Falta el punto en el mapa", "La tarde antes, a quien lleva una salida que hay que abrir y sigue sin el punto de encuentro.", C.salidaSinPunto({
       sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", baja,
     })),

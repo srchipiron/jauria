@@ -444,6 +444,49 @@ export async function resumenesDelClub(opciones: { sitio?: string; forzar?: bool
   return { clubes: conNovedades, correos };
 }
 
+/**
+ * Puesta en marcha (lo lanza el recordatorio diario): a quien lleva un club o grupo creado hace 3 días (y otra vez a
+ * los 10) que aún no ha arrancado (menos de 4 personas o ninguna salida), qué le falta y un botón al siguiente paso.
+ * Solo si no ha entrado en la app estos dos últimos días (si entra, ya lo ve en «Pon en marcha tu club»). Cada vez,
+ * una sola vez por club y persona. Para el plan de negocio: muchos clubes se crean y se quedan con una persona.
+ */
+export async function arranqueDeClubes(sitioDado?: string) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { clubes: 0, correos: 0 };
+  const sitio = sitioDeCorreos(sitioDado);
+  const ahora = Date.now();
+  const hace = (dias: number) => new Date(ahora - dias * 86400000).toISOString();
+  // De 3 a 12 días: el primero entre el día 3 y el 9; el segundo desde el 10 (y hasta el 12, por si un día no se lanzó).
+  const { data: clubes } = await servicio.from("clubes").select("id, creado_en").eq("activo", true).lte("creado_en", hace(3)).gte("creado_en", hace(12)).limit(200);
+  let correos = 0;
+  let parados = 0;
+  for (const c of (clubes ?? []) as { id: string; creado_en: string }[]) {
+    const vez: 1 | 2 = Date.parse(c.creado_en) <= Date.parse(hace(10)) ? 2 : 1;
+    const [{ count: gente }, { count: salidas }] = await Promise.all([
+      servicio.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", c.id).eq("activo", true),
+      servicio.from("salidas").select("id", { count: "exact", head: true }).eq("club_id", c.id),
+    ]);
+    if ((gente ?? 0) >= 4 && (salidas ?? 0) > 0) continue;
+    parados++;
+    const ids = await quienesAdministran(c.id);
+    if (!ids.length) continue;
+    const { data: accesos, error } = await servicio.rpc("correo_ultimos_accesos", { p_usuarios: ids });
+    // Si no se puede saber cuándo entraron, no se escribe: mejor callar que molestar.
+    if (error) continue;
+    const recientes = new Set(((accesos ?? []) as { usuario_id: string; ultimo_acceso: string | null }[]).filter((a) => a.ultimo_acceso && a.ultimo_acceso >= hace(2)).map((a) => a.usuario_id));
+    const club = await elClub(c.id);
+    if (!club) continue;
+    for (const d of await destinatarios(ids.filter((u) => !recientes.has(u)))) {
+      if (!quiere(d, "club")) continue;
+      const bajas = enlacesDeBaja(sitio, d.token, "club");
+      const { asunto, correo } = C.arranqueDelClub({ sitio, club, nombre: d.nombre, vez, gente: gente ?? 0, salidas: salidas ?? 0, baja: bajas.baja });
+      const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "arranque", ref: `${c.id}:${vez}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+      if (r === "enviado") correos++;
+    }
+  }
+  return { clubes: parados, correos };
+}
+
 /** «Mi taller»: recordatorio de lo que vence en un mes y en una semana, a su dueño (lo lanza el recordatorio diario). */
 export async function recordatoriosDelTaller(sitioDado?: string) {
   const servicio = crearClienteDeServicio();

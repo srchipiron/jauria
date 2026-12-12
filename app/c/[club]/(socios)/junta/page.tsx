@@ -63,7 +63,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   // Todo a la vez: cada consulta es un viaje a la base de datos.
   // Dónde empieza el mapa de «Nueva salida» y los sitios donde soléis quedar, como en «Crear salida» (antes aquí salía
   // toda España). Se pide a la vez que lo demás.
-  const mapaPedido = puede("salidas.organizar") ? mapaDelClub(club.id) : Promise.resolve({ inicio: null, habituales: [] });
+  const mapaPedido = puede("salidas.organizar") ? mapaDelClub(club.id) : Promise.resolve({ inicio: null, habituales: [], rutas: [] });
   const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }, , { count: denunciasAbiertas }] = await Promise.all([
     gestionaSocios
       ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en, usuario_id").eq("club_id", club.id)
@@ -460,7 +460,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         <section className="order-4 xl:order-none xl:col-span-2">
           <TituloSeccion id="salida">Nueva salida</TituloSeccion>
           <Card>
-            <FormularioNuevaSalida slug={slug} inicio={mapa.inicio} habituales={mapa.habituales} />
+            <FormularioNuevaSalida slug={slug} inicio={mapa.inicio} habituales={mapa.habituales} rutas={mapa.rutas} />
           </Card>
         </section>
       ) : null}

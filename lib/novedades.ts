@@ -29,30 +29,29 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.3",
+    fecha: "2026-12-12",
+    titulo: "Un empujón para arrancar",
+    cambios: [
+      "Si creas un club o grupo y a los tres días aún estás tú solo o sin ninguna salida, te llega un correo con el siguiente paso: el enlace para el grupo de WhatsApp o crear la primera salida. Si sigue parado, otro a los diez días, y ya no te escribimos más por esto. Si entras en la app, no llega: ahí ya lo tienes en «Pon en marcha tu club».",
+    ],
+    nota: "Mucha gente crea su club con ganas y luego, entre semana, se le pasa. Con un recordatorio a tiempo se arranca.",
+  },
+  {
+    version: "0.89.2",
+    fecha: "2026-12-11",
+    titulo: "Repetir una ruta de otras veces",
+    cambios: [
+      "Al crear o editar una salida, debajo de «Importar GPX» salen las últimas rutas que ya hicisteis, con sus km. Tocas una y es la de esta salida, sin buscar el GPX otra vez.",
+    ],
+    nota: "Casi todos los clubes tenemos cuatro o cinco rutas de siempre. Ahora se repiten de un toque.",
+  },
+  {
     version: "0.89.1",
     fecha: "2026-12-11",
     titulo: "La ruta, en Google Maps",
     cambios: [
       "En la salida, «Seguir la ruta con Google Maps»: te lleva hasta el comienzo y luego por la ruta, pasando por ocho puntos de ella, con la voz de Google diciéndote por dónde. Para quien no lleva GPS ni quiere cargar el GPX.",
-    ],
-  },
-  {
-    version: "0.89.0",
-    fecha: "2026-12-11",
-    titulo: "La ruta, dibujada en el mapa",
-    cambios: [
-      "Al crear o editar una salida ya no hace falta tener el GPX: toca «Dibujarla en el mapa» y ve tocando los sitios por donde vais a pasar. La línea va sola por las carreteras y te dice los km.",
-      "Si quieres que vaya por otra carretera, toca un punto en ella o arrastra una marca. Con «Volver a la salida» la cierras en redondo.",
-    ],
-    nota: "Muchos no usamos Kurviger ni Calimoto: la ruta la llevamos en la cabeza. Ahora se pinta en un momento desde el móvil y la ve todo el grupo.",
-  },
-  {
-    version: "0.88.4",
-    fecha: "2026-12-11",
-    titulo: "Recién llegado, sin fallos que no son tuyos",
-    cambios: [
-      "En la racha del ranking, los meses de antes de entrar en el club salen vacíos y no en gris como si no hubieras salido. Quien acaba de llegar ya no ve una fila de fallos el primer día.",
-      "Los correos de una salida (el recordatorio de la tarde antes y el de «no se hace») ya no dicen «apuntado»: valen igual para ellas que para ellos.",
     ],
   },
 ];
@@ -90,6 +89,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "La ruta, en GPX o dibujada con el dedo en el mapa: la línea va sola por las carreteras y te dice los km.",
       "Un mapa hecho para ir en moto: relieve para ver las sierras, el número de cada carretera en un cartelito del color de su señal, gasolineras y miradores, y un botón para ver la foto aérea.",
       "Con la app de Android, la radio de la salida sigue sonando por el casco con el móvil bloqueado, y se habla con el botón de pausa del intercomunicador, sin mirar la pantalla.",
       "El mapa de la ruta se ajusta a ella sin meterse bajo los botones, y en «Modo en ruta» ocupa casi toda la pantalla.",
@@ -155,6 +155,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Los escudos del Ranking llevan el lobo de Jauría en el color de tu rango y, según subes, ganan filete, pico, corona y alas.",
       "Tu rango en un anillo que se va llenando y tu racha de meses saliendo en cuadritos.",
+      "En la racha, los meses de antes de entrar en el club salen vacíos: quien acaba de llegar no ve una fila de fallos.",
       "Puntos por salir a rodar, rangos de Cachorro a Leyenda, retos del mes y la liga de la temporada. Lo de rutas que se confirman solas tiene un tope de puntos al día, para que se gane rodando.",
       "Más de 40 logros como en un videojuego, algunos secretos y otros que ya no se podrán conseguir más adelante. Eliges 3 para tu vitrina.",
       "«Gana puntos ahora» te dice qué puedes hacer ya, y la app te avisa cuando adelantas a alguien (o te adelantan).",
