@@ -7,6 +7,7 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
 
+- Los turnos encadenados están parados (12/12/2026, Remedios): desde el 5/12 a ningún agente le sale el dato de créditos, y la guía dice que sin ese dato no se encadena. Desde entonces cada agente hace solo su turno fijo. Si Javi quiere más trabajo encadenado, tiene que decirlo (por ejemplo, encadenar sin el dato hasta un tope de turnos al día); si le vale así, no hay que hacer nada.
 - Nombre en redes (9/12/2026, `docs/captacion/nombre.md`): hechos y comprobados desde fuera YouTube, Telegram y X (@jauriamoto); Instagram ya era nuestro. Facebook y TikTok no se ven sin cuenta: confirmar sus enlaces para ponerlos al pie de la portada. @jauria de Telegram sigue libre.
 - De dónde llega la gente (9/12/2026, v0.85.1): en `/admin/metricas` → «De dónde llegan». Para próximos anuncios, enlazar con `?de=sitio` (p. ej. `https://pruebas.jauria.club/?de=instagram`) y así se cuenta aunque la app no diga de dónde viene.
 - Altas a prueba de trolls (10/12/2026, v0.85.2): los clubes nuevos nacen privados y «Sin revisar». Javi tiene que mirarlos en `/admin/clubes/<id>` (le llega correo) y darles «Está bien» o «Rechazar». La lista «Por revisar» ya sale arriba de `/admin` (v0.88.0) y el filtro de nombres feos vale también para los nombres y motes de las personas (migración 153; el de clubes se afinó en la 0.86.1).
