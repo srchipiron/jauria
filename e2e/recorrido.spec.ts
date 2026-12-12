@@ -191,6 +191,15 @@ test("los buscadores: mapa del sitio, páginas por provincia y lo privado fuera"
   expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain("FAQPage");
 });
 
+test("la privacidad se lee sin entrar y cuenta lo de la nevera en limpio", async ({ page }) => {
+  await page.goto("/privacidad");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText(/Nevera:/)).toBeVisible();
+  // Sin dos paréntesis seguidos (auditoría del 12/12/2026).
+  await expect(page.getByText(/\) \(qué, cuántos/)).toHaveCount(0);
+  await expect(page.getByText(/la cámara solo lee el código: no se guarda ninguna imagen/)).toBeVisible();
+});
+
 test("sin sesión, las pantallas del socio mandan a entrar", async ({ page }) => {
   await page.goto("/c/demo/salidas");
   await expect(page).toHaveURL(/\/entrar\?club=demo&siguiente=/);
@@ -3219,11 +3228,13 @@ test("una socia elige que la nombren en femenino y su papel sale como «Socia»"
   await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
 });
 
-test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", async ({ page, browser }) => {
+test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", async ({ page, browser, request }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   try {
+    // Mientras es público, sale en el mapa del sitio para los buscadores.
+    expect(await (await request.get("/sitemap.xml")).text()).toContain("/c/ejemplo-norte</loc>");
     // Quien lo preside lo hace privado desde «Web del club».
     await sinTutorial(page);
     await page.goto("/entrar?club=ejemplo-norte");
@@ -3251,6 +3262,8 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
     await fuera.goto("/rutas");
     await expect(fuera.getByText("Ruta de la costa norte")).toHaveCount(0);
     await fuera.close();
+    // Y sale del mapa del sitio al momento, no una hora después (auditoría del 12/12/2026).
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/c/ejemplo-norte");
   } finally {
     await servicio.from("clubes").update({ privado: false, en_liga: true }).eq("slug", "ejemplo-norte");
   }
