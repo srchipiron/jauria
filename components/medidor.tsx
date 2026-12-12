@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { anotar, configurarMedidor, deDondeLlega, limpiarTexto, normalizarRuta, vaciarCola } from "@/lib/medir";
+import { anotar, configurarMedidor, deDondeLlega, esRuidoDelNavegador, limpiarTexto, normalizarRuta, vaciarCola } from "@/lib/medir";
 
 const CADA_CUANTO_MANDO = 10_000;
 /** Un error igual no se apunta más de estas veces por visita (para no llenar la cola con el mismo). */
@@ -33,6 +33,8 @@ export function Medidor({ version, entorno }: { version: string; entorno: string
   useEffect(() => {
     const vistos = new Map<string, number>();
     function error(nombre: string, mensaje: string) {
+      // Lo que meten los propios navegadores en la página no es nuestro: no se apunta.
+      if (esRuidoDelNavegador(mensaje)) return;
       const detalle = limpiarTexto(mensaje || "sin mensaje");
       const veces = (vistos.get(detalle) ?? 0) + 1;
       vistos.set(detalle, veces);
