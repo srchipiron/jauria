@@ -446,7 +446,8 @@ test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carret
   const caja = (await dibujo.boundingBox())!;
   await page.mouse.click(caja.x + caja.width * 0.8, caja.y + caja.height * 0.3);
   await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos · unos [\d,]+ km/);
-  expect(pedidas).toBeGreaterThan(0);
+  // El texto sale al momento; el camino por carretera se pide 600 ms después (por si se sigue tocando): se espera a él.
+  await expect.poll(() => pedidas).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Quitar el último" }).click();
   await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
   // Al pulsar el botón la pantalla se ha podido mover: se vuelve a medir el mapa.
