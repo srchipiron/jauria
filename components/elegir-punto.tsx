@@ -14,7 +14,7 @@ type Props = {
 };
 
 /**
- * Marcar un sitio en el mapa (la sede del club): tocando el mapa, con «Estoy aquí» o pegando coordenadas. Como el punto
+ * Marcar un sitio en el mapa (la sede del club): tocando el mapa, con «Mi posición» o pegando coordenadas. Como el punto
  * de encuentro de «Editar salida»; lo elegido viaja en campos ocultos con el resto del formulario.
  */
 export function ElegirPunto({ punto: inicial, prefijo }: Props) {
@@ -53,7 +53,7 @@ export function ElegirPunto({ punto: inicial, prefijo }: Props) {
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="outline" size="sm" onClick={usarMiPosicion}>
           <LocateFixed />
-          Estoy aquí
+          Mi posición
         </Button>
         {punto ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => setPunto(null)}>

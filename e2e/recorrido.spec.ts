@@ -252,6 +252,9 @@ test("en el inicio, la próxima salida con «Me apunto» a un toque y los cuatro
   await expect(cuadros.getByRole("link").filter({ hasText: "Ranking" })).toHaveAttribute("href", "/c/demo/ranking");
   await expect(cuadros.getByRole("link").filter({ hasText: "Chat" })).toHaveAttribute("href", "/c/demo/chat");
   await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toHaveAttribute("href", "/c/demo/taller");
+  // Sin nada apuntado en Mi taller no está «Al día»: está vacío, y se le invita a empezar (auditoría del 13/12/2026).
+  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Vacío");
+  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Apunta la ITV y el seguro");
 
   try {
     await proxima.getByRole("button", { name: "Me apunto" }).click();
@@ -443,7 +446,8 @@ test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carret
   const caja = (await dibujo.boundingBox())!;
   await page.mouse.click(caja.x + caja.width * 0.8, caja.y + caja.height * 0.3);
   await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos · unos [\d,]+ km/);
-  expect(pedidas).toBeGreaterThan(0);
+  // El texto sale al momento; el camino por carretera se pide 600 ms después (por si se sigue tocando): se espera a él.
+  await expect.poll(() => pedidas).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Quitar el último" }).click();
   await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
   // Al pulsar el botón la pantalla se ha podido mover: se vuelve a medir el mapa.
@@ -2552,6 +2556,7 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
   await page.getByLabel("Nombre de la salida").fill("Salida para prepararla");
+  await expect(page.getByRole("button", { name: "Mi posición" })).toBeVisible();
   const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
   if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
   await page.locator(`[data-dia="${dia}"]`).click();
@@ -2563,6 +2568,10 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
   try {
     // 1. El punto, abierto el primero.
     await expect(preparar.getByText("0 de 5 hechos", { exact: false })).toBeVisible();
+    // Poner el punto con la posición no se llama «Estoy aquí»: ese es el botón de llegar, y el día de la salida
+    // salen los dos en la misma pantalla (auditoría del 13/12/2026: Paco pulsó el del mapa creyendo que llegaba).
+    await expect(preparar.getByRole("button", { name: "Mi posición" })).toBeVisible();
+    await expect(preparar.getByRole("button", { name: /Estoy aquí/ })).toHaveCount(0);
     await preparar.getByLabel("O pega las coordenadas").fill("36.8381, -2.4597");
     await expect(page.getByTestId("punto-preparar")).toContainText("Marcado");
     await preparar.getByRole("button", { name: "Guardar el punto" }).click();

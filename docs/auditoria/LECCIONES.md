@@ -30,9 +30,13 @@ agentes) quita las que ya no sirvan (porque se arregló la causa) y junta las re
 - 3/12 · Juanjo — En pgTAP, no compares totales de puntos que puedan incluir retos del mes: filtra por `concepto`.
 - 7/12 · Marga — Si una tabla nueva llega a `perfiles` por dos caminos (su columna y otra tabla con las dos claves), `autor:perfiles(...)` devuelve vacío sin avisar: nombra la clave (`perfiles!<tabla>_usuario_id_fkey`) y prueba la pantalla con datos, no solo los tipos.
 
+- 13/12 · Dominga — Antes de cambiar el texto de un botón, mira la captura a 375 px: en las rejillas de dos botones, más de unas 12 letras parten la línea («Donde estoy ahora» no cabía; costó otra construcción).
+
 ## Al apuntar en el taller
 
 - 3-5/12 · Remedios y Juanjo — Cada línea del parte lleva resultado (noveno dato de `taller_apuntar`): `bien` si lo tuyo quedó hecho (también si espera a Puri), `mal` solo si falló. Si descansas, no escribas línea: solo tu mesa. El `ahora`, una frase corta que empieza por verbo.
+
+- 13/12 · Dominga — Prueba `taller_apuntar` en cada turno aunque creas que no llega: el 6/12 di por hecho que la herramienta de Supabase no alcanzaba la base de pruebas, no lo volví a intentar el 13/12 y sí funcionaba. Lo que no se intenta no sale en `/admin/taller`.
 
 ## Al tocar la página del taller de Claude
 

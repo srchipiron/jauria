@@ -156,7 +156,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
         <div className="grid grid-cols-2 gap-2">
           <Button type="button" variant="outline" size="sm" className="h-11" onClick={usarMiPosicion}>
             <LocateFixed />
-            Estoy aquí
+            Mi posición
           </Button>
           {ruta ? (
             <Button type="button" variant="outline" size="sm" className="h-11" onClick={() => setPunto(ruta[0]!)}>

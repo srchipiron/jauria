@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.5",
+    fecha: "2026-12-13",
+    titulo: "Un solo «Estoy aquí» en la salida",
+    cambios: [
+      "Al marcar el punto de encuentro, el botón que lo pone donde estás se llama ahora «Mi posición». «Estoy aquí» es solo el de llegar a la salida.",
+      "En el inicio, si no tienes nada apuntado en Mi taller, el cuadro ya no dice «Al día»: dice «Vacío» y te invita a apuntar la ITV y el seguro.",
+    ],
+    nota: "Probando un club nuevo de principio a fin, el jefe de ruta pulsó el «Estoy aquí» del mapa el día de la salida creyendo que llegaba, y no quedó apuntado. Dos botones con el mismo nombre en la misma pantalla no puede ser.",
+  },
+  {
     version: "0.89.4",
     fecha: "2026-12-12",
     titulo: "Privado es privado desde el primer minuto",
@@ -45,15 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Si creas un club o grupo y a los tres días aún estás tú solo o sin ninguna salida, te llega un correo con el siguiente paso: el enlace para el grupo de WhatsApp o crear la primera salida. Si sigue parado, otro a los diez días, y ya no te escribimos más por esto. Si entras en la app, no llega: ahí ya lo tienes en «Pon en marcha tu club».",
     ],
     nota: "Mucha gente crea su club con ganas y luego, entre semana, se le pasa. Con un recordatorio a tiempo se arranca.",
-  },
-  {
-    version: "0.89.2",
-    fecha: "2026-12-11",
-    titulo: "Repetir una ruta de otras veces",
-    cambios: [
-      "Al crear o editar una salida, debajo de «Importar GPX» salen las últimas rutas que ya hicisteis, con sus km. Tocas una y es la de esta salida, sin buscar el GPX otra vez.",
-    ],
-    nota: "Casi todos los clubes tenemos cuatro o cinco rutas de siempre. Ahora se repiten de un toque.",
   },
 ];
 
@@ -90,6 +91,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
       "La ruta, en GPX o dibujada con el dedo en el mapa: la línea va sola por las carreteras y te dice los km.",
       "Un mapa hecho para ir en moto: relieve para ver las sierras, el número de cada carretera en un cartelito del color de su señal, gasolineras y miradores, y un botón para ver la foto aérea.",
