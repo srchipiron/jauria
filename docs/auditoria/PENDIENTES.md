@@ -23,6 +23,9 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
+- **Leve (13/12)** · Al poner la contraseña de la presidencia de un club nuevo, «Lo llevas tú, como Presidente» antes
+  de que diga cómo quiere que la nombren. Podría decir «Lo llevas tú» a secas, como los primeros pasos, que ya van sin
+  género.
 - **Leve (casi todo arreglado en 0.84.7, migración 139)** · En una salida que hay que abrir, durante la primera hora
   (hasta que la base de datos pasa lista sola), el resumen y los puntos cuentan como que fue a quien está apuntado aunque
   no haya llegado; al pasar la lista se corrige solo, también los votos (los puntos de la moto del día ya miran `fue`).
@@ -44,6 +47,11 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   lo dice en desarrollo), y descartar traductores o extensiones del móvil.
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
+
+- Que la junta vea si la persona invitada ya ha abierto la invitación («abierta» o «sin abrir», nada más) (9/12; la más
+  valiosa de la semana según el repaso del 13/12).
+- Un solo correo la víspera para quien organiza una salida sin punto en el mapa: hoy le llegan dos (11/12).
+- Una prueba de recorrido que abra las páginas legales (aviso legal, privacidad y cookies) (12/12).
 
 - **Funciones por club (0.86.0):** si otros clubes piden más cosas propias, meterlas como columna en
   `lib/funciones.ts` y solo si de verdad se van a usar. Javi pidió no complicar la app. (Aforo, escáner, aceptar
@@ -70,6 +78,9 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.5: el botón que pone el punto del mapa con tu posición se llama «Mi posición» (antes «Estoy aquí», como el de
+  llegar, y el día de la salida salían los dos en la misma pantalla); el cuadro «Mi taller» del inicio dice «Vacío» si
+  no hay nada apuntado.
 - v0.89.4: un club que se hace privado sale del mapa del sitio al momento; la frase de la nevera en «Privacidad».
 - 11/12 (sin versión pública): el medidor ya no apunta como error lo que mete el propio navegador del móvil en la página
   (`window.__firefox__`, el modo lectura de Firefox en iPhone): eran 7 avisos de una sola sesión del 9/12, no de Jauría.

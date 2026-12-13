@@ -70,7 +70,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
-  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: fechasDelTaller }, { data: yaPedido }, { data: kmDelTaller }, , { count: peligrosVivos }, { data: miMensaje }, { data: misUltimas }] =
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: fechasDelTaller }, { data: yaPedido }, { data: kmDelTaller }, , { count: peligrosVivos }, { data: miMensaje }, { data: misUltimas }, { count: fechasApuntadas }] =
     await Promise.all([
       supabase.from("salidas").select(`${COLUMNAS_SALIDA}, con_organizador, fecha_puesta_en`).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(5),
@@ -118,6 +118,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             .eq("salidas.estado", "programada")
             .limit(5)
         : Promise.resolve({ data: [] }),
+      // ¿Tiene algo apuntado en Mi taller? Si no, el cuadro invita a empezar en vez de decir «Al día».
+      supabase.from("taller_fechas").select("id", { count: "exact", head: true }).eq("usuario_id", usuario.id),
     ]);
   const otrasSalidas = await deOtrosClubes;
   // Mi taller: lo que vence en un mes o le faltan menos de 1.000 km (como mucho 4).
@@ -457,6 +459,11 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 {tallerPrimero.motos?.nombre ? ` de ${tallerPrimero.motos.nombre}` : ""}
                 {porVencer.length > 1 ? <span className="font-normal text-muted-foreground"> · y {porVencer.length - 1} más</span> : null}
               </span>
+            </>
+          ) : (fechasApuntadas ?? 0) === 0 ? (
+            <>
+              <span className={NUMERO}>Vacío</span>
+              <span className="text-sm text-muted-foreground">Apunta la ITV y el seguro y te avisamos</span>
             </>
           ) : (
             <>

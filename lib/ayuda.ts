@@ -38,7 +38,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
     respuesta:
-      "Llevas una salida que hay que abrir al llegar, y para abrirla hace falta el punto de encuentro en el mapa. Abre la salida y, en «Prepara la salida», toca el mapa donde quedáis (o elige uno de los sitios de siempre). En cuanto lo pones, el aviso se va. Si no lo pones, a la hora de salir la salida se cancela sola.",
+      "Llevas una salida que hay que abrir al llegar, y para abrirla hace falta el punto de encuentro en el mapa. Abre la salida y, en «Prepara la salida», toca el mapa donde quedáis (o elige uno de los sitios de siempre; si estás allí, «Mi posición» lo pone donde estás). En cuanto lo pones, el aviso se va. Si no lo pones, a la hora de salir la salida se cancela sola.",
     palabras: "punto mapa encuentro falta aviso correo cancela sola abrir ruta salida",
   },
   {

@@ -224,7 +224,7 @@ function IrA({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** El punto de encuentro: tocar el mapa, «Estoy aquí», el comienzo de la ruta o pegar las coordenadas. */
+/** El punto de encuentro: tocar el mapa, «Mi posición», el comienzo de la ruta o pegar las coordenadas. */
 function PasoDelPunto({ slug, salidaId, inicio, punto: inicial, ruta }: Props) {
   const [punto, setPunto] = useState<Punto | null>(inicial);
   const [coordenadas, setCoordenadas] = useState("");
@@ -253,7 +253,7 @@ function PasoDelPunto({ slug, salidaId, inicio, punto: inicial, ruta }: Props) {
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={usarMiPosicion} className="flex h-12 items-center justify-center gap-2 rounded-lg border border-tono/20 font-semibold hover:bg-tono/5">
           <LocateFixed className="size-5" />
-          Estoy aquí
+          Mi posición
         </button>
         {ruta ? (
           <button type="button" onClick={() => setPunto(ruta[0]!)} className="flex h-12 items-center justify-center gap-2 rounded-lg border border-tono/20 font-semibold hover:bg-tono/5">
