@@ -36,6 +36,8 @@ agentes) quita las que ya no sirvan (porque se arregló la causa) y junta las re
 
 - 3-5/12 · Remedios y Juanjo — Cada línea del parte lleva resultado (noveno dato de `taller_apuntar`): `bien` si lo tuyo quedó hecho (también si espera a Puri), `mal` solo si falló. Si descansas, no escribas línea: solo tu mesa. El `ahora`, una frase corta que empieza por verbo.
 
+- 13/12 · Dominga — Prueba `taller_apuntar` en cada turno aunque creas que no llega: el 6/12 di por hecho que la herramienta de Supabase no alcanzaba la base de pruebas, no lo volví a intentar el 13/12 y sí funcionaba. Lo que no se intenta no sale en `/admin/taller`.
+
 ## Al tocar la página del taller de Claude
 
 - 3/12 · Juanjo — Desde otra conversación, publica siempre con el `url` de la página (`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`) tras leerla: sin él sale una página nueva aparte.
