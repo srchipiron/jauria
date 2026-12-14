@@ -26,6 +26,8 @@ import { Compartir } from "@/components/compartir";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Noticia, type Salida } from "@/lib/tipos";
 import { COLUMNAS_NOTICIA, esClub, palabras, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
+import { provinciaDe } from "@/lib/provincias";
+import { slugDeProvincia } from "@/lib/seo";
 
 type Props = { params: Promise<{ club: string }> };
 
@@ -120,7 +122,8 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   const sedeAbiertaHasta = await abiertaHasta;
   const sede: Punto | null = club.sede_lat !== null && club.sede_lon !== null ? [club.sede_lat, club.sede_lon] : null;
   const llegar = sede ? enlacesParaLlegar(sede) : null;
-  const lugar = [club.localidad, club.provincia].filter(Boolean).join(", ");
+  // «Almería, Almería» no: si la provincia se llama como el pueblo, una vez.
+  const lugar = [club.localidad, club.provincia && club.provincia !== club.localidad ? club.provincia : null].filter(Boolean).join(", ");
   const portada = urlDeFoto(club.portada_ruta);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const contactos = [
@@ -526,12 +529,23 @@ function DatosParaBuscadores({ club, logo, portada, salidas, url, redes }: {
   url: string;
   redes: string[];
 }) {
+  // Con el sitio detrás del nombre también («Ruteros Sabinal Almería»): es como lo escribe quien lo busca.
+  const otrosNombres = club.localidad && !club.nombre.toLowerCase().includes(club.localidad.toLowerCase()) ? [`${club.nombre} ${club.localidad}`] : [];
+  const provincia = provinciaDe(club.provincia);
   const organizacion = {
     "@type": "SportsOrganization",
+    "@id": `${url}#club`,
     name: club.nombre,
+    ...(otrosNombres.length ? { alternateName: otrosNombres } : {}),
     url,
     sport: "Motociclismo",
-    ...(club.descripcion || club.lema ? { description: (club.descripcion ?? club.lema ?? "").slice(0, 300) } : {}),
+    ...(club.descripcion || club.lema ? { description: (club.descripcion ?? club.lema ?? "").replace(/\s+/g, " ").trim().slice(0, 300) } : {}),
+    ...(club.email_contacto ? { email: club.email_contacto } : {}),
+    ...(club.telefono_contacto ? { telephone: club.telefono_contacto } : {}),
+    ...(club.sede_lat !== null && club.sede_lon !== null
+      ? { location: { "@type": "Place", ...(club.sede_nombre ? { name: club.sede_nombre } : {}), geo: { "@type": "GeoCoordinates", latitude: club.sede_lat, longitude: club.sede_lon } } }
+      : {}),
+    ...(club.localidad ? { areaServed: club.provincia ?? club.localidad } : {}),
     ...(logo ? { logo } : {}),
     ...(portada ? { image: portada } : {}),
     ...(club.fundado_en ? { foundingDate: String(club.fundado_en) } : {}),
@@ -551,10 +565,21 @@ function DatosParaBuscadores({ club, logo, portada, salidas, url, redes }: {
       address: { "@type": "PostalAddress", addressLocality: club.localidad ?? undefined, addressCountry: "ES" },
       ...(s.encuentro_lat !== null && s.encuentro_lon !== null ? { geo: { "@type": "GeoCoordinates", latitude: s.encuentro_lat, longitude: s.encuentro_lon } } : {}),
     },
-    organizer: { "@type": "SportsOrganization", name: club.nombre, url },
+    organizer: { "@type": "SportsOrganization", "@id": `${url}#club`, name: club.nombre, url },
     ...(s.descripcion ? { description: s.descripcion.slice(0, 300) } : {}),
   }));
-  const datos = { "@context": "https://schema.org", "@graph": [organizacion, ...eventos] };
+  // Las migas («Jauría › Clubes › Almería › Ruteros Sabinal»): Google las enseña en lugar de la dirección.
+  const sitio = new URL(url).origin;
+  const migas = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { name: "Jauría", item: `${sitio}/` },
+      { name: "Clubes y grupos", item: `${sitio}/clubes` },
+      ...(provincia ? [{ name: provincia.nombre, item: `${sitio}/clubes/${slugDeProvincia(provincia)}` }] : []),
+      { name: club.nombre, item: url },
+    ].map((m, i) => ({ "@type": "ListItem", position: i + 1, ...m })),
+  };
+  const datos = { "@context": "https://schema.org", "@graph": [organizacion, migas, ...eventos] };
   // Dentro de <script>: cada «<» como \u003c para que ningún texto pueda cerrarlo.
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />;
 }

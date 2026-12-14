@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.8",
+    fecha: "2026-12-14",
+    titulo: "Que Google os encuentre",
+    cambios: [
+      "La web de cada club o grupo le cuenta a Google más cosas: dónde está vuestra sede, cómo contactaros y que sois de vuestro pueblo, para que al buscar vuestro nombre salgáis vosotros los primeros.",
+      "Arriba en la web ya no pone «Almería, Almería» cuando el pueblo y la provincia se llaman igual.",
+    ],
+  },
+  {
     version: "0.89.6",
     fecha: "2026-12-14",
     titulo: "Cada petición, una sola vez",
@@ -45,15 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "En el inicio, si no tienes nada apuntado en Mi taller, el cuadro ya no dice «Al día»: dice «Vacío» y te invita a apuntar la ITV y el seguro.",
     ],
     nota: "Probando un club nuevo de principio a fin, el jefe de ruta pulsó el «Estoy aquí» del mapa el día de la salida creyendo que llegaba, y no quedó apuntado. Dos botones con el mismo nombre en la misma pantalla no puede ser.",
-  },
-  {
-    version: "0.89.4",
-    fecha: "2026-12-12",
-    titulo: "Privado es privado desde el primer minuto",
-    cambios: [
-      "Si marcáis «Club privado» en la web del club, deja de ofrecerse a Google en ese mismo momento. Antes podía tardar hasta una hora.",
-      "En «Privacidad», lo que guardamos de la nevera se lee de corrido.",
-    ],
   },
 ];
 
@@ -84,6 +84,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva. Y si a los pocos días sigue parado, un correo te recuerda el siguiente paso.",
       "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas, y la web de cada club sale en Google con su nombre, su pueblo, sus salidas abiertas y sus noticias públicas.",
       "La web del club enseña las últimas rutas que habéis hecho, con sus km y cuántas motos fueron, y quien la mira puede llevarse vuestras salidas abiertas a su calendario.",
+      "Si marcáis el club como privado, deja de salir en Google en ese mismo momento.",
       "El lobo es nuestro.",
     ],
   },

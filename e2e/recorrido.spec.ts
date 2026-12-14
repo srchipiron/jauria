@@ -125,6 +125,10 @@ test("la web pública del club se ve sin entrar y no enseña lo de los socios", 
   const paraBuscadores = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(paraBuscadores["@graph"][0].name).toBe("Motoclub Viento Sur");
   expect(paraBuscadores["@graph"].some((x: { "@type": string }) => x["@type"] === "Event")).toBe(true);
+  // Las migas para Google (Jauría › Clubes y grupos › provincia › club) y el nombre con el pueblo, como se busca.
+  const migas = paraBuscadores["@graph"].find((x: { "@type": string }) => x["@type"] === "BreadcrumbList");
+  expect(migas.itemListElement.at(-1).name).toBe("Motoclub Viento Sur");
+  expect(paraBuscadores["@graph"][0].alternateName?.[0]).toMatch(/^Motoclub Viento Sur \S/);
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Ya hay fecha para la concentración de primavera")).toBeVisible();
   await expect(page.getByText(SALIDA)).toBeVisible();
