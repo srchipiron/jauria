@@ -371,9 +371,15 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "web publica visitante salidas abiertas cuando salimos dia hora conocer",
   },
   {
+    pregunta: "¿Cómo abro a todo el mundo una salida que ya está creada?",
+    respuesta:
+      "Entra en la salida, toca «Compartir la salida» y luego «Abrirla a todo el mundo». Desde ese momento sale en la web y en «Rutas abiertas» de Jauría, y pueden apuntarse moteros de otros clubes y grupos. Se ven el punto de encuentro y la ruta, pero no quién va: solo cuántos sois. Solo lo puede hacer quien lleva la salida, y una ruta libre de un club no se puede abrir. Para volver a cerrarla, «Editar o cancelar la salida» y quita «Salida abierta».",
+    palabras: "abrir salida abierta todo el mundo publica otros clubes rutas abiertas mas gente cerrar",
+  },
+  {
     pregunta: "¿Cómo veo las rutas de otros clubes?",
     respuesta:
-      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas. En el ordenador, el mapa se acerca y se aleja con la rueda del ratón, o con los botones + y −.",
+      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas o, si ya está creada, ábrela de un toque en «Compartir la salida». En el ordenador, el mapa se acerca y se aleja con la rueda del ratón, o con los botones + y −.",
     palabras: "otros clubes rutas abiertas comunidad mapa provincia filtrar quedar conocer gente",
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
@@ -914,6 +920,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Qué es «Según la DGT» en una salida?",
       "¿Por qué se ha cancelado sola una salida?",
       "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
+      "¿Cómo abro a todo el mundo una salida que ya está creada?",
       "¿Qué ve de nuestras salidas quien entra en la web del club?",
       "Ya tengo cuenta: ¿tengo que rellenar mis datos para ir a la salida de otro club?",
       "¿Puedo proponer yo una ruta?",
