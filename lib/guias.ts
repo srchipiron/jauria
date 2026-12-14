@@ -156,6 +156,35 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    id: "web-del-club",
+    titulo: "Cómo poner la web del {club}",
+    resumen: "El logo, la foto, el color, quiénes sois y dónde os juntáis, paso a paso.",
+    para: ["club.administrar"],
+    pasos: [
+      {
+        icono: "🧭",
+        titulo: "Paso a paso",
+        texto: "En «Web del {club}», arriba, elige «Paso a paso»: te pregunta una cosa cada vez, con «Siguiente» y «Atrás». Lo que no tengas, lo dejas.",
+        ir: { texto: "Poner la web paso a paso", ruta: "/junta/web?modo=pasos" },
+      },
+      {
+        icono: "🖼️",
+        titulo: "El logo y la foto",
+        texto: "Súbelos tal como salen del móvil: la app los reduce sola. La foto, mejor apaisada: el grupo, las motos, una carretera vuestra.",
+      },
+      {
+        icono: "📍",
+        titulo: "Dónde os juntáis",
+        texto: "Toca el mapa en la sede o el bar de siempre. Sale en vuestra web y en el mapa de clubes de Jauría.",
+      },
+      {
+        icono: "💾",
+        titulo: "Guárdala",
+        texto: "En el último paso, «Guardar la web del {club}» lo guarda todo junto. Con «Ver cómo queda la web» la miras como la ve cualquiera.",
+      },
+    ],
+  },
+  {
     id: "invitar",
     titulo: "Cómo meter gente en el {club}",
     resumen: "Invitar a una persona, un enlace para el grupo de WhatsApp y las solicitudes de la web.",

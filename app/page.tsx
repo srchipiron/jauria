@@ -106,7 +106,7 @@ const FUNCIONES = [
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano y, si se la roban, el cartel para compartir. Solo lo ve él." },
   { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
-  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
+  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme», que se rellena paso a paso. O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];

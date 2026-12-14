@@ -14,6 +14,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo pongo la web del club paso a paso?",
+    respuesta:
+      "En «Junta» → «Web del club» (o desde «Pon en marcha tu club», en el inicio), arriba elige «Paso a paso». Te pregunta una cosa cada vez: el logo y la foto de portada, el color, quiénes sois (nombre, lema y el texto de «Quiénes somos»), dónde os juntáis (con su punto en el mapa), cómo os escriben (email, teléfono y redes) y lo demás (si sois club o grupo, si es privado, el botón grande y lo del ranking). Lo que no tengas, «Siguiente» y lo dejas. Al final, «Guardar la web del club» lo guarda todo junto. Si prefieres verlo todo, «Todo en una pantalla»: puedes cambiar a mitad sin perder lo escrito, y el móvil se acuerda de cuál elegiste.",
+    palabras: "web club paso a paso logo foto portada color lema quienes somos sede contacto redes rellenar asistente una pantalla",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web?modo=pasos" },
+  },
+  {
     pregunta: "¿Qué es «Prepara la salida»?",
     respuesta:
       "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX o un enlace, lo subes o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",

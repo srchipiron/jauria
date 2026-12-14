@@ -106,6 +106,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
   // Monta el mapa una vez. Leaflet se carga aquí porque necesita el navegador.
   useEffect(() => {
     let vivo = true;
+    let vigia: ResizeObserver | null = null;
     prepararMapa();
     void import("leaflet").then((L) => {
       if (!vivo || !caja.current || mapa.current) return;
@@ -118,9 +119,29 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
       capa.current = L.layerGroup().addTo(m);
       mapa.current = m;
       pintar(L);
+      // Si la caja cambia de tamaño (o aparece tras estar escondida, como en un asistente paso a paso), el mapa se
+      // recoloca; si no, se queda gris o descolocado.
+      if (typeof ResizeObserver !== "undefined") {
+        let antes = "";
+        vigia = new ResizeObserver(([e]) => {
+          const ahora = e ? `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}` : "";
+          if (ahora === antes) return;
+          const estaba = antes;
+          antes = ahora;
+          if (!estaba || !mapa.current) return;
+          mapa.current.invalidateSize();
+          // Venía escondido: el encuadre de antes se hizo sin tamaño y hay que repetirlo.
+          if (estaba.startsWith("0x") || estaba.endsWith("x0")) {
+            encuadre.current = "";
+            pintar(L);
+          }
+        });
+        vigia.observe(caja.current);
+      }
     });
     return () => {
       vivo = false;
+      vigia?.disconnect();
       mapa.current?.remove();
       mapa.current = null;
       capa.current = null;

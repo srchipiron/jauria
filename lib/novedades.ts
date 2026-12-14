@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.72.4",
+    fecha: "2026-12-07",
+    titulo: "La web del club, paso a paso",
+    cambios: [
+      "En «Web del club» puedes elegir «Paso a paso»: te pregunta una cosa cada vez (el logo y la foto, el color, quiénes sois, dónde os juntáis, cómo os escriben y lo demás) y al final lo guardas todo junto.",
+      "Si prefieres verlo todo, «Todo en una pantalla» sigue ahí. Puedes cambiar de uno a otro a mitad sin perder lo que llevas escrito, y el móvil se acuerda de cuál te gusta.",
+      "Desde «Pon en marcha tu club», el logo y la web llevan directos al paso a paso.",
+      "En una salida, el aviso de «Tienes que abrir la ruta» te lleva a «Prepara la salida» para marcar el punto, aunque la hubieras escondido.",
+    ],
+    nota: "De los clubes de pruebas, tres de cinco no tenían logo ni el sitio donde se juntan. Eran treinta campos seguidos; así se rellenan sin agobiarse.",
+  },
+  {
     version: "0.72.3",
     fecha: "2026-12-07",
     titulo: "Lo que no tiene vuelta atrás, en rojo",
@@ -48,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Mirando las salidas de pruebas, casi la mitad no tenía el punto en el mapa, y sin él no se puede abrir la ruta. Crear una salida ya era corto; lo que se quedaba a medias era lo de después.",
   },
-  {
-    version: "0.72.1",
-    fecha: "2026-12-07",
-    titulo: "El perfil, más corto",
-    cambios: [
-      "Lo de la cuenta (cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta) tiene su propia pantalla, «Tu cuenta», con el enlace al final del perfil. El perfil se queda con lo tuyo: fotos, moto, teléfono y a quién avisar.",
-      "En el inicio, el reto del mes pone primero cuántos llevas, para que no se corte, y «faltan 6 días» ya no se parte en dos líneas.",
-    ],
-    nota: "El perfil medía ocho pantallas en el móvil. Para cambiar la moto había que pasar por al lado de «Borrar mi cuenta», y eso no puede ser.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -70,7 +72,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
-      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato.",
+      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato; la web del club se rellena paso a paso.",
       "El lobo es nuestro. Estamos en Instagram como @jauriamoto.",
     ],
   },
@@ -115,6 +117,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
       "«Descargar mis datos» en tu perfil: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
+      "«Tu cuenta», aparte del perfil: cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },

@@ -7,6 +7,8 @@ import { Formulario } from "@/components/formulario";
 import { OrdenDeLaWeb } from "@/components/orden-de-la-web";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { TituloSeccion } from "@/components/tarjetas";
+import { WebDelClubPorPasos } from "@/components/web-del-club-por-pasos";
+import { CLASE_FORMULARIO_ASISTENTE } from "@/lib/asistente";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
@@ -25,8 +27,9 @@ export async function generateMetadata({ params }: { params: Promise<{ club: str
 const COLORES = COLORES_DE_CLUB;
 
 // «Web del club»: quien administra el club pone su nombre, sus textos, su color, su logo, su foto y su contacto.
-export default async function WebDelClub({ params }: { params: Promise<{ club: string }> }) {
+export default async function WebDelClub({ params, searchParams }: { params: Promise<{ club: string }>; searchParams: Promise<{ modo?: string }> }) {
   const { club: slug } = await params;
+  const { modo } = await searchParams;
   const { club, puede } = await exigirSocio(slug);
   if (!puede("club.administrar")) redirect(`/c/${slug}/junta`);
   const pal = palabras(club.tipo);
@@ -90,7 +93,7 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
         boton={`Guardar la web del ${pal.club}`}
         tamano="lg"
         vaciar={false}
-        className="gap-8"
+        className={`gap-8 ${CLASE_FORMULARIO_ASISTENTE}`}
         confirmarSi={{
           campo: "tipo",
           distintoDe: club.tipo,
@@ -100,9 +103,17 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
               : "Vais a pasar de club a grupo: cambian los nombres (miembros, quien lo lleva…), desaparecen cuotas, documentos y descuentos, y las rutas libres pasan a oficiales. ¿Seguro?",
         }}
       >
-        <section>
-          <TituloSeccion>Imagen</TituloSeccion>
-          <Card className="flex flex-col gap-5">
+        <WebDelClubPorPasos
+          incompleta={!club.logo_ruta || !club.portada_ruta || !club.descripcion}
+          modoPedido={modo === "pasos" || modo === "todo" ? modo : null}
+          pasos={[
+            {
+              id: "imagen",
+              titulo: "¿Cómo os reconocen?",
+              rotulo: "Imagen",
+              explicacion: `El logo o escudo sale en la app y en la web; la foto grande, arriba en la portada de la web del ${pal.club}.`,
+              contenido: (
+          <>
             <div>
               <p className="mb-1.5 text-sm font-medium">Logo o escudo</p>
               <SelectorDeFotos
@@ -132,6 +143,16 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
               Sube las fotos tal como salen del móvil: la app las reduce sola antes de guardarlas. El {pal.club} lleva{" "}
               <strong className="text-foreground">{usadas} de {limite}</strong> imágenes (cuentan el logo, la portada, la galería, los apartados y las fotos de las noticias).
             </p>
+          </>
+              ),
+            },
+            {
+              id: "color",
+              titulo: "¿De qué color?",
+              rotulo: "Color",
+              explicacion: `Es el color de los botones y las rayas en la app y en la web del ${pal.club}.`,
+              contenido: (
+          <>
             <fieldset>
               <legend className="mb-1.5 text-sm font-medium">Color del {pal.club}</legend>
               <div className="grid grid-cols-4 gap-2 lg:grid-cols-8">
@@ -149,12 +170,90 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
                 <input type="color" name="color_otro" defaultValue={colorPropio ? club.color : "#f97316"} aria-label="Elegir otro color" className="h-9 w-14 cursor-pointer rounded border border-input bg-transparent" />
               </label>
             </fieldset>
-          </Card>
-        </section>
-
-        <section>
-          <TituloSeccion>Textos</TituloSeccion>
-          <Card className="flex flex-col gap-4">
+          </>
+              ),
+            },
+            {
+              id: "quienes",
+              titulo: "¿Quiénes sois?",
+              rotulo: "Textos",
+              explicacion: `Lo que lee quien entra en la web por primera vez: el nombre, una frase y cómo es el ${pal.club}.`,
+              contenido: (
+          <>
+            <Campo etiqueta="Nombre" htmlFor="nombre">
+              <Input id="nombre" name="nombre" required maxLength={80} defaultValue={club.nombre} />
+            </Campo>
+            <Campo etiqueta="Lema" htmlFor="lema" ayuda="Una frase corta que os defina. Sale debajo del nombre.">
+              <Input id="lema" name="lema" maxLength={120} defaultValue={club.lema ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Quiénes somos" htmlFor="descripcion" ayuda={`Cómo es el ${pal.club}, cuándo salís, dónde os juntáis, a quién le gustaría venir.`}>
+              <Textarea id="descripcion" name="descripcion" maxLength={3000} className="min-h-40" defaultValue={club.descripcion ?? undefined} />
+            </Campo>
+            <div className="grid grid-cols-2 gap-3">
+              <Campo etiqueta="Localidad" htmlFor="localidad">
+                <Input id="localidad" name="localidad" maxLength={80} defaultValue={club.localidad ?? undefined} />
+              </Campo>
+              <Campo etiqueta="Provincia" htmlFor="provincia">
+                <Input id="provincia" name="provincia" maxLength={80} defaultValue={club.provincia ?? undefined} />
+              </Campo>
+            </div>
+            <Campo etiqueta="Año de fundación" htmlFor="fundado_en">
+              <Input id="fundado_en" name="fundado_en" inputMode="numeric" maxLength={4} placeholder="2009" defaultValue={club.fundado_en ?? undefined} />
+            </Campo>
+          </>
+              ),
+            },
+            {
+              id: "sede",
+              titulo: "¿Dónde os juntáis?",
+              rotulo: "Dónde estamos",
+              opcional: true,
+              explicacion: "La sede, el bar o el sitio de siempre: sale en la web con su mapa y en el mapa de clubes de Jauría.",
+              contenido: (
+          <>
+            <p className="text-sm text-muted-foreground">Si no tenéis, deja el nombre vacío y quita el punto: este apartado no sale.</p>
+            <Campo etiqueta="Nombre o dirección del sitio" htmlFor="sede_nombre">
+              <Input id="sede_nombre" name="sede_nombre" maxLength={120} placeholder="Bar La Curva, Av. del Mar 12" defaultValue={club.sede_nombre ?? undefined} />
+            </Campo>
+            <ElegirPunto prefijo="sede" punto={club.sede_lat !== null && club.sede_lon !== null ? [club.sede_lat, club.sede_lon] : null} />
+            {escondido("sede")}
+          </>
+              ),
+            },
+            {
+              id: "contacto",
+              titulo: "¿Cómo os escriben?",
+              rotulo: "Contacto y redes",
+              opcional: true,
+              explicacion: `Lo que rellenes sale en la web del ${pal.club}. Lo que dejes vacío, no.`,
+              contenido: (
+          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-x-4">
+            <Campo etiqueta={`Email del ${pal.club}`} htmlFor="email_contacto">
+              <Input id="email_contacto" name="email_contacto" type="email" inputMode="email" maxLength={200} defaultValue={club.email_contacto ?? undefined} />
+            </Campo>
+            <Campo etiqueta={`Teléfono del ${pal.club}`} htmlFor="telefono_contacto">
+              <Input id="telefono_contacto" name="telefono_contacto" type="tel" inputMode="tel" maxLength={30} defaultValue={club.telefono_contacto ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Instagram" htmlFor="enlace_instagram">
+              <Input id="enlace_instagram" name="enlace_instagram" inputMode="url" maxLength={300} placeholder="instagram.com/vuestroclub" defaultValue={club.enlace_instagram ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Facebook" htmlFor="enlace_facebook">
+              <Input id="enlace_facebook" name="enlace_facebook" inputMode="url" maxLength={300} placeholder="facebook.com/vuestroclub" defaultValue={club.enlace_facebook ?? undefined} />
+            </Campo>
+            <Campo etiqueta="Otra web" htmlFor="enlace_web">
+              <Input id="enlace_web" name="enlace_web" inputMode="url" maxLength={300} placeholder="vuestroclub.es" defaultValue={club.enlace_web ?? undefined} />
+            </Campo>
+          </div>
+              ),
+            },
+            {
+              id: "ajustes",
+              titulo: "Lo demás",
+              rotulo: "Ajustes",
+              opcional: true,
+              explicacion: "Qué sois, si es privado, el botón grande de la web y lo del ranking. Si no sabes, déjalo como está.",
+              contenido: (
+          <>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 font-semibold">¿Qué sois?</legend>
               {(
@@ -195,72 +294,9 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
                 </span>
               </span>
             </label>
-            <Campo etiqueta="Nombre" htmlFor="nombre">
-              <Input id="nombre" name="nombre" required maxLength={80} defaultValue={club.nombre} />
-            </Campo>
-            <Campo etiqueta="Lema" htmlFor="lema" ayuda="Una frase corta que os defina. Sale debajo del nombre.">
-              <Input id="lema" name="lema" maxLength={120} defaultValue={club.lema ?? undefined} />
-            </Campo>
             <Campo etiqueta="Texto del botón grande" htmlFor="web_boton" ayuda="El botón principal de la portada. Si lo dejas vacío, pone «Quiero unirme».">
               <Input id="web_boton" name="web_boton" maxLength={40} placeholder="Quiero unirme" defaultValue={club.web_boton ?? undefined} />
             </Campo>
-            <Campo etiqueta="Quiénes somos" htmlFor="descripcion" ayuda={`Cómo es el ${pal.club}, cuándo salís, dónde os juntáis, a quién le gustaría venir.`}>
-              <Textarea id="descripcion" name="descripcion" maxLength={3000} className="min-h-40" defaultValue={club.descripcion ?? undefined} />
-            </Campo>
-            <div className="grid grid-cols-2 gap-3">
-              <Campo etiqueta="Localidad" htmlFor="localidad">
-                <Input id="localidad" name="localidad" maxLength={80} defaultValue={club.localidad ?? undefined} />
-              </Campo>
-              <Campo etiqueta="Provincia" htmlFor="provincia">
-                <Input id="provincia" name="provincia" maxLength={80} defaultValue={club.provincia ?? undefined} />
-              </Campo>
-            </div>
-            <Campo etiqueta="Año de fundación" htmlFor="fundado_en">
-              <Input id="fundado_en" name="fundado_en" inputMode="numeric" maxLength={4} placeholder="2009" defaultValue={club.fundado_en ?? undefined} />
-            </Campo>
-          </Card>
-        </section>
-
-        <section>
-          <TituloSeccion>Dónde estamos</TituloSeccion>
-          <Card className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">
-              Opcional. La sede, el bar donde quedáis o el sitio de siempre: en la web sale con su mapa y los botones para llegar. Si no tenéis, deja el nombre vacío y quita el punto: este apartado no sale.
-            </p>
-            <Campo etiqueta="Nombre o dirección del sitio" htmlFor="sede_nombre">
-              <Input id="sede_nombre" name="sede_nombre" maxLength={120} placeholder="Bar La Curva, Av. del Mar 12" defaultValue={club.sede_nombre ?? undefined} />
-            </Campo>
-            <ElegirPunto prefijo="sede" punto={club.sede_lat !== null && club.sede_lon !== null ? [club.sede_lat, club.sede_lon] : null} />
-            {escondido("sede")}
-          </Card>
-        </section>
-
-        <section>
-          <TituloSeccion>Contacto y redes</TituloSeccion>
-          {/* En el ordenador, los campos cortos de dos en dos. */}
-          <Card className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-x-4">
-            <p className="text-sm text-muted-foreground lg:col-span-2">Lo que rellenes sale en la web del {pal.club}. Lo que dejes vacío, no.</p>
-            <Campo etiqueta={`Email del ${pal.club}`} htmlFor="email_contacto">
-              <Input id="email_contacto" name="email_contacto" type="email" inputMode="email" maxLength={200} defaultValue={club.email_contacto ?? undefined} />
-            </Campo>
-            <Campo etiqueta={`Teléfono del ${pal.club}`} htmlFor="telefono_contacto">
-              <Input id="telefono_contacto" name="telefono_contacto" type="tel" inputMode="tel" maxLength={30} defaultValue={club.telefono_contacto ?? undefined} />
-            </Campo>
-            <Campo etiqueta="Instagram" htmlFor="enlace_instagram">
-              <Input id="enlace_instagram" name="enlace_instagram" inputMode="url" maxLength={300} placeholder="instagram.com/vuestroclub" defaultValue={club.enlace_instagram ?? undefined} />
-            </Campo>
-            <Campo etiqueta="Facebook" htmlFor="enlace_facebook">
-              <Input id="enlace_facebook" name="enlace_facebook" inputMode="url" maxLength={300} placeholder="facebook.com/vuestroclub" defaultValue={club.enlace_facebook ?? undefined} />
-            </Campo>
-            <Campo etiqueta="Otra web" htmlFor="enlace_web">
-              <Input id="enlace_web" name="enlace_web" inputMode="url" maxLength={300} placeholder="vuestroclub.es" defaultValue={club.enlace_web ?? undefined} />
-            </Campo>
-          </Card>
-        </section>
-
-        <section>
-          <TituloSeccion>Ranking del {pal.club}</TituloSeccion>
-          <Card className="flex flex-col gap-4">
             <Campo etiqueta="Meta de km para este año, entre todos (opcional)" htmlFor="meta_km" ayuda="Sale en el inicio con su barra: «Entre todos, 12.000 de 20.000 km». Cuenta cada salida por cada uno que va.">
               <Input id="meta_km" name="meta_km" inputMode="numeric" maxLength={9} placeholder="20000" defaultValue={manada?.meta_km ?? undefined} />
             </Campo>
@@ -271,8 +307,11 @@ export default async function WebDelClub({ params }: { params: Promise<{ club: s
                 <span className="text-sm text-muted-foreground">Los clubes ordenados por km por miembro cada mes. Solo sale el {pal.club} (nombre, logo y km), nunca nadie del {pal.club}.</span>
               </span>
             </label>
-          </Card>
-        </section>
+          </>
+              ),
+            },
+          ]}
+        />
       </Formulario>
 
       <section>
