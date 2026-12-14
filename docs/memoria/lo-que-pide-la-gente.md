@@ -61,3 +61,5 @@ Antes de decidir algo de una pantalla, buscar aquí: `grep -n -i "palabra" docs/
   cada salida abierta con «Quiero ir» (mensaje al organizador) e inscripción sin cuenta si la salida la tiene.
 - **Idea para pulir:** hay pocas salidas abiertas todavía; animar a los clubes a marcar salidas como abiertas. La
   portada ya enlaza «Rutas abiertas» arriba y enseña las próximas.
+- **Hecho (v0.89.9):** quien lleva una salida la abre de un toque desde «Compartir la salida» («Abrirla a todo el
+  mundo»), sin tener que acordarse de la casilla al crearla.
