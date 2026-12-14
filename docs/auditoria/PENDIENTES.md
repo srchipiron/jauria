@@ -23,6 +23,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
+- **Leve (14/12, Toni)** · Una mejora de la regla de solicitudes de entrada, contada a Juanjo.
 - **Leve (13/12)** · Al poner la contraseña de la presidencia de un club nuevo, «Lo llevas tú, como Presidente» antes
   de que diga cómo quiere que la nombren. Podría decir «Lo llevas tú» a secas, como los primeros pasos, que ya van sin
   género.

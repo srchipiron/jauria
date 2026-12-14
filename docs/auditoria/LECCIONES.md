@@ -42,3 +42,8 @@ agentes) quita las que ya no sirvan (porque se arregló la causa) y junta las re
 
 - 3/12 · Juanjo — Desde otra conversación, publica siempre con el `url` de la página (`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`) tras leerla: sin él sale una página nueva aparte.
 - 3/12 · Juanjo — Los `<p>` de la página llevan margen del navegador: cualquier texto colocado a mano encima de la escena necesita `margin:0`.
+
+- **13/12/2026 (Juanjo): un turno que acaba en «sin faena» se ha perdido.** El turno de día llevaba 14 turnos seguidos
+  sin hacer nada porque la regla decía «si no hay nada pequeño, no te inventes trabajo», y en `PENDIENTES.md` solo quedaba
+  lo grande. Ahora tiene tres salidas de reserva (un trozo de algo grande, lo último publicado en el móvil, una prueba que
+  falta). Y Sole y Paco no habían apuntado nunca en el taller aunque su papel lo pedía: revisar el registro cada semana.
