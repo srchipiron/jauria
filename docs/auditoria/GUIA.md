@@ -103,6 +103,16 @@ pruebas y fallos de `PENDIENTES.md`); a las 13:13 y 19:13 una mejora pequeña (l
 noche»); a las 22:13 repasa lo del día. Mesa del taller: `dia`. Si hay una petición abierta de otro agente sobre lo mismo,
 elige otra cosa.
 
+**Si no hay nada pequeño en `PENDIENTES.md`, el turno no se pierde** (revisión de Juanjo, 13/12/2026: de 14 turnos
+seguidos, casi todos acababan en «sin mejora pequeña» o «nada que arreglar»). Por este orden, la primera que dé algo:
+1. **Un trozo de algo grande.** Coge una mejora grande de `PENDIENTES.md` o una idea de
+   `docs/memoria/lo-que-pide-la-gente.md` que no necesite decisión del dueño y haz solo su primer paso útil (lo que se
+   pueda subir solo y se note). Apunta en `PENDIENTES.md` qué trozo queda.
+2. **Lo último que se ha publicado, en el móvil.** Abre en pruebas (375 px, tema claro y oscuro) la novedad más reciente
+   de `lib/novedades.ts` y arregla una sola aspereza: un texto que no se entiende, un botón pequeño, un paso de más.
+3. **Una prueba que falta.** Si lo último publicado no tiene su prueba de recorrido o pgTAP, escríbela.
+Solo si ninguna de las tres da nada, «sin faena» (y dices cuál miraste de cada una).
+
 ## Encadenar trabajo (todos los agentes)
 
 Pedido por el dueño el 2/12/2026: «que cuando termine ese trabajo se ponga con otro, que sea autosuficiente». Al acabar
@@ -126,7 +136,8 @@ un turno (la auditoría, el turno de día, la supervisión), antes de irte:
 4. **Sin tope de turnos** (decidido por el dueño el 2/12/2026: «que tu tope sea dejar algo lógico de créditos siempre»).
    Lo único: de 3:00 a 4:30 no se encadena (es la auditoría de Nico o de Dominga, para no pisarse), y si el dueño ha
    escrito a Juanjo en la última media hora, se espera 40 minutos para no quitarle créditos mientras trabaja con él.
-5. Si no hay nada pequeño y claro, no te inventes trabajo: apunta «sin faena, vuelvo en mi hora» y termina.
+5. Si no hay nada pequeño y claro, mira las tres salidas de «El turno de día» (un trozo de algo grande, lo último
+   publicado en el móvil, una prueba que falta). Si tampoco, no te inventes trabajo: apunta «sin faena, vuelvo en mi hora».
 6. **No pisarse con los turnos fijos:** no encadenes si faltan menos de 40 minutos para tu siguiente turno programado
    (Toñi: 10:13, 13:13, 16:13, 19:13 y 22:13; Vicenta: 8:43; Nico y Dominga: 3:17).
 

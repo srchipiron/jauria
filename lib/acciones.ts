@@ -605,6 +605,22 @@ export async function guardarSalida(slug: string, id: string, _previo: EstadoAcc
   redirect(`/c/${slug}/salidas/${id}`);
 }
 
+/** Abrir de un toque una salida que era solo de los vuestros (desde «Compartir la salida»). La base de datos decide si
+ * se puede: una ruta libre de un club nunca es abierta, y solo la cambia quien la lleva. */
+export async function abrirSalida(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("salidas").update({ abierta: true }).eq("id", id).select("abierta");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "No tienes permiso para cambiar esta salida." };
+  if (!data[0]!.abierta) return { error: "Esta salida no se puede abrir: una ruta libre solo la ve vuestra gente." };
+  revalidatePath(`/c/${slug}`, "layout");
+  revalidatePath("/rutas");
+  revalidatePath("/concentraciones");
+  revalidatePath("/");
+  revalidatePath("/sitemap.xml");
+  redirect(`/c/${slug}/salidas/${id}`);
+}
+
 /** Cancelar una salida (o volver a ponerla en pie). Los apuntados se conservan. */
 export async function cambiarEstadoDeSalida(slug: string, id: string, estado: "programada" | "cancelada", _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();

@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.7",
+    version: "0.89.11",
     fecha: "2026-12-14",
     titulo: "La web del club, paso a paso",
     cambios: [
@@ -41,22 +41,22 @@ export const NOVEDADES: Novedad[] = [
     nota: "De los clubes de pruebas, tres de cinco no tenían logo ni el sitio donde se juntan. Eran treinta campos seguidos; así se rellenan sin agobiarse.",
   },
   {
-    version: "0.89.5",
-    fecha: "2026-12-13",
-    titulo: "Un solo «Estoy aquí» en la salida",
+    version: "0.89.9",
+    fecha: "2026-12-14",
+    titulo: "Abre tu salida de un toque",
     cambios: [
-      "Al marcar el punto de encuentro, el botón que lo pone donde estás se llama ahora «Mi posición». «Estoy aquí» es solo el de llegar a la salida.",
-      "En el inicio, si no tienes nada apuntado en Mi taller, el cuadro ya no dice «Al día»: dice «Vacío» y te invita a apuntar la ITV y el seguro.",
+      "Si llevas una salida que solo veis los vuestros, en «Compartir la salida» tienes «Abrirla a todo el mundo»: sale en la web y en «Rutas abiertas», y se pueden apuntar moteros de otros clubes y grupos. Quién va no se ve, solo cuántos sois.",
+      "Si en el inicio no hay ninguna salida a la vista, quien puede crearlas tiene ahí mismo el botón para poner la próxima.",
     ],
-    nota: "Probando un club nuevo de principio a fin, el jefe de ruta pulsó el «Estoy aquí» del mapa el día de la salida creyendo que llegaba, y no quedó apuntado. Dos botones con el mismo nombre en la misma pantalla no puede ser.",
+    nota: "En un foro me contaba un motero que no tiene con quién salir que le gustaría encontrar rutas para apuntarse. Hay pocas abiertas todavía, y casi siempre es porque al crearla no se marca la casilla. Ahora se puede abrir después, en el momento de compartirla.",
   },
   {
-    version: "0.89.4",
-    fecha: "2026-12-12",
-    titulo: "Privado es privado desde el primer minuto",
+    version: "0.89.8",
+    fecha: "2026-12-14",
+    titulo: "Que Google os encuentre",
     cambios: [
-      "Si marcáis «Club privado» en la web del club, deja de ofrecerse a Google en ese mismo momento. Antes podía tardar hasta una hora.",
-      "En «Privacidad», lo que guardamos de la nevera se lee de corrido.",
+      "La web de cada club o grupo le cuenta a Google más cosas: dónde está vuestra sede, cómo contactaros y que sois de vuestro pueblo, para que al buscar vuestro nombre salgáis vosotros los primeros.",
+      "Arriba en la web ya no pone «Almería, Almería» cuando el pueblo y la provincia se llaman igual.",
     ],
   },
 ];
@@ -85,9 +85,10 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Vista en un ordenador, la web del club aprovecha el ancho: lo principal a la izquierda y «Quiero unirme», el contacto y dónde quedáis, a la derecha.",
       "La web del club carga rápido en el móvil: el mapa y el formulario de «Quiero unirme» no se cargan hasta que bajas hasta ellos, y ofrece apuntarse a vuestro calendario aunque aún no haya salidas abiertas.",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
-      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva. La web del club se rellena paso a paso; y si a los tres días el club sigue parado, llega un correo con el siguiente paso.",
+      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva. Y si a los pocos días sigue parado, un correo te recuerda el siguiente paso.",
       "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas, y la web de cada club sale en Google con su nombre, su pueblo, sus salidas abiertas y sus noticias públicas.",
       "La web del club enseña las últimas rutas que habéis hecho, con sus km y cuántas motos fueron, y quien la mira puede llevarse vuestras salidas abiertas a su calendario.",
+      "Si marcáis el club como privado, deja de salir en Google en ese mismo momento.",
       "El lobo es nuestro.",
     ],
   },

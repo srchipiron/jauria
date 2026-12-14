@@ -38,7 +38,7 @@ import { TiempoEnLaRuta } from "@/components/tiempo-ruta";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, yaEnCasa } from "@/lib/acciones";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, yaEnCasa, abrirSalida } from "@/lib/acciones";
 import { Compartir } from "@/components/compartir";
 import { BotonConHoja } from "@/components/hoja";
 import { CompartirTarjeta } from "@/components/compartir-tarjeta";
@@ -54,7 +54,7 @@ import { AntesDeSalir } from "@/components/antes-de-salir";
 import { GuardarSinCobertura } from "@/components/guardar-sin-cobertura";
 import { cosasAntesDeSalir, HORAS_ANTES_DE_SALIR, type PapelDelTaller } from "@/lib/antes-de-salir";
 import { ZONA } from "@/lib/formato";
-import { DIFICULTADES, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, palabras, type Salida, type TipoMoto } from "@/lib/tipos";
+import { DIFICULTADES, esClub, listaDeTipos, NOMBRE_TIPO_MOTO, nombreVisible, palabras, type Salida, type TipoMoto } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Salida" };
@@ -917,6 +917,17 @@ export default async function DetalleDeSalida({
               texto={`🏍️ ${salida.titulo} · ${fechaLarga(salida.fecha)}, ${hora(salida.fecha)} h`}
               titulo="Compártela: es abierta, puede venir quien quiera"
             />
+          ) : null}
+
+          {!pasada && !cancelada && !salida.abierta && llevoEsta && (salida.oficial || !esClub(club.tipo)) ? (
+            // Quien la lleva la abre de un toque: sale en la web y en «Rutas abiertas», donde hay pocas todavía (foro,
+            // 10/12/2026). Una ruta libre de un club nunca es abierta, así que a esa no se le ofrece.
+            <div className="space-y-2 border-l-4 border-primary py-1 pl-3">
+              <p className="text-sm">
+                <strong>¿Que venga más gente?</strong> Ábrela: saldrá en la web del {palabras(club.tipo).club} y en «Rutas abiertas» de Jauría, y podrán apuntarse moteros de otros clubes y grupos.
+              </p>
+              <Formulario accion={abrirSalida.bind(null, slug, salida.id)} boton="Abrirla a todo el mundo" variante="outline" vaciar={false} confirmar="¿Abrir la salida? La verá cualquiera, con el punto de encuentro y la ruta. Quién va no se ve: solo cuántos sois." />
+            </div>
           ) : null}
 
           {!pasada && !cancelada && !salida.abierta ? (

@@ -141,9 +141,10 @@ const PASOS = [
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
 // Es una función: el precio cambia solo el 1 de mayo de 2027 (si fuera una lista fija, se quedaría con el texto viejo).
 // Lo que sale en Google al buscar «app para motoclub» o «app para grupo motero».
-// Dónde está Jauría en redes (@jauriamoto en todas). Facebook y TikTok, cuando se confirmen.
+// Dónde está Jauría en redes (@jauriamoto en todas). TikTok, cuando se confirme.
 const REDES = [
   ["Instagram", "https://www.instagram.com/jauriamoto/"],
+  ["Facebook", "https://www.facebook.com/jauriamoto"],
   ["YouTube", "https://www.youtube.com/@jauriamoto"],
   ["Telegram", "https://t.me/jauriamoto"],
   ["X", "https://x.com/jauriamoto"],

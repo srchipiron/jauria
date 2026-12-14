@@ -1,7 +1,7 @@
 import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, CupSoda, Package, Inbox, ScrollText, DoorClosed, DoorOpen, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, Plus, CupSoda, Package, Inbox, ScrollText, DoorClosed, DoorOpen, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
@@ -391,6 +391,13 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           <>
             <TituloSeccion>Próxima salida</TituloSeccion>
             <Vacio>No hay ninguna salida a la vista.</Vacio>
+            {/* Quien puede crearlas, a un toque desde aquí: con el inicio vacío es cuando hay que poner la siguiente. */}
+            {puede("salidas.organizar") || puede("salidas.proponer") ? (
+              <Link href={`/c/${slug}/salidas/nueva`} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-bold text-primary-foreground">
+                <Plus className="size-5" />
+                {puede("salidas.organizar") ? "Crear la próxima salida" : deClub ? "Proponer una ruta libre" : "Proponer una salida"}
+              </Link>
+            ) : null}
           </>
         )}
       </section>

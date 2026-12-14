@@ -127,6 +127,10 @@ test("la web pública del club se ve sin entrar y no enseña lo de los socios", 
   const paraBuscadores = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(paraBuscadores["@graph"][0].name).toBe("Motoclub Viento Sur");
   expect(paraBuscadores["@graph"].some((x: { "@type": string }) => x["@type"] === "Event")).toBe(true);
+  // Las migas para Google (Jauría › Clubes y grupos › provincia › club) y el nombre con el pueblo, como se busca.
+  const migas = paraBuscadores["@graph"].find((x: { "@type": string }) => x["@type"] === "BreadcrumbList");
+  expect(migas.itemListElement.at(-1).name).toBe("Motoclub Viento Sur");
+  expect(paraBuscadores["@graph"][0].alternateName?.[0]).toMatch(/^Motoclub Viento Sur \S/);
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Ya hay fecha para la concentración de primavera")).toBeVisible();
   await expect(page.getByText(SALIDA)).toBeVisible();
@@ -200,6 +204,28 @@ test("la privacidad se lee sin entrar y cuenta lo de la nevera en limpio", async
   // Sin dos paréntesis seguidos (auditoría del 12/12/2026).
   await expect(page.getByText(/\) \(qué, cuántos/)).toHaveCount(0);
   await expect(page.getByText(/la cámara solo lee el código: no se guarda ninguna imagen/)).toBeVisible();
+});
+
+test("los textos legales se abren desde el pie y se enlazan entre sí, sin entrar", async ({ page }) => {
+  // Lo pide la ley: aviso legal, privacidad y cookies a un toque desde cualquier pantalla (pendiente del 12/12/2026).
+  for (const desde of ["/", "/c/demo"]) {
+    await page.goto(desde);
+    const enlace = page.getByRole("link", { name: "Aviso legal", exact: true }).last();
+    await expect(enlace).toBeVisible();
+    await enlace.click();
+    await expect(page).toHaveURL(/\/aviso-legal$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Aviso legal" })).toBeVisible();
+  }
+  const textos = page.getByRole("navigation", { name: "Textos legales" });
+  for (const [nombre, ruta] of [["Privacidad", "/privacidad"], ["Cookies", "/cookies"], ["Aviso legal", "/aviso-legal"]] as const) {
+    await textos.getByRole("link", { name: nombre, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${ruta}$`));
+    await expect(page.getByRole("heading", { level: 1, name: nombre })).toBeVisible();
+    await expect(page.getByText(/Última revisión:/)).toBeVisible();
+  }
+  for (const ruta of ["/aviso-legal", "/privacidad", "/cookies"]) {
+    expect((await page.request.get(ruta)).status()).toBe(200);
+  }
 });
 
 test("sin sesión, las pantallas del socio mandan a entrar", async ({ page }) => {
