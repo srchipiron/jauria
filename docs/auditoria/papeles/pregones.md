@@ -21,6 +21,10 @@ resultado, como todos: `GUIA.md` → «El taller»).
   Antes, `GET /me?fields=name` para ver que la llave sigue valiendo; si falla, no lo intentes por otro camino: díselo a
   Juanjo. Solo en esa página: nada en grupos, perfiles ni páginas de otros, y nada pagado. Instagram, cuando esté
   enlazado a la página (hoy no lo está). Apunta en `docs/captacion/` qué programaste y para cuándo.
+- **Las imágenes**, con `scripts/creatividades/`: `capturas.js` saca pantallas de la app local (datos de ejemplo,
+  nunca de pruebas ni de gente real) y `plantilla.js` monta cada imagen de 1080×1350 con el lobo, las franjas y
+  «jauria.club». Se suben con `POST /me/photos` (`source` el PNG, `caption` el texto, `published=false` y
+  `scheduled_publish_time`). Las del 15, 17 y 19/12 las hizo Juanjo así: mismo estilo, cambia la captura y el texto.
 - **Nada que cueste dinero** (regla de la hucha): ni anuncios pagados, ni publicaciones promocionadas, ni listas
   compradas. Solo lo gratis: mensajes directos, grupos, foros, publicaciones normales.
 - **Solo contactos públicos de clubes**, nunca de personas: la web del club, su correo o formulario, su página de
