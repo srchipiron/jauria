@@ -1,4 +1,4 @@
-# Programa en la página de Facebook las publicaciones de enero que no cabían (Facebook solo deja 30 días vista).
+# Programa en la página de Facebook las publicaciones de enero y febrero que no cabían (Facebook solo deja 30 días vista).
 # Uso, desde esta carpeta y con la clave de la página en los secretos de red: python3 programar.py
 import json,subprocess,datetime as dt,os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -16,9 +16,19 @@ P=[
 (19,"2027-01-25 18:30","Para la junta del club. 📋\n\nQuién quiere entrar, la web del club, noticias, salidas e invitaciones: todo en un sitio, sin libretas ni hojas sueltas.\n\n"+U),
 (20,"2027-01-27 18:30","Sin perderte nada entre mensajes. 🔔\n\nEn Jauría tienes los avisos del club en un solo sitio: salidas nuevas, noticias y quién quiere entrar, desde la última vez que miraste.\n\n"+U),
 (21,"2027-01-30 09:00","Quedan tres meses gratis. 🐺\n\nJauría es gratis para todos los clubes y grupos hasta mayo de 2027. Crea el tuyo en un minuto, invita a tu gente y dime qué le falta.\n\n"+U),
+(22,"2027-02-01 18:30","Obras, cortes y gravilla: mejor saberlo antes de salir que encontrárselo en la curva. 🚧\n\nEn Jauría, la ficha de cada salida te enseña en el mapa los peligros que ha avisado tu gente cerca de la ruta.\n\n"+U),
+(23,"2027-02-03 18:30","«¿Hay alguien en el local?» 🏠\n\nEn Jauría, quien abre la sede lo pulsa en el móvil y todo el club sabe que está abierta y quién hay dentro. Si se os olvida cerrarla, se cierra sola.\n\n"+U),
+(24,"2027-02-06 09:00","Cada ruta suma. 🏅\n\nEn Jauría ganas logros por salidas, kilómetros y madrugones, y eliges tres para tu vitrina. A ver quién completa la colección.\n\n"+U),
+(25,"2027-02-08 18:30","Tu gente, cada uno con su moto. 🏍️\n\nEn Jauría ves quién es de la junta, quién guía las rutas y qué moto lleva cada uno, sin tener que preguntarlo otra vez.\n\n"+U),
+(26,"2027-02-10 18:30","Adiós a la libreta de las cuotas. 📒\n\nEn Jauría tocas a cada uno cuando paga y ves lo recaudado. Al que falte se lo recuerdas con un WhatsApp ya escrito.\n\n"+U),
 ]
-out=[]
+# Solo las que caben en los 30 días de Facebook y aún no están programadas a esa hora. Se puede lanzar las veces que haga falta.
+r=subprocess.run(["curl","-s","-H","Authorization: Bearer x","https://graph.facebook.com/v21.0/me/scheduled_posts?fields=scheduled_publish_time&limit=100"],capture_output=True,text=True)
+ya={x["scheduled_publish_time"] for x in json.loads(r.stdout).get("data",[])}
+ahora=dt.datetime.now(dt.timezone.utc).timestamp()
 for n,t,cap in [p for p in P if p[0]>=14]:
   ts=int(dt.datetime.strptime(t,"%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).timestamp())
+  if ts in ya or ts<ahora+900 or ts>ahora+29.5*86400:
+    print(n,t,"se salta (ya está, ya pasó o aún no cabe)"); continue
   r=subprocess.run(["curl","-s","-H","Authorization: Bearer x","-F",f"source=@post{n}.jpg","--form-string",f"caption={cap}","-F","published=false","-F",f"scheduled_publish_time={ts}","https://graph.facebook.com/v21.0/me/photos"],capture_output=True,text=True)
-  print(n,t,r.stdout); out.append((n,t,r.stdout))
+  print(n,t,r.stdout)
