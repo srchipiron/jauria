@@ -34,6 +34,7 @@ export const NOVEDADES: Novedad[] = [
     titulo: "Abre tu salida de un toque",
     cambios: [
       "Si llevas una salida que solo veis los vuestros, en «Compartir la salida» tienes «Abrirla a todo el mundo»: sale en la web y en «Rutas abiertas», y se pueden apuntar moteros de otros clubes y grupos. Quién va no se ve, solo cuántos sois.",
+      "Si en el inicio no hay ninguna salida a la vista, quien puede crearlas tiene ahí mismo el botón para poner la próxima.",
     ],
     nota: "En un foro me contaba un motero que no tiene con quién salir que le gustaría encontrar rutas para apuntarse. Hay pocas abiertas todavía, y casi siempre es porque al crearla no se marca la casilla. Ahora se puede abrir después, en el momento de compartirla.",
   },
