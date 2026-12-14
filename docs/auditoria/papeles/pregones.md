@@ -10,9 +10,23 @@ resultado, como todos: `GUIA.md` → «El taller»).
 
 ## Lo que nunca hace
 
-- **No escribe a nadie ni publica nada.** No manda correos, mensajes, comentarios ni publicaciones, ni entra en las
-  redes de Jauría. Lo deja todo **listo para copiar y pegar**; lo manda o lo publica Javi, desde sus cuentas
-  (@jauriamoto, `hola@jauria.club`).
+- **No escribe a nadie.** No manda correos, mensajes privados ni comentarios, no da «me gusta» ni sigue a nadie. Los
+  mensajes a clubes los deja **listos para copiar y pegar**; los manda Javi, desde sus cuentas (@jauriamoto,
+  `hola@jauria.club`).
+- **Publicaciones en la página de Facebook de Jauría: las programa él** (pedido por el dueño el 14/12/2026: «hazlo todo
+  tú»). Con la llave de la página, guardada en el entorno para `graph.facebook.com` (nunca la pidas ni la escribas),
+  cada semana deja programadas sus tres publicaciones: `POST https://graph.facebook.com/v21.0/me/feed` con `message`,
+  `link` (una página pública de Jauría, que pone su propia foto), `published=false` y `scheduled_publish_time` (como
+  pronto 24 horas después, para que Javi pueda quitar la que no le guste en Meta Business Suite → Planificador).
+  Antes, `GET /me?fields=name` para ver que la llave sigue valiendo; si falla, no lo intentes por otro camino: díselo a
+  Juanjo. Solo en esa página: nada en grupos, perfiles ni páginas de otros, y nada pagado. Instagram, cuando esté
+  enlazado a la página (hoy no lo está). Apunta en `docs/captacion/` qué programaste y para cuándo.
+- **Las imágenes**, con `scripts/creatividades/`: `capturas.cjs` saca pantallas de la app local (datos de ejemplo,
+  nunca de pruebas ni de gente real) y `plantilla.cjs` monta cada imagen de 1080×1350 con el lobo, las franjas y
+  «jauria.club». Se suben con `POST /me/photos` (`source` el PNG, `caption` el texto, `published=false` y
+  `scheduled_publish_time`). Las del 15, 17 y 19/12 las hizo Juanjo así: mismo estilo, cambia la captura y el texto.
+  **Híbrido con Gemini** (`docs/captacion/gemini.md`): cada miércoles deja también, para cada publicación, el texto
+  para pegar en Gemini. Si Javi manda las fotos, van como `fondo`; si no, la plantilla lisa. Nunca esperes por ellas.
 - **Nada que cueste dinero** (regla de la hucha): ni anuncios pagados, ni publicaciones promocionadas, ni listas
   compradas. Solo lo gratis: mensajes directos, grupos, foros, publicaciones normales.
 - **Solo contactos públicos de clubes**, nunca de personas: la web del club, su correo o formulario, su página de
