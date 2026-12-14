@@ -1173,3 +1173,11 @@ cuántos, a qué precio y cuándo)» y la cámara en frase aparte, con una prueb
 había ninguna).
 
 **v0.89.5 · Un solo «Estoy aquí» en la salida (13/12/2026, sin migración; Dominga, repaso del domingo con un club entero desde `/crear`).** El día de la salida, a quien lleva la salida le salían dos botones «Estoy aquí»: el de llegar (`components/estoy-aqui.tsx`) y, en «Prepara la salida» (`PasoDelPunto` de `components/prepara-la-salida-pasos.tsx`), el que pone el punto del mapa con la posición del móvil. El jefe de ruta pulsó el segundo creyendo que llegaba y su llegada no quedó apuntada. El del mapa se llama ahora «Mi posición» también en `components/editor-de-ruta.tsx` (nueva y editar salida) y `components/elegir-punto.tsx` (sede de la web), para que «Estoy aquí» sea solo llegar («Donde estoy ahora» no cabía en una línea a 375 px). Además, el cuadro «Mi taller» del inicio dice «Vacío · Apunta la ITV y el seguro y te avisamos» cuando no hay nada en `taller_fechas` (cuenta con `head: true`); con algo apuntado sigue «Al día». Ayuda de «marca el punto» al día. e2e: «prepara la salida paso a paso…» (botón «Mi posición» y ningún «Estoy aquí» en ese paso) y «en el inicio, la próxima salida…» (Mi taller vacío). Informes: `docs/auditoria/diaria/2026-12-13.md` y `docs/auditoria/semanal/2026-12-13.md`.
+
+**v0.89.6 · «Quiero ser socio», una sola vez (14/12/2026, migración 154, prueba 137; auditoría nocturna del lunes, a
+petición de Juanjo; lo encontró Toni).** `private.solicitudes_usuario` (migración 79) deja una sola solicitud pendiente
+por persona y club, pero lo miraba sin candado. La 154 añade `a00_candado` en `solicitudes` con
+`private.candado_por_persona('usuario_id')` (como la 107; va antes que `a0_usuario` por orden alfabético) y la solicitud
+de alguien con cuenta lleva siempre el email de su cuenta. Prueba en `e2e/ataques/topes.spec.ts` (con las demás de
+peticiones a la vez; fallaba 5 de 6 veces sin el candado y pasa siempre con él) y la pgTAP 137.
+

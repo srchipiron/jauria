@@ -20,6 +20,17 @@ test.describe("topes con muchas peticiones a la vez", () => {
     expect(n, `ROTO: entraron ${n} mensajes a la vez (el freno es de 10 cada 30 s)`).toBeLessThanOrEqual(10);
   });
 
+  test("el simpatizante no llena la bandeja de la junta: diez a la vez dejan una", async () => {
+    const yo = await como("simpatizante");
+    const limpiar = () => sql(`begin; set local session_replication_role = replica;
+      delete from public.solicitudes where club_id = '${CLUB}' and usuario_id = '${P.simpatizante.id}'; commit;`);
+    limpiar();
+    await aLaVez(10, () => yo.from("solicitudes").insert({ club_id: CLUB, usuario_id: P.simpatizante.id, nombre: "Ataque: quiero ser socio", email: "simpatizante.club@aud.test" }));
+    const n = cuantos(`select count(*) from public.solicitudes where club_id = '${CLUB}' and usuario_id = '${P.simpatizante.id}' and estado = 'pendiente'`);
+    limpiar();
+    expect(n, `ROTO: hay ${n} solicitudes pendientes del mismo simpatizante`).toBeLessThanOrEqual(1);
+  });
+
   test("motos: 15 de golpe no pasan de 6 por persona", async () => {
     const yo = await como("miembroGrupo");
     await aLaVez(15, (i) => yo.from("motos").insert({ usuario_id: P.miembroGrupo.id, nombre: `Ataque ${i}` }));
