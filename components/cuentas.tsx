@@ -95,105 +95,108 @@ export function Cuentas({ slug, hoy, movimientos, usaCuotas }: { slug: string; h
         ) : null}
       </section>
 
-      <section>
-        <TituloSeccion>Apuntar</TituloSeccion>
-        <Card>
-          <Formulario accion={apuntarMovimiento.bind(null, slug)} boton={tipo === "gasto" ? "Apuntar el gasto" : "Apuntar el ingreso"} tamano="lg">
-            <fieldset>
-              <legend className="sr-only">Qué es</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {(["gasto", "ingreso"] as const).map((t) => (
-                  <label key={t} className={cn(CASILLA, "min-h-12 text-base")}>
-                    <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
-                    {t === "gasto" ? "Gasto" : "Ingreso"}
-                  </label>
-                ))}
+      {/* En el ordenador, los apuntes a la izquierda y apuntar a la derecha; en el móvil, apuntar primero. */}
+      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-10">
+        <section className="xl:col-start-2 xl:row-start-1">
+          <TituloSeccion>Apuntar</TituloSeccion>
+          <Card>
+            <Formulario accion={apuntarMovimiento.bind(null, slug)} boton={tipo === "gasto" ? "Apuntar el gasto" : "Apuntar el ingreso"} tamano="lg">
+              <fieldset>
+                <legend className="sr-only">Qué es</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["gasto", "ingreso"] as const).map((t) => (
+                    <label key={t} className={cn(CASILLA, "min-h-12 text-base")}>
+                      <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
+                      {t === "gasto" ? "Gasto" : "Ingreso"}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="grid grid-cols-2 gap-3">
+                <Campo etiqueta="Importe (€)" htmlFor="mov-importe">
+                  <Input id="mov-importe" name="importe" inputMode="decimal" required maxLength={12} placeholder="312,50" />
+                </Campo>
+                <Campo etiqueta="Día" htmlFor="mov-fecha">
+                  <Input id="mov-fecha" name="fecha" type="date" required defaultValue={hoy} />
+                </Campo>
               </div>
-            </fieldset>
-            <div className="grid grid-cols-2 gap-3">
-              <Campo etiqueta="Importe (€)" htmlFor="mov-importe">
-                <Input id="mov-importe" name="importe" inputMode="decimal" required maxLength={12} placeholder="312,50" />
+              <Campo etiqueta={tipo === "gasto" ? "En qué" : "De dónde"} htmlFor="mov-concepto">
+                <Input
+                  id="mov-concepto"
+                  name="concepto"
+                  required
+                  maxLength={120}
+                  placeholder={tipo === "gasto" ? "Comida de la salida de otoño" : "Patrocinio de Motos Paco"}
+                />
               </Campo>
-              <Campo etiqueta="Día" htmlFor="mov-fecha">
-                <Input id="mov-fecha" name="fecha" type="date" required defaultValue={hoy} />
-              </Campo>
-            </div>
-            <Campo etiqueta={tipo === "gasto" ? "En qué" : "De dónde"} htmlFor="mov-concepto">
-              <Input
-                id="mov-concepto"
-                name="concepto"
-                required
-                maxLength={120}
-                placeholder={tipo === "gasto" ? "Comida de la salida de otoño" : "Patrocinio de Motos Paco"}
-              />
-            </Campo>
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-medium">De qué</legend>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {[...CATEGORIAS.filter((c) => c.tipo === tipo), { valor: "otros", nombre: "Otros" }].map((c) => (
-                  <label key={`${tipo}-${c.valor}`} className={CASILLA}>
-                    <input type="radio" name="categoria" value={c.valor} defaultChecked={c.valor === "otros"} className="sr-only" />
-                    {c.nombre}
-                  </label>
-                ))}
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-medium">De qué</legend>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {[...CATEGORIAS.filter((c) => c.tipo === tipo), { valor: "otros", nombre: "Otros" }].map((c) => (
+                    <label key={`${tipo}-${c.valor}`} className={CASILLA}>
+                      <input type="radio" name="categoria" value={c.valor} defaultChecked={c.valor === "otros"} className="sr-only" />
+                      {c.nombre}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium">Justificante (opcional)</p>
+                <SelectorDeFotos nombre="justificante" maximo={1} etiqueta="Foto del ticket o la factura" lado={1600} />
+                <ElegirPdf />
               </div>
-            </fieldset>
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium">Justificante (opcional)</p>
-              <SelectorDeFotos nombre="justificante" maximo={1} etiqueta="Foto del ticket o la factura" lado={1600} />
-              <ElegirPdf />
-            </div>
-          </Formulario>
-        </Card>
-      </section>
+            </Formulario>
+          </Card>
+        </section>
 
-      <section>
-        <TituloSeccion>Apuntes de {anio}</TituloSeccion>
-        {delAnio.length ? (
-          <ul className="border-t border-tono/10">
-            {delAnio.map((m) => {
-              const abiertoEste = abierto === m.id;
-              return (
-                <li key={m.id} className="border-b border-tono/10">
-                  <button
-                    type="button"
-                    aria-expanded={abiertoEste}
-                    onClick={() => setAbierto(abiertoEste ? null : m.id)}
-                    className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-muted"
-                  >
-                    <span className="w-14 shrink-0 text-sm text-muted-foreground tabular-nums">{fechaCorta(`${m.fecha}T12:00:00Z`)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="line-clamp-2 block font-semibold break-words">{m.concepto}</span>
-                      <span className="block text-sm text-muted-foreground">
-                        {nombreDeCategoria(m.categoria)}
-                        {m.origen !== "a_mano" ? " · se apunta solo" : null}
+        <section className="min-w-0 xl:col-start-1 xl:row-start-1">
+          <TituloSeccion>Apuntes de {anio}</TituloSeccion>
+          {delAnio.length ? (
+            <ul className="border-t border-tono/10">
+              {delAnio.map((m) => {
+                const abiertoEste = abierto === m.id;
+                return (
+                  <li key={m.id} className="border-b border-tono/10">
+                    <button
+                      type="button"
+                      aria-expanded={abiertoEste}
+                      onClick={() => setAbierto(abiertoEste ? null : m.id)}
+                      className="flex min-h-14 w-full items-center gap-3 py-2 text-left hover:bg-muted"
+                    >
+                      <span className="w-14 shrink-0 text-sm text-muted-foreground tabular-nums">{fechaCorta(`${m.fecha}T12:00:00Z`)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 block font-semibold break-words">{m.concepto}</span>
+                        <span className="block text-sm text-muted-foreground">
+                          {nombreDeCategoria(m.categoria)}
+                          {m.origen !== "a_mano" ? " · se apunta solo" : null}
+                        </span>
                       </span>
-                    </span>
-                    {m.justificante_tipo ? <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-label="Con justificante" /> : null}
-                    <span className={cn("shrink-0 font-bold tabular-nums", m.tipo === "ingreso" && "text-exito")}>
-                      {m.tipo === "ingreso" ? "+" : "−"}
-                      {euros.format(Number(m.importe))}
-                    </span>
-                  </button>
-                  {abiertoEste ? <Detalle slug={slug} m={m} usaCuotas={usaCuotas} /> : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <Vacio>{anio === esteAnio ? "Aún no hay nada apuntado este año. Empieza por «Lo que ya había» en la caja." : `No hay nada apuntado en ${anio}.`}</Vacio>
-        )}
-        {delAnio.length ? (
-          <a
-            href={`/c/${slug}/junta/exportar?que=cuentas&anio=${anio}`}
-            download
-            className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg border px-4 font-semibold hover:bg-muted"
-          >
-            <FileSpreadsheet className="size-5 text-primary" />
-            Sacar {anio} a Excel
-          </a>
-        ) : null}
-      </section>
+                      {m.justificante_tipo ? <Paperclip className="size-4 shrink-0 text-muted-foreground" aria-label="Con justificante" /> : null}
+                      <span className={cn("shrink-0 font-bold tabular-nums", m.tipo === "ingreso" && "text-exito")}>
+                        {m.tipo === "ingreso" ? "+" : "−"}
+                        {euros.format(Number(m.importe))}
+                      </span>
+                    </button>
+                    {abiertoEste ? <Detalle slug={slug} m={m} usaCuotas={usaCuotas} /> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Vacio>{anio === esteAnio ? "Aún no hay nada apuntado este año. Empieza por «Lo que ya había» en la caja." : `No hay nada apuntado en ${anio}.`}</Vacio>
+          )}
+          {delAnio.length ? (
+            <a
+              href={`/c/${slug}/junta/exportar?que=cuentas&anio=${anio}`}
+              download
+              className="mt-4 inline-flex h-11 items-center gap-2 rounded-lg border px-4 font-semibold hover:bg-muted"
+            >
+              <FileSpreadsheet className="size-5 text-primary" />
+              Sacar {anio} a Excel
+            </a>
+          ) : null}
+        </section>
+      </div>
     </>
   );
 }

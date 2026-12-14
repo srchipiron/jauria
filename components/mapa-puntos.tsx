@@ -46,7 +46,7 @@ export function MapaPuntos({ puntos, etiqueta, className }: { puntos: PuntoEnMap
     prepararMapa();
     void import("leaflet").then((L) => {
       if (!vivo || !caja.current || mapa.current) return;
-      const m = crearMapa(L, caja.current, { centro: CENTRO, zoom: 5, ruedaDelRaton: false });
+      const m = crearMapa(L, caja.current, { centro: CENTRO, zoom: 5 });
       boton(L, {
         titulo: "Cerca de mí",
         icono: ICONO_CERCA,

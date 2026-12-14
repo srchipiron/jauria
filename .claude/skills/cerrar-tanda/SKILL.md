@@ -7,6 +7,9 @@ description: Úsala al terminar un cambio de Jauría que vaya a pruebas, antes d
 
 1. **Comprobar**: `npm run typecheck`; si tocó la base, `npm run test:db`; si tocó pantallas, las pruebas de recorrido
    que pasen por ahí (`npx playwright test -g "…" --trace off`). No decir «hecho» sin haberlo visto funcionar.
+   **Y desde fuera:** si lo usa alguien de fuera (buscadores, vistas previas de WhatsApp o Facebook, correos, enlaces que se
+   comparten), pedirlo como lo pide él y por todas las direcciones (`pruebas.jauria.club`, `jauria.club`, `www.`) una
+   vez publicado, y contarle al dueño solo lo comprobado así.
 2. **Novedad** en `lib/novedades.ts`: primera persona, voz de Javi (cercano, sin jerga ni frases de anuncio), `nota`
    a mano si hay algo que contar. Como mucho 3 entradas: la que sale por abajo, si se nota, pasa a `RESUMEN`.
    Nada de seguridad, administración ni detalles internos (es pública).
@@ -14,7 +17,7 @@ description: Úsala al terminar un cambio de Jauría que vaya a pruebas, antes d
    peticiones abiertas) y pon la misma versión en `package.json` y en las dos primeras apariciones de
    `package-lock.json`.
 4. **Contarlo en toda la app** (ver `docs/auditoria/GUIA.md` → «Lo nuevo, en toda la app»): pregunta en
-   `lib/ayuda.ts`; guía en `lib/guias.ts` si hay algo que aprender; portada `app/page.tsx` (`FUNCIONES`, `TABLA`,
+   `lib/ayuda.ts`, y su texto también en su tema de `TEMAS_DE_AYUDA` (mismo fichero); guía en `lib/guias.ts` si hay algo que aprender; portada `app/page.tsx` (`FUNCIONES`, `TABLA`,
    `RUTA`, preguntas) solo con lo que la app hace de verdad; `/privacidad` si se guardan datos de personas. **El dueño
    (5/12/2026): cada cambio que se note mejora también la portada, para que llame más a clubes nuevos** (mirarla a
    375 y 1366, en claro y oscuro).

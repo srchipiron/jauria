@@ -24,7 +24,7 @@ end
 $$;
 grant execute on function tests.error_de(text) to anon, authenticated;
 
-select is((select count(*)::int from public.taller_agentes where activo), 10, 'empiezan 10 en plantilla: con la de contrataciones, el que intenta romperlo todo y la de publicar');
+select is((select count(*)::int from public.taller_agentes where activo), 11, 'empiezan 11 en plantilla: con la de contrataciones, el que intenta romperlo todo, la de publicar y Sole Social');
 
 -- Despedir: sale del taller y ya no apunta; su historial se queda.
 select is(tests.error_de($$select public.taller_despedir('metricas', 'no')$$), 'JAU099', 'despedir sin motivo, no');
@@ -32,12 +32,12 @@ select lives_ok($$select public.taller_despedir('metricas', 'Dos semanas sin apu
 select is(tests.error_de($$select public.taller_apuntar('metricas', 'trabajando')$$), 'JAU098', 'el despedido ya no apunta');
 select is(tests.error_de($$select public.taller_despedir('jefe', 'Por probar')$$), 'JAU099', 'al jefe no se le despide');
 
--- Contratar: entra en el taller; con 11 en plantilla (la undécima mesa, migración 104) no cabe nadie más.
+-- Contratar: entra en el taller; con 12 en plantilla (Sole Social, migración 151) no cabe nadie más.
 select lives_ok($$select public.taller_contratar('mapas', 'Rufino Rutas', 'El de los mapas', '#4aa3ff', 'Arregla los mapas.', 'Hay muchos pendientes de mapas')$$,
   'se contrata con motivo');
 select lives_ok($$select public.taller_apuntar('mapas', 'trabajando', 'Mirando el mapa de clubes')$$, 'el contratado ya apunta');
 select lives_ok($$select public.taller_contratar('pregones', 'Paco Pregones', 'El de captar clubes', '#f4a261', 'Busca clubes.', 'Hace falta traer clubes')$$,
-  'cabe uno más: once mesas');
+  'cabe uno más: doce en el taller');
 select is(tests.error_de($$select public.taller_contratar('otro', 'Otro', 'Otro', null, 'Algo', 'Porque sí, para probar')$$), 'JAU099', 'con el taller lleno, no');
 select lives_ok($$select public.taller_despedir('mapas', 'Ya no hacen falta tantos mapas')$$, 'se le despide para hacer sitio');
 select lives_ok($$select public.taller_contratar('metricas', 'Esther Estadísticas', 'La analista de métricas', '#6fd49a', 'Mira las cifras.', 'Vuelve: hacen falta las cifras')$$,

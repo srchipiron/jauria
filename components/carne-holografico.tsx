@@ -254,7 +254,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
               <div className="absolute inset-0 bg-[linear-gradient(160deg,color-mix(in_oklab,var(--club)_70%,#0b0908)_0%,#0b0908bb_55%,#0b0908f2_100%)]" />
               {capas(true)}
 
-              <div className="relative flex h-full flex-col p-5">
+              <div className="@container relative flex h-full flex-col p-5">
                 <header className="flex items-center gap-3">
                   {club.logo ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -262,27 +262,28 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
                   ) : null}
                   <div className="min-w-0 flex-1">
                     <p className="text-[0.7rem] font-bold tracking-[0.25em] text-white/75 uppercase">{club.esGrupo ? "Miembro de" : `Carné de ${/^(simpatizante|aspirante)$/i.test(persona.rol) ? persona.rol.toLowerCase() : persona.genero === "f" ? "socia" : "socio"}`}</p>
-                    <p className="titular truncate text-xl text-white">{club.nombre}</p>
+                    <p className="titular line-clamp-2 text-lg leading-tight text-white @[18rem]:text-xl">{club.nombre}</p>
                   </div>
                   <span className="carne-escudo shrink-0">
                     <InsigniaRango rango={rango} className="size-14" ojosVivos />
                   </span>
                 </header>
 
+                {/* En un móvil la tarjeta mide unos 275 px: la foto se encoge para que el nombre no se parta en cuatro líneas. */}
                 <div className="mt-auto flex items-end gap-4">
                   <span className="relative shrink-0">
                     {persona.foto ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={persona.foto} alt="" draggable={false} className="size-32 rounded-2xl border-2 border-white/40 object-cover shadow-xl" />
+                      <img src={persona.foto} alt="" draggable={false} className="size-24 rounded-2xl border-2 border-white/40 object-cover shadow-xl @[18rem]:size-32" />
                     ) : (
-                      <span className="flex size-32 items-center justify-center rounded-2xl border-2 border-white/40 bg-black/40 text-6xl font-black text-white">
+                      <span className="flex size-24 items-center justify-center rounded-2xl border-2 border-white/40 bg-black/40 text-5xl font-black text-white @[18rem]:size-32 @[18rem]:text-6xl">
                         {persona.nombre.charAt(0)}
                       </span>
                     )}
-                    <span aria-hidden="true" className="carne-sello absolute -right-4 -bottom-4 size-14" style={{ WebkitMaskImage: SELLO, maskImage: SELLO }} />
+                    <span aria-hidden="true" className="carne-sello absolute -right-3 -bottom-3 size-11 @[18rem]:-right-4 @[18rem]:-bottom-4 @[18rem]:size-14" style={{ WebkitMaskImage: SELLO, maskImage: SELLO }} />
                   </span>
                   <div className="min-w-0 pb-1 text-white">
-                    <p className="text-2xl leading-tight font-black">{persona.nombre}</p>
+                    <p className="text-xl leading-tight font-black [overflow-wrap:anywhere] @[18rem]:text-2xl">{persona.nombre}</p>
                     {persona.mote ? <p className="text-lg text-white/85">«{persona.mote}»</p> : null}
                     <p className="mt-1.5 inline-block rounded-full bg-white/20 px-3 py-0.5 text-sm font-bold backdrop-blur">{persona.rol}</p>
                   </div>

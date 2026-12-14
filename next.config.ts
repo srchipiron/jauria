@@ -16,6 +16,16 @@ const mapa = (() => {
     return "";
   }
 })();
+// El mapa en trocitos guardados cerca de cada usuario (el Worker de `cloudflare/mapa`): `NEXT_PUBLIC_MAPA_TESELAS` o,
+// por defecto, el dominio de las fotos con «mapa» en vez de «fotos» (fotos-pruebas.jauria.club → mapa-pruebas.jauria.club).
+const teselas = (() => {
+  try {
+    const t = process.env.NEXT_PUBLIC_MAPA_TESELAS || (/^https:\/\/fotos([.-])/.test(fotos) ? fotos.replace(/^https:\/\/fotos/, "https://mapa") : "");
+    return t ? new URL(t).origin : "";
+  } catch {
+    return "";
+  }
+})();
 
 // Una versión publicable sin las claves de la base de datos sale rota entera (pasó el 27/11/2026: la app se construyó
 // fuera de Vercel y todas las páginas dieron MIDDLEWARE_INVOCATION_FAILED). Mejor que la construcción falle y no se
@@ -30,11 +40,11 @@ const CSP = [
   `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
   "frame-src https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""} https://tile.openstreetmap.org`,
+  `img-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}${teselas ? ` ${teselas}` : ""} https://servicios.idee.es https://www.ign.es https://tile.openstreetmap.org`,
   "font-src 'self' data:",
   // Los mensajes de voz de la radio de la ruta, del mismo almacén que las fotos (y el sonido vacío que la enciende).
   `media-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}`,
-  `connect-src 'self' ${supabase}${supabaseDirecto ? ` ${supabaseDirecto}` : ""}${mapa ? ` ${mapa}` : ""}${enDesarrollo ? " ws:" : ""} https://challenges.cloudflare.com`,
+  `connect-src 'self' ${supabase}${supabaseDirecto ? ` ${supabaseDirecto}` : ""}${mapa ? ` ${mapa}` : ""}${teselas ? ` ${teselas}` : ""}${enDesarrollo ? " ws:" : ""} https://routing.openstreetmap.de https://challenges.cloudflare.com`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -53,7 +63,14 @@ const config: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Los formularios con fotos pasan del mega que admite Next por defecto. Las fotos llegan ya reducidas
   // desde el móvil (unos 300 KB cada una); 4 MB es también lo que admite el alojamiento.
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+    // Volver a una pantalla vista hace menos de 30 segundos es al momento (sin volver a pedirla al servidor). Lo que se
+    // cambia con un botón (que llama a `revalidatePath`) borra esta memoria, así que no se ve nada viejo de uno mismo;
+    // lo de los demás llega como mucho 30 s tarde (el chat y el directo se refrescan solos). 10/12/2026: «la app va
+    // algo lentilla».
+    staleTimes: { dynamic: 30, static: 180 },
+  },
   // La tarjeta de una salida (imagen para compartir) lee la letra de disco: que se publique con ella.
   outputFileTracingIncludes: { "tarjeta.png": ["./lib/fuentes/*.ttf"] },
   // Cabeceras de seguridad: no se mete la app dentro de otra web, el navegador no adivina tipos de fichero,

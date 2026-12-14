@@ -50,41 +50,48 @@ export default async function LibroDeActas({ params }: { params: Promise<{ club:
         ) : null}
       </div>
 
-      <section>
-        {actas.length ? (
-          <ul className="border-t border-tono/10">
-            {actas.map((a) => (
-              <li key={a.id} className="border-b border-tono/10">
-                <Link href={`/c/${slug}/actas/${a.id}`} className="flex min-h-16 items-center gap-3 py-2 hover:bg-muted">
-                  <span className="w-10 shrink-0 text-center text-xl font-black tabular-nums text-primary">{a.numero}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{nombreDeOrgano(a.organo)}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      {fechaConAnio(`${a.fecha}T12:00:00Z`)}
-                      {a.aprobada ? "" : " · borrador, sin aprobar"}
-                    </span>
-                  </span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <Vacio>{junta ? "Aún no hay actas. Escribe la de la última asamblea o reunión de la junta." : "Aún no hay actas aprobadas."}</Vacio>
-        )}
-      </section>
-
-      {junta ? (
-        <section id="nueva">
-          <TituloSeccion>Nueva acta</TituloSeccion>
-          <Formulario accion={crearActa.bind(null, slug)} boton="Guardar el borrador" tamano="lg">
-            <CamposDeActa hoy={hoyPeninsular()} />
-          </Formulario>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Se guarda como borrador: puedes corregirlo hasta aprobarlo (normalmente, en la reunión siguiente). Aprobada, ya no se cambia ni se borra.
-          </p>
-        </section>
-      ) : null}
+      {/* En el ordenador, las actas a la izquierda y la nueva a la derecha. */}
+      <div data-pantalla-ancha={junta ? "" : undefined} className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-10">
+        <div className="flex min-w-0 flex-col gap-8">
+          <section>
+            <TituloSeccion>Las actas</TituloSeccion>
+            {actas.length ? (
+              <ul className="border-t border-tono/10">
+                {actas.map((a) => (
+                  <li key={a.id} className="border-b border-tono/10">
+                    <Link href={`/c/${slug}/actas/${a.id}`} className="flex min-h-16 items-center gap-3 py-2 hover:bg-muted">
+                      <span className="w-10 shrink-0 text-center text-xl font-black tabular-nums text-primary">{a.numero}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{nombreDeOrgano(a.organo)}</span>
+                        <span className="block text-sm text-muted-foreground">
+                          {fechaConAnio(`${a.fecha}T12:00:00Z`)}
+                          {a.aprobada ? "" : " · borrador, sin aprobar"}
+                        </span>
+                      </span>
+                      <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Vacio>{junta ? "Aún no hay actas. Escribe la de la última asamblea o reunión de la junta." : "Aún no hay actas aprobadas."}</Vacio>
+            )}
+          </section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-8">
+          {junta ? (
+            <section id="nueva">
+              <TituloSeccion>Nueva acta</TituloSeccion>
+              <Formulario accion={crearActa.bind(null, slug)} boton="Guardar el borrador" tamano="lg">
+                <CamposDeActa hoy={hoyPeninsular()} />
+              </Formulario>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Se guarda como borrador: puedes corregirlo hasta aprobarlo (normalmente, en la reunión siguiente). Aprobada, ya no se cambia ni se borra.
+              </p>
+            </section>
+          ) : null}
+        </div>
+      </div>
     </>
   );
 }

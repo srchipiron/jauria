@@ -12,7 +12,7 @@ import { VerificacionEnDosPasos } from "@/components/verificacion-en-dos-pasos";
 import { estadoAdmin, misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: { default: "Administración", template: "%s · Administración · Jauría" } };
+export const metadata: Metadata = { title: { default: "Administración", template: "%s · Administración · Jauría" }, robots: { index: false, follow: false } };
 
 // Marco de la administración de Jauría. Solo para quien la administra; a cualquier otro le parece que no existe.
 // Cara nueva (5/12/2026, «lavado de cara» pedido por el dueño): como la del club, con el menú a la izquierda en el

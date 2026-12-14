@@ -85,7 +85,8 @@ public class ActualizarActivity extends Activity {
             conexion.setReadTimeout(30000);
             conexion.setRequestProperty("Cache-Control", "no-cache");
             if (conexion.getResponseCode() != 200) throw new Exception("respuesta " + conexion.getResponseCode());
-            long total = conexion.getContentLengthLong();
+            // getContentLength (y no getContentLengthLong, que no existe antes de Android 7): la APK no llega a 2 GB.
+            long total = conexion.getContentLength();
             try (InputStream entrada = conexion.getInputStream(); OutputStream salida = new FileOutputStream(destino)) {
                 byte[] trozo = new byte[16384];
                 long llevado = 0;

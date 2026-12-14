@@ -95,7 +95,7 @@ export default async function CartelDeMotoRobada({ params }: { params: Promise<{
         <Simbolo className="size-6 text-primary" />
         <span>
           Cartel hecho con <Link href="/" className="font-semibold underline underline-offset-4">Jauría</Link>
-          {moto.club ? <>, la app de {moto.club}</> : null}.
+          {moto.club ? <>, la app que usa {moto.club}</> : null}.
         </span>
       </footer>
     </main>

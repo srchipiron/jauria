@@ -168,3 +168,8 @@ export function letraDelNombre(nombre: string, sitio: "lateral" | "movil"): stri
   if (sitio === "lateral") return (["text-2xl", "text-xl", "text-base"] as const)[largo];
   return (["text-xl", "text-lg", "text-base"] as const)[largo];
 }
+
+/** Céntimos a euros con sus dos decimales: 150 → «1,50 €». */
+export function centimosEnEuros(centimos: number): string {
+  return `${(centimos / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+}

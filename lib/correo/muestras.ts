@@ -53,6 +53,8 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
       sitio, club, nombre: "Carmen", rol: "socio", quienInvita: "El Presi", enlace: `${sitio}/c/demo/unirse/ejemplo`, caduca: new Date(Date.now() + 14 * 24 * 3600_000).toISOString(),
     })),
     m("bienvenida", "Bienvenida", "Alguien entra en un club o grupo (invitación o enlace abierto).", C.bienvenida({ sitio, club: grupo, nombre: "Wolf", baja })),
+    m("pasa_a_socio", "Ya es de pleno derecho", "La junta hace socio a un simpatizante o a un aspirante.", C.pasaASocio({ sitio, club, nombre: "Carmen", baja })),
+    m("club_revisado", "Club o grupo revisado", "La administración da por bueno un club o grupo creado desde «Crea tu club».", C.clubRevisado({ sitio, club: grupo, nombre: "Wolf", baja })),
     m("salida_nueva", "Salida nueva", "Se crea una salida oficial: a toda la gente del club que lo quiera.", C.salidaNueva({ sitio, club, salida, nombre: "Carmen", baja })),
     m("recordatorio", "Recordatorio del día antes", "La tarde antes de cada salida, a quien va.", C.recordatorio({
       sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", conRadio: true, baja,
@@ -67,6 +69,12 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     m("confirmar_correo", "Confirma tu correo", "Alguien entra por el enlace abierto o con una invitación sin email: hasta que confirme, no le llega nada más.", C.confirmarCorreo({
       sitio, club, nombre: "Carmen", enlace: `${sitio}/correo/confirmar/ejemplo`,
     })),
+    m("arranque", "Pon en marcha tu club", "A quien creó un club o grupo hace 3 días (y otra vez a los 10) si aún no ha arrancado y no ha vuelto a entrar.", C.arranqueDelClub({
+      sitio, club, nombre: "Ramón", vez: 1, gente: 1, salidas: 0, baja,
+    })),
+    m("sin_punto", "Falta el punto en el mapa", "La tarde antes, a quien lleva una salida que hay que abrir y sigue sin el punto de encuentro.", C.salidaSinPunto({
+      sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Carmen", baja,
+    })),
     m("hueco", "Ha quedado sitio", "Alguien se borra de una salida completa: a quien estaba en la lista de espera.", C.hueco({ sitio, club, salida, nombre: "Carmen", baja })),
     m("solicitud", "Quiere unirse", "Alguien rellena «Quiero unirme» en la web: a quien lleva la gente del club.", C.solicitud({
       sitio, club, nombre: "El Presi", quien: "Antonio García", moto: "Yamaha Ténéré 700", mensaje: "Hola, os vi en la salida de Berja y me gustaría rodar con vosotros.", baja,
@@ -80,6 +88,15 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     })),
     m("respuesta", "Respuesta a un aviso", "La administración contesta a «Avisar de un problema».", C.respuesta({
       sitio, nombre: "Carmen", respuesta: "Ya está arreglado: la foto de tu moto se ve bien en el directorio. ¡Gracias por avisar!", enlace: `${sitio}/c/demo/avisar`, baja,
+    })),
+    m("plan_pago", "Plan: se acerca el pago", "A quien lleva el club: un mes y una semana antes de que venza, al vencer, antes del corte y al cortar.", C.pagoDelPlan({
+      sitio, club, nombre: "Ramón", etapa: "semana", vence: "30 de abril de 2027", corte: "30 de mayo de 2027", importe: "49 €", primero: true, enlace: `${sitio}/c/demo/junta/plan`,
+    })),
+    m("admin_pago", "Para ti: dicen que han pagado", "Quien lleva un club pulsa «Ya hemos pagado» (o se le corta el plan).", C.paraLaAdministracion({
+      sitio, tipo: "pago", asunto: "Motoclub Viento Sur dice que ya ha pagado", titulo: "Motoclub Viento Sur dice que ya ha pagado",
+      parrafos: ["Míralo en la cuenta y, si ha llegado, apúntalo en su ficha: así se alarga su plan y le dejan de llegar recordatorios."],
+      ficha: [{ icono: "💶", titulo: "Cómo", valor: "Bizum" }],
+      ruta: "/admin",
     })),
     m("admin_peticion", "Para ti: quieren entrar", "Alguien rellena «Crea tu club o grupo».", C.paraLaAdministracion({
       sitio, tipo: "peticion", asunto: "Un club quiere entrar: Moteros del Poniente", titulo: "Moteros del Poniente quiere Jauría",

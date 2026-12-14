@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Modo actualización («En boxes»): se mira en la base de datos como mucho cada 15 segundos por servidor, para no
+// Modo actualización («Al ralentí»): se mira en la base de datos como mucho cada 15 segundos por servidor, para no
 // preguntar en cada petición. Si la base no contesta, la app sigue abierta.
 type Estado = { mantenimiento: boolean; hasta: number };
 let estado: Estado = { mantenimiento: false, hasta: 0 };

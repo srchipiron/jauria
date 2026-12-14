@@ -9,16 +9,28 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { anularInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
-import { enAnioGratis, euros, importeAnual, ORDEN_PLANES, PLANES, type Plan } from "@/lib/planes";
-import { fechaConAnio, fechaCorta } from "@/lib/formato";
+import { revisarClubAdmin, anularInvitacionAdmin, entrarAArreglar, apuntarPagoAdmin, borrarPagoAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
+import { enAnioGratis, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, ORDEN_PLANES, PLANES, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
+import { fechaConAnio, fechaCorta, hora } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { nombresDeRol, type Rol, type TipoClub } from "@/lib/tipos";
 import type { ClubAdmin } from "../../page";
 import { ES_UUID, ORDEN_ROL } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Club" };
+
+const ESTADO_ADMIN: Record<EstadoPlan, string> = {
+  anio_gratis: "Año gratis (hasta el 30/4/2027)",
+  gratis: "Plan gratis",
+  al_dia: "Al día",
+  por_vencer: "Vence pronto",
+  en_margen: "Vencido, en el mes de margen",
+  cortado: "Cortado: lo de pago está quieto",
+};
+
+const dia = (fecha: string) => fechaConAnio(`${fecha}T12:00:00Z`);
 
 type Miembro = {
   usuario_id: string;
@@ -45,12 +57,17 @@ export default async function ClubEnAdministracion({
   const { id } = await params;
   if (!ES_UUID.test(id)) notFound();
   const supabase = await crearCliente();
-  const [{ data: clubes }, { data: gente }, { data: suscripcion }, { data: pendientes }] = await Promise.all([
+  const [{ data: clubes }, { data: gente }, { data: suscripcion }, { data: pendientes }, { data: deEstado }, { data: dePagos }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_miembros", { p_club: id }),
-    supabase.from("suscripciones").select("plan, fundador, importe_anual, pagado_hasta").eq("club_id", id).maybeSingle(),
+    supabase.from("suscripciones").select("plan, fundador, importe_anual, pagado_hasta, pago_avisado_en, pago_avisado_metodo").eq("club_id", id).maybeSingle(),
     supabase.rpc("admin_invitaciones_presidente", { p_club: id }),
+    supabase.rpc("estado_de_mi_plan", { p_club: id }).maybeSingle(),
+    supabase.from("pagos").select("id, importe, metodo, pagado_el, cubre_hasta, descuento_padrino, nota, donativo").eq("club_id", id).order("pagado_el", { ascending: false }).limit(20),
   ]);
+  const estado = deEstado as { estado: EstadoPlan; vence: string; corte: string; descuento: number | null; padrino: string | null } | null;
+  const pagos = (dePagos ?? []) as { id: string; importe: number; metodo: MetodoDePago; pagado_el: string; cubre_hasta: string; descuento_padrino: number | null; nota: string | null; donativo: boolean }[];
+  const aviso = suscripcion as { pago_avisado_en: string | null; pago_avisado_metodo: MetodoDePago | null } | null;
   const invitacionesDePresidente = (pendientes ?? []) as { id: string; nombre: string | null; email: string | null; creada_en: string; caduca_en: string }[];
   const plan = (suscripcion as { plan: Plan; fundador: boolean; importe_anual: number | null; pagado_hasta: string | null } | null) ?? {
     plan: "club" as Plan,
@@ -62,13 +79,33 @@ export default async function ClubEnAdministracion({
   if (!club) notFound();
   const miembros = (gente ?? []) as Miembro[];
   // Club o grupo de amigos: cambia cómo se llaman los roles (si no se puede leer, como un club).
-  const { data: deTipo } = await supabase.from("clubes").select("tipo").eq("id", id).maybeSingle();
+  const { data: deTipo } = await supabase.from("clubes").select("tipo, revisado").eq("id", id).maybeSingle();
   const tipo = (deTipo as { tipo: TipoClub } | null)?.tipo ?? "club";
+  // Creado desde «Crea tu club» y sin revisar: privado hasta que se dé por bueno (migración 142).
+  const sinRevisar = (deTipo as { revisado?: boolean } | null)?.revisado === false;
   const NOMBRE_ROL = nombresDeRol(tipo);
 
   const { invitacion } = await searchParams;
   const sitio = await direccionDelSitio();
   const enlace = invitacion && ES_TOKEN.test(invitacion) ? `${sitio}/c/${club.slug}/unirse/${invitacion}` : null;
+
+  // De cada invitación de presidente sin usar: su enlace (para pasarlo por WhatsApp cuando se quiera, no solo al
+  // crearla) y si se mandó por correo, cuándo y si salió. Solo lo ve la administración (arriba ya se ha comprobado con
+  // `admin_clubes`). El 8/12/2026, con RODALMERIA, no había forma de saber si a su presidente le había llegado nada.
+  const servicio = invitacionesDePresidente.length ? crearClienteDeServicio() : null;
+  const extras = new Map<string, { enlace: string | null; correo: { creado_en: string; estado: string } | null }>();
+  if (servicio) {
+    const ids = invitacionesDePresidente.map((i) => i.id);
+    const [{ data: tokens }, { data: correos }] = await Promise.all([
+      servicio.from("invitaciones").select("id, token").in("id", ids),
+      servicio.from("correos_enviados").select("ref, creado_en, estado").eq("tipo", "invitacion").or(ids.map((x) => `ref.like.${x}*`).join(",")).order("creado_en", { ascending: false }),
+    ]);
+    for (const i of invitacionesDePresidente) {
+      const token = ((tokens ?? []) as { id: string; token: string }[]).find((t) => t.id === i.id)?.token;
+      const correo = ((correos ?? []) as { ref: string; creado_en: string; estado: string }[]).find((c) => c.ref.startsWith(i.id)) ?? null;
+      extras.set(i.id, { enlace: token ? `${sitio}/c/${club.slug}/unirse/${token}` : null, correo });
+    }
+  }
 
   return (
     <>
@@ -88,13 +125,31 @@ export default async function ClubEnAdministracion({
         </div>
         {club.activo ? null : <Badge variant="aviso">Desactivado</Badge>}
       </header>
+      {sinRevisar && club.activo ? (
+        <Card className="flex flex-col gap-3 border-primary">
+          <h2 className="text-lg font-bold">Sin revisar</h2>
+          <p className="text-sm">
+            Lo han creado desde «Crea tu club». Hasta que lo des por bueno es privado: no sale en la lista de clubes, ni en Google, ni en las rutas, y
+            su gente no puede hacerlo público. Mira el nombre y su web.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Formulario accion={revisarClubAdmin.bind(null, club.id, true)} boton="Está bien: hacerlo público" />
+            <Formulario
+              accion={revisarClubAdmin.bind(null, club.id, false)}
+              boton="Rechazar: borrar y bloquear"
+              variante="peligro"
+              confirmar="Se borra entero y quien lo creó ya no podrá pedir otro club ni grupo con ese correo. ¿Seguro?"
+            />
+          </div>
+        </Card>
+      ) : null}
       <div className="grid gap-2 sm:grid-cols-2">
-        <Button asChild>
-          <Link href={`/c/${club.slug}/inicio`}>
+        <form action={entrarAArreglar.bind(null, club.id, club.slug)} className="contents">
+          <Button type="submit">
             <Wrench />
-            Entrar en el club para arreglar
-          </Link>
-        </Button>
+            Entrar a arreglarlo todo
+          </Button>
+        </form>
         <Button asChild variant="outline">
           <a href={`/c/${club.slug}`} target="_blank" rel="noreferrer">
             <ExternalLink />
@@ -152,6 +207,81 @@ export default async function ClubEnAdministracion({
 
           <section>
             <TituloSeccion>Plan y pagos</TituloSeccion>
+            {(() => {
+              const anual = importeAnual(plan.plan, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
+              const toca = importeAPagar(anual, estado?.descuento === null || estado?.descuento === undefined ? null : Number(estado.descuento));
+              const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
+              return (
+                <Card className="mb-4 flex flex-col gap-3">
+                  <p className="text-lg">
+                    <strong>{estado ? ESTADO_ADMIN[estado.estado] : "Sin plan"}</strong>
+                    {estado && estado.estado !== "gratis" ? ` · vence el ${dia(estado.vence)}, se corta el ${dia(estado.corte)}` : ""}
+                  </p>
+                  {estado?.padrino ? <p className="text-sm text-muted-foreground">Lo trajo {estado.padrino} (club padrino).</p> : null}
+                  {estado?.descuento ? (
+                    <p className="text-sm">Tiene {euros(Number(estado.descuento))} de descuento por traer a otro club (como mucho la mitad): en su próximo pago, {toca === null ? "a medida" : euros(toca)}.</p>
+                  ) : null}
+                  {aviso?.pago_avisado_en ? (
+                    <p className="border-l-4 border-amber-500 py-1.5 pl-3">
+                      Dice que ya ha pagado{aviso.pago_avisado_metodo ? ` por ${METODOS_DE_PAGO[aviso.pago_avisado_metodo]}` : ""} ({fechaCorta(aviso.pago_avisado_en)} a las {hora(aviso.pago_avisado_en)}). Cuando lo veas en la cuenta, apúntalo aquí abajo.
+                    </p>
+                  ) : null}
+                  <Formulario accion={apuntarPagoAdmin.bind(null, club.id)} boton="Apuntar el pago" vaciar={false}>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Campo etiqueta="Importe (€)" htmlFor="pago-importe">
+                        <Input id="pago-importe" name="importe" inputMode="decimal" maxLength={10} required defaultValue={toca ?? ""} />
+                      </Campo>
+                      <Campo etiqueta="Cómo" htmlFor="pago-metodo">
+                        <select id="pago-metodo" name="metodo" defaultValue={aviso?.pago_avisado_metodo ?? "bizum"} className="h-11 rounded-lg border border-input bg-background px-3 text-base">
+                          {Object.entries(METODOS_DE_PAGO).map(([v, n]) => (
+                            <option key={v} value={v}>
+                              {n}
+                            </option>
+                          ))}
+                        </select>
+                      </Campo>
+                      <Campo etiqueta="Día" htmlFor="pago-dia">
+                        <Input id="pago-dia" name="pagado_el" type="date" required defaultValue={hoy} />
+                      </Campo>
+                    </div>
+                    <Campo etiqueta="Nota (opcional)" htmlFor="pago-nota">
+                      <Input id="pago-nota" name="nota" maxLength={300} />
+                    </Campo>
+                    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
+                      <input type="checkbox" name="donativo" className="mt-1 size-5 shrink-0 accent-(--primary)" />
+                      <span>
+                        <span className="block font-semibold">Es un donativo</span>
+                        <span className="text-sm text-muted-foreground">Se apunta y se agradece, pero no alarga el plan. Si llega al precio de su plan, mejor como pago.</span>
+                      </span>
+                    </label>
+                    <p className="text-sm text-muted-foreground">
+                      Alarga un año desde que vencía (o desde hoy si ya estaba cortado). El primer pago antes del 1 de mayo de 2027 cubre hasta el 31 de mayo de 2028.
+                    </p>
+                  </Formulario>
+                  {pagos.length ? (
+                    <ul className="flex flex-col divide-y divide-tono/10 border-t border-tono/10">
+                      {pagos.map((g) => (
+                        <li key={g.id} className="flex flex-wrap items-center gap-3 py-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold">
+                              {euros(Number(g.importe))} · {METODOS_DE_PAGO[g.metodo]} · {dia(g.pagado_el)}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {g.donativo ? "Donativo" : `Cubre hasta el ${dia(g.cubre_hasta)}`}
+                              {g.descuento_padrino ? ` · con ${euros(Number(g.descuento_padrino))} de descuento de padrino` : ""}
+                              {g.nota ? ` · ${g.nota}` : ""}
+                            </p>
+                          </div>
+                          <Formulario accion={borrarPagoAdmin.bind(null, g.id)} boton="Borrar" variante="outline" tamano="sm" confirmar="¿Borrar este pago? El «pagado hasta» vuelve al del pago anterior." />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Aún no ha pagado nada.</p>
+                  )}
+                </Card>
+              );
+            })()}
             <Card>
               <p className="mb-3 text-sm text-muted-foreground">
                 {(() => {
@@ -161,7 +291,7 @@ export default async function ClubEnAdministracion({
                   if (enAnioGratis()) return `Gratis hasta el 30 de abril de 2027; desde el 1 de mayo pagará ${cuanto}${hasta}. `;
                   return `Ahora le toca pagar ${cuanto}${hasta || " · no ha pagado nunca"}. `;
                 })()}
-                Cuando llegue su Bizum, pon aquí hasta qué día cubre.
+                Aquí se cambia el plan o el precio pactado. Los pagos, mejor con «Apuntar el pago»: así queda el historial.
               </p>
               <Formulario accion={guardarPlanAdmin.bind(null, club.id)} boton="Guardar el plan" vaciar={false}>
                 <Campo etiqueta="Plan" htmlFor="plan">
@@ -204,7 +334,18 @@ export default async function ClubEnAdministracion({
                           Creada el {fechaCorta(i.creada_en)} · caduca el {fechaCorta(i.caduca_en)}
                           {i.email ? ` · ${i.email}` : ""}
                         </p>
+                        <p className="text-sm">
+                          {(() => {
+                            const c = extras.get(i.id)?.correo;
+                            if (!c) return "No se ha mandado por correo: pásale el enlace.";
+                            if (c.estado === "enviado") return `Mandada por correo el ${fechaCorta(c.creado_en)} a las ${hora(c.creado_en)}. Aún no la ha abierto.`;
+                            return `El correo del ${fechaCorta(c.creado_en)} a las ${hora(c.creado_en)} no salió: pásale el enlace.`;
+                          })()}
+                        </p>
                       </div>
+                      {extras.get(i.id)?.correo ? (
+                        <Formulario accion={reenviarInvitacionAdmin.bind(null, club.id, i.id)} boton="Mandar otra vez" variante="outline" tamano="sm" />
+                      ) : null}
                       <Formulario
                         accion={anularInvitacionAdmin.bind(null, club.id, i.id)}
                         boton="Anular"
@@ -213,6 +354,15 @@ export default async function ClubEnAdministracion({
                         confirmar="¿Anular esta invitación? Su enlace dejará de servir."
                       />
                     </Card>
+                    {/* La recién creada ya sale arriba, en «Invitación de presidente»: aquí no se repite. */}
+                    {extras.get(i.id)?.enlace && extras.get(i.id)!.enlace !== enlace ? (
+                      <div className="mt-2">
+                        <EnlaceDeInvitacion
+                          enlace={extras.get(i.id)!.enlace!}
+                          mensaje={`Hola. Ya tienes ${club.nombre} en Jauría. Abre este enlace para crear tu cuenta y entrar como ${tipo === "grupo" ? "quien lo lleva" : "presidente"}:`}
+                        />
+                      </div>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -291,7 +441,11 @@ export default async function ClubEnAdministracion({
                 ))}
               </ul>
             ) : (
-              <Vacio>Todavía no ha entrado nadie.</Vacio>
+              <Vacio>
+                {invitacionesDePresidente.length
+                  ? `Todavía no ha entrado nadie: falta que ${tipo === "grupo" ? "quien lo lleva" : "su presidente"} acepte la invitación (en «Invitaciones de presidente sin usar»). Cuando entre, te llega un correo.`
+                  : "Todavía no ha entrado nadie."}
+              </Vacio>
             )}
           </section>
         </div>

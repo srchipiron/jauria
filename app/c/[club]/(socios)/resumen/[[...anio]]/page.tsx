@@ -9,8 +9,9 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
+import { SinPlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombreVisible, palabras } from "@/lib/tipos";
+import { esClub, nombreVisible, palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Resumen del año" };
 
@@ -59,6 +60,11 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
   if (trozos && (trozos.length > 1 || !Number.isInteger(anio) || anio < 2020 || anio > esteAnio)) notFound();
 
   const supabase = await crearCliente();
+  // Desde mayo de 2027, el resumen del año va con el plan (en un club; un grupo lo tiene siempre).
+  if (esClub(club.tipo)) {
+    const { data: completa } = await supabase.rpc("web_completa", { p_club: club.id });
+    if (completa === false) return <SinPlan titulo="Resumen del año" que="El resumen del año" slug={slug} administra={puede("club.administrar")} />;
+  }
   const desde = `${anio}-01-01T00:00:00+01:00`;
   const hasta = `${anio + 1}-01-01T00:00:00+01:00`;
   const [{ data: resumenData }, { data: manadaData }, { data: fotosData }] = await Promise.all([

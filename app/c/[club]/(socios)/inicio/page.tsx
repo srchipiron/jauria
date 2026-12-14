@@ -1,7 +1,7 @@
 import { CelebrarLogros } from "@/components/celebracion";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
+import { CalendarDays, ChevronRight, CupSoda, Package, Inbox, ScrollText, DoorClosed, DoorOpen, CircleCheck, CircleHelp, IdCard, Store, TriangleAlert, Trophy, UserPlus, Vote, Wallet } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { MovimientoEnLaLiga } from "@/components/manada-viva";
 import { PrimerosPasos, type PasoInicial } from "@/components/primeros-pasos";
@@ -13,6 +13,7 @@ import { IconoTiempo } from "@/components/tiempo";
 import { CuadroChat } from "@/components/cuadro-chat";
 import { TarjetaEncuesta } from "@/components/encuesta";
 import { PuestaEnMarcha } from "@/components/puesta-en-marcha";
+import { SedeAhora, type SedeDeInicio } from "@/components/sede-ahora";
 import { encuestasDelClub } from "@/lib/encuestas";
 import { SubidaDeRango } from "@/components/subida-de-rango";
 import { ajustesManada } from "@/lib/ajustes-manada";
@@ -33,9 +34,31 @@ export const metadata: Metadata = { title: "Inicio" };
 // Inicio del socio: la próxima salida y las últimas noticias. La base de datos ya filtra lo que puede ver.
 export default async function Inicio({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const [{ club, usuario, saludo, foto, fotoDeMoto, tipoDeMoto, nombreDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  const [{ club, miClub, usuario, saludo, foto, fotoDeMoto, tipoDeMoto, nombreDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  // «Pon en marcha»: para quien lleva el club o grupo, no para la administración de Jauría cuando entra a arreglarlo.
+  const loLlevo = puede("club.administrar") && miClub.cargo !== "Administración de Jauría";
 
   const supabase = await crearCliente();
+  // La sede (si el club la usa): arriba, en verde si está abierta, y en «Lo demás».
+  const conSede = esClub(club.tipo) && club.sede_activa && puede("privado.ver");
+  const sedeAhora: Promise<SedeDeInicio | null> = conSede
+    ? Promise.all([
+        supabase.rpc("sede_estado", { p_club: club.id }),
+        supabase.from("sede_presencias").select("usuario_id").eq("club_id", club.id).is("salio_en", null),
+      ]).then(([{ data: e }, { data: p }]) => {
+        const estado = e as { abierta: boolean; hasta: string | null; tengo_llave: boolean } | null;
+        if (!estado) return null;
+        const dentro = estado.abierta ? ((p ?? []) as { usuario_id: string }[]) : [];
+        return {
+          abierta: estado.abierta,
+          hasta: estado.hasta,
+          tengoLlave: estado.tengo_llave,
+          dentro: dentro.length,
+          estoyDentro: dentro.some((d) => d.usuario_id === usuario.id),
+          aforo: club.sede_aforo,
+        };
+      })
+    : Promise.resolve(null);
   const ANIO = () => Number(new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", year: "numeric" }).format(new Date()));
   const veoLoPrivado = puede("privado.ver");
   const hoy = hoyPeninsular();
@@ -44,9 +67,10 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const pal = palabras(club.tipo);
   // Las salidas de sus otros clubes y grupos, a la vez que lo demás (solo pregunta si está en más de uno).
   const deOtrosClubes = salidasDeMisOtrosClubes(supabase, club.id);
+  const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
-  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: fechasDelTaller }, { data: yaPedido }, { data: kmDelTaller }] =
+  const [{ data: proximas }, { data: noticias }, { data: misSalidas }, { data: marcas }, abiertas, { data: cuotas }, { data: misPagos }, { data: manada }, { data: liga }, { data: retos }, { data: metaClub }, { data: kmClub }, { data: miAlta }, { data: fechasDelTaller }, { data: yaPedido }, { data: kmDelTaller }, , { count: peligrosVivos }, { data: miMensaje }, { data: misUltimas }, { count: fechasApuntadas }] =
     await Promise.all([
       supabase.from("salidas").select(`${COLUMNAS_SALIDA}, con_organizador, fecha_puesta_en`).eq("club_id", club.id).eq("estado", "programada")
         .gte("fecha", new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString()).order("fecha").limit(5),
@@ -74,6 +98,28 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       !veoLoPrivado && deClub ? supabase.rpc("he_pedido_ser_socio", { p_club: club.id }) : Promise.resolve({ data: null }),
       // Los km más altos apuntados en Mi taller (para lo que vence por km).
       supabase.from("taller_apuntes").select("moto_id, km").eq("usuario_id", usuario.id).not("km", "is", null).order("km", { ascending: false }).limit(200),
+      // Abrir el inicio da por visto el aviso «Ya eres de pleno derecho» (al pasar de simpatizante o aspirante a socio).
+      supabase.rpc("marcar_visto", { p_canal: "socio", p_ref: club.id }),
+      // Los avisos de peligro vivos (para «Peligros» en los accesos) y si ya he escrito en el chat (primeros pasos):
+      // antes iban después, cada uno en su propio viaje a la base de datos; ahora a la vez que lo demás.
+      veoLoPrivado
+        ? supabase.from("peligros").select("id", { count: "exact", head: true }).eq("club_id", club.id).gt("caduca_en", new Date().toISOString())
+        : Promise.resolve({ count: 0 }),
+      veoLoPrivado ? supabase.from("chat_mensajes").select("id").eq("club_id", club.id).eq("autor_id", usuario.id).limit(1) : Promise.resolve({ data: null }),
+      // Mis salidas de las dos últimas semanas (lo que me queda por hacer en la última: fotos y moto del día).
+      veoLoPrivado
+        ? supabase
+            .from("asistencias")
+            .select("salida_id, fue, salidas!inner(id, titulo, fecha, estado)")
+            .eq("usuario_id", usuario.id)
+            .eq("club_id", club.id)
+            .gte("salidas.fecha", hace14)
+            .lt("salidas.fecha", new Date().toISOString())
+            .eq("salidas.estado", "programada")
+            .limit(5)
+        : Promise.resolve({ data: [] }),
+      // ¿Tiene algo apuntado en Mi taller? Si no, el cuadro invita a empezar en vez de decir «Al día».
+      supabase.from("taller_fechas").select("id", { count: "exact", head: true }).eq("usuario_id", usuario.id),
     ]);
   const otrasSalidas = await deOtrosClubes;
   // Mi taller: lo que vence en un mes o le faltan menos de 1.000 km (como mucho 4).
@@ -88,24 +134,14 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
   // Ya empezada («En marcha»): no se puede apuntar nadie, así que ni «+N puntos» ni «Ver y apuntarme».
   const proximaEmpezada = !!proxima && new Date(proxima.fecha) <= new Date();
-  // Segunda tanda, a la vez: quién va a la próxima (sus caras) y mi última salida de las dos últimas semanas (lo que me
-  // queda por hacer en ella: fotos y moto del día).
-  const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
-  const [{ data: vanALaProxima, count: vanALaProximaTotal }, { data: misUltimas }, prevision, { data: ultimosDelChat }, ocultos] = await Promise.all([
+  // Segunda tanda, a la vez: quién va a la próxima (sus caras), el tiempo, el chat y lo que me queda por hacer en mi
+  // última salida (fotos y moto del día).
+  type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
+  const ultima = ((misUltimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
+  const [{ data: vanALaProxima, count: vanALaProximaTotal }, prevision, { data: ultimosDelChat }, ocultos, { count: misFotos }, { count: miVoto }] = await Promise.all([
     proxima
       ? supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta)", { count: "exact" }).eq("salida_id", proxima.id).not("fue", "is", false).order("apuntado_en").limit(6)
       : Promise.resolve({ data: [], count: null }),
-    veoLoPrivado
-      ? supabase
-          .from("asistencias")
-          .select("salida_id, fue, salidas!inner(id, titulo, fecha, estado)")
-          .eq("usuario_id", usuario.id)
-          .eq("club_id", club.id)
-          .gte("salidas.fecha", hace14)
-          .lt("salidas.fecha", new Date().toISOString())
-          .eq("salidas.estado", "programada")
-          .limit(5)
-      : Promise.resolve({ data: [] }),
     // El tiempo del día de la próxima salida en su punto de encuentro (Open-Meteo; si no contesta, no sale).
     proxima ? previsionDeSalida(proxima.encuentro_lat, proxima.encuentro_lon, proxima.fecha) : Promise.resolve(null),
     // Lo último del chat general, para su cuadro (sin la gente que he bloqueado, que se quita más abajo).
@@ -113,6 +149,13 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       ? supabase.from("chat_mensajes").select("texto, autor_id, audio_ruta, perfiles(nombre, mote)").eq("club_id", club.id).eq("canal", "general").order("creado_en", { ascending: false }).limit(5)
       : Promise.resolve({ data: [] }),
     veoLoPrivado ? misBloqueados() : Promise.resolve([] as string[]),
+    // En mi última salida: cuántas fotos he subido y si he votado la moto del día.
+    ultima
+      ? supabase.from("salida_fotos").select("id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("autor_id", usuario.id)
+      : Promise.resolve({ count: 0 }),
+    ultima
+      ? supabase.from("votos_moto_del_dia").select("salida_id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("votante_id", usuario.id)
+      : Promise.resolve({ count: 0 }),
   ]);
   type UltimoDelChat = { texto: string | null; autor_id: string; audio_ruta: string | null; perfiles: { nombre: string; mote: string | null } | null };
   const ultimoDelChat = ((ultimosDelChat ?? []) as unknown as UltimoDelChat[]).find((m) => !ocultos.includes(m.autor_id)) ?? null;
@@ -124,14 +167,6 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const caras = ((vanALaProxima ?? []) as unknown as Cara[]).filter((c) => c.usuario_id !== usuario.id);
   // Quién va (sin quien, al pasar lista, no fue), sin contarme a mí.
   const vanOtros = (vanALaProximaTotal ?? proxima?.apuntados ?? 0) - (mia ? 1 : 0);
-  type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
-  const ultima = ((misUltimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
-  const [{ count: misFotos }, { count: miVoto }] = ultima
-    ? await Promise.all([
-        supabase.from("salida_fotos").select("id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("autor_id", usuario.id),
-        supabase.from("votos_moto_del_dia").select("salida_id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("votante_id", usuario.id),
-      ])
-    : [{ count: 0 }, { count: 0 }];
   const pendientesDeUltima = ultima
     ? [
         (misFotos ?? 0) < aj.puntos.fotos_por_salida ? `sube tus fotos (+${aj.puntos.foto} cada una)` : null,
@@ -164,10 +199,16 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       : (cuotas ?? []).filter((c) => !pagadas.has(c.id as string) && (!c.vence || (c.vence as string) >= altaDia)).length;
 
 
-  const { count: peligrosVivos } = veoLoPrivado
-    ? await supabase.from("peligros").select("id", { count: "exact", head: true }).eq("club_id", club.id).gt("caduca_en", new Date().toISOString())
-    : { count: 0 };
-  const accesos = [
+  const sede = await sedeAhora;
+  const abiertaLaSede = !!sede?.abierta;
+  type Acceso = { href: string; texto: string; Icono: typeof CalendarDays; aviso: string | null; tono?: "bien" | "apagado" };
+  const accesos: Acceso[] = [
+    // La sede, primero: es lo que se mira al pensar en pasarse.
+    ...(conSede ? [{ href: "sede", texto: "Sede", Icono: abiertaLaSede ? DoorOpen : DoorClosed, aviso: abiertaLaSede ? "Abierta" : "Cerrada", tono: abiertaLaSede ? ("bien" as const) : ("apagado" as const) }] : []),
+    ...(deClub && club.nevera_activa && veoLoPrivado ? [{ href: "nevera", texto: "Nevera", Icono: CupSoda, aviso: null }] : []),
+    ...(deClub && club.material_activo && veoLoPrivado ? [{ href: "material", texto: "Material", Icono: Package, aviso: null }] : []),
+    ...(deClub && club.normas_activas && veoLoPrivado ? [{ href: "normas", texto: "Normas", Icono: ScrollText, aviso: null }] : []),
+    ...(deClub && club.buzon_activo ? [{ href: "buzon", texto: "Buzón", Icono: Inbox, aviso: null }] : []),
     ...(veoLoPrivado ? [{ href: "encuestas", texto: "Encuestas", Icono: Vote, aviso: sinVotar.length ? `${sinVotar.length} por votar` : null }] : []),
     { href: "carne", texto: "Mi carné", Icono: IdCard, aviso: null },
     // Cuotas y descuentos de comercios son cosa de clubes, no de un grupo de amigos.
@@ -219,10 +260,6 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
   // Sus primeras dos semanas: una lista corta de primeros pasos con su barra (se tachan solos al hacerlos).
   const nuevo = !!miAlta?.alta_en && Date.now() - Date.parse(miAlta.alta_en as string) < 14 * 86_400_000;
-  const { data: miMensaje } =
-    nuevo && veoLoPrivado
-      ? await supabase.from("chat_mensajes").select("id").eq("club_id", club.id).eq("autor_id", usuario.id).limit(1)
-      : { data: null };
   const pasosIniciales: PasoInicial[] | null = nuevo
     ? [
         { clave: "foto", texto: "Pon tu foto, para que te reconozcan", href: `/c/${slug}/perfil`, hecho: !!foto },
@@ -254,8 +291,11 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         />
       ) : null}
 
+      {/* La sede, lo primero que se mira al pensar en pasarse: abierta en verde y «Estoy en la sede» de un toque. */}
+      {sede ? <SedeAhora slug={slug} sede={sede} /> : null}
+
       {/* Para quien lo administra: los pasos para que el club o grupo arranque. Desaparece al completarlos. */}
-      {puede("club.administrar") ? <PuestaEnMarcha slug={slug} club={club} /> : null}
+      {loLlevo ? <PuestaEnMarcha slug={slug} club={club} /> : null}
 
       {/* El simpatizante de un club: pasar a socio con un toque (le llega a la junta). */}
       {deClub && miAlta?.rol === "simpatizante" ? (
@@ -420,6 +460,11 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 {porVencer.length > 1 ? <span className="font-normal text-muted-foreground"> · y {porVencer.length - 1} más</span> : null}
               </span>
             </>
+          ) : (fechasApuntadas ?? 0) === 0 ? (
+            <>
+              <span className={NUMERO}>Vacío</span>
+              <span className="text-sm text-muted-foreground">Apunta la ITV y el seguro y te avisamos</span>
+            </>
           ) : (
             <>
               <span className={NUMERO}>Al día</span>
@@ -440,7 +485,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
         </Link>
       ) : null}
 
-      {!foto || !fotoDeMoto ? (
+      {/* Sin repetir: en sus dos primeras semanas, la foto ya la piden «Tus primeros pasos» (auditoría del 8/12/2026). */}
+      {(!foto || !fotoDeMoto) && !(nuevo && !foto) ? (
         <Link href={`/c/${slug}/perfil`} className="order-4 flex items-center gap-3 border-l-4 border-primary/60 bg-card py-3 pr-3 pl-4 hover:bg-muted xl:order-none">
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
@@ -523,13 +569,15 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       <nav aria-label="Accesos rápidos" className="order-3 xl:order-none">
         <TituloSeccion>Lo demás</TituloSeccion>
         <ul className="grid grid-cols-2 gap-x-4 border-t border-tono/10">
-          {accesos.map(({ href, texto, Icono, aviso }) => (
+          {accesos.map(({ href, texto, Icono, aviso, tono }) => (
             <li key={href} className="border-b border-tono/10">
               <Link href={`/c/${slug}/${href}`} className="flex min-h-14 items-center gap-2.5 py-2 font-bold hover:text-primary">
                 <Icono className="size-5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 leading-tight">
                   {texto}
-                  {aviso ? <span className="block text-sm font-semibold text-destructive">{aviso}</span> : null}
+                  {aviso ? (
+                    <span className={`block text-sm font-semibold ${tono === "bien" ? "text-exito" : tono === "apagado" ? "text-muted-foreground" : "text-destructive"}`}>{aviso}</span>
+                  ) : null}
                 </span>
               </Link>
             </li>

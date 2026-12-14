@@ -33,7 +33,7 @@ function desplazamiento(slug: string) {
 }
 
 /** Todos los clubes y grupos de Jauría: mapa, filtro por provincia y buscador, aquí mismo, sin recargar. */
-export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
+export function DirectorioClubes({ clubes, sinProvincias = false }: { clubes: ClubDelDirectorio[]; /** En la página de una provincia, sin los botones de provincia. */ sinProvincias?: boolean }) {
   const [provincia, setProvincia] = useState("");
   const [buscado, setBuscado] = useState("");
 
@@ -78,7 +78,7 @@ export function DirectorioClubes({ clubes }: { clubes: ClubDelDirectorio[] }) {
         />
       </label>
 
-      {provincias.length ? (
+      {provincias.length && !sinProvincias ? (
         <div role="group" aria-label="Provincia" className="flex flex-wrap gap-2">
           {[["", clubes.length] as [string, number], ...provincias].map(([p, n]) => (
             <button

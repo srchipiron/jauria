@@ -2,7 +2,7 @@
 // (lib/correo/avisos.ts) y la galería de la administración (/admin/correos), que así enseña exactamente lo que se manda.
 
 import { enlacesParaLlegar } from "@/lib/gpx";
-import { nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
+import { esClub, nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
 import type { Correo, FilaFicha } from "./diseno";
 
 export type ClubEnCorreo = {
@@ -108,6 +108,122 @@ export function bienvenida(p: { sitio: string; club: ClubEnCorreo; nombre: strin
   };
 }
 
+/** Era simpatizante o aspirante y ya es de pleno derecho (sin decir «socio»: vale para grupos y no da por hecho el género). */
+export function pasaASocio(p: { sitio: string; club: ClubEnCorreo; nombre: string; baja?: string }): Contenido {
+  const pal = palabras(p.club.tipo);
+  return {
+    asunto: `Ya eres de pleno derecho en ${p.club.nombre} 🏍️`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Ya eres de los nuestros",
+      previo: `Desde hoy puedes apuntarte a las salidas y verlo todo en ${p.club.nombre}.`,
+      titulo: `Ya es oficial, ${p.nombre}`,
+      parrafos: [`En **${p.club.nombre}** te han dado el paso: desde hoy eres de pleno derecho en el ${pal.club}.`],
+      ficha: [
+        { icono: "🗓️", titulo: "Apúntate a las salidas", valor: "Desde la app, con su ruta, punto de encuentro y quién va." },
+        { icono: "💬", titulo: "Todo a la vista", valor: `El chat, las noticias y la gente del ${pal.club}.` },
+      ],
+      boton: { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
+      motivo: `Te escribimos porque en ${p.club.nombre} te han cambiado el papel en Jauría.`,
+      baja: p.baja,
+    },
+  };
+}
+
+/** A quien creó el club o grupo desde «Crea tu club»: la administración lo ha revisado y ya es público. */
+export function clubRevisado(p: { sitio: string; club: ClubEnCorreo; nombre: string; baja?: string }): Contenido {
+  const pal = palabras(p.club.tipo);
+  return {
+    asunto: `${p.club.nombre} ya está revisado ✅`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Revisado",
+      previo: `Todo bien: ${p.club.nombre} ya sale en Jauría y su web está abierta.`,
+      titulo: `Todo en orden, ${p.nombre}`,
+      parrafos: [`Hemos revisado **${p.club.nombre}** y está todo bien. Desde ahora sale en Jauría y cualquiera puede ver su web.`],
+      ficha: [
+        { icono: "🌐", titulo: "Vuestra web", valor: `${p.sitio.replace(/^https?:\/\//, "")}/c/${p.club.slug}` },
+        { icono: "📲", titulo: "Mete a tu gente", valor: `Un solo enlace en el grupo de WhatsApp y cada uno se crea su cuenta.` },
+      ],
+      boton: { texto: `Entrar en el ${pal.club}`, url: `${p.sitio}/c/${p.club.slug}/inicio` },
+      motivo: `Te escribimos porque creaste ${p.club.nombre} en Jauría.`,
+      baja: p.baja,
+    },
+  };
+}
+
+/**
+ * A quien creó un club o grupo que no arranca (a los 3 y a los 10 días, solo si no ha vuelto a entrar): qué le falta y
+ * un botón al siguiente paso. `gente`: personas dentro (con quien lo creó); `salidas`: las creadas.
+ */
+export function arranqueDelClub(p: { sitio: string; club: ClubEnCorreo; nombre: string; vez: 1 | 2; gente: number; salidas: number; baja?: string }): Contenido {
+  const deClub = esClub(p.club.tipo);
+  const sola = p.gente <= 1;
+  const faltaGente = p.gente < 4;
+  const estado = sola
+    ? `De momento en **${p.club.nombre}** solo estás tú. Jauría se nota cuando entra la gente con la que ya sales.`
+    : faltaGente
+      ? `En **${p.club.nombre}** ya sois ${p.gente}. Cuantos más entréis, más útil es: quién viene, el punto, la ruta y el chat, en un sitio.`
+      : `En **${p.club.nombre}** ya sois ${p.gente}: falta la primera salida para que todo eso se use.`;
+  const paso = faltaGente
+    ? {
+        parrafo: "Lo más rápido: saca el enlace de entrada y pégalo en vuestro grupo de WhatsApp. Cada uno se crea su cuenta en un minuto, sin instalar nada de las tiendas.",
+        boton: { texto: "Sacar el enlace para WhatsApp", url: `${p.sitio}/c/${p.club.slug}/junta/entrada` },
+      }
+    : {
+        parrafo: "Crea la próxima salida que tengáis pensada: el día, el punto en el mapa y, si quieres, la ruta (se dibuja con el dedo, sin GPX). A los demás les llega el aviso.",
+        boton: { texto: "Crear la primera salida", url: `${p.sitio}/c/${p.club.slug}/${deClub ? "junta#salida" : "salidas/nueva"}` },
+      };
+  const ficha = [
+    { icono: faltaGente ? "⬜" : "✅", titulo: "Tu gente dentro", valor: sola ? "Solo tú, por ahora" : `${p.gente} personas` },
+    { icono: p.salidas ? "✅" : "⬜", titulo: "Primera salida", valor: p.salidas ? "Hecha" : "Sin crear todavía" },
+  ];
+  return {
+    asunto: p.vez === 1 ? `${p.club.nombre}: el siguiente paso` : `¿Arrancamos ${p.club.nombre}?`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Puesta en marcha",
+      previo: faltaGente ? "Un enlace en el grupo de WhatsApp y tu gente entra sola." : "Solo falta la primera salida.",
+      titulo: p.vez === 1 ? `Hola, ${p.nombre}` : `${p.nombre}, ¿lo intentamos?`,
+      parrafos: [
+        estado,
+        paso.parrafo,
+        ...(p.vez === 2 ? [`Si algo no te convence o no sabes por dónde seguir, contesta a este correo y te echamos una mano. Y si al final no lo vais a usar, no pasa nada: no te volvemos a escribir por esto.`] : []),
+      ],
+      ficha,
+      boton: paso.boton,
+      motivo: `Te escribimos porque llevas ${p.club.nombre} en Jauría, que se creó hace poco. Para esto, como mucho dos veces.`,
+      baja: p.baja,
+    },
+  };
+}
+
+/** A quien lleva una salida que hay que abrir: falta poco y sigue sin el punto de encuentro en el mapa. */
+export function salidaSinPunto(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
+  const s = p.salida;
+  return {
+    asunto: `Falta el punto en el mapa: ${s.titulo}`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Falta un paso",
+      previo: "Sin el punto de encuentro en el mapa no se puede abrir la ruta y se cancela sola.",
+      titulo: "Pon el punto de encuentro en el mapa",
+      fecha: s.fecha,
+      parrafos: [
+        `Hola, ${p.nombre}. **${s.titulo}** es ${diaLargo(s.fecha)} a las ${hora(s.fecha)} y aún no tiene el punto de encuentro en el mapa.`,
+        "Sin él no se puede abrir la ruta al llegar, y a la hora de salir se cancela sola. Ponerlo es un minuto: abre la salida y toca el mapa en «Prepara la salida».",
+      ],
+      boton: { texto: "Poner el punto", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}#prepara-la-salida` },
+      motivo: `Te escribimos porque llevas esta salida de ${p.club.nombre}.`,
+      baja: p.baja,
+    },
+  };
+}
+
 export function salidaNueva(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
   const pal = palabras(p.club.tipo);
   const s = p.salida;
@@ -145,9 +261,9 @@ export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: 
       previo: `La salida del ${diaLargo(s.fecha)} no se hace.`,
       titulo: `Se cancela: ${s.titulo}`,
       fecha: s.fecha,
-      parrafos: [`Hola, ${p.nombre}. La salida a la que te habías apuntado **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
+      parrafos: [`Hola, ${p.nombre}. La salida a la que ibas a ir **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
-      motivo: `Te escribimos porque estabas apuntado a esta salida de ${p.club.nombre}.`,
+      motivo: `Te escribimos porque ibas a ir a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },
   };
@@ -172,6 +288,27 @@ export function confirmarCorreo(p: { sitio: string; club: ClubEnCorreo | null; n
       ],
       boton: { texto: "Confirmar mi correo", url: p.enlace },
       motivo: "Te escribimos porque alguien se ha dado de alta en Jauría con este correo.",
+    },
+  };
+}
+
+/** «Crea tu club o grupo»: el botón para confirmar el correo y crearlo (hasta tocarlo, no se crea nada). */
+export function confirmarAlta(p: { sitio: string; nombre: string; club: string; grupo: boolean; enlace: string }): Contenido {
+  return {
+    asunto: `Confirma tu correo para crear ${p.club}`,
+    correo: {
+      sitio: p.sitio,
+      portada: null,
+      etiqueta: p.grupo ? "Tu grupo en Jauría" : "Tu club en Jauría",
+      previo: "Un toque y entras a llevarlo.",
+      titulo: `Hola, ${p.nombre}`,
+      parrafos: [
+        `Toca el botón para confirmar que este correo es tuyo: en ese momento se crea **${p.club}** y entras a llevarlo.`,
+        "Tienes dos días para tocarlo. Si se te pasa, vuelve a pedirlo desde «Crea tu club o grupo»: es un minuto.",
+        "¿No lo has pedido tú? Bórralo sin más: si nadie toca el botón, no se crea nada.",
+      ],
+      boton: { texto: p.grupo ? "Crear mi grupo" : "Crear mi club", url: p.enlace },
+      motivo: "Te escribimos porque alguien ha pedido crear un club o grupo en Jauría con este correo.",
     },
   };
 }
@@ -262,7 +399,7 @@ export function recordatorio(p: {
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       enlaces: enlacesDeSalida(p.sitio, p.club, s),
       nota: "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para el ranking.",
-      motivo: `Te escribimos porque estás apuntado a esta salida de ${p.club.nombre}.`,
+      motivo: `Te escribimos porque vas a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },
   };
@@ -355,7 +492,89 @@ export function vencimientoDelTaller(p: { sitio: string; nombre: string; que: st
   };
 }
 
-export type TipoAdmin = "peticion" | "incidencia" | "denuncia";
+export type EtapaDePago = "mes" | "semana" | "vencido" | "corte_cerca" | "cortado";
+
+/**
+ * A quien lleva el club: el plan vence o ha vencido. Cinco momentos (un mes antes, una semana antes, al vencer, una
+ * semana antes del corte y al cortar), cada uno una sola vez. `primero`: es el primer pago (mayo de 2027).
+ */
+export function pagoDelPlan(p: {
+  sitio: string;
+  club: ClubEnCorreo;
+  nombre: string;
+  etapa: EtapaDePago;
+  vence: string;
+  corte: string;
+  importe: string;
+  primero: boolean;
+  /** Es el fin del mes de prueba (club que entró desde mayo de 2027), no un vencimiento. */
+  prueba?: boolean;
+  /** Teléfono de Bizum, para pagar desde el mismo correo. */
+  bizum?: string | null;
+  enlace: string;
+}): Contenido {
+  const del = p.club.tipo === "grupo" ? "del grupo" : "del club";
+  const textos: Record<EtapaDePago, { asunto: string; titulo: string; parrafo: string }> = {
+    mes: p.primero
+      ? {
+          asunto: `${p.club.nombre}: el 1 de mayo empieza el plan de Jauría`,
+          titulo: "El año gratis se acaba el 30 de abril",
+          parrafo: `Hola, ${p.nombre}. Desde el 1 de mayo, el plan ${del} cuesta **${p.importe} al año**. Si lo pagáis antes de mayo, os cubre 13 meses (hasta el 31 de mayo de 2028).`,
+        }
+      : {
+          asunto: `${p.club.nombre}: el plan de Jauría vence el ${p.vence}`,
+          titulo: `Vuestro plan vence el ${p.vence}`,
+          parrafo: `Hola, ${p.nombre}. Dentro de un mes toca renovar el plan ${del}: **${p.importe}** por otro año.`,
+        },
+    semana: p.prueba
+      ? {
+          asunto: `${p.club.nombre}: queda una semana del mes de prueba`,
+          titulo: `El mes de prueba acaba el ${p.vence}`,
+          parrafo: `Hola, ${p.nombre}. Esperamos que os esté gustando. Para seguir con todo, el plan ${del} cuesta **${p.importe} al año**. Si no, lo gratis sigue funcionando.`,
+        }
+      : {
+      asunto: `${p.club.nombre}: el plan vence en una semana`,
+      titulo: `Queda una semana: vence el ${p.vence}`,
+      parrafo: `Hola, ${p.nombre}. Para que no se pare nada, pagad **${p.importe}** antes del ${p.vence}. Se tarda un minuto, por Bizum o Revolut.`,
+    },
+    vencido: {
+      asunto: `${p.club.nombre}: el plan ha vencido (tenéis un mes de margen)`,
+      titulo: "El plan ha vencido, pero no se ha parado nada",
+      parrafo: `Hola, ${p.nombre}. Tenéis margen hasta el **${p.corte}**. Si para entonces no ha llegado el pago (**${p.importe}**), lo del plan se queda quieto. No se borra nada.`,
+    },
+    corte_cerca: {
+      asunto: `${p.club.nombre}: el ${p.corte} se para lo del plan`,
+      titulo: `El ${p.corte} se para lo del plan`,
+      parrafo: `Hola, ${p.nombre}. Si no llega el pago (**${p.importe}**) antes del ${p.corte}, se paran la web pública, el directo, las inscripciones y lo demás del plan, y no podréis pasar de 15. Lo gratis sigue igual.`,
+    },
+    cortado: {
+      asunto: `${p.club.nombre}: lo del plan está parado`,
+      titulo: "Lo del plan se ha quedado quieto",
+      parrafo: `Hola, ${p.nombre}. No ha llegado el pago y lo del plan está parado: la web pública sale reducida y no se puede usar el directo ni lo demás del plan. Las salidas, el chat y lo gratis siguen. **En cuanto paguéis (${p.importe}), vuelve todo tal cual estaba.**`,
+    },
+  };
+  const t = textos[p.etapa];
+  return {
+    asunto: t.asunto,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: `Plan ${del}`,
+      previo: t.parrafo.replace(/\*\*/g, ""),
+      titulo: t.titulo,
+      parrafos: [t.parrafo, "En «Plan» tenéis el Bizum y el enlace de Revolut, con botones para copiar. Cuando paguéis, pulsad «Ya hemos pagado» y lo apuntamos."],
+      ficha: [
+        { icono: "💶", titulo: "Importe", valor: p.importe },
+        ...(p.bizum ? [{ icono: "📲", titulo: "Bizum", valor: `${p.bizum} · concepto «Jauría ${p.club.slug}»` }] : []),
+        { icono: "📅", titulo: p.etapa === "cortado" ? "Parado desde" : p.etapa === "mes" || p.etapa === "semana" ? "Vence" : "Margen hasta", valor: p.etapa === "mes" || p.etapa === "semana" ? p.vence : p.corte },
+      ],
+      boton: { texto: "Ver el plan y pagar", url: p.enlace },
+      motivo: `Te escribimos porque llevas ${p.club.nombre} en Jauría (lo ve quien lo administra).`,
+    },
+  };
+}
+
+export type TipoAdmin = "peticion" | "alta" | "incidencia" | "denuncia" | "pago";
 
 export function paraLaAdministracion(p: {
   sitio: string;
@@ -368,7 +587,7 @@ export function paraLaAdministracion(p: {
   /** El club del que viene (su nombre y su color en la franja de arriba). */
   club?: { nombre: string; color?: string | null } | null;
 }): Contenido {
-  const etiqueta = { peticion: "Quieren entrar en Jauría", incidencia: "Aviso de un problema", denuncia: "Reporte" }[p.tipo];
+  const etiqueta = { peticion: "Quieren entrar en Jauría", alta: "Club en marcha", incidencia: "Aviso de un problema", denuncia: "Reporte", pago: "Dicen que han pagado" }[p.tipo];
   return {
     asunto: `[Jauría] ${p.asunto}`,
     correo: {

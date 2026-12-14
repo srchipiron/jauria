@@ -6,6 +6,7 @@ import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
 import { FormularioNuevaSalida } from "@/components/formulario-salida";
+import { mapaDelClub } from "@/lib/inicio-mapa";
 import { DenunciasDelClub } from "@/components/denuncias-del-club";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
@@ -13,11 +14,11 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { crearInvitacion, descartarSolicitud, publicarNoticia } from "@/lib/acciones";
-import { fechaCorta } from "@/lib/formato";
+import { fechaConAnio, fechaCorta } from "@/lib/formato";
 import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type Genero, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
-import { PLANES } from "@/lib/planes";
+import { type EstadoPlan } from "@/lib/planes";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
@@ -60,6 +61,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   const gestionaSocios = puede("socios.gestionar");
   const nada = Promise.resolve({ data: null });
   // Todo a la vez: cada consulta es un viaje a la base de datos.
+  // Dónde empieza el mapa de «Nueva salida» y los sitios donde soléis quedar, como en «Crear salida» (antes aquí salía
+  // toda España). Se pide a la vez que lo demás.
+  const mapaPedido = puede("salidas.organizar") ? mapaDelClub(club.id) : Promise.resolve({ inicio: null, habituales: [], rutas: [] });
   const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }, , { count: denunciasAbiertas }] = await Promise.all([
     gestionaSocios
       ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en, usuario_id").eq("club_id", club.id)
@@ -84,9 +88,22 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       : Promise.resolve({ count: 0 }),
   ]);
   // Invitaciones de otros clubes a una salida, sin contestar (migración 121).
-  const { data: invitacionesDeOtros } = puede("salidas.organizar")
-    ? await supabase.rpc("invitaciones_sin_contestar", { p_club: club.id })
-    : { data: 0 };
+  const mapa = await mapaPedido;
+  const [{ data: invitacionesDeOtros }, { data: dePlan }] = await Promise.all([
+    puede("salidas.organizar") ? supabase.rpc("invitaciones_sin_contestar", { p_club: club.id }) : Promise.resolve({ data: 0 }),
+    // Cómo está el plan: si vence pronto, ha vencido o está parado, sale arriba en «Te espera».
+    puede("club.administrar") ? supabase.rpc("estado_de_mi_plan", { p_club: club.id }).maybeSingle() : Promise.resolve({ data: null }),
+  ]);
+  const plan = dePlan as { estado: EstadoPlan; vence: string; corte: string } | null;
+  const diaDe = (fecha: string) => fechaConAnio(`${fecha}T12:00:00Z`);
+  const avisoDelPlan =
+    plan?.estado === "por_vencer"
+      ? `El plan vence el ${diaDe(plan.vence)}`
+      : plan?.estado === "en_margen"
+        ? `El plan ha vencido: margen hasta el ${diaDe(plan.corte)}`
+        : plan?.estado === "cortado"
+          ? "Lo del plan está parado: al pagar vuelve todo"
+          : null;
   // Lo pendiente, arriba del todo: antes la solicitud de alguien quedaba a miles de píxeles, bajo los formularios.
   const teEspera = [
     (solicitudes?.length ?? 0) > 0 && { href: "#solicitudes", texto: solicitudes!.length === 1 ? "1 persona quiere entrar" : `${solicitudes!.length} personas quieren entrar` },
@@ -94,6 +111,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       href: `/c/${slug}/con-otros-clubes`,
       texto: invitacionesDeOtros === 1 ? "Otro club os invita a una salida" : `Otros clubes os invitan a ${invitacionesDeOtros} salidas`,
     },
+    avisoDelPlan && { href: `/c/${slug}/junta/plan`, texto: avisoDelPlan },
     (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: denunciasAbiertas === 1 ? "1 reporte por revisar" : `${denunciasAbiertas} reportes por revisar` },
   ].filter(Boolean) as { href: string; texto: string }[];
   const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);
@@ -111,6 +129,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     gestionaSocios && { href: "#invitar", texto: `Invitar a un ${club.tipo === "grupo" ? "miembro" : "socio"}` },
     gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `${pal.Socios} (${socios.length})` },
+    puede("club.administrar") && deClub && { href: `/c/${slug}/junta/funciones`, texto: "Lo que usa el club" },
     // Cuotas, cuentas, documentos y descuentos son cosa de clubes, no de un grupo de amigos.
     gestionaSocios && deClub && !club.sin_cuotas && { href: `/c/${slug}/cuotas`, texto: "Cuotas" },
     gestionaSocios && deClub && { href: `/c/${slug}/cuentas`, texto: "Cuentas" },
@@ -158,13 +177,16 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>
         ) : null}
-        {/* El plan: en un club, siempre. En un grupo de amigos, solo si pasa del tope del plan gratis (si no, no le afecta). */}
-        {puede("club.administrar") && (deClub || socios.length > (PLANES.gratis.hasta ?? 15)) ? (
+        {/* El plan, siempre a quien lo lleva: también a un grupo pequeño, que desde mayo necesita plan para la web, el
+            directo, la radio y las inscripciones (antes solo salía en grupos de más de 15). */}
+        {puede("club.administrar") ? (
           <Link href={`/c/${slug}/junta/plan`} className="group flex items-center gap-3 border-b border-tono/10 py-3 lg:border-t">
             <Wallet className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
               <span className="block font-bold group-hover:text-primary">Plan del {club.tipo === "grupo" ? "grupo" : "club"}</span>
-              <span className="text-sm text-muted-foreground">Gratis hasta el 30 de abril de 2027. Lo que costará después y cómo se paga.</span>
+              <span className="text-sm text-muted-foreground">
+                {plan?.estado === "anio_gratis" || !plan ? "Gratis hasta el 30 de abril de 2027. Lo que costará después y cómo se paga." : "Lo que tenéis, hasta cuándo y cómo se paga. Y cómo pagar menos."}
+              </span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>
@@ -239,15 +261,6 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                 </span>
               </label>
             </Formulario>
-          </Card>
-        </section>
-      ) : null}
-
-      {puede("salidas.organizar") ? (
-        <section className="order-4 xl:order-none">
-          <TituloSeccion id="salida">Nueva salida</TituloSeccion>
-          <Card>
-            <FormularioNuevaSalida slug={slug} />
           </Card>
         </section>
       ) : null}
@@ -442,6 +455,15 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         </>
       ) : null}
       </div>
+      {/* La salida nueva va a lo ancho: en el ordenador, lo de quedar a un lado y el mapa grande al otro. */}
+      {puede("salidas.organizar") ? (
+        <section className="order-4 xl:order-none xl:col-span-2">
+          <TituloSeccion id="salida">Nueva salida</TituloSeccion>
+          <Card>
+            <FormularioNuevaSalida slug={slug} inicio={mapa.inicio} habituales={mapa.habituales} rutas={mapa.rutas} />
+          </Card>
+        </section>
+      ) : null}
       </div>
     </>
   );

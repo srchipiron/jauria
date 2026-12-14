@@ -55,7 +55,7 @@ export default function AvisoLegal() {
             La ubicación en directo y «Estoy aquí» son ayudas: no sustituyen a la atención en la carretera ni a los servicios de emergencia. No uses el móvil mientras
             conduces.
           </li>
-          <li>Jauría puede pararse un rato para actualizarse («En boxes») y no garantiza que funcione sin interrupciones.</li>
+          <li>Jauría puede pararse un rato para actualizarse («Al ralentí») y no garantiza que funcione sin interrupciones.</li>
         </ul>
       </Apartado>
 
@@ -63,6 +63,12 @@ export default function AvisoLegal() {
         <p>
           La marca, el diseño y el código de Jauría son de su titular. Los logos, fotos y textos que sube cada club o socio siguen siendo suyos; al subirlos, nos dan
           permiso para guardarlos y enseñarlos dentro del servicio, solo para lo que se han subido.
+        </p>
+        <p>
+          Los mapas se hacen con datos de OpenStreetMap (© colaboradores de OpenStreetMap, licencia ODbL) y Protomaps. La lista de pueblos y ciudades sale de
+          GeoNames (geonames.org), con licencia Creative Commons Atribución 4.0. El relieve y la foto aérea (PNOA) del mapa son del Instituto Geográfico Nacional (© IGN,
+          servicios.idee.es e ign.es), con licencia Creative Commons Atribución 4.0. Al dibujar una ruta, el camino por carretera lo calcula el servidor de
+          rutas de FOSSGIS (routing.openstreetmap.de, OSRM), con datos de OpenStreetMap.
         </p>
       </Apartado>
 

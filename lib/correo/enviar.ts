@@ -54,6 +54,13 @@ export type Envio = {
   bajaDirecta?: string;
 };
 
+/** Dominios que no existen (los de las cuentas inventadas de pruebas): mandarles correo solo da rebotes, y muchos
+ *  rebotes hacen que Brevo deje de entregar también los de verdad. */
+export function esDireccionInventada(email: string) {
+  const dominio = email.split("@")[1] ?? "";
+  return /(^|\.)(test|example|invalid|localhost|local)$/.test(dominio) || /(^|\.)example\.(com|org|net)$/.test(dominio);
+}
+
 export type Resultado = "enviado" | "error" | "omitido";
 
 export async function enviarCorreo(e: Envio): Promise<Resultado> {
@@ -67,6 +74,9 @@ export async function enviarCorreo(e: Envio): Promise<Resultado> {
   };
   try {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return "omitido";
+    // En local el buzón de pruebas lo recoge todo; fuera, a una dirección inventada no se manda nada.
+    const host = process.env.CORREO_SMTP_HOST;
+    if (esDireccionInventada(email) && host !== "127.0.0.1" && host !== "localhost") return "omitido";
     if (servicio) {
       const repetidos = servicio.from("correos_enviados").select("id", { count: "exact", head: true })
         .eq("tipo", e.tipo).eq("email", email).eq("estado", "enviado");

@@ -7,8 +7,27 @@
     <!-- Para actualizarse sola: descargar la versión nueva y abrir el instalador de Android. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Compartir la ubicación con el móvil bloqueado durante una salida (UbicacionService, v0.73.0): solo mientras se
+         ve el aviso fijo, y solo si lo enciendes tú. No hace falta la ubicación «todo el tiempo». -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- La radio de la ruta con el móvil bloqueado (RadioService, v0.75.0): oír las voces de la salida y grabar las
+         tuyas solo mientras se ve su aviso fijo, y solo si la enciendes tú. MODIFY_AUDIO_SETTINGS, para grabar con el
+         micrófono del intercomunicador del casco. -->
+    <!-- La cámara: «Escanear» el código de barras en la nevera de la sede (solo al pulsarlo). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
+        android:name=".JauriaApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -22,10 +41,17 @@
             android:exported="true"
             android:label="@string/app_name">
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://${host}/app?apk=${numero}" />
+            <!-- Barras de Android del color de la página: claras con el móvil en claro, oscuras en oscuro (Chrome
+                 elige según el tema del sistema, igual que la web). La clave de la raya lleva «androix» a propósito:
+                 así la escribe androidbrowserhelper 2.5.0 (LauncherActivityMetadata). -->
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/fondo" />
             <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/fondo" />
+            <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK" android:resource="@color/fondo_oscuro" />
+            <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR_DARK" android:resource="@color/fondo_oscuro" />
+            <meta-data android:name="androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR" android:resource="@color/raya_claro" />
+            <meta-data android:name="androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR_DARK" android:resource="@color/fondo_oscuro" />
             <meta-data android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE" android:resource="@drawable/splash" />
-            <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR" android:resource="@color/fondo" />
+            <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR" android:resource="@color/arranque" />
             <meta-data android:name="android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION" android:value="300" />
             <meta-data android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY" android:value="${applicationId}.fileprovider" />
             <meta-data android:name="android.support.customtabs.trusted.SCREEN_ORIENTATION" android:value="portrait" />
@@ -77,6 +103,46 @@
             </intent-filter>
         </activity>
 
+        <!-- «Compartir con el móvil bloqueado» en la web (enlace <id de la app>://ubicacion?pase=…): pide el permiso de
+             ubicación y arranca UbicacionService. Transparente: se vuelve a la web enseguida. -->
+        <activity
+            android:name=".UbicacionActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="ubicacion" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".UbicacionService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- «Radio con el móvil bloqueado» en la web (enlace <id de la app>://radio?pase=…): pide el micrófono y
+             arranca RadioService. Transparente: se vuelve a la web enseguida. -->
+        <activity
+            android:name=".RadioActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}" android:host="radio" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".RadioService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|mediaPlayback" />
+
         <!-- Pide permiso para los avisos la primera vez que la web quiera mandar uno (Android 13 o más). -->
         <activity
             android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
@@ -95,8 +161,9 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/filepaths" />
         </provider>
 
+        <!-- Chrome pide aquí la ubicación para la web («Estoy aquí»…): lo contesta DelegationService con la app. -->
         <service
-            android:name="com.google.androidbrowserhelper.trusted.DelegationService"
+            android:name=".DelegationService"
             android:enabled="true"
             android:exported="true">
             <intent-filter>

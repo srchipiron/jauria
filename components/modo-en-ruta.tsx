@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, MapPinCheck, Moon, Navigation, Phone } from "lucide-react";
+import { SinLaApp } from "@/components/sin-la-app";
 
 /** «1 h 12 min», o «Sale en 25 min» si aún no es la hora. */
 function transcurrido(fecha: string, ahora: number) {
@@ -167,6 +168,8 @@ export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, ll
               <Moon className="size-7 shrink-0" />
               Pantalla negra para el bolsillo
             </button>
+            {/* Sin la app de Android, con el móvil bloqueado no se manda la ubicación: se dice aquí, donde se rueda. */}
+            <SinLaApp para="ubicacion" slug={ficha.split("/")[2]} />
           </div>
         )}
       </div>

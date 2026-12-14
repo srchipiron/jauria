@@ -3,13 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Search, X } from "lucide-react";
-import { normalizar, parecido, type Pregunta } from "@/lib/ayuda";
+import { normalizar, parecido, TEMAS_DE_AYUDA, type Pregunta } from "@/lib/ayuda";
 
 /**
  * Preguntas frecuentes con buscador: filtra mientras se escribe, sin importar tildes ni mayúsculas. Las preguntas
- * llegan ya con los puntos del ranking rellenos (`preguntasConAjustes`).
+ * llegan ya con los puntos del ranking rellenos (`preguntasConAjustes`). Sin buscar, salen por temas
+ * (`TEMAS_DE_AYUDA`); al buscar, todas juntas, las que más se parecen primero.
  */
-export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pregunta[] }) {
+/** `grupo`: la ayuda de un grupo de amigos, con sus nombres de tema. */
+export function BuscadorAyuda({ slug, preguntas, grupo = false }: { slug: string; preguntas: Pregunta[]; grupo?: boolean }) {
   const [busqueda, setBusqueda] = useState("");
 
   const indice = useMemo(
@@ -30,7 +32,11 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
         .map((x) => x.p)
     : indice;
 
+  const temas = porTemas(encontradas, grupo);
+
   return (
+    // En el ordenador, a la derecha, los temas: con 120 preguntas, saltar al tuyo sin bajar a ciegas.
+    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:items-start xl:gap-10">
     <div className="flex flex-col gap-3">
       <label className="relative block">
         <span className="sr-only">Buscar en la ayuda</span>
@@ -59,31 +65,16 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
       </p>
 
       {encontradas.length ? (
-        <ul className="flex flex-col gap-2">
-          {encontradas.map((p) => (
-            // Cerradas, para ver de un vistazo todas las preguntas; se abren al tocarlas (y solas si al buscar quedan pocas).
-            <li key={p.pregunta}>
-              <details open={palabras.length > 0 && encontradas.length <= 3} className="group rounded-xl border bg-card">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
-                  <span className="flex-1">{p.pregunta}</span>
-                  <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
-                </summary>
-                <div className="px-4 pb-4">
-                  <p className="text-foreground/85">{p.respuesta}</p>
-                  {p.donde ? (
-                    <Link
-                      href={p.donde.fuera ? p.donde.ruta : `/c/${slug}${p.donde.ruta}`}
-                      className="mt-2 inline-flex min-h-11 items-center gap-1 font-semibold text-primary"
-                    >
-                      {p.donde.texto}
-                      <ChevronRight className="size-4" />
-                    </Link>
-                  ) : null}
-                </div>
-              </details>
-            </li>
-          ))}
-        </ul>
+        palabras.length ? (
+          <Lista preguntas={encontradas} slug={slug} abiertas={encontradas.length <= 3} />
+        ) : (
+          temas.map(({ tema, preguntas: lista }, i) => (
+            <section key={tema} id={`tema-${i}`} className="mt-3 scroll-mt-6 first-of-type:mt-0">
+              <h2 className="mb-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">{tema}</h2>
+              <Lista preguntas={lista} slug={slug} abiertas={false} />
+            </section>
+          ))
+        )
       ) : (
         <div className="rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">
           <p>No hay nada con esas palabras. Prueba con otras más sencillas o pregúntanos directamente.</p>
@@ -93,5 +84,68 @@ export function BuscadorAyuda({ slug, preguntas }: { slug: string; preguntas: Pr
         </div>
       )}
     </div>
+    <nav aria-label="Temas de la ayuda" className="hidden xl:sticky xl:top-6 xl:block">
+      <h2 className="mb-2 text-sm font-bold tracking-wider text-muted-foreground uppercase">Temas</h2>
+      {palabras.length ? (
+        <button type="button" onClick={() => setBusqueda("")} className="min-h-10 font-semibold text-primary">
+          Ver todas por temas
+        </button>
+      ) : (
+        <ul className="flex flex-col border-l border-tono/10">
+          {temas.map(({ tema, preguntas: lista }, i) => (
+            <li key={tema}>
+              <a href={`#tema-${i}`} className="-ml-px flex min-h-10 items-center justify-between gap-2 border-l border-transparent py-1.5 pl-3 text-sm hover:border-primary hover:text-primary">
+                <span className="first-letter:uppercase">{tema.toLowerCase()}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{lista.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
+    </div>
+  );
+}
+
+function porTemas<T extends { pregunta: string; clave?: string }>(preguntas: T[], grupo: boolean) {
+  const sitio = new Map<string, number>();
+  TEMAS_DE_AYUDA.forEach((t, i) => t.preguntas.forEach((p) => sitio.set(p, i)));
+  const grupos = [
+    ...TEMAS_DE_AYUDA.map((t) => ({ tema: (grupo && t.enGrupo) || t.tema, preguntas: [] as T[] })),
+    { tema: "Otras preguntas", preguntas: [] as T[] },
+  ];
+  // En un grupo, la pregunta se enseña con otras palabras: su tema se busca por cómo está escrita para un club.
+  for (const p of preguntas) grupos[sitio.get(p.clave ?? p.pregunta) ?? grupos.length - 1]!.preguntas.push(p);
+  return grupos.filter((g) => g.preguntas.length);
+}
+
+// Una lista de preguntas en una sola tarjeta, con rayas entre ellas. Cerradas, para ver de un vistazo todas; se abren
+// al tocarlas (y solas si al buscar quedan pocas).
+function Lista({ preguntas, slug, abiertas }: { preguntas: Omit<Pregunta, "palabras">[]; slug: string; abiertas: boolean }) {
+  return (
+    <ul className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
+      {preguntas.map((p) => (
+        <li key={p.pregunta}>
+          <details open={abiertas} className="group">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
+              <span className="flex-1">{p.pregunta}</span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="px-4 pb-4">
+              <p className="text-foreground/85">{p.respuesta}</p>
+              {p.donde ? (
+                <Link
+                  href={p.donde.fuera ? p.donde.ruta : `/c/${slug}${p.donde.ruta}`}
+                  className="mt-2 inline-flex min-h-11 items-center gap-1 font-semibold text-primary"
+                >
+                  {p.donde.texto}
+                  <ChevronRight className="size-4" />
+                </Link>
+              ) : null}
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
   );
 }

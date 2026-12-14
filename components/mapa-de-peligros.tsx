@@ -55,7 +55,9 @@ export function MapaDePeligros({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    // En el ordenador, el mapa y el formulario entran en la rejilla de la página (`xl:contents`): mapa a lo ancho,
+    // y debajo, el formulario a la izquierda y los avisos a la derecha.
+    <div className="flex flex-col gap-4 xl:contents">
       <Mapa
         punto={punto}
         rotulo="Aquí está el peligro"
@@ -65,10 +67,10 @@ export function MapaDePeligros({
         etiqueta="Mapa de los peligros: toca para marcar dónde está uno nuevo"
         vista={vista}
         inicio={inicio}
-        className="-mx-5 h-80 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[28rem] lg:rounded-xl lg:border-x"
+        className="-mx-5 h-80 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[28rem] lg:rounded-xl lg:border-x xl:col-span-2 xl:h-[min(calc(100dvh-16rem),36rem)]"
       />
 
-      <section aria-labelledby="poner-peligro">
+      <section aria-labelledby="poner-peligro" className="xl:col-start-1">
         <TituloSeccion id="poner-peligro">Avisar de un peligro</TituloSeccion>
         <Formulario accion={accion} boton="Poner el aviso" tamano="lg">
           <div className="flex flex-col gap-2">
@@ -98,7 +100,7 @@ export function MapaDePeligros({
               {TIPOS_DE_PELIGRO.map((t) => (
                 <label
                   key={t}
-                  className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-input px-3 font-semibold has-checked:border-primary has-checked:bg-primary/10"
+                  className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-input px-2.5 leading-tight font-semibold has-checked:border-primary has-checked:bg-primary/10"
                 >
                   <input type="radio" name="tipo" value={t} required className="size-5 accent-(--primary)" />
                   {NOMBRE_DE_PELIGRO[t]}

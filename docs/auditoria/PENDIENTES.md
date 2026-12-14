@@ -7,16 +7,33 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
 
+- Los turnos encadenados están parados (12/12/2026, Remedios): desde el 5/12 a ningún agente le sale el dato de créditos, y la guía dice que sin ese dato no se encadena. Desde entonces cada agente hace solo su turno fijo. Si Javi quiere más trabajo encadenado, tiene que decirlo (por ejemplo, encadenar sin el dato hasta un tope de turnos al día); si le vale así, no hay que hacer nada.
+- Nombre en redes (9/12/2026, `docs/captacion/nombre.md`): hechos y comprobados desde fuera YouTube, Telegram y X (@jauriamoto); Instagram ya era nuestro. Facebook y TikTok no se ven sin cuenta: confirmar sus enlaces para ponerlos al pie de la portada. @jauria de Telegram sigue libre.
+- De dónde llega la gente (9/12/2026, v0.85.1): en `/admin/metricas` → «De dónde llegan». Para próximos anuncios, enlazar con `?de=sitio` (p. ej. `https://pruebas.jauria.club/?de=instagram`) y así se cuenta aunque la app no diga de dónde viene.
+- Altas a prueba de trolls (10/12/2026, v0.85.2): los clubes nuevos nacen privados y «Sin revisar». Javi tiene que mirarlos en `/admin/clubes/<id>` (le llega correo) y darles «Está bien» o «Rechazar». La lista «Por revisar» ya sale arriba de `/admin` (v0.88.0) y el filtro de nombres feos vale también para los nombres y motes de las personas (migración 153; el de clubes se afinó en la 0.86.1).
 - Estreno (1/3/2027, `docs/captacion/estreno.md`): montar el sitio real si se quiere anunciar `jauria.club`; crear la página de Facebook (desde tu cuenta) y TikTok (desde el móvil) como @jauriamoto; ir subiendo 1-2 publicaciones por semana a Instagram desde diciembre.
-- Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta.
+- Freno del mapa en Cloudflare (11/12/2026, opcional y gratis): en Cloudflare, zona `jauria.club` → Security → WAF → «Rate limiting rules», crear la regla gratis: si la dirección contiene `mapa-pruebas.jauria.club`, más de 300 peticiones en 10 s de la misma IP → bloquear 10 s. La clave que tiene Claude no puede tocarlo. El Worker ya no gasta nada en trozos fuera de España ni en fotos pedidas desde otras webs; esto frena además a quien pida a lo loco.
+- Google (v0.80.0): dar de alta `pruebas.jauria.club` en Google Search Console (gratis, con tu cuenta de Google; la
+  forma más fácil es el registro DNS en Cloudflare) y mandarle `https://pruebas.jauria.club/sitemap.xml`. Lo mismo en
+  Bing Webmaster Tools (puede copiarlo de Google). Al montar el sitio real, repetirlo con `jauria.club`.
+- Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta. Tienes 30 mensajes listos (10 Almería, 10 Granada, 10 Málaga); comprueba cada enlace.
 - La firma de la app de Android, también la del sitio real, está guardada en la caja fuerte de la base de pruebas (#131).
   Funciona, pero conviene que antes de estrenar la pases a un sitio solo tuyo (los secretos de GitHub `APK_ALMACEN_B64`
   y `APK_CLAVE`, que la app ya usa si existen) y guardes una copia aparte: si se pierde, la app no se puede actualizar.
 
 ## Errores abiertos
 
-- **Leve** · En una salida que hay que abrir, durante la primera hora (hasta que la base de datos pasa lista sola), el
-  resumen cuenta como que fue a quien no llegó al punto, y puede votar la moto del día; luego se corrige solo (7/12).
+- **Leve (13/12)** · Al poner la contraseña de la presidencia de un club nuevo, «Lo llevas tú, como Presidente» antes
+  de que diga cómo quiere que la nombren. Podría decir «Lo llevas tú» a secas, como los primeros pasos, que ya van sin
+  género.
+- **Leve (casi todo arreglado en 0.84.7, migración 139)** · En una salida que hay que abrir, durante la primera hora
+  (hasta que la base de datos pasa lista sola), el resumen y los puntos cuentan como que fue a quien está apuntado aunque
+  no haya llegado; al pasar la lista se corrige solo, también los votos (los puntos de la moto del día ya miran `fue`).
+  Lo que confundía de verdad, que pudiera votar la moto del día quien no había llegado, ya no pasa: en esa hora solo votan,
+  y solo se vota a, quienes han llegado (`private.votos_moto_reglas` y la pantalla de la salida). **No** vale poner
+  `fue = false` nada más empezar: la ubicación en directo y la radio piden `fue is not false` y dejaría fuera a quien va
+  con retraso. Lo que queda es solo de esa hora y se arregla solo; no merece tocar `manada`, `puntos_de` y
+  `resumen_de_salida`.
 
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
@@ -31,10 +48,20 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- Avisar a quien creó una salida que hay que abrir si a 24 horas sigue sin punto en el mapa: si no, se cancela sola (6/12).
-- En el inicio de alguien nuevo, mientras salen «Tus primeros pasos», no enseñar también la tarjeta «Pon tu foto y la de
-  tu moto»: repite lo mismo (6/12, leve).
-- Avisar al simpatizante (campana y, si quiere, correo) cuando la junta le hace socio (5/12).
+- Que la junta vea si la persona invitada ya ha abierto la invitación («abierta» o «sin abrir», nada más) (9/12; la más
+  valiosa de la semana según el repaso del 13/12).
+- Un solo correo la víspera para quien organiza una salida sin punto en el mapa: hoy le llegan dos (11/12).
+- Una prueba de recorrido que abra las páginas legales (aviso legal, privacidad y cookies) (12/12).
+
+- **Funciones por club (0.86.0):** si otros clubes piden más cosas propias, meterlas como columna en
+  `lib/funciones.ts` y solo si de verdad se van a usar. Javi pidió no complicar la app. (Aforo, escáner, aceptar
+  normas y versión de una falta ya entraron en la 0.86.0.) El escáner no va en iPhone (Safari no trae lector de
+  códigos): si lo piden, meter una librería que lea con la cámara.
+
+- **Pagos (hecho en 0.77.0, migración 133):** queda, si hace falta, el aviso en la campana además del correo, poner
+  padrino a mano a un club dado de alta sin petición (la función `admin_poner_padrino` ya está) y, el 1/05/2027,
+  mirar en pruebas que los cortes saltan bien (web reducida, directo, inscripciones, tope de 15). Antes, en abril de
+  2027, pasar en local el ensayo: `bash scripts/ensayo-mayo.sh` (la app y la base creen que es el 15/06/2027).
 - Traer el revisor de seguridad de Supabase al repositorio (`supabase/splinter`) para pasarlo entero en local los sábados (5/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
@@ -51,6 +78,24 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.5: el botón que pone el punto del mapa con tu posición se llama «Mi posición» (antes «Estoy aquí», como el de
+  llegar, y el día de la salida salían los dos en la misma pantalla); el cuadro «Mi taller» del inicio dice «Vacío» si
+  no hay nada apuntado.
+- v0.89.4: un club que se hace privado sale del mapa del sitio al momento; la frase de la nevera en «Privacidad».
+- 11/12 (sin versión pública): el medidor ya no apunta como error lo que mete el propio navegador del móvil en la página
+  (`window.__firefox__`, el modo lectura de Firefox en iPhone): eran 7 avisos de una sola sesión del 9/12, no de Jauría.
+- 11/12 (sin versión pública, de administración; migración 153): el filtro de nombres feos vale también para el nombre y el mote
+  de las personas (en «Mi perfil» da JAU156; al dar de alta la cuenta no la rompe: queda «Sin nombre»). Para personas no mira
+  las palabras pegadas dentro de otras (frenaba «Pollán», «Nazario»).
+- v0.88.4: la racha no cuenta como «no saliste» los meses de antes de entrar; los correos de una salida sin «apuntado».
+- v0.86.3: en un grupo, la ayuda sin preguntas de club y con sus temas; sin «Lo que usa el grupo» vacío; sede, nevera, normas y buzón llevan al inicio.
+- v0.80.1: la pantalla de una invitación con email dice que ya se le ha mandado por correo (no se la mandan dos veces).
+- v0.75.0: la radio de la ruta sigue con el móvil bloqueado en la app de Android (oír, y hablar con el botón del casco o el aviso), y guía «Hablar en ruta con el móvil bloqueado» (también Zello o WhatsApp para el directo).
+
+- v0.74.6: aviso (campana y correo de la tarde) a quien lleva una salida que hay que abrir y sigue sin punto en el mapa.
+- v0.74.5: el simpatizante o aspirante que pasa a socio se entera (campana, móvil y correo).
+- v0.73.4: el inicio no pide la foto dos veces a quien acaba de llegar; el cartel de moto robada dice «la app que usa»
+  el club.
 - 7/12 (sin cambio de versión): el aviso de rezagado ya no intenta vibrar antes de que se toque la pantalla ni con «menos
   movimiento» (el navegador lo bloqueaba y lo apuntaba como error en la consola).
 - v0.68.1: el aviso de rezagado sin nadie que abra se mide desde quien lleva la salida (antes, en salidas pequeñas sin

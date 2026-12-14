@@ -7,7 +7,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - Tablas: `clubes`, `perfiles`, `miembros` (un rol por persona y club), `permisos`, `permisos_rol` (reparto por club; se rellena solo al crear el club), `permisos_miembro` (ajuste por persona), `noticias` (`publica` o `socios`), `salidas`, `asistencias`, `solicitudes` («quiero unirme»).
 - Roles (`rol_club`): presidente, junta, jefe_ruta, socio, aspirante, simpatizante.
 - Permisos: `club.administrar`, `socios.gestionar`, `noticias.publicar`, `salidas.organizar`, `privado.ver`, `salidas.apuntarse`. El simpatizante no tiene ninguno.
-- En la RLS: `club_id = any ((select private.clubes_con('permiso'))::uuid[])`. Las funciones de apoyo viven en el esquema `private` (`puede`, `clubes_con`, `mis_clubes`, `comparte_club`). Para la interfaz: `public.mis_clubes()` devuelve los clubes del usuario con su rol y sus permisos.
+- En la RLS: `club_id = any ((select private.clubes_con('permiso'))::uuid[])`. Las funciones de apoyo viven en el esquema `private` (`puede`, `clubes_con`, `mis_clubes`, `comparte_club`). Para la interfaz: `public.mis_clubes()` devuelve los clubes del usuario con su rol y los permisos de su papel (`private.puede_por_papel`, migración 135: sin lo que la administración de Jauría tiene en todos; eso lo pone la app con el modo «arreglar»).
 - `salidas.apuntados` lo mantiene un disparador; no se escribe a mano.
 - `suscripciones_avisos` (migración 115): un móvil por fila (dirección del servicio de avisos y sus dos claves), las pone `guardar_suscripcion_avisos` y cada uno ve y quita las suyas. `private.empujes`: la cola de a quién avisar de qué club (la llenan los disparadores `zz_empujar` de `chat_mensajes`, `noticias`, `salidas`, `solicitudes` y `salida_espera`, solo para quien tiene móvil suscrito y `en_pantalla`; `private.miembro_puede` es `puede` para otra persona). La app la saca con `sacar_empujes` y lee las claves VAPID con `claves_de_avisos` (solo `service_role`). En la caja fuerte (Vault): `avisos_vapid`, `avisos_url` (a dónde llama pg_net) y, aparte, `apk_almacen`/`apk_clave` (la firma de la APK).
 - `movimientos` (migración 116): las cuentas del club, solo para `socios.gestionar` (ni los socios las ven). `origen` 'a_mano' (las apunta la junta) o 'cuota'/'inscripciones' (una fila por cuota o por salida que rehacen `private.cuenta_de_cuota` y `private.cuenta_de_inscripciones` desde los disparadores `zz_cuentas` de `cuota_pagos`, `cuotas`, `inscripciones` y `salidas`; se saltan las reglas con `jauria.cuentas_solas`). Quien borra su cuenta no saca su pago de la caja y la limpieza de inscripciones de más de 6 meses no lo toca. `categoria` 'caja' = lo que ya había (suma al saldo, no al año). El justificante va a R2 como `<club>/j.<uuid>.<ext>`; `justificante_ruta` no la lee nadie desde fuera (se descarga por `/c/<club>/cuentas/<id>`); `quitar_movimiento` y `quitar_justificante` devuelven la ruta para borrar el fichero.
@@ -17,6 +17,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - `actas` (migración 119): libro de actas (asamblea ordinaria, extraordinaria o junta directiva). Las escribe `socios.gestionar` como borrador; aprobada (`aprobada`, `aprobada_en`) no se cambia ni se borra (JAU127). Número correlativo por club (candado), 500 como mucho (JAU128). Los socios (`privado.ver`) ven solo las aprobadas. Lleva `zz_registro_admin`.
 - Salidas entre clubes (migración 121): `private.salida_clubes` (qué club invita a cuál a qué salida, estado invitado/acepta/rechaza) y `private.visitas` (qué inscripción es de alguien de otro club). Van en `private` y solo por funciones (`invitar_club`, `quitar_invitacion`, `responder_invitacion`, `invitados_de_salida`, `salidas_conjuntas`, `ir_de_visita`, `clubes_para_invitar`, `invitaciones_sin_contestar`) porque **una tabla de `public` con enlace a `salidas` y a `clubes` (o un segundo enlace de `inscripciones` a `clubes`) vuelve ambiguo `salidas → clubes!inner(...)` en PostgREST (PGRST201) y rompe /rutas, la portada, el .ics, el GPX y la hoja de ruta**. Los de visita son inscripciones normales (cuentan en `private.plazas_ocupadas` y en `mis_datos`); si su club dice que no, `private.quitar_visitas` borra las no pagadas. Máximo 10 clubes por salida.
 - `peligros` y `peligro_votos` (migración 122): avisos de peligro en la carretera que ponen los socios (`privado.ver`), con caducidad propia (24/48/72 h); los votos solo por `peligro_votar`. Ver `historia.md` → «Peligros en la carretera».
+- `private.pases_de_ubicacion` (migración 123): el pase de la app de Android para mandar la ubicación con el móvil bloqueado (solo su huella sha256, uno por persona y salida, caduca a las 14 h de la salida). Se pide con `pase_de_ubicacion` (con sesión) y se usa con `ubicacion_con_pase` y `parar_pase`, que solo llama el servidor con la clave de servicio (`app/app/ubicacion/route.ts`). `quitar_pase_de_ubicacion` y `tengo_pase_de_ubicacion` para la web.
 - `salidas.paradas` (migración 109): desayuno, café, repostaje o comida con km, minutos y sitio; lo comprueba `private.paradas_validas` (JAU116). Sirve para la hora de paso y el tiempo de la ruta.
 - Sin sesión (`anon`) solo se leen clubes activos, noticias públicas y salidas abiertas, y se puede insertar una solicitud.
 - El perfil se crea solo al dar de alta un usuario en `auth.users` (nombre y moto de sus metadatos).
@@ -127,6 +128,26 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU133 | Demasiados avisos de peligro seguidos (10 en 24 horas por persona) |
 | JAU134 | El aviso de peligro no está bien (qué es, dónde, nota de 140, 24/48/72 h, foto tuya y del club) |
 | JAU135 | Ese aviso de peligro ya no está (caducado, quitado o de un club que no es el tuyo) |
+| JAU136 | El pase para compartir la ubicación con el móvil bloqueado solo lo pide quien va a la salida, el día de la salida y si no está ya en casa |
+| JAU137 | Esto va con un plan de pago y el club o grupo no lo tiene al día (desde el 1/5/2027, pasado el mes de margen) |
+| JAU138 | El pago no es válido (importe, cómo se pagó o el día), o quien avisa de un pago no lleva el club |
+| JAU139 | Los datos de cobro (Bizum o enlace de Revolut) no son válidos |
+| JAU140 | Esa petición de alta ya no se puede dar de alta (ya hecha, descartada o sin email) |
+| JAU141 | Enlace de «Confirma tu correo para crear…» que ya no vale (caducado, descartado o vetado), o nombre de club feo al cambiarlo |
+| JAU142 | La sede no está encendida en «Lo que usa el club» (o no es un club) |
+| JAU143 | Hora de cierre de la sede rara (pasada o a más de 18 horas) |
+| JAU145 | Abrir o cerrar la sede sin tener llave |
+| JAU146 | Producto de la nevera mal (nombre, precio de 0 a 1.000 €, cantidades, foto de fuera, más de 200) |
+| JAU147 | Producto de la nevera que ya no está o del que no quedan |
+| JAU148 | Consumo de la nevera que ya no se puede deshacer (más de 10 minutos, pagado o de otro) |
+| JAU149 | Norma del club mal (texto, número, puntos o más de 100) |
+| JAU150 | Falta que no se puede apuntar (persona o norma de fuera, a uno mismo, nota larga) |
+| JAU151 | Mensaje del buzón mal (vacío, largo, o ya van 5 hoy) |
+| JAU152 | Versión de una falta que no se puede dar (no es tuya, ya no cuenta, vacía o larga) |
+| JAU153 | Sede cerrada o llena al decir «Estoy en la sede», o aforo raro |
+| JAU154 | No quedan tantos de ese material en la sede (están prestados) |
+| JAU155 | Material mal (nombre, cantidad, dónde, foto) o sin encender |
+| JAU156 | Nombre o mote de una persona feo al cambiarlo desde «Mi perfil» (al dar de alta la cuenta no falla: queda «Sin nombre») |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

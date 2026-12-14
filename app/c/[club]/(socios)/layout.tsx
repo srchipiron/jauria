@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ActualizarApp } from "@/components/actualizar-app";
 import { Campana, ProveedorDeAvisos } from "@/components/avisos";
@@ -6,10 +7,12 @@ import { BarraInferior, BarraLateral } from "@/components/barra-inferior";
 import { Pie } from "@/components/pie";
 import { Simbolo } from "@/components/marca";
 import { salir } from "@/lib/acciones";
+import { dejarDeArreglar } from "@/lib/acciones-admin";
+import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, clubesParaCambiar, usuarioActual } from "@/lib/sesion";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
-import { nombresDeRol, papelEnElClub } from "@/lib/tipos";
+import { esClub, nombresDeRol, papelEnElClub } from "@/lib/tipos";
 import { TutorialAlAbrir } from "@/components/guia-paso-a-paso";
 import { guiaPara, guiasPendientes } from "@/lib/guias";
 import { crearCliente } from "@/lib/supabase/server";
@@ -17,6 +20,10 @@ import { crearCliente } from "@/lib/supabase/server";
 type Props = { children: React.ReactNode; params: Promise<{ club: string }> };
 
 // Marco de las pantallas privadas del club: exige sesión y pertenecer al club.
+
+// Lo de dentro de un club no es para los buscadores (además, pide entrar).
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default async function MarcoDelSocio({ children, params }: Props) {
   const { club: slug } = await params;
   // A la vez: comprobar que es del club y pedir lo que tiene sin ver (el club ya está en memoria de esta petición).
@@ -111,6 +118,17 @@ export default async function MarcoDelSocio({ children, params }: Props) {
             <Campana slug={club.slug} />
           </div>
         </header>
+        {/* Ha entrado a arreglar desde su panel en un club donde es un miembro más: un toque y vuelve a verlo como es. */}
+        {"esMiembro" in miClub && miClub.esMiembro ? (
+          <form action={dejarDeArreglar.bind(null, club.slug)} className="border-b border-tono/10 bg-card">
+            <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-2 text-sm">
+              <span className="flex-1">Estás arreglándolo como administración: lo ves y lo tocas todo.</span>
+              <Button type="submit" size="sm" variant="outline">
+                Verlo como soy
+              </Button>
+            </div>
+          </form>
+        ) : null}
 
         {/* En el ordenador: menú a la izquierda y la pantalla con más aire. */}
         <BarraLateral
@@ -119,14 +137,21 @@ export default async function MarcoDelSocio({ children, params }: Props) {
           tipo={club.tipo}
           veoLoPrivado={miClub.permisos.includes("privado.ver")}
           sinCuotas={club.sin_cuotas}
+          conSede={esClub(club.tipo) && club.sede_activa}
+          conNevera={esClub(club.tipo) && club.nevera_activa}
+          conMaterial={esClub(club.tipo) && club.material_activo}
+          conNormas={esClub(club.tipo) && club.normas_activas}
+          conBuzon={esClub(club.tipo) && club.buzon_activo}
           club={{ nombre: club.nombre, logo }}
           paraCambiar={paraCambiar}
           persona={{ nombre, foto, papel: papelEnElClub(miClub, club.tipo) }}
         />
         <div className="lg:pl-72">
           {/* Formularios y chat se leen mejor estrechos (max-w-3xl). Las pantallas de tarjetas y listas que marcan
-              `data-pantalla-ancha` se abren a lo ancho en pantallas grandes, con rejillas de 2-3 columnas. */}
-          <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28 lg:max-w-3xl lg:px-10 lg:pt-10 lg:pb-12 xl:has-[[data-pantalla-ancha]]:max-w-5xl">
+              `data-pantalla-ancha` se abren a lo ancho en pantallas grandes, con rejillas de 2-3 columnas. En `xl` la
+              caja es siempre la ancha y lo estrecho se queda a la izquierda: así el título y «Volver» no bailan de sitio
+              al pasar de una pantalla a otra (antes cada una se centraba a su ancho). */}
+          <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 pt-6 pb-28 lg:max-w-3xl lg:px-10 lg:pt-10 lg:pb-12 xl:max-w-5xl xl:[&:not(:has([data-pantalla-ancha]))>*]:max-w-3xl">
             <ActualizarApp />
             {children}
             {/* En el chat (que marca `data-sin-pie`) el pie sobra: quedaba entre la caja de escribir y el menú. */}

@@ -17,7 +17,16 @@ Plan para llevar Jauría a las tiendas (26/11/2026). Lo que ya está hecho, lo q
 
 ## Lo que ya está hecho
 
-- **APK para Android fuera de Google Play (v0.64.16, `docs/APK.md`):** una TWA que abre pruebas, se descarga en `/instalar#apk` y se actualiza sola. Con firma fija y los avisos con la app cerrada (v0.65.0). No sustituye a la app de las tiendas (no trae ubicación en segundo plano), pero sirve ya, sin pagar los 25 $.
+- **APK para Android fuera de Google Play (v0.64.16, `docs/APK.md`):** una TWA que abre pruebas, se descarga en `/instalar#apk` y se actualiza sola. Con firma fija y los avisos con la app cerrada (v0.65.0).
+- **Lo nativo en Android (v0.73.0, `docs/APK.md` → «Lo nativo»):** la ubicación con el móvil bloqueado durante la salida (servicio en primer plano con su aviso y «Parar», con un pase por salida en vez de la sesión), atajos del icono (Salidas, Chat, Peligros), su canal de avisos, icono y arranque sacados de la web, y el `.aab` de la del sitio real, que es lo que se sube a Google Play. **Esta APK es ya la base de la de Google Play**: cuando exista la cuenta, se sube ese `.aab`.
+
+### Por qué en Android una TWA con piezas nativas y no Capacitor (8/12/2026)
+
+En Android se queda la TWA y se le añaden piezas nativas que la web abre con un enlace (`intent://…`), en vez de pasar ya a Capacitor:
+- Dentro de un WebView (lo que usa Capacitor) **no existen los avisos de la web**: habría que montar Firebase (cuenta del dueño y su clave en el servidor) antes de cambiar, o quien tiene la APK se quedaría sin avisos. Con la TWA los avisos siguen como hoy.
+- Google Play acepta las TWA (es lo que recomienda Google para webs instalables) y la ubicación con el móvil bloqueado ya es algo que la web sola no puede: la norma de «funcionalidad mínima» es de Apple, no de Google.
+- Lo que ya hay sigue igual: cada cambio de la web llega solo, la firma es la misma y la APK nueva se pone encima.
+- Para iPhone sí hará falta Capacitor (Apple no tiene TWA), cuando haya cuenta de Apple. Entonces las piezas de Android se pueden pasar a plugins.
 - Icono con el lobo en todos los tamaños, también el «adaptable» de Android (`npm run iconos`).
 - Pantalla «Sin conexión» en vez de la página de error del navegador (`public/sw.js` y `/sin-conexion`). Las tiendas lo miran.
 - Página pública `/borrar-cuenta`: Google pide una dirección web donde se explique cómo borrar la cuenta y los datos. En la app ya se puede («Perfil» → «Borrar mi cuenta»), que Apple exige.
@@ -26,12 +35,10 @@ Plan para llevar Jauría a las tiendas (26/11/2026). Lo que ya está hecho, lo q
 
 ## Lo que falta en la app (lo hace Claude cuando toque)
 
-1. Crear el proyecto de Capacitor (carpeta `movil/`) apuntando a `https://jauria.club`.
-2. Avisos push (Firebase en Android, Apple Push en iPhone) y la tabla para guardar a qué móvil mandar cada aviso.
-3. Ubicación en segundo plano durante la salida.
-4. Enlaces que abren la app (`/.well-known/assetlinks.json` para Android y `apple-app-site-association` para iPhone).
-5. La radio nativa con el botón del manillar (fase 3 de la voz).
-6. Capturas de pantalla para las fichas y el texto de las fichas (abajo hay un borrador).
+1. iPhone: proyecto de Capacitor (`movil/ios`) apuntando a `https://jauria.club`, con Apple Push y la ubicación con el móvil bloqueado (Android ya la tiene, v0.73.0).
+2. Enlaces que abren la app en iPhone (`apple-app-site-association`; Android ya los tiene con `assetlinks.json`).
+3. La radio nativa con el botón del manillar (fase 3 de la voz).
+4. Capturas de pantalla para las fichas y el texto de las fichas (abajo hay un borrador).
 
 ## Lo que tiene que hacer el dueño
 
@@ -45,7 +52,7 @@ Plan para llevar Jauría a las tiendas (26/11/2026). Lo que ya está hecho, lo q
 
 1. **Google Play Console** (https://play.google.com/console): cuenta de desarrollador, 25 $, verificación de identidad con DNI.
 2. **Apple Developer Program** (https://developer.apple.com/programs/): 99 $/año, con tu Apple ID y la verificación en dos pasos activada.
-3. **Firebase** (gratis), para los avisos push de Android, con la misma cuenta de Google.
+3. **Firebase** (gratis): de momento no hace falta (en Android los avisos van por la web, con la TWA). Solo si algún día Android pasa a Capacitor.
 
 ### Para iPhone hace falta un Mac
 
@@ -70,8 +77,8 @@ Las cuentas personales nuevas de Google tienen que pasar una **prueba cerrada co
 
 1. Sitio real y titular (antes de Sabinal, ya estaba previsto).
 2. Crear las cuentas de Google y Apple cuando decidas el gasto.
-3. Proyecto de Capacitor con avisos push → prueba cerrada de Google con 12 personas (14 días) y TestFlight en iPhone.
-4. Ubicación en segundo plano y enlaces que abren la app.
+3. Android: subir el `.aab` que ya sale del montaje a la prueba cerrada de Google con 12 personas (14 días). iPhone: proyecto de Capacitor y TestFlight.
+4. Enlaces que abren la app en iPhone.
 5. Publicar. La radio nativa (fase 3) puede llegar en una actualización.
 
 Fuentes: [Google Play, prueba cerrada para cuentas personales](https://support.google.com/googleplay/android-developer/answer/14151465) · [Apple, norma 4.2](https://developer.apple.com/forums/thread/812889) · [Android, Trusted Web Activities](https://developer.android.com/develop/ui/views/layout/webapps/guide-trusted-web-activities-version2).

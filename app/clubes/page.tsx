@@ -5,12 +5,15 @@ import { DirectorioClubes, type ClubDelDirectorio } from "@/components/directori
 import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { Marca } from "@/components/marca";
 import { Button } from "@/components/ui/button";
+import { provinciaDe, type Provincia } from "@/lib/provincias";
+import { slugDeProvincia } from "@/lib/seo";
 import { misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Clubes",
+  title: "Motoclubs y grupos moteros de España",
   description: "Los motoclubs y grupos moteros de Jauría en el mapa, por provincia. Encuentra el tuyo y sal a rodar.",
+  alternates: { canonical: "/clubes" },
 };
 
 // El directorio de clubes y grupos de Jauría: mapa de España y filtro por provincia. Pública.
@@ -21,6 +24,12 @@ export default async function Clubes() {
     misClubes(),
   ]);
   const miClub = mios[0];
+  const cuenta = new Map<Provincia, number>();
+  for (const c of (data ?? []) as ClubDelDirectorio[]) {
+    const p = provinciaDe(c.provincia);
+    if (p) cuenta.set(p, (cuenta.get(p) ?? 0) + 1);
+  }
+  const porProvincia = [...cuenta].sort((a, b) => a[0].nombre.localeCompare(b[0].nombre, "es"));
 
   return (
     <div className="fondo-club min-h-dvh">
@@ -47,6 +56,24 @@ export default async function Clubes() {
         </section>
 
         <DirectorioClubes clubes={(data ?? []) as ClubDelDirectorio[]} />
+
+        {/* Enlaces de verdad a cada provincia con clubes: los botones de arriba filtran aquí mismo, y estos los siguen
+            los buscadores («motoclubs en Almería»). */}
+        {porProvincia.length ? (
+          <nav aria-label="Clubes por provincia" className="border-t border-tono/10 pt-6">
+            <h2 className="text-lg font-bold">Por provincia</h2>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+              {porProvincia.map(([p, n]) => (
+                <li key={p.nombre}>
+                  <Link href={`/clubes/${slugDeProvincia(p)}`} className="font-semibold text-primary underline-offset-4 hover:underline">
+                    Motoclubs en {p.nombre}
+                  </Link>{" "}
+                  <span className="text-muted-foreground">({n})</span>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
       </main>
       <HechoConJauria />
     </div>

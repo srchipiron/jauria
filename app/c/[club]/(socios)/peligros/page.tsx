@@ -1,3 +1,4 @@
+import { Eye } from "lucide-react";
 import type { Metadata } from "next";
 import { Denunciar } from "@/components/denunciar";
 import { Formulario } from "@/components/formulario";
@@ -53,10 +54,10 @@ export default async function Peligros({ params }: { params: Promise<{ club: str
         </p>
       </div>
 
-      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_24rem] xl:items-start xl:gap-8">
+      <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-10 xl:gap-y-8">
         <MapaDePeligros slug={slug} avisos={peligros.map(({ id, tipo, nota, lat, lon }) => ({ id, tipo, nota, lat, lon }))} inicio={inicio} />
 
-        <section aria-labelledby="avisos-vivos">
+        <section aria-labelledby="avisos-vivos" className="xl:col-start-2 xl:row-start-2">
           <TituloSeccion id="avisos-vivos">Avisos ahora ({peligros.length})</TituloSeccion>
           {peligros.length ? (
             <Visor>
@@ -84,7 +85,7 @@ export default async function Peligros({ params }: { params: Promise<{ club: str
                         ) : null}
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <Formulario accion={votarPeligro.bind(null, slug, p.id, true)} boton={voto === true ? "Sigue ahí ✓" : "Sigue ahí"} variante="outline" />
+                        <Formulario accion={votarPeligro.bind(null, slug, p.id, true)} boton={voto === true ? "Sigue ahí ✓" : "Sigue ahí"} variante="outline" icono={<Eye />} />
                         {mio ? (
                           <Formulario accion={quitarPeligro.bind(null, slug, p.id, null)} boton="Ya no está: quitarlo" variante="ghost" confirmar="¿Quitar tu aviso del mapa?" />
                         ) : (

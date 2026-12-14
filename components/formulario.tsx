@@ -2,7 +2,7 @@
 
 import { vibrar } from "@/lib/vibrar";
 import { useActionState, useEffect, useId, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
-import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
+import { Ban, CircleAlert, CircleCheck, LoaderCircle, LogOut, Trash2, Undo2, UserCheck, X } from "lucide-react";
 import { Button, type buttonVariants } from "@/components/ui/button";
 import type { VariantProps } from "class-variance-authority";
 import type { EstadoAccion } from "@/lib/tipos";
@@ -15,6 +15,8 @@ type Props = {
   children?: ReactNode;
   className?: string;
   variante?: VariantProps<typeof buttonVariants>["variant"];
+  /** Icono delante del texto del botón. En los botones sin borde, si no se pone, se elige por su texto. */
+  icono?: ReactNode;
   tamano?: VariantProps<typeof buttonVariants>["size"];
   /** Vaciar los campos cuando ha ido bien (por defecto, sí). */
   vaciar?: boolean;
@@ -28,7 +30,23 @@ type Props = {
  * Formulario que llama a una acción del servidor y enseña su respuesta (error o «hecho»).
  * Si hay error, lo escrito no se pierde.
  */
-export function Formulario({ accion, boton, children, className, variante, tamano, vaciar = true, confirmar, confirmarSi }: Props) {
+/**
+ * El icono de un botón sin borde (`ghost`): sin él, «Quitar» o «Ya no está» parecían texto suelto y no un botón (lo
+ * vio el dueño el 8/12/2026 en «Peligros»). Se elige por lo que dice el botón; con `icono` se puede poner otro.
+ */
+function iconoDeBotonSinBorde(texto: string) {
+  const t = texto.toLowerCase();
+  if (/^ya no está/.test(t) && !/quitar/.test(t)) return <X />;
+  if (/^(quitar|borrar|retirar|ya no está: quitarlo)/.test(t)) return <Trash2 />;
+  if (/^(deshacer|★ te interesa)/.test(t)) return <Undo2 />;
+  if (/^salir/.test(t)) return <LogOut />;
+  if (/^descartar/.test(t)) return <X />;
+  if (/^desbloquear/.test(t)) return <UserCheck />;
+  if (/^bloquear/.test(t)) return <Ban />;
+  return null;
+}
+
+export function Formulario({ accion, boton, children, className, variante, tamano, vaciar = true, confirmar, confirmarSi, icono }: Props) {
   const [estado, enviar, enviando] = useActionState(accion, {});
   const formulario = useRef<HTMLFormElement>(null);
   // Lo que se ve antes de llegar al servidor (por ejemplo, ficheros que no caben en el envío).
@@ -97,7 +115,7 @@ export function Formulario({ accion, boton, children, className, variante, taman
         </p>
       ) : null}
       <Button type="submit" variant={variante} size={tamano} disabled={enviando} className="w-full">
-        {enviando ? <LoaderCircle className="animate-spin" /> : null}
+        {enviando ? <LoaderCircle className="animate-spin" /> : (icono ?? (variante === "ghost" ? iconoDeBotonSinBorde(boton) : null))}
         {boton}
       </Button>
     </form>

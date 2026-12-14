@@ -10,7 +10,8 @@ import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Salida } from "@/lib/tipos";
 
 export const metadata: Metadata = {
-  title: "Rutas abiertas",
+  title: "Rutas en moto abiertas",
+  alternates: { canonical: "/rutas" },
   description: "Las rutas en moto abiertas de los clubes y grupos de Jauría: por provincia, tipo de moto y fecha. Apúntate a rodar con otros.",
 };
 

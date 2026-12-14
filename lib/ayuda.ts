@@ -7,6 +7,8 @@ import type { AjustesManada } from "@/lib/manada";
 
 export type Pregunta = {
   pregunta: string;
+  /** La pregunta tal como está en `TEMAS_DE_AYUDA`, si se enseña dicha de otra forma (en un grupo): para su tema. */
+  clave?: string;
   respuesta: string;
   palabras?: string;
   donde?: { texto: string; ruta: string; fuera?: boolean };
@@ -16,14 +18,66 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo pongo la web del club paso a paso?",
     respuesta:
-      "En «Junta» → «Web del club» (o desde «Pon en marcha tu club», en el inicio), arriba elige «Paso a paso». Te pregunta una cosa cada vez: el logo y la foto de portada, el color, quiénes sois (nombre, lema y el texto de «Quiénes somos»), dónde os juntáis (con su punto en el mapa), cómo os escriben (email, teléfono y redes) y lo demás (si sois club o grupo, si es privado, el botón grande y lo del ranking). Lo que no tengas, «Siguiente» y lo dejas. Al final, «Guardar la web del club» lo guarda todo junto. Si prefieres verlo todo, «Todo en una pantalla»: puedes cambiar a mitad sin perder lo escrito, y el móvil se acuerda de cuál elegiste.",
+      "En «Junta» → «Web del club» (o desde «Pon en marcha tu club», en el inicio), arriba elige «Paso a paso». Te pregunta una cosa cada vez: el logo (de él sale el color) y la foto de portada, quiénes sois (nombre, lema y el texto de «Quiénes somos»), dónde os juntáis (con su punto en el mapa), cómo os escriben (email, teléfono y redes) y lo demás (si sois club o grupo, si es privado, el botón grande y lo del ranking). Lo que no tengas, «Siguiente» y lo dejas. Al final, «Guardar la web del club» lo guarda todo junto. Si prefieres verlo todo, «Todo en una pantalla»: puedes cambiar a mitad sin perder lo escrito, y el móvil se acuerda de cuál elegiste.",
     palabras: "web club paso a paso logo foto portada color lema quienes somos sede contacto redes rellenar asistente una pantalla",
     donde: { texto: "Ir a Web del club", ruta: "/junta/web?modo=pasos" },
   },
   {
+    pregunta: "¿Puedo repetir una ruta que ya hicimos otra vez?",
+    respuesta:
+      "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla.",
+    palabras: "repetir ruta anterior antes otra vez misma de siempre reutilizar copiar gpx crear salida",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
+    respuesta:
+      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
+    palabras: "dibujar ruta mapa tocar sin gpx trazar carretera camino pasos marcas km redondo circular crear salida",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "¿Qué son los cartelitos de colores y las sombras del mapa?",
+    respuesta:
+      "Los cartelitos son el número de cada carretera, con el color de su señal: azul las autovías y autopistas (A-7, AP-7), rojo las nacionales (N-340) y blanco las demás (A-348, AL-3301). Las sombras son el relieve, para ver de un vistazo las sierras y los puertos. Al acercarte salen también las gasolineras y los miradores, con un punto naranja y su nombre. Con el botón del cuadrito con montañas cambias el mapa por la foto aérea (satélite) y, con el mismo botón, vuelves al mapa.",
+    palabras: "mapa carretera numero cartel señal autovia nacional relieve montaña sierra puerto sombra gasolinera gasolina repostar mirador satelite foto aerea",
+  },
+  {
+    pregunta: "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
+    respuesta:
+      "Llevas una salida que hay que abrir al llegar, y para abrirla hace falta el punto de encuentro en el mapa. Abre la salida y, en «Prepara la salida», toca el mapa donde quedáis (o elige uno de los sitios de siempre; si estás allí, «Mi posición» lo pone donde estás). En cuanto lo pones, el aviso se va. Si no lo pones, a la hora de salir la salida se cancela sola.",
+    palabras: "punto mapa encuentro falta aviso correo cancela sola abrir ruta salida",
+  },
+  {
+    pregunta: "Era simpatizante y me han hecho socio: ¿cómo me entero?",
+    respuesta:
+      "Te sale en la campana «Ya eres de pleno derecho» y, si tienes puestos los avisos en el móvil, te llega también ahí. Además te mandamos un correo (salvo que hayas quitado los correos del club). Desde ese momento puedes apuntarte a las salidas y ver todo lo de dentro. El aviso se va al abrir el inicio.",
+    palabras: "simpatizante aspirante socio pasar hacer socio aviso campana correo pleno derecho rol cambio",
+  },
+  {
+    pregunta: "Ya tengo cuenta: ¿tengo que rellenar mis datos para ir a la salida de otro club?",
+    respuesta:
+      "No. Si has entrado en Jauría con tu cuenta, al abrir la salida abierta de otro club o grupo (o su «Quiero unirme») tu nombre, tu correo, tu teléfono y tu moto ya salen puestos. Solo tienes que revisarlos y mandarlo. Si no salen, es que no has entrado: toca «Entrar» arriba y vuelve al enlace.",
+    palabras: "otro club grupo salida abierta inscripcion unirme datos rellenar otra vez cuenta registrado perfil",
+  },
+  {
+    pregunta: "He creado mi club o grupo: ¿cómo entro?",
+    respuesta:
+      "Al mandar «Crea tu club o grupo» te llega un correo con un botón (mira también en «Correo no deseado» o «Promociones»). Al tocarlo se crea y solo te falta poner una contraseña: ya eres el presidente (o quien lleva el grupo). En el inicio tienes los pasos para ponerlo en marcha, empezando por meter a tu gente con un enlace y crear la primera salida; si a los 3 días aún no ha arrancado y no has vuelto a entrar, te llega un correo con el siguiente paso (y otro a los 10, nada más). Tienes dos días para tocar el botón; si se te pasa, vuelve a pedirlo. Mientras lo revisamos, en el inicio pone «Pendiente de revisar»: por dentro podéis usarlo todo desde el primer momento y solo la web pública espera. Cuando está revisado (suele ser en el día) os escribimos en el chat del club, con aviso al móvil, y te llega un correo.",
+    palabras: "arrancar poner en marcha recordatorio pedir alta crear club grupo enlace correo confirmar boton presidente entrar invitacion no llega spam correo no deseado privado publico revisar pendiente validar validado revisado aviso",
+    donde: { texto: "Crea tu club o grupo", ruta: "/crear", fuera: true },
+  },
+  {
+    pregunta: "¿Cómo creo una salida rápido?",
+    respuesta:
+      "En «Salidas», «Nueva salida». En la misma pantalla pones el nombre, el día y la hora, y el punto de encuentro: debajo salen los sitios donde más soléis quedar, y con un toque se pone el nombre y el punto en el mapa a la vez. Si tienes la ruta en GPX (de Kurviger, Calimoto, Wikiloc…), la importas ahí mismo y el punto se pone donde empieza; si no, la dibujas tocando el mapa y va sola por las carreteras. Las paradas (desayuno, café, repostaje o comida) también van ahí, con su km y dónde: ya no hay un campo aparte para dónde se come o se reposta. El cartel y los datos prácticos (qué cuesta, qué llevar, la vuelta) se añaden luego en «Editar».",
+    palabras: "crear nueva salida ruta rapido punto encuentro habitual siempre mapa gpx paradas comida comer repostar desayuno",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué es «Prepara la salida»?",
     respuesta:
-      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX o un enlace, lo subes o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
+      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX, si la dibujas en el mapa o si tienes un enlace, la subes, la dibujas o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
     palabras: "preparar prepara salida paso a paso lista falta punto encuentro mapa ruta gpx enlace cartel paradas papeles inscripcion ahora no saltar",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
@@ -72,14 +126,14 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
     respuesta:
-      "En Android, con Jauría instalada: en Kurviger abre la ruta, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida» toca «¿Tienes la ruta en GPX?» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, lo mueves al editar.",
+      "En Android, con Jauría instalada: en Kurviger abre la ruta, toca compartir o exportar, elige GPX y, en la lista de apps, Jauría. Se abre «Crear salida con esta ruta» con el trazado y los km; eliges el club o grupo, el día y el sitio, y listo. Si Jauría no sale en la lista, instálala primero (en Chrome, «Instalar aplicación»). En el iPhone o en el ordenador: guarda el GPX y en «Nueva salida» toca «Importar GPX» para elegirlo. El punto de encuentro se marca al principio de la ruta; si quedáis en otro sitio, toca el mapa donde sea.",
     palabras: "kurviger calimoto wikiloc gpx compartir exportar importar ruta android crear salida trazado",
     donde: { texto: "Crear con un GPX", ruta: "/compartir-ruta", fuera: true },
   },
   {
     pregunta: "¿Cómo se calcula a qué hora pasamos por cada sitio y dónde paramos a comer?",
     respuesta:
-      "Desde la hora de salida, rodando a unos 60 km/h de media y sumando lo que dura cada parada. Si quien organiza pone la «Vuelta prevista» (por ejemplo, «sobre las 18:00»), la media sale de ahí. Las paradas (desayuno, café, repostaje o comida) las pone quien organiza al editar la salida, en «Paradas»: en qué km, dónde y cuánto se tarda. Si no pone ninguna, Jauría pone las que tocan: desayuno si se sale antes de las 9:30 y la ruta pasa de 120 km, y comida si a las dos aún se está rodando. Esas salen como «calculadas».",
+      "Desde la hora de salida, rodando a unos 60 km/h de media y sumando lo que dura cada parada. Si quien organiza pone la «Vuelta prevista» (por ejemplo, «sobre las 18:00»), la media sale de ahí. Las paradas (desayuno, café, repostaje o comida) las pone quien organiza al crear o editar la salida, en «Paradas»: en qué km, dónde y cuánto se tarda. Si no pone ninguna, Jauría pone las que tocan: desayuno si se sale antes de las 9:30 y la ruta pasa de 120 km, y comida si a las dos aún se está rodando. Esas salen como «calculadas».",
     palabras: "paradas desayuno comida cafe repostaje gasolina hora de paso llegada km media velocidad comer almorzar",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
@@ -174,8 +228,36 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cuánto cuesta Jauría?",
     respuesta:
-      "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan una vez al año por Bizum o Revolut: 190 € hasta 50 socios y 390 € hasta 150. Los que entran antes de mayo de 2027 son fundadores y pagan la mitad mientras sigan. Paga el club, no cada socio. Quien lleva el club lo ve todo en «Junta» → «Plan del club».",
+      "Nada hasta el 30 de abril de 2027. Después, hasta 15 personas sigue gratis y se paga una vez al año por Bizum o Revolut: 39 € un grupo de amigos de hasta 50, 99 € un club de hasta 50 socios y 199 € hasta 150. Los que entran antes de mayo de 2027 son fundadores y pagan la mitad mientras sigan. Paga el club, no cada socio. Quien lleva el club lo ve todo en «Junta» → «Plan del club».",
     palabras: "precio pagar pago cuota jauria plan gratis bizum fundador cobrar cuesta dinero suscripcion",
+    donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
+  },
+  {
+    pregunta: "¿Qué seguirá siendo gratis si no pagamos?",
+    respuesta:
+      "Hasta el 30 de abril de 2027 lo tenéis todo. Desde mayo, sin plan de pago, siguen gratis para siempre las salidas con mapa, ruta y «Me apunto», el chat, las fotos, los avisos al móvil, «Modo en ruta», «Estoy aquí», el ranking y Mi taller. Con el plan van la web pública, la ubicación en directo y la radio, las inscripciones, pasar de 15 personas y, en los clubes, cuotas, carné, encuestas, documentos, descuentos y el resumen del año. Si no se paga no se borra nada: se queda quieto, con un mes de margen, y vuelve tal cual al pagar.",
+    palabras: "gratis limite limitar pagar quitar funciones plan sin pagar que pasa mayo borrar perder",
+    donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
+  },
+  {
+    pregunta: "¿Cómo pagamos el plan y cómo sabe Jauría que hemos pagado?",
+    respuesta:
+      "En «Plan del club» tenéis el Bizum (con botones para copiar el teléfono, el importe y el concepto) y el enlace de Revolut, que también acepta tarjeta. Al pagar, pulsad «Ya hemos pagado por Bizum» o «con Revolut»: lo comprobamos, lo apuntamos y ahí sale «Pagado hasta…» y lo que habéis pagado. Si tenéis dudas, desde ahí mismo nos escribís por WhatsApp. Paga el club o el grupo, no cada persona. Si pagáis antes del 1 de mayo de 2027, el primer pago cubre 13 meses (hasta el 31 de mayo de 2028). Un mes antes de que venza, una semana antes y en el mes de margen, a quien lleva el club le llega un correo para que no se pase.",
+    palabras: "pagar pago bizum revolut ya hemos pagado recibo renovar vence vencimiento recordatorio correo cuota jauria plan adelantado",
+    donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
+  },
+  {
+    pregunta: "¿Podemos ayudar a Jauría antes de mayo?",
+    respuesta:
+      "Sí, con un donativo voluntario: en «Plan del club», en «Si queréis apoyar Jauría», están el Bizum y el Revolut. Mantenerla cuesta unos 90 € al mes ahora y unos 50 € más desde mayo, y sale del bolsillo de quien la hace, sin publicidad ni venta de datos. Si el donativo llega al precio de vuestro plan, cuenta como el primer año y os cubre hasta el 31 de mayo de 2028. Si no, no pasa nada: hasta el 30 de abril todo es gratis.",
+    palabras: "donativo donar ayudar apoyar colaborar aportar gastos cuesta mantener bizum revolut voluntario",
+    donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
+  },
+  {
+    pregunta: "¿Cómo pagamos menos trayendo a otro club?",
+    respuesta:
+      "En «Plan del club», en «Traed a otro club y pagad menos», tenéis vuestro enlace para mandarlo por WhatsApp. Si otro club o grupo pide Jauría con él, cuando haga su primer pago os quitamos de vuestro siguiente pago lo que haya pagado, hasta la mitad de lo vuestro. No se suman: si traéis varios, cuenta el mayor.",
+    palabras: "padrino traer invitar otro club grupo descuento recomendar enlace mitad pagar menos",
     donde: { texto: "Ir al plan del club", ruta: "/junta/plan" },
   },
   {
@@ -184,6 +266,19 @@ export const PREGUNTAS: Pregunta[] = [
       "La campana de arriba enseña cuántas cosas tienes sin ver y, al tocarla, te lleva a cada una. El menú de abajo también pone el número en Inicio, Salidas y Chat. En «Mis avisos» eliges de qué quieres que te avisemos.",
     palabras: "notificaciones avisos campana sin leer nuevos mensajes configurar quitar apagar silenciar",
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
+  },
+  {
+    pregunta: "¿Es segura la app de Android? ¿Por qué el móvil dice «app desconocida»?",
+    respuesta:
+      "Sí. El móvil avisa porque no viene de Google Play, no porque tenga nada. En «Cómo instalarla», en «Por qué es segura», está todo para comprobarlo: qué permisos pide y para qué (la ubicación, solo cuando la compartes en una salida y siempre con su aviso a la vista; los avisos; internet; e instalar sus propias actualizaciones), que no pide contactos, SMS, llamadas ni tus fotos, que no lleva publicidad ni rastreadores, que la monta GitHub a partir del código público y la huella de su firma, siempre la misma. Se desinstala cuando quieras sin perder nada: todo lo tuyo está en tu cuenta.",
+    palabras: "segura seguridad apk android app desconocida play protect no reconocida permisos virus fiar confianza firma huella",
+    donde: { texto: "Por qué es segura", ruta: "/instalar#segura", fuera: true },
+  },
+  {
+    pregunta: "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
+    respuesta:
+      "Que estamos poniendo Jauría a punto y la app está parada un rato. No se pierde nada de lo tuyo. No hace falta que hagas nada: deja la pantalla abierta y, en cuanto volvamos, la app se abre sola. Si pone la hora a la que volvemos, es más o menos esa.",
+    palabras: "al ralenti cuentavueltas parada mantenimiento no funciona no entra caida volvemos boxes",
   },
   {
     pregunta: "¿Cómo actualizo la app de Android?",
@@ -195,8 +290,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Se sigue compartiendo mi ubicación con el móvil bloqueado?",
     respuesta:
-      "No: con el móvil bloqueado, el teléfono no deja a la app saber dónde estás. Por eso, en el modo en ruta, toca «Pantalla negra para el bolsillo»: la pantalla se queda en negro, encendida pero gastando mucho menos, y tu ubicación se sigue mandando (y si cierras el grupo, el móvil sigue vibrando si alguien se queda atrás). Para volver, mantén el dedo un segundo. Si lo llevas en el soporte del manillar, mejor con la pantalla normal.",
-    palabras: "ubicacion bloqueado bolsillo pantalla negra apagar bateria directo compartir segundo plano",
+      "Con la app de Android, sí: en la salida (o en el modo en ruta) toca «Compartir mi ubicación» (debajo pone «Se sigue mandando aunque bloquees el móvil»). Antes de empezar, la app te enseña la salida, el club y de quién es el enlace, y te pregunta «¿Compartir tu ubicación?»: di que sí solo si lo acabas de pedir tú. La primera vez el móvil te pide el permiso de ubicación («Mientras se usa la app» basta) y el de avisos. Desde entonces tu ubicación se manda cada 20 segundos aunque bloquees el móvil o abras Google Maps, y arriba sale un aviso fijo «Jauría · compartiendo tu ubicación» con «Parar». Se para sola cuando acaba la salida, cuando pulsas «Ya estoy en casa» o «Dejar de compartir mi ubicación». Si te sale «Actualizar la app», pon la nueva primero. En iPhone, o desde el navegador, no se puede: el teléfono no deja a una web saber dónde estás con la pantalla apagada. Ahí, en el modo en ruta, toca «Pantalla negra para el bolsillo»: la pantalla se queda en negro, encendida pero gastando mucho menos, y tu ubicación se sigue mandando. Para volver, mantén el dedo un segundo.",
+    palabras: "ubicacion bloqueado bolsillo confirmar preguntar pantalla negra apagar bateria directo compartir segundo plano android app aviso parar permiso",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
@@ -235,6 +330,41 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },
   {
+    pregunta: "¿De qué color se ve nuestro club o grupo en la app?",
+    respuesta:
+      "Del que elijáis en «Web del club» (o «Web del grupo»): se ve en los botones, el menú, la web y el carné. Al subir el logo, la app mira qué color manda en él y lo deja elegido, y toda la pantalla se pone de ese color para que lo veáis antes de guardar. Si el escudo es muy oscuro o muy claro, el color se ajusta un poco para que se lea en el tema claro y en el oscuro; si es en blanco y negro, se queda el que teníais. Si no os convence, tocad otro de los de abajo o «Otro color» y elegid el vuestro. Hasta que no pulséis «Guardar» no cambia nada.",
+    palabras: "color colores logo escudo cambiar elegir automatico tono naranja azul verde rojo grupo club apariencia",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
+    pregunta: "¿Sale nuestro club en Google?",
+    respuesta:
+      "Sí, si no es privado. La web del club, sus salidas abiertas y sus noticias públicas están en el mapa del sitio que leen Google y compañía, con el nombre, el pueblo y la provincia. Además hay una página por provincia («Motoclubs y grupos moteros en Almería») con todos los clubes y grupos de allí y sus rutas abiertas. Lo de dentro (chat, gente, cuotas, salidas para socios) no sale nunca. Para salir mejor: poned una buena descripción en «Quiénes somos», la localidad y la provincia en «Web del club», y abrid alguna salida. Google tarda unos días en encontrar lo nuevo.",
+    palabras: "google buscadores buscar encontrar salir aparecer posicionamiento seo provincia web publica internet",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
+    pregunta: "¿Qué son las cifras que salen en nuestra web?",
+    respuesta:
+      "Debajo de la portada de la web del club salen tres números del último año: cuánta gente sois, cuántas salidas habéis hecho y los kilómetros en grupo (o cuántas motos han rodado, si las salidas no tienen ruta). Son solo números del club, nunca de nadie en concreto. Salen cuando ya lleváis 3 salidas con al menos dos personas, para no enseñar ceros al empezar. Además, la web lleva por dentro los datos que leen Google y compañía, para que el club salga mejor al buscar «motoclub en» vuestro pueblo y las salidas abiertas puedan salir como eventos.",
+    palabras: "cifras numeros web publica kilometros km salidas gente google buscar buscadores eventos aparecer posicionamiento",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
+    pregunta: "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
+    respuesta:
+      "Las seis últimas rutas del último año que ya habéis hecho, con su fecha, sus kilómetros y cuántas motos fueron. Solo salen las salidas que organiza el club (no las rutas libres de un socio), que tienen recorrido (una cena en el local no) y a las que fueron al menos dos. Nunca sale quién fue. El cartel solo se ve si la salida era abierta. Están dentro del apartado «Salidas» de la web: si lo quitáis en «Web del club», tampoco salen.",
+    palabras: "rutas hechas hemos hecho web publica kilometros km motos historial pasadas anteriores salidas viejas",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
+    pregunta: "¿Cómo se lleva alguien nuestras salidas a su calendario?",
+    respuesta:
+      "En la web del club, debajo de las salidas, hay dos botones: «Google Calendar» y «iPhone y otros calendarios». Quien toca uno se suscribe al calendario del club y le van saliendo solas las salidas abiertas nuevas (el calendario las mira cada pocas horas); si canceláis una, se le tacha. Solo salen las salidas abiertas, que ya son públicas, y nunca quién va. Además, cada salida abierta tiene «Añadir a mi calendario», con aviso el día antes y dos horas antes. En un club privado no hay calendario público.",
+    palabras: "calendario google calendar iphone suscribir suscribirse agenda ics webcal outlook salidas abiertas recordatorio",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
     pregunta: "¿Podemos ser un club privado, que no vea nadie de fuera?",
     respuesta:
       "Sí. En «Web del club», quien administra el club marca «Club privado». Desde ese momento, quien no es de dentro solo ve el nombre y que hace falta una invitación: ni la web, ni las salidas, ni las noticias, ni «Quiero unirme». Tampoco salís en la lista de clubes, en las rutas abiertas ni en la Liga. Para que entre alguien, le mandáis una invitación (o abrís el enlace de entrada en «Invitar»).",
@@ -250,7 +380,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo veo las rutas de otros clubes?",
     respuesta:
-      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas.",
+      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas. En el ordenador, el mapa se acerca y se aleja con la rueda del ratón, o con los botones + y −.",
     palabras: "otros clubes rutas abiertas comunidad mapa provincia filtrar quedar conocer gente",
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
@@ -449,12 +579,6 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "matricula placa privacidad quien ve moto datos",
   },
   {
-    pregunta: "¿Qué correos me manda Jauría?",
-    respuesta:
-      "Pocos y con motivo: cuando hay una salida nueva, la tarde antes de una a la que vas, si se cancela, cuando vence algo que apuntaste en «Mi taller» y, como mucho una vez al mes, las novedades de tu club si llevas días sin entrar. En «Avisos» → «Por correo» apagas los que no quieras, y cada correo trae abajo un enlace para dejar de recibirlos.",
-    palabras: "correo email mail spam recibir baja dejar novedades resumen",
-  },
-  {
     pregunta: "¿Qué es «Mi taller»?",
     respuesta:
       "Tu cuaderno de la moto. Por cada una de tus motos apuntas lo que le vas haciendo (aceite, ruedas, revisiones: qué, cuándo, con cuántos kilómetros, dónde y lo que costó) y las fechas que no se te pueden pasar: ITV, seguro, impuesto. Arriba del todo va «Tu carné de conducir», que no es de ninguna moto: pones cuándo caduca y también te avisamos. Un mes y una semana antes de que venza algo, te lo recordamos en el inicio y por correo. Cuando pases la ITV o pagues el seguro, pulsa «Hecha: renovar un año» y la fecha salta al año siguiente. Si te equivocas en un apunte, «Corregir» lo arregla sin borrarlo. En «Lo que vence» cada fecha lleva su cuenta atrás y una raya de color: roja si faltan menos de 15 días o ya venció, naranja si faltan menos de 60 y verde si hay tiempo; arriba va lo que vence antes. Está en «Perfil» → «Mi taller» y en su cuadro del inicio, que te dice lo próximo que vence. Es privado del todo: solo lo ves tú.",
@@ -479,14 +603,14 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "¿Cómo descargo la ruta para mi GPS?",
-    respuesta: "En el detalle de la salida, si quien organiza subió la ruta, tienes «Descargar la ruta (GPX)». Se abre con casi cualquier GPS o app de rutas.",
-    palabras: "gpx gps track garmin calimoto wikiloc descargar",
+    respuesta: "En el detalle de la salida, si quien organiza puso la ruta, tienes «Descargar la ruta (GPX)». Se abre con casi cualquier GPS o app de rutas. Si no llevas GPS, «Seguir la ruta con Google Maps» te lleva hasta el comienzo y luego por la ruta, pasando por ocho puntos de ella; entre punto y punto va por donde diga Google, así que para ir clavado, el GPX.",
+    palabras: "gpx gps track garmin calimoto wikiloc descargar google maps navegar seguir ruta voz",
   },
   {
     pregunta: "¿Cómo comparto mi ubicación durante la salida?",
     respuesta:
-      "Desde 2 horas antes de la salida, en su pantalla aparece «Compartir mi ubicación». El móvil te pide permiso y tu posición se ve en el mapa de la salida. Solo funciona con esa pantalla abierta.",
-    palabras: "directo en vivo localización gps seguir donde va cada uno",
+      "Desde 2 horas antes de la salida, en su pantalla aparece «Compartir mi ubicación». El móvil te pide permiso y tu posición se ve en el mapa de la salida. Solo funciona con esa pantalla abierta (con la app de Android, también con el móvil bloqueado). La ven solo quienes van a esa salida y quien la organiza, y se borra al dejar de compartir o, como mucho, a las 6 horas.",
+    palabras: "directo en vivo localización gps seguir donde va cada uno quien ve privacidad borra",
   },
   {
     pregunta: "¿Cómo subo fotos de una salida?",
@@ -545,7 +669,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Dónde está la ayuda o el botón de claro y oscuro que había arriba?",
     respuesta:
-      "En «Perfil», en el menú de abajo: ahí tienes «Cómo se ve» (claro, oscuro o como el móvil) y la «Ayuda». Arriba ya solo están el escudo, el nombre y la campana de avisos, para dejar más sitio a lo demás. En el ordenador siguen también en el menú de la izquierda.",
+      "En «Perfil», en el menú de abajo: ahí tienes «Cómo se ve» (claro, oscuro o como el móvil) y la «Ayuda». Arriba ya solo están el escudo, el nombre y la campana de avisos, para dejar más sitio a lo demás. En el ordenador siguen también en el menú de la izquierda, arriba del todo, junto a la campana. Si la pantalla es baja (un portátil), lo de «Más» va en dos columnas para que se vea todo sin bajar.",
     palabras: "donde esta ayuda arriba cabecera boton claro oscuro luna sol tema desaparecido no encuentro cambiado nuevo diseño",
     donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
   },
@@ -568,6 +692,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir al chat", ruta: "/chat" },
   },
   {
+    pregunta: "¿Quién es «Equipo de Jauría» en el chat?",
+    respuesta:
+      "Somos quienes hacemos y llevamos Jauría. A veces escribimos en el chat de un club o un grupo para dar la bienvenida, avisar de algo o echar una mano: el mensaje sale con un escudo, «Equipo de Jauría» junto al nombre y un borde de color. No somos del club: al tocar el nombre o la foto se abre «Novedades», donde Javi cuenta quién es y qué va cambiando. Puedes contestar ahí mismo, como a cualquiera.",
+    palabras: "equipo jauria administrador administracion quien escribe chat mensaje desconocido soporte",
+    donde: { texto: "Ir al chat", ruta: "/chat" },
+  },
+  {
     pregunta: "¿Cómo uso el chat?",
     respuesta:
       "«Chat» está en el menú de abajo. Hay un canal general para todo el club (y otro solo para la junta), en cada salida «Dudas sobre la salida» y, en cada noticia, sus comentarios. Si pegas el enlace de una salida, sale su tarjeta con la fecha y el nombre. Cuando alguien está escribiendo, lo pone debajo de los mensajes. Puedes borrar tus mensajes; la junta modera.",
@@ -583,8 +714,14 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo invito a alguien al club?",
     respuesta:
-      "Quien gestiona socios (la junta) va a «Junta» → «Invitar». Sale un enlace para mandar por WhatsApp, copiar o enseñar con un QR. La persona lo abre, se crea la cuenta y entra.",
-    palabras: "invitar nuevo socio alta enlace whatsapp qr",
+      "Quien gestiona socios (la junta) va a «Junta» → «Invitar». Sale un enlace para mandar por WhatsApp, copiar o enseñar con un QR. Si pones su correo, la invitación le llega sola y la pantalla te lo dice, para que no se la mandes otra vez. La persona lo abre, se crea la cuenta y entra.",
+    palabras: "invitar nuevo socio alta enlace whatsapp qr correo email",
+  },
+  {
+    pregunta: "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",
+    respuesta:
+      "No. Una cuenta vale para todos tus clubes y grupos. Al abrir la invitación o el enlace, toca «Ya tengo cuenta: entrar», entra con tu email y tu contraseña de siempre y vuelves a la invitación para unirte con un toque. Si ya tenías Jauría abierta en el móvil, ni eso: sale directamente «Unirme».",
+    palabras: "invitacion otro club grupo cuenta nueva otra registrarme registro ya tengo entrar unirme varios",
   },
   {
     pregunta: "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
@@ -656,6 +793,47 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver los documentos", ruta: "/documentos" },
   },
   {
+    pregunta: "¿Cómo enciendo o apago cosas del club (sede, nevera, material, normas, buzón, cuotas)?",
+    respuesta:
+      "Quien administra el club entra en su panel y toca «Lo que usa el club». Marca lo que os sirve y «Guardar». Lo que apagas desaparece de los menús y pantallas de todos, sin borrar nada: si lo vuelves a encender, sigue como estaba.",
+    palabras: "lo que usa el club funciones encender apagar activar desactivar sede nevera material normas buzon cuotas personalizar quitar menu",
+  },
+  {
+    pregunta: "¿Cómo sé si la sede está abierta? ¿Cómo la abro?",
+    respuesta:
+      "Cuando está abierta, sale arriba del todo en «Inicio», en verde, con «Estoy en la sede» a un toque. En «Sede» (en «Lo demás» del inicio) pone si está abierta o cerrada, quién la abrió y a qué hora se cierra sola. Cuando alguien la abre, te llega un aviso en la app (nunca un correo; lo puedes apagar en «Avisos»). Si tienes llave, la abres y la cierras con un botón. Las llaves las da la junta en esa misma pantalla. Al llegar, toca «Estoy en la sede» y al irte «Me voy»: así todos saben quién hay. Si el club pone aforo, cuando se llena no deja entrar a más; al cerrar la sede salen todos de la lista.",
+    palabras: "sede local abrir cerrar abierta cerrada llave llaves registro quien abrio aforo dentro entrar salir estoy me voy",
+    donde: { texto: "Ver la sede", ruta: "/sede" },
+  },
+  {
+    pregunta: "¿Cómo apunto lo que cojo de la nevera?",
+    respuesta:
+      "En «Nevera» toca la foto de lo que has cogido: queda apuntado y te dice cuánto llevas. Si te has equivocado, «Deshacer» (los primeros 10 minutos). Luego se lo pagas a la junta y lo marcan como pagado. La junta pone los productos, con foto y precio, en «Cambiar productos y precios». En Android, si el producto tiene su código de barras puesto, también vale «Escanear el código de barras» y apuntar a la lata.",
+    palabras: "nevera bebida cerveza refresco agua consumo apuntar deber deuda pagar productos precio reponer inventario escanear codigo barras camara",
+    donde: { texto: "Ir a la nevera", ruta: "/nevera" },
+  },
+  {
+    pregunta: "¿Quién tiene la banderola? ¿Cómo me llevo material del club?",
+    respuesta:
+      "Si tu club usa «Material», en «Material» (en «Lo demás» del inicio) está lo que tiene el club, con su foto, cuántos hay y dónde se guardan. Si te llevas algo, toca «Me lo llevo» (y cuántos, si hay varios): todos ven que lo tienes tú y desde cuándo. Al traerlo, «Lo devuelvo». La junta apunta el material en «Cambiar» y puede apuntar o devolver por otro.",
+    palabras: "material banderola carpa chalecos pegatinas herramientas prestar prestado llevar devolver inventario stock objetos quien lo tiene",
+    donde: { texto: "Ver el material", ruta: "/material" },
+  },
+  {
+    pregunta: "¿Qué son los puntos de las normas? ¿Cuántos me quedan?",
+    respuesta:
+      "Si tu club usa «Normas con puntos», cada uno empieza con los mismos puntos (15, si el club no dice otra cosa). Saltarse una norma puede quitar puntos: lo apunta la junta y te llega un aviso. Los tuyos los ves en tu carné y en «Normas»; solo los ves tú y la junta. Vuelven solos al año. Si no estás de acuerdo con una falta, en «Normas» toca «Dar mi versión»: le llega a la junta, que puede quitarla. Cuando la junta cambia las normas, te avisamos para que las leas y toques «Las he leído».",
+    palabras: "normas puntos carne falta faltas sancion reglamento norma quitar recuperar version alegar leido aceptar",
+    donde: { texto: "Ver las normas", ruta: "/normas" },
+  },
+  {
+    pregunta: "¿De verdad el buzón es anónimo?",
+    respuesta:
+      "Sí. En «Buzón» escribes a toda la junta o solo a la presidencia, y nadie del club puede ver quién lo envía, ni la junta ni la presidencia. La app lo guarda solo para enseñarte a ti la respuesta y para que nadie mande más de 5 al día. Por eso no lleva fotos: una foto puede delatar quién la hizo.",
+    palabras: "buzon anonimo denuncia queja sugerencia junta presidente secreto quien",
+    donde: { texto: "Ir al buzón", ruta: "/buzon" },
+  },
+  {
     pregunta: "¿Cómo saco la lista de socios o las cuotas a Excel?",
     respuesta:
       "En «Junta» → «Socios», «Sacar la lista a Excel». En «Cuotas», «Sacar las cuotas a Excel». En «Cuotas», «Recordar» debajo de quien no ha pagado le manda un WhatsApp ya escrito, y «Recordarlo a todos en el grupo» deja un solo mensaje, sin nombres, para pegar en el grupo del club.",
@@ -669,10 +847,16 @@ export const PREGUNTAS: Pregunta[] = [
     palabras: "radio hablar voz walkie intercomunicador casco auricular bluetooth mensaje de voz microfono grupo ruta escuchar",
   },
   {
+    pregunta: "¿Puedo oír y hablar por la radio de Jauría con el móvil bloqueado?",
+    respuesta:
+      "Sí, con la app de Android. En la salida, en «Hablar en ruta», pulsa «Radio con el móvil bloqueado» y di que sí al micrófono. Desde ahí puedes bloquear el móvil: los mensajes de los demás te suenan solos por el casco (bajando la música un momento). Para hablar, pulsa el botón de pausa del intercomunicador o «Hablar» en el aviso del móvil, habla y púlsalo otra vez para mandar (como mucho 30 segundos). Oirás un pitido al empezar y otro cuando ha llegado; si suena un pitido grave, no se ha mandado. Si el casco tiene micrófono, graba con el suyo. Se apaga sola al acabar la salida, con «Ya estoy en casa» o con «Apagar» en el aviso. Si el botón del casco cambia la canción en vez de hablar, para la música un momento: el botón va a la última app que ha sonado. En el iPhone todavía no se puede.",
+    palabras: "radio bloqueado bolsillo pantalla apagada boton casco intercomunicador pausa hablar walkie apk android pitido microfono segundo plano",
+  },
+  {
     pregunta: "¿Qué correos me manda Jauría y cómo los quito?",
     respuesta:
       "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
-    palabras: "correo email mail emails correos avisos recordatorio lluvia tiempo mañana baja darse de baja spam no me llegan notificaciones",
+    palabras: "correo email mail emails correos avisos recordatorio lluvia tiempo mañana baja darse de baja spam no me llegan notificaciones novedades resumen mi taller",
     donde: { texto: "Ir a los avisos", ruta: "/avisos#correo" },
   },
   {
@@ -715,6 +899,174 @@ export const PREGUNTAS: Pregunta[] = [
 const conPuntos = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 /** Las preguntas con lo que vale cada cosa en el ranking según los ajustes de la administración. */
+/**
+ * Los temas de la ayuda: con el buscador vacío, las preguntas salen agrupadas así (en este orden). Van por el texto
+ * de la pregunta para no tocar cada entrada; la que no esté en ningún tema sale al final, en «Otras preguntas».
+ */
+export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string[] }[] = [
+  {
+    tema: "Antes de salir",
+    preguntas: [
+      "¿Cómo creo una salida rápido?",
+      "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
+      "¿Puedo repetir una ruta que ya hicimos otra vez?",
+      "¿Qué es «Prepara la salida»?",
+      "¿Qué es «Antes de salir» y dónde está?",
+      "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",
+      "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
+      "¿Cómo se calcula a qué hora pasamos por cada sitio y dónde paramos a comer?",
+      "¿Dónde están los botones para compartir una salida?",
+      "¿Cómo comparto una salida como imagen en WhatsApp o en historias?",
+      "¿De dónde sale el tiempo que veo en una salida?",
+      "¿Qué es «Según la DGT» en una salida?",
+      "¿Por qué se ha cancelado sola una salida?",
+      "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
+      "¿Qué ve de nuestras salidas quien entra en la web del club?",
+      "Ya tengo cuenta: ¿tengo que rellenar mis datos para ir a la salida de otro club?",
+      "¿Puedo proponer yo una ruta?",
+      "¿Las rutas libres dan puntos?",
+      "¿Cómo comparto una salida en WhatsApp, Telegram o Facebook?",
+      "¿Qué es «Me interesa» en una salida?",
+      "¿Cómo me apunto a una salida?",
+      "No me deja apuntarme a una salida",
+      "¿Dónde es el punto de encuentro y cómo llego?",
+      "¿Cómo descargo la ruta para mi GPS?",
+      "¿Dónde veo las salidas pasadas?",
+      "¿Hasta cuándo puedo subir fotos, votar o pasar lista?",
+      "¿Cómo organizo una concentración o un evento con inscripción?",
+      "¿Cómo me inscribo en un evento del club?",
+    ],
+  },
+  {
+    tema: "En ruta",
+    preguntas: [
+      "¿Puedo ver la salida si en la ruta no hay cobertura?",
+      "¿Cómo me entero si alguien se queda atrás en la ruta?",
+      "¿Cómo sé, en plena ruta, si falta alguien del grupo?",
+      "¿Qué es el «Modo en ruta»?",
+      "Me uno a la ruta por el camino: ¿cuenta?",
+      "¿Para qué sirve «Ya estoy en casa»?",
+      "¿Se sigue compartiendo mi ubicación con el móvil bloqueado?",
+      "¿Para qué sirve «Estoy aquí»?",
+      "¿Cómo aviso de gravilla, obras o un peligro en la carretera?",
+      "¿Cómo comparto mi ubicación durante la salida?",
+      "¿Cómo subo fotos de una salida?",
+      "¿Qué es la moto del día?",
+      "¿Cómo se pasa lista en una salida?",
+      "¿Cómo hablo con el grupo durante la ruta?",
+      "¿Puedo oír y hablar por la radio de Jauría con el móvil bloqueado?",
+      "¿Podemos hablar en ruta con el móvil bloqueado (llamada de WhatsApp)?",
+      "¿Podemos usar BT Talk (Midland) para hablar en ruta?",
+      "Tengo un problema en ruta, ¿cómo aviso?",
+      "Necesito parar (gasolina, descansar…), ¿cómo lo digo sin llamar a nadie?",
+    ],
+  },
+  {
+    tema: "Ranking y logros",
+    preguntas: [
+      "¿Qué son los «Secretos de la manada»?",
+      "¿Cómo subo de rango en el ranking?",
+      "¿Qué es la racha del ranking?",
+      "¿Qué son los logros y cómo se consiguen?",
+      "¿Qué es la liga y el palmarés?",
+      "¿Qué es la Liga de clubes y grupos?",
+      "¿Qué es la clasificación de toda Jauría?",
+      "¿Qué son los retos del mes?",
+      "¿Cuántos rangos hay y cuántos puntos necesito?",
+      "¿De dónde salen mis puntos?",
+      "¿Cómo presumo de rango?",
+      "¿Cómo funciona el ranking?",
+    ],
+  },
+  {
+    tema: "Chat, noticias y avisos",
+    preguntas: [
+      "Era simpatizante y me han hecho socio: ¿cómo me entero?",
+      "¿Cómo respondo a un mensaje concreto del chat?",
+      "¿Cómo sé si hay mensajes o noticias nuevas?",
+      "¿Me avisa el móvil aunque tenga la app cerrada?",
+      "¿Puedo comentar una noticia?",
+      "¿Qué significa «Lo he leído» en las noticias?",
+      "¿Cómo reacciono a un mensaje del chat?",
+      "¿Cómo uso el chat?",
+      "¿Quién es «Equipo de Jauría» en el chat?",
+      "Alguien ha subido una foto o un mensaje que no toca, ¿qué hago?",
+      "¿Cómo dejo de ver a alguien que me molesta?",
+      "¿Qué correos me manda Jauría y cómo los quito?",
+    ],
+  },
+  {
+    tema: "Tu perfil, tu moto y tu cuenta",
+    preguntas: [
+      "¿Puedo salir como «Socia» o «Presidenta» en vez de «Socio» o «Presidente»?",
+      "¿Dónde pongo el teléfono de la grúa (asistencia en carretera) del seguro?",
+      "¿Y si me roban la moto?",
+      "¿Puedo llevarme mis datos?",
+      "¿Para qué sirve el carné digital?",
+      "¿Quién ve la matrícula de mi moto?",
+      "¿Qué es «Mi taller»?",
+      "Tengo más de una moto. ¿Puedo ponerlas todas?",
+      "¿Cómo cambio mi foto, mi moto o mi mote?",
+      "¿Quién ve mi teléfono y mi contacto de emergencia?",
+      "¿Cómo cambio mi contraseña?",
+      "He olvidado mi contraseña",
+      "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",
+      "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
+      "¿Cómo me salgo del club o borro mi cuenta?",
+    ],
+  },
+  {
+    tema: "El club, la junta y otros clubes",
+    enGrupo: "El grupo y otros clubes",
+    preguntas: [
+      "He pedido Jauría para mi club o grupo: ¿cómo entro?",
+      "Soy simpatizante: ¿cómo paso a ser socio?",
+      "¿Podemos ser un club privado, que no vea nadie de fuera?",
+      "¿De qué color se ve nuestro club o grupo en la app?",
+      "¿Sale nuestro club en Google?",
+      "¿Qué son las cifras que salen en nuestra web?",
+      "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
+      "¿Cómo se lleva alguien nuestras salidas a su calendario?",
+      "¿Cómo veo las rutas de otros clubes?",
+      "¿Cómo invito a otro club a una salida?",
+      "Otro club nos ha invitado a una salida: ¿cómo nos apuntamos?",
+      "¿Dónde veo las concentraciones de otros clubes?",
+      "¿Hay un mapa de clubes?",
+      "¿Cómo traigo a un amigo al club?",
+      "¿Cómo hago una encuesta?",
+      "¿Cómo llevo las cuotas del club?",
+      "¿Cómo llevo las cuentas del club?",
+      "¿Cómo llevo el libro de actas?",
+      "¿Qué es el libro de socios?",
+      "Somos un grupo de amigos, no un motoclub. ¿Nos vale?",
+      "¿Cómo invito a alguien al club?",
+      "¿Cómo retira la junta una foto o un mote de un perfil?",
+      "¿Qué son los descuentos?",
+      "¿Dónde están los estatutos, las actas o el seguro del club?",
+      "¿Cómo saco la lista de socios o las cuotas a Excel?",
+      "¿Hay un resumen del año para la asamblea?",
+      "¿Dónde está La Manada? ¿Y los comercios amigos?",
+    ],
+  },
+  {
+    tema: "La app",
+    preguntas: [
+      "Me sale un cuentavueltas que dice «Al ralentí». ¿Qué pasa?",
+      "¿Es segura la app de Android? ¿Por qué el móvil dice «app desconocida»?",
+      "¿Cuánto cuesta Jauría?",
+      "¿Qué seguirá siendo gratis si no pagamos?",
+      "¿Cómo pagamos el plan y cómo sabe Jauría que hemos pagado?",
+      "¿Cómo pagamos menos trayendo a otro club?",
+      "¿Podemos ayudar a Jauría antes de mayo?",
+      "¿Cómo actualizo la app de Android?",
+      "¿Se puede ver en claro, con el fondo blanco?",
+      "¿Dónde está la ayuda o el botón de claro y oscuro que había arriba?",
+      "¿Cómo instalo la app en el móvil?",
+      "Algo no funciona, ¿a quién aviso?",
+    ],
+  },
+];
+
 export function preguntasConAjustes(ajustes: AjustesManada): Pregunta[] {
   const { rangos, puntos } = ajustes;
   const valores: Record<string, string> = {

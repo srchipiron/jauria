@@ -23,6 +23,8 @@ fundadores. Por qué no después: el 1 de mayo se empieza a cobrar y hacen falta
 - [ ] 8-10 publicaciones ya en Instagram para que quien llegue vea algo (empezar en diciembre, una o dos por semana).
 - [ ] Dos o tres clubes contentos que digan una frase de verdad (con su permiso) y fotos de sus salidas (con permiso).
 
+Publicaciones ya escritas, con su captura: `docs/captacion/instagram-mapa.md` (el mapa y la ruta dibujada, 11/12/2026).
+
 ## Calendario
 
 | Cuándo | Qué | Dónde |
@@ -53,7 +55,7 @@ Paco busca y apunta en `canales.md` los grupos, foros y redacciones concretos, c
 
 > Somos Jauría, la app para rodar en grupo. La estamos haciendo en Almería, con moteros de verdad.
 >
-> Web de tu club, salidas con mapa y «me apunto», avisos al móvil, chat, y La Manada: puntos y rangos por cada salida.
+> Web de tu club, salidas con mapa y «me apunto», avisos al móvil, chat y el ranking: puntos y rangos por cada salida.
 >
 > ¿Tenéis motoclub o grupo de amigos? Es gratis hasta el 30 de abril y los que entréis ahora seréis fundadores.
 > Enlace en la biografía.
@@ -65,7 +67,7 @@ Imagen: `docs/redes/instagram-presentacion.png`.
 > Hoy sale Jauría para todos.
 >
 > Una sola app para tu motoclub o tu grupo: la web del club, las salidas con su ruta y quién va, el mapa en directo,
-> los avisos y La Manada.
+> los avisos y el ranking.
 >
 > Gratis hasta el 30 de abril. Los clubes que entréis antes sois fundadores: pagáis la mitad mientras sigáis.
 > Los grupos de hasta 15, gratis siempre.

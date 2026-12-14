@@ -34,7 +34,6 @@ export default function Cookies() {
         <p>Además de las cookies, la app recuerda algunas cosas solo en tu móvil (no se mandan a ningún sitio):</p>
         <ul>
           <li>Tus preferencias de avisos y si ya has visto la celebración de tu último rango.</li>
-          <li>En el juego de «En boxes»: la moto elegida, si quieres sonido, tu punta y tu mejor tiempo de 0 a 100.</li>
           <li>Lo que marcas en «Antes de salir» de cada salida (ruedas, luces, gasolina…).</li>
           <li>
             La hoja de ruta de las salidas a las que vas, para verla sin cobertura: la hora, el punto de encuentro, las paradas, la ruta y los teléfonos a los que

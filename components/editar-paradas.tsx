@@ -7,6 +7,13 @@ import { datosDeParada, llegadaA, MAXIMO_DE_PARADAS, planDeRuta, TIPOS_DE_PARADA
 import { hora } from "@/lib/formato";
 
 const DURACIONES = [15, 20, 30, 45, 60, 90, 120];
+/** Un ejemplo de sitio para cada tipo de parada, para que se entienda qué poner. */
+const EJEMPLOS: Record<TipoDeParada, string> = {
+  desayuno: "Bar La Parada",
+  cafe: "Mirador del puerto",
+  repostaje: "Repsol de Berja",
+  comida: "Venta El Puerto",
+};
 const enTexto = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`);
 
 /**
@@ -14,7 +21,7 @@ const enTexto = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m /
  * ellas, la ficha calcula a qué hora se pasa por cada sitio y qué tiempo hará. Va en el formulario como un campo
  * oculto (`paradas`, en JSON); la base de datos lo vuelve a comprobar.
  */
-export function EditarParadas({ inicial, salidaIso, km, vuelta }: { inicial: Parada[]; salidaIso: string; km: number | null; vuelta: string | null }) {
+export function EditarParadas({ inicial, salidaIso, km, vuelta }: { inicial: Parada[]; salidaIso: string | null; km: number | null; vuelta: string | null }) {
   const [paradas, setParadas] = useState<Parada[]>(inicial);
   const cambiar = (i: number, cambio: Partial<Parada>) => setParadas((ps) => ps.map((p, j) => (j === i ? { ...p, ...cambio } : p)));
   const anadir = (tipo: TipoDeParada) => {
@@ -25,15 +32,15 @@ export function EditarParadas({ inicial, salidaIso, km, vuelta }: { inicial: Par
 
   // A qué hora se llega a cada parada (con la hora de vuelta si la hay, o a la media de siempre), para ver si cuadra.
   const validas = paradas.filter((p) => Number.isFinite(p.km) && p.km >= 0);
-  const plan = km ? planDeRuta({ total: km, salidaIso, paradas: validas, vuelta, comida: null }) : null;
-  const llegada = (p: Parada) => (plan ? hora(new Date(llegadaA(p.km, salidaIso, plan.velocidad, plan.paradas.filter((x) => !x.estimada))).toISOString()) : null);
+  const plan = km && salidaIso ? planDeRuta({ total: km, salidaIso, paradas: validas, vuelta, comida: null }) : null;
+  const llegada = (p: Parada) => (plan ? hora(new Date(llegadaA(p.km, salidaIso!, plan.velocidad, plan.paradas.filter((x) => !x.estimada))).toISOString()) : null);
 
   return (
-    <fieldset id="paradas" className="flex scroll-mt-24 flex-col gap-3">
-      <legend className="mb-1 font-semibold">Paradas</legend>
+    <fieldset id="paradas" className="flex min-w-0 scroll-mt-24 flex-col gap-3">
+      <legend className="mb-1 font-semibold">Paradas (opcional)</legend>
       <p className="-mt-1 text-sm text-muted-foreground">
-        Dónde se desayuna, se reposta o se come, en qué km de la ruta y cuánto se tarda. Con ellas la salida calcula a qué hora pasáis por cada sitio y
-        el tiempo que hará. Si no pones ninguna, Jauría pone las que tocan por la hora.
+        Dónde se desayuna, se reposta o se come, en qué km y cuánto se tarda. Con la ruta, la salida calcula a qué hora pasáis por cada sitio y el
+        tiempo que hará. Si no pones ninguna, Jauría pone las que tocan por la hora.
       </p>
       <input type="hidden" name="paradas" value={JSON.stringify(validas.map((p) => ({ tipo: p.tipo, km: Math.round(p.km), minutos: p.minutos, sitio: p.sitio?.trim() || null })))} />
 
@@ -53,7 +60,7 @@ export function EditarParadas({ inicial, salidaIso, km, vuelta }: { inicial: Par
               <X className="size-5" />
             </button>
           </div>
-          <div className="grid grid-cols-[6.5rem_1fr] gap-3">
+          <div className="grid grid-cols-[5.5rem_1fr] gap-3">
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               En el km
               <Input
@@ -65,7 +72,7 @@ export function EditarParadas({ inicial, salidaIso, km, vuelta }: { inicial: Par
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               Dónde (opcional)
-              <Input value={p.sitio ?? ""} maxLength={120} placeholder="Venta El Puerto" onChange={(e) => cambiar(i, { sitio: e.target.value })} />
+              <Input value={p.sitio ?? ""} maxLength={120} placeholder={EJEMPLOS[p.tipo]} onChange={(e) => cambiar(i, { sitio: e.target.value })} />
             </label>
           </div>
           <div role="radiogroup" aria-label={`Cuánto se tarda en ${datosDeParada(p.tipo).nombre.toLowerCase()}`} className="flex flex-wrap gap-2">

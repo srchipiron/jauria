@@ -46,6 +46,7 @@ export function BloqueInscripcion({
   mia,
   deFuera = false,
   nombre,
+  datos,
   empezada = false,
 }: {
   slug: string;
@@ -55,6 +56,8 @@ export function BloqueInscripcion({
   mia?: Inscripcion | null;
   deFuera?: boolean;
   nombre?: string;
+  /** Desde la web pública, si ya tiene cuenta en Jauría: lo que sabemos, para no preguntárselo otra vez. */
+  datos?: { nombre: string; email: string; telefono: string; moto: string; club: string } | null;
   /** La salida ya ha empezado: la inscripción ya no se quita (ni la propia). */
   empezada?: boolean;
 }) {
@@ -95,24 +98,25 @@ export function BloqueInscripcion({
             </label>
           </div>
           <Campo etiqueta="Nombre y apellidos" htmlFor="ins-nombre">
-            <Input id="ins-nombre" name="nombre" required minLength={2} maxLength={100} defaultValue={nombre} autoComplete="name" />
+            <Input id="ins-nombre" name="nombre" required minLength={2} maxLength={100} defaultValue={nombre ?? datos?.nombre} autoComplete="name" />
           </Campo>
           {deFuera ? (
             <>
+              {datos ? <p className="-mt-2 text-sm text-muted-foreground">Lo hemos rellenado con tu cuenta de Jauría: revísalo y listo.</p> : null}
               <div className="grid grid-cols-2 gap-3">
                 <Campo etiqueta="Teléfono" htmlFor="ins-telefono">
-                  <Input id="ins-telefono" name="telefono" type="tel" maxLength={30} autoComplete="tel" />
+                  <Input id="ins-telefono" name="telefono" type="tel" maxLength={30} autoComplete="tel" defaultValue={datos?.telefono} />
                 </Campo>
                 <Campo etiqueta="Email" htmlFor="ins-email">
-                  <Input id="ins-email" name="email" type="email" maxLength={160} autoComplete="email" />
+                  <Input id="ins-email" name="email" type="email" maxLength={160} autoComplete="email" defaultValue={datos?.email} />
                 </Campo>
               </div>
               <p className="-mt-2 text-sm text-muted-foreground">Al menos uno de los dos, para que la organización pueda avisarte.</p>
               <Campo etiqueta="Tu club o grupo (si tienes)" htmlFor="ins-club">
-                <Input id="ins-club" name="club_de_origen" maxLength={100} />
+                <Input id="ins-club" name="club_de_origen" maxLength={100} defaultValue={datos?.club} />
               </Campo>
               <Campo etiqueta="Tu moto" htmlFor="ins-moto">
-                <Input id="ins-moto" name="moto" maxLength={80} placeholder="Honda Africa Twin" />
+                <Input id="ins-moto" name="moto" maxLength={80} placeholder="Honda Africa Twin" defaultValue={datos?.moto} />
               </Campo>
             </>
           ) : null}

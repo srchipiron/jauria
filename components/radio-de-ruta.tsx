@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoaderCircle, Mic, Radio, RadioTower, Volume2 } from "lucide-react";
+import { RadioEnLaApp } from "@/components/radio-en-la-app";
 import { Button } from "@/components/ui/button";
 import type { Mensaje } from "@/components/chat";
 import { urlDeFoto } from "@/lib/fotos";
@@ -249,6 +250,8 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary/[0.06] p-4">
+      {/* Dentro de la app de Android: la radio sigue con el móvil bloqueado. */}
+      <RadioEnLaApp salidaId={salidaId} />
       <p className="text-sm text-muted-foreground">
         Conecta el móvil al intercomunicador del casco, ponlo en el soporte y pulsa «Escuchar los mensajes»: lo que digan los demás te sonará solo. Para
         hablar, mantén pulsado el botón (o tócalo una vez para empezar y otra para mandar).

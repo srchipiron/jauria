@@ -18,8 +18,12 @@ export default function Privacidad() {
       <Apartado titulo="Quién es responsable de tus datos">
         <ul>
           <li>
-            <strong>Tu cuenta de Jauría</strong> (email, contraseña y perfil): {dato(TITULAR.nombre)}, NIF {dato(TITULAR.nif)}, {dato(TITULAR.domicilio)}. Contacto:{" "}
-            {dato(TITULAR.email)}.
+            <strong>Tu cuenta de Jauría</strong> (email, contraseña y perfil): {dato(TITULAR.nombre)}. Contacto: {dato(TITULAR.email)}. El resto de sus
+            datos están en el{" "}
+            <Link href="/aviso-legal" className="font-semibold text-primary underline">
+              aviso legal
+            </Link>
+            .
           </li>
           <li>
             <strong>Lo que pasa dentro de tu club</strong> (quién es socio, salidas, cuotas, chat, fotos): el responsable es <strong>tu club</strong>, que usa Jauría
@@ -33,6 +37,12 @@ export default function Privacidad() {
         <ul>
           <li>
             <strong>Cuenta:</strong> email, nombre y contraseña (guardada cifrada: nadie puede leerla, tampoco nosotros).
+          </li>
+          <li>
+            <strong>Si creas un club o grupo</strong> desde «Crea tu club o grupo»: su nombre y su pueblo, tu nombre, tu email y, si lo pones, tu teléfono, para
+            mandarte el correo con el que se crea y para escribirte. Para frenar abusos guardamos también una huella cifrada de tu conexión (no guardamos tu IP):
+            desde una misma conexión se pueden pedir como mucho tres al día. Si alguien lo usa para crear uno falso u ofensivo, guardamos
+            ese email para que no pueda volver a pedirlo y esa conexión no puede pedir otro durante una semana.
           </li>
           <li>
             <strong>Perfil</strong>, que ven los compañeros de tus clubes: nombre, mote, moto y su tipo, localidad, «sobre mí», tu foto y tus motos (nombre, tipo y foto de cada una). Todo es
@@ -63,7 +73,9 @@ export default function Privacidad() {
           <li>
             <strong>Ubicación en directo</strong>, solo si pulsas «Compartir mi ubicación» en una salida: tu última posición, mientras tengas la pantalla de la
             salida abierta y solo alrededor de la hora de la salida. La ven quienes van a esa salida y quienes la organizan. Se deja de enseñar a las 3 horas, se
-            borra en cuanto dejas de compartir y, en cualquier caso, a las 6 horas como mucho.
+            borra en cuanto dejas de compartir y, en cualquier caso, a las 6 horas como mucho. Con la app de Android, «Compartir mi ubicación» lo hace la app, que la sigue mandando con la pantalla apagada (cada 20 segundos, con un aviso fijo en el móvil y un botón «Parar») hasta que
+            acaba la salida, pulsas «Ya estoy en casa» o la paras. Para eso guarda en el móvil un pase que vale solo para ti y para esa salida; nunca se
+            usa fuera de ella.
           </li>
           <li>
             <strong>«Estoy aquí»:</strong> al pulsarlo, el móvil comprueba con tu posición que estás en el punto de encuentro. <strong>La posición no se guarda</strong>
@@ -92,9 +104,35 @@ export default function Privacidad() {
             los de tu club. Deja de verse al caducar (de 24 a 72 horas) y se borra, con su foto, uno o dos días después. Puedes quitarlo tú antes.
           </li>
           <li>
+            <strong>Si tu club usa la sede, la nevera, el material, las normas o el buzón</strong> (los enciende quien lleva el club):
+            <ul>
+              <li>
+                <strong>Sede:</strong> quién la abrió y quién la cerró, y cuándo, y si tocas «Estoy en la sede», a qué hora entraste y saliste. Lo
+                ven los del club y se borra al año. También quién tiene llave, que lo decide la junta.
+              </li>
+              <li>
+                <strong>Nevera:</strong> lo que apuntas que coges (qué, cuántos, a qué precio y cuándo) y si está pagado. Lo ves tú y la junta. Si escaneas un código, la cámara solo lee el código: no se guarda ninguna imagen. Lo pagado
+                se borra a los dos años.
+              </li>
+              <li>
+                <strong>Material:</strong> lo que te llevas del club (qué, cuántos y desde cuándo) y cuándo lo devuelves. Lo ven los del club, para
+                saber quién lo tiene. Lo devuelto se borra a los dos años.
+              </li>
+              <li>
+                <strong>Normas:</strong> cuándo tocaste «Las he leído», las faltas que te apunta la junta (qué norma, cuántos puntos, su nota y quién la
+                puso) y tu versión si la das. Las ves tú y la junta, nadie más; las faltas dejan de contar al año y se borran al segundo.
+              </li>
+              <li>
+                <strong>Buzón anónimo:</strong> lo que escribes y la respuesta. Guardamos que lo escribiste tú solo para enseñarte la respuesta y frenar
+                abusos (5 al día); nadie del club puede verlo, ni la junta. Se borra a los dos años.
+              </li>
+            </ul>
+          </li>
+          <li>
             <strong>Mensajes de voz de la salida:</strong> solo si mantienes pulsado el botón de hablar en una salida. Se graba tu voz mientras lo
             pulsas (como mucho 30 segundos) y queda como un mensaje en las dudas de esa salida, que ven los del club. Puedes borrarlo tú; al borrarlo se borra
-            también el audio.
+            también el audio. Con la radio de la app de Android encendida, igual: solo se graba entre que pulsas «Hablar» (o el botón del casco) y lo
+            vuelves a pulsar, y el aviso fijo del móvil dice siempre que la radio está encendida.
           </li>
           <li>
             <strong>Avisos, reportes y bloqueos:</strong> lo que escribes al avisar de un problema, los reportes que haces o recibes (las ve la junta y la
@@ -102,12 +140,12 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Uso de la app:</strong> qué pantallas abres y cuánto tardan en cargar, los fallos que salen, cuánto se usan los mensajes de voz y la ubicación en
-            directo, la versión de la app y el tipo de dispositivo (móvil Android, iPhone u ordenador, y si la tienes instalada). Nunca tus mensajes, tus
+            directo, la versión de la app, el tipo de dispositivo (móvil Android, iPhone u ordenador, y si la tienes instalada) y, si llegas desde otra web, solo el nombre de esa web (por ejemplo, un foro). Nunca tus mensajes, tus
             fotos ni dónde estás. Se guarda 90 días y lo puedes apagar en «Perfil» → «Ayudar a mejorar Jauría».
           </li>
           <li>
             <strong>Correos que te mandamos:</strong> tu email se usa para mandarte la invitación de tu club, la bienvenida, las salidas nuevas y canceladas,
-            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
+            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos, si llevas el club, cuándo vence su plan y, si lo acabáis de crear y no arranca, dos avisos con el siguiente paso (a los 3 y a los 10 días); y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
             quieres en «Avisos» → «Por correo» o con el enlace «No quiero recibir estos correos» de cada uno. Se mandan por Brevo (Sendinblue SAS, Francia).
           </li>
           <li>
@@ -115,6 +153,11 @@ export default function Privacidad() {
             el servicio de avisos de tu móvil: Google, Apple o Mozilla). El aviso que mandamos solo dice de qué club es: lo que pone lo pregunta tu móvil a Jauría
             con tu sesión, así que ese servicio no ve tus mensajes. Se borra al quitar el permiso en el móvil, al borrar tu cuenta o si el servicio dice que ya no
             existe.
+          </li>
+          <li>
+            <strong>Pagos del plan:</strong> si llevas el club, lo que ha pagado el club a Jauría (importe, cómo y cuándo) y, si pulsas «Ya hemos pagado», que
+            lo dijiste tú y cuándo. No guardamos datos de tarjetas ni de cuentas: el pago se hace por Bizum o Revolut, fuera de la app. Lo ve quien lleva el club
+            y la administración de Jauría, y se guarda mientras exista el club.
           </li>
           <li>
             <strong>Datos técnicos:</strong> los que se registran al usar cualquier web (dirección IP, tipo de navegador, fecha), para la seguridad del servicio.
@@ -160,7 +203,7 @@ export default function Privacidad() {
             baja. Ese apunte (solo eso) se queda en el club aunque te vayas o borres tu cuenta, y solo lo ve su junta. Las actas de las reuniones también son del
             club y pueden nombrarte si estuviste.
           </li>
-          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones, uso de la app) están explicadas arriba.</li>
+          <li>Las excepciones que tienen su propio plazo (ubicación, solicitudes, inscripciones, uso de la app, sede, nevera, material, normas y buzón) están explicadas arriba.</li>
         </ul>
       </Apartado>
 
@@ -182,8 +225,14 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Mapas</strong>: el mapa de España lo guardamos en nuestro propio almacén (Cloudflare), hecho con los datos libres de OpenStreetMap y
-            Protomaps. Si en algún momento no está disponible, tu navegador pide las imágenes del mapa a los servidores de OpenStreetMap, que reciben tu
+            Protomaps, y el relieve y la foto aérea, del Instituto Geográfico Nacional, también pasan por nuestro almacén. Si en algún momento no está disponible, tu
+            navegador pide las imágenes del mapa a los servidores de OpenStreetMap y el relieve y la foto aérea a los del Instituto Geográfico Nacional, que reciben tu
             dirección IP como en cualquier web.
+          </li>
+          <li>
+            <strong>Dibujar una ruta</strong>: al dibujar la ruta de una salida tocando el mapa, tu navegador manda los puntos que tocas (solo las
+            coordenadas, sin tu nombre ni el del club) al servidor de rutas de FOSSGIS (asociación alemana de OpenStreetMap), que devuelve el camino por
+            carretera. Su servidor recibe tu dirección IP y guarda la petición en su registro, como cualquier web.
           </li>
           <li>
             <strong>El tiempo</strong>: la previsión de las salidas la pide nuestro servidor a Open-Meteo (Suiza) solo con coordenadas del punto de

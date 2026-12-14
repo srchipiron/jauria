@@ -10,6 +10,7 @@ logros) y Mi taller. Plan y precios: `docs/PLAN.md`.
 | Dónde | Qué hay |
 |---|---|
 | `docs/memoria/historia.md` | Todo lo hecho, por versión, migración y fecha, con el porqué de cada decisión (antes estaba aquí). Buscar ahí antes de tocar algo: `grep -n "palabra" docs/memoria/historia.md` |
+| `docs/memoria/lo-que-pide-la-gente.md` | Lo que dicen y piden moteros de fuera (foros, redes), qué se les contestó e ideas para pulir. Apuntar cada mensaje nuevo que pase el dueño |
 | `docs/memoria/base-de-datos.md` | Tablas, roles, permisos, RLS y el **catálogo de errores JAU** |
 | `docs/memoria/estructura.md` | Qué hay en cada carpeta y la lista de migraciones |
 | `docs/auditoria/GUIA.md`, `PENDIENTES.md`, `LECCIONES.md` | Cómo trabaja el taller de agentes, lo pendiente y lo aprendido |

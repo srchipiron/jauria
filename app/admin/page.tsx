@@ -1,6 +1,6 @@
 import { ALMACEN_GRATIS_GB, PESO_MEDIO_MB } from "@/lib/fotos-servidor";
 import Link from "next/link";
-import { Building2, ChevronRight, CircleCheck, Flag, HardDrive, LifeBuoy, Plus, UserPlus, Users, Wrench } from "lucide-react";
+import { Building2, ChevronRight, CircleCheck, Euro, Flag, HardDrive, LifeBuoy, Plus, UserPlus, Users, Wrench } from "lucide-react";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,8 @@ import { fechaCorta, fechaLarga, hora } from "@/lib/formato";
 import { BotonConHoja } from "@/components/hoja";
 import { crearCliente } from "@/lib/supabase/server";
 import { Formulario } from "@/components/formulario";
-import { copiarFotosAdmin, descartarPeticionAdmin, modoActualizacionAdmin } from "@/lib/acciones-admin";
+import { copiarFotosAdmin, descartarPeticionAdmin, guardarCobroAdmin, modoActualizacionAdmin } from "@/lib/acciones-admin";
+import { datosDeCobro } from "@/lib/cobro";
 import { Campo, Input } from "@/components/ui/input";
 import type { PeticionAlta } from "@/app/admin/clubes/nuevo/page";
 
@@ -35,7 +36,7 @@ export type ClubAdmin = {
 // pendientes y los clubes; a la derecha en el ordenador, el modo actualización y el registro.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }] = await Promise.all([
+  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }, { data: deAvisosDePago }, cobro] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_incidencias"),
     supabase.rpc("admin_registro"),
@@ -43,8 +44,15 @@ export default async function Administracion({ searchParams }: { searchParams: P
     supabase.from("estado_sitio").select("mantenimiento, mensaje, vuelve_hacia").maybeSingle(),
     // Reportes de contenido que ninguna junta ha atendido todavía, en todos los clubes.
     supabase.from("denuncias").select("id", { count: "exact", head: true }).eq("estado", "abierta"),
+    // Clubes que han pulsado «Ya hemos pagado» y aún no tienen el pago apuntado.
+    supabase.from("suscripciones").select("club_id, pago_avisado_en").not("pago_avisado_en", "is", null).order("pago_avisado_en"),
+    datosDeCobro(),
   ]);
-  const enBoxes = Boolean(sitio?.mantenimiento);
+  // Creados desde «Crea tu club» y aún sin revisar (privados hasta que se den por buenos): lo primero de la portada.
+  const { data: deSinRevisar } = await supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en");
+  const sinRevisar = (deSinRevisar ?? []) as { id: string; nombre: string; tipo: string; creado_en: string }[];
+  const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
+  const parada = Boolean(sitio?.mantenimiento);
   const pendientes = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
   const registro = (anotado ?? []) as { creado_en: string; quien: string; accion: string; detalle: Record<string, unknown> }[];
   const clubes = (data ?? []) as ClubAdmin[];
@@ -92,6 +100,12 @@ export default async function Administracion({ searchParams }: { searchParams: P
           ayuda: "Pasado el tope gratis, cuesta unos 0,015 $ por GB y mes",
         }
       : null,
+    ...avisosDePago.map((a) => ({
+      href: `/admin/clubes/${a.club_id}`,
+      Icono: Euro,
+      texto: `${clubes.find((c) => c.id === a.club_id)?.nombre ?? "Un club"} dice que ya ha pagado`,
+      ayuda: `Desde el ${fechaCorta(a.pago_avisado_en)}: mira la cuenta y apunta el pago`,
+    })),
   ].filter((x) => x !== null);
 
   return (
@@ -108,14 +122,33 @@ export default async function Administracion({ searchParams }: { searchParams: P
         </p>
       ) : null}
 
-      {/* En boxes, lo primero y en grande: mientras esté encendido, nadie más puede usar la app. */}
-      {enBoxes ? (
+      {sinRevisar.length ? (
+        <section aria-labelledby="por-revisar" className="border-l-4 border-primary py-2 pl-4 lg:pl-5">
+          <h2 id="por-revisar" className="text-xl font-bold">
+            Por revisar ({sinRevisar.length})
+          </h2>
+          <p className="text-sm text-muted-foreground">Ya lo pueden usar; su web sigue cerrada hasta que lo des por bueno. Al hacerlo les avisamos por su chat y por correo.</p>
+          <ul className="mt-2 flex flex-col border-t border-tono/10">
+            {sinRevisar.map((c) => (
+              <li key={c.id} className="border-b border-tono/10">
+                <Link href={`/admin/clubes/${c.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2 font-semibold hover:text-primary">
+                  <span className="truncate">{c.nombre}</span>
+                  <span className="shrink-0 text-sm font-normal text-muted-foreground">{c.tipo === "grupo" ? "Grupo" : "Club"} · {fechaLarga(c.creado_en)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {/* La parada, lo primero y en grande: mientras esté encendido, nadie más puede usar la app. */}
+      {parada ? (
         <section className="border-l-4 border-primary py-2 pl-4 lg:pl-5">
           <div className="flex items-start gap-3">
             <Wrench className="mt-1 size-7 shrink-0 text-primary" />
             <div className="min-w-0 flex-1">
-              <h2 className="text-xl font-bold">La app está en boxes</h2>
-              <p className="text-foreground/85">Todo el mundo ve «Estamos en boxes». Tú sigues entrando para comprobar. Apágalo cuando esté todo bien.</p>
+              <h2 className="text-xl font-bold">La app está parada</h2>
+              <p className="text-foreground/85">Todo el mundo ve «Al ralentí». Tú sigues entrando para comprobar. Apágalo cuando esté todo bien.</p>
               <Link href="/mantenimiento" target="_blank" className="mt-1 inline-block font-semibold text-primary underline underline-offset-2">
                 Ver cómo se ve
               </Link>
@@ -268,28 +301,28 @@ export default async function Administracion({ searchParams }: { searchParams: P
 
         {/* A la derecha en el ordenador (debajo en el móvil): las herramientas y lo último que se ha hecho. */}
         <div className="flex min-w-0 flex-col gap-8">
-          {enBoxes ? null : (
+          {parada ? null : (
             <section className="rounded-2xl border border-tono/10 bg-card p-4">
               <h2 className="flex items-center gap-2 text-lg font-bold">
                 <Wrench className="size-5 text-muted-foreground" />
                 Modo actualización
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Antes de publicar cambios grandes: todos ven «Estamos en boxes» menos tú, y al apagarlo la pantalla de cada uno se recarga sola.
+                Antes de publicar cambios grandes: todos ven «Al ralentí» menos tú, y al apagarlo la pantalla de cada uno se recarga sola.
               </p>
-              <BotonConHoja texto="Poner la app en boxes" titulo="Poner la app en boxes" className="mt-3 w-full">
+              <BotonConHoja texto="Parar la app un rato" titulo="Parar la app un rato" className="mt-3 w-full">
                 <Formulario
                   accion={modoActualizacionAdmin.bind(null, true)}
                   boton="Encender el modo actualización"
                   tamano="lg"
                   vaciar={false}
-                  confirmar="¿Encender «En boxes»? Nadie podrá usar la app hasta que lo apagues."
+                  confirmar="¿Parar la app? Nadie podrá usarla hasta que lo apagues."
                 >
-                  <Campo etiqueta="Mensaje (opcional)" htmlFor="mensaje-boxes">
-                    <Input id="mensaje-boxes" name="mensaje" maxLength={280} placeholder="Le estamos poniendo a punto el motor a Jauría…" />
+                  <Campo etiqueta="Mensaje (opcional)" htmlFor="mensaje-parada">
+                    <Input id="mensaje-parada" name="mensaje" maxLength={280} placeholder="Estamos poniendo Jauría a punto…" />
                   </Campo>
-                  <Campo etiqueta="Volvemos en (minutos, opcional)" htmlFor="minutos-boxes">
-                    <Input id="minutos-boxes" name="minutos" inputMode="numeric" maxLength={4} placeholder="30" />
+                  <Campo etiqueta="Volvemos en (minutos, opcional)" htmlFor="minutos-parada">
+                    <Input id="minutos-parada" name="minutos" inputMode="numeric" maxLength={4} placeholder="30" />
                   </Campo>
                 </Formulario>
                 <Link href="/mantenimiento" target="_blank" className="font-semibold text-primary underline underline-offset-2">
@@ -298,6 +331,27 @@ export default async function Administracion({ searchParams }: { searchParams: P
               </BotonConHoja>
             </section>
           )}
+
+          <section className="rounded-2xl border border-tono/10 bg-card p-4">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              <Euro className="size-5 text-muted-foreground" />
+              Cómo te pagan
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Lo ve quien lleva cada club en «Plan del club», con botones para copiar, y va en los recordatorios. El Bizum sirve también para escribirte por
+              WhatsApp.
+            </p>
+            <div className="mt-3">
+              <Formulario accion={guardarCobroAdmin} boton="Guardar" variante="outline" vaciar={false}>
+                <Campo etiqueta="Teléfono de Bizum" htmlFor="cobro-bizum">
+                  <Input id="cobro-bizum" name="bizum" type="tel" inputMode="tel" maxLength={20} defaultValue={cobro.bizum ?? ""} />
+                </Campo>
+                <Campo etiqueta="Enlace de Revolut" htmlFor="cobro-revolut" ayuda="Como https://revolut.me/tunombre">
+                  <Input id="cobro-revolut" name="revolut" inputMode="url" maxLength={120} defaultValue={cobro.revolut ?? ""} />
+                </Campo>
+              </Formulario>
+            </div>
+          </section>
 
           {process.env.NEXT_PUBLIC_FOTOS_URL ? (
             <section className="rounded-2xl border border-tono/10 bg-card p-4">

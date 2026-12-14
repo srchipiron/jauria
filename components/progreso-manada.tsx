@@ -61,9 +61,12 @@ export function ultimosMeses(n: number, hoy = new Date()) {
  * La racha: los meses seguidos que has salido y los últimos 8 en cuadritos (lleno si saliste ese mes). Los meses salen
  * de `meses` de la clasificación (las salidas que ya cuentan), sin pedir nada más.
  */
-export function RachaDeMeses({ meses, seguidos, hoy = new Date() }: { meses: string[]; seguidos: number; hoy?: Date }) {
+export function RachaDeMeses({ meses, seguidos, hoy = new Date(), desde }: { meses: string[]; seguidos: number; hoy?: Date; desde?: string | null }) {
   const hay = new Set(meses);
   const lista = ultimosMeses(8, hoy);
+  // Los meses de antes de entrar no cuentan como «no saliste»: salen vacíos, para que quien acaba de llegar no vea
+  // una fila de fallos (auditoría del 11/12/2026).
+  const mesDeAlta = desde ? F_MES.format(new Date(desde)) : null;
   const este = lista[lista.length - 1]!;
   const yaCuenta = hay.has(este.clave);
   const siguiente = ultimosMeses(1, new Date(Date.UTC(Number(este.clave.slice(0, 4)), Number(este.clave.slice(5, 7)), 15)))[0]!;
@@ -80,20 +83,21 @@ export function RachaDeMeses({ meses, seguidos, hoy = new Date() }: { meses: str
         {lista.map((mes, i) => {
           const salio = hay.has(mes.clave);
           const actual = i === lista.length - 1;
+          const antes = !salio && !actual && mesDeAlta !== null && mes.clave < mesDeAlta;
           return (
             <li key={mes.clave} className="flex flex-col items-center gap-1">
               <span
                 aria-hidden="true"
                 className={cn(
                   "block aspect-square w-full max-w-10 rounded-md",
-                  salio ? "bg-primary" : actual ? "border-2 border-dashed border-primary/60" : "bg-tono/10",
+                  salio ? "bg-primary" : actual ? "border-2 border-dashed border-primary/60" : antes ? "border border-tono/10" : "bg-tono/10",
                 )}
               />
               <span className={cn("text-xs font-semibold", actual ? "text-foreground" : "text-muted-foreground")} aria-hidden="true">
                 {mes.letra}
               </span>
               <span className="sr-only">
-                {mes.nombre}: {salio ? "saliste" : actual ? "aún no" : "no saliste"}
+                {mes.nombre}: {salio ? "saliste" : actual ? "aún no" : antes ? "aún no estabas" : "no saliste"}
               </span>
             </li>
           );

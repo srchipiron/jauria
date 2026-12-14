@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
+import { SeparadorDeCuenta, YaTengoCuenta } from "@/components/ya-tengo-cuenta";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
@@ -15,11 +16,21 @@ import { nombresDeRol, palabras, type Rol } from "@/lib/tipos";
 // Que los buscadores no guarden enlaces de invitación.
 export const metadata: Metadata = { title: "Invitación", robots: { index: false, follow: false } };
 
+const ES_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
 type Invitacion = { club_slug: string; club_nombre: string; club_color: string; nombre: string; email: string | null; rol: Rol; valida: boolean };
 
 // Donde llega la persona invitada con su enlace (o con el QR): se crea la cuenta y entra en el club.
-export default async function Unirse({ params }: { params: Promise<{ club: string; token: string }> }) {
+export default async function Unirse({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ club: string; token: string }>;
+  searchParams: Promise<{ email?: string }>;
+}) {
   const { club: slug, token } = await params;
+  // El correo de la invitación de quien pidió su club trae su email en el enlace: se deja escrito (puede cambiarlo).
+  const emailDelEnlace = ((await searchParams).email ?? "").trim().slice(0, 200);
   const supabase = await crearCliente();
   const { data } = await supabase.rpc("invitacion_ver", { p_token: token });
   const invitacion = ((data as Invitacion[] | null) ?? []).find((i) => i.club_slug === slug) ?? null;
@@ -48,14 +59,17 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
   // Para entrar con la cuenta que ya tiene y volver aquí mismo.
   const aqui = `/c/${slug}/unirse/${token}`;
   const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
+  // Quien acaba de crear su club o grupo llega aquí desde «Confirma tu correo» (con su email en el enlace): no le han
+  // invitado, es el último paso. Solo le falta la contraseña (el nombre y el email ya están puestos).
+  const loAcabaDeCrear = invitacion.rol === "presidente" && Boolean(emailDelEnlace);
 
   return (
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": invitacion.club_color } as React.CSSProperties}>
       <header>
-        <p className="text-sm font-medium text-muted-foreground">Te han invitado a</p>
+        <p className="text-sm font-medium text-muted-foreground">{loAcabaDeCrear ? "Último paso para entrar en" : "Te han invitado a"}</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{invitacion.club_nombre}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
-          Hola, {invitacion.nombre.split(" ")[0]}. Entras como <Badge className="text-sm">{nombresDeRol(tipoClub)[invitacion.rol]}</Badge>
+          Hola, {invitacion.nombre.split(" ")[0]}. {loAcabaDeCrear ? "Lo llevas tú, como" : "Entras como"} <Badge className="text-sm">{nombresDeRol(tipoClub)[invitacion.rol]}</Badge>
         </p>
       </header>
 
@@ -80,6 +94,9 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
           </form>
         </section>
       ) : (
+        <>
+        <YaTengoCuenta volver={aqui} club={invitacion.club_nombre} />
+        <SeparadorDeCuenta />
         <section className="flex flex-col gap-4">
           <div>
             <h2 className="text-xl font-bold">Crea tu cuenta</h2>
@@ -90,19 +107,20 @@ export default async function Unirse({ params }: { params: Promise<{ club: strin
               <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} defaultValue={invitacion.nombre} />
             </Campo>
             <Campo etiqueta="Email" htmlFor="email">
-              <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required maxLength={200} defaultValue={invitacion.email ?? undefined} />
+              <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required maxLength={200} defaultValue={invitacion.email ?? (ES_EMAIL.test(emailDelEnlace) ? emailDelEnlace : undefined)} />
             </Campo>
-            <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
-              <Input id="moto" name="moto" maxLength={120} />
-            </Campo>
+            {/* A quien lo acaba de crear no se le pide la moto: un campo menos (la pone luego en su perfil). */}
+            {loAcabaDeCrear ? null : (
+              <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
+                <Input id="moto" name="moto" maxLength={120} />
+              </Campo>
+            )}
             <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres.">
-              <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required />
+              <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required autoFocus={loAcabaDeCrear} />
             </Campo>
           </Formulario>
-          <p className="text-sm text-muted-foreground">
-            ¿Ya tienes cuenta en Jauría por otro club o grupo? <Link href={`/entrar?siguiente=${encodeURIComponent(aqui)}`} className="font-semibold text-primary">Entra con ella</Link> y volverás aquí para unirte.
-          </p>
         </section>
+        </>
       )}
 
       <footer className="mt-auto flex flex-col items-center gap-2 pt-4 text-sm text-muted-foreground">

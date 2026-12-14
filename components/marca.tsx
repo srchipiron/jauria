@@ -1,20 +1,14 @@
 import { CARAS_DEL_LOBO, LOBO_EN_ICONO, NARIZ_DEL_LOBO, OJO_DEL_LOBO, espejo, puntosSvg } from "@/lib/lobo";
 import { cn } from "@/lib/utils";
 
-/** El símbolo de Jauría: la cabeza de lobo en facetas sobre el cuadro oscuro (el mismo dibujo que el icono y las redes). */
+/**
+ * El símbolo de Jauría junto al nombre (de 20 a 40 píxeles): el mismo icono de la app (`iconoSvg` en `lib/lobo.ts`),
+ * el lobo sobre fondo oscuro liso.
+ */
 export function Simbolo({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 512 512" className={cn("size-9", className)} aria-hidden="true">
-      {/* El mismo id en cada copia: todas definen el mismo resplandor, así que da igual cuál use el navegador. */}
-      <defs>
-        <radialGradient id="jauria-resplandor" cx="50%" cy="46%" r="60%">
-          <stop offset="0" stopColor="#f97316" stopOpacity="0.5" />
-          <stop offset="0.5" stopColor="#9a3412" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#0c0a09" stopOpacity="0" />
-        </radialGradient>
-      </defs>
       <rect width="512" height="512" rx="112" fill="#0c0a09" />
-      <rect width="512" height="512" rx="112" fill="url(#jauria-resplandor)" stroke="#f97316" strokeOpacity="0.35" strokeWidth="10" />
       <g transform={LOBO_EN_ICONO} strokeLinejoin="round">
         {CARAS_DEL_LOBO.map((c, i) => (
           <g key={i}>

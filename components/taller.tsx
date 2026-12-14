@@ -1,15 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import localFont from "next/font/local";
-import { ABRIR_PUERTA, anclasDe, cadaCuantoPintar, CSS_DE_LAS_FICHAS, CSS_DEL_TALLER, htmlDeBurbujas, htmlDeFicha, htmlDeNombres, htmlDelPieDeCharla, htmlDelParte, htmlDelResumen, ordenDeFichas, despejarRotulos, SITIO, SOLTAR_PLATO, planDeReche, charlaDelTaller, destinoDeReche, alLadoDe, efectoDeVisita, escenaDelTaller, figurasDe, fraseDeReche, pintarTaller, sillaDe, tiempoDeRuta, type Movimientos } from "@/lib/taller-escena";
-
-// Letra de píxeles (Pixelify Sans, licencia OFL), servida por la app: para los nombres y los bocadillos del taller.
-const pixel = localFont({ src: "../app/fuentes/pixelify-sans-latin.woff2", weight: "400 700", display: "swap" });
+import { useEffect, useState } from "react";
+import { A_DEMANDA, proximoTurno } from "@/lib/taller-turnos";
 import { cn } from "@/lib/utils";
 
-// El taller de Jauría en la administración (migración 92): un taller de motos en corte con un lobo en su mesa por cada
-// agente de Claude. Pantalla encendida si trabaja, «Zzz» si duerme, café humeando si espera. Pide los datos cada 15 s.
+// El taller de Jauría en la administración (migración 92): una fila por agente de Claude con cómo está, en qué anda o lo
+// último que hizo y cuándo vuelve; debajo, el parte por días. Sin dibujos (pedido por el dueño: «simplificado y
+// minimalista»). Pide los datos cada 15 s.
 
 export type Agente = {
   id: string;
@@ -30,8 +27,8 @@ export type DatosDelTaller = {
   despedidos?: { id: string; apodo: string | null; baja_en: string; baja_motivo: string | null }[];
 };
 
-// Los de partida (con su texto largo para la ficha). La plantilla de verdad sale de la base de datos: la de contrataciones
-// despide y contrata, y el taller enseña solo a quien está en plantilla, cada uno en su mesa por orden de llegada.
+// Los de partida (con su papel y lo que hacen). La plantilla de verdad sale de la base de datos: la de contrataciones
+// despide y contrata, y el taller enseña solo a quien está en plantilla, por orden de llegada.
 const AGENTES_DE_PARTIDA = [
   { id: "jefe", apodo: "Juanjo Juntalotodo", corto: "Juanjo", nombre: "El jefe de taller", que: "Habla contigo, junta lo de los demás y lo publica en pruebas.", c: "#ff7a1a" },
   { id: "supervisor", apodo: "Vicenta Vigila", corto: "Vicenta", nombre: "La supervisora", que: "Cada mañana a las 8:43 repasa lo que ha hecho toda la oficina, corrige lo que falla y mejora la forma de trabajar.", c: "#ff5c7a" },
@@ -44,211 +41,50 @@ const AGENTES_DE_PARTIDA = [
   { id: "rompedor", apodo: "Toni Trampas", corto: "Toni", nombre: "El que intenta romperlo todo", que: "Cada noche a la 1:47 entra con cada papel en el club y el grupo de prueba, intenta romper la app con trampas y abusos y le pasa el informe a Juanjo.", c: "#9b5de5" },
   { id: "publicador", apodo: "Puri Publica", corto: "Puri", nombre: "La de publicar", que: "Cada dos horas de día junta, de una en una y por orden, lo que los demás dejan listo, y lo publica en pruebas. Es la única que publica: así no hay choques.", c: "#e63946" },
 ];
-type EnPlantilla = (typeof AGENTES_DE_PARTIDA)[number];
-/** Quién está ahora en el taller (se rehace en cada vuelta con lo que dice la base de datos; las piezas que van por su
- * cuenta, como la ronda de Juanjo o Reche, leen siempre esta misma lista). Caben 11: una mesa cada uno. */
-const AGENTES: EnPlantilla[] = [...AGENTES_DE_PARTIDA];
-function ponerPlantilla(filas: Agente[]) {
-  if (!filas.length) return;
-  const lista = filas.slice(0, 11).map((f) => {
+
+const ESTADOS: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Descansando", parado: "Parado", callado: "Sin noticias" };
+/** Quien dice «trabajando» pero lleva 3 horas sin apuntar nada, seguramente se quedó así al cortarse su turno. */
+const CALLADO_MS = 3 * 3_600_000;
+const ORDEN_ESTADO: Record<string, number> = { trabajando: 0, esperando: 1, callado: 2, parado: 3, durmiendo: 4 };
+function estadoDe(d: Agente | null, ahora: number) {
+  const e = d && ESTADOS[d.estado] ? d.estado : "durmiendo";
+  if (e === "trabajando" && d?.actualizado && ahora - new Date(d.actualizado).getTime() > CALLADO_MS) return "callado";
+  return e;
+}
+const TZ = "Europe/Madrid";
+const sinTarea = (s?: string | null) => !s || /^(nada en marcha|sin noticias)/i.test(s.trim());
+
+function haceTanto(iso: string, ahora: number) {
+  const min = Math.round((ahora - new Date(iso).getTime()) / 60000);
+  if (!Number.isFinite(min)) return "";
+  if (min < 1) return "ahora mismo";
+  if (min < 60) return `hace ${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `hace ${h} h`;
+  const d = Math.round(h / 24);
+  return d === 1 ? "ayer" : `hace ${d} días`;
+}
+
+function plantilla(filas: Agente[]) {
+  const lista = filas.length ? filas : AGENTES_DE_PARTIDA.map((a) => ({ id: a.id }) as Agente);
+  return lista.map((f) => {
     const base = AGENTES_DE_PARTIDA.find((a) => a.id === f.id);
     const apodo = f.apodo || base?.apodo || f.id;
     return {
       id: f.id,
       apodo,
       corto: base?.corto ?? apodo.split(" ")[0]!,
-      nombre: base?.nombre ?? f.nombre ?? "",
+      papel: base?.nombre ?? f.nombre ?? "",
       que: base?.que ?? f.que ?? "",
       c: f.color || base?.c || "#c8b8a6",
+      dato: filas.length ? f : null,
     };
   });
-  AGENTES.splice(0, AGENTES.length, ...lista);
 }
-
-const ESTADOS: Record<string, string> = { trabajando: "Trabajando", esperando: "Esperando", durmiendo: "Durmiendo" };
-const TZ = { timeZone: "Europe/Madrid" } as const;
-
 
 export function Taller({ inicial }: { inicial: DatosDelTaller }) {
   const [datos, setDatos] = useState(inicial);
-  const datosRef = useRef(inicial);
-  datosRef.current = datos;
   const [ahora, setAhora] = useState(() => Date.now());
-  const [turno, setTurno] = useState(0);
-  const lienzo = useRef<HTMLCanvasElement>(null);
-  const escena = useRef<HTMLDivElement>(null);
-  // Que los nombres, las placas y los bocadillos no se pisen (la gente y los bocadillos se mueven: se mira a menudo).
-  useEffect(() => {
-    const t = setInterval(() => despejarRotulos(escena.current), 300);
-    return () => clearInterval(t);
-  }, []);
-  // Y en cuanto cambia algo, antes de pintarse (para que un bocadillo nuevo salga ya en su sitio).
-  useLayoutEffect(() => despejarRotulos(escena.current));
-  // Si el taller está a la vista: con él fuera de la pantalla no se repinta.
-  const aLaVista = useRef(true);
-  useEffect(() => {
-    const el = lienzo.current?.parentElement;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const vigia = new IntersectionObserver(([e]) => {
-      aLaVista.current = Boolean(e?.isIntersecting);
-    });
-    vigia.observe(el);
-    return () => vigia.disconnect();
-  }, []);
-
-  // Quién anda por el taller: Juanjo dando premios o collejas, alguien camino del sofá o del café, y Reche.
-  const [mov, setMov] = useState<Movimientos>({});
-  const movRef = useRef<Movimientos>({});
-  movRef.current = mov;
-  const fases = <K extends keyof Movimientos>(clave: K, base: NonNullable<Movimientos[K]>, pasos: [number, string | null][]) => {
-    setMov((m) => ({ ...m, [clave]: { ...base, t: Date.now() } }));
-    for (const [ms, fase] of pasos)
-      setTimeout(() => setMov((m) => ({ ...m, [clave]: fase && m[clave] ? { ...m[clave]!, fase, t: Date.now() } : null })), ms);
-  };
-
-  const indice = (id: string) => AGENTES.findIndex((a) => a.id === id);
-  const visitar = (destino: string, tipo: "bien" | "mal") => {
-    if (indice(destino) < 1) return;
-    const i = indice(destino);
-    setMov((m) => ({ ...m, ronda: null }));
-    const ida = tiempoDeRuta(sillaDe(0), alLadoDe(i));
-    fases("visita", { destino: i, tipo, fase: "sale", t: 0 }, [[60, "ida"], [60 + ida, "efecto"], [1860 + ida, "vuelta"], [1860 + 2 * ida, null]]);
-  };
-  // La ronda de Juanjo: cada poco se levanta, pasa por dos o tres mesas (mejor las de quien trabaja), mira un rato
-  // y vuelve a su silla. Si tiene que dar un premio o una colleja, la ronda se corta.
-  useEffect(() => {
-    let id: ReturnType<typeof setTimeout>;
-    const pausas: ReturnType<typeof setTimeout>[] = [];
-    const ronda = () => {
-      const m = movRef.current;
-      if (document.hidden || m.visita || m.ronda || estadosRef.current.jefe === "trabajando") return;
-      const otros = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => i > 0 && i !== m.paseo?.quien && estadosRef.current[a.id] !== "durmiendo");
-      if (!otros.length) return;
-      const trabajando = otros.filter(({ a }) => estadosRef.current[a.id] === "trabajando");
-      const elegir = (trabajando.length >= 2 ? trabajando : otros).sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 2));
-      const puntos: [number, number][] = [...elegir.map(({ i }) => alLadoDe(i)), sillaDe(0)];
-      let desde = sillaDe(0);
-      let t = 0;
-      puntos.forEach((hasta, k) => {
-        const andar = tiempoDeRuta(desde, hasta);
-        const d0 = desde;
-        pausas.push(setTimeout(() => setMov((mm) => (mm.visita ? mm : { ...mm, ronda: { desde: d0, hasta, t: Date.now(), parado: false, mira: elegir[k]?.i } })), t));
-        t += andar;
-        if (k < puntos.length - 1) {
-          pausas.push(setTimeout(() => setMov((mm) => (mm.visita || !mm.ronda ? mm : { ...mm, ronda: { ...mm.ronda, parado: true } })), t));
-          t += 2600;
-        }
-        desde = hasta;
-      });
-      pausas.push(setTimeout(() => setMov((mm) => ({ ...mm, ronda: null })), t + 50));
-    };
-    const otra = (ms: number) => {
-      id = setTimeout(() => {
-        ronda();
-        otra(30_000 + Math.random() * 25_000);
-      }, ms);
-    };
-    otra(12_000);
-    return () => {
-      clearTimeout(id);
-      pausas.forEach(clearTimeout);
-    };
-  }, []);
-
-  const vecesReche = useRef(Math.floor(Math.random() * 10));
-  const llamarReche = () => {
-    if (movRef.current.reche) return;
-    vecesReche.current += 1;
-    // A veces entra solo a decirle «eres un máquina» a quien ha hecho algo bien hace poco; si no, va con el plato a la
-    // mesa de alguien al azar y le habla a él.
-    const bien = datosRef.current.registro.find((r) => r.resultado === "bien" && Date.now() - Date.parse(r.cuando) < 24 * 3600_000);
-    const iBien = bien ? indice(bien.agente) : -1;
-    const maquina = iBien >= 0 && estadosRef.current[AGENTES[iBien]!.id] !== "durmiendo" && Math.random() < 0.5;
-    const presentes = AGENTES.map((a, i) => ({ a, i })).filter(({ a }) => estadosRef.current[a.id] !== "durmiendo").map(({ i }) => i);
-    // Si hay un plato en alguna mesa, viene a recogerlo; si no, trae otro a alguien que esté.
-    const plan = planDeReche(movRef.current.platos ?? [], presentes, vecesReche.current);
-    const destino = maquina ? iBien : plan.destino;
-    const recoge = !maquina && plan.recoge;
-    const andar = tiempoDeRuta(SITIO.puerta, destinoDeReche(destino));
-    const llega = 1500 + ABRIR_PUERTA + andar;
-    fases(
-      "reche",
-      { fase: "llama", t: 0, vez: vecesReche.current, destino, maquina, logro: maquina ? bien!.texto : undefined, recoge, plato: plan.plato } as NonNullable<Movimientos["reche"]>,
-      [[1500, "entra"], [llega, "habla"], [llega + 5300, "vuelve"], [llega + 5300 + andar, "cierra"], [llega + 5300 + andar + ABRIR_PUERTA, null]],
-    );
-    // Deja el plato en la mesa (o lo recoge) un momento después de llegar.
-    if (!maquina && destino !== undefined)
-      setTimeout(
-        () =>
-          setMov((m) => ({
-            ...m,
-            platos: recoge ? (m.platos ?? []).filter((p) => p.mesa !== destino) : [...(m.platos ?? []).filter((p) => p.mesa !== destino), { mesa: destino, plato: plan.plato, desde: Date.now() }],
-          })),
-        llega + SOLTAR_PLATO,
-      );
-  };
-
-
-  // Vida en el taller: de vez en cuando alguien se levanta, se va al sofá o a por un café y vuelve a su mesa.
-  const estadosRef = useRef<Record<string, string>>({});
-  useEffect(() => {
-    let id: ReturnType<typeof setTimeout>;
-    const otro = (ms: number) => {
-      id = setTimeout(() => {
-        if (!document.hidden && !movRef.current.paseo) {
-          const ocupado = (i: number) => movRef.current.visita && (i === 0 || i === movRef.current.visita.destino);
-          // Solo se levanta quien está esperando: quien trabaja sigue a lo suyo y quien duerme no está.
-          const libres = AGENTES.map((a, i) => ({ a, i })).filter(({ a, i }) => i > 0 && !ocupado(i) && estadosRef.current[a.id] === "esperando");
-          const elegido = libres[Math.floor(Math.random() * libres.length)];
-          if (elegido) {
-            const destino: "sofa" | "cafe" = Math.random() < 0.65 ? "sofa" : "cafe";
-            const quieto = destino === "sofa" ? 16_000 : 6_000;
-            const andar = tiempoDeRuta(sillaDe(elegido.i), destino === "sofa" ? SITIO.frenteSofa : SITIO.cafe);
-            const llega = 60 + andar;
-            fases("paseo", { quien: elegido.i, destino, fase: "sale", t: 0 }, [[60, "ida"], [llega, "alli"], [llega + quieto, "vuelta"], [llega + quieto + andar, null]]);
-          }
-        }
-        otro(24_000 + Math.random() * 18_000);
-      }, ms);
-    };
-    otro(7_000);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => {
-    let id: ReturnType<typeof setTimeout>;
-    const otra = (ms: number) => {
-      id = setTimeout(() => {
-        if (!document.hidden) llamarReche();
-        otra(70_000 + Math.random() * 60_000);
-      }, ms);
-    };
-    otra(25_000);
-    return () => clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const ultimoResultado = datos.registro.find((r) => r.resultado && r.agente !== "jefe");
-  useEffect(() => {
-    if (!ultimoResultado) return;
-    const clave = `${ultimoResultado.cuando}|${ultimoResultado.agente}`;
-    let visto: string | null = null;
-    try {
-      visto = localStorage.getItem("jauria:taller:visita");
-      localStorage.setItem("jauria:taller:visita", clave);
-    } catch {}
-    const reciente = Date.now() - Date.parse(ultimoResultado.cuando) < 6 * 3600_000;
-    if (visto !== clave && reciente && estadosRef.current.jefe !== "trabajando") visitar(ultimoResultado.agente, ultimoResultado.resultado!);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ultimoResultado?.cuando, ultimoResultado?.agente]);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setTurno((t) => t + 1);
-      setAhora(Date.now());
-    }, 3500);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -269,263 +105,131 @@ export function Taller({ inicial }: { inicial: DatosDelTaller }) {
     };
   }, []);
 
-  ponerPlantilla(datos.agentes);
-  const porId = Object.fromEntries(datos.agentes.map((a) => [a.id, a]));
-  const estados = Object.fromEntries(AGENTES.map((a) => [a.id, ESTADOS[porId[a.id]?.estado ?? ""] ? porId[a.id]!.estado : "durmiendo"]));
-  // Si alguien pasa a dormir, se va por la puerta; si vuelve a estar, entra por ella hasta su silla.
-  const antes = useRef<Record<string, string> | null>(null);
-  useEffect(() => {
-    const previo = antes.current;
-    antes.current = estados;
-    if (!previo) return;
-    const nuevas = AGENTES.map((a, i) => ({ a, i }))
-      .filter(({ a }) => (previo[a.id] === "durmiendo") !== (estados[a.id] === "durmiendo"))
-      .map(({ a, i }) => ({ quien: i, hacia: estados[a.id] === "durmiendo" ? ("fuera" as const) : ("dentro" as const), t: Date.now() }));
-    if (nuevas.length) setMov((m) => ({ ...m, idas: [...(m.idas ?? []).filter((x) => Date.now() - x.t < 20_000), ...nuevas] }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(estados)]);
-  estadosRef.current = estados;
-  const hora = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(ahora)));
-  const minuto = Number(new Intl.DateTimeFormat("es-ES", { ...TZ, minute: "numeric" }).format(new Date(ahora)));
-  const charla = useMemo(
-    () =>
-      charlaDelTaller({
-        gente: AGENTES.map((a) => ({ id: a.id, corto: a.corto, estado: estados[a.id]!, ahora: porId[a.id]?.ahora, ultimo: porId[a.id]?.ultimo })),
-        registro: datos.registro,
-        version: datos.pizarra?.version,
-        hora,
-        reche: Boolean(mov.reche && mov.reche.fase !== "llama"),
-        recheA: mov.reche?.fase === "habla" && mov.reche.destino !== undefined ? AGENTES[mov.reche.destino]?.id : null,
-        recheMaquina: Boolean(mov.reche?.maquina),
-        paseo: mov.paseo ? { id: AGENTES[mov.paseo.quien]!.id, destino: mov.paseo.destino } : null,
-        ronda: mov.ronda?.parado && mov.ronda.mira !== undefined ? AGENTES[mov.ronda.mira]?.id : null,
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [datos, hora, mov.reche?.fase === "habla", Boolean(mov.reche), mov.paseo?.quien, mov.ronda?.parado ? mov.ronda.mira : -1],
-  );
-  const habla = charla[turno % charla.length]!.de;
-  const enEscena = AGENTES.map((a) => ({ id: a.id, corto: a.corto, c: a.c, estado: estados[a.id]! }));
-  const { cabezas, etiquetas, rotulos } = escenaDelTaller(enEscena, datos.pizarra, hora, habla, { minuto, sinTextos: true });
-  const extras = figurasDe(mov, enEscena, Date.now());
-
-  // El dibujo se repinta solo: a 30 imágenes por segundo mientras alguien anda; si no, unas 9 por segundo.
-  const entradas = useRef({ enEscena, pizarra: datos.pizarra, hora, minuto, habla });
-  entradas.current = { enEscena, pizarra: datos.pizarra, hora, minuto, habla };
-  useEffect(() => {
-    let vivo = true;
-    let ultimo = 0;
-    const bucle = (t: number) => {
-      if (!vivo) return;
-      const e = entradas.current;
-      // Fuera de la vista (más abajo en la página), no se pinta: así el móvil no trabaja para nada.
-      if (!aLaVista.current) {
-        requestAnimationFrame(bucle);
-        return;
-      }
-      const m = figurasDe(movRef.current, e.enEscena, Date.now());
-      const cada = cadaCuantoPintar(m.moviendose);
-      if (t - ultimo >= cada && lienzo.current) {
-        ultimo = t;
-        const visita = movRef.current.visita;
-        pintarTaller(lienzo.current, e.enEscena, e.pizarra, e.hora, e.habla, {
-          minuto: e.minuto,
-          sinTextos: true,
-          ausente: m.ausente,
-          figuras: m.figuras,
-          puertaAbierta: m.puertaAbierta,
-          platos: m.platos,
-          sacudido: visita?.fase === "efecto" && visita.tipo === "mal" ? AGENTES[visita.destino]?.id : null,
-        }, t);
-      }
-      requestAnimationFrame(bucle);
-    };
-    requestAnimationFrame(bucle);
-    return () => {
-      vivo = false;
-    };
-  }, []);
-
-  // Los bocadillos, encima de quien habla: el último y el anterior (más apagado).
-  const dos = [0, 1].filter((k) => turno - k >= 0).map((k) => charla[(turno - k) % charla.length]!);
-  const arrastre = useArrastre();
-  const ir = (id: string) => {
-    const fi = document.getElementById(`ficha-${id}`);
-    document.querySelectorAll(".tf.sel").forEach((x) => x.classList.remove("sel"));
-    fi?.classList.add("sel");
-    fi?.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => fi?.classList.remove("sel"), 2600);
-  };
-  // En el móvil, el taller entero de un vistazo (o acercado, para arrastrarlo); se recuerda en el móvil.
-  const [entero, setEntero] = useState(false);
-  useEffect(() => {
-    let e = window.innerWidth < 700;
-    try {
-      const g = localStorage.getItem("jauria:taller:entero");
-      if (g === "1" || g === "0") e = g === "1";
-    } catch {}
-    setEntero(e);
-  }, []);
-  const cambiarVista = () =>
-    setEntero((e) => {
-      try {
-        localStorage.setItem("jauria:taller:entero", e ? "0" : "1");
-      } catch {}
-      return !e;
-    });
-  const porIdDatos = porId as Record<string, Agente | undefined>;
-  const anclas = anclasDe(etiquetas, extras.figuras);
+  // Primero quien trabaja, luego quien espera; dentro de cada estado, el orden de llegada.
+  const gente = plantilla(datos.agentes)
+    .map((g, i) => ({ ...g, estado: estadoDe(g.dato, ahora), i }))
+    .sort((a, b) => (ORDEN_ESTADO[a.estado] ?? 9) - (ORDEN_ESTADO[b.estado] ?? 9) || a.i - b.i);
+  const trabajan = gente.filter((g) => g.estado === "trabajando");
+  const siguiente = gente
+    .filter((g) => g.estado !== "trabajando")
+    .map((g) => ({ g, t: proximoTurno(g.id, new Date(ahora)) }))
+    .filter((x) => x.t)
+    .sort((a, b) => a.t!.faltan - b.t!.faltan)[0];
 
   return (
-    <>
-      <style>{CSS_DEL_TALLER + CSS_DE_LAS_FICHAS + `[data-ancho]{--t-pixel:${pixel.style.fontFamily};--tf-panel:var(--card);--tf-tinta:var(--foreground);--tf-mudo:var(--muted-foreground);--tf-linea:color-mix(in srgb,var(--tono) 12%,transparent);--tf-fondo:var(--background);--tf-enlace:var(--primary)}`}</style>
-      <div
-        className="rounded-md border border-tono/10 bg-card px-4 py-2.5"
-        dangerouslySetInnerHTML={{ __html: htmlDelResumen(AGENTES, estados, new Date(ahora)) }}
-      />
-      <p className="-mb-3 flex items-baseline gap-3 text-sm text-muted-foreground lg:hidden">
-        <span className={cn(entero && "hidden")}>Arrastra la escena con el dedo para moverte por el taller.</span>
-        <button type="button" className="ml-auto text-primary underline" onClick={cambiarVista}>
-          {entero ? "Acercar" : "Ver el taller entero"}
-        </button>
+    <div className="flex flex-col gap-8">
+      {/* Lo de un vistazo: quién trabaja y quién entra después. */}
+      <p className="text-lg">
+        {trabajan.length ? (
+          <>
+            <b>{trabajan.length === 1 ? "1 trabajando" : `${trabajan.length} trabajando`}:</b> {trabajan.map((g) => g.corto).join(", ")}.
+          </>
+        ) : (
+          <b>Ahora no trabaja nadie.</b>
+        )}
+        {siguiente ? <span className="text-muted-foreground"> Entra {siguiente.g.corto} {siguiente.t!.largo}.</span> : null}
       </p>
-      <div
-        className={cn("taller-arrastre rounded-md border border-tono/10", entero ? "overflow-hidden" : "overflow-x-auto")}
-        {...arrastre}
-        ref={(el) => {
-          // En el móvil la escena es más ancha que la pantalla: que empiece centrada (solo la primera vez).
-          if (el && !el.dataset.centrada && el.scrollWidth > el.clientWidth) {
-            el.dataset.centrada = "1";
-            el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-          }
-        }}
-      >
-        <div ref={escena} className={cn("taller-escena relative aspect-[900/580] w-full overflow-hidden", !entero && "min-w-[820px]")} role="img" aria-label="El taller, con una mesa por agente">
-          <canvas ref={lienzo} className="absolute top-0 left-0" style={{ imageRendering: "pixelated" }} />
-          {rotulos.map((r) => (
-            <span
-              key={`${r.pared}-${r.y}`}
-              className={cn("t-rotulo", r.pared)}
-              style={{ left: `${r.x}%`, top: `${r.y}%`, fontSize: `${r.tam / 9}cqw`, fontWeight: r.peso, color: r.color }}
-            >
-              {r.texto}
-            </span>
-          ))}
-          <div dangerouslySetInnerHTML={{ __html: htmlDeNombres(AGENTES, estados, porIdDatos, etiquetas, extras.ausente, habla, new Date(ahora)) }} />
-          <div className="t-chat" aria-live="polite" dangerouslySetInnerHTML={{ __html: htmlDeBurbujas(dos, AGENTES, estados, porIdDatos, anclas, extras.ausente) }} />
-          {extras.efecto ? <div className="t-efecto" style={{ left: `${extras.efecto.x}%`, top: `${extras.efecto.y}%` }} dangerouslySetInnerHTML={{ __html: efectoDeVisita(extras.efecto.tipo) }} /> : null}
-          {extras.toc ? (
-            <span className="t-toc" style={{ left: `${extras.toc[0]}%`, top: `${extras.toc[1]}%` }} aria-hidden="true">
-              toc, toc
-            </span>
-          ) : null}
-          {extras.recheDice ? (
-            <>
-              <p className={cn(pixel.className, "t-reche-dice m-0")} style={{ left: `${Math.min(74, Math.max(26, extras.recheDice[0]))}%`, top: `${extras.recheDice[1]}%` }}>
-                <b>Reche:</b>{" "}
-                {fraseDeReche(
-                  mov.reche?.vez ?? 0,
-                  mov.reche?.plato,
-                  mov.reche?.destino !== undefined ? AGENTES[mov.reche.destino]?.corto : undefined,
-                  mov.reche?.maquina ? mov.reche.logro ?? "" : null,
-                  Boolean(mov.reche?.recoge),
-                )}
-              </p>
-              <span className="t-grr" style={{ left: `${extras.recheDice[0] + 5}%`, top: `${extras.recheDice[1] + 6}%` }} aria-hidden="true">grrr… grrrr</span>
-              <span className="t-grr dos" style={{ left: `${extras.recheDice[0] - 7}%`, top: `${extras.recheDice[1] + 8}%` }} aria-hidden="true">grrrr</span>
-            </>
-          ) : null}
-          {AGENTES.map((a) =>
-            cabezas[a.id] ? (
-              <button
-                key={a.id}
-                type="button"
-                onClick={() => ir(a.id)}
-                className="absolute h-[22%] w-[9%] -translate-x-1/2 cursor-pointer rounded-md outline-none"
-                style={{ left: `${cabezas[a.id]![0]}%`, top: `${cabezas[a.id]![1]}%` }}
-                aria-label={`${a.apodo}, ${a.nombre}: ${ESTADOS[estados[a.id]!]}`}
-              />
-            ) : null,
-          )}
-        </div>
-      </div>
 
-      {entero ? <p className={cn("t-pie ver -mt-3", pixel.className)} aria-live="polite" dangerouslySetInnerHTML={{ __html: htmlDelPieDeCharla(dos[0], AGENTES) }} /> : null}
-      {ultimoResultado ? (
-        <p className="-mt-3 text-sm text-muted-foreground">
-          Lo último de la oficina: {AGENTES.find((a) => a.id === ultimoResultado.agente)?.corto ?? ultimoResultado.agente},{" "}
-          {ultimoResultado.resultado === "bien" ? "bien hecho" : "algo salió mal"}.{" "}
-          <button type="button" className="underline" onClick={() => visitar(ultimoResultado.agente, ultimoResultado.resultado!)}>
-            Ver otra vez qué hace Juanjo
-          </button>{" "}
-          ·{" "}
-          <button type="button" className="underline" onClick={llamarReche} disabled={Boolean(mov.reche)}>
-            ¿Hambre? Que venga Reche
-          </button>
+      <p className="text-sm text-muted-foreground">
+        {datos.pizarra?.version ? `En pruebas: v${datos.pizarra.version}` : "Sin versión apuntada"}
+        {datos.pizarra?.texto ? ` · ${datos.pizarra.texto}` : ""}
+      </p>
+
+      {/* Una fila por agente: quién, cómo está, en qué anda o lo último que hizo, y cuándo vuelve. */}
+      <ul aria-label="Quién es quién" className="divide-y divide-tono/10 border-y border-tono/10">
+        {gente.map((g) => {
+          const d = g.dato;
+          const estado = g.estado;
+          const t = proximoTurno(g.id, new Date(ahora));
+          const turno = A_DEMANDA[g.id] ?? (t ? `Entra ${t.largo}` : null);
+          const enlace = d?.enlace?.startsWith("https://") ? d.enlace : null;
+          const trabaja = estado === "trabajando";
+          return (
+            <li key={g.id} id={`mesa-${g.id}`} className="grid gap-1 py-3 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6">
+              <div className="flex items-start gap-2.5">
+                <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full" style={{ background: g.c }} />
+                <div className="min-w-0">
+                  <p className="font-bold">{g.apodo}</p>
+                  <p className="text-sm text-muted-foreground">{g.papel}</p>
+                </div>
+              </div>
+              <div className="flex min-w-0 flex-col gap-0.5 pl-5 text-sm lg:pl-0">
+                <p className={cn("font-semibold", trabaja ? "text-exito" : "text-muted-foreground")}>
+                  {ESTADOS[estado]}
+                  {d?.actualizado ? <span className="font-normal"> · {haceTanto(d.actualizado, ahora)}</span> : null}
+                  {!trabaja && turno ? <span className="font-normal"> · {turno}</span> : null}
+                </p>
+                {trabaja && !sinTarea(d?.ahora) ? <p>{d!.ahora}</p> : null}
+                {!sinTarea(d?.ultimo) ? (
+                  <p className="text-muted-foreground">
+                    Lo último: {d!.ultimo}
+                    {enlace ? (
+                      <>
+                        {" · "}
+                        <a href={enlace} target="_blank" rel="noreferrer" className="font-semibold text-primary underline underline-offset-2">ver</a>
+                      </>
+                    ) : null}
+                  </p>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <section aria-labelledby="parte">
+        <h2 id="parte" className="mb-3 text-lg font-bold">El parte</h2>
+        <Parte registro={datos.registro} gente={gente} />
+      </section>
+
+      {datos.despedidos?.length ? (
+        <p className="text-sm text-muted-foreground">
+          Ya no están: {datos.despedidos.map((d) => `${d.apodo ?? d.id}${d.baja_motivo ? ` (${d.baja_motivo})` : ""}`).join(" · ")}.
         </p>
       ) : null}
-
-      <section
-        className="tf-rejilla"
-        aria-label="Quién es quién"
-        dangerouslySetInnerHTML={{ __html: ordenDeFichas(AGENTES, estados).map((a) => htmlDeFicha(a, porIdDatos[a.id], estados[a.id]!, ahora)).join("") }}
-      />
-
-      <section>
-        <h2 className="titular mb-1 text-2xl">¿Qué le pido a quién?</h2>
-        <p className="mb-3 text-sm text-muted-foreground">
-          Todo se lo pides a Juanjo, el jefe de taller, en tu conversación de siempre con Claude. Lo pequeño lo hace él; lo grande se lo pasa a la cuadrilla y lo verás trabajar aquí.
-        </p>
-        {datos.despedidos?.length ? (
-          <p className="text-sm text-muted-foreground">
-            Ya no están: {datos.despedidos.map((d) => `${d.apodo ?? d.id}${d.baja_motivo ? ` (${d.baja_motivo})` : ""}`).join(" · ")}.
-          </p>
-        ) : null}
-      </section>
-
-      <section>
-        <h2 className="titular mb-3 text-2xl">El parte del día</h2>
-        <div dangerouslySetInnerHTML={{ __html: htmlDelParte(datos.registro, AGENTES, new Date(ahora)) }} />
-      </section>
-    </>
+    </div>
   );
 }
 
-/** Mover la escena arrastrando con el dedo o el ratón (de lado); el dedo de arriba abajo sigue moviendo la página.
- * Si se ha arrastrado, el toque no cuenta como pulsar una mesa. */
-function useArrastre() {
-  const estado = useRef<{ x: number; izq: number; movido: boolean; id: number } | null>(null);
-  return {
-    style: { touchAction: "pan-y" as const },
-    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
-      if (e.button !== 0) return;
-      estado.current = { x: e.clientX, izq: e.currentTarget.scrollLeft, movido: false, id: e.pointerId };
-    },
-    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
-      const a = estado.current;
-      if (!a || a.id !== e.pointerId) return;
-      const dx = e.clientX - a.x;
-      if (!a.movido && Math.abs(dx) > 6) {
-        a.movido = true;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        e.currentTarget.dataset.arrastrando = "1";
-      }
-      if (a.movido) e.currentTarget.scrollLeft = a.izq - dx;
-    },
-    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => {
-      const a = estado.current;
-      const el = e.currentTarget;
-      estado.current = null;
-      delete el.dataset.arrastrando;
-      if (a?.movido) {
-        // Que el «click» que llega justo después no abra la ficha de nadie.
-        const parar = (c: Event) => { c.stopPropagation(); c.preventDefault(); };
-        el.addEventListener("click", parar, { capture: true, once: true });
-        setTimeout(() => el.removeEventListener("click", parar, { capture: true }), 50);
-      }
-    },
-    onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => {
-      estado.current = null;
-      delete e.currentTarget.dataset.arrastrando;
-    },
-  };
+function Parte({ registro, gente }: { registro: DatosDelTaller["registro"]; gente: ReturnType<typeof plantilla> }) {
+  if (!registro.length) return <p className="text-muted-foreground">Todavía nadie ha apuntado nada.</p>;
+  const dia = (d: Date) => new Intl.DateTimeFormat("es-ES", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const ahora = new Date();
+  const hoy = dia(ahora);
+  const ayer = dia(new Date(ahora.getTime() - 864e5));
+  const grupos: { titulo: string; filas: (DatosDelTaller["registro"][number] & { f: Date })[] }[] = [];
+  for (const r of registro) {
+    const f = new Date(r.cuando);
+    if (Number.isNaN(f.getTime())) continue;
+    const k = dia(f);
+    const titulo = k === hoy ? "Hoy" : k === ayer ? "Ayer" : new Intl.DateTimeFormat("es-ES", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(f);
+    if (grupos.at(-1)?.titulo !== titulo) grupos.push({ titulo, filas: [] });
+    grupos.at(-1)!.filas.push({ ...r, f });
+  }
+  return (
+    <div className="flex flex-col gap-5">
+      {grupos.map((g) => (
+        <div key={g.titulo}>
+          <h3 className="rotulo mb-1 first-letter:uppercase">{g.titulo}</h3>
+          <ul className="divide-y divide-tono/10 border-y border-tono/10">
+            {g.filas.map((r, i) => {
+              const a = gente.find((x) => x.id === r.agente);
+              return (
+                <li key={i} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-2 py-2.5 text-sm">
+                  <time className="text-muted-foreground tabular-nums">
+                    {new Intl.DateTimeFormat("es-ES", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(r.f)}
+                  </time>
+                  <span>
+                    <b>{a?.corto ?? r.agente}</b> {r.texto}
+                    {r.resultado === "bien" ? <span className="ml-1.5 font-semibold text-exito">· bien</span> : null}
+                    {r.resultado === "mal" ? <span className="ml-1.5 font-semibold text-destructive">· falló</span> : null}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
 }

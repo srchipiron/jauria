@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ExternalLink, FileText, Pencil } from "lucide-react";
+import { ColorDelClub } from "@/components/color-del-club";
 import { ElegirPunto } from "@/components/elegir-punto";
 import { Formulario } from "@/components/formulario";
 import { OrdenDeLaWeb } from "@/components/orden-de-la-web";
@@ -17,14 +18,12 @@ import { crearBloque, guardarGaleria } from "@/lib/acciones-web";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLORES_DE_CLUB, esClub, palabras, SECCIONES_WEB, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
+import { esClub, palabras, SECCIONES_WEB, seccionesDeLaWeb, type SeccionWeb } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
   return { title: `Web del ${palabras(club?.tipo).club}` };
 }
-
-const COLORES = COLORES_DE_CLUB;
 
 // «Web del club»: quien administra el club pone su nombre, sus textos, su color, su logo, su foto y su contacto.
 export default async function WebDelClub({ params, searchParams }: { params: Promise<{ club: string }>; searchParams: Promise<{ modo?: string }> }) {
@@ -38,17 +37,18 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
   // Las imágenes usadas, lo del ranking (meta de km y Liga de clubes) y los apartados propios, a la vez.
   const [{ data: uso }, { data: manada }, { data: bloquesData }] = await Promise.all([
     supabase.rpc("uso_de_imagenes", { p_club: club.id }),
-    supabase.from("clubes").select("meta_km, en_liga").eq("id", club.id).maybeSingle(),
+    supabase.from("clubes").select("meta_km, en_liga, revisado").eq("id", club.id).maybeSingle(),
     supabase.from("web_bloques").select("id, titulo, texto, foto_ruta").eq("club_id", club.id).order("orden").order("creado_en"),
   ]);
   const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };
-  const colorPropio = !COLORES.some((c) => c.valor === club.color.toLowerCase());
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const portada = urlDeFoto(club.portada_ruta);
+  // Creado desde «Crea tu club» y sin revisar: privado hasta que la administración lo vea (migración 142).
+  const sinRevisar = (manada as { revisado?: boolean } | null)?.revisado === false;
   const bloques = (bloquesData ?? []) as { id: string; titulo: string; texto: string | null; foto_ruta: string | null }[];
   const galeria = club.web_galeria ?? [];
   // Los apartados que puede tener esta web (comercios, solo en un club) y los que salen ahora.
-  const apartados = SECCIONES_WEB.filter((s) => !s.soloClub || esClub(club.tipo)).map(({ clave, nombre }) => ({ clave, nombre }));
+  const apartados = SECCIONES_WEB.filter((s) => !s.soloClub || esClub(club.tipo)).map(({ clave, nombre }) => ({ clave, nombre: clave === "sede" ? pal.dondeEstamos : nombre }));
   const visibles = seccionesDeLaWeb(club);
   const escondido = (clave: SeccionWeb) =>
     visibles.includes(clave) ? null : (
@@ -57,8 +57,11 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
       </p>
     );
 
+  // En el ordenador ancho (xl), dos columnas: a la izquierda el orden de la web, los apartados propios y la galería; a la
+  // derecha, el formulario (imagen, textos, dónde, contacto). En el móvil, el orden de siempre (el del código).
   return (
-    <>
+    <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-10">
+    <div className="flex flex-col gap-8 xl:col-start-1">
       <Link href={`/c/${slug}/junta`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         {club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}
@@ -78,22 +81,13 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
         </a>
       </Button>
 
-      <section>
-        <TituloSeccion>Cómo se ve tu web</TituloSeccion>
-        <Card className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
-            Enciende o apaga cada apartado y súbelo o bájalo con las flechas. Los que estén vacíos no salen aunque estén encendidos.
-          </p>
-          <OrdenDeLaWeb slug={slug} apartados={apartados} visibles={visibles} />
-        </Card>
-      </section>
-
+    </div>
       <Formulario
         accion={guardarWebDelClub.bind(null, slug)}
         boton={`Guardar la web del ${pal.club}`}
         tamano="lg"
         vaciar={false}
-        className={`gap-8 ${CLASE_FORMULARIO_ASISTENTE}`}
+        className={`gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1 ${CLASE_FORMULARIO_ASISTENTE}`}
         confirmarSi={{
           campo: "tipo",
           distintoDe: club.tipo,
@@ -111,9 +105,9 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
               id: "imagen",
               titulo: "¿Cómo os reconocen?",
               rotulo: "Imagen",
-              explicacion: `El logo o escudo sale en la app y en la web; la foto grande, arriba en la portada de la web del ${pal.club}.`,
+              explicacion: `El logo o escudo sale en la app y en la web, y de él sale el color del ${pal.club}; la foto grande va arriba en la portada de la web.`,
               contenido: (
-          <>
+                <>
             <div>
               <p className="mb-1.5 text-sm font-medium">Logo o escudo</p>
               <SelectorDeFotos
@@ -143,34 +137,8 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
               Sube las fotos tal como salen del móvil: la app las reduce sola antes de guardarlas. El {pal.club} lleva{" "}
               <strong className="text-foreground">{usadas} de {limite}</strong> imágenes (cuentan el logo, la portada, la galería, los apartados y las fotos de las noticias).
             </p>
-          </>
-              ),
-            },
-            {
-              id: "color",
-              titulo: "¿De qué color?",
-              rotulo: "Color",
-              explicacion: `Es el color de los botones y las rayas en la app y en la web del ${pal.club}.`,
-              contenido: (
-          <>
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-medium">Color del {pal.club}</legend>
-              <div className="grid grid-cols-4 gap-2 lg:grid-cols-8">
-                {COLORES.map(({ valor, nombre }) => (
-                  <label key={valor} className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border border-input p-2 text-xs font-medium has-checked:border-foreground has-checked:bg-muted">
-                    <input type="radio" name="color" value={valor} defaultChecked={club.color.toLowerCase() === valor} className="sr-only" />
-                    <span className="size-8 rounded-full" style={{ background: valor }} />
-                    {nombre}
-                  </label>
-                ))}
-              </div>
-              <label className="mt-2 flex cursor-pointer items-center gap-3 rounded-lg border border-input p-3 has-checked:border-foreground has-checked:bg-muted">
-                <input type="radio" name="color" value="otro" defaultChecked={colorPropio} className="size-5 shrink-0 accent-(--primary)" />
-                <span className="flex-1 font-semibold">Otro color</span>
-                <input type="color" name="color_otro" defaultValue={colorPropio ? club.color : "#f97316"} aria-label="Elegir otro color" className="h-9 w-14 cursor-pointer rounded border border-input bg-transparent" />
-              </label>
-            </fieldset>
-          </>
+            <ColorDelClub actual={club.color} leyenda={`Color del ${pal.club}`} />
+                </>
               ),
             },
             {
@@ -179,7 +147,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
               rotulo: "Textos",
               explicacion: `Lo que lee quien entra en la web por primera vez: el nombre, una frase y cómo es el ${pal.club}.`,
               contenido: (
-          <>
+                <>
             <Campo etiqueta="Nombre" htmlFor="nombre">
               <Input id="nombre" name="nombre" required maxLength={80} defaultValue={club.nombre} />
             </Campo>
@@ -200,24 +168,24 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
             <Campo etiqueta="Año de fundación" htmlFor="fundado_en">
               <Input id="fundado_en" name="fundado_en" inputMode="numeric" maxLength={4} placeholder="2009" defaultValue={club.fundado_en ?? undefined} />
             </Campo>
-          </>
+                </>
               ),
             },
             {
               id: "sede",
               titulo: "¿Dónde os juntáis?",
-              rotulo: "Dónde estamos",
+              rotulo: pal.dondeEstamos,
               opcional: true,
-              explicacion: "La sede, el bar o el sitio de siempre: sale en la web con su mapa y en el mapa de clubes de Jauría.",
+              explicacion: "La sede, el bar o el sitio de siempre: sale en la web con su mapa y los botones para llegar.",
               contenido: (
-          <>
-            <p className="text-sm text-muted-foreground">Si no tenéis, deja el nombre vacío y quita el punto: este apartado no sale.</p>
+                <>
+                  <p className="text-sm text-muted-foreground">Si no tenéis, deja el nombre vacío y quita el punto: este apartado no sale.</p>
             <Campo etiqueta="Nombre o dirección del sitio" htmlFor="sede_nombre">
               <Input id="sede_nombre" name="sede_nombre" maxLength={120} placeholder="Bar La Curva, Av. del Mar 12" defaultValue={club.sede_nombre ?? undefined} />
             </Campo>
             <ElegirPunto prefijo="sede" punto={club.sede_lat !== null && club.sede_lon !== null ? [club.sede_lat, club.sede_lon] : null} />
             {escondido("sede")}
-          </>
+                </>
               ),
             },
             {
@@ -227,7 +195,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
               opcional: true,
               explicacion: `Lo que rellenes sale en la web del ${pal.club}. Lo que dejes vacío, no.`,
               contenido: (
-          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-x-4">
+                <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-x-4">
             <Campo etiqueta={`Email del ${pal.club}`} htmlFor="email_contacto">
               <Input id="email_contacto" name="email_contacto" type="email" inputMode="email" maxLength={200} defaultValue={club.email_contacto ?? undefined} />
             </Campo>
@@ -243,7 +211,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
             <Campo etiqueta="Otra web" htmlFor="enlace_web">
               <Input id="enlace_web" name="enlace_web" inputMode="url" maxLength={300} placeholder="vuestroclub.es" defaultValue={club.enlace_web ?? undefined} />
             </Campo>
-          </div>
+                </div>
               ),
             },
             {
@@ -253,7 +221,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
               opcional: true,
               explicacion: "Qué sois, si es privado, el botón grande de la web y lo del ranking. Si no sabes, déjalo como está.",
               contenido: (
-          <>
+                <>
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-2 font-semibold">¿Qué sois?</legend>
               {(
@@ -284,7 +252,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
             )}
             {/* Privado: nadie de fuera ve nada del club (ni web, ni salidas, ni «Quiero unirme»). */}
             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-input p-4 has-checked:border-primary has-checked:bg-primary/10">
-              <input type="checkbox" name="privado" defaultChecked={club.privado} className="mt-1 size-5 accent-(--primary)" />
+              <input type="checkbox" name="privado" defaultChecked={club.privado || sinRevisar} disabled={sinRevisar} className="mt-1 size-5 accent-(--primary)" />
               <span>
                 <span className="block font-bold">{pal.Club} privado</span>
                 <span className="text-sm text-muted-foreground">
@@ -292,6 +260,11 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
                   pedir unirse; tampoco salís en la lista de clubes, en las rutas abiertas ni en la Liga. Para entrar hace
                   falta una invitación vuestra.
                 </span>
+                {sinRevisar ? (
+                  <span className="mt-2 block text-sm font-semibold">
+                    De momento es privado: en cuanto lo revisemos (suele ser en el día) podréis hacerlo público.
+                  </span>
+                ) : null}
               </span>
             </label>
             <Campo etiqueta="Texto del botón grande" htmlFor="web_boton" ayuda="El botón principal de la portada. Si lo dejas vacío, pone «Quiero unirme».">
@@ -307,12 +280,25 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
                 <span className="text-sm text-muted-foreground">Los clubes ordenados por km por miembro cada mes. Solo sale el {pal.club} (nombre, logo y km), nunca nadie del {pal.club}.</span>
               </span>
             </label>
-          </>
+                </>
               ),
             },
           ]}
         />
       </Formulario>
+
+    <div className="flex flex-col gap-8 xl:col-start-1">
+      {/* Va aquí y no arriba: en el móvil, el paso a paso de la web sale justo después del título (en el ordenador queda
+          igual, a la izquierda). */}
+      <section>
+        <TituloSeccion>Cómo se ve tu web</TituloSeccion>
+        <Card className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">
+            Enciende o apaga cada apartado y súbelo o bájalo con las flechas. Los que estén vacíos no salen aunque estén encendidos.
+          </p>
+          <OrdenDeLaWeb slug={slug} apartados={apartados} visibles={visibles} />
+        </Card>
+      </section>
 
       <section>
         <TituloSeccion id="apartados">Apartados propios</TituloSeccion>
@@ -386,6 +372,7 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
           {escondido("galeria")}
         </Card>
       </section>
-    </>
+    </div>
+    </div>
   );
 }

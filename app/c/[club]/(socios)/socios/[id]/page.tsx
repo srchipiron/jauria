@@ -124,281 +124,287 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
         </div>
       </header>
 
-      {soyYo ? (
-        <Button asChild variant="outline">
-          <Link href={`/c/${slug}/perfil`}>Editar mi perfil</Link>
-        </Button>
-      ) : null}
-
-      {/* Lo que lleva rodado en el club: su rango, sus insignias y, si no eres tú, lo que habéis rodado juntos. */}
-      {suRango && suManada ? (
-        <Link href={`/c/${slug}/ranking`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Card className="flex flex-col gap-3 transition-colors hover:border-primary/60">
-            <div className="flex items-center gap-3">
-              <InsigniaRango rango={suRango.actual} className="size-14 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Ranking</p>
-                <p className="text-lg leading-tight font-extrabold" style={tinta(suRango.actual.color)}>
-                  {nombreConEstrellas(suRango.actual.nombre, suRango.estrellas)}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {suManada.puntos.toLocaleString("es-ES")} puntos · {suManada.rutas === 1 ? "1 salida" : `${suManada.rutas} salidas`}
-                  {suManada.km ? ` · ${Math.round(suManada.km).toLocaleString("es-ES")} km` : ""}
-                </p>
-              </div>
-            </div>
-            {suVitrina.length ? <Vitrina logros={suVitrina} /> : null}
-            {!soyYo ? (
-              <p className="border-t border-tono/10 pt-3 text-sm">
-                {juntas.length ? (
-                  <>
-                    <strong className="text-base">
-                      {juntas.length === 1 ? "Habéis rodado juntos 1 vez" : `Habéis rodado juntos ${juntas.length} veces`}
-                    </strong>
-                    <span className="block text-muted-foreground">
-                      La última: {juntas[0]!.salidas.titulo} ({fechaCorta(juntas[0]!.salidas.fecha)})
-                    </span>
-                  </>
-                ) : (
-                  <>Todavía no habéis rodado juntos. ¡Apuntaos a la próxima!</>
-                )}
-              </p>
-            ) : null}
-          </Card>
-        </Link>
-      ) : null}
-      {susDatos ? (
-        <Link
-          href={soyYo ? `/c/${slug}/logros` : `/c/${slug}/logros/${id}`}
-          className="-mt-4 flex min-h-12 items-center justify-between rounded-xl border border-primary/40 bg-primary/10 px-4 font-semibold"
-        >
-          <span>{soyYo ? "Mis logros" : "Ver sus logros"}</span>
-          <span className="text-sm text-muted-foreground">
-            {cuantosLogros} de {LOGROS.length} →
-          </span>
-        </Link>
-      ) : null}
-
-      {fotoDeMoto ? (
-        <Visor>
-          <a data-foto href={fotoDeMoto} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border bg-muted">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={fotoDeMoto} alt={ficha.moto ? `La moto de ${apelativo}: ${ficha.moto}` : `La moto de ${apelativo}`} className="aspect-video w-full object-cover" />
-          </a>
-        </Visor>
-      ) : null}
-
-      <Card className="flex flex-col gap-3">
-        <p className="flex items-center gap-3">
-          <IconoMoto tipo={ficha.moto_tipo} className="size-7 text-primary" />
-          <span>
-            {ficha.moto ?? <span className="text-muted-foreground">Sin moto apuntada</span>}
-            {ficha.moto_tipo ? <span className="block text-sm text-muted-foreground">{NOMBRE_TIPO_MOTO[ficha.moto_tipo]}</span> : null}
-          </span>
-        </p>
-        {ficha.localidad ? (
-          <p className="flex items-center gap-3">
-            <MapPin className="size-5 shrink-0 text-primary" />
-            {ficha.localidad}
-          </p>
-        ) : null}
-        <p className="flex items-center gap-3">
-          <CalendarDays className="size-5 shrink-0 text-primary" />
-          En el {pal.club} desde {mesYAnio(ficha.alta_en)}
-        </p>
-      </Card>
-
-      {ficha.sobre_mi ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{ficha.sobre_mi}</p> : null}
-
-      {otrasMotos.length ? (
-        <section>
-          <TituloSeccion>{soyYo ? "Mis otras motos" : "Sus otras motos"}</TituloSeccion>
-          <Visor>
-            <ul className="grid grid-cols-2 gap-3">
-              {otrasMotos.map((m) => {
-                const grande = urlDeFoto(m.foto_ruta);
-                const pequena = urlDeFoto(m.foto_ruta, "pequena");
-                return (
-                  <li key={m.id} className="overflow-hidden rounded-xl border bg-card">
-                    {grande && pequena ? (
-                      <a data-foto href={grande} target="_blank" rel="noreferrer" className="block">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={pequena} alt={m.nombre ?? "Otra moto"} className="aspect-video w-full object-cover" />
-                      </a>
-                    ) : (
-                      <span className="flex aspect-video items-center justify-center bg-muted">
-                        <IconoMoto tipo={m.tipo} className="size-10 text-primary" />
-                      </span>
-                    )}
-                    <p className="p-2.5 text-sm leading-snug font-medium">
-                      {m.nombre ?? "Moto"}
-                      {m.tipo ? <span className="block font-normal text-muted-foreground">{NOMBRE_TIPO_MOTO[m.tipo]}</span> : null}
-                    </p>
-                    {/* La junta retira también la foto de sus otras motos (como la de la principal, más abajo). */}
-                    {gestiono && m.foto_ruta ? (
-                      <Formulario
-                        accion={moderarFotoDeMoto.bind(null, slug, ficha.usuario_id, m.id)}
-                        boton="Retirar la foto"
-                        variante="outline"
-                        tamano="sm"
-                        className="px-2.5 pb-2.5 [&_button]:w-full [&_button]:px-2 [&_button]:text-sm"
-                        confirmar={`¿Retirar la foto de ${m.nombre ? `«${m.nombre}»` : "esta moto"}? Se borra y tendrá que subir otra.`}
-                      />
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </Visor>
+      {/* En el ordenador, a quien lleva la gente: la ficha a la izquierda y lo de gestionarla a la derecha. */}
+      <div data-pantalla-ancha={gestiono ? "" : undefined} className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-10">
+        <div className="flex min-w-0 flex-col gap-8">
           {soyYo ? (
-            <Link href={`/c/${slug}/perfil/motos`} className="mt-2 inline-block text-sm font-medium text-primary">
-              Cambiar mis motos
+            <Button asChild variant="outline">
+              <Link href={`/c/${slug}/perfil`}>Editar mi perfil</Link>
+            </Button>
+          ) : null}
+
+          {/* Lo que lleva rodado en el club: su rango, sus insignias y, si no eres tú, lo que habéis rodado juntos. */}
+          {suRango && suManada ? (
+            <Link href={`/c/${slug}/ranking`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Card className="flex flex-col gap-3 transition-colors hover:border-primary/60">
+                <div className="flex items-center gap-3">
+                  <InsigniaRango rango={suRango.actual} className="size-14 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Ranking</p>
+                    <p className="text-lg leading-tight font-extrabold" style={tinta(suRango.actual.color)}>
+                      {nombreConEstrellas(suRango.actual.nombre, suRango.estrellas)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {suManada.puntos.toLocaleString("es-ES")} puntos · {suManada.rutas === 1 ? "1 salida" : `${suManada.rutas} salidas`}
+                      {suManada.km ? ` · ${Math.round(suManada.km).toLocaleString("es-ES")} km` : ""}
+                    </p>
+                  </div>
+                </div>
+                {suVitrina.length ? <Vitrina logros={suVitrina} /> : null}
+                {!soyYo ? (
+                  <p className="border-t border-tono/10 pt-3 text-sm">
+                    {juntas.length ? (
+                      <>
+                        <strong className="text-base">
+                          {juntas.length === 1 ? "Habéis rodado juntos 1 vez" : `Habéis rodado juntos ${juntas.length} veces`}
+                        </strong>
+                        <span className="block text-muted-foreground">
+                          La última: {juntas[0]!.salidas.titulo} ({fechaCorta(juntas[0]!.salidas.fecha)})
+                        </span>
+                      </>
+                    ) : (
+                      <>Todavía no habéis rodado juntos. ¡Apuntaos a la próxima!</>
+                    )}
+                  </p>
+                ) : null}
+              </Card>
             </Link>
           ) : null}
-        </section>
-      ) : null}
+          {susDatos ? (
+            <Link
+              href={soyYo ? `/c/${slug}/logros` : `/c/${slug}/logros/${id}`}
+              className="-mt-4 flex min-h-12 items-center justify-between rounded-xl border border-primary/40 bg-primary/10 px-4 font-semibold"
+            >
+              <span>{soyYo ? "Mis logros" : "Ver sus logros"}</span>
+              <span className="text-sm text-muted-foreground">
+                {cuantosLogros} de {LOGROS.length} →
+              </span>
+            </Link>
+          ) : null}
 
-      {ficha.telefono ? (
-        <section>
-          <TituloSeccion>Contacto</TituloSeccion>
-          <div className="grid grid-cols-2 gap-3">
-            <Button asChild>
-              <a href={`tel:+${soloCifras(ficha.telefono)}`}>
-                <Phone />
-                Llamar
+          {fotoDeMoto ? (
+            <Visor>
+              <a data-foto href={fotoDeMoto} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={fotoDeMoto} alt={ficha.moto ? `La moto de ${apelativo}: ${ficha.moto}` : `La moto de ${apelativo}`} className="aspect-video w-full object-cover" />
               </a>
-            </Button>
-            <Button asChild variant="outline">
-              <a href={`https://wa.me/${soloCifras(ficha.telefono)}`} target="_blank" rel="noreferrer">
-                <MessageCircle />
-                WhatsApp
-              </a>
-            </Button>
-          </div>
-          <p className="mt-2 text-center text-muted-foreground">{ficha.telefono}</p>
-        </section>
-      ) : null}
+            </Visor>
+          ) : null}
 
-      {ficha.ve_reservado && (ficha.emergencia_nombre || ficha.emergencia_telefono) ? (
-        <section>
-          <TituloSeccion>En caso de emergencia</TituloSeccion>
-          <Card className="flex flex-col gap-3 border-destructive/40">
-            <p className="flex items-start gap-3">
-              <HeartPulse className="mt-0.5 size-5 shrink-0 text-destructive" />
+          <Card className="flex flex-col gap-3">
+            <p className="flex items-center gap-3">
+              <IconoMoto tipo={ficha.moto_tipo} className="size-7 text-primary" />
               <span>
-                <span className="block font-semibold">{ficha.emergencia_nombre ?? "Contacto de emergencia"}</span>
-                {ficha.emergencia_telefono ? <span className="text-muted-foreground">{ficha.emergencia_telefono}</span> : null}
+                {ficha.moto ?? <span className="text-muted-foreground">Sin moto apuntada</span>}
+                {ficha.moto_tipo ? <span className="block text-sm text-muted-foreground">{NOMBRE_TIPO_MOTO[ficha.moto_tipo]}</span> : null}
               </span>
             </p>
-            {ficha.emergencia_telefono ? (
-              <Button asChild variant="outline">
-                <a href={`tel:+${soloCifras(ficha.emergencia_telefono)}`}>
-                  <Phone />
-                  Llamar a su contacto
-                </a>
-              </Button>
+            {ficha.localidad ? (
+              <p className="flex items-center gap-3">
+                <MapPin className="size-5 shrink-0 text-primary" />
+                {ficha.localidad}
+              </p>
             ) : null}
-            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Lock className="size-4 shrink-0" />
-              {club.tipo === "grupo"
-                ? soyYo
-                  ? "Solo lo veis tú y quienes organizan."
-                  : "Solo lo ven quienes organizan."
-                : soyYo
-                  ? "Solo lo veis tú, la junta y los jefes de ruta."
-                  : "Solo lo ven la junta y los jefes de ruta."}
+            <p className="flex items-center gap-3">
+              <CalendarDays className="size-5 shrink-0 text-primary" />
+              En el {pal.club} desde {mesYAnio(ficha.alta_en)}
             </p>
           </Card>
-        </section>
-      ) : null}
 
-      {gestiono ? (
-        <>
-          <section>
-            <TituloSeccion>Rol en el {palabras(club.tipo).club}</TituloSeccion>
-            {tocaPresidente ? (
-              <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{club.tipo === "grupo"
-                ? "A quien lleva u organiza el grupo solo le cambia el papel o le da de baja quien lo lleva."
-                : ficha.rol === "presidente"
-                  ? "El cargo de presidente solo lo cambia quien administra el club."
-                  : "A alguien de la junta solo lo cambia o da de baja quien administra el club (la presidencia)."}</p>
-            ) : (
-              <Card>
-                <Formulario
-                  accion={cambiarRol.bind(null, slug, ficha.usuario_id)}
-                  boton="Guardar rol"
-                  vaciar={false}
-                  confirmarSi={ficha.rol === "presidente"
-                    ? { campo: "rol", distintoDe: "presidente", texto: `¿Seguro? ${apelativo} dejará de estar al frente y perderá el poder de cambiar roles, dar de baja y administrar todo.` }
-                    : { campo: "rol", igualA: "presidente", texto: `¿Seguro? ${apelativo} tendrá todo el poder: podrá cambiar roles, dar de baja y administrar todo.` }}
-                >
-                  <fieldset>
-                    <legend className="sr-only">Rol</legend>
-                    <div className="grid grid-cols-2 gap-2">
-                      {roles.map((rol) => (
-                        <label key={rol} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-input p-3 font-semibold has-checked:border-primary has-checked:bg-primary/10">
-                          <input type="radio" name="rol" value={rol} defaultChecked={rol === ficha.rol} className="size-5 shrink-0 accent-(--primary)" />
-                          {NOMBRE_ROL[rol]}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  {deClub ? (
-                    <Campo etiqueta="Cargo (opcional)" htmlFor="cargo" ayuda="Lo que sale junto a su nombre: Secretaria, Tesorero, Vocal…">
-                      <Input id="cargo" name="cargo" maxLength={60} defaultValue={ficha.cargo ?? undefined} />
-                    </Campo>
-                  ) : null}
-                </Formulario>
-              </Card>
-            )}
-          </section>
+          {ficha.sobre_mi ? <p className="leading-relaxed whitespace-pre-line text-foreground/90">{ficha.sobre_mi}</p> : null}
 
-          {tocaPresidente ? null : (
+          {otrasMotos.length ? (
             <section>
-              <TituloSeccion>Baja del {palabras(club.tipo).club}</TituloSeccion>
+              <TituloSeccion>{soyYo ? "Mis otras motos" : "Sus otras motos"}</TituloSeccion>
+              <Visor>
+                <ul className="grid grid-cols-2 gap-3">
+                  {otrasMotos.map((m) => {
+                    const grande = urlDeFoto(m.foto_ruta);
+                    const pequena = urlDeFoto(m.foto_ruta, "pequena");
+                    return (
+                      <li key={m.id} className="overflow-hidden rounded-xl border bg-card">
+                        {grande && pequena ? (
+                          <a data-foto href={grande} target="_blank" rel="noreferrer" className="block">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={pequena} alt={m.nombre ?? "Otra moto"} className="aspect-video w-full object-cover" />
+                          </a>
+                        ) : (
+                          <span className="flex aspect-video items-center justify-center bg-muted">
+                            <IconoMoto tipo={m.tipo} className="size-10 text-primary" />
+                          </span>
+                        )}
+                        <p className="p-2.5 text-sm leading-snug font-medium">
+                          {m.nombre ?? "Moto"}
+                          {m.tipo ? <span className="block font-normal text-muted-foreground">{NOMBRE_TIPO_MOTO[m.tipo]}</span> : null}
+                        </p>
+                        {/* La junta retira también la foto de sus otras motos (como la de la principal, más abajo). */}
+                        {gestiono && m.foto_ruta ? (
+                          <Formulario
+                            accion={moderarFotoDeMoto.bind(null, slug, ficha.usuario_id, m.id)}
+                            boton="Retirar la foto"
+                            variante="outline"
+                            tamano="sm"
+                            className="px-2.5 pb-2.5 [&_button]:w-full [&_button]:px-2 [&_button]:text-sm"
+                            confirmar={`¿Retirar la foto de ${m.nombre ? `«${m.nombre}»` : "esta moto"}? Se borra y tendrá que subir otra.`}
+                          />
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Visor>
+              {soyYo ? (
+                <Link href={`/c/${slug}/perfil/motos`} className="mt-2 inline-block text-sm font-medium text-primary">
+                  Cambiar mis motos
+                </Link>
+              ) : null}
+            </section>
+          ) : null}
+
+          {ficha.telefono ? (
+            <section>
+              <TituloSeccion>Contacto</TituloSeccion>
+              <div className="grid grid-cols-2 gap-3">
+                <Button asChild>
+                  <a href={`tel:+${soloCifras(ficha.telefono)}`}>
+                    <Phone />
+                    Llamar
+                  </a>
+                </Button>
+                <Button asChild variant="outline">
+                  <a href={`https://wa.me/${soloCifras(ficha.telefono)}`} target="_blank" rel="noreferrer">
+                    <MessageCircle />
+                    WhatsApp
+                  </a>
+                </Button>
+              </div>
+              <p className="mt-2 text-center text-muted-foreground">{ficha.telefono}</p>
+            </section>
+          ) : null}
+
+          {ficha.ve_reservado && (ficha.emergencia_nombre || ficha.emergencia_telefono) ? (
+            <section>
+              <TituloSeccion>En caso de emergencia</TituloSeccion>
+              <Card className="flex flex-col gap-3 border-destructive/40">
+                <p className="flex items-start gap-3">
+                  <HeartPulse className="mt-0.5 size-5 shrink-0 text-destructive" />
+                  <span>
+                    <span className="block font-semibold">{ficha.emergencia_nombre ?? "Contacto de emergencia"}</span>
+                    {ficha.emergencia_telefono ? <span className="text-muted-foreground">{ficha.emergencia_telefono}</span> : null}
+                  </span>
+                </p>
+                {ficha.emergencia_telefono ? (
+                  <Button asChild variant="outline">
+                    <a href={`tel:+${soloCifras(ficha.emergencia_telefono)}`}>
+                      <Phone />
+                      Llamar a su contacto
+                    </a>
+                  </Button>
+                ) : null}
+                <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <Lock className="size-4 shrink-0" />
+                  {club.tipo === "grupo"
+                    ? soyYo
+                      ? "Solo lo veis tú y quienes organizan."
+                      : "Solo lo ven quienes organizan."
+                    : soyYo
+                      ? "Solo lo veis tú, la junta y los jefes de ruta."
+                      : "Solo lo ven la junta y los jefes de ruta."}
+                </p>
+              </Card>
+            </section>
+          ) : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-8">
+          {gestiono ? (
+            <>
+              <section>
+                <TituloSeccion>Rol en el {palabras(club.tipo).club}</TituloSeccion>
+                {tocaPresidente ? (
+                  <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{club.tipo === "grupo"
+                    ? "A quien lleva u organiza el grupo solo le cambia el papel o le da de baja quien lo lleva."
+                    : ficha.rol === "presidente"
+                      ? "El cargo de presidente solo lo cambia quien administra el club."
+                      : "A alguien de la junta solo lo cambia o da de baja quien administra el club (la presidencia)."}</p>
+                ) : (
+                  <Card>
+                    <Formulario
+                      accion={cambiarRol.bind(null, slug, ficha.usuario_id)}
+                      boton="Guardar rol"
+                      vaciar={false}
+                      confirmarSi={ficha.rol === "presidente"
+                        ? { campo: "rol", distintoDe: "presidente", texto: `¿Seguro? ${apelativo} dejará de estar al frente y perderá el poder de cambiar roles, dar de baja y administrar todo.` }
+                        : { campo: "rol", igualA: "presidente", texto: `¿Seguro? ${apelativo} tendrá todo el poder: podrá cambiar roles, dar de baja y administrar todo.` }}
+                    >
+                      <fieldset>
+                        <legend className="sr-only">Rol</legend>
+                        <div className="grid grid-cols-2 gap-2">
+                          {roles.map((rol) => (
+                            <label key={rol} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-input p-3 font-semibold has-checked:border-primary has-checked:bg-primary/10">
+                              <input type="radio" name="rol" value={rol} defaultChecked={rol === ficha.rol} className="size-5 shrink-0 accent-(--primary)" />
+                              {NOMBRE_ROL[rol]}
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                      {deClub ? (
+                        <Campo etiqueta="Cargo (opcional)" htmlFor="cargo" ayuda="Lo que sale junto a su nombre: Secretaria, Tesorero, Vocal…">
+                          <Input id="cargo" name="cargo" maxLength={60} defaultValue={ficha.cargo ?? undefined} />
+                        </Campo>
+                      ) : null}
+                    </Formulario>
+                  </Card>
+                )}
+              </section>
+
+              {tocaPresidente ? null : (
+                <section>
+                  <TituloSeccion>Baja del {palabras(club.tipo).club}</TituloSeccion>
+                  <p className="mb-3 text-sm text-muted-foreground">
+                    Deja de ver lo interno del {palabras(club.tipo).club} y de salir en la lista. Su cuenta no se borra: si vuelve, se le invita de nuevo.
+                  </p>
+                  <Formulario accion={darDeBaja.bind(null, slug, ficha.usuario_id)} boton={`Dar de baja a ${apelativo}`} variante="outline">
+                  <label className="mb-1 flex items-center gap-2 text-sm">
+                    <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
+                    Sí, quiero darle de baja
+                  </label>
+                  </Formulario>
+                </section>
+              )}
+            </>
+          ) : null}
+
+          {gestiono && (ficha.foto_ruta || ficha.moto_foto_ruta || ficha.mote || ficha.sobre_mi || ficha.moto) ? (
+            <section>
+              <TituloSeccion>Moderar su perfil</TituloSeccion>
               <p className="mb-3 text-sm text-muted-foreground">
-                Deja de ver lo interno del {palabras(club.tipo).club} y de salir en la lista. Su cuenta no se borra: si vuelve, se le invita de nuevo.
+                Si ha puesto algo que no toca (una foto o un texto), retíralo. Queda anotado y la foto se borra. Lo puede volver a poner, así que si se repite, dale de baja.
               </p>
-              <Formulario accion={darDeBaja.bind(null, slug, ficha.usuario_id)} boton={`Dar de baja a ${apelativo}`} variante="outline">
-              <label className="mb-1 flex items-center gap-2 text-sm">
-                <input type="checkbox" name="seguro" className="size-5 accent-(--primary)" />
-                Sí, quiero darle de baja
-              </label>
-              </Formulario>
+              <div className="flex flex-col gap-2">
+                {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" confirmar="¿Retirar su foto? Se borra y tendrá que subir otra." /> : null}
+                {ficha.moto_foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "moto")} boton="Retirar la foto de su moto" variante="outline" confirmar="¿Retirar la foto de su moto? Se borra y tendrá que subir otra." /> : null}
+                {ficha.mote || ficha.sobre_mi || ficha.moto ? (
+                  <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos" variante="outline" confirmar="¿Retirar su mote, el nombre de sus motos y su «sobre mí»? Se borran y tendrá que escribirlos otra vez." />
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+
+          {soyYo ? null : (
+            <section className="flex flex-col gap-3 border-t border-tono/10 pt-4">
+              <Formulario
+                accion={bloquear.bind(null, slug, ficha.usuario_id, !bloqueado)}
+                boton={bloqueado ? `Desbloquear a ${apelativo}` : `Bloquear a ${apelativo}`}
+                variante="ghost"
+              />
+              <p className="-mt-2 text-center text-sm text-muted-foreground">
+                {bloqueado ? "Tienes a esta persona bloqueada: no ves sus mensajes ni sus fotos." : "Si bloqueas a esta persona, dejas de ver sus mensajes y sus fotos. No se entera."}
+              </p>
+              <Denunciar slug={slug} tipo="perfil" referencia={ficha.usuario_id} denunciado={ficha.usuario_id} que="este perfil" />
             </section>
           )}
-        </>
-      ) : null}
-
-      {gestiono && (ficha.foto_ruta || ficha.moto_foto_ruta || ficha.mote || ficha.sobre_mi || ficha.moto) ? (
-        <section>
-          <TituloSeccion>Moderar su perfil</TituloSeccion>
-          <p className="mb-3 text-sm text-muted-foreground">
-            Si ha puesto algo que no toca (una foto o un texto), retíralo. Queda anotado y la foto se borra. Lo puede volver a poner, así que si se repite, dale de baja.
-          </p>
-          <div className="flex flex-col gap-2">
-            {ficha.foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "foto")} boton="Retirar su foto" variante="outline" confirmar="¿Retirar su foto? Se borra y tendrá que subir otra." /> : null}
-            {ficha.moto_foto_ruta ? <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "moto")} boton="Retirar la foto de su moto" variante="outline" confirmar="¿Retirar la foto de su moto? Se borra y tendrá que subir otra." /> : null}
-            {ficha.mote || ficha.sobre_mi || ficha.moto ? (
-              <Formulario accion={moderarPerfil.bind(null, slug, ficha.usuario_id, "textos")} boton="Retirar sus textos" variante="outline" confirmar="¿Retirar su mote, el nombre de sus motos y su «sobre mí»? Se borran y tendrá que escribirlos otra vez." />
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-
-      {soyYo ? null : (
-        <section className="flex flex-col gap-3 border-t border-tono/10 pt-4">
-          <Formulario
-            accion={bloquear.bind(null, slug, ficha.usuario_id, !bloqueado)}
-            boton={bloqueado ? `Desbloquear a ${apelativo}` : `Bloquear a ${apelativo}`}
-            variante="ghost"
-          />
-          <p className="-mt-2 text-center text-sm text-muted-foreground">
-            {bloqueado ? "Tienes a esta persona bloqueada: no ves sus mensajes ni sus fotos." : "Si bloqueas a esta persona, dejas de ver sus mensajes y sus fotos. No se entera."}
-          </p>
-          <Denunciar slug={slug} tipo="perfil" referencia={ficha.usuario_id} denunciado={ficha.usuario_id} que="este perfil" />
-        </section>
-      )}
+        </div>
+      </div>
     </>
   );
 }

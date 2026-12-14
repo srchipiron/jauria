@@ -80,9 +80,10 @@ select is(tests.error_de($$insert into public.peticiones_alta (tipo, nombre_club
 select is(tests.error_de($$insert into public.peticiones_alta (nombre_club, contacto_nombre) values ('Sin contacto', 'Ana')$$),
           '23514', 'sin email ni teléfono no vale');
 insert into public.peticiones_alta (nombre_club, contacto_nombre, contacto_email) values ('Otra', 'Pepe', 'pepe@ejemplo.test');
+insert into public.peticiones_alta (nombre_club, contacto_nombre, contacto_email) values ('Otra más', 'Pepe', 'pepe@ejemplo.test');
 select is(tests.error_de($$insert into public.peticiones_alta (nombre_club, contacto_nombre, contacto_email)
                            values ('Y otra', 'Pepe', 'PEPE@ejemplo.test')$$),
-          'JAU045', 'el mismo contacto no manda más de dos');
+          'JAU045', 'el mismo contacto no manda más de tres al día (migración 140)');
 reset role;
 select tests.como('10000000-0000-4000-8000-000000000001');
 select is(tests.error_de($$select public.admin_peticiones_alta()$$), 'JAU090', 'solo la administración ve las peticiones');

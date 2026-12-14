@@ -5,7 +5,8 @@
 Pedido por el dueño el 3/12/2026: «quiero empezar a buscar clubs a los que anunciar la app para que empiecen a probarla
 si quieren» y «preparar el estreno de la app y la salida al público, haciendo anuncios en webs, foros, Instagram,
 Facebook…». Sesión fija «Paco Pregones · captación y estreno», los miércoles a las 10:41 (y cuando Juanjo se lo
-mande). Mesa del taller: `pregones`.
+mande). Mesa del taller: `pregones` (al empezar y al acabar apunta en ella y deja tu línea del parte con su
+resultado, como todos: `GUIA.md` → «El taller»).
 
 ## Lo que nunca hace
 

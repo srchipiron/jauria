@@ -82,13 +82,15 @@ export function revisar(llamada, base = baseDe) {
     if (lista.some((o) => /^git\s+commit\b/.test(o)) && MODELO.test(orden)) return "sin identificadores de modelo en los commits";
     return null;
   }
-  if (herramienta === "mcp__Supabase__apply_migration") {
+  // El conector de Supabase sale con dos nombres según la sesión: «mcp__Supabase__…» o «mcp__<número largo>__…».
+  const supabase = /^mcp__(Supabase|b6cd5463-0648-4454-9b84-a9428288a17d)__/.test(herramienta);
+  if (supabase && herramienta.endsWith("__apply_migration")) {
     return "los cambios de la base van por migración en una petición a desarrollo, no a mano";
   }
-  if (herramienta.startsWith("mcp__Supabase__") && datos.project_id && datos.project_id !== PRUEBAS) {
+  if (supabase && datos.project_id && datos.project_id !== PRUEBAS) {
     return `solo se toca jauria-pruebas (${PRUEBAS}); el sitio real, nunca sin el dueño`;
   }
-  if (herramienta === "mcp__Supabase__execute_sql") {
+  if (supabase && herramienta.endsWith("__execute_sql")) {
     // Sin comentarios ni textos entre comillas, para que un «drop» dentro de un apunte no cuente.
     const q = (datos.query ?? "").replace(/--[^\n]*/g, "").replace(/'(?:[^']|'')*'/g, "''");
     if (ESCRIBE.test(q) && !(datos.query ?? "").includes(PERMISO_DUENO)) {

@@ -16,6 +16,7 @@ cero: aquí están las reglas de todos y, en `docs/auditoria/papeles/`, lo de ca
 | Consuelo Contrata | `docs/auditoria/papeles/contrataciones.md` |
 | Toni Trampas | `docs/auditoria/papeles/trampas.md` |
 | Paco Pregones (captación y estreno) | `docs/auditoria/papeles/pregones.md` |
+| Sole Social (gente nueva y foros) | `docs/auditoria/papeles/social.md` |
 
 Los encargos de las tareas programadas citan apartados de esta guía por su nombre («La de publicar (Puri Publica)»,
 «La supervisora»…): esos apartados siguen aquí abajo y dicen qué fichero abrir. Nunca se toca el sitio real ni los
@@ -70,7 +71,7 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
   salidas», «Juntando la petición 65»): sale encima de tu cabeza en la escena y se corta a 30 letras. **Cámbialo cuando
   pases a otro paso** (como mucho cada 15 minutos; en la administración, con `taller_apuntar` y solo `p_ahora`), para que
   el dueño te vea avanzar. Al terminar no hace falta poner cuándo vuelves: la ficha ya enseña tu próximo turno (sale de
-  `TURNOS` en `lib/taller-escena.ts`; si cambia tu horario, cámbialo ahí). Deja `ahora` en «Nada en marcha.». Ids: `nocturno` (lunes a sábado), `domingo`, `dia` (turno de día), `supervisor`, `jefe`, `metricas`, `ayudantes`.
+  `TURNOS` en `lib/taller-turnos.ts`; si cambia tu horario, cámbialo ahí). Deja `ahora` en «Nada en marcha.». Ids: `nocturno` (lunes a sábado), `domingo`, `dia` (turno de día), `supervisor`, `jefe`, `metricas`, `ayudantes`.
 - Al terminar: `update` de lo mismo con `estado: "durmiendo"`, `ahora` («Nada en marcha.»), `ultimo` (lo que has hecho,
   una frase), `enlace` (el informe en GitHub, si lo hay) y `actualizado`; y una línea nueva en `registro` (`set` con
   `doc_id` nuevo, campos `agente`, `texto`, `cuando`). Si has publicado versión, `update` de `oficina/pizarra` con
@@ -160,6 +161,10 @@ dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenad
   su petición lista (comprobaciones pasadas en GitHub o, si GitHub no las lanza, pasadas en local y dicho en la
   petición) y no la juntan. Excepción: Juanjo, cuando el dueño le pide algo urgente en su chat.
 - **Una petición abierta por agente.** Puede haber varias esperando a Puri.
+- **Si tus comprobaciones fallan, antes de reintentar** corre `node scripts/fallos-compartidos.mjs` (últimas 6 horas;
+  `24` para un día): si la misma prueba falla también en otras ramas, no es tu petición; no reintentes y avísale a
+  Juanjo con el nombre de la prueba. El 8/12 dos pruebas fallaron en cuatro ramas a la vez y una petición se reintentó
+  cinco veces.
 - **Cuando te junten la petición, vuelve a empezar la rama** desde lo último: `git fetch origin desarrollo` y
   `git checkout -B <tu rama> origin/desarrollo` antes de lo siguiente (si esa rama ya estaba subida, ponle otro nombre:
   la guardia no deja forzar la subida). Si sigues sobre la rama vieja, la petición
@@ -171,14 +176,13 @@ dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenad
   después, en su rama**: renombra migración y prueba, cambia los JAU, sube `package.json`, `package-lock.json` y
   `lib/novedades.ts` sobre lo que haya en `desarrollo` (3 entradas como mucho) y avisa a Puri. No esperes a que lo haga
   ella si te lo pide.
-- **Si el encargo de tu tarea programada dice otra cosa que esta guía, manda la guía** (los encargos se escribieron
-  antes y no se ponen al día solos: solo se pueden cambiar desde la propia conversación de cada tarea). Lo que se sabe
-  que choca a 7/12/2026: los encargos de Nico y de Toñi dicen «júntala» (solo junta Puri); el de Toñi le da la mesa
-  `ayudantes` (la suya es `dia`); los de Toñi y Remedios traen `taller_apuntar` con 8 datos, sin el resultado (son 9:
-  el último es `bien` o `mal`).
+- **Si el encargo de tu tarea programada dice otra cosa que esta guía, manda la guía** (los encargos no se ponen al
+  día solos y solo se pueden cambiar desde la propia conversación de cada tarea, con el sí del dueño allí). El 7/12/2026
+  se pusieron todos al día (Nico, Toñi, Remedios y Vicenta, con el sí del dueño): nadie más que Puri junta, cada uno
+  apunta en su mesa y `taller_apuntar` lleva 9 datos.
 - **Permisos:** si una herramienta te pide permiso y no hay nadie para aceptarlo (de noche, o el dueño con el móvil,
   que no deja aceptar esas tarjetas), no te quedes esperando: sáltate ese paso, sigue con lo demás y dilo en tu
-  informe o en la línea del parte. La lista de lo que se deja hacer sin preguntar la decide el dueño, no un agente.
+  informe o en la línea del parte. La lista de lo que se deja hacer sin preguntar está en `.claude/settings.json` (`permissions.allow`, aprobada por el dueño el 7/12/2026: git, npm, pruebas, `gh api`, mensajes entre sesiones y `execute_sql`, con la guardia delante); la cambia el dueño, no un agente.
 - **La base de pruebas no se cambia a mano:** la guardia frena `insert`, `update`, `delete` y cambios de tablas por
   `execute_sql` (allí hay clubes de verdad). Leer sí; apuntar en el taller con `taller_apuntar`, también. Solo si el
   dueño lo pide en su chat, con el comentario `-- con permiso del dueño` en la consulta.

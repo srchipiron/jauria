@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
   correoDeBienvenida,
+  correoDePasoASocio,
   correoParaConfirmar,
   correoDeHueco,
   correoDeSolicitud,
@@ -14,7 +15,10 @@ import {
   correoDeSalidaCancelada,
   correoDeSalidaNueva,
   correoParaLaAdministracion,
+  correoParaCrearClub,
 } from "@/lib/correo/avisos";
+import { localidadReal } from "@/lib/localidades";
+import { normalizar } from "@/lib/provincias";
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { mensajeDeError } from "@/lib/errores";
@@ -27,6 +31,9 @@ import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, typ
 import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
+import { titularCompleto } from "@/lib/legal";
+import { entorno } from "@/lib/novedades";
+import { METODOS_DE_PAGO, type MetodoDePago } from "@/lib/planes";
 import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
 
 // La interfaz solo avisa rápido de lo evidente; quien manda es la base de datos (RLS y disparadores).
@@ -319,7 +326,7 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   const conPunto = texto(datos, "sede_lat") !== "" && texto(datos, "sede_lon") !== "" && Math.abs(sedeLat) <= 90 && Math.abs(sedeLon) <= 180;
   // Si se escribió algo y no es un punto válido, se dice (antes se ignoraba sin avisar).
   if ((texto(datos, "sede_lat") !== "" || texto(datos, "sede_lon") !== "") && (!conPunto || Number.isNaN(sedeLat) || Number.isNaN(sedeLon))) {
-    return { error: "El punto de «Dónde estamos» no es válido. Márcalo tocando el mapa o pega las coordenadas como 36.84, -2.95." };
+    return { error: "El punto del sitio en el mapa no es válido. Márcalo tocando el mapa o pega las coordenadas como 36.84, -2.95." };
   }
 
   const supabase = await crearCliente();
@@ -386,6 +393,9 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   await borrarFotos(supabase, sobran);
   revalidatePath(`/c/${slug}`, "layout");
   revalidatePath("/");
+  // El mapa del sitio se guarda una hora: si el club se hace privado (o deja de serlo), que Google lo sepa ya
+  // (auditoría del 12/12/2026).
+  revalidatePath("/sitemap.xml");
   return { ok: "Guardado. Ya se ve en la web pública." };
 }
 
@@ -702,6 +712,11 @@ export async function cambiarRol(slug: string, usuarioId: string, _previo: Estad
     .select("usuario_id");
   if (error) return { error: mensajeDeError(error) };
   if (!data?.length) return { error: "No tienes permiso para cambiar el rol de esta persona." };
+  // Si era simpatizante o aspirante y ya no, le llega su correo (lo decide la base: `pasa_a_socio_en`).
+  if (antes && ["simpatizante", "aspirante"].includes(antes.rol as string) && !["simpatizante", "aspirante"].includes(rol)) {
+    const sitio = await direccionDelSitio();
+    after(() => correoDePasoASocio({ sitio, clubId, usuarioId }));
+  }
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Rol cambiado." };
 }
@@ -748,7 +763,7 @@ export async function crearInvitacion(slug: string, _previo: EstadoAccion, datos
       .select("id")
       .eq("club_id", clubId)
       .eq("estado", "pendiente")
-      .ilike("email", email)
+      .eq("email", email)
       .gt("caduca_en", new Date().toISOString())
       .limit(1)
       .maybeSingle();
@@ -792,12 +807,45 @@ export async function descartarSolicitud(slug: string, id: string, _previo: Esta
   return { ok: "Solicitud descartada y borrada." };
 }
 
+/**
+ * Si quien acaba de entrar lo hace con una invitación de presidente (las crea la administración al dar de alta un club),
+ * le llega un correo a la administración: así se sabe que el club ya está en marcha sin tener que ir a mirarlo. El
+ * 8/12/2026 se aceptó RODALMERIA y no había forma de enterarse de si su presidente había entrado.
+ */
+async function avisarSiEntraQuienPreside(token: string) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  const { data: inv } = await servicio.from("invitaciones").select("id, rol, nombre, club_id, estado").eq("token", token).maybeSingle();
+  if (!inv || inv.rol !== "presidente" || inv.estado !== "aceptada") return;
+  // Si lo creó él mismo desde «Crea tu club», a la administración ya le llegó «Club nuevo»: no otro correo más.
+  const { count: propio } = await servicio.from("peticiones_alta").select("id", { count: "exact", head: true })
+    .eq("club_id", inv.club_id as string).not("confirmada_en", "is", null);
+  if ((propio ?? 0) > 0) return;
+  const { data: club } = await servicio.from("clubes").select("nombre, tipo, color").eq("id", inv.club_id as string).maybeSingle();
+  if (!club) return;
+  const sitio = await direccionDelSitio();
+  const grupo = club.tipo === "grupo";
+  after(() =>
+    correoParaLaAdministracion({
+      sitio,
+      tipo: "alta",
+      ref: inv.id as string,
+      asunto: `${club.nombre as string} ya tiene ${grupo ? "quien lo lleve" : "presidente"}`,
+      titulo: `${club.nombre as string} ya está en marcha`,
+      parrafos: [`**${(inv.nombre as string | null) || "Quien lo pidió"}** ha aceptado la invitación y ya está dentro ${grupo ? "del grupo" : "del club"}. Ahora le toca invitar a su gente.`],
+      ruta: `/admin/clubes/${inv.club_id as string}`,
+      club: { nombre: club.nombre as string, color: (club.color as string | null) ?? null },
+    }),
+  );
+}
+
 /** Quien ya tiene cuenta en Jauría (por otro club) acepta la invitación con ella. */
 export async function unirmeConMiCuenta(token: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
   const { data: slug, error } = await supabase.rpc("invitacion_aceptar", { p_token: token });
   if (error) return { error: mensajeDeError(error) };
   await programarBienvenida(slug as string);
+  await avisarSiEntraQuienPreside(token);
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }
@@ -865,6 +913,7 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
     const usuarioId = creada.user.id;
     after(() => correoParaConfirmar({ sitio, usuarioId, clubId, nueva: true }));
   }
+  await avisarSiEntraQuienPreside(token);
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);
 }
@@ -1058,7 +1107,24 @@ export async function borrarCuota(slug: string, cuotaId: string, _previo: Estado
   return { ok: "Cuota borrada." };
 }
 
-/** «Crea tu club o grupo»: cualquiera, sin cuenta, pide el suyo. Lo atiende la administración de Jauría. */
+/** La dirección que se propone para un club nuevo a partir de su nombre: «Pá onde vamos?» → «pa-onde-vamos». */
+function aDireccion(nombre: string) {
+  return nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ñ/g, "n").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36);
+}
+
+/**
+ * Huella de la conexión de quien pide un club (para el tope diario y el bloqueo de «Rechazar»): la IP cifrada con un
+ * secreto del servidor, nunca la IP. Sin IP (en local a veces), nada.
+ */
+async function huellaDeConexion(): Promise<string | null> {
+  const cabeceras = await headers();
+  const ip = (cabeceras.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || cabeceras.get("x-real-ip")?.trim() || "";
+  if (!ip) return null;
+  const secreto = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "jauria";
+  return createHash("sha256").update(`${secreto}:${ip}`).digest("hex").slice(0, 32);
+}
+
+/** «Crea tu club o grupo»: cualquiera, sin cuenta, crea el suyo (con email, al momento; si no, lo atiende la administración). */
 export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombreClub = texto(datos, "nombre_club").slice(0, 80);
   const contactoNombre = texto(datos, "contacto_nombre").slice(0, 80);
@@ -1066,7 +1132,10 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   const telefono = texto(datos, "contacto_telefono").slice(0, 30);
   if (!nombreClub) return { error: "Dinos cómo se llama vuestro club o grupo." };
   if (!contactoNombre) return { error: "Dinos tu nombre." };
-  if (!email && !telefono) return { error: "Déjanos un email o un teléfono para contestarte." };
+  // Solo pueblos y ciudades de verdad (de la lista): así sale en el mapa de clubes.
+  const lugarReal = localidadReal(texto(datos, "localidad"), texto(datos, "provincia"));
+  if (!lugarReal) return { error: "Elige vuestro pueblo o ciudad de la lista: escribe y toca el que es." };
+  if (!email) return { error: "Déjanos tu email: con él entras." };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Ese email no parece bien escrito." };
   if (telefono && !esTelefono(telefono)) return { error: TELEFONO_MAL };
   // Campo trampa: las personas no lo ven; los programas que rellenan todo, sí.
@@ -1075,21 +1144,58 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   // Se guarda desde el servidor (la base de datos ya no deja mandarla directamente sin pasar el control antirrobots).
   const supabase = crearClienteDeServicio();
   if (!supabase) return { error: "Ahora mismo no se puede mandar. Inténtalo más tarde." };
-  const { error } = await supabase.from("peticiones_alta").insert({
+  const esGrupo = datos.get("tipo") === "grupo";
+  const sitio = await direccionDelSitio();
+  const alMomento = Boolean(email) && (entorno() !== "real" || titularCompleto());
+  const mirarCorreo = `Si no lo ves, mira en «Correo no deseado» o «Promociones».`;
+  // ¿Lo ha pedido ya (mismo correo y mismo nombre, en los dos días que vale el botón)? Entonces no se hace otra
+  // petición ni otro club: vale el mismo botón. Si fue hace nada, no se le manda otro correo igual; si no, se le
+  // reenvía el mismo (por si lo borró).
+  if (alMomento) {
+    const { data: previas } = await supabase
+      .from("peticiones_alta")
+      .select("clave, creada_en, nombre_club")
+      .ilike("contacto_email", email.replace(/[%_\\]/g, "\\$&"))
+      .neq("estado", "descartada")
+      .gte("creada_en", new Date(Date.now() - 47 * 3600_000).toISOString())
+      .order("creada_en", { ascending: false })
+      .limit(10);
+    const misma = (previas ?? []).find((x) => normalizar(x.nombre_club as string) === normalizar(nombreClub) && x.clave);
+    if (misma) {
+      const reciente = new Date(misma.creada_en as string).getTime() > Date.now() - 10 * 60_000;
+      if (!reciente) {
+        const clave = misma.clave as string;
+        after(() => correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave, reenvio: true }));
+      }
+      return {
+        ok: reciente
+          ? `Ya te lo mandamos hace un momento a ${email}: toca el botón de ese correo. ${mirarCorreo}`
+          : `Te hemos vuelto a mandar el correo a ${email}. Toca su botón y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. ${mirarCorreo}`,
+      };
+    }
+  }
+  const { data: nueva, error } = await supabase.from("peticiones_alta").insert({
     tipo: datos.get("tipo") === "grupo" ? "grupo" : "club",
     nombre_club: nombreClub,
-    localidad: textoONada(datos, "localidad")?.slice(0, 80) ?? null,
-    provincia: textoONada(datos, "provincia")?.slice(0, 80) ?? null,
+    localidad: lugarReal.nombre,
+    provincia: lugarReal.provincia,
     miembros: textoONada(datos, "miembros")?.slice(0, 40) ?? null,
     contacto_nombre: contactoNombre,
     contacto_email: email || null,
     contacto_telefono: telefono || null,
     mensaje: textoONada(datos, "mensaje")?.slice(0, 1000) ?? null,
-  });
+    padrino: /^[a-z0-9-]{1,60}$/.test(texto(datos, "padrino")) ? texto(datos, "padrino") : null,
+    ip_huella: await huellaDeConexion(),
+  }).select("id, clave").single();
   if (error) return { error: mensajeDeError(error) };
-  // A la administración de Jauría, al momento.
-  const sitio = await direccionDelSitio();
-  const esGrupo = datos.get("tipo") === "grupo";
+  // Con email, se crea en cuanto confirma su correo (migraciones 140 y 142): hasta tocar el botón del correo no se crea
+  // nada. En el sitio real, solo cuando el aviso legal diga quién presta el servicio; si no, queda para la administración.
+  if (alMomento) {
+    const clave = (nueva as { clave: string }).clave;
+    after(() => correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave }));
+    return { ok: `Te hemos mandado un correo a ${email}. Toca el botón que trae y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. ${mirarCorreo}` };
+  }
+  // Sin alta al momento: a la administración, para darlo de alta a mano.
   const lugar = [textoONada(datos, "localidad"), textoONada(datos, "provincia")].filter(Boolean).join(", ");
   after(() =>
     correoParaLaAdministracion({
@@ -1110,7 +1216,66 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
       ruta: "/admin",
     }),
   );
-  return { ok: "¡Recibido! Lo revisamos y te escribimos con el enlace para entrar." };
+  return { ok: "¡Recibido! Lo revisamos y te mandamos el enlace para entrar. Si nos has dejado el email, mira también en «Correo no deseado» o «Promociones»." };
+}
+
+/**
+ * El botón del correo «Confirma tu correo para crear…» (migración 142): crea el club o grupo (privado y sin revisar) y
+ * lleva a su invitación de presidente. Con un nombre feo no se crea: queda para la administración.
+ */
+export async function confirmarAlta(clave: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!/^[0-9a-f]{48}$/.test(clave)) return { error: "Este enlace no vale." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Ahora mismo no se puede. Inténtalo más tarde." };
+  const { data: pet } = await servicio
+    .from("peticiones_alta")
+    .select("nombre_club, contacto_nombre, contacto_email, tipo, localidad, provincia, miembros")
+    .eq("clave", clave)
+    .maybeSingle();
+  if (!pet) return { error: "Este enlace ya no vale. Si quieres crear tu club o grupo, vuelve a pedirlo." };
+  const { data, error } = await servicio.rpc("confirmar_alta", { p_clave: clave, p_direccion: aDireccion(pet.nombre_club as string) });
+  if (error) return { error: mensajeDeError(error) };
+  const r = ((data ?? []) as { estado: string; club_id: string | null; token: string | null; direccion: string | null }[])[0];
+  if (!r) return { error: "Este enlace ya no vale." };
+  const email = pet.contacto_email as string;
+  const nombreClub = pet.nombre_club as string;
+  const esGrupo = pet.tipo === "grupo";
+  const sitio = await direccionDelSitio();
+  if (r.estado !== "ya") {
+    const lugar = [pet.localidad, pet.provincia].filter(Boolean).join(", ");
+    after(() =>
+      correoParaLaAdministracion({
+        sitio,
+        tipo: "peticion",
+        ref: `${clave}:${r.estado}`,
+        asunto: r.estado === "revisar" ? `Revisar nombre: ${nombreClub}` : `${esGrupo ? "Grupo" : "Club"} nuevo en Jauría: ${nombreClub}`,
+        titulo: r.estado === "revisar" ? `${nombreClub}: ¿va en serio?` : `${nombreClub} ya está en Jauría`,
+        parrafos: [
+          r.estado === "revisar"
+            ? `**${pet.contacto_nombre as string}** ha confirmado su correo, pero el nombre parece ofensivo y no se ha creado. Si va en serio, dalo de alta a mano; si no, descártalo.`
+            : `**${pet.contacto_nombre as string}** ha confirmado su correo y ha creado ${esGrupo ? "su grupo" : "su club"} (/c/${r.direccion}). Está **privado hasta que lo revises**: si está bien, dale a «Está bien»; si es falso u ofensivo, «Rechazar» lo borra y bloquea su correo.`,
+        ],
+        ficha: [
+          { icono: esGrupo ? "👥" : "🏁", titulo: esGrupo ? "Grupo" : "Club", valor: nombreClub },
+          ...(lugar ? [{ icono: "📍", titulo: "Dónde", valor: lugar }] : []),
+          ...(pet.miembros ? [{ icono: "🏍️", titulo: "Cuántos son", valor: pet.miembros as string }] : []),
+          { icono: "✉️", titulo: "Email", valor: email },
+        ],
+        ruta: r.club_id ? `/admin/clubes/${r.club_id}` : "/admin",
+      }),
+    );
+  }
+  // En el mapa de clubes desde el primer día: el punto de su pueblo (lo afinan en «Web del club»).
+  if (r.estado === "creado" && r.club_id) {
+    const punto = pet.localidad && pet.provincia ? localidadReal(pet.localidad as string, pet.provincia as string) : null;
+    if (punto) await servicio.from("clubes").update({ sede_lat: punto.lat, sede_lon: punto.lon }).eq("id", r.club_id).is("sede_lat", null);
+  }
+  if (r.estado === "revisar") {
+    return { ok: "Correo confirmado. Antes de crearlo le echamos un ojo al nombre y te escribimos en cuanto esté (suele ser en el día)." };
+  }
+  if (!r.token) redirect(`/entrar?siguiente=${encodeURIComponent(`/c/${r.direccion}/inicio`)}`);
+  // Sin más correos: si cierra la pantalla, el mismo botón del correo de confirmar le vuelve a traer aquí.
+  redirect(`/c/${r.direccion}/unirse/${r.token}?email=${encodeURIComponent(email)}`);
 }
 
 /** Qué avisos quiere cada uno: se guardan para todos sus clubes. */
@@ -1126,6 +1291,7 @@ export async function guardarAvisos(slug: string, _previo: EstadoAccion, datos: 
     chat_salidas: si("chat_salidas"),
     noticias: si("noticias"),
     comentarios: si("comentarios"),
+    sede: si("sede"),
     en_el_icono: si("en_el_icono"),
     en_pantalla: si("en_pantalla"),
     actualizado_en: new Date().toISOString(),
@@ -1283,6 +1449,55 @@ export async function dejarDeCompartirUbicacion(salidaId: string): Promise<void>
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user) return;
   await supabase.from("ubicaciones").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
+  // Y si la app de Android la seguía mandando con el móvil bloqueado, su pase deja de valer: se para sola.
+  await supabase.rpc("quitar_pase_de_ubicacion", { p_salida: salidaId });
+}
+
+/** ¿La app de Android sigue mandando mi posición en esta salida con el móvil bloqueado? */
+export async function laAppComparte(salidaId: string): Promise<boolean> {
+  if (!ES_UUID.test(salidaId)) return false;
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("tengo_pase_de_ubicacion", { p_salida: salidaId });
+  return data === true;
+}
+
+/**
+ * Pase para que la app de Android siga mandando tu posición con el móvil bloqueado (migración 123). Vale solo para ti,
+ * para esta salida y hasta que acabe; la web se lo pasa a la app al abrir `intent://ubicacion`.
+ */
+export async function paseDeUbicacion(salidaId: string): Promise<{ pase?: string; error?: string }> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("pase_de_ubicacion", { p_salida: salidaId });
+  if (error) return { error: mensajeDeError(error) };
+  return typeof data === "string" ? { pase: data } : { error: "No se ha podido preparar. Prueba otra vez." };
+}
+
+/**
+ * Pase para que la app de Android lleve la radio de la ruta con el móvil bloqueado (migración 131): oye las voces de
+ * los demás y manda las tuyas sin la pantalla. Como el de la ubicación: solo tuyo, de esta salida y hasta que acabe.
+ */
+export async function paseDeRadio(salidaId: string): Promise<{ pase?: string; error?: string }> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("pase_de_radio", { p_salida: salidaId });
+  if (error) return { error: mensajeDeError(error) };
+  return typeof data === "string" ? { pase: data } : { error: "No se ha podido preparar. Prueba otra vez." };
+}
+
+/** ¿La app de este móvil (u otro mío) lleva la radio de esta salida? */
+export async function laAppLlevaLaRadio(salidaId: string): Promise<boolean> {
+  if (!ES_UUID.test(salidaId)) return false;
+  const supabase = await crearCliente();
+  const { data } = await supabase.rpc("tengo_pase_de_radio", { p_salida: salidaId });
+  return data === true;
+}
+
+/** «Apagar la radio» desde la pantalla: la app lo nota en la siguiente vuelta y quita su aviso. */
+export async function apagarLaRadioDeLaApp(salidaId: string): Promise<void> {
+  if (!ES_UUID.test(salidaId)) return;
+  const supabase = await crearCliente();
+  await supabase.rpc("quitar_pase_de_radio", { p_salida: salidaId });
 }
 
 /** Cambiar mi contraseña, sabiendo la actual. Cierra la sesión en los demás dispositivos. */
@@ -1611,6 +1826,7 @@ export async function yaEnCasa(slug: string, salidaId: string, _previo: EstadoAc
   const supabase = await crearCliente();
   const { error } = await supabase.rpc("ya_en_casa", { p_salida: salidaId });
   if (error) return { error: mensajeDeError(error) };
+  await supabase.rpc("quitar_pase_de_ubicacion", { p_salida: salidaId });
   revalidatePath(`/c/${slug}/salidas/${salidaId}`);
   return { ok: "¡Bien! Ya saben que estás en casa." };
 }
@@ -1621,4 +1837,35 @@ export async function marcarGuiaVista(id: string): Promise<void> {
   if (!GUIAS.some((g) => g.id === id)) return;
   const supabase = await crearCliente();
   await supabase.from("guias_vistas").upsert(guiasQueSeDanPorVistas(id).map((guia) => ({ guia })), { onConflict: "usuario_id,guia", ignoreDuplicates: true });
+}
+
+/**
+ * «Ya hemos pagado» en «Plan del club»: queda anotado (con cómo se pagó) y le llega un correo a la administración para
+ * que lo mire en la cuenta y lo apunte. No da nada por pagado: eso solo lo hace la administración al apuntar el pago.
+ */
+export async function avisarDePago(clubId: string, slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(clubId)) return { error: "No se encuentra el club." };
+  const metodo = texto(datos, "metodo");
+  const supabase = await crearCliente();
+  const { data: nombre, error } = await supabase.rpc("avisar_de_pago", { p_club: clubId, p_metodo: metodo });
+  if (error) return { error: mensajeDeError(error) };
+  const sitio = await direccionDelSitio();
+  const nota = textoONada(datos, "nota");
+  after(() =>
+    correoParaLaAdministracion({
+      sitio,
+      tipo: "pago",
+      ref: `${clubId}:${new Date().toISOString().slice(0, 13)}`,
+      asunto: `${nombre as string} dice que ya ha pagado`,
+      titulo: `${nombre as string} dice que ya ha pagado`,
+      parrafos: ["Míralo en la cuenta y, si ha llegado, apúntalo en su ficha: así se alarga su plan y le dejan de llegar recordatorios."],
+      ficha: [
+        { icono: "💶", titulo: "Cómo", valor: METODOS_DE_PAGO[metodo as MetodoDePago] ?? metodo },
+        ...(nota ? [{ icono: "📝", titulo: "Nota", valor: nota.slice(0, 300) }] : []),
+      ],
+      ruta: `/admin/clubes/${clubId}`,
+    }),
+  );
+  revalidatePath(`/c/${slug}/junta/plan`);
+  return { ok: "Gracias. En cuanto lo veamos en la cuenta lo apuntamos y aquí saldrá «Pagado hasta…»." };
 }

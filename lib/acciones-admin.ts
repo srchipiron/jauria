@@ -2,23 +2,24 @@
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { correoDeInvitacion, correoDeRespuesta } from "@/lib/correo/avisos";
-import { direccionDelSitio } from "@/lib/sesion";
+import { correoDeClubRevisado, correoDeInvitacion, correoDeRespuesta } from "@/lib/correo/avisos";
+import { direccionDelSitio, GALLETA_ARREGLAR } from "@/lib/sesion";
 import { mensajeDeError } from "@/lib/errores";
 import { borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFicheros, rutasDe } from "@/lib/fotos-servidor";
 import { almacenListo } from "@/lib/almacen";
 import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
 import { titularCompleto } from "@/lib/legal";
 import { entorno, laboratorioPermitido } from "@/lib/novedades";
-import { ORDEN_PLANES } from "@/lib/planes";
+import { METODOS_DE_PAGO, ORDEN_PLANES } from "@/lib/planes";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { ES_UUID, ORDEN_ROL, type EstadoAccion, type Rol, type TipoMoto } from "@/lib/tipos";
 
-/** Enciende o apaga el modo actualización («En boxes») para toda la app. */
+/** Enciende o apaga el modo actualización («Al ralentí») para toda la app. */
 export async function modoActualizacionAdmin(activar: boolean, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const minutos = Number(texto(datos, "minutos"));
   const vuelve = activar && Number.isFinite(minutos) && minutos > 0 && minutos <= 24 * 60 ? new Date(Date.now() + minutos * 60_000).toISOString() : null;
@@ -32,7 +33,7 @@ export async function modoActualizacionAdmin(activar: boolean, _previo: EstadoAc
   revalidatePath("/admin");
   return {
     ok: activar
-      ? "Modo actualización encendido. En unos segundos todos verán «Estamos en boxes»; tú sigues entrando para comprobar."
+      ? "Modo actualización encendido. En unos segundos todos verán «Al ralentí»; tú sigues entrando para comprobar."
       : "Modo actualización apagado. La app vuelve a estar abierta para todos.",
   };
 }
@@ -101,6 +102,10 @@ export async function crearClubAdmin(_previo: EstadoAccion, datos: FormData): Pr
     const { data: peticiones } = await supabase.rpc("admin_peticiones_alta");
     const email = ((peticiones ?? []) as { id: string; contacto_email: string | null }[]).find((x) => x.id === peticion)?.contacto_email;
     const servicio = crearClienteDeServicio();
+    // Si la pidió con el enlace de otro club, ese club queda como su padrino (descuento cuando este pague).
+    const { data: dePeticion } = servicio ? await servicio.from("peticiones_alta").select("padrino").eq("id", peticion).maybeSingle() : { data: null };
+    const padrino = (dePeticion as { padrino: string | null } | null)?.padrino;
+    if (padrino) await supabase.rpc("admin_poner_padrino", { p_club: fila.club_id, p_padrino_slug: padrino });
     if (email && servicio) {
       const { data: inv } = await servicio.from("invitaciones").select("id").eq("token", fila.token).maybeSingle();
       const sitio = await direccionDelSitio();
@@ -156,11 +161,82 @@ export async function guardarPlanAdmin(id: string, _previo: EstadoAccion, datos:
   return { ok: "Plan guardado." };
 }
 
+/** A qué Bizum y a qué Revolut se paga Jauría (lo ve quien lleva cada club en «Plan del club»). */
+export async function guardarCobroAdmin(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_guardar_cobro", { p_bizum: texto(datos, "bizum"), p_revolut: texto(datos, "revolut") });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Guardado. Ya sale en «Plan del club»." };
+}
+
+/** Apunta un pago que ha llegado (Bizum, Revolut…): la base de datos alarga el «pagado hasta» y quita el aviso. */
+export async function apuntarPagoAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const importe = Number(texto(datos, "importe").replace(",", "."));
+  if (!Number.isFinite(importe) || importe < 0 || importe > 100000) return { error: "El importe va de 0 a 100.000 €." };
+  const metodo = texto(datos, "metodo");
+  if (!(metodo in METODOS_DE_PAGO)) return { error: "Elige cómo se pagó." };
+  const dia = texto(datos, "pagado_el");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return { error: "Pon el día del pago." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.rpc("admin_apuntar_pago", {
+    p_club: id,
+    p_importe: importe,
+    p_metodo: metodo,
+    p_pagado_el: dia,
+    p_nota: texto(datos, "nota") || null,
+    p_donativo: datos.get("donativo") === "on",
+  });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  if (datos.get("donativo") === "on") return { ok: "Donativo apuntado. El plan no cambia." };
+  const hasta = new Date(`${data as string}T12:00:00Z`).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+  return { ok: `Pago apuntado: cubre hasta el ${hasta}.` };
+}
+
+/** Borra un pago mal apuntado: el vencimiento vuelve al del último pago que quede. */
+export async function borrarPagoAdmin(pago: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(pago)) return { error: "No se encuentra el pago." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("admin_borrar_pago", { p_pago: pago });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  return { ok: "Pago borrado." };
+}
+
 export async function invitarPresidenteAdmin(id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
   const { data, error } = await supabase.rpc("admin_invitar_presidente", { p_club: id, p_nombre: texto(datos, "nombre") });
   if (error) return { error: mensajeDeError(error) };
   redirect(`/admin/clubes/${id}?invitacion=${data as string}`);
+}
+
+/**
+ * Vuelve a mandar por correo una invitación de presidente sin usar, al mismo email al que se mandó la primera vez
+ * (el de la petición de «Crea tu club o grupo»). Por si se perdió o cayó en «Correo no deseado».
+ */
+export async function reenviarInvitacionAdmin(clubId: string, invitacionId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(invitacionId)) return { error: "No se encuentra la invitación." };
+  const { ok } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Ahora mismo no se puede mandar. Inténtalo más tarde." };
+  const { data: inv } = await servicio.from("invitaciones").select("id, estado, rol").eq("id", invitacionId).eq("club_id", clubId).maybeSingle();
+  if (!inv || inv.estado !== "pendiente" || inv.rol !== "presidente") return { error: "Esa invitación ya no está pendiente." };
+  const { data: antes } = await servicio
+    .from("correos_enviados")
+    .select("email")
+    .eq("tipo", "invitacion")
+    .like("ref", `${invitacionId}%`)
+    .order("creado_en", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const para = (antes?.email as string | undefined) ?? null;
+  if (!para) return { error: "No sabemos a qué correo mandarla: pásale el enlace por WhatsApp." };
+  const sitio = await direccionDelSitio();
+  const resultado = await correoDeInvitacion({ sitio, invitacionId, quienInvita: "Jauría", para, reenvio: true });
+  revalidatePath(`/admin/clubes/${clubId}`);
+  return resultado === "enviado" ? { ok: "Mandada otra vez por correo." } : { error: "No se ha podido mandar. Pásale el enlace por WhatsApp." };
 }
 
 /** Anular una invitación de presidente que no se ha usado (se mandó a quien no era, se perdió…). */
@@ -199,6 +275,28 @@ export async function borrarClubAdmin(id: string, _previo: EstadoAccion, datos: 
   // Si algo falla, como mucho quedan ficheros sueltos.
   await quitarFicheros(rutas);
   revalidatePath("/", "layout");
+  redirect("/admin?borrado=1");
+}
+
+/**
+ * Un club creado desde «Crea tu club»: está bien (se hace público) o se rechaza por falso u ofensivo (se borra con sus fotos y se bloquean su
+ * correo, para siempre, y su conexión, 7 días).
+ */
+export async function revisarClubAdmin(id: string, bueno: boolean, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const supabase = await crearCliente();
+  // Las fotos que haya subido (un logo ofensivo…): la lista antes, porque al borrar el club se va su registro.
+  const servicio = !bueno ? crearClienteDeServicio() : null;
+  const rutas = servicio && ES_UUID.test(id) ? await rutasDe(servicio, { club: id }) : [];
+  const { error } = await supabase.rpc("admin_revisar_club", { p_club: id, p_bueno: bueno });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath("/", "layout");
+  if (bueno) {
+    // A quien lo creó: el correo de «ya está revisado» (en su chat ya le ha salido el mensaje del equipo, con aviso al móvil).
+    const sitio = await direccionDelSitio();
+    after(() => correoDeClubRevisado({ sitio, clubId: id }));
+    return { ok: "Revisado: ya es público. Se lo hemos dicho por su chat y por correo." };
+  }
+  await quitarFicheros(rutas);
   redirect("/admin?borrado=1");
 }
 
@@ -624,4 +722,17 @@ export async function borrarMensajeAdmin(mensajeId: string, _previo: EstadoAccio
   if (error) return { error: mensajeDeError(error) };
   revalidatePath("/", "layout");
   return { ok: "Borrado." };
+}
+
+/** Entra en un club a arreglarlo: dentro lo ve y lo toca todo, aunque sea un miembro más (hasta que salga). */
+export async function entrarAArreglar(clubId: string, slug: string) {
+  if (!ES_UUID.test(clubId) || !(await soyAdmin()).ok) redirect("/admin");
+  (await cookies()).set(GALLETA_ARREGLAR, clubId, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 4 * 60 * 60 });
+  redirect(`/c/${encodeURIComponent(slug)}/inicio`);
+}
+
+/** Vuelve a ver el club como es: con los permisos de su papel. */
+export async function dejarDeArreglar(slug: string) {
+  (await cookies()).delete(GALLETA_ARREGLAR);
+  redirect(`/c/${encodeURIComponent(slug)}/inicio`);
 }

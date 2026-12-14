@@ -1,0 +1,16 @@
+# El mapa de España en trocitos, guardados cerca de cada usuario (Cloudflare Workers, plan gratuito).
+# Lee `mapas/espana.pmtiles` del cubo de R2 de las fotos y sirve /espana/{z}/{x}/{y}.mvt.
+# Desplegar: `npx wrangler deploy` desde esta carpeta (necesita CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID).
+name = "jauria-mapa-pruebas"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [{ pattern = "mapa-pruebas.jauria.club", custom_domain = true }]
+
+[[r2_buckets]]
+binding = "CUBO"
+bucket_name = "jauria-fotos-pruebas"
+
+[vars]
+FICHERO = "mapas/espana.pmtiles"
+ORIGENES = "https://pruebas.jauria.club,http://localhost:3002"

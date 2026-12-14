@@ -9,6 +9,8 @@ import { leerRuta } from "@/lib/gpx";
 import { previsionDeSalida } from "@/lib/tiempo";
 import { leerParadas, tiempoDeRuta, type AvisoDelTiempo } from "@/lib/tiempo-ruta";
 import { diasHasta, DIAS_DE_AVISO, hoyPeninsular, nombreDeFecha, type TipoDeFecha } from "@/lib/taller";
+import { DIAS_DE_MARGEN, diaDeJauria, euros, importeAnual, importeAPagar, telefonoLegible, type Plan } from "@/lib/planes";
+import { datosDeCobro } from "@/lib/cobro";
 
 // Quién recibe cada correo de Jauría y cuándo. Lo que dice cada uno está en `contenidos.ts`.
 // Se llaman con `after()` desde las acciones (la persona no espera a que salga el correo) y desde el recordatorio
@@ -102,7 +104,8 @@ async function laSalida(id: string) {
 // ---------------------------------------------------------------------------------------------
 
 /** Invitación personal con email: le llega el enlace para crearse la cuenta. */
-export async function correoDeInvitacion(p: { sitio?: string; invitacionId: string; quienInvita?: string | null; para?: string | null }) {
+/** `reenvio`: la administración la vuelve a mandar (se anota aparte; si no, se tomaría por repetida y no saldría). */
+export async function correoDeInvitacion(p: { sitio?: string; invitacionId: string; quienInvita?: string | null; para?: string | null; reenvio?: boolean }) {
   const servicio = crearClienteDeServicio();
   if (!servicio) return;
   const { data: inv } = await servicio.from("invitaciones").select("id, club_id, nombre, email, rol, token, caduca_en").eq("id", p.invitacionId).maybeSingle();
@@ -118,10 +121,19 @@ export async function correoDeInvitacion(p: { sitio?: string; invitacionId: stri
     nombre: inv.nombre as string,
     rol: inv.rol as Rol,
     quienInvita: p.quienInvita ?? null,
-    enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}`,
+    // Si la invitación no lleva email (la de quien pidió su club), el enlace lo lleva para dejarlo ya escrito al crear la
+    // cuenta, sin atarla a él: puede usar otro.
+    enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}${inv.email ? "" : `?email=${encodeURIComponent(para)}`}`,
     caduca: inv.caduca_en as string,
   });
-  await enviarCorreo({ para, tipo: "invitacion", ref: inv.id as string, asunto, correo });
+  return enviarCorreo({ para, tipo: "invitacion", ref: p.reenvio ? `${inv.id as string}:${Date.now()}` : (inv.id as string), asunto, correo });
+}
+
+/** «Crea tu club o grupo»: el correo con el botón que lo crea (migración 142). */
+export async function correoParaCrearClub(p: { sitio?: string; para: string; nombre: string; club: string; grupo: boolean; clave: string; reenvio?: boolean }) {
+  const sitio = sitioDeCorreos(p.sitio);
+  const { asunto, correo } = C.confirmarAlta({ sitio, nombre: p.nombre, club: p.club, grupo: p.grupo, enlace: `${sitio}/crear/confirmar/${p.clave}` });
+  return enviarCorreo({ para: p.para, tipo: "confirmar_alta", ref: p.reenvio ? `${p.clave}:${Date.now()}` : p.clave, asunto, correo });
 }
 
 /** Bienvenida al entrar en un club o grupo. */
@@ -139,6 +151,38 @@ export async function correoDeBienvenida(p: { sitio?: string; clubId: string; us
   const bajas = enlacesDeBaja(sitio, d.token, "club");
   const { asunto, correo } = C.bienvenida({ sitio, club, nombre: d.nombre, baja: bajas.baja });
   await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "bienvenida", ref: club.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+}
+
+/** Ya es de pleno derecho (era simpatizante o aspirante): lo mira la base de datos, no quien cambia el rol. */
+export async function correoDePasoASocio(p: { sitio?: string; clubId: string; usuarioId: string }) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  const { data: m } = await servicio.from("miembros").select("pasa_a_socio_en").eq("club_id", p.clubId).eq("usuario_id", p.usuarioId).eq("activo", true).maybeSingle();
+  // Solo si acaba de pasar (hace menos de 10 minutos): un cambio de rol cualquiera no manda nada.
+  if (!m?.pasa_a_socio_en || new Date(m.pasa_a_socio_en as string).getTime() < Date.now() - 10 * 60_000) return;
+  const [club, [d]] = await Promise.all([elClub(p.clubId), destinatarios([p.usuarioId])]);
+  if (!club || !d || !quiere(d, "club")) return;
+  const sitio = sitioDeCorreos(p.sitio);
+  const bajas = enlacesDeBaja(sitio, d.token, "club");
+  const { asunto, correo } = C.pasaASocio({ sitio, club, nombre: d.nombre, baja: bajas.baja });
+  await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "pasa_a_socio", ref: `${club.id}:${m.pasa_a_socio_en as string}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+}
+
+/** La administración ha dado por bueno un club o grupo nuevo: se lo cuenta a quien lo lleva. */
+export async function correoDeClubRevisado(p: { sitio?: string; clubId: string }) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  const { data: jefes } = await servicio.from("miembros").select("usuario_id").eq("club_id", p.clubId).eq("rol", "presidente").eq("activo", true);
+  const ids = ((jefes ?? []) as { usuario_id: string }[]).map((j) => j.usuario_id);
+  const [club, gente] = await Promise.all([elClub(p.clubId), destinatarios(ids)]);
+  if (!club) return;
+  const sitio = sitioDeCorreos(p.sitio);
+  for (const d of gente) {
+    if (!quiere(d, "club")) continue;
+    const bajas = enlacesDeBaja(sitio, d.token, "club");
+    const { asunto, correo } = C.clubRevisado({ sitio, club, nombre: d.nombre, baja: bajas.baja });
+    await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "club_revisado", ref: club.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+  }
 }
 
 /** Salida oficial nueva: a la gente del club que quiere estos correos (menos a quien la ha creado). */
@@ -315,6 +359,18 @@ export async function recordatoriosDeManana(sitioDado?: string) {
       if (r === "enviado") correos++;
     }
   }
+  // A quien lleva una salida que hay que abrir y sigue sin el punto en el mapa: sin él se cancela sola.
+  const { data: sinPunto } = await servicio.from("salidas").select(`${COLUMNAS_SALIDA}, abrir_obligatorio`)
+    .eq("estado", "programada").eq("abrir_obligatorio", true).is("encuentro_lat", null).not("creado_por", "is", null)
+    .gt("fecha", new Date().toISOString()).lt("fecha", hasta);
+  for (const fila of (sinPunto ?? []) as FilaSalida[]) {
+    const [club, [d]] = await Promise.all([elClub(fila.club_id), destinatarios([fila.creado_por!])]);
+    if (!club || !d || !quiere(d, "recordatorios")) continue;
+    const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
+    const { asunto, correo } = C.salidaSinPunto({ sitio, club, salida: fila, nombre: d.nombre, baja: bajas.baja });
+    const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "sin_punto", ref: fila.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+    if (r === "enviado") correos++;
+  }
   return { salidas: salidas.length, correos };
 }
 
@@ -388,6 +444,49 @@ export async function resumenesDelClub(opciones: { sitio?: string; forzar?: bool
   return { clubes: conNovedades, correos };
 }
 
+/**
+ * Puesta en marcha (lo lanza el recordatorio diario): a quien lleva un club o grupo creado hace 3 días (y otra vez a
+ * los 10) que aún no ha arrancado (menos de 4 personas o ninguna salida), qué le falta y un botón al siguiente paso.
+ * Solo si no ha entrado en la app estos dos últimos días (si entra, ya lo ve en «Pon en marcha tu club»). Cada vez,
+ * una sola vez por club y persona. Para el plan de negocio: muchos clubes se crean y se quedan con una persona.
+ */
+export async function arranqueDeClubes(sitioDado?: string) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { clubes: 0, correos: 0 };
+  const sitio = sitioDeCorreos(sitioDado);
+  const ahora = Date.now();
+  const hace = (dias: number) => new Date(ahora - dias * 86400000).toISOString();
+  // De 3 a 12 días: el primero entre el día 3 y el 9; el segundo desde el 10 (y hasta el 12, por si un día no se lanzó).
+  const { data: clubes } = await servicio.from("clubes").select("id, creado_en").eq("activo", true).lte("creado_en", hace(3)).gte("creado_en", hace(12)).limit(200);
+  let correos = 0;
+  let parados = 0;
+  for (const c of (clubes ?? []) as { id: string; creado_en: string }[]) {
+    const vez: 1 | 2 = Date.parse(c.creado_en) <= Date.parse(hace(10)) ? 2 : 1;
+    const [{ count: gente }, { count: salidas }] = await Promise.all([
+      servicio.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", c.id).eq("activo", true),
+      servicio.from("salidas").select("id", { count: "exact", head: true }).eq("club_id", c.id),
+    ]);
+    if ((gente ?? 0) >= 4 && (salidas ?? 0) > 0) continue;
+    parados++;
+    const ids = await quienesAdministran(c.id);
+    if (!ids.length) continue;
+    const { data: accesos, error } = await servicio.rpc("correo_ultimos_accesos", { p_usuarios: ids });
+    // Si no se puede saber cuándo entraron, no se escribe: mejor callar que molestar.
+    if (error) continue;
+    const recientes = new Set(((accesos ?? []) as { usuario_id: string; ultimo_acceso: string | null }[]).filter((a) => a.ultimo_acceso && a.ultimo_acceso >= hace(2)).map((a) => a.usuario_id));
+    const club = await elClub(c.id);
+    if (!club) continue;
+    for (const d of await destinatarios(ids.filter((u) => !recientes.has(u)))) {
+      if (!quiere(d, "club")) continue;
+      const bajas = enlacesDeBaja(sitio, d.token, "club");
+      const { asunto, correo } = C.arranqueDelClub({ sitio, club, nombre: d.nombre, vez, gente: gente ?? 0, salidas: salidas ?? 0, baja: bajas.baja });
+      const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "arranque", ref: `${c.id}:${vez}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+      if (r === "enviado") correos++;
+    }
+  }
+  return { clubes: parados, correos };
+}
+
 /** «Mi taller»: recordatorio de lo que vence en un mes y en una semana, a su dueño (lo lanza el recordatorio diario). */
 export async function recordatoriosDelTaller(sitioDado?: string) {
   const servicio = crearClienteDeServicio();
@@ -428,6 +527,96 @@ export async function recordatoriosDelTaller(sitioDado?: string) {
     if (r === "enviado") correos++;
   }
   return { fechas: fechas.length, correos };
+}
+
+/** Quién lleva un club: sus miembros activos con «club.administrar» (por su rol o dado a mano). */
+async function quienesAdministran(clubId: string): Promise<string[]> {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return [];
+  const [{ data: miembros }, { data: roles }, { data: ajustes }] = await Promise.all([
+    servicio.from("miembros").select("usuario_id, rol").eq("club_id", clubId).eq("activo", true).limit(2000),
+    servicio.from("permisos_rol").select("rol").eq("club_id", clubId).eq("permiso", "club.administrar"),
+    servicio.from("permisos_miembro").select("usuario_id, concedido").eq("club_id", clubId).eq("permiso", "club.administrar"),
+  ]);
+  const conRol = new Set(((roles ?? []) as { rol: string }[]).map((r) => r.rol));
+  const ajuste = new Map(((ajustes ?? []) as { usuario_id: string; concedido: boolean }[]).map((a) => [a.usuario_id, a.concedido]));
+  return ((miembros ?? []) as { usuario_id: string; rol: string }[])
+    .filter((m) => ajuste.get(m.usuario_id) ?? conRol.has(m.rol))
+    .map((m) => m.usuario_id);
+}
+
+/** En qué momento del aviso de pago está un club, por los días que faltan para que venza (negativos: ya venció). */
+export function etapaDePago(dias: number): C.EtapaDePago | null {
+  if (dias > 31) return null;
+  if (dias > 7) return "mes";
+  if (dias >= 0) return "semana";
+  if (dias > -(DIAS_DE_MARGEN - 7)) return "vencido";
+  if (dias >= -DIAS_DE_MARGEN) return "corte_cerca";
+  return "cortado";
+}
+
+/**
+ * Recordatorios del plan (los lanza el recordatorio diario): a quien lleva cada club, un mes y una semana antes de que
+ * venza, al vencer, una semana antes del corte y al cortar. Cada uno una sola vez por vencimiento. Al cortar, también
+ * a la administración de Jauría. Nadie tiene que acordarse de nada.
+ */
+export async function recordatoriosDePago(sitioDado?: string) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { clubes: 0, correos: 0 };
+  const sitio = sitioDeCorreos(sitioDado);
+  // El día de los planes (en local se puede fingir para ensayar mayo de 2027).
+  const hoy = diaDeJauria();
+  const { data, error } = await servicio.rpc("planes_para_recordar");
+  if (error) return { clubes: 0, correos: 0 };
+  const planes = (data ?? []) as { club_id: string; estado: string; vence: string; importe_anual: number | null; plan: Plan; fundador: boolean; descuento: number | null; en_prueba: boolean }[];
+  const F = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const cobro = planes.length ? await datosDeCobro(true) : { bizum: null, revolut: null };
+  const dia = (fecha: string) => F.format(new Date(`${fecha}T00:00:00Z`));
+  const mas = (fecha: string, n: number) => new Date(Date.parse(`${fecha}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  let correos = 0;
+  for (const p of planes) {
+    if (p.estado === "gratis") continue;
+    const etapa = etapaDePago(diasHasta(p.vence, hoy));
+    // En el mes de prueba no se escribe al entrar (sería el primer día): solo a una semana de acabarla y después.
+    if (!etapa || (p.en_prueba && etapa === "mes")) continue;
+    const club = await elClub(p.club_id);
+    if (!club) continue;
+    const anual = importeAnual(p.plan, p.fundador, p.importe_anual === null ? null : Number(p.importe_anual));
+    const toca = importeAPagar(anual, p.descuento === null ? null : Number(p.descuento));
+    const { count: pagados } = await servicio.from("pagos").select("id", { count: "exact", head: true }).eq("club_id", p.club_id).gt("importe", 0);
+    const ref = `${p.club_id}:${p.vence}:${etapa}`;
+    const textos = {
+      sitio,
+      club,
+      etapa,
+      vence: dia(p.vence),
+      corte: dia(mas(p.vence, DIAS_DE_MARGEN)),
+      importe: toca === null ? "lo acordado" : euros(toca),
+      primero: !pagados,
+      prueba: p.en_prueba,
+      bizum: cobro.bizum ? telefonoLegible(cobro.bizum) : null,
+      enlace: `${sitio}/c/${club.slug}/junta/plan`,
+    };
+    for (const d of await destinatarios(await quienesAdministran(p.club_id))) {
+      const { asunto, correo } = C.pagoDelPlan({ ...textos, nombre: d.nombre });
+      const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "plan_pago", ref, asunto, correo });
+      if (r === "enviado") correos++;
+    }
+    if (etapa === "cortado") {
+      await correoParaLaAdministracion({
+        sitio,
+        tipo: "pago",
+        ref,
+        asunto: `${club.nombre} se ha quedado sin plan`,
+        titulo: `${club.nombre}: lo del plan se ha parado`,
+        parrafos: [`Venció el ${textos.vence} y en el mes de margen no ha llegado el pago. Lo gratis le sigue funcionando. Si paga, apúntalo en su ficha y vuelve todo.`],
+        ficha: [{ icono: "💶", titulo: "Le toca pagar", valor: textos.importe }],
+        ruta: `/admin/clubes/${p.club_id}`,
+        club: { nombre: club.nombre, color: club.color },
+      });
+    }
+  }
+  return { clubes: planes.length, correos };
 }
 
 /** La administración ha contestado a un aviso de problema. */

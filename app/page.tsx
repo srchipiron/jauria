@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
+import { enAnioGratis } from "@/lib/planes";
+import { sitioPublico } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { unstable_cache } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
 import {
   ArrowRight,
   Check,
@@ -19,6 +24,7 @@ import { MovilDeMuestra } from "@/components/movil-de-muestra";
 import type { ClubDeLiga } from "@/lib/manada";
 import { Pie } from "@/components/pie";
 import { Precios } from "@/components/precios";
+import { LoQueTrae } from "@/components/lo-que-trae";
 import { TablaFrente, type GrupoFrente } from "@/components/tabla-frente";
 import { TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
@@ -39,7 +45,7 @@ const CON_BUSCADOR_DESDE = 7;
 // Lo que pasa hoy en el grupo de WhatsApp, Telegram o Facebook, y cómo queda en Jauría.
 const COMPARATIVA = [
   { antes: "«¿Quién va el domingo?» se pierde entre 200 mensajes", ahora: "Lista de quién va, con plazas y un toque para apuntarse" },
-  { antes: "El punto de encuentro, en un audio de hace tres días", ahora: "Mapa con el punto, la ruta GPX y botón para llegar" },
+  { antes: "El punto de encuentro, en un audio de hace tres días", ahora: "Mapa con el punto, la ruta (GPX o dibujada a dedo) y botón para llegar" },
   { antes: "Las cuotas en una libreta y los tickets en un sobre", ahora: "Quién ha pagado, y las cuentas del club con la foto de cada ticket" },
   { antes: "Las fotos de la ruta, desperdigadas en cien móviles", ahora: "Galería de cada salida y la moto del día" },
 ];
@@ -93,21 +99,22 @@ const TABLA: GrupoFrente[] = [
 
 const FUNCIONES = [
   { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
-  { titulo: "Mapa y ruta GPX", texto: "Punto de encuentro y ruta, que se ponen paso a paso al crear la salida, y botones para llegar con Google Maps, Waze o Apple Maps." },
+  { titulo: "Mapa y ruta", texto: "Punto de encuentro y ruta: la subes en GPX, la dibujas tocando el mapa y va sola por las carreteras, o repites con un toque una de otras veces. Mapa con relieve, número de cada carretera y foto aérea, y botones para llegar con Google Maps, Waze o Apple Maps, o para seguir la ruta entera con Google Maps." },
+  { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
+  { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
+  { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
+  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme», que se rellena paso a paso. O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "En ruta", texto: "Ubicación en directo de quien la comparte, «Estoy aquí» al llegar, pedir parada, avisar de un problema y «Ya estoy en casa»." },
   { titulo: "Quién abre y quién cierra", texto: "Guía, escoba, botiquín y mecánico en cada salida, y una pantalla para quien la lleva con quién falta, quién no tiene señal y quién se ha quedado atrás." },
   { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },
   { titulo: "Radio del grupo", texto: "Mensajes de voz en la salida y acceso directo a vuestra llamada de WhatsApp o a BT Talk." },
   { titulo: "Inscripciones", texto: "Para concentraciones y eventos: plazas, precio, talla de camiseta, quién ha pagado y lista en Excel." },
   { titulo: "Con otros clubes", texto: "Invitas a otro club o grupo a tu salida y su gente se apunta desde su Jauría. Y un calendario público de concentraciones, mes a mes." },
-  { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
-  { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano y, si se la roban, el cartel para compartir. Solo lo ve él." },
-  { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
-  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme», que se rellena paso a paso. O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
+  { titulo: "Con local o sin él", texto: "Encendéis solo lo que usáis: sede abierta o cerrada con aviso en el móvil, nevera con lo que debe cada uno, el material y quién se lo ha llevado, normas con puntos en el carné y buzón anónimo para la junta. Lo apagado no sale." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];
 
@@ -126,16 +133,65 @@ const RUTA = [
 
 // Cómo se empieza: de pedir el club a salir a rodar.
 const PASOS = [
-  { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. Lo damos de alta y os llega el enlace para entrar; el logo y los colores los ponéis vosotros." },
+  { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. Al darle, entras ya como presidente (o quien lleva el grupo); el logo y los colores los ponéis vosotros." },
   { titulo: "Invita por WhatsApp", texto: "Cada invitación es un enlace: se manda por WhatsApp y la persona entra en un minuto, sin tiendas de aplicaciones." },
   { titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para el ranking." },
 ];
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
-const PREGUNTAS = [
-  { p: "¿Cuánto cuesta?", r: "Nada hasta el 30 de abril de 2027. Después, los grupos de hasta 15 siguen gratis y los clubes pagan al año por Bizum o Revolut: 190 € hasta 50 socios (95 € si entrasteis antes, como fundadores)." },
+// Es una función: el precio cambia solo el 1 de mayo de 2027 (si fuera una lista fija, se quedaría con el texto viejo).
+// Lo que sale en Google al buscar «app para motoclub» o «app para grupo motero».
+// Dónde está Jauría en redes (@jauriamoto en todas). Facebook y TikTok, cuando se confirmen.
+const REDES = [
+  ["Instagram", "https://www.instagram.com/jauriamoto/"],
+  ["YouTube", "https://www.youtube.com/@jauriamoto"],
+  ["Telegram", "https://t.me/jauriamoto"],
+  ["X", "https://x.com/jauriamoto"],
+] as const;
+
+export const metadata: Metadata = {
+  title: { absolute: "Jauría · la app para motoclubs y grupos moteros" },
+  description:
+    "La app para rodar en grupo: salidas con ruta y punto de encuentro, «Me apunto», chat, avisos, ubicación en directo, la web del club y el ranking. Para motoclubs y grupos de amigos moteros, sin instalar nada.",
+  alternates: { canonical: "/" },
+};
+
+/** Lo que leen Google y compañía de la portada: quiénes somos, qué es la app y las preguntas frecuentes. */
+function DatosDeLaPortada() {
+  const sitio = sitioPublico();
+  const datos = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Organization", "@id": `${sitio}/#jauria`, name: "Jauría", url: `${sitio}/`, logo: `${sitio}/iconos/icono-512.png`, email: "hola@jauria.club" },
+      { "@type": "WebSite", name: "Jauría", url: `${sitio}/`, inLanguage: "es-ES", publisher: { "@id": `${sitio}/#jauria` } },
+      {
+        "@type": "SoftwareApplication",
+        name: "Jauría",
+        applicationCategory: "SportsApplication",
+        operatingSystem: "Android, iOS, web",
+        url: `${sitio}/`,
+        description: "La app para motoclubs y grupos moteros: salidas, rutas, chat, avisos, ubicación en directo, web del club y ranking.",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+        publisher: { "@id": `${sitio}/#jauria` },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: preguntas().map(({ p, r }) => ({ "@type": "Question", name: p, acceptedAnswer: { "@type": "Answer", text: r } })),
+      },
+    ],
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />;
+}
+
+const preguntas = () => [
+  {
+    p: "¿Cuánto cuesta?",
+    r: enAnioGratis()
+      ? "Nada hasta el 30 de abril de 2027. Después, hasta 15 personas sigue gratis; un grupo de amigos de hasta 50 paga 39 € al año y un club de hasta 50 socios, 99 € (la mitad si entrasteis antes, como fundadores). Se paga una vez al año, por Bizum o Revolut."
+      : "Hasta 15 personas, gratis siempre. Un grupo de amigos de hasta 50 paga 39 € al año y un club de hasta 50 socios, 99 €, y el primer mes lo probáis con todo sin pagar. Se paga una vez al año, por Bizum o Revolut.",
+  },
   { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
-  { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar e instalar: lo de dentro se actualiza solo y, si hay app nueva, se pone con un toque." },
+  { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar: comparte tu ubicación en ruta aunque bloquees el móvil, lo de dentro se actualiza solo y la monta GitHub a partir de nuestro código público, para que cualquiera pueda comprobar qué hace." },
   { p: "¿Me entero sin abrir la app?", r: "Sí. El móvil te avisa de una salida nueva, un mensaje o una noticia aunque tengas Jauría cerrada, y solo de lo que tú elijas: sin pitidos por cada «jaja» del grupo." },
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
@@ -144,6 +200,26 @@ const PREGUNTAS = [
   { p: "¿Y si un día Jauría cierra?", r: "No os quedáis sin nada: cada uno se lleva lo suyo con «Descargar mis datos» y la junta saca socios, cuotas y cuentas a Excel cuando quiera." },
   { p: "¿Sirve para un grupo de amigos sin junta?", r: "Sí: elegid «grupo» al crearlo. Sin cargos ni cuotas, y cualquiera puede proponer una salida." },
 ];
+
+/**
+ * La Liga de clubes y grupos de la portada: es igual para todo el que llega sin cuenta y calcularla cuesta (recorre las
+ * salidas de todos los clubes), así que se guarda 5 minutos en vez de hacerla en cada visita. Sin sesión: la pide
+ * como cualquiera de fuera.
+ */
+const ligaDeLaPortada = unstable_cache(
+  async (tipo: "club" | "grupo") => {
+    const anonimo = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await anonimo.rpc("liga_clubes", { p_mes: null, p_tipo: tipo });
+    // Un fallo no se guarda: se vuelve a intentar en la siguiente visita.
+    if (error) throw new Error(error.message);
+    return { data };
+  },
+  ["portada-liga-v1"],
+  // 5 minutos: si un club se hace privado, su nombre deja de salir aquí como mucho en ese rato.
+  { revalidate: 300 },
+);
 
 // Portada de Jauría. Quien ya ha entrado va directo a su club (es la pantalla que abre la app instalada).
 export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -166,8 +242,8 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
   // A la vez: los clubes y la Liga de clubes del mes (solo datos de clubes).
   const [{ data, count }, { data: liga }, { data: ligaGrupos }, aj, { data: proximas }] = await Promise.all([
     consulta,
-    supabase.rpc("liga_clubes", { p_mes: null, p_tipo: "club" }),
-    supabase.rpc("liga_clubes", { p_mes: null, p_tipo: "grupo" }),
+    ligaDeLaPortada("club").catch(() => ({ data: null })),
+    ligaDeLaPortada("grupo").catch(() => ({ data: null })),
     ajustesManada(),
     supabase
       .from("salidas")
@@ -189,6 +265,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="fondo-club">
+      <DatosDeLaPortada />
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-14 px-5 py-6 lg:max-w-6xl lg:gap-24 lg:px-10">
         <header className="flex items-center justify-between gap-4">
           <Marca />
@@ -396,15 +473,9 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Todo lo que trae */}
         <section>
           <TituloSeccion>Lo que trae</TituloSeccion>
-          {/* Una lista para leer, no doce cajas con su icono: el nombre en negrita y lo que hace al lado. */}
-          <dl className="grid lg:grid-cols-2 lg:gap-x-12">
-            {FUNCIONES.map(({ titulo, texto }) => (
-              <div key={titulo} className="flex flex-col gap-0.5 border-b border-tono/10 py-3 sm:flex-row sm:gap-4">
-                <dt className="font-bold sm:w-52 sm:shrink-0">{titulo}</dt>
-                <dd className="text-muted-foreground">{texto}</dd>
-              </div>
-            ))}
-          </dl>
+          {/* Una lista para leer, no doce cajas con su icono. En el móvil, las seis primeras y el resto al tocar: lo de la
+              carretera ya se ha contado más arriba. */}
+          <LoQueTrae funciones={FUNCIONES} />
         </section>
 
         {/* Los clubes que ya están */}
@@ -540,7 +611,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         <section id="preguntas" className="scroll-mt-6">
           <TituloSeccion>Preguntas de siempre</TituloSeccion>
           <dl className="grid lg:grid-cols-2 lg:gap-x-12">
-            {PREGUNTAS.map(({ p, r }) => (
+            {preguntas().map(({ p, r }) => (
               <div key={p} className="border-b border-tono/10 py-4">
                 <dt className="text-lg font-black">{p}</dt>
                 <dd className="mt-1 text-foreground/85">{r}</dd>
@@ -552,7 +623,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Remate */}
         <section id="remate" className="border-t-4 border-primary pt-8 lg:pt-12">
           <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
-          <p className="mt-3 max-w-xl text-lg text-foreground/85">Cuéntanos quiénes sois, lo damos de alta y os llega el enlace para entrar.</p>
+          <p className="mt-3 max-w-xl text-lg text-foreground/85">Dinos quiénes sois, confirma tu correo y entráis, sin esperar a nadie.</p>
           <div className="mt-5 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="lg:px-10">
               <Link href="/crear">Crea tu club o grupo</Link>
@@ -574,6 +645,14 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
 
         <footer className="mt-auto flex flex-col gap-2 pt-4 text-center text-muted-foreground">
           <span>Jauría · la app para rodar en grupo</span>
+          {/* Las redes de Jauría: el mismo nombre en todas (docs/captacion/nombre.md). */}
+          <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+            {REDES.map(([nombre, url]) => (
+              <a key={nombre} href={url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold text-foreground/80 hover:text-primary">
+                {nombre}
+              </a>
+            ))}
+          </p>
           <Pie />
         </footer>
       </main>

@@ -29,6 +29,8 @@ android {
         // La app abre `/app?apk=<número>`: así la web sabe qué versión de la app tienes y si hay una más nueva.
         manifestPlaceholders = [host: host, numero: numero.toString()]
         resValue 'string', 'apk_url', apkUrl
+        // Adónde manda la ubicación el servicio y adónde llevan los atajos del icono.
+        resValue 'string', 'sitio', 'https://' + host
         resValue 'string', 'app_name', nombre
         resValue 'string', 'asset_statements', relacion.replace('"', '\\"')
         resValue 'string', 'share_target', compartir.replace('"', '\\"')
@@ -50,6 +52,14 @@ android {
         }
     }
 
+    // Lint (lo pasa apk.yml): con un error de verdad no se monta la APK. Todo lo que encuentra sale en el registro.
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+        textReport true
+        explainIssues false
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -58,5 +68,7 @@ android {
 
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    // La ubicación de la web dentro de la app: Chrome se la pide a la app (DelegationService).
+    implementation 'com.google.androidbrowserhelper:locationdelegation:1.1.2'
     implementation 'androidx.core:core:1.13.1'
 }

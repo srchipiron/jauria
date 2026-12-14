@@ -136,7 +136,7 @@ export const GUIAS: Guia[] = [
       {
         icono: "🗺️",
         titulo: "Prepárala: el punto y la ruta",
-        texto: "Al crearla, arriba sale «Prepara la salida» con lo que falta, en orden. Toca el mapa donde quedáis y pon la ruta paso a paso (el fichero GPX o un enlace). Luego, si quieres, quién abre y quién cierra, las paradas y el cartel; lo que no haga falta, «Me lo salto». Con la ruta, quien se une por el camino también cuenta.",
+        texto: "Al crearla, arriba sale «Prepara la salida» con lo que falta, en orden. Toca el mapa donde quedáis y pon la ruta paso a paso (el fichero GPX, dibujada en el mapa tocando por dónde pasáis, o un enlace). Luego, si quieres, quién abre y quién cierra, las paradas y el cartel; lo que no haga falta, «Me lo salto». Con la ruta, quien se une por el camino también cuenta.",
       },
       {
         icono: "📣",
@@ -156,9 +156,39 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    id: "hablar-en-ruta",
+    titulo: "Hablar en ruta con el móvil bloqueado",
+    resumen: "Mensajes de voz con el botón del casco y, para hablar en directo, un canal de Zello o una llamada de WhatsApp.",
+    para: "todos",
+    nueva: "0.75.0",
+    pasos: [
+      {
+        icono: "🎙️",
+        titulo: "La radio de Jauría",
+        texto: "El día de la salida, en «Hablar en ruta», pulsa «Radio con el móvil bloqueado» (en la app de Android). Bloquea el móvil: lo que digan los demás te suena solo por el casco.",
+        ir: { texto: "Ver las salidas", ruta: "/salidas" },
+      },
+      {
+        icono: "🔘",
+        titulo: "Hablar sin mirar",
+        texto: "Pulsa el botón de pausa del intercomunicador (o «Hablar» en el aviso del móvil), habla y vuelve a pulsarlo para mandar. Un pitido al empezar y otro cuando ha llegado.",
+      },
+      {
+        icono: "📻",
+        titulo: "¿En directo, como un walkie?",
+        texto: "Cread un canal en Zello (gratis, Android e iPhone, pulsar para hablar) o un enlace de llamada de WhatsApp, y quien lleva el {club} lo pega en «{Junta}» → «Hablar en ruta». En cada salida os sale el botón para entrar.",
+      },
+      {
+        icono: "🏠",
+        titulo: "Se apaga sola",
+        texto: "La radio de Jauría se apaga al acabar la salida o cuando pulsas «Ya estoy en casa». También puedes apagarla desde su aviso.",
+      },
+    ],
+  },
+  {
     id: "web-del-club",
     titulo: "Cómo poner la web del {club}",
-    resumen: "El logo, la foto, el color, quiénes sois y dónde os juntáis, paso a paso.",
+    resumen: "El logo, la foto, quiénes sois y dónde os juntáis, paso a paso.",
     para: ["club.administrar"],
     pasos: [
       {
@@ -170,12 +200,12 @@ export const GUIAS: Guia[] = [
       {
         icono: "🖼️",
         titulo: "El logo y la foto",
-        texto: "Súbelos tal como salen del móvil: la app los reduce sola. La foto, mejor apaisada: el grupo, las motos, una carretera vuestra.",
+        texto: "Súbelos tal como salen del móvil: la app los reduce sola, y el color del {club} sale del logo. La foto, mejor apaisada: el grupo, las motos, una carretera vuestra.",
       },
       {
         icono: "📍",
         titulo: "Dónde os juntáis",
-        texto: "Toca el mapa en la sede o el bar de siempre. Sale en vuestra web y en el mapa de clubes de Jauría.",
+        texto: "Toca el mapa en la sede o el bar de siempre. Sale en vuestra web con su mapa y los botones para llegar.",
       },
       {
         icono: "💾",

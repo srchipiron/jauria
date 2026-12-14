@@ -14,7 +14,7 @@ type Props = {
 };
 
 /**
- * Marcar un sitio en el mapa (la sede del club): tocando el mapa, con «Estoy aquí» o pegando coordenadas. Como el punto
+ * Marcar un sitio en el mapa (la sede del club): tocando el mapa, con «Mi posición» o pegando coordenadas. Como el punto
  * de encuentro de «Editar salida»; lo elegido viaja en campos ocultos con el resto del formulario.
  */
 export function ElegirPunto({ punto: inicial, prefijo }: Props) {
@@ -45,7 +45,7 @@ export function ElegirPunto({ punto: inicial, prefijo }: Props) {
     <div className="flex flex-col gap-3">
       <input type="hidden" name={`${prefijo}_lat`} value={punto?.[0] ?? ""} />
       <input type="hidden" name={`${prefijo}_lon`} value={punto?.[1] ?? ""} />
-      <Mapa punto={punto} alElegir={setPunto} />
+      <Mapa punto={punto} alElegir={setPunto} className="lg:h-[26rem]" />
       <p data-testid="estado-sede" className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <MapPin className="size-4 shrink-0" />
         {punto ? `Marcado en ${punto[0]}, ${punto[1]}. Toca el mapa para cambiarlo.` : "Toca el mapa donde está el sitio."}
@@ -53,7 +53,7 @@ export function ElegirPunto({ punto: inicial, prefijo }: Props) {
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="outline" size="sm" onClick={usarMiPosicion}>
           <LocateFixed />
-          Estoy aquí
+          Mi posición
         </Button>
         {punto ? (
           <Button type="button" variant="ghost" size="sm" onClick={() => setPunto(null)}>

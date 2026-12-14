@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { crc32, deflateSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
 
 // Usuarios y datos de supabase/seed.sql. `socio4` (Toni Herrera) no está apuntado a nada en los datos de ejemplo.
@@ -119,15 +120,86 @@ async function opcionDelMensaje(mensaje: Locator, opcion: string) {
   await mensaje.getByRole("button", { name: opcion }).click();
 }
 
-test("la web pública del club se ve sin entrar y no enseña lo de los socios", async ({ page }) => {
+test("la web pública del club se ve sin entrar y no enseña lo de los socios", async ({ page, request }) => {
   await page.goto("/c/demo");
+  // Las cifras del último año y los datos para buscadores (con las salidas abiertas como eventos).
+  await expect(page.getByRole("region", { name: "En cifras" })).toContainText("Salidas en un año");
+  const paraBuscadores = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(paraBuscadores["@graph"][0].name).toBe("Motoclub Viento Sur");
+  expect(paraBuscadores["@graph"].some((x: { "@type": string }) => x["@type"] === "Event")).toBe(true);
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Ya hay fecha para la concentración de primavera")).toBeVisible();
   await expect(page.getByText(SALIDA)).toBeVisible();
+  // Las últimas rutas hechas, con sus km y cuántas motos fueron.
+  const hechas = page.getByRole("region", { name: "Rutas que hemos hecho" });
+  await expect(hechas).toContainText("Ruta de otoño por la costa");
+  await expect(hechas).toContainText("97 km");
   // Solo para socios: ni la noticia de la cuota ni la cena del local.
   await expect(page.getByText("Cuota de 2027")).toHaveCount(0);
   await expect(page.getByText("Cena de socios en el local")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Quiero unirme" })).toBeVisible();
+  // El calendario del club para suscribirse: las salidas abiertas, y nada de lo de los socios.
+  await expect(page.getByRole("link", { name: "iPhone y otros calendarios" })).toHaveAttribute("href", /^webcal:\/\/.+\/c\/demo\/calendario\.ics$/);
+  const calendario = await request.get("/c/demo/calendario.ics");
+  expect(calendario.headers()["content-type"]).toContain("text/calendar");
+  const ics = await calendario.text();
+  expect(ics).toContain("X-WR-CALNAME:Salidas de Motoclub Viento Sur");
+  expect(ics).toContain(SALIDA);
+  expect(ics).not.toContain("Cena de socios en el local");
+
+  // En el ordenador, dos columnas: lo que se lee a la izquierda y «Quiero unirme» a la derecha, a la misma altura.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const salidas = (await page.getByRole("heading", { name: "Próximas salidas abiertas" }).boundingBox())!;
+  const unirme = (await page.getByRole("heading", { name: "Quiero unirme" }).boundingBox())!;
+  expect(unirme.x).toBeGreaterThan(salidas.x + 500);
+  expect(Math.abs(unirme.y - salidas.y)).toBeLessThan(5);
+});
+
+test("un club sin salidas abiertas también ofrece su calendario", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "ejemplo-norte").single();
+  const { data: abiertas } = await servicio.from("salidas").select("id").eq("club_id", club!.id).eq("abierta", true);
+  const ids = (abiertas ?? []).map((s) => s.id as string);
+  try {
+    if (ids.length) await servicio.from("salidas").update({ abierta: false }).in("id", ids);
+    await page.goto("/c/ejemplo-norte");
+    await expect(page.getByText("Ahora no hay ninguna salida abierta a la vista.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "iPhone y otros calendarios" })).toHaveAttribute("href", /\/c\/ejemplo-norte\/calendario\.ics$/);
+  } finally {
+    if (ids.length) await servicio.from("salidas").update({ abierta: true }).in("id", ids);
+  }
+});
+
+test("los buscadores: mapa del sitio, páginas por provincia y lo privado fuera", async ({ page, request }) => {
+  const mapa = await (await request.get("/sitemap.xml")).text();
+  expect(mapa).toContain("/c/demo</loc>");
+  expect(mapa).toContain("/clubes/almeria</loc>");
+  expect(mapa).not.toContain("/inicio");
+
+  await page.goto("/clubes");
+  await page.getByRole("link", { name: "Motoclubs en Almería" }).click();
+  await expect(page).toHaveURL(/\/clubes\/almeria$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Motoclubs y grupos moteros en Almería" })).toBeVisible();
+  await expect(page.getByText("Motoclub Viento Sur").first()).toBeVisible();
+  // Como lo lee Google: de la página que manda el servidor.
+  expect(await (await request.get("/clubes/almeria")).text()).toMatch(/<link rel="canonical" href="[^"]*\/clubes\/almeria"/);
+  // Una provincia sin clubes se ve, pero no se deja a los buscadores.
+  await page.goto("/clubes/teruel");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  // La portada lleva las preguntas frecuentes para Google.
+  await page.goto("/");
+  expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain("FAQPage");
+});
+
+test("la privacidad se lee sin entrar y cuenta lo de la nevera en limpio", async ({ page }) => {
+  await page.goto("/privacidad");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText(/Nevera:/)).toBeVisible();
+  // Sin dos paréntesis seguidos (auditoría del 12/12/2026).
+  await expect(page.getByText(/\) \(qué, cuántos/)).toHaveCount(0);
+  await expect(page.getByText(/la cámara solo lee el código: no se guarda ninguna imagen/)).toBeVisible();
 });
 
 test("sin sesión, las pantallas del socio mandan a entrar", async ({ page }) => {
@@ -182,6 +254,9 @@ test("en el inicio, la próxima salida con «Me apunto» a un toque y los cuatro
   await expect(cuadros.getByRole("link").filter({ hasText: "Ranking" })).toHaveAttribute("href", "/c/demo/ranking");
   await expect(cuadros.getByRole("link").filter({ hasText: "Chat" })).toHaveAttribute("href", "/c/demo/chat");
   await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toHaveAttribute("href", "/c/demo/taller");
+  // Sin nada apuntado en Mi taller no está «Al día»: está vacío, y se le invita a empezar (auditoría del 13/12/2026).
+  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Vacío");
+  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Apunta la ITV y el seguro");
 
   try {
     await proxima.getByRole("button", { name: "Me apunto" }).click();
@@ -234,6 +309,8 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   // La pantalla de la invitación: enlace para pasarlo y código para enseñarlo.
   await expect(page.getByRole("heading", { level: 1, name: `Invitación para ${NOMBRE_INVITADO}` })).toBeVisible();
   await expect(page.getByRole("img", { name: "Código QR de la invitación" })).toBeVisible();
+  // Sin email no se ha mandado nada por correo: no se dice.
+  await expect(page.getByText("Ya le hemos mandado la invitación a su correo.", { exact: false })).toHaveCount(0);
   const enlace = (await page.getByTestId("enlace-invitacion").innerText()).trim();
   expect(enlace).toContain("/c/demo/unirse/");
   const ruta = new URL(enlace).pathname;
@@ -254,6 +331,9 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   await expect(page.getByRole("heading", { name: "Hola, Invitado" })).toBeVisible();
   // Los primeros pasos hablan sin género: no se sabe cómo quiere que le nombren.
   await expect(page.getByText("Cinco minutos y ya sales a rodar.")).toBeVisible();
+  // La foto se la piden los primeros pasos: el inicio no repite la tarjeta de «Pon tu foto y la de tu moto».
+  await expect(page.getByText("Pon tu foto, para que te reconozcan")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Pon tu foto y la de tu moto/ })).toHaveCount(0);
   await expect(page.getByText("Cuota de 2027")).toBeVisible();
   await expect(page.getByRole("link", { name: "Junta", exact: true })).toHaveCount(0);
 
@@ -311,6 +391,103 @@ test("al crear una salida sin el punto en el mapa se avisa de que sin él no se 
   }
 });
 
+test("al crear una salida, un toque en un sitio de siempre pone el nombre y el punto en el mapa", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  // El club ya ha quedado ahí otras veces (seed): sale debajo del punto de encuentro.
+  const habitual = page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first();
+  await expect(habitual).toBeVisible();
+  await expect(page.getByTestId("estado-punto")).toContainText("Toca el mapa donde quedáis");
+  await habitual.click();
+  await expect(page.getByLabel("Punto de encuentro", { exact: true })).toHaveValue(/Gasolinera de la rotonda/);
+  await expect(page.getByTestId("estado-punto")).toContainText("Marcado en");
+  await expect(habitual).toHaveAttribute("aria-pressed", "true");
+  // Las paradas también se ponen al crearla.
+  await page.getByRole("button", { name: "+ Comida" }).click();
+  await expect(page.getByLabel("Dónde (opcional)")).toBeVisible();
+});
+
+test("al crear una salida, se repite con un toque una ruta que el club ya hizo", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  const antes = page.getByTestId("rutas-de-antes");
+  await expect(antes.getByRole("button")).toHaveCount(3);
+  await expect(antes.getByRole("button", { name: /Ruta de los pueblos blancos.*90 km/ })).toBeVisible();
+  await antes.getByRole("button", { name: /Ruta de otoño por la costa/ }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta de otoño por la costa");
+  await expect(antes.getByRole("button", { name: /Ruta de otoño por la costa/ })).toHaveAttribute("aria-pressed", "true");
+  // Viaja con el formulario, y el punto de encuentro se propone donde empieza.
+  expect(JSON.parse(await page.locator('input[name="ruta"]').inputValue()).length).toBeGreaterThan(1);
+  await expect(page.getByTestId("estado-punto")).toContainText("Marcado en");
+});
+
+test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carreteras", async ({ page }) => {
+  // El servidor de rutas es de fuera: aquí contesta la prueba, con un camino que da un rodeo (no es la línea recta).
+  let pedidas = 0;
+  await page.route("https://routing.openstreetmap.de/**", async (ruta) => {
+    pedidas++;
+    const [a, b] = new URL(ruta.request().url()).pathname.split("/").pop()!.split(";").map((c) => c.split(",").map(Number));
+    await ruta.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({
+        code: "Ok",
+        routes: [{ distance: 12345, geometry: { coordinates: [a, [a![0]! + 0.05, a![1]! + 0.05], b] } }],
+      }),
+    });
+  });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
+  await page.getByRole("button", { name: "Dibujarla en el mapa" }).click();
+  const dibujo = page.getByRole("application", { name: /dibujar la ruta/ });
+  await expect(dibujo.locator(".leaflet-container, .leaflet-pane").first()).toBeAttached();
+  // El punto de encuentro ya es la salida: con un toque más hay ruta.
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
+  await dibujo.scrollIntoViewIfNeeded();
+  const caja = (await dibujo.boundingBox())!;
+  await page.mouse.click(caja.x + caja.width * 0.8, caja.y + caja.height * 0.3);
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos · unos [\d,]+ km/);
+  // El texto sale al momento; el camino por carretera se pide 600 ms después (por si se sigue tocando): se espera a él.
+  await expect.poll(() => pedidas).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Quitar el último" }).click();
+  await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
+  // Al pulsar el botón la pantalla se ha podido mover: se vuelve a medir el mapa.
+  await dibujo.scrollIntoViewIfNeeded();
+  const otra = (await dibujo.boundingBox())!;
+  await page.mouse.click(otra.x + otra.width * 0.2, otra.y + otra.height * 0.7);
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos · unos [\d,]+ km/);
+  await page.getByRole("button", { name: "Usar esta ruta" }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta dibujada en Jauría");
+  await expect(page.getByRole("button", { name: "Dibujar otra en el mapa" })).toBeVisible();
+});
+
+test("quien ya está en otro club abre una invitación, entra con su cuenta de siempre y se une", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const { data: inv } = await servicio.from("invitaciones").insert({ club_id: club!.id, nombre: "Lucas Norte", email: "socio2@norte.test" }).select("token").single();
+  const { data: usuarios } = await servicio.auth.admin.listUsers({ perPage: 200 });
+  const lucas = usuarios.users.find((u) => u.email === "socio2@norte.test")!;
+  try {
+    await page.goto(`/c/demo/unirse/${inv!.token}`);
+    // Las dos puertas a la vista: primero «Ya tengo cuenta», luego crearla.
+    await page.getByRole("link", { name: "Ya tengo cuenta: entrar" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Entra en tu club o grupo" })).toBeVisible();
+    await page.getByLabel("Email").fill("socio2@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    // Vuelve a la invitación y se une con un toque, sin crear otra cuenta.
+    await expect(page).toHaveURL(/\/c\/demo\/unirse\//);
+    await page.getByRole("button", { name: "Unirme a Motoclub Viento Sur" }).click();
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  } finally {
+    await servicio.from("miembros").delete().eq("club_id", club!.id).eq("usuario_id", lucas.id);
+    await servicio.from("invitaciones").delete().eq("token", inv!.token);
+  }
+});
+
 test("la invitación con email llega por correo, al entrar llega la bienvenida y uno se da de baja con un toque", async ({ page }) => {
   const BUZON = "http://127.0.0.1:56324/api/v1"; // buzón de pruebas del Supabase local
   const EMAIL = `correo-${Date.now()}${DOMINIO_INVITADO}`;
@@ -332,6 +509,9 @@ test("la invitación con email llega por correo, al entrar llega la bienvenida y
   await page.getByLabel("Email (opcional)").fill(EMAIL);
   await page.getByRole("button", { name: "Crear invitación" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Invitación para Correo Invitado" })).toBeVisible();
+  // La pantalla dice que ya se le ha mandado por correo (para que no se la manden otra vez sin saberlo).
+  await expect(page.getByText("Ya le hemos mandado la invitación a su correo.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Mandárselo también desde tu correo/ })).toBeVisible();
   await page.context().clearCookies();
 
   // La invitación llega por correo con el botón para entrar.
@@ -540,7 +720,11 @@ test("el jefe de ruta sube la ruta en GPX y se ve en el mapa con sus enlaces", a
   // En la salida: mapa, enlaces para llegar, descarga del GPX y enlace a la otra app.
   await expect(page.getByRole("heading", { name: "La ruta y cómo llegar" })).toBeVisible();
   await expect(page.getByRole("application", { name: "Mapa de la salida" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Google Maps" })).toHaveAttribute("href", /destination=36\.7,-2\.1$/);
+  await expect(page.getByRole("link", { name: "Google Maps", exact: true })).toHaveAttribute("href", /destination=36\.7,-2\.1$/);
+  // Y la ruta entera en Google Maps: al comienzo, por puntos de ella y hasta el final.
+  const navegar = new URL((await page.getByTestId("navegar-ruta").getAttribute("href"))!);
+  expect(navegar.searchParams.get("waypoints")!.split("|")[0]).toBe("36.70000,-2.10000");
+  expect(navegar.searchParams.get("destination")).toMatch(/^36\.\d+,-?\d/);
   await expect(page.getByRole("link", { name: "Waze" })).toHaveAttribute("href", /ll=36\.7,-2\.1/);
   await expect(page.getByText(/Ruta de \d+([.,]\d)? km/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Abrir la ruta en rutas.test" })).toBeVisible();
@@ -627,6 +811,53 @@ test("el presidente personaliza la web del club", async ({ page }) => {
   await expect(page.getByRole("img", { name: "Logo de Motoclub Viento Sur" })).toHaveCount(0);
 });
 
+/** Un PNG de `lado`×`lado` pintado por `pixel(x, y)` → [r, g, b], para probar con logos de verdad (no de un píxel). */
+function png(lado: number, pixel: (x: number, y: number) => [number, number, number]): Buffer {
+  const trozo = (tipo: string, datos: Buffer) => {
+    const largo = Buffer.alloc(4);
+    largo.writeUInt32BE(datos.length);
+    const cuerpo = Buffer.concat([Buffer.from(tipo), datos]);
+    const suma = Buffer.alloc(4);
+    suma.writeUInt32BE(crc32(cuerpo));
+    return Buffer.concat([largo, cuerpo, suma]);
+  };
+  const cabecera = Buffer.alloc(13);
+  cabecera.writeUInt32BE(lado, 0);
+  cabecera.writeUInt32BE(lado, 4);
+  cabecera.set([8, 2, 0, 0, 0], 8);
+  const filas = Buffer.alloc(lado * (lado * 3 + 1));
+  for (let y = 0; y < lado; y++)
+    for (let x = 0; x < lado; x++) filas.set(pixel(x, y), y * (lado * 3 + 1) + 1 + x * 3);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), trozo("IHDR", cabecera), trozo("IDAT", deflateSync(filas)), trozo("IEND", Buffer.alloc(0))]);
+}
+
+test("al subir el logo, el color del club sale de él y se puede cambiar", async ({ page }) => {
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/junta/web");
+  await expect(page.getByRole("radio", { name: "Naranja" })).toBeChecked();
+  // Un escudo azul marino con letras blancas sobre fondo blanco: manda el azul (aclarado para que se lea en oscuro).
+  const escudo = png(96, (x, y) => (Math.hypot(x - 48, y - 48) < 40 ? ((x + y) % 9 === 0 ? [255, 255, 255] : [12, 35, 80]) : [255, 255, 255]));
+  await page.getByLabel("Subir logo").setInputFiles({ name: "escudo.png", mimeType: "image/png", buffer: escudo });
+  await expect(page.getByText("Color sacado de vuestro logo. Si no os convence, tocad otro.")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Otro color" })).toBeChecked();
+  const azul = await page.getByLabel("Elegir otro color").inputValue();
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(azul.slice(i, i + 2), 16));
+  expect(b).toBeGreaterThan(r! + 80);
+  expect(b).toBeGreaterThan(g!);
+  // La pantalla ya se ve de ese color antes de guardar.
+  expect(await page.locator(".fondo-club").first().evaluate((e) => (e as HTMLElement).style.getPropertyValue("--primary"))).toBe(azul);
+  // Se cambia como siempre, y un logo en blanco y negro no toca el color.
+  await page.getByText("Rojo", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Rojo" })).toBeChecked();
+  await expect(page.getByText("Color sacado de vuestro logo.", { exact: false })).toHaveCount(0);
+  await page.getByLabel("Subir logo").setInputFiles({ name: "bn.png", mimeType: "image/png", buffer: png(64, (x) => (x < 32 ? [0, 0, 0] : [255, 255, 255])) });
+  await expect(page.getByText(/Vuestro logo es en blanco y negro/)).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Rojo" })).toBeChecked();
+  // Sin guardar: el club sigue naranja.
+  await page.goto("/c/demo/junta/web");
+  await expect(page.getByRole("radio", { name: "Naranja" })).toBeChecked();
+});
+
 test("el presidente añade un apartado a la web, esconde las noticias y sube «Quiénes somos» arriba", async ({ page }) => {
   const titulo = `Nuestra concentración ${Date.now()}`;
 
@@ -672,11 +903,9 @@ test("la web del club paso a paso: una pregunta cada vez, nada se pierde al camb
   // Desde «Pon en marcha tu club» llega con ?modo=pasos.
   await page.goto("/c/demo/junta/web?modo=pasos");
   await expect(page.getByRole("tab", { name: "Paso a paso" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Paso 1 de 6")).toBeVisible();
+  await expect(page.getByText("Paso 1 de 5")).toBeVisible();
   await expect(page.getByRole("heading", { name: "¿Cómo os reconocen?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Guardar la web del club" })).toBeHidden();
-  await page.getByRole("button", { name: /^Siguiente/ }).click();
-  await expect(page.getByRole("heading", { name: "¿De qué color?" })).toBeVisible();
   await page.getByRole("button", { name: /^Siguiente/ }).click();
 
   // Sin nombre no se pasa; con él, sí.
@@ -698,7 +927,7 @@ test("la web del club paso a paso: una pregunta cada vez, nada se pierde al camb
 
   // Hasta el final: el sitio en el mapa, el contacto y lo demás se pueden dejar.
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Siguiente/ }).click();
-  await expect(page.getByText("Paso 6 de 6")).toBeVisible();
+  await expect(page.getByText("Paso 5 de 5")).toBeVisible();
   await page.getByRole("button", { name: "Guardar la web del club" }).click();
   await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
   await page.goto("/c/demo");
@@ -942,7 +1171,10 @@ test("versión al pie, novedades, firmas de noticia, mote y ranking", async ({ p
   // El rango y las insignias de quien mira.
   await expect(page.getByRole("tabpanel", { name: "Tú" }).getByText(/^Nivel \d+$/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Racha" })).toBeVisible();
-  await expect(page.getByText("Primera ruta")).toBeVisible();
+  // La vitrina enseña los tres mejores logros (cuáles depende de la fecha: «Fiel» cuenta meses seguidos), así que
+  // se mira que haya alguno y el enlace a todos.
+  await expect(page.getByRole("list", { name: "Vitrina de logros" }).getByRole("listitem").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ver todos mis logros/ })).toHaveAttribute("href", "/c/demo/logros");
   // La clasificación va en su pestaña.
   await page.getByRole("tab", { name: "Clasificación" }).click();
   await page.getByRole("tab", { name: "Desde siempre" }).click();
@@ -1312,14 +1544,21 @@ test("un socio sube una foto a la galería de una salida celebrada y vota la mot
 });
 
 test("el jefe de ruta pone dónde se come y sale en la salida", async ({ page }) => {
+  // Se empieza sin comida ni paradas, para poder repetir la prueba (las paradas tienen tope).
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await servicio.from("salidas").update({ comida: null, paradas: [] }).eq("titulo", "Vuelta al cabo con paella");
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await page.getByRole("link", { name: /Vuelta al cabo con paella/ }).click();
   await page.getByRole("link", { name: "Editar o cancelar la salida" }).click();
-  await page.getByLabel("Dónde se come").fill("Chiringuito La Isleta, a las 14:30");
+  // Dónde se come va como parada «Comida» (8/12/2026): con su sitio sale en «Dónde se come» de la salida.
+  await page.getByRole("button", { name: "+ Comida" }).click();
+  await page.getByLabel("Dónde (opcional)").last().fill("Chiringuito La Isleta, a las 14:30");
   await page.getByText("Media", { exact: true }).click();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByText("Chiringuito La Isleta, a las 14:30")).toBeVisible();
+  await expect(page.getByText(/Chiringuito La Isleta, a las 14:30 \(km \d+\)/)).toBeVisible();
   await expect(page.getByText("Dificultad")).toBeVisible();
 });
 test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context }) => {
@@ -1340,6 +1579,7 @@ test("quien va a una salida comparte su ubicación y sale en la lista", async ({
     await context.setGeolocation({ latitude: 36.84, longitude: -2.46 });
     await entrar(page, "socio@demo.test");
     await page.goto(`/c/demo/salidas/${id}`);
+    await expect(page.getByText("Solo la ven quienes van a esta salida y quien la organiza", { exact: false }).first()).toBeVisible();
     await page.getByRole("button", { name: "Compartir mi ubicación" }).click();
     await expect(page.getByText("ahora mismo")).toBeVisible();
     await page.getByRole("button", { name: "Dejar de compartir mi ubicación" }).click();
@@ -1426,7 +1666,7 @@ test("la administración crea un club, le saca la invitación de presidente y lo
   await expect(page.getByText("Club borrado, con todo lo suyo.")).toBeVisible();
 });
 
-test("el taller de la administración: resumen, quién trabaja con su tarea, fichas y parte por días", async ({ page }) => {
+test("el taller de la administración: resumen, una mesa por agente con su tarea y parte por días", async ({ page }) => {
   test.setTimeout(90_000);
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -1438,17 +1678,13 @@ test("el taller de la administración: resumen, quién trabaja con su tarea, fic
     await entrarComoAdmin(page);
     await page.goto("/admin/taller");
     await expect(page.getByRole("heading", { level: 1, name: "El taller" })).toBeVisible();
-    // Resumen de arriba, tarea encima de quien trabaja, su ficha la primera con la tarea, y el parte de hoy.
-    await expect(page.locator(".tr")).toContainText("trabajando");
-    await expect(page.locator(".t-nombre", { hasText: "Toñi" })).toContainText("Probando el taller nuevo");
-    await expect(page.locator(".tf").first()).toContainText("Toñi Arreglatodo");
-    await expect(page.locator("#ficha-dia")).toContainText("Probando el taller nuevo");
-    await expect(page.locator("#ficha-nocturno")).toContainText("Próximo turno");
-    await expect(page.locator(".tp-dia").first()).toHaveText("Hoy");
-    await expect(page.locator(".tp li", { hasText: `${TITULO_DE_PRUEBA} parte del taller` })).toContainText("bien");
-    // Tocar a alguien en el taller lleva a su ficha.
-    await page.locator('button[aria-label^="Toñi Arreglatodo"]').click();
-    await expect(page.locator("#ficha-dia")).toHaveClass(/sel/);
+    // Resumen de arriba, la mesa de quien trabaja con su tarea, cuándo entra quien descansa y el parte de hoy.
+    await expect(page.getByText(/trabajando:.*Toñi/)).toBeVisible();
+    await expect(page.locator("#mesa-dia")).toContainText("Trabajando");
+    await expect(page.locator("#mesa-dia")).toContainText("Probando el taller nuevo");
+    await expect(page.locator("#mesa-nocturno")).toContainText("Entra ");
+    await expect(page.getByRole("heading", { level: 3, name: "Hoy" })).toBeVisible();
+    await expect(page.locator("li", { hasText: `${TITULO_DE_PRUEBA} parte del taller` })).toContainText("bien");
   } finally {
     await servicio.from("taller_agentes").update({ estado: antes?.estado ?? "durmiendo", ahora: antes?.ahora ?? null }).eq("id", "dia");
     await servicio.from("taller_registro").delete().like("texto", `${TITULO_DE_PRUEBA} %`);
@@ -1538,7 +1774,7 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
 test("la administración entra en un club que no es el suyo y puede editar sus salidas", async ({ page }) => {
   await entrarComoAdmin(page);
   await page.getByRole("link", { name: /Moto Club Cabo Mayor/ }).click();
-  await page.getByRole("link", { name: "Entrar en el club para arreglar" }).click();
+  await page.getByRole("button", { name: "Entrar a arreglarlo todo" }).click();
   await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
   await expect(page.getByText("Administración de Jauría").first()).toBeVisible();
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
@@ -1547,6 +1783,32 @@ test("la administración entra en un club que no es el suyo y puede editar sus s
   await page.locator("main a[href*='/salidas/']:not([href$='/nueva'])").first().click();
   await expect(page.getByRole("link", { name: "Editar o cancelar la salida" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Me apunto" })).toHaveCount(0);
+});
+
+test("la administración ve como es los clubes donde es miembro y entra a arreglarlos desde su panel", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data } = await servicio.auth.admin.listUsers({ perPage: 200 });
+  const admin = data.users.find((u) => u.email === "admin@jauria.test")!;
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  // Primero entra (con un club, al entrar iría a él y no a la administración) y luego se le hace socio.
+  await entrarComoAdmin(page);
+  await servicio.from("miembros").upsert({ club_id: club!.id, usuario_id: admin.id, rol: "socio", activo: true });
+  try {
+    await page.goto("/c/demo/inicio");
+    await expect(page.getByRole("banner").getByText("Administración de Jauría")).toHaveCount(0);
+    await expect(page.getByRole("region", { name: /Pon en marcha/ })).toHaveCount(0);
+    await page.goto(`/admin/clubes/${club!.id}`);
+    await page.getByRole("button", { name: "Entrar a arreglarlo todo" }).click();
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+    await expect(page.getByText("Administración de Jauría").first()).toBeVisible();
+    await page.getByRole("button", { name: "Verlo como soy" }).click();
+    await expect(page.getByRole("button", { name: "Verlo como soy" })).toHaveCount(0);
+    await expect(page.getByRole("banner").getByText("Administración de Jauría")).toHaveCount(0);
+  } finally {
+    await servicio.from("miembros").delete().eq("club_id", club!.id).eq("usuario_id", admin.id);
+  }
 });
 
 test("la administración ajusta los puntos de un socio con motivo, él lo ve en el ranking y se deshace", async ({ page, browser, baseURL }) => {
@@ -1601,12 +1863,26 @@ test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir
   await expect(page).toHaveURL(/\/c\/demo\/salida\//);
   await expect(page.getByRole("heading", { level: 1, name: SALIDA })).toBeVisible();
   await expect(page.getByRole("link", { name: "Facebook" })).toHaveAttribute("href", /facebook\.com\/sharer\/sharer\.php\?u=.*%2Fc%2Fdemo%2Fsalida%2F/);
-  // La vista previa que sale en Facebook es una imagen de verdad.
-  const imagen = await page.locator('meta[property="og:image"]').getAttribute("content");
+  // La vista previa que sale en Facebook es una imagen de verdad. Se lee como la lee Facebook: de la página que manda el
+  // servidor (en el navegador, al pasar de una página a otra, la etiqueta de la anterior puede quedarse un rato).
+  const html = await (await page.request.get(page.url())).text();
+  const imagen = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
+  expect(imagen).toContain("/opengraph-image");
   expect((await page.request.get(imagen!)).headers()["content-type"]).toContain("image/png");
+  // Y se la puede llevar a su calendario sin cuenta.
+  const ics = await page.request.get((await page.getByRole("link", { name: "Añadir a mi calendario" }).getAttribute("href"))!);
+  expect(await ics.text()).toContain(`SUMMARY:${SALIDA}`);
 
   await page.getByRole("link", { name: "Quiero ir" }).click();
   await expect(page.getByLabel(/Algo que quieras contarnos/)).toHaveValue(new RegExp(`Me gustaría ir a la salida «${SALIDA}»`));
+});
+
+test("el socio se lleva a su calendario una salida de dentro, con sus avisos", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");
+  const ics = await (await page.request.get((await page.getByRole("link", { name: "Añadir a mi calendario" }).getAttribute("href"))!)).text();
+  expect(ics).toContain(`SUMMARY:${SALIDA} · Motoclub Viento Sur`);
+  expect(ics).toContain("TRIGGER:-P1D");
 });
 
 test("la jefa de ruta abre la inscripción, alguien de fuera se inscribe y la junta marca el pago", async ({ page, browser, baseURL }) => {
@@ -1710,8 +1986,8 @@ test("la junta añade un comercio amigo, sale en la web del club, y hay document
 });
 
 // La última: mientras dura, el resto de la app está cerrada.
-test.describe("modo boxes", () => {
-  // Red de seguridad: pase lo que pase (también si se acaba el tiempo), la app no se queda en boxes para las pruebas
+test.describe("modo parada", () => {
+  // Red de seguridad: pase lo que pase (también si se acaba el tiempo), la app no se queda parada para las pruebas
   // que vienen detrás.
   test.afterEach(async () => {
     const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -1720,16 +1996,16 @@ test.describe("modo boxes", () => {
     await servicio.from("estado_sitio").update({ mantenimiento: false }).eq("id", true);
   });
 
-test("la administración pone la app en boxes, un socio lo ve y luego se vuelve a abrir", async ({ page, browser, baseURL }) => {
+test("la administración para la app, un socio lo ve y luego se vuelve a abrir", async ({ page, browser, baseURL }) => {
   // El servidor tarda hasta 15 s en enterarse al encender y otros tantos al apagar.
   test.setTimeout(120_000);
   await entrarComoAdmin(page);
   // El modo actualización se abre desde su botón en la portada (una hoja con el mensaje y los minutos).
-  await page.getByRole("button", { name: "Poner la app en boxes" }).click();
+  await page.getByRole("button", { name: "Parar la app un rato" }).click();
   await page.getByLabel("Mensaje (opcional)").fill("Prueba de recorrido: volvemos enseguida.");
   await page.getByRole("button", { name: "Encender el modo actualización" }).click();
   // Encendido, la portada lo dice arriba y en grande, con el botón para apagarlo.
-  await expect(page.getByRole("heading", { name: "La app está en boxes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "La app está parada" })).toBeVisible();
 
   const otro = await browser.newContext({ baseURL });
   const socio = await otro.newPage();
@@ -1737,16 +2013,16 @@ test("la administración pone la app en boxes, un socio lo ve y luego se vuelve 
     // El servidor lo mira cada 15 segundos como mucho.
     await expect(async () => {
       await socio.goto("/c/demo");
-      await expect(socio.getByRole("heading", { level: 1, name: /Estamos\s*en boxes/i })).toBeVisible({ timeout: 2_000 });
+      await expect(socio.getByRole("heading", { level: 1, name: /Al\s*ralentí/i })).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
     await expect(socio.getByText("Prueba de recorrido: volvemos enseguida.")).toBeVisible();
   } finally {
     await page.getByRole("button", { name: "Apagar: abrir la app a todos" }).click();
-    await expect(page.getByRole("button", { name: "Poner la app en boxes" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Parar la app un rato" })).toBeVisible();
   }
   await expect(async () => {
     await socio.goto("/c/demo");
-    await expect(socio.getByRole("heading", { level: 1, name: /Estamos\s*en boxes/i })).toHaveCount(0, { timeout: 2_000 });
+    await expect(socio.getByRole("heading", { level: 1, name: /Al\s*ralentí/i })).toHaveCount(0, { timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
   await otro.close();
 });
@@ -1981,6 +2257,17 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     // Ni la pregunta de la Liga se queda en «entre 10 en un grupo y entre 5 en un grupo».
     await expect(page.getByText(/entre 10 personas en los clubes y entre 5 en los grupos/).first()).toBeAttached();
     await expect(page.getByText(/en un grupo y entre 5 en un grupo/)).toHaveCount(0);
+    // Ni preguntas de cosas de club (sede, nevera, normas, buzón, simpatizantes), y sus temas hablan de grupo
+    // (auditoría del 10/12/2026: salían «El club, la junta y otros clubes» y un montón en «Otras preguntas»).
+    await expect(page.getByText("¿Cómo sé si la sede está abierta? ¿Cómo la abro?")).toHaveCount(0);
+    await expect(page.getByText(/^Era simpatizante/)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "El grupo y otros clubes" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "El club, la junta y otros clubes" })).toHaveCount(0);
+    const temaPerfil = page.locator("section", { has: page.getByRole("heading", { name: "Tu perfil, tu moto y tu cuenta" }) });
+    await expect(temaPerfil.getByText("¿Puedo salir en femenino?")).toBeVisible();
+    // Y sin «otro grupo o grupo» al decir «club o grupo» con palabras de grupo.
+    await expect(page.getByText(/grupo o grupo/)).toHaveCount(0);
+    await expect(page.getByText("Me invitan a otro grupo o club y ya tengo cuenta, ¿me hago otra?")).toBeVisible();
 
     // La clasificación de toda Jauría habla de su grupo, no de su club.
     await page.goto("/c/ejemplo-norte/logros");
@@ -1989,13 +2276,28 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await expect(page.getByText(/y tu club( \(si es privado|, salvo que sea privado|\.)/)).toHaveCount(0);
 
     // Las pantallas de club, a mano, llevan al inicio.
-    for (const ruta of ["cuotas", "documentos", "comercios"]) {
+    for (const ruta of ["cuotas", "documentos", "comercios", "sede", "nevera", "normas", "buzon"]) {
       await page.goto(`/c/ejemplo-norte/${ruta}`);
       await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
     }
 
     await page.goto("/c/ejemplo-norte/socios");
     await expect(page.getByRole("heading", { level: 1, name: "Miembros" })).toBeVisible();
+
+    // Quien lo lleva ve «Plan del grupo» aunque sean pocos: desde mayo la web y el directo van con plan.
+    await salirDeLaCuenta(page);
+    await page.goto("/entrar?club=ejemplo-norte");
+    await page.getByLabel("Email").fill("presidente@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+    await page.goto("/c/ejemplo-norte/junta");
+    // «Lo que usa el club» es todo de clubes: en un grupo no sale (antes llevaba a una pantalla vacía).
+    await expect(page.getByRole("link", { name: /Lo que usa/ })).toHaveCount(0);
+    await page.getByRole("link", { name: /Plan del grupo/ }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/junta\/plan$/);
+    await page.goto("/c/ejemplo-norte/junta/funciones");
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/junta$/);
   } finally {
     await servicio.from("clubes").update({ tipo: "club" }).eq("slug", "ejemplo-norte");
   }
@@ -2014,6 +2316,11 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   await entrar(page, "socio@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).first().click();
   await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
+  // Un error de la app se apunta; el que mete el propio navegador del móvil (`__firefox__`) no.
+  await page.evaluate(() => {
+    window.dispatchEvent(new ErrorEvent("error", { message: "ReferenceError: Can't find variable: __firefox__" }));
+    window.dispatchEvent(new ErrorEvent("error", { message: "Error de prueba del recorrido" }));
+  });
   await page.waitForTimeout(12_000);
 
   await expect
@@ -2025,6 +2332,10 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
       { timeout: 15_000 },
     )
     .toEqual(expect.arrayContaining(["/c/:club/inicio", "/c/:club/salidas"]));
+  const { data: errores } = await servicio.from("metricas").select("detalle").eq("usuario_id", elena).eq("tipo", "error").gte("creado_en", desde);
+  const textos = (errores ?? []).map((m) => String(m.detalle));
+  expect(textos.some((t) => t.includes("Error de prueba del recorrido"))).toBe(true);
+  expect(textos.some((t) => t.includes("__firefox__"))).toBe(false);
 
   await servicio.from("metricas").delete().eq("usuario_id", elena).gte("creado_en", desde);
 });
@@ -2072,14 +2383,32 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(19);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(25);
+  // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
+  await expect(page.frameLocator("iframe[title='Correo: Recordatorio del día antes']").getByText(/Te escribimos porque vas a esta salida/)).toBeVisible();
+  await expect(page.frameLocator("iframe[title='Correo: Salida cancelada']").getByText(/Te escribimos porque ibas a ir a esta salida/)).toBeVisible();
   const bienvenida = page.getByRole("article", { name: "Bienvenida" });
   await bienvenida.getByRole("button", { name: "Mandármelo de prueba" }).click();
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 19 correos" }).click();
-  await expect(page.getByText(/Mandados los 19 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 25 correos" }).click();
+  await expect(page.getByText(/Mandados los 25 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+});
+
+test("la racha de quien acaba de llegar no le cuenta como fallos los meses de antes de entrar", async ({ page }) => {
+  // aspirante2@demo.test entró hace un mes (datos de ejemplo): los meses de antes salen vacíos, «aún no estabas».
+  await entrar(page, "aspirante2@demo.test");
+  await page.goto("/c/demo/ranking");
+  const racha = page.getByRole("list", { name: "Tus últimos 8 meses" });
+  await expect(racha.getByRole("listitem").first()).toContainText("aún no estabas");
+  await expect(racha.getByRole("listitem").nth(5)).toContainText("aún no estabas");
+  await expect(racha.getByRole("listitem").last()).toContainText("aún no");
+  // Quien lleva años en el club no ve ninguno.
+  await salirDeLaCuenta(page);
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/ranking");
+  await expect(page.getByRole("list", { name: "Tus últimos 8 meses" })).not.toContainText("aún no estabas");
 });
 
 test("la administración ve la salud de los clubes", async ({ page }) => {
@@ -2272,6 +2601,7 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
   await page.getByLabel("Nombre de la salida").fill("Salida para prepararla");
+  await expect(page.getByRole("button", { name: "Mi posición" })).toBeVisible();
   const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
   if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
   await page.locator(`[data-dia="${dia}"]`).click();
@@ -2283,6 +2613,10 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
   try {
     // 1. El punto, abierto el primero.
     await expect(preparar.getByText("0 de 5 hechos", { exact: false })).toBeVisible();
+    // Poner el punto con la posición no se llama «Estoy aquí»: ese es el botón de llegar, y el día de la salida
+    // salen los dos en la misma pantalla (auditoría del 13/12/2026: Paco pulsó el del mapa creyendo que llegaba).
+    await expect(preparar.getByRole("button", { name: "Mi posición" })).toBeVisible();
+    await expect(preparar.getByRole("button", { name: /Estoy aquí/ })).toHaveCount(0);
     await preparar.getByLabel("O pega las coordenadas").fill("36.8381, -2.4597");
     await expect(page.getByTestId("punto-preparar")).toContainText("Marcado");
     await preparar.getByRole("button", { name: "Guardar el punto" }).click();
@@ -2318,6 +2652,56 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
   }
 });
 
+test("en «Prepara la salida», la ruta también se puede dibujar en el mapa", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  // El servidor de rutas es de fuera: contesta la prueba.
+  await page.route("https://routing.openstreetmap.de/**", async (ruta) => {
+    const [a, b] = new URL(ruta.request().url()).pathname.split("/").pop()!.split(";").map((c) => c.split(",").map(Number));
+    await ruta.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ code: "Ok", routes: [{ distance: 9000, geometry: { coordinates: [a, [a![0]! - 0.03, a![1]! + 0.04], b] } }] }),
+    });
+  });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByLabel("Nombre de la salida").fill("Salida para dibujarla");
+  const dia = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
+  if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+  await page.locator(`[data-dia="${dia}"]`).click();
+  await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
+  await page.getByRole("button", { name: "Crear la salida" }).click();
+  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+  const id = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+  const preparar = page.getByRole("region", { name: "Prepara la salida" });
+  try {
+    await preparar.getByText("La dibujo en el mapa").click();
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    const dibujo = page.getByRole("application", { name: /dibujar la ruta/ });
+    await dibujo.scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("estado-dibujo")).toContainText("Ahora toca el siguiente sitio");
+    // Sin dibujarla no se sigue.
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await expect(preparar.getByRole("alert").filter({ hasText: "Dibuja la ruta" })).toBeVisible();
+    await dibujo.scrollIntoViewIfNeeded();
+    const caja = (await dibujo.boundingBox())!;
+    await page.mouse.click(caja.x + caja.width * 0.3, caja.y + caja.height * 0.75);
+    await expect(page.getByTestId("estado-dibujo")).toContainText(/2 pasos/);
+    await page.getByRole("button", { name: "Usar esta ruta" }).click();
+    await expect(page.getByTestId("ruta-preparar")).toContainText("Ruta dibujada");
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
+    await expect(preparar.getByText("2 de 5 hechos", { exact: false })).toBeVisible();
+    const { data } = await servicio.from("salidas").select("ruta_nombre, ruta").eq("id", id).single();
+    expect(data?.ruta_nombre).toBe("Ruta dibujada en Jauría");
+    expect(JSON.stringify(data?.ruta).length).toBeGreaterThan(20);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punto de encuentro", async ({ page }) => {
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
@@ -2329,7 +2713,7 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   await page.locator(`[data-dia="${dia}"]`).click();
   await page.getByRole("button", { name: "9:30", exact: true }).click();
   await expect(page.getByText(/a las 9:30/)).toBeVisible();
-  await page.getByLabel("Punto de encuentro").fill("La gasolinera");
+  await page.getByLabel("Punto de encuentro", { exact: true }).fill("La gasolinera");
   await page.getByRole("button", { name: /Crear la salida|Proponer/ }).click();
   await page.waitForURL(/\/salidas\/[0-9a-f-]{36}$/);
   const salida = page.url();
@@ -2458,7 +2842,7 @@ test("los textos de la salida: «1 apuntado», sin plazas libres si ya pasó y �
     if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
     await page.locator(`[data-dia="${dia}"]`).click();
     await page.getByRole("button", { name: "9:30", exact: true }).click();
-    await page.getByLabel("Punto de encuentro").fill("La plaza");
+    await page.getByLabel("Punto de encuentro", { exact: true }).fill("La plaza");
     // En un grupo, quien no organiza «propone» (el botón no dice «Crear»).
     await expect(page.getByRole("button", { name: "Proponer la salida" })).toBeVisible();
     await page.getByRole("button", { name: "Proponer la salida" }).click();
@@ -2926,11 +3310,13 @@ test("una socia elige que la nombren en femenino y su papel sale como «Socia»"
   await expect(page.getByText("Perfil guardado").or(page.getByText("Guardado"))).toBeVisible();
 });
 
-test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", async ({ page, browser }) => {
+test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", async ({ page, browser, request }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   try {
+    // Mientras es público, sale en el mapa del sitio para los buscadores.
+    expect(await (await request.get("/sitemap.xml")).text()).toContain("/c/ejemplo-norte</loc>");
     // Quien lo preside lo hace privado desde «Web del club».
     await sinTutorial(page);
     await page.goto("/entrar?club=ejemplo-norte");
@@ -2958,39 +3344,118 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
     await fuera.goto("/rutas");
     await expect(fuera.getByText("Ruta de la costa norte")).toHaveCount(0);
     await fuera.close();
+    // Y sale del mapa del sitio al momento, no una hora después (auditoría del 12/12/2026).
+    expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/c/ejemplo-norte");
   } finally {
     await servicio.from("clubes").update({ privado: false, en_liga: true }).eq("slug", "ejemplo-norte");
   }
 });
 
-test("un grupo pide entrar desde «Crea tu club» y la administración lo ve para darlo de alta", async ({ page, browser }) => {
+test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace privado y la administración lo da por bueno", async ({ page, browser }) => {
   const NOMBRE = `Los del Puerto ${Date.now() % 100000}`;
-  await page.goto("/crear");
-  await expect(page.getByRole("heading", { name: /Crea tu club/i })).toBeVisible();
-  // Sin plazos que no dependen de la app.
-  await expect(page.getByText(/menos de un día/)).toHaveCount(0);
-  await page.getByText("Un grupo de amigos").click();
-  await page.getByLabel("Nombre del club o grupo").fill(NOMBRE);
-  await page.getByLabel("Localidad").fill("Garrucha");
-  await page.getByLabel("Provincia").fill("Almería");
-  await page.getByLabel("¿Cuántos sois, más o menos?").fill("8");
-  await page.getByLabel("Tu nombre").fill("Quique Prueba");
-  await page.getByLabel("Tu email").fill("quique@ejemplo.test");
-  await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
-  await expect(page.getByText("¡Recibido! Lo revisamos y te escribimos con el enlace para entrar.")).toBeVisible();
+  const EMAIL = `quique-${Date.now()}${DOMINIO_INVITADO}`;
+  const BUZON = "http://127.0.0.1:56324/api/v1";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const asuntos = async () =>
+    ((await (await fetch(`${BUZON}/messages?limit=50`)).json()) as { messages: { ID: string; Subject: string; To: { Address: string }[] }[] }).messages;
+  const pedirlo = async () => {
+    await page.goto("/crear");
+    await expect(page.getByRole("heading", { name: /Crea tu club/i })).toBeVisible();
+    // Sin plazos que no dependen de la app.
+    await expect(page.getByText(/menos de un día/)).toHaveCount(0);
+    await page.getByText("Un grupo de amigos").click();
+    await page.getByLabel("Nombre del club o grupo").fill(NOMBRE);
+    // El pueblo, de la lista de pueblos y ciudades de verdad.
+    await page.getByLabel("Pueblo o ciudad").fill("Garru");
+    await page.getByRole("option", { name: "Garrucha · Almería" }).click();
+    await page.getByLabel("Tu nombre").fill("Quique Prueba");
+    await page.getByLabel("Tu email").fill(EMAIL);
+    await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
+  };
+  const paraQuique = async () => (await asuntos()).filter((m) => m.To.some((t) => t.Address === EMAIL)).map((m) => m.Subject).reverse();
+  await pedirlo();
 
-  // La administración la tiene arriba, con su botón para darla de alta. Se descarta para no dejarla a la vista.
+  // Hasta confirmar el correo no se crea nada (migración 142).
+  await expect(page.getByText(`Te hemos mandado un correo a ${EMAIL}`)).toBeVisible();
+  expect((await servicio.from("clubes").select("id").eq("nombre", NOMBRE)).data).toHaveLength(0);
+  let enlace = "";
+  await expect(async () => {
+    const m = (await asuntos()).find((x) => x.Subject.includes(`Confirma tu correo para crear ${NOMBRE}`));
+    expect(m).toBeTruthy();
+    const html = ((await (await fetch(`${BUZON}/message/${m!.ID}`)).json()) as { HTML: string }).HTML;
+    enlace = /href="([^"]*\/crear\/confirmar\/[0-9a-f]{48})"/.exec(html)![1]!;
+  }).toPass({ timeout: 20_000 });
+  // Si lo vuelve a pedir (no ve el correo, toca dos veces…), no sale otra petición ni otro correo igual.
+  await pedirlo();
+  await expect(page.getByText(`Ya te lo mandamos hace un momento a ${EMAIL}`)).toBeVisible();
+  expect((await servicio.from("peticiones_alta").select("id").eq("contacto_email", EMAIL)).data).toHaveLength(1);
+  await page.goto(new URL(enlace).pathname);
+  await page.getByRole("button", { name: "Crear mi grupo y entrar" }).click();
+
+  // A su invitación de quien lo lleva, con su email ya puesto.
+  await expect(page).toHaveURL(/\/c\/los-del-puerto-\d+\/unirse\/[0-9a-f]+\?email=/);
+  const slug = /\/c\/([a-z0-9-]+)\/unirse/.exec(page.url())![1]!;
+  const { data: club } = await servicio.from("clubes").select("id, tipo, localidad, provincia, sede_lat, privado, revisado").eq("slug", slug).single();
+  const clubId = (club as { id: string }).id;
   const otra = await browser.newContext();
-  const admin = await otra.newPage();
-  admin.on("dialog", (d) => void d.accept().catch(() => {}));
-  await entrarComoAdmin(admin);
-  const ficha = admin.getByRole("listitem").filter({ hasText: NOMBRE });
-  await expect(ficha).toContainText("Grupo");
-  await expect(ficha).toContainText("Garrucha, Almería");
-  await expect(ficha.getByRole("link", { name: "Darlo de alta" })).toBeVisible();
-  await ficha.getByRole("button", { name: "Descartar" }).click();
-  await expect(admin.getByRole("listitem").filter({ hasText: NOMBRE })).toHaveCount(0);
-  await otra.close();
+  try {
+    // Nace privado y sin revisar: no sale en la lista de clubes.
+    expect(club).toMatchObject({ tipo: "grupo", localidad: "Garrucha", provincia: "Almería", privado: true, revisado: false });
+    // Sale en el mapa en su pueblo (luego lo afinan).
+    expect(Math.round((club as { sede_lat: number }).sede_lat)).toBe(37);
+    // Es su último paso, no una invitación: solo le falta la contraseña (sin pedirle la moto).
+    await expect(page.getByText("Último paso para entrar en")).toBeVisible();
+    await expect(page.getByLabel("Tu moto (opcional)")).toHaveCount(0);
+    await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
+    await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
+    await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+    // Sabe que está pendiente de revisar y que mientras tanto puede usarlo todo; lo primero, meter a su gente.
+    await expect(page.getByText("Pendiente de revisar")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Pon en marcha tu grupo" }).getByRole("link").first()).toContainText("Mete a tu gente");
+    // Su correo ya está confirmado (tocó el botón): solo le llegan el de confirmar y la bienvenida, uno de cada.
+    await expect(async () => {
+      expect(await paraQuique()).toEqual([`Confirma tu correo para crear ${NOMBRE}`, expect.stringContaining(`bienvenida a ${NOMBRE}`)]);
+    }).toPass({ timeout: 20_000 });
+
+    // Quien lo lleva no puede hacerlo público por su cuenta.
+    await page.goto(`/c/${slug}/junta/web`);
+    await expect(page.getByText(/De momento es privado/)).toBeVisible();
+
+    // A la administración le llega que hay un grupo nuevo.
+    await expect(async () => {
+      expect((await asuntos()).some((m) => m.Subject.includes(`Grupo nuevo en Jauría: ${NOMBRE}`))).toBe(true);
+    }).toPass({ timeout: 20_000 });
+    // Y a la administración, uno solo (no otro de «ya tiene quien lo lleve»).
+    expect((await asuntos()).filter((m) => m.Subject.includes(NOMBRE) && m.To.some((t) => t.Address !== EMAIL))).toHaveLength(1);
+    const admin = await otra.newPage();
+    await entrarComoAdmin(admin);
+    // En la portada de la administración, arriba: lo que espera revisión.
+    await admin.goto("/admin");
+    await admin.getByRole("region", { name: /Por revisar/ }).getByRole("link", { name: new RegExp(NOMBRE) }).click();
+    await expect(admin).toHaveURL(new RegExp(`/admin/clubes/${clubId}$`));
+    await expect(admin.getByText("Quique Prueba")).toBeVisible();
+    await expect(admin.getByRole("heading", { name: "Sin revisar" })).toBeVisible();
+    await admin.getByRole("button", { name: "Está bien: hacerlo público" }).click();
+    // Revisado: el aviso se va.
+    await expect(admin.getByRole("heading", { name: "Sin revisar" })).toHaveCount(0);
+    const { data: despues } = await servicio.from("clubes").select("privado, revisado").eq("id", clubId).single();
+    expect(despues).toMatchObject({ privado: false, revisado: true });
+    // Y a quien lo creó se le dice: por su chat (con aviso al móvil) y por correo; el aviso de «pendiente» se va.
+    await expect(async () => {
+      expect(await paraQuique()).toContainEqual(`${NOMBRE} ya está revisado ✅`);
+    }).toPass({ timeout: 20_000 });
+    await page.goto(`/c/${slug}/chat`);
+    await expect(page.getByText(/Hemos revisado .* y está todo bien/)).toBeVisible();
+    await page.goto(`/c/${slug}/inicio`);
+    await expect(page.getByRole("heading", { name: /Hola/ })).toBeVisible();
+    await expect(page.getByText("Pendiente de revisar")).toHaveCount(0);
+  } finally {
+    await servicio.from("clubes").delete().eq("id", clubId);
+    await otra.close();
+  }
 });
 
 test("el día antes, «Antes de salir» avisa de la ITV vencida y recuerda lo marcado", async ({ page }) => {
@@ -3222,6 +3687,8 @@ test("ficha antirrobo: si te roban la moto sale un cartel que se ve sin cuenta, 
   await expect(fuera.getByText("ZDMK100AA1234567")).toBeVisible();
   await expect(fuera.getByText("Amarillo")).toBeVisible();
   await expect(fuera.getByRole("link", { name: /Si la ves, llama al 600 123 456/ })).toHaveAttribute("href", "tel:600123456");
+  // Jauría no es «la app del club»: es la que usa.
+  await expect(fuera.getByText(/la app que usa Motoclub Viento Sur/)).toBeVisible();
 
   // Recuperada: el cartel ya no enseña nada.
   await page.getByRole("button", { name: "La he recuperado" }).click();
@@ -3381,4 +3848,299 @@ test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qu�
   await expect(dgt).toContainText("AL-5402");
   await expect(dgt).not.toContainText("GC-240");
   await expect(dgt).toContainText("Datos: DGT.");
+});
+
+test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const texto = `${TITULO_DE_PRUEBA} hola desde Jauría`;
+  const { data: mensaje, error } = await servicio
+    .from("chat_mensajes")
+    .insert({ club_id: "c0000000-0000-4000-8000-000000000001", canal: "general", autor_id: "10000000-0000-4000-8000-000000000099", texto })
+    .select("id")
+    .single();
+  expect(error).toBeNull();
+  try {
+    await entrar(page, "socio2@demo.test");
+    await page.goto("/c/demo/chat");
+    const linea = page.getByRole("listitem").filter({ hasText: texto });
+    await expect(linea.getByText("Equipo de Jauría")).toBeVisible();
+    // No es del club: su cara no lleva a una ficha del club, sino a «Novedades», donde está su carta.
+    await expect(linea.getByRole("link", { name: /Ver la ficha/ })).toHaveCount(0);
+    await linea.getByRole("link", { name: /del equipo de Jauría/ }).click();
+    await expect(page).toHaveURL(/\/novedades/);
+    // Y quien lo escribió ve que los demás le ven así.
+    await page.context().clearCookies();
+    await entrarComoAdmin(page);
+    await page.goto("/c/demo/chat");
+    await expect(page.getByRole("listitem").filter({ hasText: texto }).getByText("Te ven como Equipo de Jauría")).toBeVisible();
+  } finally {
+    await servicio.from("chat_mensajes").delete().eq("id", mensaje!.id);
+  }
+});
+
+test("quien pasa de simpatizante a socio se entera en la campana", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const pepe = { club_id: "c0000000-0000-4000-8000-000000000001", usuario_id: "10000000-0000-4000-8000-000000000012" };
+  // Primero entra (entrar lleva al inicio, que da el aviso por visto) y luego la junta le hace socio.
+  await entrar(page, "simpatizante@demo.test");
+  const { error } = await servicio.from("miembros").update({ rol: "socio" }).match(pepe);
+  expect(error).toBeNull();
+  try {
+    await page.goto("/c/demo/avisos");
+    await expect(page.getByText("Ya eres de pleno derecho")).toBeVisible();
+    await page.getByText("Ya eres de pleno derecho").click();
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+    await page.goto("/c/demo/avisos");
+    await expect(page.getByText("Ya eres de pleno derecho")).toHaveCount(0);
+  } finally {
+    await servicio.from("miembros").update({ rol: "simpatizante" }).match(pepe);
+  }
+});
+
+test("quien ya tiene cuenta no vuelve a escribir sus datos para pedir unirse a otro club", async ({ page }) => {
+  await entrarEnNorte(page, "socio@norte.test");
+  await page.goto("/c/demo#unirme");
+  await expect(page.getByText("Lo hemos rellenado con tu cuenta de Jauría")).toBeVisible();
+  await expect(page.locator("#unirme ~ div").getByLabel("Email")).toHaveValue("socio@norte.test");
+  await expect(page.locator("#unirme ~ div").getByLabel("Nombre")).not.toHaveValue("");
+});
+
+test("la sede: la junta da llave, un socio la abre de un toque, los demás la ven abierta con aviso en la app y queda el registro", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const clubId = (club as { id: string }).id;
+  await servicio.from("sede_aperturas").delete().eq("club_id", clubId);
+  try {
+    // El presidente enciende la sede en «Lo que usa el club» (desde su panel) y le da llave a Javi.
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta");
+    await page.getByRole("link", { name: "Lo que usa el club" }).click();
+    await page.getByLabel(/^Sede/).check();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/El menú y las pantallas ya enseñan solo lo que usáis/)).toBeVisible();
+    await page.goto("/c/demo/sede");
+    await expect(page.getByRole("heading", { name: "Sede cerrada" })).toBeVisible();
+    await page.getByLabel("Dar llave a").selectOption({ label: "Javi" });
+    await page.getByRole("button", { name: "Dar llave" }).click();
+    await expect(page.getByText("Hecho: ya puede abrir y cerrar la sede.")).toBeVisible();
+
+    // Javi la abre de un toque.
+    const javi = await browser.newPage();
+    await entrar(javi, "socio2@demo.test");
+    await javi.goto("/c/demo/sede");
+    await javi.getByRole("button", { name: "Abrir la sede" }).click();
+    await expect(javi.getByRole("heading", { name: "Sede abierta" })).toBeVisible();
+    await expect(javi.getByText(/La abriste tú/)).toBeVisible();
+
+    // Elena la ve abierta en el inicio y le llega el aviso en la app (la campana), sin correo.
+    const elena = await browser.newPage();
+    await entrar(elena, "socio@demo.test");
+    await elena.goto("/c/demo/inicio");
+    await expect(elena.getByRole("link", { name: /Sede.*Abierta/ })).toBeVisible();
+    // Arriba del inicio, en verde y con «Estoy en la sede» a mano.
+    await expect(elena.getByRole("region", { name: "Sede abierta" }).getByRole("button", { name: "Estoy en la sede" })).toBeVisible();
+    await elena.goto("/c/demo/avisos");
+    await expect(elena.getByText("Ya está abierta: pásate cuando quieras")).toBeVisible();
+    await elena.goto("/c/demo/sede");
+    await expect(elena.getByRole("heading", { name: "Sede abierta" })).toBeVisible();
+    await expect(elena.getByRole("button", { name: /Abrir la sede|Cerrar la sede/ })).toHaveCount(0);
+    // Elena dice que está dentro y Javi la ve en la lista.
+    await elena.getByRole("button", { name: "Estoy en la sede" }).click();
+    await expect(elena.getByRole("heading", { name: /Dentro ahora: 1/ })).toBeVisible();
+    await javi.reload();
+    await expect(javi.locator("#dentro").locator("..").getByText("Elena")).toBeVisible();
+    await elena.close();
+
+    // Javi la cierra y el registro lo cuenta.
+    await javi.getByRole("button", { name: "Cerrar la sede" }).click();
+    await expect(javi.getByRole("heading", { name: "Sede cerrada" })).toBeVisible();
+    await expect(javi.locator("#registro + ol li").first()).toContainText("cerraste tú");
+    await expect(javi.getByRole("heading", { name: /Dentro ahora/ })).toHaveCount(0);
+    await javi.close();
+  } finally {
+    await servicio.from("sede_presencias").delete().eq("club_id", clubId);
+    await servicio.from("sede_aperturas").delete().eq("club_id", clubId);
+    await servicio.from("sede_llaves").delete().eq("club_id", clubId);
+    await servicio.from("chat_vistos").delete().eq("canal", "sede");
+    await servicio.from("clubes").update({ sede_activa: false, sede_en_la_web: false }).eq("id", clubId);
+  }
+});
+
+test("la nevera: la junta pone una cerveza, un socio la apunta de un toque (y puede deshacer) y la junta lo da por pagado", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const clubId = (club as { id: string }).id;
+  try {
+    // El presidente enciende la nevera y pone una cerveza a 1,50 con 10 unidades.
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta/funciones");
+    await page.getByLabel(/^Nevera/).check();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/El menú y las pantallas ya enseñan solo lo que usáis/)).toBeVisible();
+    await page.goto("/c/demo/nevera");
+    await page.getByRole("link", { name: "Cambiar productos y precios" }).click();
+    await page.getByLabel("Nombre").fill("Cerveza");
+    await page.getByLabel("Precio (€)").fill("1,50");
+    await page.getByLabel("Cuántos hay").fill("10");
+    await page.getByLabel("Código de barras (si quieres)").fill("8410793210118");
+    await page.getByRole("button", { name: "Añadir a la nevera" }).click();
+    await expect(page.getByText("«Cerveza» ya está en la nevera.")).toBeVisible();
+    await expect(page.getByLabel("Código de barras (si quieres)").nth(1)).toHaveValue("8410793210118");
+
+    // Javi la ve en el inicio, la toca y queda apuntada; se equivoca con la segunda y la deshace.
+    const javi = await browser.newPage();
+    await entrar(javi, "socio2@demo.test");
+    await javi.goto("/c/demo/inicio");
+    await javi.getByRole("link", { name: /Nevera/ }).first().click();
+    await javi.getByRole("button", { name: /Me he tomado Cerveza/ }).click();
+    await expect(javi.getByText("Apuntado: Cerveza. Llevas 1,50 € sin pagar.")).toBeVisible();
+    await javi.getByRole("button", { name: /Me he tomado Cerveza/ }).click();
+    await expect(javi.getByText("Apuntado: Cerveza. Llevas 3,00 € sin pagar.")).toBeVisible();
+    await javi.getByRole("button", { name: "Deshacer" }).first().click();
+    await expect(javi.locator("#llevas + p")).toHaveText("1,50 €");
+    await expect(javi.getByRole("heading", { name: "Quién debe" })).toHaveCount(0);
+
+    // La junta ve que Javi debe 1,50 y lo marca como pagado.
+    await page.goto("/c/demo/nevera");
+    await expect(page.getByText("Javi · 1,50 €")).toBeVisible();
+    await page.getByRole("button", { name: "Ya ha pagado" }).click();
+    await expect(page.getByText("Nadie debe nada.")).toBeVisible();
+    await javi.reload();
+    await expect(javi.getByText("No debes nada.")).toBeVisible();
+    await javi.close();
+  } finally {
+    await servicio.from("nevera_consumos").delete().eq("club_id", clubId);
+    await servicio.from("nevera_productos").delete().eq("club_id", clubId);
+    await servicio.from("clubes").update({ nevera_activa: false }).eq("id", clubId);
+  }
+});
+
+test("normas y buzón: la junta escribe una norma y apunta una falta, el socio ve sus puntos; el buzón llega sin nombre y se contesta", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const clubId = (club as { id: string }).id;
+  try {
+    // El presidente enciende las dos cosas y escribe una norma.
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta/funciones");
+    await page.getByLabel(/^Normas con puntos/).check();
+    await page.getByLabel(/^Buzón anónimo/).check();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/El menú y las pantallas ya enseñan solo lo que usáis/)).toBeVisible();
+    await page.goto("/c/demo/normas/cambiar");
+    await page.getByLabel("Puntos que quita").first().fill("3");
+    await page.getByLabel("La norma").first().fill("Casco siempre, también en la explanada.");
+    await page.getByRole("button", { name: "Añadir la norma" }).click();
+    await expect(page.getByText("Norma 1 añadida.")).toBeVisible();
+
+    // Le apunta una falta a Javi.
+    await page.goto("/c/demo/normas");
+    await page.getByLabel("Quién").selectOption({ label: "Javi" });
+    await page.getByLabel("Qué norma").selectOption({ index: 1 });
+    await page.getByLabel("Nota (si quieres)").fill("En la salida del domingo");
+    await page.getByRole("button", { name: "Apuntar la falta" }).click();
+    await expect(page.getByText("Falta apuntada. Le avisamos en la app.")).toBeVisible();
+
+    // Javi: aviso, 12 de 15 en «Normas» y en su carné. Escribe al buzón.
+    const javi = await browser.newPage();
+    await entrar(javi, "socio2@demo.test");
+    await javi.goto("/c/demo/avisos");
+    await expect(javi.getByText("Te han apuntado una falta")).toBeVisible();
+    await javi.goto("/c/demo/normas");
+    await expect(javi.locator("#mis-puntos + p")).toContainText("12 de 15");
+    await expect(javi.getByText("Casco siempre, también en la explanada.").first()).toBeVisible();
+    await javi.getByRole("button", { name: "Las he leído" }).click();
+    await expect(javi.getByText("Ya las has leído.")).toBeVisible();
+    await javi.getByLabel("Lo que pasó, según tú (le llega a la junta)").fill("Se me olvidó en el coche y volví a por él");
+    await javi.getByRole("button", { name: "Dar mi versión" }).click();
+    await expect(javi.getByText("Enviada a la junta.")).toBeVisible();
+    await javi.goto("/c/demo/carne");
+    await expect(javi.getByText("12/15 puntos")).toBeVisible();
+    await javi.goto("/c/demo/buzon");
+    await javi.getByLabel("Lo que quieras contar").fill("La nevera huele raro");
+    await javi.getByRole("button", { name: "Enviar sin mi nombre" }).click();
+    await expect(javi.getByText(/Enviado. No saben que eres tú/)).toBeVisible();
+
+    // La junta ve su versión.
+    await page.goto("/c/demo/normas");
+    await expect(page.getByText("Su versión: Se me olvidó en el coche y volví a por él")).toBeVisible();
+
+    // La junta ve el buzón sin nombre y contesta.
+    await page.goto("/c/demo/buzon");
+    await expect(page.getByText("La nevera huele raro")).toBeVisible();
+    await expect(page.locator("#recibidos").locator("..").getByText("Javi")).toHaveCount(0);
+    await page.getByLabel("Respuesta").fill("Gracias, la limpiamos el sábado");
+    await page.getByRole("button", { name: "Contestar" }).click();
+    await expect(page.getByText("Contestado", { exact: true })).toBeVisible();
+
+    // Javi ve la respuesta.
+    await javi.goto("/c/demo/avisos");
+    await expect(javi.getByText("Te han contestado en el buzón")).toBeVisible();
+    await javi.goto("/c/demo/buzon");
+    await expect(javi.getByText("Gracias, la limpiamos el sábado")).toBeVisible();
+    await javi.close();
+  } finally {
+    await servicio.from("buzon").delete().eq("club_id", clubId);
+    await servicio.from("faltas").delete().eq("club_id", clubId);
+    await servicio.from("normas_aceptadas").delete().eq("club_id", clubId);
+    await servicio.from("normas").delete().eq("club_id", clubId);
+    await servicio.from("chat_vistos").delete().in("canal", ["normas", "buzon"]);
+    await servicio.from("clubes").update({ normas_activas: false, buzon_activo: false }).eq("id", clubId);
+  }
+});
+
+test("material: la junta apunta la banderola, un socio se la lleva, otro la ve prestada y la devuelve", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const clubId = (club as { id: string }).id;
+  try {
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta/funciones");
+    await page.getByLabel(/^Material/).check();
+    await page.getByRole("button", { name: "Guardar" }).click();
+    await expect(page.getByText(/El menú y las pantallas ya enseñan solo lo que usáis/)).toBeVisible();
+    await page.goto("/c/demo/material/cambiar");
+    await page.getByLabel("Qué es").first().fill("Banderola");
+    await page.getByLabel("Dónde se guarda").first().fill("Armario de la sede");
+    await page.getByRole("button", { name: "Apuntar" }).click();
+    await expect(page.getByText("«Banderola» apuntado.")).toBeVisible();
+
+    // Javi se la lleva desde «Inicio → Material».
+    const javi = await browser.newPage();
+    await entrar(javi, "socio2@demo.test");
+    await javi.getByRole("link", { name: "Material" }).first().click();
+    await javi.waitForURL(/\/material$/);
+    await javi.getByRole("button", { name: "Me lo llevo" }).click();
+    await expect(javi.getByRole("heading", { name: "Lo tienes tú" })).toBeVisible();
+
+    // Elena la ve prestada y no puede llevársela.
+    const elena = await browser.newPage();
+    await entrar(elena, "socio@demo.test");
+    await elena.goto("/c/demo/material");
+    await expect(elena.getByText("Prestado")).toBeVisible();
+    await expect(elena.getByText("Javi")).toBeVisible();
+    await expect(elena.getByRole("button", { name: "Me lo llevo" })).toHaveCount(0);
+
+    // Javi la devuelve: vuelve a estar en su sitio.
+    await javi.getByRole("button", { name: "Lo devuelvo" }).first().click();
+    await expect(javi.getByText("En su sitio")).toBeVisible();
+    await expect(javi.getByRole("heading", { name: "Lo tienes tú" })).toHaveCount(0);
+    await javi.close();
+    await elena.close();
+  } finally {
+    await servicio.from("material").delete().eq("club_id", clubId);
+    await servicio.from("clubes").update({ material_activo: false }).eq("id", clubId);
+  }
 });

@@ -24,7 +24,7 @@ import { DgtEnLaRuta } from "@/components/dgt-en-la-ruta";
 import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
 import { peligrosCercaDe } from "@/lib/peligros";
 import { urlDeFoto } from "@/lib/fotos";
-import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
+import { enlacesParaLlegar, leerRuta, navegarLaRuta, PASOS_PARA_NAVEGAR, type Punto } from "@/lib/gpx";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
 import { FilasDePapeles, PAPELES, RepartirPapeles, type Papel } from "@/components/papeles-de-la-salida";
@@ -47,6 +47,7 @@ import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { ConEnlaces, Texto } from "@/components/texto";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
+import { clubConPlan } from "@/lib/cobro";
 import { crearCliente } from "@/lib/supabase/server";
 import { misAsistencias } from "@/lib/taller";
 import { AntesDeSalir } from "@/components/antes-de-salir";
@@ -82,6 +83,8 @@ export default async function DetalleDeSalida({
   // Y el de una que ha salido bien cuando su botón desaparece con ella (quitar a alguien de la lista).
   const hecho = (galletas.get(`hecho-${id}`)?.value ?? "").slice(0, 300);
   const [{ club, usuario, puede, tipoDeMoto, nombre: miNombre }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  // Si el club tiene el plan (desde mayo de 2027): se pregunta ya y se espera al pintar el directo.
+  const conPlanP = clubConPlan(club.id);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
@@ -135,98 +138,50 @@ export default async function DetalleDeSalida({
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
-  // Avisos de peligro de los socios que caen cerca de la ruta: mientras la salida no haya pasado (hasta un día después).
-  const avisosCerca =
-    puede("privado.ver") && new Date(salida.fecha).getTime() > Date.now() - 86_400_000 ? await peligrosCercaDe(supabase, club.id, ruta, punto) : [];
-  // Cortes, obras y tramos de riesgo para motos de la DGT cerca de la ruta: en salidas por hacer o en marcha (hasta
-  // 14 horas después de la hora de salida, lo que dura el directo). Es cómo está hoy.
-  const faltaParaSalir = new Date(salida.fecha).getTime() - Date.now();
-  const dgt =
-    salida.estado !== "cancelada" && faltaParaSalir > -14 * 3_600_000 ? await dgtCercaDe(ruta, punto) : { incidencias: [], tramos: [] };
-  const enElMapa = [...avisosCerca, ...avisosDeLaDgt(dgt)];
-  const llegar = punto ? enlacesParaLlegar(punto) : null;
-  const cartel = urlDeFoto(salida.cartel_ruta);
-  const asistentes = (lista ?? []) as unknown as Asistente[];
-  // Quién abre, quién cierra, botiquín y mecánica (lo ven quienes ven quién va).
-  const papeles = puede("privado.ver")
-    ? (((await supabase.from("salida_papeles").select("papel, usuario_id").eq("salida_id", id)).data ?? []) as Papel[])
-    : [];
-
-  const voy = asistentes.some((a) => a.usuario_id === usuario.id);
-  const interesados = (interesadosData ?? []) as unknown as { usuario_id: string; perfiles: { nombre: string; mote: string | null } | null }[];
-  const meInteresa = interesados.some((i) => i.usuario_id === usuario.id);
-  // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
-  const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
-  // Aviso de rezagado en el directo: para quien lleva la salida y para quien cierra (la escoba).
-  const cierroYo = papeles.some((p) => p.papel === "escoba" && p.usuario_id === usuario.id);
-  const vigilar =
-    llevoEsta || cierroYo
-      ? {
-          guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null,
-          grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null,
-          lleva: salida.creado_por ?? null,
-        }
-      : null;
-  // Pasar lista: mientras no se pase, estar apuntado cuenta como haber ido.
-  const listaPasada = asistentes.some((a) => a.fue !== null);
-  const fueron = asistentes.filter((a) => a.fue !== false);
-  const fui = fueron.some((a) => a.usuario_id === usuario.id);
-  const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
-  const enEspera = ((esperaData ?? []) as { usuario_id: string }[]);
-  const espero = enEspera.some((e) => e.usuario_id === usuario.id);
+  // Lo que solo depende de la salida se pide ya, todo a la vez (antes iba en unas ocho tandas, una detrás de otra, y en
+  // el móvil con poca cobertura se notaba). Cada cosa se espera más abajo, donde se usa.
   const pasada = new Date(salida.fecha) < new Date();
   const cancelada = salida.estado === "cancelada";
-  const puedeApuntarse = puede("salidas.apuntarse");
-  const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string }[]).map((l) => [l.usuario_id, l.llegado_en]));
-  // Quien se unió por el camino (cerca de la ruta) en vez de en el punto de encuentro.
-  const enRuta = new Set(((llegadasData ?? []) as { usuario_id: string; donde: string }[]).filter((l) => l.donde === "ruta").map((l) => l.usuario_id));
-  const miLlegada = llegadas.get(usuario.id) ?? null;
-  const vueltas = new Map(((vueltasData ?? []) as { usuario_id: string; vuelto_en: string }[]).map((v) => [v.usuario_id, v.vuelto_en]));
-  const miVuelta = vueltas.get(usuario.id) ?? null;
   const terminada = terminadaData === true;
-  // Resumen de la ruta: cuando ha terminado, quién fue y cuántos puntos se llevó cada uno (lo ve la gente del club).
-  const resumen =
-    terminada && salida.estado === "programada" && conChat
-      ? (((await supabase.rpc("resumen_de_salida", { p_salida: id })).data ?? []) as { usuario_id: string; donde: string; puntos: number; organiza: boolean; moto_del_dia: boolean }[])
-      : [];
-  // Una salida libre (la propone un socio) solo da puntos si se hace oficial o si 3 marcan «Estoy aquí».
-  // En un grupo, la oficial de última hora de un miembro tampoco da puntos (ver `salidaDaPuntos`).
-  const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
-  const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
-  const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
-  // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
-  const msHasta = new Date(salida.fecha).getTime() - Date.now();
-  // Con la ruta cargada, quien se une por el camino también lo marca (cerca de la ruta, hasta 14 h después).
-  const horaDeLlegar =
-    voy && !cancelada && msHasta < 2 * 3600_000 && ((punto !== null && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
-  // Abrir la ruta (migración 81): quien la crea marca «Estoy aquí» en el punto de encuentro; si no, o si va una sola
-  // persona, a la hora y pico se cancela sola.
-  const soyCreador = salida.creado_por === usuario.id;
-  const rutaAbierta = salida.creado_por ? llegadas.has(salida.creado_por) && !enRuta.has(salida.creado_por) : llegadas.size > 0;
-  const faltaAbrirla = salida.abrir_obligatorio && !cancelada && !rutaAbierta && msHasta > -3600_000;
-  const seCanceloSola = cancelada && salida.abrir_obligatorio && !!salida.cancelada_en && new Date(salida.cancelada_en) > new Date(salida.fecha);
-  const soloCiertasMotos = salida.tipos_moto.length > 0;
-  // Vale cualquiera de mis motos, no solo la principal (lo mismo que comprueba la base de datos).
-  const tiposDeMisMotos = soloCiertasMotos
-    ? ((await supabase.from("motos").select("tipo").eq("usuario_id", usuario.id)).data ?? []).map((m) => m.tipo as TipoMoto | null).filter((t): t is TipoMoto => t !== null)
-    : [];
-  const miMotoVale = !soloCiertasMotos || tiposDeMisMotos.some((t) => salida.tipos_moto.includes(t));
-
-  const practicos = [
-    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida },
-    { Icono: Euro, titulo: "Qué cuesta", valor: salida.precio },
-    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje },
-    { Icono: Gauge, titulo: "Dificultad", valor: DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre ?? null },
-    { Icono: Clock, titulo: "Vuelta prevista", valor: salida.vuelta },
-    { Icono: Backpack, titulo: "Qué llevar", valor: salida.llevar },
-  ].filter((p) => p.valor);
-
+  // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
+  const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
   // Fotos y moto del día: cuando la salida ya ha empezado, para los miembros del club.
   const conRecuerdos = pasada && !cancelada && puede("privado.ver");
-  // Para pasar lista: el resto del club, por si vino alguien sin apuntarse.
-  // Lo que solo hace falta en ciertas salidas, todo a la vez en una segunda tanda.
   const config = fila as unknown as ConfigInscripcion;
-  const [delClub, fotos, votos, mio, estadoIns, miaIns, prevision, navegador, tiempoRuta] = await Promise.all([
+  // Avisos de peligro de los socios que caen cerca de la ruta: mientras la salida no haya pasado (hasta un día después).
+  const pAvisosCerca =
+    puede("privado.ver") && new Date(salida.fecha).getTime() > Date.now() - 86_400_000 ? peligrosCercaDe(supabase, club.id, ruta, punto) : Promise.resolve([]);
+  // Cortes, obras y tramos de riesgo para motos de la DGT cerca de la ruta: en salidas por hacer o en marcha (hasta
+  // 14 horas después de la hora de salida, lo que dura el directo). Es cómo está hoy.
+  const pDgt =
+    !cancelada && new Date(salida.fecha).getTime() - Date.now() > -14 * 3_600_000
+      ? dgtCercaDe(ruta, punto)
+      : Promise.resolve({ incidencias: [], tramos: [] } as Awaited<ReturnType<typeof dgtCercaDe>>);
+  // Quién abre, quién cierra, botiquín y mecánica (lo ven quienes ven quién va).
+  const pPapeles: Promise<Papel[]> = puede("privado.ver")
+    ? Promise.resolve(supabase.from("salida_papeles").select("papel, usuario_id").eq("salida_id", id)).then((r) => (r.data ?? []) as Papel[])
+    : Promise.resolve([]);
+  // Resumen de la ruta: cuando ha terminado, quién fue y cuántos puntos se llevó cada uno (lo ve la gente del club).
+  type LineaDeResumen = { usuario_id: string; donde: string; puntos: number; organiza: boolean; moto_del_dia: boolean };
+  const pResumen: Promise<LineaDeResumen[]> =
+    terminada && salida.estado === "programada" && conChat
+      ? Promise.resolve(supabase.rpc("resumen_de_salida", { p_salida: id })).then((r) => (r.data ?? []) as LineaDeResumen[])
+      : Promise.resolve([]);
+  // Vale cualquiera de mis motos, no solo la principal (lo mismo que comprueba la base de datos).
+  const pTiposDeMisMotos: Promise<TipoMoto[]> =
+    salida.tipos_moto.length > 0
+      ? Promise.resolve(supabase.from("motos").select("tipo").eq("usuario_id", usuario.id)).then((r) =>
+          (r.data ?? []).map((m) => m.tipo as TipoMoto | null).filter((t): t is TipoMoto => t !== null),
+        )
+      : Promise.resolve([]);
+  // Matrículas: solo para quien organiza las salidas, y solo las de quienes van y la han puesto.
+  const pMatriculas: Promise<[string, string][]> = puede("salidas.organizar")
+    ? Promise.resolve(supabase.rpc("matriculas_de_salida", { p_salida: id })).then((r) =>
+        ((r.data ?? []) as { usuario_id: string; matricula: string }[]).map((x) => [x.usuario_id, x.matricula] as [string, string]),
+      )
+    : Promise.resolve([]);
+  // Lo que solo hace falta en ciertas salidas (pasar lista, fotos, inscripción, el tiempo), también a la vez.
+  const pSegunda = Promise.all([
     pasada && !cancelada && llevoEsta
       ? supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)
       : Promise.resolve({ data: null }),
@@ -248,17 +203,88 @@ export default async function DetalleDeSalida({
       ? tiempoDeRuta({ ruta, salidaIso: salida.fecha, paradas: leerParadas(salida.paradas), vuelta: salida.vuelta, comida: salida.comida })
       : Promise.resolve(null),
   ]);
+  const avisosCerca = await pAvisosCerca;
+  const faltaParaSalir = new Date(salida.fecha).getTime() - Date.now();
+  const dgt = await pDgt;
+  const enElMapa = [...avisosCerca, ...avisosDeLaDgt(dgt)];
+  const llegar = punto ? enlacesParaLlegar(punto) : null;
+  const cartel = urlDeFoto(salida.cartel_ruta);
+  const asistentes = (lista ?? []) as unknown as Asistente[];
+  const papeles = await pPapeles;
+
+  const voy = asistentes.some((a) => a.usuario_id === usuario.id);
+  const interesados = (interesadosData ?? []) as unknown as { usuario_id: string; perfiles: { nombre: string; mote: string | null } | null }[];
+  const meInteresa = interesados.some((i) => i.usuario_id === usuario.id);
+  // Aviso de rezagado en el directo: para quien lleva la salida y para quien cierra (la escoba).
+  const cierroYo = papeles.some((p) => p.papel === "escoba" && p.usuario_id === usuario.id);
+  const vigilar =
+    llevoEsta || cierroYo
+      ? {
+          guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null,
+          grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null,
+          lleva: salida.creado_por ?? null,
+        }
+      : null;
+  // Pasar lista: mientras no se pase, estar apuntado cuenta como haber ido.
+  const listaPasada = asistentes.some((a) => a.fue !== null);
+  const fueron = asistentes.filter((a) => a.fue !== false);
+  const fui = fueron.some((a) => a.usuario_id === usuario.id);
+  const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
+  const enEspera = ((esperaData ?? []) as { usuario_id: string }[]);
+  const espero = enEspera.some((e) => e.usuario_id === usuario.id);
+  const puedeApuntarse = puede("salidas.apuntarse");
+  const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string }[]).map((l) => [l.usuario_id, l.llegado_en]));
+  // Quien se unió por el camino (cerca de la ruta) en vez de en el punto de encuentro.
+  const enRuta = new Set(((llegadasData ?? []) as { usuario_id: string; donde: string }[]).filter((l) => l.donde === "ruta").map((l) => l.usuario_id));
+  const miLlegada = llegadas.get(usuario.id) ?? null;
+  // La moto del día: en una salida que hay que abrir, mientras la lista no se ha pasado sola (la primera hora), solo
+  // votan, y solo se vota a, quienes han llegado (lo mismo que comprueba la base de datos, migración 139).
+  const votan = salida.abrir_obligatorio && !listaPasada ? fueron.filter((a) => llegadas.has(a.usuario_id)) : fueron;
+  const voto = votan.some((a) => a.usuario_id === usuario.id);
+  const vueltas = new Map(((vueltasData ?? []) as { usuario_id: string; vuelto_en: string }[]).map((v) => [v.usuario_id, v.vuelto_en]));
+  const miVuelta = vueltas.get(usuario.id) ?? null;
+  const resumen = await pResumen;
+  // Una salida libre (la propone un socio) solo da puntos si se hace oficial o si 3 marcan «Estoy aquí».
+  // En un grupo, la oficial de última hora de un miembro tampoco da puntos (ver `salidaDaPuntos`).
+  const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
+  const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
+  const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
+  // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
+  const msHasta = new Date(salida.fecha).getTime() - Date.now();
+  // Con la ruta cargada, quien se une por el camino también lo marca (cerca de la ruta, hasta 14 h después).
+  const horaDeLlegar =
+    voy && !cancelada && msHasta < 2 * 3600_000 && ((punto !== null && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
+  // Abrir la ruta (migración 81): quien la crea marca «Estoy aquí» en el punto de encuentro; si no, o si va una sola
+  // persona, a la hora y pico se cancela sola.
+  const soyCreador = salida.creado_por === usuario.id;
+  const rutaAbierta = salida.creado_por ? llegadas.has(salida.creado_por) && !enRuta.has(salida.creado_por) : llegadas.size > 0;
+  const faltaAbrirla = salida.abrir_obligatorio && !cancelada && !rutaAbierta && msHasta > -3600_000;
+  const seCanceloSola = cancelada && salida.abrir_obligatorio && !!salida.cancelada_en && new Date(salida.cancelada_en) > new Date(salida.fecha);
+  const soloCiertasMotos = salida.tipos_moto.length > 0;
+  const tiposDeMisMotos = await pTiposDeMisMotos;
+  const miMotoVale = !soloCiertasMotos || tiposDeMisMotos.some((t) => salida.tipos_moto.includes(t));
+
+  // Dónde se come y se reposta: lo escrito a mano (salidas de antes) o, si no, la parada de ese tipo con su sitio.
+  const paradaCon = (tipo: "comida" | "repostaje") => {
+    const p = leerParadas(salida.paradas).find((x) => x.tipo === tipo && x.sitio);
+    return p ? `${p.sitio} (km ${p.km})` : null;
+  };
+  const practicos = [
+    { Icono: Utensils, titulo: "Dónde se come", valor: salida.comida ?? paradaCon("comida") },
+    { Icono: Euro, titulo: "Qué cuesta", valor: salida.precio },
+    { Icono: Fuel, titulo: "Dónde se reposta", valor: salida.repostaje ?? paradaCon("repostaje") },
+    { Icono: Gauge, titulo: "Dificultad", valor: DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre ?? null },
+    { Icono: Clock, titulo: "Vuelta prevista", valor: salida.vuelta },
+    { Icono: Backpack, titulo: "Qué llevar", valor: salida.llevar },
+  ].filter((p) => p.valor);
+
+  const [delClub, fotos, votos, mio, estadoIns, miaIns, prevision, navegador, tiempoRuta] = await pSegunda;
   const estadoInscripcion = estadoIns.data as EstadoInscripcion | null;
   // Con inscripción, la salida está completa cuando lo está la inscripción (un solo cupo, desde la v0.60.7).
   const inscripcionLlena = !!estadoInscripcion && estadoInscripcion.plazas !== null && estadoInscripcion.ocupadas >= estadoInscripcion.plazas;
   const miInscripcion = miaIns.data as Inscripcion | null;
   const llevoInscripciones = puede("salidas.organizar") || puede("socios.gestionar");
-  // Matrículas: solo para quien organiza las salidas, y solo las de quienes van y la han puesto.
-  const matriculas = new Map<string, string>(
-    puede("salidas.organizar")
-      ? (((await supabase.rpc("matriculas_de_salida", { p_salida: id })).data ?? []) as { usuario_id: string; matricula: string }[]).map((r) => [r.usuario_id, r.matricula])
-      : [],
-  );
+  const matriculas = new Map<string, string>(await pMatriculas);
   const otrosDelClub = (
     (delClub.data ?? []) as unknown as { usuario_id: string; rol: string; perfiles: { nombre: string; mote: string | null } | null }[]
   ).filter((m) => m.rol !== "simpatizante" && !asistentes.some((a) => a.usuario_id === m.usuario_id));
@@ -345,8 +371,16 @@ export default async function DetalleDeSalida({
           </div>
   );
 
+  // En el ordenador ancho (xl), dos columnas: a la izquierda la salida (nombre, tiempo, quién va…) y a la derecha el
+  // mapa, alto y quieto al bajar. En el móvil, el orden de siempre: los grupos llevan `order-*` y la columna de la
+  // izquierda es `contents` hasta `xl`.
   return (
-    <>
+    <div
+      data-pantalla-ancha={conMapaArriba || cartelArriba ? "" : undefined}
+      className={`flex flex-col gap-8 xl:grid xl:items-start xl:gap-10 ${conMapaArriba || cartelArriba ? "xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]" : "xl:grid-cols-1"}`}
+    >
+    <div className="contents xl:col-start-1 xl:row-start-1 xl:flex xl:flex-col xl:gap-8">
+    <div className="order-1 flex flex-col gap-8 xl:order-1">
       <Link href={`/c/${slug}/salidas`} className="-mb-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" />
         Todas las salidas
@@ -362,8 +396,10 @@ export default async function DetalleDeSalida({
           {hecho}
         </p>
       ) : null}
+    </div>
       {/* A quien la lleva, mientras falte algo: el punto, la ruta, los papeles… paso a paso (se puede esconder). */}
       {llevoEsta && !cancelada && !pasada ? (
+        <div className="order-2 xl:order-3">
         <PreparaLaSalida
           slug={slug}
           clubId={club.id}
@@ -375,20 +411,14 @@ export default async function DetalleDeSalida({
           recienCreada={hecho.startsWith("Salida creada")}
           repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
         />
+        </div>
       ) : null}
-
-      {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
-      {enDirecto ? (
-        <section aria-label="En directo: la ruta y dónde va cada uno">
-          <EnDirecto slug={slug} salidaId={salida.id} yo={usuario.id} puedoCompartir={voy && !miVuelta} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
-        </section>
-      ) : punto || ruta ? (
-        <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-52 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x" />
-      ) : cartelArriba}
+      <div className="order-4 flex flex-col gap-8 empty:hidden xl:order-4">
       <PeligrosEnLaRuta slug={slug} avisos={avisosCerca} />
       <DgtEnLaRuta dgt={dgt} lejana={faltaParaSalir > 36 * 3_600_000} />
+      </div>
 
-      <header className="flex flex-col gap-2">
+      <header className="order-5 flex flex-col gap-2 xl:order-2">
         <p className="text-muted-foreground">
           {fechaLarga(salida.fecha)} · {hora(salida.fecha)} h{salida.ruta_km ? ` · ${Number(salida.ruta_km).toLocaleString("es-ES")} km` : ""}
         </p>
@@ -408,6 +438,7 @@ export default async function DetalleDeSalida({
           </span>
         </p>
       </header>
+      <div className="order-6 flex flex-col gap-8 xl:order-5">
 
       {/* Durante la salida, para quien va: la pantalla de los botones enormes (guantes, móvil en el manillar). */}
       {enDirecto && voy && !miVuelta ? (
@@ -451,12 +482,8 @@ export default async function DetalleDeSalida({
       {puede("privado.ver") && asistentes.length && !pasada ? (
         <section aria-labelledby="van-caras">
           <h2 id="van-caras" className="mb-3 text-lg font-bold">
+            {/* Solo cuántos van: las plazas que quedan ya están en la hoja de datos de abajo. */}
             {salida.apuntados === 1 ? "Va 1" : `Van ${salida.apuntados}`}
-            {salida.plazas !== null ? (
-              <span className="font-semibold text-muted-foreground">
-                {" "}· {salida.apuntados >= salida.plazas ? "completa" : salida.plazas - salida.apuntados === 1 ? "queda 1 plaza" : `quedan ${salida.plazas - salida.apuntados} plazas`}
-              </span>
-            ) : null}
           </h2>
           <ul className="flex flex-wrap gap-1.5" aria-label="Caras de quién va">
             {asistentes.slice(0, asistentes.length > 6 ? 5 : 6).map((a) => (
@@ -478,7 +505,7 @@ export default async function DetalleDeSalida({
       ) : null}
 
       {/* Los datos que quedan, como una hoja de ruta: qué es cada cosa en pequeño y el dato al lado. */}
-      <dl className="grid grid-cols-[6.5rem_1fr] border-t border-tono/10 lg:grid-cols-[7rem_1fr_7rem_1fr]">
+      <dl className="grid grid-cols-[6.5rem_1fr] border-t border-tono/10 lg:grid-cols-[7rem_1fr_7rem_1fr] xl:grid-cols-[6.5rem_1fr]">
         <dt className="rotulo border-b border-tono/10 py-3 pr-3">Plazas</dt>
         <dd className="border-b border-tono/10 py-3">
           <span className="block font-semibold">{salida.plazas === null ? "Sin límite de plazas" : salida.plazas === 1 ? "1 plaza" : `${salida.plazas} plazas`}</span>
@@ -805,13 +832,13 @@ export default async function DetalleDeSalida({
               <div>
                 <p className="mb-1.5 text-sm font-medium">Cómo llegar al punto de encuentro</p>
                 <div className="grid grid-cols-3 gap-2">
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.google} target="_blank" rel="noreferrer">Google Maps</a>
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.waze} target="_blank" rel="noreferrer">Waze</a>
                   </Button>
-                  <Button asChild variant="outline" size="sm" className="h-11">
+                  <Button asChild variant="outline" size="sm" className="h-11 px-2">
                     <a href={llegar.apple} target="_blank" rel="noreferrer">Apple Maps</a>
                   </Button>
                 </div>
@@ -831,6 +858,21 @@ export default async function DetalleDeSalida({
                     GPX
                   </a>
                 </Button>
+              </div>
+            ) : null}
+
+            {ruta && navegarLaRuta(ruta) ? (
+              <div>
+                <Button asChild variant="outline" className="h-12 w-full">
+                  <a href={navegarLaRuta(ruta)!} target="_blank" rel="noreferrer" data-testid="navegar-ruta">
+                    <Navigation />
+                    Seguir la ruta con Google Maps
+                  </a>
+                </Button>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Te lleva al comienzo y luego por la ruta, pasando por {PASOS_PARA_NAVEGAR} puntos de ella. Entre punto y punto va por donde
+                  diga Google: para ir clavado, el GPX.
+                </p>
               </div>
             ) : null}
 
@@ -1103,7 +1145,7 @@ export default async function DetalleDeSalida({
         </section>
       ) : null}
 
-      {conRecuerdos && fueron.length > 1 ? (
+      {conRecuerdos && votan.length > 1 ? (
         <section>
           <TituloSeccion>La moto del día</TituloSeccion>
           <p className="-mt-2 mb-3 text-sm font-semibold text-primary">Votar cuenta para el reto del mes, y la moto ganadora se lleva +{aj.puntos.moto_del_dia} puntos.</p>
@@ -1131,13 +1173,13 @@ export default async function DetalleDeSalida({
               {recuento.length ? "Aún no hay ganadora: hacen falta 2 votos o más y sin empate." : "Todavía no ha votado nadie."} Se vota en las dos semanas siguientes a la salida.
             </p>
           )}
-          {fui ? (
+          {voto ? (
             <>
               <p className="mb-2 text-sm text-muted-foreground">
                 {miVoto ? "Ya has votado. Si cambias de idea, toca otra moto." : "Toca la moto que más te gustó ese día (la tuya no vale)."}
               </p>
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {fueron
+                {votan
                   .filter((a) => a.usuario_id !== usuario.id)
                   .map((a) => (
                     <li key={a.usuario_id}>
@@ -1164,7 +1206,7 @@ export default async function DetalleDeSalida({
               </ul>
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">Votan quienes fueron a la salida.</p>
+            <p className="text-sm text-muted-foreground">{votan === fueron ? "Votan quienes fueron a la salida." : "Votan quienes han llegado al punto de encuentro."}</p>
           )}
         </section>
       ) : null}
@@ -1271,6 +1313,18 @@ export default async function DetalleDeSalida({
           </div>
         </div>
       ) : null}
-    </>
+      </div>
+    </div>
+      {/* Lo primero, por dónde va: el mapa a todo lo ancho (en directo, el de la ubicación de cada uno). Sin mapa, el cartel. */}
+      <div className={`order-3 flex flex-col gap-8 empty:hidden xl:col-start-2 xl:row-start-1 ${enDirecto ? "" : "xl:sticky xl:top-6"}`}>
+      {enDirecto ? (
+        <section aria-label="En directo: la ruta y dónde va cada uno">
+          <EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={voy && !miVuelta && (await conPlanP)} sinPlan={voy && !miVuelta && !(await conPlanP)} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
+        </section>
+      ) : punto || ruta ? (
+        <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-64 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x xl:h-[min(calc(100dvh-3rem),44rem)]" />
+      ) : cartelArriba}
+      </div>
+    </div>
   );
 }

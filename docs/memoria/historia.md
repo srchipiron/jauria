@@ -87,7 +87,7 @@ Paso 3 (a medias, 23/11/2026):
 - **Calendario del club (v0.10.0), hecho en local.** `/c/<club>/calendario?mes=AAAA-MM`, enlazado desde «Salidas». Un mes a la vista con las salidas de cada día; es por donde se llega a las salidas ya celebradas (galería y moto del día).
 - **Datos prácticos de la salida (v0.10.0), hecho en local.** `salidas.comida`, `precio`, `repostaje`, `vuelta`, `llevar` (texto libre) y `dificultad` (facil, media, exigente). Se ponen en «Editar la salida» y salen en la salida como «Datos prácticos».
 - **Ubicación en directo (v0.11.0), hecho en local.** `ubicaciones`: una fila por persona y salida con su última posición. En la salida, desde 2 horas antes hasta 14 después, quien va pulsa «Compartir mi ubicación» (`components/en-directo.tsx`): el móvil pide permiso y la pantalla manda la posición cada minuto y pide las de los demás cada 30 segundos (`salidas/[id]/ubicaciones`). La ven solo los apuntados y quien organiza; a las 3 horas deja de enseñarse y al dejar de compartir se borra. **Límite de ser una web:** solo funciona con la pantalla de la salida abierta y el móvil encendido (se pide al móvil que no apague la pantalla); seguir en segundo plano necesita la app de las tiendas. Sin probar en un móvil real en marcha. Es un dato personal sensible: tiene que salir en la política de privacidad antes del sitio real.
-- **Administración de Jauría (v0.12.0).** `/admin`, solo para quien está en `private.administradores` (se añade a mano en el editor SQL; la app no puede tocar esa tabla). A cualquier otro `/admin` le da «no existe». Clubes (lista con socios, presidencia, imágenes y avisos; crear club con la invitación de su presidente; ficha con datos, dirección, activo, tope de imágenes, nueva invitación de presidente, gente del club con rol y alta/baja, y borrar el club escribiendo su dirección), Usuarios (buscar por email, nombre o mote; en qué clubes está; poner una contraseña temporal, que se enseña una vez) y Avisos. Todo pasa por funciones `public.admin_*` que empiezan con `private.exigir_admin()`: comprueba (si no, JAU090) y **actúa como sistema el resto de la transacción** (vacía la sesión), así que las reglas de los socios no le estorban. Las contraseñas y el borrado de imágenes del almacén los hace `lib/acciones-admin.ts` con la clave de servicio, después de comprobar `soy_admin()`. Desde la ficha de un club, «Entrar en el club para arreglar»: la administración tiene en **todos los clubes activos todos los permisos menos apuntarse** (migración 19, en `private.puede` y `private.clubes_con`), y en las pantallas del club sale como «Administración de Jauría». En los clubes donde además es socio también tiene todo. Quien administra y no es de ningún club entra directo a `/admin`; si es de alguno, tiene «Administración de Jauría» en «Perfil». En local: `admin@jauria.test`. En pruebas: el dueño.
+- **Administración de Jauría (v0.12.0).** `/admin`, solo para quien está en `private.administradores` (se añade a mano en el editor SQL; la app no puede tocar esa tabla). A cualquier otro `/admin` le da «no existe». Clubes (lista con socios, presidencia, imágenes y avisos; crear club con la invitación de su presidente; ficha con datos, dirección, activo, tope de imágenes, nueva invitación de presidente, gente del club con rol y alta/baja, y borrar el club escribiendo su dirección), Usuarios (buscar por email, nombre o mote; en qué clubes está; poner una contraseña temporal, que se enseña una vez) y Avisos. Todo pasa por funciones `public.admin_*` que empiezan con `private.exigir_admin()`: comprueba (si no, JAU090) y **actúa como sistema el resto de la transacción** (vacía la sesión), así que las reglas de los socios no le estorban. Las contraseñas y el borrado de imágenes del almacén los hace `lib/acciones-admin.ts` con la clave de servicio, después de comprobar `soy_admin()`. Desde la ficha de un club, «Entrar en el club para arreglar»: la administración tiene en **todos los clubes activos todos los permisos menos apuntarse** (migración 19, en `private.puede` y `private.clubes_con`), y en las pantallas del club sale como «Administración de Jauría». En los clubes donde además es socio también tiene todo. Quien administra y no es de ningún club entra directo a `/admin`; si es de alguno, tiene «Equipo de Jauría» en «Perfil». En local: `admin@jauria.test`. En pruebas: el dueño.
 - **Invitación de presidente:** solo la crea la administración (al crear un club o desde su ficha). Quien la acepta entra ya como presidente (marca `jauria.canje` en `invitacion_aceptar`). Desde un club no se puede invitar como presidente (JAU030).
 - **Avisar de un problema (v0.12.0).** `incidencias`: en «Perfil» → «Avisar de un problema o pedir ayuda» (`/c/<club>/avisar`) cualquiera manda un aviso a la administración de Jauría (no a su junta) y ve la respuesta allí mismo. Como mucho 10 abiertos por persona (JAU092).
 - **«Organiza» y chat de dudas de cada salida (v0.12.0).** El detalle de la salida dice quién la organiza (`salidas.creado_por`, con enlace a su ficha). Debajo, «Dudas sobre la salida»: el chat con canal `salida` y `salida_id` (migración 18), que leen y escriben quienes ven lo privado del club, vayan o no; moderan quien gestiona socios y quien organiza salidas.
@@ -273,7 +273,7 @@ Paso 3 (a medias, 23/11/2026):
 - **Cortes y obras de la DGT en la ruta (v0.72.0, sin migración, 7/12/2026; punto 11 del compendio, encargado por Juanjo a Marga Mapas; el dueño abrió la red a nap.dgt.es).** `lib/dgt.ts` (solo servidor, sin librerías): lee con expresiones regulares el XML DATEX II de incidencias (`nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml`, ~3,3 MB, cambia cada minuto) y el de tramos de riesgo para motos (97, casi fijos), y guarda **lo ya resumido** con `unstable_cache` (10 min y 1 día; la caché de fetch no guarda más de 2 MB, lo resumido son ~85 KB). Por situación: causa en llano («Obras», «Accidente», «Niebla», «Desprendimientos», «Firme en mal estado»…) más cómo queda («carretera cortada», «carril cortado», «paso alternativo», «desvío»…). **Decidido: fuera los coches averiados (`vehicleStuck`, un tercio del total), las retenciones y los límites de velocidad sueltos**: para preparar una ruta es ruido y dura minutos. Quedan ~390 de ~620. En los tramos lineales la DGT da primero el final (`to`) y luego el principio (`from`). Los tramos de motos se nombran por su id («Provincia_Carretera_PK en metros»). `dgtCercaDe(ruta, punto)` usa `cercaDeLaRuta` (1 km) con los dos extremos y el punto medio; si la DGT falla, lista vacía y un minuto sin volver a intentarlo (para que cada visita no espere 8 s). En la salida (no cancelada y hasta 14 h después de la hora) y en el modo en ruta: triángulo naranja (DGT) o rojo (tramo de motos) en el mapa (`AvisoEnMapa.origen` y `rotulo`) y `components/dgt-en-la-ruta.tsx` debajo («Según la DGT, cerca de la ruta», los tramos, «Así está hoy…» si faltan más de 36 h, y «Datos: DGT», que pide la licencia CC-BY). Lo ven todos los que ven la salida (son datos públicos). Pruebas sin red: `JAURIA_DGT_FICHEROS=e2e/datos/dgt` (dos XML hechos a mano cerca de la ruta de ejemplo, con uno lejos en cada uno que no debe salir), puesto en `comprobaciones.yml`, `auditoria-preparar.sh` y `.env.example`. Recorrido «la salida dice qué cortes y obras tiene la DGT…». Sin País Vasco ni Cataluña (tienen su servicio). Privacidad, ayuda, guía de peligros (un paso más) y portada (fila en la tabla y «Lo que dice la DGT» en la carretera).
 - **Peligros en la carretera (v0.71.0, migración 122, 7/12/2026; punto 10 del compendio, encargado por Juanjo a Marga Mapas).** Tablas `peligros` (club, quien lo puso, tipo gravilla/obras/aceite/animales/bache/otro, nota de 140, lat/lon, foto, horas 24/48/72, `caduca_en`, `sigue_en`, `no_esta`) y `peligro_votos` (solo por `peligro_votar(id, sigue)`, que devuelve `estado` y la foto a borrar). Los ve quien tiene `privado.ver`; los pone cada uno (tope 10 en 24 h con `a0_candado`, JAU133; además JAU134 aviso mal hecho y JAU135 aviso que ya no está); los quita quien lo puso o `socios.gestionar` (y la administración, anotado con `zz_registro_admin`). «Sigue ahí» alarga a sus horas desde ahora (cada persona, una vez cada 12 h: si no, uno solo lo dejaba puesto para siempre); «Ya no está» lo quita con dos (o al momento si lo dice quien lo puso). La foto usa el nombre de las de galería (`<club>/g.<socio>.<uuid>.webp`) para valer con las reglas de `imagenes` que ya había; al quitarse el aviso se borra con la clave de servicio (el registro de una foto `g.` solo lo borra su dueño o quien organiza salidas). Limpieza: pg_cron `jauria-borrar-peligros` borra los caducados sin foto a los 2 días; los que llevan foto, `limpiarPeligrosCaducados` desde `/api/cron/correos` (un día después). `denuncias.tipo` admite `peligro` (la junta ve el aviso y «Quitar el aviso» en «Reportes»). `mis_datos` lleva `peligros`. Pantalla `/c/<club>/peligros` (`components/mapa-de-peligros.tsx`: tocar el mapa o «Donde estoy», tipo, nota, 24/48/72 h, foto; lista con «Sigue ahí», «Ya no está», «Retirar» y reportar). `Mapa` acepta `avisos` (triángulo amarillo, nota como texto) y lo usan la salida y el directo con `peligrosCercaDe` (a menos de 1 km de la ruta o del punto, `lib/peligros.ts`), más `PeligrosEnLaRuta` debajo del mapa de la salida. Menú lateral, accesos de «Inicio» (con «N ahora») y «Perfil» → «Más». **Ojo: `peligros` tiene dos caminos a `perfiles` (directo y por `peligro_votos`): al pedir el autor hay que nombrar la clave, `perfiles!peligros_usuario_id_fkey`, o PostgREST no devuelve nada.** pgTAP 106 (22) y recorrido «un socio marca gravilla…». Portada: fila en la tabla y «La gravilla, avisada» en la carretera; privacidad, ayuda y guía (nueva en 0.71.0).
 - **Ficha antirrobo y cartel de «moto robada» (v0.68.0, migración 118, 7/12/2026; punto 12 del compendio).** En cada moto de Mi taller, «Si te la roban» (`components/ficha-antirrobo.tsx`, `lib/acciones-antirrobo.ts`): bastidor, color y señas (solo el dueño). «Me la han robado» (hoja desde abajo): día, dónde, teléfono y aviso; con la casilla marcada escribe en el chat general de cada club suyo (los mensajes normales, con su freno) el enlace al cartel. Cartel público `/robada/<cartel>` (sin cuenta, `noindex`, vista previa con la foto para WhatsApp), con botón de llamar y «no te acerques: 062/091». «La he recuperado» lo apaga. Decidido: el cartel enseña la matrícula y el bastidor (para eso es) y el club solo si no es privado. Los puntos 1 a 7 del compendio ya estaban hechos (v0.64.x): tachados. pgTAP 102 (10) y recorrido «ficha antirrobo…». Portada: fila en la tabla y Mi taller en las funciones.
-- **La web del club paso a paso y el aviso rojo a «Prepara la salida» (v0.72.4, sin migración, 7/12/2026; pedido por el dueño, mismo encargo que la v0.72.2; Paula Pasos).** Elegida antes que la inscripción por los datos de pruebas: 3 de 5 clubes sin logo ni sede, y unos 30 campos en `/junta/web` frente a 7 en la inscripción (usada en 1 salida y con 0 inscritos). `components/web-del-club-por-pasos.tsx`: «Paso a paso | Todo en una pantalla» arriba del formulario de siempre (`guardarWebDelClub`, que guarda todos los campos a la vez: por eso los pasos solo reparten esos campos y nada cambia por detrás). Seis pasos: imagen (logo, portada) → color → quiénes sois (nombre, lema, quiénes somos, localidad, provincia, año) → dónde os juntáis (sede, opcional) → contacto y redes (opcional) → lo demás (club o grupo, cuotas, privado, botón grande, meta de km y Liga). Empieza en paso a paso si falta logo, portada o «quiénes somos»; se recuerda en `jauria:web-del-club`; `?modo=pasos|todo` lo fuerza, y así enlazan «Pon en marcha tu club» (logo y web), la ayuda y la guía nueva `web-del-club`. Apartados propios, galería y «Cómo se ve tu web» siguen aparte, como estaban. `Asistente` gana `todoALaVista`: un solo árbol para los dos modos (lo que no toca, `null` o `hidden`), así **al cambiar de modo no se rehacen los campos y no se pierde lo escrito**; por lo mismo, la caja de cada paso es siempre un `div` con clases, no `Card`. `CLASE_FORMULARIO_ASISTENTE` pasa a `lib/asistente.ts` (una constante de un fichero «use client» llega a una pantalla del servidor como referencia, no como texto). `Mapa` se recoloca solo con un `ResizeObserver` (`invalidateSize` y, si venía de tamaño cero, vuelve a encuadrar): antes, un mapa en un paso escondido salía gris. Aviso «Tienes que abrir la ruta»: enlaza a `#prepara-la-salida`; la lista lo escucha (al cargar y en `hashchange`), quita «Ahora no» y el salto del punto, y se abre en el punto. Pruebas: `sinTutorial` pone `jauria:web-del-club=todo` si no hay nada; recorrido nuevo «la web del club paso a paso…» y el de «quien crea una salida…» mira el enlace del aviso.
+- **La web del club paso a paso y el aviso rojo a «Prepara la salida» (v0.89.7, sin migración, 7/12/2026, juntada el 14/12; pedido por el dueño, mismo encargo que la v0.72.2; Paula Pasos).** Elegida antes que la inscripción por los datos de pruebas: 3 de 5 clubes sin logo ni sede, y unos 30 campos en `/junta/web` frente a 7 en la inscripción (usada en 1 salida y con 0 inscritos). `components/web-del-club-por-pasos.tsx`: «Paso a paso | Todo en una pantalla» arriba del formulario de siempre (`guardarWebDelClub`, que guarda todos los campos a la vez: por eso los pasos solo reparten esos campos y nada cambia por detrás). Cinco pasos (el color sale del logo desde la v0.84.0, así que va con la imagen): imagen (logo, portada, color) → quiénes sois (nombre, lema, quiénes somos, localidad, provincia, año) → dónde os juntáis (sede, opcional) → contacto y redes (opcional) → lo demás (club o grupo, cuotas, privado, botón grande, meta de km y Liga). Empieza en paso a paso si falta logo, portada o «quiénes somos»; se recuerda en `jauria:web-del-club`; `?modo=pasos|todo` lo fuerza, y así enlazan «Pon en marcha tu club» (logo y web), la ayuda y la guía nueva `web-del-club`. Apartados propios, galería y «Cómo se ve tu web» siguen aparte, como estaban. `Asistente` gana `todoALaVista`: un solo árbol para los dos modos (lo que no toca, `null` o `hidden`), así **al cambiar de modo no se rehacen los campos y no se pierde lo escrito**; por lo mismo, la caja de cada paso es siempre un `div` con clases, no `Card`. `CLASE_FORMULARIO_ASISTENTE` pasa a `lib/asistente.ts` (una constante de un fichero «use client» llega a una pantalla del servidor como referencia, no como texto). Que el mapa de un paso escondido se dibuje al aparecer ya lo hace el `ResizeObserver` que trajo `desarrollo` a `Mapa` (se quedó el suyo). Aviso «Tienes que abrir la ruta»: enlaza a `#prepara-la-salida`; la lista lo escucha (al cargar y en `hashchange`), quita «Ahora no» y el salto del punto, y se abre en el punto. Pruebas: `sinTutorial` pone `jauria:web-del-club=todo` si no hay nada; recorrido nuevo «la web del club paso a paso…» y el de «quien crea una salida…» mira el enlace del aviso.
 - **«Prepara la salida» paso a paso (v0.72.2, sin migración, 7/12/2026; pedido por el dueño: «el crear ruta y lo demás… paso a paso… a modo de tutorial si quieres»; Paula Pasos, con el criterio de Juanjo).** Se empezó con un asistente para el formulario de crear y se descartó: son 5 campos y partirlos suma toques. Las métricas de pruebas mandaban otra cosa: de 14 salidas, 4 sin punto en el mapa (2 de las 3 próximas, que se cancelarían solas), 7 sin ruta, 13 sin cartel ni paradas; inscripción en 1 salida con 0 inscritos. Así que el paso a paso va **después** de crear. `components/prepara-la-salida.tsx` (servidor: dónde empieza el mapa, `lib/zona-del-club.ts`) y `components/prepara-la-salida-pasos.tsx` (la lista): a quien lleva la salida (`llevoEsta`), sin cancelar ni pasada, mientras falte algo: punto → ruta → papeles (solo si van 2 o más, con `RepartirPapeles`) → paradas → cartel (`salidas.organizar`) → inscripción (oficiales y quien las lleva). Cada fila con su número, «Hecho» (lo dicen los datos) o «Saltado»; la primera pendiente, abierta. El punto y la ruta se guardan ahí con `guardarMapaDeSalida` (`lib/acciones.ts`: solo esas columnas, lo que no llega no se toca; si se sube la ruta sin punto, el punto va al comienzo); la ruta con su propio paso a paso (cómo la tienes → fichero o enlace → mírala y guárdala). Paradas, cartel e inscripción llevan a `editar#datos`, `#cartel` y `#inscripcion`. «Me lo salto» y «Ahora no» se guardan en el móvil (`jauria:preparar:<id>`). **Crear ya no lleva a editar:** `crearSalida` deja la cookie `hecho-<id>` («Salida creada…») y va a la salida; como la página llega desplazada desde el formulario, con `recienCreada` la vista baja hasta la lista. Pieza para todos los asistentes: `components/asistente.tsx` (`Asistente` dentro de un `Formulario` con `CLASE_FORMULARIO_ASISTENTE`: todos los pasos montados, el botón de enviar solo en el último, «Intro» pasa de paso, avisos en castellano; `FilaDeRepaso` para un repaso final). Prueba de recorrido «prepara la salida paso a paso…»; las de crear salida esperan ya la salida, no editar. **Ojo:** el aviso «Tienes que abrir la ruta» aún manda a «Editar la salida» para el punto (pantalla de Juanjo, no tocada).
 - **Libro de actas y libro de socios (v0.69.0, migración 119, 7/12/2026; punto 13 del compendio; la Ley Orgánica 1/2002, art. 14, obliga a las asociaciones a llevarlos).** Libro de socios automático (`libro_socios`, ver base-de-datos.md): número por orden de alta, baja al irse o borrar la cuenta (se queda el nombre: lo pide la ley; dicho en `/privacidad` y en `/borrar-cuenta`). Pantalla `/c/<club>/junta/libro-socios` (imprimir y Excel con `?que=libro-socios`). Libro de actas `/c/<club>/actas`: la junta escribe el borrador (`components/campos-de-acta.tsx`, `lib/acciones-actas.ts`), lo corrige y lo aprueba (luego no se toca, JAU127); `/actas/<id>` se imprime; `/actas/libro` todas las aprobadas para imprimir o PDF. Los socios llegan desde «Documentos» (no se añadió otra línea al menú «Más»). Decidido: aspirantes y simpatizantes no son asociados y no entran en el libro; un grupo no tiene libros; al pasar a club empieza el libro con quien esté. pgTAP 103 (14) y recorrido «la junta escribe un acta…». Portada: fila en la tabla y «Cuotas, cuentas, libros y carné».
 - **La ruta del justificante, con su forma exacta (migración 120, 7/12/2026; aviso de Toni en su ronda de la noche).** La regla de la 116 aceptaba `<club>/j.x/../../<otro>/…`; no se podía leer lo de otro club (el almacén rechaza esas rutas) pero la descarga daba error 500. Ahora `a1_justificante` exige `<club>/j.<uuid>.<pdf|jpg|jpeg|png>` (JAU122) y la descarga devuelve «no encontrado» si el almacén rechaza la ruta. pgTAP 104 (3).
@@ -281,6 +281,7 @@ Paso 3 (a medias, 23/11/2026):
 - **Aviso de rezagado (v0.64.15, sin migración, 5/12/2026; punto 6 del compendio `docs/estudio-moteros/compendio.md`; el dueño: «sigue», y que cada cambio mejore la portada).** `lib/rezagados.ts` (`SIN_SENAL_MS` 5 min, `LEJOS_KM` 5, `referenciaDelGrupo`: quien abre con señal o el centro de 3 o más con señal; `comoVa`, `rezagados`), usado también por «El grupo en ruta». `components/aviso-de-rezagados.tsx`: `AvisoDeRezagados` (recuadro rojo «Alguien se ha quedado atrás» / «N se han quedado atrás», vibra con `navigator.vibrate([300,150,300])` cuando entra alguien nuevo) y `VigilarGrupo` (lo mismo mirando `/ubicaciones` cada 15 s, para los botones del modo en ruta). Lo ve quien lleva la salida (con «Ver el grupo entero y llamar») y quien tiene el papel `escoba`; en la ficha va encima del mapa del directo (`EnDirecto` prop `vigilar`) y en el modo en ruta arriba de todo (`ModoEnRuta` prop `vigilar`; el `EnDirecto` de dentro va sin `vigilar` para no vibrar dos veces). **Ojo:** la ruta `salidas/[id]/ubicaciones` devuelve ahora posiciones de hasta 3 h (antes 20 min), para que quien se queda sin señal no desaparezca del aviso ni del mapa (sale en gris donde dio señal por última vez); la base ya las guardaba y las ven los mismos. Solo con quien comparte ubicación: no hay avisos fuera de la app (no hay notificaciones push). Portada: punto «Nadie se pierde por detrás» en «En la carretera». e2e «quien cierra ve en el directo que alguien se ha quedado atrás, y los demás no».
 - **«Tu cuenta» aparte del perfil (v0.72.1, 7/12/2026; repaso de Juanjo).** El perfil medía ~6.600 px a 375 (ocho pantallas): menú, tema, «Trae a un amigo», datos y, al final, contraseña, ayudar a mejorar, dejar el club, llévate tus datos y borrar la cuenta. Lo de la cuenta pasa a `/c/<club>/perfil/cuenta` (enlace «Tu cuenta» al final del perfil; «Salir de mi cuenta» se queda en el perfil porque se usa mucho). Perfil a ~4.900 px. Ayuda y recorrido apuntan a la pantalla nueva. En el inicio, el reto del mes lleva primero «n de m» (con `line-clamp-2` se cortaba justo el número) y «faltan N días» va con espacios que no se parten. Decidido también **no** pasar los `type="date"` sueltos (vencimientos, cuentas, actas, robo) a `ElegirFecha`: es para quedar (día y hora, sin pasado, por meses); regla en `.claude/rules/pantallas.md`.
 - **Repaso de ranking, socios, junta y pantallas de «Más» (sin versión, 7/12/2026; Juanjo).** A 375 y 1366, en claro y oscuro: ranking, socios, junta, calendario, encuestas, carné, descuentos (`/comercios`), documentos, cuotas y logros. Nada se sale ni se corta, salvo «Tus últimos puntos»: con «Reto de noviembre:» delante, el reto se cortaba a la segunda línea («Ve a 2 salidas este…»); `UltimosPuntos` pasa a `line-clamp-3`. Visto también: la hora de «Otra hora» sale como «09:00 AM» en un navegador en inglés; en móviles en español sale 24 h (es el control del sistema), no se toca.
+- **«Borrar la salida» en rojo (sin versión, 7/12/2026; Juanjo, lo dejó apuntado Diana).** En `salidas/[id]/editar`, el botón pasa de `outline` a `variante="peligro"`, como el resto de borrados para siempre de la 0.72.3 (cuya novedad lo nombra). «Cancelar la salida» sigue en `outline`: tiene vuelta atrás.
 - **Salidas entre clubes y calendario de concentraciones (v0.70.0, 7/12/2026; compendio 14).** Migración 121 y prueba 105. Quien organiza una salida oficial y por hacer invita a otros clubes (hasta 10) desde la sección «Con otros clubes» de la salida (`components/otros-clubes-de-la-salida.tsx`, `invitar-clubes.tsx`); al club invitado le sale en el panel de la junta y contesta en `/c/<club>/con-otros-clubes` («Vamos» / «Esta vez no»); si va, su gente se apunta allí con `ir_de_visita` (una inscripción normal más una fila en `private.visitas`, cuenta en plazas). Si dice que no, se quitan sus apuntados sin pagar. **Por qué en `private` y por funciones:** la primera versión tenía `salida_clubes` en `public` y un segundo enlace de `inscripciones` a `clubes`, y PostgREST no sabía por dónde unir `salidas → clubes` (PGRST201): se rompían /rutas, la portada, el .ics, el GPX y la hoja. La prueba 105 comprueba que no vuelva a pasar. `/concentraciones` (pública): salidas abiertas, oficiales y con inscripción del próximo año, por meses; enlace desde /rutas (el botón en la cabecera se salía a 375 px). En el recorrido hay que esperar a que la pantalla esté lista antes de pulsar «Vamos» (el formulario va por la propia pantalla).
 - **Rezagados sin quien abra (v0.68.1, 7/12/2026; auditoría del lunes de Nico).** `referenciaDelGrupo(posiciones, guia, ahora, lleva)` y `rezagados(…, lleva)` en `lib/rezagados.ts`: si nadie tiene el papel de abrir (o no tiene señal), «lejos» se mide desde quien lleva la salida (`salidas.creado_por`) si comparte con señal, y solo si tampoco, desde el centro de 3 o más. Antes, en una salida pequeña sin papeles repartidos y con dos compartiendo, el aviso no saltaba nunca. `Vigilar` lleva `lleva`; «El grupo en ruta» lo pasa igual y su texto lo explica. Prueba de recorrido «sin nadie que abra…».
 - **La tabla de la portada, de un vistazo en el móvil (v0.69.1, sin migración, 7/12/2026; Diana Diseño, por encargo del dueño: «pon a la encargada de la interfaz gráfica a trabajar hoy a fondo»).** `TABLA` de `app/page.tsx` va ahora por apartados (`GrupoFrente[]`: en la salida, en el grupo, en el club, tu moto y tus datos) y se pinta con `components/tabla-frente.tsx` (cliente). En el móvil salen solo las filas `fuerte: true` (seis) y «Ver la tabla entera (N cosas más)» enseña el resto en la misma pantalla, con los rótulos de cada apartado; desde `lg`, siempre entera. Los nombres de las apps van de pie (`writing-mode: vertical-rl`) por debajo de `sm`: la primera columna pasa de ~95 a ~170 px y cada fila de cinco líneas a dos. A 375 px la tabla pasa de ~2.600 a ~800 px de alto. Ojo: al añadir algo a la tabla, decidir si es `fuerte` (que no pasen de seis o siete). En las tarjetas de club (portada y `directorio-clubes`), «Motoclub/Grupo» pasa de pastilla sobre la foto a rótulo encima del nombre.
@@ -291,6 +292,18 @@ Paso 3 (a medias, 23/11/2026):
 - **Recorrido final de la interfaz (v0.71.2, sin migración, 7/12/2026; Diana Diseño).** 216 capturas (54 pantallas, claro y oscuro, 375 y 1366 px; informe en `docs/diseno/2026-12-07/README.md`). Arreglos: (1) la página de «no existe» de dentro de un club (`notFound()` en una página anidada) salía oscura en claro: Next la pinta sin el `<script>` del tema de `app/layout.tsx`, así que `components/reaplicar-tema.tsx` (en `app/not-found.tsx` y `app/error.tsx`) vuelve a poner `data-claro` al montarse, con `window.jauriaTema` si está y, si no, con la misma lógica; prueba «la página de «no existe» de dentro de un club respeta el tema claro». (2) Mi taller: ejemplos más cortos en los campos de km y «Qué se le hizo», que se cortaban a 375 px. Las pantallas nuevas (`/cuentas`, descargar mis datos, ficha antirrobo, `/robada`, actas, libro de socios) pasan axe en los dos temas. Y en Peligros (#146), el ejemplo de la nota, más corto. Las pantallas de la #148 y la #146 (`/con-otros-clubes`, `/peligros`, `/concentraciones`) pasan axe en los dos temas. Ojo: los `<input type="date">` salen como el idioma del navegador (mes primero en inglés); `ElegirFecha` lo evitaría.
 - **Vuelta por las pantallas de la tarde (v0.71.3, sin migración, 7/12/2026; Diana Diseño, pedido por Juanjo y confirmado por el dueño).** Con otros clubes (`/con-otros-clubes` y `components/otros-clubes-de-la-salida.tsx`), `/concentraciones`, Peligros y los libros de actas y de socios, a 375 y 1366 en claro y oscuro, con datos de ejemplo locales (invitaciones entre clubes, una concentración, dos peligros, dos actas). Todas pasan axe en los dos temas y nada se sale. Arreglos: en Peligros, los avisos propios decían «Lo puso ti» → «Lo pusiste tú» (la prueba «un socio marca gravilla…» lo mira); el estado de cada club invitado en la salida empieza con mayúscula (`first-letter:uppercase`, «Vienen · 3 apuntados»); y el «¿Tienes club o grupo? Pide el tuyo» de `components/hecho-con-jauria.tsx`, sin fondo teñido. En `salidas/[id]/page.tsx` no se ha tocado nada (Marga y Paula andan en ella).
 - **Lo que no tiene vuelta atrás, en rojo (v0.72.3, sin migración, 7/12/2026; Diana Diseño, vuelta pedida por Juanjo y confirmada por el dueño).** Revisada «Tu cuenta» (`/perfil/cuenta`, de la #153) a 375 y 1366 en claro y oscuro: pasa axe y no se sale nada. Variante nueva `peligro` en `components/ui/button.tsx` (letra y borde `destructive`, sin relleno), puesta en «Borrar mi cuenta para siempre» y «Dejar <club>» de Tu cuenta, «Borrar el club para siempre» y «Borrar para siempre» de la administración, «Borrar esta noticia» y «Borrar este apartado». Antes eran `outline`, iguales que «Cambiar contraseña». No se ha tocado «Borrar la salida» (`salidas/[id]/editar`), porque Marga y Paula andan en la salida: queda para después. Ojo: un botón nuevo que borra algo para siempre, con `variante="peligro"`.
+- **Al ralentí y el lobo pequeño (v0.72.4, sin migración, 8/12/2026; Juanjo, pedido por el dueño).** El dueño pidió cambiar «Estamos en boxes» y quitar el juego de la carretera («nadie se va a poner a jugar»). `/mantenimiento` es ahora «Al ralentí»: un cuentavueltas en SVG (`app/mantenimiento/tacometro.tsx`, 0–12 mil vueltas, zona roja 10–12) cuya aguja barre al cargar y se queda temblando al ralentí (`.aguja-barrido` y `.aguja-ralenti` en `globals.css`, quietas con movimiento reducido), con una pantallita «VOLVEMOS EN» con la hora si se puso, la N verde de punto muerto y la llave de revisión parpadeando. Siempre oscura. Borrados `components/juego-carretera.tsx`, `lib/juego-sonido.ts` y `app/mantenimiento/partida.tsx`, y la línea del juego en `/cookies`. En la administración el apartado se llama «Parar la app un rato» («La app está parada»). Logo: `lib/lobo.ts` trae una cara más sencilla (`CARAS_DEL_LOBO_SENCILLO`, `iconoSencilloSvg()`) para los tamaños pequeños (`Simbolo`, la pestaña del navegador `public/icono-pequeno.svg`); el lobo grande tiene más oreja y más hocico, e iconos y fotos de redes rehechos con `npm run iconos` y `node docs/redes/generar.mjs`.
+- **Repaso de pantallas, tercera tanda (v0.72.5, sin migración, 8/12/2026; Juanjo).** Revisadas chat, peligros, Mi taller, avisos, ayuda, descuentos, portada y web del club a 375 y 1366, claro y oscuro: nada se sale de ancho. Ayuda: `TEMAS_DE_AYUDA` en `lib/ayuda.ts` agrupa las preguntas por el texto de la pregunta (sin tocar cada entrada; la que no esté sale en «Otras preguntas») y `components/buscador-ayuda.tsx` las enseña por temas sin buscar y juntas al buscar, cada grupo en una tarjeta con rayas. Quitada la pregunta repetida «¿Qué correos me manda Jauría?» (queda «… y cómo los quito»). **Pregunta nueva en la ayuda: añadirla también a su tema en `TEMAS_DE_AYUDA`.** Avisos: las casillas ya no se pintan de naranja al estar marcadas; van en tarjetas con rayas. Portada: `components/lo-que-trae.tsx` deja seis funciones a la vista en el móvil (la portada medía 14.400 px) y `FUNCIONES` empieza por las que no se cuentan en «En la carretera». Peligros: las opciones con dos líneas, más juntas. Pie «Hecho con Jauría», con el lobo encima. **Un solo logo:** el dueño vio que el lobo pequeño (de la v0.72.4) tenía otro hocico y preguntó si tenía sentido uno para grande y otro para pequeño. No lo tenía: comparados a 16–48 px, el de 15 caras se lee igual; lo que emborronaba era el resplandor del fondo. Fuera `CARAS_DEL_LOBO_SENCILLO`, `iconoSencilloSvg()` y `public/icono-pequeno.svg`; `iconoSvg()` sin resplandor (fondo oscuro liso), y `Simbolo` y la pestaña usan ese mismo icono. `EmblemaLobo` (la del neumático, en `/muy-pronto` y redes) sigue igual. Visto y sin tocar: el menú lateral en pantallas de 800 px de alto se desplaza sin indicarlo.
+- **La app de Android ya no es solo la web (v0.73.0, migración 123, prueba 107, JAU136, 8/12/2026; Juanjo, pedido por el dueño: «el apk no deja de ser la web en un APK… que sirva para ir montando el de Play Store»).** Decisión: se queda la TWA (en un WebView de Capacitor no hay avisos de la web y sin Firebase se perderían) y se le suman piezas nativas que la web abre con `intent://` (`enlaceALaApp` y `numeroDeLaApp` en `lib/apk.ts`, `APK_CON_UBICACION` = 7300). Lo principal, la **ubicación con el móvil bloqueado**: `components/movil-bloqueado.tsx` (dentro de `EnDirecto`, solo en la app) pide `pase_de_ubicacion` (un pase al azar por persona y salida que caduca a las 14 h de la salida; en `private.pases_de_ubicacion` solo su sha256) y abre `UbicacionActivity`, que pide permisos y arranca `UbicacionService` (primer plano, tipo `location`, aviso fijo con «Parar», posición cada 20 s a `/app/ubicacion`). Esa ruta llama `ubicacion_con_pase` con la clave de servicio (ni anon ni authenticated pueden), que guarda en `ubicaciones` con sus reglas y contesta `sigue`/`fin`: fin si caduca, ya en casa, cancelada, `fue = false`, ya no es del club o el pase se quitó (`quitar_pase_de_ubicacion` desde «Dejar de compartir» y «Ya estoy en casa»; `parar_pase` desde la notificación). Una cada 10 s como mucho por pase. Ojo en pruebas: el disparador de `ubicaciones` mira `auth.uid()` si hay sesión, por eso el servidor llama sin sesión (`tests.como_servidor()` en la 107). Además: atajos del icono (Salidas, Chat, Peligros → `/ir/<sitio>`), canal de avisos, icono y arranque sacados de `public/iconos` en el montaje (`scripts/iconos-android.mjs`) y el `.aab` de la del sitio real en el resultado del montaje, para Google Play. Por qué no Capacitor todavía: `docs/TIENDAS.md`. Detalle: `docs/APK.md` → «Lo nativo».
+- **Sin la app, se dice; y «Por qué es segura», demostrado (v0.73.0, mismo día, pedido por el dueño: «pon que si no instalas el apk no va a poder funcionar bien… pon también que es totalmente segura y demuéstralo de alguna forma. Da confianza»).** `components/sin-la-app.tsx` con `dondeEstoy()` (`lib/apk.ts`): en un Android sin la APK, una línea y «Instalar la app de Android» + «Por qué es segura» en «Avisos», junto a «Compartir mi ubicación» y en «Modo en ruta»; en el iPhone, lo que vale allí; en la app o en un ordenador, nada. `/instalar#segura` (`app/instalar/segura.tsx`): permisos uno a uno en palabras normales (la lista sale de la APK con `aapt2`, no a mano), lo que no pide, sin anuncios ni rastreadores (dependencias comprobadas: `androidbrowserhelper` y `androidx.core`), cómo se monta (código público, Actions), la firma y la huella del archivo con cómo comprobarlas, por qué Android dice «app desconocida» y que se desinstala sin perder nada. El montaje escribe `firma`, `sha256` y `permisos` en `public/descargas/version.json` e imprime `sha256sum`. Pregunta nueva en la ayuda y una línea en la portada.
+- **No se invita a un club privado (v0.73.1, migración 124, prueba 108, 8/12/2026; Juanjo, por el repaso de seguridad de Toni).** `invitar_club` no miraba `clubes.privado` (`clubes_para_invitar` sí): con el id de un club privado se le podía invitar. Ahora da JAU130 como con un club desactivado. Sin novedad (no se nota y `/novedades` no cuenta seguridad). Ese día `npm run test:db` con la base recién puesta: 1143 comprobaciones bien (la 82 que falló a otro agente eran restos de datos).
+- **«Estoy aquí» dentro de la APK (v0.73.2, sin migración, 8/12/2026; Juanjo, lo vio el dueño probándola).** Desde que la APK declara `ACCESS_FINE_LOCATION` (v0.73.0), Chrome delega la geolocalización de la web en la app de la TWA, y nadie contestaba: «No hemos podido saber dónde estás» aunque se diera el permiso en Ajustes. Arreglo: `com.google.androidbrowserhelper:locationdelegation:1.1.2` y `movil/android/.../DelegationService.java`, que registra `LocationDelegationExtraCommandHandler` (su `PermissionRequestActivity` entra sola por la fusión de manifiestos). Trae `play-services-location`; dicho en «Por qué es segura». **Ojo: cualquier permiso que declare la APK y que la web también pida (ubicación, avisos) hace que Chrome lo delegue en la app: hace falta su manejador.** Para que no vuelva a pasar, `apk.yml` pasa lint de Android (encontró `getContentLengthLong` en el actualizador, que se colgaría en Android 5 y 6) y prueba la APK en un móvil emulado antes de dejarla en la rama (`movil/android/prueba/`: ubicación, avisos, pantalla completa, enlace con pase falso, barras en claro y oscuro, sin cuelgues; ver `docs/APK.md` → «Cómo se prueba antes de publicar»). Además, las barras de Android van del fondo de la página según el tema del móvil (antes, negras bajo una página clara) y la pantalla de arranque también.
+- **Repaso gráfico claro/oscuro (v0.73.3, sin migración, 8/12/2026; Juanjo).** `.brillo` (canto de los botones principales) pasa de negro al 45 % a `color-mix` del `--primary` con negro: en claro dejaba una raya gris. `BotonConHoja` (`components/hoja.tsx`) usa `buttonVariants({ variant: "outline" })` en vez de su propio estilo blanco: en la ficha de salida «Añadir a mi calendario» y «Compartir la salida» salían con dos estilos seguidos. Ficha de salida: el título de las caras dice solo «Van N» (las plazas ya están en la fila «Plazas»), y los tres botones de «Cómo llegar» con `px-2` para que quepan a 375.
+- **La foto, una sola vez, y el cartel de la moto robada (v0.73.4, 8/12/2026; auditoría del martes de Nico).** En el inicio, la tarjeta «Pon tu foto y la de tu moto» no sale si la persona está en sus dos primeras semanas (`nuevo`) y le falta la foto: ya se la piden «Tus primeros pasos» (si tiene foto y le falta la de la moto, sí sale, porque eso no lo pide la lista). El cartel público `/robada/<cartel>` dice «la app que usa <club>» (antes «la app de», que sonaba a que Jauría era del club). Pruebas de recorrido de la invitación y de la ficha antirrobo, ampliadas. La auditoría de la persona (entrar, recuperar la contraseña, perfil, motos, Mi taller, carné, avisos, ayuda, «Tu cuenta», llévate tus datos, moto robada, dejar el club y borrar la cuenta) no encontró otros fallos.
+- **Crear una salida, de una vez (v0.74.0, sin migración, 8/12/2026; Juanjo, a petición del dueño: «optimiza cómo se crea una ruta, el punto de reunión, las paradas, dónde se come… y los iconos de las motos»).** `EditorDeRuta` (`components/editor-de-ruta.tsx`) es ahora el bloque de todo lo del mapa, igual al crear y al editar: el nombre del punto de encuentro (`punto_encuentro`, antes un campo suelto), «Donde soléis quedar» (hasta 4 sitios, de `mapaDelClub` en `lib/inicio-mapa.ts`: las últimas 60 salidas con punto, agrupadas por nombre; un toque pone nombre y punto), el mapa, «Estoy aquí», «Inicio de la ruta», «Coordenadas» (el campo para pegarlas sale al tocarlo; casi nadie lo usaba y ocupaba media pantalla), la ruta (GPX o enlace) y `EditarParadas` (que así sabe los km en cuanto se importa el GPX; `salidaIso` puede ser null al crear y entonces no enseña horas). `FormularioNuevaSalida` lo incluye y `crearSalida` ya lo leía por `leerSalida` (`con_mapa`). Fuera de «Nueva salida» el enlace «¿Tienes la ruta en GPX?» (`/compartir-ruta` sigue para lo compartido desde otra app). **Dónde se come y dónde se reposta van en las paradas:** los campos `comida` y `repostaje` de «Editar» solo salen si la salida ya los tenía escritos; la ficha, si están vacíos, enseña la parada de ese tipo con su sitio y km. La web pública de la salida sigue enseñando solo `comida` (anon no ve `paradas`). `inicioDelMapa` de la página de editar pasó a `lib/inicio-mapa.ts`. Los `fieldset` llevan `min-w-0`: sin él, el mapa y los campos se salían de la tarjeta a 375. «Prepara la salida» lleva las paradas a `#paradas`. **Iconos de motos** (`components/icono-moto.tsx`, hecho por un ayudante): cada tipo es una silueta rellena de perfil en 32×20 con su rasgo exagerado (pico en la trail, maletas y baúl en la turismo, horquilla tumbada en la custom…), ruedas a trazo; por defecto sigue en `size-5` y se centra en las cajas cuadradas sin tocar los usos. Las casillas de tipo de moto (salida y perfil) van 4 por fila a 375 (5 desde `sm` en el perfil), de 58 px de alto: antes 3 por fila y media pantalla. A 20 px se pierde el detalle fino; si hiciera falta, esos usos pueden pasar a `h-5 w-8`.
+- **El alta de un club se sigue de principio a fin, y los botones sin borde llevan icono (v0.74.1, sin migración, 8/12/2026; Juanjo).** El dueño aceptó la petición de RODALMERIA de madrugada y luego no veía a nadie dentro. No había fallo: `crearClubAdmin` crea el club y la invitación de presidente, y el correo salió (`correos_enviados`, estado «enviado») al email de la petición; quien lo pidió (sin teléfono) aún no lo había abierto. Pero nada lo contaba: la invitación de presidente no guarda email (si lo guardara, `invitacion_aceptar` exigiría ese mismo correo, JAU041), su enlace solo se veía justo al crearla, «Todavía no ha entrado nadie» no decía por qué, al pedirlo no se avisaba de que llegaría por correo, y nadie se enteraba de cuándo entraba. Ahora: en la ficha del club de la administración, cada invitación de presidente sin usar enseña si se mandó por correo y cuándo (de `correos_enviados`, con la clave de servicio, tras comprobar `admin_clubes`), «Mandar otra vez» (`reenviarInvitacionAdmin`, al mismo email; `correoDeInvitacion` con `reenvio` anota `ref` = `id:hora` para que no se tome por repetido) y su enlace con WhatsApp, copiar y QR; el hueco de «gente» explica que falta que acepte. `avisarSiEntraQuienPreside` (en `lib/acciones.ts`, en los dos caminos de aceptar) manda a ADMIN_CORREO «X ya tiene presidente» (`TipoAdmin` «alta»). «¡Recibido!» de `/crear` dice que el enlace llega por correo y que se mire en «Correo no deseado». Pregunta de ayuda nueva. Prueba de recorrido: de la petición a que entra quien lo lleva y llega el correo a la administración. **Botones sin borde:** el dueño vio «Ya no está: quitarlo» en Peligros como texto suelto. `Formulario` pone icono a los `ghost` según su texto (`iconoDeBotonSinBorde`: papelera para quitar/borrar/retirar, X para «Ya no está» y «Descartar», deshacer, salir, bloquear) o el que se le pase en `icono`; «Sigue ahí» lleva un ojo.
+- **La APK pregunta antes de compartir la ubicación (v0.74.2, migración 126, 8/12/2026; Juanjo, a raíz de la auditoría de Toni).** Antes de arrancar `UbicacionService`, `UbicacionActivity` hace `POST /app/ubicacion {pase, ver:true}` → `public.datos_de_pase(pase)` (solo `service_role`; devuelve salida, club y nombre visible, o nada si el pase no vale) y enseña «¿Compartir tu ubicación?» con esos datos; con «No» se cierra. `UbicacionService` manda además `app` (su versionCode) con cada posición, y la ruta contesta `{sigue:false}` a lo que no traiga 7402 o más: las APK de antes, que no preguntaban, se paran a la primera posición (propuesta de Toni). El título de la notificación sale del servidor, no del enlace (la web ya no manda `titulo`). `APK_CON_UBICACION` sube a 7402: con una app de antes, la web pide actualizar antes de ofrecer «con el móvil bloqueado». Si la versión se renumera al juntar, cambiar también ese número.
+- **«Equipo de Jauría» en el chat (v0.74.3, migración 128, prueba 112, 8/12/2026; Juanjo, pedido por el dueño al escribir a RODALMERIA: «¿él ve que le he escrito como administrador?»).** `public.de_jauria(club, ids)` (security definer, solo a quien ve el privado del club) dice cuáles de los autores que se le pasan administran Jauría sin ser miembros activos de ese club. La pantalla del chat del club (`chat/page.tsx`) lo pide para los autores cargados y `Chat` pone un escudo y «Equipo de Jauría» junto a su nombre y un borde de `--primary` en el mensaje, con su nombre y su foto (los da la función: los del club no ven su perfil) y enlace a `/novedades` (la carta de Javi) en vez de a `/socios/<id>`, que no existe para ellos. Solo en el chat general y de junta; los que lleguen mientras está abierto, sin marca hasta recargar. Prueba de recorrido «en el chat se sabe quién escribe desde el equipo de Jauría».
 - **«El grupo en ruta», la pantalla de quien lleva la salida (v0.64.14, sin migración, 5/12/2026; punto 5 del compendio `docs/estudio-moteros/compendio.md`, «panel del jefe de ruta»; el dueño: «sigue»).** `app/c/[club]/(socios)/salidas/[id]/grupo/page.tsx`: solo para quien lleva la salida (organizar, o quien la propuso con proponer) y en las horas del directo (2 h antes a 14 h después; si no, vuelve a la ficha). Junta asistencias, `salida_papeles`, llegadas, vueltas, ubicaciones y `salida_terminada`; los teléfonos salen de `ficha_socio` (solo si cada uno lo enseña). Avisos en rojo: empezada y sin llegada ni posición («No ha llegado… ni comparte el directo»), posición de más de 5 min («Sin señal desde hace N min», lo mismo que el gris del mapa) y más de 5 km de quien abre (si no abre nadie con señal, del centro de los que tienen señal, con 3 o más). Orden: avisos, papeles, resto, en casa. `components/refrescar-cada.tsx` hace `router.refresh()` cada 20 s con la pantalla visible. Enlace «El grupo en ruta: quién falta» en la ficha, junto al modo en ruta, solo para quien la lleva. e2e «quien lleva una salida empezada ve en una pantalla a quién tiene que mirar del grupo» (crea la salida en el futuro para poder apuntar y compartir posición, y luego la pasa a hace 40 min). Sin datos nuevos: no cambia la privacidad. **Portada** (el dueño: «en todos estos cambios mejora la página de inicio… más llamativa para nuevos clientes»): sección nueva «En la carretera · Que nadie se quede atrás» (`#ruta`, enlace en el menú de arriba) con la víspera, los papeles, quién abre y cierra, quién falta y «si pasa algo», al lado de `components/grupo-de-muestra.tsx` (la pantalla dibujada con gente inventada). Filas nuevas en la tabla contra WhatsApp, Telegram y Facebook (quién abre/cierra/falta, el tiempo en la ruta, aviso de ITV/seguro/carné), «Lo que trae» al día, la entrada menciona la carretera y pregunta «¿Cada socio tiene que pagar algo?». e2e «la portada cuenta cómo cuida al grupo en la carretera». A partir de ahora, cada cambio que se note pasa también por la portada.
 - **El recordatorio de la tarde antes avisa del mal tiempo (v0.64.13, sin migración, 5/12/2026; punto 3 del compendio `docs/estudio-moteros/compendio.md`; el dueño: «sigue»).** `malTiempoDeManana()` en `lib/correo/avisos.ts`: con trazado, los avisos de `tiempoDeRuta` (sin el calor); sin él, la lluvia ≥ 40 % en el punto de encuentro desde la hora de salida (`previsionDeSalida`). Si Open-Meteo falla, el recordatorio sale igual. `C.recordatorio` recibe `tiempo`: «(ojo: lluvia y viento)» en el asunto, el previo cambia y van filas «El tiempo» en la ficha (como mucho 3); la fila «Antes de salir» remite a la lista de la salida. Solo se calcula si la salida tiene apuntados. Muestra nueva «Recordatorio con mal tiempo» en /admin/correos. Probado en local con el tiempo falso (lluvia desde las 15 h): asunto «Mañana: Prueba de lluvia a las 10:00 (ojo: lluvia)».
 - **«Antes de salir» en la salida (v0.64.12, sin migración, 5/12/2026; punto 2 del compendio `docs/estudio-moteros/compendio.md`; el dueño: «sigue»).** `components/antes-de-salir.tsx` (cliente: casillas grandes, «N de M» / «Todo listo», lo marcado en `localStorage` con la clave `jauria:antes-de-salir:<salida>`, anotado en /cookies) y `lib/antes-de-salir.ts` (`cosasAntesDeSalir`: ruedas, luces, depósito con los km de la ruta, cadena, papeles, equipo, móvil; en rojo y con enlace a Mi taller si la ITV, el seguro o el carné vencen antes del día de la salida; traje de agua si los avisos de la ruta traen lluvia o tormenta, o si sin trazado la probabilidad pasa del 40 % desde la hora de salida; abrigo con frío o nieve, agua con calor; y «Qué llevar» de la salida). Sale en la ficha para quien va, desde 36 h antes (`HORAS_ANTES_DE_SALIR`) hasta la hora de salida, antes de «Quién va». e2e «el día antes, «Antes de salir» avisa de la ITV vencida y recuerda lo marcado».
@@ -500,3 +513,664 @@ Pedido por el dueño y sin empezar (23/11/2026):
 
 - Instalarla de verdad en un iPhone y en un Android (hace falta publicarla con `https`; en local solo se ha comprobado que el manifest y los iconos se sirven bien).
 - No hay service worker: la app instalada necesita conexión. Hará falta para los avisos push.
+
+**Revisión de seguridad (8/12/2026, Toni Trampas, sin versión):** 20 puntos en `docs/auditoria/seguridad-2026-12-08.md`.
+Migración 127: `inscripcion_estado` ya no cuenta inscripciones de clubes privados (prueba 111). Audios de voz: se miran
+sus primeros bytes (WebM, Ogg, MP4). `crearInvitacion` compara el email exacto. Ataques en `e2e/ataques/seguridad.spec.ts`.
+
+**Un solo club de simulación en pruebas (8/12/2026, pedido por el dueño: «deja solo un club de simulación y ejemplos… el que maltrataremos»).**
+En pruebas solo queda un club ficticio: **Lobos del Cabo** (`lobos-del-cabo`), con una cuenta por papel (presi, secre y
+tesorero de junta, rayo jefe de ruta, fernando y piston socios, laura aspirante, rosa simpatizante) más el probador real
+aperez, que se queda. Se borraron los demás clubes y cuentas ficticios (sus fotos antes, por JAU053). Los clubes de gente
+de verdad (`pa-onde-vamos`, `sabinal`, `rodalmeria`) no se tocaron. `simulacion/personajes.json` queda con esos 8.
+
+**Correos a direcciones inventadas (8/12/2026, al mirar por qué al dueño no le llegó el aviso de RODALMERIA).** En pruebas,
+la app mandaba recordatorios y avisos a las cuentas ficticias (`sim.jauria.test`, `demo.test`, `norte.test`): unos 30
+desde el 27/11, todos rebotes. Desde el 26/11 no llega al Gmail del dueño ningún correo de Jauría, ni siquiera el de
+«contraseña nueva» que pide Supabase (probado el 8/12 a las 11:01 UTC: Supabase lo da por entregado a Brevo y no llega).
+Muchos rebotes hacen que Brevo bloquee la cuenta o las direcciones. `enviarCorreo` ya no manda nada a dominios `.test`,
+`.example`, `.invalid`, `.localhost`, `.local` ni `example.com/org/net`, salvo al buzón local (`esDireccionInventada`). El
+dueño tiene que mirar en Brevo los registros, los contactos bloqueados y si la cuenta está en revisión.
+
+**«Te ven como Equipo de Jauría» (8/12/2026, el dueño: «se sigue viendo así»).** El administrador ve sus propios
+mensajes como siempre (a la derecha, en su color) y no sabía que los demás los ven con el escudo. Ahora, encima de sus
+mensajes en un club del que no es miembro, sale «Te ven como Equipo de Jauría» (`components/chat.tsx`). La prueba
+«en el chat se sabe quién escribe desde el equipo de Jauría» lo mira también desde el administrador. Sin versión: solo
+lo ve la administración.
+
+**La causa de verdad de los correos que no llegaban al dueño (8/12/2026).** El registro de Brevo los marcaba como
+«Bloqueado» solo para el Gmail del dueño; a los demás les llegaba todo. En la ficha de ese contacto en Brevo (CRM →
+Contactos → la ficha → Preferences → Transaccional → Remitentes), solo podía recibir correos de un remitente: él mismo.
+`no-responder@jauria.club` no estaba, y Brevo bloqueaba todo lo de Jauría. El dueño pulsó «Aprobar todos los
+remitentes» y el correo de prueba llegó al momento. Si a alguien no le llegan, mirar ahí primero.
+
+**v0.74.4 · Si ya estás en Jauría, no rellenas tus datos otra vez (8/12/2026, lo dijo Avox, de RODALMERIA, en el
+chat).** Quien ha entrado y abre la salida abierta de otro club (`/c/<club>/salida/<id>`, inscripción de fuera) o su
+«Quiero unirme» (`/c/<club>#unirme`) ve nombre, correo, teléfono, moto y su club ya puestos (`misDatosParaRellenar`
+en `lib/sesion.ts`; el teléfono solo se le enseña a él). Prueba de recorrido «quien ya tiene cuenta no vuelve a
+escribir sus datos…».
+
+**v0.74.5 · Aviso al pasar a socio (8/12/2026, de los pendientes; migración 129, prueba 113).** `miembros.pasa_a_socio_en`
+lo pone la base (`b_paso_a_socio`, antes de cambiar `rol`) cuando alguien deja de ser simpatizante o aspirante; se lee
+con `grant select (pasa_a_socio_en)`. `mis_avisos` saca el tipo `socio` («Ya eres de pleno derecho», 30 días) hasta que
+abre el inicio (`marcar_visto('socio', club)`, canal nuevo en `chat_vistos`). `zz_empujar` en `miembros` le avisa en el
+móvil con la app cerrada. `cambiarRol` manda `correoDePasoASocio` (solo si `pasa_a_socio_en` es de hace menos de 10
+minutos; respeta la baja de correos del club). Muestra en `/admin/correos`. Prueba de recorrido «quien pasa de
+simpatizante a socio…». Ojo: esa prueba deja a Pepe en el libro de socios local; tras ella, `npm run db:reset` antes de
+`npm run test:db` (falla la 103).
+
+**v0.74.6 · Aviso si a la salida le falta el punto en el mapa (8/12/2026, de los pendientes; migración 130, prueba
+114).** `mis_avisos` saca el tipo `sin_punto` a quien creó una salida programada con `abrir_obligatorio`, sin
+`encuentro_lat` y a menos de 36 h (sin ese punto no se abre la ruta y se cancela sola). Enlaza a
+`/salidas/<id>#prepara-la-salida`. `recordatoriosDeManana` manda además el correo «Falta el punto en el mapa» al creador
+(respeta la baja de `recordatorios`); muestra en la galería de correos. **Y lo de Avox (RODALMERIA):** dijo que al
+entrar por una salida compartida tuvo que rellenar su perfil «como si no estuviese registrado». Solo había pedido el alta
+del club (con nombre y correo) y luego aceptado la invitación de presidente, que le pedía el correo otra vez; y el
+enlace de WhatsApp se abre en el navegador de WhatsApp, sin la sesión. Arreglado: el correo de la invitación de
+presidente lleva el email de la petición en el enlace (`?email=`) y la página de unirse lo deja escrito, sin atar la
+invitación a él (atarla rompía usar otro email; lo vio la prueba de recorrido); la página pública de la salida dice «¿Ya tienes cuenta? Entra con ella» encima del
+formulario y los dos «entrar» vuelven a la misma salida (`siguiente=/c/<club>/salida/<id>`, que a quien es del club le
+manda por dentro y a quien no le deja el formulario relleno).
+
+**v0.75.0 · La radio de la ruta con el móvil bloqueado en la APK (8/12/2026; pedida por el dueño y por Avox; migración
+131, prueba 115).** Detalle en `docs/APK.md` («Lo nativo»). Base: `private.pases_de_ubicacion.para` (`ubicacion` o
+`radio`), `private.nuevo_pase` (las condiciones de siempre: el día de la salida, quien va, no en casa), `private.pase_vigente`
+(comprueba y borra el que ya no vale), `pase_de_radio`/`tengo_pase_de_radio`/`quitar_pase_de_radio` (con sesión) y
+`radio_con_pase`/`voz_con_pase`/`club_de_pase` (solo la clave de servicio, desde `app/app/radio/route.ts`).
+`voz_con_pase` inserta en `chat_mensajes` poniendo `request.jwt.claims` con la persona dentro de la llamada, para que
+los avisos no le lleguen a ella misma y las reglas del chat sean las de siempre. Los de la ubicación ya solo miran
+pases de ubicación (`ubicacion_con_pase`, `parar_pase` solo borra la posición si era de ubicación, `tengo_…`,
+`quitar_…`). Web: `components/radio-en-la-app.tsx` dentro de `RadioDeRuta`; acciones `paseDeRadio`,
+`laAppLlevaLaRadio`, `apagarLaRadioDeLaApp`. Android: `RadioActivity`, `RadioService`, `Web` (llamadas JSON y
+multipart), canal «Radio de la ruta». Sin probar en un móvil de verdad.
+Con ella, guía nueva `hablar-en-ruta` en `lib/guias.ts` (`nueva: "0.75.0"`, sale sola a todos al abrir): la radio de
+Jauría con el móvil bloqueado y, para el directo, un canal de Zello o una llamada de WhatsApp en «Hablar en ruta».
+Decidido el 8/12 con el dueño: el directo propio (LiveKit en un servidor gratuito de Oracle o uno de ~5 €/mes) solo si
+los clubes usan de verdad la radio; mientras, Zello/WhatsApp, que ya están enlazados y son gratis.
+Rapidez en la misma versión (métricas de pruebas: el inicio, la pantalla más abierta, tardaba más de 2,6 s el 10 % de
+las veces): `inicio/page.tsx` pasa de 6 tandas seguidas de consultas a 3 (peligros vivos, «ya he escrito en el chat» y
+mis salidas de las dos últimas semanas van con la tanda grande; fotos y voto de la última salida, con la segunda), y
+`app/app/route.ts` (arranque de la APK) lleva derecho a `/c/<club>/inicio` en vez de pasar por la portada.
+La ficha de la salida (`salidas/[id]/page.tsx`, 2,4 s el 10 % de las veces) lanza a la vez, nada más leer la salida,
+avisos cerca, DGT, papeles, resumen, mis motos, matrículas y la segunda tanda, en vez de esperar una a una. La portada
+guarda la Liga (`liga_clubes`, 171 ms aunque no haya datos) 5 minutos con `unstable_cache` y un cliente sin sesión:
+como mucho, un club que se hace privado sigue saliendo ese rato.
+En la web pública y en «Tu web», el apartado del sitio se llama «Dónde quedamos» en un grupo y «Dónde estamos» en un
+club (`palabras(tipo).dondeEstamos`; pedido por el dueño al ver la web de RODALMERIA).
+
+**v0.75.1 · El mapa de la ruta, a su medida (8/12/2026; pedido por el dueño, «lo ves raro»).** `components/mapa.tsx` encuadra con margen `MARGEN` (más a la
+derecha por los botones y arriba por el banderín), `zoomSnap: 0.25` en `crearMapa` para acercar lo justo, y un
+`ResizeObserver` que vuelve a medir y encuadra si el mapa nació escondido (en «Modo en ruta», tras la pantalla negra,
+salía con el zoom de un mapa de 0 píxeles). Ficha: el mapa pasa de `h-52` a `h-64` en el móvil; «Modo en ruta»:
+`EnDirecto` lleva `alto` y allí es `h-[calc(100dvh-14rem)]`.
+
+**v0.76.0 · Precios más bajos y plan Grupo (8/12/2026; estudio de precios aprobado por el dueño: «Hazlo»; migración
+132, prueba 116).** Estudio: gastos del sitio real unos 650 € al año (Vercel Pro, Supabase Pro, dominio; unos 750 € con
+la cuenta de Apple); competencia unos 200-420 € al año (Two Wheels Collective, Berrly, Clupik, Playoff); un motoclub de
+20-30 socios con cuotas pequeñas no aprobaría 190 €. Precios nuevos en `lib/planes.ts`: Gratis hasta 15; **Grupo**
+39 € (plan nuevo, grupos de amigos de hasta 50); Club 99 € (antes 190); Club grande 199 € (antes 390); A medida.
+Fundadores, la mitad redondeada hacia abajo (19, 49, 99 €). Sin precio al mes (se cobra al año). `planPorTamano` mira
+el tipo (un grupo de 16-50, plan Grupo). Base: `suscripciones.plan` y `admin_guardar_suscripcion` admiten 'grupo' y
+`private.plan_al_cambiar_de_tipo` pasa un grupo en plan Grupo a Club si se hace club. Los grupos siguen naciendo en el
+gratis: no se corta ni se cambia nada solo. Con unos 15 clubes pagando, aunque sean fundadores, se cubren los gastos.
+
+**v0.76.1 · Qué será gratis siempre (8/12/2026; el dueño: «limitamos funciones a los que pagan y no pagan? ingenia algo
+para este primer año»).** Decidido: este primer año todo el mundo lo tiene todo (la meta es tener clubes dentro en
+mayo); desde el 1/05/2027, sin plan pagado, se queda lo que le gana a WhatsApp (salidas con mapa y ruta, chat, fotos,
+avisos, «Modo en ruta», ranking y Mi taller) y lo demás (más de 15, web pública, directo y radio, inscripciones; en
+clubes, cuotas, carné, encuestas, documentos, descuentos y resumen) se queda quieto, sin borrar nada, con un mes de
+margen. `GRATIS_SIEMPRE` y `CON_PLAN` en `lib/planes.ts`; «Plan del club» lo enseña ya (sección «Desde el 1 de mayo
+de 2027»), la portada lo dice en `Precios`, pregunta nueva en la ayuda. Aplicarlo, en PENDIENTES (antes de mayo).
+
+**v0.77.0 · Sistema de pagos automático (8/12/2026; el dueño: «Hazme el sistema de pagos… cortes de servicio, emails
+de recordatorio… automatizar la app al máximo»; padrino «no regalarle el año sino un 50 %»; migración 133, prueba 117).**
+Decisiones de contable (simulador en artifact; 2027 cuesta unos 1.560 €: Claude 90 €/mes y el sitio real desde mayo):
+el **primer pago antes del 1/05/2027 cubre 13 meses** (hasta el 31/05/2028), para que el dinero de los fundadores pague
+enero-abril; **club padrino**: el club que trae a otro gana, cuando el nuevo paga por primera vez, un descuento en su
+siguiente pago de lo que pagó el nuevo, con tope de la mitad de su precio (`importeAPagar`, `PARTE_PADRINO`); no se
+acumulan (el mayor). Base: `private.hoy()` (las pruebas fingen el día con `jauria.hoy`), `private.estado_del_plan`
+(anio_gratis, gratis, al_dia, por_vencer, en_margen, cortado; vencimiento por defecto 30/04/2027 y 30 días de margen),
+tabla `pagos`, `admin_apuntar_pago` (alarga un año desde el vencimiento, o desde el pago si ya estaba cortado; borra el
+aviso; da el descuento al padrino), `admin_borrar_pago`, `avisar_de_pago` («Ya hemos pagado»), `admin_poner_padrino`,
+`planes_para_recordar` (solo servicio) y los cortes como disparadores `a1_*` (más de 15 activos, ubicaciones y pase de
+radio, inscripción, alta de cuotas, cobros, encuestas, documentos y comercios; JAU137). `web_completa` para la web
+pública (sin plan: solo «Quiénes somos» y contacto); carné y resumen del año de un club enseñan `SinPlan`. Pantallas:
+«Plan del club» con el estado, «Ya hemos pagado» (correo `admin_pago` a la administración), lo pagado y el enlace de
+padrino (`/crear?padrino=slug`, se guarda en `peticiones_alta.padrino` y al dar el alta se pone el padrino); ficha del
+club en la administración con estado, aviso, «Apuntar el pago» (importe ya calculado) e historial con borrar; portada
+de la administración avisa de cada «Ya hemos pagado»; «Te espera» en el panel avisa si vence, venció o está parado.
+Correos `plan_pago` (`recordatoriosDePago` en la tarea diaria): un mes y una semana antes, al vencer, una semana antes
+del corte y al cortar (este también a la administración); uno por etapa y vencimiento.
+
+**v0.78.0 · Listo para mayo y donativos (8/12/2026; el dueño: «prepara la app para cuando llegue el momento… que no se
+rompa nada», «optimiza el sistema de pagos, por ahora Bizum o Revolut» y «en el periodo de pruebas ponlo como donación
+voluntaria y habla de los gastos»; migración 134, prueba 118).** Fallos que se habrían visto en mayo y quedan
+arreglados: un club creado desde el 1/05/2027 nacía cortado (sin `pagado_hasta` vencía el 30/04/2027): ahora tiene
+`prueba_hasta` = alta + 30 días y `private.vencimiento(club)` es el único cálculo del vencimiento; crear o copiar una
+salida con inscripción en un club sin plan fallaba entera: ahora se crea sin inscripción (encenderla a mano sí avisa);
+los textos de «gratis hasta el 30 de abril» (portada, preguntas, precios, «Crea tu club») cambian solos con
+`enAnioGratis()` (las preguntas de la portada pasan a función para no quedarse con el texto viejo); en el mes de prueba
+no sale el correo de «vence en un mes» el primer día. Pantallas con candado (`CandadoDePlan`, `clubConPlan` en
+`lib/cobro.ts`) en vez de botones que fallarían: cuotas, encuestas, documentos, descuentos, inscripción y compartir
+ubicación (`EnDirecto sinPlan`). Ensayo: `diaDeJauria()` lee `JAURIA_HOY` (nunca en el sitio real) y
+`bash scripts/ensayo-mayo.sh` pone `jauria.hoy` en la base local (con `supabase_admin`), reinicia la API y la app y
+pasa `e2e/ensayo/mayo.spec.ts` (5 pruebas: portada, web pública, junta cortada, lo gratis de un socio, club al día);
+`--dejar` y `--volver` para mirarlo a mano. Cobro: tabla `cobro` (Bizum y Revolut del dueño; se ponen en «Cómo te
+pagan» de la administración, nunca en el código), `datos_de_cobro()` (quien lleva un club, la administración y la tarea
+de correos). «Plan del club»: botones de copiar (teléfono, importe, concepto), Revolut (acepta tarjeta), «Ya lo hemos
+mandado por Bizum / con Revolut» de un toque y «Dudas por WhatsApp» al mismo teléfono. Hasta mayo, «Si queréis apoyar
+Jauría»: donativo voluntario con los gastos contados (unos 90 €/mes ahora; unos 50 €/mes más desde mayo); si llega al
+precio del plan, se apunta como pago (13 meses). `pagos.donativo`: se apunta sin alargar el plan.
+
+**v0.78.1 · «Pon en marcha» solo para quien lleva el grupo (8/12/2026; el dueño: «si soy miembro, ¿por qué me sale
+esto en el grupo?»).** La administración de Jauría tiene todos los permisos en todos los clubes (`private.puede`), así
+que en «Pá onde vamos» (donde el dueño es miembro y lo lleva otro) le salía la lista de tareas de quien lo lleva. En el
+inicio, la lista sale con `club.administrar` y, si quien mira es la administración, solo cuando además su papel es
+presidente o junta. La entrada a la junta y lo demás de la administración no cambia (es para poder arreglar cosas).
+
+**v0.78.2 · La administración ve cada club como es, y entra a arreglarlo desde su panel (8/12/2026; el dueño: «quiero
+ver los grupos como soy, pero si entro en administrar, ahí sí puedo ver y tocar todo»; migración 135, prueba 119).**
+`mis_clubes()` reparte los permisos con `private.puede_por_papel` (papel y ajustes de la persona, sin `es_admin`);
+`private.puede` y la RLS no cambian, así que la base de datos le sigue dejando arreglar cualquier club. En la app,
+`miClubEn(club, clubes)` (`lib/sesion.ts`) decide: en un club suyo, sus permisos; con la galleta `jauria_arreglar`
+(club concreto, 4 horas, la pone «Entrar a arreglarlo todo» de la ficha del club en la administración) o en un club que
+no es suyo, `comoAdministracion` con todo. Dentro, una franja «Estás arreglándolo como administración» con «Verlo como
+soy» (quita la galleta). «Pon en marcha» no sale en modo arreglar. Prueba de recorrido nueva.
+
+**v0.79.0 · La web pública, con cifras y para buscadores (8/12/2026; el dueño: «mejorar toda jauría para que la gente
+quiera pagarla»; migración 136, prueba 120).** `public.club_en_cifras(slug)` (anon): gente (miembros activos sin
+simpatizantes), salidas de los últimos 12 meses no canceladas con 2 o más que fueron (`fue is not false`), km de esas
+salidas y motos que rodaron; solo clubes activos y no privados y solo con 3 salidas o más. En la web, `EnCifras` debajo
+de la portada (tres números; si no hay km, las motos) y `DatosParaBuscadores`: JSON-LD de schema.org
+(`SportsOrganization` con localidad, logo, portada, fundación y redes; cada salida abierta como `Event` con punto de
+encuentro y coordenadas), con `<` escapado. Las dos cosas solo con la web completa (plan al día desde mayo). Pendiente
+para otra tanda: «Rutas que hemos hecho» en la web (solo salidas que fueron abiertas).
+
+**v0.79.1 · «Ya tengo cuenta» arriba en invitaciones y enlaces (8/12/2026; el dueño: «si ya estoy en un grupo y me
+invita otro, ¿no es mejor un "ya tengo cuenta en Jauría" como hacen las webs serias?»).** Sin sesión, `/c/<club>/unirse/<token>`
+y `/c/<club>/entra/<token>` enseñan primero `YaTengoCuenta` (`components/ya-tengo-cuenta.tsx`: lleva a
+`/entrar?siguiente=` y vuelve a la invitación, donde se une con «Unirme a …») y, tras «o, si es tu primera vez», el
+formulario de crear cuenta. Se quita la línea pequeña de abajo. Prueba de recorrido nueva (socio2@norte.test se une a
+demo con su cuenta).
+
+**v0.80.0 · Para los buscadores (8/12/2026; el dueño: «optimiza Jauría para el SEO, vamos a ir abriendo la app poco a
+poco al público»).** `app/robots.ts` (en el ordenador, todo cerrado; fuera, todo menos `NO_MIRAR` de `lib/seo.ts`: lo de
+dentro de los clubes, la administración, entrar, invitaciones, carné…) y `app/sitemap.ts` (fijas, una por provincia con
+clubes, la web de cada club no privado, sus salidas abiertas y sus noticias públicas; con la clave pública, sin sesión,
+se rehace cada hora). Páginas por provincia `/clubes/<provincia>` («Motoclubs y grupos moteros en Almería»: clubes,
+rutas abiertas oficiales y «¿Tienes club en…?»; `noindex` si no hay clubes), enlazadas desde «Clubes» con enlaces de
+verdad (los botones filtran en la pantalla y no los siguen los buscadores). `lib/seo.ts`: `sitioPublico`,
+`slugDeProvincia`, `provinciaPorSlug`. Títulos y descripciones pensando en lo que se busca («Motoclub Viento Sur ·
+Motoclub en Berja (Almería)»), `canonical` en las páginas públicas, `noindex` en el marco de dentro de un club, la
+administración, entrar, recuperar y borrar cuenta. Portada con JSON-LD (Organization, WebSite, SoftwareApplication y
+FAQPage con las preguntas). Aparte: «Plan del grupo» sale siempre a quien lo lleva (antes solo con más de 15; desde mayo
+un grupo pequeño también necesita plan para la web y el directo) y la Ayuda de un grupo ya no quita el botón al plan.
+Pendiente del dueño: Search Console y Bing con el mapa del sitio.
+
+**v0.80.1 · La invitación dice que ya se ha mandado por correo (9/12/2026, auditoría nocturna de «Llevar el club»).**
+Con email en la invitación (puesto a mano o venido de una solicitud), la app ya se la manda sola al crearla
+(`correoDeInvitacion`), pero `junta/invitacion/[id]/page.tsx` no lo decía y la junta se la podía mandar otra vez desde su
+correo. Ahora, si hay email y servicio de correo (`CORREO_SMTP_HOST`), sale «Ya le hemos mandado la invitación a su
+correo. Por si no lo mira, pásale también el enlace por WhatsApp.» y el botón del correo pasa a «Mandárselo también desde
+tu correo». Pruebas de recorrido: la de la invitación con email lo mira y la de sin email mira que no sale.
+
+**v0.80.2 · Dos huecos de la noche del 9/12 (Toni Trampas; migración 137, prueba 121).** `web_completa` ya no contesta
+sobre un club privado a quien no es de él (solo a su gente y a la administración; a los demás, nulo). Padrino: el
+descuento no se da si alguien que lleva el club nuevo (presidente o junta) también lleva el padrino
+(`private.misma_gente`), para que nadie se rebaje el plan trayendo un club suyo. `admin_apuntar_pago` se rehace igual con
+esa condición. Además, en `docs/DESPLIEGUE.md`, el paso de cerrar pruebas a los buscadores al encender el real
+(observación de Puri).
+En la misma versión: `jauria.club/sitemap.xml` se sirve tal cual en vez de saltar a pruebas (el dueño, al darlo en
+Search Console: «no se ha podido leer el sitemap»; Google no acepta un mapa que redirige a otra web).
+
+**v0.81.0 · «Rutas que hemos hecho» en la web pública del club (dueño, 9/12: «sigue con las rutas que hemos hecho en la
+web»; migración 138, prueba 122).** `public.rutas_hechas(p_slug)`: las 6 últimas salidas oficiales del último año ya
+hechas, con recorrido (`ruta_km > 0`: una cena en el local no es una ruta), no canceladas y con 2 o más que fueron
+(`fue is not false`); devuelve título, fecha, km, nombre de la ruta, motos y el cartel solo si la salida era abierta
+(ya era público). Nada de personas. Solo clubes activos y no privados. En `app/c/[club]/page.tsx` va dentro del apartado
+«Salidas» (si el club lo quita de su web, no sale) y solo con la web completa; el apartado ya no desaparece si no hay
+salidas abiertas pero sí rutas hechas. Prueba de recorrido «la web pública del club se ve sin entrar» lo mira.
+
+**v0.82.0 · El calendario del club (dueño, 9/12: «sigue con la web pública de cada club»).** `/c/[club]/calendario.ics`:
+las salidas abiertas del club de hace un mes en adelante, para suscribirse (Google Calendar con
+`calendar.google.com/calendar/render?cid=webcal://…`; iPhone, Mac y Outlook con `webcal://`). Se refresca cada 6 h
+(`REFRESH-INTERVAL`, `X-PUBLISHED-TTL`), las canceladas van con `STATUS:CANCELLED` y Vercel lo guarda 1 h. Sin sesión:
+404 si el club es privado, no tiene «Salidas» en la web o no tiene la web completa. Botones en la web del club, bajo
+«Próximas salidas abiertas» o «Cuándo salimos» (no en privados). La página pública de una salida abierta tiene
+«Añadir a mi calendario» (`/c/[club]/salida/[id]/salida.ics`, solo abiertas). Lo común de los .ics pasa a `lib/ics.ts`
+(también lo usa el de dentro). `app/robots.ts` deja `/c/*/calendario.ics` (sin eso, `Disallow: /c/*/calendario` lo
+tapaba). Recorrido: la web pública, la de Facebook y una nueva del socio con su calendario.
+
+**v0.82.1 · La web pública, más ligera (dueño, 9/12: «sigue optimizando»).** Medido con Lighthouse en pruebas (móvil):
+SEO, accesibilidad y buenas prácticas ya a 100; rendimiento 67 en la web de Sabinal, con 2,6 MB de peso, de los que
+1,7 MB eran Turnstile (el antirrobots del «Quiero unirme», abajo del todo) y unos cientos de KB Leaflet y el mapa de la
+sede. `components/antirrobots.tsx` ya no usa `next/script`: mete el programa de Cloudflare cuando el formulario está a
+menos de 800 px o al tocar un campo (`focusin`), lo que pase antes. `components/mapa.tsx` tiene `perezoso`: monta
+Leaflet cuando el mapa está a menos de 600 px; se usa en la web del club (sede) y en la página pública de una salida.
+No se usa en los demás mapas (el de «Modo en ruta» nace escondido y no se vería nunca). La portada del club lleva
+`fetchPriority="high"` (es lo más grande de la primera pantalla). Comprobado en local con la clave de pruebas de Turnstile:
+nada al cargar, sí al bajar; el mapa sale al bajar.
+
+**v0.82.2 · Salidas en la web aunque no haya ninguna abierta (9/12).** Al mirar desde fuera «Pá onde vamos?» y Sabinal
+tras publicar el calendario: un club recién empezado (sin salidas abiertas, sin «Cuándo salimos» ni rutas hechas) no
+enseñaba nada de salidas, y por tanto tampoco los botones del calendario. Ahora sale «Salidas» con «Ahora no hay ninguna
+salida abierta a la vista» y el calendario para suscribirse (no en privados). La novedad va en la misma entrada que
+0.82.1. Recorrido: la web pública mira que, sin salidas abiertas, sigue el enlace del calendario.
+En la misma versión, el dueño (9/12): «en el pc no me deja hacer zoom al mapa con el ratón». El mapa de «Rutas
+abiertas» y el del directorio de clubes (`MapaPuntos`, `ruedaDelRaton: false`) tenían la rueda apagada para no atrapar
+el desplazamiento de la página, y no había otra forma que los botones + y −. `ruedaConCuidado` en `lib/mapa-base.ts`,
+como Google Maps: Ctrl/⌘ + rueda acerca siempre (los pasos pequeños del panel táctil se suman hasta un cuarto de nivel);
+tras un clic o un arrastre en el mapa, la rueda sola acerca hasta que el ratón sale; a pantalla completa, siempre; con la
+rueda sola sin más, aviso «Para acercar: Ctrl + rueda, o haz clic en el mapa» (`.mapa-aviso-rueda` en globals.css).
+Comprobado con Playwright en escritorio (1400 px) en /rutas: la rueda sola baja la página y enseña el aviso, Ctrl+rueda
+acerca sin mover la página, tras clic la rueda acerca, y fuera del mapa la página vuelve a bajar.
+
+**v0.83.0 · La web del club en el ordenador (dueño, 9/12: «mejora la versión web de …/c/pa-onde-vamos»).** En pantalla
+ancha era la del móvil estirada: una columna de 672 px en medio y el formulario de «Quiero unirme» larguísimo al final.
+Ahora, desde `lg` (1024 px), `main` es una rejilla de dos columnas (`minmax(0,1fr)` y 400 px, hasta `max-w-6xl`): a la
+izquierda lo que se lee (salidas, rutas hechas, noticias, quiénes somos, apartados, fotos, compartir) y a la derecha lo
+de actuar (`LATERAL`: unirme, contacto, sede), en el orden del club. En el móvil no cambia nada: las dos cajas son
+`display: contents` y cada apartado lleva `order` según su sitio en `web_secciones`. La portada y las cifras se alinean al
+mismo ancho, el título crece (`lg:text-8xl`) y los botones no se estiran (`lg:max-w-xl`). «Escríbenos más abajo» pasa a
+«escríbenos en “Quiero unirme”» (en el ordenador está a la derecha). Sin columna derecha (club privado sin contacto ni
+sede), una sola columna de `max-w-3xl`.
+De paso, dos pruebas de recorrido que fallaban en local al navegar dentro de la app (en el modo de desarrollo, la
+etiqueta `og:image` o `canonical` de la página anterior se queda): ahora leen el HTML que manda el servidor, que es lo
+que leen Facebook y Google.
+
+**v0.83.1 · Repaso de pantallas en móvil y ordenador (dueño, 9/12: «sigue mejorando la interfaz gráfica; que se vea bien
+en móvil y en pc»).** Recorrido con Playwright por 44 pantallas (socios, junta, públicas) a 390 px (iPhone 13) y a
+1440 px, buscando desbordes a lo ancho y textos partidos por `flex` (un texto suelto y un enlace dentro de un `<p
+class="flex">` se vuelven columnas): ninguna desborda. Arreglos: (1) el menú lateral (`BarraLateral`) no cabía en un
+portátil (a 1366×768 al navegador le quedan ~650 px) y escondía Documentos, Resumen, Rutas abiertas y Ayuda; ahora con
+`[@media(max-height:1080px)]` «Más» va en dos columnas (los nombres de más de 12 letras a lo ancho) y Ayuda no se repite
+(ya está su icono arriba), y con `max-height:780px` también lo principal va en dos columnas. Comprobado: cabe sin bajar
+a 1366×650, 1440×780, 1366×768, 1920×960 y 1920×1081. (2) Cuotas: el aviso «La app no cobra… cuentas del club» partía
+el enlace en una columna aparte; el texto va en un `<span>`. (3) Carné holográfico en el móvil (la tarjeta mide ~275 px
+porque se ajusta al alto): con `@container`, por debajo de 18rem la foto baja de 128 a 96 px y el nombre del club pasa
+de `truncate` a dos líneas; antes el nombre salía en cuatro líneas y el club cortado.
+
+**v0.84.0 · El color del club o del grupo sale del logo (dueño, 9/12: «que el color del club o del grupo se escoja
+automáticamente, aunque puedas cambiarlo, según los colores que predominen en el logo»).** En «Web del club/grupo», al
+elegir el logo, `SelectorDeFotos` lanza en su formulario el evento `fotos-elegidas` (`{ nombre, ficheros }`, ya
+reducidos) y `components/color-del-club.tsx` (el selector de color, ahora controlado) lo oye para `nombre === "logo"`.
+`lib/color-del-logo.ts`: el logo se pinta a 64×64 en un canvas, fuera lo transparente (alfa < 128), el blanco, el negro y
+los grises (s < 0,25, l < 0,12 o > 0,92); los píxeles con color se agrupan por tono en 24 grupos de 15°, pesando más los
+saturados, y gana el que más ocupa. Con menos del 3 % de color (logo en blanco y negro) devuelve null y se deja el color
+que había (con un aviso). El resultado se aviva (s ≥ 0,6), la luz va entre 0,45 y 0,62 y sube hasta luminancia ≥ 0,2 para
+leerse como letra sobre el fondo oscuro (4,5:1; en claro lo oscurecen `text-primary` y `.tinta`), y si queda a menos de 48
+(distancia RGB) de uno de `COLORES_DE_CLUB`, se usa ese. Mientras se elige, `--primary` del `.fondo-club` cambia en vivo
+(y al salir sin guardar vuelve el guardado). Todo en el navegador: el logo no va a ningún sitio más. «Pon en marcha tu
+club» lo dice («El color sale solo del logo»). Prueba de recorrido «al subir el logo, el color del club sale de él…» con
+PNG hechos en la prueba (`png()` con `zlib.crc32`, Node 22+).
+
+**v0.84.1 · El ordenador, más coherente (dueño, 9/12: «repasa y mejora el diseño gráfico de la web en pc… el mapa se
+ve en pequeño… que encuentre coherencia en el diseño»).** (1) Panel de la junta: «Nueva salida» iba metida en la columna
+izquierda (≈ 480 px, mapa de 448×288 enseñando toda España); ahora va debajo de las dos columnas a todo lo ancho
+(`xl:col-span-2`, en el móvil sigue en su `order-4`), y `FormularioNuevaSalida` se abre en dos columnas con un
+`@container` de 52rem: lo de quedar (nombre, día y hora, plazas, motos, detalles, abierta) a la izquierda y
+`EditorDeRuta` (punto, mapa, GPX, enlace, paradas) a la derecha. El panel le pasa ya `inicio` y `habituales`
+(`mapaDelClub`), como «Crear salida»: el mapa empieza en la zona del club con «Donde soléis quedar». «Crear salida»
+(`salidas/nueva`) marca su tarjeta `data-pantalla-ancha` y sale igual. (2) Los mapas para marcar un punto
+(`EditorDeRuta`, `ElegirPunto`) pasan de 288 a 416 px de alto en `lg`. Medidos todos a 1440: ninguno por debajo de
+440×440 salvo el de «Dónde estamos», ya igualado. (3) En `xl`, `main` es siempre `max-w-5xl` y, si la pantalla no marca
+`data-pantalla-ancha`, sus hijos se quedan en `max-w-3xl` a la izquierda (`xl:[&:not(:has([data-pantalla-ancha]))>*]`):
+antes cada pantalla se centraba a su ancho y el título y «Volver» saltaban 136 px al pasar de Salidas a una salida.
+Comprobado: el `h1` empieza en x=372 en las 10 pantallas medidas.
+
+**v0.84.2 · Más repaso en el ordenador (dueño, 9/12: «Sigue repasando el diseño en pc»).** (1) Detalle de la salida
+(`salidas/[id]/page.tsx`): en `xl`, con mapa o cartel, dos columnas (`data-pantalla-ancha`, `1fr / 0.9fr`): a la
+izquierda «Volver», avisos, cabecera (fecha, nombre, punto), «Prepara la salida» y lo demás; a la derecha el mapa,
+`sticky top-6` y de `min(100dvh-3rem, 44rem)` de alto (en directo no es `sticky`: `EnDirecto` lleva más cosas
+debajo). Antes, a quien la lleva, «Prepara la salida» le empujaba el nombre de la salida fuera de la primera pantalla.
+En el móvil, el orden de siempre: la columna izquierda es `contents` y sus grupos llevan `order-1…6` (en `xl`,
+`xl:order-*` sube la cabecera por encima de «Prepara»). Ojo: `order` no vale en un `display: contents`, por eso los
+grupos son cajas `flex-col gap-8` (con `empty:hidden` los que pueden quedar vacíos). La ficha «Plazas / Organiza» vuelve
+a dos columnas en `xl`. (2) Chat (`Chat` con `bajarAlAbrir`, o sea, la pantalla del chat): en `lg`,
+`min-h-[calc(100dvh-16rem)]` y `mt-auto` antes de la caja: la caja de escribir queda abajo sin que la página baje
+(medido a 1366×650, 1440×900 y 1920×1080: alto de página = alto de pantalla). Dudas de la salida y comentarios no cambian.
+
+**El taller, en una lista sencilla (sin versión: es administración; 9/12/2026, dueño: «no hace falta hacer monigotes o
+simplifícalo al máximo… tienen muchos errores gráficos de mesas que se colocan por encima de la gente» y «hazlo
+simplificado y minimalista… totalmente funcional»).** `/admin/taller` deja el lienzo animado (lobos andando,
+bocadillos, Reche, ronda de Juanjo; `lib/taller-escena.ts`, 2.200 líneas, borrado con la letra de píxeles) y pasa a
+React sin dibujos: arriba quién trabaja y quién entra el próximo, la versión en pruebas, y una fila por agente
+(`id="mesa-<agente>"`, la prueba «el taller de la administración…» la mira) con su punto de color, nombre y papel, el
+estado y hace cuánto apuntó, cuándo entra, la tarea si trabaja y lo último (con «ver» si trae enlace); debajo «El parte»
+por días con «bien»/«falló» y quién ya no está. Los horarios, en `lib/taller-turnos.ts` (`TURNOS`, con `pregones`, que
+faltaba; `A_DEMANDA`; `proximoTurno`). Estado `parado` reconocido. **La página de Claude**
+(`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`, fuente en el scratchpad de esta sesión, `taller-cenital.html`)
+igual: mismos datos (`agentes`, `oficina/pizarra`, `registro`), mismas filas, claro y oscuro; `oficina/reche` y
+`oficina/ciclo` ya no los lee nadie.
+
+**La rueda del ratón acerca el mapa sin más (v0.84.2, 9/12/2026; dueño: «En /rutas siguen sin ir el zoom en el mapa»).**
+Lo de la v0.82.2 (Ctrl + rueda o clic antes) funcionaba, pero no es lo que se espera de un mapa. `mapa-puntos.tsx`
+(Rutas abiertas y Clubes) ya no pasa `ruedaDelRaton: false`; fuera `ruedaConCuidado` de `lib/mapa-base.ts` y el aviso
+`.mapa-aviso-rueda`. Todos los mapas se acercan con la rueda.
+
+**Más ancho en el ordenador: perfil, web del club y editar salida (v0.84.2, 9/12/2026; dueño: «Sigue repasando el
+diseño en pc»).** «Mi perfil» medía 3.800 px de alto a 1440 y «Web del club» 6.000, en una columna de 768 con hueco a la
+derecha. En `xl`, las dos van en dos columnas (`data-pantalla-ancha`, `grid-cols-2 grid-rows-[auto_1fr]`): a la izquierda
+lo de arriba (perfil: accesos, cómo se ve, «Trae a un amigo»; web: orden de la web) y debajo lo de abajo (perfil: cuenta y
+salir; web: apartados propios y galería); a la derecha, el formulario grande (`col-start-2 row-span-2 row-start-1`). El
+`1fr` de la segunda fila se lleva lo que sobre del formulario, para que no quede hueco entre los dos trozos de la
+izquierda. En el móvil, el orden del código, el de siempre. «Editar salida» marca su tarjeta `data-pantalla-ancha` como
+«Crear salida», y su formulario se abre en dos columnas (el `@container` de 52rem no llegaba en 768).
+
+**El taller: quien trabaja, arriba; y «Sin noticias» (9/12/2026, dueño: «Sigue optimizando el taller de jauria»).** En
+`/admin/taller` y en la página de Claude, las filas van por estado (trabajando, esperando, sin noticias, parado,
+descansando) y dentro, por llegada. Quien dice «trabajando» y lleva más de 3 horas sin apuntar sale como «Sin noticias»
+y no cuenta como que trabaja (`CALLADO_MS`): antes se quedaba días marcado si su turno se cortaba sin apuntar el final.
+
+**Mapas grandes en «Peligros» y en la página pública de la salida (v0.84.2, 9/12/2026; dueño: «Aquí el mapa lo mismo, no
+tiene sentido que se vea tan pequeño pudiendo meter lo de avisos debajo»).** En «Peligros» (`xl`), el mapa iba en una
+columna de ~440 px con «Avisos ahora» al lado, medio vacía. Ahora `MapaDePeligros` es `xl:contents`: su mapa entra en la
+rejilla de la página a lo ancho (`xl:col-span-2`, hasta 36rem de alto) y debajo van el formulario (izquierda) y los avisos
+(derecha). La página pública de una salida (`/c/[club]/salida/[id]`) era una columna de 672 px con un mapa de 288 px de
+alto: desde `lg`, dos columnas (`max-w-6xl`, `grid-rows-[auto_1fr]`), datos, botones y descripción a la izquierda, el mapa
+alto y quieto al bajar a la derecha (`lg:sticky`, `row-span-2`), y calendario y compartir debajo a la izquierda. En el
+móvil, el orden de siempre.
+
+**v0.84.3 · Ayuda, logros y encuestas a lo ancho en el ordenador (9/12/2026; dueño: «Sigue repasando el diseño en
+pc»).** Medidas a 1440: «Ayuda» 10.800 px de alto y «Mis logros» 7.900, en una columna de 816 con hueco a la derecha.
+- Ayuda: la sección de preguntas es `data-pantalla-ancha`; `BuscadorAyuda` pone en `xl` un índice de temas a la derecha
+  (`xl:sticky`, enlaces a `#tema-N`, con cuántas preguntas tiene cada uno; al buscar, «Ver todas por temas»). Los papeles
+  de cada rol, «Tú, en este club» y «Para usarla bien», de dos en dos.
+- Mis logros (`pantalla-logros.tsx`, también la ficha de otro): cada familia en `xl:grid-cols-2` (7.900 → 5.800 px).
+- Encuestas: las que hay a la izquierda (con título «Votaciones», para que las dos columnas arranquen a la misma altura)
+  y «Nueva encuesta» a la derecha.
+En el móvil no cambia nada.
+
+**v0.84.4 · Actas, descuentos, cuentas, avisos y ficha de socio en dos columnas en el ordenador (9/12/2026; dueño:
+«Sigue repasando el diseño en pc»).** Todas eran la lista y el formulario uno debajo del otro en una columna de 816 px. En
+`xl` (`data-pantalla-ancha`, `grid-cols-2`):
+- Actas: «Las actas» a la izquierda y «Nueva acta» a la derecha (solo si eres de la junta; si no, una columna).
+- Descuentos: «Los que hay» y «Añadir un comercio» (solo si lo llevas).
+- Cuentas (`components/cuentas.tsx`): los apuntes a la izquierda y «Apuntar» a la derecha (`col-start`/`row-start`;
+  en el móvil, «Apuntar» sigue primero).
+- Avisos: «Lo nuevo» a la izquierda y qué avisar (app y correo) a la derecha.
+- Ficha de socio, para quien gestiona a la gente: la ficha a la izquierda y rol, baja, moderar y bloquear a la derecha.
+En el móvil, el orden de siempre.
+
+**v0.84.5 · Ranking en dos columnas en el ordenador (9/12/2026; dueño: «Sigue trabajando Juanjo, en lo que toque
+ahora»).** La pestaña «Tú» medía unos 2.700 px en una columna de 816. En `xl` (`data-pantalla-ancha`, `grid-cols-2`):
+tarjeta del rango, «Gana puntos ahora» y el rival a la izquierda; retos del mes (`#retos`), «Tus últimos puntos» y
+«Tus logros» a la derecha (1.680 px). En el móvil, el orden de siempre. También: nota en `PENDIENTES.md` sobre por qué
+no se marca `fue=false` en `cancelar_salidas_sin_abrir` (lo apuntado el 9/12).
+
+**v0.84.6 · Plan del club en dos columnas en el ordenador (9/12/2026; dueño: «Sigue trabajando Juanjo, en lo que toque
+ahora»).** Medía 2.370 px en una columna. En `xl`: tarjeta del plan, «Cómo está» y cómo pagar a la izquierda; qué va con
+el plan, lo pagado y «Traed a otro club» a la derecha (1.700 px). «Tu cuenta» se probó igual y se dejó en una columna:
+en dos, «Borrar mi cuenta» quedaba arriba a la derecha, demasiado a mano; va al final a propósito. Repasadas también a
+1440 calendario, guías, radio y resumen del año: bien como están.
+
+**Publicar reintenta si Supabase da un 502 suelto (9/12/2026, sin versión: no cambia la app).** La publicación de la
+#213 salió en rojo solo porque el paso de reserva «Apagar En boxes» recibió un `502 Bad gateway` de la API de Supabase
+(ya había pasado antes con otras). `scripts/publicar.mjs`: `sql()` reintenta hasta 4 veces (5, 10 y 20 s) cuando el
+fallo es un 5xx o de red; las consultas de ahí se pueden repetir sin daño.
+
+**v0.84.7 · La moto del día, solo entre quienes han llegado (9/12/2026; Juanjo, «lo que toque ahora»).** Migración 139
+(`votar_solo_quien_llego`, prueba 123). En una salida `abrir_obligatorio`, durante la primera hora (aún sin lista, `fue`
+nulo) podía votar, y ser votado, cualquiera apuntado; luego el voto no daba puntos porque `fue` pasaba a `false`.
+`private.votos_moto_reglas` pide ahora, en esas salidas, `fue` verdadero o una fila en `llegadas` (JAU073 si no). La
+pantalla de la salida enseña el voto y las motos solo de quienes han llegado («Votan quienes han llegado al punto de
+encuentro»). El resto de esa hora (resumen y puntos provisionales) se corrige solo al pasar la lista: ver PENDIENTES.
+
+
+**v0.85.0 · «Crea tu club o grupo» da de alta al momento (9/12/2026, migración 140, prueba 124; Juanjo, antes de
+presentar Jauría en Forocoches).** Hasta ahora `/crear` guardaba una petición y el dueño la daba de alta a mano
+(«Darlo de alta» en `/admin`): con un anuncio en un foro, cada curioso esperaría horas y se iría. Ahora, con email (ya
+obligatorio en el formulario), `pedirAlta` inserta la petición y llama a `public.alta_desde_peticion(peticion,
+direccion)` (solo `service_role`): busca una dirección libre a partir de la que propone la app (`aDireccion`, sin
+tildes; «demo», «demo-2»…), crea el club y la invitación de presidente (sin `creada_por`), pone el padrino si lo trae y
+deja la petición «hecha» (JAU140 si ya no está pendiente). Luego redirige a `/c/<dirección>/unirse/<token>?email=…`,
+manda la invitación por correo por si cierra la pantalla, y a la administración le llega «Grupo/Club nuevo en Jauría»
+con enlace a su ficha (si es de broma, se desactiva allí). En el sitio real, solo si el titular está completo; si no,
+queda como antes, para la administración. El freno (`peticiones_alta_reglas`) pasa a 60 por hora entre todos y 3 al día
+por email o teléfono, estén pendientes o hechas. Portada, `/crear`, ayuda y prueba 19 al día; la prueba de recorrido
+de `/crear` ahora entra al momento. Además, enlaces a las redes (@jauriamoto: Instagram, YouTube, Telegram y X;
+Facebook y TikTok cuando se confirmen) al pie de la portada.
+
+**v0.85.1 · De dónde llega la gente (9/12/2026, migración 141, prueba 125; Juanjo, la noche del hilo de
+Forocoches).** Javi preguntó cuánta gente entraba desde el hilo y no había forma de saberlo. El medidor propio
+(`components/medidor.tsx`) apunta ahora, en la primera pantalla de cada visita, la acción `llegada` con «web →
+pantalla» (`forocoches.com → /`), sacada de `document.referrer` o del enlace (`?de=nombre` o `utm_source`) con
+`deDondeLlega` (`lib/medir.ts`): solo el nombre de la web, nunca la dirección entera; nada si se viene de la propia
+Jauría. Sigue el interruptor «Ayudar a mejorar Jauría». `public.admin_llegadas(dias)` (solo administración) lo junta
+por web, por web y pantalla, y un embudo diario (llegadas, portada y «Crea tu club» sin cuenta, clubes creados), que
+sale arriba en `/admin/metricas`. Es un mínimo: algunas apps (WhatsApp, Telegram…) no dicen de dónde vienes. Para
+futuros anuncios, enlazar con `?de=sitio`. `/privacidad` lo cuenta.
+
+**v0.85.2 · «Crea tu club» a prueba de trolls (10/12/2026, migración 142, prueba 126; Juanjo, la noche del hilo de
+Forocoches).** Javi temía que alguien de Forocoches creara «Los Polla Gorda» para hacer la gracia o buscara un agujero.
+Con la 0.85.0 cualquiera creaba un club público al momento y sin confirmar el correo (las cuentas no lo confirman).
+Ahora: (1) `pedirAlta` solo guarda la petición, con una `clave` que pone la base de datos, y manda «Confirma tu correo
+para crear…» (`correoParaCrearClub`); hasta tocar el botón de `/crear/confirmar/<clave>` no se crea nada. El club se
+crea al tocar el botón, no al abrir el enlace, porque algunos programas de correo abren los enlaces solos. Caduca a
+las 48 h. (2) `public.confirmar_alta` (solo `service_role`) crea el club con `privado = true` y `revisado = false`, y
+apunta `peticiones_alta.club_id`. Otro toque lleva a la misma invitación. (3) `private.nombre_feo` (palabrotas, también
+con números por letras y sin espacios) deja la petición para revisar, sin crear club. El disparador
+`a1_revision` de `clubes` impide ponérselo luego (JAU141), impide tocar `revisado` (JAU051) y mantiene privado un club
+sin revisar aunque se desmarque la casilla. (4) En `/admin/clubes/<id>`, «Sin revisar» con «Está bien: hacerlo
+público» o «Rechazar: borrar y bloquear» (`public.admin_revisar_club`): mete en `private.vetados` el correo de la
+petición y el de quien lo lleva (para siempre) y en `private.conexiones_vetadas` la huella de la conexión (7 días), y
+borra el club (el servidor quita antes sus fotos). Una petición de un correo o conexión vetados recibe la misma
+respuesta que «ya lo has pedido». (5) `peticiones_alta.ip_huella`: sha256 de la IP con un secreto del servidor
+(`huellaDeConexion`), nunca la IP; como mucho 3 peticiones al día por conexión. Javi pidió vetar por IP para siempre: se
+dejó en 7 días porque las IP de móvil las comparte mucha gente (CGNAT) y un troll la cambia con el modo avión. A la administración le llega el correo al confirmar, no al pedir. Prueba de recorrido de `/crear` rehecha (pasa
+por el buzón de pruebas). Lleva novedad (la 0.85.1 no la tenía y `/mantenimiento/estado` seguía en 0.85.0).
+
+**v0.85.3 · Escudos nuevos, pueblos de verdad y un solo correo (10/12/2026, migración 143, prueba 127; Juanjo).**
+(1) `components/insignia-rango.tsx` rehecho con el lobo facetado de la marca (`lib/lobo.ts`), pintado en el color del
+rango con luces y sombras sacadas de las caras del lobo; adornos según el nivel: filete (3), pico (4), corona (6) y
+alas (7); rombos de nivel abajo. (2) En `/crear`, «Pueblo o ciudad» es un buscador (`components/elegir-localidad.tsx`
+→ `/api/localidades` → `lib/localidades.ts`) sobre `lib/datos/localidades.json`: 27.305 pueblos y ciudades de España
+de GeoNames (CC BY 4.0, crédito en `/aviso-legal`), hecho con `scripts/localidades.mjs` a partir de `ES.txt` y
+`admin2Codes.txt`. `pedirAlta` solo acepta un pueblo de la lista (`localidadReal`) y guarda su nombre y provincia
+oficiales; al crear el club, `confirmarAlta` le pone `sede_lat/sede_lon` del pueblo si no tenía, para que salga en el
+mapa de clubes desde el principio (se afina en «Web del club»). (3) A Javi le llegaron dos correos al crear un club
+(«Confirma tu correo para crear X» y, al hacerse la cuenta, «Confirma tu correo para X»): la invitación de presidente
+nacía sin email y la cuenta se daba por no comprobada. La 143 rehace `alta_desde_peticion` para que la invitación lleve
+el correo de la petición (ya confirmado al tocar el botón). (4) El correo de confirmar dice «Tienes dos días para
+tocarlo» en vez de «El enlace vale 48 horas».
+Repaso de correos repetidos al crear un club (Javi: «no son permisibles a estas alturas»). Antes, quien creaba su club
+recibía cuatro: confirmar, «Jauría te invita» (copia de seguridad de la 0.85.0, sobraba porque el botón de confirmar
+vuelve a llevar a la invitación), «Confirma tu correo para X» (arreglado con la 143) y la bienvenida. Ahora, solo
+confirmar y bienvenida. Pedirlo otra vez con el mismo correo y nombre en 47 h reutiliza la petición y su botón: si fue
+hace menos de 10 minutos no se manda nada; si no, se reenvía el mismo (`correoParaCrearClub` con `reenvio`). A la
+administración ya no le llega «ya tiene quien lo lleve» de un club que se creó solo (ya recibió «Club nuevo»). La
+prueba de recorrido mira la lista entera de correos de quien lo crea y de la administración.
+
+**v0.85.4 · Icono adaptable en la app de Android (10/12/2026; Juanjo).** Javi vio en su Pixel el icono de la APK
+dentro de un círculo blanco: la app solo traía `ic_launcher.png` (cuadro oscuro con esquinas redondas) y Android 8+
+encoge los iconos antiguos dentro de un círculo blanco. `scripts/iconos-android.mjs` genera ahora el icono adaptable
+(`mipmap-anydpi-v26/ic_launcher.xml`: fondo `@color/fondo_icono` #0C0A09, el lobo sin cuadro como primer plano en
+`mipmap-*/ic_launcher_foreground.png` y la silueta de un color con ojos y nariz huecos para los iconos temáticos de
+Android 13, `ic_launcher_monochrome.png`). El lobo va al 62 % del icono de 512 y subido 19/512 para que quede centrado
+dentro de los 66 dp seguros. `apk.yml` añade todos los `mipmap-*` y se lanza también al cambiar `lib/lobo.ts`.
+
+**v0.86.0 · Cada club, a su manera: «Lo que usa el club», sede, nevera, normas con puntos y buzón (10/12/2026,
+migraciones 144-146, pruebas 128-130; Juanjo).** Pedido de Javi a partir de capturas de la app de otro club
+(«Deslimitados Juguetones»: carné con 15/15 puntos, denuncias, sede con abrir/cerrar y aforo, inventario de bebidas).
+Javi: «centrate en que nuestra app sea personalizable para todo tipo de clubes» y «no compliques mucho la app, que
+los que suelen usarla es gente torpe con las tecnologías». Decisiones:
+(1) `lib/funciones.ts` + `/junta/funciones` («Lo que usa el club», atajo en el panel para `club.administrar`): cada
+función es una columna booleana de `clubes` (`sede_activa`, `sede_en_la_web`, `nevera_activa`, `normas_activas`,
+`buzon_activo` y `sin_cuotas` al revés). Lo apagado no sale en menú, inicio ni perfil, y su pantalla explica cómo
+encenderlo. Para añadir otra: columna + entrada en `FUNCIONES`. Todo solo en clubes (un grupo no lo ve).
+(2) Sede (144): `sede_llaves` (las da la junta), `sede_aperturas` con un abierto por club; abrir sin elegir hora (se
+cierra sola a las 3 de la madrugada, tope 18 h, cron cada 10 min); registro de un año. Sin aforo ni entradas y salidas
+(Javi: «como llevar un registro y que en la app aparezca que la sede está abierta o cerrada»). Aviso «Sede abierta» en
+la campana y en la pantalla del móvil, nunca por correo (Javi: «no bombardear a correos»), con su casilla en
+«Avisos» (`preferencias_avisos.sede`). «Abierto ahora» en la web pública si se enciende `sede_en_la_web`
+(`sede_abierta_hasta`, también para `anon`).
+(3) Nevera (145): `nevera_productos` (foto de galería `g.<uid>.`, precio en céntimos, `quedan` o sin contar) y
+`nevera_consumos` solo por `nevera_tomar` (guarda nombre y precio del momento), `nevera_deshacer` (10 minutos) y
+`nevera_saldar` (la junta, todo lo pendiente de alguien). Sin aviso de existencias: la junta ve «Hay que reponer»
+(3 o menos) en su lista. La tarjeta entera del producto es el botón (`components/nevera.tsx`), sin preguntar: el
+«Deshacer» está debajo. Sin escáner de códigos: tocar la foto es más fácil. Lo pagado se borra a los dos años.
+(4) Normas y buzón (146). `normas` (número, texto, puntos que quita) y `faltas` solo por `poner_falta` (copia la norma
+del momento; caducan al año; la junta no se pone faltas a sí misma). `puntos_del_carne` = `clubes.puntos_carne` (15)
+menos las faltas vivas; en el carné, debajo de la tarjeta (no va en el QR). Sin «aceptar las normas» ni alegaciones,
+para no complicar. Buzón: `buzon.autor_id` sin `grant select` a nadie (ni la junta ni el autor por la tabla; el autor
+ve lo suyo con `buzon_mios`), `para` = junta o presidencia (`private.lee_el_buzon`), una respuesta, 5 al día, sin
+fotos (la ruta y `imagenes.creada_por` delatarían al autor). Avisos `falta`, `buzon` y `buzon_respuesta`
+(`private.avisos_del_buzon`, aparte porque `mis_avisos` no es `security definer` y no puede leer `autor_id`).
+(5) Lo que había dejado fuera para no complicar, Javi: «Metelo». Migración 147 (prueba 131): `sede_presencias`
+(«Estoy en la sede» / «Me voy», la junta apunta, saca o vacía; salen todos al cerrarse, disparador en `sede_aperturas`)
+y `clubes.sede_aforo` (sin límite si es null; lleno → JAU153). `nevera_productos.codigo` (único por club) con
+`components/escaner.tsx`: usa el `BarcodeDetector` del navegador (Chrome de Android; en iPhone no sale el botón) y la
+APK pide `CAMERA`. En la 146: «Las he leído» (`normas_aceptadas`, `clubes.normas_cambiadas_en` lo pone un disparador al
+tocar normas; aviso `normas` hasta aceptarlas otra vez, con `clock_timestamp()` para que en una misma transacción
+cuente el orden) y la versión del socio en `faltas.version` (`falta_dar_version`, aviso `version` a la junta).
+
+**v0.86.1 · Filtro de nombres feos más listo (10/12/2026, migración 148, prueba 132; Juanjo).** Toni encontró que
+`private.nombre_feo` (la 0.85.2, nombres de clubes nuevos) se saltaba con puntos entre letras («p.o.l.l.a.s»),
+asterisco («p*ta»), letras repetidas («PUTAAAS», «Mierdaaa»), un espacio dentro («Pol la») y letras cirílicas o griegas
+que se parecen a las nuestras. La 148 la rehace en plpgsql: pasa por `normalize(…, NFKC)` (letras en círculo o anchas, segunda tanda de Toni), a minúsculas, cambia las letras parecidas, tildes y
+números (`0→o`, `1→i`, `3→e`, `4→a`, `5→s`, `7→t` y el 1 también como l, `@→a`, `$→s`, `!→i`, `|→l`), quita lo demás y prueba el asterisco
+como cada vocal. Cada prueba mira la lista de palabras sueltas, la misma con letras repetidas a una, con solo las
+vocales repetidas a una («Poolla» → «polla» sin que «polla» se vuelva «pola») y todo junto sin espacios contra las
+palabras que no salen dentro de nombres normales (`polla`, `mierda`…). Se quitó «nabos» de la lista («Nabos» es un
+grupo normal). La 132 comprueba que siguen pasando «Repollo Racing», «Pola de Siero», «Club Diputación», «Las Disputas
+MC», «Moto Club Puttanesca», «Moto Club 4x4» y «Club *Estrella*».
+
+**v0.86.2 · La sede, también de madrugada (10/12/2026, migración 149, prueba 133; Juanjo).** Las comprobaciones de
+desarrollo fallaron a las 02:50 de Madrid (lo vio Puri al juntar la #224): `sede_abrir` sin hora cerraba «a las 3 que
+vienen», que entre las 2:45 y las 3:00 quedaban a menos de 15 minutos, y la propia función saltaba con JAU143. Era un
+fallo de verdad para quien abriera a esas horas, no solo de las pruebas 128 y 131. La 149 saca el cálculo a
+`private.sede_cierre_por_defecto(ahora)`: las 3 que vienen, o la noche siguiente si quedan menos de una hora, siempre
+con el tope de 18 horas. La 133 lo prueba a las 21:00, 01:00, 02:50 y 10:00. Lección: lo que depende de la hora se
+saca a una función que reciba «ahora» y se prueba con horas fijas.
+
+**v0.86.3 · Un grupo de amigos, sin cosas de club (10/12/2026, auditoría nocturna del bloque «grupo»).** En un grupo,
+la ayuda enseñaba las preguntas nuevas de la 0.86.0 (sede, nevera, normas, buzón, «Lo que usa el club») y la de
+«Era simpatizante…»; además, al decirlas con palabras de grupo (`paraGrupo`), su texto ya no coincidía con
+`TEMAS_DE_AYUDA` y muchas caían en «Otras preguntas», bajo un tema «El club, la junta y otros clubes». Ahora
+`/sede`, `/nevera`, `/normas` y `/buzon` están en `SOLO_DE_CLUBES`, las dos preguntas sueltas van a `null` en
+`EN_GRUPO_DISTINTAS`, cada pregunta lleva `clave` (su texto de club) para buscar su tema y `TEMAS_DE_AYUDA` tiene
+`enGrupo` («El grupo y otros clubes»). `EN_GRUPO` ya no deja «otro grupo o grupo»: «nuestro/mi/vuestro/tu club o grupo»
+pasa a «… grupo», «otro club o grupo» a «otro grupo o club», y «club» suelto no se toca junto a «o grupo» (así el botón
+«Crea tu club o grupo» se nombra como es). Aparte, el panel de un grupo ya no enseña «Lo que usa el grupo» (todas las
+funciones son `soloClub` y la pantalla salía con solo «Guardar»), `/junta/funciones` lleva al panel y `/sede`,
+`/nevera`, `/normas` y `/buzon` llevan al inicio en un grupo (decían «Este club no usa…»). La prueba de recorrido del
+grupo lo mira todo.
+
+**v0.87.0 · La sede en verde y el material del club (10/12/2026, migración 150, prueba 134; Juanjo).** Javi, con una
+captura del inicio: «Si está abierta que se vea verde… ¿un apartado propio en el menú?» y «lo de la banderola, el
+stock de objetos de la sede, no se ha metido». (1) Sede: no lleva botón propio en el menú de abajo (ya hay seis y a
+375 px no cabe un séptimo sin encoger todos; en el lateral del ordenador ya estaba). En su lugar,
+`components/sede-ahora.tsx` arriba del inicio: abierta, tarjeta con raya y letras en verde (`--exito`), «N de aforo
+dentro · hasta las HH:MM» y «Estoy en la sede» / «Me voy»; cerrada, solo para quien tiene llave, una línea con
+«Abrir» (una tarjeta con el botón grande arriba a todas horas sobraba para la junta, que siempre tiene llave). En «Lo
+demás», «Abierta» en verde y «Cerrada» en gris (antes las dos en rojo de aviso). La pantalla de la sede, también en
+verde abierta. (2) El registro decía «Abrió ti · cerró ti»: `quien()` devolvía «ti» para uno mismo. Ahora `hizo()`
+pone el verbo en «tú»: «La abriste tú», «Abriste tú · cerraste tú». (3) Material (`clubes.material_activo`, en «El
+local» de «Lo que usa el club»): `material` (nombre, cantidad, dónde, foto de la galería; lo lleva la junta con
+`socios.gestionar`, lo ven los del club) y `material_prestamos` (solo por `material_llevar(material, cuantos,
+usuario)` y `material_devolver(prestamo)`; los ven los del club, que es lo que hace falta para saber quién tiene la
+banderola). En la sede = cantidad − lo prestado sin devolver; JAU154 si no quedan tantos, JAU155 si está mal. La junta
+apunta y devuelve por otro. Lo devuelto se borra a los dos años; entra en `mis_datos` y en `/privacidad`. Pantallas
+`/material` (con «Lo tienes tú» arriba) y `/material/cambiar`.
+
+**v0.87.1 · Tu ubicación, clara desde el botón (10/12/2026, sin migración; Juanjo).** De lo que pide la gente en los
+foros (`docs/memoria/lo-que-pide-la-gente.md`): que quede claro quién ve la ubicación y cuándo se acaba. Bajo
+«Compartir mi ubicación» (web, `components/en-directo.tsx`, y app de Android, `components/movil-bloqueado.tsx`) va una
+línea: «Solo la ven quienes van a esta salida y quien la organiza. Se borra al dejar de compartir y, como mucho, a las
+6 horas.» La ayuda «¿Cómo comparto mi ubicación…?» lo dice también. El recorrido mira que la línea salga. La otra idea
+del foro (Rutas abiertas a la vista en la portada) ya estaba: la portada enlaza `/rutas` arriba y enseña las próximas.
+
+**v0.87.2 · Al dar de alta vuestro grupo (10/12/2026, sin migración; Juanjo).** Javi: «Tenemos gente nueva». En
+pruebas entraron hoy dos grupos nuevos y uno puso su propio nombre como nombre del grupo (en `peticiones_alta`,
+`nombre_club` igual a `contacto_nombre`). En `/crear`, «Nombre del club o grupo» lleva ahora una ayuda: «El de la peña,
+no el tuyo. Si sois amigos y no tenéis nombre, uno cualquiera: «Los de los domingos». Se cambia cuando queráis.» (se
+cambia en «Web del grupo»). La 0.86.3 pasa al resumen («Tu club, a la vista»).
+
+**Sole Social, la de la gente (10/12/2026, sin versión: es del taller; migración 151; dueño: «Currate un agente que haga
+de social y se encargue de ver estas cosas»).** Agente nuevo (mesa `social`, sesión fija «Sole Social · gente nueva y
+foros», Sonnet, cada día a las 11:19 y a las 19:19). Papel en `docs/auditoria/papeles/social.md`. Cuida a los clubes y
+grupos que ya han entrado (Paco Pregones busca a los que no): mira en pruebas, solo leyendo, quién pide el alta, si
+confirma, si invita, si crea la primera salida, y deja a Javi mensajes listos para animarles; contesta en la voz de
+Javi los mensajes de foros que él le pegue y los apunta en `docs/memoria/lo-que-pide-la-gente.md`. Nunca escribe a
+nadie ni cambia datos; el seguimiento por club va en la base de la página del taller (colección `social`), no en el
+repositorio, que es público. Es la duodécima: la migración 151 la da de alta y sube el tope de `taller_contratar` a 12
+(`/admin/taller` ya es una lista; no hay mesas que dibujar). En pruebas su fila se metió a mano antes (con permiso del
+dueño), por eso la migración usa `on conflict do nothing`. Pruebas 80 y 88 cuentan una más. Horario en
+`lib/taller-turnos.ts`. La primera sesión falló al arrancar porque se abrió antes de subir su rama: se archivó y la
+fija parte de `desarrollo`.
+
+**v0.88.0 · Crear vuestro grupo, más corto y sin dudas (10/12/2026, migración 152; Juanjo).** Javi: «Optimiza la
+manera en la que llegan nuevos usuarios… Sigue con que tenga que validar el grupo, pero avisa tanto de que tengo que
+validarlo como de que está validado». Se mantiene la revisión (no estorba: el club nace privado pero se usa entero desde
+el primer día; solo la web pública espera) y se avisa en los dos sentidos:
+- Quien lo crea: en el inicio, encima de «Pon en marcha», «Pendiente de revisar» con lo que ya puede hacer
+  (`components/puesta-en-marcha.tsx`, lee `clubes.revisado`). Al darlo por bueno, `admin_revisar_club` (migración 152)
+  deja en el chat general un mensaje de quien revisa (sale como «Equipo de Jauría» y salta el aviso al móvil como
+  cualquier mensaje), solo la primera vez; y `revisarClubAdmin` manda el correo nuevo `club_revisado`
+  (`correoDeClubRevisado`, a los presidentes; está en la galería de `/admin/correos`, que pasa a 24).
+- Javi: arriba de `/admin`, «Por revisar (n)» con los que esperan (además del correo que ya le llegaba).
+Menos pasos: en `/crear` se quita «¿Cuántos sois?» (se sigue guardando si llega); en la invitación de quien lo acaba de
+crear (rol presidente con `?email=` del enlace) pone «Último paso para entrar en», no pide la moto y el cursor va a la
+contraseña. En «Pon en marcha», primero «Mete a tu gente» y «Crea la primera salida», y el logo después. Prueba 135 y
+el recorrido «un grupo se crea desde «Crea tu club»…» miran todo esto. La 0.87.0 pasa al resumen.
+
+**v0.88.1 · Más ligera (10/12/2026, sin migración; Juanjo). Javi: «La app va algo lentilla».** Medido en pruebas: la
+portada llega comprimida en 39 KB y, con el servidor despierto, tarda 0,2-0,4 s; la primera visita tras un rato sin
+uso, 1,4-1,7 s (el servidor de Vercel se duerme). Las métricas de los móviles de 3 días: la portada (la más vista) con
+1,7 s de mediana para lo grande y 5,5 s el 10 % de las veces; el inicio 1,6 s y 4,1 s. Cambios:
+- `.github/workflows/calentar.yml`: una visita a `/` y `/entrar` cada 10 minutos de 7 a 1 (hora de España), para que
+  el servidor no se duerma. Gratis (repositorio público).
+- `next.config.ts`: `experimental.staleTimes` `{ dynamic: 30, static: 180 }`: volver a una pantalla vista hace menos
+  de 30 s no pide nada al servidor. Lo que uno cambia con un botón llama a `revalidatePath`, que borra esa memoria.
+- `components/enlace-rapido.tsx` (`EnlaceRapido`): los enlaces del menú (abajo en el móvil y el lateral) piden su
+  pantalla al poner el dedo o el ratón encima (`router.prefetch`). No se piden todas por adelantado al cargar: serían
+  cinco pantallas de servidor por cada una vista, y el plan gratuito de Vercel tiene tope de tiempo de servidor.
+Lo que queda por mirar si sigue lenta: el peso de la portada (157 dibujos SVG, unos 140 KB sin comprimir, sobre todo
+las insignias de rango, que además van repetidas en los datos de la página) y el tiempo de cada consulta del inicio.
+
+**v0.88.2 · Datos del titular en las páginas legales (11/12/2026, sin migración; Juanjo). Javi: «Pídeme los menos datos posibles… que cumpla la legalidad en España».** `lib/legal.ts` (`TITULAR`): el dueño como persona física, con nombre, NIF y domicilio, que es lo mínimo de la LSSI (art. 10); de contacto, `hola@jauria.club` (Cloudflare lo reenvía a su Gmail), sin teléfono ni delegado de protección de datos. En `/privacidad` solo salen el nombre y el correo, con enlace al aviso legal. Cookies: solo técnicas, así que no hace falta cartel. Con `titularCompleto()` cierto se quita el aviso de «borrador» de las tres páginas y el sitio real ya podrá crear clubes. Si un día hay empresa, se cambia solo `TITULAR` (y `registro`).
+
+**v0.88.3 · El mapa en trocitos desde Cloudflare (11/12/2026, sin migración; Juanjo). Javi: «¿Por parte de Cloudflare no podemos optimizar algo?» y «Dale caña».** Medido: las fotos ya salían de la caché de Cloudflare (`cf-cache-status: HIT`, un año); el mapa no: `espana.pmtiles` pesa 1,8 GB y Cloudflare no guarda en caché trozos de ficheros de más de 512 MB (`DYNAMIC`), así que cada lectura iba al cubo (0,5–0,7 s). **Worker `cloudflare/mapa`** (`jauria-mapa-pruebas`, dominio propio `mapa-pruebas.jauria.club`, plan gratuito: 100.000 peticiones al día): lee el fichero del cubo por su enlace interno (`CUBO`, `pmtiles` con `ResolvedValueCache` para cabecera e índices) y sirve `/espana/{z}/{x}/{y}.mvt` (`application/x-protobuf`, Cloudflare lo comprime) y `/espana.json` (zoom mínimo y máximo); cada trozo se guarda en la caché de Cloudflare una semana, también los vacíos (204). CORS solo para `ORIGENES`. Medido desde la nube: la primera vez 0,8–1,3 s, después 0,26–0,36 s. **Desplegar:** `cd cloudflare/mapa && npx wrangler deploy` con `CLOUDFLARE_API_TOKEN` (en el entorno de la nube de Claude, como secreto de red de `api.cloudflare.com`; plantilla «Editar Cloudflare Workers», cuenta del dueño y zona `jauria.club`) y `CLOUDFLARE_ACCOUNT_ID`. **App:** `lib/mapa-base.ts` pide `${TESELAS}/espana.json` (3 s como mucho) a la vez que lo demás; si responde, `protomaps-leaflet` usa la plantilla de teselas, y si no, el fichero como antes. `TESELAS` = `NEXT_PUBLIC_MAPA_TESELAS` o el dominio de las fotos con «mapa» en vez de «fotos»; `next.config.ts` lo añade al `connect-src`. `tsconfig.json` deja fuera `cloudflare/`. **Para el sitio real:** otro Worker (`name`, `routes` y `bucket_name` del real) y en `ORIGENES` `https://jauria.club`.
+**Mapa para ir en moto (misma versión; Javi: «¿Estamos usando los mejores mapas posibles para una app de motos?» y «Ve trabajando en esas mejoras»).** Base OpenStreetMap/Protomaps, que se queda (la de Calimoto, Kurviger y OsmAnd; Google no deja y Mapbox cobra). Tres añadidos en `lib/mapa-base.ts`: (1) **relieve** del IGN (WMTS `servicios.idee.es/wmts/mdt`, capa `Relieve`, JPEG ~19 KB, CC BY 4.0, sin `Cache-Control`), pasado por el Worker (`/relieve/{z}/{x}/{y}.jpg`, del 5 al 14, un mes en caché; si el Worker no está, directo al IGN) en un panel `relieve` (z 250, entre el mapa y las rutas) con `mix-blend-mode: multiply` y opacidad 0,5 en claro, e `invert(1)` + `screen` y 0,22 en oscuro; hasta el zoom 15 (de cerca se vería borroso). **Ojo:** Leaflet pinta los cuadros con `mix-blend-mode: plus-lighter`, que con la mezcla dejaba rayas claras entre cuadros: cada cuadro del relieve va en `normal` y 1 px más grande (`tileload`). (2) **Números de carretera** (`ref` de la capa `roads`, el primero si hay varios) en un cartelito propio (`Cartel`, un `LabelSymbolizer` a mano en el punto del medio del tramo más largo): azul autovías y autopistas (`A-7`, `AP-7`, `A-92N`), rojo nacionales (`N-340`), blanco las demás; autovías desde el zoom 8 y carreteras desde el 10; el mismo número no se repite a menos de 300 px. El `LineLabelSymbolizer` de Protomaps no sirve: necesita un tramo recto (4°) más largo que el texto y casi nunca lo encuentra. (3) **Gasolineras y miradores** (`pois`, `fuel` y `viewpoint`, salen desde el zoom 14 de datos) con un punto naranja y su nombre. Los textos se ponen en las propiedades del elemento (`preparar`: `__numero`, `__sitio`) porque protomaps-leaflet solo pinta propiedades. CSP: `img-src` con el Worker y `servicios.idee.es`. Contado en `/privacidad` y `/aviso-legal`. Comprobado en local (claro, oscuro y de cerca).
+
+**Foto aérea (misma versión; Javi: «Dale»).** Botón en el mapa (`crearMapa`, icono de cuadro con montañas ↔ icono de mapa, `aria-pressed`) que pone encima la ortofoto PNOA del IGN (WMTS `www.ign.es/wmts/pnoa-ma`, capa `OI.OrthoimageCoverage`, `GoogleMapsCompatible`, JPEG ~8–22 KB, CC BY 4.0) en un panel `satelite` (z 260: tapa el mapa y el relieve; rutas, puntos y marcadores siguen encima), hasta el zoom 19. Pasa por el Worker (`/satelite/{z}/{x}/{y}.jpg`, del 4 al 19, un mes en caché; misma `delIgn` que el relieve) y, si el Worker no está, directo al IGN. No se pide nada hasta pulsar el botón. CSP: `img-src` con `www.ign.es`.
+
+**Sole revisa y da la bienvenida (10/12/2026, sin versión: es del taller; dueño: «¿Están todos los clubs y grupos
+revisados? Que lo haga la de social. Quiero que se sientan como en casa»).** Ese día no quedaba ninguno sin revisar.
+Sole Social puede ahora, en cada turno, dar por buenos los clubes y grupos nuevos que se vean de verdad (con
+`admin_revisar_club` a nombre del administrador, que deja el mensaje del equipo en su chat) y escribir una bienvenida
+personal en el chat general de cada uno, una sola vez. Nunca rechaza ni borra: lo dudoso, a Javi. Si alguien contesta
+en el chat, se lo pasa a Javi con una respuesta lista. Detalle en `docs/auditoria/papeles/social.md`. El ensayo en
+pruebas se hizo dentro de un bloque que se deshace solo.
+
+**v0.88.4 · La racha del recién llegado y correos sin «apuntado» (11/12/2026, auditoría nocturna de La Manada y los
+correos).** `RachaDeMeses` (`components/progreso-manada.tsx`) recibe `desde` (el `alta_en` de `miembros`, que ahora
+pide `ranking/page.tsx`): los meses anteriores al de alta salen vacíos (`border border-tono/10`) y se leen «aún no
+estabas» en vez de «no saliste». Antes, quien entraba hoy veía siete cuadritos grises. En `lib/correo/contenidos.ts`,
+el recordatorio dice «Te escribimos porque vas a esta salida» y el de salida cancelada «ibas a ir»: el perfil no
+siempre dice el género y el correo salía en masculino a todas. Pruebas de recorrido: una nueva para la racha
+(`aspirante2@demo.test`, que entró hace un mes, y `socio@demo.test`, que no ve ninguno) y la galería de correos de
+la administración mira las dos frases.
+
+**v0.89.0 · Dibujar la ruta en el mapa (11/12/2026, sin migración; Juanjo. Javi: «Sigue trabajando», tras el mapa para motos).** Hasta ahora la ruta solo entraba por GPX o enlace, y muchos jefes de ruta no usan Kurviger ni Calimoto. `components/dibujar-ruta.tsx`: mapa propio (`crearMapa`) donde cada toque es un paso (marcas numeradas y arrastrables, la primera «S» = el punto de encuentro si ya está), «Quitar el último», «Volver a la salida» (cierra en redondo), «Cancelar» (opcional) y «Usar esta ruta» (`aligerar`). El camino lo da **el servidor OSRM gratuito de FOSSGIS** (`routing.openstreetmap.de/routed-car`, `lib/ruta-por-carretera.ts`): sus condiciones (about.html) piden como mucho 1 petición por segundo, nada de uso intensivo, atribución con enlace «corregir el mapa» y un `Referer` válido; se cumple con una espera de 600 ms tras el último toque, un mínimo de 1,1 s entre peticiones, `referrerPolicy: strict-origin-when-cross-origin` y la atribución en el mapa. Responde con CORS abierto. Ojo: no admite `exclude=motorway` («Exclude flag combination is not supported»), así que no hay «sin autovías»: se guía con los pasos. Si no responde (12 s), la línea va recta, a rayas, y se avisa. Tope de 40 pasos. Está en `EditorDeRuta` (crear y editar: «Dibujarla en el mapa», nombre «Ruta dibujada en Jauría») y en «Prepara la salida» (opción «La dibujo en el mapa»; sin «Cancelar», que ahí está «Atrás»). CSP `connect-src` con `routing.openstreetmap.de`. `.mapa-paso` en `globals.css`. Privacidad (los puntos tocados y la IP llegan a FOSSGIS), aviso legal, ayuda (pregunta nueva y tema «Antes de salir»), guía de crear salida y portada (comparativa y «Mapa y ruta»). Recorridos «al crear una salida, la ruta se dibuja tocando el mapa…» y «en «Prepara la salida», la ruta también se puede dibujar…»; los dos contestan ellos las peticiones al servidor de rutas (`page.route`), para no depender de fuera. Comprobado en local con el servidor de verdad: 3 toques, una sola petición, 21,5 km por carretera.
+
+**Filtro de nombres feos también para las personas (11/12/2026, migración 153, prueba 136; sin cambio de versión: es de administración; pedido por Juanjo).** Del apartado «Altas a prueba de trolls» de `PENDIENTES.md`: el filtro de la 148 solo se aplicaba a nombres de clubes. La 153 le añade un segundo parámetro, `private.nombre_feo(texto, persona)`: para personas no mira las palabras feas pegadas dentro de otras (polla, mierda, nazi, porno, cipote; frenaban apellidos y nombres como «Pollán» o «Nazario») y solo usa una lista corta de pegadas que no salen en nombres normales; las palabras sueltas se miran igual. `private.nombre_feo(texto)` sigue igual para clubes (ahora un atajo). El disparador `a0_nombres` de `perfiles` mira nombre y mote: al cambiarlos desde la app, JAU156; al dar de alta la cuenta (`perfil_al_alta`) no rompe el alta, deja «Sin nombre» y quita el mote. Solo se mira cuando cambian, para que quien ya tenía un nombre pueda seguir cambiando su foto. La lista «Por revisar» arriba de `/admin` ya estaba desde la v0.88.0.
+
+**v0.89.1 · Seguir la ruta con Google Maps (11/12/2026, sin migración; Juanjo. Javi: «¡A trabajar todos!»).** En la salida, bajo la descarga del GPX: «Seguir la ruta con Google Maps» (`navegarLaRuta` en `lib/gpx.ts`). Enlace `google.com/maps/dir/?api=1` sin `origin` (sale de donde estés), `waypoints` = el comienzo de la ruta y 7 puntos más repartidos a la misma distancia por el camino, y `destination` = el final. `PASOS_PARA_NAVEGAR` = 8: la app de Google Maps admite 9 paradas más el destino; en el navegador del móvil Google dice que menos, pero en el móvil se abre la app. Entre punto y punto Google elige su camino: se dice debajo del botón y en la ayuda («para ir clavado, el GPX»). Waze no admite paradas por enlace y Apple Maps tampoco de forma fiable: solo Google. La novedad 0.88.3 (el mapa para motos) pasa al resumen de «Salidas». Prueba de recorrido «el jefe de ruta sube la ruta en GPX…» mira el enlace (el de «Google Maps» para llegar va ahora con `exact: true`, que si no coge los dos).
+
+**Freno en el Worker del mapa (11/12/2026, sin versión: solo `cloudflare/mapa`; encontrado por Toni Trampas en el encargo del mapa).** Pidiendo trocitos al azar (cualquier x/y, también fuera de España) cada uno era una lectura nueva del cubo de R2 o una petición nueva al IGN: se podía gastar la cuota gratis del día (100.000 peticiones de Workers) y tirar el mapa a todos. Y cualquier web podía usar nuestro relieve y satélite con `<img>`, que no mira CORS. Ahora, antes de buscar nada: `comoEs(z, x, y)` → 400 si x o y no existen en ese zoom (o z > 22), 204 guardable una semana si el trocito no toca España (recuadro con Canarias, Baleares, Ceuta y Melilla), y solo si toca España se lee el cubo o se pide al IGN. Relieve y satélite devuelven 403 si el `Referer` es de otra web (sin `Referer`, pasa: hay navegadores que no lo mandan). Los errores del IGN se guardan un minuto, no un mes (`cacheTtlByStatus`). Desplegado y comprobado desde fuera (200 en Almería, 204 en París, 400 en un trozo imposible, 403 con Referer ajeno). Falta, del dueño y opcional, la regla gratis de «Rate limiting» de Cloudflare (en `PENDIENTES.md`): la clave de Claude no tiene permiso para eso.
+
+**v0.89.2 · Repetir una ruta de otras veces (11/12/2026, sin migración; Juanjo. Javi: «Sigue trabajando»).** Los clubes repiten mucho sus rutas de siempre y había que buscar el GPX cada vez. `mapaDelClub` (`lib/inicio-mapa.ts`) devuelve también `rutas`: de las 40 últimas salidas del club con `ruta_km`, hasta 6 distintas (mismo nombre y mismos km redondeados = la misma), sin el trazado. El nombre es `ruta_nombre` salvo que sea «Ruta dibujada en Jauría» o esté vacío; entonces, el título de la salida. En la lista se enseña el título de la salida (como la recuerda la gente), no el nombre del fichero. Al editar se quita la propia salida (segundo parámetro). En `EditorDeRuta`, bajo «Importar GPX», «O repite una que ya hicisteis:» (`data-testid="rutas-de-antes"`): al tocar una se baja su trazado de `/c/[club]/salidas/[id]/ruta.gpx` (la RLS decide si se puede ver; no hace falta función nueva) y se usa como un GPX subido; si no había punto, se pone donde empieza. No está en «Prepara la salida»: ahí se llega con la salida ya creada y lo normal es subir o dibujar. Ayuda (pregunta nueva, tema «Antes de salir») y portada («Mapa y ruta»). La novedad 0.88.4 pasa al resumen de «Ranking». Prueba de recorrido «al crear una salida, se repite con un toque una ruta que el club ya hizo» (no guarda la salida: no cambia el seed).
+
+**v0.89.3 · Un empujón para arrancar (12/12/2026, sin migración; Juanjo. Javi: «Sigue trabajando»).** Mirando pruebas: de 11 clubes, 8 tenían 1 o 2 personas y ninguna salida; se crean y se quedan parados. «Pon en marcha tu club» solo lo ve quien vuelve a entrar. Nuevo `arranqueDeClubes` (`lib/correo/avisos.ts`, lo lanza el recordatorio diario `app/api/cron/correos`): clubes activos creados hace 3 a 12 días que no han arrancado (menos de 4 personas o ninguna salida); a quienes lo administran (`quienesAdministran`) y no han entrado en 2 días (`correo_ultimos_accesos`; si falla, no se escribe), un correo `arranque` (`C.arranqueDelClub`): estado (solo tú / ya sois N), el siguiente paso con su botón (enlace de entrada para WhatsApp en `junta/entrada`, o crear la primera salida) y una ficha de lo hecho. Dos veces como mucho: `ref` `club:1` (días 3-9) y `club:2` (desde el 10, con «contesta y te echamos una mano» y «no te volvemos a escribir»). Respeta la baja de correos «del club». Galería de correos (25; la prueba de recorrido cuenta 25). Privacidad y ayuda («¿Cómo pido el alta…?»). Comprobado en local: con `ejemplo-norte` puesto a 4 días, sale uno a `presidente@norte.test` y al lanzarlo otra vez no se repite. La novedad 0.89.0 pasa al resumen de «Salidas».
+
+**v0.89.4 · Privado al momento también para los buscadores (12/12/2026, auditoría nocturna de privacidad, permisos y
+administración).** `app/sitemap.ts` se guarda una hora (`revalidate = 3600`): un club que se hacía privado seguía en
+el mapa del sitio hasta entonces (solo su dirección; la base ya no deja leer nada a quien no es de dentro). Guardar la
+web del club (`lib/acciones.ts`) ahora hace también `revalidatePath("/sitemap.xml")`; la revisión de la administración
+ya refrescaba todo con `revalidatePath("/", "layout")`. La prueba de recorrido del club privado mira el mapa del
+sitio antes y después. Aparte, en `/privacidad` la frase de la nevera llevaba dos paréntesis seguidos; queda «(qué,
+cuántos, a qué precio y cuándo)» y la cámara en frase aparte, con una prueba nueva que abre la página sin sesión (no
+había ninguna).
+
+**v0.89.5 · Un solo «Estoy aquí» en la salida (13/12/2026, sin migración; Dominga, repaso del domingo con un club entero desde `/crear`).** El día de la salida, a quien lleva la salida le salían dos botones «Estoy aquí»: el de llegar (`components/estoy-aqui.tsx`) y, en «Prepara la salida» (`PasoDelPunto` de `components/prepara-la-salida-pasos.tsx`), el que pone el punto del mapa con la posición del móvil. El jefe de ruta pulsó el segundo creyendo que llegaba y su llegada no quedó apuntada. El del mapa se llama ahora «Mi posición» también en `components/editor-de-ruta.tsx` (nueva y editar salida) y `components/elegir-punto.tsx` (sede de la web), para que «Estoy aquí» sea solo llegar («Donde estoy ahora» no cabía en una línea a 375 px). Además, el cuadro «Mi taller» del inicio dice «Vacío · Apunta la ITV y el seguro y te avisamos» cuando no hay nada en `taller_fechas` (cuenta con `head: true`); con algo apuntado sigue «Al día». Ayuda de «marca el punto» al día. e2e: «prepara la salida paso a paso…» (botón «Mi posición» y ningún «Estoy aquí» en ese paso) y «en el inicio, la próxima salida…» (Mi taller vacío). Informes: `docs/auditoria/diaria/2026-12-13.md` y `docs/auditoria/semanal/2026-12-13.md`.
