@@ -332,7 +332,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Sale nuestro club en Google?",
     respuesta:
-      "Sí, si no es privado. La web del club, sus salidas abiertas y sus noticias públicas están en el mapa del sitio que leen Google y compañía, con el nombre, el pueblo y la provincia. Además hay una página por provincia («Motoclubs y grupos moteros en Almería») con todos los clubes y grupos de allí y sus rutas abiertas. Lo de dentro (chat, gente, cuotas, salidas para socios) no sale nunca. Para salir mejor: poned una buena descripción en «Quiénes somos», la localidad y la provincia en «Web del club», y abrid alguna salida. Google tarda unos días en encontrar lo nuevo.",
+      "Sí, si no es privado. La web del club, sus salidas abiertas y sus noticias públicas están en el mapa del sitio que leen Google y compañía, con el nombre, el pueblo y la provincia. Además hay una página por provincia («Motoclubs y grupos moteros en Almería») con todos los clubes y grupos de allí y sus rutas abiertas. Lo de dentro (chat, gente, cuotas, salidas para socios) no sale nunca. Para salir los primeros al buscar vuestro nombre: poned una buena descripción en «Quiénes somos» (con vuestro nombre y vuestro pueblo), la localidad, la provincia, la sede y el contacto en «Web del club», y abrid alguna salida. Y lo que más ayuda: que vuestra página de Facebook, vuestro Instagram y la web de quien os apoye (un taller, una autoescuela) pongan el enlace a vuestra web de Jauría. Google tarda unos días en encontrar lo nuevo.",
     palabras: "google buscadores buscar encontrar salir aparecer posicionamiento seo provincia web publica internet",
     donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
   },
