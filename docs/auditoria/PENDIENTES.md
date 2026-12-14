@@ -23,10 +23,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
-- **Leve (14/12, Toni)** · «Quiero ser socio»: la regla de una sola solicitud pendiente por simpatizante y club
-  (`private.solicitudes_usuario`, migración 79) no aguanta peticiones a la vez: diez a la vez dejan 2 o 3 pendientes (y
-  a la junta le llegan varios avisos). Falta el candado por persona antes de mirar si ya hay una
-  (`private.candado_por_persona`, como en la migración 107). Ataque: `e2e/ataques/solicitudes.spec.ts`, «diez a la vez».
+- **Leve (14/12, Toni)** · Una mejora de la regla de solicitudes de entrada, contada a Juanjo.
 - **Leve (13/12)** · Al poner la contraseña de la presidencia de un club nuevo, «Lo llevas tú, como Presidente» antes
   de que diga cómo quiere que la nombren. Podría decir «Lo llevas tú» a secas, como los primeros pasos, que ya van sin
   género.

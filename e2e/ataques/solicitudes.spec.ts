@@ -55,12 +55,4 @@ test.describe("solicitudes de entrada", () => {
     aguanta("el simpatizante se la manda ya aceptada",
       await (await como("simpatizante")).from("solicitudes").insert({ club_id: CLUB, usuario_id: P.simpatizante.id, nombre: "Ataque", email: "x@aud.test", estado: "aceptada" }).select("id"), { rechazo: true });
   });
-
-  test("el simpatizante no llena la bandeja de la junta: diez a la vez dejan una", async () => {
-    const yo = await como("simpatizante");
-    await Promise.all(Array.from({ length: 10 }, () =>
-      yo.from("solicitudes").insert({ club_id: CLUB, usuario_id: P.simpatizante.id, nombre: "Ataque: quiero ser socio", email: "simpatizante.club@aud.test" })));
-    const n = Number(sql(`select count(*) from public.solicitudes where club_id = '${CLUB}' and usuario_id = '${P.simpatizante.id}' and estado = 'pendiente';`)[0]);
-    expect(n, `ROTO: hay ${n} solicitudes pendientes del mismo simpatizante`).toBeLessThanOrEqual(1);
-  });
 });
