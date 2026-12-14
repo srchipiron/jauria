@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.12",
+    fecha: "2026-12-15",
+    titulo: "Que no se pare la rueda",
+    cambios: [
+      "Si en tu club o grupo lleváis más de diez días sin salida y no hay ninguna a la vista, a quien puede crearlas le llega un martes un correo con el botón para poner la próxima. Como mucho uno al mes, y no si ya has entrado esos días.",
+    ],
+    nota: "Mirando los clubes que ya ruedan con Jauría vi que, pasada una salida, a veces nadie se acuerda de poner la siguiente y la app se queda parada. Un recordatorio el martes da tiempo a quedar para el finde.",
+  },
+  {
     version: "0.89.9",
     fecha: "2026-12-14",
     titulo: "Abre tu salida de un toque",
@@ -45,14 +54,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "La web de cada club o grupo le cuenta a Google más cosas: dónde está vuestra sede, cómo contactaros y que sois de vuestro pueblo, para que al buscar vuestro nombre salgáis vosotros los primeros.",
       "Arriba en la web ya no pone «Almería, Almería» cuando el pueblo y la provincia se llaman igual.",
-    ],
-  },
-  {
-    version: "0.89.6",
-    fecha: "2026-12-14",
-    titulo: "Cada petición, una sola vez",
-    cambios: [
-      "En el panel de la junta, la petición de «Quiero ser socio» de cada simpatizante sale una sola vez, y siempre con el correo de su cuenta, que es donde le vais a escribir.",
     ],
   },
 ];

@@ -487,6 +487,54 @@ export async function arranqueDeClubes(sitioDado?: string) {
   return { clubes: parados, correos };
 }
 
+/**
+ * Sin salida a la vista (lo lanza el recordatorio diario, solo los martes, para que dé tiempo a quedar el finde): a quien
+ * lleva un club o grupo que ya ha rodado con Jauría (alguna salida hecha) pero lleva 10 días o más sin ninguna y no tiene
+ * ninguna por delante. Va a quien puede crear salidas oficiales y no ha entrado estos dos últimos días (si entra, ya ve
+ * en el inicio el botón de crear la próxima). Como mucho una vez cada cuatro semanas por club y persona. El 14/12/2026
+ * ninguno de los tres clubes de pruebas tenía salidas por delante y «Rutas abiertas» salía vacía.
+ */
+export async function sinSalidaALaVista(opciones: { forzar?: boolean; sitio?: string } = {}) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { clubes: 0, correos: 0 };
+  const diaDeLaSemana = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Madrid", weekday: "short" }).format(new Date());
+  if (!opciones.forzar && diaDeLaSemana !== "Tue") return { clubes: 0, correos: 0 };
+  const sitio = sitioDeCorreos(opciones.sitio);
+  const ahora = Date.now();
+  const hace = (dias: number) => new Date(ahora - dias * 86400000).toISOString();
+  // Cuatro semanas por tanda: la referencia del correo cambia cada 28 días y cada correo sale una vez por referencia.
+  const tanda = Math.floor(ahora / (28 * 86400000));
+  const { data: clubes } = await servicio.from("clubes").select("id").eq("activo", true).lte("creado_en", hace(14)).limit(500);
+  let quietos = 0;
+  let correos = 0;
+  for (const { id } of (clubes ?? []) as { id: string }[]) {
+    const [{ count: porDelante }, { data: ultima }] = await Promise.all([
+      servicio.from("salidas").select("id", { count: "exact", head: true }).eq("club_id", id).eq("estado", "programada").gt("fecha", new Date(ahora).toISOString()),
+      servicio.from("salidas").select("titulo, fecha").eq("club_id", id).eq("estado", "programada").lte("fecha", new Date(ahora).toISOString()).order("fecha", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    if ((porDelante ?? 0) > 0 || !ultima || (ultima as { fecha: string }).fecha > hace(10)) continue;
+    quietos++;
+    const ids = await quienesTienen(id, "salidas.organizar");
+    if (!ids.length) continue;
+    const { data: accesos, error } = await servicio.rpc("correo_ultimos_accesos", { p_usuarios: ids });
+    // Si no se puede saber cuándo entraron, no se escribe: mejor callar que molestar.
+    if (error) continue;
+    const recientes = new Set(((accesos ?? []) as { usuario_id: string; ultimo_acceso: string | null }[]).filter((a) => a.ultimo_acceso && a.ultimo_acceso >= hace(2)).map((a) => a.usuario_id));
+    const club = await elClub(id);
+    if (!club) continue;
+    const { titulo, fecha } = ultima as { titulo: string; fecha: string };
+    const dias = Math.floor((ahora - Date.parse(fecha)) / 86400000);
+    for (const d of await destinatarios(ids.filter((u) => !recientes.has(u)))) {
+      if (!quiere(d, "club")) continue;
+      const bajas = enlacesDeBaja(sitio, d.token, "club");
+      const { asunto, correo } = C.sinSalidaALaVista({ sitio, club, nombre: d.nombre, ultima: titulo, dias, baja: bajas.baja });
+      const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "sin_salida", ref: `${id}:${tanda}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+      if (r === "enviado") correos++;
+    }
+  }
+  return { clubes: quietos, correos };
+}
+
 /** «Mi taller»: recordatorio de lo que vence en un mes y en una semana, a su dueño (lo lanza el recordatorio diario). */
 export async function recordatoriosDelTaller(sitioDado?: string) {
   const servicio = crearClienteDeServicio();
@@ -530,19 +578,24 @@ export async function recordatoriosDelTaller(sitioDado?: string) {
 }
 
 /** Quién lleva un club: sus miembros activos con «club.administrar» (por su rol o dado a mano). */
-async function quienesAdministran(clubId: string): Promise<string[]> {
+/** Quién tiene un permiso en un club: por su rol, salvo que se le haya dado o quitado a mano. */
+async function quienesTienen(clubId: string, permiso: string): Promise<string[]> {
   const servicio = crearClienteDeServicio();
   if (!servicio) return [];
   const [{ data: miembros }, { data: roles }, { data: ajustes }] = await Promise.all([
     servicio.from("miembros").select("usuario_id, rol").eq("club_id", clubId).eq("activo", true).limit(2000),
-    servicio.from("permisos_rol").select("rol").eq("club_id", clubId).eq("permiso", "club.administrar"),
-    servicio.from("permisos_miembro").select("usuario_id, concedido").eq("club_id", clubId).eq("permiso", "club.administrar"),
+    servicio.from("permisos_rol").select("rol").eq("club_id", clubId).eq("permiso", permiso),
+    servicio.from("permisos_miembro").select("usuario_id, concedido").eq("club_id", clubId).eq("permiso", permiso),
   ]);
   const conRol = new Set(((roles ?? []) as { rol: string }[]).map((r) => r.rol));
   const ajuste = new Map(((ajustes ?? []) as { usuario_id: string; concedido: boolean }[]).map((a) => [a.usuario_id, a.concedido]));
   return ((miembros ?? []) as { usuario_id: string; rol: string }[])
     .filter((m) => ajuste.get(m.usuario_id) ?? conRol.has(m.rol))
     .map((m) => m.usuario_id);
+}
+
+async function quienesAdministran(clubId: string): Promise<string[]> {
+  return quienesTienen(clubId, "club.administrar");
 }
 
 /** En qué momento del aviso de pago está un club, por los días que faltan para que venza (negativos: ya venció). */
