@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.6",
+    fecha: "2026-12-14",
+    titulo: "Cada petición, una sola vez",
+    cambios: [
+      "En el panel de la junta, la petición de «Quiero ser socio» de cada simpatizante sale una sola vez, y siempre con el correo de su cuenta, que es donde le vais a escribir.",
+    ],
+  },
+  {
     version: "0.89.5",
     fecha: "2026-12-13",
     titulo: "Un solo «Estoy aquí» en la salida",
@@ -46,15 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Si marcáis «Club privado» en la web del club, deja de ofrecerse a Google en ese mismo momento. Antes podía tardar hasta una hora.",
       "En «Privacidad», lo que guardamos de la nevera se lee de corrido.",
     ],
-  },
-  {
-    version: "0.89.3",
-    fecha: "2026-12-12",
-    titulo: "Un empujón para arrancar",
-    cambios: [
-      "Si creas un club o grupo y a los tres días aún estás tú solo o sin ninguna salida, te llega un correo con el siguiente paso: el enlace para el grupo de WhatsApp o crear la primera salida. Si sigue parado, otro a los diez días, y ya no te escribimos más por esto. Si entras en la app, no llega: ahí ya lo tienes en «Pon en marcha tu club».",
-    ],
-    nota: "Mucha gente crea su club con ganas y luego, entre semana, se le pasa. Con un recordatorio a tiempo se arranca.",
   },
 ];
 
@@ -82,7 +81,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Vista en un ordenador, la web del club aprovecha el ancho: lo principal a la izquierda y «Quiero unirme», el contacto y dónde quedáis, a la derecha.",
       "La web del club carga rápido en el móvil: el mapa y el formulario de «Quiero unirme» no se cargan hasta que bajas hasta ellos, y ofrece apuntarse a vuestro calendario aunque aún no haya salidas abiertas.",
       "Si no hay ninguna salida abierta, la web dice qué día y a qué hora soléis salir y cuántas salidas lleváis en seis meses.",
-      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva.",
+      "«Pon en marcha tu club»: los primeros pasos, cada uno con su botón, para arrancar en un rato. Solo le sale a quien lo lleva. Y si a los pocos días sigue parado, un correo te recuerda el siguiente paso.",
       "Cada provincia tiene su página con sus clubes, grupos y rutas abiertas, y la web de cada club sale en Google con su nombre, su pueblo, sus salidas abiertas y sus noticias públicas.",
       "La web del club enseña las últimas rutas que habéis hecho, con sus km y cuántas motos fueron, y quien la mira puede llevarse vuestras salidas abiertas a su calendario.",
       "El lobo es nuestro.",

@@ -79,6 +79,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.6: «Quiero ser socio» deja una sola petición pendiente por persona, con el email de su cuenta.
 - v0.89.5: el botón que pone el punto del mapa con tu posición se llama «Mi posición» (antes «Estoy aquí», como el de
   llegar, y el día de la salida salían los dos en la misma pantalla); el cuadro «Mi taller» del inicio dice «Vacío» si
   no hay nada apuntado.
