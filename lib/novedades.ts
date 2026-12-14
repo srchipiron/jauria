@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.9",
+    fecha: "2026-12-14",
+    titulo: "Abre tu salida de un toque",
+    cambios: [
+      "Si llevas una salida que solo veis los vuestros, en «Compartir la salida» tienes «Abrirla a todo el mundo»: sale en la web y en «Rutas abiertas», y se pueden apuntar moteros de otros clubes y grupos. Quién va no se ve, solo cuántos sois.",
+    ],
+    nota: "En un foro me contaba un motero que no tiene con quién salir que le gustaría encontrar rutas para apuntarse. Hay pocas abiertas todavía, y casi siempre es porque al crearla no se marca la casilla. Ahora se puede abrir después, en el momento de compartirla.",
+  },
+  {
     version: "0.89.8",
     fecha: "2026-12-14",
     titulo: "Que Google os encuentre",
@@ -44,16 +53,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En el panel de la junta, la petición de «Quiero ser socio» de cada simpatizante sale una sola vez, y siempre con el correo de su cuenta, que es donde le vais a escribir.",
     ],
-  },
-  {
-    version: "0.89.5",
-    fecha: "2026-12-13",
-    titulo: "Un solo «Estoy aquí» en la salida",
-    cambios: [
-      "Al marcar el punto de encuentro, el botón que lo pone donde estás se llama ahora «Mi posición». «Estoy aquí» es solo el de llegar a la salida.",
-      "En el inicio, si no tienes nada apuntado en Mi taller, el cuadro ya no dice «Al día»: dice «Vacío» y te invita a apuntar la ITV y el seguro.",
-    ],
-    nota: "Probando un club nuevo de principio a fin, el jefe de ruta pulsó el «Estoy aquí» del mapa el día de la salida creyendo que llegaba, y no quedó apuntado. Dos botones con el mismo nombre en la misma pantalla no puede ser.",
   },
 ];
 
