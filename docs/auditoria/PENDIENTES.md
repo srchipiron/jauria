@@ -52,7 +52,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - Que la junta vea si la persona invitada ya ha abierto la invitación («abierta» o «sin abrir», nada más) (9/12; la más
   valiosa de la semana según el repaso del 13/12).
 - Un solo correo la víspera para quien organiza una salida sin punto en el mapa: hoy le llegan dos (11/12).
-- Una prueba de recorrido que abra las páginas legales (aviso legal, privacidad y cookies) (12/12).
 
 - **Funciones por club (0.86.0):** si otros clubes piden más cosas propias, meterlas como columna en
   `lib/funciones.ts` y solo si de verdad se van a usar. Javi pidió no complicar la app. (Aforo, escáner, aceptar
