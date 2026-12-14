@@ -16,8 +16,9 @@ salen a rodar en moto. Encima de tu foto pondremos nosotros el texto, el logo y 
 
 FORMATO
 - Vertical 4:5 (1080 × 1350 píxeles).
-- La mitad izquierda debe quedar tranquila (cielo, asfalto, montaña desenfocada): ahí va el titular.
-- La mitad derecha, de arriba a abajo, la tapará un móvil: lo importante de la foto, abajo o en el centro-izquierda.
+- Arriba a la izquierda va el titular y la mitad derecha la tapa entera un móvil: arriba, cielo o monte tranquilo.
+- Lo importante (las motos, la gente, el pueblo) va ABAJO A LA IZQUIERDA, en el tercio de abajo. Si va a la derecha,
+  el móvil lo tapa (aprendido el 14/12/2026: el pueblo blanco quedó escondido).
 - Ninguna letra, logo, marca de moto legible, matrícula, cartel ni marca de agua.
 
 ESTILO
@@ -44,6 +45,28 @@ Foto de fondo para Jauría, con todo lo de antes. Escena: [tres motos trail para
 Gata, a primera hora, sus pilotos con el casco en la mano mirando el mar]. Momento: [amanecer]. Deja la mitad
 izquierda tranquila para el titular.
 ```
+
+## Banco de peticiones listas (14/12/2026)
+
+Para pegar tal cual en la conversación de Gemini, una a una, después del texto de arriba. Javi va mandando las fotos a
+Juanjo o a Paco y se monta cada una con su captura. Paco repone el banco cuando queden menos de seis. Ya usados (no
+repetir tema): una sola app, apuntarse, web del club, ranking, carné, Mi taller, mapa de la ruta, crear salida y
+calendario.
+
+| # | Tema (captura de la app) | Petición para Gemini |
+|---|---|---|
+| 1 | Desayuno de la salida (la salida con sus paradas) | Foto de fondo para Jauría, con todo lo de antes. Escena: terraza de una venta de carretera en la Alpujarra a media mañana, mesa de madera con cafés, tostadas con tomate y cascos encima, cuatro motos aparcadas detrás. Todo eso abajo a la izquierda; arriba, monte y cielo tranquilos. |
+| 2 | El directo en ruta (el mapa con el grupo) | Foto de fondo para Jauría, con todo lo de antes. Escena: cinco motos en fila por una carretera de curvas de Sierra Nevada, vistas desde arriba y de lejos, en el tercio de abajo a la izquierda; arriba, cumbres con algo de nieve y cielo de tarde. |
+| 3 | Nadie se queda atrás (aviso de rezagado) | Foto de fondo para Jauría, con todo lo de antes. Escena: un motero parado en el arcén de una carretera de montaña mirando atrás, esperando a otro que asoma por la curva, abajo a la izquierda; arriba, ladera y cielo de atardecer. |
+| 4 | Peligros en la carretera (gravilla avisada) | Foto de fondo para Jauría, con todo lo de antes. Escena: curva de montaña con gravilla suelta en el asfalto y una moto que entra despacio, abajo a la izquierda; luz baja de mañana que hace brillar la gravilla; arriba, cielo limpio. |
+| 5 | Cortes y obras de la DGT | Foto de fondo para Jauría, con todo lo de antes. Escena: tres motos paradas ante unos conos naranjas de obra en una carretera comarcal de Almería, abajo a la izquierda; sin carteles con letras; arriba, sierra y cielo. |
+| 6 | Quiero unirme (gente nueva que encuentra grupo) | Foto de fondo para Jauría, con todo lo de antes. Escena: un motero solo llegando a una gasolinera de carretera al amanecer donde le esperan cuatro motos, abajo a la izquierda; arriba, cielo naranja tranquilo. |
+| 7 | Rutas abiertas con otros clubes | Foto de fondo para Jauría, con todo lo de antes. Escena: dos grupos de motos (unas ocho en total) juntándose en la explanada de un mirador del Cabo de Gata, abajo a la izquierda; arriba, el mar y el cielo de la mañana. |
+| 8 | Encuestas («¿dónde comemos?») | Foto de fondo para Jauría, con todo lo de antes. Escena: tres moteros de pie junto a sus motos en la plaza de un pueblo blanco, uno señalando calle abajo, abajo a la izquierda; arriba, fachadas blancas y cielo de tarde. |
+| 9 | Avisos y noticias del club | Foto de fondo para Jauría, con todo lo de antes. Escena: un motero sentado en su moto aparcada, con el casco en el depósito, mirando el móvil al atardecer, abajo a la izquierda y sin cara visible; arriba, valle y cielo. |
+| 10 | Cuotas sin perseguir a nadie (tesorería) | Foto de fondo para Jauría, con todo lo de antes. Escena: la puerta abierta del local de un motoclub de pueblo, de piedra, con tres motos aparcadas delante a última hora, abajo a la izquierda; arriba, tejado y cielo tranquilo. |
+| 11 | Fotos de la salida (galería) | Foto de fondo para Jauría, con todo lo de antes. Escena: un grupo de seis moteros de espaldas haciéndose una foto con el móvil en un mirador sobre el desierto de Tabernas, abajo a la izquierda; arriba, cielo de atardecer. |
+| 12 | Gratis hasta mayo de 2027 | Foto de fondo para Jauría, con todo lo de antes. Escena: carretera recta que se pierde hacia la sierra en invierno, con dos motos al fondo a la izquierda, luz fría de mañana con el sol naranja saliendo; arriba, mucho cielo. |
 
 Escenas que encajan con cada tema:
 
