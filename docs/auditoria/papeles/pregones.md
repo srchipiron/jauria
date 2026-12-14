@@ -27,6 +27,9 @@ resultado, como todos: `GUIA.md` → «El taller»).
   `scheduled_publish_time`). Las del 15, 17 y 19/12 las hizo Juanjo así: mismo estilo, cambia la captura y el texto.
   **Híbrido con Gemini** (`docs/captacion/gemini.md`): cada miércoles deja también, para cada publicación, el texto
   para pegar en Gemini. Si Javi manda las fotos, van como `fondo`; si no, la plantilla lisa. Nunca esperes por ellas.
+  Tira primero del «Banco de peticiones» de `gemini.md`: tacha las que se usen y, si quedan menos de seis, añade
+  nuevas con temas aún no usados (lo importante de la foto, siempre abajo a la izquierda). Antes de programar, mira
+  `GET /me/scheduled_posts` para no repetir día ni tema; las fotos que Javi mande sin tema, úsalas donde peguen.
 - **Nada que cueste dinero** (regla de la hucha): ni anuncios pagados, ni publicaciones promocionadas, ni listas
   compradas. Solo lo gratis: mensajes directos, grupos, foros, publicaciones normales.
 - **Solo contactos públicos de clubes**, nunca de personas: la web del club, su correo o formulario, su página de
