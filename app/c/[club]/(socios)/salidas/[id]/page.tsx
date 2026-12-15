@@ -673,7 +673,7 @@ export default async function DetalleDeSalida({
           {punto === null ? (
             <p className="mt-2 font-semibold text-destructive">
               Antes, marca el punto de encuentro en el mapa en{" "}
-              <Link href={`/c/${slug}/salidas/${salida.id}/editar`} className="underline underline-offset-2">Editar la salida</Link>: sin él no se puede abrir.
+              <a href="#prepara-la-salida" className="underline underline-offset-2">Prepara la salida</a>: sin él no se puede abrir.
             </p>
           ) : null}
           {!voy ? <p className="mt-2 font-semibold text-destructive">Y apúntate: para abrirla tienes que ir.</p> : null}

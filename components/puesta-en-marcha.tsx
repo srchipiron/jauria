@@ -42,9 +42,9 @@ export async function PuestaEnMarcha({ slug, club }: Props) {
   const pasos = [
     { hecho: (miembros.count ?? 0) >= 4, texto: "Mete a tu gente", ayuda: "Un solo enlace para el grupo de WhatsApp y cada uno se crea su cuenta.", href: "junta/entrada" },
     { hecho: (salidas.count ?? 0) > 0, texto: "Crea la primera salida", ayuda: "Con punto de encuentro y ruta: es lo que más se usa.", href: deClub ? "junta#salida" : "salidas/nueva" },
-    { hecho: Boolean(club.logo_ruta), texto: "Pon el logo y el color", ayuda: `El color sale solo del logo. Así la app y la web se ven como tu ${pal.club}.`, href: "junta/web" },
+    { hecho: Boolean(club.logo_ruta), texto: "Pon el logo y el color", ayuda: `El color sale solo del logo. Así la app y la web se ven como tu ${pal.club}.`, href: "junta/web?modo=pasos" },
     ...(deClub ? [{ hecho: (noticias.count ?? 0) > 0, texto: "Publica una noticia", ayuda: "La bienvenida, las normas o la próxima concentración.", href: "junta#noticia" }] : []),
-    { hecho: Boolean(club.portada_ruta && club.descripcion), texto: "Completa la web pública", ayuda: "Foto de portada y «quiénes somos»: tu web de verdad, gratis.", href: "junta/web" },
+    { hecho: Boolean(club.portada_ruta && club.descripcion), texto: "Completa la web pública", ayuda: "Foto de portada y «quiénes somos», paso a paso: tu web de verdad, gratis.", href: "junta/web?modo=pasos" },
     { hecho: Boolean(radio.data), texto: "Prepara cómo hablar en ruta", ayuda: "Una llamada de WhatsApp o un grupo de BT Talk con el móvil bloqueado. Si ya usáis intercomunicadores, díselo con un toque.", href: "junta/radio" },
   ];
   const hechos = pasos.filter((p) => p.hecho).length;

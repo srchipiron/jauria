@@ -52,6 +52,26 @@ export function PasosParaPreparar(props: Props) {
   const caja = useRef<HTMLElement>(null);
 
   useEffect(() => setGuardado(leer(salidaId)), [salidaId]);
+  // El aviso «Tienes que abrir la ruta» enlaza aquí (#prepara-la-salida): aunque se escondiera con «Ahora no» o se
+  // saltara el punto, la lista vuelve a salir abierta en el punto del mapa.
+  useEffect(() => {
+    const alPedir = () => {
+      if (window.location.hash !== "#prepara-la-salida") return;
+      const g = leer(salidaId);
+      const nuevo = { ahoraNo: false, saltados: g.saltados.filter((x) => x !== "punto") };
+      try {
+        localStorage.setItem(clave(salidaId), JSON.stringify(nuevo));
+      } catch {
+        // Vale mientras no se cierre la pantalla.
+      }
+      setGuardado(nuevo);
+      setElegido("punto");
+      requestAnimationFrame(() => caja.current?.scrollIntoView({ block: "start" }));
+    };
+    alPedir();
+    window.addEventListener("hashchange", alPedir);
+    return () => window.removeEventListener("hashchange", alPedir);
+  }, [salidaId]);
   const visible = guardado !== null && !guardado.ahoraNo;
   useEffect(() => {
     if (visible && props.recienCreada) caja.current?.scrollIntoView({ block: "start" });
