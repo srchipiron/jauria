@@ -39,6 +39,15 @@ export const NOVEDADES: Novedad[] = [
     nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
   },
   {
+    version: "0.89.23",
+    fecha: "2026-12-15",
+    titulo: "Quién quiere entrar, bien dicho",
+    cambios: [
+      "En el panel de la junta, el apartado de la gente que pide entrar se llama ahora «Quieren entrar»: ahí sale quien lo pide desde la web del club y quien ya es simpatizante y pulsa «Quiero ser socio» en la app.",
+      "Y lo dice como es: «Ya es simpatizante y quiere ser socia» si ella lo ha elegido así en su perfil, o «Ya es amigo y quiere ser miembro» en un grupo. El correo que os llega, igual.",
+    ],
+  },
+  {
     version: "0.89.22",
     fecha: "2026-12-15",
     titulo: "Ha dejado de compartir, que no es lo mismo que perderse",
@@ -48,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Me lo propuso un compañero en un foro: que parar a propósito no parezca una incidencia. Tenía toda la razón.",
   },
-  {
-    version: "0.89.21",
-    fecha: "2026-12-15",
-    titulo: "El código del móvil, solo si tú quieres",
-    cambios: [
-      "La verificación en dos pasos sigue siendo cosa de cada uno: la activas o la quitas en «Perfil» → «Tu cuenta».",
-      "Y si entras con Google, ya no te pide el código: de eso se encarga Google. Solo te lo pide al entrar con tu email y tu contraseña.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,6 +64,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Puedes entrar con tu cuenta de Google, también la primera vez desde la invitación o el enlace de tu club: sin contraseña nueva.",
@@ -176,7 +177,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
-      "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada.",
+      "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada. Si entras con Google, no te lo pide: de eso se encarga Google.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
       "Con la app de Android puedes compartir tu ubicación con el móvil bloqueado: antes de empezar te enseña la salida, el club y de quién es el enlace, y te pregunta.",
