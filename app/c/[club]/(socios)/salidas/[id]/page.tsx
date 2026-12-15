@@ -760,7 +760,8 @@ export default async function DetalleDeSalida({
       ) : null}
 
       {/* La radio de la ruta: mensajes de voz que suenan solos (fase 1 de hablar en grupo). Para quien va. */}
-      {conProblema ? (
+      {/* Con «Usamos nuestros intercomunicadores» (migración 155) no sale nada: ya se hablan sin el móvil. */}
+      {conProblema && radioDelClub?.app !== "intercom" ? (
         <section>
           <TituloSeccion>Hablar en ruta</TituloSeccion>
           {radioDelClub?.app === "bttalk" ? (
@@ -784,7 +785,8 @@ export default async function DetalleDeSalida({
           ) : puede("salidas.organizar") || puede("socios.gestionar") ? (
             <p className="mb-3 text-sm text-muted-foreground">
               ¿Queréis hablar con el móvil bloqueado? Pon una llamada de WhatsApp o un grupo de BT Talk del {palabras(club.tipo).club} en{" "}
-              <Link href={`/c/${slug}/junta/radio`} className="underline">Hablar en ruta</Link> y saldrá aquí un botón para entrar.
+              <Link href={`/c/${slug}/junta/radio`} className="underline">Hablar en ruta</Link> y saldrá aquí un botón para entrar. Si usáis
+              intercomunicadores, dilo allí y esto deja de salir.
             </p>
           ) : null}
           {/* Con llamada de grupo, los mensajes de voz de Jauría quedan plegados: son de reserva (quien no esté en la llamada). */}
