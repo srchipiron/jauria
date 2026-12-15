@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.22",
+    fecha: "2026-12-15",
+    titulo: "Ha dejado de compartir, que no es lo mismo que perderse",
+    cambios: [
+      "En el mapa en directo de una salida, si alguien deja de compartir su ubicación a propósito (o pulsa «Ya estoy en casa»), debajo de la lista sale «Pepe ha dejado de compartir» y cuándo. Sin alarma y sin vibración.",
+      "Quien se queda sin cobertura sigue saliendo en gris con «sin señal», y quien se queda atrás, en rojo, como siempre. Así quien cierra el grupo sabe a quién tiene que ir a buscar y a quién no.",
+    ],
+    nota: "Me lo propuso un compañero en un foro: que parar a propósito no parezca una incidencia. Tenía toda la razón.",
+  },
+  {
     version: "0.89.19",
     fecha: "2026-12-15",
     titulo: "Entra con tu cuenta de Google",
@@ -45,17 +55,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
     ],
-  },
-  {
-    version: "0.89.16",
-    fecha: "2026-12-15",
-    titulo: "Abrir una inscripción, paso a paso",
-    cambios: [
-      "Para una concentración, una comida o un evento con precio: al crear la salida, en «Prepara la salida» → «Inscripción», te pregunta una cosa cada vez (cuánto cuesta y cuántos caben, cómo se paga, hasta cuándo y si quieres saber la talla de camiseta o si se quedan a comer).",
-      "Al final lo repasas todo y la abres. Si tiene precio, te pide cómo se paga, para que nadie se quede preguntando.",
-      "Si solo es una ruta para ir juntos, te la saltas: con «Me apunto» basta.",
-    ],
-    nota: "Casi nadie había abierto una inscripción en pruebas, y no por falta de concentraciones. Estaba escondida en «Editar»; ahora te la encuentras al preparar la salida.",
   },
 
 ];
@@ -94,6 +93,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: precio y plazas, cómo se paga, hasta cuándo y si quieres saber la talla o si se quedan a comer.",
       "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",

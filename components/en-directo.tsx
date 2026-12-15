@@ -47,6 +47,28 @@ const CADA_CUANTO_MIRO = 10_000;
 /** Sin señal desde hace más de esto, se pinta en gris (se ha quedado sin cobertura, ha cerrado la app o se ha perdido). */
 const SIN_SENAL_MS = 5 * 60_000;
 const sinSenal = (iso: string) => Date.now() - new Date(iso).getTime() > SIN_SENAL_MS;
+/** «Ha dejado de compartir» se deja a la vista este rato y luego se quita, para no llenar la lista. */
+const SE_FUE_MS = 60 * 60_000;
+
+/** Quien ha dejado de compartir a propósito, visto desde esta pantalla: su nombre y cuándo se notó. */
+type SeFue = { usuario_id: string; nombre: string; en: string };
+
+/**
+ * Quién ha dejado de compartir entre una vuelta y la siguiente (idea del foro del 10/12/2026: que parar a propósito
+ * no parezca una incidencia). Solo cuenta quien desaparece con la señal todavía fresca: al dejar de compartir (o con
+ * «Ya estoy en casa») su posición se borra al momento. Quien se queda sin cobertura no desaparece, se queda en gris.
+ */
+export function quienesSeFueron(antes: Persona[], ahora: Persona[], yo: string, previos: SeFue[], ahoraMs = Date.now()): SeFue[] {
+  const siguen = new Set(ahora.map((p) => p.usuario_id));
+  const idos = antes
+    .filter((p) => p.usuario_id !== yo && !siguen.has(p.usuario_id) && ahoraMs - new Date(p.actualizada_en).getTime() <= SIN_SENAL_MS)
+    .map((p) => ({ usuario_id: p.usuario_id, nombre: p.nombre, en: new Date(ahoraMs).toISOString() }));
+  const nuevos = new Set(idos.map((p) => p.usuario_id));
+  return [
+    ...idos,
+    ...previos.filter((p) => !siguen.has(p.usuario_id) && !nuevos.has(p.usuario_id) && ahoraMs - new Date(p.en).getTime() < SE_FUE_MS),
+  ];
+}
 
 /** Distancia en línea recta, para decir «a 2,3 km de ti». */
 function distancia(a: Punto, b: Punto) {
@@ -78,6 +100,8 @@ function recordar(clave: string, si: boolean) {
 
 export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false, punto, ruta, vigilar = null, avisos, alto = "h-96" }: Props) {
   const [personas, setPersonas] = useState<Persona[]>([]);
+  const antes = useRef<Persona[]>([]);
+  const [seFueron, setSeFueron] = useState<SeFue[]>([]);
   // Cuándo llegaron las posiciones: con eso se cuentan los minutos sin señal.
   const [vistasEn, setVistasEn] = useState(0);
   // A quién se ha tocado (su tarjeta) y el encuadre pedido con «Centrar en mí» / «Ver a todos».
@@ -102,13 +126,17 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
     try {
       const respuesta = await fetch(`/c/${slug}/salidas/${salidaId}/ubicaciones`, { cache: "no-store" });
       if (respuesta.ok) {
-        setPersonas((await respuesta.json()) as Persona[]);
+        const ahora = (await respuesta.json()) as Persona[];
+        const previas = antes.current;
+        antes.current = ahora;
+        setSeFueron((previos) => quienesSeFueron(previas, ahora, yo, previos));
+        setPersonas(ahora);
         setVistasEn(Date.now());
       }
     } catch {
       // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
     }
-  }, [slug, salidaId]);
+  }, [slug, salidaId, yo]);
 
   const noApagar = useCallback(async () => {
     try {
@@ -395,6 +423,16 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
       ) : (
         <p className="text-sm text-muted-foreground">Nadie está compartiendo su ubicación ahora mismo.</p>
       )}
+      {seFueron.length ? (
+        // Sin alarma ni vibración: es que ha parado él, no que se haya perdido.
+        <ul aria-label="Han dejado de compartir" className="flex flex-col gap-1 text-sm text-muted-foreground">
+          {seFueron.map((p) => (
+            <li key={p.usuario_id}>
+              {p.nombre} ha dejado de compartir ({hace(p.en)})
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <p className="text-sm text-muted-foreground">Solo la ven quienes van a esta salida y quien la organiza. Al dejar de compartir, se borra.</p>
     </div>
   );
