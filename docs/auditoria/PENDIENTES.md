@@ -71,6 +71,10 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   «hecha» con filtros por km y dificultad (las dos, cuando haya más rutas abiertas: el 15/12 había una), y un contador
   «ya somos N moteros» cuando la cifra impresione. Su muro de pegatinas de grupos de fuera, no: la portada ya enseña
   los clubes con su logo y un muro abierto pide revisar cada subida.
+- **Entrar con Google (preparado el 15/12/2026):** el botón «Continuar con Google» sale solo cuando el dueño enciende
+  Google en Supabase (pasos que se le dieron el 15/12; `docs/DESPLIEGUE.md`). Cuando esté: comprobarlo en pruebas con
+  una cuenta de verdad, y entonces novedad, pregunta en la ayuda y versión. Después, unirse con Google desde una
+  invitación o el enlace del club (hoy solo entra quien ya tiene cuenta con ese correo).
 
 ## Seguridad
 

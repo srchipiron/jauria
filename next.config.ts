@@ -37,14 +37,15 @@ const CSP = [
   "default-src 'self'",
   // Next mete scripts en línea al montar la página; en desarrollo, además, evalúa código.
   // Cloudflare Turnstile: el control antirrobots de «Quiero unirme» y «Crea tu club» (script y su recuadro).
-  `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
-  "frame-src https://challenges.cloudflare.com",
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${enDesarrollo ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://accounts.google.com/gsi/client`,
+  // «Continuar con Google» en «Entrar»: el botón y la ventana de Google (lo que pide su guía).
+  "frame-src https://challenges.cloudflare.com https://accounts.google.com/gsi/",
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   `img-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}${teselas ? ` ${teselas}` : ""} https://servicios.idee.es https://www.ign.es https://tile.openstreetmap.org`,
   "font-src 'self' data:",
   // Los mensajes de voz de la radio de la ruta, del mismo almacén que las fotos (y el sonido vacío que la enciende).
   `media-src 'self' data: blob: ${supabase}${fotos ? ` ${fotos}` : ""}`,
-  `connect-src 'self' ${supabase}${supabaseDirecto ? ` ${supabaseDirecto}` : ""}${mapa ? ` ${mapa}` : ""}${teselas ? ` ${teselas}` : ""}${enDesarrollo ? " ws:" : ""} https://routing.openstreetmap.de https://challenges.cloudflare.com`,
+  `connect-src 'self' ${supabase}${supabaseDirecto ? ` ${supabaseDirecto}` : ""}${mapa ? ` ${mapa}` : ""}${teselas ? ` ${teselas}` : ""}${enDesarrollo ? " ws:" : ""} https://routing.openstreetmap.de https://challenges.cloudflare.com https://accounts.google.com/gsi/`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
