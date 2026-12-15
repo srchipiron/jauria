@@ -58,7 +58,11 @@ async function conSesion(peticion: NextRequest) {
   // Verificación en dos pasos: quien la tiene activada y ha entrado solo con la contraseña no ve nada hasta escribir el
   // código (la base de datos tampoco le deja: JAU157). Saber si tiene el código activado no pregunta a nadie: va en la
   // sesión guardada.
-  if (sesion?.claims?.aal === "aal1" && !SIN_CODIGO.test(peticion.nextUrl.pathname)) {
+  // Quien entró con Google no lo necesita (ya le protege Google; la base de datos tampoco se lo pide), salvo en la
+  // administración de Jauría, que lo pide siempre.
+  const conGoogle = (sesion?.claims?.amr as { method?: string }[] | undefined)?.some((a) => a?.method === "oauth") ?? false;
+  const aLaAdministracion = /^\/admin(\/|$)/.test(peticion.nextUrl.pathname);
+  if (sesion?.claims?.aal === "aal1" && (!conGoogle || aLaAdministracion) && !SIN_CODIGO.test(peticion.nextUrl.pathname)) {
     const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (nivel?.nextLevel === "aal2" && nivel.currentLevel !== "aal2") {
       const destino = new URL("/entrar/codigo", peticion.url);
