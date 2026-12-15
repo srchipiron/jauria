@@ -1227,4 +1227,17 @@ vuelve a compartir. No se guarda nada nuevo en la base (ni `/privacidad`), a cam
 pantalla abierta cuando paró. Ojo: la Next mete un `role="alert"` propio (el anunciador de rutas); la prueba mira que
 no salga «quedado atrás». Prueba de recorrido «quien va a una salida comparte su ubicación…»: el presidente ve a Elena
 y luego «Elena ha dejado de compartir (ahora mismo)».
+
+**v0.89.23 (15/12/2026, sin migración) · «Quieren entrar», bien dicho.** Mejora propuesta en las auditorías del 14 y
+15/12, hecha a petición de Javi («sigue desarrollando»). El apartado del panel de la junta se llamaba «Solicitudes de
+la web» aunque las de «Quiero ser socio» vienen de la app, y decía «quiere ser socio» a pelo. Ahora se llama «Quieren
+entrar» (también el atajo de arriba) y la frase sale de `pideSerSocio(tipo, genero)` en `lib/tipos.ts`, con las
+palabras del club o del grupo y el género del perfil («Ya es amiga y quiere ser miembro»). Decidido: `pedirSerSocio`
+ya no guarda esa frase en `solicitudes.mensaje` (solo lo que escribe la persona; la frase la pone quien lo enseña), y
+el panel le quita el «Ya es simpatizante y quiere ser socio.» a las peticiones viejas que lo llevaban, para no decirlo
+dos veces. El correo a la junta (`correoDeSolicitud`) mira `usuario_id` y, si ya está dentro, manda la versión «Quiere
+dar el paso» (cambiarle el rol en su ficha) en vez de «invítale» (muestra `solicitud_socio`). Pregunta nueva en la
+ayuda: «¿Dónde veo quién quiere entrar en el club?». La prueba de recorrido «el simpatizante pide ser socio…» mira el
+título y que la frase salga una sola vez. Sin portada: no cambia lo que hace la app, solo cómo lo dice.
+
 - **Actualizar la app de Android, paso a paso (v0.89.26, sin migración, 15/12/2026; el dueño: «Mejora lo de app nueva y el como se actualiza la app de Android»).** Web (`components/actualizar-app.tsx`): «App nueva» parecía otra app; ahora «Hay una versión nueva de la app» y debajo «Un minuto, y no pierdes nada.» (en las APK de antes de la 0.65.2, que bajan el archivo, otra frase); «Ahora no» se guarda en `localStorage` (`<número>:<cuándo>`) y calla el aviso 24 h (antes `sessionStorage`: en la TWA salía en cada arranque). Contado en `/cookies`. APK (`ActualizarActivity`, todo nativo sin XML): tema claro/oscuro del móvil, lobo, los tres pasos con el actual en negrita y ✓ en los hechos, barra y MB, pantalla encendida mientras baja, «Ahora no». Arreglos: **el instalador se reabría en bucle al cancelarlo** (`onResume` llamaba a `instalar()` siempre que hubiera archivo; ahora solo tras ir a por el permiso, `esperandoPermiso`); descarga a `.parte` y comprobación con `getPackageArchiveInfo` (misma app, `versionCode` mayor) antes de instalar; se reutiliza la descarga si Android mató la app al dar el permiso; `configChanges` para que girar no lance otra descarga. Solo llega a quien actualice a esta APK (la pantalla vieja la verán una última vez). Sin probar en un Android de verdad: lint y el móvil emulado de `apk.yml` sí.

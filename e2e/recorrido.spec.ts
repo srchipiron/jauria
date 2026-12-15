@@ -2452,7 +2452,9 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(25);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(26);
+  // La de quien ya está dentro y pide ser socio dice qué hacer, no «invítale» (v0.89.23).
+  await expect(page.frameLocator("iframe[title='Correo: Quiere dar el paso']").getByText(/cámbiale el rol en su ficha/)).toBeVisible();
   // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
   await expect(page.frameLocator("iframe[title='Correo: Recordatorio del día antes']").getByText(/Te escribimos porque vas a esta salida/)).toBeVisible();
   await expect(page.frameLocator("iframe[title='Correo: Salida cancelada']").getByText(/Te escribimos porque ibas a ir a esta salida/)).toBeVisible();
@@ -2461,8 +2463,8 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 25 correos" }).click();
-  await expect(page.getByText(/Mandados los 25 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 26 correos" }).click();
+  await expect(page.getByText(/Mandados los 26 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la racha de quien acaba de llegar no le cuenta como fallos los meses de antes de entrar", async ({ page }) => {
@@ -2532,7 +2534,10 @@ test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha"
   junta.on("dialog", (d) => void d.accept().catch(() => {}));
   await entrar(junta, "presidente@demo.test");
   await junta.goto("/c/demo/junta#solicitudes");
+  // No viene «de la web»: el apartado se llama «Quieren entrar» y la frase sale una sola vez (no también en el mensaje).
+  await expect(junta.getByRole("heading", { name: "Quieren entrar" })).toBeVisible();
   const tarjeta = junta.locator("li", { hasText: "Ya es simpatizante y quiere ser socio" });
+  await expect(tarjeta.getByText("Ya es simpatizante y quiere ser socio")).toHaveCount(1);
   await expect(tarjeta.getByRole("link", { name: "Ver su ficha" })).toBeVisible();
   // La deja como estaba (descartada) para no tocar el resto de pruebas.
   await tarjeta.getByRole("button", { name: "Descartar" }).click();
