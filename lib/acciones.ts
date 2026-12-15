@@ -99,6 +99,12 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
 
   // Venía de una invitación (por ejemplo, quien vuelve a un club tras darse de baja): vuelve a ella.
   const siguiente = texto(datos, "siguiente");
+  // Con la verificación en dos pasos activada, antes de nada el código del móvil.
+  const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (nivel?.nextLevel === "aal2" && nivel.currentLevel !== "aal2") {
+    redirect(`/entrar/codigo${siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : ""}`);
+  }
+
   if (ES_ENLACE_DE_INVITACION.test(siguiente)) redirect(siguiente);
   // Venía de un enlace a una pantalla de su club (una salida que le pasaron por WhatsApp): vuelve a ella.
   if (ES_RUTA_DEL_CLUB.test(siguiente)) redirect(siguiente);
@@ -131,6 +137,21 @@ export async function salirYVolver(destino: string) {
   const supabase = await crearCliente();
   await supabase.auth.signOut();
   redirect(ES_ENLACE_DE_INVITACION.test(destino) ? destino : "/");
+}
+
+/**
+ * Tras escribir el código del móvil: a donde iba (si es una pantalla de la app) o a su club. La administración, a la suya.
+ */
+export async function trasElCodigo(siguiente: string) {
+  const supabase = await crearCliente();
+  const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (nivel?.currentLevel !== "aal2") redirect("/entrar/codigo");
+  if (/^\/(?![\/\\])[^\s]*$/.test(siguiente) && !siguiente.startsWith("/entrar")) redirect(siguiente);
+  const { data } = await supabase.rpc("mis_clubes");
+  const clubes = (data ?? []) as MiClub[];
+  if (clubes[0]) redirect(`/c/${clubes[0].slug}/inicio`);
+  const { data: admin } = await supabase.rpc("estado_admin");
+  redirect(admin ? "/admin" : "/");
 }
 
 /**
