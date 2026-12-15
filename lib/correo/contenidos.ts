@@ -201,6 +201,28 @@ export function arranqueDelClub(p: { sitio: string; club: ClubEnCorreo; nombre: 
   };
 }
 
+/** A quien puede crear salidas en un club o grupo que ya ha rodado pero lleva días sin ninguna por delante. */
+export function sinSalidaALaVista(p: { sitio: string; club: ClubEnCorreo; nombre: string; ultima: string; dias: number; baja?: string }): Contenido {
+  return {
+    asunto: `${p.club.nombre}: ¿cuándo es la próxima?`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      etiqueta: "Próxima salida",
+      previo: "No hay ninguna salida a la vista. Se crea en un minuto.",
+      titulo: `Hola, ${p.nombre}`,
+      parrafos: [
+        `La última salida de **${p.club.nombre}** fue «${p.ultima}», hace ${p.dias} días, y ahora mismo no hay ninguna a la vista.`,
+        "Si tenéis algo pensado para estos días, crea la salida: el día, el punto en el mapa y, si quieres, la ruta (se dibuja con el dedo, sin GPX). A los demás les llega el aviso y cada uno se apunta con un toque.",
+        "Si la marcas como abierta, sale también en «Rutas abiertas» de Jauría y se pueden apuntar moteros de otros clubes y grupos.",
+      ],
+      boton: { texto: "Crear la próxima salida", url: `${p.sitio}/c/${p.club.slug}/salidas/nueva` },
+      motivo: `Te escribimos porque puedes crear salidas en ${p.club.nombre} y no hay ninguna por delante. Como mucho una vez al mes.`,
+      baja: p.baja,
+    },
+  };
+}
+
 /** A quien lleva una salida que hay que abrir: falta poco y sigue sin el punto de encuentro en el mapa. */
 export function salidaSinPunto(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
   const s = p.salida;

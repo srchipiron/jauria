@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.12",
+    fecha: "2026-12-15",
+    titulo: "Que no se pare la rueda",
+    cambios: [
+      "Si en tu club o grupo lleváis más de diez días sin salida y no hay ninguna a la vista, a quien puede crearlas le llega un martes un correo con el botón para poner la próxima. Como mucho uno al mes, y no si ya has entrado esos días.",
+    ],
+    nota: "Mirando los clubes que ya ruedan con Jauría vi que, pasada una salida, a veces nadie se acuerda de poner la siguiente y la app se queda parada. Un recordatorio el martes da tiempo a quedar para el finde.",
+  },
+  {
     version: "0.89.11",
     fecha: "2026-12-14",
     titulo: "La web del club, paso a paso",
@@ -49,15 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Si en el inicio no hay ninguna salida a la vista, quien puede crearlas tiene ahí mismo el botón para poner la próxima.",
     ],
     nota: "En un foro me contaba un motero que no tiene con quién salir que le gustaría encontrar rutas para apuntarse. Hay pocas abiertas todavía, y casi siempre es porque al crearla no se marca la casilla. Ahora se puede abrir después, en el momento de compartirla.",
-  },
-  {
-    version: "0.89.8",
-    fecha: "2026-12-14",
-    titulo: "Que Google os encuentre",
-    cambios: [
-      "La web de cada club o grupo le cuenta a Google más cosas: dónde está vuestra sede, cómo contactaros y que sois de vuestro pueblo, para que al buscar vuestro nombre salgáis vosotros los primeros.",
-      "Arriba en la web ya no pone «Almería, Almería» cuando el pueblo y la provincia se llaman igual.",
-    ],
   },
 ];
 
