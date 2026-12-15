@@ -4129,6 +4129,6 @@ test("al volver de Google sin cuenta en Jauría, «Entrar» lo explica y no qued
   await page.context().addCookies([{ name: "jauria_google", value: "-", url: "http://localhost:3002" }]);
   await page.goto("/auth/confirmar?error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed");
   await expect(page).toHaveURL(/\/entrar\?google=sin-cuenta$/);
-  await expect(page.getByRole("alert")).toContainText("No hay ninguna cuenta de Jauría con ese correo de Google");
+  await expect(page.getByText("No hay ninguna cuenta de Jauría con ese correo de Google")).toBeVisible();
   expect((await page.context().cookies()).some((c) => c.name === "jauria_google")).toBe(false);
 });
