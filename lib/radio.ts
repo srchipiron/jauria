@@ -7,7 +7,9 @@ export const ES_ENLACE_DE_RADIO =
 
 export type Radio =
   | { app: "enlace"; enlace: string; grupo: null; nota: null }
-  | { app: "bttalk"; enlace: null; grupo: string; nota: string | null };
+  | { app: "bttalk"; enlace: null; grupo: string; nota: string | null }
+  // Migración 155: hablan con sus intercomunicadores emparejados entre sí; no hace falta nada y en las salidas no sale.
+  | { app: "intercom"; enlace: null; grupo: null; nota: null };
 
 export const COLUMNAS_RADIO = "app, enlace, grupo, nota";
 
@@ -15,6 +17,7 @@ export const COLUMNAS_RADIO = "app, enlace, grupo, nota";
 export function leerRadio(fila: unknown): Radio | null {
   const f = fila as { app?: string; enlace?: string | null; grupo?: string | null; nota?: string | null } | null;
   if (!f) return null;
+  if (f.app === "intercom") return { app: "intercom", enlace: null, grupo: null, nota: null };
   if (f.app === "bttalk" && f.grupo) return { app: "bttalk", enlace: null, grupo: f.grupo, nota: f.nota ?? null };
   if (f.enlace) return { app: "enlace", enlace: f.enlace, grupo: null, nota: null };
   return null;
@@ -27,6 +30,7 @@ export const BTTALK_PLAY = `https://play.google.com/store/apps/details?id=${BTTA
 export const BTTALK_ABRIR_ANDROID = `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${BTTALK_ANDROID};S.browser_fallback_url=${encodeURIComponent(BTTALK_PLAY)};end`;
 
 export function nombreDeLaRadio(radio: Radio): string {
+  if (radio.app === "intercom") return "vuestros intercomunicadores";
   return radio.app === "bttalk" ? "BT Talk" : nombreDeLaApp(radio.enlace);
 }
 

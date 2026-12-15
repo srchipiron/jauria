@@ -196,7 +196,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             <Headphones className="size-5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">
               <span className="block font-bold group-hover:text-primary">Hablar en ruta</span>
-              <span className="text-sm text-muted-foreground">Una llamada de WhatsApp o un grupo de BT Talk, gratis y con el móvil bloqueado.</span>
+              <span className="text-sm text-muted-foreground">Una llamada de WhatsApp, un grupo de BT Talk o, si ya os habláis así, vuestros intercomunicadores.</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
           </Link>

@@ -45,7 +45,7 @@ export async function PuestaEnMarcha({ slug, club }: Props) {
     { hecho: Boolean(club.logo_ruta), texto: "Pon el logo y el color", ayuda: `El color sale solo del logo. Así la app y la web se ven como tu ${pal.club}.`, href: "junta/web?modo=pasos" },
     ...(deClub ? [{ hecho: (noticias.count ?? 0) > 0, texto: "Publica una noticia", ayuda: "La bienvenida, las normas o la próxima concentración.", href: "junta#noticia" }] : []),
     { hecho: Boolean(club.portada_ruta && club.descripcion), texto: "Completa la web pública", ayuda: "Foto de portada y «quiénes somos», paso a paso: tu web de verdad, gratis.", href: "junta/web?modo=pasos" },
-    { hecho: Boolean(radio.data), texto: "Prepara cómo hablar en ruta", ayuda: "Una llamada de WhatsApp o un grupo de BT Talk para hablar en ruta con el móvil bloqueado.", href: "junta/radio" },
+    { hecho: Boolean(radio.data), texto: "Prepara cómo hablar en ruta", ayuda: "Una llamada de WhatsApp o un grupo de BT Talk con el móvil bloqueado. Si ya usáis intercomunicadores, díselo con un toque.", href: "junta/radio" },
   ];
   const hechos = pasos.filter((p) => p.hecho).length;
   if (hechos === pasos.length) return aviso;
