@@ -1,9 +1,8 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { GALLETA_GOOGLE } from "@/lib/google";
+import { correoSinConfirmar, GALLETA_GOOGLE } from "@/lib/google";
 import { crearCliente } from "@/lib/supabase/server";
-import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 
 const TIPOS: EmailOtpType[] = ["recovery", "email_change", "email", "signup", "invite"];
 
@@ -34,12 +33,7 @@ export async function GET(peticion: Request) {
       const { data, error } = await supabase.auth.exchangeCodeForSession(codigoDeGoogle);
       // Una cuenta creada por el enlace abierto con un correo que aún no se ha confirmado pudo crearla otra persona con
       // un correo ajeno: Google no entra en ella (entraría en la cuenta de otro). Primero, confirmar el correo.
-      const servicio = crearClienteDeServicio();
-      const { data: pendiente } =
-        !error && data.user && servicio
-          ? await servicio.from("correo_verificado").select("verificado_en").eq("usuario_id", data.user.id).is("verificado_en", null).maybeSingle()
-          : { data: null };
-      if (pendiente || (!error && !servicio)) {
+      if (!error && (await correoSinConfirmar(data.user.id))) {
         await supabase.auth.signOut({ scope: "local" });
         destino = "/entrar?google=sin-confirmar";
       } else if (!error) {

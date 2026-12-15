@@ -31,7 +31,7 @@ import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, typ
 import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
-import { GALLETA_GOOGLE } from "@/lib/google";
+import { correoSinConfirmar, GALLETA_GOOGLE } from "@/lib/google";
 import { titularCompleto } from "@/lib/legal";
 import { entorno } from "@/lib/novedades";
 import { METODOS_DE_PAGO, type MetodoDePago } from "@/lib/planes";
@@ -150,6 +150,27 @@ export async function entrarConGoogle(siguiente: string) {
   const destino = /^\/(?![\/\\])[^\s]*$/.test(siguiente) ? siguiente : "";
   galletas.set(GALLETA_GOOGLE, destino || "-", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
   redirect(data.url);
+}
+
+/**
+ * «Continuar con Google» con el botón propio de Google: Google da al navegador una prueba firmada de quién es (y la
+ * pantalla de Google sale a nombre de Jauría, no de la dirección de Supabase) y aquí se abre la sesión con ella. Las
+ * mismas reglas que `entrarConGoogle`: solo cuentas que ya existen con ese correo y con el correo confirmado.
+ */
+export async function entrarConPruebaDeGoogle(prueba: string, nonce: string, siguiente: string) {
+  if (typeof prueba !== "string" || typeof nonce !== "string" || prueba.length > 8000 || nonce.length > 200) redirect("/entrar?google=error");
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: prueba, nonce });
+  if (error || !data.user) {
+    const sinCuenta = error?.code === "signup_disabled" || /signups not allowed/i.test(error?.message ?? "");
+    redirect(sinCuenta ? "/entrar?google=sin-cuenta" : "/entrar?google=error");
+  }
+  if (await correoSinConfirmar(data.user.id)) {
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/entrar?google=sin-confirmar");
+  }
+  // Con la sesión abierta, «Entrar» lleva a su club (o pide antes el código del móvil, si lo tiene activado).
+  redirect(typeof siguiente === "string" && /^\/(?![\/\\])[^\s]*$/.test(siguiente) ? siguiente : "/entrar");
 }
 
 export async function salir() {

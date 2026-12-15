@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { BotonGoogle } from "@/components/boton-google";
 import { Formulario } from "@/components/formulario";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
 import { entrar, entrarConGoogle } from "@/lib/acciones";
-import { googleActivado } from "@/lib/google";
+import { clienteDeGoogle, googleActivado } from "@/lib/google";
 import { clubPorSlug, misClubes } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,17 @@ export default async function Entrar({ searchParams }: Props) {
   if (yaDentro) redirect(`/c/${yaDentro.slug}/inicio`);
 
   const [club, conGoogle] = await Promise.all([slug ? clubPorSlug(slug) : null, googleActivado()]);
+  // Con el botón de Google, su ventana dice «Jauría» y no la dirección de Supabase. El de siempre, por si no carga.
+  const clienteGoogle = conGoogle ? await clienteDeGoogle() : null;
+  const botonDeSiempre = (
+    <form action={entrarConGoogle.bind(null, siguiente ?? "")} className="flex flex-col gap-2">
+      <Button type="submit" variant="outline" size="lg" className="w-full">
+        <LogoGoogle />
+        Continuar con Google
+      </Button>
+      <p className="text-center text-sm text-muted-foreground">Si tu cuenta de Jauría usa el mismo correo que tu Google.</p>
+    </form>
+  );
   const enDesarrollo = process.env.NODE_ENV === "development";
   const elegido = enDesarrollo ? USUARIOS_DE_EJEMPLO.find((u) => u.email === usuario) : undefined;
 
@@ -86,13 +98,13 @@ export default async function Entrar({ searchParams }: Props) {
       ) : null}
 
       {conGoogle ? (
-        <form action={entrarConGoogle.bind(null, siguiente ?? "")} className="flex flex-col gap-2">
-          <Button type="submit" variant="outline" size="lg" className="w-full">
-            <LogoGoogle />
-            Continuar con Google
-          </Button>
-          <p className="text-center text-sm text-muted-foreground">Si tu cuenta de Jauría usa el mismo correo que tu Google.</p>
-        </form>
+        clienteGoogle ? (
+          <BotonGoogle cliente={clienteGoogle} siguiente={siguiente ?? ""}>
+            {botonDeSiempre}
+          </BotonGoogle>
+        ) : (
+          botonDeSiempre
+        )
       ) : null}
 
       {enDesarrollo ? (
