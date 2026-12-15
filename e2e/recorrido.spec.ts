@@ -3383,6 +3383,9 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     expect(Math.round((club as { sede_lat: number }).sede_lat)).toBe(37);
     // Es su último paso, no una invitación: solo le falta la contraseña (sin pedirle la moto).
     await expect(page.getByText("Último paso para entrar en")).toBeVisible();
+    // Sin el papel con género («como Presidente») antes de que diga cómo quiere que lo nombren.
+    await expect(page.getByText("Lo llevas tú.")).toBeVisible();
+    await expect(page.getByText("Presidente", { exact: true })).toHaveCount(0);
     await expect(page.getByLabel("Tu moto (opcional)")).toHaveCount(0);
     await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
     await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
