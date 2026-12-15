@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.27",
+    fecha: "2026-12-15",
+    titulo: "La forma de la ruta, de un vistazo",
+    cambios: [
+      "En «Rutas abiertas» y en la portada, cada salida abierta que lleva su ruta enseña ahora su forma en la tarjeta: ves si es una vuelta redonda o una ida y vuelta sin tener que abrirla. El puntito marca por dónde empieza.",
+    ],
+  },
+  {
     version: "0.89.25",
     fecha: "2026-12-15",
     titulo: "Rutas que ya se hicieron",
@@ -48,15 +56,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
   },
-  {
-    version: "0.89.23",
-    fecha: "2026-12-15",
-    titulo: "Quién quiere entrar, bien dicho",
-    cambios: [
-      "En el panel de la junta, el apartado de la gente que pide entrar se llama ahora «Quieren entrar»: ahí sale quien lo pide desde la web del club y quien ya es simpatizante y pulsa «Quiero ser socio» en la app.",
-      "Y lo dice como es: «Ya es simpatizante y quiere ser socia» si ella lo ha elegido así en su perfil, o «Ya es amigo y quiere ser miembro» en un grupo. El correo que os llega, igual.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,6 +63,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya es simpatizante y quiere dar el paso, con su papel bien dicho.",
       "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",

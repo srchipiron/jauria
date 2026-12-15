@@ -1268,3 +1268,11 @@ puntos con 3 decimales antes de mandarlo. Ayuda («¿Cómo veo las rutas de otro
 abiertas») y novedad. Prueba de recorrido «en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron…» (crea
 y borra su salida con la clave de servicio: no cambia el seed). Ojo: el seed no tiene salidas abiertas pasadas con ruta,
 así que en local la sección no sale (se esconde si no hay ninguna).
+
+**v0.89.27 (15/12/2026, sin migración) · La forma de la ruta en las tarjetas de «Rutas abiertas».** La idea (2) de la
+segunda mirada a Family Bike (PENDIENTES), justo después de «Rutas que ya se hicieron» (0.89.25); hecho a petición de
+Javi («sigue mejorando la app»). `/rutas` pide también `ruta` de las que vienen y manda a la pantalla solo su forma
+(`formaDe`: 40 puntos redondeados a 3 decimales, sin el punto de encuentro). `TarjetaSalida` acepta `forma` y la
+dibuja con `TrazadoRuta`, que pasa a su propio fichero (`components/trazado-ruta.tsx`, sin «use client»). Decidido
+ponerla debajo de las cifras y no al lado: a 375 px, al lado dejaba el texto en una columna de una palabra. La prueba
+de recorrido de «Rutas que ya se hicieron» crea también una que viene, con ruta, y mira su «Forma de la ruta».
