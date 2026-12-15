@@ -31,7 +31,7 @@ import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, typ
 import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
-import { correoSinConfirmar, GALLETA_GOOGLE } from "@/lib/google";
+import { correoSinConfirmar, GALLETA_GOOGLE, quienDiceGoogle } from "@/lib/google";
 import { titularCompleto } from "@/lib/legal";
 import { entorno } from "@/lib/novedades";
 import { METODOS_DE_PAGO, type MetodoDePago } from "@/lib/planes";
@@ -173,25 +173,95 @@ export async function entrarConGoogle(siguiente: string) {
   redirect(data.url);
 }
 
+/** A qué se va con Google: a entrar, o a unirse con una invitación personal o con el enlace abierto de un club. */
+export type DestinoGoogle = { a: "entrar"; siguiente: string } | { a: "invitacion"; token: string } | { a: "enlace"; token: string };
+
 /**
- * «Continuar con Google» con el botón propio de Google: Google da al navegador una prueba firmada de quién es (y la
- * pantalla de Google sale a nombre de Jauría, no de la dirección de Supabase) y aquí se abre la sesión con ella. Las
- * mismas reglas que `entrarConGoogle`: solo cuentas que ya existen con ese correo y con el correo confirmado.
+ * «Continuar con Google» con el botón propio de Google: Google da al navegador una prueba firmada de quién es (y su
+ * ventana sale a nombre de Jauría, no de la dirección de Supabase) y aquí se abre la sesión con ella.
+ * - Para entrar: solo cuentas que ya existen con ese correo (el registro libre sigue cerrado).
+ * - Con una invitación o el enlace abierto de un club: si no tiene cuenta, se le crea con su nombre y su correo de
+ *   Google (que Google ya ha comprobado, así que no hay que confirmarlo) y entra; si la tiene, entra con ella.
+ * Una cuenta del enlace abierto con el correo sin confirmar no deja entrar con Google (la pudo crear otro).
+ * Devuelve el error para enseñarlo junto al botón; si va bien, lleva a donde toque.
  */
-export async function entrarConPruebaDeGoogle(prueba: string, nonce: string, siguiente: string) {
-  if (typeof prueba !== "string" || typeof nonce !== "string" || prueba.length > 8000 || nonce.length > 200) redirect("/entrar?google=error");
+export async function continuarConGoogle(destino: DestinoGoogle, prueba: string, nonce: string): Promise<EstadoAccion> {
+  if (typeof prueba !== "string" || typeof nonce !== "string" || prueba.length > 8000 || nonce.length > 200) return { error: "No se ha podido entrar con Google. Prueba otra vez." };
+  if (destino.a !== "entrar" && !/^[0-9a-f]{64}$/.test(destino.token)) return { error: "Este enlace no es válido." };
+  const persona = await quienDiceGoogle(prueba, nonce);
+  if (!persona) return { error: "No se ha podido entrar con Google. Prueba otra vez o usa tu email." };
+
   const supabase = await crearCliente();
-  const { data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: prueba, nonce });
+  // Antes de nada, que la invitación o el enlace sigan valiendo (y, si la invitación es para un correo, que sea ese).
+  if (destino.a === "invitacion") {
+    const { data } = await supabase.rpc("invitacion_ver", { p_token: destino.token });
+    const inv = (data as { valida: boolean; email: string | null }[] | null)?.[0];
+    if (!inv?.valida) return { error: "La invitación ya no es válida: está usada, anulada o caducada. Pide otra a quien te invitó." };
+    if (inv.email && inv.email.toLowerCase() !== persona.email) {
+      return { error: `Esta invitación es para ${inv.email}, y tu Google es ${persona.email}. Elige en Google la cuenta de ese correo o crea la cuenta con tu email.` };
+    }
+  } else if (destino.a === "enlace") {
+    const { data } = await supabase.rpc("enlace_entrada_ver", { p_token: destino.token });
+    if (!(data as { valida: boolean }[] | null)?.[0]?.valida) return { error: "Este enlace ya no sirve: lo han cerrado o cambiado. Pide el nuevo a quien te lo pasó." };
+  }
+
+  let { data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: prueba, nonce });
+  const sinCuenta = (e: typeof error) => e?.code === "signup_disabled" || /signups not allowed/i.test(e?.message ?? "");
+  let creadaId: string | null = null;
+  const servicio = crearClienteDeServicio();
+  if (sinCuenta(error) && destino.a !== "entrar") {
+    // El registro libre está apagado: la cuenta la crea el servidor, y solo con una invitación o un enlace válidos.
+    if (!servicio) return { error: "Este sitio todavía no está preparado para dar de alta. Avisa a quien te invitó." };
+    const { data: creada, error: alCrear } = await servicio.auth.admin.createUser({
+      email: persona.email,
+      email_confirm: true,
+      user_metadata: { nombre: persona.nombre },
+    });
+    if (alCrear || !creada.user) {
+      console.error(`[alta con Google] ${alCrear?.status ?? "?"} ${alCrear?.code ?? ""} ${alCrear?.message ?? ""}`);
+      return { error: "No se ha podido crear tu cuenta. Inténtalo de nuevo o créala con tu email." };
+    }
+    creadaId = creada.user.id;
+    // Ya existe la cuenta con ese correo: Supabase le engancha Google y abre la sesión.
+    ({ data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: prueba, nonce }));
+  }
+  // Si al final no entra, la cuenta recién creada se borra: no quedan cuentas sueltas.
+  const deshacer = async () => {
+    if (creadaId && servicio) await servicio.auth.admin.deleteUser(creadaId);
+  };
   if (error || !data.user) {
-    const sinCuenta = error?.code === "signup_disabled" || /signups not allowed/i.test(error?.message ?? "");
-    redirect(sinCuenta ? "/entrar?google=sin-cuenta" : "/entrar?google=error");
+    await deshacer();
+    if (sinCuenta(error)) return { error: "No hay ninguna cuenta de Jauría con ese correo de Google. Para la primera vez hace falta la invitación o el enlace de tu club o grupo." };
+    return { error: "No se ha podido entrar con Google. Prueba otra vez o usa tu email." };
   }
-  if (await correoSinConfirmar(data.user.id)) {
+  if (!creadaId && (await correoSinConfirmar(data.user.id))) {
     await supabase.auth.signOut({ scope: "local" });
-    redirect("/entrar?google=sin-confirmar");
+    return { error: "Tu cuenta aún no ha confirmado el correo. Entra con tu email y tu contraseña y toca el enlace del correo que te mandamos; después ya podrás usar Google." };
   }
-  // Con la sesión abierta, «Entrar» lleva a su club (o pide antes el código del móvil, si lo tiene activado).
-  redirect(typeof siguiente === "string" && /^\/(?![\/\\])[^\s]*$/.test(siguiente) ? siguiente : "/entrar");
+
+  if (destino.a === "entrar") {
+    // Con la sesión abierta, «Entrar» lleva a su club (o pide antes el código del móvil, si lo tiene activado).
+    redirect(/^\/(?![\/\\])[^\s]*$/.test(destino.siguiente) ? destino.siguiente : "/entrar");
+  }
+
+  const { data: slug, error: alAceptar } =
+    destino.a === "invitacion"
+      ? await supabase.rpc("invitacion_aceptar", { p_token: destino.token })
+      : await supabase.rpc("enlace_entrada_aceptar", { p_token: destino.token });
+  if (alAceptar) {
+    // Una cuenta que ya existía se queda con la sesión abierta (la pantalla se pone al día y le ofrece lo que toque);
+    // la recién creada se borra.
+    if (creadaId) {
+      await supabase.auth.signOut({ scope: "local" });
+      await deshacer();
+    }
+    return { error: mensajeDeError(alAceptar) };
+  }
+  // El correo lo ha comprobado Google: la bienvenida sale ya, sin pedir que lo confirme.
+  await programarBienvenida(slug as string, data.user.id);
+  if (destino.a === "invitacion") await avisarSiEntraQuienPreside(destino.token);
+  revalidatePath(`/c/${slug as string}`, "layout");
+  redirect(`/c/${slug as string}/inicio`);
 }
 
 export async function salir() {

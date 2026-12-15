@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
+import { GoogleParaUnirse } from "@/components/google-para-unirse";
 import { SeparadorDeCuenta, YaTengoCuenta } from "@/components/ya-tengo-cuenta";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -85,10 +86,9 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
         <YaTengoCuenta volver={aqui} club={enlace.club_nombre} />
         <SeparadorDeCuenta />
         <section className="flex flex-col gap-4">
-          <div>
-            <h2 className="text-xl font-bold">Crea tu cuenta</h2>
-            <p className="mt-1 text-muted-foreground">Con este email y esta contraseña entrarás a partir de ahora.</p>
-          </div>
+          <h2 className="text-xl font-bold">Crea tu cuenta</h2>
+          <GoogleParaUnirse destino={{ a: "enlace", token }} />
+          <p className="text-muted-foreground">Con este email y esta contraseña entrarás a partir de ahora.</p>
           <Formulario accion={registrarmeConEnlace.bind(null, token)} boton="Crear mi cuenta y entrar" tamano="lg" vaciar={false}>
             <Campo etiqueta="Nombre y apellidos" htmlFor="nombre">
               <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} />
