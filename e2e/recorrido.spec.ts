@@ -1608,7 +1608,7 @@ test("el jefe de ruta pone dónde se come y sale en la salida", async ({ page })
   await expect(page.getByText(/Chiringuito La Isleta, a las 14:30 \(km \d+\)/)).toBeVisible();
   await expect(page.getByText("Dificultad")).toBeVisible();
 });
-test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context }) => {
+test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context, browser, baseURL }) => {
   // Una salida que empieza dentro de una hora, con Elena apuntada. Solo se puede montar con la clave de servicio local.
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -1629,8 +1629,18 @@ test("quien va a una salida comparte su ubicación y sale en la lista", async ({
     await expect(page.getByText("Solo la ven quienes van a esta salida y quien la organiza", { exact: false }).first()).toBeVisible();
     await page.getByRole("button", { name: "Compartir mi ubicación" }).click();
     await expect(page.getByText("ahora mismo")).toBeVisible();
+    // Quien organiza la ve en la lista y, cuando ella para, lo lee sin alarma: no es que se haya perdido (foro, 10/12).
+    const otro = await browser.newContext({ baseURL });
+    const presi = await otro.newPage();
+    await entrar(presi, "presidente@demo.test");
+    await presi.goto(`/c/demo/salidas/${id}`);
+    const lista = presi.getByRole("list", { name: "Quién comparte su ubicación" });
+    await expect(lista.getByText("Elena")).toBeVisible();
     await page.getByRole("button", { name: "Dejar de compartir mi ubicación" }).click();
     await expect(page.getByText("Nadie está compartiendo su ubicación ahora mismo.")).toBeVisible();
+    await expect(presi.getByRole("list", { name: "Han dejado de compartir" }).getByText(/Elena .*ha dejado de compartir \(ahora mismo\)/)).toBeVisible({ timeout: 20_000 });
+    await expect(presi.getByText(/quedado atrás/)).toHaveCount(0);
+    await otro.close();
   } finally {
     await servicio.from("salidas").delete().eq("id", id);
   }
