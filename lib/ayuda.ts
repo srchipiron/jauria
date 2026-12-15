@@ -16,6 +16,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo pongo la web del club paso a paso?",
+    respuesta:
+      "En «Junta» → «Web del club» (o desde «Pon en marcha tu club», en el inicio), arriba elige «Paso a paso». Te pregunta una cosa cada vez: el logo (de él sale el color) y la foto de portada, quiénes sois (nombre, lema y el texto de «Quiénes somos»), dónde os juntáis (con su punto en el mapa), cómo os escriben (email, teléfono y redes) y lo demás (si sois club o grupo, si es privado, el botón grande y lo del ranking). Lo que no tengas, «Siguiente» y lo dejas. Al final, «Guardar la web del club» lo guarda todo junto. Si prefieres verlo todo, «Todo en una pantalla»: puedes cambiar a mitad sin perder lo escrito, y el móvil se acuerda de cuál elegiste.",
+    palabras: "web club paso a paso logo foto portada color lema quienes somos sede contacto redes rellenar asistente una pantalla",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web?modo=pasos" },
+  },
+  {
     pregunta: "¿Puedo repetir una ruta que ya hicimos otra vez?",
     respuesta:
       "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla.",
