@@ -1216,3 +1216,14 @@ móvil de quien abre `/c/<club>/unirse/<token>` (acción `marcarInvitacionAbiert
 la vista previa de WhatsApp al mandar el enlace pide la página y no debe contar. En el panel de la junta, «Invitaciones
 sin usar» dice «Abierta» o «Sin abrir». `/privacidad` y la pregunta «¿Cómo invito a alguien al club?» lo cuentan. La
 prueba de recorrido «la junta invita…» mira «Sin abrir», que pedir la página sin abrirla no cuenta y «Abierta» después.
+
+**v0.89.22 (15/12/2026, sin migración) · «Ha dejado de compartir».** La idea del foro del 10/12 (seguimiento de la
+ubicación): que parar a propósito no parezca una incidencia. Hecho a petición de Javi («sigue desarrollando»).
+Decidido hacerlo solo en el móvil de quien mira (`quienesSeFueron` en `components/en-directo.tsx`): entre una vuelta
+y la siguiente (cada 10 s), quien desaparece de `/ubicaciones` con la señal todavía fresca (menos de 5 min) ha dejado
+de compartir o ha pulsado «Ya estoy en casa», porque eso borra la posición al momento; quien pierde cobertura no
+desaparece, se queda en gris. Sale debajo de la lista, en gris, sin alarma ni vibración, y se quita a la hora o si
+vuelve a compartir. No se guarda nada nuevo en la base (ni `/privacidad`), a cambio de que solo lo vea quien tenía la
+pantalla abierta cuando paró. Ojo: la Next mete un `role="alert"` propio (el anunciador de rutas); la prueba mira que
+no salga «quedado atrás». Prueba de recorrido «quien va a una salida comparte su ubicación…»: el presidente ve a Elena
+y luego «Elena ha dejado de compartir (ahora mismo)».

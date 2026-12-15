@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.22",
+    fecha: "2026-12-15",
+    titulo: "Ha dejado de compartir, que no es lo mismo que perderse",
+    cambios: [
+      "En el mapa en directo de una salida, si alguien deja de compartir su ubicación a propósito (o pulsa «Ya estoy en casa»), debajo de la lista sale «Pepe ha dejado de compartir» y cuándo. Sin alarma y sin vibración.",
+      "Quien se queda sin cobertura sigue saliendo en gris con «sin señal», y quien se queda atrás, en rojo, como siempre. Así quien cierra el grupo sabe a quién tiene que ir a buscar y a quién no.",
+    ],
+    nota: "Me lo propuso un compañero en un foro: que parar a propósito no parezca una incidencia. Tenía toda la razón.",
+  },
+  {
     version: "0.89.21",
     fecha: "2026-12-15",
     titulo: "El código del móvil, solo si tú quieres",
@@ -47,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Lo vi en otra app de rutas y me pareció de lo más cómodo: a nadie le gusta inventarse otra contraseña para quedar a rodar.",
   },
-  {
-    version: "0.89.17",
-    fecha: "2026-12-15",
-    titulo: "¿Ha abierto ya la invitación?",
-    cambios: [
-      "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
-    ],
-  },
-
-
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,6 +64,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Una cuenta vale para todos tus clubes y grupos: si te invitan a otro, «Ya tengo cuenta: entrar» y te unes con un toque.",
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
