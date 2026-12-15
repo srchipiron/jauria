@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.24",
+    fecha: "2026-12-15",
+    titulo: "Rutas que ya se hicieron",
+    cambios: [
+      "En «Rutas abiertas», debajo de las que vienen, tienes ahora las rutas abiertas que los clubes ya rodaron: la forma de la ruta, los km, la dificultad y qué club la hizo.",
+      "Las filtras por provincia y por distancia (hasta 150 km, de 150 a 300 o más), y al tocar una ves su ficha con el mapa.",
+    ],
+    nota: "Muchas semanas no hay ninguna salida abierta a la vista y la página se quedaba pelada. Las rutas buenas no caducan: si a un club le salió una ruta bonita, que le sirva de idea a otro.",
+  },
+  {
     version: "0.89.21",
     fecha: "2026-12-15",
     titulo: "El código del móvil, solo si tú quieres",
@@ -46,14 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Y para la primera vez, igual: al abrir la invitación o el enlace de tu club o grupo, «Continuar con Google» te crea la cuenta con tu nombre y tu correo. Sin contraseña nueva y sin esperar al correo de confirmar.",
     ],
     nota: "Lo vi en otra app de rutas y me pareció de lo más cómodo: a nadie le gusta inventarse otra contraseña para quedar a rodar.",
-  },
-  {
-    version: "0.89.17",
-    fecha: "2026-12-15",
-    titulo: "¿Ha abierto ya la invitación?",
-    cambios: [
-      "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
-    ],
   },
 
 
@@ -146,6 +148,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
+      "En el panel de la junta, cada invitación sin usar dice si la persona ya ha abierto el enlace o no.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
       "Si ya tienes cuenta en Jauría, al pedir unirte a otro club o apuntarte a una salida abierta tus datos salen ya puestos.",
       "Ficha de cada uno con foto, mote y su garaje (hasta 6 motos), y cada uno elige si quiere salir en masculino o en femenino («Socia», «Presidenta»…). El teléfono, el contacto de emergencia y la matrícula, reservados.",

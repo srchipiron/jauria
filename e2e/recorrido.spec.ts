@@ -4293,3 +4293,47 @@ test("al volver de Google sin cuenta en Jauría, «Entrar» lo explica y no qued
   await expect(page.getByText("No hay ninguna cuenta de Jauría con ese correo de Google")).toBeVisible();
   expect((await page.context().cookies()).some((c) => c.name === "jauria_google")).toBe(false);
 });
+
+test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con su forma y sus km, y se filtran por distancia", async ({ page }) => {
+  const TITULO = `${TITULO_DE_PRUEBA} ruta hecha ${Date.now() % 100000}`;
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const { data: salida, error } = await servicio
+    .from("salidas")
+    .insert({
+      club_id: club!.id,
+      titulo: TITULO,
+      fecha: new Date(Date.now() - 20 * 86_400_000).toISOString(),
+      punto_encuentro: "Gasolinera de la prueba",
+      abierta: true,
+      oficial: true,
+      ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3], [36.99, -2.2], [36.93, -2.1]],
+      creado_por: "10000000-0000-4000-8000-000000000001",
+    })
+    .select("id, ruta_km")
+    .single();
+  expect(error).toBeNull();
+  try {
+    await page.goto("/rutas");
+    const hechas = page.getByTestId("rutas-hechas");
+    await expect(hechas.getByRole("heading", { name: "Rutas que ya se hicieron" })).toBeVisible();
+    const tarjeta = hechas.getByRole("link", { name: new RegExp(TITULO) });
+    await expect(tarjeta).toBeVisible();
+    await expect(tarjeta.getByRole("img", { name: "Forma de la ruta" })).toBeVisible();
+    await expect(tarjeta).toContainText(`${Math.round(Number(salida!.ruta_km))} km`);
+    // No dice dónde se quedó.
+    await expect(tarjeta).not.toContainText("Gasolinera de la prueba");
+    // Es corta: con «Más de 300 km» desaparece, y vuelve con «Hasta 150 km», sin recargar.
+    await hechas.getByRole("button", { name: "Más de 300 km" }).click();
+    await expect(tarjeta).toHaveCount(0);
+    await hechas.getByRole("button", { name: "Hasta 150 km" }).click();
+    await expect(tarjeta).toBeVisible();
+    await tarjeta.click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${salida!.id}$`));
+    await expect(page.getByRole("heading", { name: TITULO })).toBeVisible();
+  } finally {
+    await servicio.from("salidas").delete().eq("id", salida!.id);
+  }
+});

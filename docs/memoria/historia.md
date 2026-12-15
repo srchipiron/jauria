@@ -1216,3 +1216,18 @@ móvil de quien abre `/c/<club>/unirse/<token>` (acción `marcarInvitacionAbiert
 la vista previa de WhatsApp al mandar el enlace pide la página y no debe contar. En el panel de la junta, «Invitaciones
 sin usar» dice «Abierta» o «Sin abrir». `/privacidad` y la pregunta «¿Cómo invito a alguien al club?» lo cuentan. La
 prueba de recorrido «la junta invita…» mira «Sin abrir», que pedir la página sin abrirla no cuenta y «Abierta» después.
+
+**v0.89.24 · Rutas que ya se hicieron (15/12/2026, sin migración; Javi: «Haz eso de las rutas», tras mirar la app
+Family Bike / Byte and Ride, cuyo fuerte es un catálogo público de rutas con el trazado en cada tarjeta).** En `/rutas`,
+bajo las rutas abiertas que vienen, `components/rutas-hechas.tsx` (`data-testid="rutas-hechas"`): las salidas abiertas,
+oficiales y no canceladas ya pasadas con trazado y `ruta_km > 0`, las 60 últimas, sin repetir la misma ruta (club,
+título y km redondeados; queda la última). Filtros por provincia (del club) y distancia (hasta 150, 150-300, más de 300),
+de 12 en 12 con «Ver más rutas». Cada tarjeta lleva a la página pública de la salida. **No hizo falta tocar la base:**
+`anon` ya leía `ruta` de las salidas abiertas, también pasadas (la página pública de la salida ya enseñaba mapa y punto).
+**Por qué la forma en SVG y no un mapa por tarjeta:** 60 mapas Leaflet pesan mucho en el móvil y piden trozos al Worker
+del mapa; `TrazadoRuta` dibuja solo la línea (punto gordo = comienzo), sin fondo de mapa y, a propósito, sin el punto de
+encuentro ni su nombre. El servidor pide `ruta` (excepción a «las listas no piden el trazado») y lo aligera a 60
+puntos con 3 decimales antes de mandarlo. Ayuda («¿Cómo veo las rutas de otros clubes?»), portada (enlace de «Rutas
+abiertas») y novedad. Prueba de recorrido «en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron…» (crea
+y borra su salida con la clave de servicio: no cambia el seed). Ojo: el seed no tiene salidas abiertas pasadas con ruta,
+así que en local la sección no sale (se esconde si no hay ninguna).
