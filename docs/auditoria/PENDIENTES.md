@@ -48,7 +48,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 - Que la junta vea si la persona invitada ya ha abierto la invitación («abierta» o «sin abrir», nada más) (9/12; la más
   valiosa de la semana según el repaso del 13/12).
-- Un solo correo la víspera para quien organiza una salida sin punto en el mapa: hoy le llegan dos (11/12).
 
 - **Funciones por club (0.86.0):** si otros clubes piden más cosas propias, meterlas como columna en
   `lib/funciones.ts` y solo si de verdad se van a usar. Javi pidió no complicar la app. (Aforo, escáner, aceptar
@@ -75,6 +74,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 14/12 (sin versión pública ni migración): quien organiza una salida sin punto en el mapa y está apuntado recibe un solo correo la víspera (el aviso de «sin punto»), no ese y el recordatorio. Sin prueba automática: el cron de correos no está en las comprobaciones (no hay `CRON_SECRET`); probar a mano con `CRON_SECRET=prueba-local` y el buzón local.
 - 14/12 (sin versión pública): al poner la contraseña de un club nuevo, la presidencia lee «Lo llevas tú.» a secas, sin «como Presidente» (la pantalla de unirse solo enseña el papel a quien llega por invitación). Prueba en el recorrido de crear un grupo.
 - v0.89.6: «Quiero ser socio» deja una sola petición pendiente por persona, con el email de su cuenta.
 - v0.89.5: el botón que pone el punto del mapa con tu posición se llama «Mi posición» (antes «Estoy aquí», como el de
