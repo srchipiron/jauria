@@ -24,9 +24,6 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 ## Errores abiertos
 
 - **Leve (14/12, Toni)** · Una mejora de la regla de solicitudes de entrada, contada a Juanjo.
-- **Leve (13/12)** · Al poner la contraseña de la presidencia de un club nuevo, «Lo llevas tú, como Presidente» antes
-  de que diga cómo quiere que la nombren. Podría decir «Lo llevas tú» a secas, como los primeros pasos, que ya van sin
-  género.
 - **Leve (casi todo arreglado en 0.84.7, migración 139)** · En una salida que hay que abrir, durante la primera hora
   (hasta que la base de datos pasa lista sola), el resumen y los puntos cuentan como que fue a quien está apuntado aunque
   no haya llegado; al pasar la lista se corrige solo, también los votos (los puntos de la moto del día ya miran `fue`).
@@ -78,6 +75,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 14/12 (sin versión pública): al poner la contraseña de un club nuevo, la presidencia lee «Lo llevas tú.» a secas, sin «como Presidente» (la pantalla de unirse solo enseña el papel a quien llega por invitación). Prueba en el recorrido de crear un grupo.
 - v0.89.6: «Quiero ser socio» deja una sola petición pendiente por persona, con el email de su cuenta.
 - v0.89.5: el botón que pone el punto del mapa con tu posición se llama «Mi posición» (antes «Estoy aquí», como el de
   llegar, y el día de la salida salían los dos en la misma pantalla); el cuadro «Mi taller» del inicio dice «Vacío» si
