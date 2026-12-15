@@ -1899,7 +1899,8 @@ export async function pedirSerSocio(slug: string, _previo: EstadoAccion, datos: 
     usuario_id: yo.id,
     nombre,
     email: yo.email,
-    mensaje: `Ya es simpatizante y quiere ser socio.${mensaje ? ` ${mensaje}` : ""}`,
+    // Solo lo que escribe: «Ya es simpatizante y quiere ser socio» lo pone el panel de la junta, con su papel y su género.
+    mensaje: mensaje || null,
   });
   if (error) return { error: mensajeDeError(error) };
   const sitio = await direccionDelSitio();

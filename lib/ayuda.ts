@@ -226,6 +226,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir al inicio", ruta: "/inicio" },
   },
   {
+    pregunta: "¿Dónde veo quién quiere entrar en el club?",
+    respuesta:
+      "En el panel de la junta, en «Quieren entrar» (arriba también sale «1 persona quiere entrar» si hay alguien esperando). Ahí están quienes lo piden desde la web del club con «Quiero unirme» y los simpatizantes que pulsan «Quiero ser socio» en la app, con su papel bien dicho (socia, amigo, miembro…). A quien viene de fuera lo invitas con un toque; a quien ya está dentro le cambias el rol en su ficha y la petición se cierra sola. Además te llega un correo.",
+    palabras: "solicitud solicitudes quiere entrar unirse unirme pedir peticion peticiones nuevo nuevos simpatizante socio junta panel",
+    donde: { texto: "Ir al panel", ruta: "/junta#solicitudes" },
+  },
+  {
     pregunta: "¿Cuánto cuesta Jauría?",
     respuesta:
       "Nada hasta el 30 de abril de 2027. Después, hasta 15 personas sigue gratis y se paga una vez al año por Bizum o Revolut: 39 € un grupo de amigos de hasta 50, 99 € un club de hasta 50 socios y 199 € hasta 150. Los que entran antes de mayo de 2027 son fundadores y pagan la mitad mientras sigan. Paga el club, no cada socio. Quien lleva el club lo ve todo en «Junta» → «Plan del club».",
@@ -1044,6 +1051,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
     preguntas: [
       "He pedido Jauría para mi club o grupo: ¿cómo entro?",
       "Soy simpatizante: ¿cómo paso a ser socio?",
+      "¿Dónde veo quién quiere entrar en el club?",
       "¿Podemos ser un club privado, que no vea nadie de fuera?",
       "¿De qué color se ve nuestro club o grupo en la app?",
       "¿Sale nuestro club en Google?",

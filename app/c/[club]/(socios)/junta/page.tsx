@@ -17,7 +17,7 @@ import { crearInvitacion, descartarSolicitud, publicarNoticia } from "@/lib/acci
 import { fechaConAnio, fechaCorta } from "@/lib/formato";
 import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, type Genero, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
+import { esClub, nombresDeRol, nombreVisible, ORDEN_ROL, palabras, papelEnElClub, pideSerSocio, type Genero, type Noticia, type Rol, type TipoMoto } from "@/lib/tipos";
 import { type EstadoPlan } from "@/lib/planes";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
@@ -117,6 +117,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);
   const invitaciones = (pendientes ?? []) as Invitacion[];
   const publicadas = (listaDeNoticias ?? []) as Pick<Noticia, "id" | "titulo" | "visibilidad" | "publicada_en" | "fotos" | "fijada">[];
+  const generoDe = new Map(((miembros ?? []) as unknown as Miembro[]).map((m) => [m.usuario_id, m.perfiles?.genero ?? null]));
   const socios = ((miembros ?? []) as unknown as Miembro[]).sort(
     (a, b) => ORDEN_ROL.indexOf(a.rol) - ORDEN_ROL.indexOf(b.rol) || nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"),
   );
@@ -127,7 +128,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     puede("salidas.organizar") && { href: "#salida", texto: "Nueva salida" },
     gestionaSocios && (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: `Reportes (${denunciasAbiertas})` },
     gestionaSocios && { href: "#invitar", texto: `Invitar a un ${club.tipo === "grupo" ? "miembro" : "socio"}` },
-    gestionaSocios && { href: "#solicitudes", texto: `Solicitudes (${solicitudes?.length ?? 0})` },
+    gestionaSocios && { href: "#solicitudes", texto: `Quieren entrar (${solicitudes?.length ?? 0})` },
     gestionaSocios && { href: "#socios", texto: `${pal.Socios} (${socios.length})` },
     puede("club.administrar") && deClub && { href: `/c/${slug}/junta/funciones`, texto: "Lo que usa el club" },
     // Cuotas, cuentas, documentos y descuentos son cosa de clubes, no de un grupo de amigos.
@@ -380,17 +381,29 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           </section>
 
           <section className="order-7 xl:order-none">
-            <TituloSeccion id="solicitudes">Solicitudes de la web</TituloSeccion>
+            {/* Vienen de la web del club y de «Quiero ser socio» en la app: no solo «de la web» (auditoría 14/12/2026). */}
+            <TituloSeccion id="solicitudes">Quieren entrar</TituloSeccion>
             {solicitudes?.length ? (
               <ul className="flex flex-col gap-3">
-                {(solicitudes as Solicitud[]).map((s) => (
+                {(solicitudes as Solicitud[]).map((s) => {
+                  // Quien ya está dentro lo pide desde la app: su papel, en el género que eligió y con las palabras del
+                  // grupo si lo es («Ya es amiga y quiere ser miembro»). Las peticiones de antes guardaban esa frase en el
+                  // mensaje, en masculino: se le quita para no decirla dos veces.
+                  const genero = s.usuario_id ? generoDe.get(s.usuario_id) : null;
+                  const mensaje = s.usuario_id ? (s.mensaje ?? "").replace(/^Ya es simpatizante y quiere ser socio\.\s*/, "") : s.mensaje;
+                  return (
                   <li key={s.id}>
                     <Card className="texto-libre">
                       <div className="flex items-baseline justify-between gap-3">
                         <p className="text-lg font-semibold">{s.nombre}</p>
                         <time className="shrink-0 text-sm text-muted-foreground" dateTime={s.creado_en}>{fechaCorta(s.creado_en)}</time>
                       </div>
-                      {s.mensaje ? <p className="mt-1 text-foreground/85">{s.mensaje}</p> : null}
+                      {s.usuario_id ? (
+                        <p className="mt-1 text-foreground/85">
+                          {pideSerSocio(club.tipo, genero)}
+                        </p>
+                      ) : null}
+                      {mensaje ? <p className="mt-1 text-foreground/85">{mensaje}</p> : null}
                       <div className="mt-3 flex flex-col gap-1.5 text-sm">
                         <a href={`mailto:${encodeURIComponent(s.email)}`} className="inline-flex items-center gap-2 text-primary"><Mail className="size-4" />{s.email}</a>
                         {s.telefono ? <a href={`tel:${s.telefono.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 text-primary"><Phone className="size-4" />{s.telefono}</a> : null}
@@ -402,9 +415,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                             <Link href={`/c/${slug}/socios/${s.usuario_id}`} className="inline-flex h-12 items-center justify-center rounded-xl bg-primary px-3 text-center font-bold text-primary-foreground">
                               Ver su ficha
                             </Link>
-                            <Formulario accion={descartarSolicitud.bind(null, slug, s.id)} boton="Descartar" variante="outline" confirmar="¿Descartar esta petición? Se borra y seguirá como simpatizante." />
+                            <Formulario accion={descartarSolicitud.bind(null, slug, s.id)} boton="Descartar" variante="outline" confirmar={`¿Descartar esta petición? Se borra y seguirá como ${nombresDeRol(club.tipo, genero).simpatizante.toLowerCase()}.`} />
                           </div>
-                          <p className="mt-2 text-sm text-muted-foreground">Ya es simpatizante y tiene cuenta: para hacerlo socio, cámbiale el rol en su ficha. La petición se cierra sola.</p>
+                          <p className="mt-2 text-sm text-muted-foreground">Ya tiene cuenta: para que sea {pal.socio}, cámbiale el rol en su ficha. La petición se cierra sola.</p>
                         </>
                       ) : (
                       <>
@@ -422,10 +435,11 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                       )}
                     </Card>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             ) : (
-              <Vacio>No hay solicitudes pendientes.</Vacio>
+              <Vacio>Nadie ha pedido entrar.</Vacio>
             )}
           </section>
 

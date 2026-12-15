@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.18",
+    fecha: "2026-12-15",
+    titulo: "Quién quiere entrar, bien dicho",
+    cambios: [
+      "En el panel de la junta, el apartado de la gente que pide entrar se llama ahora «Quieren entrar»: ahí sale quien lo pide desde la web del club y quien ya es simpatizante y pulsa «Quiero ser socio» en la app.",
+      "Y lo dice como es: «Ya es simpatizante y quiere ser socia» si ella lo ha elegido así en su perfil, o «Ya es amigo y quiere ser miembro» en un grupo. El correo que os llega, igual.",
+    ],
+  },
+  {
     version: "0.89.17",
     fecha: "2026-12-15",
     titulo: "¿Ha abierto ya la invitación?",
@@ -46,16 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Si solo es una ruta para ir juntos, te la saltas: con «Me apunto» basta.",
     ],
     nota: "Casi nadie había abierto una inscripción en pruebas, y no por falta de concentraciones. Estaba escondida en «Editar»; ahora te la encuentras al preparar la salida.",
-  },
-  {
-    version: "0.89.14",
-    fecha: "2026-12-15",
-    titulo: "Tu cuenta, con el código del móvil",
-    cambios: [
-      "En «Perfil» → «Tu cuenta» podéis activar la verificación en dos pasos: al entrar, además de la contraseña, os pide las 6 cifras de una app del móvil (Google Authenticator o Microsoft Authenticator, gratis).",
-      "Si alguien se hace con vuestra contraseña, sin vuestro móvil no ve nada. Si lleváis el club, os lo recomiendo: ahí están los teléfonos y las cuotas de todos.",
-    ],
-    nota: "Me mandaron cómo protege otra app sus mensajes y me puse a mirar la nuestra. Lo que más protege a un club es que nadie entre en la cuenta de quien lo lleva, así que he empezado por ahí.",
   },
 ];
 
@@ -173,6 +172,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "En «Perfil» → «Tu cuenta» puedes activar la verificación en dos pasos: además de la contraseña, te pide las 6 cifras de una app del móvil (Google Authenticator o Microsoft Authenticator, gratis).",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
       "Con la app de Android puedes compartir tu ubicación con el móvil bloqueado: antes de empezar te enseña la salida, el club y de quién es el enlace, y te pregunta.",

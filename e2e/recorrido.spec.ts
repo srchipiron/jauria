@@ -2510,7 +2510,10 @@ test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha"
   junta.on("dialog", (d) => void d.accept().catch(() => {}));
   await entrar(junta, "presidente@demo.test");
   await junta.goto("/c/demo/junta#solicitudes");
+  // No viene «de la web»: el apartado se llama «Quieren entrar» y la frase sale una sola vez (no también en el mensaje).
+  await expect(junta.getByRole("heading", { name: "Quieren entrar" })).toBeVisible();
   const tarjeta = junta.locator("li", { hasText: "Ya es simpatizante y quiere ser socio" });
+  await expect(tarjeta.getByText("Ya es simpatizante y quiere ser socio")).toHaveCount(1);
   await expect(tarjeta.getByRole("link", { name: "Ver su ficha" })).toBeVisible();
   // La deja como estaba (descartada) para no tocar el resto de pruebas.
   await tarjeta.getByRole("button", { name: "Descartar" }).click();

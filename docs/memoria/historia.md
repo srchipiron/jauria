@@ -1214,3 +1214,15 @@ móvil de quien abre `/c/<club>/unirse/<token>` (acción `marcarInvitacionAbiert
 la vista previa de WhatsApp al mandar el enlace pide la página y no debe contar. En el panel de la junta, «Invitaciones
 sin usar» dice «Abierta» o «Sin abrir». `/privacidad` y la pregunta «¿Cómo invito a alguien al club?» lo cuentan. La
 prueba de recorrido «la junta invita…» mira «Sin abrir», que pedir la página sin abrirla no cuenta y «Abierta» después.
+
+**v0.89.18 (15/12/2026, sin migración) · «Quieren entrar», bien dicho.** Mejora propuesta en las auditorías del 14 y
+15/12, hecha a petición de Javi («sigue desarrollando»). El apartado del panel de la junta se llamaba «Solicitudes de
+la web» aunque las de «Quiero ser socio» vienen de la app, y decía «quiere ser socio» a pelo. Ahora se llama «Quieren
+entrar» (también el atajo de arriba) y la frase sale de `pideSerSocio(tipo, genero)` en `lib/tipos.ts`, con las
+palabras del club o del grupo y el género del perfil («Ya es amiga y quiere ser miembro»). Decidido: `pedirSerSocio`
+ya no guarda esa frase en `solicitudes.mensaje` (solo lo que escribe la persona; la frase la pone quien lo enseña), y
+el panel le quita el «Ya es simpatizante y quiere ser socio.» a las peticiones viejas que lo llevaban, para no decirlo
+dos veces. El correo a la junta (`correoDeSolicitud`) mira `usuario_id` y, si ya está dentro, manda la versión «Quiere
+dar el paso» (cambiarle el rol en su ficha) en vez de «invítale» (muestra `solicitud_socio`). Pregunta nueva en la
+ayuda: «¿Dónde veo quién quiere entrar en el club?». La prueba de recorrido «el simpatizante pide ser socio…» mira el
+título y que la frase salga una sola vez. Sin portada: no cambia lo que hace la app, solo cómo lo dice.
