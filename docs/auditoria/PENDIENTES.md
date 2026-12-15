@@ -88,6 +88,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.23: el panel de la junta dice «Quieren entrar» (no «Solicitudes de la web») y «Ya es simpatizante y quiere ser socia», «Ya es amigo y quiere ser miembro»… según el género y si es club o grupo; el correo a la junta, igual.
 - v0.89.22: en el directo, «X ha dejado de compartir» sin alarma (idea del foro del 10/12).
 - v0.89.17: la junta ve si la persona invitada ya ha abierto la invitación («Abierta» o «Sin abrir»).
 - 14/12 (sin versión pública ni migración): quien organiza una salida sin punto en el mapa y está apuntado recibe un solo correo la víspera (el aviso de «sin punto»), no ese y el recordatorio. Sin prueba automática: el cron de correos no está en las comprobaciones (no hay `CRON_SECRET`); probar a mano con `CRON_SECRET=prueba-local` y el buzón local.
