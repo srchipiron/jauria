@@ -16,6 +16,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo pongo la web del club paso a paso?",
+    respuesta:
+      "En «Junta» → «Web del club» (o desde «Pon en marcha tu club», en el inicio), arriba elige «Paso a paso». Te pregunta una cosa cada vez: el logo (de él sale el color) y la foto de portada, quiénes sois (nombre, lema y el texto de «Quiénes somos»), dónde os juntáis (con su punto en el mapa), cómo os escriben (email, teléfono y redes) y lo demás (si sois club o grupo, si es privado, el botón grande y lo del ranking). Lo que no tengas, «Siguiente» y lo dejas. Al final, «Guardar la web del club» lo guarda todo junto. Si prefieres verlo todo, «Todo en una pantalla»: puedes cambiar a mitad sin perder lo escrito, y el móvil se acuerda de cuál elegiste.",
+    palabras: "web club paso a paso logo foto portada color lema quienes somos sede contacto redes rellenar asistente una pantalla",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web?modo=pasos" },
+  },
+  {
     pregunta: "¿Puedo repetir una ruta que ya hicimos otra vez?",
     respuesta:
       "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla.",
@@ -854,7 +861,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué correos me manda Jauría y cómo los quito?",
     respuesta:
-      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
+      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Si puedes crear salidas en tu club y lleva más de diez días sin ninguna por delante, un martes te llega un aviso para poner la próxima (como mucho uno al mes, y no si has entrado esos días). Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
     palabras: "correo email mail emails correos avisos recordatorio lluvia tiempo mañana baja darse de baja spam no me llegan notificaciones novedades resumen mi taller",
     donde: { texto: "Ir a los avisos", ruta: "/avisos#correo" },
   },

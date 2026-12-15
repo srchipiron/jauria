@@ -103,7 +103,7 @@ const FUNCIONES = [
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
-  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme». O, si lo preferís, club privado: solo os veis los de dentro." },
+  { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme», que se rellena paso a paso. O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "En ruta", texto: "Ubicación en directo de quien la comparte, «Estoy aquí» al llegar, pedir parada, avisar de un problema y «Ya estoy en casa»." },
   { titulo: "Quién abre y quién cierra", texto: "Guía, escoba, botiquín y mecánico en cada salida, y una pantalla para quien la lleva con quién falta, quién no tiene señal y quién se ha quedado atrás." },
   { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },

@@ -31,10 +31,21 @@ export type PasoDeAsistente = {
   comprobar?: (datos: FormData) => string | null;
 };
 
-/** El `className` del `Formulario` que lleva un asistente: esconde su botón de enviar hasta el último paso. */
-export const CLASE_FORMULARIO_ASISTENTE = "[&:has([data-asistente-sigue])>button[type=submit]]:hidden";
+export { CLASE_FORMULARIO_ASISTENTE } from "@/lib/asistente";
 
-export function Asistente({ pasos, alCambiarDePaso }: { pasos: PasoDeAsistente[]; alCambiarDePaso?: (paso: number) => void }) {
+export function Asistente({
+  pasos,
+  alCambiarDePaso,
+  todoALaVista = false,
+}: {
+  pasos: PasoDeAsistente[];
+  alCambiarDePaso?: (paso: number) => void;
+  /**
+   * «Todo en una pantalla»: los mismos pasos, uno debajo de otro y sin «Siguiente». Como los campos son los mismos, al
+   * cambiar de modo no se pierde nada de lo escrito.
+   */
+  todoALaVista?: boolean;
+}) {
   const [actual, setActual] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
   // Lo escrito, leído del formulario al cambiar de paso (para el repaso y para los pasos que dependen de otros).
@@ -53,7 +64,7 @@ export function Asistente({ pasos, alCambiarDePaso }: { pasos: PasoDeAsistente[]
     setDatos(leer());
     alCambiarDePaso?.(actual);
     // Al cambiar de paso, el lector de pantalla y la vista van a la pregunta nueva (no la primera vez: no salta la página).
-    if (primeraVez.current) {
+    if (primeraVez.current || todoALaVista) {
       primeraVez.current = false;
       return;
     }
@@ -92,7 +103,7 @@ export function Asistente({ pasos, alCambiarDePaso }: { pasos: PasoDeAsistente[]
 
   // «Intro» en un campo pasa al paso siguiente en vez de enviar el formulario a medias.
   function alPulsarTecla(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== "Enter" || ultimo) return;
+    if (e.key !== "Enter" || ultimo || todoALaVista) return;
     const objetivo = e.target as HTMLElement;
     if (objetivo.tagName === "INPUT" && (objetivo as HTMLInputElement).type !== "checkbox" && (objetivo as HTMLInputElement).type !== "radio") {
       e.preventDefault();
@@ -100,29 +111,43 @@ export function Asistente({ pasos, alCambiarDePaso }: { pasos: PasoDeAsistente[]
     }
   }
 
+  // Un solo árbol para los dos modos (lo que no toca va como `null`, que guarda su sitio): así, al cambiar de modo, React
+  // no rehace los campos y no se pierde lo escrito.
   return (
-    <div ref={caja} className="flex scroll-mt-24 flex-col gap-5" onKeyDown={alPulsarTecla} data-asistente-sigue={ultimo ? undefined : ""}>
-      <div>
-        <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">
-          Paso {actual + 1} de {pasos.length}
-          {pasos[actual]!.opcional ? " · se puede dejar" : null}
-        </p>
-        <div className="mt-2 flex gap-1" aria-hidden="true">
-          {pasos.map((p, i) => (
-            <span key={p.id} className={cn("h-1.5 flex-1 rounded-sm", i <= actual ? "bg-primary" : "bg-tono/15")} />
-          ))}
+    <div
+      ref={caja}
+      className={cn("flex scroll-mt-24 flex-col", todoALaVista ? "gap-8" : "gap-5")}
+      onKeyDown={alPulsarTecla}
+      data-asistente-sigue={ultimo || todoALaVista ? undefined : ""}
+    >
+      {todoALaVista ? null : (
+        <div>
+          <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">
+            Paso {actual + 1} de {pasos.length}
+            {pasos[actual]!.opcional ? " · se puede dejar" : null}
+          </p>
+          <div className="mt-2 flex gap-1" aria-hidden="true">
+            {pasos.map((p, i) => (
+              <span key={p.id} className={cn("h-1.5 flex-1 rounded-sm", i <= actual ? "bg-primary" : "bg-tono/15")} />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {pasos.map((p, i) => (
-        <section key={p.id} data-paso={p.id} hidden={i !== actual} aria-labelledby={`paso-${p.id}`} className="flex flex-col gap-4">
+        <section key={p.id} data-paso={p.id} hidden={!todoALaVista && i !== actual} aria-labelledby={`paso-${p.id}`} className="flex flex-col gap-4">
           <div>
-            <h2 id={`paso-${p.id}`} ref={i === actual ? titulo : undefined} tabIndex={-1} className="titular text-2xl outline-none">
+            <h2
+              id={`paso-${p.id}`}
+              ref={i === actual ? titulo : undefined}
+              tabIndex={-1}
+              className={cn("outline-none", todoALaVista ? "scroll-mt-24 text-xl leading-tight font-bold tracking-tight text-foreground" : "titular text-2xl")}
+            >
               {p.titulo}
             </h2>
-            <p className="mt-1 text-foreground/80">{p.explicacion}</p>
+            <p className={cn("mt-1", todoALaVista ? "text-sm text-muted-foreground" : "text-foreground/80")}>{p.explicacion}</p>
           </div>
-          {typeof p.contenido === "function" ? (i === actual && datos ? p.contenido(datos, irA) : null) : p.contenido}
+          {typeof p.contenido === "function" ? ((todoALaVista || i === actual) && datos ? p.contenido(datos, irA) : null) : p.contenido}
         </section>
       ))}
 
@@ -132,7 +157,7 @@ export function Asistente({ pasos, alCambiarDePaso }: { pasos: PasoDeAsistente[]
         </p>
       ) : null}
 
-      <div className="flex gap-3">
+      <div className="flex gap-3" hidden={todoALaVista}>
         {actual > 0 ? (
           <button
             type="button"
