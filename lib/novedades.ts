@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.16",
+    fecha: "2026-12-15",
+    titulo: "Abrir una inscripción, paso a paso",
+    cambios: [
+      "Para una concentración, una comida o un evento con precio: al crear la salida, en «Prepara la salida» → «Inscripción», te pregunta una cosa cada vez (cuánto cuesta y cuántos caben, cómo se paga, hasta cuándo y si quieres saber la talla de camiseta o si se quedan a comer).",
+      "Al final lo repasas todo y la abres. Si tiene precio, te pide cómo se paga, para que nadie se quede preguntando.",
+      "Si solo es una ruta para ir juntos, te la saltas: con «Me apunto» basta.",
+    ],
+    nota: "Casi nadie había abierto una inscripción en pruebas, y no por falta de concentraciones. Estaba escondida en «Editar»; ahora te la encuentras al preparar la salida.",
+  },
+  {
     version: "0.89.13",
     fecha: "2026-12-15",
     titulo: "¿Usáis intercomunicadores? No hay nada que configurar",
@@ -46,18 +57,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Mirando los clubes que ya ruedan con Jauría vi que, pasada una salida, a veces nadie se acuerda de poner la siguiente y la app se queda parada. Un recordatorio el martes da tiempo a quedar para el finde.",
   },
-  {
-    version: "0.89.11",
-    fecha: "2026-12-14",
-    titulo: "La web del club, paso a paso",
-    cambios: [
-      "En «Web del club» puedes elegir «Paso a paso»: te pregunta una cosa cada vez (el logo y la foto, quiénes sois, dónde os juntáis, cómo os escriben y lo demás) y al final lo guardas todo junto.",
-      "Si prefieres verlo todo, «Todo en una pantalla» sigue ahí. Puedes cambiar de uno a otro a mitad sin perder lo que llevas escrito, y el móvil se acuerda de cuál te gusta.",
-      "Desde «Pon en marcha tu club», el logo y la web llevan directos al paso a paso.",
-      "En una salida, el aviso de «Tienes que abrir la ruta» te lleva a «Prepara la salida» para marcar el punto, aunque la hubieras escondido.",
-    ],
-    nota: "De los clubes de pruebas, tres de cinco no tenían logo ni el sitio donde se juntan. Eran treinta campos seguidos; así se rellenan sin agobiarse.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -74,7 +73,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Un grupo de amigos no ve cosas de motoclub: ni sede, ni nevera, ni normas, ni buzón, ni simpatizantes, tampoco en la ayuda.",
       "Cuando la sede está abierta sale lo primero en el inicio, en verde, con «Estoy en la sede» a un toque; y el material del club (banderola, carpa, chalecos…) con «Me lo llevo» y «Lo devuelvo», para saber siempre quién lo tiene.",
       "Al subir el logo, la app saca de él el color del club y viste toda la app de ese color; si no os convence, elegís otro.",
-      "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
+      "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro. Se rellena paso a paso, una pregunta cada vez, o todo en una pantalla.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "La web de un club recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día.",
@@ -120,7 +119,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Hablar en ruta: mensajes de voz (mantén pulsado y habla, también con guantes) y una llamada del grupo por WhatsApp, Zello o BT Talk, que sigue con el móvil bloqueado.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
-      "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
+      "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista, que se abren paso a paso al preparar la salida. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
       "«Prepara la salida»: al crearla, lo que falta (el punto en el mapa, la ruta, los papeles, las paradas, el cartel), paso a paso y saltando lo que no haga falta.",
       "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",

@@ -1,4 +1,9 @@
+import { InscripcionPorPasos } from "@/components/inscripcion-por-pasos";
 import { PasosParaPreparar } from "@/components/prepara-la-salida-pasos";
+import { CandadoDePlan } from "@/components/sin-plan";
+import { clubConPlan } from "@/lib/cobro";
+import type { ConfigInscripcion } from "@/lib/inscripciones";
+import type { TipoClub } from "@/lib/tipos";
 import type { Punto } from "@/lib/gpx";
 import { crearCliente } from "@/lib/supabase/server";
 import { zonaDelClubParaElMapa } from "@/lib/zona-del-club";
@@ -22,6 +27,8 @@ export async function PreparaLaSalida({
   conInscripcion,
   repartir,
   recienCreada,
+  tipo,
+  administra,
 }: {
   slug: string;
   clubId: string;
@@ -32,7 +39,7 @@ export async function PreparaLaSalida({
     cartel_ruta: string | null;
     paradas: unknown;
     inscripcion?: boolean;
-  };
+  } & Partial<ConfigInscripcion>;
   punto: Punto | null;
   ruta: Punto[] | null;
   /** El cartel solo lo sube quien organiza salidas. */
@@ -42,8 +49,15 @@ export async function PreparaLaSalida({
   /** Si ya hay gente apuntada con quien repartir los papeles (si no, el paso no sale). El botón es el de la salida. */
   repartir: { hecho: boolean } | null;
   recienCreada: boolean;
+  /** Para los textos de la inscripción (socios o miembros). */
+  tipo: TipoClub;
+  /** Quien administra el club: el aviso del plan le lleva a contratarlo. */
+  administra: boolean;
 }) {
-  const inicio = punto ? null : await zonaDelClubParaElMapa(await crearCliente(), clubId);
+  const [inicio, conPlan] = await Promise.all([
+    punto ? null : zonaDelClubParaElMapa(await crearCliente(), clubId),
+    conInscripcion && !salida.inscripcion ? clubConPlan(clubId) : true,
+  ]);
   return (
     <PasosParaPreparar
       slug={slug}
@@ -55,7 +69,19 @@ export async function PreparaLaSalida({
       rutaEnlace={salida.ruta_enlace}
       cartel={puedeCartel ? Boolean(salida.cartel_ruta) : null}
       paradas={Array.isArray(salida.paradas) && salida.paradas.length > 0}
-      inscripcion={conInscripcion ? Boolean(salida.inscripcion) : null}
+      inscripcion={
+        conInscripcion
+          ? {
+              hecho: Boolean(salida.inscripcion),
+              // Ahí mismo, paso a paso; sin el plan de Jauría, el mismo aviso que en «Editar la salida».
+              contenido: conPlan ? (
+                <InscripcionPorPasos slug={slug} salidaId={salida.id} config={salida as unknown as ConfigInscripcion} grupo={tipo === "grupo"} />
+              ) : (
+                <CandadoDePlan que="Abrir inscripciones" slug={slug} administra={administra} />
+              ),
+            }
+          : null
+      }
       repartir={repartir}
       recienCreada={recienCreada}
     />
