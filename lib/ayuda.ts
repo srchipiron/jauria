@@ -667,6 +667,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta" },
   },
   {
+    pregunta: "¿Puedo entrar con mi cuenta de Google?",
+    respuesta:
+      "Sí. En «Entrar», toca «Continuar con Google» y elige tu cuenta: si tu cuenta de Jauría usa el mismo correo que tu Google, entras sin contraseña. Para la primera vez, abre la invitación o el enlace de tu club o grupo y toca ahí «Continuar con Google»: te crea la cuenta con tu nombre y tu correo de Google, sin contraseña nueva y sin tener que confirmar el correo. Si alguna vez quieres entrar también con email y contraseña, ponte una en «¿Se te ha olvidado la contraseña?».",
+    palabras: "google gmail entrar login registrarse crear cuenta sin contraseña rápido",
+  },
+  {
     pregunta: "¿Puedo pedir un código del móvil al entrar (verificación en dos pasos)?",
     respuesta:
       "Sí. En «Perfil» → «Tu cuenta» → «Verificación en dos pasos», toca «Activarla» y escanea el código QR con Google Authenticator o Microsoft Authenticator (gratis). Desde entonces, al entrar te pedimos la contraseña y las 6 cifras de la app: si alguien se hace con tu contraseña, sin tu móvil no ve nada. Te lo recomendamos si llevas el club. Si pierdes el móvil, escribe a hola@jauria.club desde el correo de tu cuenta y te la quitamos.",
@@ -1038,6 +1044,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Cómo cambio mi foto, mi moto o mi mote?",
       "¿Quién ve mi teléfono y mi contacto de emergencia?",
       "¿Cómo cambio mi contraseña?",
+      "¿Puedo entrar con mi cuenta de Google?",
       "He olvidado mi contraseña",
       "¿Puedo pedir un código del móvil al entrar (verificación en dos pasos)?",
       "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",

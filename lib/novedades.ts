@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.18",
+    version: "0.89.20",
     fecha: "2026-12-15",
     titulo: "Quién quiere entrar, bien dicho",
     cambios: [
@@ -38,23 +38,22 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.89.19",
+    fecha: "2026-12-15",
+    titulo: "Entra con tu cuenta de Google",
+    cambios: [
+      "En «Entrar» tienes «Continuar con Google»: si tu cuenta de Jauría usa el mismo correo que tu Google, entras con un toque y sin contraseña.",
+      "Y para la primera vez, igual: al abrir la invitación o el enlace de tu club o grupo, «Continuar con Google» te crea la cuenta con tu nombre y tu correo. Sin contraseña nueva y sin esperar al correo de confirmar.",
+    ],
+    nota: "Lo vi en otra app de rutas y me pareció de lo más cómodo: a nadie le gusta inventarse otra contraseña para quedar a rodar.",
+  },
+  {
     version: "0.89.17",
     fecha: "2026-12-15",
     titulo: "¿Ha abierto ya la invitación?",
     cambios: [
       "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
     ],
-  },
-  {
-    version: "0.89.16",
-    fecha: "2026-12-15",
-    titulo: "Abrir una inscripción, paso a paso",
-    cambios: [
-      "Para una concentración, una comida o un evento con precio: al crear la salida, en «Prepara la salida» → «Inscripción», te pregunta una cosa cada vez (cuánto cuesta y cuántos caben, cómo se paga, hasta cuándo y si quieres saber la talla de camiseta o si se quedan a comer).",
-      "Al final lo repasas todo y la abres. Si tiene precio, te pide cómo se paga, para que nadie se quede preguntando.",
-      "Si solo es una ruta para ir juntos, te la saltas: con «Me apunto» basta.",
-    ],
-    nota: "Casi nadie había abierto una inscripción en pruebas, y no por falta de concentraciones. Estaba escondida en «Editar»; ahora te la encuentras al preparar la salida.",
   },
 ];
 
@@ -92,6 +91,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: precio y plazas, cómo se paga, hasta cuándo y si quieres saber la talla o si se quedan a comer.",
       "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
@@ -172,7 +172,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
-      "En «Perfil» → «Tu cuenta» puedes activar la verificación en dos pasos: además de la contraseña, te pide las 6 cifras de una app del móvil (Google Authenticator o Microsoft Authenticator, gratis).",
+      "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
       "Con la app de Android puedes compartir tu ubicación con el móvil bloqueado: antes de empezar te enseña la salida, el club y de quién es el enlace, y te pregunta.",
