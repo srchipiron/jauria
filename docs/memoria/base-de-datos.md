@@ -148,7 +148,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU154 | No quedan tantos de ese material en la sede (están prestados) |
 | JAU155 | Material mal (nombre, cantidad, dónde, foto) o sin encender |
 | JAU156 | Nombre o mote de una persona feo al cambiarlo desde «Mi perfil» (al dar de alta la cuenta no falla: queda «Sin nombre») |
-| JAU157 | Tiene la verificación en dos pasos activada y la sesión entró solo con la contraseña (`aal1`): cualquier petición se frena hasta escribir el código (migración 156) |
+| JAU157 | Tiene la verificación en dos pasos activada y la sesión entró solo con la contraseña (`aal1`): cualquier petición se frena hasta escribir el código (migración 158) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

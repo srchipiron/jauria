@@ -166,7 +166,7 @@ test.describe("otro club", () => {
 test.describe("administración sin el segundo paso", () => {
   test("solo con la contraseña no es administración", async () => {
     const r = await (await como("adminSinCodigo")).rpc("admin_clubes");
-    // JAU090 si aún no ha activado el código; JAU157 si lo tiene y entra solo con la contraseña (migración 156).
+    // JAU090 si aún no ha activado el código; JAU157 si lo tiene y entra solo con la contraseña (migración 158).
     aguanta("admin sin código pide admin_clubes", r, { rechazo: true });
     expect(["JAU090", "JAU157"]).toContain(r.error?.hint);
   });

@@ -1,4 +1,4 @@
--- Verificación en dos pasos para todos (migración 156): quien la tiene activada y entró solo con la contraseña (aal1) no
+-- Verificación en dos pasos para todos (migración 158): quien la tiene activada y entró solo con la contraseña (aal1) no
 -- ve nada; con el código (aal2), todo como siempre; quien no la tiene, como siempre.
 begin;
 select plan(8);
