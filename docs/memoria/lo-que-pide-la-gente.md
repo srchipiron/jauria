@@ -42,6 +42,8 @@ Antes de decidir algo de una pantalla, buscar aquí: `grep -n -i "palabra" docs/
 - **Idea para pulir:** quien cierra no se entera de que alguien paró a propósito (simplemente desaparece). Una línea
   discreta «X ha dejado de compartir» en la lista, sin alarma ni vibración, lo dejaría claro. Pendiente de ver si
   alguien más lo pide.
+- **Hecho (v0.89.22):** debajo de la lista del directo, «X ha dejado de compartir (hace N min)», sin alarma ni vibración;
+  se queda una hora. Solo lo ve quien tenía la pantalla abierta cuando paró (no se guarda nada nuevo).
 
 ### 10/12/2026 · foro · «En ruta» y el GPS del móvil
 

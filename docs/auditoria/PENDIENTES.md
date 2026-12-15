@@ -70,7 +70,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   Segunda mirada (15/12/2026, la misma web, que ahora se llama «Byte and Ride»): todo gira en un catálogo de 71 rutas
   que se ven sin entrar, cada tarjeta con el trazado dibujado en un mapa pequeño, buscador y filtros por provincia, km,
   duración y dificultad; solo piden cuenta al pulsar «Usar ruta». Jauría en `/rutas` solo enseña lo que está por venir.
-  Ideas: (1) ~~en `/rutas`, «Rutas que ya se hicieron»~~ (hecho en 0.89.24): las salidas abiertas y oficiales ya pasadas que tengan trazado,
+  Ideas: (1) ~~en `/rutas`, «Rutas que ya se hicieron»~~ (hecho en 0.89.25): las salidas abiertas y oficiales ya pasadas que tengan trazado,
   con su mapa pequeño, km y club, para que la página no se quede vacía y Google tenga qué enseñar (antes, pensar si el
   club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) el trazado también en las tarjetas
   de las que están por venir. Tienen 55 usuarios; ninguna función de club, chat ni directo.
@@ -88,6 +88,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.22: en el directo, «X ha dejado de compartir» sin alarma (idea del foro del 10/12).
 - v0.89.17: la junta ve si la persona invitada ya ha abierto la invitación («Abierta» o «Sin abrir»).
 - 14/12 (sin versión pública ni migración): quien organiza una salida sin punto en el mapa y está apuntado recibe un solo correo la víspera (el aviso de «sin punto»), no ese y el recordatorio. Sin prueba automática: el cron de correos no está en las comprobaciones (no hay `CRON_SECRET`); probar a mano con `CRON_SECRET=prueba-local` y el buzón local.
 - 14/12 (sin versión pública): al poner la contraseña de un club nuevo, la presidencia lee «Lo llevas tú.» a secas, sin «como Presidente» (la pantalla de unirse solo enseña el papel a quien llega por invitación). Prueba en el recorrido de crear un grupo.
