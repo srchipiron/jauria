@@ -17,7 +17,7 @@
     <color name="pantalla_texto">#1A1613</color>
     <color name="pantalla_suave">#574E47</color>
     <color name="pantalla_raya">#1F1A1613</color>
-    <!-- El naranja de Jauría (el --primary de la web) con el texto oscuro encima: se lee bien en claro y en oscuro. -->
+    <!-- El naranja de Jauría (el color principal de la web) con el texto oscuro encima: se lee bien en claro y en oscuro. -->
     <color name="naranja">#F97316</color>
     <color name="sobre_naranja">#0C0A09</color>
 </resources>
