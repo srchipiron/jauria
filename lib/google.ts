@@ -1,0 +1,63 @@
+import "server-only";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
+
+/**
+ * ¿Está encendido «Entrar con Google» en el proyecto de Supabase? Lo enciende el dueño en Supabase (Authentication >
+ * Sign In / Providers > Google) con la llave de Google: hasta entonces el botón no sale. Se pregunta como mucho cada
+ * 5 minutos.
+ */
+export async function googleActivado(): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const clave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !clave) return false;
+  try {
+    const r = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: clave }, next: { revalidate: 300 }, signal: AbortSignal.timeout(3000) });
+    if (!r.ok) return false;
+    const ajustes = (await r.json()) as { external?: { google?: boolean } };
+    return ajustes.external?.google === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Galleta que dice que se fue a Google desde «Entrar» y a dónde volver después (10 minutos). */
+export const GALLETA_GOOGLE = "jauria_google";
+
+let clienteGuardado: { id: string | null; hasta: number } | null = null;
+
+/**
+ * El identificador del cliente de Google (no es secreto: va en cada enlace a Google). Hace falta para el botón propio
+ * de Google en «Entrar», que deja la pantalla de Google a nombre de Jauría y no de la dirección de Supabase. Sale de
+ * `NEXT_PUBLIC_GOOGLE_CLIENT_ID` o, si no está, de a dónde manda Supabase al pedir entrar con Google (así no hay que
+ * copiarlo en ningún sitio). Se guarda una hora.
+ */
+export async function clienteDeGoogle(): Promise<string | null> {
+  const puesto = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  if (puesto) return puesto;
+  if (clienteGuardado && clienteGuardado.hasta > Date.now()) return clienteGuardado.id;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url) return null;
+  let id: string | null = null;
+  try {
+    const r = await fetch(`${url}/auth/v1/authorize?provider=google`, { redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(3000) });
+    const destino = r.headers.get("location");
+    const valor = destino ? new URL(destino).searchParams.get("client_id") : null;
+    id = valor && /^[\w.-]+\.apps\.googleusercontent\.com$/.test(valor) ? valor : null;
+  } catch {
+    id = null;
+  }
+  // Si falla, se vuelve a probar en 5 minutos.
+  clienteGuardado = { id, hasta: Date.now() + (id ? 60 : 5) * 60 * 1000 };
+  return id;
+}
+
+/**
+ * ¿Es una cuenta del enlace abierto cuyo correo aún no se ha confirmado? Esa cuenta la pudo crear otra persona con un
+ * correo ajeno: Google no entra en ella (entraría en la cuenta de otro). Sin la clave de servicio, por si acaso, tampoco.
+ */
+export async function correoSinConfirmar(usuarioId: string): Promise<boolean> {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return true;
+  const { data } = await servicio.from("correo_verificado").select("verificado_en").eq("usuario_id", usuarioId).is("verificado_en", null).maybeSingle();
+  return !!data;
+}
