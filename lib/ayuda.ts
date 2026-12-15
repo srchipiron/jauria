@@ -675,7 +675,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo pedir un código del móvil al entrar (verificación en dos pasos)?",
     respuesta:
-      "Sí. En «Perfil» → «Tu cuenta» → «Verificación en dos pasos», toca «Activarla» y escanea el código QR con Google Authenticator o Microsoft Authenticator (gratis). Desde entonces, al entrar te pedimos la contraseña y las 6 cifras de la app: si alguien se hace con tu contraseña, sin tu móvil no ve nada. Te lo recomendamos si llevas el club. Si pierdes el móvil, escribe a hola@jauria.club desde el correo de tu cuenta y te la quitamos.",
+      "Sí. En «Perfil» → «Tu cuenta» → «Verificación en dos pasos», toca «Activarla» y escanea el código QR con Google Authenticator o Microsoft Authenticator (gratis). Desde entonces, al entrar te pedimos la contraseña y las 6 cifras de la app: si alguien se hace con tu contraseña, sin tu móvil no ve nada. Es opcional: tú decides si la activas, y te la recomendamos si llevas el club. Si entras con Google no te pide el código, porque ya te protege Google (activa también allí su verificación en dos pasos). Si pierdes el móvil, escribe a hola@jauria.club desde el correo de tu cuenta y te la quitamos.",
     palabras: "verificación dos pasos código móvil authenticator google microsoft seguridad 2fa doble factor proteger cuenta hackeo robar contraseña",
     donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta#dos-pasos" },
   },

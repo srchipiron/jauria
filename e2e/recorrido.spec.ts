@@ -2431,7 +2431,7 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
   await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(26);
-  // La de quien ya está dentro y pide ser socio dice qué hacer, no «invítale» (v0.89.20).
+  // La de quien ya está dentro y pide ser socio dice qué hacer, no «invítale» (v0.89.23).
   await expect(page.frameLocator("iframe[title='Correo: Quiere dar el paso']").getByText(/cámbiale el rol en su ficha/)).toBeVisible();
   // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
   await expect(page.frameLocator("iframe[title='Correo: Recordatorio del día antes']").getByText(/Te escribimos porque vas a esta salida/)).toBeVisible();
