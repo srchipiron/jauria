@@ -1,7 +1,7 @@
 import "server-only";
 import { urlDeFoto } from "@/lib/fotos";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
-import type { Rol, TipoClub } from "@/lib/tipos";
+import { pideSerSocio, type Genero, type Rol, type TipoClub } from "@/lib/tipos";
 import * as C from "./contenidos";
 import type { FilaFicha } from "./diseno";
 import { enviarCorreo, sitioDeCorreos } from "./enviar";
@@ -276,11 +276,17 @@ export async function correoDeSolicitud(p: { sitio?: string; clubId: string; ema
   // La solicitud de hace un momento (si era repetida, la base de datos no guardó otra y aquí sale la de antes, que ya avisó).
   // `ilike` para no distinguir mayúsculas, con los comodines escapados (un «_» del email no vale por cualquier letra).
   const email = p.email.replace(/[\\%_]/g, (c) => `\\${c}`);
-  const { data: sol } = await servicio.from("solicitudes").select("id, nombre, moto, mensaje, creado_en").eq("club_id", p.clubId)
+  const { data: sol } = await servicio.from("solicitudes").select("id, nombre, moto, mensaje, creado_en, usuario_id").eq("club_id", p.clubId)
     .ilike("email", email).eq("estado", "pendiente").order("creado_en", { ascending: false }).limit(1).maybeSingle();
   if (!sol || new Date(sol.creado_en as string).getTime() < Date.now() - 10 * 60_000) return;
   const club = await elClub(p.clubId);
   if (!club) return;
+  // Si ya está dentro (lo pide desde la app), el correo lo dice con su papel y en su género.
+  let yaDentro: string | null = null;
+  if (sol.usuario_id) {
+    const { data: perfil } = await servicio.from("perfiles").select("genero").eq("id", sol.usuario_id as string).maybeSingle();
+    yaDentro = pideSerSocio(club.tipo, (perfil?.genero as Genero | null) ?? null);
+  }
   // Quien tiene «socios.gestionar» en ese club (el reparto de permisos es por club).
   const { data: roles } = await servicio.from("permisos_rol").select("rol").eq("club_id", p.clubId).eq("permiso", "socios.gestionar");
   const conPermiso = ((roles ?? []) as { rol: string }[]).map((r) => r.rol);
@@ -298,6 +304,7 @@ export async function correoDeSolicitud(p: { sitio?: string; clubId: string; ema
       moto: sol.moto as string | null,
       mensaje: sol.mensaje as string | null,
       baja: bajas.baja,
+      yaDentro,
     });
     // Como mucho uno por hora y club a cada persona: si llegan varias, el resto se ve en la campana y en el panel.
     const hora = new Date().toISOString().slice(0, 13);

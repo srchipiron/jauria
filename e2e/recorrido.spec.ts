@@ -1608,7 +1608,7 @@ test("el jefe de ruta pone dónde se come y sale en la salida", async ({ page })
   await expect(page.getByText(/Chiringuito La Isleta, a las 14:30 \(km \d+\)/)).toBeVisible();
   await expect(page.getByText("Dificultad")).toBeVisible();
 });
-test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context }) => {
+test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context, browser, baseURL }) => {
   // Una salida que empieza dentro de una hora, con Elena apuntada. Solo se puede montar con la clave de servicio local.
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -1629,8 +1629,18 @@ test("quien va a una salida comparte su ubicación y sale en la lista", async ({
     await expect(page.getByText("Solo la ven quienes van a esta salida y quien la organiza", { exact: false }).first()).toBeVisible();
     await page.getByRole("button", { name: "Compartir mi ubicación" }).click();
     await expect(page.getByText("ahora mismo")).toBeVisible();
+    // Quien organiza la ve en la lista y, cuando ella para, lo lee sin alarma: no es que se haya perdido (foro, 10/12).
+    const otro = await browser.newContext({ baseURL });
+    const presi = await otro.newPage();
+    await entrar(presi, "presidente@demo.test");
+    await presi.goto(`/c/demo/salidas/${id}`);
+    const lista = presi.getByRole("list", { name: "Quién comparte su ubicación" });
+    await expect(lista.getByText("Elena")).toBeVisible();
     await page.getByRole("button", { name: "Dejar de compartir mi ubicación" }).click();
     await expect(page.getByText("Nadie está compartiendo su ubicación ahora mismo.")).toBeVisible();
+    await expect(presi.getByRole("list", { name: "Han dejado de compartir" }).getByText(/Elena .*ha dejado de compartir \(ahora mismo\)/)).toBeVisible({ timeout: 20_000 });
+    await expect(presi.getByText(/quedado atrás/)).toHaveCount(0);
+    await otro.close();
   } finally {
     await servicio.from("salidas").delete().eq("id", id);
   }
@@ -2430,7 +2440,9 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(25);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(26);
+  // La de quien ya está dentro y pide ser socio dice qué hacer, no «invítale» (v0.89.23).
+  await expect(page.frameLocator("iframe[title='Correo: Quiere dar el paso']").getByText(/cámbiale el rol en su ficha/)).toBeVisible();
   // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
   await expect(page.frameLocator("iframe[title='Correo: Recordatorio del día antes']").getByText(/Te escribimos porque vas a esta salida/)).toBeVisible();
   await expect(page.frameLocator("iframe[title='Correo: Salida cancelada']").getByText(/Te escribimos porque ibas a ir a esta salida/)).toBeVisible();
@@ -2439,8 +2451,8 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 25 correos" }).click();
-  await expect(page.getByText(/Mandados los 25 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 26 correos" }).click();
+  await expect(page.getByText(/Mandados los 26 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la racha de quien acaba de llegar no le cuenta como fallos los meses de antes de entrar", async ({ page }) => {
@@ -2510,7 +2522,10 @@ test("el simpatizante pide ser socio con un toque y la junta lo ve con su ficha"
   junta.on("dialog", (d) => void d.accept().catch(() => {}));
   await entrar(junta, "presidente@demo.test");
   await junta.goto("/c/demo/junta#solicitudes");
+  // No viene «de la web»: el apartado se llama «Quieren entrar» y la frase sale una sola vez (no también en el mensaje).
+  await expect(junta.getByRole("heading", { name: "Quieren entrar" })).toBeVisible();
   const tarjeta = junta.locator("li", { hasText: "Ya es simpatizante y quiere ser socio" });
+  await expect(tarjeta.getByText("Ya es simpatizante y quiere ser socio")).toHaveCount(1);
   await expect(tarjeta.getByRole("link", { name: "Ver su ficha" })).toBeVisible();
   // La deja como estaba (descartada) para no tocar el resto de pruebas.
   await tarjeta.getByRole("button", { name: "Descartar" }).click();
@@ -4292,4 +4307,56 @@ test("al volver de Google sin cuenta en Jauría, «Entrar» lo explica y no qued
   await expect(page).toHaveURL(/\/entrar\?google=sin-cuenta$/);
   await expect(page.getByText("No hay ninguna cuenta de Jauría con ese correo de Google")).toBeVisible();
   expect((await page.context().cookies()).some((c) => c.name === "jauria_google")).toBe(false);
+});
+
+// El muro de pegatinas (v0.89.24): el club sube la suya, no sale hasta que la administración la acepta y entonces sale
+// en la portada de Jauría. Al final se deja como estaba (sin pegatina ni el mensaje del equipo en el chat).
+test("el club manda su pegatina y sale en el muro cuando la administración la acepta", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  try {
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta/web");
+    await page.getByLabel("Elegir la foto de la pegatina").setInputFiles(FOTO);
+    await page.getByRole("button", { name: "Enviar la pegatina" }).click();
+    await expect(page.getByText("Pegatina enviada.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/^Pendiente:/)).toBeVisible();
+
+    // Sin aceptar, la portada no la enseña.
+    const fuera = await browser.newContext();
+    const visitante = await fuera.newPage();
+    await visitante.goto("/");
+    await expect(visitante.getByRole("img", { name: "Pegatina de Motoclub Viento Sur" })).toHaveCount(0);
+
+    // La administración la acepta.
+    const otra = await browser.newContext();
+    const admin = await otra.newPage();
+    admin.on("dialog", (d) => void d.accept().catch(() => {}));
+    await entrarComoAdmin(admin);
+    await expect(admin.getByRole("link", { name: /pegatina espera tu visto bueno/ })).toBeVisible();
+    await admin.goto("/admin/pegatinas");
+    await admin.getByRole("button", { name: "Aceptar: que salga en el muro" }).click();
+    // Pasa a «Ya revisadas», como «En el muro».
+    await expect(admin.getByText("En el muro", { exact: true })).toBeVisible();
+    await otra.close();
+
+    // Ya sale en el muro y lleva a la web del club.
+    await visitante.goto("/");
+    await expect(visitante.getByRole("heading", { name: "El muro de pegatinas" })).toBeVisible();
+    await visitante.getByRole("img", { name: "Pegatina de Motoclub Viento Sur" }).click();
+    await expect(visitante).toHaveURL(/\/c\/demo$/);
+    await fuera.close();
+
+    // El club ve que está aceptada y la puede quitar.
+    await page.reload();
+    await expect(page.getByText("Aceptada: ya sale en el muro.")).toBeVisible();
+    await page.getByRole("button", { name: "Quitar la pegatina" }).click();
+    await expect(page.getByRole("button", { name: "Enviar la pegatina" })).toBeVisible();
+  } finally {
+    await servicio.from("pegatinas").delete().eq("club_id", CLUB);
+    await servicio.from("chat_mensajes").delete().eq("club_id", CLUB).like("texto", "%muro de pegatinas%");
+  }
 });

@@ -64,8 +64,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - **Ideas de Family Bike (otra app de rutas, vista el 15/12/2026 a petición del dueño):** entrar con Google (hecho
   el 15/12), «la ruta de la semana» en la portada sacada de salidas abiertas ya hechas, guardar rutas como «pendiente» o
   «hecha» con filtros por km y dificultad (las dos, cuando haya más rutas abiertas: el 15/12 había una), y un contador
-  «ya somos N moteros» cuando la cifra impresione. Su muro de pegatinas de grupos de fuera, no: la portada ya enseña
-  los clubes con su logo y un muro abierto pide revisar cada subida.
+  «ya somos N moteros» cuando la cifra impresione. El muro de pegatinas ya está (v0.89.24), con
+  revisión de la administración antes de salir.
 - **Google (15/12/2026, hecho):** entrar (v0.89.10), registrarse desde la invitación o el enlace (v0.89.19) y sin código
   del móvil al entrar con Google (v0.89.21), todo en pruebas. **Falta:** que el dueño lo pruebe con una cuenta de Google
   de verdad (sobre todo crear la cuenta desde un enlace) y, al montar el sitio real, añadir `https://jauria.club` a los
@@ -80,6 +80,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.23: el panel de la junta dice «Quieren entrar» (no «Solicitudes de la web») y «Ya es simpatizante y quiere ser socia», «Ya es amigo y quiere ser miembro»… según el género y si es club o grupo; el correo a la junta, igual.
+- v0.89.22: en el directo, «X ha dejado de compartir» sin alarma (idea del foro del 10/12).
 - v0.89.17: la junta ve si la persona invitada ya ha abierto la invitación («Abierta» o «Sin abrir»).
 - 14/12 (sin versión pública ni migración): quien organiza una salida sin punto en el mapa y está apuntado recibe un solo correo la víspera (el aviso de «sin punto»), no ese y el recordatorio. Sin prueba automática: el cron de correos no está en las comprobaciones (no hay `CRON_SECRET`); probar a mano con `CRON_SECRET=prueba-local` y el buzón local.
 - 14/12 (sin versión pública): al poner la contraseña de un club nuevo, la presidencia lee «Lo llevas tú.» a secas, sin «como Presidente» (la pantalla de unirse solo enseña el papel a quien llega por invitación). Prueba en el recorrido de crear un grupo.

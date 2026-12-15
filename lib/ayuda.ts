@@ -91,8 +91,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo me entero si alguien se queda atrás en la ruta?",
     respuesta:
-      "Si cierras el grupo (te han puesto de escoba en «Quién abre, quién cierra») o llevas la salida, encima del mapa del directo, y arriba del todo en el modo en ruta, te sale en rojo quién se ha quedado atrás: quien lleva más de 5 minutos sin mandar su posición o va a más de 5 km de quien abre (si no abre nadie, de quien lleva la salida; y si tampoco comparte su ubicación, del resto del grupo). Cuando aparece alguien nuevo, el móvil vibra. Toca su nombre para verlo en el mapa. Solo cuenta a quien comparte su ubicación: si alguien no la comparte, Jauría no sabe por dónde va. Quien lleva la salida tiene además «Ver el grupo entero y llamar».",
-    palabras: "rezagado atras quedado escoba cierra aviso vibra vibracion sin senal lejos perdido grupo directo",
+      "Si cierras el grupo (te han puesto de escoba en «Quién abre, quién cierra») o llevas la salida, encima del mapa del directo, y arriba del todo en el modo en ruta, te sale en rojo quién se ha quedado atrás: quien lleva más de 5 minutos sin mandar su posición o va a más de 5 km de quien abre (si no abre nadie, de quien lleva la salida; y si tampoco comparte su ubicación, del resto del grupo). Cuando aparece alguien nuevo, el móvil vibra. Toca su nombre para verlo en el mapa. Solo cuenta a quien comparte su ubicación: si alguien no la comparte, Jauría no sabe por dónde va. Quien lleva la salida tiene además «Ver el grupo entero y llamar». Si alguien deja de compartir a propósito (o pulsa «Ya estoy en casa»), no salta ningún aviso: debajo de la lista sale «Pepe ha dejado de compartir» y la hora, para que no pienses que se ha perdido.",
+    palabras: "rezagado atras quedado escoba dejado de compartir parado cierra aviso vibra vibracion sin senal lejos perdido grupo directo",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
@@ -226,6 +226,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir al inicio", ruta: "/inicio" },
   },
   {
+    pregunta: "¿Dónde veo quién quiere entrar en el club?",
+    respuesta:
+      "En el panel de la junta, en «Quieren entrar» (arriba también sale «1 persona quiere entrar» si hay alguien esperando). Ahí están quienes lo piden desde la web del club con «Quiero unirme» y los simpatizantes que pulsan «Quiero ser socio» en la app, con su papel bien dicho (socia, amigo, miembro…). A quien viene de fuera lo invitas con un toque; a quien ya está dentro le cambias el rol en su ficha y la petición se cierra sola. Además te llega un correo.",
+    palabras: "solicitud solicitudes quiere entrar unirse unirme pedir peticion peticiones nuevo nuevos simpatizante socio junta panel",
+    donde: { texto: "Ir al panel", ruta: "/junta#solicitudes" },
+  },
+  {
     pregunta: "¿Cuánto cuesta Jauría?",
     respuesta:
       "Nada hasta el 30 de abril de 2027. Después, hasta 15 personas sigue gratis y se paga una vez al año por Bizum o Revolut: 39 € un grupo de amigos de hasta 50, 99 € un club de hasta 50 socios y 199 € hasta 150. Los que entran antes de mayo de 2027 son fundadores y pagan la mitad mientras sigan. Paga el club, no cada socio. Quien lleva el club lo ve todo en «Junta» → «Plan del club».",
@@ -349,6 +356,13 @@ export const PREGUNTAS: Pregunta[] = [
       "Debajo de la portada de la web del club salen tres números del último año: cuánta gente sois, cuántas salidas habéis hecho y los kilómetros en grupo (o cuántas motos han rodado, si las salidas no tienen ruta). Son solo números del club, nunca de nadie en concreto. Salen cuando ya lleváis 3 salidas con al menos dos personas, para no enseñar ceros al empezar. Además, la web lleva por dentro los datos que leen Google y compañía, para que el club salga mejor al buscar «motoclub en» vuestro pueblo y las salidas abiertas puedan salir como eventos.",
     palabras: "cifras numeros web publica kilometros km salidas gente google buscar buscadores eventos aparecer posicionamiento",
     donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
+  },
+  {
+    pregunta: "¿Cómo ponemos nuestra pegatina en el muro de Jauría?",
+    respuesta:
+      "En la portada de Jauría hay un muro con las pegatinas de los clubes y grupos; cada una lleva a su web. Quien lleva el club o el grupo la sube en «Web del club», abajo del todo, en «Vuestra pegatina en el muro»: una foto de la pegatina, mejor de frente y recortada. No sale hasta que la revisamos (suele ser en el día); al aceptarla os avisamos por el chat. Si no la aceptamos, ahí mismo veis por qué y podéis mandar otra. Si mandáis otra, la de antes deja de salir hasta que revisemos la nueva. Un club privado no sale en el muro.",
+    palabras: "pegatina pegatinas muro portada logo escudo casco adhesivo sticker subir enviar revisar aceptar",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web#pegatina" },
   },
   {
     pregunta: "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
@@ -1051,11 +1065,13 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
     preguntas: [
       "He pedido Jauría para mi club o grupo: ¿cómo entro?",
       "Soy simpatizante: ¿cómo paso a ser socio?",
+      "¿Dónde veo quién quiere entrar en el club?",
       "¿Podemos ser un club privado, que no vea nadie de fuera?",
       "¿De qué color se ve nuestro club o grupo en la app?",
       "¿Sale nuestro club en Google?",
       "¿Qué son las cifras que salen en nuestra web?",
       "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
+      "¿Cómo ponemos nuestra pegatina en el muro de Jauría?",
       "¿Cómo se lleva alguien nuestras salidas a su calendario?",
       "¿Cómo veo las rutas de otros clubes?",
       "¿Cómo invito a otro club a una salida?",
