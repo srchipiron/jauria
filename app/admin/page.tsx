@@ -1,6 +1,6 @@
 import { ALMACEN_GRATIS_GB, PESO_MEDIO_MB } from "@/lib/fotos-servidor";
 import Link from "next/link";
-import { Building2, ChevronRight, CircleCheck, Euro, Flag, HardDrive, LifeBuoy, Plus, UserPlus, Users, Wrench } from "lucide-react";
+import { Building2, ChevronRight, CircleCheck, Euro, Flag, HardDrive, LifeBuoy, Plus, Sticker, UserPlus, Users, Wrench } from "lucide-react";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,8 @@ export default async function Administracion({ searchParams }: { searchParams: P
   ]);
   // Creados desde «Crea tu club» y aún sin revisar (privados hasta que se den por buenos): lo primero de la portada.
   const { data: deSinRevisar } = await supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en");
+  // Pegatinas que esperan tu visto bueno para salir en el muro de la portada (migración 161).
+  const { count: pegatinas } = await supabase.from("pegatinas").select("club_id", { count: "exact", head: true }).eq("estado", "pendiente");
   const sinRevisar = (deSinRevisar ?? []) as { id: string; nombre: string; tipo: string; creado_en: string }[];
   const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
   const parada = Boolean(sitio?.mantenimiento);
@@ -90,6 +92,14 @@ export default async function Administracion({ searchParams }: { searchParams: P
           Icono: Flag,
           texto: `${reportes} ${reportes === 1 ? "reporte" : "reportes"} sin atender en los clubes`,
           ayuda: "Los atiendes tú desde aquí, sin entrar en cada club",
+        }
+      : null,
+    pegatinas
+      ? {
+          href: "/admin/pegatinas",
+          Icono: Sticker,
+          texto: `${pegatinas} ${pegatinas === 1 ? "pegatina espera" : "pegatinas esperan"} tu visto bueno`,
+          ayuda: "Para el muro de la portada de Jauría",
         }
       : null,
     almacenLleno

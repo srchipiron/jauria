@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChartColumn, FlaskConical, HeartPulse, House, LayoutDashboard, LifeBuoy, LogOut, Mail, Menu, Trophy, Users, Wrench } from "lucide-react";
+import { Building2, ChartColumn, FlaskConical, HeartPulse, House, LayoutDashboard, LifeBuoy, LogOut, Mail, Menu, Sticker, Trophy, Users, Wrench } from "lucide-react";
 import { Contador } from "@/components/avisos";
 import { BotonTema } from "@/components/elegir-tema";
 import { Hoja } from "@/components/hoja";
@@ -34,6 +34,7 @@ function grupos(laboratorio: boolean): { titulo: string; secciones: Seccion[] }[
         { href: "/admin/salud", texto: "Salud", Icono: HeartPulse, ayuda: "Qué clubes ruedan y cuáles se paran" },
         { href: "/admin/metricas", texto: "Métricas", Icono: ChartColumn, ayuda: "Quién usa la app y qué falla" },
         { href: "/admin/manada", texto: "Ranking", Icono: Trophy, ayuda: "Rangos y puntos de todos los clubes" },
+        { href: "/admin/pegatinas", texto: "Pegatinas", Icono: Sticker, ayuda: "Las que mandan los clubes para el muro" },
       ],
     },
     {
