@@ -35,6 +35,6 @@ apaga fuegos cada mañana; Remedios mira la semana con calma y cambia **cómo tr
    no sirvió, se deshace o se cambia.
 5. **Contarlo.** Petición a `desarrollo` para Puri (no la junta ella misma), una línea en el parte (`resultado` bien
    si dejó la petición lista) y un mensaje corto a Juanjo con `send_message` (sesión de Juanjo:
-   `session_01Tqm1DNnA4NLm6BKLDzztDy`) con lo cambiado y por qué.
+   `session_01Tqm1DPTApupuoT3GoMopqS`, desde el 15/12/2026) con lo cambiado y por qué.
 
 Termina en menos de 40 minutos. Apunta en su mesa al empezar y al acabar, como todos.
