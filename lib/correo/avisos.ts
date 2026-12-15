@@ -346,8 +346,10 @@ export async function recordatoriosDeManana(sitioDado?: string) {
     if (!club) continue;
     const [{ data: apuntados }, { data: radio }] = await Promise.all([
       servicio.from("asistencias").select("usuario_id").eq("salida_id", salida.id),
-      servicio.from("radio_del_club").select("club_id").eq("club_id", club.id).maybeSingle(),
+      servicio.from("radio_del_club").select("app").eq("club_id", club.id).maybeSingle(),
     ]);
+    // Con «Usamos nuestros intercomunicadores» no hay llamada a la que entrar: el recordatorio no la nombra.
+    const conRadio = Boolean(radio) && (radio as { app: string }).app !== "intercom";
     const ids = ((apuntados ?? []) as { usuario_id: string }[]).map((a) => a.usuario_id);
     if (!ids.length) continue;
     const tiempo = await malTiempoDeManana(salida.id, fila);
@@ -358,7 +360,7 @@ export async function recordatoriosDeManana(sitioDado?: string) {
       if (!quiere(d, "recordatorios")) continue;
       if (sinPunto && d.usuario_id === fila.creado_por) continue;
       const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
-      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio: Boolean(radio), tiempo, baja: bajas.baja });
+      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio, tiempo, baja: bajas.baja });
       const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "recordatorio", ref: salida.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
       if (r === "enviado") correos++;
     }

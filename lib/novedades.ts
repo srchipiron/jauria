@@ -39,6 +39,15 @@ export const NOVEDADES: Novedad[] = [
     nota: "Me mandaron cómo protege otra app sus mensajes y me puse a mirar la nuestra. Lo que más protege a un club es que nadie entre en la cuenta de quien lo lleva, así que he empezado por ahí.",
   },
   {
+    version: "0.89.13",
+    fecha: "2026-12-15",
+    titulo: "¿Usáis intercomunicadores? No hay nada que configurar",
+    cambios: [
+      "En «Hablar en ruta» hay una opción nueva: «Usamos nuestros intercomunicadores». Un toque y listo: en las salidas deja de salir lo de hablar en ruta y el paso de «Pon en marcha tu club» queda hecho.",
+    ],
+    nota: "Muchos ya vamos hablando con el Cardo o el Sena emparejados y no necesitamos llamada ni app. No tenía sentido obligar a montar algo que no vais a usar.",
+  },
+  {
     version: "0.89.12",
     fecha: "2026-12-15",
     titulo: "Que no se pare la rueda",
@@ -46,18 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Si en tu club o grupo lleváis más de diez días sin salida y no hay ninguna a la vista, a quien puede crearlas le llega un martes un correo con el botón para poner la próxima. Como mucho uno al mes, y no si ya has entrado esos días.",
     ],
     nota: "Mirando los clubes que ya ruedan con Jauría vi que, pasada una salida, a veces nadie se acuerda de poner la siguiente y la app se queda parada. Un recordatorio el martes da tiempo a quedar para el finde.",
-  },
-  {
-    version: "0.89.11",
-    fecha: "2026-12-14",
-    titulo: "La web del club, paso a paso",
-    cambios: [
-      "En «Web del club» puedes elegir «Paso a paso»: te pregunta una cosa cada vez (el logo y la foto, quiénes sois, dónde os juntáis, cómo os escriben y lo demás) y al final lo guardas todo junto.",
-      "Si prefieres verlo todo, «Todo en una pantalla» sigue ahí. Puedes cambiar de uno a otro a mitad sin perder lo que llevas escrito, y el móvil se acuerda de cuál te gusta.",
-      "Desde «Pon en marcha tu club», el logo y la web llevan directos al paso a paso.",
-      "En una salida, el aviso de «Tienes que abrir la ruta» te lleva a «Prepara la salida» para marcar el punto, aunque la hubieras escondido.",
-    ],
-    nota: "De los clubes de pruebas, tres de cinco no tenían logo ni el sitio donde se juntan. Eran treinta campos seguidos; así se rellenan sin agobiarse.",
   },
 ];
 
