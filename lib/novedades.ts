@@ -40,6 +40,16 @@ export const NOVEDADES: Novedad[] = [
     nota: "Casi nadie había abierto una inscripción en pruebas, y no por falta de concentraciones. Estaba escondida en «Editar»; ahora te la encuentras al preparar la salida.",
   },
   {
+    version: "0.89.14",
+    fecha: "2026-12-15",
+    titulo: "Tu cuenta, con el código del móvil",
+    cambios: [
+      "En «Perfil» → «Tu cuenta» podéis activar la verificación en dos pasos: al entrar, además de la contraseña, os pide las 6 cifras de una app del móvil (Google Authenticator o Microsoft Authenticator, gratis).",
+      "Si alguien se hace con vuestra contraseña, sin vuestro móvil no ve nada. Si lleváis el club, os lo recomiendo: ahí están los teléfonos y las cuotas de todos.",
+    ],
+    nota: "Me mandaron cómo protege otra app sus mensajes y me puse a mirar la nuestra. Lo que más protege a un club es que nadie entre en la cuenta de quien lo lleva, así que he empezado por ahí.",
+  },
+  {
     version: "0.89.13",
     fecha: "2026-12-15",
     titulo: "¿Usáis intercomunicadores? No hay nada que configurar",
@@ -47,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Hablar en ruta» hay una opción nueva: «Usamos nuestros intercomunicadores». Un toque y listo: en las salidas deja de salir lo de hablar en ruta y el paso de «Pon en marcha tu club» queda hecho.",
     ],
     nota: "Muchos ya vamos hablando con el Cardo o el Sena emparejados y no necesitamos llamada ni app. No tenía sentido obligar a montar algo que no vais a usar.",
-  },
-  {
-    version: "0.89.12",
-    fecha: "2026-12-15",
-    titulo: "Que no se pare la rueda",
-    cambios: [
-      "Si en tu club o grupo lleváis más de diez días sin salida y no hay ninguna a la vista, a quien puede crearlas le llega un martes un correo con el botón para poner la próxima. Como mucho uno al mes, y no si ya has entrado esos días.",
-    ],
-    nota: "Mirando los clubes que ya ruedan con Jauría vi que, pasada una salida, a veces nadie se acuerda de poner la siguiente y la app se queda parada. Un recordatorio el martes da tiempo a quedar para el finde.",
   },
 ];
 
@@ -121,6 +122,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
       "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista, que se abren paso a paso al preparar la salida. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "Si lleváis más de diez días sin salida y no hay ninguna a la vista, a quien puede crearlas le llega un martes un correo para poner la próxima.",
       "«Prepara la salida»: al crearla, lo que falta (el punto en el mapa, la ruta, los papeles, las paradas, el cartel), paso a paso y saltando lo que no haga falta.",
       "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
       "En cada salida, lo que dice la DGT cerca de la ruta (obras, cortes, accidentes, niebla) y los tramos de riesgo para motos por los que pasáis.",

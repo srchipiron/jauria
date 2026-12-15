@@ -660,6 +660,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta" },
   },
   {
+    pregunta: "¿Puedo pedir un código del móvil al entrar (verificación en dos pasos)?",
+    respuesta:
+      "Sí. En «Perfil» → «Tu cuenta» → «Verificación en dos pasos», toca «Activarla» y escanea el código QR con Google Authenticator o Microsoft Authenticator (gratis). Desde entonces, al entrar te pedimos la contraseña y las 6 cifras de la app: si alguien se hace con tu contraseña, sin tu móvil no ve nada. Te lo recomendamos si llevas el club. Si pierdes el móvil, escribe a hola@jauria.club desde el correo de tu cuenta y te la quitamos.",
+    palabras: "verificación dos pasos código móvil authenticator google microsoft seguridad 2fa doble factor proteger cuenta hackeo robar contraseña",
+    donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta#dos-pasos" },
+  },
+  {
     pregunta: "He olvidado mi contraseña",
     respuesta:
       "En la pantalla de «Entrar», toca «¿Se te ha olvidado la contraseña?», escribe tu email y te llega un correo con un enlace para poner una nueva. Si no te llega, mira en «Correo no deseado» o pide ayuda a quien lleva tu club.",
@@ -1025,6 +1032,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Quién ve mi teléfono y mi contacto de emergencia?",
       "¿Cómo cambio mi contraseña?",
       "He olvidado mi contraseña",
+      "¿Puedo pedir un código del móvil al entrar (verificación en dos pasos)?",
       "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",
       "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
       "¿Cómo me salgo del club o borro mi cuenta?",

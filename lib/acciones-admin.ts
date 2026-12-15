@@ -551,6 +551,27 @@ export async function suspenderUsuarioAdmin(usuarioId: string, suspender: boolea
   return { ok: suspender ? "Cuenta suspendida: ya no puede entrar (la sesión que tenga abierta caduca en menos de una hora)." : "Ya puede volver a entrar." };
 }
 
+/** Quita la verificación en dos pasos de alguien que ha perdido el móvil (lo pide desde el correo de su cuenta). */
+export async function quitarDosPasosAdmin(usuarioId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar." };
+  if (!ES_UUID.test(usuarioId)) return { error: "No se encuentra a esa persona." };
+  const { supabase, ok, yo } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  if (usuarioId === yo) return { error: "La tuya se quita en Supabase (Authentication > Users)." };
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Este sitio no tiene la clave de servicio configurada." };
+  const { data, error: alLeer } = await servicio.auth.admin.mfa.listFactors({ userId: usuarioId });
+  if (alLeer) return { error: "No se ha podido mirar." };
+  if (!data.factors.length) return { ok: "No la tenía activada." };
+  for (const f of data.factors) {
+    const { error } = await servicio.auth.admin.mfa.deleteFactor({ id: f.id, userId: usuarioId });
+    if (error) return { error: "No se ha podido quitar." };
+  }
+  await supabase.rpc("admin_anotar", { p_accion: "Verificación en dos pasos quitada", p_detalle: { usuario: usuarioId } });
+  revalidatePath(`/admin/usuarios/${usuarioId}`);
+  return { ok: "Quitada: ya entra solo con su contraseña. Si quiere, que la vuelva a activar en «Tu cuenta»." };
+}
+
 /** Borra una cuenta entera, con sus fotos. Hay que escribir su email para confirmar. */
 export async function borrarUsuarioAdmin(usuarioId: string, email: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   if (texto(datos, "confirmar").toLowerCase() !== email.toLowerCase()) return { error: "Escribe su email exacto para confirmar." };

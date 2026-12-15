@@ -50,14 +50,18 @@ function codigoDelMovil(clave: string) {
 }
 
 // La administración de ejemplo, con el segundo paso: se le quita el que tuviera y se da de alta otra vez.
-async function entrarComoAdmin(pagina: Page) {
-  await sinTutorial(pagina);
+async function quitarCodigoAlAdmin() {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const ADMIN = "10000000-0000-4000-8000-000000000099";
   const { data } = await servicio.auth.admin.mfa.listFactors({ userId: ADMIN });
   for (const f of data?.factors ?? []) await servicio.auth.admin.mfa.deleteFactor({ id: f.id, userId: ADMIN });
+}
+
+async function entrarComoAdmin(pagina: Page) {
+  await sinTutorial(pagina);
+  await quitarCodigoAlAdmin();
 
   await pagina.goto("/entrar");
   await pagina.getByLabel("Email").fill("admin@jauria.test");
@@ -3044,7 +3048,9 @@ test("«Hasta pronto» solo ofrece ir a tus otros clubes si te queda alguno", as
   await page.goto("/hasta-pronto?club=ejemplo-norte");
   await expect(page.getByRole("link", { name: "Ir a mis otros clubes o grupos" })).toBeVisible();
   await salirDeLaCuenta(page);
-  // La cuenta de la administración, solo con la contraseña, no es de ningún club.
+  // La cuenta de la administración, solo con la contraseña, no es de ningún club. (Sin el código activado: con él, la
+  // contraseña sola lleva a pedirlo.)
+  await quitarCodigoAlAdmin();
   await page.goto("/entrar");
   await page.getByLabel("Email").fill("admin@jauria.test");
   await page.getByLabel("Contraseña").fill(CONTRASENA);
@@ -4220,4 +4226,53 @@ test("material: la junta apunta la banderola, un socio se la lleva, otro la ve p
     await servicio.from("material").delete().eq("club_id", clubId);
     await servicio.from("clubes").update({ material_activo: false }).eq("id", clubId);
   }
+});
+
+test("la verificación en dos pasos se activa en «Tu cuenta», la pide al entrar y se quita", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const NURIA = "10000000-0000-4000-8000-000000000008";
+  const quitar = async () => {
+    const { data } = await servicio.auth.admin.mfa.listFactors({ userId: NURIA });
+    for (const f of data?.factors ?? []) await servicio.auth.admin.mfa.deleteFactor({ id: f.id, userId: NURIA });
+  };
+  await quitar();
+  try {
+    await entrar(page, "socio3@demo.test");
+    await page.goto("/c/demo/perfil/cuenta");
+    await page.getByRole("button", { name: "Activarla" }).click();
+    const clave = (await page.getByTestId("clave-dos-pasos").textContent())!.trim();
+    await page.getByLabel("Código de 6 cifras").fill(codigoDelMovil(clave));
+    await page.getByRole("button", { name: "Activar", exact: true }).click();
+    await expect(page.getByText("Activada", { exact: true })).toBeVisible();
+
+    // Con la contraseña sola no se ve nada: pide el código y después lleva a donde se iba.
+    await page.context().clearCookies();
+    await page.goto("/entrar");
+    await page.getByLabel("Email").fill("socio3@demo.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/entrar\/codigo/);
+    await page.goto("/c/demo/salidas");
+    await expect(page).toHaveURL(/\/entrar\/codigo\?siguiente=%2Fc%2Fdemo%2Fsalidas/);
+    await page.getByLabel("Código de 6 cifras").fill(codigoDelMovil(clave));
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
+    await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
+
+    await page.goto("/c/demo/perfil/cuenta");
+    await page.getByRole("button", { name: "Quitarla" }).click();
+    await expect(page.getByRole("button", { name: "Activarla" })).toBeVisible();
+  } finally {
+    await quitar();
+  }
+});
+
+test("al volver de Google sin cuenta en Jauría, «Entrar» lo explica y no queda nada a medias", async ({ page }) => {
+  // La galleta la pone «Entrar con Google» antes de ir a Google; aquí se simula la vuelta con el registro cerrado.
+  await page.context().addCookies([{ name: "jauria_google", value: "-", url: "http://localhost:3002" }]);
+  await page.goto("/auth/confirmar?error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed");
+  await expect(page).toHaveURL(/\/entrar\?google=sin-cuenta$/);
+  await expect(page.getByText("No hay ninguna cuenta de Jauría con ese correo de Google")).toBeVisible();
+  expect((await page.context().cookies()).some((c) => c.name === "jauria_google")).toBe(false);
 });

@@ -36,7 +36,7 @@ export default function Privacidad() {
       <Apartado titulo="Qué datos guardamos">
         <ul>
           <li>
-            <strong>Cuenta:</strong> email, nombre y contraseña (guardada cifrada: nadie puede leerla, tampoco nosotros).
+            <strong>Cuenta:</strong> email, nombre y contraseña (guardada cifrada: nadie puede leerla, tampoco nosotros). Si entras con Google, Google nos confirma tu correo y nos pasa tu nombre y tu foto de Google; solo usamos el correo para saber qué cuenta de Jauría es la tuya y no guardamos ninguna contraseña de Google. Si activas la verificación en dos pasos, también la clave que comparte tu app de códigos del móvil, solo para comprobar las 6 cifras al entrar; si la quitas, se borra.
           </li>
           <li>
             <strong>Si creas un club o grupo</strong> desde «Crea tu club o grupo»: su nombre y su pueblo, tu nombre, tu email y, si lo pones, tu teléfono, para
