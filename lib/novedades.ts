@@ -29,6 +29,18 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.11",
+    fecha: "2026-12-14",
+    titulo: "La web del club, paso a paso",
+    cambios: [
+      "En «Web del club» puedes elegir «Paso a paso»: te pregunta una cosa cada vez (el logo y la foto, quiénes sois, dónde os juntáis, cómo os escriben y lo demás) y al final lo guardas todo junto.",
+      "Si prefieres verlo todo, «Todo en una pantalla» sigue ahí. Puedes cambiar de uno a otro a mitad sin perder lo que llevas escrito, y el móvil se acuerda de cuál te gusta.",
+      "Desde «Pon en marcha tu club», el logo y la web llevan directos al paso a paso.",
+      "En una salida, el aviso de «Tienes que abrir la ruta» te lleva a «Prepara la salida» para marcar el punto, aunque la hubieras escondido.",
+    ],
+    nota: "De los clubes de pruebas, tres de cinco no tenían logo ni el sitio donde se juntan. Eran treinta campos seguidos; así se rellenan sin agobiarse.",
+  },
+  {
     version: "0.89.9",
     fecha: "2026-12-14",
     titulo: "Abre tu salida de un toque",
@@ -45,14 +57,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "La web de cada club o grupo le cuenta a Google más cosas: dónde está vuestra sede, cómo contactaros y que sois de vuestro pueblo, para que al buscar vuestro nombre salgáis vosotros los primeros.",
       "Arriba en la web ya no pone «Almería, Almería» cuando el pueblo y la provincia se llaman igual.",
-    ],
-  },
-  {
-    version: "0.89.6",
-    fecha: "2026-12-14",
-    titulo: "Cada petición, una sola vez",
-    cambios: [
-      "En el panel de la junta, la petición de «Quiero ser socio» de cada simpatizante sale una sola vez, y siempre con el correo de su cuenta, que es donde le vais a escribir.",
     ],
   },
 ];
