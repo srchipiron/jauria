@@ -7,7 +7,7 @@ import { Pestanas } from "@/components/pestanas";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
-import { guardarBtTalk, guardarRadio, quitarRadio } from "@/lib/acciones-radio";
+import { guardarBtTalk, guardarRadio, quitarRadio, usamosIntercom } from "@/lib/acciones-radio";
 import { COLUMNAS_RADIO, leerRadio, mensajeInstalarBtTalk, nombreDeLaRadio } from "@/lib/radio";
 import { enlaceWhatsApp } from "@/lib/formato";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
@@ -40,6 +40,7 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
   const radio = leerRadio(data);
   const enlace = radio?.app === "enlace" ? radio.enlace : null;
   const bttalk = radio?.app === "bttalk" ? radio : null;
+  const intercom = radio?.app === "intercom";
   const porcentaje = lista.length ? Math.round((conBtTalk.length / lista.length) * 100) : 0;
 
   const pasoWhatsApp = (
@@ -158,14 +159,26 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
         <h1 className="titular text-3xl">Hablar en ruta</h1>
         <p className="mt-1 text-muted-foreground">
           Para hablar todos en ruta, gratis, con el móvil en el bolsillo y por el intercomunicador del casco. Se pone una
-          vez aquí y en cada salida sale un botón para entrar.
+          vez aquí y en cada salida sale un botón para entrar. Si ya os habláis con los intercomunicadores, no hace falta
+          nada: díselo a Jauría con un toque.
         </p>
       </header>
 
       {/* Lo que hay ahora y cómo lo ven en la salida. */}
       <section className="flex flex-col gap-3">
         <TituloSeccion>Ahora mismo</TituloSeccion>
-        {radio ? (
+        {intercom ? (
+          <Card className="flex flex-col gap-4">
+            <p className="flex items-center gap-2 font-bold text-exito">
+              <CircleCheck className="size-5 shrink-0" />
+              Habláis con vuestros intercomunicadores
+            </p>
+            <p className="text-sm text-muted-foreground">
+              No hace falta nada más: en las salidas no sale ningún botón para hablar ni los mensajes de voz de Jauría.
+            </p>
+            <Formulario accion={quitarRadio.bind(null, slug)} boton="Quitarlo" variante="outline" confirmar="¿Quitarlo? En las salidas volverán a salir los mensajes de voz de Jauría." />
+          </Card>
+        ) : radio ? (
           <Card className="flex flex-col gap-4">
             <p className="flex items-center gap-2 font-bold text-exito">
               <CircleCheck className="size-5 shrink-0" />
@@ -196,9 +209,9 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
             </p>
           </Card>
         ) : (
-          <Card>
+          <Card className="flex flex-col gap-3">
             <p className="font-semibold">Todavía no tenéis nada puesto.</p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Mientras tanto, en las salidas solo hay mensajes de voz de Jauría (pulsar y hablar), que necesitan la pantalla
               encendida. Elige abajo cómo queréis hablar: en dos minutos está.
             </p>
@@ -206,9 +219,23 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
         )}
       </section>
 
+      {/* Quien ya se habla con los intercomunicadores emparejados no tiene que montar nada (pedido por el dueño, 15/12/2026). */}
+      {intercom ? null : (
+        <section className="flex flex-col gap-3">
+          <TituloSeccion>¿Usáis intercomunicadores?</TituloSeccion>
+          <Card className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">
+              Si os habláis con los intercomunicadores del casco (Cardo, Sena, Midland…) emparejados entre vosotros, no
+              hace falta llamada ni app: toca aquí y en las salidas no saldrá nada de esto.
+            </p>
+            <Formulario accion={usamosIntercom.bind(null, slug)} boton="Usamos nuestros intercomunicadores" variante="outline" vaciar={false} />
+          </Card>
+        </section>
+      )}
+
       {/* Cuál elegir: lo justo para decidir sin leer los pasos. */}
       <section className="flex flex-col gap-3">
-        <TituloSeccion>{radio ? "Cambiar a la otra" : "Elige cómo"}</TituloSeccion>
+        <TituloSeccion>{intercom ? "Si algún día queréis hablar con el móvil" : radio ? "Cambiar a la otra" : "Elige cómo con el móvil"}</TituloSeccion>
         <div className="grid gap-3 sm:grid-cols-2">
           <Card className="flex flex-col gap-2">
             <p className="font-bold">WhatsApp</p>

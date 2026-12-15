@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.13",
+    fecha: "2026-12-15",
+    titulo: "¿Usáis intercomunicadores? No hay nada que configurar",
+    cambios: [
+      "En «Hablar en ruta» hay una opción nueva: «Usamos nuestros intercomunicadores». Un toque y listo: en las salidas deja de salir lo de hablar en ruta y el paso de «Pon en marcha tu club» queda hecho.",
+    ],
+    nota: "Muchos ya vamos hablando con el Cardo o el Sena emparejados y no necesitamos llamada ni app. No tenía sentido obligar a montar algo que no vais a usar.",
+  },
+  {
     version: "0.89.9",
     fecha: "2026-12-14",
     titulo: "Abre tu salida de un toque",
@@ -45,14 +54,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "La web de cada club o grupo le cuenta a Google más cosas: dónde está vuestra sede, cómo contactaros y que sois de vuestro pueblo, para que al buscar vuestro nombre salgáis vosotros los primeros.",
       "Arriba en la web ya no pone «Almería, Almería» cuando el pueblo y la provincia se llaman igual.",
-    ],
-  },
-  {
-    version: "0.89.6",
-    fecha: "2026-12-14",
-    titulo: "Cada petición, una sola vez",
-    cambios: [
-      "En el panel de la junta, la petición de «Quiero ser socio» de cada simpatizante sale una sola vez, y siempre con el correo de su cuenta, que es donde le vais a escribir.",
     ],
   },
 ];

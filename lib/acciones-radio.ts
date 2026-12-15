@@ -48,6 +48,19 @@ export async function guardarBtTalk(slug: string, _previo: EstadoAccion, datos: 
   return { ok: "Guardado: en cada salida saldrá el botón para abrir BT Talk." };
 }
 
+// «Usamos intercomunicadores» (migración 155): se habla con los intercomunicadores emparejados entre sí, sin el móvil.
+// No hay nada que configurar: en las salidas deja de salir lo de hablar en ruta.
+export async function usamosIntercom(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club o grupo." };
+  const { error } = await supabase
+    .from("radio_del_club")
+    .upsert({ club_id: clubId, app: "intercom", enlace: null, grupo: null, nota: null }, { onConflict: "club_id" });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Apuntado: en las salidas ya no sale nada de hablar en ruta." };
+}
+
 export async function quitarRadio(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club o grupo." };
