@@ -55,4 +55,19 @@ test.describe("solicitudes de entrada", () => {
     aguanta("el simpatizante se la manda ya aceptada",
       await (await como("simpatizante")).from("solicitudes").insert({ club_id: CLUB, usuario_id: P.simpatizante.id, nombre: "Ataque", email: "x@aud.test", estado: "aceptada" }).select("id"), { rechazo: true });
   });
+  // 15/12: arreglado en la migración 154 (candado por persona y el email de su cuenta).
+  test("el simpatizante no llena la bandeja de la junta: diez a la vez dejan una", async () => {
+    const yo = await como("simpatizante");
+    await Promise.all(Array.from({ length: 10 }, () =>
+      yo.from("solicitudes").insert({ club_id: CLUB, usuario_id: P.simpatizante.id, nombre: "Ataque: quiero ser socio", email: "simpatizante.club@aud.test" })));
+    const n = Number(sql(`select count(*) from public.solicitudes where club_id = '${CLUB}' and usuario_id = '${P.simpatizante.id}' and estado = 'pendiente';`)[0]);
+    expect(n, `ROTO: hay ${n} solicitudes pendientes del mismo simpatizante`).toBeLessThanOrEqual(1);
+  });
+
+  test("la solicitud del simpatizante lleva el email de su cuenta, no el que él escriba", async () => {
+    sql(`begin; set local session_replication_role = replica; delete from public.solicitudes where usuario_id = '${P.simpatizante.id}'; commit;`);
+    await (await como("simpatizante")).from("solicitudes").insert({ club_id: CLUB, usuario_id: P.simpatizante.id, nombre: "Ataque: quiero ser socio", email: "presidencia.falsa@aud.test" });
+    const email = sql(`select email from public.solicitudes where usuario_id = '${P.simpatizante.id}' and estado = 'pendiente';`)[0];
+    expect(email, "ROTO: la solicitud lleva un email que no es el de su cuenta").toBe(P.simpatizante.email);
+  });
 });
