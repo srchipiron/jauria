@@ -359,8 +359,39 @@ export function hueco(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCo
 }
 
 /** Para quien lleva la gente: alguien ha pedido entrar desde la web del club o grupo. */
-export function solicitud(p: { sitio: string; club: ClubEnCorreo; nombre: string; quien: string; mensaje?: string | null; moto?: string | null; baja?: string }): Contenido {
+export function solicitud(p: {
+  sitio: string;
+  club: ClubEnCorreo;
+  nombre: string;
+  quien: string;
+  mensaje?: string | null;
+  moto?: string | null;
+  baja?: string;
+  /** Si ya está dentro y lo pide desde la app («Quiero ser socio»): la frase de `pideSerSocio`. */
+  yaDentro?: string | null;
+}): Contenido {
   const pal = palabras(p.club.tipo);
+  if (p.yaDentro) {
+    const pide = p.yaDentro.replace(/^Ya es /, "ya es ").replace(/\.$/, "");
+    return {
+      asunto: `${p.quien} quiere ser ${pal.socio} de ${p.club.nombre}`,
+      correo: {
+        sitio: p.sitio,
+        ...delClub(p.club),
+        portada: null,
+        etiqueta: "Quiere dar el paso",
+        previo: `${p.quien} ${pide}. Contéstale pronto: es cuando más ganas tiene.`,
+        titulo: `${p.quien} quiere dar el paso`,
+        parrafos: [
+          `Hola, ${p.nombre}. **${p.quien}** ${pide}: lo ha pedido desde la app. Si os parece bien, cámbiale el rol en su ficha y la petición se cierra sola; si no, descártala en el panel.`,
+        ],
+        ficha: p.mensaje ? [{ icono: "💬", titulo: "Su mensaje", valor: p.mensaje.slice(0, 400) }] : [],
+        boton: { texto: "Verlo en el panel", url: `${p.sitio}/c/${p.club.slug}/junta#solicitudes` },
+        motivo: `Te escribimos porque llevas la gente de ${p.club.nombre}.`,
+        baja: p.baja,
+      },
+    };
+  }
   return {
     asunto: `${p.quien} quiere entrar en ${p.club.nombre}`,
     correo: {

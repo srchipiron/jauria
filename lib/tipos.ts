@@ -144,6 +144,15 @@ export function nombresDeRol(tipo: TipoClub | null | undefined, genero?: Genero 
 }
 
 /**
+ * Lo que pide quien ya está dentro como simpatizante y le da a «Quiero ser socio», con las palabras del club o del grupo
+ * y en su género: «Ya es simpatizante y quiere ser socio», «Ya es amiga y quiere ser miembro».
+ */
+export function pideSerSocio(tipo: TipoClub | null | undefined, genero?: Genero | null) {
+  const r = nombresDeRol(tipo, genero);
+  return `Ya es ${r.simpatizante.toLowerCase()} y quiere ser ${r.socio.toLowerCase()}.`;
+}
+
+/**
  * El rótulo de alguien en su club o grupo: en un club, su cargo si lo tiene («Tesorero») o su rol; en un grupo de
  * amigos, siempre el nombre del rol del grupo («Lo lleva», «Miembro»), aunque le quede un cargo de cuando era club.
  */

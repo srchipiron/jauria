@@ -1227,3 +1227,15 @@ vuelve a compartir. No se guarda nada nuevo en la base (ni `/privacidad`), a cam
 pantalla abierta cuando paró. Ojo: la Next mete un `role="alert"` propio (el anunciador de rutas); la prueba mira que
 no salga «quedado atrás». Prueba de recorrido «quien va a una salida comparte su ubicación…»: el presidente ve a Elena
 y luego «Elena ha dejado de compartir (ahora mismo)».
+
+**v0.89.23 (15/12/2026, sin migración) · «Quieren entrar», bien dicho.** Mejora propuesta en las auditorías del 14 y
+15/12, hecha a petición de Javi («sigue desarrollando»). El apartado del panel de la junta se llamaba «Solicitudes de
+la web» aunque las de «Quiero ser socio» vienen de la app, y decía «quiere ser socio» a pelo. Ahora se llama «Quieren
+entrar» (también el atajo de arriba) y la frase sale de `pideSerSocio(tipo, genero)` en `lib/tipos.ts`, con las
+palabras del club o del grupo y el género del perfil («Ya es amiga y quiere ser miembro»). Decidido: `pedirSerSocio`
+ya no guarda esa frase en `solicitudes.mensaje` (solo lo que escribe la persona; la frase la pone quien lo enseña), y
+el panel le quita el «Ya es simpatizante y quiere ser socio.» a las peticiones viejas que lo llevaban, para no decirlo
+dos veces. El correo a la junta (`correoDeSolicitud`) mira `usuario_id` y, si ya está dentro, manda la versión «Quiere
+dar el paso» (cambiarle el rol en su ficha) en vez de «invítale» (muestra `solicitud_socio`). Pregunta nueva en la
+ayuda: «¿Dónde veo quién quiere entrar en el club?». La prueba de recorrido «el simpatizante pide ser socio…» mira el
+título y que la frase salga una sola vez. Sin portada: no cambia lo que hace la app, solo cómo lo dice.

@@ -79,6 +79,10 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
     m("solicitud", "Quiere unirse", "Alguien rellena «Quiero unirme» en la web: a quien lleva la gente del club.", C.solicitud({
       sitio, club, nombre: "El Presi", quien: "Antonio García", moto: "Yamaha Ténéré 700", mensaje: "Hola, os vi en la salida de Berja y me gustaría rodar con vosotros.", baja,
     })),
+    m("solicitud_socio", "Quiere dar el paso", "Un simpatizante pulsa «Quiero ser socio» en la app: a quien lleva la gente del club.", C.solicitud({
+      sitio, club, nombre: "El Presi", quien: "Lola Martín", mensaje: "Llevo ya tres salidas con vosotros y me encantaría quedarme.", baja,
+      yaDentro: "Ya es simpatizante y quiere ser socia.",
+    })),
     m("salida_cancelada", "Salida cancelada", "Se cancela una salida: a quien estaba apuntado.", C.salidaCancelada({ sitio, club, salida, nombre: "Carmen", baja })),
     m("resumen", "Lo que se mueve en tu club", "Algún jueves, como mucho una vez al mes, a quien lleva días sin entrar y solo si hay novedades.", C.resumenDelClub({
       sitio, club, nombre: "Carmen", salidas: [{ titulo: salida.titulo, fecha: salida.fecha, apuntados: 8 }], noticias: { cuantas: 2, ultima: "Cena de Navidad: apúntate antes del día 10" }, mensajes: 34, baja,

@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.23",
+    fecha: "2026-12-15",
+    titulo: "Quién quiere entrar, bien dicho",
+    cambios: [
+      "En el panel de la junta, el apartado de la gente que pide entrar se llama ahora «Quieren entrar»: ahí sale quien lo pide desde la web del club y quien ya es simpatizante y pulsa «Quiero ser socio» en la app.",
+      "Y lo dice como es: «Ya es simpatizante y quiere ser socia» si ella lo ha elegido así en su perfil, o «Ya es amigo y quiere ser miembro» en un grupo. El correo que os llega, igual.",
+    ],
+  },
+  {
     version: "0.89.22",
     fecha: "2026-12-15",
     titulo: "Ha dejado de compartir, que no es lo mismo que perderse",
@@ -47,16 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Y si entras con Google, ya no te pide el código: de eso se encarga Google. Solo te lo pide al entrar con tu email y tu contraseña.",
     ],
   },
-  {
-    version: "0.89.19",
-    fecha: "2026-12-15",
-    titulo: "Entra con tu cuenta de Google",
-    cambios: [
-      "En «Entrar» tienes «Continuar con Google»: si tu cuenta de Jauría usa el mismo correo que tu Google, entras con un toque y sin contraseña.",
-      "Y para la primera vez, igual: al abrir la invitación o el enlace de tu club o grupo, «Continuar con Google» te crea la cuenta con tu nombre y tu correo. Sin contraseña nueva y sin esperar al correo de confirmar.",
-    ],
-    nota: "Lo vi en otra app de rutas y me pareció de lo más cómodo: a nadie le gusta inventarse otra contraseña para quedar a rodar.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,6 +63,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Una cuenta vale para todos tus clubes y grupos: si te invitan a otro, «Ya tengo cuenta: entrar» y te unes con un toque.",
