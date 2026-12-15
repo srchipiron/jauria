@@ -69,7 +69,14 @@ export default async function Unirse({
         <p className="text-sm font-medium text-muted-foreground">{loAcabaDeCrear ? "Último paso para entrar en" : "Te han invitado a"}</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{invitacion.club_nombre}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
-          Hola, {invitacion.nombre.split(" ")[0]}. {loAcabaDeCrear ? "Lo llevas tú, como" : "Entras como"} <Badge className="text-sm">{nombresDeRol(tipoClub)[invitacion.rol]}</Badge>
+          Hola, {invitacion.nombre.split(" ")[0]}.{" "}
+          {loAcabaDeCrear ? (
+            "Lo llevas tú."
+          ) : (
+            <>
+              Entras como <Badge className="text-sm">{nombresDeRol(tipoClub)[invitacion.rol]}</Badge>
+            </>
+          )}
         </p>
       </header>
 
