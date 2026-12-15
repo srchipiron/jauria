@@ -49,8 +49,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- Que la junta vea si la persona invitada ya ha abierto la invitación («abierta» o «sin abrir», nada más) (9/12; la más
-  valiosa de la semana según el repaso del 13/12).
 - Un solo correo la víspera para quien organiza una salida sin punto en el mapa: hoy le llegan dos (11/12).
 
 - **Funciones por club (0.86.0):** si otros clubes piden más cosas propias, meterlas como columna en
@@ -78,6 +76,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.15: la junta ve si la persona invitada ya ha abierto la invitación («Abierta» o «Sin abrir»).
 - v0.89.6: «Quiero ser socio» deja una sola petición pendiente por persona, con el email de su cuenta.
 - v0.89.5: el botón que pone el punto del mapa con tu posición se llama «Mi posición» (antes «Estoy aquí», como el de
   llegar, y el día de la salida salían los dos en la misma pantalla); el cuadro «Mi taller» del inicio dice «Vacío» si

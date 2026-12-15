@@ -1186,3 +1186,14 @@ peticiones a la vez; fallaba 5 de 6 veces sin el candado y pasa siempre con él)
 
 - **Abrir una salida de un toque (v0.89.9, sin migración, 14/12/2026; de lo que pide la gente: «hay pocas salidas abiertas»).** En la hoja de «Compartir la salida», quien la lleva (`llevoEsta`) ve «Abrirla a todo el mundo» si la salida está por hacer, no está cancelada, no es abierta y es oficial (o es de un grupo): una ruta libre de un club nunca es abierta. Acción `abrirSalida` en `lib/acciones.ts`: `update abierta = true` con la sesión de quien pulsa (la RLS decide), comprueba que de verdad ha quedado abierta y refresca la web del club, `/rutas`, `/concentraciones`, la portada y el mapa del sitio. Pide confirmación diciendo lo que se ve (punto de encuentro y ruta, no quién va). Para volver a cerrarla sigue estando la casilla de «Editar». Probado en local: un socio no ve el botón; el presidente lo pulsa en «Cena de socios» y la hoja pasa a ofrecer los botones de compartir el enlace público. En la misma versión, el inicio sin salida a la vista enseña a quien tiene `salidas.organizar` o `salidas.proponer` un botón a `/salidas/nueva` («Crear la próxima salida», o «Proponer una ruta libre»/«Proponer una salida»): el 14/12 ninguno de los tres clubes de pruebas tenía salidas por delante.
 - **Facebook en la portada y en «muy pronto» (v0.89.10, sin migración, 14/12/2026; pedido por el dueño al poner a punto la página de Facebook).** La página https://www.facebook.com/jauriamoto ya existe, así que entra en `REDES` de la portada y como botón junto a Instagram en `/muy-pronto` (lo que se ve en jauria.club). Sin novedad: es un enlace, no algo que haga la app. Ojo: los enlaces de la página de Facebook a la web llevan `utm_source=facebook` (información, botón «Registrarse», publicaciones y respuesta de Messenger) para ver en las estadísticas lo que llega de ahí.
+
+**v0.89.15 · ¿Ha abierto ya la invitación? (15/12/2026, migración 159, prueba 141; mejora de la auditoría nocturna del
+martes, propuesta en los informes del 9 al 14/12 y pedida por Juanjo).** `invitaciones.abierta` (solo sí o no; sin hora
+ni lugar, a propósito). La marca `public.invitacion_abierta(token)` (también sin sesión; solo pendientes y sin
+caducar; no dice si el enlace existe) y nadie más: el disparador `a02_abierta` la pone a `false` al crear y deshace
+cualquier otro cambio si no viene con la marca `jauria.abrir`. La llama `components/invitacion-abierta.tsx` desde el
+móvil de quien abre `/c/<club>/unirse/<token>` (acción `marcarInvitacionAbierta`), no el servidor al pintar la página:
+la vista previa de WhatsApp al mandar el enlace pide la página y no debe contar. En el panel de la junta, «Invitaciones
+sin usar» dice «Abierta» o «Sin abrir». `/privacidad` y la pregunta «¿Cómo invito a alguien al club?» lo cuentan. La
+prueba de recorrido «la junta invita…» mira «Sin abrir», que pedir la página sin abrirla no cuenta y «Abierta» después.
+

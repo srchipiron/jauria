@@ -324,7 +324,7 @@ test("la junta publica una noticia y el socio raso no tiene panel", async ({ pag
   await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
 });
 
-test("la junta invita y la persona invitada se crea la cuenta y entra en el club", async ({ page }) => {
+test("la junta invita y la persona invitada se crea la cuenta y entra en el club", async ({ page, browser }) => {
   await entrar(page, "junta@demo.test");
   await page.getByRole("link", { name: "Junta", exact: true }).click();
   await page.getByLabel("Nombre de la persona").fill(NOMBRE_INVITADO);
@@ -338,6 +338,23 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
   const enlace = (await page.getByTestId("enlace-invitacion").innerText()).trim();
   expect(enlace).toContain("/c/demo/unirse/");
   const ruta = new URL(enlace).pathname;
+
+  // En sus invitaciones, la junta la ve «Sin abrir»; en cuanto la persona abre el enlace, «Abierta» (auditoría 15/12/2026).
+  await page.goto("/c/demo/junta#invitaciones");
+  const fila = page.getByRole("link", { name: new RegExp(NOMBRE_INVITADO) });
+  await expect(fila).toContainText("Sin abrir");
+  // Pedir la página sin abrirla en un móvil (como la vista previa de WhatsApp al mandar el enlace) no cuenta.
+  expect((await page.request.get(ruta)).ok()).toBe(true);
+  await page.reload();
+  await expect(fila).toContainText("Sin abrir");
+  const invitada = await browser.newPage();
+  await invitada.goto(ruta);
+  await expect(invitada.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
+  await expect.poll(async () => {
+    await page.reload();
+    return fila.innerText();
+  }).toContain("Abierta");
+  await invitada.close();
 
   await salirDeLaCuenta(page);
   await expect(page).toHaveURL(/\/$/);
