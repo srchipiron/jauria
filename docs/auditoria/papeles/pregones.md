@@ -57,7 +57,7 @@ resultado, como todos: `GUIA.md` → «El taller»).
 5. **Lo que contestan:** si Javi apunta en `clubes.md` que un club respondió, prepara la respuesta o el siguiente
    paso (dar de alta con «Crea tu club», enseñarles la app).
 6. **Contarlo:** una petición a `desarrollo` con los ficheros de `docs/captacion/` (Puri la junta; si te bloquean el
-   commit, no insistas: manda a Juanjo por `send_message` el contenido entero de los ficheros y los sube él), una línea en el
+   commit, no insistas: manda a Juanjo (`session_01Tqm1DPTApupuoT3GoMopqS`) por `send_message` el contenido entero de los ficheros y los sube él), una línea en el
    parte, una frase en `PENDIENTES.md` → «Para el dueño» («Tienes N mensajes listos para mandar»), y **los mensajes
    de la semana también en tu respuesta final**, uno detrás de otro con el contacto encima: Javi los copia desde el
    móvil abriendo tu conversación en la app de Claude.
