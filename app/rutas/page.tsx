@@ -4,31 +4,48 @@ import { Map as IconoMapa } from "lucide-react";
 import { HechoConJauria } from "@/components/hecho-con-jauria";
 import { Marca } from "@/components/marca";
 import { RutasAbiertas, type RutaDeClub } from "@/components/rutas-abiertas";
+import { RutasHechas, type RutaHecha } from "@/components/rutas-hechas";
 import { Button } from "@/components/ui/button";
 import { misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { COLUMNAS_SALIDA, type Salida } from "@/lib/tipos";
+import { aligerar, leerRuta } from "@/lib/gpx";
+import { COLUMNAS_SALIDA, type Dificultad, type Salida } from "@/lib/tipos";
 
 export const metadata: Metadata = {
   title: "Rutas en moto abiertas",
   alternates: { canonical: "/rutas" },
-  description: "Las rutas en moto abiertas de los clubes y grupos de Jauría: por provincia, tipo de moto y fecha. Apúntate a rodar con otros.",
+  description:
+    "Las rutas en moto abiertas de los clubes y grupos de Jauría: las que vienen, por provincia, tipo de moto y fecha, y las que ya se hicieron, con su trazado y sus km. Apúntate a rodar con otros.",
 };
 
 // Las rutas abiertas de todos los clubes: lo que hace comunidad. Solo salen las oficiales (las que organiza un club),
 // no las rutas libres de un socio, para que el nombre de un club no vaya en algo que no organiza. Pública.
 export default async function Rutas() {
   const supabase = await crearCliente();
-  const [{ data }, mios] = await Promise.all([
+  const ahora = new Date().toISOString();
+  const [{ data }, { data: hechas }, mios] = await Promise.all([
     supabase
       .from("salidas")
       .select(`${COLUMNAS_SALIDA}, clubes!inner(slug, nombre, color, logo_ruta, provincia, localidad)`)
       .eq("abierta", true)
       .eq("oficial", true)
       .eq("estado", "programada")
-      .gte("fecha", new Date().toISOString())
+      .gte("fecha", ahora)
       .order("fecha")
       .limit(200),
+    // Las ya hechas, con trazado. Aquí sí se pide `ruta` (las listas no lo piden): se aligera abajo y a la pantalla solo
+    // llega la forma, sin el punto de encuentro.
+    supabase
+      .from("salidas")
+      .select("id, titulo, fecha, ruta, ruta_km, dificultad, clubes!inner(slug, nombre, color, provincia)")
+      .eq("abierta", true)
+      .eq("oficial", true)
+      .eq("estado", "programada")
+      .lt("fecha", ahora)
+      .not("ruta", "is", null)
+      .gt("ruta_km", 0)
+      .order("fecha", { ascending: false })
+      .limit(60),
     misClubes(),
   ]);
   const rutas: RutaDeClub[] = ((data ?? []) as unknown as (Salida & { clubes: RutaDeClub["club"] })[]).map(({ clubes, ...salida }) => ({
@@ -36,6 +53,33 @@ export default async function Rutas() {
     club: clubes,
   }));
   const miClub = mios[0];
+
+  // Los clubes repiten sus rutas: la misma (mismo club, título y km redondeados) sale una vez, la última.
+  const vistas = new Set<string>();
+  const rutasHechas: RutaHecha[] = [];
+  for (const fila of (hechas ?? []) as unknown as {
+    id: string;
+    titulo: string;
+    fecha: string;
+    ruta: unknown;
+    ruta_km: number;
+    dificultad: Dificultad | null;
+    clubes: RutaHecha["club"];
+  }[]) {
+    const trazado = leerRuta(fila.ruta);
+    const clave = `${fila.clubes.slug}|${fila.titulo.trim().toLowerCase()}|${Math.round(Number(fila.ruta_km))}`;
+    if (!trazado || trazado.length < 2 || vistas.has(clave)) continue;
+    vistas.add(clave);
+    rutasHechas.push({
+      id: fila.id,
+      titulo: fila.titulo,
+      fecha: fila.fecha,
+      km: Number(fila.ruta_km),
+      dificultad: fila.dificultad,
+      trazado: aligerar(trazado, 60).map(([lat, lon]): [number, number] => [Math.round(lat * 1e3) / 1e3, Math.round(lon * 1e3) / 1e3]),
+      club: fila.clubes,
+    });
+  }
 
   return (
     <div className="fondo-club min-h-dvh">
@@ -67,6 +111,8 @@ export default async function Rutas() {
         </section>
 
         <RutasAbiertas rutas={rutas} />
+
+        <RutasHechas rutas={rutasHechas} />
 
         <section className="canto asfalto rounded-3xl p-6 text-center">
           <h2 className="titular text-3xl">¿Tu club no sale aquí?</h2>
