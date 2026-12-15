@@ -60,8 +60,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
-- Ya no hace falta (desde la v0.59.1 quien crea la salida va siempre): avisar a quien la crea si su moto no es del tipo
-  marcado.
 
 - **Ideas de Family Bike (otra app de rutas, vista el 15/12/2026 a petición del dueño):** entrar con Google (lo que
   más quita pereza; respetar que solo se entra con invitación o enlace del club; necesita que el dueño cree la llave de
