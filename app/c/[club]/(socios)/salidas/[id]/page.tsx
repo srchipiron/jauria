@@ -409,6 +409,8 @@ export default async function DetalleDeSalida({
           puedeCartel={puede("salidas.organizar")}
           conInscripcion={llevoInscripciones && Boolean(salida.oficial)}
           recienCreada={hecho.startsWith("Salida creada")}
+          tipo={club.tipo}
+          administra={puede("club.administrar")}
           repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
         />
         </div>

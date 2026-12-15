@@ -782,8 +782,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo organizo una concentración o un evento con inscripción?",
     respuesta:
-      "Crea la salida (oficial) y, en «Editar o cancelar la salida» → «Inscripción», marca «Esta salida lleva inscripción»: precio, cómo se paga (Bizum, transferencia…), plazas, fecha límite y si pides talla de camiseta o comida. Los socios se inscriben desde la salida y, si es abierta, cualquiera desde la web del club sin cuenta. En «Ver los inscritos» marcas quién ha pagado, ves las camisetas por talla y lo sacas a Excel. La app no cobra.",
-    palabras: "inscripcion inscribirse concentracion evento camiseta talla cena comida precio pagar pagado excel lista inscritos acompañante",
+      "Crea la salida (oficial) y, arriba en la salida, en «Prepara la salida» → «Inscripción», te pregunta paso a paso (también se puede en «Editar o cancelar la salida» → «Inscripción»): precio, cómo se paga (Bizum, transferencia…), plazas, fecha límite y si pides talla de camiseta o comida. Los socios se inscriben desde la salida y, si es abierta, cualquiera desde la web del club sin cuenta. En «Ver los inscritos» marcas quién ha pagado, ves las camisetas por talla y lo sacas a Excel. La app no cobra.",
+    palabras: "inscripcion inscribirse concentracion evento camiseta talla cena comida precio pagar pagado excel lista inscritos acompañante paso a paso abrir",
   },
   {
     pregunta: "¿Cómo me inscribo en un evento del club?",
