@@ -39,6 +39,15 @@ export const NOVEDADES: Novedad[] = [
     nota: "Me lo propuso un compañero en un foro: que parar a propósito no parezca una incidencia. Tenía toda la razón.",
   },
   {
+    version: "0.89.21",
+    fecha: "2026-12-15",
+    titulo: "El código del móvil, solo si tú quieres",
+    cambios: [
+      "La verificación en dos pasos sigue siendo cosa de cada uno: la activas o la quitas en «Perfil» → «Tu cuenta».",
+      "Y si entras con Google, ya no te pide el código: de eso se encarga Google. Solo te lo pide al entrar con tu email y tu contraseña.",
+    ],
+  },
+  {
     version: "0.89.19",
     fecha: "2026-12-15",
     titulo: "Entra con tu cuenta de Google",
@@ -48,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Lo vi en otra app de rutas y me pareció de lo más cómodo: a nadie le gusta inventarse otra contraseña para quedar a rodar.",
   },
-  {
-    version: "0.89.17",
-    fecha: "2026-12-15",
-    titulo: "¿Ha abierto ya la invitación?",
-    cambios: [
-      "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
-    ],
-  },
-
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,6 +64,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Una cuenta vale para todos tus clubes y grupos: si te invitan a otro, «Ya tengo cuenta: entrar» y te unes con un toque.",
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
@@ -93,7 +94,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
-      "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: precio y plazas, cómo se paga, hasta cuándo y si quieres saber la talla o si se quedan a comer.",
+      "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: cuánto cuesta, cuántos caben, cómo se paga y hasta cuándo.",
       "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
