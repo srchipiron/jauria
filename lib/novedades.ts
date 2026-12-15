@@ -29,31 +29,34 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.9",
-    fecha: "2026-12-14",
-    titulo: "Abre tu salida de un toque",
+    version: "0.89.13",
+    fecha: "2026-12-15",
+    titulo: "¿Usáis intercomunicadores? No hay nada que configurar",
     cambios: [
-      "Si llevas una salida que solo veis los vuestros, en «Compartir la salida» tienes «Abrirla a todo el mundo»: sale en la web y en «Rutas abiertas», y se pueden apuntar moteros de otros clubes y grupos. Quién va no se ve, solo cuántos sois.",
-      "Si en el inicio no hay ninguna salida a la vista, quien puede crearlas tiene ahí mismo el botón para poner la próxima.",
+      "En «Hablar en ruta» hay una opción nueva: «Usamos nuestros intercomunicadores». Un toque y listo: en las salidas deja de salir lo de hablar en ruta y el paso de «Pon en marcha tu club» queda hecho.",
     ],
-    nota: "En un foro me contaba un motero que no tiene con quién salir que le gustaría encontrar rutas para apuntarse. Hay pocas abiertas todavía, y casi siempre es porque al crearla no se marca la casilla. Ahora se puede abrir después, en el momento de compartirla.",
+    nota: "Muchos ya vamos hablando con el Cardo o el Sena emparejados y no necesitamos llamada ni app. No tenía sentido obligar a montar algo que no vais a usar.",
   },
   {
-    version: "0.89.8",
-    fecha: "2026-12-14",
-    titulo: "Que Google os encuentre",
+    version: "0.89.12",
+    fecha: "2026-12-15",
+    titulo: "Que no se pare la rueda",
     cambios: [
-      "La web de cada club o grupo le cuenta a Google más cosas: dónde está vuestra sede, cómo contactaros y que sois de vuestro pueblo, para que al buscar vuestro nombre salgáis vosotros los primeros.",
-      "Arriba en la web ya no pone «Almería, Almería» cuando el pueblo y la provincia se llaman igual.",
+      "Si en tu club o grupo lleváis más de diez días sin salida y no hay ninguna a la vista, a quien puede crearlas le llega un martes un correo con el botón para poner la próxima. Como mucho uno al mes, y no si ya has entrado esos días.",
     ],
+    nota: "Mirando los clubes que ya ruedan con Jauría vi que, pasada una salida, a veces nadie se acuerda de poner la siguiente y la app se queda parada. Un recordatorio el martes da tiempo a quedar para el finde.",
   },
   {
-    version: "0.89.6",
+    version: "0.89.11",
     fecha: "2026-12-14",
-    titulo: "Cada petición, una sola vez",
+    titulo: "La web del club, paso a paso",
     cambios: [
-      "En el panel de la junta, la petición de «Quiero ser socio» de cada simpatizante sale una sola vez, y siempre con el correo de su cuenta, que es donde le vais a escribir.",
+      "En «Web del club» puedes elegir «Paso a paso»: te pregunta una cosa cada vez (el logo y la foto, quiénes sois, dónde os juntáis, cómo os escriben y lo demás) y al final lo guardas todo junto.",
+      "Si prefieres verlo todo, «Todo en una pantalla» sigue ahí. Puedes cambiar de uno a otro a mitad sin perder lo que llevas escrito, y el móvil se acuerda de cuál te gusta.",
+      "Desde «Pon en marcha tu club», el logo y la web llevan directos al paso a paso.",
+      "En una salida, el aviso de «Tienes que abrir la ruta» te lleva a «Prepara la salida» para marcar el punto, aunque la hubieras escondido.",
     ],
+    nota: "De los clubes de pruebas, tres de cinco no tenían logo ni el sitio donde se juntan. Eran treinta campos seguidos; así se rellenan sin agobiarse.",
   },
 ];
 
