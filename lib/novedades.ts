@@ -40,6 +40,16 @@ export const NOVEDADES: Novedad[] = [
     nota: "Actualizar una app fuera de la tienda asusta un poco. Quería que se viera claro qué pasa en cada momento.",
   },
   {
+    version: "0.89.25",
+    fecha: "2026-12-15",
+    titulo: "Rutas que ya se hicieron",
+    cambios: [
+      "En «Rutas abiertas», debajo de las que vienen, tienes ahora las rutas abiertas que los clubes ya rodaron: la forma de la ruta, los km, la dificultad y qué club la hizo.",
+      "Las filtras por provincia y por distancia (hasta 150 km, de 150 a 300 o más), y al tocar una ves su ficha con el mapa.",
+    ],
+    nota: "Muchas semanas no hay ninguna salida abierta a la vista y la página se quedaba pelada. Las rutas buenas no caducan: si a un club le salió una ruta bonita, que le sirva de idea a otro.",
+  },
+  {
     version: "0.89.24",
     fecha: "2026-12-15",
     titulo: "Vuestra pegatina, en el muro",
@@ -49,15 +59,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
   },
-  {
-    version: "0.89.23",
-    fecha: "2026-12-15",
-    titulo: "Quién quiere entrar, bien dicho",
-    cambios: [
-      "En el panel de la junta, el apartado de la gente que pide entrar se llama ahora «Quieren entrar»: ahí sale quien lo pide desde la web del club y quien ya es simpatizante y pulsa «Quiero ser socio» en la app.",
-      "Y lo dice como es: «Ya es simpatizante y quiere ser socia» si ella lo ha elegido así en su perfil, o «Ya es amigo y quiere ser miembro» en un grupo. El correo que os llega, igual.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -66,6 +67,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Tu club, a la vista",
     cosas: [
       "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",
+      "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya está dentro y quiere dar el paso, dicho con las palabras de vuestro club o grupo.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Puedes entrar con tu cuenta de Google, también la primera vez desde la invitación o el enlace de tu club: sin contraseña nueva.",
@@ -97,6 +99,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "En el directo, si alguien deja de compartir su ubicación a propósito, sale «ha dejado de compartir» sin alarma: así no parece que se haya perdido.",
       "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: cuánto cuesta, cuántos caben, cómo se paga y hasta cuándo.",
       "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
@@ -150,6 +153,9 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
+      "En el panel de la junta, cada invitación sin usar dice si la persona ya ha abierto el enlace o no.",
+      "La verificación en dos pasos es cosa de cada uno (en «Perfil» → «Tu cuenta»), y si entras con Google no te pide el código.",
+      "Entras con tu cuenta de Google, y la primera vez también te la crea desde la invitación o el enlace de tu club.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
       "Si ya tienes cuenta en Jauría, al pedir unirte a otro club o apuntarte a una salida abierta tus datos salen ya puestos.",
       "Ficha de cada uno con foto, mote y su garaje (hasta 6 motos), y cada uno elige si quiere salir en masculino o en femenino («Socia», «Presidenta»…). El teléfono, el contacto de emergencia y la matrícula, reservados.",
@@ -185,7 +191,6 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "Con la app de Android, la ubicación de la salida sigue mandándose con el móvil en el bolsillo (solo si la enciendes, y se para sola al acabar), atajos a Salidas, Chat y Peligros en el icono, y en «Cómo instalarla», «Por qué es segura».",
-      "En el mapa en directo, quien deja de compartir a propósito sale como «ha dejado de compartir», sin alarma: no se confunde con quien se queda sin cobertura o atrás.",
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",
       "Para clubes, el libro de actas (borrador, aprobada y el libro entero para imprimir) y el libro de socios, que lleva la app sola.",
       "Menos adornos: etiquetas como rótulos pequeños y avisos con una raya de color al margen en vez de cajas de colores.",

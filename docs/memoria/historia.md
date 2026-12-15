@@ -1254,4 +1254,19 @@ dar el paso» (cambiarle el rol en su ficha) en vez de «invítale» (muestra `s
 ayuda: «¿Dónde veo quién quiere entrar en el club?». La prueba de recorrido «el simpatizante pide ser socio…» mira el
 título y que la frase salga una sola vez. Sin portada: no cambia lo que hace la app, solo cómo lo dice.
 
+**v0.89.25 · Rutas que ya se hicieron (15/12/2026, sin migración; Javi: «Haz eso de las rutas», tras mirar la app
+Family Bike / Byte and Ride, cuyo fuerte es un catálogo público de rutas con el trazado en cada tarjeta).** En `/rutas`,
+bajo las rutas abiertas que vienen, `components/rutas-hechas.tsx` (`data-testid="rutas-hechas"`): las salidas abiertas,
+oficiales y no canceladas ya pasadas con trazado y `ruta_km > 0`, las 60 últimas, sin repetir la misma ruta (club,
+título y km redondeados; queda la última). Filtros por provincia (del club) y distancia (hasta 150, 150-300, más de 300),
+de 12 en 12 con «Ver más rutas». Cada tarjeta lleva a la página pública de la salida. **No hizo falta tocar la base:**
+`anon` ya leía `ruta` de las salidas abiertas, también pasadas (la página pública de la salida ya enseñaba mapa y punto).
+**Por qué la forma en SVG y no un mapa por tarjeta:** 60 mapas Leaflet pesan mucho en el móvil y piden trozos al Worker
+del mapa; `TrazadoRuta` dibuja solo la línea (punto gordo = comienzo), sin fondo de mapa y, a propósito, sin el punto de
+encuentro ni su nombre. El servidor pide `ruta` (excepción a «las listas no piden el trazado») y lo aligera a 60
+puntos con 3 decimales antes de mandarlo. Ayuda («¿Cómo veo las rutas de otros clubes?»), portada (enlace de «Rutas
+abiertas») y novedad. Prueba de recorrido «en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron…» (crea
+y borra su salida con la clave de servicio: no cambia el seed). Ojo: el seed no tiene salidas abiertas pasadas con ruta,
+así que en local la sección no sale (se esconde si no hay ninguna).
+
 - **Actualizar la app de Android, paso a paso (v0.89.26, sin migración, 15/12/2026; el dueño: «Mejora lo de app nueva y el como se actualiza la app de Android»).** Web (`components/actualizar-app.tsx`): «App nueva» parecía otra app; ahora «Hay una versión nueva de la app» y debajo «Un minuto, y no pierdes nada.» (en las APK de antes de la 0.65.2, que bajan el archivo, otra frase); «Ahora no» se guarda en `localStorage` (`<número>:<cuándo>`) y calla el aviso 24 h (antes `sessionStorage`: en la TWA salía en cada arranque). Contado en `/cookies`. APK (`ActualizarActivity`, todo nativo sin XML): tema claro/oscuro del móvil, lobo, los tres pasos con el actual en negrita y ✓ en los hechos, barra y MB, pantalla encendida mientras baja, «Ahora no». Arreglos: **el instalador se reabría en bucle al cancelarlo** (`onResume` llamaba a `instalar()` siempre que hubiera archivo; ahora solo tras ir a por el permiso, `esperandoPermiso`); descarga a `.parte` y comprobación con `getPackageArchiveInfo` (misma app, `versionCode` mayor) antes de instalar; se reutiliza la descarga si Android mató la app al dar el permiso; `configChanges` para que girar no lance otra descarga. Solo llega a quien actualice a esta APK (la pantalla vieja la verán una última vez). Sin probar en un Android de verdad: lint y el móvil emulado de `apk.yml` sí.
