@@ -86,6 +86,10 @@ export default function Privacidad() {
             borran al descartarlos y, una vez atendidos, a los 90 días.
           </li>
           <li>
+            <strong>Si te invitan a un club o grupo:</strong> tu nombre (y tu email, si lo ponen) en la invitación y si ya has abierto el
+            enlace, solo «sí» o «no»: ni cuándo ni desde dónde. Lo ve la junta mientras la invitación está sin usar.
+          </li>
+          <li>
             <strong>Si te inscribes en un evento</strong> (una concentración o una salida con inscripción): tu nombre y, si eres de fuera del club, el teléfono o
             email, tu moto y tu club si los pones, la talla de camiseta, si te quedas a comer, cuántos vienen contigo, tu nota y si has pagado. Lo ve solo la
             organización del club. Se borra solo seis meses después del evento.

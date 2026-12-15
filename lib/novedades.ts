@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.17",
+    fecha: "2026-12-15",
+    titulo: "¿Ha abierto ya la invitación?",
+    cambios: [
+      "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
+    ],
+  },
+  {
     version: "0.89.16",
     fecha: "2026-12-15",
     titulo: "Abrir una inscripción, paso a paso",
@@ -48,15 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Si alguien se hace con vuestra contraseña, sin vuestro móvil no ve nada. Si lleváis el club, os lo recomiendo: ahí están los teléfonos y las cuotas de todos.",
     ],
     nota: "Me mandaron cómo protege otra app sus mensajes y me puse a mirar la nuestra. Lo que más protege a un club es que nadie entre en la cuenta de quien lo lleva, así que he empezado por ahí.",
-  },
-  {
-    version: "0.89.13",
-    fecha: "2026-12-15",
-    titulo: "¿Usáis intercomunicadores? No hay nada que configurar",
-    cambios: [
-      "En «Hablar en ruta» hay una opción nueva: «Usamos nuestros intercomunicadores». Un toque y listo: en las salidas deja de salir lo de hablar en ruta y el paso de «Pon en marcha tu club» queda hecho.",
-    ],
-    nota: "Muchos ya vamos hablando con el Cardo o el Sena emparejados y no necesitamos llamada ni app. No tenía sentido obligar a montar algo que no vais a usar.",
   },
 ];
 
@@ -94,6 +93,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
       "La ruta, en GPX o dibujada con el dedo en el mapa: la línea va sola por las carreteras y te dice los km.",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
+import { InvitacionAbierta } from "@/components/invitacion-abierta";
 import { SeparadorDeCuenta, YaTengoCuenta } from "@/components/ya-tengo-cuenta";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -65,6 +66,7 @@ export default async function Unirse({
 
   return (
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": invitacion.club_color } as React.CSSProperties}>
+      {loAcabaDeCrear ? null : <InvitacionAbierta token={token} />}
       <header>
         <p className="text-sm font-medium text-muted-foreground">{loAcabaDeCrear ? "Último paso para entrar en" : "Te han invitado a"}</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{invitacion.club_nombre}</h1>

@@ -918,6 +918,16 @@ async function avisarSiEntraQuienPreside(token: string) {
 }
 
 /** Quien ya tiene cuenta en Jauría (por otro club) acepta la invitación con ella. */
+/**
+ * Marca la invitación como abierta (solo sí o no) para que la junta sepa que ya la ha mirado. La llama la pantalla de la
+ * invitación desde el móvil de quien la abre, no al pedir la página: la vista previa de WhatsApp no cuenta.
+ */
+export async function marcarInvitacionAbierta(token: string): Promise<void> {
+  if (!/^[0-9a-f]{64}$/.test(token)) return;
+  const supabase = await crearCliente();
+  await supabase.rpc("invitacion_abierta", { p_token: token });
+}
+
 export async function unirmeConMiCuenta(token: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
   const { data: slug, error } = await supabase.rpc("invitacion_aceptar", { p_token: token });

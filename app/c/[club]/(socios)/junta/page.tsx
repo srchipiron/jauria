@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ club: str
 
 type Solicitud = { id: string; nombre: string; email: string; telefono: string | null; moto: string | null; mensaje: string | null; creado_en: string; usuario_id: string | null };
 type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null; genero?: Genero | null } | null };
-type Invitacion = { id: string; nombre: string; rol: Rol; caduca_en: string };
+type Invitacion = { id: string; nombre: string; rol: Rol; caduca_en: string; abierta: boolean };
 
 // A quién se puede invitar (el presidente no se nombra por invitación).
 const ROLES_INVITABLES: { rol: Rol; ayuda: string }[] = [
@@ -71,7 +71,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       : nada,
     gestionaSocios ? supabase.from("miembros").select("usuario_id, rol, cargo, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, genero)").eq("club_id", club.id).eq("activo", true) : nada,
     gestionaSocios
-      ? supabase.from("invitaciones").select("id, nombre, rol, caduca_en").eq("club_id", club.id).eq("estado", "pendiente")
+      ? supabase.from("invitaciones").select("id, nombre, rol, caduca_en, abierta").eq("club_id", club.id).eq("estado", "pendiente")
           .gt("caduca_en", new Date().toISOString()).order("creada_en", { ascending: false })
       : nada,
     puede("noticias.publicar")
@@ -362,7 +362,11 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                     <Link href={`/c/${slug}/junta/invitacion/${i.id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{i.nombre}</p>
-                        <p className="text-sm text-muted-foreground">Vale hasta el {fechaCorta(i.caduca_en)} · ver enlace y código</p>
+                        <p className="text-sm text-muted-foreground">
+                          {/* Solo si ha abierto el enlace, sin la hora (auditoría 15/12/2026). */}
+                          <span className={i.abierta ? "font-semibold text-foreground" : undefined}>{i.abierta ? "Abierta" : "Sin abrir"}</span> · vale hasta el{" "}
+                          {fechaCorta(i.caduca_en)}
+                        </p>
                       </div>
                       <Badge variant="neutro">{NOMBRE_ROL[i.rol]}</Badge>
                       <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
