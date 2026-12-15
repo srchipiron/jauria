@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.21",
+    fecha: "2026-12-15",
+    titulo: "El código del móvil, solo si tú quieres",
+    cambios: [
+      "La verificación en dos pasos sigue siendo cosa de cada uno: la activas o la quitas en «Perfil» → «Tu cuenta».",
+      "Y si entras con Google, ya no te pide el código: de eso se encarga Google. Solo te lo pide al entrar con tu email y tu contraseña.",
+    ],
+  },
+  {
     version: "0.89.19",
     fecha: "2026-12-15",
     titulo: "Entra con tu cuenta de Google",
@@ -46,17 +55,7 @@ export const NOVEDADES: Novedad[] = [
       "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
     ],
   },
-  {
-    version: "0.89.16",
-    fecha: "2026-12-15",
-    titulo: "Abrir una inscripción, paso a paso",
-    cambios: [
-      "Para una concentración, una comida o un evento con precio: al crear la salida, en «Prepara la salida» → «Inscripción», te pregunta una cosa cada vez (cuánto cuesta y cuántos caben, cómo se paga, hasta cuándo y si quieres saber la talla de camiseta o si se quedan a comer).",
-      "Al final lo repasas todo y la abres. Si tiene precio, te pide cómo se paga, para que nadie se quede preguntando.",
-      "Si solo es una ruta para ir juntos, te la saltas: con «Me apunto» basta.",
-    ],
-    nota: "Casi nadie había abierto una inscripción en pruebas, y no por falta de concentraciones. Estaba escondida en «Editar»; ahora te la encuentras al preparar la salida.",
-  },
+
 
 ];
 
@@ -94,6 +93,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: cuánto cuesta, cuántos caben, cómo se paga y hasta cuándo.",
       "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
