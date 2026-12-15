@@ -338,7 +338,7 @@ export async function recordatoriosDeManana(sitioDado?: string) {
   // «Mañana»: de 12 a 36 horas desde ahora (se lanza por la tarde). Cada correo sale una sola vez por salida y persona.
   const desde = new Date(Date.now() + 12 * 3600_000).toISOString();
   const hasta = new Date(Date.now() + 36 * 3600_000).toISOString();
-  const { data } = await servicio.from("salidas").select(COLUMNAS_SALIDA).eq("estado", "programada").gte("fecha", desde).lt("fecha", hasta);
+  const { data } = await servicio.from("salidas").select(`${COLUMNAS_SALIDA}, abrir_obligatorio`).eq("estado", "programada").gte("fecha", desde).lt("fecha", hasta);
   let correos = 0;
   const salidas = (data ?? []) as FilaSalida[];
   for (const fila of salidas) {
@@ -351,8 +351,12 @@ export async function recordatoriosDeManana(sitioDado?: string) {
     const ids = ((apuntados ?? []) as { usuario_id: string }[]).map((a) => a.usuario_id);
     if (!ids.length) continue;
     const tiempo = await malTiempoDeManana(salida.id, fila);
+    // Quien lleva una salida que hay que abrir y sigue sin el punto en el mapa recibe, más abajo, el aviso de que sin él
+    // se cancela sola: con ese ya basta, no se le manda además el recordatorio (eran dos correos la víspera).
+    const sinPunto = Boolean((fila as FilaSalida & { abrir_obligatorio?: boolean }).abrir_obligatorio) && fila.encuentro_lat == null;
     for (const d of await destinatarios(ids)) {
       if (!quiere(d, "recordatorios")) continue;
+      if (sinPunto && d.usuario_id === fila.creado_por) continue;
       const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
       const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio: Boolean(radio), tiempo, baja: bajas.baja });
       const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "recordatorio", ref: salida.id, asunto, correo, bajaDirecta: bajas.bajaDirecta });
