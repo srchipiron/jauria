@@ -2,4 +2,9 @@
 <resources>
     <!-- Con el móvil en tema oscuro, la pantalla de arranque también oscura (ver values/colors.xml). -->
     <color name="arranque">#0B0908</color>
+    <!-- La pantalla de actualizar, en oscuro (ver values/colors.xml). -->
+    <color name="pantalla_fondo">#0B0908</color>
+    <color name="pantalla_texto">#FBFAF9</color>
+    <color name="pantalla_suave">#CDC6BF</color>
+    <color name="pantalla_raya">#1FFBFAF9</color>
 </resources>

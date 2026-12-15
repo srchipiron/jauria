@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.26",
+    fecha: "2026-12-15",
+    titulo: "Actualizar la app de Android, paso a paso",
+    cambios: [
+      "Cuando hay una versión nueva de la app, arriba ya no pone «App nueva», que parecía otra app distinta: pone «Hay una versión nueva de la app» y que no pierdes nada. Si dices «Ahora no», te deja tranquilo hasta el día siguiente.",
+      "Al tocar «Actualizar», la app te enseña los tres pasos y en cuál vas: la descarga con su barra y los megas, el permiso de Android (solo la primera vez) y el «Actualizar» final. Va en claro u oscuro, como tu móvil.",
+      "Si das el permiso y vuelves, sigue sola sin descargar otra vez; y si cancelas el instalador, ya no se te vuelve a abrir solo una y otra vez.",
+    ],
+    nota: "Actualizar una app fuera de la tienda asusta un poco. Quería que se viera claro qué pasa en cada momento.",
+  },
+  {
     version: "0.89.22",
     fecha: "2026-12-15",
     titulo: "Ha dejado de compartir, que no es lo mismo que perderse",
@@ -46,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
       "La verificación en dos pasos sigue siendo cosa de cada uno: la activas o la quitas en «Perfil» → «Tu cuenta».",
       "Y si entras con Google, ya no te pide el código: de eso se encarga Google. Solo te lo pide al entrar con tu email y tu contraseña.",
     ],
-  },
-  {
-    version: "0.89.19",
-    fecha: "2026-12-15",
-    titulo: "Entra con tu cuenta de Google",
-    cambios: [
-      "En «Entrar» tienes «Continuar con Google»: si tu cuenta de Jauría usa el mismo correo que tu Google, entras con un toque y sin contraseña.",
-      "Y para la primera vez, igual: al abrir la invitación o el enlace de tu club o grupo, «Continuar con Google» te crea la cuenta con tu nombre y tu correo. Sin contraseña nueva y sin esperar al correo de confirmar.",
-    ],
-    nota: "Lo vi en otra app de rutas y me pareció de lo más cómodo: a nadie le gusta inventarse otra contraseña para quedar a rodar.",
   },
 ];
 
@@ -180,6 +181,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
       "Con la app de Android puedes compartir tu ubicación con el móvil bloqueado: antes de empezar te enseña la salida, el club y de quién es el enlace, y te pregunta.",
       "Si te roban la moto, en Mi taller tocas «Me la han robado» y sale un cartel con su foto, la matrícula y el bastidor para pasarlo por WhatsApp; con «La he recuperado» deja de verse.",
+      "Entras con tu cuenta de Google desde «Entrar» o desde la invitación de tu club o grupo: sin contraseña nueva ni correo de confirmar.",
       "Jauría para Android como app para descargar, fuera de Google Play: se pasa por WhatsApp, y si hay versión nueva se actualiza desde dentro con un toque.",
       "Con la app de Android, la ubicación de la salida sigue mandándose con el móvil en el bolsillo (solo si la enciendes, y se para sola al acabar), atajos a Salidas, Chat y Peligros en el icono, y en «Cómo instalarla», «Por qué es segura».",
       "En el directo, si nadie tiene el papel de abrir, el aviso de «se ha quedado atrás» se mide desde quien lleva la salida: también salta en salidas pequeñas.",

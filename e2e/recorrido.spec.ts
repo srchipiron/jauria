@@ -1345,7 +1345,7 @@ test("la víspera, la salida se guarda en el móvil y sin cobertura se ve su hoj
   }
 });
 
-test("la app de Android vieja ve «App nueva» con «Actualizar» y el navegador no", async ({ page }) => {
+test("la app de Android vieja ve «Hay una versión nueva de la app» con «Actualizar» y el navegador no", async ({ page }) => {
   await entrar(page, "ruta@demo.test");
   // La app arranca en /app con su número: aquí, uno muy viejo.
   await page.goto("/app?apk=100");
@@ -1360,9 +1360,21 @@ test("la app de Android vieja ve «App nueva» con «Actualizar» y el navegador
   });
   await page.reload();
   const aviso = page.getByRole("region", { name: "Versión nueva de la app" });
+  await expect(aviso.getByText("Hay una versión nueva de la app")).toBeVisible();
+  await expect(aviso.getByText("Un minuto, y no pierdes nada.")).toBeVisible();
   await expect(aviso.getByRole("link", { name: "Actualizar" })).toHaveAttribute("href", /^intent:\/\/actualizar#Intent;scheme=club\.jauria\.pruebas;package=club\.jauria\.pruebas;end$/);
   await aviso.getByRole("button", { name: "Ahora no" }).click();
   await expect(aviso).toHaveCount(0);
+  // «Ahora no» dura un día: al volver a abrir la app no sale otra vez.
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Versión nueva de la app" })).toHaveCount(0);
+  // Pasado el día, vuelve.
+  await page.evaluate(() => {
+    const [numero] = (localStorage.getItem("jauria:actualizar-app-quitado") ?? "").split(":");
+    localStorage.setItem("jauria:actualizar-app-quitado", `${numero}:${Date.now() - 25 * 3600 * 1000}`);
+  });
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Versión nueva de la app" })).toBeVisible();
   // Con la app al día, no sale.
   await page.goto("/app?apk=9999999");
   await page.reload();

@@ -45,12 +45,19 @@ Lo de dentro (la web) se actualiza solo siempre. La app en sí casi nunca cambia
   guarda en la cookie `jauria_apk` y sigue a la portada.
 - El montaje escribe `public/descargas/version.json` con el número de la APK publicada (`lib/apk.ts` → `APK_NUMERO`).
 - `components/actualizar-app.tsx` (arriba de las pantallas del socio, **solo a pantalla completa**: en el navegador
-  normal nunca) enseña «App nueva · Actualizar» si la instalada es más vieja. «Actualizar» abre
+  normal nunca) enseña «Hay una versión nueva de la app · Actualizar» si la instalada es más vieja («Ahora no» lo calla un día, en `localStorage`). «Actualizar» abre
   `intent://actualizar#Intent;scheme=<id>;package=<id>;end`, que lanza `ActualizarActivity` (nativa, en
   `movil/android/app/src/main/java/club/jauria/app`): descarga la APK de su sitio, pide la primera vez «instalar apps de
   esta fuente» (`REQUEST_INSTALL_PACKAGES`) y abre el instalador de Android, que la pone encima (misma firma).
 - Las APK de antes de la 0.65.2 no dicen su número ni traen `ActualizarActivity`: se las reconoce por venir de la app
   (`document.referrer` `android-app://club.jauria…`, número 0) y su «Actualizar» baja el archivo con el navegador.
+- **La pantalla de actualizar (v0.89.26).** Sigue el tema del móvil (colores `pantalla_*` en `values` y `values-night`,
+  los de la web) y enseña los tres pasos (descargar, permitir la primera vez, «Actualizar» y «Abrir») con la barra y
+  los MB. Baja a `jauria.apk.parte` y solo al acabar la renombra; antes de abrir el instalador comprueba con
+  `getPackageArchiveInfo` que es la misma app y con un `versionCode` mayor (si no, «Ya tienes la versión más nueva»).
+  Si ya hay una válida en la caché (Android cierra la app en algunos móviles al dar «Permitir de esta fuente»), no se
+  descarga otra vez. Al volver del instalador sin actualizar **no** lo reabre (antes `onResume` lo abría en bucle): solo
+  sigue sola al volver de los ajustes del permiso. No se recrea al girar (`configChanges`).
 
 ## Avisos
 
