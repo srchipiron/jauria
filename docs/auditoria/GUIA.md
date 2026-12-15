@@ -168,6 +168,10 @@ El horario fijo, todo en hora peninsular: **3:17** Nico (lunes a sábado) o Domi
 menos) · **1:47** Toni, el que intenta romperlo todo · **lunes 9:37** Consuelo, contrataciones · **miércoles y sábados 11:23** Remedios, la que mejora a los agentes · **9:07 a 23:07, cada
 dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenados. Juanjo atiende al dueño cuando escribe.
 
+**Dónde está Juanjo (desde el 15/12/2026):** el jefe de taller es el coordinador del proyecto «Jauría · taller», sesión
+`session_01Tqm1DPTApupuoT3GoMopqS`. Todo `send_message` «a Juanjo» va ahí. La sesión antigua
+(`session_01Tqm1DNnA4NLm6BKLDzztDy`) está archivada: lo que se le mande se pierde.
+
 - **Solo Puri junta y publica** (desde el 3/12/2026, pedido por el dueño al ver los choques del 2/12). Los demás dejan
   su petición lista (comprobaciones pasadas en GitHub o, si GitHub no las lanza, pasadas en local y dicho en la
   petición) y no la juntan. Excepción: Juanjo, cuando el dueño le pide algo urgente en su chat.

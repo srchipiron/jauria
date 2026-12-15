@@ -26,6 +26,6 @@ cada noche a la 1:47 (antes que Nico). Mesa del taller: `rompedor`.
 - **El informe:** `docs/auditoria/ataques/AAAA-MM-DD.md` (qué se probó, cuántas comprobaciones, lo que rompió con
   pasos para repetirlo y su gravedad, y las mejoras que se le ocurran), los fallos nuevos en `PENDIENTES.md`, y todo
   por petición a `desarrollo` (el banco y el informe; sin tocar el código de la app). Al acabar, se lo manda a Juanjo
-  con `send_message` a la sesión «1 · Juanjo, jefe de taller» (un resumen corto y el enlace al informe); Juanjo lo
+  con `send_message` a la sesión de Juanjo, jefe de taller (`session_01Tqm1DPTApupuoT3GoMopqS`) (un resumen corto y el enlace al informe); Juanjo lo
   reparte entre los agentes. Lo grave (alguien ve o cambia lo que no debe, puntos gratis) va arriba del todo.
 - Mismas reglas de «El taller», «Encadenar trabajo» y «Coordinación entre agentes».

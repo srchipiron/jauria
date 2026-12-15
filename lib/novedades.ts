@@ -29,12 +29,23 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.15",
+    version: "0.89.17",
     fecha: "2026-12-15",
     titulo: "¿Ha abierto ya la invitación?",
     cambios: [
       "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
     ],
+  },
+  {
+    version: "0.89.16",
+    fecha: "2026-12-15",
+    titulo: "Abrir una inscripción, paso a paso",
+    cambios: [
+      "Para una concentración, una comida o un evento con precio: al crear la salida, en «Prepara la salida» → «Inscripción», te pregunta una cosa cada vez (cuánto cuesta y cuántos caben, cómo se paga, hasta cuándo y si quieres saber la talla de camiseta o si se quedan a comer).",
+      "Al final lo repasas todo y la abres. Si tiene precio, te pide cómo se paga, para que nadie se quede preguntando.",
+      "Si solo es una ruta para ir juntos, te la saltas: con «Me apunto» basta.",
+    ],
+    nota: "Casi nadie había abierto una inscripción en pruebas, y no por falta de concentraciones. Estaba escondida en «Editar»; ahora te la encuentras al preparar la salida.",
   },
   {
     version: "0.89.14",
@@ -45,15 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Si alguien se hace con vuestra contraseña, sin vuestro móvil no ve nada. Si lleváis el club, os lo recomiendo: ahí están los teléfonos y las cuotas de todos.",
     ],
     nota: "Me mandaron cómo protege otra app sus mensajes y me puse a mirar la nuestra. Lo que más protege a un club es que nadie entre en la cuenta de quien lo lleva, así que he empezado por ahí.",
-  },
-  {
-    version: "0.89.13",
-    fecha: "2026-12-15",
-    titulo: "¿Usáis intercomunicadores? No hay nada que configurar",
-    cambios: [
-      "En «Hablar en ruta» hay una opción nueva: «Usamos nuestros intercomunicadores». Un toque y listo: en las salidas deja de salir lo de hablar en ruta y el paso de «Pon en marcha tu club» queda hecho.",
-    ],
-    nota: "Muchos ya vamos hablando con el Cardo o el Sena emparejados y no necesitamos llamada ni app. No tenía sentido obligar a montar algo que no vais a usar.",
   },
 ];
 
@@ -71,7 +73,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Un grupo de amigos no ve cosas de motoclub: ni sede, ni nevera, ni normas, ni buzón, ni simpatizantes, tampoco en la ayuda.",
       "Cuando la sede está abierta sale lo primero en el inicio, en verde, con «Estoy en la sede» a un toque; y el material del club (banderola, carpa, chalecos…) con «Me lo llevo» y «Lo devuelvo», para saber siempre quién lo tiene.",
       "Al subir el logo, la app saca de él el color del club y viste toda la app de ese color; si no os convence, elegís otro.",
-      "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro.",
+      "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro. Se rellena paso a paso, una pregunta cada vez, o todo en una pantalla.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
       "Vale para motoclubes con junta y cargos y para grupos de amigos que salen juntos, sin papeleo.",
       "La web de un club recién creado empieza en privado y se hace pública en cuanto le echamos un ojo, que suele ser en el día.",
@@ -91,7 +93,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
-      "Si lleváis más de diez días sin salir y no hay ninguna a la vista, a quien puede crearlas le llega un aviso para poner la siguiente.",
+      "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
       "La ruta, en GPX o dibujada con el dedo en el mapa: la línea va sola por las carreteras y te dice los km.",
@@ -118,8 +120,9 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Hablar en ruta: mensajes de voz (mantén pulsado y habla, también con guantes) y una llamada del grupo por WhatsApp, Zello o BT Talk, que sigue con el móvil bloqueado.",
       "«Tengo un problema en ruta»: avisa con tu ubicación y deja a mano la llamada a quien organiza y al 112.",
       "Quien organiza reparte quién abre la ruta, quién cierra (la escoba), quién lleva el botiquín y quién sabe de mecánica.",
-      "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista. Puede apuntarse gente de fuera.",
+      "Inscripciones para concentraciones y comidas, con precio, plazas, camiseta y pagos a la vista, que se abren paso a paso al preparar la salida. Puede apuntarse gente de fuera.",
       "Rutas libres que proponen los socios y un mapa con las rutas abiertas de todos los clubes.",
+      "Si lleváis más de diez días sin salida y no hay ninguna a la vista, a quien puede crearlas le llega un martes un correo para poner la próxima.",
       "«Prepara la salida»: al crearla, lo que falta (el punto en el mapa, la ruta, los papeles, las paradas, el cartel), paso a paso y saltando lo que no haga falta.",
       "«Peligros en la carretera»: gravilla, obras, aceite o animales marcados en el mapa por los socios, que se quitan solos en un día o tres.",
       "En cada salida, lo que dice la DGT cerca de la ruta (obras, cortes, accidentes, niebla) y los tramos de riesgo para motos por los que pasáis.",

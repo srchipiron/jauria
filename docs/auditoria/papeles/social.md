@@ -48,7 +48,7 @@ app vacía, y escucha lo que dice la gente.
 6. **Lo que pide la gente:** si en un alta, una solicitud o el buzón de la app (`/admin`) alguien pide algo, una línea
    en `docs/memoria/lo-que-pide-la-gente.md` (y suma 1 en la tabla de arriba si el tema ya está).
 7. **Contarlo:** si cambió `lo-que-pide-la-gente.md`, petición a `desarrollo` (Puri la junta). Si vio un tropiezo de la
-   app, `send_message` a Juanjo con qué pasa y en qué pantalla. Apunta en el taller al acabar y termina con tu respuesta
+   app, `send_message` a Juanjo (`session_01Tqm1DPTApupuoT3GoMopqS`) con qué pasa y en qué pantalla. Apunta en el taller al acabar y termina con tu respuesta
    para Javi: primero quién ha entrado (en dos líneas), luego los mensajes listos, cada uno con a quién y por dónde
    encima. Si no hay nada nuevo, una línea y a dormir.
 

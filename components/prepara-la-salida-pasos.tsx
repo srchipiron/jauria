@@ -24,7 +24,8 @@ type Props = {
   /** `null`: ese paso no va (no le toca a quien mira, o no aplica a esta salida). */
   cartel: boolean | null;
   paradas: boolean;
-  inscripcion: boolean | null;
+  /** La inscripción: si ya está abierta y lo que sale en su paso (el paso a paso, o el aviso del plan). */
+  inscripcion: { hecho: boolean; contenido: ReactNode } | null;
   repartir: { hecho: boolean } | null;
   /** Se acaba de crear: la vista va a la lista (tras crearla, la página llega desplazada desde el formulario). */
   recienCreada: boolean;
@@ -134,14 +135,14 @@ export function PasosParaPreparar(props: Props) {
           },
         ]
       : []),
-    ...(props.inscripcion !== null
+    ...(props.inscripcion
       ? [
           {
             id: "inscripcion",
             titulo: "Inscripción",
             frase: "Solo si es una concentración o una comida: precio, plazas, talla de camiseta y quién ha pagado.",
-            hecho: props.inscripcion,
-            contenido: <IrA href={`${editar}#inscripcion`}>Abrir la inscripción</IrA>,
+            hecho: props.inscripcion.hecho,
+            contenido: props.inscripcion.contenido,
           },
         ]
       : []),

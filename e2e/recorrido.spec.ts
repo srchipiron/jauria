@@ -2749,6 +2749,54 @@ test("en «Prepara la salida», la ruta también se puede dibujar en el mapa", a
   }
 });
 
+test("en «Prepara la salida», la inscripción de un evento se abre paso a paso", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByLabel("Nombre de la salida").fill("Comida con inscripción paso a paso");
+  const dia = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
+  if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+  await page.locator(`[data-dia="${dia}"]`).click();
+  await page.getByLabel("Punto de encuentro", { exact: true }).fill("Venta de la inscripción");
+  await page.getByRole("button", { name: "Crear la salida" }).click();
+  await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+  const id = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+  const preparar = page.getByRole("region", { name: "Prepara la salida" });
+  try {
+    // Se abre su fila y se va pregunta a pregunta; el botón de abrirla solo sale al final.
+    await preparar.getByRole("button", { name: /Inscripción/ }).click();
+    await expect(preparar.getByRole("heading", { name: "¿Para qué es la inscripción?" })).toBeVisible();
+    await expect(preparar.getByRole("button", { name: "Abrir la inscripción" })).toBeHidden();
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await preparar.getByLabel("Precio por persona (€)").fill("25");
+    await preparar.getByLabel("Plazas").fill("40");
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    // Con precio hay que decir cómo se paga.
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await expect(preparar.getByRole("alert").filter({ hasText: "di cómo se paga" })).toBeVisible();
+    await preparar.getByLabel("Cómo se paga", { exact: true }).fill("Bizum con tu nombre");
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await preparar.getByText("La talla de camiseta").click();
+    await preparar.getByRole("button", { name: /^Siguiente/ }).click();
+    await expect(preparar.getByRole("heading", { name: "Repásala y ábrela" })).toBeVisible();
+    await expect(preparar.getByText("25 € por persona")).toBeVisible();
+    await expect(preparar.locator("dd").filter({ hasText: /^Talla de camiseta$/ })).toBeVisible();
+    await preparar.getByRole("button", { name: "Abrir la inscripción" }).click();
+    await expect(page.getByText("Inscripción guardada. Ya se pueden inscribir.")).toBeVisible();
+    const { data } = await servicio
+      .from("salidas")
+      .select("inscripcion, inscripcion_precio, inscripcion_plazas, inscripcion_pago, inscripcion_talla, inscripcion_comida")
+      .eq("id", id)
+      .single();
+    expect(data).toMatchObject({ inscripcion: true, inscripcion_precio: 25, inscripcion_plazas: 40, inscripcion_pago: "Bizum con tu nombre", inscripcion_talla: true, inscripcion_comida: false });
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punto de encuentro", async ({ page }) => {
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
