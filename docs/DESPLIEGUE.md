@@ -60,6 +60,7 @@ Lo hace solo `.github/workflows/publicar.yml`, que lleva primero la base de dato
   3. En Supabase (cada proyecto) > Authentication > Emails > SMTP: servidor `smtp-relay.brevo.com`, puerto 587, usuario y clave de Brevo. O con `supabase config push`, usando la sección `[auth.email.smtp]` de `config.toml` (la clave, en una variable de entorno).
   4. Pegar las plantillas de `supabase/templates/` en Authentication > Emails > Templates, o subirlas con `config push`.
   5. En Authentication > URL Configuration: «Site URL» = `https://jauria.club` (y en pruebas, la suya), y añadir `…/auth/confirmar` a las direcciones permitidas.
+  6. **Entrar con Google** (15/12/2026; desde el mismo día el botón es el de Google y su ventana sale a nombre de Jauría: el cliente de Google necesita el sitio en «Orígenes autorizados de JavaScript» y el nombre «Jauría» en «Marca»): lo enciende el dueño en Authentication > Sign In / Providers > Google con la llave de su proyecto de Google Cloud «Jauria» (cliente web; origen `https://pruebas.jauria.club`, redirección `https://<ref>.supabase.co/auth/v1/callback`; en el real, los suyos). La app enseña el botón sola en cuanto está encendido (`lib/google.ts` mira `/auth/v1/settings`). **Ojo con `config push`:** `config.toml` no lleva Google, y subirlo tal cual podría apagarlo; antes, añadir `[remotes.pruebas.auth.external.google]` con `enabled = true` y la llave en variables de entorno.
 
 ## Paso a paso (lo que hace el dueño y lo que hace Claude)
 

@@ -31,6 +31,7 @@ import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, typ
 import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
+import { correoSinConfirmar, GALLETA_GOOGLE } from "@/lib/google";
 import { titularCompleto } from "@/lib/legal";
 import { entorno } from "@/lib/novedades";
 import { METODOS_DE_PAGO, type MetodoDePago } from "@/lib/planes";
@@ -98,6 +99,12 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
 
   // Venía de una invitación (por ejemplo, quien vuelve a un club tras darse de baja): vuelve a ella.
   const siguiente = texto(datos, "siguiente");
+  // Con la verificación en dos pasos activada, antes de nada el código del móvil.
+  const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (nivel?.nextLevel === "aal2" && nivel.currentLevel !== "aal2") {
+    redirect(`/entrar/codigo${siguiente ? `?siguiente=${encodeURIComponent(siguiente)}` : ""}`);
+  }
+
   if (ES_ENLACE_DE_INVITACION.test(siguiente)) redirect(siguiente);
   // Venía de un enlace a una pantalla de su club (una salida que le pasaron por WhatsApp): vuelve a ella.
   if (ES_RUTA_DEL_CLUB.test(siguiente)) redirect(siguiente);
@@ -130,6 +137,61 @@ export async function salirYVolver(destino: string) {
   const supabase = await crearCliente();
   await supabase.auth.signOut();
   redirect(ES_ENLACE_DE_INVITACION.test(destino) ? destino : "/");
+}
+
+/**
+ * Tras escribir el código del móvil: a donde iba (si es una pantalla de la app) o a su club. La administración, a la suya.
+ */
+export async function trasElCodigo(siguiente: string) {
+  const supabase = await crearCliente();
+  const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (nivel?.currentLevel !== "aal2") redirect("/entrar/codigo");
+  if (/^\/(?![\/\\])[^\s]*$/.test(siguiente) && !siguiente.startsWith("/entrar")) redirect(siguiente);
+  const { data } = await supabase.rpc("mis_clubes");
+  const clubes = (data ?? []) as MiClub[];
+  if (clubes[0]) redirect(`/c/${clubes[0].slug}/inicio`);
+  const { data: admin } = await supabase.rpc("estado_admin");
+  redirect(admin ? "/admin" : "/");
+}
+
+/**
+ * «Entrar con Google». Solo para quien ya tiene cuenta en Jauría con ese correo (el registro libre sigue cerrado: si no
+ * la hay, Supabase no la crea y se vuelve a «Entrar» con un aviso). A la vuelta, `/auth/confirmar` abre la sesión.
+ */
+export async function entrarConGoogle(siguiente: string) {
+  const supabase = await crearCliente();
+  const sitio = await direccionDelSitio();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${sitio}/auth/confirmar`, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) redirect("/entrar?google=error");
+  const galletas = await cookies();
+  // A dónde volver: solo pantallas de la propia app.
+  const destino = /^\/(?![\/\\])[^\s]*$/.test(siguiente) ? siguiente : "";
+  galletas.set(GALLETA_GOOGLE, destino || "-", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
+  redirect(data.url);
+}
+
+/**
+ * «Continuar con Google» con el botón propio de Google: Google da al navegador una prueba firmada de quién es (y la
+ * pantalla de Google sale a nombre de Jauría, no de la dirección de Supabase) y aquí se abre la sesión con ella. Las
+ * mismas reglas que `entrarConGoogle`: solo cuentas que ya existen con ese correo y con el correo confirmado.
+ */
+export async function entrarConPruebaDeGoogle(prueba: string, nonce: string, siguiente: string) {
+  if (typeof prueba !== "string" || typeof nonce !== "string" || prueba.length > 8000 || nonce.length > 200) redirect("/entrar?google=error");
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: prueba, nonce });
+  if (error || !data.user) {
+    const sinCuenta = error?.code === "signup_disabled" || /signups not allowed/i.test(error?.message ?? "");
+    redirect(sinCuenta ? "/entrar?google=sin-cuenta" : "/entrar?google=error");
+  }
+  if (await correoSinConfirmar(data.user.id)) {
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/entrar?google=sin-confirmar");
+  }
+  // Con la sesión abierta, «Entrar» lleva a su club (o pide antes el código del móvil, si lo tiene activado).
+  redirect(typeof siguiente === "string" && /^\/(?![\/\\])[^\s]*$/.test(siguiente) ? siguiente : "/entrar");
 }
 
 export async function salir() {

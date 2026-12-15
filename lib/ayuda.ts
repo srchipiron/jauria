@@ -16,6 +16,13 @@ export type Pregunta = {
 
 export const PREGUNTAS: Pregunta[] = [
   {
+    pregunta: "¿Cómo pongo la web del club paso a paso?",
+    respuesta:
+      "En «Junta» → «Web del club» (o desde «Pon en marcha tu club», en el inicio), arriba elige «Paso a paso». Te pregunta una cosa cada vez: el logo (de él sale el color) y la foto de portada, quiénes sois (nombre, lema y el texto de «Quiénes somos»), dónde os juntáis (con su punto en el mapa), cómo os escriben (email, teléfono y redes) y lo demás (si sois club o grupo, si es privado, el botón grande y lo del ranking). Lo que no tengas, «Siguiente» y lo dejas. Al final, «Guardar la web del club» lo guarda todo junto. Si prefieres verlo todo, «Todo en una pantalla»: puedes cambiar a mitad sin perder lo escrito, y el móvil se acuerda de cuál elegiste.",
+    palabras: "web club paso a paso logo foto portada color lema quienes somos sede contacto redes rellenar asistente una pantalla",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web?modo=pasos" },
+  },
+  {
     pregunta: "¿Puedo repetir una ruta que ya hicimos otra vez?",
     respuesta:
       "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla.",
@@ -653,6 +660,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta" },
   },
   {
+    pregunta: "¿Puedo pedir un código del móvil al entrar (verificación en dos pasos)?",
+    respuesta:
+      "Sí. En «Perfil» → «Tu cuenta» → «Verificación en dos pasos», toca «Activarla» y escanea el código QR con Google Authenticator o Microsoft Authenticator (gratis). Desde entonces, al entrar te pedimos la contraseña y las 6 cifras de la app: si alguien se hace con tu contraseña, sin tu móvil no ve nada. Te lo recomendamos si llevas el club. Si pierdes el móvil, escribe a hola@jauria.club desde el correo de tu cuenta y te la quitamos.",
+    palabras: "verificación dos pasos código móvil authenticator google microsoft seguridad 2fa doble factor proteger cuenta hackeo robar contraseña",
+    donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta#dos-pasos" },
+  },
+  {
     pregunta: "He olvidado mi contraseña",
     respuesta:
       "En la pantalla de «Entrar», toca «¿Se te ha olvidado la contraseña?», escribe tu email y te llega un correo con un enlace para poner una nueva. Si no te llega, mira en «Correo no deseado» o pide ayuda a quien lleva tu club.",
@@ -854,7 +868,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué correos me manda Jauría y cómo los quito?",
     respuesta:
-      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
+      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Si puedes crear salidas en tu club y lleva más de diez días sin ninguna por delante, un martes te llega un aviso para poner la próxima (como mucho uno al mes, y no si has entrado esos días). Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
     palabras: "correo email mail emails correos avisos recordatorio lluvia tiempo mañana baja darse de baja spam no me llegan notificaciones novedades resumen mi taller",
     donde: { texto: "Ir a los avisos", ruta: "/avisos#correo" },
   },
@@ -870,6 +884,13 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta:
       "Sí. BT Talk no tiene enlace para entrar: cada uno la instala, se registra con su email y su teléfono (el mismo que tiene en Jauría) y marca en su Perfil «Tengo BT Talk». Quien lo monta va a «Junta» → «Hablar en ruta», descarga los contactos de quien la tiene, los guarda en su móvil y crea el grupo en BT Talk eligiéndolos (solo salen los que tienen la app); a cada uno le llega un aviso para entrar. Después escribe el nombre del grupo en Jauría. En cada salida, a quien va le sale «Abrir BT Talk» (en Android abre la app; en iPhone, ábrela tú).",
     palabras: "bttalk bt talk midland radio intercomunicador casco grupo bloqueado hablar ruta tengo instalar contactos",
+    donde: { texto: "Ir al panel", ruta: "/junta" },
+  },
+  {
+    pregunta: "Nos hablamos con los intercomunicadores del casco: ¿tenemos que configurar algo?",
+    respuesta:
+      "No. Quien lleva el club va a «Junta» → «Hablar en ruta» y toca «Usamos nuestros intercomunicadores». Con eso, en las salidas deja de salir lo de hablar en ruta (ni botón de llamada ni mensajes de voz de Jauría), y el paso de «Pon en marcha tu club» queda hecho. Si algún día queréis una llamada de WhatsApp o BT Talk, se pone en el mismo sitio.",
+    palabras: "intercom intercomunicador intercomunicadores cardo sena midland casco emparejados hablar ruta radio no configurar nada quitar",
     donde: { texto: "Ir al panel", ruta: "/junta" },
   },
   {
@@ -957,6 +978,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Puedo oír y hablar por la radio de Jauría con el móvil bloqueado?",
       "¿Podemos hablar en ruta con el móvil bloqueado (llamada de WhatsApp)?",
       "¿Podemos usar BT Talk (Midland) para hablar en ruta?",
+      "Nos hablamos con los intercomunicadores del casco: ¿tenemos que configurar algo?",
       "Tengo un problema en ruta, ¿cómo aviso?",
       "Necesito parar (gasolina, descansar…), ¿cómo lo digo sin llamar a nadie?",
     ],
@@ -1010,6 +1032,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Quién ve mi teléfono y mi contacto de emergencia?",
       "¿Cómo cambio mi contraseña?",
       "He olvidado mi contraseña",
+      "¿Puedo pedir un código del móvil al entrar (verificación en dos pasos)?",
       "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",
       "Estoy en varios clubes, ¿cómo cambio de uno a otro?",
       "¿Cómo me salgo del club o borro mi cuenta?",

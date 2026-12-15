@@ -186,6 +186,35 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    id: "web-del-club",
+    titulo: "Cómo poner la web del {club}",
+    resumen: "El logo, la foto, quiénes sois y dónde os juntáis, paso a paso.",
+    para: ["club.administrar"],
+    pasos: [
+      {
+        icono: "🧭",
+        titulo: "Paso a paso",
+        texto: "En «Web del {club}», arriba, elige «Paso a paso»: te pregunta una cosa cada vez, con «Siguiente» y «Atrás». Lo que no tengas, lo dejas.",
+        ir: { texto: "Poner la web paso a paso", ruta: "/junta/web?modo=pasos" },
+      },
+      {
+        icono: "🖼️",
+        titulo: "El logo y la foto",
+        texto: "Súbelos tal como salen del móvil: la app los reduce sola, y el color del {club} sale del logo. La foto, mejor apaisada: el grupo, las motos, una carretera vuestra.",
+      },
+      {
+        icono: "📍",
+        titulo: "Dónde os juntáis",
+        texto: "Toca el mapa en la sede o el bar de siempre. Sale en vuestra web con su mapa y los botones para llegar.",
+      },
+      {
+        icono: "💾",
+        titulo: "Guárdala",
+        texto: "En el último paso, «Guardar la web del {club}» lo guarda todo junto. Con «Ver cómo queda la web» la miras como la ve cualquiera.",
+      },
+    ],
+  },
+  {
     id: "invitar",
     titulo: "Cómo meter gente en el {club}",
     resumen: "Invitar a una persona, un enlace para el grupo de WhatsApp y las solicitudes de la web.",
@@ -305,6 +334,31 @@ export const GUIAS: Guia[] = [
         icono: "🚧",
         titulo: "Y lo que dice la DGT",
         texto: "En cada salida salen también las obras, cortes, accidentes o niebla que tiene la DGT cerca de la ruta (triángulo naranja) y los tramos de riesgo para motos por los que pasáis (rojo).",
+      },
+    ],
+  },
+  {
+    id: "dos-pasos",
+    titulo: "Tu cuenta, con el código del móvil",
+    resumen: "La verificación en dos pasos: sin tu móvil, con la contraseña sola no se entra.",
+    para: ["socios.gestionar", "club.administrar"],
+    nueva: "0.89.14",
+    pasos: [
+      {
+        icono: "🔐",
+        titulo: "Llevas el {club}: protégelo",
+        texto: "Ves los teléfonos, las cuotas y los datos de los {socios}. Si alguien se hiciera con tu contraseña, lo vería todo. Con la verificación en dos pasos, sin tu móvil no ve nada.",
+        ir: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta#dos-pasos" },
+      },
+      {
+        icono: "📲",
+        titulo: "Se prepara una vez",
+        texto: "Instala Google Authenticator o Microsoft Authenticator (gratis), toca «Activarla» y escanea el código QR. Desde entonces, al entrar te pedimos también las 6 cifras que salgan en la app.",
+      },
+      {
+        icono: "🆘",
+        titulo: "Si pierdes el móvil",
+        texto: "Escribe a hola@jauria.club desde el correo de tu cuenta y te la quitamos. Y si un día no la quieres, se quita en el mismo sitio con «Quitarla».",
       },
     ],
   },

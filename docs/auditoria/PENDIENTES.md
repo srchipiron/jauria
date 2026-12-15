@@ -24,9 +24,6 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 ## Errores abiertos
 
 - **Leve (14/12, Toni)** · Una mejora de la regla de solicitudes de entrada, contada a Juanjo.
-- **Leve (13/12)** · Al poner la contraseña de la presidencia de un club nuevo, «Lo llevas tú, como Presidente» antes
-  de que diga cómo quiere que la nombren. Podría decir «Lo llevas tú» a secas, como los primeros pasos, que ya van sin
-  género.
 - **Leve (casi todo arreglado en 0.84.7, migración 139)** · En una salida que hay que abrir, durante la primera hora
   (hasta que la base de datos pasa lista sola), el resumen y los puntos cuentan como que fue a quien está apuntado aunque
   no haya llegado; al pasar la lista se corrige solo, también los votos (los puntos de la moto del día ya miran `fue`).
@@ -49,7 +46,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Mejoras propuestas (decide el dueño o se hacen cuando toque)
 
-- Un solo correo la víspera para quien organiza una salida sin punto en el mapa: hoy le llegan dos (11/12).
 
 - **Funciones por club (0.86.0):** si otros clubes piden más cosas propias, meterlas como columna en
   `lib/funciones.ts` y solo si de verdad se van a usar. Javi pidió no complicar la app. (Aforo, escáner, aceptar
@@ -67,6 +63,17 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - Ya no hace falta (desde la v0.59.1 quien crea la salida va siempre): avisar a quien la crea si su moto no es del tipo
   marcado.
 
+- **Ideas de Family Bike (otra app de rutas, vista el 15/12/2026 a petición del dueño):** entrar con Google (lo que
+  más quita pereza; respetar que solo se entra con invitación o enlace del club; necesita que el dueño cree la llave de
+  Google), «la ruta de la semana» en la portada sacada de salidas abiertas ya hechas, guardar rutas como «pendiente» o
+  «hecha» con filtros por km y dificultad (las dos, cuando haya más rutas abiertas: el 15/12 había una), y un contador
+  «ya somos N moteros» cuando la cifra impresione. Su muro de pegatinas de grupos de fuera, no: la portada ya enseña
+  los clubes con su logo y un muro abierto pide revisar cada subida.
+- **Entrar con Google (preparado el 15/12/2026):** el botón «Continuar con Google» sale solo cuando el dueño enciende
+  Google en Supabase (pasos que se le dieron el 15/12; `docs/DESPLIEGUE.md`). Cuando esté: comprobarlo en pruebas con
+  una cuenta de verdad, y entonces novedad, pregunta en la ayuda y versión. Después, unirse con Google desde una
+  invitación o el enlace del club (hoy solo entra quien ya tiene cuenta con ese correo).
+
 ## Seguridad
 
 - Supabase avisa de que la **protección de contraseñas filtradas** está apagada (comprueba con HaveIBeenPwned si una contraseña ya circula robada). Es de los planes de pago: encenderla al pasar el sitio real a Supabase Pro.
@@ -77,6 +84,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 ## Arreglado
 
 - v0.89.15: la junta ve si la persona invitada ya ha abierto la invitación («Abierta» o «Sin abrir»).
+- 14/12 (sin versión pública ni migración): quien organiza una salida sin punto en el mapa y está apuntado recibe un solo correo la víspera (el aviso de «sin punto»), no ese y el recordatorio. Sin prueba automática: el cron de correos no está en las comprobaciones (no hay `CRON_SECRET`); probar a mano con `CRON_SECRET=prueba-local` y el buzón local.
+- 14/12 (sin versión pública): al poner la contraseña de un club nuevo, la presidencia lee «Lo llevas tú.» a secas, sin «como Presidente» (la pantalla de unirse solo enseña el papel a quien llega por invitación). Prueba en el recorrido de crear un grupo.
 - v0.89.6: «Quiero ser socio» deja una sola petición pendiente por persona, con el email de su cuenta.
 - v0.89.5: el botón que pone el punto del mapa con tu posición se llama «Mi posición» (antes «Estoy aquí», como el de
   llegar, y el día de la salida salían los dos en la misma pantalla); el cuadro «Mi taller» del inicio dice «Vacío» si

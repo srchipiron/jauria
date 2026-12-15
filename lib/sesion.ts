@@ -26,7 +26,9 @@ export const usuarioActual = cache(async (): Promise<{ id: string; email: string
 export const misClubes = cache(async (): Promise<MiClub[]> => {
   if (!(await usuarioActual())) return [];
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("mis_clubes");
+  const { data, error } = await supabase.rpc("mis_clubes");
+  // Tiene la verificación en dos pasos y aún no ha escrito el código (por si la sesión guardada no lo sabía todavía).
+  if (error?.hint === "JAU157") redirect("/entrar/codigo");
   return (data ?? []) as MiClub[];
 });
 

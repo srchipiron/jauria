@@ -36,7 +36,7 @@ export default function Privacidad() {
       <Apartado titulo="Qué datos guardamos">
         <ul>
           <li>
-            <strong>Cuenta:</strong> email, nombre y contraseña (guardada cifrada: nadie puede leerla, tampoco nosotros).
+            <strong>Cuenta:</strong> email, nombre y contraseña (guardada cifrada: nadie puede leerla, tampoco nosotros). Si entras con Google, Google nos confirma tu correo y nos pasa tu nombre y tu foto de Google; solo usamos el correo para saber qué cuenta de Jauría es la tuya y no guardamos ninguna contraseña de Google. Si activas la verificación en dos pasos, también la clave que comparte tu app de códigos del móvil, solo para comprobar las 6 cifras al entrar; si la quitas, se borra.
           </li>
           <li>
             <strong>Si creas un club o grupo</strong> desde «Crea tu club o grupo»: su nombre y su pueblo, tu nombre, tu email y, si lo pones, tu teléfono, para
@@ -149,7 +149,7 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Correos que te mandamos:</strong> tu email se usa para mandarte la invitación de tu club, la bienvenida, las salidas nuevas y canceladas,
-            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos, si llevas el club, cuándo vence su plan y, si lo acabáis de crear y no arranca, dos avisos con el siguiente paso (a los 3 y a los 10 días); y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
+            el recordatorio del día antes, lo que vence en «Mi taller», las respuestas a tus avisos, si llevas el club, cuándo vence su plan y, si lo acabáis de crear y no arranca, dos avisos con el siguiente paso (a los 3 y a los 10 días); si puedes crear salidas y tu club lleva días sin ninguna por delante, un aviso para poner la próxima (como mucho uno al mes); y, como mucho una vez al mes y solo si llevas días sin entrar, las novedades de tu club. Guardamos qué correo se mandó y cuándo (90 días), para no repetirlo. Eliges cuáles
             quieres en «Avisos» → «Por correo» o con el enlace «No quiero recibir estos correos» de cada uno. Se mandan por Brevo (Sendinblue SAS, Francia).
           </li>
           <li>

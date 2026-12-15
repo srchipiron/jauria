@@ -50,14 +50,18 @@ function codigoDelMovil(clave: string) {
 }
 
 // La administración de ejemplo, con el segundo paso: se le quita el que tuviera y se da de alta otra vez.
-async function entrarComoAdmin(pagina: Page) {
-  await sinTutorial(pagina);
+async function quitarCodigoAlAdmin() {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const ADMIN = "10000000-0000-4000-8000-000000000099";
   const { data } = await servicio.auth.admin.mfa.listFactors({ userId: ADMIN });
   for (const f of data?.factors ?? []) await servicio.auth.admin.mfa.deleteFactor({ id: f.id, userId: ADMIN });
+}
+
+async function entrarComoAdmin(pagina: Page) {
+  await sinTutorial(pagina);
+  await quitarCodigoAlAdmin();
 
   await pagina.goto("/entrar");
   await pagina.getByLabel("Email").fill("admin@jauria.test");
@@ -89,6 +93,8 @@ async function sinTutorial(pagina: Page) {
   await pagina.context().addInitScript(() => {
     try {
       localStorage.setItem("jauria:sin-tutorial", "1");
+      // «Web del club»: las pruebas de siempre usan «Todo en una pantalla»; la del paso a paso lo cambia.
+      if (!localStorage.getItem("jauria:web-del-club")) localStorage.setItem("jauria:web-del-club", "todo");
     } catch {}
   });
 }
@@ -936,6 +942,49 @@ test("el presidente añade un apartado a la web, esconde las noticias y sube «Q
   await expect(page.getByRole("heading", { level: 2, name: "Noticias" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: titulo })).toHaveCount(0);
   await expect(page.locator("main h2").first()).toHaveText("Próximas salidas abiertas");
+});
+
+test("la web del club paso a paso: una pregunta cada vez, nada se pierde al cambiar de modo y se guarda todo junto", async ({ page }) => {
+  const LEMA = `Lema paso a paso ${Date.now()}`;
+  await entrar(page, "presidente@demo.test");
+  // Desde «Pon en marcha tu club» llega con ?modo=pasos.
+  await page.goto("/c/demo/junta/web?modo=pasos");
+  await expect(page.getByRole("tab", { name: "Paso a paso" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Paso 1 de 5")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿Cómo os reconocen?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Guardar la web del club" })).toBeHidden();
+  await page.getByRole("button", { name: /^Siguiente/ }).click();
+
+  // Sin nombre no se pasa; con él, sí.
+  await expect(page.getByRole("heading", { name: "¿Quiénes sois?" })).toBeVisible();
+  const nombre = await page.getByLabel("Nombre", { exact: true }).inputValue();
+  await page.getByLabel("Nombre", { exact: true }).fill("");
+  await page.getByRole("button", { name: /^Siguiente/ }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Rellena «Nombre» para seguir." })).toBeVisible();
+  await page.getByLabel("Nombre", { exact: true }).fill(nombre);
+  const lemaAntes = await page.getByLabel("Lema").inputValue();
+  await page.getByLabel("Lema").fill(LEMA);
+
+  // Lo escrito sigue ahí al pasar a «Todo en una pantalla» y al volver.
+  await page.getByRole("tab", { name: "Todo en una pantalla" }).click();
+  await expect(page.getByRole("heading", { name: "Contacto y redes" })).toBeVisible();
+  await expect(page.getByLabel("Lema")).toHaveValue(LEMA);
+  await page.getByRole("tab", { name: "Paso a paso" }).click();
+  await expect(page.getByLabel("Lema")).toHaveValue(LEMA);
+
+  // Hasta el final: el sitio en el mapa, el contacto y lo demás se pueden dejar.
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Siguiente/ }).click();
+  await expect(page.getByText("Paso 5 de 5")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar la web del club" }).click();
+  await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
+  await page.goto("/c/demo");
+  await expect(page.getByText(LEMA)).toBeVisible();
+
+  // Se deja como estaba (en una pantalla, como las demás pruebas).
+  await page.goto("/c/demo/junta/web?modo=todo");
+  await page.getByLabel("Lema").fill(lemaAntes);
+  await page.getByRole("button", { name: "Guardar la web del club" }).click();
+  await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
 });
 
 test("el socio raso no entra en la web del club ni en la edición de noticias", async ({ page }) => {
@@ -2717,6 +2766,11 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   const salida = page.url();
   await expect(page.getByText("Tienes que abrir la ruta")).toBeVisible();
   await expect(page.getByText(/marca el punto de encuentro en el mapa/)).toBeVisible();
+  // El aviso lleva a «Prepara la salida», abierta en el punto, aunque se hubiera escondido con «Ahora no».
+  await page.getByRole("region", { name: "Prepara la salida" }).getByRole("button", { name: "Ahora no" }).click();
+  await expect(page.getByRole("region", { name: "Prepara la salida" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Prepara la salida" }).click();
+  await expect(page.getByRole("region", { name: "Prepara la salida" }).getByRole("button", { name: "Guardar el punto" })).toBeVisible();
   await expect(page.getByText("Vas a esta salida")).toBeVisible();
   // Se deja como estaba.
   await page.goto(salida + "/editar");
@@ -2963,7 +3017,9 @@ test("«Hasta pronto» solo ofrece ir a tus otros clubes si te queda alguno", as
   await page.goto("/hasta-pronto?club=ejemplo-norte");
   await expect(page.getByRole("link", { name: "Ir a mis otros clubes o grupos" })).toBeVisible();
   await salirDeLaCuenta(page);
-  // La cuenta de la administración, solo con la contraseña, no es de ningún club.
+  // La cuenta de la administración, solo con la contraseña, no es de ningún club. (Sin el código activado: con él, la
+  // contraseña sola lleva a pedirlo.)
+  await quitarCodigoAlAdmin();
   await page.goto("/entrar");
   await page.getByLabel("Email").fill("admin@jauria.test");
   await page.getByLabel("Contraseña").fill(CONTRASENA);
@@ -3400,6 +3456,9 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     expect(Math.round((club as { sede_lat: number }).sede_lat)).toBe(37);
     // Es su último paso, no una invitación: solo le falta la contraseña (sin pedirle la moto).
     await expect(page.getByText("Último paso para entrar en")).toBeVisible();
+    // Sin el papel con género («como Presidente») antes de que diga cómo quiere que lo nombren.
+    await expect(page.getByText("Lo llevas tú.")).toBeVisible();
+    await expect(page.getByText("Presidente", { exact: true })).toHaveCount(0);
     await expect(page.getByLabel("Tu moto (opcional)")).toHaveCount(0);
     await expect(page.getByLabel("Email")).toHaveValue(EMAIL);
     await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
@@ -4136,4 +4195,53 @@ test("material: la junta apunta la banderola, un socio se la lleva, otro la ve p
     await servicio.from("material").delete().eq("club_id", clubId);
     await servicio.from("clubes").update({ material_activo: false }).eq("id", clubId);
   }
+});
+
+test("la verificación en dos pasos se activa en «Tu cuenta», la pide al entrar y se quita", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const NURIA = "10000000-0000-4000-8000-000000000008";
+  const quitar = async () => {
+    const { data } = await servicio.auth.admin.mfa.listFactors({ userId: NURIA });
+    for (const f of data?.factors ?? []) await servicio.auth.admin.mfa.deleteFactor({ id: f.id, userId: NURIA });
+  };
+  await quitar();
+  try {
+    await entrar(page, "socio3@demo.test");
+    await page.goto("/c/demo/perfil/cuenta");
+    await page.getByRole("button", { name: "Activarla" }).click();
+    const clave = (await page.getByTestId("clave-dos-pasos").textContent())!.trim();
+    await page.getByLabel("Código de 6 cifras").fill(codigoDelMovil(clave));
+    await page.getByRole("button", { name: "Activar", exact: true }).click();
+    await expect(page.getByText("Activada", { exact: true })).toBeVisible();
+
+    // Con la contraseña sola no se ve nada: pide el código y después lleva a donde se iba.
+    await page.context().clearCookies();
+    await page.goto("/entrar");
+    await page.getByLabel("Email").fill("socio3@demo.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/entrar\/codigo/);
+    await page.goto("/c/demo/salidas");
+    await expect(page).toHaveURL(/\/entrar\/codigo\?siguiente=%2Fc%2Fdemo%2Fsalidas/);
+    await page.getByLabel("Código de 6 cifras").fill(codigoDelMovil(clave));
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
+    await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
+
+    await page.goto("/c/demo/perfil/cuenta");
+    await page.getByRole("button", { name: "Quitarla" }).click();
+    await expect(page.getByRole("button", { name: "Activarla" })).toBeVisible();
+  } finally {
+    await quitar();
+  }
+});
+
+test("al volver de Google sin cuenta en Jauría, «Entrar» lo explica y no queda nada a medias", async ({ page }) => {
+  // La galleta la pone «Entrar con Google» antes de ir a Google; aquí se simula la vuelta con el registro cerrado.
+  await page.context().addCookies([{ name: "jauria_google", value: "-", url: "http://localhost:3002" }]);
+  await page.goto("/auth/confirmar?error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed");
+  await expect(page).toHaveURL(/\/entrar\?google=sin-cuenta$/);
+  await expect(page.getByText("No hay ninguna cuenta de Jauría con ese correo de Google")).toBeVisible();
+  expect((await page.context().cookies()).some((c) => c.name === "jauria_google")).toBe(false);
 });

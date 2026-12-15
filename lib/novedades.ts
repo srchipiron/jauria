@@ -37,23 +37,23 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
-    version: "0.89.9",
-    fecha: "2026-12-14",
-    titulo: "Abre tu salida de un toque",
+    version: "0.89.14",
+    fecha: "2026-12-15",
+    titulo: "Tu cuenta, con el código del móvil",
     cambios: [
-      "Si llevas una salida que solo veis los vuestros, en «Compartir la salida» tienes «Abrirla a todo el mundo»: sale en la web y en «Rutas abiertas», y se pueden apuntar moteros de otros clubes y grupos. Quién va no se ve, solo cuántos sois.",
-      "Si en el inicio no hay ninguna salida a la vista, quien puede crearlas tiene ahí mismo el botón para poner la próxima.",
+      "En «Perfil» → «Tu cuenta» podéis activar la verificación en dos pasos: al entrar, además de la contraseña, os pide las 6 cifras de una app del móvil (Google Authenticator o Microsoft Authenticator, gratis).",
+      "Si alguien se hace con vuestra contraseña, sin vuestro móvil no ve nada. Si lleváis el club, os lo recomiendo: ahí están los teléfonos y las cuotas de todos.",
     ],
-    nota: "En un foro me contaba un motero que no tiene con quién salir que le gustaría encontrar rutas para apuntarse. Hay pocas abiertas todavía, y casi siempre es porque al crearla no se marca la casilla. Ahora se puede abrir después, en el momento de compartirla.",
+    nota: "Me mandaron cómo protege otra app sus mensajes y me puse a mirar la nuestra. Lo que más protege a un club es que nadie entre en la cuenta de quien lo lleva, así que he empezado por ahí.",
   },
   {
-    version: "0.89.8",
-    fecha: "2026-12-14",
-    titulo: "Que Google os encuentre",
+    version: "0.89.13",
+    fecha: "2026-12-15",
+    titulo: "¿Usáis intercomunicadores? No hay nada que configurar",
     cambios: [
-      "La web de cada club o grupo le cuenta a Google más cosas: dónde está vuestra sede, cómo contactaros y que sois de vuestro pueblo, para que al buscar vuestro nombre salgáis vosotros los primeros.",
-      "Arriba en la web ya no pone «Almería, Almería» cuando el pueblo y la provincia se llaman igual.",
+      "En «Hablar en ruta» hay una opción nueva: «Usamos nuestros intercomunicadores». Un toque y listo: en las salidas deja de salir lo de hablar en ruta y el paso de «Pon en marcha tu club» queda hecho.",
     ],
+    nota: "Muchos ya vamos hablando con el Cardo o el Sena emparejados y no necesitamos llamada ni app. No tenía sentido obligar a montar algo que no vais a usar.",
   },
 ];
 
@@ -91,6 +91,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si lleváis más de diez días sin salir y no hay ninguna a la vista, a quien puede crearlas le llega un aviso para poner la siguiente.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
       "La ruta, en GPX o dibujada con el dedo en el mapa: la línea va sola por las carreteras y te dice los km.",
