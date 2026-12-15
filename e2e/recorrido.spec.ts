@@ -93,6 +93,8 @@ async function sinTutorial(pagina: Page) {
   await pagina.context().addInitScript(() => {
     try {
       localStorage.setItem("jauria:sin-tutorial", "1");
+      // «Web del club»: las pruebas de siempre usan «Todo en una pantalla»; la del paso a paso lo cambia.
+      if (!localStorage.getItem("jauria:web-del-club")) localStorage.setItem("jauria:web-del-club", "todo");
     } catch {}
   });
 }
@@ -923,6 +925,49 @@ test("el presidente añade un apartado a la web, esconde las noticias y sube «Q
   await expect(page.getByRole("heading", { level: 2, name: "Noticias" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: titulo })).toHaveCount(0);
   await expect(page.locator("main h2").first()).toHaveText("Próximas salidas abiertas");
+});
+
+test("la web del club paso a paso: una pregunta cada vez, nada se pierde al cambiar de modo y se guarda todo junto", async ({ page }) => {
+  const LEMA = `Lema paso a paso ${Date.now()}`;
+  await entrar(page, "presidente@demo.test");
+  // Desde «Pon en marcha tu club» llega con ?modo=pasos.
+  await page.goto("/c/demo/junta/web?modo=pasos");
+  await expect(page.getByRole("tab", { name: "Paso a paso" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Paso 1 de 5")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿Cómo os reconocen?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Guardar la web del club" })).toBeHidden();
+  await page.getByRole("button", { name: /^Siguiente/ }).click();
+
+  // Sin nombre no se pasa; con él, sí.
+  await expect(page.getByRole("heading", { name: "¿Quiénes sois?" })).toBeVisible();
+  const nombre = await page.getByLabel("Nombre", { exact: true }).inputValue();
+  await page.getByLabel("Nombre", { exact: true }).fill("");
+  await page.getByRole("button", { name: /^Siguiente/ }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Rellena «Nombre» para seguir." })).toBeVisible();
+  await page.getByLabel("Nombre", { exact: true }).fill(nombre);
+  const lemaAntes = await page.getByLabel("Lema").inputValue();
+  await page.getByLabel("Lema").fill(LEMA);
+
+  // Lo escrito sigue ahí al pasar a «Todo en una pantalla» y al volver.
+  await page.getByRole("tab", { name: "Todo en una pantalla" }).click();
+  await expect(page.getByRole("heading", { name: "Contacto y redes" })).toBeVisible();
+  await expect(page.getByLabel("Lema")).toHaveValue(LEMA);
+  await page.getByRole("tab", { name: "Paso a paso" }).click();
+  await expect(page.getByLabel("Lema")).toHaveValue(LEMA);
+
+  // Hasta el final: el sitio en el mapa, el contacto y lo demás se pueden dejar.
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Siguiente/ }).click();
+  await expect(page.getByText("Paso 5 de 5")).toBeVisible();
+  await page.getByRole("button", { name: "Guardar la web del club" }).click();
+  await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
+  await page.goto("/c/demo");
+  await expect(page.getByText(LEMA)).toBeVisible();
+
+  // Se deja como estaba (en una pantalla, como las demás pruebas).
+  await page.goto("/c/demo/junta/web?modo=todo");
+  await page.getByLabel("Lema").fill(lemaAntes);
+  await page.getByRole("button", { name: "Guardar la web del club" }).click();
+  await expect(page.getByText("Guardado. Ya se ve en la web pública.")).toBeVisible();
 });
 
 test("el socio raso no entra en la web del club ni en la edición de noticias", async ({ page }) => {
@@ -2704,6 +2749,11 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   const salida = page.url();
   await expect(page.getByText("Tienes que abrir la ruta")).toBeVisible();
   await expect(page.getByText(/marca el punto de encuentro en el mapa/)).toBeVisible();
+  // El aviso lleva a «Prepara la salida», abierta en el punto, aunque se hubiera escondido con «Ahora no».
+  await page.getByRole("region", { name: "Prepara la salida" }).getByRole("button", { name: "Ahora no" }).click();
+  await expect(page.getByRole("region", { name: "Prepara la salida" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Prepara la salida" }).click();
+  await expect(page.getByRole("region", { name: "Prepara la salida" }).getByRole("button", { name: "Guardar el punto" })).toBeVisible();
   await expect(page.getByText("Vas a esta salida")).toBeVisible();
   // Se deja como estaba.
   await page.goto(salida + "/editar");
