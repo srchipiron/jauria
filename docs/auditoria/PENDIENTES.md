@@ -65,8 +65,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   más quita pereza; respetar que solo se entra con invitación o enlace del club; necesita que el dueño cree la llave de
   Google), «la ruta de la semana» en la portada sacada de salidas abiertas ya hechas, guardar rutas como «pendiente» o
   «hecha» con filtros por km y dificultad (las dos, cuando haya más rutas abiertas: el 15/12 había una), y un contador
-  «ya somos N moteros» cuando la cifra impresione. Su muro de pegatinas de grupos de fuera, no: la portada ya enseña
-  los clubes con su logo y un muro abierto pide revisar cada subida.
+  «ya somos N moteros» cuando la cifra impresione. El muro de pegatinas ya está (v0.89.24), con
+  revisión de la administración antes de salir.
 - **Entrar con Google (preparado el 15/12/2026):** el botón «Continuar con Google» sale solo cuando el dueño enciende
   Google en Supabase (pasos que se le dieron el 15/12; `docs/DESPLIEGUE.md`). Cuando esté: comprobarlo en pruebas con
   una cuenta de verdad, y entonces novedad, pregunta en la ayuda y versión. Después, unirse con Google desde una

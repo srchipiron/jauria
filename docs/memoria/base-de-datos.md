@@ -19,6 +19,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 - `peligros` y `peligro_votos` (migración 122): avisos de peligro en la carretera que ponen los socios (`privado.ver`), con caducidad propia (24/48/72 h); los votos solo por `peligro_votar`. Ver `historia.md` → «Peligros en la carretera».
 - `private.pases_de_ubicacion` (migración 123): el pase de la app de Android para mandar la ubicación con el móvil bloqueado (solo su huella sha256, uno por persona y salida, caduca a las 14 h de la salida). Se pide con `pase_de_ubicacion` (con sesión) y se usa con `ubicacion_con_pase` y `parar_pase`, que solo llama el servidor con la clave de servicio (`app/app/ubicacion/route.ts`). `quitar_pase_de_ubicacion` y `tengo_pase_de_ubicacion` para la web.
 - `salidas.paradas` (migración 109): desayuno, café, repostaje o comida con km, minutos y sitio; lo comprueba `private.paradas_validas` (JAU116). Sirve para la hora de paso y el tiempo de la ruta.
+- `pegatinas` (migración 161): la pegatina de cada club para el muro de la portada, solo por funciones (`poner_pegatina`, `quitar_pegatina`, `admin_revisar_pegatina`); la lee solo quien administra el club. Lo público es `muro_de_pegatinas()`: solo las aceptadas de clubes activos, revisados y no privados.
 - Sin sesión (`anon`) solo se leen clubes activos, noticias públicas y salidas abiertas, y se puede insertar una solicitud.
 - El perfil se crea solo al dar de alta un usuario en `auth.users` (nombre y moto de sus metadatos).
 - `invitaciones`: las lleva quien tiene `socios.gestionar`. El enlace secreto (`token`) lo pone la base de datos; valen 14 días y para una sola persona; no se invita como presidente. `public.invitacion_ver(token)` (sin sesión) da lo justo para la pantalla de bienvenida y `public.invitacion_aceptar(token)` mete en el club a quien tiene la sesión abierta. Invitar desde una solicitud la da por aceptada.
@@ -149,6 +150,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU155 | Material mal (nombre, cantidad, dónde, foto) o sin encender |
 | JAU156 | Nombre o mote de una persona feo al cambiarlo desde «Mi perfil» (al dar de alta la cuenta no falla: queda «Sin nombre») |
 | JAU157 | Tiene la verificación en dos pasos activada y la sesión entró solo con la contraseña (`aal1`): cualquier petición se frena hasta escribir el código (migración 158; con Google no, migración 160) |
+| JAU158 | La pegatina no vale: sin permiso, imagen que no es del club, ya no hay pegatina o motivo de más de 200 letras (migración 161) |
 | JAU040 | La invitación ya no es válida: usada, anulada o caducada |
 | JAU041 | Una invitación cerrada no se cambia, y solo la acepta la persona invitada |
 | JAU042 | Ya perteneces a este club |

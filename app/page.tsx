@@ -242,7 +242,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
     .limit(TOPE);
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);
   // A la vez: los clubes y la Liga de clubes del mes (solo datos de clubes).
-  const [{ data, count }, { data: liga }, { data: ligaGrupos }, aj, { data: proximas }] = await Promise.all([
+  const [{ data, count }, { data: liga }, { data: ligaGrupos }, aj, { data: proximas }, { data: deMuro }] = await Promise.all([
     consulta,
     ligaDeLaPortada("club").catch(() => ({ data: null })),
     ligaDeLaPortada("grupo").catch(() => ({ data: null })),
@@ -256,7 +256,10 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
       .gte("fecha", new Date().toISOString())
       .order("fecha")
       .limit(3),
+    // El muro de pegatinas: solo las que ha aceptado la administración (migración 161).
+    supabase.rpc("muro_de_pegatinas"),
   ]);
+  const muro = (deMuro ?? []) as { slug: string; nombre: string; ruta: string }[];
   const rutas = ((proximas ?? []) as unknown as (Salida & { clubes: { slug: string; nombre: string; color: string } })[]).map(({ clubes, ...salida }) => ({
     salida: salida as Salida,
     club: clubes,
@@ -581,6 +584,32 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             </Link>
           ) : null}
         </section>
+
+        {/* El muro de pegatinas: la de cada club que la ha mandado y la administración ha aceptado. */}
+        {muro.length ? (
+          <section>
+            <TituloSeccion id="pegatinas">El muro de pegatinas</TituloSeccion>
+            <p className="-mt-2 mb-4 text-lg text-foreground/85">
+              La pegatina de cada club y grupo que rueda en Jauría. Toca una para ver su web.
+            </p>
+            <ul className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-6">
+              {muro.map((p, i) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/c/${p.slug}`}
+                    title={p.nombre}
+                    className="block rounded-xl p-1 outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring"
+                    style={{ rotate: `${[-4, 3, -2, 5, -3, 2][i % 6]}deg` }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={urlDeFoto(p.ruta, "pequena") ?? ""} alt={`Pegatina de ${p.nombre}`} loading="lazy" className="aspect-square w-full object-contain drop-shadow-md" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-muted-foreground">¿Tu club tiene pegatina? Subidla desde «Web del club» y, cuando la revisemos, sale aquí.</p>
+          </section>
+        ) : null}
 
         {/* La Liga de clubes y la de grupos: cada uno compite con los suyos. Pica a los clubes y enseña que esto se usa. */}
         {(liga ?? []).length || (ligaGrupos ?? []).length ? (

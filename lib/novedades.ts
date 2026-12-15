@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.24",
+    fecha: "2026-12-15",
+    titulo: "Vuestra pegatina, en el muro",
+    cambios: [
+      "En la portada de Jauría hay un muro con las pegatinas de los clubes y grupos. Cada una lleva a la web de los suyos.",
+      "Quien lleva el club o el grupo la sube desde «Web del club», abajo del todo. Yo la miro antes de que salga, y en cuanto la acepto os aviso por el chat.",
+    ],
+    nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
+  },
+  {
     version: "0.89.21",
     fecha: "2026-12-15",
     titulo: "El código del móvil, solo si tú quieres",
@@ -47,15 +57,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Lo vi en otra app de rutas y me pareció de lo más cómodo: a nadie le gusta inventarse otra contraseña para quedar a rodar.",
   },
-  {
-    version: "0.89.17",
-    fecha: "2026-12-15",
-    titulo: "¿Ha abierto ya la invitación?",
-    cambios: [
-      "En el panel de la junta, cada invitación sin usar dice «Abierta» si la persona ya ha abierto el enlace, o «Sin abrir» si todavía no. Así sabéis a quién darle un toque. No guardamos cuándo ni desde dónde, solo eso.",
-    ],
-  },
-
 
 ];
 
@@ -65,6 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Tu club, a la vista",
     cosas: [
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
+      "En el panel de la junta, cada invitación sin usar dice si la persona ya ha abierto el enlace o todavía no, para saber a quién darle un toque.",
       "Una cuenta vale para todos tus clubes y grupos: si te invitan a otro, «Ya tengo cuenta: entrar» y te unes con un toque.",
       "Si estás en varios clubes o grupos, cambias de uno a otro tocando su nombre arriba, y en «Inicio» ves las salidas de los demás.",
       "Hasta el 30 de abril de 2027 no se paga nada; si queréis apoyar Jauría, en «Plan del club» está el Bizum y el Revolut para un donativo voluntario, y si llega al precio del plan cuenta como el primer año.",

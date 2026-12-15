@@ -351,6 +351,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Web del club", ruta: "/junta/web" },
   },
   {
+    pregunta: "¿Cómo ponemos nuestra pegatina en el muro de Jauría?",
+    respuesta:
+      "En la portada de Jauría hay un muro con las pegatinas de los clubes y grupos; cada una lleva a su web. Quien lleva el club o el grupo la sube en «Web del club», abajo del todo, en «Vuestra pegatina en el muro»: una foto de la pegatina, mejor de frente y recortada. No sale hasta que la revisamos (suele ser en el día); al aceptarla os avisamos por el chat. Si no la aceptamos, ahí mismo veis por qué y podéis mandar otra. Si mandáis otra, la de antes deja de salir hasta que revisemos la nueva. Un club privado no sale en el muro.",
+    palabras: "pegatina pegatinas muro portada logo escudo casco adhesivo sticker subir enviar revisar aceptar",
+    donde: { texto: "Ir a Web del club", ruta: "/junta/web#pegatina" },
+  },
+  {
     pregunta: "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
     respuesta:
       "Las seis últimas rutas del último año que ya habéis hecho, con su fecha, sus kilómetros y cuántas motos fueron. Solo salen las salidas que organiza el club (no las rutas libres de un socio), que tienen recorrido (una cena en el local no) y a las que fueron al menos dos. Nunca sale quién fue. El cartel solo se ve si la salida era abierta. Están dentro del apartado «Salidas» de la web: si lo quitáis en «Web del club», tampoco salen.",
@@ -1056,6 +1063,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Sale nuestro club en Google?",
       "¿Qué son las cifras que salen en nuestra web?",
       "¿Qué rutas salen en «Rutas que hemos hecho» de nuestra web?",
+      "¿Cómo ponemos nuestra pegatina en el muro de Jauría?",
       "¿Cómo se lleva alguien nuestras salidas a su calendario?",
       "¿Cómo veo las rutas de otros clubes?",
       "¿Cómo invito a otro club a una salida?",
