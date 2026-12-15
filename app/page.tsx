@@ -194,6 +194,7 @@ const preguntas = () => [
   { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar: comparte tu ubicación en ruta aunque bloquees el móvil, lo de dentro se actualiza solo y la monta GitHub a partir de nuestro código público, para que cualquiera pueda comprobar qué hace." },
   { p: "¿Me entero sin abrir la app?", r: "Sí. El móvil te avisa de una salida nueva, un mensaje o una noticia aunque tengas Jauría cerrada, y solo de lo que tú elijas: sin pitidos por cada «jaja» del grupo." },
+  { p: "¿Cómo entra la gente?", r: "Les pasáis el enlace del club por WhatsApp. Lo abren, tocan «Continuar con Google» y ya están dentro, sin inventarse otra contraseña. Quien no use Google, con su email." },
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
   { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },

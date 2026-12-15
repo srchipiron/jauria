@@ -2,10 +2,12 @@
 
 // «Continuar con Google» con el botón de la propia Google (Google Identity Services). Así la ventana de Google dice
 // que vas a entrar en Jauría (pruebas.jauria.club) y no en la dirección rara de Supabase, que es lo que sale con el
-// salto clásico. Google le da al navegador una prueba firmada de quién eres y `entrarConPruebaDeGoogle` abre la sesión.
-// Si el programa de Google no carga (sin red, un bloqueador…), sale el botón de siempre, que va por Supabase.
+// salto clásico. Google le da al navegador una prueba firmada de quién eres y `continuarConGoogle` abre la sesión (y,
+// con una invitación o el enlace de un club, crea la cuenta si no la hay). Si el programa de Google no carga (sin red,
+// un bloqueador…), sale lo que venga en `children` (en «Entrar», el botón de siempre, que va por Supabase).
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { entrarConPruebaDeGoogle } from "@/lib/acciones";
+import { continuarConGoogle, type DestinoGoogle } from "@/lib/acciones";
 
 const PROGRAMA = "https://accounts.google.com/gsi/client?hl=es";
 
@@ -43,13 +45,22 @@ async function nonceNuevo() {
   return { nonce, resumido };
 }
 
-type Props = { cliente: string; siguiente: string; children: React.ReactNode };
+type Props = {
+  cliente: string;
+  destino: DestinoGoogle;
+  /** La línea de debajo del botón. */
+  ayuda?: string;
+  /** Lo que sale si el botón de Google no se puede enseñar. */
+  children?: React.ReactNode;
+};
 
-/** `children`: el botón de siempre, por si el de Google no se puede enseñar. */
-export function BotonGoogle({ cliente, siguiente, children }: Props) {
+export function BotonGoogle({ cliente, destino, ayuda, children }: Props) {
   const caja = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const [estado, setEstado] = useState<"cargando" | "listo" | "fallo">("cargando");
+  const [error, setError] = useState<string | null>(null);
   const [entrando, empezar] = useTransition();
+  const clave = JSON.stringify(destino);
 
   useEffect(() => {
     let vivo = true;
@@ -68,7 +79,17 @@ export function BotonGoogle({ cliente, siguiente, children }: Props) {
           itp_support: true,
           use_fedcm_for_button: true,
           callback: ({ credential }: { credential?: string }) => {
-            if (credential) empezar(() => entrarConPruebaDeGoogle(credential, nonce, siguiente));
+            if (!credential) return;
+            setError(null);
+            empezar(async () => {
+              // Si va bien, la acción lleva a donde toque; si no, se cuenta aquí y la pantalla se pone al día (puede
+              // que ya haya entrado con su cuenta y ahora le toque otra cosa).
+              const r = await continuarConGoogle(JSON.parse(clave) as DestinoGoogle, credential, nonce);
+              if (r?.error) {
+                setError(r.error);
+                router.refresh();
+              }
+            });
           },
         });
         const claro = document.documentElement.hasAttribute("data-claro");
@@ -91,14 +112,19 @@ export function BotonGoogle({ cliente, siguiente, children }: Props) {
       vivo = false;
       clearTimeout(espera);
     };
-  }, [cliente, siguiente]);
+  }, [cliente, clave, router]);
 
-  if (estado === "fallo") return <>{children}</>;
+  if (estado === "fallo") return <>{children ?? null}</>;
   return (
     <div className="flex flex-col gap-2">
       <div ref={caja} className="flex min-h-11 w-full justify-center" aria-busy={estado === "cargando" || entrando} />
+      {error ? (
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm">
+          {error}
+        </p>
+      ) : null}
       <p className="text-center text-sm text-muted-foreground" aria-live="polite">
-        {entrando ? "Entrando…" : "Si tu cuenta de Jauría usa el mismo correo que tu Google."}
+        {entrando ? "Un momento…" : ayuda}
       </p>
     </div>
   );

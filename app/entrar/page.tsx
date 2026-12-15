@@ -84,7 +84,8 @@ export default async function Entrar({ searchParams }: Props) {
 
       {google === "sin-cuenta" ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm">
-          No hay ninguna cuenta de Jauría con ese correo de Google. Entra con tu email y tu contraseña, o pide a tu club o grupo que te invite.
+          No hay ninguna cuenta de Jauría con ese correo de Google. Para la primera vez hace falta la invitación o el enlace de tu club o grupo: ábrelo y
+          ahí ya puedes usar Google.
         </p>
       ) : google === "sin-confirmar" ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm">
@@ -99,7 +100,7 @@ export default async function Entrar({ searchParams }: Props) {
 
       {conGoogle ? (
         clienteGoogle ? (
-          <BotonGoogle cliente={clienteGoogle} siguiente={siguiente ?? ""}>
+          <BotonGoogle cliente={clienteGoogle} destino={{ a: "entrar", siguiente: siguiente ?? "" }} ayuda="Si tu cuenta de Jauría usa el mismo correo que tu Google.">
             {botonDeSiempre}
           </BotonGoogle>
         ) : (

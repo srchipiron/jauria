@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.19",
+    fecha: "2026-12-15",
+    titulo: "Entra con tu cuenta de Google",
+    cambios: [
+      "En «Entrar» tienes «Continuar con Google»: si tu cuenta de Jauría usa el mismo correo que tu Google, entras con un toque y sin contraseña.",
+      "Y para la primera vez, igual: al abrir la invitación o el enlace de tu club o grupo, «Continuar con Google» te crea la cuenta con tu nombre y tu correo. Sin contraseña nueva y sin esperar al correo de confirmar.",
+    ],
+    nota: "Lo vi en otra app de rutas y me pareció de lo más cómodo: a nadie le gusta inventarse otra contraseña para quedar a rodar.",
+  },
+  {
     version: "0.89.17",
     fecha: "2026-12-15",
     titulo: "¿Ha abierto ya la invitación?",
@@ -47,16 +57,7 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Casi nadie había abierto una inscripción en pruebas, y no por falta de concentraciones. Estaba escondida en «Editar»; ahora te la encuentras al preparar la salida.",
   },
-  {
-    version: "0.89.14",
-    fecha: "2026-12-15",
-    titulo: "Tu cuenta, con el código del móvil",
-    cambios: [
-      "En «Perfil» → «Tu cuenta» podéis activar la verificación en dos pasos: al entrar, además de la contraseña, os pide las 6 cifras de una app del móvil (Google Authenticator o Microsoft Authenticator, gratis).",
-      "Si alguien se hace con vuestra contraseña, sin vuestro móvil no ve nada. Si lleváis el club, os lo recomiendo: ahí están los teléfonos y las cuotas de todos.",
-    ],
-    nota: "Me mandaron cómo protege otra app sus mensajes y me puse a mirar la nuestra. Lo que más protege a un club es que nadie entre en la cuenta de quien lo lleva, así que he empezado por ahí.",
-  },
+
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -173,6 +174,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
       "Con la app de Android puedes compartir tu ubicación con el móvil bloqueado: antes de empezar te enseña la salida, el club y de quién es el enlace, y te pregunta.",

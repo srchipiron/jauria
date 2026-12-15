@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 
 /**
@@ -60,4 +61,29 @@ export async function correoSinConfirmar(usuarioId: string): Promise<boolean> {
   if (!servicio) return true;
   const { data } = await servicio.from("correo_verificado").select("verificado_en").eq("usuario_id", usuarioId).is("verificado_en", null).maybeSingle();
   return !!data;
+}
+
+/**
+ * Quién dice Google que es la persona, a partir de la prueba firmada que le ha dado al navegador. La comprueba Google
+ * (`tokeninfo`: firma y caducidad) y aquí, que es para Jauría (nuestro cliente), que el correo está comprobado y que
+ * lleva el nonce de esta vez. Hace falta para crear la cuenta antes de abrir la sesión (Supabase no crea cuentas
+ * solas: el registro libre está apagado).
+ */
+export async function quienDiceGoogle(prueba: string, nonce: string): Promise<{ email: string; nombre: string } | null> {
+  const cliente = await clienteDeGoogle();
+  if (!cliente) return null;
+  try {
+    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(prueba)}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (!r.ok) return null;
+    const d = (await r.json()) as Record<string, string | undefined>;
+    const resumen = createHash("sha256").update(nonce).digest("hex");
+    const buenEmisor = d.iss === "https://accounts.google.com" || d.iss === "accounts.google.com";
+    if (d.aud !== cliente || !buenEmisor || d.email_verified !== "true" || !d.email || d.nonce !== resumen) return null;
+    if (Number(d.exp ?? 0) * 1000 < Date.now()) return null;
+    const email = d.email.toLowerCase();
+    const nombre = (d.name || [d.given_name, d.family_name].filter(Boolean).join(" ") || email.split("@")[0] || "").trim().slice(0, 120);
+    return { email, nombre };
+  } catch {
+    return null;
+  }
 }
