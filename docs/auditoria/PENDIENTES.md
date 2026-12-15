@@ -65,6 +65,11 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - Ya no hace falta (desde la v0.59.1 quien crea la salida va siempre): avisar a quien la crea si su moto no es del tipo
   marcado.
 
+- **Entrar con Google (preparado el 15/12/2026):** el botón «Continuar con Google» sale solo cuando el dueño enciende
+  Google en Supabase (pasos que se le dieron el 15/12; `docs/DESPLIEGUE.md`). Cuando esté: comprobarlo en pruebas con
+  una cuenta de verdad, y entonces novedad, pregunta en la ayuda y versión. Después, unirse con Google desde una
+  invitación o el enlace del club (hoy solo entra quien ya tiene cuenta con ese correo).
+
 ## Seguridad
 
 - Supabase avisa de que la **protección de contraseñas filtradas** está apagada (comprueba con HaveIBeenPwned si una contraseña ya circula robada). Es de los planes de pago: encenderla al pasar el sitio real a Supabase Pro.

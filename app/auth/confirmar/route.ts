@@ -1,6 +1,9 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { GALLETA_GOOGLE } from "@/lib/google";
 import { crearCliente } from "@/lib/supabase/server";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 
 const TIPOS: EmailOtpType[] = ["recovery", "email_change", "email", "signup", "invite"];
 
@@ -18,6 +21,37 @@ export async function GET(peticion: Request) {
     const supabase = await crearCliente();
     const { error } = await supabase.auth.verifyOtp({ type: tipo, token_hash: tokenHash });
     if (!error) return tipo === "recovery" ? conPermisoParaCambiar(new URL(siguiente, url.origin)) : NextResponse.redirect(new URL(siguiente, url.origin));
+  }
+
+  // Vuelta de «Entrar con Google» (lo marca la galleta que puso `entrarConGoogle`).
+  const galletas = await cookies();
+  const deGoogle = galletas.get(GALLETA_GOOGLE)?.value;
+  if (deGoogle) {
+    const codigoDeGoogle = url.searchParams.get("code");
+    let destino = "/entrar?google=sin-cuenta";
+    if (codigoDeGoogle) {
+      const supabase = await crearCliente();
+      const { data, error } = await supabase.auth.exchangeCodeForSession(codigoDeGoogle);
+      // Una cuenta creada por el enlace abierto con un correo que aún no se ha confirmado pudo crearla otra persona con
+      // un correo ajeno: Google no entra en ella (entraría en la cuenta de otro). Primero, confirmar el correo.
+      const servicio = crearClienteDeServicio();
+      const { data: pendiente } =
+        !error && data.user && servicio
+          ? await servicio.from("correo_verificado").select("verificado_en").eq("usuario_id", data.user.id).is("verificado_en", null).maybeSingle()
+          : { data: null };
+      if (pendiente || (!error && !servicio)) {
+        await supabase.auth.signOut({ scope: "local" });
+        destino = "/entrar?google=sin-confirmar";
+      } else if (!error) {
+        // Con la sesión abierta, «Entrar» lleva a su club (o pide antes el código del móvil, si lo tiene activado).
+        destino = deGoogle !== "-" && /^\/(?![\/\\])[^\s]*$/.test(deGoogle) ? deGoogle : "/entrar";
+      }
+    } else if (url.searchParams.get("error_code") !== "signup_disabled") {
+      destino = "/entrar?google=error";
+    }
+    const respuesta = NextResponse.redirect(new URL(destino, url.origin));
+    respuesta.cookies.delete(GALLETA_GOOGLE);
+    return respuesta;
   }
 
   // Con el correo de serie de Supabase (mientras no esté el correo propio con las plantillas de Jauría), el enlace

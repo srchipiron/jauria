@@ -31,6 +31,7 @@ import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, typ
 import { ES_RUTA_DEL_CLUB, ES_UUID, ORDEN_ROL, REACCIONES } from "@/lib/tipos";
 import { canalDeAviso, type Aviso } from "@/lib/avisos";
 import { direccionDelSitio } from "@/lib/sesion";
+import { GALLETA_GOOGLE } from "@/lib/google";
 import { titularCompleto } from "@/lib/legal";
 import { entorno } from "@/lib/novedades";
 import { METODOS_DE_PAGO, type MetodoDePago } from "@/lib/planes";
@@ -130,6 +131,25 @@ export async function salirYVolver(destino: string) {
   const supabase = await crearCliente();
   await supabase.auth.signOut();
   redirect(ES_ENLACE_DE_INVITACION.test(destino) ? destino : "/");
+}
+
+/**
+ * «Entrar con Google». Solo para quien ya tiene cuenta en Jauría con ese correo (el registro libre sigue cerrado: si no
+ * la hay, Supabase no la crea y se vuelve a «Entrar» con un aviso). A la vuelta, `/auth/confirmar` abre la sesión.
+ */
+export async function entrarConGoogle(siguiente: string) {
+  const supabase = await crearCliente();
+  const sitio = await direccionDelSitio();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${sitio}/auth/confirmar`, skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) redirect("/entrar?google=error");
+  const galletas = await cookies();
+  // A dónde volver: solo pantallas de la propia app.
+  const destino = /^\/(?![\/\\])[^\s]*$/.test(siguiente) ? siguiente : "";
+  galletas.set(GALLETA_GOOGLE, destino || "-", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
+  redirect(data.url);
 }
 
 export async function salir() {
