@@ -8,6 +8,10 @@ let estado: Estado = { mantenimiento: false, hasta: 0 };
 
 // Lo que sigue abierto durante el modo actualización: la propia pantalla, entrar y la administración (para
 // comprobar los cambios antes de abrir), y lo que necesita el navegador.
+// Lo que se puede abrir sin el código del móvil aunque se tenga activado: la propia pantalla del código, entrar y
+// recuperar, la API (cada una mira lo suyo), los textos legales y lo del navegador.
+const SIN_CODIGO = /^\/(entrar|auth|recuperar|nueva-contrasena|api|mantenimiento|privacidad|aviso-legal|cookies|manifest\.webmanifest|icono|opengraph-image|robots\.txt|sitemap\.xml)/;
+
 const SIEMPRE_ABIERTO = /^\/(mantenimiento|entrar|admin|manifest\.webmanifest|icono)/;
 
 /**
@@ -49,7 +53,22 @@ async function conSesion(peticion: NextRequest) {
 
   // Renueva la sesión si ha caducado y comprueba su firma aquí mismo (sin preguntar al servidor de cuentas en cada
   // petición, cuando el proyecto firma con claves asimétricas).
-  await supabase.auth.getClaims();
+  const { data: sesion } = await supabase.auth.getClaims();
+
+  // Verificación en dos pasos: quien la tiene activada y ha entrado solo con la contraseña no ve nada hasta escribir el
+  // código (la base de datos tampoco le deja: JAU157). Saber si tiene el código activado no pregunta a nadie: va en la
+  // sesión guardada.
+  if (sesion?.claims?.aal === "aal1" && !SIN_CODIGO.test(peticion.nextUrl.pathname)) {
+    const { data: nivel } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (nivel?.nextLevel === "aal2" && nivel.currentLevel !== "aal2") {
+      const destino = new URL("/entrar/codigo", peticion.url);
+      destino.search = "";
+      destino.searchParams.set("siguiente", peticion.nextUrl.pathname + peticion.nextUrl.search);
+      const aCodigo = NextResponse.redirect(destino, 303);
+      for (const galleta of respuesta.cookies.getAll()) aCodigo.cookies.set(galleta);
+      return aCodigo;
+    }
+  }
 
   if (Date.now() > estado.hasta) {
     // Se apunta ya la próxima vez: si la base tarda, las demás peticiones no se ponen todas a preguntar.

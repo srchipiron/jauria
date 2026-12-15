@@ -309,6 +309,31 @@ export const GUIAS: Guia[] = [
     ],
   },
   {
+    id: "dos-pasos",
+    titulo: "Tu cuenta, con el código del móvil",
+    resumen: "La verificación en dos pasos: sin tu móvil, con la contraseña sola no se entra.",
+    para: ["socios.gestionar", "club.administrar"],
+    nueva: "0.89.14",
+    pasos: [
+      {
+        icono: "🔐",
+        titulo: "Llevas el {club}: protégelo",
+        texto: "Ves los teléfonos, las cuotas y los datos de los {socios}. Si alguien se hiciera con tu contraseña, lo vería todo. Con la verificación en dos pasos, sin tu móvil no ve nada.",
+        ir: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta#dos-pasos" },
+      },
+      {
+        icono: "📲",
+        titulo: "Se prepara una vez",
+        texto: "Instala Google Authenticator o Microsoft Authenticator (gratis), toca «Activarla» y escanea el código QR. Desde entonces, al entrar te pedimos también las 6 cifras que salgan en la app.",
+      },
+      {
+        icono: "🆘",
+        titulo: "Si pierdes el móvil",
+        texto: "Escribe a hola@jauria.club desde el correo de tu cuenta y te la quitamos. Y si un día no la quieres, se quita en el mismo sitio con «Quitarla».",
+      },
+    ],
+  },
+  {
     id: "mi-taller",
     titulo: "Mi taller",
     resumen: "El cuaderno de tu moto y las fechas que vencen (ITV, seguro, revisiones y el carné).",

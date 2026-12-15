@@ -6,15 +6,19 @@ import { LoaderCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
+import { trasElCodigo } from "@/lib/acciones";
 import { crearClienteNavegador } from "@/lib/supabase/navegador";
 
 type Fase = { tipo: "cargando" } | { tipo: "alta"; factorId: string; qr: string; secreto: string } | { tipo: "codigo"; factorId: string } | { tipo: "error"; mensaje: string };
 
 /**
- * Segundo paso de la administración: un código de 6 cifras de una app del móvil (Google Authenticator,
- * Microsoft Authenticator…). La primera vez se da de alta escaneando un QR; después solo se escribe el código.
+ * Segundo paso: un código de 6 cifras de una app del móvil (Google Authenticator, Microsoft Authenticator…). La primera
+ * vez se da de alta escaneando un QR; después solo se escribe el código.
+ * - `admin`: la administración, que lo tiene obligatorio (alta y código).
+ * - `entrar`: quien lo activó en «Tu cuenta» y acaba de entrar con la contraseña (solo el código; luego, a `siguiente`).
+ * - `activar`: activarlo desde «Tu cuenta» (solo el alta).
  */
-export function VerificacionEnDosPasos() {
+export function VerificacionEnDosPasos({ para = "admin", siguiente = "", alActivar }: { para?: "admin" | "entrar" | "activar"; siguiente?: string; alActivar?: () => void }) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
   const router = useRouter();
   const [fase, setFase] = useState<Fase>({ tipo: "cargando" });
@@ -29,7 +33,10 @@ export function VerificacionEnDosPasos() {
       if (!vivo) return;
       if (error) return setFase({ tipo: "error", mensaje: "No se ha podido preparar la verificación. Recarga la página." });
       const verificado = data.totp.find((f) => f.status === "verified");
-      if (verificado) return setFase({ tipo: "codigo", factorId: verificado.id });
+      if (verificado && para !== "activar") return setFase({ tipo: "codigo", factorId: verificado.id });
+      if (verificado) return alActivar?.();
+      // Para entrar no se da de alta nada: si no hay código activado, a donde iba.
+      if (para === "entrar") return void trasElCodigo(siguiente);
       // Altas a medias de otras veces: fuera, para empezar limpio.
       for (const f of data.all.filter((f) => f.status !== "verified")) await supabase.auth.mfa.unenroll({ factorId: f.id });
       const { data: alta, error: alDarDeAlta } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Jauría" });
@@ -40,6 +47,8 @@ export function VerificacionEnDosPasos() {
     return () => {
       vivo = false;
     };
+    // Solo al abrir la pantalla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [supabase]);
 
   async function comprobar(evento: FormEvent) {
@@ -53,15 +62,19 @@ export function VerificacionEnDosPasos() {
       setCodigo("");
       return setAviso("Ese código no vale. Mira el que sale ahora en la app (cambia cada 30 segundos) y vuelve a probar.");
     }
+    if (para === "entrar") return void (await trasElCodigo(siguiente));
+    if (para === "activar") alActivar?.();
     router.refresh();
   }
 
   return (
     <Card className="flex flex-col gap-4">
-      <p className="flex items-center gap-2 text-lg font-bold">
-        <ShieldCheck className="size-6 text-primary" />
-        Verificación en dos pasos
-      </p>
+      {para !== "activar" ? (
+        <p className="flex items-center gap-2 text-lg font-bold">
+          <ShieldCheck className="size-6 text-primary" />
+          Verificación en dos pasos
+        </p>
+      ) : null}
 
       {fase.tipo === "cargando" ? (
         <p className="flex items-center gap-2 text-muted-foreground">
@@ -77,7 +90,9 @@ export function VerificacionEnDosPasos() {
           {fase.tipo === "alta" ? (
             <>
               <p className="text-muted-foreground">
-                La administración puede tocarlo todo, así que además de la contraseña pide un código del móvil. Se prepara una sola vez:
+                {para === "admin"
+                  ? "La administración puede tocarlo todo, así que además de la contraseña pide un código del móvil. Se prepara una sola vez:"
+                  : "Se prepara una sola vez:"}
               </p>
               <ol className="list-decimal space-y-1 pl-5 text-sm">
                 <li>Instala en tu móvil una app de códigos: Google Authenticator o Microsoft Authenticator (gratis).</li>
@@ -119,7 +134,7 @@ export function VerificacionEnDosPasos() {
             ) : null}
             <Button type="submit" size="lg" disabled={enviando}>
               {enviando ? <LoaderCircle className="animate-spin" /> : null}
-              {fase.tipo === "alta" ? "Activar y entrar" : "Entrar"}
+              {fase.tipo === "alta" ? (para === "activar" ? "Activar" : "Activar y entrar") : "Entrar"}
             </Button>
           </form>
         </>

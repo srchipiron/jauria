@@ -19,6 +19,7 @@ import {
   cambiarMiembroAdmin,
   confirmarCorreoAdmin,
   contrasenaTemporalAdmin,
+  quitarDosPasosAdmin,
   guardarPersonaAdmin,
   meterEnClubAdmin,
   quitarAjusteAdmin,
@@ -432,6 +433,12 @@ export default async function FichaDePersona({ params }: { params: Promise<{ id:
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
                   Sí, ha olvidado su contraseña y me lo ha pedido
+                </label>
+              </Formulario>
+              <Formulario accion={quitarDosPasosAdmin.bind(null, p.id)} boton="Quitarle el código del móvil" variante="outline">
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="seguro" className="size-5 shrink-0 accent-(--primary)" />
+                  Sí, ha perdido el móvil y me lo ha pedido desde el correo de su cuenta
                 </label>
               </Formulario>
             </div>
