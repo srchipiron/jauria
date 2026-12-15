@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { guardarWebDelClub } from "@/lib/acciones";
 import { crearBloque, guardarGaleria } from "@/lib/acciones-web";
+import { ponerPegatina, quitarPegatina } from "@/lib/acciones-pegatinas";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -35,11 +36,14 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
 
   const supabase = await crearCliente();
   // Las imágenes usadas, lo del ranking (meta de km y Liga de clubes) y los apartados propios, a la vez.
-  const [{ data: uso }, { data: manada }, { data: bloquesData }] = await Promise.all([
+  const [{ data: uso }, { data: manada }, { data: bloquesData }, { data: dePegatina }] = await Promise.all([
     supabase.rpc("uso_de_imagenes", { p_club: club.id }),
     supabase.from("clubes").select("meta_km, en_liga, revisado").eq("id", club.id).maybeSingle(),
     supabase.from("web_bloques").select("id, titulo, texto, foto_ruta").eq("club_id", club.id).order("orden").order("creado_en"),
+    supabase.from("pegatinas").select("ruta, estado, motivo").eq("club_id", club.id).maybeSingle(),
   ]);
+  const pegatina = dePegatina as { ruta: string; estado: "pendiente" | "aceptada" | "rechazada"; motivo: string | null } | null;
+  const fotoPegatina = urlDeFoto(pegatina?.ruta, "pequena");
   const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const portada = urlDeFoto(club.portada_ruta);
@@ -370,6 +374,43 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
             />
           </Formulario>
           {escondido("galeria")}
+        </Card>
+      </section>
+
+      {/* El muro de pegatinas de la portada de Jauría (migración 161): solo sale cuando la administración la acepta. */}
+      <section>
+        <TituloSeccion id="pegatina">Vuestra pegatina en el muro</TituloSeccion>
+        <Card className="flex flex-col gap-4">
+          <p className="text-sm text-muted-foreground">
+            En la portada de Jauría hay un muro con las pegatinas de los clubes y grupos. Sube una foto de la vuestra (mejor de
+            frente y recortada): la revisamos y, si está bien, sale en el muro con un enlace a vuestra web.
+          </p>
+          {pegatina && fotoPegatina ? (
+            <div className="flex items-center gap-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={fotoPegatina} alt={`Pegatina de ${club.nombre}`} className="size-24 shrink-0 object-contain" />
+              <div className="min-w-0">
+                <p className="font-semibold">
+                  {pegatina.estado === "aceptada"
+                    ? "Aceptada: ya sale en el muro."
+                    : pegatina.estado === "pendiente"
+                      ? "Pendiente: la revisamos y sale en el muro en cuanto la aceptemos."
+                      : "No la hemos aceptado."}
+                </p>
+                {pegatina.estado === "rechazada" && pegatina.motivo ? <p className="text-sm text-muted-foreground">Motivo: {pegatina.motivo}</p> : null}
+                {pegatina.estado === "rechazada" ? <p className="text-sm text-muted-foreground">Podéis subir otra abajo.</p> : null}
+              </div>
+            </div>
+          ) : null}
+          <Formulario accion={ponerPegatina.bind(null, slug)} boton={pegatina ? "Enviar otra pegatina" : "Enviar la pegatina"}>
+            <SelectorDeFotos nombre="pegatina" maximo={1} etiqueta="Elegir la foto de la pegatina" lado={512} formato="image/webp" />
+            {pegatina?.estado === "aceptada" ? (
+              <p className="text-sm text-muted-foreground">Si enviáis otra, la de ahora deja de salir hasta que revisemos la nueva.</p>
+            ) : null}
+          </Formulario>
+          {pegatina ? (
+            <Formulario accion={quitarPegatina.bind(null, slug)} boton="Quitar la pegatina" variante="outline" confirmar="¿Quitar vuestra pegatina del muro?" />
+          ) : null}
         </Card>
       </section>
     </div>

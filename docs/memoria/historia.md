@@ -1217,6 +1217,20 @@ la vista previa de WhatsApp al mandar el enlace pide la página y no debe contar
 sin usar» dice «Abierta» o «Sin abrir». `/privacidad` y la pregunta «¿Cómo invito a alguien al club?» lo cuentan. La
 prueba de recorrido «la junta invita…» mira «Sin abrir», que pedir la página sin abrirla no cuenta y «Abierta» después.
 
+**v0.89.24 · El muro de pegatinas (15/12/2026, migración 161, prueba 143, JAU158; el dueño: «permite que cualquier
+club ponga su pegatina, antes tengo yo que aceptarla»).** Era la idea del «muro de pegatinas» de Family Bike que se
+había dejado fuera porque un muro abierto pide revisar cada subida: ahora se revisa. «Cualquier club» se ha leído como
+cualquier club o grupo de Jauría (quien lo lleva, `club.administrar`); un club de fuera no sube nada sin cuenta, así no
+entra basura anónima. `public.pegatinas` (una por club, `estado` pendiente/aceptada/rechazada, `motivo`) solo por
+funciones: `poner_pegatina` (la imagen tiene que estar en `imagenes` y en la carpeta del club; vuelve a pendiente y
+devuelve la anterior para borrarla), `quitar_pegatina`, `admin_pegatinas` y `admin_revisar_pegatina` (al aceptar, el
+equipo deja un mensaje en el chat general del club, una sola vez; al rechazar no, el club ve el motivo en «Web del
+club»). Lo público es `muro_de_pegatinas()` (aceptadas de clubes activos, revisados y no privados; hasta 120). Si suben
+otra, la aceptada deja de salir hasta revisar la nueva (más sencillo que guardar dos; se avisa en la pantalla). La
+imagen se guarda como `logo` (512 px, WebP con transparencia) con el prefijo `pegatina.` y cuenta en el tope de
+imágenes del club. Pantallas: «Vuestra pegatina en el muro» al final de «Web del club» (`#pegatina`), `/admin/pegatinas`
+(en «Cómo va» del menú) y aviso en «Lo que pide tu atención» de la portada de la administración; el muro va en la
+portada de Jauría tras «Ya ruedan en Jauría», con un leve giro a cada pegatina y solo si hay alguna.
 **v0.89.22 (15/12/2026, sin migración) · «Ha dejado de compartir».** La idea del foro del 10/12 (seguimiento de la
 ubicación): que parar a propósito no parezca una incidencia. Hecho a petición de Javi («sigue desarrollando»).
 Decidido hacerlo solo en el móvil de quien mira (`quienesSeFueron` en `components/en-directo.tsx`): entre una vuelta

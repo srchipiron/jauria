@@ -4352,3 +4352,55 @@ test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con
     await servicio.from("salidas").delete().eq("id", salida!.id);
   }
 });
+
+// El muro de pegatinas (v0.89.24): el club sube la suya, no sale hasta que la administración la acepta y entonces sale
+// en la portada de Jauría. Al final se deja como estaba (sin pegatina ni el mensaje del equipo en el chat).
+test("el club manda su pegatina y sale en el muro cuando la administración la acepta", async ({ page, browser }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  try {
+    await entrar(page, "presidente@demo.test");
+    await page.goto("/c/demo/junta/web");
+    await page.getByLabel("Elegir la foto de la pegatina").setInputFiles(FOTO);
+    await page.getByRole("button", { name: "Enviar la pegatina" }).click();
+    await expect(page.getByText("Pegatina enviada.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/^Pendiente:/)).toBeVisible();
+
+    // Sin aceptar, la portada no la enseña.
+    const fuera = await browser.newContext();
+    const visitante = await fuera.newPage();
+    await visitante.goto("/");
+    await expect(visitante.getByRole("img", { name: "Pegatina de Motoclub Viento Sur" })).toHaveCount(0);
+
+    // La administración la acepta.
+    const otra = await browser.newContext();
+    const admin = await otra.newPage();
+    admin.on("dialog", (d) => void d.accept().catch(() => {}));
+    await entrarComoAdmin(admin);
+    await expect(admin.getByRole("link", { name: /pegatina espera tu visto bueno/ })).toBeVisible();
+    await admin.goto("/admin/pegatinas");
+    await admin.getByRole("button", { name: "Aceptar: que salga en el muro" }).click();
+    // Pasa a «Ya revisadas», como «En el muro».
+    await expect(admin.getByText("En el muro", { exact: true })).toBeVisible();
+    await otra.close();
+
+    // Ya sale en el muro y lleva a la web del club.
+    await visitante.goto("/");
+    await expect(visitante.getByRole("heading", { name: "El muro de pegatinas" })).toBeVisible();
+    await visitante.getByRole("img", { name: "Pegatina de Motoclub Viento Sur" }).click();
+    await expect(visitante).toHaveURL(/\/c\/demo$/);
+    await fuera.close();
+
+    // El club ve que está aceptada y la puede quitar.
+    await page.reload();
+    await expect(page.getByText("Aceptada: ya sale en el muro.")).toBeVisible();
+    await page.getByRole("button", { name: "Quitar la pegatina" }).click();
+    await expect(page.getByRole("button", { name: "Enviar la pegatina" })).toBeVisible();
+  } finally {
+    await servicio.from("pegatinas").delete().eq("club_id", CLUB);
+    await servicio.from("chat_mensajes").delete().eq("club_id", CLUB).like("texto", "%muro de pegatinas%");
+  }
+});
