@@ -66,6 +66,13 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   «hecha» con filtros por km y dificultad (las dos, cuando haya más rutas abiertas: el 15/12 había una), y un contador
   «ya somos N moteros» cuando la cifra impresione. El muro de pegatinas ya está (v0.89.24), con
   revisión de la administración antes de salir.
+  Segunda mirada (15/12/2026, la misma web, que ahora se llama «Byte and Ride»): todo gira en un catálogo de 71 rutas
+  que se ven sin entrar, cada tarjeta con el trazado dibujado en un mapa pequeño, buscador y filtros por provincia, km,
+  duración y dificultad; solo piden cuenta al pulsar «Usar ruta». Jauría en `/rutas` solo enseña lo que está por venir.
+  Ideas: (1) ~~en `/rutas`, «Rutas que ya se hicieron»~~ (hecho en 0.89.25): las salidas abiertas y oficiales ya pasadas que tengan trazado,
+  con su mapa pequeño, km y club, para que la página no se quede vacía y Google tenga qué enseñar (antes, pensar si el
+  club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) el trazado también en las tarjetas
+  de las que están por venir. Tienen 55 usuarios; ninguna función de club, chat ni directo.
 - **Google (15/12/2026, hecho):** entrar (v0.89.10), registrarse desde la invitación o el enlace (v0.89.19) y sin código
   del móvil al entrar con Google (v0.89.21), todo en pruebas. **Falta:** que el dueño lo pruebe con una cuenta de Google
   de verdad (sobre todo crear la cuenta desde un enlace) y, al montar el sitio real, añadir `https://jauria.club` a los
