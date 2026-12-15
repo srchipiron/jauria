@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, Download } from "lucide-react";
 import { AyudarAMejorar } from "@/components/ayudar-a-mejorar";
+import { DosPasosEnTuCuenta } from "@/components/dos-pasos-en-tu-cuenta";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Tu cuenta" };
 // nunca (contraseña, irse, borrar) quedaba entre lo de todos los días. Aquí, a la vista y con su confirmación.
 export default async function TuCuenta({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { club, usuario } = await exigirSocio(slug);
+  const { club, usuario, puede } = await exigirSocio(slug);
   const pal = palabras(club.tipo);
 
   return (
@@ -45,6 +46,11 @@ export default async function TuCuenta({ params }: { params: Promise<{ club: str
           </Formulario>
         </Card>
         <p className="mt-2 text-sm text-muted-foreground">Al cambiarla se cierra la sesión en tus otros dispositivos; en este sigues dentro.</p>
+      </section>
+
+      <section>
+        <TituloSeccion id="dos-pasos">Verificación en dos pasos</TituloSeccion>
+        <DosPasosEnTuCuenta recomendada={puede("socios.gestionar") || puede("club.administrar")} />
       </section>
 
       <section>
