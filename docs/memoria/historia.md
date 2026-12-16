@@ -1268,3 +1268,18 @@ puntos con 3 decimales antes de mandarlo. Ayuda («¿Cómo veo las rutas de otro
 abiertas») y novedad. Prueba de recorrido «en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron…» (crea
 y borra su salida con la clave de servicio: no cambia el seed). Ojo: el seed no tiene salidas abiertas pasadas con ruta,
 así que en local la sección no sale (se esconde si no hay ninguna).
+
+**v0.89.27 · Gasolineras de la ruta con el precio de hoy (15/12/2026, sin migración; Javi pasó motoruta.es «para ideas»,
+de cinco ideas eligió esta y «las paradas de siempre del club»).** `lib/gasolineras.ts` (solo servidor): el JSON del
+Ministerio (`sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/`, unas
+12.000 gasolineras, ~12 MB, gratis y sin clave) se resume a `[id, lat, lon, rótulo, pueblo, 95, 98, 24h]` (~1 MB, cabe
+en la caché de Next) y se guarda una hora. Fuera las de «Tipo Venta» R (flotas, cooperativas) y las que solo tienen
+gasóleo. `gasolinerasDeLaRuta` mide la distancia a cada tramo de la ruta (no solo a sus puntos), se queda con las de
+menos de 1 km y les pone el km; avisa de los tramos de 70 km o más sin ninguna (`TRAMO_LARGO_KM`) y enseña la más
+barata de cada trozo de 15 km (como mucho 10; la más barata de toda la ruta siempre). `components/gasolineras-en-la-ruta.tsx`
+en la ficha de la salida, debajo del tiempo, en salidas por hacer con trazado. Si el Ministerio falla, no sale (y no
+se vuelve a intentar en 5 minutos). **Ojo:** desde la nube de Claude el Ministerio contesta 503 (filtra IPs de centros
+de datos, se cuenta en el foro de datos.gob.es); en local y en las comprobaciones se usa la muestra
+`e2e/datos/gasolineras/estaciones.json` (`JAURIA_GASOLINERAS_FICHERO`). Hay que mirar en pruebas si desde Vercel (dub1)
+contesta; si no, la sección simplemente no sale. Prueba de recorrido «la salida enseña las gasolineras de la ruta…».
+Ayuda, guía de las salidas, portada (tabla y «Dónde repostar») y novedad.

@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.27",
+    fecha: "2026-12-15",
+    titulo: "Dónde repostar en la ruta",
+    cambios: [
+      "En una salida con la ruta subida, debajo del tiempo, tienes ahora «Gasolineras en la ruta»: las que quedan a menos de 1 km del camino, en qué km, el precio de hoy de la 95 y la 98, si abren 24 horas y cómo llegar.",
+      "Si hay muchas, sale la más barata de cada tramo, y la más barata de toda la ruta, marcada. Y si hay 70 km o más sin ninguna, te avisa arriba para repostar antes.",
+    ],
+    nota: "Con una trail pequeña o una 125, un tramo largo sin gasolinera te amarga la ruta. Los precios son los que publica el Ministerio cada día, así que en una salida de dentro de una semana pueden cambiar algo.",
+  },
+  {
     version: "0.89.25",
     fecha: "2026-12-15",
     titulo: "Rutas que ya se hicieron",
@@ -48,15 +58,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
   },
-  {
-    version: "0.89.23",
-    fecha: "2026-12-15",
-    titulo: "Quién quiere entrar, bien dicho",
-    cambios: [
-      "En el panel de la junta, el apartado de la gente que pide entrar se llama ahora «Quieren entrar»: ahí sale quien lo pide desde la web del club y quien ya es simpatizante y pulsa «Quiero ser socio» en la app.",
-      "Y lo dice como es: «Ya es simpatizante y quiere ser socia» si ella lo ha elegido así en su perfil, o «Ya es amigo y quiere ser miembro» en un grupo. El correo que os llega, igual.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,6 +65,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "En el panel de la junta, «Quieren entrar» reúne a quien lo pide desde la web del club y a quien ya es simpatizante y pulsa «Quiero ser socio», dicho como es.",
       "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
