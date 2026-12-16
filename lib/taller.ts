@@ -111,3 +111,25 @@ export async function misAsistencias(supabase: SupabaseClient, usuarioId: string
   const { data } = await supabase.from("taller_fechas").select("titulo, telefono, motos(nombre)").eq("usuario_id", usuarioId).eq("tipo", "seguro").not("telefono", "is", null).limit(6);
   return ((data ?? []) as unknown as { titulo: string | null; telefono: string; motos: { nombre: string | null } | null }[]).map((f) => ({ moto: f.motos?.nombre ?? null, compania: f.titulo, telefono: f.telefono }));
 }
+
+/** Los papeles de una moto que se pueden guardar en «Mi taller» (migración 163). */
+export const CLASES_DE_PAPEL = [
+  { clase: "seguro", nombre: "Póliza del seguro" },
+  { clase: "permiso", nombre: "Permiso de circulación" },
+  { clase: "ficha", nombre: "Ficha técnica" },
+  { clase: "itv", nombre: "Tarjeta de la ITV" },
+  { clase: "otro", nombre: "Otro papel" },
+] as const;
+
+export type ClaseDePapel = (typeof CLASES_DE_PAPEL)[number]["clase"];
+
+export type Papel = { id: string; moto_id: string; clase: ClaseDePapel; titulo: string | null; nombre_fichero: string; tipo: string; bytes: number; subido_en: string };
+
+/** Sin la ruta del fichero: esa solo la lee el servidor. */
+export const COLUMNAS_PAPEL = "id, moto_id, clase, titulo, nombre_fichero, tipo, bytes, subido_en";
+
+/** Lo que cabe en una subida (el alojamiento no deja pasar más de 4,5 MB). */
+export const TOPE_PAPEL = 4 * 1024 * 1024;
+
+export const nombreDePapel = (p: Pick<Papel, "clase" | "titulo">) =>
+  p.clase === "otro" && p.titulo ? p.titulo : (CLASES_DE_PAPEL.find((c) => c.clase === p.clase)?.nombre ?? "Papel");

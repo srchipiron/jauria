@@ -4606,6 +4606,48 @@ test("desde la página de una ruta abierta de otro club, «Hacerla con…» crea
   }
 });
 
+// Los papeles de la moto en «Mi taller» (v0.89.36, migración 163): se guardan en PDF o foto, se abren desde la app y
+// nadie más los ve, ni con el enlace. Al final se quitan (fichero incluido).
+test("mi taller: un socio guarda la póliza de su moto, la abre y nadie más puede abrirla", async ({ page, browser, baseURL }) => {
+  await entrar(page, "socio2@demo.test");
+  await page.goto("/c/demo/taller");
+  await page.getByRole("link", { name: /Honda CBR650R/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Honda CBR650R" })).toBeVisible();
+  await expect(page.getByText(/Guarda aquí la póliza del seguro/)).toBeVisible();
+  const PDF = { name: "poliza-de-prueba.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% papel de prueba\n%%EOF\n") };
+  await page.getByText("Póliza del seguro", { exact: true }).click();
+  await page.getByLabel("El papel, en PDF o foto").setInputFiles(PDF);
+  await page.getByLabel("Detalle (opcional)").last().fill("Compañía de prueba");
+  await page.getByRole("button", { name: "Guardar el papel" }).click();
+  await expect(page.getByText("Papel guardado.")).toBeVisible();
+  const guardados = page.getByRole("list", { name: "Papeles guardados" });
+  const enlace = guardados.getByRole("link", { name: /Póliza del seguro/ });
+  await expect(enlace).toContainText("Compañía de prueba");
+  await expect(enlace).toContainText("PDF");
+  const direccion = new URL((await enlace.getAttribute("href"))!, baseURL).toString();
+  const abierto = await page.request.get(direccion);
+  expect(abierto.status()).toBe(200);
+  expect(abierto.headers()["content-type"]).toBe("application/pdf");
+  expect((await abierto.body()).toString()).toContain("papel de prueba");
+
+  // Otra persona del club, aunque sea de la junta, no lo abre ni con el enlace.
+  const otra = await browser.newContext({ baseURL });
+  const junta = await otra.newPage();
+  await entrar(junta, "junta@demo.test");
+  expect((await junta.request.get(direccion)).status()).toBe(404);
+  await otra.close();
+
+  // Un fichero que no es un PDF ni una foto no vale.
+  await page.getByLabel("El papel, en PDF o foto").setInputFiles({ name: "papel.pdf", mimeType: "application/pdf", buffer: Buffer.from("no soy un pdf") });
+  await page.getByRole("button", { name: "Guardar el papel" }).click();
+  await expect(page.getByText(/Ese fichero no vale/)).toBeVisible();
+
+  // Se quita, y con él el fichero.
+  await guardados.getByRole("button", { name: "Quitar", exact: true }).click();
+  await expect(guardados).toHaveCount(0);
+  expect((await page.request.get(direccion)).status()).toBe(404);
+});
+
 // El muro de pegatinas (v0.89.24): el club sube la suya, no sale hasta que la administración la acepta y entonces sale
 // en la portada de Jauría. Al final se deja como estaba (sin pegatina ni el mensaje del equipo en el chat).
 test("el club manda su pegatina y sale en el muro cuando la administración la acepta", async ({ page, browser }) => {
