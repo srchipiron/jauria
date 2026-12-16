@@ -1,9 +1,13 @@
 import type { Punto } from "@/lib/gpx";
 import { provinciaDe } from "@/lib/provincias";
 import { crearCliente } from "@/lib/supabase/server";
+import type { TipoDeParada } from "@/lib/tiempo-ruta";
 
 /** Un sitio donde el club suele quedar: su nombre y su punto en el mapa. */
 export type PuntoHabitual = { nombre: string; punto: Punto };
+
+/** Un sitio donde el club ya ha parado (desayuno, café, repostaje o comida), apuntado solo al guardar una salida. */
+export type ParadaDeSiempre = { tipo: TipoDeParada; sitio: string };
 
 /** Una ruta que el club ya hizo: para repetirla sin buscar otra vez el GPX. El trazado se pide al elegirla. */
 /** `titulo` es el de la salida (como la recuerda la gente); `nombre`, el que tendrá la ruta (el del GPX o ese título). */
@@ -17,13 +21,15 @@ export type RutaDeAntes = { id: string; titulo: string; nombre: string; km: numb
  *   queda en los mismos dos o tres sitios, y escribir el nombre y buscarlo en el mapa cada vez era lo más pesado.
  * - `rutas`: las últimas rutas distintas del club (hasta 6), para repetir una con un toque. Sin el trazado, que
  *   pesa: se descarga solo la que se elige.
+ * - `paradas`: los sitios donde el club ya ha parado (`paradas_del_club`), los más usados primero, para ponerlos en
+ *   las paradas de la salida con un toque.
  */
 export async function mapaDelClub(
   clubId: string,
   sinSalida?: string,
-): Promise<{ inicio: { punto: Punto; zoom: number } | null; habituales: PuntoHabitual[]; rutas: RutaDeAntes[] }> {
+): Promise<{ inicio: { punto: Punto; zoom: number } | null; habituales: PuntoHabitual[]; rutas: RutaDeAntes[]; paradas: ParadaDeSiempre[] }> {
   const supabase = await crearCliente();
-  const [{ data: zona }, { data: anteriores }, { data: conRuta }] = await Promise.all([
+  const [{ data: zona }, { data: anteriores }, { data: conRuta }, { data: deSiempre }] = await Promise.all([
     supabase.from("clubes").select("sede_lat, sede_lon, provincia").eq("id", clubId).maybeSingle(),
     supabase
       .from("salidas")
@@ -39,6 +45,13 @@ export async function mapaDelClub(
       .not("ruta_km", "is", null)
       .neq("id", sinSalida ?? "00000000-0000-0000-0000-000000000000")
       .order("fecha", { ascending: false })
+      .limit(40),
+    supabase
+      .from("paradas_del_club")
+      .select("tipo, sitio")
+      .eq("club_id", clubId)
+      .order("veces", { ascending: false })
+      .order("ultima", { ascending: false })
       .limit(40),
   ]);
   const filas = (anteriores ?? []) as { punto_encuentro: string; encuentro_lat: number; encuentro_lon: number }[];
@@ -76,5 +89,5 @@ export async function mapaDelClub(
     rutas.push({ id: r.id, titulo: r.titulo, nombre, km: Number(r.ruta_km), fecha: r.fecha });
     if (rutas.length === 6) break;
   }
-  return { inicio, habituales, rutas };
+  return { inicio, habituales, rutas, paradas: (deSiempre ?? []) as ParadaDeSiempre[] };
 }

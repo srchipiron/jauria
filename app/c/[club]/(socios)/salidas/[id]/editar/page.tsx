@@ -55,7 +55,7 @@ export default async function EditarSalida({
   const { nueva } = await searchParams;
 
   // Si la salida aún no tiene punto, el mapa empieza en la zona del club; y los sitios de siempre, a un toque.
-  const { inicio, habituales, rutas } = await mapaDelClub(club.id, id);
+  const { inicio, habituales, rutas, paradas: deSiempre } = await mapaDelClub(club.id, id);
 
   return (
     <>
@@ -102,7 +102,7 @@ export default async function EditarSalida({
             rutaNombre={salida.ruta_nombre}
             rutaEnlace={salida.ruta_enlace}
             inicio={inicio}
-            paradas={{ inicial: leerParadas(salida.paradas), salidaIso: salida.fecha, vuelta: salida.vuelta }}
+            paradas={{ inicial: leerParadas(salida.paradas), salidaIso: salida.fecha, vuelta: salida.vuelta, deSiempre }}
           />
           <Campo
             etiqueta="Plazas"
