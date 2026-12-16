@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 export type RutaDeClub = {
   salida: Salida;
   club: { slug: string; nombre: string; color: string; logo_ruta: string | null; provincia: string | null; localidad: string | null };
+  /** La forma de su ruta, ya aligerada en el servidor, si la tiene. */
+  forma?: [number, number][] | null;
 };
 
 const CUANDO = [
@@ -121,7 +123,7 @@ export function RutasAbiertas({ rutas }: { rutas: RutaDeClub[] }) {
 
       {filtradas.length ? (
         <ul className="grid gap-3 lg:grid-cols-2">
-          {filtradas.map(({ salida, club }) => {
+          {filtradas.map(({ salida, club, forma }) => {
             const logo = urlDeFoto(club.logo_ruta, "pequena");
             return (
               <li key={salida.id} className="flex flex-col gap-1.5" style={{ "--primary": club.color } as React.CSSProperties}>
@@ -135,7 +137,7 @@ export function RutasAbiertas({ rutas }: { rutas: RutaDeClub[] }) {
                   {club.nombre}
                   {club.localidad || club.provincia ? <span className="font-normal text-muted-foreground">· {club.localidad ?? club.provincia}</span> : null}
                 </Link>
-                <TarjetaSalida salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />
+                <TarjetaSalida salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} forma={forma} />
               </li>
             );
           })}

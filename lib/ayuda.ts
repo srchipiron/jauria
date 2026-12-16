@@ -297,7 +297,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo actualizo la app de Android?",
     respuesta:
-      "Lo de dentro se actualiza solo, siempre. Si alguna vez hay una versión nueva de la propia app, arriba te sale «App nueva»: toca «Actualizar», se descarga sola y en la pantalla de Android tocas «Actualizar». La primera vez Android te pide dejar que Jauría instale apps («Permitir de esta fuente»): actívalo y vuelve atrás. No se pierde nada. Si tu app es de antes del 6 de diciembre, «Actualizar» te baja el archivo: ábrelo desde el aviso de la descarga.",
+      "Lo de dentro se actualiza solo, siempre. Si alguna vez hay una versión nueva de la propia app, arriba te sale «Hay una versión nueva de la app»: toca «Actualizar» y la app te lleva paso a paso. Se descarga sola (verás la barra), la primera vez Android te pide dejar que Jauría instale apps («Permitir de esta fuente»: actívalo y vuelve atrás, sigue sola), y en la pantalla de Android tocas «Actualizar» y luego «Abrir». Se pone encima: no pierdes nada ni tienes que volver a entrar. Si tocas «Ahora no», te lo vuelve a decir al día siguiente. Si tu app es de antes del 6 de diciembre, «Actualizar» te baja el archivo: ábrelo desde el aviso de la descarga.",
     palabras: "actualizar app android apk version nueva instalar descargar",
     donde: { texto: "Cómo instalarla", ruta: "/instalar#apk", fuera: true },
   },
@@ -407,7 +407,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo veo las rutas de otros clubes?",
     respuesta:
-      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha. Debajo, «Rutas que ya se hicieron»: las rutas abiertas que los clubes ya rodaron, con su forma y sus km (sin el punto de encuentro), para sacar ideas; se filtran por provincia y distancia. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas o, si ya está creada, ábrela de un toque en «Compartir la salida». En el ordenador, el mapa se acerca y se aleja con la rueda del ratón, o con los botones + y −.",
+      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha; las que llevan ruta enseñan su forma en la tarjeta. Debajo, «Rutas que ya se hicieron»: las rutas abiertas que los clubes ya rodaron, con su forma y sus km (sin el punto de encuentro), para sacar ideas; se filtran por provincia y distancia. Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas o, si ya está creada, ábrela de un toque en «Compartir la salida». En el ordenador, el mapa se acerca y se aleja con la rueda del ratón, o con los botones + y −.",
     palabras: "otros clubes rutas abiertas comunidad mapa provincia filtrar quedar conocer gente rutas hechas pasadas ideas km distancia",
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },

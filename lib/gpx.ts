@@ -150,3 +150,10 @@ export function enlacesParaLlegar([lat, lon]: Punto) {
     apple: `https://maps.apple.com/?daddr=${lat},${lon}`,
   };
 }
+
+/** La forma de una ruta para dibujarla en pequeño: pocos puntos y redondeados (no hace falta más precisión). */
+export function formaPequena(ruta: unknown, puntos: number): [number, number][] | null {
+  const trazado = leerRuta(ruta);
+  if (!trazado || trazado.length < 2) return null;
+  return aligerar(trazado, puntos).map(([lat, lon]): [number, number] => [Math.round(lat * 1e3) / 1e3, Math.round(lon * 1e3) / 1e3]);
+}
