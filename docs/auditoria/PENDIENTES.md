@@ -87,6 +87,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 16/12 (sin versión pública): el medidor tampoco apunta el «Script error.» a secas (el aviso sin dónde ni qué que da el navegador cuando falla un script de otro origen: extensiones, traductores). Salió una vez, sin sesión, a las 03:04. Prueba en el recorrido de métricas.
 - v0.89.32: a quien es de la junta pero no administra el club, la sede, la nevera, el material, las normas o el buzón apagados le dicen que se lo pida a quien administra el club (mejora de la auditoría del 16/12).
 - v0.89.28: «Material» en «Perfil»; el aviso al abrir la sede dice la hora de cierre de verdad.
 - v0.89.23: el panel de la junta dice «Quieren entrar» (no «Solicitudes de la web») y «Ya es simpatizante y quiere ser socia», «Ya es amigo y quiere ser miembro»… según el género y si es club o grupo; el correo a la junta, igual.
