@@ -89,12 +89,14 @@
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
 
-        <!-- «Actualizar» en la web (enlace <id de la app>://actualizar): descarga la versión nueva y abre el instalador. -->
+        <!-- «Actualizar» en la web (enlace <id de la app>://actualizar): descarga la versión nueva y abre el instalador.
+             Al girar el móvil no se vuelve a crear (si no, empezaría otra descarga a la vez). -->
         <activity
             android:name=".ActualizarActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@android:style/Theme.Material.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -8,7 +8,7 @@ import { RutasHechas, type RutaHecha } from "@/components/rutas-hechas";
 import { Button } from "@/components/ui/button";
 import { misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { aligerar, leerRuta } from "@/lib/gpx";
+import { formaPequena } from "@/lib/gpx";
 import { COLUMNAS_SALIDA, type Dificultad, type Salida } from "@/lib/tipos";
 
 export const metadata: Metadata = {
@@ -26,7 +26,8 @@ export default async function Rutas() {
   const [{ data }, { data: hechas }, mios] = await Promise.all([
     supabase
       .from("salidas")
-      .select(`${COLUMNAS_SALIDA}, clubes!inner(slug, nombre, color, logo_ruta, provincia, localidad)`)
+      // Con `ruta`, para dibujar su forma en la tarjeta (aligerada abajo: a la pantalla no llega el trazado entero).
+      .select(`${COLUMNAS_SALIDA}, ruta, clubes!inner(slug, nombre, color, logo_ruta, provincia, localidad)`)
       .eq("abierta", true)
       .eq("oficial", true)
       .eq("estado", "programada")
@@ -48,9 +49,10 @@ export default async function Rutas() {
       .limit(60),
     misClubes(),
   ]);
-  const rutas: RutaDeClub[] = ((data ?? []) as unknown as (Salida & { clubes: RutaDeClub["club"] })[]).map(({ clubes, ...salida }) => ({
+  const rutas: RutaDeClub[] = ((data ?? []) as unknown as (Salida & { ruta: unknown; clubes: RutaDeClub["club"] })[]).map(({ clubes, ruta, ...salida }) => ({
     salida: salida as Salida,
     club: clubes,
+    forma: formaPequena(ruta, 40),
   }));
   const miClub = mios[0];
 
@@ -66,7 +68,7 @@ export default async function Rutas() {
     dificultad: Dificultad | null;
     clubes: RutaHecha["club"];
   }[]) {
-    const trazado = leerRuta(fila.ruta);
+    const trazado = formaPequena(fila.ruta, 60);
     const clave = `${fila.clubes.slug}|${fila.titulo.trim().toLowerCase()}|${Math.round(Number(fila.ruta_km))}`;
     if (!trazado || trazado.length < 2 || vistas.has(clave)) continue;
     vistas.add(clave);
@@ -76,7 +78,7 @@ export default async function Rutas() {
       fecha: fila.fecha,
       km: Number(fila.ruta_km),
       dificultad: fila.dificultad,
-      trazado: aligerar(trazado, 60).map(([lat, lon]): [number, number] => [Math.round(lat * 1e3) / 1e3, Math.round(lon * 1e3) / 1e3]),
+      trazado,
       club: fila.clubes,
     });
   }

@@ -29,8 +29,8 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.27",
-    fecha: "2026-12-15",
+    version: "0.89.30",
+    fecha: "2026-12-16",
     titulo: "Dónde repostar en la ruta",
     cambios: [
       "En una salida con la ruta subida, debajo del tiempo, tienes ahora «Gasolineras en la ruta»: las que quedan a menos de 1 km del camino, en qué km, el precio de hoy de la 95 y la 98, si abren 24 horas y cómo llegar.",
@@ -39,24 +39,21 @@ export const NOVEDADES: Novedad[] = [
     nota: "Con una trail pequeña o una 125, un tramo largo sin gasolinera te amarga la ruta. Los precios son los que publica el Ministerio cada día, así que en una salida de dentro de una semana pueden cambiar algo.",
   },
   {
-    version: "0.89.25",
-    fecha: "2026-12-15",
-    titulo: "Rutas que ya se hicieron",
+    version: "0.89.29",
+    fecha: "2026-12-16",
+    titulo: "La forma de la ruta, de un vistazo",
     cambios: [
-      "En «Rutas abiertas», debajo de las que vienen, tienes ahora las rutas abiertas que los clubes ya rodaron: la forma de la ruta, los km, la dificultad y qué club la hizo.",
-      "Las filtras por provincia y por distancia (hasta 150 km, de 150 a 300 o más), y al tocar una ves su ficha con el mapa.",
+      "En «Rutas abiertas» y en la portada, cada salida abierta que lleva su ruta enseña ahora su forma en la tarjeta: ves si es una vuelta redonda o una ida y vuelta sin tener que abrirla. El puntito marca por dónde empieza.",
     ],
-    nota: "Muchas semanas no hay ninguna salida abierta a la vista y la página se quedaba pelada. Las rutas buenas no caducan: si a un club le salió una ruta bonita, que le sirva de idea a otro.",
   },
   {
-    version: "0.89.24",
-    fecha: "2026-12-15",
-    titulo: "Vuestra pegatina, en el muro",
+    version: "0.89.28",
+    fecha: "2026-12-16",
+    titulo: "El material, también en tu perfil",
     cambios: [
-      "En la portada de Jauría hay un muro con las pegatinas de los clubes y grupos. Cada una lleva a la web de los suyos.",
-      "Quien lleva el club o el grupo la sube desde «Web del club», abajo del todo. Yo la miro antes de que salga, y en cuanto la acepto os aviso por el chat.",
+      "Si vuestro club lleva el material (la carpa, la banderola, los chalecos…), ya lo tenéis también en «Perfil», junto a la sede, la nevera y las normas.",
+      "Al abrir la sede, el aviso dice a qué hora se cierra sola, la misma que pone en la pantalla.",
     ],
-    nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
   },
 ];
 
@@ -65,8 +62,9 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
-      "En el panel de la junta, «Quieren entrar» reúne a quien lo pide desde la web del club y a quien ya es simpatizante y pulsa «Quiero ser socio», dicho como es.",
-      "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva.",
+      "Un muro de pegatinas de los clubes y grupos en la portada de Jauría: subís la vuestra desde «Web del club» y, cuando la reviso, sale con enlace a vuestra web.",
+      "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",
+      "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya está dentro y quiere dar el paso, dicho con las palabras de vuestro club o grupo.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Puedes entrar con tu cuenta de Google, también la primera vez desde la invitación o el enlace de tu club: sin contraseña nueva.",
@@ -98,6 +96,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "En «Rutas abiertas», debajo de las que vienen, las rutas abiertas que los clubes ya rodaron, con su forma y sus km, para sacar ideas; se filtran por provincia y distancia.",
       "En el directo, si alguien deja de compartir su ubicación a propósito, sale «ha dejado de compartir» sin alarma: así no parece que se haya perdido.",
       "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: cuánto cuesta, cuántos caben, cómo se paga y hasta cuándo.",
       "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
@@ -183,6 +182,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Cuando hay una versión nueva de la app de Android, te lo dice claro y, al actualizar, te enseña los tres pasos y en cuál vas, sin perder nada.",
       "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada. Si entras con Google, no te lo pide: de eso se encarga Google.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",

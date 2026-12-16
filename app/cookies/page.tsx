@@ -35,6 +35,7 @@ export default function Cookies() {
         <ul>
           <li>Tus preferencias de avisos y si ya has visto la celebración de tu último rango.</li>
           <li>Lo que marcas en «Antes de salir» de cada salida (ruedas, luces, gasolina…).</li>
+          <li>Si has dicho «Ahora no» al aviso de versión nueva de la app de Android, y cuándo: para no repetírtelo hasta el día siguiente.</li>
           <li>
             La hoja de ruta de las salidas a las que vas, para verla sin cobertura: la hora, el punto de encuentro, las paradas, la ruta y los teléfonos a los que
             llamar (los que ya ves en la app). Se guarda desde el día antes y se borra sola cuando la salida ha pasado.

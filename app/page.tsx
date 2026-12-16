@@ -26,6 +26,7 @@ import { Pie } from "@/components/pie";
 import { Precios } from "@/components/precios";
 import { LoQueTrae } from "@/components/lo-que-trae";
 import { TablaFrente, type GrupoFrente } from "@/components/tabla-frente";
+import { formaPequena } from "@/lib/gpx";
 import { TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -251,7 +252,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
     ajustesManada(),
     supabase
       .from("salidas")
-      .select(`${COLUMNAS_SALIDA}, clubes!inner(slug, nombre, color)`)
+      .select(`${COLUMNAS_SALIDA}, ruta, clubes!inner(slug, nombre, color)`)
       .eq("abierta", true)
       .eq("oficial", true)
       .eq("estado", "programada")
@@ -262,9 +263,10 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
     supabase.rpc("muro_de_pegatinas"),
   ]);
   const muro = (deMuro ?? []) as { slug: string; nombre: string; ruta: string }[];
-  const rutas = ((proximas ?? []) as unknown as (Salida & { clubes: { slug: string; nombre: string; color: string } })[]).map(({ clubes, ...salida }) => ({
+  const rutas = ((proximas ?? []) as unknown as (Salida & { ruta: unknown; clubes: { slug: string; nombre: string; color: string } })[]).map(({ clubes, ruta, ...salida }) => ({
     salida: salida as Salida,
     club: clubes,
+    forma: formaPequena(ruta, 40),
   }));
   const mes = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", month: "long" }).format(new Date());
   const clubes = (data ?? []) as ClubDeLista[];
@@ -492,13 +494,13 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             <div className="mb-6">
               <p className="mb-3 text-lg font-bold">Próximas rutas abiertas: puedes ir aunque no seas del club</p>
               <ul className="grid gap-4 lg:grid-cols-3">
-                {rutas.map(({ salida, club }) => (
+                {rutas.map(({ salida, club, forma }) => (
                   <li key={salida.id} className="flex flex-col gap-1.5" style={{ "--primary": club.color } as React.CSSProperties}>
                     <span className="flex items-center gap-2 font-semibold text-foreground/85">
                       <span aria-hidden="true" className="size-2.5 rounded-full bg-primary" />
                       {club.nombre}
                     </span>
-                    <TarjetaSalida salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} />
+                    <TarjetaSalida salida={salida} href={`/c/${club.slug}/salida/${salida.id}`} forma={forma} />
                   </li>
                 ))}
               </ul>

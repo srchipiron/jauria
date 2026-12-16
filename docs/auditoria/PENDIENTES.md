@@ -61,9 +61,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 
-- **Ideas de Family Bike (otra app de rutas, vista el 15/12/2026 a petición del dueño):** entrar con Google (lo que
-  más quita pereza; respetar que solo se entra con invitación o enlace del club; necesita que el dueño cree la llave de
-  Google), «la ruta de la semana» en la portada sacada de salidas abiertas ya hechas, guardar rutas como «pendiente» o
+- **Ideas de Family Bike (otra app de rutas, vista el 15/12/2026 a petición del dueño):** entrar con Google (hecho
+  el 15/12), «la ruta de la semana» en la portada sacada de salidas abiertas ya hechas, guardar rutas como «pendiente» o
   «hecha» con filtros por km y dificultad (las dos, cuando haya más rutas abiertas: el 15/12 había una), y un contador
   «ya somos N moteros» cuando la cifra impresione. El muro de pegatinas ya está (v0.89.24), con
   revisión de la administración antes de salir.
@@ -72,12 +71,12 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   duración y dificultad; solo piden cuenta al pulsar «Usar ruta». Jauría en `/rutas` solo enseña lo que está por venir.
   Ideas: (1) ~~en `/rutas`, «Rutas que ya se hicieron»~~ (hecho en 0.89.25): las salidas abiertas y oficiales ya pasadas que tengan trazado,
   con su mapa pequeño, km y club, para que la página no se quede vacía y Google tenga qué enseñar (antes, pensar si el
-  club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) el trazado también en las tarjetas
+  club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) ~~el trazado también en las tarjetas~~ (hecho en 0.89.29)
   de las que están por venir. Tienen 55 usuarios; ninguna función de club, chat ni directo.
-- **Entrar con Google (preparado el 15/12/2026):** el botón «Continuar con Google» sale solo cuando el dueño enciende
-  Google en Supabase (pasos que se le dieron el 15/12; `docs/DESPLIEGUE.md`). Cuando esté: comprobarlo en pruebas con
-  una cuenta de verdad, y entonces novedad, pregunta en la ayuda y versión. Después, unirse con Google desde una
-  invitación o el enlace del club (hoy solo entra quien ya tiene cuenta con ese correo).
+- **Google (15/12/2026, hecho):** entrar (v0.89.10), registrarse desde la invitación o el enlace (v0.89.19) y sin código
+  del móvil al entrar con Google (v0.89.21), todo en pruebas. **Falta:** que el dueño lo pruebe con una cuenta de Google
+  de verdad (sobre todo crear la cuenta desde un enlace) y, al montar el sitio real, añadir `https://jauria.club` a los
+  orígenes autorizados de JavaScript del cliente de Google.
 
 ## Seguridad
 
@@ -88,6 +87,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.28: «Material» en «Perfil»; el aviso al abrir la sede dice la hora de cierre de verdad.
 - v0.89.23: el panel de la junta dice «Quieren entrar» (no «Solicitudes de la web») y «Ya es simpatizante y quiere ser socia», «Ya es amigo y quiere ser miembro»… según el género y si es club o grupo; el correo a la junta, igual.
 - v0.89.22: en el directo, «X ha dejado de compartir» sin alarma (idea del foro del 10/12).
 - v0.89.17: la junta ve si la persona invitada ya ha abierto la invitación («Abierta» o «Sin abrir»).

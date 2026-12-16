@@ -1269,7 +1269,25 @@ abiertas») y novedad. Prueba de recorrido «en «Rutas», sin entrar, salen las
 y borra su salida con la clave de servicio: no cambia el seed). Ojo: el seed no tiene salidas abiertas pasadas con ruta,
 así que en local la sección no sale (se esconde si no hay ninguna).
 
-**v0.89.27 · Gasolineras de la ruta con el precio de hoy (15/12/2026, sin migración; Javi pasó motoruta.es «para ideas»,
+- **Actualizar la app de Android, paso a paso (v0.89.26, sin migración, 15/12/2026; el dueño: «Mejora lo de app nueva y el como se actualiza la app de Android»).** Web (`components/actualizar-app.tsx`): «App nueva» parecía otra app; ahora «Hay una versión nueva de la app» y debajo «Un minuto, y no pierdes nada.» (en las APK de antes de la 0.65.2, que bajan el archivo, otra frase); «Ahora no» se guarda en `localStorage` (`<número>:<cuándo>`) y calla el aviso 24 h (antes `sessionStorage`: en la TWA salía en cada arranque). Contado en `/cookies`. APK (`ActualizarActivity`, todo nativo sin XML): tema claro/oscuro del móvil, lobo, los tres pasos con el actual en negrita y ✓ en los hechos, barra y MB, pantalla encendida mientras baja, «Ahora no». Arreglos: **el instalador se reabría en bucle al cancelarlo** (`onResume` llamaba a `instalar()` siempre que hubiera archivo; ahora solo tras ir a por el permiso, `esperandoPermiso`); descarga a `.parte` y comprobación con `getPackageArchiveInfo` (misma app, `versionCode` mayor) antes de instalar; se reutiliza la descarga si Android mató la app al dar el permiso; `configChanges` para que girar no lance otra descarga. Solo llega a quien actualice a esta APK (la pantalla vieja la verán una última vez). Sin probar en un Android de verdad: lint y el móvil emulado de `apk.yml` sí.
+
+**v0.89.28 · El material en «Perfil» y la hora de cierre de la sede (16/12/2026, auditoría nocturna de «llevar el
+club»).** «Perfil» enseñaba Sede, Nevera, Normas y Buzón, pero no Material (0.87.0), que sí sale en el menú: ahora va
+entre Normas y Buzón con las mismas condiciones (`material_activo`, `privado.ver`, solo clubes). Y `abrirSede`
+(`lib/acciones-sede.ts`) decía «si nadie la cierra, se cierra sola de madrugada», que no es verdad si se abre de
+madrugada (el tope de 18 horas de `private.sede_cierre_por_defecto` la cierra antes): ahora lee `sede_estado` y dice
+la hora, la misma que la pantalla. Pruebas de recorrido: la de la sede compara las dos horas y la del material entra
+desde «Perfil».
+
+**v0.89.29 (16/12/2026, sin migración) · La forma de la ruta en las tarjetas de «Rutas abiertas».** La idea (2) de la
+segunda mirada a Family Bike (PENDIENTES), justo después de «Rutas que ya se hicieron» (0.89.25); hecho a petición de
+Javi («sigue mejorando la app»). `/rutas` pide también `ruta` de las que vienen y manda a la pantalla solo su forma
+(`formaDe`: 40 puntos redondeados a 3 decimales, sin el punto de encuentro). `TarjetaSalida` acepta `forma` y la
+dibuja con `TrazadoRuta`, que pasa a su propio fichero (`components/trazado-ruta.tsx`, sin «use client»). Decidido
+ponerla debajo de las cifras y no al lado: a 375 px, al lado dejaba el texto en una columna de una palabra. La prueba
+de recorrido de «Rutas que ya se hicieron» crea también una que viene, con ruta, y mira su «Forma de la ruta».
+
+**v0.89.30 · Gasolineras de la ruta con el precio de hoy (16/12/2026, sin migración; Javi pasó motoruta.es «para ideas»,
 de cinco ideas eligió esta y «las paradas de siempre del club»).** `lib/gasolineras.ts` (solo servidor): el JSON del
 Ministerio (`sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/`, unas
 12.000 gasolineras, ~12 MB, gratis y sin clave) se resume a `[id, lat, lon, rótulo, pueblo, 95, 98, 24h]` (~1 MB, cabe

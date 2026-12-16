@@ -4,7 +4,8 @@ import { Avatar } from "@/components/avatar";
 import { IconoMoto } from "@/components/icono-moto";
 import { resumen } from "@/components/texto";
 import { urlDeFoto } from "@/lib/fotos";
-import { enlacesParaLlegar } from "@/lib/gpx";
+import { TrazadoRuta } from "@/components/trazado-ruta";
+import { enlacesParaLlegar, type Punto } from "@/lib/gpx";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardTitle } from "@/components/ui/card";
 import { fechaCorta, hora, textoPlazas, trozosFecha } from "@/lib/formato";
@@ -35,9 +36,11 @@ type PropsSalida = {
   tipo?: TipoClub;
   /** Las caras de quién va (las primeras), si se tienen: ver a los amigos anima más que un número. */
   gente?: { id: string; nombre: string; foto: string | null }[];
+  /** La forma de la ruta, ya aligerada, si se tiene: en «Rutas abiertas» se ve de un vistazo si es una vuelta o una ida. */
+  forma?: Punto[] | null;
 };
 
-export function TarjetaSalida({ salida, href, voy, conAmbito, tipo, gente }: PropsSalida) {
+export function TarjetaSalida({ salida, href, voy, conAmbito, tipo, gente, forma }: PropsSalida) {
   const completa = salida.plazas !== null && salida.apuntados >= salida.plazas;
   const contenido = (
     <Card className={cn("aparece flex gap-4", href && "transition-colors hover:border-primary/60")}>
@@ -70,6 +73,8 @@ export function TarjetaSalida({ salida, href, voy, conAmbito, tipo, gente }: Pro
             .filter(Boolean)
             .join(" · ")}
         </p>
+        {/* Debajo de las cifras y no al lado: en un móvil de 375 px, al lado deja el texto en una columna estrecha. */}
+        {forma && forma.length > 1 ? <TrazadoRuta puntos={forma} className="mt-2 h-20 w-32 rounded-lg bg-muted/60 text-primary" /> : null}
         {salida.tipos_moto?.length ? (
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
             <IconoMoto tipo={salida.tipos_moto[0]} className="size-4" />
