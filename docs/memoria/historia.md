@@ -1278,3 +1278,11 @@ entre Normas y Buzón con las mismas condiciones (`material_activo`, `privado.ve
 madrugada (el tope de 18 horas de `private.sede_cierre_por_defecto` la cierra antes): ahora lee `sede_estado` y dice
 la hora, la misma que la pantalla. Pruebas de recorrido: la de la sede compara las dos horas y la del material entra
 desde «Perfil».
+
+**v0.89.29 (16/12/2026, sin migración) · La forma de la ruta en las tarjetas de «Rutas abiertas».** La idea (2) de la
+segunda mirada a Family Bike (PENDIENTES), justo después de «Rutas que ya se hicieron» (0.89.25); hecho a petición de
+Javi («sigue mejorando la app»). `/rutas` pide también `ruta` de las que vienen y manda a la pantalla solo su forma
+(`formaDe`: 40 puntos redondeados a 3 decimales, sin el punto de encuentro). `TarjetaSalida` acepta `forma` y la
+dibuja con `TrazadoRuta`, que pasa a su propio fichero (`components/trazado-ruta.tsx`, sin «use client»). Decidido
+ponerla debajo de las cifras y no al lado: a 375 px, al lado dejaba el texto en una columna de una palabra. La prueba
+de recorrido de «Rutas que ya se hicieron» crea también una que viene, con ruta, y mira su «Forma de la ruta».

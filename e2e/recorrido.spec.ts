@@ -4349,6 +4349,29 @@ test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con
     .single();
   expect(error).toBeNull();
   try {
+    // La que viene, con su ruta, también enseña su forma en la tarjeta (sin entrar en ella).
+    const { data: viene, error: errorViene } = await servicio
+      .from("salidas")
+      .insert({
+        club_id: club!.id,
+        titulo: `${TITULO} (la próxima)`,
+        fecha: new Date(Date.now() + 20 * 86_400_000).toISOString(),
+        punto_encuentro: "Gasolinera de la prueba",
+        abierta: true,
+        oficial: true,
+        ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3]],
+        creado_por: "10000000-0000-4000-8000-000000000001",
+      })
+      .select("id")
+      .single();
+    expect(errorViene).toBeNull();
+    try {
+      await page.goto("/rutas");
+      const proxima = page.getByRole("link", { name: new RegExp(`${TITULO} \\(la próxima\\)`) });
+      await expect(proxima.getByRole("img", { name: "Forma de la ruta" })).toBeVisible();
+    } finally {
+      await servicio.from("salidas").delete().eq("id", viene!.id);
+    }
     await page.goto("/rutas");
     const hechas = page.getByTestId("rutas-hechas");
     await expect(hechas.getByRole("heading", { name: "Rutas que ya se hicieron" })).toBeVisible();

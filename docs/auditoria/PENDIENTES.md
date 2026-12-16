@@ -71,7 +71,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   duración y dificultad; solo piden cuenta al pulsar «Usar ruta». Jauría en `/rutas` solo enseña lo que está por venir.
   Ideas: (1) ~~en `/rutas`, «Rutas que ya se hicieron»~~ (hecho en 0.89.25): las salidas abiertas y oficiales ya pasadas que tengan trazado,
   con su mapa pequeño, km y club, para que la página no se quede vacía y Google tenga qué enseñar (antes, pensar si el
-  club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) el trazado también en las tarjetas
+  club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) ~~el trazado también en las tarjetas~~ (hecho en 0.89.29)
   de las que están por venir. Tienen 55 usuarios; ninguna función de club, chat ni directo.
 - **Google (15/12/2026, hecho):** entrar (v0.89.10), registrarse desde la invitación o el enlace (v0.89.19) y sin código
   del móvil al entrar con Google (v0.89.21), todo en pruebas. **Falta:** que el dueño lo pruebe con una cuenta de Google
