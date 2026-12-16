@@ -50,22 +50,25 @@ const mesYAno = (iso: string) => new Intl.DateTimeFormat("es-ES", { timeZone: "E
 
 /**
  * Las rutas abiertas que los clubes ya hicieron, para sacar ideas aunque no haya ninguna salida a la vista. Filtros por
- * provincia y distancia aquí mismo, sin recargar.
+ * provincia, distancia y dificultad aquí mismo, sin recargar.
  */
 export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
   const [provincia, setProvincia] = useState("");
   const [distancia, setDistancia] = useState<(typeof DISTANCIAS)[number]["valor"]>("todas");
+  const [dificultad, setDificultad] = useState<Dificultad | "">("");
   const [cuantas, setCuantas] = useState(DE_UNA_VEZ);
 
   const provincias = useMemo(
     () => [...new Set(rutas.map((r) => provinciaDe(r.club.provincia)?.nombre).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "es")),
     [rutas],
   );
+  // Solo las dificultades que tienen alguna ruta; si no hay al menos dos, el filtro no sirve de nada y no sale.
+  const dificultades = useMemo(() => DIFICULTADES.filter((d) => rutas.some((r) => r.dificultad === d.valor)), [rutas]);
 
   if (!rutas.length) return null;
 
   const cabe = DISTANCIAS.find((d) => d.valor === distancia)!.cabe;
-  const filtradas = rutas.filter((r) => (!provincia || provinciaDe(r.club.provincia)?.nombre === provincia) && cabe(r.km));
+  const filtradas = rutas.filter((r) => (!provincia || provinciaDe(r.club.provincia)?.nombre === provincia) && cabe(r.km) && (!dificultad || r.dificultad === dificultad));
 
   return (
     <section aria-labelledby="rutas-hechas" className="flex flex-col gap-4" data-testid="rutas-hechas">
@@ -94,6 +97,18 @@ export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
             </Chip>
           ))}
         </div>
+        {dificultades.length > 1 ? (
+          <div role="group" aria-label="Dificultad" className="flex flex-wrap gap-2">
+            <Chip activo={!dificultad} onClick={() => (setDificultad(""), setCuantas(DE_UNA_VEZ))}>
+              Cualquier dificultad
+            </Chip>
+            {dificultades.map((d) => (
+              <Chip key={d.valor} activo={dificultad === d.valor} onClick={() => (setDificultad(d.valor), setCuantas(DE_UNA_VEZ))}>
+                {d.nombre}
+              </Chip>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <p className="font-semibold text-muted-foreground" aria-live="polite">
@@ -104,7 +119,7 @@ export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
       {filtradas.length ? (
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {filtradas.slice(0, cuantas).map((r) => {
-            const dificultad = DIFICULTADES.find((d) => d.valor === r.dificultad)?.nombre;
+            const nivel = DIFICULTADES.find((d) => d.valor === r.dificultad)?.nombre;
             return (
               <li key={r.id} style={{ "--primary": r.club.color } as React.CSSProperties}>
                 <Link
@@ -114,7 +129,7 @@ export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
                   <TrazadoRuta puntos={r.trazado} className="rounded-lg bg-muted/60 text-primary" />
                   <span className="leading-tight font-bold">{r.titulo}</span>
                   <span className="text-sm text-muted-foreground">
-                    {Math.round(r.km)} km{dificultad ? ` · ${dificultad}` : ""}
+                    {Math.round(r.km)} km{nivel ? ` · ${nivel}` : ""}
                   </span>
                   <span className="mt-auto text-sm text-foreground/80">
                     {r.club.nombre} · {mesYAno(r.fecha)}
@@ -125,7 +140,7 @@ export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
           })}
         </ul>
       ) : (
-        <Vacio>No hay rutas hechas con esos filtros. Prueba con otra provincia u otra distancia.</Vacio>
+        <Vacio>No hay rutas hechas con esos filtros. Prueba con otra provincia, distancia o dificultad.</Vacio>
       )}
 
       {filtradas.length > cuantas ? (

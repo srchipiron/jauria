@@ -95,10 +95,12 @@ export function normalizarRuta(ruta: string): { ruta: string; club?: string } {
 
 /**
  * Errores que no son de Jauría: los scripts que meten dentro de la página los propios navegadores del móvil (el modo
- * lectura de Firefox en iPhone, `window.__firefox__`). No hay nada que arreglar en la app, así que no se apuntan.
+ * lectura de Firefox en iPhone, `window.__firefox__`) y el «Script error.» a secas, que el navegador da cuando falla
+ * un script de otro origen (una extensión, un traductor) y no dice ni dónde ni qué. Nada que arreglar en la app, así
+ * que no se apuntan.
  */
 export function esRuidoDelNavegador(mensaje: string) {
-  return /__firefox__/.test(mensaje);
+  return /__firefox__/.test(mensaje) || /^\s*Script error\.?\s*$/i.test(mensaje);
 }
 
 /** Un texto de error sin direcciones ni cosas que parezcan claves. */

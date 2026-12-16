@@ -1435,6 +1435,39 @@ test("la app de Android vieja ve «Hay una versión nueva de la app» con «Actu
   await expect(page.getByRole("region", { name: "Versión nueva de la app" })).toHaveCount(0);
 });
 
+// «La ruta de la semana» (idea de Family Bike, 15/12/2026): una ruta abierta que ya se hizo, con su forma, sin el punto
+// de encuentro. Con una sola hecha, sale esa.
+test("la portada enseña la ruta de la semana, con su forma y sin dónde se quedó", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000f8";
+  await servicio.from("salidas").delete().eq("id", id);
+  const { error } = await servicio.from("salidas").insert({
+    id,
+    club_id: "c0000000-0000-4000-8000-000000000001",
+    titulo: "Vuelta por la Alpujarra",
+    fecha: new Date(Date.now() - 10 * 86_400_000).toISOString(),
+    punto_encuentro: "Gasolinera de la prueba",
+    abierta: true,
+    oficial: true,
+    ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3], [36.99, -2.2], [36.93, -2.1]],
+    creado_por: "10000000-0000-4000-8000-000000000001",
+  });
+  expect(error).toBeNull();
+  try {
+    await page.goto("/");
+    const semana = page.getByRole("link", { name: /La ruta de la semana/ });
+    await expect(semana).toContainText("Vuelta por la Alpujarra");
+    await expect(semana.getByRole("img", { name: "Forma de la ruta" })).toBeVisible();
+    await expect(semana).not.toContainText("Gasolinera de la prueba");
+    await semana.click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${id}$`));
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: "Que nadie se quede atrás" })).toBeVisible();
@@ -2439,9 +2472,10 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   await entrar(page, "socio@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).first().click();
   await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
-  // Un error de la app se apunta; el que mete el propio navegador del móvil (`__firefox__`) no.
+  // Un error de la app se apunta; el que mete el propio navegador del móvil (`__firefox__`) o el «Script error.» a secas no.
   await page.evaluate(() => {
     window.dispatchEvent(new ErrorEvent("error", { message: "ReferenceError: Can't find variable: __firefox__" }));
+    window.dispatchEvent(new ErrorEvent("error", { message: "Script error." }));
     window.dispatchEvent(new ErrorEvent("error", { message: "Error de prueba del recorrido" }));
   });
   await page.waitForTimeout(12_000);
@@ -2459,6 +2493,7 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   const textos = (errores ?? []).map((m) => String(m.detalle));
   expect(textos.some((t) => t.includes("Error de prueba del recorrido"))).toBe(true);
   expect(textos.some((t) => t.includes("__firefox__"))).toBe(false);
+  expect(textos.some((t) => /^Script error/.test(t))).toBe(false);
 
   await servicio.from("metricas").delete().eq("usuario_id", elena).gte("creado_en", desde);
 });
@@ -4416,7 +4451,7 @@ test("al volver de Google sin cuenta en Jauría, «Entrar» lo explica y no qued
   expect((await page.context().cookies()).some((c) => c.name === "jauria_google")).toBe(false);
 });
 
-test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con su forma y sus km, y se filtran por distancia", async ({ page }) => {
+test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con su forma y sus km, y se filtran por distancia y dificultad", async ({ page }) => {
   const TITULO = `${TITULO_DE_PRUEBA} ruta hecha ${Date.now() % 100000}`;
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -4432,6 +4467,7 @@ test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con
       abierta: true,
       oficial: true,
       ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3], [36.99, -2.2], [36.93, -2.1]],
+      dificultad: "facil",
       creado_por: "10000000-0000-4000-8000-000000000001",
     })
     .select("id, ruta_km")
@@ -4475,7 +4511,37 @@ test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con
     await expect(tarjeta).toHaveCount(0);
     await hechas.getByRole("button", { name: "Hasta 150 km" }).click();
     await expect(tarjeta).toBeVisible();
-    await tarjeta.click();
+    // Otra exigente: con «Exigente» solo sale esa, con «Fácil» solo la nuestra (v0.89.34).
+    const { data: dura, error: errorDura } = await servicio
+      .from("salidas")
+      .insert({
+        club_id: club!.id,
+        titulo: `${TITULO} (la dura)`,
+        fecha: new Date(Date.now() - 25 * 86_400_000).toISOString(),
+        punto_encuentro: "Gasolinera de la prueba",
+        abierta: true,
+        oficial: true,
+        ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3]],
+        dificultad: "exigente",
+        creado_por: "10000000-0000-4000-8000-000000000001",
+      })
+      .select("id")
+      .single();
+    expect(errorDura).toBeNull();
+    try {
+      await page.reload();
+      const laDura = hechas.getByRole("link", { name: new RegExp(`${TITULO} \\(la dura\\)`) });
+      const facil = hechas.getByRole("link").filter({ hasText: TITULO }).filter({ hasNotText: "la dura" });
+      await hechas.getByRole("group", { name: "Dificultad" }).getByRole("button", { name: "Exigente" }).click();
+      await expect(laDura).toBeVisible();
+      await expect(facil).toHaveCount(0);
+      await hechas.getByRole("group", { name: "Dificultad" }).getByRole("button", { name: "Fácil" }).click();
+      await expect(facil).toBeVisible();
+      await expect(laDura).toHaveCount(0);
+    } finally {
+      await servicio.from("salidas").delete().eq("id", dura!.id);
+    }
+    await tarjeta.first().click();
     await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${salida!.id}$`));
     await expect(page.getByRole("heading", { name: TITULO })).toBeVisible();
   } finally {

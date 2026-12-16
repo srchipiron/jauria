@@ -62,7 +62,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 
 - **Ideas de Family Bike (otra app de rutas, vista el 15/12/2026 a petición del dueño):** entrar con Google (hecho
-  el 15/12), «la ruta de la semana» en la portada sacada de salidas abiertas ya hechas, guardar rutas como «pendiente» o
+  el 15/12), ~~«la ruta de la semana» en la portada sacada de salidas abiertas ya hechas~~ (hecho en 0.89.33), guardar rutas como «pendiente» o
   «hecha» con filtros por km y dificultad (las dos, cuando haya más rutas abiertas: el 15/12 había una), y un contador
   «ya somos N moteros» cuando la cifra impresione. El muro de pegatinas ya está (v0.89.24), con
   revisión de la administración antes de salir.
@@ -87,6 +87,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.34: «Rutas que ya se hicieron» se filtra también por dificultad (fácil, media, exigente).
+- 16/12 (sin versión pública): el medidor tampoco apunta el «Script error.» a secas (el aviso sin dónde ni qué que da el navegador cuando falla un script de otro origen: extensiones, traductores). Salió una vez, sin sesión, a las 03:04. Prueba en el recorrido de métricas.
 - v0.89.32: a quien es de la junta pero no administra el club, la sede, la nevera, el material, las normas o el buzón apagados le dicen que se lo pida a quien administra el club (mejora de la auditoría del 16/12).
 - v0.89.28: «Material» en «Perfil»; el aviso al abrir la sede dice la hora de cierre de verdad.
 - v0.89.23: el panel de la junta dice «Quieren entrar» (no «Solicitudes de la web») y «Ya es simpatizante y quiere ser socia», «Ya es amigo y quiere ser miembro»… según el género y si es club o grupo; el correo a la junta, igual.

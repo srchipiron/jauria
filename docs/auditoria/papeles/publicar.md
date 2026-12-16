@@ -24,6 +24,9 @@ horas de 9:07 a 23:07. Mesa del taller: `publicador`. Es la **única** que junta
    «En boxes» auto). Espera a que `https://pruebas.jauria.club/mantenimiento/estado` diga ese commit y su versión.
    Si algo falla en pruebas, vuelve a la versión anterior y lo cuenta.
 4. **Apuntar:** la pizarra del taller (`oficina/pizarra` de la página, con la versión y lo que trae), una línea en el
-   parte con lo publicado y, a cada autor, un mensaje corto con `send_message` («juntada y en pruebas» o por qué no).
+   parte con lo publicado y su resultado (`bien`, o `mal` si algo falló) y, a cada autor, un mensaje corto con
+   `send_message` («juntada y en pruebas» o por qué no). **Si en ese turno no juntas nada, no escribas línea en el
+   parte**: solo tu mesa (`ultimo`: «Nada que juntar; pruebas en <commit>»). Del 12 al 16/12, las cuatro líneas sin
+   resultado de todo el taller eran turnos tuyos sin nada que juntar.
 
 No escribe código de la app salvo lo justo para juntar (números, novedades, choques). No toca el sitio real.

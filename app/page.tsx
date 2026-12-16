@@ -27,6 +27,7 @@ import { Precios } from "@/components/precios";
 import { LoQueTrae } from "@/components/lo-que-trae";
 import { TablaFrente, type GrupoFrente } from "@/components/tabla-frente";
 import { formaPequena } from "@/lib/gpx";
+import { TrazadoRuta } from "@/components/trazado-ruta";
 import { TarjetaSalida, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -228,6 +229,14 @@ const ligaDeLaPortada = unstable_cache(
 );
 
 // Portada de Jauría. Quien ya ha entrado va directo a su club (es la pantalla que abre la app instalada).
+/** Una de la lista que cambia cada lunes (hora peninsular) y es la misma para todos durante la semana. */
+function deLaSemana<T>(lista: T[]): T | null {
+  if (!lista.length) return null;
+  // El 1/1/1970 fue jueves: sumando 3 días (y 1 hora, la de España en invierno) las semanas empiezan el lunes a las 0:00.
+  const semana = Math.floor((Date.now() + 3 * 86_400_000 + 3_600_000) / (7 * 86_400_000));
+  return lista[semana % lista.length]!;
+}
+
 export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const mios = await misClubes();
   if (mios[0]) redirect(`/c/${mios[0].slug}/inicio`);
@@ -246,7 +255,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
     .limit(TOPE);
   if (q) consulta = consulta.or(`nombre.ilike.%${q}%,localidad.ilike.%${q}%,provincia.ilike.%${q}%`);
   // A la vez: los clubes y la Liga de clubes del mes (solo datos de clubes).
-  const [{ data, count }, { data: liga }, { data: ligaGrupos }, aj, { data: proximas }, { data: deMuro }] = await Promise.all([
+  const [{ data, count }, { data: liga }, { data: ligaGrupos }, aj, { data: proximas }, { data: deMuro }, { data: hechas }] = await Promise.all([
     consulta,
     ligaDeLaPortada("club").catch(() => ({ data: null })),
     ligaDeLaPortada("grupo").catch(() => ({ data: null })),
@@ -262,7 +271,24 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
       .limit(3),
     // El muro de pegatinas: solo las que ha aceptado la administración (migración 161).
     supabase.rpc("muro_de_pegatinas"),
+    // Para «La ruta de la semana»: las rutas abiertas que los clubes ya hicieron, como en «Rutas que ya se hicieron».
+    supabase
+      .from("salidas")
+      .select("id, titulo, ruta, ruta_km, clubes!inner(slug, nombre, color, provincia)")
+      .eq("abierta", true)
+      .eq("oficial", true)
+      .eq("estado", "programada")
+      .lt("fecha", new Date().toISOString())
+      .not("ruta", "is", null)
+      .gt("ruta_km", 0)
+      .order("fecha", { ascending: false })
+      .limit(30),
   ]);
+  const rutaDeLaSemana = deLaSemana(
+    ((hechas ?? []) as unknown as { id: string; titulo: string; ruta: unknown; ruta_km: number; clubes: { slug: string; nombre: string; color: string; provincia: string | null } }[])
+      .map((h) => ({ ...h, forma: formaPequena(h.ruta, 60) }))
+      .filter((h) => h.forma),
+  );
   const muro = (deMuro ?? []) as { slug: string; nombre: string; ruta: string }[];
   const rutas = ((proximas ?? []) as unknown as (Salida & { ruta: unknown; clubes: { slug: string; nombre: string; color: string } })[]).map(({ clubes, ruta, ...salida }) => ({
     salida: salida as Salida,
@@ -491,6 +517,25 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
         {/* Los clubes que ya están */}
         <section>
           <TituloSeccion id="clubes">Ya ruedan en Jauría</TituloSeccion>
+          {rutaDeLaSemana ? (
+            // Una de las rutas que ya se hicieron, distinta cada semana (idea de Family Bike, 15/12/2026): da ganas aunque
+            // no haya ninguna salida abierta a la vista. Sin el punto de encuentro.
+            <Link
+              href={`/c/${rutaDeLaSemana.clubes.slug}/salida/${rutaDeLaSemana.id}`}
+              className="mb-6 flex items-center gap-4 rounded-2xl border border-tono/10 p-4 transition-colors hover:border-primary/60"
+              style={{ "--primary": rutaDeLaSemana.clubes.color } as React.CSSProperties}
+            >
+              <TrazadoRuta puntos={rutaDeLaSemana.forma!} className="h-20 w-28 shrink-0 rounded-lg bg-muted/60 text-primary" />
+              <span className="min-w-0 flex-1">
+                <span className="rotulo block text-primary">La ruta de la semana</span>
+                <span className="block text-lg leading-tight font-black">{rutaDeLaSemana.titulo}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">
+                  {Math.round(Number(rutaDeLaSemana.ruta_km))} km · {rutaDeLaSemana.clubes.nombre}
+                  {rutaDeLaSemana.clubes.provincia ? ` · ${rutaDeLaSemana.clubes.provincia}` : ""}
+                </span>
+              </span>
+            </Link>
+          ) : null}
           {rutas.length ? (
             <div className="mb-6">
               <p className="mb-3 text-lg font-bold">Próximas rutas abiertas: puedes ir aunque no seas del club</p>
