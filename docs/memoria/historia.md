@@ -1286,3 +1286,10 @@ Javi («sigue mejorando la app»). `/rutas` pide también `ruta` de las que vien
 dibuja con `TrazadoRuta`, que pasa a su propio fichero (`components/trazado-ruta.tsx`, sin «use client»). Decidido
 ponerla debajo de las cifras y no al lado: a 375 px, al lado dejaba el texto en una columna de una palabra. La prueba
 de recorrido de «Rutas que ya se hicieron» crea también una que viene, con ruta, y mira su «Forma de la ruta».
+
+**v0.89.32 (16/12/2026, sin migración) · A quién pedirle lo que el club no usa.** La mejora de la auditoría del 16/12
+(«Llevar el club»), hecha a petición de Javi («sigue desarrollando la app lo mejor posible»). En sede, nevera, material,
+normas y buzón apagados, quien tiene `socios.gestionar` pero no `club.administrar` (la junta en el reparto de siempre)
+lee «Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»» en vez de solo
+«Este club no usa…»; sin el enlace, que no puede abrir. El socio raso sigue con la frase corta (que no pida a la junta
+cosas que la junta no decide). Prueba de recorrido «a la junta que no administra…» con Lucía en el buzón de `demo`.
