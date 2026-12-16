@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound, DoorOpen, CupSoda, Inbox, ScrollText } from "lucide-react";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound, DoorOpen, CupSoda, Inbox, ScrollText, Package } from "lucide-react";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
 import { Compartir } from "@/components/compartir";
@@ -137,6 +137,16 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Link href={`/c/${slug}/normas`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
                 <ScrollText className="size-5 shrink-0 text-primary" />
                 <span className="flex-1 font-semibold">Normas</span>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ) : null}
+          {/* Como en el menú: el material también tiene su sitio aquí (auditoría del 16/12/2026). */}
+          {puede("privado.ver") && esClub(club.tipo) && club.material_activo ? (
+            <li>
+              <Link href={`/c/${slug}/material`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
+                <Package className="size-5 shrink-0 text-primary" />
+                <span className="flex-1 font-semibold">Material</span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
               </Link>
             </li>

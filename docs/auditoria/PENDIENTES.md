@@ -71,7 +71,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   duración y dificultad; solo piden cuenta al pulsar «Usar ruta». Jauría en `/rutas` solo enseña lo que está por venir.
   Ideas: (1) ~~en `/rutas`, «Rutas que ya se hicieron»~~ (hecho en 0.89.25): las salidas abiertas y oficiales ya pasadas que tengan trazado,
   con su mapa pequeño, km y club, para que la página no se quede vacía y Google tenga qué enseñar (antes, pensar si el
-  club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) ~~el trazado también en las tarjetas~~ (hecho en 0.89.27)
+  club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) ~~el trazado también en las tarjetas~~ (hecho en 0.89.29)
   de las que están por venir. Tienen 55 usuarios; ninguna función de club, chat ni directo.
 - **Google (15/12/2026, hecho):** entrar (v0.89.10), registrarse desde la invitación o el enlace (v0.89.19) y sin código
   del móvil al entrar con Google (v0.89.21), todo en pruebas. **Falta:** que el dueño lo pruebe con una cuenta de Google
@@ -87,6 +87,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.28: «Material» en «Perfil»; el aviso al abrir la sede dice la hora de cierre de verdad.
 - v0.89.23: el panel de la junta dice «Quieren entrar» (no «Solicitudes de la web») y «Ya es simpatizante y quiere ser socia», «Ya es amigo y quiere ser miembro»… según el género y si es club o grupo; el correo a la junta, igual.
 - v0.89.22: en el directo, «X ha dejado de compartir» sin alarma (idea del foro del 10/12).
 - v0.89.17: la junta ve si la persona invitada ya ha abierto la invitación («Abierta» o «Sin abrir»).

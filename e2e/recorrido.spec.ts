@@ -4064,6 +4064,9 @@ test("la sede: la junta da llave, un socio la abre de un toque, los demás la ve
     await javi.getByRole("button", { name: "Abrir la sede" }).click();
     await expect(javi.getByRole("heading", { name: "Sede abierta" })).toBeVisible();
     await expect(javi.getByText(/La abriste tú/)).toBeVisible();
+    // El aviso dice la misma hora de cierre que la pantalla (antes decía «de madrugada» aunque no lo fuera).
+    const cierre = (await javi.getByText(/Se cierra sola a las \d{1,2}:\d{2} si nadie/).innerText()).match(/Se cierra sola a las (\d{1,2}:\d{2})/)![1];
+    await expect(javi.getByText(`si nadie la cierra, se cierra sola a las ${cierre}.`, { exact: false })).toBeVisible();
 
     // Elena la ve abierta en el inicio y le llega el aviso en la app (la campana), sin correo.
     const elena = await browser.newPage();
@@ -4255,7 +4258,10 @@ test("material: la junta apunta la banderola, un socio se la lleva, otro la ve p
     // Elena la ve prestada y no puede llevársela.
     const elena = await browser.newPage();
     await entrar(elena, "socio@demo.test");
-    await elena.goto("/c/demo/material");
+    // Lo encuentra también en «Perfil», como la sede o la nevera (auditoría del 16/12/2026).
+    await elena.goto("/c/demo/perfil");
+    await elena.getByRole("main").getByRole("link", { name: "Material", exact: true }).click();
+    await elena.waitForURL(/\/c\/demo\/material$/);
     await expect(elena.getByText("Prestado")).toBeVisible();
     await expect(elena.getByText("Javi")).toBeVisible();
     await expect(elena.getByRole("button", { name: "Me lo llevo" })).toHaveCount(0);
