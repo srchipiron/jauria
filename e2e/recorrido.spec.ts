@@ -4215,6 +4215,15 @@ test("la sede: la junta da llave, un socio la abre de un toque, los demás la ve
   }
 });
 
+// Auditoría 16/12/2026: a quien es de la junta pero no administra el club, lo apagado le dice a quién pedírselo.
+test("a la junta que no administra, lo que el club no usa le dice a quién pedírselo", async ({ page }) => {
+  await entrar(page, "junta@demo.test");
+  await page.goto("/c/demo/buzon");
+  await expect(page.getByText("Este club no usa el buzón en Jauría. Si os hace falta, pídeselo a quien administra el club")).toBeVisible();
+  // No le lleva a «Lo que usa el club», que no puede tocar.
+  await expect(page.getByRole("link", { name: "Ir a «Lo que usa el club»" })).toHaveCount(0);
+});
+
 test("la nevera: la junta pone una cerveza, un socio la apunta de un toque (y puede deshacer) y la junta lo da por pagado", async ({ page, browser }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },

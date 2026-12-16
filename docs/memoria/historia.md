@@ -1318,6 +1318,13 @@ paradas de siempre del club…» (crea y borra su salida y vacía la lista de Vi
 «pone la comida en el km 50» apunta su comida en la lista de Viento Sur; tras el recorrido, `npm run db:reset` antes
 de `test:db` (como siempre).
 
+**v0.89.32 (16/12/2026, sin migración) · A quién pedirle lo que el club no usa.** La mejora de la auditoría del 16/12
+(«Llevar el club»), hecha a petición de Javi («sigue desarrollando la app lo mejor posible»). En sede, nevera, material,
+normas y buzón apagados, quien tiene `socios.gestionar` pero no `club.administrar` (la junta en el reparto de siempre)
+lee «Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»» en vez de solo
+«Este club no usa…»; sin el enlace, que no puede abrir. El socio raso sigue con la frase corta (que no pida a la junta
+cosas que la junta no decide). Prueba de recorrido «a la junta que no administra…» con Lucía en el buzón de `demo`.
+
 **v0.89.33 (16/12/2026, sin migración) · La ruta de la semana.** Idea de Family Bike (PENDIENTES), hecha a petición de
 Javi («sigue desarrollando la app lo mejor posible»). En la portada, en «Ya ruedan en Jauría», una de las últimas 30
 rutas abiertas y oficiales ya hechas con trazado (`deLaSemana` en `app/page.tsx`: cambia el lunes a las 0:00, hora de

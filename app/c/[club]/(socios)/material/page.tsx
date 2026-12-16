@@ -33,7 +33,10 @@ export default async function MaterialDelClub({ params }: { params: Promise<{ cl
         <Vacio>
           {puede("club.administrar") && esClub(club.tipo)
             ? "Si queréis llevar la cuenta de la banderola, la carpa o los chalecos, enciende «Material» en «Lo que usa el club»."
-            : "Este club no lleva el material en Jauría."}
+            : puede("socios.gestionar")
+              // De la junta pero sin administrar el club: que sepa a quién pedírselo (auditoría 16/12/2026).
+              ? "Este club no lleva el material en Jauría. Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»."
+              : "Este club no lleva el material en Jauría."}
         </Vacio>
         {puede("club.administrar") && esClub(club.tipo) ? (
           <Link href={`/c/${slug}/junta/funciones`} className="font-semibold text-primary underline underline-offset-4">

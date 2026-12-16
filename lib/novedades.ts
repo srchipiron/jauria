@@ -39,6 +39,14 @@ export const NOVEDADES: Novedad[] = [
     nota: "Hay semanas sin ninguna salida abierta a la vista, y una buena ruta da ganas de rodar igual.",
   },
   {
+    version: "0.89.32",
+    fecha: "2026-12-16",
+    titulo: "A quién pedirle lo que el club no usa",
+    cambios: [
+      "Si eres de la junta pero no administras el club, y abres la sede, la nevera, el material, las normas o el buzón sin que el club los tenga encendidos, ahora te dice que se lo pidas a quien administra el club, en vez de un «Este club no lo usa» a secas.",
+    ],
+  },
+  {
     version: "0.89.31",
     fecha: "2026-12-16",
     titulo: "Las paradas de siempre, con un toque",
@@ -47,16 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Al preparar la siguiente salida, al tocar «+ Desayuno» ya va puesto el sitio donde más paráis, y debajo salen los demás de siempre para cambiarlo con un toque.",
     ],
     nota: "Casi siempre desayunamos en los mismos tres bares. Escribirlos cada vez era una tontería, y así quien prepara su primera salida ve dónde suele parar la gente.",
-  },
-  {
-    version: "0.89.30",
-    fecha: "2026-12-16",
-    titulo: "Dónde repostar en la ruta",
-    cambios: [
-      "En una salida con la ruta subida, debajo del tiempo, tienes ahora «Gasolineras en la ruta»: las que quedan a menos de 1 km del camino, en qué km, el precio de hoy de la 95 y la 98, si abren 24 horas y cómo llegar.",
-      "Si hay muchas, sale la más barata de cada tramo, y la más barata de toda la ruta, marcada. Y si hay 70 km o más sin ninguna, te avisa arriba para repostar antes.",
-    ],
-    nota: "Con una trail pequeña o una 125, un tramo largo sin gasolinera te amarga la ruta. Los precios son los que publica el Ministerio cada día, así que en una salida de dentro de una semana pueden cambiar algo.",
   },
 ];
 
@@ -99,6 +97,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "En una salida con la ruta subida, «Gasolineras en la ruta»: las que quedan cerca del camino, en qué km y a qué precio hoy, con aviso si hay un tramo largo sin ninguna.",
       "Las salidas abiertas que llevan ruta enseñan su forma en pequeño en «Rutas abiertas» y en la portada.",
       "En «Rutas abiertas», debajo de las que vienen, las rutas abiertas que los clubes ya rodaron, con su forma y sus km, para sacar ideas; se filtran por provincia y distancia.",
       "En el directo, si alguien deja de compartir su ubicación a propósito, sale «ha dejado de compartir» sin alarma: así no parece que se haya perdido.",
