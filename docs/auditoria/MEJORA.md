@@ -129,3 +129,25 @@ Qué cambié (dos cosas):
 2. **«Para el dueño»:** lo de los turnos encadenados parados.
 
 Para mirar el miércoles: si Javi decide algo sobre encadenar; Paco, cuando tenga sesión nueva.
+
+## 16/12/2026 · quinta visita (miércoles)
+
+Sin dato de créditos: turno normal, sin encadenar. Desde el 15/12 mis resúmenes van al Juanjo nuevo (proyecto
+«Jauría · taller»), aprobado por Javi en este chat; su sesión no acepta mensajes de la mía, así que se lo cuento a Javi.
+
+Cómo fueron las señales (del 12/12 a las 10:50 al 16/12):
+1. **Fallos compartidos:** ninguna prueba falló en dos ramas; 3 comprobaciones no llegaron a arrancar. Cumplido.
+2. **Paco en el parte:** ya apunta (2 líneas). Cumplido.
+3. **Resultado en el parte:** 4 líneas sin resultado de 64 (6 %), todas de Puri y todas turnos en los que no juntó
+   nada («Nada urgente; pruebas en …»). Su papel no decía qué hacer en un turno vacío.
+- Números de versión: ninguno repetido. `LECCIONES.md` había vuelto a 49 líneas.
+- Javi no ha dicho nada sobre encadenar turnos (sigue en «Para el dueño»).
+
+Qué cambié (dos cosas):
+1. **Papel de Puri:** la línea del parte lleva resultado y, si no junta nada, solo apunta en su mesa. Señal: líneas de
+   `publicador` sin resultado (4). Objetivo: 0.
+2. **`LECCIONES.md` podado** de 49 a 40 líneas: juntas las del resultado (con la de Dominga), las de permisos y las de
+   la página del taller; la de «sin faena» de Juanjo, en una línea.
+
+Para mirar el sábado: Puri; que las lecciones no vuelvan a pasar de 40 (si crecen tan deprisa, proponer que cada uno
+pode al añadir).
