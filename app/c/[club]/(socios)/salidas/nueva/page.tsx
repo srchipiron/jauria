@@ -5,14 +5,18 @@ import { ArrowLeft, Route } from "lucide-react";
 import { FormularioNuevaSalida } from "@/components/formulario-salida";
 import { Card } from "@/components/ui/card";
 import { mapaDelClub } from "@/lib/inicio-mapa";
+import { leerRuta } from "@/lib/gpx";
 import { exigirSocio } from "@/lib/sesion";
+import { crearCliente } from "@/lib/supabase/server";
+import { ES_UUID } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Nueva salida" };
 
 // Crear una salida desde «Salidas». Quien organiza salidas (jefes de ruta, junta) crea salidas oficiales; cualquier otro
 // socio propone rutas libres: no oficiales, sin responsabilidad del club y sin puntos hasta que se hagan oficiales.
-export default async function NuevaSalida({ params }: { params: Promise<{ club: string }> }) {
+export default async function NuevaSalida({ params, searchParams }: { params: Promise<{ club: string }>; searchParams: Promise<{ ruta?: string }> }) {
   const { club: slug } = await params;
+  const { ruta: rutaDe } = await searchParams;
   const { club, puede } = await exigirSocio(slug);
   const oficial = puede("salidas.organizar");
   const grupo = club.tipo === "grupo";
@@ -21,6 +25,7 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
   const quien = grupo ? "el grupo" : "el club";
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas`);
   const { inicio, habituales, rutas, paradas } = await mapaDelClub(club.id);
+  const deOtroClub = rutaDe && ES_UUID.test(rutaDe) ? await rutaDeOtroClub(rutaDe) : null;
 
   return (
     <>
@@ -35,6 +40,11 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
           Cuándo, dónde quedáis y, si las tienes, la ruta en GPX y las paradas. {oficial ? "El cartel y los datos prácticos (dónde se come, qué cuesta…), luego en «Editar»." : "Lo demás se puede añadir luego en «Editar»."}
         </p>
       </div>
+      {deOtroClub ? (
+        <p className="border-l-4 border-primary py-1.5 pl-3">
+          Con la ruta de «{deOtroClub.original}», de {deOtroClub.club}: ya va puesta en el mapa. Elige el día y dónde quedáis.
+        </p>
+      ) : null}
       {grupo && !oficial ? (
         <p className="rounded-xl border p-3 text-sm text-muted-foreground">
           Para que dé puntos en el ranking, proponla con al menos <strong className="text-foreground">un día de antelación</strong>. Las de última hora se
@@ -58,8 +68,21 @@ export default async function NuevaSalida({ params }: { params: Promise<{ club: 
       )}
       {/* A lo ancho en el ordenador (`data-pantalla-ancha`): el formulario se abre en dos columnas, con el mapa grande. */}
       <Card data-pantalla-ancha>
-        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} inicio={inicio} habituales={habituales} rutas={rutas} paradas={paradas} />
+        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} inicio={inicio} habituales={habituales} rutas={rutas} paradas={paradas} deOtroClub={deOtroClub} />
       </Card>
     </>
   );
+}
+
+/**
+ * La ruta de una salida abierta (de cualquier club) para hacerla con el tuyo: solo las abiertas, que son las que se ven
+ * desde fuera; la base de datos decide. Sin punto de encuentro ni nada más: solo el trazado y de quién es.
+ */
+async function rutaDeOtroClub(id: string) {
+  const supabase = await crearCliente();
+  const { data } = await supabase.from("salidas").select("titulo, ruta, club:clubes(nombre)").eq("id", id).eq("abierta", true).maybeSingle();
+  const ruta = leerRuta(data?.ruta);
+  if (!data || !ruta) return null;
+  const club = (data.club as unknown as { nombre: string } | null)?.nombre ?? "otro club";
+  return { titulo: data.titulo, original: data.titulo, club, nombre: `${data.titulo} (${club})`.slice(0, 120), ruta };
 }
