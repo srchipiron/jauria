@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.28",
+    fecha: "2026-12-16",
+    titulo: "El material, también en tu perfil",
+    cambios: [
+      "Si vuestro club lleva el material (la carpa, la banderola, los chalecos…), ya lo tenéis también en «Perfil», junto a la sede, la nevera y las normas.",
+      "Al abrir la sede, el aviso dice a qué hora se cierra sola, la misma que pone en la pantalla.",
+    ],
+  },
+  {
     version: "0.89.26",
     fecha: "2026-12-15",
     titulo: "Actualizar la app de Android, paso a paso",
@@ -49,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Muchas semanas no hay ninguna salida abierta a la vista y la página se quedaba pelada. Las rutas buenas no caducan: si a un club le salió una ruta bonita, que le sirva de idea a otro.",
   },
-  {
-    version: "0.89.24",
-    fecha: "2026-12-15",
-    titulo: "Vuestra pegatina, en el muro",
-    cambios: [
-      "En la portada de Jauría hay un muro con las pegatinas de los clubes y grupos. Cada una lleva a la web de los suyos.",
-      "Quien lleva el club o el grupo la sube desde «Web del club», abajo del todo. Yo la miro antes de que salga, y en cuanto la acepto os aviso por el chat.",
-    ],
-    nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -66,6 +65,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Un muro de pegatinas de los clubes y grupos en la portada de Jauría: subís la vuestra desde «Web del club» y, cuando la reviso, sale con enlace a vuestra web.",
       "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",
       "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya está dentro y quiere dar el paso, dicho con las palabras de vuestro club o grupo.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
