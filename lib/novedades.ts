@@ -29,12 +29,13 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.35",
+    version: "0.89.36",
     fecha: "2026-12-16",
     titulo: "Haced con vuestro club la ruta de otro",
     cambios: [
       "En la página de una salida abierta de otro club, si ves una ruta que te gusta, toca «Hacerla con» y el nombre de tu club o grupo: se abre una salida nueva vuestra con ese mismo trazado ya puesto en el mapa. Solo eliges el día y dónde quedáis.",
       "La ruta guarda de qué club viene, para que se sepa de quién era la idea.",
+      "Si la abres sin haber entrado, te ofrece entrar y volver a la misma ruta para hacerla con tu club, o crear el vuestro si aún no tenéis.",
     ],
     nota: "Muchas veces veo una ruta de otro club y pienso «esa la quiero hacer con los míos». Antes había que pedirles el GPX.",
   },
