@@ -4577,9 +4577,14 @@ test("desde la página de una ruta abierta de otro club, «Hacerla con…» crea
     await page.goto(`/c/demo/salida/${original!.id}`);
     await expect(page.getByRole("heading", { name: TITULO })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Hacerla con/ })).toHaveCount(0);
-
-    await entrarEnNorte(page, "presidente@norte.test");
-    await page.goto(`/c/demo/salida/${original!.id}`);
+    // Sin cuenta: «Entrar para hacerla con mi club» y, tras entrar, de vuelta aquí (v0.89.36).
+    await sinTutorial(page);
+    await page.getByRole("link", { name: "Entrar para hacerla con mi club" }).click();
+    await page.getByLabel("Email").fill("presidente@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${original!.id}$`));
+    await expect(page.getByRole("link", { name: "Entrar para hacerla con mi club" })).toHaveCount(0);
     await page.getByRole("link", { name: "Hacerla con Moto Club Cabo Mayor" }).click();
     await expect(page).toHaveURL(new RegExp(`/c/ejemplo-norte/salidas/nueva\\?ruta=${original!.id}$`));
     await expect(page.getByText(`Con la ruta de «${TITULO}», de Motoclub Viento Sur`)).toBeVisible();

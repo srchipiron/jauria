@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
-import { clubPorSlug, direccionDelSitio, misClubes, misDatosParaRellenar } from "@/lib/sesion";
+import { clubPorSlug, direccionDelSitio, misClubes, misDatosParaRellenar, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { DIFICULTADES, ES_UUID } from "@/lib/tipos";
 
@@ -86,6 +86,7 @@ export default async function SalidaAbierta({ params }: Props) {
   if ((await misClubes()).some((c) => c.club_id === club.id)) redirect(`/c/${slug}/salidas/${id}`);
   // Con cuenta en otro club o grupo donde puede crear o proponer salidas: «Hacerla con…» lleva esta ruta a una salida nueva suya.
   const paraHacerla = (await misClubes()).filter((c) => c.permisos.includes("salidas.organizar") || c.permisos.includes("salidas.proponer"));
+  const sinSesion = !(await usuarioActual());
 
   const supabase = await crearCliente();
   const { data: estadoData } = salida.inscripcion ? await supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle() : { data: null };
@@ -222,6 +223,29 @@ export default async function SalidaAbierta({ params }: Props) {
                   </Link>
                 </Button>
               ))}
+            </section>
+          ) : null}
+
+          {/* Sin cuenta y ya pasada (a la que viene se apunta arriba): quien tiene club en Jauría entra y vuelve aquí, donde ya
+              le sale «Hacerla con…»; quien no, puede montar el suyo. */}
+          {ruta && pasada && sinSesion ? (
+            <section className="flex flex-col gap-3" aria-labelledby="hacerla">
+              <div>
+                <h2 id="hacerla" className="text-xl font-bold">
+                  ¿Os gusta esta ruta?
+                </h2>
+                <p className="text-muted-foreground">Si tenéis club o grupo en Jauría, entra y prepara con el tuyo una salida con este mismo trazado, ya puesto en el mapa.</p>
+              </div>
+              <Button asChild variant="outline" size="lg">
+                <Link href={`/entrar?siguiente=${encodeURIComponent(`/c/${slug}/salida/${id}`)}`}>Entrar para hacerla con mi club</Link>
+              </Button>
+              <p className="text-muted-foreground">
+                ¿Aún no tenéis?{" "}
+                <Link href="/crear" className="font-semibold text-primary">
+                  Crea vuestro club o grupo
+                </Link>
+                , es gratis.
+              </p>
             </section>
           ) : null}
         </div>

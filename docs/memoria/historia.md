@@ -1346,3 +1346,9 @@ la app» de Javi; es el «Usar ruta» de Byte and Ride. En la página pública d
 `/c/<suyo>/salidas/nueva?ruta=<id>`, que lee solo salidas abiertas (la RLS decide) y pasa a `FormularioNuevaSalida` el
 título, el trazado y el punto de encuentro en el inicio de la ruta; `ruta_nombre` queda «Título (Club de origen)».
 Sin cuenta no sale el botón. Prueba de recorrido «desde la página de una ruta abierta de otro club, «Hacerla con…»…».
+
+**v0.89.36 (16/12/2026) — «Hacerla con mi club» también sin cuenta.** Sin migración. En la página pública de una salida
+abierta ya pasada y con trazado, quien no ha entrado ve «¿Os gusta esta ruta?», «Entrar para hacerla con mi club»
+(`/entrar?siguiente=` de vuelta a la misma página, donde ya le sale «Hacerla con…») y «Crea vuestro club o grupo»
+(`/crear`). En las que están por venir no sale: ahí lo que toca es apuntarse. La novedad de la 0.89.35 se amplió en
+vez de añadir otra. Ampliada la prueba de recorrido de «Hacerla con…».

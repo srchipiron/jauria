@@ -87,6 +87,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.36: sin cuenta, la página de una ruta abierta ya hecha ofrece entrar para hacerla con tu club o crear el vuestro.
 - v0.89.35: en la página de una ruta abierta de otro club, «Hacerla con <tu club>» crea una salida vuestra con ese trazado.
 - v0.89.34: «Rutas que ya se hicieron» se filtra también por dificultad (fácil, media, exigente).
 - 16/12 (sin versión pública): el medidor tampoco apunta el «Script error.» a secas (el aviso sin dónde ni qué que da el navegador cuando falla un script de otro origen: extensiones, traductores). Salió una vez, sin sesión, a las 03:04. Prueba en el recorrido de métricas.
