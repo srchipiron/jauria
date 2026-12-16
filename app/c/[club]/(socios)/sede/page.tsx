@@ -31,7 +31,10 @@ export default async function Sede({ params }: { params: Promise<{ club: string 
         <Vacio>
           {puede("club.administrar") && esClub(club.tipo)
             ? "Si tenéis local, enciende «Sede» en «Lo que usa el club»: podréis abrirla y cerrarla desde aquí y todos sabrán si está abierta."
-            : "Este club no usa la sede en Jauría."}
+            : puede("socios.gestionar")
+              // De la junta pero sin administrar el club: que sepa a quién pedírselo (auditoría 16/12/2026).
+              ? "Este club no usa la sede en Jauría. Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»."
+              : "Este club no usa la sede en Jauría."}
         </Vacio>
         {puede("club.administrar") && esClub(club.tipo) ? (
           <Link href={`/c/${slug}/junta/funciones`} className="font-semibold text-primary underline underline-offset-4">

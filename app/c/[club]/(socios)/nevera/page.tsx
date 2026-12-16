@@ -35,7 +35,10 @@ export default async function Nevera({ params }: { params: Promise<{ club: strin
         <Vacio>
           {puede("club.administrar") && esClub(club.tipo)
             ? "Si tenéis nevera en el local, enciende «Nevera» en «Lo que usa el club»: cada uno apuntará lo que coge de un toque."
-            : "Este club no usa la nevera en Jauría."}
+            : puede("socios.gestionar")
+              // De la junta pero sin administrar el club: que sepa a quién pedírselo (auditoría 16/12/2026).
+              ? "Este club no usa la nevera en Jauría. Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»."
+              : "Este club no usa la nevera en Jauría."}
         </Vacio>
         {puede("club.administrar") && esClub(club.tipo) ? (
           <Link href={`/c/${slug}/junta/funciones`} className="font-semibold text-primary underline underline-offset-4">

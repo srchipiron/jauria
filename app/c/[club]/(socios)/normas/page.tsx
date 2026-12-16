@@ -33,7 +33,10 @@ export default async function Normas({ params }: { params: Promise<{ club: strin
         <Vacio>
           {puede("club.administrar") && esClub(club.tipo)
             ? "Si queréis tener vuestras normas a mano, con puntos en el carné, enciende «Normas con puntos» en «Lo que usa el club»."
-            : "Este club no usa las normas en Jauría."}
+            : puede("socios.gestionar")
+              // De la junta pero sin administrar el club: que sepa a quién pedírselo (auditoría 16/12/2026).
+              ? "Este club no usa las normas en Jauría. Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»."
+              : "Este club no usa las normas en Jauría."}
         </Vacio>
         {puede("club.administrar") && esClub(club.tipo) ? (
           <Link href={`/c/${slug}/junta/funciones`} className="font-semibold text-primary underline underline-offset-4">
