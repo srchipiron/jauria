@@ -1325,3 +1325,10 @@ normas y buzón apagados, quien tiene `socios.gestionar` pero no `club.administr
 lee «Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»» en vez de solo
 «Este club no usa…»; sin el enlace, que no puede abrir. El socio raso sigue con la frase corta (que no pida a la junta
 cosas que la junta no decide). Prueba de recorrido «a la junta que no administra…» con Lucía en el buzón de `demo`.
+
+**v0.89.33 (16/12/2026, sin migración) · La ruta de la semana.** Idea de Family Bike (PENDIENTES), hecha a petición de
+Javi («sigue desarrollando la app lo mejor posible»). En la portada, en «Ya ruedan en Jauría», una de las últimas 30
+rutas abiertas y oficiales ya hechas con trazado (`deLaSemana` en `app/page.tsx`: cambia el lunes a las 0:00, hora de
+invierno, y es la misma para todos), con su forma (`TrazadoRuta`), km, club y provincia, sin el punto de encuentro.
+Sin ninguna hecha, no sale nada. Prueba de recorrido «la portada enseña la ruta de la semana…» (con una sola hecha,
+sale esa).

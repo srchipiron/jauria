@@ -1435,6 +1435,39 @@ test("la app de Android vieja ve «Hay una versión nueva de la app» con «Actu
   await expect(page.getByRole("region", { name: "Versión nueva de la app" })).toHaveCount(0);
 });
 
+// «La ruta de la semana» (idea de Family Bike, 15/12/2026): una ruta abierta que ya se hizo, con su forma, sin el punto
+// de encuentro. Con una sola hecha, sale esa.
+test("la portada enseña la ruta de la semana, con su forma y sin dónde se quedó", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000f8";
+  await servicio.from("salidas").delete().eq("id", id);
+  const { error } = await servicio.from("salidas").insert({
+    id,
+    club_id: "c0000000-0000-4000-8000-000000000001",
+    titulo: "Vuelta por la Alpujarra",
+    fecha: new Date(Date.now() - 10 * 86_400_000).toISOString(),
+    punto_encuentro: "Gasolinera de la prueba",
+    abierta: true,
+    oficial: true,
+    ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3], [36.99, -2.2], [36.93, -2.1]],
+    creado_por: "10000000-0000-4000-8000-000000000001",
+  });
+  expect(error).toBeNull();
+  try {
+    await page.goto("/");
+    const semana = page.getByRole("link", { name: /La ruta de la semana/ });
+    await expect(semana).toContainText("Vuelta por la Alpujarra");
+    await expect(semana.getByRole("img", { name: "Forma de la ruta" })).toBeVisible();
+    await expect(semana).not.toContainText("Gasolinera de la prueba");
+    await semana.click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${id}$`));
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: "Que nadie se quede atrás" })).toBeVisible();
