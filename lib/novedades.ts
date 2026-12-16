@@ -37,6 +37,16 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.89.31",
+    fecha: "2026-12-16",
+    titulo: "Las paradas de siempre, con un toque",
+    cambios: [
+      "Cada sitio que ponéis en las paradas de una salida (el bar del desayuno, la gasolinera, la venta de comer) se queda guardado en la lista del club o del grupo.",
+      "Al preparar la siguiente salida, al tocar «+ Desayuno» ya va puesto el sitio donde más paráis, y debajo salen los demás de siempre para cambiarlo con un toque.",
+    ],
+    nota: "Casi siempre desayunamos en los mismos tres bares. Escribirlos cada vez era una tontería, y así quien prepara su primera salida ve dónde suele parar la gente.",
+  },
+  {
     version: "0.89.30",
     fecha: "2026-12-16",
     titulo: "Dónde repostar en la ruta",
@@ -45,14 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Si hay muchas, sale la más barata de cada tramo, y la más barata de toda la ruta, marcada. Y si hay 70 km o más sin ninguna, te avisa arriba para repostar antes.",
     ],
     nota: "Con una trail pequeña o una 125, un tramo largo sin gasolinera te amarga la ruta. Los precios son los que publica el Ministerio cada día, así que en una salida de dentro de una semana pueden cambiar algo.",
-  },
-  {
-    version: "0.89.29",
-    fecha: "2026-12-16",
-    titulo: "La forma de la ruta, de un vistazo",
-    cambios: [
-      "En «Rutas abiertas» y en la portada, cada salida abierta que lleva su ruta enseña ahora su forma en la tarjeta: ves si es una vuelta redonda o una ida y vuelta sin tener que abrirla. El puntito marca por dónde empieza.",
-    ],
   },
 ];
 
@@ -95,6 +97,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Las salidas abiertas que llevan ruta enseñan su forma en pequeño en «Rutas abiertas» y en la portada.",
       "En «Rutas abiertas», debajo de las que vienen, las rutas abiertas que los clubes ya rodaron, con su forma y sus km, para sacar ideas; se filtran por provincia y distancia.",
       "En el directo, si alguien deja de compartir su ubicación a propósito, sale «ha dejado de compartir» sin alarma: así no parece que se haya perdido.",
       "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: cuánto cuesta, cuántos caben, cómo se paga y hasta cuándo.",
@@ -137,7 +140,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "El local y la convivencia",
     cosas: [
-      "Si vuestro club lleva el material, también lo tenéis en «Perfil»; y al abrir la sede, el aviso dice a qué hora se cierra sola.",
+      "El material del club también está en «Perfil», junto a la sede, la nevera y las normas; y al abrir la sede, el aviso dice a qué hora se cierra sola.",
       "En «Lo que usa el club» encendéis solo lo que os sirve (sede, nevera, material, normas, buzón, cuotas); lo apagado no sale en ningún sitio.",
       "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta con un aviso en la app, quién hay dentro y, si ponéis aforo, cuándo se llena. Si nadie la cierra, se cierra sola de madrugada.",
       "Nevera: tocas la foto de lo que coges (o escaneas el código en Android) y la app lleva lo que debe cada uno; la junta lo marca como pagado y sabe qué reponer.",

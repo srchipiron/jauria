@@ -138,6 +138,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿Cómo pongo las paradas de siempre sin escribirlas cada vez?",
+    respuesta:
+      "No hay que hacer nada: cada sitio que pones en las paradas de una salida (el bar del desayuno, la gasolinera, la venta de comer) se guarda en la lista del club. La próxima vez que prepares una salida, al tocar «+ Desayuno» o «+ Comida» ya va puesto el sitio donde más paráis, y debajo salen los otros de siempre para cambiarlo con un toque. Los ve quien puede preparar salidas.",
+    palabras: "paradas de siempre sitios habituales bar desayuno venta comida gasolinera repostaje guardar favoritos lista club repetir",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Dónde están los botones para compartir una salida?",
     respuesta:
       "En la salida, toca «Compartir la salida»: sube una ventana desde abajo con Facebook, WhatsApp, Telegram, «Copiar enlace» y la salida como imagen para historias. Esa ventana, como las de «Pedir parada» o «Reportar», se cierra deslizándola hacia abajo, tocando fuera o con la X.",
@@ -962,6 +969,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",
       "¿Cómo paso una ruta de Kurviger (o Calimoto, Wikiloc…) a una salida?",
       "¿Cómo se calcula a qué hora pasamos por cada sitio y dónde paramos a comer?",
+      "¿Cómo pongo las paradas de siempre sin escribirlas cada vez?",
       "¿Dónde están los botones para compartir una salida?",
       "¿Cómo comparto una salida como imagen en WhatsApp o en historias?",
       "¿De dónde sale el tiempo que veo en una salida?",

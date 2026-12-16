@@ -1302,6 +1302,22 @@ de datos, se cuenta en el foro de datos.gob.es); en local y en las comprobacione
 contesta; si no, la sección simplemente no sale. Prueba de recorrido «la salida enseña las gasolineras de la ruta…».
 Ayuda, guía de las salidas, portada (tabla y «Dónde repostar») y novedad.
 
+**v0.89.31 · Las paradas de siempre del club (16/12/2026, migración 162, prueba 144; Javi pasó motoruta.es «para
+ideas» y de cinco eligió esta y las gasolineras de la ruta).** Hasta ahora el sitio de cada parada (bar del desayuno,
+venta de comer…) se escribía a mano en cada salida. `paradas_del_club` se llena sola: el disparador
+`a2_paradas_del_club` (después de `a1_paradas_validas`) apunta cada sitio escrito al crear una salida o cambiar sus
+paradas; al editar, lo que ya estaba en esa salida no suma otra vez (`veces` cuenta salidas, no guardados). Mismo
+sitio = mismo tipo y mismo nombre sin mayúsculas ni espacios de más (índice único). Tope de 100 por club con candado
+por club (`pg_advisory_xact_lock`); pasado el tope no entra y la salida se guarda igual. La migración rellena la lista
+con las paradas que ya tenían las salidas. `mapaDelClub` devuelve `paradas` (40, las más usadas primero) y llegan a
+`EditarParadas` por `EditorDeRuta` (`paradas.deSiempre`): al tocar «+ Desayuno» va puesto el sitio más usado de ese
+tipo, y debajo de cada parada «Donde soléis parar:» con hasta 4 botones del mismo estilo que «Donde soléis quedar».
+**Sin pantalla para quitar sitios todavía** (la regla de borrar ya existe para `salidas.organizar`): uno mal escrito
+usado una vez se queda abajo. Si molesta, añadir una X en la lista. Prueba de recorrido «al crear una salida, las
+paradas de siempre del club…» (crea y borra su salida y vacía la lista de Viento Sur). Ojo: la prueba de recorrido
+«pone la comida en el km 50» apunta su comida en la lista de Viento Sur; tras el recorrido, `npm run db:reset` antes
+de `test:db` (como siempre).
+
 **v0.89.32 (16/12/2026, sin migración) · A quién pedirle lo que el club no usa.** La mejora de la auditoría del 16/12
 («Llevar el club»), hecha a petición de Javi («sigue desarrollando la app lo mejor posible»). En sede, nevera, material,
 normas y buzón apagados, quien tiene `socios.gestionar` pero no `club.administrar` (la junta en el reparto de siempre)

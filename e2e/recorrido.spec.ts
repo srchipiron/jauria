@@ -454,6 +454,60 @@ test("al crear una salida, un toque en un sitio de siempre pone el nombre y el p
   await expect(page.getByLabel("Dónde (opcional)")).toBeVisible();
 });
 
+test("al crear una salida, las paradas de siempre del club se ponen con un toque y las nuevas se apuntan solas", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const club = "c0000000-0000-4000-8000-000000000001";
+  // El club ya ha parado en estos sitios (la lista se llena sola al guardar salidas; aquí se pone a mano).
+  await servicio.from("paradas_del_club").delete().eq("club_id", club);
+  const { error } = await servicio.from("paradas_del_club").insert([
+    { club_id: club, tipo: "desayuno", sitio: "Bar La Parada", veces: 5 },
+    { club_id: club, tipo: "desayuno", sitio: "Venta Los Arcos", veces: 2 },
+    { club_id: club, tipo: "comida", sitio: "Venta El Puerto", veces: 3 },
+  ]);
+  expect(error).toBeNull();
+  let id: string | null = null;
+  try {
+    await entrar(page, "ruta@demo.test");
+    await page.goto("/c/demo/salidas/nueva");
+    await page.getByLabel("Nombre de la salida").fill(`${TITULO_DE_PRUEBA} paradas de siempre`);
+    const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+    if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+    await page.locator(`[data-dia="${dia}"]`).click();
+    await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera de Tabernas");
+
+    // Al añadir el desayuno ya va puesto el sitio más usado, y los otros se eligen con un toque.
+    await page.getByRole("button", { name: "+ Desayuno" }).click();
+    const sitio = page.getByLabel("Dónde (opcional)");
+    await expect(sitio).toHaveValue("Bar La Parada");
+    const deSiempre = page.getByRole("group", { name: "Sitios de siempre para desayuno" });
+    await expect(deSiempre.getByRole("button")).toHaveCount(2);
+    await deSiempre.getByRole("button", { name: "Venta Los Arcos" }).click();
+    await expect(sitio).toHaveValue("Venta Los Arcos");
+    await expect(deSiempre.getByRole("button", { name: "Venta Los Arcos" })).toHaveAttribute("aria-pressed", "true");
+    // Un café: el club no tiene ninguno de siempre, se escribe a mano.
+    await page.getByRole("button", { name: "+ Café" }).click();
+    await expect(page.getByRole("group", { name: "Sitios de siempre para café" })).toHaveCount(0);
+    await page.getByLabel("Dónde (opcional)").nth(1).fill("Mirador del Collado");
+
+    await page.getByRole("button", { name: "Crear la salida" }).click();
+    await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+    id = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    // Al guardarla, el desayuno suma una vez y el café nuevo entra en la lista.
+    const { data } = await servicio.from("paradas_del_club").select("tipo, sitio, veces").eq("club_id", club).order("sitio");
+    expect(data).toEqual(
+      expect.arrayContaining([
+        { tipo: "desayuno", sitio: "Venta Los Arcos", veces: 3 },
+        { tipo: "cafe", sitio: "Mirador del Collado", veces: 1 },
+      ]),
+    );
+  } finally {
+    if (id) await servicio.from("salidas").delete().eq("id", id);
+    await servicio.from("paradas_del_club").delete().eq("club_id", club);
+  }
+});
+
 test("al crear una salida, se repite con un toque una ruta que el club ya hizo", async ({ page }) => {
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
