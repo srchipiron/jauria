@@ -4637,6 +4637,12 @@ test("mi taller: un socio guarda la póliza de su moto, la abre y nadie más pue
   expect((await junta.request.get(direccion)).status()).toBe(404);
   await otra.close();
 
+  // «Llévate tus datos» lo lleva dentro, tal cual se subió.
+  const zip = await page.request.get("/mis-datos");
+  const { unzipSync, strFromU8 } = await import("fflate");
+  const dentro = unzipSync(new Uint8Array(await zip.body()));
+  expect(strFromU8(dentro["papeles/Honda CBR650R - Póliza del seguro.pdf"]!)).toContain("papel de prueba");
+
   // Un fichero que no es un PDF ni una foto no vale.
   await page.getByLabel("El papel, en PDF o foto").setInputFiles({ name: "papel.pdf", mimeType: "application/pdf", buffer: Buffer.from("no soy un pdf") });
   await page.getByRole("button", { name: "Guardar el papel" }).click();

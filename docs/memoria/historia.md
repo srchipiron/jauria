@@ -1364,4 +1364,4 @@ la clave de servicio. **Ojo:** el almacén de R2 tiene dirección pública; la p
 nunca del servidor, igual que con los documentos. Al quitar la moto (`quitarMoto`) o la cuenta (las tres formas de
 borrarla) se leen antes las rutas (`rutasDePapeles`) y se borran los ficheros después. `/privacidad` lo cuenta.
 Prueba de recorrido «mi taller: un socio guarda la póliza de su moto…» (sube, abre, la junta recibe 404 con el enlace,
-un fichero falso no vale, se quita y el enlace da 404). Queda: «Llévate tus datos» (`mis_datos`) aún no lista los papeles (cada uno los descarga desde su moto).
+un fichero falso no vale, se quita y el enlace da 404). «Llévate tus datos» (`app/mis-datos/route.ts`) mete los ficheros en `papeles/` del ZIP («Moto - Papel.ext»).
