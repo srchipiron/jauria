@@ -38,6 +38,18 @@ queda en `no le interesa` y no se le vuelve a escribir.
 | Peña Motera Rincón de la Victoria | Rincón de la Victoria (Málaga) | Sin enlace directo todavía: sale en https://www.axarquiaplus.es/rincon-de-la-victoria-acoge-el-ii-encuentro-motero-con-mas-de-500-participantes-de-once-clubes-de-la-provincia/ | Participó en un encuentro motero con once clubes de la provincia | por escribir |
 | Asociación Moto Club Puerto de la Torre | Málaga (Málaga) | Su ficha del registro de asociaciones del Ayuntamiento de Málaga: https://www.malaga.eu/gobierno-abierto/participacion/consulta-del-registro-de-asociaciones/detalle-de-asociaciones/index.html?cif=G29855426 (dato antiguo; mirar si sigue activa) | Asociación de barrio con cientos de socios inscritos | por escribir |
 | Peña Motera Colonia Santa Inés | Málaga (Málaga) | Su concentración sale en https://semanaproximidadmalaga.es/event/concentracion-motera/ (buscar su Facebook por el nombre; sin enlace directo todavía) | La VII Concentración Motera, con quedada el 18/10/2026 | por escribir |
+| Moto Club Custom Alhama | Alhama de Murcia (Murcia) | Facebook https://www.facebook.com/p/Moto-Club-Custom-Alhama-100057754234331/ · correo del club `customalhamasj@gmail.com` (de su página) | Organizan la concentración «Mayos» (la XXXIV, 8-10/5/2026) | por escribir |
+| Motoclub Alhama de Murcia | Alhama de Murcia (Murcia) | Facebook https://www.facebook.com/motoclubalhama.demurcia/ | Club fundado en 1977, de moto de campo, con circuito de motocross | por escribir |
+| Motoclub Arreaque | Mula (Murcia) | Facebook https://www.facebook.com/MCArreaque/ | Club de off-road de Mula | por escribir |
+| Moto Club GP Cehegín | Cehegín (Murcia) | Facebook https://www.facebook.com/p/Moto-Club-GP-Cehegin-100076453202627/ | Reúnen a aficionados a la moto de carretera | por escribir |
+| Moto Club Begastri | Cehegín (Murcia) | Ficha de la federación murciana https://fmrm.org/clubes/ | Club con ficha en la Federación de Motociclismo de la Región de Murcia | por escribir |
+| Confederados MC | Cartagena (Murcia) | Sin enlace directo todavía: sale en https://www.clubcustom.com/grupos/agrupaciones-moteras-en-murcia (buscar su Facebook por el nombre) | Club custom de Cartagena | por escribir |
+| Custom Lorca | Lorca (Murcia) | Sin enlace directo todavía: su concentración sale en https://www.concentracionesdemotos.com/ y en https://motoruta.es/eventos-moteros (buscar su Facebook por el nombre) | Concentración Custom Lorca (23-24 de mayo) | por escribir |
+| Custom Crows Águilas | Águilas (Murcia) | Sin enlace directo todavía: sale en https://www.clubcustom.com/grupos/agrupaciones-moteras-en-murcia (buscar su Facebook por el nombre) | Club custom de Águilas | por escribir |
+| Cowfacers | Caravaca de la Cruz (Murcia) | Sin enlace directo todavía: sale en https://www.clubcustom.com/grupos/agrupaciones-moteras-en-murcia (buscar su Facebook por el nombre) | Grupo motero de Caravaca | por escribir |
+| Ráfagas | Totana (Murcia) | Sin enlace directo todavía: su motoalmuerzo sale en https://motoruta.es/eventos-moteros (buscar su Facebook por el nombre) | XXI Motoalmuerzo Ráfagas (6/12/2026) | por escribir |
+
+Notas de Paco (16/12/2026, Murcia): datos de búsquedas, sin abrir sus páginas; comprobar cada enlace. Los de «sin enlace directo» salen en directorios y calendarios (ClubCustom, MotoRuta). Reservas: Moto Club Jumilla, Moto Club Nogalte, Moto Club Totana, Savageros Biker Club, Peña Motera Rolling Dead, Steel Hearts Biker Club, Moto Maniacos Murcia, Motos Trail Murcia.
 
 Notas de Paco (9/12/2026, Granada y Málaga): datos de búsquedas, sin abrir sus páginas; comprobar cada enlace. Reservas: Granada Motera (granadamotera.wixsite.com/gm-web/socios, puede ser la Asociación Motera de Granada), Club Antaño (Motril), Motera Benalúa, Pistones de Maracena; Málaga: Málaga Bikers Team, Los Ole Ole (San Pedro), La Goleta Motera (Estepona), Moteros Teba.
 
@@ -406,6 +418,108 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 >
 > Con vuestra concentración de octubre, la app os deja tener la web de la peña y las salidas del año a mano.
 >
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+## Murcia (16/12/2026)
+
+### Moto Club Custom Alhama
+
+> Hola, Moto Club Custom Alhama. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con vuestra concentración de Mayos, la app os deja tener la web del club y las salidas del año a mano.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Motoclub Alhama de Murcia
+
+> Hola, Motoclub Alhama de Murcia. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con tantos años de club y un circuito que llevar, la app os da la web del club y avisos al móvil de todos.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Motoclub Arreaque
+
+> Hola, Motoclub Arreaque. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Para un club de campo, publicar la salida con su mapa y que cada uno pulse «me apunto» os ahorra mucho mensaje.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Moto Club GP Cehegín
+
+> Hola, Moto Club GP Cehegín. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Para quien rueda en carretera, dibujar la ruta en el móvil y que todos la vean os sirve para quedar sin liaros.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Moto Club Begastri
+
+> Hola, Moto Club Begastri. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con ficha en la federación, os viene bien una web pública del club y las salidas del año en un solo sitio.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Confederados MC
+
+> Hola, Confederados MC. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Si salís en grupo desde Cartagena, la app junta las salidas, el chat y los avisos en un único lugar.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Custom Lorca
+
+> Hola, Custom Lorca. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con vuestra concentración de Lorca, la app os deja tener la web del grupo y las salidas del año a mano.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Custom Crows Águilas
+
+> Hola, Custom Crows Águilas. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Si rodáis juntos por la costa, la app os deja publicar cada salida con su mapa y ver quién va.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Cowfacers
+
+> Hola, Cowfacers. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con la sierra de Caravaca de por medio, avisar al móvil y ver quién va a cada salida os ahorra perseguir a la gente.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Ráfagas
+
+> Hola, Ráfagas. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con un motoalmuerzo que ya va por la edición 21, la app os ayuda a juntar a los vuestros y avisarles al móvil.
 > Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
 > Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
 > Y si no os encaja, sin problema. Un saludo y buena ruta.
