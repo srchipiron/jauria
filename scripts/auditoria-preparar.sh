@@ -48,6 +48,7 @@ if [ ! -f .env.local ]; then
     echo "ADMIN_CORREO=admin@jauria.test"
     # Cortes y obras de la DGT: los de muestra (cerca de la ruta de ejemplo), sin pedir nada a la DGT de verdad.
     echo "JAURIA_DGT_FICHEROS=e2e/datos/dgt"
+    echo "JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json"
   } > .env.local
 fi
 

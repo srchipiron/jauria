@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.30",
+    fecha: "2026-12-16",
+    titulo: "Dónde repostar en la ruta",
+    cambios: [
+      "En una salida con la ruta subida, debajo del tiempo, tienes ahora «Gasolineras en la ruta»: las que quedan a menos de 1 km del camino, en qué km, el precio de hoy de la 95 y la 98, si abren 24 horas y cómo llegar.",
+      "Si hay muchas, sale la más barata de cada tramo, y la más barata de toda la ruta, marcada. Y si hay 70 km o más sin ninguna, te avisa arriba para repostar antes.",
+    ],
+    nota: "Con una trail pequeña o una 125, un tramo largo sin gasolinera te amarga la ruta. Los precios son los que publica el Ministerio cada día, así que en una salida de dentro de una semana pueden cambiar algo.",
+  },
+  {
     version: "0.89.29",
     fecha: "2026-12-16",
     titulo: "La forma de la ruta, de un vistazo",
@@ -44,17 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Si vuestro club lleva el material (la carpa, la banderola, los chalecos…), ya lo tenéis también en «Perfil», junto a la sede, la nevera y las normas.",
       "Al abrir la sede, el aviso dice a qué hora se cierra sola, la misma que pone en la pantalla.",
     ],
-  },
-  {
-    version: "0.89.26",
-    fecha: "2026-12-15",
-    titulo: "Actualizar la app de Android, paso a paso",
-    cambios: [
-      "Cuando hay una versión nueva de la app, arriba ya no pone «App nueva», que parecía otra app distinta: pone «Hay una versión nueva de la app» y que no pierdes nada. Si dices «Ahora no», te deja tranquilo hasta el día siguiente.",
-      "Al tocar «Actualizar», la app te enseña los tres pasos y en cuál vas: la descarga con su barra y los megas, el permiso de Android (solo la primera vez) y el «Actualizar» final. Va en claro u oscuro, como tu móvil.",
-      "Si das el permiso y vuelves, sigue sola sin descargar otra vez; y si cancelas el instalador, ya no se te vuelve a abrir solo una y otra vez.",
-    ],
-    nota: "Actualizar una app fuera de la tienda asusta un poco. Quería que se viera claro qué pasa en cada momento.",
   },
 ];
 
@@ -183,6 +182,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Cuando hay una versión nueva de la app de Android, te lo dice claro y, al actualizar, te enseña los tres pasos y en cuál vas, sin perder nada.",
       "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada. Si entras con Google, no te lo pide: de eso se encarga Google.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
