@@ -22,6 +22,8 @@ import { Mapa } from "@/components/mapa";
 import { PeligrosEnLaRuta } from "@/components/peligros-en-la-ruta";
 import { DgtEnLaRuta } from "@/components/dgt-en-la-ruta";
 import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
+import { GasolinerasEnLaRuta } from "@/components/gasolineras-en-la-ruta";
+import { gasolinerasEnLaRuta } from "@/lib/gasolineras";
 import { peligrosCercaDe } from "@/lib/peligros";
 import { urlDeFoto } from "@/lib/fotos";
 import { enlacesParaLlegar, leerRuta, navegarLaRuta, PASOS_PARA_NAVEGAR, type Punto } from "@/lib/gpx";
@@ -157,6 +159,8 @@ export default async function DetalleDeSalida({
     !cancelada && new Date(salida.fecha).getTime() - Date.now() > -14 * 3_600_000
       ? dgtCercaDe(ruta, punto)
       : Promise.resolve({ incidencias: [], tramos: [] } as Awaited<ReturnType<typeof dgtCercaDe>>);
+  // Gasolineras con el precio de hoy a menos de 1 km de la ruta: en salidas con trazado que quedan por delante.
+  const pGasolineras = !cancelada && !pasada && ruta ? gasolinerasEnLaRuta(ruta) : Promise.resolve(null);
   // Quién abre, quién cierra, botiquín y mecánica (lo ven quienes ven quién va).
   const pPapeles: Promise<Papel[]> = puede("privado.ver")
     ? Promise.resolve(supabase.from("salida_papeles").select("papel, usuario_id").eq("salida_id", id)).then((r) => (r.data ?? []) as Papel[])
@@ -206,6 +210,7 @@ export default async function DetalleDeSalida({
   const avisosCerca = await pAvisosCerca;
   const faltaParaSalir = new Date(salida.fecha).getTime() - Date.now();
   const dgt = await pDgt;
+  const gasolineras = await pGasolineras;
   const enElMapa = [...avisosCerca, ...avisosDeLaDgt(dgt)];
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const cartel = urlDeFoto(salida.cartel_ruta);
@@ -476,6 +481,8 @@ export default async function DetalleDeSalida({
           <FilaDelTiempo prevision={prevision} horaDeSalida={horaPeninsular(salida.fecha)} />
         </section>
       ) : null}
+
+      {gasolineras ? <GasolinerasEnLaRuta datos={gasolineras} lejana={faltaParaSalir > 36 * 3_600_000} /> : null}
 
       {antesDeSalir ? <AntesDeSalir salidaId={salida.id} cosas={antesDeSalir} taller={`/c/${slug}/taller`} /> : null}
       {conHoja ? <GuardarSinCobertura hoja={`/c/${slug}/salidas/${salida.id}/hoja`} /> : null}

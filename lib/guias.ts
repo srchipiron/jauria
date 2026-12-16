@@ -335,6 +335,11 @@ export const GUIAS: Guia[] = [
         titulo: "Y lo que dice la DGT",
         texto: "En cada salida salen también las obras, cortes, accidentes o niebla que tiene la DGT cerca de la ruta (triángulo naranja) y los tramos de riesgo para motos por los que pasáis (rojo).",
       },
+      {
+        icono: "⛽",
+        titulo: "Y dónde repostar",
+        texto: "Con la ruta subida, la salida enseña las gasolineras que hay por el camino con el precio de hoy, y avisa si hay un tramo largo sin ninguna.",
+      },
     ],
   },
   {
