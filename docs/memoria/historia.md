@@ -1338,3 +1338,11 @@ que pidió Javi («sigue desarrollando la app»); completa la idea de Family Bik
 `components/rutas-hechas.tsx`, tercer grupo de botones «Dificultad» (Cualquier dificultad, Fácil, Media, Exigente) que
 solo sale si hay al menos dos dificultades distintas entre las rutas; filtra sin recargar. La prueba de recorrido de
 «Rutas que ya se hicieron» añade una exigente y comprueba que cada botón deja solo la suya.
+
+**v0.89.35 (16/12/2026) — «Hacerla con mi club».** Sin migración. Lo eligió el taller siguiendo «sigue desarrollando
+la app» de Javi; es el «Usar ruta» de Byte and Ride. En la página pública de una salida abierta con trazado
+(`app/c/[club]/salida/[id]/page.tsx`), quien tiene cuenta en otro club o grupo con `salidas.organizar` o
+`salidas.proponer` ve «¿Os gusta esta ruta?» y un botón «Hacerla con <club>» por cada uno. Lleva a
+`/c/<suyo>/salidas/nueva?ruta=<id>`, que lee solo salidas abiertas (la RLS decide) y pasa a `FormularioNuevaSalida` el
+título, el trazado y el punto de encuentro en el inicio de la ruta; `ruta_nombre` queda «Título (Club de origen)».
+Sin cuenta no sale el botón. Prueba de recorrido «desde la página de una ruta abierta de otro club, «Hacerla con…»…».

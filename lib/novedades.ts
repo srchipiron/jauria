@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.35",
+    fecha: "2026-12-16",
+    titulo: "Haced con vuestro club la ruta de otro",
+    cambios: [
+      "En la página de una salida abierta de otro club, si ves una ruta que te gusta, toca «Hacerla con» y el nombre de tu club o grupo: se abre una salida nueva vuestra con ese mismo trazado ya puesto en el mapa. Solo eliges el día y dónde quedáis.",
+      "La ruta guarda de qué club viene, para que se sepa de quién era la idea.",
+    ],
+    nota: "Muchas veces veo una ruta de otro club y pienso «esa la quiero hacer con los míos». Antes había que pedirles el GPX.",
+  },
+  {
     version: "0.89.34",
     fecha: "2026-12-16",
     titulo: "Rutas hechas, también por dificultad",
@@ -46,14 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Cambia los lunes. Si vuestro club abre sus salidas, la suya puede ser la próxima.",
     ],
     nota: "Hay semanas sin ninguna salida abierta a la vista, y una buena ruta da ganas de rodar igual.",
-  },
-  {
-    version: "0.89.32",
-    fecha: "2026-12-16",
-    titulo: "A quién pedirle lo que el club no usa",
-    cambios: [
-      "Si eres de la junta pero no administras el club, y abres la sede, la nevera, el material, las normas o el buzón sin que el club los tenga encendidos, ahora te dice que se lo pidas a quien administra el club, en vez de un «Este club no lo usa» a secas.",
-    ],
   },
 ];
 
@@ -96,6 +98,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Filtros por provincia, distancia y dificultad en «Rutas que ya se hicieron».",
       "Las paradas de siempre se quedan guardadas: al preparar la siguiente salida, el sitio donde más paráis ya va puesto y los demás salen a un toque.",
       "En una salida con la ruta subida, «Gasolineras en la ruta»: las que quedan cerca del camino, en qué km y a qué precio hoy, con aviso si hay un tramo largo sin ninguna.",
       "Las salidas abiertas que llevan ruta enseñan su forma en pequeño en «Rutas abiertas» y en la portada.",

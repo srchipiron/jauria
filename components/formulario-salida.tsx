@@ -21,6 +21,7 @@ export function FormularioNuevaSalida({
   habituales = [],
   rutas = [],
   paradas = [],
+  deOtroClub = null,
 }: {
   slug: string;
   boton?: string;
@@ -31,6 +32,8 @@ export function FormularioNuevaSalida({
   rutas?: RutaDeAntes[];
   /** Los sitios donde el club ya ha parado. */
   paradas?: ParadaDeSiempre[];
+  /** La ruta de una salida abierta de otro club, para hacerla con el tuyo («Hacerla con…» en su página pública). */
+  deOtroClub?: { titulo: string; nombre: string; ruta: Punto[] } | null;
 }) {
   return (
     <Formulario accion={crearSalida.bind(null, slug)} boton={boton} tamano="lg">
@@ -41,7 +44,7 @@ export function FormularioNuevaSalida({
           <div className="contents @[52rem]:flex @[52rem]:flex-col @[52rem]:gap-4">
             <div className="order-1 @[52rem]:order-none">
               <Campo etiqueta="Nombre de la salida" htmlFor="salida-titulo">
-                <Input id="salida-titulo" name="titulo" required maxLength={140} placeholder="Ruta de los pueblos blancos" />
+                <Input id="salida-titulo" name="titulo" required maxLength={140} placeholder="Ruta de los pueblos blancos" defaultValue={deOtroClub?.titulo} />
               </Campo>
             </div>
             <div className="order-2 @[52rem]:order-none">
@@ -75,7 +78,7 @@ export function FormularioNuevaSalida({
             </div>
           </div>
           <div className="order-3 min-w-0 @[52rem]:order-none">
-            <EditorDeRuta lugar="" habituales={habituales} rutasDeAntes={rutas} slug={slug} punto={null} ruta={null} rutaNombre={null} rutaEnlace={null} inicio={inicio} paradas={{ inicial: [], salidaIso: null, vuelta: null, deSiempre: paradas }} />
+            <EditorDeRuta lugar="" habituales={habituales} rutasDeAntes={rutas} slug={slug} punto={deOtroClub?.ruta[0] ?? null} ruta={deOtroClub?.ruta ?? null} rutaNombre={deOtroClub?.nombre ?? null} rutaEnlace={null} inicio={inicio} paradas={{ inicial: [], salidaIso: null, vuelta: null, deSiempre: paradas }} />
           </div>
         </div>
       </div>

@@ -4549,6 +4549,58 @@ test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con
   }
 });
 
+// «Hacerla con mi club» (v0.89.35): desde la página pública de una ruta abierta de otro club, quien puede crear salidas
+// en el suyo la lleva a una salida nueva con el trazado ya puesto. Sin cuenta no sale el botón.
+test("desde la página de una ruta abierta de otro club, «Hacerla con…» crea una salida en el tuyo con ese trazado", async ({ page }) => {
+  const TITULO = `${TITULO_DE_PRUEBA} ruta para copiar ${Date.now() % 100000}`;
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const { data: original, error } = await servicio
+    .from("salidas")
+    .insert({
+      club_id: club!.id,
+      titulo: TITULO,
+      fecha: new Date(Date.now() - 10 * 86_400_000).toISOString(),
+      punto_encuentro: "Gasolinera de la prueba",
+      abierta: true,
+      oficial: true,
+      ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3], [36.99, -2.2]],
+      creado_por: "10000000-0000-4000-8000-000000000001",
+    })
+    .select("id, ruta_km")
+    .single();
+  expect(error).toBeNull();
+  let copia: string | null = null;
+  try {
+    await page.goto(`/c/demo/salida/${original!.id}`);
+    await expect(page.getByRole("heading", { name: TITULO })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Hacerla con/ })).toHaveCount(0);
+
+    await entrarEnNorte(page, "presidente@norte.test");
+    await page.goto(`/c/demo/salida/${original!.id}`);
+    await page.getByRole("link", { name: "Hacerla con Moto Club Cabo Mayor" }).click();
+    await expect(page).toHaveURL(new RegExp(`/c/ejemplo-norte/salidas/nueva\\?ruta=${original!.id}$`));
+    await expect(page.getByText(`Con la ruta de «${TITULO}», de Motoclub Viento Sur`)).toBeVisible();
+    await expect(page.getByLabel("Nombre de la salida")).toHaveValue(TITULO);
+    const dia = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+    if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+    await page.locator(`[data-dia="${dia}"]`).click();
+    await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera del norte");
+    await page.getByRole("button", { name: "Crear la salida" }).click();
+    await page.waitForURL(/\/c\/ejemplo-norte\/salidas\/[0-9a-f-]{36}$/);
+    copia = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    const { data: nueva } = await servicio.from("salidas").select("club_id, ruta_km, ruta_nombre").eq("id", copia).single();
+    expect(nueva!.club_id).not.toBe(club!.id);
+    expect(Math.round(Number(nueva!.ruta_km))).toBe(Math.round(Number(original!.ruta_km)));
+    expect(nueva!.ruta_nombre).toContain("Motoclub Viento Sur");
+  } finally {
+    if (copia) await servicio.from("salidas").delete().eq("id", copia);
+    await servicio.from("salidas").delete().eq("id", original!.id);
+  }
+});
+
 // El muro de pegatinas (v0.89.24): el club sube la suya, no sale hasta que la administración la acepta y entonces sale
 // en la portada de Jauría. Al final se deja como estaba (sin pegatina ni el mensaje del equipo en el chat).
 test("el club manda su pegatina y sale en el muro cuando la administración la acepta", async ({ page, browser }) => {

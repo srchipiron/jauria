@@ -84,6 +84,8 @@ export default async function SalidaAbierta({ params }: Props) {
   }
   const { club, salida } = cargado;
   if ((await misClubes()).some((c) => c.club_id === club.id)) redirect(`/c/${slug}/salidas/${id}`);
+  // Con cuenta en otro club o grupo donde puede crear o proponer salidas: «Hacerla con…» lleva esta ruta a una salida nueva suya.
+  const paraHacerla = (await misClubes()).filter((c) => c.permisos.includes("salidas.organizar") || c.permisos.includes("salidas.proponer"));
 
   const supabase = await crearCliente();
   const { data: estadoData } = salida.inscripcion ? await supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle() : { data: null };
@@ -203,6 +205,25 @@ export default async function SalidaAbierta({ params }: Props) {
           ) : null}
 
           {salida.descripcion ? <Texto className="text-lg">{salida.descripcion}</Texto> : null}
+
+          {ruta && paraHacerla.length ? (
+            <section className="flex flex-col gap-3" aria-labelledby="hacerla">
+              <div>
+                <h2 id="hacerla" className="text-xl font-bold">
+                  ¿Os gusta esta ruta?
+                </h2>
+                <p className="text-muted-foreground">Prepara una salida con este mismo trazado: va puesto en el mapa y tú eliges el día y dónde quedáis.</p>
+              </div>
+              {paraHacerla.map((c) => (
+                <Button key={c.club_id} asChild variant="outline" size="lg" className="h-auto min-h-12 whitespace-normal py-2">
+                  <Link href={`/c/${c.slug}/salidas/nueva?ruta=${id}`}>
+                    <Route />
+                    Hacerla con {c.nombre}
+                  </Link>
+                </Button>
+              ))}
+            </section>
+          ) : null}
         </div>
 
         {punto || ruta ? (
