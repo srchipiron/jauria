@@ -1287,6 +1287,21 @@ dibuja con `TrazadoRuta`, que pasa a su propio fichero (`components/trazado-ruta
 ponerla debajo de las cifras y no al lado: a 375 px, al lado dejaba el texto en una columna de una palabra. La prueba
 de recorrido de «Rutas que ya se hicieron» crea también una que viene, con ruta, y mira su «Forma de la ruta».
 
+**v0.89.30 · Gasolineras de la ruta con el precio de hoy (16/12/2026, sin migración; Javi pasó motoruta.es «para ideas»,
+de cinco ideas eligió esta y «las paradas de siempre del club»).** `lib/gasolineras.ts` (solo servidor): el JSON del
+Ministerio (`sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/`, unas
+12.000 gasolineras, ~12 MB, gratis y sin clave) se resume a `[id, lat, lon, rótulo, pueblo, 95, 98, 24h]` (~1 MB, cabe
+en la caché de Next) y se guarda una hora. Fuera las de «Tipo Venta» R (flotas, cooperativas) y las que solo tienen
+gasóleo. `gasolinerasDeLaRuta` mide la distancia a cada tramo de la ruta (no solo a sus puntos), se queda con las de
+menos de 1 km y les pone el km; avisa de los tramos de 70 km o más sin ninguna (`TRAMO_LARGO_KM`) y enseña la más
+barata de cada trozo de 15 km (como mucho 10; la más barata de toda la ruta siempre). `components/gasolineras-en-la-ruta.tsx`
+en la ficha de la salida, debajo del tiempo, en salidas por hacer con trazado. Si el Ministerio falla, no sale (y no
+se vuelve a intentar en 5 minutos). **Ojo:** desde la nube de Claude el Ministerio contesta 503 (filtra IPs de centros
+de datos, se cuenta en el foro de datos.gob.es); en local y en las comprobaciones se usa la muestra
+`e2e/datos/gasolineras/estaciones.json` (`JAURIA_GASOLINERAS_FICHERO`). Hay que mirar en pruebas si desde Vercel (dub1)
+contesta; si no, la sección simplemente no sale. Prueba de recorrido «la salida enseña las gasolineras de la ruta…».
+Ayuda, guía de las salidas, portada (tabla y «Dónde repostar») y novedad.
+
 **v0.89.33 (16/12/2026, sin migración) · La ruta de la semana.** Idea de Family Bike (PENDIENTES), hecha a petición de
 Javi («sigue desarrollando la app lo mejor posible»). En la portada, en «Ya ruedan en Jauría», una de las últimas 30
 rutas abiertas y oficiales ya hechas con trazado (`deLaSemana` en `app/page.tsx`: cambia el lunes a las 0:00, hora de

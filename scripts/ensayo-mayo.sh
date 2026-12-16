@@ -29,7 +29,7 @@ sql() { docker exec -i supabase_db_jauria psql -U supabase_admin -d postgres -v 
 parar_app() { pkill -f "next dev -p 3002" 2>/dev/null; pkill -f "next-server" 2>/dev/null; sleep 2; }
 arrancar_app() {
   parar_app
-  env "$@" JAURIA_DGT_FICHEROS=e2e/datos/dgt setsid npm run dev > /tmp/ensayo-app.log 2>&1 < /dev/null &
+  env "$@" JAURIA_DGT_FICHEROS=e2e/datos/dgt JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json setsid npm run dev > /tmp/ensayo-app.log 2>&1 < /dev/null &
   for _ in $(seq 1 90); do curl -s -o /dev/null --max-time 5 http://localhost:3002/entrar && return 0; sleep 2; done
   echo "La app no arranca: mira /tmp/ensayo-app.log"; return 1
 }
