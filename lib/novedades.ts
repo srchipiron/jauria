@@ -37,6 +37,17 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.89.26",
+    fecha: "2026-12-15",
+    titulo: "Actualizar la app de Android, paso a paso",
+    cambios: [
+      "Cuando hay una versión nueva de la app, arriba ya no pone «App nueva», que parecía otra app distinta: pone «Hay una versión nueva de la app» y que no pierdes nada. Si dices «Ahora no», te deja tranquilo hasta el día siguiente.",
+      "Al tocar «Actualizar», la app te enseña los tres pasos y en cuál vas: la descarga con su barra y los megas, el permiso de Android (solo la primera vez) y el «Actualizar» final. Va en claro u oscuro, como tu móvil.",
+      "Si das el permiso y vuelves, sigue sola sin descargar otra vez; y si cancelas el instalador, ya no se te vuelve a abrir solo una y otra vez.",
+    ],
+    nota: "Actualizar una app fuera de la tienda asusta un poco. Quería que se viera claro qué pasa en cada momento.",
+  },
+  {
     version: "0.89.25",
     fecha: "2026-12-15",
     titulo: "Rutas que ya se hicieron",
@@ -46,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Muchas semanas no hay ninguna salida abierta a la vista y la página se quedaba pelada. Las rutas buenas no caducan: si a un club le salió una ruta bonita, que le sirva de idea a otro.",
   },
-  {
-    version: "0.89.24",
-    fecha: "2026-12-15",
-    titulo: "Vuestra pegatina, en el muro",
-    cambios: [
-      "En la portada de Jauría hay un muro con las pegatinas de los clubes y grupos. Cada una lleva a la web de los suyos.",
-      "Quien lleva el club o el grupo la sube desde «Web del club», abajo del todo. Yo la miro antes de que salga, y en cuanto la acepto os aviso por el chat.",
-    ],
-    nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -63,8 +64,9 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
-      "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya es simpatizante y quiere dar el paso, con su papel bien dicho.",
-      "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva.",
+      "En la portada de Jauría hay un muro con las pegatinas de los clubes y grupos: quien lleva el club sube la suya desde «Web del club» y sale cuando la reviso.",
+      "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",
+      "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya está dentro y quiere dar el paso, dicho con las palabras de vuestro club o grupo.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Puedes entrar con tu cuenta de Google, también la primera vez desde la invitación o el enlace de tu club: sin contraseña nueva.",
