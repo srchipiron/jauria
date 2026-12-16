@@ -1286,3 +1286,10 @@ Javi («sigue mejorando la app»). `/rutas` pide también `ruta` de las que vien
 dibuja con `TrazadoRuta`, que pasa a su propio fichero (`components/trazado-ruta.tsx`, sin «use client»). Decidido
 ponerla debajo de las cifras y no al lado: a 375 px, al lado dejaba el texto en una columna de una palabra. La prueba
 de recorrido de «Rutas que ya se hicieron» crea también una que viene, con ruta, y mira su «Forma de la ruta».
+
+**v0.89.33 (16/12/2026, sin migración) · La ruta de la semana.** Idea de Family Bike (PENDIENTES), hecha a petición de
+Javi («sigue desarrollando la app lo mejor posible»). En la portada, en «Ya ruedan en Jauría», una de las últimas 30
+rutas abiertas y oficiales ya hechas con trazado (`deLaSemana` en `app/page.tsx`: cambia el lunes a las 0:00, hora de
+invierno, y es la misma para todos), con su forma (`TrazadoRuta`), km, club y provincia, sin el punto de encuentro.
+Sin ninguna hecha, no sale nada. Prueba de recorrido «la portada enseña la ruta de la semana…» (con una sola hecha,
+sale esa).

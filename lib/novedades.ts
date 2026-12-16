@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.33",
+    fecha: "2026-12-16",
+    titulo: "La ruta de la semana",
+    cambios: [
+      "En la portada de Jauría sale cada semana una ruta abierta que algún club ya rodó, con su forma, sus km y de quién es. Al tocarla ves su ficha con el mapa.",
+      "Cambia los lunes. Si vuestro club abre sus salidas, la suya puede ser la próxima.",
+    ],
+    nota: "Hay semanas sin ninguna salida abierta a la vista, y una buena ruta da ganas de rodar igual.",
+  },
+  {
     version: "0.89.29",
     fecha: "2026-12-16",
     titulo: "La forma de la ruta, de un vistazo",
@@ -44,17 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "Si vuestro club lleva el material (la carpa, la banderola, los chalecos…), ya lo tenéis también en «Perfil», junto a la sede, la nevera y las normas.",
       "Al abrir la sede, el aviso dice a qué hora se cierra sola, la misma que pone en la pantalla.",
     ],
-  },
-  {
-    version: "0.89.26",
-    fecha: "2026-12-15",
-    titulo: "Actualizar la app de Android, paso a paso",
-    cambios: [
-      "Cuando hay una versión nueva de la app, arriba ya no pone «App nueva», que parecía otra app distinta: pone «Hay una versión nueva de la app» y que no pierdes nada. Si dices «Ahora no», te deja tranquilo hasta el día siguiente.",
-      "Al tocar «Actualizar», la app te enseña los tres pasos y en cuál vas: la descarga con su barra y los megas, el permiso de Android (solo la primera vez) y el «Actualizar» final. Va en claro u oscuro, como tu móvil.",
-      "Si das el permiso y vuelves, sigue sola sin descargar otra vez; y si cancelas el instalador, ya no se te vuelve a abrir solo una y otra vez.",
-    ],
-    nota: "Actualizar una app fuera de la tienda asusta un poco. Quería que se viera claro qué pasa en cada momento.",
   },
 ];
 
@@ -183,6 +182,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Con la app de Android, cuando hay versión nueva te enseña los tres pasos para actualizarla y en cuál vas, sin perder nada.",
       "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada. Si entras con Google, no te lo pide: de eso se encarga Google.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",
       "En Android, el icono de la app es el lobo sobre fondo negro, y se pinta a juego si usas iconos del color del tema.",
