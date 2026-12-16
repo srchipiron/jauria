@@ -1268,3 +1268,12 @@ puntos con 3 decimales antes de mandarlo. Ayuda («¿Cómo veo las rutas de otro
 abiertas») y novedad. Prueba de recorrido «en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron…» (crea
 y borra su salida con la clave de servicio: no cambia el seed). Ojo: el seed no tiene salidas abiertas pasadas con ruta,
 así que en local la sección no sale (se esconde si no hay ninguna).
+
+**v0.89.28 · El material en «Perfil» y la hora de cierre de la sede (16/12/2026, auditoría nocturna de «llevar el
+club»).** «Perfil» enseñaba Sede, Nevera, Normas y Buzón, pero no Material (0.87.0), que sí sale en el menú: ahora va
+entre Normas y Buzón con las mismas condiciones (`material_activo`, `privado.ver`, solo clubes). Y `abrirSede`
+(`lib/acciones-sede.ts`) decía «si nadie la cierra, se cierra sola de madrugada», que no es verdad si se abre de
+madrugada (el tope de 18 horas de `private.sede_cierre_por_defecto` la cierra antes): ahora lee `sede_estado` y dice
+la hora, la misma que la pantalla. Pruebas de recorrido: la de la sede compara las dos horas y la del material entra
+desde «Perfil».
+

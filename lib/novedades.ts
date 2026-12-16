@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.28",
+    fecha: "2026-12-16",
+    titulo: "El material, también en tu perfil",
+    cambios: [
+      "Si vuestro club lleva el material (la carpa, la banderola, los chalecos…), ya lo tenéis también en «Perfil», junto a la sede, la nevera y las normas.",
+      "Al abrir la sede, el aviso dice a qué hora se cierra sola, la misma que pone en la pantalla.",
+    ],
+  },
+  {
     version: "0.89.25",
     fecha: "2026-12-15",
     titulo: "Rutas que ya se hicieron",
@@ -47,15 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Quien lleva el club o el grupo la sube desde «Web del club», abajo del todo. Yo la miro antes de que salga, y en cuanto la acepto os aviso por el chat.",
     ],
     nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
-  },
-  {
-    version: "0.89.23",
-    fecha: "2026-12-15",
-    titulo: "Quién quiere entrar, bien dicho",
-    cambios: [
-      "En el panel de la junta, el apartado de la gente que pide entrar se llama ahora «Quieren entrar»: ahí sale quien lo pide desde la web del club y quien ya es simpatizante y pulsa «Quiero ser socio» en la app.",
-      "Y lo dice como es: «Ya es simpatizante y quiere ser socia» si ella lo ha elegido así en su perfil, o «Ya es amigo y quiere ser miembro» en un grupo. El correo que os llega, igual.",
-    ],
   },
 ];
 
@@ -149,7 +149,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     cosas: [
       "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
-      "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
+      "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque La junta lo ve en «Quieren entrar», dicho como tú lo has elegido.",
       "En el panel de la junta, cada invitación sin usar dice si la persona ya ha abierto el enlace o no.",
       "La verificación en dos pasos es cosa de cada uno (en «Perfil» → «Tu cuenta»), y si entras con Google no te pide el código.",
       "Entras con tu cuenta de Google, y la primera vez también te la crea desde la invitación o el enlace de tu club.",

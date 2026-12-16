@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { mensajeDeError } from "@/lib/errores";
+import { hora } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 
@@ -23,7 +24,15 @@ export async function abrirSede(slug: string, _previo: EstadoAccion, _datos: For
   const { error } = await supabase.rpc("sede_abrir", { p_club: clubId });
   if (error) return { error: mensajeDeError(error) };
   repasar(slug);
-  return { ok: "Sede abierta. Les avisamos en la app; si nadie la cierra, se cierra sola de madrugada." };
+  // La hora a la que se cierra sola, la misma que enseña la pantalla: «de madrugada» no siempre es verdad (si se abre
+  // de madrugada, el tope de 18 horas la cierra antes; auditoría del 16/12/2026).
+  const { data: estado } = await supabase.rpc("sede_estado", { p_club: clubId });
+  const hasta = (estado as { hasta?: string | null } | null)?.hasta;
+  return {
+    ok: hasta
+      ? `Sede abierta. Les avisamos en la app; si nadie la cierra, se cierra sola a las ${hora(hasta)}.`
+      : "Sede abierta. Les avisamos en la app.",
+  };
 }
 
 export async function cerrarSede(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
