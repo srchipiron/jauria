@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
 import { aligerar, kilometros, leerCoordenadas, puntosDeGpx, type Punto } from "@/lib/gpx";
 import { fechaCorta } from "@/lib/formato";
-import type { PuntoHabitual, RutaDeAntes } from "@/lib/inicio-mapa";
+import type { ParadaDeSiempre, PuntoHabitual, RutaDeAntes } from "@/lib/inicio-mapa";
 import type { Parada } from "@/lib/tiempo-ruta";
 
 type Props = {
@@ -28,7 +28,8 @@ type Props = {
   /** El club, para descargar el trazado de una ruta de antes. */
   slug?: string;
   /** Las paradas, aquí para que sepan los km de la ruta en cuanto se importa el GPX. */
-  paradas: { inicial: Parada[]; salidaIso: string | null; vuelta: string | null };
+  /** `deSiempre`: los sitios donde el club ya ha parado, para elegirlos con un toque. */
+  paradas: { inicial: Parada[]; salidaIso: string | null; vuelta: string | null; deSiempre?: ParadaDeSiempre[] };
 };
 
 /**
@@ -268,7 +269,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
         <Input id="ruta_enlace" name="ruta_enlace" type="url" inputMode="url" placeholder="https://…" maxLength={500} defaultValue={rutaEnlace ?? undefined} />
       </Campo>
 
-      <EditarParadas inicial={paradas.inicial} salidaIso={paradas.salidaIso} km={ruta ? kilometros(ruta) : null} vuelta={paradas.vuelta} />
+      <EditarParadas inicial={paradas.inicial} salidaIso={paradas.salidaIso} km={ruta ? kilometros(ruta) : null} vuelta={paradas.vuelta} deSiempre={paradas.deSiempre ?? []} />
     </div>
   );
 }

@@ -60,6 +60,7 @@ const TABLA: GrupoFrente[] = [
       { que: "Salidas con «me apunto», plazas y quién va", wa: "no", tg: "no", fb: "medias", fuerte: true },
       { que: "Salidas con otros clubes, cada uno se apunta desde el suyo", wa: "no", tg: "no", fb: "medias" },
       { que: "Punto de encuentro en el mapa y ruta GPX", wa: "no", tg: "no", fb: "no", fuerte: true },
+      { que: "Los bares y ventas de siempre, con un toque", wa: "no", tg: "no", fb: "no" },
       { que: "Quién abre, quién cierra y quién falta en ruta", wa: "no", tg: "no", fb: "no", fuerte: true },
       { que: "Ver por dónde va cada uno en la ruta", wa: "medias", tg: "medias", fb: "no" },
       { que: "El tiempo en la ruta, a la hora en que pasáis", wa: "no", tg: "no", fb: "no" },

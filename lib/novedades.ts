@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.31",
+    fecha: "2026-12-16",
+    titulo: "Las paradas de siempre, con un toque",
+    cambios: [
+      "Cada sitio que ponéis en las paradas de una salida (el bar del desayuno, la gasolinera, la venta de comer) se queda guardado en la lista del club o del grupo.",
+      "Al preparar la siguiente salida, al tocar «+ Desayuno» ya va puesto el sitio donde más paráis, y debajo salen los demás de siempre para cambiarlo con un toque.",
+    ],
+    nota: "Casi siempre desayunamos en los mismos tres bares. Escribirlos cada vez era una tontería, y así quien prepara su primera salida ve dónde suele parar la gente.",
+  },
+  {
     version: "0.89.30",
     fecha: "2026-12-16",
     titulo: "Dónde repostar en la ruta",
@@ -44,15 +54,6 @@ export const NOVEDADES: Novedad[] = [
     titulo: "La forma de la ruta, de un vistazo",
     cambios: [
       "En «Rutas abiertas» y en la portada, cada salida abierta que lleva su ruta enseña ahora su forma en la tarjeta: ves si es una vuelta redonda o una ida y vuelta sin tener que abrirla. El puntito marca por dónde empieza.",
-    ],
-  },
-  {
-    version: "0.89.28",
-    fecha: "2026-12-16",
-    titulo: "El material, también en tu perfil",
-    cambios: [
-      "Si vuestro club lleva el material (la carpa, la banderola, los chalecos…), ya lo tenéis también en «Perfil», junto a la sede, la nevera y las normas.",
-      "Al abrir la sede, el aviso dice a qué hora se cierra sola, la misma que pone en la pantalla.",
     ],
   },
 ];
@@ -138,6 +139,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "El local y la convivencia",
     cosas: [
+      "El material del club también está en «Perfil», junto a la sede, la nevera y las normas; y al abrir la sede, el aviso dice a qué hora se cierra sola.",
       "En «Lo que usa el club» encendéis solo lo que os sirve (sede, nevera, material, normas, buzón, cuotas); lo apagado no sale en ningún sitio.",
       "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta con un aviso en la app, quién hay dentro y, si ponéis aforo, cuándo se llena. Si nadie la cierra, se cierra sola de madrugada.",
       "Nevera: tocas la foto de lo que coges (o escaneas el código en Android) y la app lleva lo que debe cada uno; la junta lo marca como pagado y sabe qué reponer.",
