@@ -1319,3 +1319,9 @@ paradas de siempre del club…» (crea y borra su salida y vacía la lista de Vi
 de `test:db` (como siempre).
 
 - **El medidor ignora el «Script error.» a secas (16/12/2026, sin versión pública ni migración; Toñi, turno de día).** `esRuidoDelNavegador` (`lib/medir.ts`) ya filtraba `__firefox__`; ahora también el mensaje «Script error.» sin más, que el navegador da cuando falla un script de otro origen (extensión, traductor) y no dice ni dónde ni qué. Salió una vez en pruebas, sin sesión. Un error nuestro lleva su mensaje y se sigue apuntando. Prueba: en el recorrido de las métricas se lanza un «Script error.» y no debe quedar apuntado. El `NEXT_REDIRECT` del 15/12 (3 avisos, una persona, pantalla de inicio) no se ha tocado: sin causa clara y sin repetirse.
+**v0.89.32 (16/12/2026, sin migración) · A quién pedirle lo que el club no usa.** La mejora de la auditoría del 16/12
+(«Llevar el club»), hecha a petición de Javi («sigue desarrollando la app lo mejor posible»). En sede, nevera, material,
+normas y buzón apagados, quien tiene `socios.gestionar` pero no `club.administrar` (la junta en el reparto de siempre)
+lee «Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»» en vez de solo
+«Este club no usa…»; sin el enlace, que no puede abrir. El socio raso sigue con la frase corta (que no pida a la junta
+cosas que la junta no decide). Prueba de recorrido «a la junta que no administra…» con Lucía en el buzón de `demo`.

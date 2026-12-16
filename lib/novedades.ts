@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.32",
+    fecha: "2026-12-16",
+    titulo: "A quién pedirle lo que el club no usa",
+    cambios: [
+      "Si eres de la junta pero no administras el club, y abres la sede, la nevera, el material, las normas o el buzón sin que el club los tenga encendidos, ahora te dice que se lo pidas a quien administra el club, en vez de un «Este club no lo usa» a secas.",
+    ],
+  },
+  {
     version: "0.89.31",
     fecha: "2026-12-16",
     titulo: "Las paradas de siempre, con un toque",
@@ -47,14 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Si hay muchas, sale la más barata de cada tramo, y la más barata de toda la ruta, marcada. Y si hay 70 km o más sin ninguna, te avisa arriba para repostar antes.",
     ],
     nota: "Con una trail pequeña o una 125, un tramo largo sin gasolinera te amarga la ruta. Los precios son los que publica el Ministerio cada día, así que en una salida de dentro de una semana pueden cambiar algo.",
-  },
-  {
-    version: "0.89.29",
-    fecha: "2026-12-16",
-    titulo: "La forma de la ruta, de un vistazo",
-    cambios: [
-      "En «Rutas abiertas» y en la portada, cada salida abierta que lleva su ruta enseña ahora su forma en la tarjeta: ves si es una vuelta redonda o una ida y vuelta sin tener que abrirla. El puntito marca por dónde empieza.",
-    ],
   },
 ];
 
@@ -97,6 +97,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Las salidas abiertas que llevan ruta enseñan su forma en pequeño en «Rutas abiertas» y en la portada.",
       "En «Rutas abiertas», debajo de las que vienen, las rutas abiertas que los clubes ya rodaron, con su forma y sus km, para sacar ideas; se filtran por provincia y distancia.",
       "En el directo, si alguien deja de compartir su ubicación a propósito, sale «ha dejado de compartir» sin alarma: así no parece que se haya perdido.",
       "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: cuánto cuesta, cuántos caben, cómo se paga y hasta cuándo.",

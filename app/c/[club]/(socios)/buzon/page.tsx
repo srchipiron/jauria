@@ -28,7 +28,10 @@ export default async function Buzon({ params }: { params: Promise<{ club: string
         <Vacio>
           {puede("club.administrar") && esClub(club.tipo)
             ? "Enciende «Buzón anónimo» en «Lo que usa el club»: cualquiera os podrá escribir sin que se sepa quién es."
-            : "Este club no usa el buzón en Jauría."}
+            : puede("socios.gestionar")
+              // De la junta pero sin administrar el club: que sepa a quién pedírselo (auditoría 16/12/2026).
+              ? "Este club no usa el buzón en Jauría. Si os hace falta, pídeselo a quien administra el club: se enciende en «Lo que usa el club»."
+              : "Este club no usa el buzón en Jauría."}
         </Vacio>
         {puede("club.administrar") && esClub(club.tipo) ? (
           <Link href={`/c/${slug}/junta/funciones`} className="font-semibold text-primary underline underline-offset-4">
