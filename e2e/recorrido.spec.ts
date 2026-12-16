@@ -4031,6 +4031,32 @@ test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qu�
   await expect(dgt).toContainText("Datos: DGT.");
 });
 
+test("la salida enseña las gasolineras de la ruta con el precio de hoy y avisa del tramo largo sin ninguna", async ({ page }) => {
+  // Con JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json: dos en Berja (km 9; la más barata abre 24 h),
+  // una en Dalías (km 79), una en Madrid (no debe salir), una cooperativa que no vende al público y una que solo tiene
+  // gasóleo (tampoco).
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas");
+  await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).first().click();
+  const gasolineras = page.locator("section", { has: page.getByRole("heading", { name: "Gasolineras en la ruta" }) });
+  await expect(gasolineras).toBeVisible();
+  await expect(gasolineras).toContainText("Hay 3 gasolineras a menos de 1 km de la ruta");
+  await expect(gasolineras.getByRole("list", { name: "Tramos sin gasolinera" })).toContainText(/Del km 9 al 79 no hay ninguna gasolinera cerca/);
+  const lista = gasolineras.getByRole("list", { name: "Gasolineras a lo largo de la ruta" }).getByRole("listitem");
+  await expect(lista).toHaveCount(2);
+  await expect(lista.first()).toContainText("Cepsa Los Llanos");
+  await expect(lista.first()).toContainText("abre 24 h");
+  await expect(lista.first()).toContainText("95: 1,579 €");
+  await expect(lista.first()).toContainText("La más barata");
+  await expect(lista.nth(1)).toContainText("Galp");
+  await expect(lista.nth(1)).toContainText("98: 1,739 €");
+  await expect(lista.first().getByRole("link", { name: /Cómo llegar/ })).toHaveAttribute("href", /google\.com\/maps\/dir/);
+  await expect(gasolineras).not.toContainText("Plenoil");
+  await expect(gasolineras).not.toContainText("Cooperativa");
+  await expect(gasolineras).not.toContainText("Gasóleos del campo");
+  await expect(gasolineras).toContainText("Datos: Ministerio para la Transición Ecológica.");
+});
+
 test("en el chat se sabe quién escribe desde el equipo de Jauría", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },

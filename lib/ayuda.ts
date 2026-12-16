@@ -180,6 +180,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿De dónde salen las gasolineras y los precios de una salida?",
+    respuesta:
+      "Del Ministerio para la Transición Ecológica, que publica cada día el precio de todas las gasolineras de España. En una salida con la ruta subida, «Gasolineras en la ruta» enseña las que quedan a menos de 1 km del camino, con el km por el que pasáis, el precio de la 95 y la 98 y si abren 24 horas; si hay muchas, la más barata de cada tramo. Si hay 70 km o más sin ninguna, te avisa arriba para que repostéis antes. Son los precios de hoy: en una salida de dentro de unos días pueden cambiar. Si no sale, la salida no tiene ruta, ya ha pasado o el Ministerio no ha contestado a tiempo.",
+    palabras: "gasolinera gasolineras repostar repostaje gasolina precio precios 95 98 deposito depósito combustible carburante barata",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué es «Según la DGT» en una salida?",
     respuesta:
       "Son las obras, cortes, accidentes, niebla, hielo o desprendimientos que tiene la DGT a menos de 1 km de la ruta o del punto de encuentro, y los tramos de riesgo para motos por los que pasáis (donde la DGT ha visto más accidentes de moto). Salen en la salida, en el mapa con un triángulo naranja (los tramos, rojo) y en el directo. Es cómo está hoy: en una salida de dentro de unos días puede cambiar. No vienen el País Vasco ni Cataluña, que tienen su propio servicio. Los peligros que ponen los socios (gravilla, animales…) van en amarillo.",
@@ -967,6 +974,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Cómo comparto una salida como imagen en WhatsApp o en historias?",
       "¿De dónde sale el tiempo que veo en una salida?",
       "¿Qué es «Según la DGT» en una salida?",
+      "¿De dónde salen las gasolineras y los precios de una salida?",
       "¿Por qué se ha cancelado sola una salida?",
       "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
       "¿Cómo abro a todo el mundo una salida que ya está creada?",

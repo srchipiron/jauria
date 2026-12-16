@@ -39,20 +39,21 @@ export const NOVEDADES: Novedad[] = [
     nota: "Casi siempre desayunamos en los mismos tres bares. Escribirlos cada vez era una tontería, y así quien prepara su primera salida ve dónde suele parar la gente.",
   },
   {
+    version: "0.89.30",
+    fecha: "2026-12-16",
+    titulo: "Dónde repostar en la ruta",
+    cambios: [
+      "En una salida con la ruta subida, debajo del tiempo, tienes ahora «Gasolineras en la ruta»: las que quedan a menos de 1 km del camino, en qué km, el precio de hoy de la 95 y la 98, si abren 24 horas y cómo llegar.",
+      "Si hay muchas, sale la más barata de cada tramo, y la más barata de toda la ruta, marcada. Y si hay 70 km o más sin ninguna, te avisa arriba para repostar antes.",
+    ],
+    nota: "Con una trail pequeña o una 125, un tramo largo sin gasolinera te amarga la ruta. Los precios son los que publica el Ministerio cada día, así que en una salida de dentro de una semana pueden cambiar algo.",
+  },
+  {
     version: "0.89.29",
     fecha: "2026-12-16",
     titulo: "La forma de la ruta, de un vistazo",
     cambios: [
       "En «Rutas abiertas» y en la portada, cada salida abierta que lleva su ruta enseña ahora su forma en la tarjeta: ves si es una vuelta redonda o una ida y vuelta sin tener que abrirla. El puntito marca por dónde empieza.",
-    ],
-  },
-  {
-    version: "0.89.28",
-    fecha: "2026-12-16",
-    titulo: "El material, también en tu perfil",
-    cambios: [
-      "Si vuestro club lleva el material (la carpa, la banderola, los chalecos…), ya lo tenéis también en «Perfil», junto a la sede, la nevera y las normas.",
-      "Al abrir la sede, el aviso dice a qué hora se cierra sola, la misma que pone en la pantalla.",
     ],
   },
 ];
@@ -138,6 +139,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "El local y la convivencia",
     cosas: [
+      "El material del club también está en «Perfil», junto a la sede, la nevera y las normas; y al abrir la sede, el aviso dice a qué hora se cierra sola.",
       "En «Lo que usa el club» encendéis solo lo que os sirve (sede, nevera, material, normas, buzón, cuotas); lo apagado no sale en ningún sitio.",
       "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta con un aviso en la app, quién hay dentro y, si ponéis aforo, cuándo se llena. Si nadie la cierra, se cierra sola de madrugada.",
       "Nevera: tocas la foto de lo que coges (o escaneas el código en Android) y la app lleva lo que debe cada uno; la junta lo marca como pagado y sabe qué reponer.",
