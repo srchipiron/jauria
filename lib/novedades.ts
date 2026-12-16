@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.26",
+    fecha: "2026-12-15",
+    titulo: "Actualizar la app de Android, paso a paso",
+    cambios: [
+      "Cuando hay una versión nueva de la app, arriba ya no pone «App nueva», que parecía otra app distinta: pone «Hay una versión nueva de la app» y que no pierdes nada. Si dices «Ahora no», te deja tranquilo hasta el día siguiente.",
+      "Al tocar «Actualizar», la app te enseña los tres pasos y en cuál vas: la descarga con su barra y los megas, el permiso de Android (solo la primera vez) y el «Actualizar» final. Va en claro u oscuro, como tu móvil.",
+      "Si das el permiso y vuelves, sigue sola sin descargar otra vez; y si cancelas el instalador, ya no se te vuelve a abrir solo una y otra vez.",
+    ],
+    nota: "Actualizar una app fuera de la tienda asusta un poco. Quería que se viera claro qué pasa en cada momento.",
+  },
+  {
     version: "0.89.25",
     fecha: "2026-12-15",
     titulo: "Rutas que ya se hicieron",
@@ -48,15 +59,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Una pegatina del club en el casco dice más que cualquier anuncio. Las reviso una a una para que el muro sea solo de gente que rueda.",
   },
-  {
-    version: "0.89.23",
-    fecha: "2026-12-15",
-    titulo: "Quién quiere entrar, bien dicho",
-    cambios: [
-      "En el panel de la junta, el apartado de la gente que pide entrar se llama ahora «Quieren entrar»: ahí sale quien lo pide desde la web del club y quien ya es simpatizante y pulsa «Quiero ser socio» en la app.",
-      "Y lo dice como es: «Ya es simpatizante y quiere ser socia» si ella lo ha elegido así en su perfil, o «Ya es amigo y quiere ser miembro» en un grupo. El correo que os llega, igual.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,7 +66,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
-      "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva.",
+      "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",
+      "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya está dentro y quiere dar el paso, dicho con las palabras de vuestro club o grupo.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
       "Cuando invitas a alguien poniendo su correo, la invitación le llega sola; si no mira el correo, tienes el enlace para WhatsApp.",
       "Puedes entrar con tu cuenta de Google, también la primera vez desde la invitación o el enlace de tu club: sin contraseña nueva.",

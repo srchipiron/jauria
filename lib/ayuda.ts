@@ -290,7 +290,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo actualizo la app de Android?",
     respuesta:
-      "Lo de dentro se actualiza solo, siempre. Si alguna vez hay una versión nueva de la propia app, arriba te sale «App nueva»: toca «Actualizar», se descarga sola y en la pantalla de Android tocas «Actualizar». La primera vez Android te pide dejar que Jauría instale apps («Permitir de esta fuente»): actívalo y vuelve atrás. No se pierde nada. Si tu app es de antes del 6 de diciembre, «Actualizar» te baja el archivo: ábrelo desde el aviso de la descarga.",
+      "Lo de dentro se actualiza solo, siempre. Si alguna vez hay una versión nueva de la propia app, arriba te sale «Hay una versión nueva de la app»: toca «Actualizar» y la app te lleva paso a paso. Se descarga sola (verás la barra), la primera vez Android te pide dejar que Jauría instale apps («Permitir de esta fuente»: actívalo y vuelve atrás, sigue sola), y en la pantalla de Android tocas «Actualizar» y luego «Abrir». Se pone encima: no pierdes nada ni tienes que volver a entrar. Si tocas «Ahora no», te lo vuelve a decir al día siguiente. Si tu app es de antes del 6 de diciembre, «Actualizar» te baja el archivo: ábrelo desde el aviso de la descarga.",
     palabras: "actualizar app android apk version nueva instalar descargar",
     donde: { texto: "Cómo instalarla", ruta: "/instalar#apk", fuera: true },
   },
