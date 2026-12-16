@@ -1332,3 +1332,9 @@ rutas abiertas y oficiales ya hechas con trazado (`deLaSemana` en `app/page.tsx`
 invierno, y es la misma para todos), con su forma (`TrazadoRuta`), km, club y provincia, sin el punto de encuentro.
 Sin ninguna hecha, no sale nada. Prueba de recorrido «la portada enseña la ruta de la semana…» (con una sola hecha,
 sale esa).
+
+**v0.89.34 (16/12/2026) — Rutas hechas, también por dificultad.** Sin migración. Lo eligió el taller para seguir con lo
+que pidió Javi («sigue desarrollando la app»); completa la idea de Family Bike de filtrar por km y dificultad. En
+`components/rutas-hechas.tsx`, tercer grupo de botones «Dificultad» (Cualquier dificultad, Fácil, Media, Exigente) que
+solo sale si hay al menos dos dificultades distintas entre las rutas; filtra sin recargar. La prueba de recorrido de
+«Rutas que ya se hicieron» añade una exigente y comprueba que cada botón deja solo la suya.

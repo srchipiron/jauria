@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.34",
+    fecha: "2026-12-16",
+    titulo: "Rutas hechas, también por dificultad",
+    cambios: [
+      "En «Rutas abiertas», debajo, en «Rutas que ya se hicieron», ahora también eliges la dificultad (fácil, media o exigente), además de la provincia y los km. Solo salen las dificultades que tienen alguna ruta.",
+    ],
+    nota: "Quien empieza no quiere ver puertos de montaña, y quien lleva años busca algo con miga. Así cada uno da con lo suyo antes.",
+  },
+  {
     version: "0.89.33",
     fecha: "2026-12-16",
     titulo: "La ruta de la semana",
@@ -45,16 +54,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si eres de la junta pero no administras el club, y abres la sede, la nevera, el material, las normas o el buzón sin que el club los tenga encendidos, ahora te dice que se lo pidas a quien administra el club, en vez de un «Este club no lo usa» a secas.",
     ],
-  },
-  {
-    version: "0.89.31",
-    fecha: "2026-12-16",
-    titulo: "Las paradas de siempre, con un toque",
-    cambios: [
-      "Cada sitio que ponéis en las paradas de una salida (el bar del desayuno, la gasolinera, la venta de comer) se queda guardado en la lista del club o del grupo.",
-      "Al preparar la siguiente salida, al tocar «+ Desayuno» ya va puesto el sitio donde más paráis, y debajo salen los demás de siempre para cambiarlo con un toque.",
-    ],
-    nota: "Casi siempre desayunamos en los mismos tres bares. Escribirlos cada vez era una tontería, y así quien prepara su primera salida ve dónde suele parar la gente.",
   },
 ];
 
@@ -97,6 +96,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Las paradas de siempre se quedan guardadas: al preparar la siguiente salida, el sitio donde más paráis ya va puesto y los demás salen a un toque.",
       "En una salida con la ruta subida, «Gasolineras en la ruta»: las que quedan cerca del camino, en qué km y a qué precio hoy, con aviso si hay un tramo largo sin ninguna.",
       "Las salidas abiertas que llevan ruta enseñan su forma en pequeño en «Rutas abiertas» y en la portada.",
       "En «Rutas abiertas», debajo de las que vienen, las rutas abiertas que los clubes ya rodaron, con su forma y sus km, para sacar ideas; se filtran por provincia y distancia.",

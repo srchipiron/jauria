@@ -4451,7 +4451,7 @@ test("al volver de Google sin cuenta en Jauría, «Entrar» lo explica y no qued
   expect((await page.context().cookies()).some((c) => c.name === "jauria_google")).toBe(false);
 });
 
-test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con su forma y sus km, y se filtran por distancia", async ({ page }) => {
+test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con su forma y sus km, y se filtran por distancia y dificultad", async ({ page }) => {
   const TITULO = `${TITULO_DE_PRUEBA} ruta hecha ${Date.now() % 100000}`;
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -4467,6 +4467,7 @@ test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con
       abierta: true,
       oficial: true,
       ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3], [36.99, -2.2], [36.93, -2.1]],
+      dificultad: "facil",
       creado_por: "10000000-0000-4000-8000-000000000001",
     })
     .select("id, ruta_km")
@@ -4510,7 +4511,37 @@ test("en «Rutas», sin entrar, salen las rutas abiertas que ya se hicieron, con
     await expect(tarjeta).toHaveCount(0);
     await hechas.getByRole("button", { name: "Hasta 150 km" }).click();
     await expect(tarjeta).toBeVisible();
-    await tarjeta.click();
+    // Otra exigente: con «Exigente» solo sale esa, con «Fácil» solo la nuestra (v0.89.34).
+    const { data: dura, error: errorDura } = await servicio
+      .from("salidas")
+      .insert({
+        club_id: club!.id,
+        titulo: `${TITULO} (la dura)`,
+        fecha: new Date(Date.now() - 25 * 86_400_000).toISOString(),
+        punto_encuentro: "Gasolinera de la prueba",
+        abierta: true,
+        oficial: true,
+        ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3]],
+        dificultad: "exigente",
+        creado_por: "10000000-0000-4000-8000-000000000001",
+      })
+      .select("id")
+      .single();
+    expect(errorDura).toBeNull();
+    try {
+      await page.reload();
+      const laDura = hechas.getByRole("link", { name: new RegExp(`${TITULO} \\(la dura\\)`) });
+      const facil = hechas.getByRole("link").filter({ hasText: TITULO }).filter({ hasNotText: "la dura" });
+      await hechas.getByRole("group", { name: "Dificultad" }).getByRole("button", { name: "Exigente" }).click();
+      await expect(laDura).toBeVisible();
+      await expect(facil).toHaveCount(0);
+      await hechas.getByRole("group", { name: "Dificultad" }).getByRole("button", { name: "Fácil" }).click();
+      await expect(facil).toBeVisible();
+      await expect(laDura).toHaveCount(0);
+    } finally {
+      await servicio.from("salidas").delete().eq("id", dura!.id);
+    }
+    await tarjeta.first().click();
     await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${salida!.id}$`));
     await expect(page.getByRole("heading", { name: TITULO })).toBeVisible();
   } finally {
