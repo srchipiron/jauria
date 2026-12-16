@@ -1317,3 +1317,5 @@ usado una vez se queda abajo. Si molesta, añadir una X en la lista. Prueba de r
 paradas de siempre del club…» (crea y borra su salida y vacía la lista de Viento Sur). Ojo: la prueba de recorrido
 «pone la comida en el km 50» apunta su comida en la lista de Viento Sur; tras el recorrido, `npm run db:reset` antes
 de `test:db` (como siempre).
+
+- **El medidor ignora el «Script error.» a secas (16/12/2026, sin versión pública ni migración; Toñi, turno de día).** `esRuidoDelNavegador` (`lib/medir.ts`) ya filtraba `__firefox__`; ahora también el mensaje «Script error.» sin más, que el navegador da cuando falla un script de otro origen (extensión, traductor) y no dice ni dónde ni qué. Salió una vez en pruebas, sin sesión. Un error nuestro lleva su mensaje y se sigue apuntando. Prueba: en el recorrido de las métricas se lanza un «Script error.» y no debe quedar apuntado. El `NEXT_REDIRECT` del 15/12 (3 avisos, una persona, pantalla de inicio) no se ha tocado: sin causa clara y sin repetirse.

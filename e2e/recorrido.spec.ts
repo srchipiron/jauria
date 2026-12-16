@@ -2439,9 +2439,10 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   await entrar(page, "socio@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).first().click();
   await expect(page).toHaveURL(/\/c\/demo\/salidas$/);
-  // Un error de la app se apunta; el que mete el propio navegador del móvil (`__firefox__`) no.
+  // Un error de la app se apunta; el que mete el propio navegador del móvil (`__firefox__`) o el «Script error.» a secas no.
   await page.evaluate(() => {
     window.dispatchEvent(new ErrorEvent("error", { message: "ReferenceError: Can't find variable: __firefox__" }));
+    window.dispatchEvent(new ErrorEvent("error", { message: "Script error." }));
     window.dispatchEvent(new ErrorEvent("error", { message: "Error de prueba del recorrido" }));
   });
   await page.waitForTimeout(12_000);
@@ -2459,6 +2460,7 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   const textos = (errores ?? []).map((m) => String(m.detalle));
   expect(textos.some((t) => t.includes("Error de prueba del recorrido"))).toBe(true);
   expect(textos.some((t) => t.includes("__firefox__"))).toBe(false);
+  expect(textos.some((t) => /^Script error/.test(t))).toBe(false);
 
   await servicio.from("metricas").delete().eq("usuario_id", elena).gte("creado_en", desde);
 });
