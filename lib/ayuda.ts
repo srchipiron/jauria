@@ -119,7 +119,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo llevar en el móvil la póliza del seguro y el permiso de circulación?",
     respuesta:
-      "Sí. En «Mi taller», entra en tu moto y en «Papeles de la moto» elige qué papel es (póliza, permiso de circulación, ficha técnica, ITV u otro), súbelo en PDF o hazle una foto con el móvil y toca «Guardar el papel». Luego lo abres de un toque desde ahí. Solo lo ves tú: ni tu club ni nadie más, y no tiene un enlace que se pueda pasar. Caben 10 por moto, de hasta 4 MB cada uno. Al quitar el papel, la moto o tu cuenta, se borra también el fichero.",
+      "Sí. En «Mi taller», entra en tu moto y en «Papeles de la moto» elige qué papel es (póliza, permiso de circulación, ficha técnica, ITV u otro), súbelo en PDF o hazle una foto con el móvil y toca «Guardar el papel». Luego lo abres de un toque desde ahí, y en una salida la póliza y el permiso salen también en «Tengo un problema en ruta». Solo lo ves tú: ni tu club ni nadie más, y no tiene un enlace que se pueda pasar. Caben 10 por moto, de hasta 4 MB cada uno. Al quitar el papel, la moto o tu cuenta, se borra también el fichero.",
     palabras: "papeles poliza seguro permiso circulacion ficha tecnica itv documentacion documentos moto movil guardar subir pdf foto control guardia civil",
     donde: { texto: "Ir a Mi taller", ruta: "/taller" },
   },

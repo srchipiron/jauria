@@ -3715,10 +3715,18 @@ test("el carné avisa en Mi taller y la asistencia del seguro sale en «Tengo un
   const limpiar = async () => {
     await servicio.from("salidas").delete().eq("id", id);
     await servicio.from("taller_fechas").delete().eq("usuario_id", elena).in("tipo", ["carne", "seguro"]);
+    await servicio.from("taller_papeles").delete().eq("usuario_id", elena);
   };
   await limpiar();
   const { data: moto } = await servicio.from("motos").select("id").eq("usuario_id", elena).limit(1).single();
   await servicio.from("taller_fechas").insert({ usuario_id: elena, moto_id: moto!.id, tipo: "seguro", titulo: "Mutua", vence: "2030-01-01", telefono: "900 555 010" });
+  // Su póliza guardada en Mi taller (v0.89.38): sale a mano para enseñarla (aquí solo el registro; el fichero no hace falta).
+  const { data: poliza, error: errorPoliza } = await servicio
+    .from("taller_papeles")
+    .insert({ moto_id: moto!.id, clase: "seguro", ruta: `u/${elena}/p.prueba-a-mano.pdf`, nombre_fichero: "poliza.pdf", tipo: "application/pdf", bytes: 10 })
+    .select("id")
+    .single();
+  expect(errorPoliza).toBeNull();
   await servicio
     .from("salidas")
     .insert({ id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba de asistencia", fecha: new Date(Date.now() + 3_600_000).toISOString(), punto_encuentro: "Local del club" });
@@ -3737,6 +3745,7 @@ test("el carné avisa en Mi taller y la asistencia del seguro sale en «Tengo un
     await page.goto(`/c/demo/salidas/${id}`);
     await page.getByRole("button", { name: "Tengo un problema en ruta" }).click();
     await expect(page.getByRole("link", { name: "Asistencia de Mutua" })).toHaveAttribute("href", "tel:900555010");
+    await expect(page.getByRole("link", { name: "Mi póliza del seguro" })).toHaveAttribute("href", `/c/demo/taller/${moto!.id}/papel/${poliza!.id}`);
   } finally {
     await limpiar();
   }
