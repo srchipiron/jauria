@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.41",
+    fecha: "2026-12-17",
+    titulo: "Las gasolineras de la ruta, ya en marcha",
+    cambios: [
+      "«Gasolineras en la ruta» no os salía en las salidas: el servicio del Ministerio que usaba no dejaba entrar a la app. Ahora los precios llegan por otro camino del mismo Ministerio y ya salen, con la 95, la 98 y el aviso de tramo largo sin gasolinera.",
+    ],
+  },
+  {
     version: "0.89.39",
     fecha: "2026-12-17",
     titulo: "Un grupo de amigos, con sus palabras",
@@ -47,17 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "En una salida, en «Tengo un problema en ruta», tienes tu póliza y tu permiso de circulación a un toque, junto al teléfono de la grúa.",
     ],
     nota: "Siempre llevo los papeles en la guantera de mala manera. Así, si te paran en un control o tienes un percance, los tienes en el bolsillo.",
-  },
-  {
-    version: "0.89.36",
-    fecha: "2026-12-16",
-    titulo: "Haced con vuestro club la ruta de otro",
-    cambios: [
-      "En la página de una salida abierta de otro club, si ves una ruta que te gusta, toca «Hacerla con» y el nombre de tu club o grupo: se abre una salida nueva vuestra con ese mismo trazado ya puesto en el mapa. Solo eliges el día y dónde quedáis.",
-      "La ruta guarda de qué club viene, para que se sepa de quién era la idea.",
-      "Si la abres sin haber entrado, te ofrece entrar y volver a la misma ruta para hacerla con tu club, o crear el vuestro si aún no tenéis.",
-    ],
-    nota: "Muchas veces veo una ruta de otro club y pienso «esa la quiero hacer con los míos». Antes había que pedirles el GPX.",
   },
 ];
 
@@ -101,6 +98,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "En la página de una salida abierta de otro club, «Hacerla con» y el nombre del vuestro abre una salida nueva con el mismo trazado: solo eliges el día y dónde quedáis.",
       "Filtros por provincia, distancia y dificultad en «Rutas que ya se hicieron».",
       "Las paradas de siempre se quedan guardadas: al preparar la siguiente salida, el sitio donde más paráis ya va puesto y los demás salen a un toque.",
       "En una salida con la ruta subida, «Gasolineras en la ruta»: las que quedan cerca del camino, en qué km y a qué precio hoy, con aviso si hay un tramo largo sin ninguna.",
