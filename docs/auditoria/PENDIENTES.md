@@ -23,6 +23,26 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
+De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
+
+- **Media** · «Ábrela a todo el mundo» (Prepara la salida y crear salida) dice que podrán apuntarse moteros de otros
+  clubes y grupos, pero «Quiero ir» lleva a todos, también con sesión, al «Quiero unirme» del club. O un «Voy» de un
+  toque para quien tiene cuenta, o cambiar el texto (`components/prepara-la-salida-pasos.tsx`).
+- **Media** · «Poner el tipo de mi moto» desde una salida lleva a Mis motos y lo primero es «Añadir otra moto»: Miguel
+  acabó con la misma moto dos veces. Mejor un selector dentro de la salida.
+- **Media** · Reportar un perfil: el diálogo dice «Le llega a quien organiza y a Jauría», pero la junta ve el nombre de
+  quien reporta. Decirlo o no enseñarlo (decisión de producto).
+- **Por mirar** · ¿Puede borrar su cuenta quien entró solo con Google? «Borrar mi cuenta» pide la contraseña.
+- **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
+  `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
+  «esto no es para tu papel»); cuotas sin año en la fecha y botón «Pendiente» que marca pagada; un apunte de las cuentas
+  no se corrige; cargo o nombre largo sin espacios desborda `/junta` e invitaciones; dos normas con el mismo número;
+  nevera con nombres repetidos y su aviso de «ya está» parece de repetido; en una ruta libre ya pasada, «Pasa lista
+  primero (arriba)» sin nada arriba; el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»; «Ya no
+  voy» sin confirmar; la página pública de una salida no dice «Solo Trail y Naked»; el logro «Jefe de ruta» en un grupo;
+  la contraseña temporal de la administración no obliga a cambiarla; tras fallar la contraseña, «¿Se te ha olvidado?»
+  queda lejos del error.
+
 - **Leve (14/12, Toni)** · Una mejora de la regla de solicitudes de entrada, contada a Juanjo.
 - **Leve (casi todo arreglado en 0.84.7, migración 139)** · En una salida que hay que abrir, durante la primera hora
   (hasta que la base de datos pasa lista sola), el resumen y los puntos cuentan como que fue a quien está apuntado aunque
@@ -36,7 +56,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 
-- **Sin repetir** · Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
+- **Sin repetir** · (17/12: un nombre que empieza por emoji lo daba siempre, arreglado en 0.89.44; si era eso, no volverá.) Error de React #418 (texto distinto entre servidor y móvil) visto una vez en `/junta/entrada`,
   `/calendario` y `/carne`.
   Mirado el 2/12 (Toñi, sin reproducirlo): `/junta/entrada`, `/calendario` y `/carne` comparten el marco del club. Se
   revisó a mano que ninguna pieza de cliente del marco lea fechas, `localStorage`, `window` o `Math.random` al pintar
@@ -86,6 +106,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.44: aviso a quien va si cambia el día, la hora o el punto de encuentro, o vuelve una cancelada; nombres con emoji (error #418); anular una invitación devuelve la solicitud; «Tu cuenta» sin club; buscador de la ayuda; y leves de la auditoría completa del 17/12.
 - v0.89.42: «Guardar para hacerla otro día» en las rutas abiertas; salen en «Rutas abiertas».
 - v0.89.40: «Prepara la salida» ofrece abrirla a todo el mundo con un toque.
 - v0.89.39: en un grupo, «Llévate tus datos» sin cuotas; «Entrar para hacerla con mi club o grupo».

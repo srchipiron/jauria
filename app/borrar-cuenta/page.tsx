@@ -18,7 +18,7 @@ export default function BorrarCuenta() {
       <Apartado titulo="Desde la app (lo más rápido)">
         <ol className="list-decimal pl-6">
           <li>Entra en Jauría con tu cuenta.</li>
-          <li>Ve a «Perfil» y baja hasta el final.</li>
+          <li>Ve a «Perfil» → «Tu cuenta» y baja hasta el final. Si ya no estás en ningún club ni grupo, al entrar llegas directamente a «Tu cuenta».</li>
           <li>Si quieres guardar lo tuyo (Mi taller, salidas, puntos…), toca antes «Descargar mis datos».</li>
           <li>
             Pulsa «Borrar mi cuenta», escribe tu contraseña y confirma. Si eres la única persona que lleva tu club o grupo, antes tendrás que pasárselo a otra.

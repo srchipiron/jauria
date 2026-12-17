@@ -54,7 +54,7 @@ export default function MuyPronto() {
       <div className="relative mx-auto flex max-w-2xl flex-col items-center px-5 pt-8 pb-16 text-center">
         <Marca />
 
-        <p className="rotulo mt-5 flex items-center gap-2 text-orange-300">
+        <p className="rotulo mt-5 flex items-center gap-2 text-orange-700 dark:text-orange-300">
           Muy pronto · ya la puedes probar
         </p>
 

@@ -6,6 +6,7 @@ import { InsigniaRango } from "@/components/insignia-rango";
 import type { Rango } from "@/lib/manada";
 import { medir } from "@/lib/medir";
 import { tinta } from "@/lib/utils";
+import { inicial } from "@/lib/formato";
 
 type Props = {
   club: { nombre: string; color: string; logo: string | null; esGrupo: boolean; /** Sin cuotas (un grupo, o un club que no las lleva): no se dice «al día». */ sinCuotas?: boolean };
@@ -277,7 +278,7 @@ export function CarneHolografico({ club, persona, desde, alDia, qr, rango }: Pro
                       <img src={persona.foto} alt="" draggable={false} className="size-24 rounded-2xl border-2 border-white/40 object-cover shadow-xl @[18rem]:size-32" />
                     ) : (
                       <span className="flex size-24 items-center justify-center rounded-2xl border-2 border-white/40 bg-black/40 text-5xl font-black text-white @[18rem]:size-32 @[18rem]:text-6xl">
-                        {persona.nombre.charAt(0)}
+                        {inicial(persona.nombre)}
                       </span>
                     )}
                     <span aria-hidden="true" className="carne-sello absolute -right-3 -bottom-3 size-11 @[18rem]:-right-4 @[18rem]:-bottom-4 @[18rem]:size-14" style={{ WebkitMaskImage: SELLO, maskImage: SELLO }} />
