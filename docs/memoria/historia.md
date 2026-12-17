@@ -1383,3 +1383,11 @@ desarrollando la app e implementando mejoras» de Javi y la idea del foro del 10
 `abrir` en `components/prepara-la-salida-pasos.tsx`, entre el cartel y la inscripción, con el botón de siempre
 (`abrirSalida`, misma confirmación). Sale si es oficial o de un grupo (una ruta libre de un club no se puede abrir) y
 cuenta como hecho si ya es abierta. La prueba «prepara la salida paso a paso…» pasa a 6 pasos y abre la salida.
+
+**v0.89.42 (17/12/2026) — «Guardar para hacerla otro día».** Migración 164 (`rutas_guardadas`, JAU159), prueba 146.
+Siguiendo «sigue desarrollando la app e implementando mejoras» de Javi; es la idea de Family Bike de guardar rutas
+«pendientes» (en PENDIENTES). En la página pública de una salida abierta con trazado, quien tiene cuenta (de otro club:
+los del mismo pasan a la salida de dentro) guarda la ruta (`lib/acciones-rutas.ts`); en `/rutas`, arriba, «Tus rutas
+guardadas» con su forma, km y club (solo las que siguen abiertas). Solo las ve quien guarda: ni el club de la ruta sabe
+quién la guardó. Tope de 100 con `candado_por_persona`. `/privacidad` lo cuenta. Prueba de recorrido de «Hacerla con…»
+ampliada (guardar, verla en /rutas, quitarla). No va en «Llévate tus datos» (son enlaces a rutas de otros).

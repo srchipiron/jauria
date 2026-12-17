@@ -53,6 +53,10 @@ export default function Privacidad() {
             aparcamiento o un percance. No la ven tus compañeros ni sale en ningún sitio público.
           </li>
           <li>
+            <strong>Las rutas que guardas</strong> con «Guardar para hacerla otro día»: solo las ves tú, ni el club de la ruta sabe quién la guardó. Se
+            borran al quitarlas o al borrar tu cuenta.
+          </li>
+          <li>
             <strong>Mi taller</strong>, que solo ves tú: lo que apuntas del mantenimiento de tus motos (qué, cuándo, kilómetros, taller y coste) y las fechas que vencen (ITV, seguro, impuesto y cuándo caduca tu carné), con el teléfono de asistencia en carretera de tu seguro si lo pones, y los papeles de la moto que subas (póliza, permiso de circulación…), que se guardan aparte y solo se abren desde tu sesión, sin enlace público. No
             lo ve nadie de tu club ni se usa para nada más. Se borra al quitar la moto o al borrar tu cuenta, ficheros incluidos.
           </li>

@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.42",
+    fecha: "2026-12-17",
+    titulo: "Guarda las rutas que te gustan",
+    cambios: [
+      "En la página de una ruta abierta de otro club, si tienes cuenta, toca «Guardar para hacerla otro día».",
+      "Tus rutas guardadas salen arriba del todo en «Rutas abiertas», con su forma y sus km, para hacerla con tu club cuando os venga bien o apuntarte a la próxima.",
+    ],
+    nota: "Ves una ruta buena un martes y el sábado ya no te acuerdas de cuál era. Ahora se queda apuntada.",
+  },
+  {
     version: "0.89.40",
     fecha: "2026-12-17",
     titulo: "Abrir la salida, en «Prepara la salida»",
@@ -46,17 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "En un grupo de amigos, «Llévate tus datos» ya no habla de cuotas, que en un grupo no hay.",
       "En una ruta abierta de otro, si aún no has entrado, el botón dice «Entrar para hacerla con mi club o grupo»: vale para los dos.",
     ],
-  },
-  {
-    version: "0.89.38",
-    fecha: "2026-12-17",
-    titulo: "Los papeles de la moto, en el móvil",
-    cambios: [
-      "En «Mi taller», en cada moto, ahora puedes guardar la póliza del seguro, el permiso de circulación, la ficha técnica o la ITV, en PDF o con una foto hecha con el móvil.",
-      "Se abren de un toque y solo los ves tú: ni tu club ni nadie más.",
-      "En una salida, en «Tengo un problema en ruta», tienes tu póliza y tu permiso de circulación a un toque, junto al teléfono de la grúa.",
-    ],
-    nota: "Siempre llevo los papeles en la guantera de mala manera. Así, si te paran en un control o tienes un percance, los tienes en el bolsillo.",
   },
 ];
 
@@ -100,6 +99,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Tu póliza y tu permiso de circulación en «Mi taller», solo para ti, y a mano en «Tengo un problema en ruta».",
       "La ruta de otro club, a una salida vuestra con un toque («Hacerla con»), también entrando desde su página sin cuenta.",
       "Filtros por provincia, distancia y dificultad en «Rutas que ya se hicieron».",
       "Las paradas de siempre se quedan guardadas: al preparar la siguiente salida, el sitio donde más paráis ya va puesto y los demás salen a un toque.",

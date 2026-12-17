@@ -13,6 +13,8 @@ import { Mapa } from "@/components/mapa";
 import { Pie } from "@/components/pie";
 import { Texto } from "@/components/texto";
 import { Button } from "@/components/ui/button";
+import { Formulario } from "@/components/formulario";
+import { guardarRuta, quitarRutaGuardada } from "@/lib/acciones-rutas";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
@@ -89,6 +91,8 @@ export default async function SalidaAbierta({ params }: Props) {
   const sinSesion = !(await usuarioActual());
 
   const supabase = await crearCliente();
+  // ¿La tengo guardada para hacerla? (migración 164; solo veo las mías).
+  const { data: guardada } = sinSesion ? { data: null } : await supabase.from("rutas_guardadas").select("salida_id").eq("salida_id", id).maybeSingle();
   const { data: estadoData } = salida.inscripcion ? await supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle() : { data: null };
   const estadoInscripcion = estadoData as EstadoInscripcion | null;
   const cartel = urlDeFoto(salida.cartel_ruta);
@@ -224,6 +228,18 @@ export default async function SalidaAbierta({ params }: Props) {
                 </Button>
               ))}
             </section>
+          ) : null}
+
+          {/* Con cuenta: guardarla para otro día. Sale en «Rutas abiertas», arriba, en «Tus rutas guardadas». */}
+          {ruta && !sinSesion ? (
+            guardada ? (
+              <div className="flex flex-wrap items-center gap-3 border-l-4 border-primary py-1 pl-3">
+                <p className="flex-1 basis-48">La tienes guardada: sale arriba en «Rutas abiertas».</p>
+                <Formulario accion={quitarRutaGuardada.bind(null, slug, id)} boton="Quitar de guardadas" variante="ghost" tamano="sm" />
+              </div>
+            ) : (
+              <Formulario accion={guardarRuta.bind(null, slug, id)} boton="Guardar para hacerla otro día" variante="outline" tamano="lg" vaciar={false} />
+            )
           ) : null}
 
           {/* Sin cuenta y ya pasada (a la que viene se apunta arriba): quien tiene club en Jauría entra y vuelve aquí, donde ya
