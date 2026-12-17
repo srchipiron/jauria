@@ -59,7 +59,6 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 - Traer el revisor de seguridad de Supabase al repositorio (`supabase/splinter`) para pasarlo entero en local los sábados (5/12).
 - **Repetir la ruta** en el resumen de una salida terminada: el trazado de cada uno sobre el mapa, a cámara rápida. Solo con quien compartió su ubicación; pensar antes qué se guarda (hoy las posiciones se borran a las 6 h).
 
-- Subir a «Mi taller» los papeles de la moto (póliza, permiso de circulación): necesita un almacén privado.
 
 - **Ideas de Family Bike (otra app de rutas, vista el 15/12/2026 a petición del dueño):** entrar con Google (hecho
   el 15/12), ~~«la ruta de la semana» en la portada sacada de salidas abiertas ya hechas~~ (hecho en 0.89.33), guardar rutas como «pendiente» o
@@ -87,6 +86,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.37: los papeles de la moto (póliza, permiso de circulación…) se guardan en «Mi taller», solo para su dueño.
 - v0.89.36: sin cuenta, la página de una ruta abierta ya hecha ofrece entrar para hacerla con tu club o crear el vuestro.
 - v0.89.35: en la página de una ruta abierta de otro club, «Hacerla con <tu club>» crea una salida vuestra con ese trazado.
 - v0.89.34: «Rutas que ya se hicieron» se filtra también por dificultad (fácil, media, exigente).

@@ -1352,3 +1352,16 @@ abierta ya pasada y con trazado, quien no ha entrado ve «¿Os gusta esta ruta?�
 (`/entrar?siguiente=` de vuelta a la misma página, donde ya le sale «Hacerla con…») y «Crea vuestro club o grupo»
 (`/crear`). En las que están por venir no sale: ahí lo que toca es apuntarse. La novedad de la 0.89.35 se amplió en
 vez de añadir otra. Ampliada la prueba de recorrido de «Hacerla con…».
+
+**v0.89.37 (16/12/2026) — Los papeles de la moto en «Mi taller».** Migración 163 (`taller_papeles`, `quitar_papel`),
+prueba 145. Javi dijo que sí el 16/12 (estaba pendiente desde la migración 68 por falta de «almacén privado»). Cada
+moto guarda hasta 10 papeles (póliza, permiso de circulación, ficha técnica, ITV u otro) en PDF, JPG o PNG de hasta
+4 MB; las fotos grandes del móvil se achican en el navegador (`components/fichero-de-papel.tsx`, 2400 px en JPG). Solo
+su dueño (RLS «solo mío»). Mismo modelo que los documentos del club (migración 71): el fichero va al almacén de
+siempre en `u/<usuario>/p.<al azar>.<ext>` con `Cache-Control: private, no-store`; la columna `ruta` no la lee
+`authenticated` y la descarga pasa por `taller/[moto]/papel/[id]/route.ts`, que comprueba con la sesión y lee la ruta con
+la clave de servicio. **Ojo:** el almacén de R2 tiene dirección pública; la protección es que la ruta (al azar) no sale
+nunca del servidor, igual que con los documentos. Al quitar la moto (`quitarMoto`) o la cuenta (las tres formas de
+borrarla) se leen antes las rutas (`rutasDePapeles`) y se borran los ficheros después. `/privacidad` lo cuenta.
+Prueba de recorrido «mi taller: un socio guarda la póliza de su moto…» (sube, abre, la junta recibe 404 con el enlace,
+un fichero falso no vale, se quita y el enlace da 404). «Llévate tus datos» (`app/mis-datos/route.ts`) mete los ficheros en `papeles/` del ZIP («Moto - Papel.ext»).

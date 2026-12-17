@@ -4,6 +4,9 @@ import { csvParaExcel } from "@/lib/exportar";
 import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
 import { crearCliente } from "@/lib/supabase/server";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
+import { leerFichero } from "@/lib/almacen";
+import { nombreDePapel, type Papel } from "@/lib/taller";
 
 // «Llévate tus datos» (migración 117): un ZIP con todo lo tuyo. Hojas para abrir con Excel (Mi taller, salidas, puntos,
 // motos, cuotas y mensajes), el JSON completo para llevarlo a otra app y la lista de tus fotos con su enlace. Las
@@ -24,6 +27,7 @@ Aquí tienes todo lo tuyo, para guardarlo o llevarlo a otra app:
 - puntos.csv: de dónde salen tus puntos del ranking, club a club.
 - motos.csv, cuotas.csv y mensajes.csv: tus motos, las cuotas que tienes pagadas y lo que has escrito en los chats.
 - fotos.csv: tus fotos, con el enlace para bajarlas.
+- papeles/: los papeles de tus motos que guardaste en Mi taller (póliza, permiso de circulación…), tal cual los subiste.
 - todo.json: todo lo anterior y más (perfil, clubes, votos, avisos…), en un formato que leen otras apps.
 
 Los .csv se abren con doble clic en Excel, LibreOffice o Google Sheets.
@@ -87,6 +91,9 @@ export async function GET() {
     "fotos.csv": strToU8(csvParaExcel(["Enlace"], fotos.map((r) => [urlDeFoto(r)]))),
   };
 
+  // Los papeles de la moto (migración 163) sí van dentro: son pocos, solo tuyos y no tienen enlace público.
+  Object.assign(ficheros, await misPapeles(supabase));
+
   const zip = zipSync(ficheros, { level: 6 });
   return new Response(zip, {
     headers: {
@@ -95,4 +102,26 @@ export async function GET() {
       "Cache-Control": "private, no-store",
     },
   });
+}
+
+/** Los papeles de mis motos, con su fichero: primero con mi sesión (solo los míos), después la ruta con la de servicio. */
+async function misPapeles(supabase: Awaited<ReturnType<typeof crearCliente>>): Promise<Record<string, Uint8Array>> {
+  const { data } = await supabase.from("taller_papeles").select("id, clase, titulo, nombre_fichero, moto:motos(nombre)").limit(200);
+  const papeles = (data ?? []) as unknown as (Pick<Papel, "id" | "clase" | "titulo" | "nombre_fichero"> & { moto: { nombre: string | null } | null })[];
+  const servicio = crearClienteDeServicio();
+  if (!papeles.length || !servicio) return {};
+  const { data: rutas } = await servicio.from("taller_papeles").select("id, ruta").in("id", papeles.map((p) => p.id));
+  const rutaDe = new Map((rutas ?? []).map((r) => [r.id as string, r.ruta as string]));
+  const limpio = (t: string) => t.replace(/[\\/:*?"<>|\r\n]+/g, " ").trim().slice(0, 60) || "papel";
+  const salida: Record<string, Uint8Array> = {};
+  for (const p of papeles) {
+    const ruta = rutaDe.get(p.id);
+    const fichero = ruta ? await leerFichero(ruta) : null;
+    if (!fichero?.ok) continue;
+    const extension = p.nombre_fichero.split(".").pop()?.toLowerCase() ?? "pdf";
+    let nombre = `papeles/${limpio(p.moto?.nombre ?? "Moto")} - ${limpio(nombreDePapel(p))}.${extension}`;
+    for (let n = 2; nombre in salida; n++) nombre = nombre.replace(/( \(\d+\))?\.[^.]+$/, ` (${n}).${extension}`);
+    salida[nombre] = new Uint8Array(await fichero.arrayBuffer());
+  }
+  return salida;
 }

@@ -230,3 +230,19 @@ export async function rutasDe(servicio: SupabaseClient, de: { usuario: string } 
   rutas.push(...(audios ?? []).map((a) => a.audio_ruta as string));
   return rutas;
 }
+
+/**
+ * Los ficheros de los papeles de la moto de «Mi taller» (migración 163), de una persona o de una de sus motos. Se leen
+ * antes de borrar la cuenta o la moto (sus filas se van solas con ellas) para quitar después los ficheros con `quitar`.
+ */
+export async function rutasDePapeles(servicio: SupabaseClient, de: { usuario: string } | { moto: string; usuario: string }): Promise<string[]> {
+  let consulta = servicio.from("taller_papeles").select("ruta").eq("usuario_id", de.usuario).limit(1000);
+  if ("moto" in de) consulta = consulta.eq("moto_id", de.moto);
+  const { data } = await consulta;
+  return (data ?? []).map((p) => p.ruta as string);
+}
+
+/** Quita los ficheros de los papeles (sin tamaño pequeño: no son fotos de la galería). */
+export async function quitarPapeles(rutas: string[]) {
+  if (rutas.length) await quitar(rutas);
+}

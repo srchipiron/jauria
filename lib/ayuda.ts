@@ -117,6 +117,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Mi taller", ruta: "/taller" },
   },
   {
+    pregunta: "¿Puedo llevar en el móvil la póliza del seguro y el permiso de circulación?",
+    respuesta:
+      "Sí. En «Mi taller», entra en tu moto y en «Papeles de la moto» elige qué papel es (póliza, permiso de circulación, ficha técnica, ITV u otro), súbelo en PDF o hazle una foto con el móvil y toca «Guardar el papel». Luego lo abres de un toque desde ahí. Solo lo ves tú: ni tu club ni nadie más, y no tiene un enlace que se pueda pasar. Caben 10 por moto, de hasta 4 MB cada uno. Al quitar el papel, la moto o tu cuenta, se borra también el fichero.",
+    palabras: "papeles poliza seguro permiso circulacion ficha tecnica itv documentacion documentos moto movil guardar subir pdf foto control guardia civil",
+    donde: { texto: "Ir a Mi taller", ruta: "/taller" },
+  },
+  {
     pregunta: "¿Cómo digo quién abre, quién cierra y quién lleva el botiquín en una salida?",
     respuesta:
       "Quien lleva la salida, cuando ya hay gente apuntada, toca en la salida «Repartir quién abre, quién cierra…» y elige entre los que van: quién abre la ruta (va delante y marca el ritmo), quién cierra o hace de escoba (va el último para que nadie se quede atrás), quién lleva el botiquín y quién sabe de mecánica. Sale en la ficha de la salida y junto a su nombre en «Quién va», para que todos sepan a quién buscar. Si alguien se borra, su papel queda libre. Es lo que aconseja el RACE para rodar en grupo.",
@@ -1058,6 +1065,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
     preguntas: [
       "¿Puedo salir como «Socia» o «Presidenta» en vez de «Socio» o «Presidente»?",
       "¿Dónde pongo el teléfono de la grúa (asistencia en carretera) del seguro?",
+      "¿Puedo llevar en el móvil la póliza del seguro y el permiso de circulación?",
       "¿Y si me roban la moto?",
       "¿Puedo llevarme mis datos?",
       "¿Para qué sirve el carné digital?",

@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Gauge, Lock, Phone, Printer } from "lucide-react";
+import { ChevronLeft, FileText, Gauge, Lock, Phone, Printer } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { CamposDeApunte } from "@/components/campos-de-apunte";
-import { apuntarKm, apuntarMantenimiento, ponerFecha, ponerTelefonoDeAsistencia, quitarDelTaller, renovarFecha } from "@/lib/acciones-taller";
+import { apuntarKm, apuntarMantenimiento, ponerFecha, ponerTelefonoDeAsistencia, quitarDelTaller, quitarPapel, renovarFecha, subirPapel } from "@/lib/acciones-taller";
+import { FicheroDePapel } from "@/components/fichero-de-papel";
+import { tamano } from "@/lib/documentos";
 import { BotonConHoja } from "@/components/hoja";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { COLUMNAS_ANTIRROBO, type Antirrobo } from "@/lib/antirrobo";
 import { FichaAntirrobo } from "@/components/ficha-antirrobo";
 import { crearCliente } from "@/lib/supabase/server";
 import {
-  COLUMNAS_APUNTE, COLUMNAS_FECHA, cuandoVence, cuandoVenceKm, diaCorto, diasHasta, estaCerca, euros, hoyPeninsular, kmDeLaMoto, kmHasta, KM_DE_AVISO, NOMBRE_DE_CLASE, nombreDeFecha, TIPOS_DE_FECHA,
+  CLASES_DE_PAPEL, COLUMNAS_APUNTE, COLUMNAS_FECHA, COLUMNAS_PAPEL, nombreDePapel, type Papel, cuandoVence, cuandoVenceKm, diaCorto, diasHasta, estaCerca, euros, hoyPeninsular, kmDeLaMoto, kmHasta, KM_DE_AVISO, NOMBRE_DE_CLASE, nombreDeFecha, TIPOS_DE_FECHA,
   type Apunte, type FechaDelTaller,
 } from "@/lib/taller";
 import { COLUMNAS_MOTO, ES_UUID, type Moto } from "@/lib/tipos";
@@ -31,11 +33,12 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
   const { usuario } = await exigirSocio(slug);
   if (!ES_UUID.test(motoId)) notFound();
   const supabase = await crearCliente();
-  const [{ data: m }, { data: f }, { data: a }, { data: r }, sitio] = await Promise.all([
+  const [{ data: m }, { data: f }, { data: a }, { data: r }, { data: p }, sitio] = await Promise.all([
     supabase.from("motos").select(COLUMNAS_MOTO).eq("id", motoId).eq("usuario_id", usuario.id).maybeSingle(),
     supabase.from("taller_fechas").select(COLUMNAS_FECHA).eq("moto_id", motoId).order("vence"),
     supabase.from("taller_apuntes").select(COLUMNAS_APUNTE).eq("moto_id", motoId).order("fecha", { ascending: false }).order("creado_en", { ascending: false }),
     supabase.from("motos_antirrobo").select(COLUMNAS_ANTIRROBO).eq("moto_id", motoId).maybeSingle(),
+    supabase.from("taller_papeles").select(COLUMNAS_PAPEL).eq("moto_id", motoId).order("subido_en", { ascending: false }),
     direccionDelSitio(),
   ]);
   const antirrobo = r as Antirrobo | null;
@@ -43,6 +46,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
   const moto = m as Moto;
   const fechas = (f ?? []) as FechaDelTaller[];
   const apuntes = (a ?? []) as Apunte[];
+  const papeles = (p ?? []) as Papel[];
   const hoy = hoyPeninsular();
   const total = apuntes.reduce((s, x) => s + Number(x.coste ?? 0), 0);
   const kmMoto = kmDeLaMoto(apuntes);
@@ -189,6 +193,69 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
             </Campo>
           </Card>
         </Formulario>
+      </section>
+
+      <section>
+        <TituloSeccion>Papeles de la moto</TituloSeccion>
+        {papeles.length ? (
+          <ul className="mb-4 flex flex-col gap-2" aria-label="Papeles guardados">
+            {papeles.map((x) => (
+              <li key={x.id}>
+                <Card className="flex items-center gap-3">
+                  <a
+                    href={`/c/${slug}/taller/${moto.id}/papel/${x.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3 font-semibold text-primary"
+                  >
+                    <FileText className="size-5 shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block">{nombreDePapel(x)}</span>
+                      <span className="block truncate text-sm font-normal text-muted-foreground">
+                        {x.clase !== "otro" && x.titulo ? `${x.titulo} · ` : ""}
+                        {x.tipo === "application/pdf" ? "PDF" : "Foto"} · {tamano(x.bytes)}
+                      </span>
+                    </span>
+                  </a>
+                  <Formulario
+                    accion={quitarPapel.bind(null, slug, x.id)}
+                    boton="Quitar"
+                    variante="ghost"
+                    tamano="sm"
+                    confirmar={`¿Quitar «${nombreDePapel(x)}»? Se borra el fichero.`}
+                  />
+                </Card>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mb-4 text-muted-foreground">Guarda aquí la póliza del seguro y el permiso de circulación, en PDF o con una foto: los tendrás en el móvil en un control o si pasa algo.</p>
+        )}
+        {papeles.length < 10 ? (
+          <Formulario accion={subirPapel.bind(null, slug, moto.id)} boton="Guardar el papel">
+            <Card className="flex flex-col gap-4">
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-medium">¿Qué papel es?</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {CLASES_DE_PAPEL.map(({ clase, nombre }, i) => (
+                    <label key={clase} className={CASILLA}>
+                      <input type="radio" name="clase" value={clase} defaultChecked={i === 0} className="sr-only" />
+                      {nombre}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <Campo etiqueta="El papel, en PDF o foto" htmlFor="papel-fichero" ayuda="Hasta 4 MB. Si haces la foto con el móvil, la achicamos al subirla.">
+                <FicheroDePapel id="papel-fichero" />
+              </Campo>
+              <Campo etiqueta="Detalle (opcional)" htmlFor="papel-titulo" ayuda="Por ejemplo, la compañía y el año. Si has elegido «Otro papel», di cuál es.">
+                <Input id="papel-titulo" name="titulo" maxLength={80} />
+              </Campo>
+            </Card>
+          </Formulario>
+        ) : (
+          <p className="text-sm text-muted-foreground">Ya tienes 10 papeles en esta moto, el máximo. Quita alguno antiguo para guardar otro.</p>
+        )}
       </section>
 
       <section>

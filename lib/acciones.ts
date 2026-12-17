@@ -24,7 +24,7 @@ import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } 
 import { mensajeDeError } from "@/lib/errores";
 import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
-import { borrarFotos, carpetaDeUsuario, quitarFicheros, rutasDe, subirFotos } from "@/lib/fotos-servidor";
+import { borrarFotos, carpetaDeUsuario, quitarFicheros, quitarPapeles, rutasDe, rutasDePapeles, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { leerParadas, type Parada } from "@/lib/tiempo-ruta";
 import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
@@ -1907,8 +1907,10 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   const servicio = crearClienteDeServicio();
   if (!servicio) return { error: "Ahora mismo no se puede borrar la cuenta. Avisa a la administración." };
   await borrarFotos(servicio, await rutasDe(servicio, { usuario: yo.id }));
+  const papeles = await rutasDePapeles(servicio, { usuario: yo.id });
   const { error } = await servicio.auth.admin.deleteUser(yo.id);
   if (error) return { error: "No se ha podido borrar la cuenta. Avisa a la administración." };
+  await quitarPapeles(papeles);
   await supabase.auth.signOut();
   // Una despedida que diga que se ha borrado, en vez de caer sin más en la portada.
   redirect("/hasta-pronto?cuenta=borrada");

@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { mensajeDeError } from "@/lib/errores";
 import { crearCliente } from "@/lib/supabase/server";
-import { CLASES_DE_APUNTE, ES_TELEFONO_DE_ASISTENCIA, hoyPeninsular, kmDeLaMoto, sumarAnios, TIPOS_DE_FECHA } from "@/lib/taller";
+import { CLASES_DE_APUNTE, CLASES_DE_PAPEL, ES_TELEFONO_DE_ASISTENCIA, hoyPeninsular, kmDeLaMoto, sumarAnios, TIPOS_DE_FECHA, TOPE_PAPEL } from "@/lib/taller";
+import { almacenListo, guardar, quitar } from "@/lib/almacen";
+import { tipoDeFichero } from "@/lib/documentos";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 import { leerEuros } from "@/lib/formato";
 
@@ -208,4 +210,54 @@ export async function apuntarKm(slug: string, motoId: string, _previo: EstadoAcc
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: `Apuntados: ${km.toLocaleString("es-ES")} km.` };
+}
+
+/**
+ * Sube un papel de la moto (póliza, permiso de circulación…): PDF o foto. Se registra primero con la sesión de quien
+ * sube (la base de datos comprueba que la moto es suya) y después se guarda el fichero, sin caché pública.
+ */
+export async function subirPapel(slug: string, motoId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(motoId)) return { error: "No se encuentra la moto." };
+  const fichero = datos.get("fichero");
+  if (!(fichero instanceof File) || !fichero.size) return { error: "Elige el fichero o hazle una foto al papel." };
+  if (fichero.size > TOPE_PAPEL) return { error: "El fichero pesa más de 4 MB. Si es un PDF escaneado, prueba a escanearlo con menos calidad." };
+  const clase = CLASES_DE_PAPEL.find((c) => c.clase === datos.get("clase"))?.clase;
+  if (!clase) return { error: "Elige qué papel es." };
+  if (!almacenListo()) return { error: "Ahora mismo no se pueden subir ficheros. Avisa a la administración de Jauría." };
+  const bytes = new Uint8Array(await fichero.arrayBuffer());
+  const tipo = tipoDeFichero(fichero.name, bytes.subarray(0, 8));
+  if (tipo !== "application/pdf" && tipo !== "image/jpeg" && tipo !== "image/png") return { error: "Ese fichero no vale: sube un PDF o una foto (JPG o PNG)." };
+
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  const extension = tipo === "application/pdf" ? "pdf" : tipo === "image/png" ? "png" : "jpg";
+  const ruta = `u/${sesion.user.id}/p.${crypto.randomUUID()}.${extension}`;
+  const nombre = fichero.name.replace(/[\\/\r\n"]/g, "").slice(-160) || `papel.${extension}`;
+  const { data: fila, error } = await supabase
+    .from("taller_papeles")
+    .insert({ moto_id: motoId, clase, titulo: texto(datos, "titulo", 80) || null, ruta, nombre_fichero: nombre, tipo, bytes: bytes.byteLength })
+    .select("id")
+    .single();
+  if (error || !fila) return { error: error ? mensajeDeError(error) : "No se ha podido subir el papel." };
+  try {
+    await guardar(ruta, bytes, tipo, "private, max-age=0, no-store");
+  } catch {
+    await supabase.rpc("quitar_papel", { p_papel: fila.id });
+    return { error: "No se ha podido guardar el fichero. Inténtalo de nuevo en un momento." };
+  }
+  revalidatePath(`/c/${slug}/taller/${motoId}`);
+  return { ok: "Papel guardado." };
+}
+
+/** Quita un papel: su registro (solo el dueño puede) y después su fichero. */
+export async function quitarPapel(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id)) return { error: "No se encuentra el papel." };
+  const supabase = await crearCliente();
+  const { data: ruta, error } = await supabase.rpc("quitar_papel", { p_papel: id });
+  if (error) return { error: mensajeDeError(error) };
+  if (!ruta) return { error: "No se encuentra el papel." };
+  await quitar([ruta as string]);
+  revalidatePath(`/c/${slug}`, "layout");
+  return {};
 }
