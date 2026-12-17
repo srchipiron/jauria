@@ -1409,3 +1409,10 @@ pública de una salida abierta ya pasada (o cancelada), si el mismo club tiene o
 mismo nombre (sin contar mayúsculas: `proximaVez`, `ilike` con `%`/`_` escapados), sale un enlace a esa. En «Tus rutas
 guardadas» (`/rutas`), la tarjeta dice «Vuelve el …» y lleva a la nueva. Se amplió la novedad de la 0.89.42. Prueba de
 recorrido «una ruta ya hecha avisa de que el club la vuelve a hacer…».
+
+**v0.89.45 (17/12/2026) — «Vuelve una ruta que guardaste» en el Inicio.** Sin migración. Siguiendo «Sigue». Lo de
+`/rutas` (`misRutasGuardadas` y su «vuelve») pasa a `lib/rutas-guardadas.ts` y el Inicio de cada club lo usa: una lista
+como la de «En tus otros clubes y grupos» (día con el color del club, título, hora y club), solo con las guardadas que su
+club vuelve a hacer, sin repetir la próxima salida ni las de otros clubes de arriba, como mucho 3. Lleva a la página
+abierta (`/c/<club>/salida/<id>`), que vale aunque no seas de ese club. Se amplió la novedad de la 0.89.43 (pasa a
+0.89.45; la 0.89.44 la cogió la auditoría #307). La prueba de recorrido de «la vuelven a hacer» mira también el Inicio.
