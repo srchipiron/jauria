@@ -14,7 +14,7 @@ import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
 import { clubConPlan } from "@/lib/cobro";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { misAsistencias } from "@/lib/taller";
+import { misAsistencias, misPapelesAMano } from "@/lib/taller";
 import { ES_UUID, nombreVisible } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "En ruta" };
@@ -116,6 +116,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
             tipo={club.tipo}
             grande
             asistencias={await misAsistencias(supabase, usuario.id)}
+            papeles={await misPapelesAMano(supabase, slug, usuario.id)}
           />
         ) : null
       }

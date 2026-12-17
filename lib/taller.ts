@@ -133,3 +133,25 @@ export const TOPE_PAPEL = 4 * 1024 * 1024;
 
 export const nombreDePapel = (p: Pick<Papel, "clase" | "titulo">) =>
   p.clase === "otro" && p.titulo ? p.titulo : (CLASES_DE_PAPEL.find((c) => c.clase === p.clase)?.nombre ?? "Papel");
+
+export type PapelAMano = { nombre: string; href: string };
+
+/**
+ * La póliza y el permiso de circulación que guardé en «Mi taller», para tenerlos a mano en «Tengo un problema en ruta»
+ * (un percance o un control). Solo los míos (la base de datos no deja ver otros).
+ */
+export async function misPapelesAMano(supabase: SupabaseClient, slug: string, usuarioId: string): Promise<PapelAMano[]> {
+  const { data } = await supabase
+    .from("taller_papeles")
+    .select("id, moto_id, clase, titulo, motos(nombre)")
+    .eq("usuario_id", usuarioId)
+    .in("clase", ["seguro", "permiso"])
+    .order("subido_en", { ascending: false })
+    .limit(6);
+  const filas = (data ?? []) as unknown as { id: string; moto_id: string; clase: ClaseDePapel; titulo: string | null; motos: { nombre: string | null } | null }[];
+  const varias = new Set(filas.map((f) => f.moto_id)).size > 1;
+  return filas.map((f) => ({
+    nombre: (f.clase === "seguro" ? "Mi póliza del seguro" : "Mi permiso de circulación") + (varias && f.motos?.nombre ? ` (${f.motos.nombre})` : ""),
+    href: `/c/${slug}/taller/${f.moto_id}/papel/${f.id}`,
+  }));
+}

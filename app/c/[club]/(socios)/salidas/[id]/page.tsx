@@ -51,7 +51,7 @@ import { ConEnlaces, Texto } from "@/components/texto";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { clubConPlan } from "@/lib/cobro";
 import { crearCliente } from "@/lib/supabase/server";
-import { misAsistencias } from "@/lib/taller";
+import { misAsistencias, misPapelesAMano } from "@/lib/taller";
 import { AntesDeSalir } from "@/components/antes-de-salir";
 import { GuardarSinCobertura } from "@/components/guardar-sin-cobertura";
 import { cosasAntesDeSalir, HORAS_ANTES_DE_SALIR, type PapelDelTaller } from "@/lib/antes-de-salir";
@@ -764,7 +764,7 @@ export default async function DetalleDeSalida({
         <section aria-label="Problema en ruta" className="flex flex-col gap-3">
           {/* Para lo que no es una emergencia: la reserva, descansar… */}
           <PedirParada slug={slug} salidaId={salida.id} />
-          <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} tipo={club.tipo} asistencias={await misAsistencias(supabase, usuario.id)} />
+          <ProblemaEnRuta slug={slug} salidaId={salida.id} organizador={organizadorParaAvisar} tipo={club.tipo} asistencias={await misAsistencias(supabase, usuario.id)} papeles={await misPapelesAMano(supabase, slug, usuario.id)} />
         </section>
       ) : null}
 

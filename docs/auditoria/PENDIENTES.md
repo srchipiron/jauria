@@ -86,6 +86,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.38: la póliza y el permiso de circulación de Mi taller salen en «Tengo un problema en ruta».
 - v0.89.37: los papeles de la moto (póliza, permiso de circulación…) se guardan en «Mi taller», solo para su dueño.
 - v0.89.36: sin cuenta, la página de una ruta abierta ya hecha ofrece entrar para hacerla con tu club o crear el vuestro.
 - v0.89.35: en la página de una ruta abierta de otro club, «Hacerla con <tu club>» crea una salida vuestra con ese trazado.

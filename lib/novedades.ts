@@ -29,12 +29,13 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.37",
-    fecha: "2026-12-16",
+    version: "0.89.38",
+    fecha: "2026-12-17",
     titulo: "Los papeles de la moto, en el móvil",
     cambios: [
       "En «Mi taller», en cada moto, ahora puedes guardar la póliza del seguro, el permiso de circulación, la ficha técnica o la ITV, en PDF o con una foto hecha con el móvil.",
       "Se abren de un toque y solo los ves tú: ni tu club ni nadie más.",
+      "En una salida, en «Tengo un problema en ruta», tienes tu póliza y tu permiso de circulación a un toque, junto al teléfono de la grúa.",
     ],
     nota: "Siempre llevo los papeles en la guantera de mala manera. Así, si te paran en un control o tienes un percance, los tienes en el bolsillo.",
   },

@@ -1365,3 +1365,9 @@ nunca del servidor, igual que con los documentos. Al quitar la moto (`quitarMoto
 borrarla) se leen antes las rutas (`rutasDePapeles`) y se borran los ficheros después. `/privacidad` lo cuenta.
 Prueba de recorrido «mi taller: un socio guarda la póliza de su moto…» (sube, abre, la junta recibe 404 con el enlace,
 un fichero falso no vale, se quita y el enlace da 404). «Llévate tus datos» (`app/mis-datos/route.ts`) mete los ficheros en `papeles/` del ZIP («Moto - Papel.ext»).
+
+**v0.89.38 (17/12/2026) — Los papeles, a mano en «Tengo un problema en ruta».** Sin migración. Siguiendo «sigue
+mejorando la app». `misPapelesAMano` (`lib/taller.ts`) trae la póliza y el permiso de circulación de quien mira (hasta 6,
+con el nombre de la moto si hay varias) y `ProblemaEnRuta` los enseña debajo del 112, en la salida y en el modo en ruta.
+Se amplió la novedad de la 0.89.37. Prueba de recorrido «el carné avisa en Mi taller y la asistencia del seguro…»
+ampliada con el enlace a la póliza.

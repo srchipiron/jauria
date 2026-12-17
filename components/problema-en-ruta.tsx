@@ -2,12 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { LifeBuoy, LoaderCircle, MessageCircle, Phone, X } from "lucide-react";
+import { FileText, LifeBuoy, LoaderCircle, MessageCircle, Phone, X } from "lucide-react";
 import { enviarMensaje } from "@/lib/acciones";
 import { Hoja } from "@/components/hoja";
 import { enlaceWhatsApp, telefonoWhatsApp } from "@/lib/formato";
 import { palabras, type TipoClub } from "@/lib/tipos";
-import type { Asistencia } from "@/lib/taller";
+import type { Asistencia, PapelAMano } from "@/lib/taller";
 
 const PROBLEMAS = ["Avería", "Pinchazo", "Sin gasolina", "Me he caído", "Me he perdido", "Otra cosa"] as const;
 
@@ -23,6 +23,7 @@ export function ProblemaEnRuta({
   tipo,
   grande,
   asistencias = [],
+  papeles = [],
 }: {
   slug: string;
   salidaId: string;
@@ -31,6 +32,8 @@ export function ProblemaEnRuta({
   tipo?: TipoClub | null;
   /** Los teléfonos de asistencia en carretera de mis seguros (Mi taller). */
   asistencias?: Asistencia[];
+  /** La póliza y el permiso de circulación que guardé en Mi taller, para enseñarlos si hace falta. */
+  papeles?: PapelAMano[];
   /** En el modo en ruta: botón más alto y, al tocarlo, las opciones a pantalla completa (para guantes). */
   grande?: boolean;
 }) {
@@ -145,6 +148,12 @@ export function ProblemaEnRuta({
           <Phone className="size-5" />
           Llamar al 112
         </a>
+        {papeles.map((p) => (
+          <a key={p.href} href={p.href} target="_blank" rel="noreferrer" className={`flex items-center justify-center gap-2 border bg-card px-2 text-center font-semibold ${alto}`}>
+            <FileText className="size-5 shrink-0" />
+            {p.nombre}
+          </a>
+        ))}
       </div>
     </>
   );
