@@ -98,7 +98,6 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
-      "«Ábrela a todo el mundo» como paso de «Prepara la salida», para que salga en «Rutas abiertas».",
       "Tu póliza y tu permiso de circulación en «Mi taller», solo para ti, y a mano en «Tengo un problema en ruta».",
       "La ruta de otro club, a una salida vuestra con un toque («Hacerla con»), también entrando desde su página sin cuenta.",
       "Filtros por provincia, distancia y dificultad en «Rutas que ya se hicieron».",
