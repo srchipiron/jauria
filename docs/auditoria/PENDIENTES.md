@@ -86,6 +86,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.40: «Prepara la salida» ofrece abrirla a todo el mundo con un toque.
 - v0.89.39: en un grupo, «Llévate tus datos» sin cuotas; «Entrar para hacerla con mi club o grupo».
 - v0.89.38: la póliza y el permiso de circulación de Mi taller salen en «Tengo un problema en ruta».
 - v0.89.37: los papeles de la moto (póliza, permiso de circulación…) se guardan en «Mi taller», solo para su dueño.

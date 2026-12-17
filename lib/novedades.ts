@@ -37,6 +37,16 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.89.40",
+    fecha: "2026-12-17",
+    titulo: "Abrir la salida, en «Prepara la salida»",
+    cambios: [
+      "Al preparar una salida, en la lista de lo que falta sale también «Ábrela a todo el mundo»: con un toque sale en la web de tu club o grupo y en «Rutas abiertas» de Jauría, para que se apunten moteros de otros sitios.",
+      "Si preferís que sea solo para vosotros, «Me lo salto» y listo.",
+    ],
+    nota: "Hay pocas salidas abiertas todavía, y mucha gente sin grupo buscando con quién rodar. Así nadie se olvida de que se puede.",
+  },
+  {
     version: "0.89.39",
     fecha: "2026-12-17",
     titulo: "Un grupo de amigos, con sus palabras",
@@ -44,17 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "En un grupo de amigos, «Llévate tus datos» ya no habla de cuotas, que en un grupo no hay.",
       "En una ruta abierta de otro, si aún no has entrado, el botón dice «Entrar para hacerla con mi club o grupo»: vale para los dos.",
     ],
-  },
-  {
-    version: "0.89.38",
-    fecha: "2026-12-17",
-    titulo: "Los papeles de la moto, en el móvil",
-    cambios: [
-      "En «Mi taller», en cada moto, ahora puedes guardar la póliza del seguro, el permiso de circulación, la ficha técnica o la ITV, en PDF o con una foto hecha con el móvil.",
-      "Se abren de un toque y solo los ves tú: ni tu club ni nadie más.",
-      "En una salida, en «Tengo un problema en ruta», tienes tu póliza y tu permiso de circulación a un toque, junto al teléfono de la grúa.",
-    ],
-    nota: "Siempre llevo los papeles en la guantera de mala manera. Así, si te paran en un control o tienes un percance, los tienes en el bolsillo.",
   },
 ];
 
@@ -98,7 +97,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
-      "En la página de una salida abierta de otro club, «Hacerla con» y el nombre del vuestro abre una salida nueva con el mismo trazado: solo eliges el día y dónde quedáis.",
+      "La ruta de otro club, a una salida vuestra con un toque («Hacerla con»), también entrando desde su página sin cuenta.",
       "Filtros por provincia, distancia y dificultad en «Rutas que ya se hicieron».",
       "Las paradas de siempre se quedan guardadas: al preparar la siguiente salida, el sitio donde más paráis ya va puesto y los demás salen a un toque.",
       "En una salida con la ruta subida, «Gasolineras en la ruta»: las que quedan cerca del camino, en qué km y a qué precio hoy, con aviso si hay un tramo largo sin ninguna.",
@@ -156,6 +155,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "En «Mi taller» guardas los papeles de cada moto (seguro, permiso de circulación, ficha técnica, ITV) en PDF o foto, solo para ti, y los tienes a un toque en «Tengo un problema en ruta».",
       "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",

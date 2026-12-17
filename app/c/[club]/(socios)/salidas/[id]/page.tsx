@@ -417,6 +417,7 @@ export default async function DetalleDeSalida({
           tipo={club.tipo}
           administra={puede("club.administrar")}
           repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
+          abrir={salida.oficial || !esClub(club.tipo) ? { hecho: Boolean(salida.abierta), club: palabras(club.tipo).club } : null}
         />
         </div>
       ) : null}

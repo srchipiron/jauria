@@ -1378,6 +1378,12 @@ tus datos» decía «tus cuotas» también en un grupo (y en un club sin cuotas)
 club» aunque el texto de encima ya hablara de «club o grupo»: ahora «… con mi club o grupo». Pruebas de recorrido: la
 del grupo mira la cuenta y la de «Hacerla con…» el nombre del botón.
 
+**v0.89.40 (17/12/2026) — «Ábrela a todo el mundo» en «Prepara la salida».** Sin migración. Siguiendo «sigue
+desarrollando la app e implementando mejoras» de Javi y la idea del foro del 10/12 (pocas salidas abiertas). Paso nuevo
+`abrir` en `components/prepara-la-salida-pasos.tsx`, entre el cartel y la inscripción, con el botón de siempre
+(`abrirSalida`, misma confirmación). Sale si es oficial o de un grupo (una ruta libre de un club no se puede abrir) y
+cuenta como hecho si ya es abierta. La prueba «prepara la salida paso a paso…» pasa a 6 pasos y abre la salida.
+
 
 **v0.89.41 · Las gasolineras de la ruta, del Geoportal (17/12/2026, sin migración; Javi: «No sale» al abrir en
 pruebas una salida con ruta).** El JSON de toda España de `sedeaplicaciones.minetur.gob.es` contesta 503 a los
