@@ -1378,3 +1378,14 @@ tus datos» decía «tus cuotas» también en un grupo (y en un club sin cuotas)
 club» aunque el texto de encima ya hablara de «club o grupo»: ahora «… con mi club o grupo». Pruebas de recorrido: la
 del grupo mira la cuenta y la de «Hacerla con…» el nombre del botón.
 
+
+**v0.89.41 · Las gasolineras de la ruta, del Geoportal (17/12/2026, sin migración; Javi: «No sale» al abrir en
+pruebas una salida con ruta).** El JSON de toda España de `sedeaplicaciones.minetur.gob.es` contesta 503 a los
+servidores en la nube (también a Vercel), así que «Gasolineras en la ruta» no salía nunca. Ahora `lib/gasolineras.ts`
+pide al buscador del Geoportal (`POST geoportalgasolineras.es/geoportal/rest/busquedaEstaciones` con `tipoEstacion`
+EESS, `idProvincia` —código INE, obligatorio— e `idProducto` 1 para la 95 E5 y 3 para la 98 E5), que sí contesta desde
+la nube (~1 s, ~200 KB por provincia). Solo las provincias de la ruta (`provinciasDeLaRuta`: por cercanía al centro de
+cada provincia de `lib/provincias.ts`, con 50 km de margen; como mucho 8), guardadas una hora por provincia. La muestra
+de las pruebas (`JAURIA_GASOLINERAS_FICHERO`) sigue con la forma del JSON de toda España. Probado contra el Geoportal
+real con la ruta de ejemplo (Almería y Granada: 16 gasolineras). **Ojo:** el buscador del Geoportal no es un servicio
+documentado como API: si cambia, la sección deja de salir sin romper nada.

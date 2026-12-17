@@ -5,18 +5,26 @@ import path from "node:path";
 import { unstable_cache } from "next/cache";
 import type { Punto } from "@/lib/gpx";
 import { CERCA_DE_LA_RUTA_KM, kmEntre } from "@/lib/peligros";
+import { PROVINCIAS } from "@/lib/provincias";
 
 // Gasolineras con el precio del día a lo largo de la ruta (idea sacada de Motoruta, pedida por el dueño el 15/12/2026).
-// Datos abiertos y gratis del Ministerio (Geoportal de gasolineras): un JSON de toda España con unas 12.000
-// gasolineras que se actualiza cada media hora. Se lee aquí, en el servidor, y se guarda ya resumido una hora (la caché
-// de Next no guarda más de 2 MB: el JSON entero pesa unos 12).
+// Datos abiertos y gratis del Ministerio, por el buscador del Geoportal de gasolineras (geoportalgasolineras.es): se
+// piden solo las provincias por las que pasa la ruta, la 95 y la 98 de cada una (unos 200 KB por provincia), y se
+// guardan ya resumidas una hora por provincia.
 //
-// Si el Ministerio falla o tarda, no pasa nada: no sale la sección.
+// Antes (v0.89.30) se pedía el JSON de toda España a sedeaplicaciones.minetur.gob.es, pero ese servicio no contesta
+// (503) a los servidores en la nube, tampoco a los de pruebas: la sección no salía nunca (Javi, 17/12/2026).
 //
-// Para las pruebas (y sin red): `JAURIA_GASOLINERAS_FICHERO` apunta a un JSON con la misma forma que el del Ministerio.
+// Si el Geoportal falla o tarda, no pasa nada: no sale la sección.
+//
+// Para las pruebas (y sin red): `JAURIA_GASOLINERAS_FICHERO` apunta a un JSON con la forma del de toda España del
+// Ministerio (`ListaEESSPrecio`).
 
-const URL_GASOLINERAS = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/";
-const ESPERA_MS = 10_000;
+const URL_GEOPORTAL = "https://geoportalgasolineras.es/geoportal/rest/busquedaEstaciones";
+/** Productos del Geoportal: gasolina 95 E5 y 98 E5. */
+const PRODUCTO_95 = 1;
+const PRODUCTO_98 = 3;
+const ESPERA_MS = 8000;
 
 /** A partir de cuántos km seguidos sin gasolinera cerca de la ruta se avisa (motos de depósito pequeño, trail, 125). */
 export const TRAMO_LARGO_KM = 70;
@@ -68,10 +76,12 @@ function capitalizar(texto: string): string {
   return texto
     .trim()
     .toLocaleLowerCase("es-ES")
-    .replace(/(^|[\s\-/(])(\p{L})/gu, (_, antes: string, letra: string) => antes + letra.toLocaleUpperCase("es-ES"));
+    .replace(/(^|[\s\-/(])(\p{L})/gu, (_, antes: string, letra: string) => antes + letra.toLocaleUpperCase("es-ES"))
+    // «Alhama de Almería», no «Alhama De Almería».
+    .replace(/(?<=\S\s)(De|Del|La|Las|Los|El|Y)(?=\s)/gu, (p: string) => p.toLocaleLowerCase("es-ES"));
 }
 
-/** Lo que trae el Ministerio, resumido a lo que hace falta. Exportada para probarla sin red. */
+/** Lo que trae el JSON de toda España del Ministerio (el de las pruebas), resumido. Exportada para probarla sin red. */
 export function leerGasolineras(json: unknown): Resumida[] {
   const lista = (json as { ListaEESSPrecio?: unknown })?.ListaEESSPrecio;
   if (!Array.isArray(lista)) return [];
@@ -102,44 +112,142 @@ export function leerGasolineras(json: unknown): Resumida[] {
   return salida;
 }
 
-// ---------------------------------------------------------------------------------------------- Traerlas
+/** Una gasolinera tal como la da el buscador del Geoportal (solo lo que se usa). */
+type DelGeoportal = {
+  precio?: number | null;
+  estacion?: {
+    id?: number | string | null;
+    rotulo?: string | null;
+    localidad?: string | null;
+    municipio?: string | null;
+    tipoVenta?: string | null;
+    horario?: string | null;
+    coordenadaX_dec?: number | null;
+    coordenadaY_dec?: number | null;
+  } | null;
+};
 
-async function traer(): Promise<unknown | null> {
-  const fichero = process.env.JAURIA_GASOLINERAS_FICHERO;
-  try {
-    if (fichero) return JSON.parse(await readFile(path.resolve(process.cwd(), fichero), "utf8"));
-    const r = await fetch(URL_GASOLINERAS, {
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(ESPERA_MS),
-    });
-    return r.ok ? await r.json() : null;
-  } catch {
-    return null;
+/** Lo que trae el Geoportal de una provincia (la 95 y la 98 por separado), resumido. Exportada para probarla sin red. */
+export function leerGeoportal(json95: unknown, json98: unknown): Resumida[] {
+  const lista = (json: unknown): DelGeoportal[] => {
+    const e = (json as { estaciones?: unknown })?.estaciones;
+    return Array.isArray(e) ? (e as DelGeoportal[]) : [];
+  };
+  const precioValido = (p: unknown) => (typeof p === "number" && Number.isFinite(p) && p > 0 ? p : null);
+  const por98 = new Map<string, number>();
+  for (const g of lista(json98)) {
+    const id = g.estacion?.id;
+    const precio = precioValido(g.precio);
+    if (id != null && precio !== null) por98.set(String(id), precio);
   }
+  const salida = new Map<string, Resumida>();
+  const anadir = (g: DelGeoportal, g95: number | null) => {
+    const e = g.estacion;
+    if (!e || e.id == null || e.tipoVenta === "R") return;
+    const lat = typeof e.coordenadaY_dec === "number" ? e.coordenadaY_dec : null;
+    const lon = typeof e.coordenadaX_dec === "number" ? e.coordenadaX_dec : null;
+    if (lat === null || lon === null) return;
+    const id = String(e.id);
+    if (salida.has(id)) return;
+    const g98 = por98.get(id) ?? null;
+    if (g95 === null && g98 === null) return;
+    salida.set(id, [
+      id,
+      Math.round(lat * 1e5) / 1e5,
+      Math.round(lon * 1e5) / 1e5,
+      capitalizar(e.rotulo ?? "Gasolinera") || "Gasolinera",
+      capitalizar(e.localidad ?? e.municipio ?? ""),
+      g95,
+      g98,
+      /^L-D:\s*24H$/i.test((e.horario ?? "").trim()),
+    ]);
+  };
+  for (const g of lista(json95)) anadir(g, precioValido(g.precio));
+  // Las que tienen 98 pero no 95 (pocas, pero existen).
+  for (const g of lista(json98)) anadir(g, null);
+  return [...salida.values()];
 }
 
-// Si falla se lanza un error: así la caché no guarda la lista vacía. Para que cada visita no espere otra vez, durante
-// cinco minutos después de un fallo ni se intenta.
-let falloHasta = 0;
-const guardadas = unstable_cache(
-  async () => {
-    const lista = leerGasolineras(await traer());
-    if (!lista.length) throw new Error("Ministerio sin respuesta");
+// Códigos de provincia (los del INE), por el nombre que usa `lib/provincias.ts`.
+const CODIGO_DE_PROVINCIA: Record<string, string> = {
+  "Álava": "01", Albacete: "02", Alicante: "03", "Almería": "04", "Ávila": "05", Badajoz: "06", "Illes Balears": "07",
+  Barcelona: "08", Burgos: "09", "Cáceres": "10", "Cádiz": "11", "Castellón": "12", "Ciudad Real": "13", "Córdoba": "14",
+  "A Coruña": "15", Cuenca: "16", Girona: "17", Granada: "18", Guadalajara: "19", Gipuzkoa: "20", Huelva: "21",
+  Huesca: "22", "Jaén": "23", "León": "24", Lleida: "25", "La Rioja": "26", Lugo: "27", Madrid: "28", "Málaga": "29",
+  Murcia: "30", Navarra: "31", Ourense: "32", Asturias: "33", Palencia: "34", "Las Palmas": "35", Pontevedra: "36",
+  Salamanca: "37", "Santa Cruz de Tenerife": "38", Cantabria: "39", Segovia: "40", Sevilla: "41", Soria: "42",
+  Tarragona: "43", Teruel: "44", Toledo: "45", Valencia: "46", Valladolid: "47", Bizkaia: "48", Zamora: "49",
+  Zaragoza: "50", Ceuta: "51", Melilla: "52",
+};
+
+/**
+ * Las provincias por las que puede pasar la ruta, por cercanía a su centro: para cada punto de la ruta (uno cada ~10
+ * km), la provincia con el centro más cerca y las que están casi igual de cerca (las fronteras no son redondas). Como
+ * mucho 8. Exportada para probarla sin red.
+ */
+export function provinciasDeLaRuta(ruta: Punto[]): string[] {
+  const muestras: Punto[] = [ruta[0]!];
+  let andado = 0;
+  for (let i = 1; i < ruta.length; i++) {
+    andado += kmEntre(ruta[i - 1]!, ruta[i]!);
+    if (andado >= 10 || i === ruta.length - 1) {
+      muestras.push(ruta[i]!);
+      andado = 0;
+    }
+  }
+  const cuenta = new Map<string, number>();
+  for (const p of muestras) {
+    const distancias = PROVINCIAS.filter((x) => CODIGO_DE_PROVINCIA[x.nombre]).map((x) => ({ codigo: CODIGO_DE_PROVINCIA[x.nombre]!, km: kmEntre(p, [x.lat, x.lon]) }));
+    const cerca = Math.min(...distancias.map((d) => d.km));
+    for (const d of distancias) if (d.km <= cerca + 50) cuenta.set(d.codigo, (cuenta.get(d.codigo) ?? 0) + (d.km === cerca ? 100 : 1));
+  }
+  return [...cuenta.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => c);
+}
+
+async function pedirAlGeoportal(provincia: string, producto: number): Promise<unknown> {
+  const r = await fetch(URL_GEOPORTAL, {
+    method: "POST",
+    cache: "no-store",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ tipoEstacion: "EESS", idProvincia: provincia, idProducto: producto }),
+    signal: AbortSignal.timeout(ESPERA_MS),
+  });
+  if (!r.ok) throw new Error(`Geoportal ${r.status}`);
+  return r.json();
+}
+
+// Si falla se lanza un error: así la caché no guarda la lista vacía.
+const deLaProvincia = unstable_cache(
+  async (provincia: string) => {
+    const [g95, g98] = await Promise.all([pedirAlGeoportal(provincia, PRODUCTO_95), pedirAlGeoportal(provincia, PRODUCTO_98)]);
+    const lista = leerGeoportal(g95, g98);
+    if (!lista.length) throw new Error("Geoportal sin gasolineras");
     return lista;
   },
-  ["gasolineras-v1"],
+  ["gasolineras-provincia-v1"],
   { revalidate: 3600 },
 );
 
-async function todas(): Promise<Resumida[]> {
+// Para que cada visita no espere otra vez, durante cinco minutos después de un fallo ni se intenta.
+let falloHasta = 0;
+
+async function lasDeLaRuta(ruta: Punto[]): Promise<Resumida[]> {
+  const fichero = process.env.JAURIA_GASOLINERAS_FICHERO;
+  if (fichero) {
+    try {
+      return leerGasolineras(JSON.parse(await readFile(path.resolve(process.cwd(), fichero), "utf8")));
+    } catch {
+      return [];
+    }
+  }
   if (Date.now() < falloHasta) return [];
-  try {
-    return await guardadas();
-  } catch {
+  const provincias = provinciasDeLaRuta(ruta);
+  const listas = await Promise.all(provincias.map((p) => deLaProvincia(p).catch(() => null)));
+  if (listas.every((l) => l === null)) {
     falloHasta = Date.now() + 300_000;
     return [];
   }
+  return listas.flatMap((l) => l ?? []);
 }
 
 // ---------------------------------------------------------------------------------------------- Las de la ruta
@@ -229,7 +337,7 @@ function distanciaATramo(p: Punto, a: Punto, b: Punto): [number, number] {
 /** Las gasolineras de una ruta con el precio de hoy. `null` si no hay ruta o el Ministerio no contesta. */
 export async function gasolinerasEnLaRuta(ruta: Punto[] | null): Promise<GasolinerasEnLaRuta | null> {
   if (!ruta || ruta.length < 2) return null;
-  const lista = await todas();
+  const lista = await lasDeLaRuta(ruta);
   if (!lista.length) return null;
   return gasolinerasDeLaRuta(lista, ruta);
 }
