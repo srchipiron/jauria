@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.37",
+    fecha: "2026-12-16",
+    titulo: "Los papeles de la moto, en el móvil",
+    cambios: [
+      "En «Mi taller», en cada moto, ahora puedes guardar la póliza del seguro, el permiso de circulación, la ficha técnica o la ITV, en PDF o con una foto hecha con el móvil.",
+      "Se abren de un toque y solo los ves tú: ni tu club ni nadie más.",
+    ],
+    nota: "Siempre llevo los papeles en la guantera de mala manera. Así, si te paran en un control o tienes un percance, los tienes en el bolsillo.",
+  },
+  {
     version: "0.89.36",
     fecha: "2026-12-16",
     titulo: "Haced con vuestro club la ruta de otro",
@@ -48,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Quien empieza no quiere ver puertos de montaña, y quien lleva años busca algo con miga. Así cada uno da con lo suyo antes.",
   },
-  {
-    version: "0.89.33",
-    fecha: "2026-12-16",
-    titulo: "La ruta de la semana",
-    cambios: [
-      "En la portada de Jauría sale cada semana una ruta abierta que algún club ya rodó, con su forma, sus km y de quién es. Al tocarla ves su ficha con el mapa.",
-      "Cambia los lunes. Si vuestro club abre sus salidas, la suya puede ser la próxima.",
-    ],
-    nota: "Hay semanas sin ninguna salida abierta a la vista, y una buena ruta da ganas de rodar igual.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -65,6 +65,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "«La ruta de la semana» en la portada de Jauría: cada lunes, una ruta abierta que algún club ya rodó, con su forma y sus km.",
       "Un muro de pegatinas de los clubes y grupos en la portada de Jauría: subís la vuestra desde «Web del club» y, cuando la reviso, sale con enlace a vuestra web.",
       "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",
       "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya está dentro y quiere dar el paso, dicho con las palabras de vuestro club o grupo.",

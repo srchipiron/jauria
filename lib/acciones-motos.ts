@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { mensajeDeError } from "@/lib/errores";
-import { borrarFotos, carpetaDeUsuario, subirFotos } from "@/lib/fotos-servidor";
+import { borrarFotos, carpetaDeUsuario, quitarPapeles, rutasDePapeles, subirFotos } from "@/lib/fotos-servidor";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { crearCliente } from "@/lib/supabase/server";
 import { ES_UUID, TIPOS_DE_MOTO, type EstadoAccion } from "@/lib/tipos";
 
@@ -122,9 +123,14 @@ export async function hacerMotoPrincipal(slug: string, id: string, _previo: Esta
 export async function quitarMoto(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(id)) return { error: "No se encuentra la moto." };
   const supabase = await crearCliente();
+  // Los papeles de «Mi taller» se van con la moto: se apuntan antes sus ficheros para quitarlos después.
+  const { data: sesion } = await supabase.auth.getUser();
+  const servicio = crearClienteDeServicio();
+  const papeles = sesion.user && servicio ? await rutasDePapeles(servicio, { moto: id, usuario: sesion.user.id }) : [];
   const { data, error } = await supabase.from("motos").delete().eq("id", id).select("foto_ruta");
   if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se encuentra la moto." };
   await borrarFotos(supabase, [data[0]!.foto_ruta as string | null]);
+  await quitarPapeles(papeles);
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Moto quitada." };
 }
