@@ -1412,5 +1412,5 @@ provincias (95 y 98) una detrás de otra, ~2 min, ~11.000 gasolineras, y sube `d
 la forma `Resumida`) al cubo de las fotos; si fallan más de 5 provincias o salen menos de 5.000, no sube nada y se
 queda el de antes. `lib/gasolineras.ts` lo lee de `NEXT_PUBLIC_FOTOS_URL/datos/gasolineras.json` (una hora en caché)
 y, si no está, prueba el Geoportal directo. La novedad 0.89.41 decía «ya en marcha» sin estarlo: se sustituye por la
-0.89.46. **Ojo:** si algún día GitHub tampoco llega al Geoportal, el flujo falla en rojo y la sección deja de salir
-cuando el fichero caduca (no caduca solo: se queda el último).
+0.89.46. **Ojo:** si algún día GitHub tampoco llega al Geoportal, el flujo falla en rojo y la app sigue con el último
+fichero subido (con precios cada vez más viejos).
