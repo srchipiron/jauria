@@ -72,13 +72,13 @@ const numero = (v: unknown): number | null => {
 };
 
 /** «REPSOL» → «Repsol»; «E.S. LOS LLANOS» → «E.s. Los Llanos». */
-function capitalizar(texto: string): string {
-  return texto
+function capitalizar(texto: string, lugar = false): string {
+  const bonito = texto
     .trim()
     .toLocaleLowerCase("es-ES")
-    .replace(/(^|[\s\-/(])(\p{L})/gu, (_, antes: string, letra: string) => antes + letra.toLocaleUpperCase("es-ES"))
-    // «Alhama de Almería», no «Alhama De Almería».
-    .replace(/(?<=\S\s)(De|Del|La|Las|Los|El|Y)(?=\s)/gu, (p: string) => p.toLocaleLowerCase("es-ES"));
+    .replace(/(^|[\s\-/(])(\p{L})/gu, (_, antes: string, letra: string) => antes + letra.toLocaleUpperCase("es-ES"));
+  // En un pueblo, «Alhama de Almería» y no «Alhama De Almería» (en un rótulo, «Cepsa Los Llanos» se deja).
+  return lugar ? bonito.replace(/(?<=\S\s)(De|Del|La|Las|Los|El|Y)(?=\s)/gu, (p: string) => p.toLocaleLowerCase("es-ES")) : bonito;
 }
 
 /** Lo que trae el JSON de toda España del Ministerio (el de las pruebas), resumido. Exportada para probarla sin red. */
@@ -103,7 +103,7 @@ export function leerGasolineras(json: unknown): Resumida[] {
       Math.round(lat * 1e5) / 1e5,
       Math.round(lon * 1e5) / 1e5,
       capitalizar(String(e["Rótulo"] ?? "Gasolinera")) || "Gasolinera",
-      capitalizar(String(e["Localidad"] ?? e["Municipio"] ?? "")),
+      capitalizar(String(e["Localidad"] ?? e["Municipio"] ?? ""), true),
       g95,
       g98,
       /^L-D:\s*24H$/i.test(horario.trim()),
@@ -156,7 +156,7 @@ export function leerGeoportal(json95: unknown, json98: unknown): Resumida[] {
       Math.round(lat * 1e5) / 1e5,
       Math.round(lon * 1e5) / 1e5,
       capitalizar(e.rotulo ?? "Gasolinera") || "Gasolinera",
-      capitalizar(e.localidad ?? e.municipio ?? ""),
+      capitalizar(e.localidad ?? e.municipio ?? "", true),
       g95,
       g98,
       /^L-D:\s*24H$/i.test((e.horario ?? "").trim()),
