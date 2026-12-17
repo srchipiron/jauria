@@ -1403,3 +1403,11 @@ los del mismo pasan a la salida de dentro) guarda la ruta (`lib/acciones-rutas.t
 guardadas» con su forma, km y club (solo las que siguen abiertas). Solo las ve quien guarda: ni el club de la ruta sabe
 quién la guardó. Tope de 100 con `candado_por_persona`. `/privacidad` lo cuenta. Prueba de recorrido de «Hacerla con…»
 ampliada (guardar, verla en /rutas, quitarla). No va en «Llévate tus datos» (son enlaces a rutas de otros).
+
+**17/12/2026 (sin versión pública ni migración) — Dos frenos de la auditoría completa.** Javi dijo «Sigue» a
+arreglarlos. (1) Confirmar con la contraseña (cambiarla, borrar la cuenta) pasa por el freno de «Entrar»: 5 fallos con
+la cuenta en 15 minutos, contados con los de «Entrar» (`contrasenaCorrecta` en `lib/supabase/servicio.ts` devuelve
+`"frenado"`). (2) La IP de los frenos sale de `lib/conexion.ts` (`ipDeConexion`): en Vercel, `x-vercel-forwarded-for`
+o `x-real-ip`, nunca la primera de `x-forwarded-for` que escribe quien se conecta. **Ojo:** si algún día se pone
+Cloudflare delante de Vercel, revisar `ipDeConexion` (todas las conexiones vendrían de IPs de Cloudflare). Prueba de
+recorrido «al confirmar con la contraseña… también frena a los 5 fallos».
