@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.46",
+    fecha: "2026-12-17",
+    titulo: "Las gasolineras de la ruta, ahora sí",
+    cambios: [
+      "«Gasolineras en la ruta» no os salía en las salidas: el Ministerio no deja entrar a los servidores de la app. Ahora los precios de toda España se bajan dos veces al día por otro lado y la app los lee de ahí, con la 95, la 98, si abren 24 horas y el aviso de tramo largo sin gasolinera.",
+    ],
+  },
+  {
     version: "0.89.42",
     fecha: "2026-12-17",
     titulo: "Guarda las rutas que te gustan",
@@ -37,14 +45,6 @@ export const NOVEDADES: Novedad[] = [
       "Tus rutas guardadas salen arriba del todo en «Rutas abiertas», con su forma y sus km, para hacerla con tu club cuando os venga bien o apuntarte a la próxima.",
     ],
     nota: "Ves una ruta buena un martes y el sábado ya no te acuerdas de cuál era. Ahora se queda apuntada.",
-  },
-  {
-    version: "0.89.41",
-    fecha: "2026-12-17",
-    titulo: "Las gasolineras de la ruta, ya en marcha",
-    cambios: [
-      "«Gasolineras en la ruta» no os salía en las salidas: el servicio del Ministerio que usaba no dejaba entrar a la app. Ahora los precios llegan por otro camino del mismo Ministerio y ya salen, con la 95, la 98 y el aviso de tramo largo sin gasolinera.",
-    ],
   },
   {
     version: "0.89.40",
