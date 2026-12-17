@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { borrarMiCuenta, cambiarContrasena, salirDelClub } from "@/lib/acciones";
 import { exigirSocio } from "@/lib/sesion";
-import { palabras } from "@/lib/tipos";
+import { esClub, palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Tu cuenta" };
 
@@ -56,7 +56,9 @@ export default async function TuCuenta({ params }: { params: Promise<{ club: str
       <section>
         <TituloSeccion id="mis-datos">Llévate tus datos</TituloSeccion>
         <p className="mb-3 text-muted-foreground">
-          Todo lo tuyo en un archivo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas y tus mensajes, en hojas que abre Excel, y la lista de tus fotos.
+          {/* En un grupo de amigos (o un club sin cuotas) no se habla de cuotas (auditoría del 17/12/2026). */}
+          Todo lo tuyo en un archivo: Mi taller, tus salidas, tus puntos, tus motos,{" "}
+          {esClub(club.tipo) && !club.sin_cuotas ? "tus cuotas y tus mensajes" : "tus mensajes"}, en hojas que abre Excel, y la lista de tus fotos.
           Para guardarlo, o por si un día quieres irte a otra app.
         </p>
         <a

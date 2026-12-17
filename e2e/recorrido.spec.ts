@@ -2439,6 +2439,10 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
 
     await page.goto("/c/ejemplo-norte/socios");
     await expect(page.getByRole("heading", { level: 1, name: "Miembros" })).toBeVisible();
+    // Llevarse sus datos no habla de cuotas en un grupo (auditoría del 17/12/2026).
+    await page.goto("/c/ejemplo-norte/perfil/cuenta");
+    await expect(page.getByText(/tus motos, tus mensajes, en hojas/)).toBeVisible();
+    await expect(page.getByText(/tus cuotas/)).toHaveCount(0);
 
     // Quien lo lleva ve «Plan del grupo» aunque sean pocos: desde mayo la web y el directo van con plan.
     await salirDeLaCuenta(page);
@@ -4586,14 +4590,14 @@ test("desde la página de una ruta abierta de otro club, «Hacerla con…» crea
     await page.goto(`/c/demo/salida/${original!.id}`);
     await expect(page.getByRole("heading", { name: TITULO })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Hacerla con/ })).toHaveCount(0);
-    // Sin cuenta: «Entrar para hacerla con mi club» y, tras entrar, de vuelta aquí (v0.89.36).
+    // Sin cuenta: «Entrar para hacerla con mi club o grupo» y, tras entrar, de vuelta aquí (v0.89.36).
     await sinTutorial(page);
-    await page.getByRole("link", { name: "Entrar para hacerla con mi club" }).click();
+    await page.getByRole("link", { name: "Entrar para hacerla con mi club o grupo" }).click();
     await page.getByLabel("Email").fill("presidente@norte.test");
     await page.getByLabel("Contraseña").fill(CONTRASENA);
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${original!.id}$`));
-    await expect(page.getByRole("link", { name: "Entrar para hacerla con mi club" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Entrar para hacerla con mi club o grupo" })).toHaveCount(0);
     await page.getByRole("link", { name: "Hacerla con Moto Club Cabo Mayor" }).click();
     await expect(page).toHaveURL(new RegExp(`/c/ejemplo-norte/salidas/nueva\\?ruta=${original!.id}$`));
     await expect(page.getByText(`Con la ruta de «${TITULO}», de Motoclub Viento Sur`)).toBeVisible();

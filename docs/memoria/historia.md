@@ -1371,3 +1371,10 @@ mejorando la app». `misPapelesAMano` (`lib/taller.ts`) trae la póliza y el per
 con el nombre de la moto si hay varias) y `ProblemaEnRuta` los enseña debajo del 112, en la salida y en el modo en ruta.
 Se amplió la novedad de la 0.89.37. Prueba de recorrido «el carné avisa en Mi taller y la asistencia del seguro…»
 ampliada con el enlace a la póliza.
+
+**v0.89.39 · Un grupo, con sus palabras (17/12/2026, auditoría nocturna del bloque «grupo»).** En «Tu cuenta», «Llévate
+tus datos» decía «tus cuotas» también en un grupo (y en un club sin cuotas): ahora solo con `esClub(tipo)` y sin
+`sin_cuotas`. Y en la página pública de una salida pasada, sin sesión, el botón decía «Entrar para hacerla con mi
+club» aunque el texto de encima ya hablara de «club o grupo»: ahora «… con mi club o grupo». Pruebas de recorrido: la
+del grupo mira la cuenta y la de «Hacerla con…» el nombre del botón.
+

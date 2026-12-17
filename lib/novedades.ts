@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.39",
+    fecha: "2026-12-17",
+    titulo: "Un grupo de amigos, con sus palabras",
+    cambios: [
+      "En un grupo de amigos, «Llévate tus datos» ya no habla de cuotas, que en un grupo no hay.",
+      "En una ruta abierta de otro, si aún no has entrado, el botón dice «Entrar para hacerla con mi club o grupo»: vale para los dos.",
+    ],
+  },
+  {
     version: "0.89.38",
     fecha: "2026-12-17",
     titulo: "Los papeles de la moto, en el móvil",
@@ -49,15 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Si la abres sin haber entrado, te ofrece entrar y volver a la misma ruta para hacerla con tu club, o crear el vuestro si aún no tenéis.",
     ],
     nota: "Muchas veces veo una ruta de otro club y pienso «esa la quiero hacer con los míos». Antes había que pedirles el GPX.",
-  },
-  {
-    version: "0.89.34",
-    fecha: "2026-12-16",
-    titulo: "Rutas hechas, también por dificultad",
-    cambios: [
-      "En «Rutas abiertas», debajo, en «Rutas que ya se hicieron», ahora también eliges la dificultad (fácil, media o exigente), además de la provincia y los km. Solo salen las dificultades que tienen alguna ruta.",
-    ],
-    nota: "Quien empieza no quiere ver puertos de montaña, y quien lleva años busca algo con miga. Así cada uno da con lo suyo antes.",
   },
 ];
 
