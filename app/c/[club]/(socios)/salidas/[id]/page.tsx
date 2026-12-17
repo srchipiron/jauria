@@ -23,6 +23,8 @@ import { PeligrosEnLaRuta } from "@/components/peligros-en-la-ruta";
 import { DgtEnLaRuta } from "@/components/dgt-en-la-ruta";
 import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
 import { GasolinerasEnLaRuta } from "@/components/gasolineras-en-la-ruta";
+import { PerfilRuta } from "@/components/perfil-ruta";
+import { perfilDeRuta } from "@/lib/perfil-ruta";
 import { gasolinerasEnLaRuta } from "@/lib/gasolineras";
 import { peligrosCercaDe } from "@/lib/peligros";
 import { urlDeFoto } from "@/lib/fotos";
@@ -160,6 +162,8 @@ export default async function DetalleDeSalida({
       ? dgtCercaDe(ruta, punto)
       : Promise.resolve({ incidencias: [], tramos: [] } as Awaited<ReturnType<typeof dgtCercaDe>>);
   // Gasolineras con el precio de hoy a menos de 1 km de la ruta: en salidas con trazado que quedan por delante.
+  // Cuánto sube y baja la ruta (el terreno no cambia: también en las pasadas).
+  const pPerfil = !cancelada && ruta ? perfilDeRuta(ruta) : Promise.resolve(null);
   const pGasolineras = !cancelada && !pasada && ruta ? gasolinerasEnLaRuta(ruta) : Promise.resolve(null);
   // Quién abre, quién cierra, botiquín y mecánica (lo ven quienes ven quién va).
   const pPapeles: Promise<Papel[]> = puede("privado.ver")
@@ -211,6 +215,7 @@ export default async function DetalleDeSalida({
   const faltaParaSalir = new Date(salida.fecha).getTime() - Date.now();
   const dgt = await pDgt;
   const gasolineras = await pGasolineras;
+  const perfil = await pPerfil;
   const enElMapa = [...avisosCerca, ...avisosDeLaDgt(dgt)];
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const cartel = urlDeFoto(salida.cartel_ruta);
@@ -468,6 +473,13 @@ export default async function DetalleDeSalida({
           <Users className="size-6 shrink-0" />
           El grupo en ruta: quién falta
         </Link>
+      ) : null}
+
+      {perfil ? (
+        <section aria-labelledby="como-es-la-ruta">
+          <h2 id="como-es-la-ruta" className="mb-3 text-lg font-bold">Cómo es la ruta</h2>
+          <PerfilRuta perfil={perfil} />
+        </section>
       ) : null}
 
       {/* Con trazado: el tiempo por toda la ruta, a la hora de paso y con las paradas. Sin él: el del punto de encuentro. */}

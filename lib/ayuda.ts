@@ -187,6 +187,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿Cómo sé cuánto sube y baja una ruta?",
+    respuesta:
+      "En la salida, si tiene la ruta subida, «Cómo es la ruta» dice cuántos metros sube y baja en total, lo más alto y en qué km, con el perfil dibujado. Pasa el dedo por el perfil para ver la altura en cada km. Las alturas salen del modelo del terreno de Copernicus (gratis, por Open-Meteo), mirando un punto por km: los repechos muy cortos pueden no salir. Si no sale, la salida no tiene ruta o el servicio no ha contestado a tiempo.",
+    palabras: "desnivel subida bajada altura altitud metros perfil puerto montaña cuesta repecho sube baja altimetria",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿De dónde salen las gasolineras y los precios de una salida?",
     respuesta:
       "Del Ministerio para la Transición Ecológica, que publica cada día el precio de todas las gasolineras de España. En una salida con la ruta subida, «Gasolineras en la ruta» enseña las que quedan a menos de 1 km del camino, con el km por el que pasáis, el precio de la 95 y la 98 y si abren 24 horas; si hay muchas, la más barata de cada tramo. Si hay 70 km o más sin ninguna, te avisa arriba para que repostéis antes. Son los precios de hoy: en una salida de dentro de unos días pueden cambiar. Si no sale, la salida no tiene ruta, ya ha pasado o el Ministerio no ha contestado a tiempo.",
@@ -982,6 +989,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿De dónde sale el tiempo que veo en una salida?",
       "¿Qué es «Según la DGT» en una salida?",
       "¿De dónde salen las gasolineras y los precios de una salida?",
+      "¿Cómo sé cuánto sube y baja una ruta?",
       "¿Por qué se ha cancelado sola una salida?",
       "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
       "¿Cómo abro a todo el mundo una salida que ya está creada?",

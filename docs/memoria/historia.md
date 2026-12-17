@@ -1403,3 +1403,15 @@ los del mismo pasan a la salida de dentro) guarda la ruta (`lib/acciones-rutas.t
 guardadas» con su forma, km y club (solo las que siguen abiertas). Solo las ve quien guarda: ni el club de la ruta sabe
 quién la guardó. Tope de 100 con `candado_por_persona`. `/privacidad` lo cuenta. Prueba de recorrido de «Hacerla con…»
 ampliada (guardar, verla en /rutas, quitarla). No va en «Llévate tus datos» (son enlaces a rutas de otros).
+
+**v0.89.48 · Cuánto sube y baja la ruta (17/12/2026, sin migración; idea 4 de las de Motoruta, Javi: «Sigue»).**
+`lib/perfil-ruta.ts` (solo servidor): `muestrear` toma un punto por km de la ruta (como mucho 300), pide sus alturas a
+Open-Meteo (`/v1/elevation`, modelo Copernicus de 90 m, gratis, 100 puntos por consulta, guardado un mes) y
+`calcularPerfil` suma subida y bajada con un umbral de 10 m (para no contar el ruido del modelo en llano), saca lo más
+alto, su km y ~80 puntos para el dibujo. `components/perfil-ruta.tsx` (cliente): texto «Sube X m y baja Y m. Lo más
+alto…» y el perfil en SVG con el color del club; al pasar el dedo o el ratón, «km N · M m». En la ficha de la salida,
+encima de «El tiempo en la ruta», también en salidas pasadas (el terreno no cambia). Lo de «tramos de tierra» de la
+idea no se hace: no hay datos gratis y fiables del firme sin bajar OpenStreetMap entero. Pruebas: muestra
+`e2e/datos/alturas.json` (`JAURIA_ALTURAS_FICHERO`, en `comprobaciones.yml`, `auditoria-preparar.sh` y
+`ensayo-mayo.sh`) y recorrido «la salida dice cuánto sube y baja la ruta…». Ojo: `toLocaleString("es-ES")` no pone
+punto en los números de 4 cifras (1240 m), como manda la RAE.

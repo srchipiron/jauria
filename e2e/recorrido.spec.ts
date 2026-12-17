@@ -4085,6 +4085,21 @@ test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qu�
   await expect(dgt).toContainText("Datos: DGT.");
 });
 
+test("la salida dice cuánto sube y baja la ruta, con su perfil", async ({ page }) => {
+  // Con JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json: de 350 m sube a 1240 m y vuelve a bajar a 350 m.
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas");
+  await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).first().click();
+  const seccion = page.locator("section", { has: page.getByRole("heading", { name: "Cómo es la ruta" }) });
+  await expect(seccion).toContainText("Sube 890 m y baja 890 m");
+  await expect(seccion).toContainText(/Lo más alto, 1240 m en el km \d+/);
+  const dibujo = seccion.getByRole("img", { name: /Perfil de la ruta: de 350 m a 1240 m/ });
+  await expect(dibujo).toBeVisible();
+  // Al tocar el perfil, dice la altura en ese km.
+  await dibujo.click();
+  await expect(seccion).toContainText(/km [\d,]+ · \d+ m/);
+});
+
 test("la salida enseña las gasolineras de la ruta con el precio de hoy y avisa del tramo largo sin ninguna", async ({ page }) => {
   // Con JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json: dos en Berja (km 9; la más barata abre 24 h),
   // una en Dalías (km 79), una en Madrid (no debe salir), una cooperativa que no vende al público y una que solo tiene
