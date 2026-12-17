@@ -53,3 +53,27 @@ export async function misRutasGuardadas(supabase: Awaited<ReturnType<typeof crea
     return { ...r, vuelve: otra && otra.id !== r.id ? otra : null };
   });
 }
+
+/**
+ * La próxima vez que el club hace una salida con el mismo nombre (sin contar mayúsculas), programada y por venir: para
+ * «¡La vuelven a hacer!» en una ya hecha o cancelada. `soloAbiertas` en la página abierta (la ve cualquiera).
+ */
+export async function proximaVez(
+  supabase: Awaited<ReturnType<typeof crearCliente>>,
+  clubId: string,
+  titulo: string,
+  sinEsta: string,
+  soloAbiertas: boolean,
+) {
+  let consulta = supabase
+    .from("salidas")
+    .select("id, fecha")
+    .eq("club_id", clubId)
+    .eq("estado", "programada")
+    .neq("id", sinEsta)
+    .ilike("titulo", titulo.trim().replace(/[\\%_]/g, "\\$&"))
+    .gte("fecha", new Date().toISOString());
+  if (soloAbiertas) consulta = consulta.eq("abierta", true);
+  const { data } = await consulta.order("fecha").limit(1).maybeSingle();
+  return data as { id: string; fecha: string } | null;
+}

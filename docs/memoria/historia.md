@@ -1416,3 +1416,13 @@ como la de «En tus otros clubes y grupos» (día con el color del club, título
 club vuelve a hacer, sin repetir la próxima salida ni las de otros clubes de arriba, como mucho 3. Lleva a la página
 abierta (`/c/<club>/salida/<id>`), que vale aunque no seas de ese club. Se amplió la novedad de la 0.89.43 (pasa a
 0.89.45; la 0.89.44 la cogió la auditoría #307). La prueba de recorrido de «la vuelven a hacer» mira también el Inicio.
+
+**v0.89.47 (17/12/2026) — «Repetirla otro día».** Sin migración. Siguiendo «Sigue». En la página interna de una salida
+ya pasada o cancelada, quien tiene `salidas.organizar` o `salidas.proponer` ve «Repetirla otro día»
+(`/salidas/nueva?repetir=<id>`). La página nueva lee esa salida del mismo club (la RLS decide) y llena el formulario:
+título, sitio y punto, ruta (nombre y enlace), paradas, plazas, detalles, motos y «abierta» (solo si quien crea puede
+abrirla; una ruta libre nunca). `FormularioNuevaSalida` pasa de `deOtroClub` a `base` (`SalidaDeBase`), que sirve para
+las dos cosas. `proximaVez` pasa a `lib/rutas-guardadas.ts` con `soloAbiertas`: la página interna también dice «¡La
+vuelven a hacer!» (sin exigir que sea abierta), porque a la gente del club la página abierta la manda a la interna y no
+lo veía. Prueba de recorrido «un jefe de ruta repite una salida ya hecha…».
+

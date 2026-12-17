@@ -4720,6 +4720,68 @@ test("una ruta ya hecha avisa de que el club la vuelve a hacer, también en tus 
   }
 });
 
+// «Repetirla otro día» (v0.89.47): desde una salida ya hecha, otra igual con todo puesto menos el día. Y la de antes avisa
+// de que vuelve. Al final se borran las dos.
+test("un jefe de ruta repite una salida ya hecha con todo puesto menos el día", async ({ page }) => {
+  const TITULO = `${TITULO_DE_PRUEBA} para repetir ${Date.now() % 100000}`;
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const { data: original, error } = await servicio
+    .from("salidas")
+    .insert({
+      club_id: club!.id,
+      titulo: TITULO,
+      fecha: new Date(Date.now() - 20 * 86_400_000).toISOString(),
+      punto_encuentro: "Venta de la prueba",
+      encuentro_lat: 36.84,
+      encuentro_lon: -2.46,
+      plazas: 12,
+      descripcion: "Detalles de la prueba",
+      abierta: true,
+      oficial: true,
+      ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3], [36.99, -2.2]],
+      paradas: [{ tipo: "desayuno", km: 10, minutos: 45, sitio: "Bar de la prueba" }],
+      creado_por: "10000000-0000-4000-8000-000000000004",
+    })
+    .select("id, ruta_km")
+    .single();
+  expect(error).toBeNull();
+  let copia: string | null = null;
+  try {
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${original!.id}`);
+    await page.getByRole("link", { name: "Repetirla otro día" }).click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salidas/nueva\\?repetir=${original!.id}$`));
+    await expect(page.getByText(`Repites «${TITULO}»`)).toBeVisible();
+    await expect(page.getByLabel("Nombre de la salida")).toHaveValue(TITULO);
+    await expect(page.getByLabel("Punto de encuentro", { exact: true })).toHaveValue("Venta de la prueba");
+    await expect(page.getByLabel("Plazas")).toHaveValue("12");
+    await expect(page.getByLabel("Detalles (opcional)")).toHaveValue("Detalles de la prueba");
+    const dia = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
+    if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+    await page.locator(`[data-dia="${dia}"]`).click();
+    await page.getByRole("button", { name: "Crear la salida" }).click();
+    await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+    copia = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    expect(copia).not.toBe(original!.id);
+    const { data: nueva } = await servicio.from("salidas").select("titulo, encuentro_lat, plazas, abierta, ruta_km, paradas").eq("id", copia).single();
+    expect(nueva!.titulo).toBe(TITULO);
+    expect(Number(nueva!.encuentro_lat)).toBeCloseTo(36.84);
+    expect(nueva!.plazas).toBe(12);
+    expect(nueva!.abierta).toBe(true);
+    expect(Math.round(Number(nueva!.ruta_km))).toBe(Math.round(Number(original!.ruta_km)));
+    expect(JSON.stringify(nueva!.paradas)).toContain("Bar de la prueba");
+    // La de antes, en su página abierta, ya lleva a la nueva.
+    await page.goto(`/c/demo/salida/${original!.id}`);
+    await expect(page.getByRole("link", { name: /La vuelven a hacer/ })).toHaveAttribute("href", new RegExp(copia));
+  } finally {
+    if (copia) await servicio.from("salidas").delete().eq("id", copia);
+    await servicio.from("salidas").delete().eq("id", original!.id);
+  }
+});
+
 // El muro de pegatinas (v0.89.24): el club sube la suya, no sale hasta que la administración la acepta y entonces sale
 // en la portada de Jauría. Al final se deja como estaba (sin pegatina ni el mensaje del equipo en el chat).
 test("el club manda su pegatina y sale en el muro cuando la administración la acepta", async ({ page, browser }) => {

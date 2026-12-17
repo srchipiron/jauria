@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.47",
+    fecha: "2026-12-17",
+    titulo: "Repetir una salida con un toque",
+    cambios: [
+      "En una salida ya hecha (o cancelada), quien puede crear salidas tiene «Repetirla otro día»: se abre una nueva con todo puesto, el punto de encuentro, la ruta, las paradas, las plazas y los detalles. Solo eliges el día y la hora.",
+      "Y en la salida de antes sale «¡La vuelven a hacer!» con el día, para quien la mire.",
+    ],
+    nota: "La ruta de los pueblos la hacemos cada primavera, y cada año volvía a meter todo a mano. Se acabó.",
+  },
+  {
     version: "0.89.45",
     fecha: "2026-12-17",
     titulo: "Guarda las rutas que te gustan",
@@ -47,16 +57,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "«Gasolineras en la ruta» no os salía en las salidas: el servicio del Ministerio que usaba no dejaba entrar a la app. Ahora los precios llegan por otro camino del mismo Ministerio y ya salen, con la 95, la 98 y el aviso de tramo largo sin gasolinera.",
     ],
-  },
-  {
-    version: "0.89.40",
-    fecha: "2026-12-17",
-    titulo: "Abrir la salida, en «Prepara la salida»",
-    cambios: [
-      "Al preparar una salida, en la lista de lo que falta sale también «Ábrela a todo el mundo»: con un toque sale en la web de tu club o grupo y en «Rutas abiertas» de Jauría, para que se apunten moteros de otros sitios.",
-      "Si preferís que sea solo para vosotros, «Me lo salto» y listo.",
-    ],
-    nota: "Hay pocas salidas abiertas todavía, y mucha gente sin grupo buscando con quién rodar. Así nadie se olvida de que se puede.",
   },
 ];
 
@@ -100,6 +100,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "En «Prepara la salida», «Ábrela a todo el mundo» a un toque, para que se apunten moteros de otros clubes y grupos.",
       "Tu póliza y tu permiso de circulación en «Mi taller», solo para ti, y a mano en «Tengo un problema en ruta».",
       "La ruta de otro club, a una salida vuestra con un toque («Hacerla con»), también entrando desde su página sin cuenta.",
       "Filtros por provincia, distancia y dificultad en «Rutas que ya se hicieron».",

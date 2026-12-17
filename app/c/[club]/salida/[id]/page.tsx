@@ -20,6 +20,7 @@ import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { clubPorSlug, direccionDelSitio, misClubes, misDatosParaRellenar, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { proximaVez } from "@/lib/rutas-guardadas";
 import { DIFICULTADES, ES_UUID } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string; id: string }> };
@@ -104,7 +105,7 @@ export default async function SalidaAbierta({ params }: Props) {
   const pasada = new Date(salida.fecha).getTime() < Date.now() - 12 * 60 * 60 * 1000;
   const enlace = `${await direccionDelSitio()}/c/${slug}/salida/${id}`;
   // Ya se hizo: ¿el club la vuelve a hacer? La próxima abierta con el mismo nombre, para apuntarse a esa.
-  const otraVez = pasada || cancelada ? await proximaVez(supabase, club.id, salida.titulo, id) : null;
+  const otraVez = pasada || cancelada ? await proximaVez(supabase, club.id, salida.titulo, id, true) : null;
   const dificultad = DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre;
   const datos = [
     { Icono: CalendarDays, texto: fechaLarga(salida.fecha) },
@@ -321,18 +322,3 @@ export default async function SalidaAbierta({ params }: Props) {
 }
 
 /** La próxima salida abierta del mismo club con el mismo nombre (sin contar mayúsculas), si la vuelven a hacer. */
-async function proximaVez(supabase: Awaited<ReturnType<typeof crearCliente>>, clubId: string, titulo: string, sinEsta: string) {
-  const { data } = await supabase
-    .from("salidas")
-    .select("id, fecha")
-    .eq("club_id", clubId)
-    .eq("abierta", true)
-    .eq("estado", "programada")
-    .neq("id", sinEsta)
-    .ilike("titulo", titulo.trim().replace(/[\\%_]/g, "\\$&"))
-    .gte("fecha", new Date().toISOString())
-    .order("fecha")
-    .limit(1)
-    .maybeSingle();
-  return data as { id: string; fecha: string } | null;
-}
