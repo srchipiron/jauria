@@ -9,7 +9,7 @@ import { DibujarRuta } from "@/components/dibujar-ruta";
 import { Mapa } from "@/components/mapa";
 import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
-import { guardarMapaDeSalida } from "@/lib/acciones";
+import { abrirSalida, guardarMapaDeSalida } from "@/lib/acciones";
 import { aligerar, kilometros, leerCoordenadas, nombreDeGpx, puntosDeGpx, type Punto } from "@/lib/gpx";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +27,8 @@ type Props = {
   /** La inscripción: si ya está abierta y lo que sale en su paso (el paso a paso, o el aviso del plan). */
   inscripcion: { hecho: boolean; contenido: ReactNode } | null;
   repartir: { hecho: boolean } | null;
+  /** Abrirla a todo el mundo (sale en «Rutas abiertas»); `null` si no se puede (una ruta libre de un club). */
+  abrir: { hecho: boolean; club: string } | null;
   /** Se acaba de crear: la vista va a la lista (tras crearla, la página llega desplazada desde el formulario). */
   recienCreada: boolean;
 };
@@ -132,6 +134,24 @@ export function PasosParaPreparar(props: Props) {
             frase: "Una imagen de la salida: sale en grande aquí y de fondo en el inicio de todos.",
             hecho: props.cartel,
             contenido: <IrA href={`${editar}#cartel`}>Subir el cartel</IrA>,
+          },
+        ]
+      : []),
+    ...(props.abrir
+      ? [
+          {
+            id: "abrir",
+            titulo: "Ábrela a todo el mundo",
+            frase: `Si quieres que venga más gente: saldrá en la web del ${props.abrir.club} y en «Rutas abiertas» de Jauría, y podrán apuntarse moteros de otros clubes y grupos. Quién va no se ve, solo cuántos sois.`,
+            hecho: props.abrir.hecho,
+            contenido: (
+              <Formulario
+                accion={abrirSalida.bind(null, slug, salidaId)}
+                boton="Abrirla a todo el mundo"
+                vaciar={false}
+                confirmar="¿Abrir la salida? La verá cualquiera, con el punto de encuentro y la ruta. Quién va no se ve: solo cuántos sois."
+              />
+            ),
           },
         ]
       : []),

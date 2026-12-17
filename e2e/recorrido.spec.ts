@@ -2756,7 +2756,7 @@ test("mi taller por kilómetros: apunta los km, una revisión a los km avisa y e
   await expect(page.getByRole("button", { name: "Imprimir o guardar en PDF" })).toBeVisible();
 });
 
-test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo que no hace falta y «Ahora no»", async ({ page }) => {
+test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo que no hace falta, abrirla y «Ahora no»", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -2779,7 +2779,7 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
   const preparar = page.getByRole("region", { name: "Prepara la salida" });
   try {
     // 1. El punto, abierto el primero.
-    await expect(preparar.getByText("0 de 5 hechos", { exact: false })).toBeVisible();
+    await expect(preparar.getByText("0 de 6 hechos", { exact: false })).toBeVisible();
     // Poner el punto con la posición no se llama «Estoy aquí»: ese es el botón de llegar, y el día de la salida
     // salen los dos en la misma pantalla (auditoría del 13/12/2026: Paco pulsó el del mapa creyendo que llegaba).
     await expect(preparar.getByRole("button", { name: "Mi posición" })).toBeVisible();
@@ -2787,7 +2787,7 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
     await preparar.getByLabel("O pega las coordenadas").fill("36.8381, -2.4597");
     await expect(page.getByTestId("punto-preparar")).toContainText("Marcado");
     await preparar.getByRole("button", { name: "Guardar el punto" }).click();
-    await expect(preparar.getByText("1 de 5 hechos", { exact: false })).toBeVisible();
+    await expect(preparar.getByText("1 de 6 hechos", { exact: false })).toBeVisible();
 
     // 2. La ruta, con su propio paso a paso: cómo la tienes → el fichero → mírala y guárdala.
     await expect(preparar.getByText("Paso 1 de 3")).toBeVisible();
@@ -2801,7 +2801,7 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
     await preparar.getByRole("button", { name: /^Siguiente/ }).click();
     await expect(preparar.getByRole("heading", { name: "Mírala y guárdala" })).toBeVisible();
     await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
-    await expect(preparar.getByText("2 de 5 hechos", { exact: false })).toBeVisible();
+    await expect(preparar.getByText("2 de 6 hechos", { exact: false })).toBeVisible();
     const { data } = await servicio.from("salidas").select("encuentro_lat, encuentro_lon, ruta_nombre, titulo").eq("id", id).single();
     expect(data).toMatchObject({ encuentro_lat: 36.8381, encuentro_lon: -2.4597, ruta_nombre: "Curvas de prepararla", titulo: "Salida para prepararla" });
 
@@ -2809,6 +2809,12 @@ test("prepara la salida paso a paso: el punto, la ruta desde un GPX, saltar lo q
     await expect(preparar.getByRole("link", { name: "Poner las paradas" })).toBeVisible();
     await preparar.getByRole("button", { name: "Me lo salto" }).click();
     await expect(preparar.getByRole("link", { name: "Subir el cartel" })).toBeVisible();
+    await preparar.getByRole("button", { name: "Me lo salto" }).click();
+    // Abrirla a todo el mundo, ahí mismo (v0.89.39): sale en «Rutas abiertas» y el paso queda hecho.
+    await preparar.getByRole("button", { name: "Abrirla a todo el mundo" }).click();
+    await expect(page.getByText("Abierta", { exact: true }).first()).toBeVisible();
+    await expect(preparar.getByText("3 de 6 hechos", { exact: false })).toBeVisible();
+    expect((await servicio.from("salidas").select("abierta").eq("id", id).single()).data!.abierta).toBe(true);
     await preparar.getByRole("button", { name: "Ahora no" }).click();
     await expect(preparar).toHaveCount(0);
     await page.reload();
@@ -2860,7 +2866,7 @@ test("en «Prepara la salida», la ruta también se puede dibujar en el mapa", a
     await expect(page.getByTestId("ruta-preparar")).toContainText("Ruta dibujada");
     await preparar.getByRole("button", { name: /^Siguiente/ }).click();
     await preparar.getByRole("button", { name: "Guardar la ruta" }).click();
-    await expect(preparar.getByText("2 de 5 hechos", { exact: false })).toBeVisible();
+    await expect(preparar.getByText("2 de 6 hechos", { exact: false })).toBeVisible();
     const { data } = await servicio.from("salidas").select("ruta_nombre, ruta").eq("id", id).single();
     expect(data?.ruta_nombre).toBe("Ruta dibujada en Jauría");
     expect(JSON.stringify(data?.ruta).length).toBeGreaterThan(20);

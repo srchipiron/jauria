@@ -26,6 +26,7 @@ export async function PreparaLaSalida({
   puedeCartel,
   conInscripcion,
   repartir,
+  abrir,
   recienCreada,
   tipo,
   administra,
@@ -48,6 +49,8 @@ export async function PreparaLaSalida({
   conInscripcion: boolean;
   /** Si ya hay gente apuntada con quien repartir los papeles (si no, el paso no sale). El botón es el de la salida. */
   repartir: { hecho: boolean } | null;
+  /** Abrirla a todo el mundo: `null` si no se puede (una ruta libre de un club). */
+  abrir: { hecho: boolean; club: string } | null;
   recienCreada: boolean;
   /** Para los textos de la inscripción (socios o miembros). */
   tipo: TipoClub;
@@ -83,6 +86,7 @@ export async function PreparaLaSalida({
           : null
       }
       repartir={repartir}
+      abrir={abrir}
       recienCreada={recienCreada}
     />
   );
