@@ -61,7 +61,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 
 - **Ideas de Family Bike (otra app de rutas, vista el 15/12/2026 a petición del dueño):** entrar con Google (hecho
-  el 15/12), ~~«la ruta de la semana» en la portada sacada de salidas abiertas ya hechas~~ (hecho en 0.89.33), guardar rutas como «pendiente» o
+  el 15/12), ~~«la ruta de la semana» en la portada sacada de salidas abiertas ya hechas~~ (hecho en 0.89.33), ~~guardar rutas como «pendiente»~~ (hecho en 0.89.42) o
   «hecha» (cuando haya más rutas abiertas; los filtros por km y dificultad ya están, v0.89.34; «Usar ruta» es «Hacerla con», v0.89.35), y un contador
   «ya somos N moteros» cuando la cifra impresione. El muro de pegatinas ya está (v0.89.24), con
   revisión de la administración antes de salir.
@@ -86,6 +86,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.42: «Guardar para hacerla otro día» en las rutas abiertas; salen en «Rutas abiertas».
 - v0.89.40: «Prepara la salida» ofrece abrirla a todo el mundo con un toque.
 - v0.89.39: en un grupo, «Llévate tus datos» sin cuotas; «Entrar para hacerla con mi club o grupo».
 - v0.89.38: la póliza y el permiso de circulación de Mi taller salen en «Tengo un problema en ruta».

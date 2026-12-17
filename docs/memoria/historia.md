@@ -1395,3 +1395,11 @@ cada provincia de `lib/provincias.ts`, con 50 km de margen; como mucho 8), guard
 de las pruebas (`JAURIA_GASOLINERAS_FICHERO`) sigue con la forma del JSON de toda España. Probado contra el Geoportal
 real con la ruta de ejemplo (Almería y Granada: 16 gasolineras). **Ojo:** el buscador del Geoportal no es un servicio
 documentado como API: si cambia, la sección deja de salir sin romper nada.
+
+**v0.89.42 (17/12/2026) — «Guardar para hacerla otro día».** Migración 164 (`rutas_guardadas`, JAU159), prueba 146.
+Siguiendo «sigue desarrollando la app e implementando mejoras» de Javi; es la idea de Family Bike de guardar rutas
+«pendientes» (en PENDIENTES). En la página pública de una salida abierta con trazado, quien tiene cuenta (de otro club:
+los del mismo pasan a la salida de dentro) guarda la ruta (`lib/acciones-rutas.ts`); en `/rutas`, arriba, «Tus rutas
+guardadas» con su forma, km y club (solo las que siguen abiertas). Solo las ve quien guarda: ni el club de la ruta sabe
+quién la guardó. Tope de 100 con `candado_por_persona`. `/privacidad` lo cuenta. Prueba de recorrido de «Hacerla con…»
+ampliada (guardar, verla en /rutas, quitarla). No va en «Llévate tus datos» (son enlaces a rutas de otros).

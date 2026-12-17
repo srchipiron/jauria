@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.42",
+    fecha: "2026-12-17",
+    titulo: "Guarda las rutas que te gustan",
+    cambios: [
+      "En la página de una ruta abierta de otro club, si tienes cuenta, toca «Guardar para hacerla otro día».",
+      "Tus rutas guardadas salen arriba del todo en «Rutas abiertas», con su forma y sus km, para hacerla con tu club cuando os venga bien o apuntarte a la próxima.",
+    ],
+    nota: "Ves una ruta buena un martes y el sábado ya no te acuerdas de cuál era. Ahora se queda apuntada.",
+  },
+  {
     version: "0.89.41",
     fecha: "2026-12-17",
     titulo: "Las gasolineras de la ruta, ya en marcha",
@@ -45,15 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Si preferís que sea solo para vosotros, «Me lo salto» y listo.",
     ],
     nota: "Hay pocas salidas abiertas todavía, y mucha gente sin grupo buscando con quién rodar. Así nadie se olvida de que se puede.",
-  },
-  {
-    version: "0.89.39",
-    fecha: "2026-12-17",
-    titulo: "Un grupo de amigos, con sus palabras",
-    cambios: [
-      "En un grupo de amigos, «Llévate tus datos» ya no habla de cuotas, que en un grupo no hay.",
-      "En una ruta abierta de otro, si aún no has entrado, el botón dice «Entrar para hacerla con mi club o grupo»: vale para los dos.",
-    ],
   },
 ];
 
@@ -97,6 +98,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Tu póliza y tu permiso de circulación en «Mi taller», solo para ti, y a mano en «Tengo un problema en ruta».",
       "La ruta de otro club, a una salida vuestra con un toque («Hacerla con»), también entrando desde su página sin cuenta.",
       "Filtros por provincia, distancia y dificultad en «Rutas que ya se hicieron».",
       "Las paradas de siempre se quedan guardadas: al preparar la siguiente salida, el sitio donde más paráis ya va puesto y los demás salen a un toque.",

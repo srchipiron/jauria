@@ -4604,6 +4604,18 @@ test("desde la página de una ruta abierta de otro club, «Hacerla con…» crea
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${original!.id}$`));
     await expect(page.getByRole("link", { name: "Entrar para hacerla con mi club o grupo" })).toHaveCount(0);
+    // «Guardar para hacerla otro día» (v0.89.42): sale arriba en «Rutas abiertas» y se quita desde la ruta.
+    await page.getByRole("button", { name: "Guardar para hacerla otro día" }).click();
+    await expect(page.getByText("La tienes guardada: sale arriba en «Rutas abiertas».")).toBeVisible();
+    await page.goto("/rutas");
+    const guardadas = page.getByRole("region", { name: "Tus rutas guardadas" });
+    await guardadas.getByRole("link", { name: new RegExp(TITULO) }).click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${original!.id}$`));
+    await page.getByRole("button", { name: "Quitar de guardadas" }).click();
+    await expect(page.getByRole("button", { name: "Guardar para hacerla otro día" })).toBeVisible();
+    await page.goto("/rutas");
+    await expect(page.getByRole("region", { name: "Tus rutas guardadas" })).toHaveCount(0);
+    await page.goto(`/c/demo/salida/${original!.id}`);
     await page.getByRole("link", { name: "Hacerla con Moto Club Cabo Mayor" }).click();
     await expect(page).toHaveURL(new RegExp(`/c/ejemplo-norte/salidas/nueva\\?ruta=${original!.id}$`));
     await expect(page.getByText(`Con la ruta de «${TITULO}», de Motoclub Viento Sur`)).toBeVisible();
