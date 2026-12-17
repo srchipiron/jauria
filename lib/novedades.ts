@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.41",
+    fecha: "2026-12-17",
+    titulo: "Las gasolineras de la ruta, ya en marcha",
+    cambios: [
+      "«Gasolineras en la ruta» no os salía en las salidas: el servicio del Ministerio que usaba no dejaba entrar a la app. Ahora los precios llegan por otro camino del mismo Ministerio y ya salen, con la 95, la 98 y el aviso de tramo largo sin gasolinera.",
+    ],
+  },
+  {
     version: "0.89.40",
     fecha: "2026-12-17",
     titulo: "Abrir la salida, en «Prepara la salida»",
@@ -46,17 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "En un grupo de amigos, «Llévate tus datos» ya no habla de cuotas, que en un grupo no hay.",
       "En una ruta abierta de otro, si aún no has entrado, el botón dice «Entrar para hacerla con mi club o grupo»: vale para los dos.",
     ],
-  },
-  {
-    version: "0.89.38",
-    fecha: "2026-12-17",
-    titulo: "Los papeles de la moto, en el móvil",
-    cambios: [
-      "En «Mi taller», en cada moto, ahora puedes guardar la póliza del seguro, el permiso de circulación, la ficha técnica o la ITV, en PDF o con una foto hecha con el móvil.",
-      "Se abren de un toque y solo los ves tú: ni tu club ni nadie más.",
-      "En una salida, en «Tengo un problema en ruta», tienes tu póliza y tu permiso de circulación a un toque, junto al teléfono de la grúa.",
-    ],
-    nota: "Siempre llevo los papeles en la guantera de mala manera. Así, si te paran en un control o tienes un percance, los tienes en el bolsillo.",
   },
 ];
 
@@ -158,6 +155,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "En «Mi taller» guardas los papeles de cada moto (seguro, permiso de circulación, ficha técnica, ITV) en PDF o foto, solo para ti, y los tienes a un toque en «Tengo un problema en ruta».",
       "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
