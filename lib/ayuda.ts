@@ -77,7 +77,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es «Prepara la salida»?",
     respuesta:
-      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel y la inscripción. El punto y la ruta se ponen ahí mismo; la ruta, paso a paso: eliges si tienes el fichero GPX, si la dibujas en el mapa o si tienes un enlace, la subes, la dibujas o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
+      "A quien lleva una salida, al crearla y mientras falte algo, le sale arriba en la salida la lista de lo que queda por poner, en orden: el punto de encuentro en el mapa (sin él no se puede abrir la ruta), la ruta, quién abre y quién cierra (cuando ya se ha apuntado alguien), las paradas, el cartel, abrirla a todo el mundo (para que salga en «Rutas abiertas»; no en una ruta libre de un club) y la inscripción. El punto y la ruta se ponen ahí mismo, y abrirla es un toque; la ruta, paso a paso: eliges si tienes el fichero GPX, si la dibujas en el mapa o si tienes un enlace, la subes, la dibujas o lo pegas y la ves en el mapa antes de guardarla. Lo demás te lleva a su sitio. Lo que no haga falta, «Me lo salto»; y con «Ahora no» la lista se esconde en ese móvil.",
     palabras: "preparar prepara salida paso a paso lista falta punto encuentro mapa ruta gpx enlace cartel paradas papeles inscripcion ahora no saltar",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
