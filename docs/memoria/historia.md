@@ -1434,6 +1434,17 @@ club vuelve a hacer, sin repetir la próxima salida ni las de otros clubes de ar
 abierta (`/c/<club>/salida/<id>`), que vale aunque no seas de ese club. Novedad propia (la 0.89.43 ya estaba
 juntada). La prueba de recorrido de «la vuelven a hacer» mira también el Inicio.
 
+**v0.89.46 · Las gasolineras, por GitHub y el almacén (17/12/2026, sin migración; Javi seguía sin ver la sección
+tras la 0.89.41).** Desde Vercel tampoco contesta el buscador del Geoportal (desde la nube de Claude sí; con la salida
+«Test» de `pa-onde-vamos` en local salen 46). Ahora `.github/workflows/gasolineras.yml` corre
+`scripts/gasolineras.mjs` a las 6:40 y 14:40 UTC (y al cambiar el script o el flujo en `desarrollo`): pide las 52
+provincias (95 y 98) una detrás de otra, ~2 min, ~11.000 gasolineras, y sube `datos/gasolineras.json` (~770 KB, ya en
+la forma `Resumida`) al cubo de las fotos; si fallan más de 5 provincias o salen menos de 5.000, no sube nada y se
+queda el de antes. `lib/gasolineras.ts` lo lee de `NEXT_PUBLIC_FOTOS_URL/datos/gasolineras.json` (una hora en caché)
+y, si no está, prueba el Geoportal directo. La novedad 0.89.41 decía «ya en marcha» sin estarlo: se sustituye por la
+0.89.46. **Ojo:** si algún día GitHub tampoco llega al Geoportal, el flujo falla en rojo y la app sigue con el último
+fichero subido (con precios cada vez más viejos).
+
 **17/12/2026 (sin versión pública ni migración) — Dos frenos de la auditoría completa.** Javi dijo «Sigue» a
 arreglarlos. (1) Confirmar con la contraseña (cambiarla, borrar la cuenta) pasa por el freno de «Entrar»: 5 fallos con
 la cuenta en 15 minutos, contados con los de «Entrar» (`contrasenaCorrecta` en `lib/supabase/servicio.ts` devuelve
