@@ -1444,3 +1444,11 @@ queda el de antes. `lib/gasolineras.ts` lo lee de `NEXT_PUBLIC_FOTOS_URL/datos/g
 y, si no está, prueba el Geoportal directo. La novedad 0.89.41 decía «ya en marcha» sin estarlo: se sustituye por la
 0.89.46. **Ojo:** si algún día GitHub tampoco llega al Geoportal, el flujo falla en rojo y la app sigue con el último
 fichero subido (con precios cada vez más viejos).
+
+**17/12/2026 (sin versión pública ni migración) — Dos frenos de la auditoría completa.** Javi dijo «Sigue» a
+arreglarlos. (1) Confirmar con la contraseña (cambiarla, borrar la cuenta) pasa por el freno de «Entrar»: 5 fallos con
+la cuenta en 15 minutos, contados con los de «Entrar» (`contrasenaCorrecta` en `lib/supabase/servicio.ts` devuelve
+`"frenado"`). (2) La IP de los frenos sale de `lib/conexion.ts` (`ipDeConexion`): en Vercel, `x-vercel-forwarded-for`
+o `x-real-ip`, nunca la primera de `x-forwarded-for` que escribe quien se conecta. **Ojo:** si algún día se pone
+Cloudflare delante de Vercel, revisar `ipDeConexion` (todas las conexiones vendrían de IPs de Cloudflare). Prueba de
+recorrido «al confirmar con la contraseña… también frena a los 5 fallos».

@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
 /**
@@ -39,13 +40,30 @@ export function crearClienteDeServicio() {
  * y se cierra al momento. Entrar con la sesión de verdad la sustituiría por una sin el segundo paso: la administración
  * lo perdía y, además, Supabase no deja cambiar la contraseña a quien tiene el segundo paso sin haberlo hecho.
  */
-export async function contrasenaCorrecta(email: string, contrasena: string): Promise<boolean> {
+/** Huella (sha256) de un email o una conexión para el freno de «Entrar»: nunca se guardan en claro. */
+export const huellaDeEntrada = (t: string) => createHash("sha256").update(`jauria:${t}`).digest("hex");
+
+/**
+ * Pasa por el mismo freno que «Entrar» (5 fallos con la cuenta en 15 minutos, contados juntos): con el móvil de otro
+ * desbloqueado no se pueden probar contraseñas sin fin al cambiarla o al borrar la cuenta. «frenado» si ya no deja.
+ */
+export async function contrasenaCorrecta(email: string, contrasena: string): Promise<boolean | "frenado"> {
   if (!contrasena) return false;
+  const servicio = crearClienteDeServicio();
+  const huellaEmail = huellaDeEntrada(email.toLowerCase());
+  if (servicio) {
+    const { data: permitida } = await servicio.rpc("entrada_permitida", { p_email: huellaEmail, p_ip: null });
+    if (permitida === false) return "frenado";
+  }
   const aparte = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { error } = await aparte.auth.signInWithPassword({ email, password: contrasena });
-  if (error) return false;
+  if (error) {
+    if (servicio && error.status !== 429) await servicio.rpc("entrada_fallida", { p_email: huellaEmail, p_ip: null });
+    return false;
+  }
+  if (servicio) await servicio.rpc("entrada_correcta", { p_email: huellaEmail });
   // Solo esta sesión de usar y tirar; las demás de la persona siguen abiertas.
   await aparte.auth.signOut({ scope: "local" });
   return true;
