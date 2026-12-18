@@ -39,25 +39,20 @@ export const NOVEDADES: Novedad[] = [
     nota: "No es lo mismo 150 km por la costa que 150 km de puertos. Así quien se apunta sabe a qué va, y quien lleva una moto pequeña o va de paquete también.",
   },
   {
+    version: "0.89.46",
+    fecha: "2026-12-17",
+    titulo: "Las gasolineras de la ruta, ahora sí",
+    cambios: [
+      "«Gasolineras en la ruta» no os salía en las salidas: el Ministerio no deja entrar a los servidores de la app. Ahora los precios de toda España se bajan dos veces al día por otro lado y la app los lee de ahí, con la 95, la 98, si abren 24 horas y el aviso de tramo largo sin gasolinera.",
+    ],
+  },
+  {
     version: "0.89.45",
     fecha: "2026-12-17",
     titulo: "Las rutas que guardaste, en tu Inicio",
     cambios: [
       "Si una ruta que guardaste para hacerla otro día la vuelve a poner su club, te sale en el Inicio de tu club, en «Vuelve una ruta que guardaste», con el día. Aunque la ruta sea de otro club: un toque y te apuntas.",
     ],
-  },
-  {
-    version: "0.89.44",
-    fecha: "2026-12-17",
-    titulo: "Si cambia la salida, te enteras",
-    cambios: [
-      "Si quien lleva una salida le cambia el día, la hora o el punto de encuentro, a quien va apuntado le llega un aviso en la campana, en el móvil y por correo. Y si una salida cancelada al final vuelve a hacerse, también.",
-      "Si dejas tu único club o grupo, al entrar llegas a «Tu cuenta», donde puedes llevarte tus datos o borrar la cuenta sin escribirnos.",
-      "El buscador de la ayuda saca primero la pregunta que buscas («borrar cuenta», «darme de baja»…).",
-      "Si la junta anula la invitación de alguien que lo pidió por la web, su petición vuelve a «Quieren entrar».",
-      "Arreglos pequeños: los nombres que empiezan por un emoji se ven bien, el aviso del ranking dice bien cuántos puntos te sacan, y ya no sale «Soy del club» a quien ha entrado y no es de ese club.",
-    ],
-    nota: "He repasado la app entera con cuatro probadores a la vez. Lo que más chirriaba: cambiar la hora de una salida y que nadie se enterase. Medio grupo esperando en la gasolinera no es plan.",
   },
 ];
 
@@ -102,6 +97,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si cambian el día, la hora o el punto de encuentro de una salida a la que vas, te llega un aviso en la campana, en el móvil y por correo.",
       "Guarda una ruta abierta de otro club para hacerla otro día: sale arriba en «Rutas abiertas» con su forma y sus km, y si el club la vuelve a poner, te avisa en el Inicio.",
       "Tu póliza y tu permiso de circulación en «Mi taller», solo para ti, y a mano en «Tengo un problema en ruta».",
       "La ruta de otro club, a una salida vuestra con un toque («Hacerla con»), también entrando desde su página sin cuenta.",

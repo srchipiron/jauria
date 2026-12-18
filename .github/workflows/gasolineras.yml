@@ -1,0 +1,61 @@
+# Las gasolineras de España con el precio de hoy, para «Gasolineras en la ruta» de las salidas.
+#
+# Los servidores de la app no consiguen respuesta del Ministerio (17/12/2026), así que lo baja GitHub dos veces al día
+# con scripts/gasolineras.mjs (buscador del Geoportal, provincia a provincia, unos 2 minutos) y lo deja en el almacén
+# de las fotos (R2) como `datos/gasolineras.json` (unos 800 KB). La app lo lee de ahí (lib/gasolineras.ts).
+# Gratis: unos 3 minutos de GitHub por vez.
+
+name: Gasolineras
+
+on:
+  schedule:
+    # 7:40 y 15:40 hora peninsular en invierno: las gasolineras cambian el precio sobre todo por la mañana.
+    - cron: "40 6,14 * * *"
+  workflow_dispatch:
+  push:
+    branches: [desarrollo]
+    paths: [".github/workflows/gasolineras.yml", "scripts/gasolineras.mjs"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gasolineras
+  cancel-in-progress: false
+
+jobs:
+  gasolineras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ALMACEN_URL: ${{ secrets.ALMACEN_URL }}
+      ALMACEN_CUBO: ${{ secrets.ALMACEN_CUBO }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.ALMACEN_CLAVE_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.ALMACEN_CLAVE_SECRETA }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      FOTOS_URL: ${{ vars.FOTOS_URL || 'https://fotos-pruebas.jauria.club' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bajar las gasolineras del Geoportal
+        run: node scripts/gasolineras.mjs gasolineras.json
+
+      - name: Subirlas al almacén
+        if: env.ALMACEN_URL != ''
+        run: |
+          aws s3 cp gasolineras.json "s3://$ALMACEN_CUBO/datos/gasolineras.json" \
+            --endpoint-url "$ALMACEN_URL" \
+            --content-type application/json \
+            --cache-control "public, max-age=3600"
+
+      - name: Comprobar que se leen
+        if: env.ALMACEN_URL != ''
+        run: |
+          curl -sf "${FOTOS_URL%/}/datos/gasolineras.json" -o leidas.json
+          node -e "const d=require('./leidas.json'); console.log(d.gasolineras.length + ' gasolineras del ' + d.fecha)"
