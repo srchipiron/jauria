@@ -21,7 +21,8 @@ import {
 import { localidadReal } from "@/lib/localidades";
 import { normalizar } from "@/lib/provincias";
 import { crearCliente } from "@/lib/supabase/server";
-import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
+import { contrasenaCorrecta, crearClienteDeServicio, huellaDeEntrada, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
+import { ipDeConexion } from "@/lib/conexion";
 import { mensajeDeError } from "@/lib/errores";
 import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
@@ -65,7 +66,9 @@ async function programarBienvenida(slug: string, quien?: string) {
 }
 
 /** Huella (sha256) de un email o una conexión para el freno de «Entrar»: nunca se guardan en claro. */
-const huella = (t: string) => createHash("sha256").update(`jauria:${t}`).digest("hex");
+const huella = huellaDeEntrada;
+
+const DEMASIADOS_INTENTOS = "Demasiados intentos fallidos. Espera unos 15 minutos y vuelve a probar, o usa «¿Se te ha olvidado la contraseña?».";
 
 export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const email = texto(datos, "email");
@@ -76,12 +79,12 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   // Se guardan huellas, nunca el email ni la conexión en claro.
   const servicio = crearClienteDeServicio();
   const cabeceras = await headers();
-  const ip = (cabeceras.get("x-forwarded-for") ?? cabeceras.get("x-real-ip") ?? "").split(",")[0]!.trim();
+  const ip = ipDeConexion(cabeceras);
   const huellaEmail = huella(email.toLowerCase());
   const huellaIp = ip ? huella(ip) : null;
   if (servicio) {
     const { data: permitida } = await servicio.rpc("entrada_permitida", { p_email: huellaEmail, p_ip: huellaIp });
-    if (permitida === false) return { error: "Demasiados intentos fallidos. Espera unos 15 minutos y vuelve a probar, o usa «¿Se te ha olvidado la contraseña?»." };
+    if (permitida === false) return { error: DEMASIADOS_INTENTOS };
   }
 
   const supabase = await crearCliente();
@@ -1281,7 +1284,7 @@ function aDireccion(nombre: string) {
  */
 async function huellaDeConexion(): Promise<string | null> {
   const cabeceras = await headers();
-  const ip = (cabeceras.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || cabeceras.get("x-real-ip")?.trim() || "";
+  const ip = ipDeConexion(cabeceras);
   if (!ip) return null;
   const secreto = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "jauria";
   return createHash("sha256").update(`${secreto}:${ip}`).digest("hex").slice(0, 32);
@@ -1676,7 +1679,9 @@ export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData):
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user?.email) return { error: "Vuelve a entrar para continuar." };
-  if (!(await contrasenaCorrecta(sesion.user.email, actual))) return { error: "La contraseña actual no es esa." };
+  const comprobada = await contrasenaCorrecta(sesion.user.email, actual);
+  if (comprobada === "frenado") return { error: DEMASIADOS_INTENTOS };
+  if (!comprobada) return { error: "La contraseña actual no es esa." };
   const { error } = await supabase.auth.updateUser({ password: nueva });
   if (error?.code === "insufficient_aal") return { error: "Antes de cambiarla, entra en la administración con el código del móvil." };
   if (error?.code === "reauthentication_needed") return { error: "Por seguridad, sal, vuelve a entrar y cámbiala justo después." };
@@ -1899,7 +1904,9 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   const { data: sesion } = await supabase.auth.getUser();
   const yo = sesion.user;
   if (!yo?.email) return { error: "Vuelve a entrar para continuar." };
-  if (!(await contrasenaCorrecta(yo.email, String(datos.get("contrasena") ?? "")))) return { error: "La contraseña no es correcta." };
+  const comprobada = await contrasenaCorrecta(yo.email, String(datos.get("contrasena") ?? ""));
+  if (comprobada === "frenado") return { error: DEMASIADOS_INTENTOS };
+  if (!comprobada) return { error: "La contraseña no es correcta." };
 
   // ¿Es el único presidente de algún club?
   const { data: mios } = await supabase.rpc("mis_clubes");
