@@ -690,6 +690,16 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
     await page.waitForURL(/\/editar$/);
   };
 
+  // A Elena, que va, le llega por correo cada cambio de punto y la vuelta de la salida (auditoría completa del 17/12/2026).
+  const desde = Date.now() - 2000;
+  const correoAElena = async (asunto: string) =>
+    expect(async () => {
+      const lista = (await (await fetch("http://127.0.0.1:56324/api/v1/messages?limit=50")).json()) as {
+        messages: { Subject: string; Created: string; To: { Address: string }[] }[];
+      };
+      expect(lista.messages.some((m) => m.Subject === asunto && Date.parse(m.Created) >= desde && m.To.some((t) => t.Address === "socio@demo.test"))).toBe(true);
+    }).toPass({ timeout: 20_000 });
+
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await page.getByRole("link", { name: new RegExp(SALIDA_EDITADA) }).click();
@@ -703,6 +713,7 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText(PUNTO_NUEVO)).toBeVisible();
   await expect(page.getByText(/· 08:30 h/).first()).toBeVisible(); // la ficha nueva: «viernes, 11 de diciembre · 08:30 h»
+  await correoAElena(`Cambia: ${SALIDA_EDITADA}`);
 
   await irAEditar();
   await page.getByRole("button", { name: "Cancelar la salida" }).click();
@@ -712,6 +723,7 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   await irAEditar();
   await page.getByRole("button", { name: "Volver a ponerla en pie" }).click();
   await expect(page.getByText("La salida está cancelada.")).toHaveCount(0);
+  await correoAElena(`Vuelve: ${SALIDA_EDITADA}`);
   await irAEditar();
   await page.getByLabel("Punto de encuentro", { exact: true }).fill(PUNTO_ORIGINAL);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
@@ -2545,7 +2557,7 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(26);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(27);
   // La de quien ya está dentro y pide ser socio dice qué hacer, no «invítale» (v0.89.23).
   await expect(page.frameLocator("iframe[title='Correo: Quiere dar el paso']").getByText(/cámbiale el rol en su ficha/)).toBeVisible();
   // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
@@ -2556,8 +2568,8 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 26 correos" }).click();
-  await expect(page.getByText(/Mandados los 26 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 27 correos" }).click();
+  await expect(page.getByText(/Mandados los 27 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la racha de quien acaba de llegar no le cuenta como fallos los meses de antes de entrar", async ({ page }) => {
@@ -3203,6 +3215,12 @@ test("«Hasta pronto» solo ofrece ir a tus otros clubes si te queda alguno", as
   await expect(page.getByRole("heading", { name: "Hasta pronto" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ir a mis otros clubes o grupos" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Ver clubes y grupos de Jauría" })).toBeVisible();
+  // Sin club, «Tu cuenta» del club no se abre: lleva a la de fuera, con «Descargar mis datos» y «Borrar mi cuenta».
+  await page.getByRole("link", { name: "Llevarme mis datos o borrar mi cuenta" }).click();
+  await page.waitForURL(/\/mi-cuenta$/);
+  await expect(page.getByText("Tu cuenta no está ahora en ningún club ni grupo.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Descargar mis datos" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Borrar mi cuenta para siempre" })).toBeVisible();
 });
 
 test("las cuotas entienden «1.200» y «40,50 €» como se escriben en España", async ({ page }) => {
