@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.46",
+    fecha: "2026-12-17",
+    titulo: "Las gasolineras de la ruta, ahora sí",
+    cambios: [
+      "«Gasolineras en la ruta» no os salía en las salidas: el Ministerio no deja entrar a los servidores de la app. Ahora los precios de toda España se bajan dos veces al día por otro lado y la app los lee de ahí, con la 95, la 98, si abren 24 horas y el aviso de tramo largo sin gasolinera.",
+    ],
+  },
+  {
     version: "0.89.45",
     fecha: "2026-12-17",
     titulo: "Las rutas que guardaste, en tu Inicio",
@@ -48,17 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "Arreglos pequeños: los nombres que empiezan por un emoji se ven bien, el aviso del ranking dice bien cuántos puntos te sacan, y ya no sale «Soy del club» a quien ha entrado y no es de ese club.",
     ],
     nota: "He repasado la app entera con cuatro probadores a la vez. Lo que más chirriaba: cambiar la hora de una salida y que nadie se enterase. Medio grupo esperando en la gasolinera no es plan.",
-  },
-  {
-    version: "0.89.43",
-    fecha: "2026-12-17",
-    titulo: "Guarda las rutas que te gustan",
-    cambios: [
-      "En la página de una ruta abierta de otro club, si tienes cuenta, toca «Guardar para hacerla otro día».",
-      "Tus rutas guardadas salen arriba del todo en «Rutas abiertas», con su forma y sus km, para hacerla con tu club cuando os venga bien o apuntarte a la próxima.",
-      "Y si el club vuelve a poner una ruta que ya hizo, en su página y en tus guardadas sale «¡La vuelven a hacer!» con el día, y te lleva a la nueva para apuntarte.",
-    ],
-    nota: "Ves una ruta buena un martes y el sábado ya no te acuerdas de cuál era. Ahora se queda apuntada.",
   },
 ];
 
@@ -103,6 +100,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Guarda una ruta abierta de otro club para hacerla otro día: sale arriba en «Rutas abiertas» con su forma y sus km, y si el club la vuelve a poner, te avisa en el Inicio.",
       "Tu póliza y tu permiso de circulación en «Mi taller», solo para ti, y a mano en «Tengo un problema en ruta».",
       "La ruta de otro club, a una salida vuestra con un toque («Hacerla con»), también entrando desde su página sin cuenta.",
       "Filtros por provincia, distancia y dificultad en «Rutas que ya se hicieron».",
