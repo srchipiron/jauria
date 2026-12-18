@@ -1403,3 +1403,74 @@ los del mismo pasan a la salida de dentro) guarda la ruta (`lib/acciones-rutas.t
 guardadas» con su forma, km y club (solo las que siguen abiertas). Solo las ve quien guarda: ni el club de la ruta sabe
 quién la guardó. Tope de 100 con `candado_por_persona`. `/privacidad` lo cuenta. Prueba de recorrido de «Hacerla con…»
 ampliada (guardar, verla en /rutas, quitarla). No va en «Llévate tus datos» (son enlaces a rutas de otros).
+
+**v0.89.43 (17/12/2026) — «¡La vuelven a hacer!».** Sin migración. Siguiendo «sigue mejorando la app». En la página
+pública de una salida abierta ya pasada (o cancelada), si el mismo club tiene otra abierta y programada por venir con el
+mismo nombre (sin contar mayúsculas: `proximaVez`, `ilike` con `%`/`_` escapados), sale un enlace a esa. En «Tus rutas
+guardadas» (`/rutas`), la tarjeta dice «Vuelve el …» y lleva a la nueva. Se amplió la novedad de la 0.89.42. Prueba de
+recorrido «una ruta ya hecha avisa de que el club la vuelve a hacer…».
+
+**v0.89.44 (17/12/2026) — Auditoría completa y sus arreglos.** Migración 165, prueba 147. Javi: «Sigue mejorando la
+app. Haz una auditoría completa y mejora». Cuatro probadores a la vez en local (llevar el club, salidas y socio, grupo y
+privacidad, cuenta, administración y calidad); informe en `docs/auditoria/2026-12-17-completa.md`. Sin fugas de datos.
+Arreglado: (1) cambiar día, hora o punto de encuentro, o volver a poner en pie una cancelada, no avisaba a nadie: ahora
+`private.salidas_marca_cambio` pone `salidas.cambiada_en`/`cambiada_por` (nadie lo pone a mano), aviso «cambiada» en
+`mis_avisos`, empuje al móvil (`private.empujar_salida_cambiada`) y correo `salida_cambiada` (`correoDeSalidaCambiada`,
+solo si la marca es de los últimos 5 minutos; ref con la marca, para no repetirlo). `cambiada_por` va **sin** clave
+ajena a `perfiles` a propósito: una segunda haría ambiguo `perfiles(...)` desde salidas. (2) Anular la invitación de una
+solicitud de la web la devuelve a «pendiente» si no queda otra invitación viva. (3) `/mi-cuenta`: «Tu cuenta» sin club
+(datos y borrar); `entrar` lleva ahí a quien no tiene club (antes un error y nada más). (4) `inicial()` en
+`lib/formato.ts`: la primera letra entera aunque sea un emoji (`charAt(0)` partía el emoji y daba el error #418 en cada
+carga; posible causa del #418 «sin repetir»). (5) Buscador de la ayuda: más nota si la palabra está en la pregunta o en
+sus palabras clave. Y leves: el aviso del ranking restaba 1 de más y decía «¡A por él!», «1 fotos», el correo de
+invitación de un club decía «grupo», «Soy del club: entrar» a quien tiene sesión, «Fuiste» vacío en `salidas.csv`,
+nombres de las barras de progreso, contraste de «Vencida» (oscuro) y de `/muy-pronto` (claro), y la portada ya no dice
+que el carné es solo de clubes.
+
+**v0.89.45 (17/12/2026) — «Vuelve una ruta que guardaste» en el Inicio.** Sin migración. Siguiendo «Sigue». Lo de
+`/rutas` (`misRutasGuardadas` y su «vuelve») pasa a `lib/rutas-guardadas.ts` y el Inicio de cada club lo usa: una lista
+como la de «En tus otros clubes y grupos» (día con el color del club, título, hora y club), solo con las guardadas que su
+club vuelve a hacer, sin repetir la próxima salida ni las de otros clubes de arriba, como mucho 3. Lleva a la página
+abierta (`/c/<club>/salida/<id>`), que vale aunque no seas de ese club. Novedad propia (la 0.89.43 ya estaba
+juntada). La prueba de recorrido de «la vuelven a hacer» mira también el Inicio.
+
+**v0.89.46 · Las gasolineras, por GitHub y el almacén (17/12/2026, sin migración; Javi seguía sin ver la sección
+tras la 0.89.41).** Desde Vercel tampoco contesta el buscador del Geoportal (desde la nube de Claude sí; con la salida
+«Test» de `pa-onde-vamos` en local salen 46). Ahora `.github/workflows/gasolineras.yml` corre
+`scripts/gasolineras.mjs` a las 6:40 y 14:40 UTC (y al cambiar el script o el flujo en `desarrollo`): pide las 52
+provincias (95 y 98) una detrás de otra, ~2 min, ~11.000 gasolineras, y sube `datos/gasolineras.json` (~770 KB, ya en
+la forma `Resumida`) al cubo de las fotos; si fallan más de 5 provincias o salen menos de 5.000, no sube nada y se
+queda el de antes. `lib/gasolineras.ts` lo lee de `NEXT_PUBLIC_FOTOS_URL/datos/gasolineras.json` (una hora en caché)
+y, si no está, prueba el Geoportal directo. La novedad 0.89.41 decía «ya en marcha» sin estarlo: se sustituye por la
+0.89.46. **Ojo:** si algún día GitHub tampoco llega al Geoportal, el flujo falla en rojo y la app sigue con el último
+fichero subido (con precios cada vez más viejos).
+
+**17/12/2026 (sin versión pública ni migración) — Dos frenos de la auditoría completa.** Javi dijo «Sigue» a
+arreglarlos. (1) Confirmar con la contraseña (cambiarla, borrar la cuenta) pasa por el freno de «Entrar»: 5 fallos con
+la cuenta en 15 minutos, contados con los de «Entrar» (`contrasenaCorrecta` en `lib/supabase/servicio.ts` devuelve
+`"frenado"`). (2) La IP de los frenos sale de `lib/conexion.ts` (`ipDeConexion`): en Vercel, `x-vercel-forwarded-for`
+o `x-real-ip`, nunca la primera de `x-forwarded-for` que escribe quien se conecta. **Ojo:** si algún día se pone
+Cloudflare delante de Vercel, revisar `ipDeConexion` (todas las conexiones vendrían de IPs de Cloudflare). Prueba de
+recorrido «al confirmar con la contraseña… también frena a los 5 fallos».
+
+**v0.89.47 (17/12/2026) — «Repetirla otro día».** Sin migración. Siguiendo «Sigue». En la página interna de una salida
+ya pasada o cancelada, quien tiene `salidas.organizar` o `salidas.proponer` ve «Repetirla otro día»
+(`/salidas/nueva?repetir=<id>`). La página nueva lee esa salida del mismo club (la RLS decide) y llena el formulario:
+título, sitio y punto, ruta (nombre y enlace), paradas, plazas, detalles, motos y «abierta» (solo si quien crea puede
+abrirla; una ruta libre nunca). `FormularioNuevaSalida` pasa de `deOtroClub` a `base` (`SalidaDeBase`), que sirve para
+las dos cosas. `proximaVez` pasa a `lib/rutas-guardadas.ts` con `soloAbiertas`: la página interna también dice «¡La
+vuelven a hacer!» (sin exigir que sea abierta), porque a la gente del club la página abierta la manda a la interna y no
+lo veía. Prueba de recorrido «un jefe de ruta repite una salida ya hecha…».
+
+
+**v0.89.48 · Cuánto sube y baja la ruta (17/12/2026, sin migración; idea 4 de las de Motoruta, Javi: «Sigue»).**
+`lib/perfil-ruta.ts` (solo servidor): `muestrear` toma un punto por km de la ruta (como mucho 300), pide sus alturas a
+Open-Meteo (`/v1/elevation`, modelo Copernicus de 90 m, gratis, 100 puntos por consulta, guardado un mes) y
+`calcularPerfil` suma subida y bajada con un umbral de 10 m (para no contar el ruido del modelo en llano), saca lo más
+alto, su km y ~80 puntos para el dibujo. `components/perfil-ruta.tsx` (cliente): texto «Sube X m y baja Y m. Lo más
+alto…» y el perfil en SVG con el color del club; al pasar el dedo o el ratón, «km N · M m». En la ficha de la salida,
+encima de «El tiempo en la ruta», también en salidas pasadas (el terreno no cambia). Lo de «tramos de tierra» de la
+idea no se hace: no hay datos gratis y fiables del firme sin bajar OpenStreetMap entero. Pruebas: muestra
+`e2e/datos/alturas.json` (`JAURIA_ALTURAS_FICHERO`, en `comprobaciones.yml`, `auditoria-preparar.sh` y
+`ensayo-mayo.sh`) y recorrido «la salida dice cuánto sube y baja la ruta…». Ojo: `toLocaleString("es-ES")` no pone
+punto en los números de 4 cifras (1240 m), como manda la RAE.

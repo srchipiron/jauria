@@ -64,6 +64,8 @@ jobs:
             echo "JAURIA_DGT_FICHEROS=e2e/datos/dgt"
             # Gasolineras con precio: las de muestra (cerca de la ruta de ejemplo), sin pedir nada al Ministerio de verdad.
             echo "JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json"
+            # Alturas de la ruta: inventadas, sin pedir nada a Open-Meteo.
+            echo "JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json"
           } > .env.local
           rm estado.env
 

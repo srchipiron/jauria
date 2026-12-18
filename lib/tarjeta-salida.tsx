@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { aligerar, type Punto } from "@/lib/gpx";
 import { iconoSvg } from "@/lib/lobo";
+import { inicial } from "@/lib/formato";
 
 // La tarjeta de una salida para mandar por WhatsApp o subir a historias: vertical (1080×1350, la de Instagram), con la
 // ruta dibujada como una raya (sin teselas de mapa: no cuestan nada y no hace falta pedirlas a nadie), el club, la
@@ -140,7 +141,7 @@ export async function tarjetaDeSalida({
                   fontWeight: 700,
                 }}
               >
-                {club.trim().charAt(0).toUpperCase()}
+                {inicial(club)}
               </div>
               <div style={{ fontSize: 38, fontWeight: 700, color: "#e7e1dc", maxWidth: 820 }}>{club}</div>
             </div>

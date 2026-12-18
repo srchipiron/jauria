@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
@@ -690,6 +690,16 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
     await page.waitForURL(/\/editar$/);
   };
 
+  // A Elena, que va, le llega por correo cada cambio de punto y la vuelta de la salida (auditoría completa del 17/12/2026).
+  const desde = Date.now() - 2000;
+  const correoAElena = async (asunto: string) =>
+    expect(async () => {
+      const lista = (await (await fetch("http://127.0.0.1:56324/api/v1/messages?limit=50")).json()) as {
+        messages: { Subject: string; Created: string; To: { Address: string }[] }[];
+      };
+      expect(lista.messages.some((m) => m.Subject === asunto && Date.parse(m.Created) >= desde && m.To.some((t) => t.Address === "socio@demo.test"))).toBe(true);
+    }).toPass({ timeout: 20_000 });
+
   await entrar(page, "ruta@demo.test");
   await page.getByRole("link", { name: "Salidas", exact: true }).click();
   await page.getByRole("link", { name: new RegExp(SALIDA_EDITADA) }).click();
@@ -703,6 +713,7 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText(PUNTO_NUEVO)).toBeVisible();
   await expect(page.getByText(/· 08:30 h/).first()).toBeVisible(); // la ficha nueva: «viernes, 11 de diciembre · 08:30 h»
+  await correoAElena(`Cambia: ${SALIDA_EDITADA}`);
 
   await irAEditar();
   await page.getByRole("button", { name: "Cancelar la salida" }).click();
@@ -712,6 +723,7 @@ test("el jefe de ruta edita una salida, la cancela y la vuelve a poner en pie", 
   await irAEditar();
   await page.getByRole("button", { name: "Volver a ponerla en pie" }).click();
   await expect(page.getByText("La salida está cancelada.")).toHaveCount(0);
+  await correoAElena(`Vuelve: ${SALIDA_EDITADA}`);
   await irAEditar();
   await page.getByLabel("Punto de encuentro", { exact: true }).fill(PUNTO_ORIGINAL);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
@@ -2545,7 +2557,7 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(26);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(27);
   // La de quien ya está dentro y pide ser socio dice qué hacer, no «invítale» (v0.89.23).
   await expect(page.frameLocator("iframe[title='Correo: Quiere dar el paso']").getByText(/cámbiale el rol en su ficha/)).toBeVisible();
   // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
@@ -2556,8 +2568,8 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 26 correos" }).click();
-  await expect(page.getByText(/Mandados los 26 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 27 correos" }).click();
+  await expect(page.getByText(/Mandados los 27 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la racha de quien acaba de llegar no le cuenta como fallos los meses de antes de entrar", async ({ page }) => {
@@ -3203,6 +3215,12 @@ test("«Hasta pronto» solo ofrece ir a tus otros clubes si te queda alguno", as
   await expect(page.getByRole("heading", { name: "Hasta pronto" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ir a mis otros clubes o grupos" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Ver clubes y grupos de Jauría" })).toBeVisible();
+  // Sin club, «Tu cuenta» del club no se abre: lleva a la de fuera, con «Descargar mis datos» y «Borrar mi cuenta».
+  await page.getByRole("link", { name: "Llevarme mis datos o borrar mi cuenta" }).click();
+  await page.waitForURL(/\/mi-cuenta$/);
+  await expect(page.getByText("Tu cuenta no está ahora en ningún club ni grupo.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Descargar mis datos" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Borrar mi cuenta para siempre" })).toBeVisible();
 });
 
 test("las cuotas entienden «1.200» y «40,50 €» como se escriben en España", async ({ page }) => {
@@ -4085,6 +4103,21 @@ test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qu�
   await expect(dgt).toContainText("Datos: DGT.");
 });
 
+test("la salida dice cuánto sube y baja la ruta, con su perfil", async ({ page }) => {
+  // Con JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json: de 350 m sube a 1240 m y vuelve a bajar a 350 m.
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas");
+  await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).first().click();
+  const seccion = page.locator("section", { has: page.getByRole("heading", { name: "Cómo es la ruta" }) });
+  await expect(seccion).toContainText("Sube 890 m y baja 890 m");
+  await expect(seccion).toContainText(/Lo más alto, 1240 m en el km \d+/);
+  const dibujo = seccion.getByRole("img", { name: /Perfil de la ruta: de 350 m a 1240 m/ });
+  await expect(dibujo).toBeVisible();
+  // Al tocar el perfil, dice la altura en ese km.
+  await dibujo.click();
+  await expect(seccion).toContainText(/km [\d,]+ · \d+ m/);
+});
+
 test("la salida enseña las gasolineras de la ruta con el precio de hoy y avisa del tramo largo sin ninguna", async ({ page }) => {
   // Con JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json: dos en Berja (km 9; la más barata abre 24 h),
   // una en Dalías (km 79), una en Madrid (no debe salir), una cooperativa que no vende al público y una que solo tiene
@@ -4685,6 +4718,103 @@ test("mi taller: un socio guarda la póliza de su moto, la abre y nadie más pue
   expect((await page.request.get(direccion)).status()).toBe(404);
 });
 
+// «La vuelven a hacer» (v0.89.43): una ruta ya hecha que el club vuelve a poner (mismo nombre, abierta) lleva a la
+// próxima, en su página y en «Tus rutas guardadas».
+test("una ruta ya hecha avisa de que el club la vuelve a hacer, también en tus rutas guardadas y en tu inicio", async ({ page }) => {
+  const TITULO = `${TITULO_DE_PRUEBA} ruta que vuelve ${Date.now() % 100000}`;
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const comun = { club_id: club!.id, punto_encuentro: "Gasolinera de la prueba", abierta: true, oficial: true, ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3]], creado_por: "10000000-0000-4000-8000-000000000001" };
+  const { data: hecha } = await servicio.from("salidas").insert({ ...comun, titulo: TITULO, fecha: new Date(Date.now() - 30 * 86_400_000).toISOString() }).select("id").single();
+  const { data: proxima } = await servicio.from("salidas").insert({ ...comun, titulo: TITULO.toUpperCase(), fecha: new Date(Date.now() + 9 * 86_400_000).toISOString() }).select("id").single();
+  try {
+    await page.goto(`/c/demo/salida/${hecha!.id}`);
+    await page.getByRole("link", { name: /La vuelven a hacer/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${proxima!.id}$`));
+    await expect(page.getByRole("link", { name: /La vuelven a hacer/ })).toHaveCount(0);
+
+    await entrarEnNorte(page, "presidente@norte.test");
+    await page.goto(`/c/demo/salida/${hecha!.id}`);
+    await page.getByRole("button", { name: "Guardar para hacerla otro día" }).click();
+    await expect(page.getByText("La tienes guardada: sale arriba en «Rutas abiertas».")).toBeVisible();
+    await page.goto("/rutas");
+    const tarjeta = page.getByRole("region", { name: "Tus rutas guardadas" }).getByRole("link", { name: new RegExp(TITULO) });
+    await expect(tarjeta).toContainText("Vuelve el");
+    await expect(tarjeta).toHaveAttribute("href", `/c/demo/salida/${proxima!.id}`);
+    // Y en el Inicio de su propio club, aunque la ruta sea de otro: a un toque de apuntarse.
+    await page.goto("/c/ejemplo-norte/inicio");
+    const aviso = page.getByRole("region", { name: "Vuelve una ruta que guardaste" }).getByRole("link", { name: new RegExp(TITULO) });
+    await expect(aviso).toContainText("Motoclub Viento Sur");
+    await expect(aviso).toHaveAttribute("href", `/c/demo/salida/${proxima!.id}`);
+  } finally {
+    await servicio.from("salidas").delete().in("id", [hecha!.id, proxima!.id]);
+  }
+});
+
+// «Repetirla otro día» (v0.89.47): desde una salida ya hecha, otra igual con todo puesto menos el día. Y la de antes avisa
+// de que vuelve. Al final se borran las dos.
+test("un jefe de ruta repite una salida ya hecha con todo puesto menos el día", async ({ page }) => {
+  const TITULO = `${TITULO_DE_PRUEBA} para repetir ${Date.now() % 100000}`;
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const { data: original, error } = await servicio
+    .from("salidas")
+    .insert({
+      club_id: club!.id,
+      titulo: TITULO,
+      fecha: new Date(Date.now() - 20 * 86_400_000).toISOString(),
+      punto_encuentro: "Venta de la prueba",
+      encuentro_lat: 36.84,
+      encuentro_lon: -2.46,
+      plazas: 12,
+      descripcion: "Detalles de la prueba",
+      abierta: true,
+      oficial: true,
+      ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3], [36.99, -2.2]],
+      paradas: [{ tipo: "desayuno", km: 10, minutos: 45, sitio: "Bar de la prueba" }],
+      creado_por: "10000000-0000-4000-8000-000000000004",
+    })
+    .select("id, ruta_km")
+    .single();
+  expect(error).toBeNull();
+  let copia: string | null = null;
+  try {
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${original!.id}`);
+    await page.getByRole("link", { name: "Repetirla otro día" }).click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salidas/nueva\\?repetir=${original!.id}$`));
+    await expect(page.getByText(`Repites «${TITULO}»`)).toBeVisible();
+    await expect(page.getByLabel("Nombre de la salida")).toHaveValue(TITULO);
+    await expect(page.getByLabel("Punto de encuentro", { exact: true })).toHaveValue("Venta de la prueba");
+    await expect(page.getByLabel("Plazas")).toHaveValue("12");
+    await expect(page.getByLabel("Detalles (opcional)")).toHaveValue("Detalles de la prueba");
+    const dia = new Date(Date.now() + 6 * 86400000).toISOString().slice(0, 10);
+    if ((await page.locator(`[data-dia="${dia}"]`).count()) === 0) await page.getByRole("button", { name: "Mes siguiente" }).click();
+    await page.locator(`[data-dia="${dia}"]`).click();
+    await page.getByRole("button", { name: "Crear la salida" }).click();
+    await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+    copia = /salidas\/([0-9a-f-]{36})/.exec(page.url())![1]!;
+    expect(copia).not.toBe(original!.id);
+    const { data: nueva } = await servicio.from("salidas").select("titulo, encuentro_lat, plazas, abierta, ruta_km, paradas").eq("id", copia).single();
+    expect(nueva!.titulo).toBe(TITULO);
+    expect(Number(nueva!.encuentro_lat)).toBeCloseTo(36.84);
+    expect(nueva!.plazas).toBe(12);
+    expect(nueva!.abierta).toBe(true);
+    expect(Math.round(Number(nueva!.ruta_km))).toBe(Math.round(Number(original!.ruta_km)));
+    expect(JSON.stringify(nueva!.paradas)).toContain("Bar de la prueba");
+    // La de antes, en su página abierta, ya lleva a la nueva.
+    await page.goto(`/c/demo/salida/${original!.id}`);
+    await expect(page.getByRole("link", { name: /La vuelven a hacer/ })).toHaveAttribute("href", new RegExp(copia));
+  } finally {
+    if (copia) await servicio.from("salidas").delete().eq("id", copia);
+    await servicio.from("salidas").delete().eq("id", original!.id);
+  }
+});
+
 // El muro de pegatinas (v0.89.24): el club sube la suya, no sale hasta que la administración la acepta y entonces sale
 // en la portada de Jauría. Al final se deja como estaba (sin pegatina ni el mensaje del equipo en el chat).
 test("el club manda su pegatina y sale en el muro cuando la administración la acepta", async ({ page, browser }) => {
@@ -4734,5 +4864,26 @@ test("el club manda su pegatina y sale en el muro cuando la administración la a
   } finally {
     await servicio.from("pegatinas").delete().eq("club_id", CLUB);
     await servicio.from("chat_mensajes").delete().eq("club_id", CLUB).like("texto", "%muro de pegatinas%");
+  }
+});
+
+test("al confirmar con la contraseña (borrar la cuenta) también frena a los 5 fallos", async ({ page }) => {
+  const EMAIL = "socio3@demo.test";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const huellaEmail = createHash("sha256").update(`jauria:${EMAIL}`).digest("hex");
+  try {
+    await entrar(page, EMAIL);
+    await page.goto("/c/demo/perfil/cuenta");
+    // Siempre con una contraseña mala: si el freno fallase, la cuenta no se borra.
+    for (let i = 0; i < 6; i++) {
+      await page.getByLabel("Tu contraseña, para confirmar").fill(`no-es-esta-${i}`);
+      await page.getByRole("checkbox", { name: "Sí, quiero borrar mi cuenta y todo lo mío" }).check();
+      await page.getByRole("button", { name: "Borrar mi cuenta para siempre" }).click();
+      await expect(page.getByText(i < 5 ? "La contraseña no es correcta." : /Demasiados intentos fallidos/)).toBeVisible();
+    }
+  } finally {
+    await servicio.from("intentos_entrada").delete().eq("email_huella", huellaEmail);
   }
 });

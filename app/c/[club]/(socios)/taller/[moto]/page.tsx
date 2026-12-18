@@ -102,7 +102,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
                     <div className="min-w-0 flex-1 basis-48">
                       <p className="flex flex-wrap items-center gap-2 font-semibold">
                         {nombreDeFecha(x)}
-                        {vencida ? <Badge variant="aviso" className="bg-destructive text-white">Vencida</Badge> : cerca ? <Badge variant="aviso">Pronto</Badge> : null}
+                        {vencida ? <Badge variant="aviso" className="bg-destructive text-white dark:text-black">Vencida</Badge> : cerca ? <Badge variant="aviso">Pronto</Badge> : null}
                       </p>
                       <p className={cerca ? "text-sm font-medium text-destructive" : "text-sm text-muted-foreground"}>
                         {diaCorto(x.vence)} · {cuandoVence(x.vence, hoy)}

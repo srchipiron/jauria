@@ -13,6 +13,7 @@ import {
   correoDeSolicitud,
   correoDeInvitacion,
   correoDeSalidaCancelada,
+  correoDeSalidaCambiada,
   correoDeSalidaNueva,
   correoParaLaAdministracion,
   correoParaCrearClub,
@@ -20,7 +21,8 @@ import {
 import { localidadReal } from "@/lib/localidades";
 import { normalizar } from "@/lib/provincias";
 import { crearCliente } from "@/lib/supabase/server";
-import { contrasenaCorrecta, crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
+import { contrasenaCorrecta, crearClienteDeServicio, huellaDeEntrada, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
+import { ipDeConexion } from "@/lib/conexion";
 import { mensajeDeError } from "@/lib/errores";
 import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
@@ -64,7 +66,9 @@ async function programarBienvenida(slug: string, quien?: string) {
 }
 
 /** Huella (sha256) de un email o una conexión para el freno de «Entrar»: nunca se guardan en claro. */
-const huella = (t: string) => createHash("sha256").update(`jauria:${t}`).digest("hex");
+const huella = huellaDeEntrada;
+
+const DEMASIADOS_INTENTOS = "Demasiados intentos fallidos. Espera unos 15 minutos y vuelve a probar, o usa «¿Se te ha olvidado la contraseña?».";
 
 export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const email = texto(datos, "email");
@@ -75,12 +79,12 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   // Se guardan huellas, nunca el email ni la conexión en claro.
   const servicio = crearClienteDeServicio();
   const cabeceras = await headers();
-  const ip = (cabeceras.get("x-forwarded-for") ?? cabeceras.get("x-real-ip") ?? "").split(",")[0]!.trim();
+  const ip = ipDeConexion(cabeceras);
   const huellaEmail = huella(email.toLowerCase());
   const huellaIp = ip ? huella(ip) : null;
   if (servicio) {
     const { data: permitida } = await servicio.rpc("entrada_permitida", { p_email: huellaEmail, p_ip: huellaIp });
-    if (permitida === false) return { error: "Demasiados intentos fallidos. Espera unos 15 minutos y vuelve a probar, o usa «¿Se te ha olvidado la contraseña?»." };
+    if (permitida === false) return { error: DEMASIADOS_INTENTOS };
   }
 
   const supabase = await crearCliente();
@@ -109,7 +113,7 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   // Venía de un enlace a una pantalla de su club (una salida que le pasaron por WhatsApp): vuelve a ella.
   if (ES_RUTA_DEL_CLUB.test(siguiente)) redirect(siguiente);
   // Venía de compartir una ruta desde otra app (Kurviger…) sin tener la sesión abierta.
-  if (siguiente === "/compartir-ruta") redirect(siguiente);
+  if (siguiente === "/compartir-ruta" || siguiente === "/mi-cuenta") redirect(siguiente);
 
   const { data } = await supabase.rpc("mis_clubes");
   const clubes = (data ?? []) as MiClub[];
@@ -119,11 +123,9 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
     // Quien administra Jauría puede no ser de ningún club.
     const { data: admin } = await supabase.rpc("estado_admin");
     if (admin) redirect("/admin");
-    // Sin club (todavía o ya no): la sesión se queda abierta para que pueda aceptar una invitación.
-    return {
-      error:
-        "Tu cuenta no está ahora en ningún club ni grupo. Si te invitan, abre el enlace que te pasen y entrarás con esta misma cuenta.",
-    };
+    // Sin club (todavía o ya no): la sesión se queda abierta para que pueda aceptar una invitación, y va a «Tu cuenta»
+    // sin club, donde también puede llevarse sus datos o borrar la cuenta (auditoría completa del 17/12/2026).
+    redirect("/mi-cuenta");
   }
   redirect(`/c/${destino.slug}/inicio`);
 }
@@ -731,8 +733,10 @@ export async function guardarSalida(slug: string, id: string, _previo: EstadoAcc
   }
   if (anterior && "cartel_ruta" in cartel) await borrarFotos(supabase, [anterior]);
   // Si se han subido las plazas, a quien estaba en la lista de espera le llega el aviso (solo si de verdad hay sitio).
-  const sitioDeCorreo = await direccionDelSitio();
+  const [sitioDeCorreo, quien] = await Promise.all([direccionDelSitio(), miId(supabase)]);
   after(() => correoDeHueco({ sitio: sitioDeCorreo, salidaId: id }));
+  // Si ha cambiado el día, la hora o el punto de encuentro (lo marca la base de datos), a quien va le llega el aviso.
+  after(() => correoDeSalidaCambiada({ sitio: sitioDeCorreo, salidaId: id, quien }));
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/salidas/${id}`);
 }
@@ -762,6 +766,10 @@ export async function cambiarEstadoDeSalida(slug: string, id: string, estado: "p
   if (estado === "cancelada") {
     const [sitio, quien] = await Promise.all([direccionDelSitio(), miId(supabase)]);
     after(() => correoDeSalidaCancelada({ sitio, salidaId: id, quien }));
+  } else {
+    // Vuelve a hacerse: quien la vio cancelada tiene que saberlo.
+    const [sitio, quien] = await Promise.all([direccionDelSitio(), miId(supabase)]);
+    after(() => correoDeSalidaCambiada({ sitio, salidaId: id, quien, vuelve: true }));
   }
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/salidas/${id}`);
@@ -942,7 +950,7 @@ export async function anularInvitacion(slug: string, id: string, _previo: Estado
   const { error } = await supabase.from("invitaciones").update({ estado: "anulada" }).eq("id", id);
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: "Invitación anulada: ese enlace ya no sirve." };
+  return { ok: "Invitación anulada: ese enlace ya no sirve. Si lo pidió por la web, vuelve a «Quieren entrar»." };
 }
 
 export async function descartarSolicitud(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
@@ -1276,7 +1284,7 @@ function aDireccion(nombre: string) {
  */
 async function huellaDeConexion(): Promise<string | null> {
   const cabeceras = await headers();
-  const ip = (cabeceras.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || cabeceras.get("x-real-ip")?.trim() || "";
+  const ip = ipDeConexion(cabeceras);
   if (!ip) return null;
   const secreto = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "jauria";
   return createHash("sha256").update(`${secreto}:${ip}`).digest("hex").slice(0, 32);
@@ -1671,7 +1679,9 @@ export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData):
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user?.email) return { error: "Vuelve a entrar para continuar." };
-  if (!(await contrasenaCorrecta(sesion.user.email, actual))) return { error: "La contraseña actual no es esa." };
+  const comprobada = await contrasenaCorrecta(sesion.user.email, actual);
+  if (comprobada === "frenado") return { error: DEMASIADOS_INTENTOS };
+  if (!comprobada) return { error: "La contraseña actual no es esa." };
   const { error } = await supabase.auth.updateUser({ password: nueva });
   if (error?.code === "insufficient_aal") return { error: "Antes de cambiarla, entra en la administración con el código del móvil." };
   if (error?.code === "reauthentication_needed") return { error: "Por seguridad, sal, vuelve a entrar y cámbiala justo después." };
@@ -1894,7 +1904,9 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   const { data: sesion } = await supabase.auth.getUser();
   const yo = sesion.user;
   if (!yo?.email) return { error: "Vuelve a entrar para continuar." };
-  if (!(await contrasenaCorrecta(yo.email, String(datos.get("contrasena") ?? "")))) return { error: "La contraseña no es correcta." };
+  const comprobada = await contrasenaCorrecta(yo.email, String(datos.get("contrasena") ?? ""));
+  if (comprobada === "frenado") return { error: DEMASIADOS_INTENTOS };
+  if (!comprobada) return { error: "La contraseña no es correcta." };
 
   // ¿Es el único presidente de algún club?
   const { data: mios } = await supabase.rpc("mis_clubes");

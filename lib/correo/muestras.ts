@@ -84,6 +84,7 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
       yaDentro: "Ya es simpatizante y quiere ser socia.",
     })),
     m("salida_cancelada", "Salida cancelada", "Se cancela una salida: a quien estaba apuntado.", C.salidaCancelada({ sitio, club, salida, nombre: "Carmen", baja })),
+    m("salida_cambiada", "Salida cambiada", "Cambia el día, la hora o el punto de encuentro, o vuelve tras cancelarla: a quien va.", C.salidaCambiada({ sitio, club, salida, nombre: "Carmen", baja })),
     m("resumen", "Lo que se mueve en tu club", "Algún jueves, como mucho una vez al mes, a quien lleva días sin entrar y solo si hay novedades.", C.resumenDelClub({
       sitio, club, nombre: "Carmen", salidas: [{ titulo: salida.titulo, fecha: salida.fecha, apuntados: 8 }], noticias: { cuantas: 2, ultima: "Cena de Navidad: apúntate antes del día 10" }, mensajes: 34, baja,
     })),

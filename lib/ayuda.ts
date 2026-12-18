@@ -25,8 +25,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo repetir una ruta que ya hicimos otra vez?",
     respuesta:
-      "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla.",
-    palabras: "repetir ruta anterior antes otra vez misma de siempre reutilizar copiar gpx crear salida",
+      "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla. Y si quieres repetir la salida entera, entra en la que ya hicisteis y toca «Repetirla otro día»: se abre una nueva con el punto de encuentro, la ruta, las paradas, las plazas y los detalles ya puestos; solo eliges el día. En la de antes sale «¡La vuelven a hacer!» con el día de la nueva.",
+    palabras: "repetir ruta anterior antes otra vez misma de siempre reutilizar copiar duplicar salida entera cada año gpx crear salida",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
@@ -184,6 +184,13 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta:
       "De Open-Meteo, un servicio gratuito de previsión. Si la salida tiene la ruta subida, ves «El tiempo en la ruta»: a qué hora pasáis por cada sitio, contando las paradas, y el tiempo que hará justo entonces, con avisos de lluvia, frío, calor, viento o niebla. Si no tiene ruta, sale el del punto de encuentro de dos en dos horas. Solo para salidas de las dos próximas semanas. Se pide sin mandar nada tuyo y se pone al día cada hora: mírala otra vez la víspera. Si no sale, falta la ruta o el punto en el mapa, la salida queda lejos o el servicio no ha contestado a tiempo.",
     palabras: "tiempo prevision lluvia temperatura sol nubes meteo clima open-meteo ruta hora de paso frio viento",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "¿Cómo sé cuánto sube y baja una ruta?",
+    respuesta:
+      "En la salida, si tiene la ruta subida, «Cómo es la ruta» dice cuántos metros sube y baja en total, lo más alto y en qué km, con el perfil dibujado. Pasa el dedo por el perfil para ver la altura en cada km. Las alturas salen del modelo del terreno de Copernicus (gratis, por Open-Meteo), mirando un punto por km: los repechos muy cortos pueden no salir. Si no sale, la salida no tiene ruta o el servicio no ha contestado a tiempo.",
+    palabras: "desnivel subida bajada altura altitud metros perfil puerto montaña cuesta repecho sube baja altimetria",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
@@ -421,7 +428,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo veo las rutas de otros clubes?",
     respuesta:
-      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha; las que llevan ruta enseñan su forma en la tarjeta. Debajo, «Rutas que ya se hicieron»: las rutas abiertas que los clubes ya rodaron, con su forma y sus km (sin el punto de encuentro), para sacar ideas; se filtran por provincia, distancia y dificultad. Si una te gusta, en su página toca «Hacerla con» y el nombre de tu club o grupo: se abre una salida nueva vuestra con ese trazado ya puesto. O «Guardar para hacerla otro día»: tus rutas guardadas salen arriba del todo en «Rutas abiertas». Una de ellas sale cada semana en la portada de Jauría, como «La ruta de la semana». Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas o, si ya está creada, ábrela de un toque en «Compartir la salida». En el ordenador, el mapa se acerca y se aleja con la rueda del ratón, o con los botones + y −.",
+      "En «Salidas» → «Rutas abiertas» (también en la portada de Jauría) tienes todas las salidas abiertas de los clubes de Jauría en un mapa, y las filtras por provincia, tipo de moto y fecha; las que llevan ruta enseñan su forma en la tarjeta. Debajo, «Rutas que ya se hicieron»: las rutas abiertas que los clubes ya rodaron, con su forma y sus km (sin el punto de encuentro), para sacar ideas; se filtran por provincia, distancia y dificultad. Si una te gusta, en su página toca «Hacerla con» y el nombre de tu club o grupo: se abre una salida nueva vuestra con ese trazado ya puesto. O «Guardar para hacerla otro día»: tus rutas guardadas salen arriba del todo en «Rutas abiertas», y si el club la vuelve a poner, te dice el día y te lleva a la nueva (también te avisa en el Inicio de tu club, en «Vuelve una ruta que guardaste»). Una de ellas sale cada semana en la portada de Jauría, como «La ruta de la semana». Para que las vuestras salgan ahí, márcalas como «abiertas» al crearlas o, si ya está creada, ábrela de un toque en «Compartir la salida». En el ordenador, el mapa se acerca y se aleja con la rueda del ratón, o con los botones + y −.",
     palabras: "otros clubes rutas abiertas comunidad mapa provincia filtrar quedar conocer gente rutas hechas pasadas ideas km distancia",
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
@@ -812,7 +819,7 @@ export const PREGUNTAS: Pregunta[] = [
     pregunta: "¿Cómo me salgo del club o borro mi cuenta?",
     respuesta:
       "En «Perfil» → «Tu cuenta»: «Dejar el club» te saca de este club (y de las salidas que vienen) y «Borrar mi cuenta» lo borra todo, tus fotos incluidas, y no se puede deshacer. Si eres el único presidente, antes tienes que pasar el cargo a otro.",
-    palabras: "salir dejar club baja borrar cuenta eliminar datos privacidad",
+    palabras: "salir salgo salirme irme irse marcharme dejar dejarlo club grupo baja darme borrar borro eliminar quitar cuenta datos privacidad",
     donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta" },
   },
   {
@@ -909,9 +916,16 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué correos me manda Jauría y cómo los quito?",
     respuesta:
-      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas y las canceladas, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Si puedes crear salidas en tu club y lleva más de diez días sin ninguna por delante, un martes te llega un aviso para poner la próxima (como mucho uno al mes, y no si has entrado esos días). Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
+      "Te escribimos para lo importante: la invitación de tu club, la bienvenida, las salidas nuevas, las canceladas y las que cambian de día, hora o sitio, el recordatorio la tarde antes de cada salida a la que vas (si se espera lluvia, tormenta, viento fuerte, frío o niebla en la ruta, te lo dice ya en el asunto) y las respuestas a tus avisos. Si puedes crear salidas en tu club y lleva más de diez días sin ninguna por delante, un martes te llega un aviso para poner la próxima (como mucho uno al mes, y no si has entrado esos días). Eliges cuáles quieres en «Avisos» (la campana) → «Por correo», o tocando «No quiero recibir estos correos» al pie de cualquiera. Los de tu cuenta (recuperar la contraseña) llegan siempre. Si no te llegan, mira en la carpeta de spam y marca que no lo es.",
     palabras: "correo email mail emails correos avisos recordatorio lluvia tiempo mañana baja darse de baja spam no me llegan notificaciones novedades resumen mi taller",
     donde: { texto: "Ir a los avisos", ruta: "/avisos#correo" },
+  },
+  {
+    pregunta: "¿Me entero si cambian una salida a la que voy?",
+    respuesta:
+      "Sí. Si quien la lleva le cambia el día, la hora o el punto de encuentro, o la vuelve a poner en pie después de cancelarla, te sale en la campana («Ha cambiado: mira el día, la hora y el sitio»), en el móvil si tienes los avisos encendidos y por correo. Al abrir la salida lo ves ya cambiado. Si eres tú quien la cambia, a ti no te llega.",
+    palabras: "cambio cambia cambiado hora dia fecha punto encuentro sitio retrasa adelanta avisan aviso entero vuelve cancelada",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
     pregunta: "¿Podemos hablar en ruta con el móvil bloqueado (llamada de WhatsApp)?",
@@ -982,6 +996,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿De dónde sale el tiempo que veo en una salida?",
       "¿Qué es «Según la DGT» en una salida?",
       "¿De dónde salen las gasolineras y los precios de una salida?",
+      "¿Cómo sé cuánto sube y baja una ruta?",
       "¿Por qué se ha cancelado sola una salida?",
       "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
       "¿Cómo abro a todo el mundo una salida que ya está creada?",
@@ -1058,6 +1073,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "Alguien ha subido una foto o un mensaje que no toca, ¿qué hago?",
       "¿Cómo dejo de ver a alguien que me molesta?",
       "¿Qué correos me manda Jauría y cómo los quito?",
+      "¿Me entero si cambian una salida a la que voy?",
     ],
   },
   {

@@ -6,11 +6,13 @@ import { Marca } from "@/components/marca";
 import { RutasAbiertas, type RutaDeClub } from "@/components/rutas-abiertas";
 import { RutasHechas, type RutaHecha } from "@/components/rutas-hechas";
 import { Button } from "@/components/ui/button";
-import { misClubes, usuarioActual } from "@/lib/sesion";
+import { misClubes } from "@/lib/sesion";
 import { TituloSeccion } from "@/components/tarjetas";
 import { TrazadoRuta } from "@/components/trazado-ruta";
 import { crearCliente } from "@/lib/supabase/server";
+import { misRutasGuardadas } from "@/lib/rutas-guardadas";
 import { formaPequena } from "@/lib/gpx";
+import { fechaCorta } from "@/lib/formato";
 import { COLUMNAS_SALIDA, type Dificultad, type Salida } from "@/lib/tipos";
 
 export const metadata: Metadata = {
@@ -122,11 +124,12 @@ export default async function Rutas() {
               {guardadas.map((r) => (
                 <li key={r.id} style={{ "--primary": r.club.color } as React.CSSProperties}>
                   <Link
-                    href={`/c/${r.club.slug}/salida/${r.id}`}
+                    href={`/c/${r.club.slug}/salida/${r.vuelve?.id ?? r.id}`}
                     className="flex h-full flex-col gap-2 rounded-xl border border-tono/10 p-3 transition-colors hover:border-primary/60"
                   >
                     <TrazadoRuta puntos={r.trazado} className="rounded-lg bg-muted/60 text-primary" />
                     <span className="leading-tight font-bold">{r.titulo}</span>
+                    {r.vuelve ? <span className="text-sm font-semibold text-primary">Vuelve el {fechaCorta(r.vuelve.fecha)}</span> : null}
                     <span className="mt-auto text-sm text-muted-foreground">
                       {r.km ? `${Math.round(r.km)} km · ` : ""}
                       {r.club.nombre}
@@ -153,20 +156,4 @@ export default async function Rutas() {
       <HechoConJauria />
     </div>
   );
-}
-
-/** Las rutas que guardé con «Guardar para hacerla otro día» (migración 164), las que siguen abiertas y con trazado. */
-async function misRutasGuardadas(supabase: Awaited<ReturnType<typeof crearCliente>>) {
-  if (!(await usuarioActual())) return [];
-  const { data } = await supabase
-    .from("rutas_guardadas")
-    .select("guardada_en, salidas(id, titulo, ruta, ruta_km, abierta, clubes(slug, nombre, color))")
-    .order("guardada_en", { ascending: false })
-    .limit(100);
-  return ((data ?? []) as unknown as {
-    salidas: { id: string; titulo: string; ruta: unknown; ruta_km: number | null; abierta: boolean; clubes: { slug: string; nombre: string; color: string } | null } | null;
-  }[]).flatMap(({ salidas: s }) => {
-    const trazado = s?.abierta && s.clubes ? formaPequena(s.ruta, 60) : null;
-    return s && s.clubes && trazado && trazado.length >= 2 ? [{ id: s.id, titulo: s.titulo, km: s.ruta_km === null ? null : Number(s.ruta_km), trazado, club: s.clubes }] : [];
-  });
 }

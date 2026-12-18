@@ -207,7 +207,7 @@ export default async function EditarSalida({
             : "Al cancelarla sigue a la vista, marcada como cancelada, y nadie más se puede apuntar. Los apuntados se conservan por si se retoma."}
         </p>
         {cancelada ? (
-          <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "programada")} boton="Volver a ponerla en pie" variante="outline" confirmar="¿Volver a poner la salida en pie? Vuelve a verse como programada." />
+          <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "programada")} boton="Volver a ponerla en pie" variante="outline" confirmar="¿Volver a poner la salida en pie? A quienes iban les llega un aviso." />
         ) : (
           <Formulario accion={cambiarEstadoDeSalida.bind(null, slug, id, "cancelada")} boton="Cancelar la salida" variante="outline" confirmar="¿Cancelar la salida? A quienes iban les llega un aviso." />
         )}

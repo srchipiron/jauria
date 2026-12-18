@@ -20,6 +20,7 @@ import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { clubPorSlug, direccionDelSitio, misClubes, misDatosParaRellenar, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { proximaVez } from "@/lib/rutas-guardadas";
 import { DIFICULTADES, ES_UUID } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string; id: string }> };
@@ -103,6 +104,8 @@ export default async function SalidaAbierta({ params }: Props) {
   const cancelada = salida.estado === "cancelada";
   const pasada = new Date(salida.fecha).getTime() < Date.now() - 12 * 60 * 60 * 1000;
   const enlace = `${await direccionDelSitio()}/c/${slug}/salida/${id}`;
+  // Ya se hizo: ¿el club la vuelve a hacer? La próxima abierta con el mismo nombre, para apuntarse a esa.
+  const otraVez = pasada || cancelada ? await proximaVez(supabase, club.id, salida.titulo, id, true) : null;
   const dificultad = DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre;
   const datos = [
     { Icono: CalendarDays, texto: fechaLarga(salida.fecha) },
@@ -163,6 +166,17 @@ export default async function SalidaAbierta({ params }: Props) {
               </a>
             </Visor>
           ) : null}
+          {otraVez ? (
+            <Link
+              href={`/c/${slug}/salida/${otraVez.id}`}
+              className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-primary p-4 text-lg font-semibold"
+            >
+              <CalendarDays className="size-6 shrink-0 text-primary" />
+              <span>
+                ¡La vuelven a hacer! El {fechaLarga(otraVez.fecha)} a las {hora(otraVez.fecha)} h. <span className="text-primary underline underline-offset-2">Apúntate a esa</span>
+              </span>
+            </Link>
+          ) : null}
           {salida.oficial ? null : (
             <p className="border-l-4 border-amber-400 py-2 pl-4 text-lg">
               <strong className="text-amber-300">Ruta libre, no oficial.</strong> La propone un {club.tipo === "grupo" ? "miembro" : "socio"} por su cuenta: {club.nombre} no la organiza ni se hace
@@ -203,9 +217,13 @@ export default async function SalidaAbierta({ params }: Props) {
                   <Link href={`/c/${slug}?vengo=${encodeURIComponent(salida.titulo)}#unirme`}>Quiero ir</Link>
                 </Button>
               )}
-              <Button asChild variant="outline" size="lg">
-                <Link href={entrarYVolver}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
-              </Button>
+              {/* Con sesión ya se sabe que no es de aquí (a los de dentro se les pasa a la salida de dentro): sin este botón,
+                  que le llevaba al inicio de su propio club (auditoría completa del 17/12/2026). */}
+              {sinSesion ? (
+                <Button asChild variant="outline" size="lg">
+                  <Link href={entrarYVolver}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
+                </Button>
+              ) : null}
             </section>
           ) : null}
 
@@ -306,3 +324,5 @@ export default async function SalidaAbierta({ params }: Props) {
     </div>
   );
 }
+
+/** La próxima salida abierta del mismo club con el mismo nombre (sin contar mayúsculas), si la vuelven a hacer. */

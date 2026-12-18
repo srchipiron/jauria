@@ -32,6 +32,7 @@ export const NO_MIRAR = [
   "/mis-datos",
   "/borrar-cuenta",
   "/hasta-pronto",
+  "/mi-cuenta",
   "/correo/",
   "/carne/",
   "/ir/",
