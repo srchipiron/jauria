@@ -1404,6 +1404,12 @@ guardadas» con su forma, km y club (solo las que siguen abiertas). Solo las ve 
 quién la guardó. Tope de 100 con `candado_por_persona`. `/privacidad` lo cuenta. Prueba de recorrido de «Hacerla con…»
 ampliada (guardar, verla en /rutas, quitarla). No va en «Llévate tus datos» (son enlaces a rutas de otros).
 
+**v0.89.43 (17/12/2026) — «¡La vuelven a hacer!».** Sin migración. Siguiendo «sigue mejorando la app». En la página
+pública de una salida abierta ya pasada (o cancelada), si el mismo club tiene otra abierta y programada por venir con el
+mismo nombre (sin contar mayúsculas: `proximaVez`, `ilike` con `%`/`_` escapados), sale un enlace a esa. En «Tus rutas
+guardadas» (`/rutas`), la tarjeta dice «Vuelve el …» y lleva a la nueva. Se amplió la novedad de la 0.89.42. Prueba de
+recorrido «una ruta ya hecha avisa de que el club la vuelve a hacer…».
+
 **v0.89.44 (17/12/2026) — Auditoría completa y sus arreglos.** Migración 165, prueba 147. Javi: «Sigue mejorando la
 app. Haz una auditoría completa y mejora». Cuatro probadores a la vez en local (llevar el club, salidas y socio, grupo y
 privacidad, cuenta, administración y calidad); informe en `docs/auditoria/2026-12-17-completa.md`. Sin fugas de datos.

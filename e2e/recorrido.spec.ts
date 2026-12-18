@@ -4703,6 +4703,36 @@ test("mi taller: un socio guarda la póliza de su moto, la abre y nadie más pue
   expect((await page.request.get(direccion)).status()).toBe(404);
 });
 
+// «La vuelven a hacer» (v0.89.43): una ruta ya hecha que el club vuelve a poner (mismo nombre, abierta) lleva a la
+// próxima, en su página y en «Tus rutas guardadas».
+test("una ruta ya hecha avisa de que el club la vuelve a hacer, también en tus rutas guardadas", async ({ page }) => {
+  const TITULO = `${TITULO_DE_PRUEBA} ruta que vuelve ${Date.now() % 100000}`;
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const comun = { club_id: club!.id, punto_encuentro: "Gasolinera de la prueba", abierta: true, oficial: true, ruta: [[36.84, -2.46], [36.9, -2.4], [36.95, -2.3]], creado_por: "10000000-0000-4000-8000-000000000001" };
+  const { data: hecha } = await servicio.from("salidas").insert({ ...comun, titulo: TITULO, fecha: new Date(Date.now() - 30 * 86_400_000).toISOString() }).select("id").single();
+  const { data: proxima } = await servicio.from("salidas").insert({ ...comun, titulo: TITULO.toUpperCase(), fecha: new Date(Date.now() + 9 * 86_400_000).toISOString() }).select("id").single();
+  try {
+    await page.goto(`/c/demo/salida/${hecha!.id}`);
+    await page.getByRole("link", { name: /La vuelven a hacer/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/c/demo/salida/${proxima!.id}$`));
+    await expect(page.getByRole("link", { name: /La vuelven a hacer/ })).toHaveCount(0);
+
+    await entrarEnNorte(page, "presidente@norte.test");
+    await page.goto(`/c/demo/salida/${hecha!.id}`);
+    await page.getByRole("button", { name: "Guardar para hacerla otro día" }).click();
+    await expect(page.getByText("La tienes guardada: sale arriba en «Rutas abiertas».")).toBeVisible();
+    await page.goto("/rutas");
+    const tarjeta = page.getByRole("region", { name: "Tus rutas guardadas" }).getByRole("link", { name: new RegExp(TITULO) });
+    await expect(tarjeta).toContainText("Vuelve el");
+    await expect(tarjeta).toHaveAttribute("href", `/c/demo/salida/${proxima!.id}`);
+  } finally {
+    await servicio.from("salidas").delete().in("id", [hecha!.id, proxima!.id]);
+  }
+});
+
 // El muro de pegatinas (v0.89.24): el club sube la suya, no sale hasta que la administración la acepta y entonces sale
 // en la portada de Jauría. Al final se deja como estaba (sin pegatina ni el mensaje del equipo en el chat).
 test("el club manda su pegatina y sale en el muro cuando la administración la acepta", async ({ page, browser }) => {
