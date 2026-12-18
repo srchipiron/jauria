@@ -738,6 +738,9 @@ export async function guardarSalida(slug: string, id: string, _previo: EstadoAcc
   // Si ha cambiado el día, la hora o el punto de encuentro (lo marca la base de datos), a quien va le llega el aviso.
   after(() => correoDeSalidaCambiada({ sitio: sitioDeCorreo, salidaId: id, quien }));
   revalidatePath(`/c/${slug}`, "layout");
+  // El aviso de arriba dice lo que acaba de pasar: si se acababa de crear (aviso de 30 segundos), ya no es «Salida creada»
+  // (auditoría del 18/12/2026: al crearla y corregir algo enseguida salía otra vez).
+  (await cookies()).set(`hecho-${id}`, "Cambios guardados.", { maxAge: 30, httpOnly: true, sameSite: "lax", path: `/c/${slug}/salidas/${id}` });
   redirect(`/c/${slug}/salidas/${id}`);
 }
 

@@ -1474,3 +1474,9 @@ idea no se hace: no hay datos gratis y fiables del firme sin bajar OpenStreetMap
 `e2e/datos/alturas.json` (`JAURIA_ALTURAS_FICHERO`, en `comprobaciones.yml`, `auditoria-preparar.sh` y
 `ensayo-mayo.sh`) y recorrido «la salida dice cuánto sube y baja la ruta…». Ojo: `toLocaleString("es-ES")` no pone
 punto en los números de 4 cifras (1240 m), como manda la RAE.
+
+**v0.89.49 · «Cambios guardados» en vez de «Salida creada» (18/12/2026, auditoría nocturna de La Manada y los
+correos).** Al crear una salida, `crearSalida` deja la galleta `hecho-<id>` («Salida creada: ya se pueden apuntar.»)
+30 segundos; si en ese rato se editaba y se guardaba, al volver a la salida salía otra vez. `guardarSalida` pone ahora
+en la misma galleta «Cambios guardados.», que además le dice a quien edita que se ha guardado (antes no decía nada).
+La prueba de recorrido «al crear una salida sin el punto…» la corrige enseguida y mira el aviso.
