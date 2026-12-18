@@ -220,6 +220,28 @@ export async function correoDeSalidaCancelada(p: { sitio?: string; salidaId: str
   }
 }
 
+/** La salida ha cambiado de día, hora o punto, o vuelve tras cancelarla: a quien va (menos a quien la cambió). Lo que
+ * ha cambiado lo apunta la base de datos (`salidas.cambiada_en`); si no hay cambio de verdad, no sale nada. */
+export async function correoDeSalidaCambiada(p: { sitio?: string; salidaId: string; quien?: string | null; vuelve?: boolean }) {
+  const datos = await laSalida(p.salidaId);
+  if (!datos) return;
+  const { salida, club, servicio } = datos;
+  const { data: marca } = await servicio.from("salidas").select("cambiada_en").eq("id", salida.id).maybeSingle();
+  const cambiada = (marca?.cambiada_en as string | null) ?? null;
+  // Solo si el cambio es de ahora mismo (lo acaba de marcar la base de datos) y la salida sigue en pie y por venir.
+  if (salida.estado !== "programada" || new Date(salida.fecha) < new Date() || !cambiada || Date.parse(cambiada) < Date.now() - 5 * 60_000) return;
+  const { data: apuntados } = await servicio.from("asistencias").select("usuario_id").eq("salida_id", salida.id);
+  const ids = ((apuntados ?? []) as { usuario_id: string }[]).map((a) => a.usuario_id).filter((u) => u !== p.quien);
+  const sitio = sitioDeCorreos(p.sitio);
+  for (const d of await destinatarios(ids)) {
+    // Como al cancelar: a quien va se le avisa siempre (salvo que haya apagado todos los correos).
+    if (!d.todo) continue;
+    const bajas = enlacesDeBaja(sitio, d.token, "todo");
+    const { asunto, correo } = C.salidaCambiada({ sitio, club, salida, nombre: d.nombre, vuelve: p.vuelve, baja: bajas.baja });
+    await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "salida_cambiada", ref: `${salida.id}:${cambiada}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+  }
+}
+
 /**
  * Una cuenta nueva sin comprobar el correo (entró por el enlace abierto o con una invitación sin email): se apunta
  * como «sin confirmar» y se le manda el enlace para confirmarlo. Hasta entonces, Jauría no le manda nada más.

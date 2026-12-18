@@ -217,9 +217,13 @@ export default async function SalidaAbierta({ params }: Props) {
                   <Link href={`/c/${slug}?vengo=${encodeURIComponent(salida.titulo)}#unirme`}>Quiero ir</Link>
                 </Button>
               )}
-              <Button asChild variant="outline" size="lg">
-                <Link href={entrarYVolver}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
-              </Button>
+              {/* Con sesión ya se sabe que no es de aquí (a los de dentro se les pasa a la salida de dentro): sin este botón,
+                  que le llevaba al inicio de su propio club (auditoría completa del 17/12/2026). */}
+              {sinSesion ? (
+                <Button asChild variant="outline" size="lg">
+                  <Link href={entrarYVolver}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
+                </Button>
+              ) : null}
             </section>
           ) : null}
 
