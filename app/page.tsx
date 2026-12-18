@@ -555,7 +555,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           ) : null}
           <ul className="mb-6 flex flex-col">
             {[
-              { href: "/rutas", titulo: "Rutas abiertas", texto: "Las salidas de todos los clubes, en el mapa y por provincia, y las rutas que ya se hicieron, para sacar ideas o hacerlas con tu club." },
+              { href: "/rutas", titulo: "Rutas abiertas", texto: "Las salidas de todos los clubes, en el mapa y por provincia, y las rutas que ya se hicieron, para sacar ideas o hacerlas con tu club. Y a tu calendario, las de tu provincia." },
               { href: "/clubes", titulo: "Mapa de clubes", texto: "Busca los clubes y grupos de tu provincia." },
             ].map(({ href, titulo, texto }) => (
               <li key={href}>

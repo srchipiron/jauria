@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.50",
+    fecha: "2026-12-18",
+    titulo: "Las rutas abiertas, en tu calendario",
+    cambios: [
+      "Abajo en «Rutas abiertas» y en la página de cada provincia, «Google Calendar» e «iPhone y otros calendarios»: te suscribes a las rutas abiertas de tu provincia (o de toda España) y las nuevas te salen solas en el calendario.",
+      "No hace falta cuenta. Si un club cancela una, se tacha sola.",
+    ],
+    nota: "Para quien no tiene grupo y quiere enterarse de cuándo sale alguien por su zona, sin tener que estar mirando la app.",
+  },
+  {
     version: "0.89.49",
     fecha: "2026-12-18",
     titulo: "Lo que acabas de hacer, bien dicho",
@@ -45,16 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Pasa el dedo por el perfil y te dice a qué altura vas en cada km.",
     ],
     nota: "No es lo mismo 150 km por la costa que 150 km de puertos. Así quien se apunta sabe a qué va, y quien lleva una moto pequeña o va de paquete también.",
-  },
-  {
-    version: "0.89.47",
-    fecha: "2026-12-17",
-    titulo: "Repetir una salida con un toque",
-    cambios: [
-      "En una salida ya hecha (o cancelada), quien puede crear salidas tiene «Repetirla otro día»: se abre una nueva con todo puesto, el punto de encuentro, la ruta, las paradas, las plazas y los detalles. Solo eliges el día y la hora.",
-      "Y en la salida de antes sale «¡La vuelven a hacer!» con el día, para quien la mire.",
-    ],
-    nota: "La ruta de los pueblos la hacemos cada primavera, y cada año volvía a meter todo a mano. Se acabó.",
   },
 ];
 
@@ -99,6 +99,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "«Repetirla otro día» en una salida ya hecha: otra igual con todo puesto menos el día.",
       "Las gasolineras que hay en la ruta, con el precio de ese día.",
       "Si cambian el día, la hora o el punto de encuentro de una salida a la que vas, te llega un aviso en la campana, en el móvil y por correo.",
       "Guarda una ruta abierta de otro club para hacerla otro día: sale arriba en «Rutas abiertas» con su forma y sus km, y si el club la vuelve a poner, te avisa en el Inicio.",

@@ -1480,3 +1480,13 @@ correos).** Al crear una salida, `crearSalida` deja la galleta `hecho-<id>` («S
 30 segundos; si en ese rato se editaba y se guardaba, al volver a la salida salía otra vez. `guardarSalida` pone ahora
 en la misma galleta «Cambios guardados.», que además le dice a quien edita que se ha guardado (antes no decía nada).
 La prueba de recorrido «al crear una salida sin el punto…» la corrige enseguida y mira el aviso.
+
+**v0.89.50 (18/12/2026) — Las rutas abiertas, en tu calendario.** Sin migración. Siguiendo «Sigue mejorando la app»,
+pensando en «gente sin grupo» (`lo-que-pide-la-gente.md`, 10/12). `/rutas/calendario.ics` (sin sesión, como el del
+club): las salidas abiertas y oficiales de hace un mes en adelante, las mismas que «Rutas abiertas», de toda España o con
+`?provincia=<slug>` (`provinciaPorSlug`; una que no existe da 404; el filtro por provincia es el de `provinciaDe` sobre la
+provincia escrita por el club). `components/calendario-de-rutas.tsx`: «Google Calendar» (con el `webcal://` entero en
+`cid`, codificado por la `?`) e «iPhone y otros calendarios». Sale al final de `RutasAbiertas` (con la provincia del
+chip elegido) y en `/clubes/<provincia>` si tiene clubes. Prueba de recorrido «las rutas abiertas se llevan al
+calendario…».
+
