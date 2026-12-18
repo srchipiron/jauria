@@ -1462,9 +1462,21 @@ las dos cosas. `proximaVez` pasa a `lib/rutas-guardadas.ts` con `soloAbiertas`: 
 vuelven a hacer!» (sin exigir que sea abierta), porque a la gente del club la página abierta la manda a la interna y no
 lo veía. Prueba de recorrido «un jefe de ruta repite una salida ya hecha…».
 
+
+**v0.89.48 · Cuánto sube y baja la ruta (17/12/2026, sin migración; idea 4 de las de Motoruta, Javi: «Sigue»).**
+`lib/perfil-ruta.ts` (solo servidor): `muestrear` toma un punto por km de la ruta (como mucho 300), pide sus alturas a
+Open-Meteo (`/v1/elevation`, modelo Copernicus de 90 m, gratis, 100 puntos por consulta, guardado un mes) y
+`calcularPerfil` suma subida y bajada con un umbral de 10 m (para no contar el ruido del modelo en llano), saca lo más
+alto, su km y ~80 puntos para el dibujo. `components/perfil-ruta.tsx` (cliente): texto «Sube X m y baja Y m. Lo más
+alto…» y el perfil en SVG con el color del club; al pasar el dedo o el ratón, «km N · M m». En la ficha de la salida,
+encima de «El tiempo en la ruta», también en salidas pasadas (el terreno no cambia). Lo de «tramos de tierra» de la
+idea no se hace: no hay datos gratis y fiables del firme sin bajar OpenStreetMap entero. Pruebas: muestra
+`e2e/datos/alturas.json` (`JAURIA_ALTURAS_FICHERO`, en `comprobaciones.yml`, `auditoria-preparar.sh` y
+`ensayo-mayo.sh`) y recorrido «la salida dice cuánto sube y baja la ruta…». Ojo: `toLocaleString("es-ES")` no pone
+punto en los números de 4 cifras (1240 m), como manda la RAE.
+
 **v0.89.49 · «Cambios guardados» en vez de «Salida creada» (18/12/2026, auditoría nocturna de La Manada y los
 correos).** Al crear una salida, `crearSalida` deja la galleta `hecho-<id>` («Salida creada: ya se pueden apuntar.»)
 30 segundos; si en ese rato se editaba y se guardaba, al volver a la salida salía otra vez. `guardarSalida` pone ahora
 en la misma galleta «Cambios guardados.», que además le dice a quien edita que se ha guardado (antes no decía nada).
 La prueba de recorrido «al crear una salida sin el punto…» la corrige enseguida y mira el aviso.
-

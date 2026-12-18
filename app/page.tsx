@@ -69,6 +69,7 @@ const TABLA: GrupoFrente[] = [
       { que: "Gravilla y obras en el mapa, que se quitan solas", wa: "medias", tg: "medias", fb: "no" },
       { que: "Cortes de la DGT y tramos de riesgo para motos en vuestra ruta", wa: "no", tg: "no", fb: "no" },
       { que: "Gasolineras de la ruta con el precio de hoy", wa: "no", tg: "no", fb: "no" },
+      { que: "Cuánto sube y baja la ruta, con su perfil", wa: "no", tg: "no", fb: "no" },
     ],
   },
   {
