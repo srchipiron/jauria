@@ -1,5 +1,6 @@
 import { urlDeFoto } from "@/lib/fotos";
 import { cn } from "@/lib/utils";
+import { inicial } from "@/lib/formato";
 
 type Props = {
   nombre: string | null | undefined;
@@ -18,7 +19,7 @@ export function Avatar({ nombre, foto, className }: Props) {
     <img src={url} alt="" loading="lazy" className={cn(caja, "border bg-muted object-cover")} />
   ) : (
     <span aria-hidden="true" className={cn(caja, "flex items-center justify-center bg-primary/15 font-bold text-primary")}>
-      {(nombre ?? "?").trim().charAt(0).toUpperCase() || "?"}
+      {inicial(nombre)}
     </span>
   );
 }

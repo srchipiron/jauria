@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { ShieldCheck, ArrowDown, LoaderCircle, SendHorizontal, SmilePlus, X } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { borrarMensaje, denunciar, enviarMensaje, reaccionar } from "@/lib/acciones";
-import { diaDeChat, hora as horaDe, mismoDia, trozosFecha } from "@/lib/formato";
+import { diaDeChat, hora as horaDe, mismoDia, trozosFecha, inicial } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
 import { crearClienteNavegador } from "@/lib/supabase/navegador";
 import { nombreVisible, REACCIONES, type TipoClub } from "@/lib/tipos";
@@ -526,7 +526,7 @@ export function Chat({
               <img src={foto} alt="" className="size-9 rounded-full border object-cover" />
             ) : (
               <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
-                {nombre.charAt(0).toUpperCase()}
+                {inicial(nombre)}
               </span>
             );
             return (
