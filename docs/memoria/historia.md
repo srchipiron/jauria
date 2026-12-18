@@ -1427,6 +1427,13 @@ invitación de un club decía «grupo», «Soy del club: entrar» a quien tiene 
 nombres de las barras de progreso, contraste de «Vencida» (oscuro) y de `/muy-pronto` (claro), y la portada ya no dice
 que el carné es solo de clubes.
 
+**v0.89.45 (17/12/2026) — «Vuelve una ruta que guardaste» en el Inicio.** Sin migración. Siguiendo «Sigue». Lo de
+`/rutas` (`misRutasGuardadas` y su «vuelve») pasa a `lib/rutas-guardadas.ts` y el Inicio de cada club lo usa: una lista
+como la de «En tus otros clubes y grupos» (día con el color del club, título, hora y club), solo con las guardadas que su
+club vuelve a hacer, sin repetir la próxima salida ni las de otros clubes de arriba, como mucho 3. Lleva a la página
+abierta (`/c/<club>/salida/<id>`), que vale aunque no seas de ese club. Novedad propia (la 0.89.43 ya estaba
+juntada). La prueba de recorrido de «la vuelven a hacer» mira también el Inicio.
+
 **17/12/2026 (sin versión pública ni migración) — Dos frenos de la auditoría completa.** Javi dijo «Sigue» a
 arreglarlos. (1) Confirmar con la contraseña (cambiarla, borrar la cuenta) pasa por el freno de «Entrar»: 5 fallos con
 la cuenta en 15 minutos, contados con los de «Entrar» (`contrasenaCorrecta` en `lib/supabase/servicio.ts` devuelve

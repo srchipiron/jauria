@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.45",
+    fecha: "2026-12-17",
+    titulo: "Las rutas que guardaste, en tu Inicio",
+    cambios: [
+      "Si una ruta que guardaste para hacerla otro día la vuelve a poner su club, te sale en el Inicio de tu club, en «Vuelve una ruta que guardaste», con el día. Aunque la ruta sea de otro club: un toque y te apuntas.",
+    ],
+  },
+  {
     version: "0.89.44",
     fecha: "2026-12-17",
     titulo: "Si cambia la salida, te enteras",
@@ -51,14 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Y si el club vuelve a poner una ruta que ya hizo, en su página y en tus guardadas sale «¡La vuelven a hacer!» con el día, y te lleva a la nueva para apuntarte.",
     ],
     nota: "Ves una ruta buena un martes y el sábado ya no te acuerdas de cuál era. Ahora se queda apuntada.",
-  },
-  {
-    version: "0.89.41",
-    fecha: "2026-12-17",
-    titulo: "Las gasolineras de la ruta, ya en marcha",
-    cambios: [
-      "«Gasolineras en la ruta» no os salía en las salidas: el servicio del Ministerio que usaba no dejaba entrar a la app. Ahora los precios llegan por otro camino del mismo Ministerio y ya salen, con la 95, la 98 y el aviso de tramo largo sin gasolinera.",
-    ],
   },
 ];
 
