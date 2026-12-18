@@ -6,6 +6,7 @@ import type { Punto } from "@/lib/gpx";
 import { NOMBRE_DE_PELIGRO, type AvisoEnMapa } from "@/lib/peligros";
 import { crearMapa, prepararMapa, sinHtml } from "@/lib/mapa-base";
 import { cn } from "@/lib/utils";
+import { inicial } from "@/lib/formato";
 
 type Props = {
   /** Punto de encuentro (o la sede del club, con otro `rotulo`). */
@@ -239,7 +240,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
       const borde = persona.apagado ? "#78716c" : persona.yo ? "#fafaf9" : color;
       const dentro = persona.foto
         ? `<img src="${sinHtml(persona.foto)}" alt="" />`
-        : `<span class="mapa-inicial" style="font-size:${Math.round(lado / 2.5)}px">${sinHtml(persona.nombre.charAt(0).toUpperCase())}</span>`;
+        : `<span class="mapa-inicial" style="font-size:${Math.round(lado / 2.5)}px">${sinHtml(inicial(persona.nombre))}</span>`;
       const icono = L.divIcon({
         className: "",
         iconSize: [lado, lado + 10],

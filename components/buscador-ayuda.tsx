@@ -18,7 +18,7 @@ export function BuscadorAyuda({ slug, preguntas, grupo = false }: { slug: string
     () =>
       preguntas.map((p) => {
         const texto = normalizar(`${p.pregunta} ${p.respuesta} ${p.palabras ?? ""}`);
-        return { ...p, texto, palabras: [...new Set(texto.split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3))] };
+        return { ...p, texto, titulo: normalizar(p.pregunta), claves: normalizar(p.palabras ?? "").split(/\s+/), palabras: [...new Set(texto.split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 3))] };
       }),
     [preguntas],
   );
@@ -28,6 +28,9 @@ export function BuscadorAyuda({ slug, preguntas, grupo = false }: { slug: string
     ? indice
         .map((p) => ({ p, notas: palabras.map((w) => parecido(p.texto, p.palabras, w)) }))
         .filter((x) => x.notas.every((n) => n > 0))
+        // Si la palabra sale en la propia pregunta, va antes (buscando «borrar cuenta», primero «¿Cómo… borro mi cuenta?»,
+        // no otra que lo nombra de pasada; auditoría completa del 17/12/2026). Y algo más si es una de sus palabras clave.
+        .map((x) => ({ ...x, notas: x.notas.map((n, i) => (n > 0 && palabras[i]!.length >= 4 && x.p.titulo.includes(palabras[i]!.slice(0, 4)) ? n + 2 : n) + (n > 0 && x.p.claves.includes(palabras[i]!) ? 1 : 0)) }))
         .sort((a, b) => b.notas.reduce((s, n) => s + n, 0) - a.notas.reduce((s, n) => s + n, 0))
         .map((x) => x.p)
     : indice;

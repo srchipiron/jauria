@@ -17,6 +17,8 @@ const lista = (datos: Fila, clave: string) => ((datos[clave] as Fila[] | null) ?
 const dia = (v: unknown) => (typeof v === "string" && v ? fechaConAnio(v.length === 10 ? `${v}T12:00:00Z` : v) : null);
 const texto = (v: unknown) => (v === null || v === undefined ? null : typeof v === "number" ? v : String(v));
 const sino = (v: unknown) => (v === true ? "Sí" : v === false ? "No" : null);
+// Sin pasar lista, en una salida ya hecha cuenta como que fue (como en los puntos: `fue is not false`); antes salía vacío.
+const fuiste = (s: Fila) => (s.fue === false ? "No" : s.fue === true || (typeof s.fecha === "string" && Date.parse(s.fecha) < Date.now()) ? "Sí" : null);
 
 const LEEME = `Tus datos de Jauría
 
@@ -61,7 +63,7 @@ export async function GET() {
     "salidas.csv": strToU8(
       csvParaExcel(
         ["Día", "Club", "Salida", "Km", "Fuiste", "Llegaste", "En casa"],
-        lista(datos, "salidas").map((s) => [dia(s.fecha), texto(s.club), texto(s.salida), s.km === null ? null : Number(s.km), sino(s.fue), dia(s.llego_en), dia(s.en_casa_en)]),
+        lista(datos, "salidas").map((s) => [dia(s.fecha), texto(s.club), texto(s.salida), s.km === null ? null : Number(s.km), fuiste(s), dia(s.llego_en), dia(s.en_casa_en)]),
       ),
     ),
     "puntos.csv": strToU8(
