@@ -6,6 +6,23 @@ import { Campo, Input, Textarea } from "@/components/ui/input";
 import { crearSalida } from "@/lib/acciones";
 import type { Punto } from "@/lib/gpx";
 import type { ParadaDeSiempre, PuntoHabitual, RutaDeAntes } from "@/lib/inicio-mapa";
+import type { Parada } from "@/lib/tiempo-ruta";
+import type { TipoMoto } from "@/lib/tipos";
+
+/** Lo que llega ya puesto: la ruta de otro club («Hacerla con…») o una salida del club que se repite («Repetirla»). */
+export type SalidaDeBase = {
+  titulo: string;
+  ruta: Punto[] | null;
+  rutaNombre: string | null;
+  rutaEnlace?: string | null;
+  lugar?: string;
+  punto?: Punto | null;
+  plazas?: number | null;
+  descripcion?: string | null;
+  tiposMoto?: TipoMoto[];
+  abierta?: boolean;
+  paradas?: Parada[];
+};
 
 /**
  * Crear una salida en un solo paso: lo de quedar, el punto en el mapa y, si la hay, la ruta (GPX o enlace). Antes el
@@ -21,7 +38,7 @@ export function FormularioNuevaSalida({
   habituales = [],
   rutas = [],
   paradas = [],
-  deOtroClub = null,
+  base = null,
 }: {
   slug: string;
   boton?: string;
@@ -32,8 +49,8 @@ export function FormularioNuevaSalida({
   rutas?: RutaDeAntes[];
   /** Los sitios donde el club ya ha parado. */
   paradas?: ParadaDeSiempre[];
-  /** La ruta de una salida abierta de otro club, para hacerla con el tuyo («Hacerla con…» en su página pública). */
-  deOtroClub?: { titulo: string; nombre: string; ruta: Punto[] } | null;
+  /** Lo que llega ya puesto (ver `SalidaDeBase`). */
+  base?: SalidaDeBase | null;
 }) {
   return (
     <Formulario accion={crearSalida.bind(null, slug)} boton={boton} tamano="lg">
@@ -44,7 +61,7 @@ export function FormularioNuevaSalida({
           <div className="contents @[52rem]:flex @[52rem]:flex-col @[52rem]:gap-4">
             <div className="order-1 @[52rem]:order-none">
               <Campo etiqueta="Nombre de la salida" htmlFor="salida-titulo">
-                <Input id="salida-titulo" name="titulo" required maxLength={140} placeholder="Ruta de los pueblos blancos" defaultValue={deOtroClub?.titulo} />
+                <Input id="salida-titulo" name="titulo" required maxLength={140} placeholder="Ruta de los pueblos blancos" defaultValue={base?.titulo} />
               </Campo>
             </div>
             <div className="order-2 @[52rem]:order-none">
@@ -54,21 +71,21 @@ export function FormularioNuevaSalida({
             </div>
             <div className="order-4 flex flex-col gap-4 @[52rem]:order-none">
               <Campo etiqueta="Plazas" htmlFor="salida-plazas" ayuda="Déjalo vacío si no hay límite.">
-                <Input id="salida-plazas" name="plazas" type="number" inputMode="numeric" min={1} step={1} />
+                <Input id="salida-plazas" name="plazas" type="number" inputMode="numeric" min={1} step={1} defaultValue={base?.plazas ?? undefined} />
               </Campo>
-              <CasillasDeTiposDeMoto />
+              <CasillasDeTiposDeMoto marcados={base?.tiposMoto} />
               <p className="border-l-4 border-primary py-1.5 pl-3 text-sm">
                 <strong>Tú abres la ruta:</strong> vas en la lista desde el principio y, el día de la salida, en el punto de encuentro, pulsas «Estoy aquí».
                 Si no la abres, o si solo vas tú, se cancela sola.
               </p>
               <Campo etiqueta="Detalles (opcional)" htmlFor="salida-descripcion">
-                <Textarea id="salida-descripcion" name="descripcion" maxLength={10000} />
+                <Textarea id="salida-descripcion" name="descripcion" maxLength={10000} defaultValue={base?.descripcion ?? undefined} />
               </Campo>
               {sinAbierta ? (
                 <p className="text-sm text-muted-foreground">Una ruta libre solo la ve la gente del club: no sale en la web pública.</p>
               ) : (
                 <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-                  <input type="checkbox" name="abierta" className="mt-1 size-5 accent-(--primary)" />
+                  <input type="checkbox" name="abierta" defaultChecked={base?.abierta} className="mt-1 size-5 accent-(--primary)" />
                   <span>
                     <span className="block font-semibold">Salida abierta</span>
                     <span className="text-sm text-muted-foreground">La ve cualquiera: sale en la web y, si es oficial, en «Rutas abiertas» de Jauría para que se apunten moteros de otros clubes y grupos. Si no la marcas, solo la ve vuestra gente.</span>
@@ -78,7 +95,18 @@ export function FormularioNuevaSalida({
             </div>
           </div>
           <div className="order-3 min-w-0 @[52rem]:order-none">
-            <EditorDeRuta lugar="" habituales={habituales} rutasDeAntes={rutas} slug={slug} punto={deOtroClub?.ruta[0] ?? null} ruta={deOtroClub?.ruta ?? null} rutaNombre={deOtroClub?.nombre ?? null} rutaEnlace={null} inicio={inicio} paradas={{ inicial: [], salidaIso: null, vuelta: null, deSiempre: paradas }} />
+            <EditorDeRuta
+              lugar={base?.lugar ?? ""}
+              habituales={habituales}
+              rutasDeAntes={rutas}
+              slug={slug}
+              punto={base?.punto ?? base?.ruta?.[0] ?? null}
+              ruta={base?.ruta ?? null}
+              rutaNombre={base?.rutaNombre ?? null}
+              rutaEnlace={base?.rutaEnlace ?? null}
+              inicio={inicio}
+              paradas={{ inicial: base?.paradas ?? [], salidaIso: null, vuelta: null, deSiempre: paradas }}
+            />
           </div>
         </div>
       </div>
