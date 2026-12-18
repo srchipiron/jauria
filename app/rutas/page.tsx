@@ -11,6 +11,7 @@ import { TituloSeccion } from "@/components/tarjetas";
 import { TrazadoRuta } from "@/components/trazado-ruta";
 import { crearCliente } from "@/lib/supabase/server";
 import { formaPequena } from "@/lib/gpx";
+import { fechaCorta } from "@/lib/formato";
 import { COLUMNAS_SALIDA, type Dificultad, type Salida } from "@/lib/tipos";
 
 export const metadata: Metadata = {
@@ -122,11 +123,12 @@ export default async function Rutas() {
               {guardadas.map((r) => (
                 <li key={r.id} style={{ "--primary": r.club.color } as React.CSSProperties}>
                   <Link
-                    href={`/c/${r.club.slug}/salida/${r.id}`}
+                    href={`/c/${r.club.slug}/salida/${r.vuelve?.id ?? r.id}`}
                     className="flex h-full flex-col gap-2 rounded-xl border border-tono/10 p-3 transition-colors hover:border-primary/60"
                   >
                     <TrazadoRuta puntos={r.trazado} className="rounded-lg bg-muted/60 text-primary" />
                     <span className="leading-tight font-bold">{r.titulo}</span>
+                    {r.vuelve ? <span className="text-sm font-semibold text-primary">Vuelve el {fechaCorta(r.vuelve.fecha)}</span> : null}
                     <span className="mt-auto text-sm text-muted-foreground">
                       {r.km ? `${Math.round(r.km)} km · ` : ""}
                       {r.club.nombre}
@@ -160,13 +162,36 @@ async function misRutasGuardadas(supabase: Awaited<ReturnType<typeof crearClient
   if (!(await usuarioActual())) return [];
   const { data } = await supabase
     .from("rutas_guardadas")
-    .select("guardada_en, salidas(id, titulo, ruta, ruta_km, abierta, clubes(slug, nombre, color))")
+    .select("guardada_en, salidas(id, club_id, titulo, fecha, ruta, ruta_km, abierta, clubes(slug, nombre, color))")
     .order("guardada_en", { ascending: false })
     .limit(100);
-  return ((data ?? []) as unknown as {
-    salidas: { id: string; titulo: string; ruta: unknown; ruta_km: number | null; abierta: boolean; clubes: { slug: string; nombre: string; color: string } | null } | null;
+  const lista = ((data ?? []) as unknown as {
+    salidas: { id: string; club_id: string; titulo: string; fecha: string; ruta: unknown; ruta_km: number | null; abierta: boolean; clubes: { slug: string; nombre: string; color: string } | null } | null;
   }[]).flatMap(({ salidas: s }) => {
     const trazado = s?.abierta && s.clubes ? formaPequena(s.ruta, 60) : null;
-    return s && s.clubes && trazado && trazado.length >= 2 ? [{ id: s.id, titulo: s.titulo, km: s.ruta_km === null ? null : Number(s.ruta_km), trazado, club: s.clubes }] : [];
+    return s && s.clubes && trazado && trazado.length >= 2
+      ? [{ id: s.id, clubId: s.club_id, titulo: s.titulo, fecha: s.fecha, km: s.ruta_km === null ? null : Number(s.ruta_km), trazado, club: s.clubes }]
+      : [];
+  });
+  if (!lista.length) return [];
+  // ¿Su club la vuelve a hacer? La próxima abierta con el mismo nombre: la tarjeta lleva a esa, para apuntarse.
+  const ahora = new Date().toISOString();
+  const { data: proximas } = await supabase
+    .from("salidas")
+    .select("id, club_id, titulo, fecha")
+    .in("club_id", [...new Set(lista.map((r) => r.clubId))])
+    .eq("abierta", true)
+    .eq("estado", "programada")
+    .gte("fecha", ahora)
+    .order("fecha")
+    .limit(300);
+  const clave = (club: string, titulo: string) => `${club}|${titulo.trim().toLowerCase()}`;
+  const vuelve = new Map<string, { id: string; fecha: string }>();
+  for (const p of (proximas ?? []) as { id: string; club_id: string; titulo: string; fecha: string }[]) {
+    if (!vuelve.has(clave(p.club_id, p.titulo))) vuelve.set(clave(p.club_id, p.titulo), { id: p.id, fecha: p.fecha });
+  }
+  return lista.map((r) => {
+    const otra = r.fecha < ahora ? vuelve.get(clave(r.clubId, r.titulo)) : undefined;
+    return { ...r, vuelve: otra && otra.id !== r.id ? otra : null };
   });
 }

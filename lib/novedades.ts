@@ -29,12 +29,13 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.42",
+    version: "0.89.43",
     fecha: "2026-12-17",
     titulo: "Guarda las rutas que te gustan",
     cambios: [
       "En la página de una ruta abierta de otro club, si tienes cuenta, toca «Guardar para hacerla otro día».",
       "Tus rutas guardadas salen arriba del todo en «Rutas abiertas», con su forma y sus km, para hacerla con tu club cuando os venga bien o apuntarte a la próxima.",
+      "Y si el club vuelve a poner una ruta que ya hizo, en su página y en tus guardadas sale «¡La vuelven a hacer!» con el día, y te lleva a la nueva para apuntarte.",
     ],
     nota: "Ves una ruta buena un martes y el sábado ya no te acuerdas de cuál era. Ahora se queda apuntada.",
   },
