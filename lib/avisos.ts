@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "cambiada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -48,6 +48,7 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
       return `/c/${slug}/salidas/${a.ref}#dudas`;
     case "salida_nueva":
     case "cancelada":
+    case "cambiada":
     case "hueco":
       return `/c/${slug}/salidas/${a.ref}`;
     case "solicitud":
@@ -100,6 +101,8 @@ export function textoDeAviso(a: Aviso) {
       return "Salida nueva: ¿te apuntas?";
     case "cancelada":
       return "Se ha cancelado: ya no se hace";
+    case "cambiada":
+      return "Ha cambiado: mira el día, la hora y el sitio";
     case "hueco":
       return "¡Ha quedado sitio! Apúntate antes de que vuele";
     case "solicitud":
@@ -141,6 +144,6 @@ export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "notici
   if (a.tipo === "solicitud" || a.tipo === "altas") return "gente";
   if (a.tipo === "hueco" || a.tipo === "sin_punto") return "salida";
   // Abrir la salida da por vistas sus novedades (nueva o cancelada).
-  if (a.tipo === "salida_nueva" || a.tipo === "cancelada") return "salida";
+  if (a.tipo === "salida_nueva" || a.tipo === "cancelada" || a.tipo === "cambiada") return "salida";
   return a.tipo;
 }

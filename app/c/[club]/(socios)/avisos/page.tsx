@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck, CalendarDays, CalendarPlus, CalendarX, ChevronRight, DoorOpen, Inbox, ScrollText, Lock, MapPinOff, MessageCircle, MessagesSquare, Newspaper, UserCheck, UserPlus, Users } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarDays, CalendarPlus, CalendarX, ChevronRight, DoorOpen, Inbox, ScrollText, Lock, MapPinOff, MessageCircle, MessagesSquare, Newspaper, UserCheck, UserPlus, Users } from "lucide-react";
 import { SinLaApp } from "@/components/sin-la-app";
 import { PermisoDePantalla } from "@/components/avisos";
 import { Formulario } from "@/components/formulario";
@@ -23,6 +23,7 @@ const ICONO: Record<Aviso["tipo"], typeof MessagesSquare> = {
   comentarios: MessageCircle,
   salida_nueva: CalendarPlus,
   cancelada: CalendarX,
+  cambiada: CalendarClock,
   hueco: CalendarCheck,
   solicitud: UserPlus,
   altas: Users,

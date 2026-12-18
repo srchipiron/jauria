@@ -67,6 +67,12 @@ export default async function HastaPronto({ searchParams }: { searchParams: Prom
         <Button asChild size="lg" variant={conOtros ? "outline" : "default"}>
           <Link href="/clubes">Ver clubes y grupos de Jauría</Link>
         </Button>
+        {/* Sin otro club, «Tu cuenta» del club ya no se abre: llevarse los datos o borrar la cuenta, desde aquí. */}
+        {conSesion && !conOtros ? (
+          <Button asChild size="lg" variant="ghost">
+            <Link href="/mi-cuenta">Llevarme mis datos o borrar mi cuenta</Link>
+          </Button>
+        ) : null}
       </div>
     </main>
   );
