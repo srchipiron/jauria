@@ -8,18 +8,20 @@ import { CERCA_DE_LA_RUTA_KM, kmEntre } from "@/lib/peligros";
 import { PROVINCIAS } from "@/lib/provincias";
 
 // Gasolineras con el precio del día a lo largo de la ruta (idea sacada de Motoruta, pedida por el dueño el 15/12/2026).
-// Datos abiertos y gratis del Ministerio, por el buscador del Geoportal de gasolineras (geoportalgasolineras.es): se
-// piden solo las provincias por las que pasa la ruta, la 95 y la 98 de cada una (unos 200 KB por provincia), y se
-// guardan ya resumidas una hora por provincia.
+// Datos abiertos y gratis del Ministerio (Geoportal de gasolineras).
 //
-// Antes (v0.89.30) se pedía el JSON de toda España a sedeaplicaciones.minetur.gob.es, pero ese servicio no contesta
-// (503) a los servidores en la nube, tampoco a los de pruebas: la sección no salía nunca (Javi, 17/12/2026).
+// Los servidores de la app (Vercel) no consiguen respuesta del Ministerio: ni del JSON de toda España
+// (sedeaplicaciones.minetur.gob.es, 503) ni del buscador del Geoportal (Javi no veía la sección, 17/12/2026). Por eso
+// las baja GitHub dos veces al día (`scripts/gasolineras.mjs`) al almacén de las fotos, `datos/gasolineras.json`
+// (~800 KB, ya resumido), y la app lo lee de ahí, guardado una hora. Si no está, se prueba el buscador del Geoportal
+// con las provincias de la ruta (desde el ordenador sí contesta).
 //
-// Si el Geoportal falla o tarda, no pasa nada: no sale la sección.
+// Si nada contesta, no pasa nada: no sale la sección.
 //
 // Para las pruebas (y sin red): `JAURIA_GASOLINERAS_FICHERO` apunta a un JSON con la forma del de toda España del
 // Ministerio (`ListaEESSPrecio`).
 
+const URL_ALMACEN = process.env.NEXT_PUBLIC_FOTOS_URL ? `${process.env.NEXT_PUBLIC_FOTOS_URL.replace(/\/+$/, "")}/datos/gasolineras.json` : null;
 const URL_GEOPORTAL = "https://geoportalgasolineras.es/geoportal/rest/busquedaEstaciones";
 /** Productos del Geoportal: gasolina 95 E5 y 98 E5. */
 const PRODUCTO_95 = 1;
@@ -231,6 +233,21 @@ const deLaProvincia = unstable_cache(
 // Para que cada visita no espere otra vez, durante cinco minutos después de un fallo ni se intenta.
 let falloHasta = 0;
 
+// Las de toda España, del almacén (las deja ahí GitHub). Si falla se lanza un error: así la caché no guarda la lista vacía.
+const delAlmacen = unstable_cache(
+  async () => {
+    if (!URL_ALMACEN) throw new Error("Sin almacén");
+    const r = await fetch(URL_ALMACEN, { cache: "no-store", signal: AbortSignal.timeout(ESPERA_MS) });
+    if (!r.ok) throw new Error(`Almacén ${r.status}`);
+    const datos = (await r.json()) as { gasolineras?: unknown };
+    const lista = Array.isArray(datos.gasolineras) ? (datos.gasolineras as Resumida[]).filter((g) => Array.isArray(g) && g.length === 8) : [];
+    if (!lista.length) throw new Error("Almacén sin gasolineras");
+    return lista;
+  },
+  ["gasolineras-almacen-v1"],
+  { revalidate: 3600 },
+);
+
 async function lasDeLaRuta(ruta: Punto[]): Promise<Resumida[]> {
   const fichero = process.env.JAURIA_GASOLINERAS_FICHERO;
   if (fichero) {
@@ -241,6 +258,11 @@ async function lasDeLaRuta(ruta: Punto[]): Promise<Resumida[]> {
     }
   }
   if (Date.now() < falloHasta) return [];
+  try {
+    return await delAlmacen();
+  } catch {
+    // Sin el fichero del almacén, directamente al Geoportal.
+  }
   const provincias = provinciasDeLaRuta(ruta);
   const listas = await Promise.all(provincias.map((p) => deLaProvincia(p).catch(() => null)));
   if (listas.every((l) => l === null)) {
