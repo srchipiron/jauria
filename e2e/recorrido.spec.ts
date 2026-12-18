@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
@@ -4849,5 +4849,26 @@ test("el club manda su pegatina y sale en el muro cuando la administración la a
   } finally {
     await servicio.from("pegatinas").delete().eq("club_id", CLUB);
     await servicio.from("chat_mensajes").delete().eq("club_id", CLUB).like("texto", "%muro de pegatinas%");
+  }
+});
+
+test("al confirmar con la contraseña (borrar la cuenta) también frena a los 5 fallos", async ({ page }) => {
+  const EMAIL = "socio3@demo.test";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const huellaEmail = createHash("sha256").update(`jauria:${EMAIL}`).digest("hex");
+  try {
+    await entrar(page, EMAIL);
+    await page.goto("/c/demo/perfil/cuenta");
+    // Siempre con una contraseña mala: si el freno fallase, la cuenta no se borra.
+    for (let i = 0; i < 6; i++) {
+      await page.getByLabel("Tu contraseña, para confirmar").fill(`no-es-esta-${i}`);
+      await page.getByRole("checkbox", { name: "Sí, quiero borrar mi cuenta y todo lo mío" }).check();
+      await page.getByRole("button", { name: "Borrar mi cuenta para siempre" }).click();
+      await expect(page.getByText(i < 5 ? "La contraseña no es correcta." : /Demasiados intentos fallidos/)).toBeVisible();
+    }
+  } finally {
+    await servicio.from("intentos_entrada").delete().eq("email_huella", huellaEmail);
   }
 });

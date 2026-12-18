@@ -1445,6 +1445,14 @@ y, si no está, prueba el Geoportal directo. La novedad 0.89.41 decía «ya en m
 0.89.46. **Ojo:** si algún día GitHub tampoco llega al Geoportal, el flujo falla en rojo y la app sigue con el último
 fichero subido (con precios cada vez más viejos).
 
+**17/12/2026 (sin versión pública ni migración) — Dos frenos de la auditoría completa.** Javi dijo «Sigue» a
+arreglarlos. (1) Confirmar con la contraseña (cambiarla, borrar la cuenta) pasa por el freno de «Entrar»: 5 fallos con
+la cuenta en 15 minutos, contados con los de «Entrar» (`contrasenaCorrecta` en `lib/supabase/servicio.ts` devuelve
+`"frenado"`). (2) La IP de los frenos sale de `lib/conexion.ts` (`ipDeConexion`): en Vercel, `x-vercel-forwarded-for`
+o `x-real-ip`, nunca la primera de `x-forwarded-for` que escribe quien se conecta. **Ojo:** si algún día se pone
+Cloudflare delante de Vercel, revisar `ipDeConexion` (todas las conexiones vendrían de IPs de Cloudflare). Prueba de
+recorrido «al confirmar con la contraseña… también frena a los 5 fallos».
+
 **v0.89.47 (17/12/2026) — «Repetirla otro día».** Sin migración. Siguiendo «Sigue». En la página interna de una salida
 ya pasada o cancelada, quien tiene `salidas.organizar` o `salidas.proponer` ve «Repetirla otro día»
 (`/salidas/nueva?repetir=<id>`). La página nueva lee esa salida del mismo club (la RLS decide) y llena el formulario:
