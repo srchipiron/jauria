@@ -1427,6 +1427,13 @@ invitación de un club decía «grupo», «Soy del club: entrar» a quien tiene 
 nombres de las barras de progreso, contraste de «Vencida» (oscuro) y de `/muy-pronto` (claro), y la portada ya no dice
 que el carné es solo de clubes.
 
+**v0.89.45 (17/12/2026) — «Vuelve una ruta que guardaste» en el Inicio.** Sin migración. Siguiendo «Sigue». Lo de
+`/rutas` (`misRutasGuardadas` y su «vuelve») pasa a `lib/rutas-guardadas.ts` y el Inicio de cada club lo usa: una lista
+como la de «En tus otros clubes y grupos» (día con el color del club, título, hora y club), solo con las guardadas que su
+club vuelve a hacer, sin repetir la próxima salida ni las de otros clubes de arriba, como mucho 3. Lleva a la página
+abierta (`/c/<club>/salida/<id>`), que vale aunque no seas de ese club. Novedad propia (la 0.89.43 ya estaba
+juntada). La prueba de recorrido de «la vuelven a hacer» mira también el Inicio.
+
 **v0.89.46 · Las gasolineras, por GitHub y el almacén (17/12/2026, sin migración; Javi seguía sin ver la sección
 tras la 0.89.41).** Desde Vercel tampoco contesta el buscador del Geoportal (desde la nube de Claude sí; con la salida
 «Test» de `pa-onde-vamos` en local salen 46). Ahora `.github/workflows/gasolineras.yml` corre

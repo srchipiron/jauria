@@ -23,6 +23,7 @@ import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { cuantoFalta, hora, trozosFecha } from "@/lib/formato";
 import { exigirSocio, misBloqueados, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { misRutasGuardadas } from "@/lib/rutas-guardadas";
 import { COLUMNAS_SALIDA, esClub, nombreVisible, palabras, type Noticia, type Salida } from "@/lib/tipos";
 import { Avatar } from "@/components/avatar";
 import { COLUMNAS_NOTICIA } from "@/lib/tipos";
@@ -67,6 +68,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const pal = palabras(club.tipo);
   // Las salidas de sus otros clubes y grupos, a la vez que lo demás (solo pregunta si está en más de uno).
   const deOtrosClubes = salidasDeMisOtrosClubes(supabase, club.id);
+  // Las rutas que guardé «para hacerla otro día» y que su club vuelve a hacer (de este club o de cualquier otro).
+  const guardadasQueVuelven = misRutasGuardadas(supabase).then((l) => l.filter((r) => r.vuelve));
   const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString();
   // Todo lo que no depende de nada, a la vez (cada consulta es un viaje a la base de datos): la próxima salida, las
   // noticias, mis salidas y mis lecturas, las encuestas abiertas, las cuotas y mi rango en la manada.
@@ -121,7 +124,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       // ¿Tiene algo apuntado en Mi taller? Si no, el cuadro invita a empezar en vez de decir «Al día».
       supabase.from("taller_fechas").select("id", { count: "exact", head: true }).eq("usuario_id", usuario.id),
     ]);
-  const otrasSalidas = await deOtrosClubes;
+  const [otrasSalidas, rutasQueVuelven] = await Promise.all([deOtrosClubes, guardadasQueVuelven]);
   // Mi taller: lo que vence en un mes o le faltan menos de 1.000 km (como mucho 4).
   const kmPorMoto = new Map<string, number>();
   for (const a of (kmDelTaller ?? []) as { moto_id: string; km: number }[]) if (!kmPorMoto.has(a.moto_id)) kmPorMoto.set(a.moto_id, a.km);
@@ -132,6 +135,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const proximasSalidas = (proximas ?? []) as (Salida & { con_organizador: boolean; fecha_puesta_en: string })[];
   const proxima = proximasSalidas.find((s) => s.oficial) ?? proximasSalidas[0] ?? null;
   const mia = proxima && (misSalidas ?? []).some((a) => a.salida_id === proxima.id);
+  // Las que vuelven, sin repetir lo que ya sale arriba (la próxima salida o la de otro club), como mucho 3.
+  const yaSale = new Set([proxima?.id, ...otrasSalidas.map((o) => o.id)]);
+  const vuelven = rutasQueVuelven.filter((r) => r.vuelve && !yaSale.has(r.vuelve.id)).slice(0, 3);
   // Ya empezada («En marcha»): no se puede apuntar nadie, así que ni «+N puntos» ni «Ver y apuntarme».
   const proximaEmpezada = !!proxima && new Date(proxima.fecha) <= new Date();
   // Segunda tanda, a la vez: quién va a la próxima (sus caras), el tiempo, el chat y lo que me queda por hacer en mi
@@ -522,6 +528,36 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                       <span className="block truncate font-bold">{o.titulo}</span>
                       <span className="block truncate text-sm text-muted-foreground">
                         {hora(o.fecha)} h · {o.club.nombre}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {vuelven.length ? (
+        <section aria-label="Vuelve una ruta que guardaste" className="order-1 xl:order-none">
+          <TituloSeccion>Vuelve una ruta que guardaste</TituloSeccion>
+          <ul className="flex flex-col border-t border-tono/10">
+            {vuelven.map((r) => {
+              const f = trozosFecha(r.vuelve!.fecha);
+              return (
+                <li key={r.id} className="border-b border-tono/10">
+                  {/* A la página abierta de la ruta: vale aunque no seas de ese club (desde ahí te apuntas). */}
+                  <Link href={`/c/${r.club.slug}/salida/${r.vuelve!.id}`} className="flex min-h-16 items-center gap-3 py-2 hover:text-primary">
+                    <span className="flex w-12 shrink-0 flex-col items-center border-l-4 py-0.5 leading-none" style={{ borderColor: r.club.color }}>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase">{f.semana}</span>
+                      <span className="text-xl font-black tabular-nums">{f.dia}</span>
+                      <span className="text-xs font-semibold text-muted-foreground uppercase">{f.mes}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-bold">{r.titulo}</span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {hora(r.vuelve!.fecha)} h · {r.club.nombre}
                       </span>
                     </span>
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
