@@ -4705,7 +4705,7 @@ test("mi taller: un socio guarda la póliza de su moto, la abre y nadie más pue
 
 // «La vuelven a hacer» (v0.89.43): una ruta ya hecha que el club vuelve a poner (mismo nombre, abierta) lleva a la
 // próxima, en su página y en «Tus rutas guardadas».
-test("una ruta ya hecha avisa de que el club la vuelve a hacer, también en tus rutas guardadas", async ({ page }) => {
+test("una ruta ya hecha avisa de que el club la vuelve a hacer, también en tus rutas guardadas y en tu inicio", async ({ page }) => {
   const TITULO = `${TITULO_DE_PRUEBA} ruta que vuelve ${Date.now() % 100000}`;
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -4728,6 +4728,11 @@ test("una ruta ya hecha avisa de que el club la vuelve a hacer, también en tus 
     const tarjeta = page.getByRole("region", { name: "Tus rutas guardadas" }).getByRole("link", { name: new RegExp(TITULO) });
     await expect(tarjeta).toContainText("Vuelve el");
     await expect(tarjeta).toHaveAttribute("href", `/c/demo/salida/${proxima!.id}`);
+    // Y en el Inicio de su propio club, aunque la ruta sea de otro: a un toque de apuntarse.
+    await page.goto("/c/ejemplo-norte/inicio");
+    const aviso = page.getByRole("region", { name: "Vuelve una ruta que guardaste" }).getByRole("link", { name: new RegExp(TITULO) });
+    await expect(aviso).toContainText("Motoclub Viento Sur");
+    await expect(aviso).toHaveAttribute("href", `/c/demo/salida/${proxima!.id}`);
   } finally {
     await servicio.from("salidas").delete().in("id", [hecha!.id, proxima!.id]);
   }
