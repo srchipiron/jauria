@@ -1404,6 +1404,12 @@ guardadas» con su forma, km y club (solo las que siguen abiertas). Solo las ve 
 quién la guardó. Tope de 100 con `candado_por_persona`. `/privacidad` lo cuenta. Prueba de recorrido de «Hacerla con…»
 ampliada (guardar, verla en /rutas, quitarla). No va en «Llévate tus datos» (son enlaces a rutas de otros).
 
+**v0.89.43 (17/12/2026) — «¡La vuelven a hacer!».** Sin migración. Siguiendo «sigue mejorando la app». En la página
+pública de una salida abierta ya pasada (o cancelada), si el mismo club tiene otra abierta y programada por venir con el
+mismo nombre (sin contar mayúsculas: `proximaVez`, `ilike` con `%`/`_` escapados), sale un enlace a esa. En «Tus rutas
+guardadas» (`/rutas`), la tarjeta dice «Vuelve el …» y lleva a la nueva. Se amplió la novedad de la 0.89.42. Prueba de
+recorrido «una ruta ya hecha avisa de que el club la vuelve a hacer…».
+
 **v0.89.46 · Las gasolineras, por GitHub y el almacén (17/12/2026, sin migración; Javi seguía sin ver la sección
 tras la 0.89.41).** Desde Vercel tampoco contesta el buscador del Geoportal (desde la nube de Claude sí; con la salida
 «Test» de `pa-onde-vamos` en local salen 46). Ahora `.github/workflows/gasolineras.yml` corre
