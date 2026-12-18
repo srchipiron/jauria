@@ -75,7 +75,8 @@ export function MovimientoEnLaLiga({
       setAviso({
         sube: false,
         texto: nuevo
-          ? `${nuevo.nombre} te ha adelantado: te saca ${nuevo.puntos - misPuntos + 1 === 1 ? "1 punto" : `${(nuevo.puntos - misPuntos + 1).toLocaleString("es-ES")} puntos`}. Bajas al ${puesto}º. ¡A por él!`
+          ? // La diferencia de verdad (antes sumaba 1 de más) y sin «¡A por él!», que no sabe si es él o ella (auditoría del 17/12/2026).
+            `${nuevo.nombre} te ha adelantado${nuevo.puntos - misPuntos > 0 ? `: te saca ${nuevo.puntos - misPuntos === 1 ? "1 punto" : `${(nuevo.puntos - misPuntos).toLocaleString("es-ES")} puntos`}` : ""}. Bajas al ${puesto}º. ¡A recuperar el puesto!`
           : `Has bajado al ${puesto}º puesto. ¡Una salida y lo recuperas!`,
       });
     }

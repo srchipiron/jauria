@@ -88,7 +88,7 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
         { valor: numero.format(r.asistencias), texto: `veces que alguien fue (${r.personas_distintas} ${r.personas_distintas === 1 ? "persona" : "personas"})` },
         { valor: numero.format(r.socios), texto: `${esGrupo ? "miembros" : "socios"} (${r.altas} ${r.altas === 1 ? "nuevo" : "nuevos"} este año)` },
         { valor: numero.format(r.noticias), texto: r.noticias === 1 ? "noticia" : "noticias" },
-        { valor: numero.format(r.fotos), texto: "fotos en las galerías" },
+        { valor: numero.format(r.fotos), texto: r.fotos === 1 ? "foto en las galerías" : "fotos en las galerías" },
         ...(r.recaudado !== null && !esGrupo ? [{ valor: euros.format(Number(r.recaudado)), texto: "cobrado en cuotas (solo lo ve la junta)" }] : []),
       ]
     : [];

@@ -75,7 +75,7 @@ export function invitacion(p: { sitio: string; club: ClubEnCorreo; nombre: strin
       titulo: `¡Te esperan en el ${pal.club}!`,
       parrafos: [
         `Hola, **${p.nombre}**. ${p.quienInvita ? `**${p.quienInvita}** te` : "Te"} invita a entrar en **${p.club.nombre}** como ${nombresDeRol(p.club.tipo)[p.rol].toLowerCase()}.`,
-        "En Jauría está todo lo del grupo en un solo sitio: las salidas con su ruta y «me apunto», el chat, la llamada para hablar en ruta, las fotos y el ranking.",
+        `En Jauría está todo lo del ${pal.club} en un solo sitio: las salidas con su ruta y «me apunto», el chat, la llamada para hablar en ruta, las fotos y el ranking.`,
       ],
       boton: { texto: "Crear mi cuenta y entrar", url: p.enlace },
       nota: `El enlace es solo para ti y vale hasta el **${diaLargo(p.caduca)}**. Si ya tienes cuenta en Jauría, entra con ella al abrirlo.`,
@@ -286,6 +286,32 @@ export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: 
       parrafos: [`Hola, ${p.nombre}. La salida a la que ibas a ir **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       motivo: `Te escribimos porque ibas a ir a esta salida de ${p.club.nombre}.`,
+      baja: p.baja,
+    },
+  };
+}
+
+/** La salida a la que vas ha cambiado de día, hora o punto de encuentro, o vuelve a hacerse tras cancelarla. */
+export function salidaCambiada(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; vuelve?: boolean; baja?: string }): Contenido {
+  const s = p.salida;
+  return {
+    asunto: p.vuelve ? `Vuelve: ${s.titulo}` : `Cambia: ${s.titulo}`,
+    correo: {
+      sitio: p.sitio,
+      ...delClub(p.club),
+      portada: null,
+      etiqueta: p.vuelve ? "La salida vuelve" : "La salida cambia",
+      previo: `${diaLargo(s.fecha)} · ${s.punto_encuentro}`,
+      titulo: p.vuelve ? `Al final sí se hace: ${s.titulo}` : `Ha cambiado: ${s.titulo}`,
+      fecha: s.fecha,
+      parrafos: [
+        p.vuelve
+          ? `Hola, ${p.nombre}. La salida que se había cancelado **vuelve a hacerse** y sigues apuntado. Si al final no puedes, toca «Ya no voy» en la app.`
+          : `Hola, ${p.nombre}. La salida a la que vas **ha cambiado**. Así queda el día, la hora y el punto de encuentro:`,
+      ],
+      ficha: fichaDeSalida(s),
+      boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
+      motivo: `Te escribimos porque vas a ir a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },
   };

@@ -107,7 +107,7 @@ const FUNCIONES = [
   { titulo: "Mapa y ruta", texto: "Punto de encuentro y ruta: la subes en GPX, la dibujas tocando el mapa y va sola por las carreteras, o repites con un toque una de otras veces. Mapa con relieve, número de cada carretera y foto aérea, y botones para llegar con Google Maps, Waze o Apple Maps, o para seguir la ruta entera con Google Maps." },
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
-  { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Solo en clubes." },
+  { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Cuotas, cuentas y libros, solo en clubes; el carné, también en grupos." },
   { titulo: "Web del club", texto: "Vuestra portada con salidas abiertas, noticias, galería y «Quiero unirme», que se rellena paso a paso. O, si lo preferís, club privado: solo os veis los de dentro." },
   { titulo: "En ruta", texto: "Ubicación en directo de quien la comparte, «Estoy aquí» al llegar, pedir parada, avisar de un problema y «Ya estoy en casa»." },
   { titulo: "Quién abre y quién cierra", texto: "Guía, escoba, botiquín y mecánico en cada salida, y una pantalla para quien la lleva con quién falta, quién no tiene señal y quién se ha quedado atrás." },
@@ -118,7 +118,7 @@ const FUNCIONES = [
   { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano y, si se la roban, el cartel para compartir. Solo lo ve él." },
-  { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas." },
+  { titulo: "Avisos", texto: "Lo nuevo sale en la campana, en el móvil aunque tengas la app cerrada y, si quieres, por correo. Solo de lo que tú elijas; si cambian la hora o el sitio de la salida a la que vas, te enteras siempre." },
   { titulo: "Con local o sin él", texto: "Encendéis solo lo que usáis: sede abierta o cerrada con aviso en el móvil, nevera con lo que debe cada uno, el material y quién se lo ha llevado, normas con puntos en el carné y buzón anónimo para la junta. Lo apagado no sale." },
   { titulo: "Cada club, lo suyo", texto: "Lo de un club no lo ven los demás." },
 ];

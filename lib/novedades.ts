@@ -39,6 +39,19 @@ export const NOVEDADES: Novedad[] = [
     nota: "No es lo mismo 150 km por la costa que 150 km de puertos. Así quien se apunta sabe a qué va, y quien lleva una moto pequeña o va de paquete también.",
   },
   {
+    version: "0.89.44",
+    fecha: "2026-12-17",
+    titulo: "Si cambia la salida, te enteras",
+    cambios: [
+      "Si quien lleva una salida le cambia el día, la hora o el punto de encuentro, a quien va apuntado le llega un aviso en la campana, en el móvil y por correo. Y si una salida cancelada al final vuelve a hacerse, también.",
+      "Si dejas tu único club o grupo, al entrar llegas a «Tu cuenta», donde puedes llevarte tus datos o borrar la cuenta sin escribirnos.",
+      "El buscador de la ayuda saca primero la pregunta que buscas («borrar cuenta», «darme de baja»…).",
+      "Si la junta anula la invitación de alguien que lo pidió por la web, su petición vuelve a «Quieren entrar».",
+      "Arreglos pequeños: los nombres que empiezan por un emoji se ven bien, el aviso del ranking dice bien cuántos puntos te sacan, y ya no sale «Soy del club» a quien ha entrado y no es de ese club.",
+    ],
+    nota: "He repasado la app entera con cuatro probadores a la vez. Lo que más chirriaba: cambiar la hora de una salida y que nadie se enterase. Medio grupo esperando en la gasolinera no es plan.",
+  },
+  {
     version: "0.89.43",
     fecha: "2026-12-17",
     titulo: "Guarda las rutas que te gustan",
@@ -49,14 +62,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Ves una ruta buena un martes y el sábado ya no te acuerdas de cuál era. Ahora se queda apuntada.",
   },
-  {
-    version: "0.89.41",
-    fecha: "2026-12-17",
-    titulo: "Las gasolineras de la ruta, ya en marcha",
-    cambios: [
-      "«Gasolineras en la ruta» no os salía en las salidas: el servicio del Ministerio que usaba no dejaba entrar a la app. Ahora los precios llegan por otro camino del mismo Ministerio y ya salen, con la 95, la 98 y el aviso de tramo largo sin gasolinera.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,6 +69,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "«Prepara la salida» ofrece abrirla a todo el mundo con un toque: sale en la web de tu club o grupo y en «Rutas abiertas».",
       "«La ruta de la semana» en la portada de Jauría: cada lunes, una ruta abierta que algún club ya rodó, con su forma y sus km.",
       "Un muro de pegatinas de los clubes y grupos en la portada de Jauría: subís la vuestra desde «Web del club» y, cuando la reviso, sale con enlace a vuestra web.",
       "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",

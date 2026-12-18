@@ -173,3 +173,15 @@ export function letraDelNombre(nombre: string, sitio: "lateral" | "movil"): stri
 export function centimosEnEuros(centimos: number): string {
   return `${(centimos / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }
+
+/** La primera letra de un nombre, entera aunque sea un emoji («🏍️ Paco» → «🏍️»; con `charAt(0)` salía medio emoji,
+ * «�», y el servidor y el móvil pintaban cosas distintas). En mayúscula; «?» si no hay nada. */
+export function inicial(nombre: string | null | undefined) {
+  const t = (nombre ?? "").trim();
+  if (!t) return "?";
+  const primera =
+    typeof Intl !== "undefined" && "Segmenter" in Intl
+      ? (new Intl.Segmenter("es", { granularity: "grapheme" }).segment(t)[Symbol.iterator]().next().value?.segment ?? "")
+      : (Array.from(t)[0] ?? "");
+  return primera.toUpperCase() || "?";
+}

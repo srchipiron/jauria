@@ -1410,6 +1410,23 @@ mismo nombre (sin contar mayúsculas: `proximaVez`, `ilike` con `%`/`_` escapado
 guardadas» (`/rutas`), la tarjeta dice «Vuelve el …» y lleva a la nueva. Se amplió la novedad de la 0.89.42. Prueba de
 recorrido «una ruta ya hecha avisa de que el club la vuelve a hacer…».
 
+**v0.89.44 (17/12/2026) — Auditoría completa y sus arreglos.** Migración 165, prueba 147. Javi: «Sigue mejorando la
+app. Haz una auditoría completa y mejora». Cuatro probadores a la vez en local (llevar el club, salidas y socio, grupo y
+privacidad, cuenta, administración y calidad); informe en `docs/auditoria/2026-12-17-completa.md`. Sin fugas de datos.
+Arreglado: (1) cambiar día, hora o punto de encuentro, o volver a poner en pie una cancelada, no avisaba a nadie: ahora
+`private.salidas_marca_cambio` pone `salidas.cambiada_en`/`cambiada_por` (nadie lo pone a mano), aviso «cambiada» en
+`mis_avisos`, empuje al móvil (`private.empujar_salida_cambiada`) y correo `salida_cambiada` (`correoDeSalidaCambiada`,
+solo si la marca es de los últimos 5 minutos; ref con la marca, para no repetirlo). `cambiada_por` va **sin** clave
+ajena a `perfiles` a propósito: una segunda haría ambiguo `perfiles(...)` desde salidas. (2) Anular la invitación de una
+solicitud de la web la devuelve a «pendiente» si no queda otra invitación viva. (3) `/mi-cuenta`: «Tu cuenta» sin club
+(datos y borrar); `entrar` lleva ahí a quien no tiene club (antes un error y nada más). (4) `inicial()` en
+`lib/formato.ts`: la primera letra entera aunque sea un emoji (`charAt(0)` partía el emoji y daba el error #418 en cada
+carga; posible causa del #418 «sin repetir»). (5) Buscador de la ayuda: más nota si la palabra está en la pregunta o en
+sus palabras clave. Y leves: el aviso del ranking restaba 1 de más y decía «¡A por él!», «1 fotos», el correo de
+invitación de un club decía «grupo», «Soy del club: entrar» a quien tiene sesión, «Fuiste» vacío en `salidas.csv`,
+nombres de las barras de progreso, contraste de «Vencida» (oscuro) y de `/muy-pronto` (claro), y la portada ya no dice
+que el carné es solo de clubes.
+
 **v0.89.48 · Cuánto sube y baja la ruta (17/12/2026, sin migración; idea 4 de las de Motoruta, Javi: «Sigue»).**
 `lib/perfil-ruta.ts` (solo servidor): `muestrear` toma un punto por km de la ruta (como mucho 300), pide sus alturas a
 Open-Meteo (`/v1/elevation`, modelo Copernicus de 90 m, gratis, 100 puntos por consulta, guardado un mes) y

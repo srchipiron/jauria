@@ -311,7 +311,7 @@ export function MetaDelClub({ km, meta, anio, tipo }: { km: number; meta: number
         Entre todos, <strong>{km.toLocaleString("es-ES")}</strong> de {meta.toLocaleString("es-ES")} km
         {avance >= 1 ? " · ¡conseguida! 🎉" : ""}
       </p>
-      <div className="mt-2 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(avance * 100)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="mt-2 h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Kilómetros de la meta" aria-valuenow={Math.round(avance * 100)} aria-valuemin={0} aria-valuemax={100}>
         <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(3, avance * 100)}%` }} />
       </div>
     </section>
