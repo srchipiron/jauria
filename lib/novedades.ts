@@ -39,19 +39,21 @@ export const NOVEDADES: Novedad[] = [
     nota: "No es lo mismo 150 km por la costa que 150 km de puertos. Así quien se apunta sabe a qué va, y quien lleva una moto pequeña o va de paquete también.",
   },
   {
+    version: "0.89.47",
+    fecha: "2026-12-17",
+    titulo: "Repetir una salida con un toque",
+    cambios: [
+      "En una salida ya hecha (o cancelada), quien puede crear salidas tiene «Repetirla otro día»: se abre una nueva con todo puesto, el punto de encuentro, la ruta, las paradas, las plazas y los detalles. Solo eliges el día y la hora.",
+      "Y en la salida de antes sale «¡La vuelven a hacer!» con el día, para quien la mire.",
+    ],
+    nota: "La ruta de los pueblos la hacemos cada primavera, y cada año volvía a meter todo a mano. Se acabó.",
+  },
+  {
     version: "0.89.46",
     fecha: "2026-12-17",
     titulo: "Las gasolineras de la ruta, ahora sí",
     cambios: [
       "«Gasolineras en la ruta» no os salía en las salidas: el Ministerio no deja entrar a los servidores de la app. Ahora los precios de toda España se bajan dos veces al día por otro lado y la app los lee de ahí, con la 95, la 98, si abren 24 horas y el aviso de tramo largo sin gasolinera.",
-    ],
-  },
-  {
-    version: "0.89.45",
-    fecha: "2026-12-17",
-    titulo: "Las rutas que guardaste, en tu Inicio",
-    cambios: [
-      "Si una ruta que guardaste para hacerla otro día la vuelve a poner su club, te sale en el Inicio de tu club, en «Vuelve una ruta que guardaste», con el día. Aunque la ruta sea de otro club: un toque y te apuntas.",
     ],
   },
 ];

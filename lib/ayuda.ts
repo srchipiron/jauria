@@ -25,8 +25,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo repetir una ruta que ya hicimos otra vez?",
     respuesta:
-      "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla.",
-    palabras: "repetir ruta anterior antes otra vez misma de siempre reutilizar copiar gpx crear salida",
+      "Sí. Al crear o editar la salida, en «La ruta», debajo de «Importar GPX» salen las últimas rutas distintas que ha hecho el club, con sus km y el día de la última vez. Toca una y pasa a ser la ruta de esta salida, igual que si subieras su GPX; si aún no habías marcado el punto de encuentro, se pone donde empieza. Puedes cambiarla después por otra, dibujarla o quitarla. Y si quieres repetir la salida entera, entra en la que ya hicisteis y toca «Repetirla otro día»: se abre una nueva con el punto de encuentro, la ruta, las paradas, las plazas y los detalles ya puestos; solo eliges el día. En la de antes sale «¡La vuelven a hacer!» con el día de la nueva.",
+    palabras: "repetir ruta anterior antes otra vez misma de siempre reutilizar copiar duplicar salida entera cada año gpx crear salida",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {

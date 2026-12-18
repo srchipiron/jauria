@@ -1453,6 +1453,16 @@ o `x-real-ip`, nunca la primera de `x-forwarded-for` que escribe quien se conect
 Cloudflare delante de Vercel, revisar `ipDeConexion` (todas las conexiones vendrían de IPs de Cloudflare). Prueba de
 recorrido «al confirmar con la contraseña… también frena a los 5 fallos».
 
+**v0.89.47 (17/12/2026) — «Repetirla otro día».** Sin migración. Siguiendo «Sigue». En la página interna de una salida
+ya pasada o cancelada, quien tiene `salidas.organizar` o `salidas.proponer` ve «Repetirla otro día»
+(`/salidas/nueva?repetir=<id>`). La página nueva lee esa salida del mismo club (la RLS decide) y llena el formulario:
+título, sitio y punto, ruta (nombre y enlace), paradas, plazas, detalles, motos y «abierta» (solo si quien crea puede
+abrirla; una ruta libre nunca). `FormularioNuevaSalida` pasa de `deOtroClub` a `base` (`SalidaDeBase`), que sirve para
+las dos cosas. `proximaVez` pasa a `lib/rutas-guardadas.ts` con `soloAbiertas`: la página interna también dice «¡La
+vuelven a hacer!» (sin exigir que sea abierta), porque a la gente del club la página abierta la manda a la interna y no
+lo veía. Prueba de recorrido «un jefe de ruta repite una salida ya hecha…».
+
+
 **v0.89.48 · Cuánto sube y baja la ruta (17/12/2026, sin migración; idea 4 de las de Motoruta, Javi: «Sigue»).**
 `lib/perfil-ruta.ts` (solo servidor): `muestrear` toma un punto por km de la ruta (como mucho 300), pide sus alturas a
 Open-Meteo (`/v1/elevation`, modelo Copernicus de 90 m, gratis, 100 puntos por consulta, guardado un mes) y

@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Route } from "lucide-react";
-import { FormularioNuevaSalida } from "@/components/formulario-salida";
+import { FormularioNuevaSalida, type SalidaDeBase } from "@/components/formulario-salida";
 import { Card } from "@/components/ui/card";
 import { mapaDelClub } from "@/lib/inicio-mapa";
 import { leerRuta } from "@/lib/gpx";
+import { leerParadas } from "@/lib/tiempo-ruta";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { ES_UUID } from "@/lib/tipos";
+import { ES_UUID, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Nueva salida" };
 
 // Crear una salida desde «Salidas». Quien organiza salidas (jefes de ruta, junta) crea salidas oficiales; cualquier otro
 // socio propone rutas libres: no oficiales, sin responsabilidad del club y sin puntos hasta que se hagan oficiales.
-export default async function NuevaSalida({ params, searchParams }: { params: Promise<{ club: string }>; searchParams: Promise<{ ruta?: string }> }) {
+export default async function NuevaSalida({ params, searchParams }: { params: Promise<{ club: string }>; searchParams: Promise<{ ruta?: string; repetir?: string }> }) {
   const { club: slug } = await params;
-  const { ruta: rutaDe } = await searchParams;
+  const { ruta: rutaDe, repetir } = await searchParams;
   const { club, puede } = await exigirSocio(slug);
   const oficial = puede("salidas.organizar");
   const grupo = club.tipo === "grupo";
@@ -26,6 +27,11 @@ export default async function NuevaSalida({ params, searchParams }: { params: Pr
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas`);
   const { inicio, habituales, rutas, paradas } = await mapaDelClub(club.id);
   const deOtroClub = rutaDe && ES_UUID.test(rutaDe) ? await rutaDeOtroClub(rutaDe) : null;
+  // «Repetirla otro día» desde una salida ya hecha o cancelada del club: todo igual menos el día.
+  const repetida = !deOtroClub && repetir && ES_UUID.test(repetir) ? await salidaParaRepetir(club.id, repetir, !libre) : null;
+  const base: SalidaDeBase | null = deOtroClub
+    ? { titulo: deOtroClub.titulo, ruta: deOtroClub.ruta, rutaNombre: deOtroClub.nombre }
+    : repetida;
 
   return (
     <>
@@ -43,6 +49,11 @@ export default async function NuevaSalida({ params, searchParams }: { params: Pr
       {deOtroClub ? (
         <p className="border-l-4 border-primary py-1.5 pl-3">
           Con la ruta de «{deOtroClub.original}», de {deOtroClub.club}: ya va puesta en el mapa. Elige el día y dónde quedáis.
+        </p>
+      ) : null}
+      {repetida ? (
+        <p className="border-l-4 border-primary py-1.5 pl-3">
+          Repites «{repetida.titulo}»: el punto de encuentro, la ruta, las paradas y lo demás ya van puestos. Solo falta el día y la hora.
         </p>
       ) : null}
       {grupo && !oficial ? (
@@ -68,7 +79,7 @@ export default async function NuevaSalida({ params, searchParams }: { params: Pr
       )}
       {/* A lo ancho en el ordenador (`data-pantalla-ancha`): el formulario se abre en dos columnas, con el mapa grande. */}
       <Card data-pantalla-ancha>
-        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} inicio={inicio} habituales={habituales} rutas={rutas} paradas={paradas} deOtroClub={deOtroClub} />
+        <FormularioNuevaSalida slug={slug} boton={libre ? "Proponer la ruta libre" : grupo && !oficial ? "Proponer la salida" : "Crear la salida"} sinAbierta={libre} inicio={inicio} habituales={habituales} rutas={rutas} paradas={paradas} base={base} />
       </Card>
     </>
   );
@@ -85,4 +96,47 @@ async function rutaDeOtroClub(id: string) {
   if (!data || !ruta) return null;
   const club = (data.club as unknown as { nombre: string } | null)?.nombre ?? "otro club";
   return { titulo: data.titulo, original: data.titulo, club, nombre: `${data.titulo} (${club})`.slice(0, 120), ruta };
+}
+
+/**
+ * Una salida de este club para repetirla (la RLS decide si la ves). Va todo lo que se escribe al crearla menos el día:
+ * el sitio y el punto en el mapa, la ruta, las paradas, las plazas, los detalles y las motos. «Abierta» solo si quien la
+ * crea puede abrirla (una ruta libre nunca lo es).
+ */
+async function salidaParaRepetir(clubId: string, id: string, puedeAbrir: boolean): Promise<SalidaDeBase | null> {
+  const supabase = await crearCliente();
+  const { data } = await supabase
+    .from("salidas")
+    .select("titulo, punto_encuentro, encuentro_lat, encuentro_lon, plazas, descripcion, tipos_moto, abierta, ruta, ruta_nombre, ruta_enlace, paradas")
+    .eq("id", id)
+    .eq("club_id", clubId)
+    .maybeSingle();
+  if (!data) return null;
+  const s = data as {
+    titulo: string;
+    punto_encuentro: string;
+    encuentro_lat: number | null;
+    encuentro_lon: number | null;
+    plazas: number | null;
+    descripcion: string | null;
+    tipos_moto: TipoMoto[] | null;
+    abierta: boolean;
+    ruta: unknown;
+    ruta_nombre: string | null;
+    ruta_enlace: string | null;
+    paradas: unknown;
+  };
+  return {
+    titulo: s.titulo,
+    lugar: s.punto_encuentro,
+    punto: s.encuentro_lat !== null && s.encuentro_lon !== null ? [s.encuentro_lat, s.encuentro_lon] : null,
+    ruta: leerRuta(s.ruta),
+    rutaNombre: s.ruta_nombre,
+    rutaEnlace: s.ruta_enlace,
+    plazas: s.plazas,
+    descripcion: s.descripcion,
+    tiposMoto: s.tipos_moto ?? [],
+    abierta: puedeAbrir && s.abierta,
+    paradas: leerParadas(s.paradas),
+  };
 }

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies, headers } from "next/headers";
-import { ArrowLeft, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Navigation, Pencil, Route, Share2, Trash2, Trophy, Utensils, Backpack, Euro, Fuel, Gauge, Headphones, Users } from "lucide-react";
+import { ArrowLeft, CalendarDays, CalendarPlus, CircleCheck, ClipboardCheck, Clock, Download, ExternalLink, Globe, Lock, MapPin, Navigation, Pencil, Repeat, Route, Share2, Trash2, Trophy, Utensils, Backpack, Euro, Fuel, Gauge, Headphones, Users } from "lucide-react";
 import { COLUMNAS_RADIO, leerRadio, nombreDeLaApp } from "@/lib/radio";
 import { BotonBtTalk } from "@/components/boton-bttalk";
 import { Avatar } from "@/components/avatar";
@@ -49,6 +49,7 @@ import { CompartirTarjeta } from "@/components/compartir-tarjeta";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { puntosDeSalida, salidaDaPuntos } from "@/lib/manada";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
+import { proximaVez } from "@/lib/rutas-guardadas";
 import { ConEnlaces, Texto } from "@/components/texto";
 import { direccionDelSitio, exigirSocio, misBloqueados } from "@/lib/sesion";
 import { clubConPlan } from "@/lib/cobro";
@@ -149,6 +150,8 @@ export default async function DetalleDeSalida({
   const terminada = terminadaData === true;
   // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
   const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
+  // Ya hecha o cancelada: si el club la vuelve a poner (mismo nombre), se dice y se lleva a esa.
+  const pOtraVez = pasada || cancelada ? proximaVez(supabase, club.id, salida.titulo, salida.id, false) : Promise.resolve(null);
   // Fotos y moto del día: cuando la salida ya ha empezado, para los miembros del club.
   const conRecuerdos = pasada && !cancelada && puede("privado.ver");
   const config = fila as unknown as ConfigInscripcion;
@@ -216,6 +219,7 @@ export default async function DetalleDeSalida({
   const dgt = await pDgt;
   const gasolineras = await pGasolineras;
   const perfil = await pPerfil;
+  const otraVez = await pOtraVez;
   const enElMapa = [...avisosCerca, ...avisosDeLaDgt(dgt)];
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const cartel = urlDeFoto(salida.cartel_ruta);
@@ -569,6 +573,14 @@ export default async function DetalleDeSalida({
       ) : null}
 
       {/* Lo principal (apuntarse) justo debajo de los datos: antes quedaba bajo el mapa y los botones de compartir. */}
+      {otraVez ? (
+        <Link href={`/c/${slug}/salidas/${otraVez.id}`} className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-primary p-4 text-lg font-semibold">
+          <CalendarDays className="size-6 shrink-0 text-primary" />
+          <span>
+            ¡La vuelven a hacer! El {fechaLarga(otraVez.fecha)} a las {hora(otraVez.fecha)} h. <span className="text-primary underline underline-offset-2">Apúntate a esa</span>
+          </span>
+        </Link>
+      ) : null}
       <section id="asistencia" aria-label="Tu asistencia" className="scroll-mt-24">
         {cancelada ? (
           <Vacio>{voy && !soyCreador ? "La salida está cancelada. Ibas a ir: no hace falta que hagas nada." : "La salida está cancelada."}</Vacio>
@@ -917,6 +929,16 @@ export default async function DetalleDeSalida({
           <Link href={`/c/${slug}/salidas/${salida.id}/editar`}>
             <Pencil />
             Editar o cancelar la salida
+          </Link>
+        </Button>
+      ) : null}
+
+      {/* Ya hecha (o cancelada): otra igual con un toque, todo puesto menos el día. */}
+      {(pasada || cancelada) && (puede("salidas.organizar") || puede("salidas.proponer")) ? (
+        <Button asChild variant="outline">
+          <Link href={`/c/${slug}/salidas/nueva?repetir=${salida.id}`}>
+            <Repeat />
+            Repetirla otro día
           </Link>
         </Button>
       ) : null}

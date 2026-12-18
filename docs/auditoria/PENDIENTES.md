@@ -106,6 +106,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.47: «Repetirla otro día» en una salida ya hecha, con todo puesto menos el día.
 - v0.89.45: el Inicio avisa cuando vuelve una ruta que guardaste.
 - v0.89.44: aviso a quien va si cambia el día, la hora o el punto de encuentro, o vuelve una cancelada; nombres con emoji (error #418); anular una invitación devuelve la solicitud; «Tu cuenta» sin club; buscador de la ayuda; y leves de la auditoría completa del 17/12.
 - v0.89.43: una ruta ya hecha avisa si el club la vuelve a hacer (también en tus guardadas).
