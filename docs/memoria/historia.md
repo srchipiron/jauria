@@ -1462,3 +1462,9 @@ las dos cosas. `proximaVez` pasa a `lib/rutas-guardadas.ts` con `soloAbiertas`: 
 vuelven a hacer!» (sin exigir que sea abierta), porque a la gente del club la página abierta la manda a la interna y no
 lo veía. Prueba de recorrido «un jefe de ruta repite una salida ya hecha…».
 
+**v0.89.49 · «Cambios guardados» en vez de «Salida creada» (18/12/2026, auditoría nocturna de La Manada y los
+correos).** Al crear una salida, `crearSalida` deja la galleta `hecho-<id>` («Salida creada: ya se pueden apuntar.»)
+30 segundos; si en ese rato se editaba y se guardaba, al volver a la salida salía otra vez. `guardarSalida` pone ahora
+en la misma galleta «Cambios guardados.», que además le dice a quien edita que se ha guardado (antes no decía nada).
+La prueba de recorrido «al crear una salida sin el punto…» la corrige enseguida y mira el aviso.
+

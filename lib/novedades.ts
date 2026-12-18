@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.49",
+    fecha: "2026-12-18",
+    titulo: "Lo que acabas de hacer, bien dicho",
+    cambios: [
+      "Si creas una salida y enseguida la corriges, al guardar ya no te sale otra vez «Salida creada», sino «Cambios guardados». Y cada vez que guardas cambios en una salida, te lo dice arriba.",
+    ],
+  },
+  {
     version: "0.89.47",
     fecha: "2026-12-17",
     titulo: "Repetir una salida con un toque",
@@ -44,14 +52,6 @@ export const NOVEDADES: Novedad[] = [
     titulo: "Las gasolineras de la ruta, ahora sí",
     cambios: [
       "«Gasolineras en la ruta» no os salía en las salidas: el Ministerio no deja entrar a los servidores de la app. Ahora los precios de toda España se bajan dos veces al día por otro lado y la app los lee de ahí, con la 95, la 98, si abren 24 horas y el aviso de tramo largo sin gasolinera.",
-    ],
-  },
-  {
-    version: "0.89.45",
-    fecha: "2026-12-17",
-    titulo: "Las rutas que guardaste, en tu Inicio",
-    cambios: [
-      "Si una ruta que guardaste para hacerla otro día la vuelve a poner su club, te sale en el Inicio de tu club, en «Vuelve una ruta que guardaste», con el día. Aunque la ruta sea de otro club: un toque y te apuntas.",
     ],
   },
 ];
@@ -97,6 +97,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Guardas una ruta para hacerla otro día y, si su club la vuelve a poner, te sale en el Inicio con el día.",
       "Si cambian el día, la hora o el punto de encuentro de una salida a la que vas, te llega un aviso en la campana, en el móvil y por correo.",
       "Guarda una ruta abierta de otro club para hacerla otro día: sale arriba en «Rutas abiertas» con su forma y sus km, y si el club la vuelve a poner, te avisa en el Inicio.",
       "Tu póliza y tu permiso de circulación en «Mi taller», solo para ti, y a mano en «Tengo un problema en ruta».",

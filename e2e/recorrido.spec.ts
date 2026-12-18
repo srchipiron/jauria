@@ -433,6 +433,13 @@ test("al crear una salida sin el punto en el mapa se avisa de que sin él no se 
     // Auditoría del 6/12/2026: decía «Si quieres, marca el punto», y sin él la salida se cancela sola.
     await expect(page.getByRole("alert").filter({ hasText: "Marca el punto de encuentro en el mapa" })).toBeVisible();
     await expect(page.getByText(/Si quieres, marca/)).toHaveCount(0);
+    // Si la corrige enseguida y guarda, el aviso ya no dice «Salida creada» sino que se han guardado los cambios
+    // (auditoría del 18/12/2026).
+    await page.getByLabel("Punto de encuentro", { exact: true }).fill("Gasolinera de Tabernas, la de la salida");
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.waitForURL(new RegExp(`/c/demo/salidas/${id}$`));
+    await expect(page.getByText("Cambios guardados.")).toBeVisible();
+    await expect(page.getByText("Salida creada: ya se pueden apuntar.")).toHaveCount(0);
   } finally {
     await servicio.from("salidas").delete().eq("id", id);
   }
