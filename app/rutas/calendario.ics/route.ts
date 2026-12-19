@@ -20,6 +20,9 @@ export async function GET(peticion: Request) {
     .select(`${COLUMNAS_ICS}, clubes!inner(slug, nombre, provincia)`)
     .eq("abierta", true)
     .eq("oficial", true)
+    // La respuesta se guarda una hora en la red y vale para todos: si la pide alguien de un club privado, que no se
+    // cuelen las salidas de su club (él sí las ve) en el calendario de los demás.
+    .eq("clubes.privado", false)
     .gte("fecha", haceUnMes)
     .order("fecha")
     .limit(500);
