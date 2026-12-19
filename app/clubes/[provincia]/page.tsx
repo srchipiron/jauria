@@ -1,3 +1,4 @@
+import { CalendarioDeRutas } from "@/components/calendario-de-rutas";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -108,6 +109,8 @@ export default async function ClubesDeLaProvincia({ params }: Props) {
             <p className="mt-3 text-muted-foreground">A las salidas abiertas puede ir quien quiera conocer al club, con cualquier moto.</p>
           </section>
         ) : null}
+
+        {clubes.length ? <CalendarioDeRutas sitio={sitioPublico()} provincia={provincia.nombre} /> : null}
 
         <section className="border-t border-tono/10 pt-6">
           <h2 className="text-2xl font-bold">¿Tienes club o grupo en {provincia.nombre}?</h2>

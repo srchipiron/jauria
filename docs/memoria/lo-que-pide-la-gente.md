@@ -66,3 +66,5 @@ Antes de decidir algo de una pantalla, buscar aquí: `grep -n -i "palabra" docs/
 - **Hecho (v0.89.9):** quien lleva una salida la abre de un toque desde «Compartir la salida» («Abrirla a todo el
   mundo»), sin tener que acordarse de la casilla al crearla.
 - **Hecho (v0.89.40):** y también como paso de «Prepara la salida», justo después de crearla.
+- **Hecho (v0.89.50):** quien no tiene grupo se suscribe desde su calendario a las rutas abiertas de su provincia
+  (abajo en «Rutas abiertas» y en `/clubes/<provincia>`): las nuevas le salen solas sin entrar en la app.

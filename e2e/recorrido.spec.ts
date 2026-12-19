@@ -4822,6 +4822,43 @@ test("un jefe de ruta repite una salida ya hecha con todo puesto menos el día",
   }
 });
 
+// Las rutas abiertas, en tu calendario (v0.89.50): de toda España o de una provincia, para quien no tiene grupo. El
+// fichero lo pide el servidor del calendario, sin sesión. Al final se borra la salida de prueba.
+test("las rutas abiertas se llevan al calendario, de toda España o de una provincia", async ({ page, request }) => {
+  const TITULO = `${TITULO_DE_PRUEBA} ruta al calendario ${Date.now() % 100000}`;
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  const { data: salida } = await servicio
+    .from("salidas")
+    .insert({ club_id: club!.id, titulo: TITULO, fecha: new Date(Date.now() + 8 * 86_400_000).toISOString(), punto_encuentro: "Gasolinera de la prueba", abierta: true, oficial: true, creado_por: "10000000-0000-4000-8000-000000000001" })
+    .select("id")
+    .single();
+  try {
+    await page.goto("/rutas");
+    const calendario = page.getByRole("region", { name: "Las rutas abiertas, en tu calendario" });
+    await expect(calendario).toContainText("de toda España");
+    await expect(calendario.getByRole("link", { name: "iPhone y otros calendarios" })).toHaveAttribute("href", /^webcal:\/\/.+\/rutas\/calendario\.ics$/);
+    // En la página de la provincia, el de esa provincia.
+    await page.goto("/clubes/almeria");
+    const deAlmeria = page.getByRole("region", { name: "Las rutas abiertas, en tu calendario" });
+    await expect(deAlmeria).toContainText("de Almería");
+    await expect(deAlmeria.getByRole("link", { name: "iPhone y otros calendarios" })).toHaveAttribute("href", /\/rutas\/calendario\.ics\?provincia=almeria$/);
+
+    const toda = await request.get("/rutas/calendario.ics");
+    expect(toda.headers()["content-type"]).toContain("text/calendar");
+    expect(await toda.text()).toContain(TITULO);
+    expect(await (await request.get("/rutas/calendario.ics?provincia=almeria")).text()).toContain(TITULO);
+    const otra = await (await request.get("/rutas/calendario.ics?provincia=cantabria")).text();
+    expect(otra).toContain("BEGIN:VCALENDAR");
+    expect(otra).not.toContain(TITULO);
+    expect((await request.get("/rutas/calendario.ics?provincia=atlantida")).status()).toBe(404);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", salida!.id);
+  }
+});
+
 // El muro de pegatinas (v0.89.24): el club sube la suya, no sale hasta que la administración la acepta y entonces sale
 // en la portada de Jauría. Al final se deja como estaba (sin pegatina ni el mensaje del equipo en el chat).
 test("el club manda su pegatina y sale en el muro cuando la administración la acepta", async ({ page, browser }) => {
