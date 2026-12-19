@@ -6,9 +6,9 @@ import { BorrarMiCuenta } from "@/components/borrar-mi-cuenta";
 import { DosPasosEnTuCuenta } from "@/components/dos-pasos-en-tu-cuenta";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
+import { TuContrasena } from "@/components/tu-contrasena";
 import { Card } from "@/components/ui/card";
-import { Campo, Input } from "@/components/ui/input";
-import { cambiarContrasena, salirDelClub } from "@/lib/acciones";
+import { salirDelClub } from "@/lib/acciones";
 import { exigirSocio } from "@/lib/sesion";
 import { esClub, palabras } from "@/lib/tipos";
 
@@ -33,20 +33,7 @@ export default async function TuCuenta({ params }: { params: Promise<{ club: str
 
       <section>
         <TituloSeccion>Tu contraseña</TituloSeccion>
-        <Card>
-          <Formulario accion={cambiarContrasena} boton="Cambiar contraseña" variante="outline">
-            <Campo etiqueta="Contraseña actual" htmlFor="actual">
-              <Input id="actual" name="actual" type="password" autoComplete="current-password" required />
-            </Campo>
-            <Campo etiqueta="Contraseña nueva" htmlFor="nueva" ayuda="Al menos 8 caracteres.">
-              <Input id="nueva" name="nueva" type="password" autoComplete="new-password" required />
-            </Campo>
-            <Campo etiqueta="Repítela" htmlFor="repetida">
-              <Input id="repetida" name="repetida" type="password" autoComplete="new-password" required />
-            </Campo>
-          </Formulario>
-        </Card>
-        <p className="mt-2 text-sm text-muted-foreground">Al cambiarla se cierra la sesión en tus otros dispositivos; en este sigues dentro.</p>
+        <TuContrasena />
       </section>
 
       <section>

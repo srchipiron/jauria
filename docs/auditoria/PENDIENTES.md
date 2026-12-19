@@ -30,9 +30,6 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   toque para quien tiene cuenta, o cambiar el texto (`components/prepara-la-salida-pasos.tsx`).
 - **Media** · «Poner el tipo de mi moto» desde una salida lleva a Mis motos y lo primero es «Añadir otra moto»: Miguel
   acabó con la misma moto dos veces. Mejor un selector dentro de la salida.
-- **Media** · Reportar un perfil: el diálogo dice «Le llega a quien organiza y a Jauría», pero la junta ve el nombre de
-  quien reporta. Decirlo o no enseñarlo (decisión de producto).
-- **Por mirar** · ¿Puede borrar su cuenta quien entró solo con Google? «Borrar mi cuenta» pide la contraseña.
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
   «esto no es para tu papel»); cuotas sin año en la fecha y botón «Pendiente» que marca pagada; un apunte de las cuentas
@@ -106,6 +103,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.52: quien entró solo con Google puede borrar su cuenta y ponerse contraseña (migración 166); reportar dice antes que quien organiza ve quién lo manda; «Ya no voy» pregunta.
 - v0.89.51: «Privacidad» dice que cualquiera puede activar el código del móvil y dónde.
 - v0.89.50: las rutas abiertas, en tu calendario (toda España o por provincia).
 - v0.89.49: al guardar una salida recién creada sale «Cambios guardados», no otra vez «Salida creada».

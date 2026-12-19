@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.52",
+    fecha: "2026-12-19",
+    titulo: "Si entras con Google, tu cuenta es del todo tuya",
+    cambios: [
+      "Si te hiciste la cuenta con Google, en «Perfil» → «Tu cuenta» ya puedes ponerte una contraseña para entrar también con tu email. Antes te pedía «la contraseña actual», que no tenías.",
+      "Y si un día quieres borrar la cuenta, tampoco te pide contraseña: basta con haber entrado con Google hace un rato.",
+      "Al reportar algo, ahora te decimos antes de mandarlo que quien organiza verá que lo mandas tú (la persona reportada, no). Y «Ya no voy» te pregunta antes de borrarte de una salida, por si se te va el dedo.",
+    ],
+    nota: "Lo vi probando la app como lo haría alguien que entra solo con Google: no había manera de irse. Ahora sí.",
+  },
+  {
     version: "0.89.51",
     fecha: "2026-12-19",
     titulo: "Tu cuenta, a buen recaudo",
@@ -45,14 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "No hace falta cuenta. Si un club cancela una, se tacha sola.",
     ],
     nota: "Para quien no tiene grupo y quiere enterarse de cuándo sale alguien por su zona, sin tener que estar mirando la app.",
-  },
-  {
-    version: "0.89.49",
-    fecha: "2026-12-18",
-    titulo: "Lo que acabas de hacer, bien dicho",
-    cambios: [
-      "Si creas una salida y enseguida la corriges, al guardar ya no te sale otra vez «Salida creada», sino «Cambios guardados». Y cada vez que guardas cambios en una salida, te lo dice arriba.",
-    ],
   },
 ];
 

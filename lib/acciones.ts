@@ -1669,6 +1669,37 @@ export async function apagarLaRadioDeLaApp(salidaId: string): Promise<void> {
   await supabase.rpc("quitar_pase_de_radio", { p_salida: salidaId });
 }
 
+/** Lo que tarda en caducar «has entrado hace poco», para lo que no se puede confirmar con la contraseña. */
+const MINUTOS_ENTRADA_RECIENTE = 10;
+const VUELVE_A_ENTRAR_CON_GOOGLE = `Por seguridad, sal, vuelve a entrar con Google y hazlo en los ${MINUTOS_ENTRADA_RECIENTE} minutos siguientes.`;
+
+function entroHacePoco(ultimaEntrada: string | null | undefined): boolean {
+  const cuando = ultimaEntrada ? Date.parse(ultimaEntrada) : Number.NaN;
+  return Number.isFinite(cuando) && Date.now() - cuando < MINUTOS_ENTRADA_RECIENTE * 60_000;
+}
+
+/**
+ * Ponerse contraseña quien entró solo con Google (auditoría del 19/12/2026): no tiene una actual que escribir, así
+ * que se pide haber entrado hace poco. Quien ya tiene contraseña usa «Cambiar contraseña».
+ */
+export async function ponerMiContrasena(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const nueva = String(datos.get("nueva") ?? "");
+  const repetida = String(datos.get("repetida") ?? "");
+  if (nueva.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
+  if (nueva !== repetida) return { error: "Las dos veces que la has escrito no coinciden." };
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user?.email) return { error: "Vuelve a entrar para continuar." };
+  const { data: conContrasena } = await supabase.rpc("tengo_contrasena");
+  if (conContrasena !== false) return { error: "Ya tienes contraseña: para cambiarla, escribe la actual." };
+  if (!entroHacePoco(sesion.user.last_sign_in_at)) return { error: VUELVE_A_ENTRAR_CON_GOOGLE };
+  const { error } = await supabase.auth.updateUser({ password: nueva });
+  if (error?.code === "insufficient_aal") return { error: "Antes de ponerla, entra con el código del móvil." };
+  if (error) return { error: "No se ha podido poner la contraseña. Prueba con otra más larga o distinta." };
+  revalidatePath("/", "layout");
+  return { ok: "Contraseña puesta. Desde ahora puedes entrar con Google o con tu email y esta contraseña." };
+}
+
 /** Cambiar mi contraseña, sabiendo la actual. Cierra la sesión en los demás dispositivos. */
 export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const actual = String(datos.get("actual") ?? "");
@@ -1907,9 +1938,15 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   const { data: sesion } = await supabase.auth.getUser();
   const yo = sesion.user;
   if (!yo?.email) return { error: "Vuelve a entrar para continuar." };
-  const comprobada = await contrasenaCorrecta(yo.email, String(datos.get("contrasena") ?? ""));
-  if (comprobada === "frenado") return { error: DEMASIADOS_INTENTOS };
-  if (!comprobada) return { error: "La contraseña no es correcta." };
+  const { data: conContrasena } = await supabase.rpc("tengo_contrasena");
+  if (conContrasena === false) {
+    // Quien entró solo con Google no tiene contraseña que escribir: basta con haber entrado hace poco.
+    if (!entroHacePoco(yo.last_sign_in_at)) return { error: VUELVE_A_ENTRAR_CON_GOOGLE };
+  } else {
+    const comprobada = await contrasenaCorrecta(yo.email, String(datos.get("contrasena") ?? ""));
+    if (comprobada === "frenado") return { error: DEMASIADOS_INTENTOS };
+    if (!comprobada) return { error: "La contraseña no es correcta." };
+  }
 
   // ¿Es el único presidente de algún club?
   const { data: mios } = await supabase.rpc("mis_clubes");
