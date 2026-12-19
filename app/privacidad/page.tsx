@@ -257,7 +257,10 @@ export default function Privacidad() {
         <ul>
           <li>Todas las conexiones van cifradas.</li>
           <li>Cada club solo puede ver sus propios datos: lo comprueba la propia base de datos, no solo la pantalla.</li>
-          <li>Quien administra Jauría entra con verificación en dos pasos (código del móvil) y lo que cambia queda anotado.</li>
+          <li>
+            Tú también puedes proteger tu cuenta con la verificación en dos pasos (el código de 6 cifras de una app del móvil): se activa en
+            «Perfil» → «Tu cuenta». Quien administra Jauría entra siempre así, y lo que cambia queda anotado.
+          </li>
         </ul>
       </Apartado>
 

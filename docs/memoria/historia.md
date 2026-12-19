@@ -1490,3 +1490,9 @@ provincia escrita por el club). `components/calendario-de-rutas.tsx`: «Google C
 chip elegido) y en `/clubes/<provincia>` si tiene clubes. Prueba de recorrido «las rutas abiertas se llevan al
 calendario…».
 
+**v0.89.51 · «Privacidad» dice que cualquiera puede activar el código del móvil (19/12/2026, auditoría nocturna de
+privacidad, permisos y administración).** Desde la 0.89.14 cualquiera activa la verificación en dos pasos en «Tu
+cuenta», pero la lista «Cómo lo protegemos» de `/privacidad` solo hablaba de la administración. Ahora lo dice y dónde
+se activa. La prueba de recorrido de «Privacidad» lo mira. Esa noche no salió ningún fallo de permisos: tablas nuevas
+(papeles de la moto, rutas guardadas, paradas del club, pegatinas) y sus funciones, probadas con siete personas.
+

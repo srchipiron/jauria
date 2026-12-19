@@ -106,6 +106,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.51: «Privacidad» dice que cualquiera puede activar el código del móvil y dónde.
 - v0.89.50: las rutas abiertas, en tu calendario (toda España o por provincia).
 - v0.89.49: al guardar una salida recién creada sale «Cambios guardados», no otra vez «Salida creada».
 - v0.89.47: «Repetirla otro día» en una salida ya hecha, con todo puesto menos el día.

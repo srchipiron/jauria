@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.51",
+    fecha: "2026-12-19",
+    titulo: "Tu cuenta, a buen recaudo",
+    cambios: [
+      "En «Privacidad» os cuento que cualquiera puede proteger su cuenta con el código de 6 cifras del móvil, y dónde se activa: «Perfil» → «Tu cuenta».",
+    ],
+  },
+  {
     version: "0.89.50",
     fecha: "2026-12-18",
     titulo: "Las rutas abiertas, en tu calendario",
@@ -45,16 +53,6 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       "Si creas una salida y enseguida la corriges, al guardar ya no te sale otra vez «Salida creada», sino «Cambios guardados». Y cada vez que guardas cambios en una salida, te lo dice arriba.",
     ],
-  },
-  {
-    version: "0.89.48",
-    fecha: "2026-12-17",
-    titulo: "Cuánto sube y baja la ruta",
-    cambios: [
-      "En una salida con la ruta subida, encima del tiempo, tienes ahora «Cómo es la ruta»: cuántos metros sube y baja, lo más alto y en qué km, y el perfil dibujado.",
-      "Pasa el dedo por el perfil y te dice a qué altura vas en cada km.",
-    ],
-    nota: "No es lo mismo 150 km por la costa que 150 km de puertos. Así quien se apunta sabe a qué va, y quien lleva una moto pequeña o va de paquete también.",
   },
 ];
 
@@ -99,6 +97,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "«Cómo es la ruta»: cuántos metros sube y baja, lo más alto y el perfil dibujado, km a km.",
       "«Repetirla otro día» en una salida ya hecha: otra igual con todo puesto menos el día.",
       "Las gasolineras que hay en la ruta, con el precio de ese día.",
       "Si cambian el día, la hora o el punto de encuentro de una salida a la que vas, te llega un aviso en la campana, en el móvil y por correo.",
