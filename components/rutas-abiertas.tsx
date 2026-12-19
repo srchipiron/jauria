@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarioDeRutas } from "@/components/calendario-de-rutas";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { MapaPuntos } from "@/components/mapa-puntos";
@@ -44,7 +45,7 @@ function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => v
  * Las rutas abiertas de todos los clubes de Jauría: mapa y lista, con filtros por provincia, tipo de moto y fecha. Los
  * filtros se aplican aquí mismo, sin recargar.
  */
-export function RutasAbiertas({ rutas }: { rutas: RutaDeClub[] }) {
+export function RutasAbiertas({ rutas, sitio }: { rutas: RutaDeClub[]; sitio: string }) {
   const [provincia, setProvincia] = useState("");
   const [tipo, setTipo] = useState<TipoMoto | "">("");
   const [cuando, setCuando] = useState<(typeof CUANDO)[number]["valor"]>("todas");
@@ -145,6 +146,8 @@ export function RutasAbiertas({ rutas }: { rutas: RutaDeClub[] }) {
       ) : (
         <Vacio>No hay rutas abiertas con esos filtros. Prueba con otra provincia u otra moto.</Vacio>
       )}
+      {/* Con la provincia elegida arriba, el calendario es el de esa provincia. */}
+      <CalendarioDeRutas sitio={sitio} provincia={provincia} />
     </div>
   );
 }

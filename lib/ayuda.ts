@@ -433,6 +433,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
   {
+    pregunta: "¿Puedo enterarme de las rutas abiertas de mi provincia sin entrar en la app?",
+    respuesta:
+      "Sí, en tu calendario. Abajo del todo en «Rutas abiertas» tienes «Google Calendar» e «iPhone y otros calendarios»: si antes eliges tu provincia arriba, te suscribes a las de esa provincia; si no, a las de toda España. Lo mismo en la página de cada provincia (por ejemplo, «Motoclubs y grupos moteros en Almería»). Las rutas abiertas nuevas te van saliendo solas en el calendario (lo mira cada pocas horas) y, si un club cancela una, se tacha. No hace falta cuenta.",
+    palabras: "calendario provincia rutas abiertas enterarme avisar nuevas sin grupo sin club google calendar iphone suscribir webcal",
+    donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
+  },
+  {
     pregunta: "¿Cómo invito a otro club a una salida?",
     respuesta:
       "Abre la salida (tiene que ser oficial y aún por hacer) y baja a «Con otros clubes». Escribe el nombre del club o grupo y pulsa «Invitar». A quien organiza las salidas en ese club le sale en su panel; cuando contesten, verás «vienen» o «esta vez no», y quién se ha apuntado de cada club. Puedes invitar hasta a 10.",
@@ -1114,6 +1121,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Cómo ponemos nuestra pegatina en el muro de Jauría?",
       "¿Cómo se lleva alguien nuestras salidas a su calendario?",
       "¿Cómo veo las rutas de otros clubes?",
+      "¿Puedo enterarme de las rutas abiertas de mi provincia sin entrar en la app?",
       "¿Cómo invito a otro club a una salida?",
       "Otro club nos ha invitado a una salida: ¿cómo nos apuntamos?",
       "¿Dónde veo las concentraciones de otros clubes?",

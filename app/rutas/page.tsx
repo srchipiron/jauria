@@ -6,7 +6,7 @@ import { Marca } from "@/components/marca";
 import { RutasAbiertas, type RutaDeClub } from "@/components/rutas-abiertas";
 import { RutasHechas, type RutaHecha } from "@/components/rutas-hechas";
 import { Button } from "@/components/ui/button";
-import { misClubes } from "@/lib/sesion";
+import { direccionDelSitio, misClubes } from "@/lib/sesion";
 import { TituloSeccion } from "@/components/tarjetas";
 import { TrazadoRuta } from "@/components/trazado-ruta";
 import { crearCliente } from "@/lib/supabase/server";
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export default async function Rutas() {
   const supabase = await crearCliente();
   const ahora = new Date().toISOString();
-  const [{ data }, { data: hechas }, mios, guardadas] = await Promise.all([
+  const [{ data }, { data: hechas }, mios, guardadas, sitio] = await Promise.all([
     supabase
       .from("salidas")
       // Con `ruta`, para dibujar su forma en la tarjeta (aligerada abajo: a la pantalla no llega el trazado entero).
@@ -53,6 +53,7 @@ export default async function Rutas() {
       .limit(60),
     misClubes(),
     misRutasGuardadas(supabase),
+    direccionDelSitio(),
   ]);
   const rutas: RutaDeClub[] = ((data ?? []) as unknown as (Salida & { ruta: unknown; clubes: RutaDeClub["club"] })[]).map(({ clubes, ruta, ...salida }) => ({
     salida: salida as Salida,
@@ -141,7 +142,7 @@ export default async function Rutas() {
           </section>
         ) : null}
 
-        <RutasAbiertas rutas={rutas} />
+        <RutasAbiertas rutas={rutas} sitio={sitio} />
 
         <RutasHechas rutas={rutasHechas} />
 
