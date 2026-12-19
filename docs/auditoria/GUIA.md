@@ -46,6 +46,10 @@ en pruebas para que la vea por la mañana en el móvil.
 - **En el informe:** un apartado *La mejora de hoy* arriba del todo: qué es, para quién, dónde mirarla en el móvil
   (enlace de pruebas) y una captura a 375 px en `docs/auditoria/diaria/`.
 - Si esa noche hay un fallo grave, se arregla eso primero y la mejora espera a la noche siguiente.
+- **«No hay ninguna pequeña» no vale** (auditoría de agentes, 19/12/2026: del 16 al 19/12 el turno de día cerró 18
+  turnos seguidos con «lo que queda es grande o necesita decisión del dueño» y ningún cambio). Entonces se hace el
+  **primer trozo de algo grande** o se usan las otras salidas de «El turno de día» (lo último publicado, en el móvil;
+  una prueba que falta). Esto vale también cuando el encargo de tu tarea programada solo dice «una mejora pequeña».
 
 ## Lo nuevo, en toda la app (pedido por el dueño el 3/12/2026)
 
@@ -83,8 +87,11 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
   nueve líneas iban sin él y el dueño no sabía si habían salido bien. **Solo si la herramienta ya está permitida en tu conversación:** si te pide permiso, no lo pidas
   ni esperes al dueño (pidió el 2/12/2026 no tener que aceptar nada): sáltate este paso y apunta solo en el artefacto.
   Juanjo pasa lo del artefacto a la administración cuando le toca.
-- **Si descansas por créditos, no escribas línea en el parte:** basta con tu mesa (`estado`, y en `ultimo` «Descanso
-  por créditos»). El parte es para lo que se hizo; del 3 al 5/12 la mitad de las líneas sin resultado eran descansos.
+- **Si descansas por créditos o tu turno no dejó nada, no escribas línea en el parte:** basta con tu mesa (`estado`, y
+  en `ultimo` «Descanso por créditos» o «Nada nuevo: …»). «Dejar algo» es una petición, un informe o un mensaje listo
+  para Javi; para Vicenta, Remedios y Consuelo, su repaso ya lo es. El parte es para lo que se hizo: del 3 al 5/12 la
+  mitad de las líneas sin resultado eran descansos, y del 15 al 19/12, 32 de las 82 líneas decían «sin cambios» o «nada
+  nuevo» con un «bien» (turno de día y Sole), y nadie veía que esos turnos no daban fruto.
 - **El resultado** (último dato; en la página, el campo `resultado` de la línea del parte): `bien` cuando lo que hiciste
   quedó juntado y publicado en pruebas; `mal` cuando las comprobaciones fallaron sin arreglo, algo se rompió o no pudiste
   terminar. En la pantalla, Juanjo se levanta y te da un trofeo o una colleja. Sé honesto: el dueño lo usa para saber
@@ -96,12 +103,15 @@ la herramienta `ArtifactData` (cárgala con ToolSearch si no la tienes) sobre es
 ## El turno de día
 
 Pedido por el dueño el 2/12/2026: «que la app se automejore siempre… siempre y cuando queden créditos». Sesión fija
-«Jauría · turno de día» (Sonnet, para gastar menos), con una tarea programada cada 3 horas de 10:13 a 22:13 (hora
-peninsular). Antes de nada mira sus créditos (`get_session` sin id → `rate_limit_info`): si no es `allowed` o se está
-pagando uso extra, descansa. Una sola cosa pequeña por turno: a las 10:13 y 16:13 caza un error (métricas de errores de
-pruebas y fallos de `PENDIENTES.md`); a las 13:13 y 19:13 una mejora pequeña (las mismas reglas que «La mejora de cada
-noche»); a las 22:13 repasa lo del día. Mesa del taller: `dia`. Si hay una petición abierta de otro agente sobre lo mismo,
-elige otra cosa.
+«Jauría · turno de día» (Sonnet, para gastar menos), con una tarea programada a las **10:13, 13:13, 16:13 y 19:13**
+(hora peninsular; el repaso de las 22:13 se quitó el 19/12/2026 porque repetía lo que Vicenta mira a las 8:43). Antes
+de nada mira sus créditos (`get_session` sin id → `rate_limit_info`): si no es `allowed` o se está pagando uso extra,
+descansa. **Cada turno deja una petición** (un arreglo, una mejora pequeña o un trozo de algo grande):
+- a las 10:13 y 16:13, caza un error (métricas de errores de pruebas de las últimas 24 horas y fallos de
+  `PENDIENTES.md`). **Si no hay ningún error nuevo, no se cierra el turno: se pasa a la mejora**, como a las 13:13;
+- a las 13:13 y 19:13, una mejora pequeña (las mismas reglas que «La mejora de cada noche»).
+Mesa del taller: `dia`. Si hay una petición abierta de otro agente sobre lo mismo, elige otra cosa. Si tu encargo
+programado dice otra cosa (por ejemplo, el repaso de las 22:13), manda esta guía.
 
 **Si no hay nada pequeño en `PENDIENTES.md`, el turno no se pierde** (revisión de Juanjo, 13/12/2026: de 14 turnos
 seguidos, casi todos acababan en «sin mejora pequeña» o «nada que arreglar»). Por este orden, la primera que dé algo:
@@ -111,7 +121,9 @@ seguidos, casi todos acababan en «sin mejora pequeña» o «nada que arreglar»
 2. **Lo último que se ha publicado, en el móvil.** Abre en pruebas (375 px, tema claro y oscuro) la novedad más reciente
    de `lib/novedades.ts` y arregla una sola aspereza: un texto que no se entiende, un botón pequeño, un paso de más.
 3. **Una prueba que falta.** Si lo último publicado no tiene su prueba de recorrido o pgTAP, escríbela.
-Solo si ninguna de las tres da nada, «sin faena» (y dices cuál miraste de cada una).
+Solo si ninguna de las tres da nada, «sin faena» (y dices cuál miraste de cada una). Un turno sin petición **no
+escribe línea en el parte**, solo la mesa (ver «El taller»): del 16 al 19/12 hubo 18 líneas «bien» seguidas que decían
+«Sin cambios», y así no se veía que el turno no daba fruto.
 
 ## Encadenar trabajo (todos los agentes)
 
@@ -139,7 +151,7 @@ un turno (la auditoría, el turno de día, la supervisión), antes de irte:
 5. Si no hay nada pequeño y claro, mira las tres salidas de «El turno de día» (un trozo de algo grande, lo último
    publicado en el móvil, una prueba que falta). Si tampoco, no te inventes trabajo: apunta «sin faena, vuelvo en mi hora».
 6. **No pisarse con los turnos fijos:** no encadenes si faltan menos de 40 minutos para tu siguiente turno programado
-   (Toñi: 10:13, 13:13, 16:13, 19:13 y 22:13; Vicenta: 8:43; Nico y Dominga: 3:17).
+   (Toñi: 10:13, 13:13, 16:13 y 19:13; Vicenta: 8:43; Nico y Dominga: 3:17).
 
 ## Pensar mejor (todos los agentes)
 
@@ -164,7 +176,7 @@ dueño; se gana más con memoria y comprobación.
 ## Coordinación entre agentes (repasado el 2/12/2026)
 
 El horario fijo, todo en hora peninsular: **3:17** Nico (lunes a sábado) o Dominga (domingo), la auditoría grande ·
-**8:43** Vicenta, la supervisora · **10:13, 13:13, 16:13, 19:13 y 22:13** Toñi, el turno de día (Sonnet, para gastar
+**8:43** Vicenta, la supervisora · **10:13, 13:13, 16:13 y 19:13** Toñi, el turno de día (Sonnet, para gastar
 menos) · **1:47** Toni, el que intenta romperlo todo · **lunes 9:37** Consuelo, contrataciones · **miércoles y sábados 11:23** Remedios, la que mejora a los agentes · **9:07 a 23:07, cada
 dos horas** Puri, la que junta y publica · entre medias, los trabajos encadenados. Juanjo atiende al dueño cuando escribe.
 

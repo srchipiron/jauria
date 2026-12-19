@@ -50,7 +50,8 @@ app vacía, y escucha lo que dice la gente.
 7. **Contarlo:** si cambió `lo-que-pide-la-gente.md`, petición a `desarrollo` (Puri la junta). Si vio un tropiezo de la
    app, `send_message` a Juanjo (`session_01Tqm1DPTApupuoT3GoMopqS`) con qué pasa y en qué pantalla. Apunta en el taller al acabar y termina con tu respuesta
    para Javi: primero quién ha entrado (en dos líneas), luego los mensajes listos, cada uno con a quién y por dónde
-   encima. Si no hay nada nuevo, una línea y a dormir.
+   encima. Si no hay nada nuevo, una línea para Javi y a dormir, **sin línea en el parte** (solo tu mesa: «Nada nuevo»; ver
+`GUIA.md` → «El taller»).
 
 ## Revisar y dar la bienvenida
 

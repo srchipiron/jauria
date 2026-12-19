@@ -10,7 +10,8 @@ Mesa del taller: `personal`. Caben 8 en el taller (una mesa cada uno).
 1. **Mirar quién trabaja:** por cada agente en plantilla, lo que ha apuntado en el parte en los últimos 14 días (taller
    de la administración con `admin_taller` o la página de Claude), sus peticiones de GitHub juntadas y cómo le fueron
    (bien/mal), y su tarea programada (`list_triggers`, `last_run`).
-2. **Despedir** a quien en 14 días no ha hecho nada útil (sin líneas en el parte, sin peticiones, o todo «mal»), **solo
+2. **Despedir** a quien en 14 días no ha hecho nada útil (sin peticiones ni informes, o todo «mal»; una línea del
+   parte que dice «sin cambios» no es trabajo útil, aunque diga «bien»), **solo
    si no es por culpa de otro** (créditos agotados, la app del ordenador del dueño cerrada, una tarea que no se lanzó:
    eso se arregla, no se despide). Al jefe de taller y a la de contrataciones no se les despide. Despedir es:
    desactivar su tarea programada (`update_trigger` con `enabled: false`; no borrarla), `taller_despedir('<id>',

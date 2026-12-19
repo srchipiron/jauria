@@ -33,7 +33,7 @@ agentes) quita las que ya no sirvan (porque se arregló la causa) y junta las re
 ## Al apuntar en el taller
 
 - 3-16/12 · Remedios, Juanjo y Dominga — Cada línea del parte lleva resultado (noveno dato de `taller_apuntar`): `bien` si lo tuyo quedó hecho (también si espera a Puri), `mal` solo si falló. Si descansas o no había nada que hacer, no escribas línea: solo tu mesa. Intenta `taller_apuntar` cada turno aunque creas que no llega.
-- 13/12 · Juanjo — Un turno que acaba en «sin faena» se ha perdido: si no hay nada pequeño, usa las salidas de reserva de tu papel (un trozo de algo grande, lo último publicado visto en el móvil, una prueba que falta).
+- 13-19/12 · Juanjo — Un turno que acaba en «sin faena» se ha perdido: si no hay nada pequeño, usa las salidas de reserva de tu papel (un trozo de algo grande, lo último publicado visto en el móvil, una prueba que falta). «Lo que queda es grande o necesita decisión del dueño» no es motivo: del 16 al 19/12 se perdieron así 18 turnos seguidos. Sin petición, sin línea en el parte.
 
 ## Al tocar la página del taller de Claude
 

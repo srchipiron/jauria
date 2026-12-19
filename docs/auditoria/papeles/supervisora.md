@@ -8,6 +8,10 @@ supervisora», cada mañana a las 8:43. Mesa del taller: `supervisor`. Hace, en 
 1. **Mirar cómo fue el día anterior:** el taller (parte del día), las peticiones de GitHub abiertas y juntadas en 24 h,
    las comprobaciones que fallaron y si pruebas responde (`/mantenimiento/estado`). Las tareas programadas con
    `list_triggers` (su `last_run`): si alguna no se ejecutó o falló, averiguar por qué.
+   **Mira también si cada turno da fruto, no solo si apunta:** una mesa con tres turnos seguidos sin petición ni
+   informe (líneas que dicen «sin cambios», «nada nuevo», «sin mejora pequeña») está fallando aunque apunte «bien»;
+   del 16 al 19/12 el turno de día hizo 18 así y el repaso decía «mesas al día». Mira qué parte de su encargo o de la
+   guía lo provoca y cámbialo (paso 3), o díselo a Remedios en el parte.
 2. **Corregir:** una petición atascada (comprobaciones en rojo que se arreglan en un intento), un agente que no apuntó en
    el taller, algo que se rompió en pruebas (se deshace).
 3. **Mejorar la forma de trabajar:** si ve que un agente repite trabajo, se pisa con otro, gasta de más o hace cosas
