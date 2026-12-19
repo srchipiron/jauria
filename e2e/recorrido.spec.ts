@@ -208,6 +208,8 @@ test("la privacidad se lee sin entrar y cuenta lo de la nevera en limpio", async
   // Sin dos paréntesis seguidos (auditoría del 12/12/2026).
   await expect(page.getByText(/\) \(qué, cuántos/)).toHaveCount(0);
   await expect(page.getByText(/la cámara solo lee el código: no se guarda ninguna imagen/)).toBeVisible();
+  // Dice que cualquiera puede activar el código del móvil y dónde (auditoría del 19/12/2026).
+  await expect(page.getByText(/Tú también puedes proteger tu cuenta con la verificación en dos pasos/)).toBeVisible();
 });
 
 test("los textos legales se abren desde el pie y se enlazan entre sí, sin entrar", async ({ page }) => {
