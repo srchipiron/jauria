@@ -605,7 +605,7 @@ export default async function DetalleDeSalida({
               </p>
             ) : null}
             {pasada ? null : (
-              <Formulario accion={desapuntarse.bind(null, slug, salida.id)} boton="Ya no voy" variante="outline" />
+              <Formulario accion={desapuntarse.bind(null, slug, salida.id)} boton="Ya no voy" variante="outline" confirmar="¿Te borras de esta salida?" />
             )}
             {!pasada && !enDirecto ? (
               <p className="text-sm text-muted-foreground">

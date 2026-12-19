@@ -711,7 +711,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo entrar con mi cuenta de Google?",
     respuesta:
-      "Sí. En «Entrar», toca «Continuar con Google» y elige tu cuenta: si tu cuenta de Jauría usa el mismo correo que tu Google, entras sin contraseña. Para la primera vez, abre la invitación o el enlace de tu club o grupo y toca ahí «Continuar con Google»: te crea la cuenta con tu nombre y tu correo de Google, sin contraseña nueva y sin tener que confirmar el correo. Si alguna vez quieres entrar también con email y contraseña, ponte una en «¿Se te ha olvidado la contraseña?».",
+      "Sí. En «Entrar», toca «Continuar con Google» y elige tu cuenta: si tu cuenta de Jauría usa el mismo correo que tu Google, entras sin contraseña. Para la primera vez, abre la invitación o el enlace de tu club o grupo y toca ahí «Continuar con Google»: te crea la cuenta con tu nombre y tu correo de Google, sin contraseña nueva y sin tener que confirmar el correo. Si alguna vez quieres entrar también con email y contraseña, ponte una en «Perfil» → «Tu cuenta» → «Tu contraseña». Y si quieres borrar la cuenta, no te pide contraseña: basta con haber entrado con Google hace menos de 10 minutos.",
     palabras: "google gmail entrar login registrarse crear cuenta sin contraseña rápido",
   },
   {

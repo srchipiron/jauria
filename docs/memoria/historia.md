@@ -1496,3 +1496,17 @@ cuenta», pero la lista «Cómo lo protegemos» de `/privacidad` solo hablaba de
 se activa. La prueba de recorrido de «Privacidad» lo mira. Esa noche no salió ningún fallo de permisos: tablas nuevas
 (papeles de la moto, rutas guardadas, paradas del club, pegatinas) y sus funciones, probadas con siete personas.
 
+
+**v0.89.52 · Quien entró solo con Google ya puede borrar su cuenta (19/12/2026, migración 166, auditoría de uso y
+seguridad pedida por el dueño: «Sigue desarrollando y mejorando la app mediante auditorías de uso real y de seguridad»).**
+La cuenta que se crea con Google desde una invitación o un enlace (PR #279) no tiene contraseña, pero «Borrar mi cuenta»
+y «Cambiar contraseña» la pedían: esa persona no podía borrar su cuenta (derecho de supresión) ni ponerse una contraseña
+salvo con el truco de «He olvidado mi contraseña». `public.tengo_contrasena()` (solo `authenticated`, solo la propia
+cuenta: mira `auth.users.encrypted_password`) dice qué pedir. Sin contraseña, `borrarMiCuenta` y la nueva
+`ponerMiContrasena` piden haber entrado hace menos de 10 minutos (`last_sign_in_at` de `getUser()`, que solo cambia al
+entrar, no al refrescar la sesión); si no, «sal, vuelve a entrar con Google…». `components/tu-contrasena.tsx` enseña
+«Poner contraseña» o «Cambiar contraseña»; `BorrarMiCuenta` pasa a ser de servidor y quita el campo de contraseña si no
+hay. Ojo: para saber si hay contraseña se mira la base, no las `identities` de la sesión. Además, de la auditoría completa del 17/12: el reporte dice antes de mandarlo que quien
+organiza verá quién lo manda (la persona reportada no: la regla de lectura de `denuncias` solo deja a quien denuncia,
+la junta y la administración), y «Ya no voy» en la ficha de la salida pide confirmación. Probado en local a 375 px:
+ponerse contraseña, borrar con entrada vieja (frena) y reciente (borra). Prueba pgTAP 148.

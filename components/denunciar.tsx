@@ -52,7 +52,8 @@ export function Denunciar({
         </button>
       )}
       <Hoja abierta={abierto && !resultado?.ok} alCerrar={() => setAbierto(false)} titulo={`Reportar ${que}`}>
-        <p className="text-muted-foreground">Le llega a quien organiza y a Jauría, para que lo miren.</p>
+        {/* Quien organiza ve quién lo manda (para poder preguntarle): se dice antes, no después (auditoría del 17/12/2026). */}
+        <p className="text-muted-foreground">Le llega a quien organiza y a Jauría, para que lo miren. Quien organiza verá que lo mandas tú; la persona reportada, no.</p>
         <label htmlFor={`motivo-${referencia}`} className="font-semibold">
           ¿Qué pasa? (opcional)
         </label>
@@ -114,7 +115,7 @@ export function DenunciarRapido({
       disabled={hecho}
       onClick={async () => {
         // Texto que vale igual para un club (le llega a la junta) que para un grupo (a quien lo lleva).
-        if (!window.confirm(`¿${etiqueta}? Le llega a quien organiza.`)) return;
+        if (!window.confirm(`¿${etiqueta}? Le llega a quien organiza, que verá que lo mandas tú.`)) return;
         const r = await denunciar(slug, tipo, referencia, denunciado);
         if (r.error) window.alert(r.error);
         else setHecho(true);
