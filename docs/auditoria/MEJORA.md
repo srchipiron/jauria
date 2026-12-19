@@ -151,3 +151,19 @@ Qué cambié (dos cosas):
 
 Para mirar el sábado: Puri; que las lecciones no vuelvan a pasar de 40 (si crecen tan deprisa, proponer que cada uno
 pode al añadir).
+
+## 19/12/2026 · sexta visita (sábado)
+
+Sin dato de créditos: turno normal, sin encadenar.
+
+Cómo fueron las señales (del 16/12 a las 10:45 al 19/12):
+- **Puri en el parte:** 11 líneas, todas con resultado. Las 41 líneas del taller llevan resultado. Cumplido.
+- **Lecciones:** siguen en 40 líneas.
+- **Fallos compartidos:** uno solo en 72 horas, en una rama sola (`claude/gasolineras-geoportal`); ninguno compartido.
+- **Números de versión:** ninguno repetido en 23 juntadas.
+- **Paco:** apuntó su turno del miércoles («mal» al subir, «bien» al quedar la petición lista).
+
+No he cambiado nada: todo lo que se medía va bien y no he visto nada nuevo que se repita. Sigue sin respuesta de
+Javi lo de los turnos encadenados («Para el dueño»).
+
+Para mirar el miércoles: si `LECCIONES.md` vuelve a pasar de 40 líneas; si alguna mesa deja de apuntar.
