@@ -36,7 +36,7 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   no se corrige; cargo o nombre largo sin espacios desborda `/junta` e invitaciones; dos normas con el mismo número;
   nevera con nombres repetidos y su aviso de «ya está» parece de repetido; en una ruta libre ya pasada, «Pasa lista
   primero (arriba)» sin nada arriba; el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»; «Ya no
-  voy» sin confirmar; la página pública de una salida no dice «Solo Trail y Naked»; el logro «Jefe de ruta» en un grupo;
+  voy» sin confirmar; el logro «Jefe de ruta» en un grupo;
   la contraseña temporal de la administración no obliga a cambiarla; tras fallar la contraseña, «¿Se te ha olvidado?»
   queda lejos del error.
 
@@ -103,6 +103,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 20/12 (sin versión pública): la página pública de una salida dice «Solo Trail y Naked» cuando tiene tipos de moto marcados (antes solo lo decía la de dentro). Prueba en el recorrido.
 - 20/12 (sin versión pública, solo prueba): al reportar una salida, el recorrido comprueba que antes de enviar se dice que quien organiza verá que lo mandas tú (v0.89.52 lo puso sin prueba). Turno de día, salida de reserva «una prueba que falta».
 - v0.89.54: el cuadro «Mi taller» del inicio ya no dice «Vacío» si se ha subido algún papel de la moto (20/12).
 - v0.89.53: quien se da de alta con Google queda de verdad sin contraseña (la 0.89.52 no le servía; migración 167); «Ábrela a todo el mundo» ya no promete que se apunten de fuera; dos detalles de seguridad leves.

@@ -6,7 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { BloqueInscripcion } from "@/components/inscripcion";
 import { COLUMNAS_CONFIG_INSCRIPCION, type ConfigInscripcion, type EstadoInscripcion } from "@/lib/inscripciones";
-import { ArrowLeft, CalendarDays, CalendarPlus, Clock, Euro, Gauge, MapPin, Route, Users, Utensils } from "lucide-react";
+import { ArrowLeft, Bike, CalendarDays, CalendarPlus, Clock, Euro, Gauge, MapPin, Route, Users, Utensils } from "lucide-react";
 import { Compartir } from "@/components/compartir";
 import { FondoGenerico } from "@/components/fondo-generico";
 import { Mapa } from "@/components/mapa";
@@ -21,7 +21,7 @@ import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
 import { clubPorSlug, direccionDelSitio, misClubes, misDatosParaRellenar, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { proximaVez } from "@/lib/rutas-guardadas";
-import { DIFICULTADES, ES_UUID } from "@/lib/tipos";
+import { DIFICULTADES, ES_UUID, listaDeTipos, type TipoMoto } from "@/lib/tipos";
 
 type Props = { params: Promise<{ club: string; id: string }> };
 
@@ -42,11 +42,12 @@ type SalidaPublica = {
   comida: string | null;
   precio: string | null;
   dificultad: string | null;
+  tipos_moto: TipoMoto[];
   oficial: boolean;
 } & ConfigInscripcion;
 
 const COLUMNAS =
-  "id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, estado, encuentro_lat, encuentro_lon, ruta, ruta_km, cartel_ruta, comida, precio, dificultad, oficial, " + COLUMNAS_CONFIG_INSCRIPCION;
+  "id, titulo, descripcion, fecha, punto_encuentro, plazas, apuntados, estado, encuentro_lat, encuentro_lon, ruta, ruta_km, cartel_ruta, comida, precio, dificultad, tipos_moto, oficial, " + COLUMNAS_CONFIG_INSCRIPCION;
 
 // Solo las salidas abiertas tienen página pública (lo decide la base de datos: sin sesión no se lee ninguna otra).
 // Con `cache`: la página y su título piden lo mismo una sola vez.
@@ -114,6 +115,8 @@ export default async function SalidaAbierta({ params }: Props) {
     salida.ruta_km ? { Icono: Route, texto: `${Number(salida.ruta_km).toLocaleString("es-ES")} km de ruta` } : null,
     { Icono: Users, texto: textoPlazas(salida.apuntados, salida.plazas) },
     dificultad ? { Icono: Gauge, texto: `Dificultad: ${dificultad}` } : null,
+    // Quien mira desde fuera ve antes de apuntarse si su moto vale (antes solo lo decía la página de dentro).
+    salida.tipos_moto.length > 0 ? { Icono: Bike, texto: `Solo ${listaDeTipos(salida.tipos_moto)}` } : null,
     salida.comida ? { Icono: Utensils, texto: salida.comida } : null,
     salida.precio ? { Icono: Euro, texto: salida.precio } : null,
   ].filter(Boolean) as { Icono: typeof Clock; texto: string }[];

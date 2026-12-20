@@ -2088,6 +2088,24 @@ test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir
   await expect(page.getByLabel(/Algo que quieras contarnos/)).toHaveValue(new RegExp(`Me gustaría ir a la salida «${SALIDA}»`));
 });
 
+test("la página pública de una salida dice para qué motos es", async ({ page }) => {
+  const SALIDA_ID = "30000000-0000-4000-8000-000000000001";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  try {
+    // Sin tipos marcados, vale cualquier moto y no se dice nada.
+    await page.goto(`/c/demo/salida/${SALIDA_ID}`);
+    await expect(page.getByRole("heading", { level: 1, name: SALIDA })).toBeVisible();
+    await expect(page.getByText(/^Solo (Trail|Naked)/)).toHaveCount(0);
+    await servicio.from("salidas").update({ tipos_moto: ["trail", "naked"] }).eq("id", SALIDA_ID);
+    await page.goto(`/c/demo/salida/${SALIDA_ID}`);
+    await expect(page.getByText("Solo Trail y Naked")).toBeVisible();
+  } finally {
+    await servicio.from("salidas").update({ tipos_moto: [] }).eq("id", SALIDA_ID);
+  }
+});
+
 test("el socio se lleva a su calendario una salida de dentro, con sus avisos", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");

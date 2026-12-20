@@ -1549,3 +1549,5 @@ mayúsculas, era un 12 % más ancha; «Clubes y grupos» partía en dos líneas 
 el titular a 68,4 %: medido con Chromium, 3.300 px frente a 3.313 de Barlow Condensed; `/clubes` en local con los datos
 de pruebas, salto 0 (antes 0,18). **Ojo:** si cambia la letra, volver a medir los repuestos. Queda: lo más grande de
 `/clubes` es el mapa (5 s con móvil lento simulado); no se ha tocado.
+
+- **«Solo Trail y Naked» también en la página pública de la salida (20/12/2026, sin versión pública ni migración; Toñi, turno de día, de «Leves» de la auditoría del 17/12).** `app/c/[club]/salida/[id]/page.tsx` ya pedía la dificultad pero no `tipos_moto` (anon sí puede leerla): quien miraba desde fuera no sabía si su moto valía hasta pedir apuntarse. Ahora, entre los datos de arriba, sale «Solo Trail y Naked» si hay tipos marcados. Prueba en `e2e/recorrido.spec.ts`: sin tipos no sale; con trail y naked, sí; se deja como estaba.
