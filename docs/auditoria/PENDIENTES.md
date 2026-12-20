@@ -32,7 +32,7 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   acabó con la misma moto dos veces. Mejor un selector dentro de la salida.
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
-  «esto no es para tu papel»); cuotas sin año en la fecha y botón «Pendiente» que marca pagada; un apunte de las cuentas
+  «esto no es para tu papel»); botón «Pendiente» que marca pagada en las cuotas; un apunte de las cuentas
   no se corrige; cargo o nombre largo sin espacios desborda `/junta` e invitaciones; dos normas con el mismo número;
   nevera con nombres repetidos y su aviso de «ya está» parece de repetido; en una ruta libre ya pasada, «Pasa lista
   primero (arriba)» sin nada arriba; el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»; «Ya no
@@ -102,6 +102,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 20/12 (sin versión pública): las cuotas enseñan el año en sus fechas («Antes del 31 mar 2027», «Pagada el…», y el recordatorio al grupo). Prueba en el recorrido.
 - 20/12 (sin versión pública): en «Entrar», «¿Se te ha olvidado la contraseña?» pasa de arriba del todo a justo debajo del formulario, donde sale el aviso de contraseña incorrecta. Prueba en el recorrido de contraseña olvidada.
 - 20/12 (sin versión pública): la página pública de una salida dice «Solo Trail y Naked» cuando tiene tipos de moto marcados (antes solo lo decía la de dentro). Prueba en el recorrido.
 - 20/12 (sin versión pública, solo prueba): al reportar una salida, el recorrido comprueba que antes de enviar se dice que quien organiza verá que lo mandas tú (v0.89.52 lo puso sin prueba). Turno de día, salida de reserva «una prueba que falta».

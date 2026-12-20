@@ -6,7 +6,7 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { borrarCuota, crearCuota, marcarPago } from "@/lib/acciones";
-import { enlaceWhatsApp, fechaCorta, isoAFechaLocal, recordatorioDeCuotaParaElGrupo } from "@/lib/formato";
+import { enlaceWhatsApp, fechaConAnio, isoAFechaLocal, recordatorioDeCuotaParaElGrupo } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { clubConPlan } from "@/lib/cobro";
 import { CandadoDePlan } from "@/components/sin-plan";
@@ -80,7 +80,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                   <div className="min-w-0 flex-1">
                     <p className="text-lg font-bold">{c.nombre}</p>
                     <p className="text-muted-foreground">
-                      {mio ? `Pagada el ${fechaCorta(mio.pagada_en)}` : vencida ? `Venció el ${fechaCorta(c.vence!)}` : c.vence ? `Antes del ${fechaCorta(c.vence)}` : "Pendiente"}
+                      {mio ? `Pagada el ${fechaConAnio(mio.pagada_en)}` : vencida ? `Venció el ${fechaConAnio(c.vence!)}` : c.vence ? `Antes del ${fechaConAnio(c.vence)}` : "Pendiente"}
                     </p>
                   </div>
                   <p className="text-xl font-black tabular-nums">{euros.format(Number(c.importe))}</p>
@@ -117,7 +117,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                         club: club.nombre,
                         cuota: c.nombre,
                         importe: euros.format(Number(c.importe)),
-                        vence: c.vence ? fechaCorta(c.vence) : null,
+                        vence: c.vence ? fechaConAnio(c.vence) : null,
                         faltan: miembros.length - pagaron,
                         total: miembros.length,
                       }),
@@ -143,7 +143,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                             <a
                               href={enlaceWhatsApp(
                                 telefonos.get(m.usuario_id),
-                                `Hola, ${nombreVisible(m.perfiles)}. Te recuerdo que está pendiente «${c.nombre}» del club ${club.nombre}: ${euros.format(Number(c.importe))}${c.vence ? `, antes del ${fechaCorta(c.vence)}` : ""}. ¡Gracias!`,
+                                `Hola, ${nombreVisible(m.perfiles)}. Te recuerdo que está pendiente «${c.nombre}» del club ${club.nombre}: ${euros.format(Number(c.importe))}${c.vence ? `, antes del ${fechaConAnio(c.vence)}` : ""}. ¡Gracias!`,
                               )}
                               target="_blank"
                               rel="noreferrer"

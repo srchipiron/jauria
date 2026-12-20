@@ -3289,6 +3289,22 @@ test("«Hasta pronto» solo ofrece ir a tus otros clubes si te queda alguno", as
   await expect(page.getByRole("button", { name: "Borrar mi cuenta para siempre" })).toBeVisible();
 });
 
+test("una cuota con fecha de vencimiento la enseña con el año", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  // Auditoría del 17/12/2026: «Antes del 31 mar» no dice de qué año; una cuota puede vencer el año que viene.
+  const { error } = await servicio.from("cuotas").insert({ club_id: "c0000000-0000-4000-8000-000000000001", nombre: `${TITULO_DE_PRUEBA} con año`, importe: 10, vence: "2099-03-31" });
+  expect(error).toBeNull();
+  try {
+    await entrar(page, "socio@demo.test");
+    await page.goto("/c/demo/cuotas");
+    await expect(page.getByText(/Antes del 31 mar\.? 2099/)).toBeVisible();
+  } finally {
+    await servicio.from("cuotas").delete().eq("nombre", `${TITULO_DE_PRUEBA} con año`);
+  }
+});
+
 test("las cuotas entienden «1.200» y «40,50 €» como se escriben en España", async ({ page }) => {
   await entrar(page, "tesorero@demo.test");
   await page.goto("/c/demo/cuotas");
