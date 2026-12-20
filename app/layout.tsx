@@ -12,8 +12,12 @@ import { entorno, VERSION } from "@/lib/novedades";
 // titulares, con aire de dorsal de carreras. Se sirven desde la propia app: nada se pide a Google al abrirla.
 // Sin `preload`: si no, el móvil baja las 11 letras (165 KB) antes que la pantalla, aunque use 5 u 8. Medido el
 // 3/12/2026 con móvil lento simulado: portada de 1,8 a 1,5 s, entrar de 1,1 a 0,6 s; la pantalla casi no salta (0,02).
-const texto = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--fuente-texto", display: "swap", preload: false });
-const titular = Barlow_Condensed({ subsets: ["latin"], weight: ["700", "800", "900"], style: ["normal", "italic"], variable: "--fuente-titular", display: "swap", preload: false });
+const texto = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--fuente-texto", display: "swap", preload: false, adjustFontFallback: false, fallback: ["Texto repuesto"] });
+// Las letras de repuesto (mientras llegan las buenas) son «Texto repuesto» y «Titular repuesto» de globals.css. Las que
+// hacía Next solo miraban Arial, que no hay en Linux (donde mide Google), y la de los titulares, en negrita cursiva y
+// mayúsculas, salía un 12 % más ancha: el titular de «Clubes» y sus botones de provincia cambiaban de líneas al llegar la
+// buena y la pantalla saltaba (0,18 en Lighthouse, 20/12/2026).
+const titular = Barlow_Condensed({ subsets: ["latin"], weight: ["700", "800", "900"], style: ["normal", "italic"], variable: "--fuente-titular", display: "swap", preload: false, adjustFontFallback: false, fallback: ["Titular repuesto"] });
 
 // Dirección del sitio para las vistas previas de los enlaces (Facebook, WhatsApp): sin ella saldrían con «localhost».
 const sitio =

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Apartado, PaginaLegal } from "@/components/pagina-legal";
 
-export const metadata: Metadata = { title: "Cookies", description: "Las cookies y datos que guarda Jauría en tu navegador: solo las imprescindibles." };
+export const metadata: Metadata = { title: "Cookies", description: "Las cookies y datos que guarda Jauría en tu navegador: solo las imprescindibles.", alternates: { canonical: "/cookies" } };
 
 // Política de cookies. Jauría solo usa lo imprescindible para funcionar (sesión y preferencias), sin analítica ni
 // publicidad: por eso no hay aviso de cookies que aceptar. Si algún día se añade analítica, hará falta el aviso.

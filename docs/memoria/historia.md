@@ -1533,3 +1533,18 @@ contraseña al azar `/mi-cuenta` la pedía; sin ella, no, y borrar la cuenta con
 **Ojo:** cualquier otra cuenta que cree el servidor sin contraseña tendrá también una al azar.
 
 **v0.89.54 · Mi taller no está «Vacío» con un papel subido (20/12/2026, sin migración; Dominga, repaso del domingo con un club entero desde `/crear`).** El cuadro «Mi taller» del inicio (v0.89.5) decía «Vacío · Apunta la ITV y el seguro» cuando no había nada en `taller_fechas`, aunque la persona hubiera subido la póliza en los papeles de la moto (migración 163, que llegó después). Ahora el inicio cuenta también `taller_papeles` (otra consulta con `head: true`); con papeles y sin fechas, «Al día». e2e «en el inicio, la próxima salida… y los cuatro cuadros» sube un papel con la clave de servicio, mira que deja de decir «Vacío» y lo borra. Informes: `docs/auditoria/diaria/2026-12-20.md` y `docs/auditoria/semanal/2026-12-20.md`.
+
+**v0.89.55 · Repaso para Google (20/12/2026, sin migración; el dueño: «comprueba que la web está optimizada para que
+Google nos encuentre»).** Mirado desde fuera, como lo pide Google: `robots.txt` y `sitemap.xml` bien en
+`pruebas.jauria.club` y `jauria.club` (27 direcciones, todas 200, con título propio, sin `noindex` y con su `canonical`
+salvo cuatro); `jauria-pruebas.vercel.app` apunta su `canonical` a `pruebas.jauria.club`; `jauria.club` verificado en
+Google por DNS (cubre los subdominios). Lighthouse en móvil: SEO, accesibilidad y buenas prácticas a 100 en portada,
+`/clubes`, `/rutas` y la web de Sabinal; rendimiento 91–96 salvo `/clubes` (67: la pantalla saltaba 0,18 y lo más grande
+es un trozo del mapa). Arreglos: (1) `canonical` en `/instalar`, `/novedades`, `/privacidad`, `/aviso-legal` y
+`/cookies`, y descripción propia en las dos primeras (repetían la general). (2) Letras de repuesto propias en
+`app/globals.css` («Texto repuesto», «Titular repuesto»; `adjustFontFallback: false` en `app/layout.tsx`): las de Next
+solo miraban Arial (en Linux, donde mide Google, no está y salía otra más ancha) y la de titulares, en negrita cursiva y
+mayúsculas, era un 12 % más ancha; «Clubes y grupos» partía en dos líneas y volvía a una. Ahora también Liberation Sans y
+el titular a 68,4 %: medido con Chromium, 3.300 px frente a 3.313 de Barlow Condensed; `/clubes` en local con los datos
+de pruebas, salto 0 (antes 0,18). **Ojo:** si cambia la letra, volver a medir los repuestos. Queda: lo más grande de
+`/clubes` es el mapa (5 s con móvil lento simulado); no se ha tocado.
