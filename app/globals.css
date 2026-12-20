@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+/* Letras de repuesto mientras llegan Barlow y Barlow Condensed (ver app/layout.tsx): Arial, Helvetica o Liberation Sans
+   (la de Linux, que mide igual que Arial) ajustadas para que ocupen lo mismo y nada cambie de líneas al llegar la buena.
+   Medido con Chromium el 20/12/2026 con una frase larga a 100 px: titular 3.313 px con Barlow Condensed y 3.300 con su
+   repuesto (el de Next, a 76,49 %, salía un 12 % más ancho); el texto sigue los números de Next (cuadran). Si cambian las
+   letras, volver a medir. */
+@font-face {
+  font-family: "Texto repuesto";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 96.68%;
+  ascent-override: 103.43%;
+  descent-override: 20.69%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Titular repuesto";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 68.4%;
+  ascent-override: 146.2%;
+  descent-override: 29.24%;
+  line-gap-override: 0%;
+}
+
 /* Dos temas: oscuro (el de siempre, se lee bien al sol y gasta poca batería) y claro, según lo que tenga puesto el móvil.
    `--primary` es el color del club: cada club lo cambia desde su marco (app/c/[club]). */
 :root,

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Apartado, PaginaLegal } from "@/components/pagina-legal";
 import { dato, TITULAR } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Privacidad", description: "Qué datos guarda Jauría, para qué, quién los ve, cuánto tiempo y cómo borrarlos." };
+export const metadata: Metadata = { title: "Privacidad", description: "Qué datos guarda Jauría, para qué, quién los ve, cuánto tiempo y cómo borrarlos.", alternates: { canonical: "/privacidad" } };
 
 // Política de privacidad (RGPD y LOPDGDD), escrita a partir de lo que de verdad guarda la app. Borrador: lo revisa un
 // profesional. Si cambia lo que se guarda (una tabla nueva con datos de personas), hay que contarlo aquí.

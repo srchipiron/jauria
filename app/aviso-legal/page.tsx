@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Apartado, PaginaLegal } from "@/components/pagina-legal";
 import { dato, TITULAR } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Aviso legal", description: "Quién presta el servicio de Jauría y en qué condiciones se usa." };
+export const metadata: Metadata = { title: "Aviso legal", description: "Quién presta el servicio de Jauría y en qué condiciones se usa.", alternates: { canonical: "/aviso-legal" } };
 
 // Aviso legal (Ley 34/2002 de servicios de la sociedad de la información). Borrador: lo revisa un profesional.
 export default function AvisoLegal() {

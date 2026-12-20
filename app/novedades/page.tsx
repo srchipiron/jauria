@@ -8,7 +8,11 @@ import { fechaLarga } from "@/lib/formato";
 import { DESPEDIDA, NOVEDADES, PRESENTACION, RESUMEN } from "@/lib/novedades";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Novedades" };
+export const metadata: Metadata = {
+  title: "Novedades",
+  description: "Lo último que ha llegado a Jauría, la app para rodar en grupo: qué hay nuevo para los clubes y grupos moteros.",
+  alternates: { canonical: "/novedades" },
+};
 
 // Letra «a mano» (Caveat, licencia OFL) solo para la carta, las notas y la firma de Javi. Va dentro de la app: al
 // construir en GitHub, la descarga desde Google fallaba a veces.

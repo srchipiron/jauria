@@ -13,9 +13,10 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 - Altas a prueba de trolls (10/12/2026, v0.85.2): los clubes nuevos nacen privados y «Sin revisar». Javi tiene que mirarlos en `/admin/clubes/<id>` (le llega correo) y darles «Está bien» o «Rechazar». La lista «Por revisar» ya sale arriba de `/admin` (v0.88.0) y el filtro de nombres feos vale también para los nombres y motes de las personas (migración 153; el de clubes se afinó en la 0.86.1).
 - Estreno (1/3/2027, `docs/captacion/estreno.md`): montar el sitio real si se quiere anunciar `jauria.club`; crear la página de Facebook (desde tu cuenta) y TikTok (desde el móvil) como @jauriamoto; ir subiendo 1-2 publicaciones por semana a Instagram desde diciembre.
 - Freno del mapa en Cloudflare (11/12/2026, opcional y gratis): en Cloudflare, zona `jauria.club` → Security → WAF → «Rate limiting rules», crear la regla gratis: si la dirección contiene `mapa-pruebas.jauria.club`, más de 300 peticiones en 10 s de la misma IP → bloquear 10 s. La clave que tiene Claude no puede tocarlo. El Worker ya no gasta nada en trozos fuera de España ni en fotos pedidas desde otras webs; esto frena además a quien pida a lo loco.
-- Google (v0.80.0): dar de alta `pruebas.jauria.club` en Google Search Console (gratis, con tu cuenta de Google; la
-  forma más fácil es el registro DNS en Cloudflare) y mandarle `https://pruebas.jauria.club/sitemap.xml`. Lo mismo en
-  Bing Webmaster Tools (puede copiarlo de Google). Al montar el sitio real, repetirlo con `jauria.club`.
+- Google (v0.80.0): `jauria.club` ya está verificado en Google por DNS (dos registros `google-site-verification`,
+  vistos el 20/12/2026), y eso cubre también `pruebas.jauria.club`. Falta mirar en Search Console que el mapa
+  `https://pruebas.jauria.club/sitemap.xml` está mandado y pide «Solicitar indexación» de la portada y de `/clubes`; y
+  darlo de alta en Bing Webmaster Tools (puede copiarlo de Google).
 - Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta. Tienes 30 mensajes listos (10 Almería, 10 Granada, 10 Málaga); comprueba cada enlace.
 - La firma de la app de Android, también la del sitio real, está guardada en la caja fuerte de la base de pruebas (#131).
   Funciona, pero conviene que antes de estrenar la pases a un sitio solo tuyo (los secretos de GitHub `APK_ALMACEN_B64`
