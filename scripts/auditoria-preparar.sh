@@ -46,12 +46,17 @@ if [ ! -f .env.local ]; then
     echo "CORREO_SMTP_HOST=127.0.0.1"
     echo "CORREO_SMTP_PUERTO=56325"
     echo "ADMIN_CORREO=admin@jauria.test"
-    # Cortes y obras de la DGT: los de muestra (cerca de la ruta de ejemplo), sin pedir nada a la DGT de verdad.
-    echo "JAURIA_DGT_FICHEROS=e2e/datos/dgt"
-    echo "JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json"
-    echo "JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json"
   } > .env.local
 fi
+# Los datos de muestra que leen las pruebas de recorrido (sin pedir nada fuera). Se añaden también a un .env.local que
+# ya existía: si no, una copia preparada antes de que llegara uno de estos ficheros nunca lo recibe y su prueba falla
+# (pasó el 13/12 con la DGT y el 20/12 con las gasolineras y las alturas).
+for linea in \
+  "JAURIA_DGT_FICHEROS=e2e/datos/dgt" \
+  "JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json" \
+  "JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json"; do
+  grep -q "^${linea%%=*}=" .env.local || echo "$linea" >> .env.local
+done
 
 # 4. La app, construida con lo que hay en la rama y arrancada (con la clave del cron de correos para poder probarlo).
 if [ "$SEGUIR" != "--seguir" ] || [ ! -d .next ]; then

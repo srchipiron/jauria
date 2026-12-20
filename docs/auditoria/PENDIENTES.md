@@ -102,6 +102,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.54: el cuadro «Mi taller» del inicio ya no dice «Vacío» si se ha subido algún papel de la moto (20/12).
 - v0.89.53: quien se da de alta con Google queda de verdad sin contraseña (la 0.89.52 no le servía; migración 167); «Ábrela a todo el mundo» ya no promete que se apunten de fuera; dos detalles de seguridad leves.
 - v0.89.52: quien entró solo con Google puede borrar su cuenta y ponerse contraseña (migración 166); reportar dice antes que quien organiza ve quién lo manda; «Ya no voy» pregunta.
 - v0.89.51: «Privacidad» dice que cualquiera puede activar el código del móvil y dónde.

@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.54",
+    fecha: "2026-12-20",
+    titulo: "Tu taller no está vacío si ya has subido la póliza",
+    cambios: [
+      "En el inicio, el cuadro de «Mi taller» ya no dice «Vacío» si has subido algún papel de la moto (la póliza, el permiso…), aunque todavía no hayas apuntado fechas.",
+    ],
+  },
+  {
     version: "0.89.53",
     fecha: "2026-12-20",
     titulo: "Lo que pasa al abrir una salida, dicho claro",
@@ -47,14 +55,6 @@ export const NOVEDADES: Novedad[] = [
       "Al reportar algo, ahora te decimos antes de mandarlo que quien organiza verá que lo mandas tú (la persona reportada, no). Y «Ya no voy» te pregunta antes de borrarte de una salida, por si se te va el dedo.",
     ],
     nota: "Lo vi probando la app como lo haría alguien que entra solo con Google: no había manera de irse. Ahora sí.",
-  },
-  {
-    version: "0.89.51",
-    fecha: "2026-12-19",
-    titulo: "Tu cuenta, a buen recaudo",
-    cambios: [
-      "En «Privacidad» os cuento que cualquiera puede proteger su cuenta con el código de 6 cifras del móvil, y dónde se activa: «Perfil» → «Tu cuenta».",
-    ],
   },
 ];
 
