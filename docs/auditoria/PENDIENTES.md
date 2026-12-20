@@ -37,8 +37,7 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   nevera con nombres repetidos y su aviso de «ya está» parece de repetido; en una ruta libre ya pasada, «Pasa lista
   primero (arriba)» sin nada arriba; el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»; «Ya no
   voy» sin confirmar; el logro «Jefe de ruta» en un grupo;
-  la contraseña temporal de la administración no obliga a cambiarla; tras fallar la contraseña, «¿Se te ha olvidado?»
-  queda lejos del error.
+  la contraseña temporal de la administración no obliga a cambiarla.
 
 - **Leve (14/12, Toni)** · Una mejora de la regla de solicitudes de entrada, contada a Juanjo.
 - **Leve (casi todo arreglado en 0.84.7, migración 139)** · En una salida que hay que abrir, durante la primera hora
@@ -103,6 +102,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 20/12 (sin versión pública): en «Entrar», «¿Se te ha olvidado la contraseña?» pasa de arriba del todo a justo debajo del formulario, donde sale el aviso de contraseña incorrecta. Prueba en el recorrido de contraseña olvidada.
 - 20/12 (sin versión pública): la página pública de una salida dice «Solo Trail y Naked» cuando tiene tipos de moto marcados (antes solo lo decía la de dentro). Prueba en el recorrido.
 - 20/12 (sin versión pública, solo prueba): al reportar una salida, el recorrido comprueba que antes de enviar se dice que quien organiza verá que lo mandas tú (v0.89.52 lo puso sin prueba). Turno de día, salida de reserva «una prueba que falta».
 - v0.89.54: el cuadro «Mi taller» del inicio ya no dice «Vacío» si se ha subido algún papel de la moto (20/12).

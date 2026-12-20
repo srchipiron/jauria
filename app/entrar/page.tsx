@@ -64,9 +64,6 @@ export default async function Entrar({ searchParams }: Props) {
           {club ? `Entra en tu ${club.tipo === "grupo" ? "grupo" : "club"}` : "Entra en tu club o grupo"}
         </h1>
         <p className="mt-2 text-muted-foreground">Con tu email y tu contraseña de Jauría.</p>
-        <Link href="/recuperar" className="mt-2 inline-flex min-h-11 items-center font-semibold text-primary">
-          ¿Se te ha olvidado la contraseña?
-        </Link>
       </div>
 
       {/* `key`: al elegir un usuario de ejemplo, los campos se rellenan de nuevo. */}
@@ -81,6 +78,10 @@ export default async function Entrar({ searchParams }: Props) {
           <Input id="contrasena" name="contrasena" type="password" autoComplete="current-password" required defaultValue={elegido ? CONTRASENA_LOCAL : undefined} />
         </Campo>
       </Formulario>
+      {/* Debajo del formulario y no arriba: si la contraseña falla, el aviso queda justo encima (auditoría del 17/12/2026). */}
+      <Link href="/recuperar" className="-mt-4 inline-flex min-h-11 items-center self-start font-semibold text-primary">
+        ¿Se te ha olvidado la contraseña?
+      </Link>
 
       {google === "sin-cuenta" ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm">
