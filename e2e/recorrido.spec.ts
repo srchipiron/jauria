@@ -234,6 +234,22 @@ test("los textos legales se abren desde el pie y se enlazan entre sí, sin entra
   }
 });
 
+test("al reportar una salida se dice antes quién verá que lo mandas tú, sin mandar nada", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.getByRole("link", { name: "Salidas", exact: true }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Salidas" })).toBeVisible();
+  await page.getByRole("link", { name: new RegExp(SALIDA) }).click();
+  await expect(page.getByRole("heading", { level: 1, name: SALIDA })).toBeVisible();
+  // Auditoría del 17/12/2026: se avisa de que quien organiza ve quién lo manda ANTES de enviarlo, no después.
+  await page.getByRole("button", { name: "Reportar esta salida" }).click();
+  const hoja = page.getByRole("dialog", { name: "Reportar esta salida" });
+  await expect(hoja.getByText("Quien organiza verá que lo mandas tú; la persona reportada, no.")).toBeVisible();
+  await hoja.getByRole("button", { name: "Cerrar" }).click();
+  await expect(hoja).toBeHidden();
+  // Cerrarla no manda nada: el botón sigue ahí y no hay mensaje de enviado.
+  await expect(page.getByRole("button", { name: "Reportar esta salida" })).toBeVisible();
+});
+
 test("sin sesión, las pantallas del socio mandan a entrar", async ({ page }) => {
   await page.goto("/c/demo/salidas");
   await expect(page).toHaveURL(/\/entrar\?club=demo&siguiente=/);
