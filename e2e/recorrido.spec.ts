@@ -1941,6 +1941,11 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page.getByText(/Email o contraseña incorrectos|Demasiados intentos/)).toBeVisible();
   }
+  // «¿Se te ha olvidado?» está justo debajo del aviso de contraseña incorrecta, no arriba del todo.
+  const aviso = await page.getByText(/Email o contraseña incorrectos|Demasiados intentos/).boundingBox();
+  const olvido = await page.getByRole("link", { name: "¿Se te ha olvidado la contraseña?" }).boundingBox();
+  expect(olvido!.y).toBeGreaterThan(aviso!.y);
+  expect(olvido!.y - (aviso!.y + aviso!.height)).toBeLessThan(200);
   await page.getByRole("link", { name: "¿Se te ha olvidado la contraseña?" }).click();
   await page.getByLabel("Tu email").fill(EMAIL);
   await page.getByRole("button", { name: "Mandarme el enlace" }).click();
