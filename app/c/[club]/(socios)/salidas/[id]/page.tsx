@@ -970,7 +970,7 @@ export default async function DetalleDeSalida({
             // 10/12/2026). Una ruta libre de un club nunca es abierta, así que a esa no se le ofrece.
             <div className="space-y-2 border-l-4 border-primary py-1 pl-3">
               <p className="text-sm">
-                <strong>¿Que venga más gente?</strong> Ábrela: saldrá en la web del {palabras(club.tipo).club} y en «Rutas abiertas» de Jauría, y podrán apuntarse moteros de otros clubes y grupos.
+                <strong>¿Que venga más gente?</strong> Ábrela: saldrá en la web del {palabras(club.tipo).club} y en «Rutas abiertas» de Jauría, y los moteros de fuera podrán pediros venir.
               </p>
               <Formulario accion={abrirSalida.bind(null, slug, salida.id)} boton="Abrirla a todo el mundo" variante="outline" vaciar={false} confirmar="¿Abrir la salida? La verá cualquiera, con el punto de encuentro y la ruta. Quién va no se ve: solo cuántos sois." />
             </div>
