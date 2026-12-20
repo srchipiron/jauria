@@ -289,6 +289,24 @@ test("en el inicio, la próxima salida con «Me apunto» a un toque y los cuatro
   // Sin nada apuntado en Mi taller no está «Al día»: está vacío, y se le invita a empezar (auditoría del 13/12/2026).
   await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Vacío");
   await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Apunta la ITV y el seguro");
+  // Con un papel subido (la póliza) ya no está vacío, aunque no haya fechas apuntadas (auditoría del 20/12/2026).
+  {
+    const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const usuario = (await servicio.auth.admin.listUsers({ perPage: 1000 })).data.users.find((x) => x.email === "socio4@demo.test")!.id;
+    const { data: moto } = await servicio.from("motos").insert({ usuario_id: usuario, nombre: "Moto de la prueba del taller" }).select("id").single();
+    try {
+      const { error } = await servicio
+        .from("taller_papeles")
+        .insert({ usuario_id: usuario, moto_id: moto!.id, clase: "seguro", ruta: `u/${usuario}/p.prueba-${Date.now()}.pdf`, nombre_fichero: "poliza.pdf", tipo: "application/pdf", bytes: 1000 });
+      expect(error).toBeNull();
+      await page.reload();
+      await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).not.toContainText("Vacío");
+    } finally {
+      await servicio.from("motos").delete().eq("id", moto!.id);
+    }
+  }
 
   try {
     await proxima.getByRole("button", { name: "Me apunto" }).click();

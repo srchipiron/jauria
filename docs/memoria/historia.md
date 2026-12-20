@@ -1531,3 +1531,5 @@ incorrectos», y `updateUser` pone la suya sin problema (probado contra GoTrue l
 pruebas: ninguna (la única con Google tiene también contraseña). Prueba pgTAP 149. Probado en local a 375 px: con la
 contraseña al azar `/mi-cuenta` la pedía; sin ella, no, y borrar la cuenta con la sesión recién abierta funciona.
 **Ojo:** cualquier otra cuenta que cree el servidor sin contraseña tendrá también una al azar.
+
+**v0.89.54 · Mi taller no está «Vacío» con un papel subido (20/12/2026, sin migración; Dominga, repaso del domingo con un club entero desde `/crear`).** El cuadro «Mi taller» del inicio (v0.89.5) decía «Vacío · Apunta la ITV y el seguro» cuando no había nada en `taller_fechas`, aunque la persona hubiera subido la póliza en los papeles de la moto (migración 163, que llegó después). Ahora el inicio cuenta también `taller_papeles` (otra consulta con `head: true`); con papeles y sin fechas, «Al día». e2e «en el inicio, la próxima salida… y los cuatro cuadros» sube un papel con la clave de servicio, mira que deja de decir «Vacío» y lo borra. Informes: `docs/auditoria/diaria/2026-12-20.md` y `docs/auditoria/semanal/2026-12-20.md`.
