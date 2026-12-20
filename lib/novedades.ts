@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.53",
+    fecha: "2026-12-20",
+    titulo: "Lo que pasa al abrir una salida, dicho claro",
+    cambios: [
+      "Al abrir una salida a todo el mundo, la app ya no promete que se apunten moteros de otros clubes con un toque: os cuenta lo que pasa de verdad. La ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
+    ],
+    nota: "Me lo dijo un probador: le salía que podían apuntarse de fuera y luego «Quiero ir» les mandaba a pedir entrar en el club. Mejor no prometer lo que no hay.",
+  },
+  {
     version: "0.89.52",
     fecha: "2026-12-19",
     titulo: "Si entras con Google, tu cuenta es del todo tuya",
@@ -47,16 +56,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Privacidad» os cuento que cualquiera puede proteger su cuenta con el código de 6 cifras del móvil, y dónde se activa: «Perfil» → «Tu cuenta».",
     ],
   },
-  {
-    version: "0.89.50",
-    fecha: "2026-12-18",
-    titulo: "Las rutas abiertas, en tu calendario",
-    cambios: [
-      "Abajo en «Rutas abiertas» y en la página de cada provincia, «Google Calendar» e «iPhone y otros calendarios»: te suscribes a las rutas abiertas de tu provincia (o de toda España) y las nuevas te salen solas en el calendario.",
-      "No hace falta cuenta. Si un club cancela una, se tacha sola.",
-    ],
-    nota: "Para quien no tiene grupo y quiere enterarse de cuándo sale alguien por su zona, sin tener que estar mirando la app.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -64,6 +63,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Te puedes suscribir desde tu calendario (Google o iPhone) a las rutas abiertas de tu provincia o de toda España, sin cuenta: las nuevas te salen solas y las canceladas se tachan.",
       "«Prepara la salida» ofrece abrirla a todo el mundo con un toque: sale en la web de tu club o grupo y en «Rutas abiertas».",
       "«La ruta de la semana» en la portada de Jauría: cada lunes, una ruta abierta que algún club ya rodó, con su forma y sus km.",
       "Un muro de pegatinas de los clubes y grupos en la portada de Jauría: subís la vuestra desde «Web del club» y, cuando la reviso, sale con enlace a vuestra web.",

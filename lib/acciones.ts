@@ -224,6 +224,10 @@ export async function continuarConGoogle(destino: DestinoGoogle, prueba: string,
       return { error: "No se ha podido crear tu cuenta. Inténtalo de nuevo o créala con tu email." };
     }
     creadaId = creada.user.id;
+    // Supabase le pone una contraseña al azar que nadie sabe: se quita, para que «Tu cuenta» le deje poner la suya y
+    // borrar la cuenta sin pedirle una contraseña que no tiene (migración 167).
+    const { error: sinQuitar } = await servicio.rpc("quitar_contrasena_de_alta", { p_usuario: creadaId });
+    if (sinQuitar) console.error(`[alta con Google] sin quitar la contraseña al azar: ${sinQuitar.code ?? ""} ${sinQuitar.message}`);
     // Ya existe la cuenta con ese correo: Supabase le engancha Google y abre la sesión.
     ({ data, error } = await supabase.auth.signInWithIdToken({ provider: "google", token: prueba, nonce }));
   }
@@ -1673,9 +1677,17 @@ export async function apagarLaRadioDeLaApp(salidaId: string): Promise<void> {
 const MINUTOS_ENTRADA_RECIENTE = 10;
 const VUELVE_A_ENTRAR_CON_GOOGLE = `Por seguridad, sal, vuelve a entrar con Google y hazlo en los ${MINUTOS_ENTRADA_RECIENTE} minutos siguientes.`;
 
-function entroHacePoco(ultimaEntrada: string | null | undefined): boolean {
-  const cuando = ultimaEntrada ? Date.parse(ultimaEntrada) : Number.NaN;
-  return Number.isFinite(cuando) && Date.now() - cuando < MINUTOS_ENTRADA_RECIENTE * 60_000;
+/**
+ * ¿Se abrió ESTA sesión hace poco? Mira cuándo se entró en la propia sesión (lo firma Supabase en el token), no la
+ * última entrada de la cuenta: con `last_sign_in_at` bastaba que el dueño entrase en otro móvil para que una sesión
+ * vieja o robada pudiera ponerse contraseña o borrar la cuenta (auditoría de seguridad del 20/12/2026).
+ * El código del móvil no cuenta: es un segundo paso, no volver a entrar.
+ */
+async function entroHacePoco(supabase: Awaited<ReturnType<typeof crearCliente>>): Promise<boolean> {
+  const { data: firmado } = await supabase.auth.getClaims();
+  const pasos = ((firmado?.claims as { amr?: { method?: string; timestamp?: number }[] } | undefined)?.amr ?? []) as { method?: string; timestamp?: number }[];
+  const desde = Date.now() / 1000 - MINUTOS_ENTRADA_RECIENTE * 60;
+  return pasos.some((p) => !["totp", "mfa/totp", "mfa/phone", "mfa/webauthn", "mfa/recovery_code", "token_refresh"].includes(p.method ?? "") && (p.timestamp ?? 0) >= desde);
 }
 
 /**
@@ -1692,7 +1704,7 @@ export async function ponerMiContrasena(_previo: EstadoAccion, datos: FormData):
   if (!sesion.user?.email) return { error: "Vuelve a entrar para continuar." };
   const { data: conContrasena } = await supabase.rpc("tengo_contrasena");
   if (conContrasena !== false) return { error: "Ya tienes contraseña: para cambiarla, escribe la actual." };
-  if (!entroHacePoco(sesion.user.last_sign_in_at)) return { error: VUELVE_A_ENTRAR_CON_GOOGLE };
+  if (!(await entroHacePoco(supabase))) return { error: VUELVE_A_ENTRAR_CON_GOOGLE };
   const { error } = await supabase.auth.updateUser({ password: nueva });
   if (error?.code === "insufficient_aal") return { error: "Antes de ponerla, entra con el código del móvil." };
   if (error) return { error: "No se ha podido poner la contraseña. Prueba con otra más larga o distinta." };
@@ -1941,7 +1953,7 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   const { data: conContrasena } = await supabase.rpc("tengo_contrasena");
   if (conContrasena === false) {
     // Quien entró solo con Google no tiene contraseña que escribir: basta con haber entrado hace poco.
-    if (!entroHacePoco(yo.last_sign_in_at)) return { error: VUELVE_A_ENTRAR_CON_GOOGLE };
+    if (!(await entroHacePoco(supabase))) return { error: VUELVE_A_ENTRAR_CON_GOOGLE };
   } else {
     const comprobada = await contrasenaCorrecta(yo.email, String(datos.get("contrasena") ?? ""));
     if (comprobada === "frenado") return { error: DEMASIADOS_INTENTOS };

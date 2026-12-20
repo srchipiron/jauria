@@ -142,7 +142,7 @@ export function PasosParaPreparar(props: Props) {
           {
             id: "abrir",
             titulo: "Ábrela a todo el mundo",
-            frase: `Si quieres que venga más gente: saldrá en la web del ${props.abrir.club} y en «Rutas abiertas» de Jauría, y podrán apuntarse moteros de otros clubes y grupos. Quién va no se ve, solo cuántos sois.`,
+            frase: `Si quieres que venga más gente: saldrá en la web del ${props.abrir.club} y en «Rutas abiertas» de Jauría, y los moteros de fuera podrán pediros venir (os llega como solicitud) o inscribirse si abrís la inscripción. Quién va no se ve, solo cuántos sois.`,
             hecho: props.abrir.hecho,
             contenido: (
               <Formulario

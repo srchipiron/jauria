@@ -1510,3 +1510,24 @@ hay. Ojo: para saber si hay contraseña se mira la base, no las `identities` de 
 organiza verá quién lo manda (la persona reportada no: la regla de lectura de `denuncias` solo deja a quien denuncia,
 la junta y la administración), y «Ya no voy» en la ficha de la salida pide confirmación. Probado en local a 375 px:
 ponerse contraseña, borrar con entrada vieja (frena) y reciente (borra). Prueba pgTAP 148.
+
+**v0.89.53 · El alta con Google, de verdad sin contraseña; «entrar hace poco» es de la sesión; el calendario de rutas sin
+clubes privados (20/12/2026, migración 167, auditoría de seguridad y uso pedida por el dueño: «Sigue desarrollando y mejorando la app mediante
+auditorías de uso real y de seguridad sobre todo»).** (1) La 0.89.52 miraba `last_sign_in_at` de la cuenta para dejar
+ponerse contraseña o borrar la cuenta sin contraseña: con una sesión vieja o robada en otro móvil bastaba esperar a que el
+dueño entrase en el suyo para tener 10 minutos. Ahora `entroHacePoco` mira el `amr` firmado de la propia sesión
+(`getClaims()`, como `ponerContrasenaNueva`): algún paso de entrada (no el código del móvil) en los últimos 10 minutos.
+(2) `/rutas/calendario.ics` se guarda una hora en la red para todos y leía con la sesión de quien lo pedía: alguien de un
+club privado con una salida abierta habría colado esa salida en el calendario de todos. Filtra `clubes.privado = false`
+(en pruebas no había ningún caso). (3) Pendiente de la auditoría del 17/12: «Ábrela a todo el mundo» (Prepara la salida,
+crear, editar y la ficha) prometía que se apuntaran moteros de otros clubes y «Quiero ir» lleva al «Quiero unirme»;
+el texto dice ahora que podrán pediros venir. Queda propuesto el «Voy» de un toque para quien tiene cuenta.
+(0) **Lo más importante:** la 0.89.52 no funcionaba con altas de Google de verdad. `auth.admin.createUser` sin
+contraseña hace que Supabase (GoTrue 2.197) guarde una **contraseña al azar** (un bcrypt de 60 letras), así que
+`tengo_contrasena` decía «sí» y seguía pidiendo una contraseña que nadie sabe. La prueba 148 lo fingía poniendo `''` a mano.
+Ahora el alta con Google llama a `public.quitar_contrasena_de_alta(usuario)` (solo `service_role`, solo una cuenta de
+menos de 5 minutos que no ha entrado nunca) y deja `encrypted_password = ''`: entrar con email y contraseña da «datos
+incorrectos», y `updateUser` pone la suya sin problema (probado contra GoTrue local). Las cuentas que ya se crearon así en
+pruebas: ninguna (la única con Google tiene también contraseña). Prueba pgTAP 149. Probado en local a 375 px: con la
+contraseña al azar `/mi-cuenta` la pedía; sin ella, no, y borrar la cuenta con la sesión recién abierta funciona.
+**Ojo:** cualquier otra cuenta que cree el servidor sin contraseña tendrá también una al azar.
