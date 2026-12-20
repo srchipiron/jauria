@@ -88,7 +88,7 @@ export function FormularioNuevaSalida({
                   <input type="checkbox" name="abierta" defaultChecked={base?.abierta} className="mt-1 size-5 accent-(--primary)" />
                   <span>
                     <span className="block font-semibold">Salida abierta</span>
-                    <span className="text-sm text-muted-foreground">La ve cualquiera: sale en la web y, si es oficial, en «Rutas abiertas» de Jauría para que se apunten moteros de otros clubes y grupos. Si no la marcas, solo la ve vuestra gente.</span>
+                    <span className="text-sm text-muted-foreground">La ve cualquiera: sale en la web y, si es oficial, en «Rutas abiertas» de Jauría para que los moteros de fuera puedan pediros venir. Si no la marcas, solo la ve vuestra gente.</span>
                   </span>
                 </label>
               )}

@@ -25,9 +25,8 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
 
-- **Media** · «Ábrela a todo el mundo» (Prepara la salida y crear salida) dice que podrán apuntarse moteros de otros
-  clubes y grupos, pero «Quiero ir» lleva a todos, también con sesión, al «Quiero unirme» del club. O un «Voy» de un
-  toque para quien tiene cuenta, o cambiar el texto (`components/prepara-la-salida-pasos.tsx`).
+- **Mejora** · ~~«Ábrela a todo el mundo» prometía que se apuntaran de otros clubes~~ (texto corregido en 0.89.53). Queda
+  pensar un «Voy» de un toque para quien ya tiene cuenta en otro club, en vez de mandarle al «Quiero unirme».
 - **Media** · «Poner el tipo de mi moto» desde una salida lleva a Mis motos y lo primero es «Añadir otra moto»: Miguel
   acabó con la misma moto dos veces. Mejor un selector dentro de la salida.
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
@@ -103,6 +102,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.53: quien se da de alta con Google queda de verdad sin contraseña (la 0.89.52 no le servía; migración 167); «Ábrela a todo el mundo» ya no promete que se apunten de fuera; dos detalles de seguridad leves.
 - v0.89.52: quien entró solo con Google puede borrar su cuenta y ponerse contraseña (migración 166); reportar dice antes que quien organiza ve quién lo manda; «Ya no voy» pregunta.
 - v0.89.51: «Privacidad» dice que cualquiera puede activar el código del móvil y dónde.
 - v0.89.50: las rutas abiertas, en tu calendario (toda España o por provincia).

@@ -167,3 +167,32 @@ No he cambiado nada: todo lo que se medía va bien y no he visto nada nuevo que 
 Javi lo de los turnos encadenados («Para el dueño»).
 
 Para mirar el miércoles: si `LECCIONES.md` vuelve a pasar de 40 líneas; si alguna mesa deja de apuntar.
+
+## 19/12/2026 · auditoría de agentes pedida por Javi (desde el proyecto «Jauría · taller»)
+
+Qué vi (parte del taller del 15 al 19/12, tareas programadas y peticiones #255-#319):
+- **El turno de día no da fruto desde el 16/12.** 25 turnos en 5 días y solo 2 peticiones (#277 y #293); desde el
+  16/12 a las 13:13, 18 turnos seguidos acaban en «Sin cambios» o «Sin mejora pequeña: lo que queda es grande o
+  necesita decisión del dueño», todos con «bien». Causa: su encargo programado manda a «La mejora de cada noche» y no
+  a «El turno de día», que es donde están las salidas de reserva (#254, 13/12); el encargo no se puede cambiar desde
+  fuera de su conversación. Las señales de esta libreta no lo veían porque miden si se apunta, no si se hace algo:
+  la visita de esta mañana dijo «todo se cumple», Vicenta «mesas al día» y Consuelo «todas las mesas trabajan».
+- **El repaso de las 22:13** de Toñi repite lo que mira Vicenta a las 8:43 (versión en pruebas, peticiones, errores).
+- **Líneas vacías en el parte:** 32 de 82 líneas (15-19/12) dicen «sin cambios» o «nada nuevo» con un «bien» (22 del
+  turno de día, 10 de Sole, que no ha tenido altas en 5 días).
+- Lo demás va bien: Puri junta todo el mismo día, Toni y Nico dejan petición cada noche, ningún choque de números.
+
+Qué cambié (tres cosas):
+1. **El turno de día, a 4 turnos** (10:13, 13:13, 16:13 y 19:13; tarea programada cambiada y `lib/taller-turnos.ts`)
+   y cada turno deja petición: si no hay error a las 10:13 o 16:13, se pasa a la mejora; «no hay nada pequeño» no
+   vale, también escrito en «La mejora de cada noche», que es lo que su encargo le hace leer. Señal: peticiones de
+   Toñi por día (16-19/12: 0). Objetivo: 2 o más.
+2. **Un turno sin nada no escribe en el parte** (guía → «El taller», papel de Sole). Señal: líneas «sin cambios» o
+   «nada nuevo» en el parte (15-19/12: 32 de 82). Objetivo: 0.
+3. **Mirar el fruto, no solo el apunte:** Vicenta avisa si una mesa lleva tres turnos sin petición ni informe y
+   Consuelo no cuenta «sin cambios» como trabajo. Señal: que el repaso diario lo vea antes que la libreta.
+
+Pendiente de Javi: el encargo programado de Toñi sigue hablando del repaso de las 22:13 y no de las salidas de
+reserva. La guía manda, pero lo más seguro es cambiarlo en la propia conversación de Toñi con su «sí».
+
+Para mirar el miércoles: peticiones de Toñi por día y líneas vacías en el parte.
