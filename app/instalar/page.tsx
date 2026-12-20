@@ -9,7 +9,11 @@ import { PorQueEsSegura } from "@/app/instalar/segura";
 import { Card, CardTitle } from "@/components/ui/card";
 import { clubPorSlug } from "@/lib/sesion";
 
-export const metadata: Metadata = { title: "Cómo instalarla" };
+export const metadata: Metadata = {
+  title: "Cómo instalarla",
+  description: "Cómo poner Jauría en el móvil como una app, en Android o iPhone, sin pasar por las tiendas y en unos pocos toques desde el navegador.",
+  alternates: { canonical: "/instalar" },
+};
 
 type Paso = { texto: React.ReactNode; Icono?: React.ComponentType<{ className?: string }> };
 
