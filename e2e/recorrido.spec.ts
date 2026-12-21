@@ -3371,13 +3371,13 @@ test("en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» y pa
   }
 });
 
-test("en una ruta libre ya pasada, quien no la lleva no es mandado a una lista «de arriba» que no ve", async ({ page }) => {
+test("en una ruta libre ya pasada con la lista automática, no manda a una lista «de arriba» que no existe", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const id = "30000000-0000-4000-8000-0000000000f9";
   await servicio.from("salidas").delete().eq("id", id);
-  // La propone Elena (socia) y ya se hizo ayer; Ramón, el presidente, fue pero no la lleva: no ve «Pasar lista».
+  // La propone Elena (socia): una salida que hay que abrir, así que la lista se pasa sola y no hay «Pasar lista» arriba.
   const { error } = await servicio.from("salidas").insert({
     id,
     club_id: "c0000000-0000-4000-8000-000000000001",
@@ -3385,6 +3385,7 @@ test("en una ruta libre ya pasada, quien no la lleva no es mandado a una lista �
     fecha: new Date(Date.now() + 3_600_000).toISOString(),
     punto_encuentro: "Local del club",
     oficial: false,
+    abrir_obligatorio: true,
     creado_por: "10000000-0000-4000-8000-000000000006",
   });
   expect(error).toBeNull();
@@ -3397,7 +3398,7 @@ test("en una ruta libre ya pasada, quien no la lleva no es mandado a una lista �
     await entrar(page, "presidente@demo.test");
     await page.goto(`/c/demo/salidas/${id}`);
     await expect(page.getByRole("heading", { level: 1, name: "Ruta libre de ayer" })).toBeVisible();
-    await expect(page.getByText("Primero hay que pasar lista, y la pasa quien lleva la salida.")).toBeVisible();
+    await expect(page.getByText("En esta salida la lista se pasa sola: cuando esté pasada podrás hacerla oficial")).toBeVisible();
     await expect(page.getByText("Pasa lista primero (arriba)")).toHaveCount(0);
   } finally {
     await servicio.from("salidas").delete().eq("id", id);

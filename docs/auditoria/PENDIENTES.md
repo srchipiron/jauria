@@ -100,7 +100,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
-- 21/12 (sin versión pública): en una ruta libre ya pasada, a quien no la lleva ya no le manda a «Pasa lista primero (arriba)» (no ve esa lista): le dice que la pasa quien lleva la salida. Prueba en el recorrido.
+- 21/12 (sin versión pública): en una ruta libre ya pasada de las que hay que abrir (la lista se pasa sola), ya no dice «Pasa lista primero (arriba)» sin lista arriba: dice que la lista se pasa sola. Prueba en el recorrido.
 - 21/12 (sin versión pública): en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» (antes «Pendiente», y al tocarlo marcaba pagada). Prueba en el recorrido.
 - 21/12 (sin versión pública): en una salida solo para ciertas motos, el tipo de la tuya se elige allí mismo (o se añade la moto si no hay ninguna), sin ir a Mis motos donde había quien la repetía. Prueba en el recorrido.
 - 21/12 (sin versión pública): el medidor ya no apunta `NEXT_REDIRECT` como error. Salía al escribir el código del móvil (`/entrar/codigo`, `trasElCodigo` llamada desde el componente): la navegación va bien, pero el navegador lo ve como «promesa sin recoger». Eran los 3 avisos «promesa» de 15/12 y los 3 de hoy. Prueba en el recorrido de métricas.
