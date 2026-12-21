@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { actualizarSesion } from "@/lib/supabase/middleware";
+import { vieneDeOtraWeb } from "@/lib/otra-web";
 
 // Mientras no exista el sitio real, quien entra en jauria.club ve «Muy pronto» (con el botón para probarla en el sitio
 // de pruebas). El mapa del sitio y robots.txt se sirven también aquí (Search Console no sigue un mapa que salta a
@@ -10,6 +11,10 @@ const ABIERTO_EN_ESPERA = /^\/(muy-pronto|opengraph-image|robots\.txt|sitemap\.x
 const PRUEBAS = "https://pruebas.jauria.club";
 
 export async function middleware(peticion: NextRequest) {
+  const anfitrionConPuerto = peticion.headers.get("x-forwarded-host") ?? peticion.headers.get("host") ?? "";
+  if (vieneDeOtraWeb(peticion.method, peticion.headers.get("origin"), anfitrionConPuerto, peticion.nextUrl.pathname)) {
+    return new NextResponse("Petición de otra web: no se acepta.", { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   const anfitrion = (peticion.headers.get("host") ?? "").split(":")[0]!.toLowerCase();
   if (process.env.NEXT_PUBLIC_ENTORNO !== "real" && DIRECCIONES_EN_ESPERA.has(anfitrion)) {
     const { pathname, search } = peticion.nextUrl;

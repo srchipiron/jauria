@@ -704,8 +704,9 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     pregunta: "¿Cómo cambio mi contraseña?",
-    respuesta: "En «Perfil» → «Tu cuenta». Pide la actual y la nueva (8 caracteres como mínimo). Al cambiarla se cierra tu sesión en los demás dispositivos.",
-    palabras: "contraseña clave password cambiar",
+    respuesta:
+      "En «Perfil» → «Tu cuenta». Pide la actual y la nueva (8 caracteres como mínimo). No valen las de siempre («12345678», «password»…), ni una que lleve tu email dentro, ni una que haya salido en filtraciones de otras webs: para saberlo solo se consulta un trocito de su huella, nunca la contraseña. Lo mejor: tres palabras que te acuerdes y que no uses en otro sitio. Al cambiarla se cierra tu sesión en los demás dispositivos.",
+    palabras: "contraseña clave password cambiar segura floja no me deja filtrada",
     donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta" },
   },
   {
@@ -782,8 +783,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo invito a alguien al club?",
     respuesta:
-      "Quien gestiona socios (la junta) va a «Junta» → «Invitar». Sale un enlace para mandar por WhatsApp, copiar o enseñar con un QR. Si pones su correo, la invitación le llega sola y la pantalla te lo dice, para que no se la mandes otra vez. En «Invitaciones sin usar» ves si ya la ha abierto («Abierta») o no («Sin abrir»), para saber a quién recordárselo. La persona lo abre, se crea la cuenta y entra.",
-    palabras: "invitar nuevo socio alta enlace whatsapp qr correo email abierta sin abrir vista recordar",
+      "Quien gestiona socios (la junta) va a «Junta» → «Invitar». Sale un enlace para mandar por WhatsApp, copiar o enseñar con un QR. Si pones su correo, la invitación le llega sola y la pantalla te lo dice, para que no se la mandes otra vez. En «Invitaciones sin usar» ves si ya la ha abierto («Abierta») o no («Sin abrir»), para saber a quién recordárselo. La persona lo abre, se crea la cuenta y entra. Si prefieres un solo enlace para el grupo de WhatsApp, abre la «Entrada con enlace»: vale 90 días (ves hasta cuándo) y lo alargas con un botón sin que cambie.",
+    palabras: "invitar nuevo socio alta enlace whatsapp qr correo email abierta sin abrir vista recordar entrada caduca caducado 90 días alargar",
   },
   {
     pregunta: "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",
