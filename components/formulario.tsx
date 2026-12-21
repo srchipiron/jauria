@@ -116,7 +116,8 @@ export function Formulario({ accion, boton, children, className, variante, taman
       ) : null}
       <Button type="submit" variant={variante} size={tamano} disabled={enviando} className="w-full">
         {enviando ? <LoaderCircle className="animate-spin" /> : (icono ?? (variante === "ghost" ? iconoDeBotonSinBorde(boton) : null))}
-        {boton}
+        {/* Un nombre largo dentro del botón («Dar de baja a …») se corta con «…» en vez de ensanchar la pantalla. */}
+        <span className="min-w-0 truncate">{boton}</span>
       </Button>
     </form>
   );
