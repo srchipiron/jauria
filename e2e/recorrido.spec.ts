@@ -4003,11 +4003,10 @@ test("la junta apunta un gasto con la foto del ticket, lo ve y lo quita", async 
 
   await page.getByLabel("Importe (€)").fill("312,50");
   await page.getByLabel("En qué").fill(concepto);
-  // Si la pantalla aún se está preparando, el toque se pierde: se repite hasta que quede marcada.
-  await expect(async () => {
-    await page.getByRole("radio", { name: "Comidas" }).check({ force: true });
-    await expect(page.getByRole("radio", { name: "Comidas" })).toBeChecked({ timeout: 1000 });
-  }).toPass({ timeout: 15_000 });
+  // Se toca la casilla (la etiqueta), no el círculo escondido: con «force» el toque caía en el menú de abajo, que tapa
+  // esa parte de la pantalla según lo larga que sea la lista de arriba.
+  await page.locator("label").filter({ hasText: /^Comidas$/ }).click();
+  await expect(page.getByRole("radio", { name: "Comidas" })).toBeChecked();
   // Si la pantalla aún se está preparando, la foto elegida no llega: se vuelve a elegir.
   await expect(async () => {
     await page.getByLabel("Foto del ticket o la factura").setInputFiles(FOTO);
