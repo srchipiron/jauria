@@ -17,7 +17,9 @@ import { RadioDeRuta } from "@/components/radio-de-ruta";
 import { BloqueInscripcion } from "@/components/inscripcion";
 import { COLUMNAS_INSCRIPCION, type ConfigInscripcion, type EstadoInscripcion, type Inscripcion } from "@/lib/inscripciones";
 import { Denunciar, DenunciarRapido } from "@/components/denunciar";
-import { IconoMoto } from "@/components/icono-moto";
+import { IconoMoto, OpcionesDeTipoDeMoto } from "@/components/icono-moto";
+import { Campo, Input } from "@/components/ui/input";
+import { anadirMoto, ponerTipoDeMoto } from "@/lib/acciones-motos";
 import { Mapa } from "@/components/mapa";
 import { PeligrosEnLaRuta } from "@/components/peligros-en-la-ruta";
 import { DgtEnLaRuta } from "@/components/dgt-en-la-ruta";
@@ -179,10 +181,11 @@ export default async function DetalleDeSalida({
       ? Promise.resolve(supabase.rpc("resumen_de_salida", { p_salida: id })).then((r) => (r.data ?? []) as LineaDeResumen[])
       : Promise.resolve([]);
   // Vale cualquiera de mis motos, no solo la principal (lo mismo que comprueba la base de datos).
-  const pTiposDeMisMotos: Promise<TipoMoto[]> =
+  type MiMoto = { id: string; nombre: string | null; tipo: TipoMoto | null };
+  const pMisMotos: Promise<MiMoto[]> =
     salida.tipos_moto.length > 0
-      ? Promise.resolve(supabase.from("motos").select("tipo").eq("usuario_id", usuario.id)).then((r) =>
-          (r.data ?? []).map((m) => m.tipo as TipoMoto | null).filter((t): t is TipoMoto => t !== null),
+      ? Promise.resolve(supabase.from("motos").select("id, nombre, tipo").eq("usuario_id", usuario.id).order("creado_en")).then(
+          (r) => (r.data ?? []) as MiMoto[],
         )
       : Promise.resolve([]);
   // Matrículas: solo para quien organiza las salidas, y solo las de quienes van y la han puesto.
@@ -196,7 +199,7 @@ export default async function DetalleDeSalida({
     pasada && !cancelada && llevoEsta
       ? supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)
       : Promise.resolve({ data: null }),
-    conRecuerdos ? supabase.from("salida_fotos").select("id, ruta, autor_id").eq("salida_id", id).order("creada_en") : Promise.resolve({ data: null }),
+    conRecuerdos ? supabase.from("salida_fotos").select("id, ruta, autor_id").eq("salida_id", id).order("creado_en") : Promise.resolve({ data: null }),
     conRecuerdos ? supabase.rpc("moto_del_dia", { p_salida: id }) : Promise.resolve({ data: null }),
     conRecuerdos
       ? supabase.from("votos_moto_del_dia").select("elegido_id").eq("salida_id", id).eq("votante_id", usuario.id).maybeSingle()
@@ -275,7 +278,9 @@ export default async function DetalleDeSalida({
   const faltaAbrirla = salida.abrir_obligatorio && !cancelada && !rutaAbierta && msHasta > -3600_000;
   const seCanceloSola = cancelada && salida.abrir_obligatorio && !!salida.cancelada_en && new Date(salida.cancelada_en) > new Date(salida.fecha);
   const soloCiertasMotos = salida.tipos_moto.length > 0;
-  const tiposDeMisMotos = await pTiposDeMisMotos;
+  const misMotos = await pMisMotos;
+  const tiposDeMisMotos = misMotos.map((m) => m.tipo).filter((t): t is TipoMoto => t !== null);
+  const motosSinTipo = misMotos.filter((m) => !m.tipo);
   const miMotoVale = !soloCiertasMotos || tiposDeMisMotos.some((t) => salida.tipos_moto.includes(t));
 
   // Dónde se come y se reposta: lo escrito a mano (salidas de antes) o, si no, la parada de ese tipo con su sitio.
@@ -635,9 +640,43 @@ export default async function DetalleDeSalida({
                 ? `${tiposDeMisMotos.length === 1 ? "La tuya figura" : "Las tuyas figuran"} como ${listaDeTipos([...new Set(tiposDeMisMotos)])}.`
                 : "Todavía no has dicho de qué tipo es la tuya."}
             </p>
-            <Link href={`/c/${slug}/perfil/motos`} className="mt-2 inline-block font-semibold text-primary">
-              {tiposDeMisMotos.length ? "Ver mis motos" : "Poner el tipo de mi moto"}
-            </Link>
+            {!misMotos.length ? (
+              // Sin motos: se añade aquí mismo, con su tipo, y se sigue en la salida.
+              <Formulario accion={anadirMoto.bind(null, slug)} boton="Añadir mi moto" className="mt-4 text-left">
+                <Campo etiqueta="Marca y modelo" htmlFor="moto-nombre">
+                  <Input id="moto-nombre" name="nombre" required maxLength={120} placeholder="Honda Africa Twin" />
+                </Campo>
+                <OpcionesDeTipoDeMoto elegido={null} />
+              </Formulario>
+            ) : motosSinTipo.length ? (
+              // Alguna sin tipo: decirlo aquí, sin ir a «Mis motos» (allí lo primero es añadir otra y había quien la
+              // repetía).
+              <Formulario accion={ponerTipoDeMoto.bind(null, slug, salida.id)} boton="Guardar el tipo" className="mt-4 text-left">
+                {motosSinTipo.length === 1 ? (
+                  <>
+                    <input type="hidden" name="moto_id" value={motosSinTipo[0]!.id} />
+                    <p className="font-medium text-foreground">¿De qué tipo es tu {motosSinTipo[0]!.nombre ?? "moto"}?</p>
+                  </>
+                ) : (
+                  <fieldset>
+                    <legend className="mb-1.5 text-sm font-medium text-foreground">¿Cuál de tus motos?</legend>
+                    <div className="flex flex-col gap-1.5">
+                      {motosSinTipo.map((m, i) => (
+                        <label key={m.id} className="flex min-h-11 items-center gap-3 rounded-lg border px-3 text-base text-foreground has-[:checked]:border-primary">
+                          <input type="radio" name="moto_id" value={m.id} defaultChecked={i === 0} className="size-5 accent-primary" />
+                          {m.nombre ?? "Sin nombre"}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
+                <OpcionesDeTipoDeMoto elegido={null} />
+              </Formulario>
+            ) : (
+              <Link href={`/c/${slug}/perfil/motos`} className="mt-2 inline-block font-semibold text-primary">
+                Ver mis motos
+              </Link>
+            )}
           </div>
         ) : config.inscripcion && estadoInscripcion ? (
           // Con inscripción hay una sola forma de ir: inscribirse (quien se inscribe queda apuntado). Así no hay dos

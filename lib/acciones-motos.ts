@@ -134,3 +134,22 @@ export async function quitarMoto(slug: string, id: string, _previo: EstadoAccion
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Moto quitada." };
 }
+
+/**
+ * Desde una salida solo para ciertos tipos de moto: decir de qué tipo es una de mis motos sin salir de la salida.
+ * Antes se mandaba a «Mis motos», donde lo primero es «Añadir otra moto», y había quien acababa con la misma moto dos
+ * veces (auditoría del 17/12/2026).
+ */
+export async function ponerTipoDeMoto(slug: string, salidaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const id = texto(datos, "moto_id");
+  if (!ES_UUID.test(id) || !ES_UUID.test(salidaId)) return { error: "No se encuentra la moto." };
+  const tipo = tipoDe(datos);
+  if (!tipo) return { error: "Elige de qué tipo es la moto." };
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  const { data, error } = await supabase.from("motos").update({ tipo }).eq("id", id).eq("usuario_id", sesion.user.id).select("id");
+  if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No se encuentra la moto." };
+  revalidatePath(`/c/${slug}`, "layout");
+  return { ok: "Tipo guardado." };
+}
