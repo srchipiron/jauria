@@ -3371,6 +3371,35 @@ test("en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» y pa
   }
 });
 
+test("en una ruta libre ya pasada, quien no la lleva no es mandado a una lista «de arriba» que no ve", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000f9";
+  await servicio.from("salidas").delete().eq("id", id);
+  // La propone Elena (socia) y ya se hizo ayer; Ramón, el presidente, fue pero no la lleva: no ve «Pasar lista».
+  const { error } = await servicio.from("salidas").insert({
+    id,
+    club_id: "c0000000-0000-4000-8000-000000000001",
+    titulo: "Ruta libre de ayer",
+    fecha: new Date(Date.now() - 24 * 3_600_000).toISOString(),
+    punto_encuentro: "Local del club",
+    oficial: false,
+    creado_por: "10000000-0000-4000-8000-000000000006",
+  });
+  expect(error).toBeNull();
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000001" });
+  try {
+    await entrar(page, "presidente@demo.test");
+    await page.goto(`/c/demo/salidas/${id}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Ruta libre de ayer" })).toBeVisible();
+    await expect(page.getByText("Primero hay que pasar lista, y la pasa quien lleva la salida.")).toBeVisible();
+    await expect(page.getByText("Pasa lista primero (arriba)")).toHaveCount(0);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("en ruta, «Pedir parada» avisa en las dudas de la salida sin ser una emergencia", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },

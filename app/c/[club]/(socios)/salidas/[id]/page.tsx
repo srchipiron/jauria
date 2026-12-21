@@ -266,6 +266,8 @@ export default async function DetalleDeSalida({
   const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
   const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
   const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
+  // «Pasar lista» solo sale a quien lleva la salida: a otra persona de la junta no hay nada «arriba» que le sirva.
+  const veoPasarLista = pasada && !cancelada && !salida.abrir_obligatorio && asistentes.length > 0 && llevoEsta;
   // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
   const msHasta = new Date(salida.fecha).getTime() - Date.now();
   // Con la ruta cargada, quien se une por el camino también lo marca (cerca de la ruta, hasta 14 h después).
@@ -1238,7 +1240,11 @@ export default async function DetalleDeSalida({
               <Formulario accion={hacerOficial.bind(null, slug, salida.id)} boton="Hacer oficial (da puntos)" tamano="lg" vaciar={false} />
             </Card>
           ) : (
-            <Vacio>Pasa lista primero (arriba): luego podrás hacerla oficial para que dé puntos.</Vacio>
+            <Vacio>
+              {veoPasarLista
+                ? "Pasa lista primero (arriba): luego podrás hacerla oficial para que dé puntos."
+                : "Primero hay que pasar lista, y la pasa quien lleva la salida. Después podrás hacerla oficial para que dé puntos."}
+            </Vacio>
           )}
         </section>
       ) : null}
