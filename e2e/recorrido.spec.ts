@@ -3382,13 +3382,17 @@ test("en una ruta libre ya pasada, quien no la lleva no es mandado a una lista Â
     id,
     club_id: "c0000000-0000-4000-8000-000000000001",
     titulo: "Ruta libre de ayer",
-    fecha: new Date(Date.now() - 24 * 3_600_000).toISOString(),
+    fecha: new Date(Date.now() + 3_600_000).toISOString(),
     punto_encuentro: "Local del club",
     oficial: false,
     creado_por: "10000000-0000-4000-8000-000000000006",
   });
   expect(error).toBeNull();
-  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000001" });
+  // Apuntarse a una salida ya pasada lo impide la base de datos: se apunta antes y luego se pasa la fecha a ayer.
+  const apuntado = await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000001" });
+  expect(apuntado.error).toBeNull();
+  const ayer = await servicio.from("salidas").update({ fecha: new Date(Date.now() - 24 * 3_600_000).toISOString() }).eq("id", id);
+  expect(ayer.error).toBeNull();
   try {
     await entrar(page, "presidente@demo.test");
     await page.goto(`/c/demo/salidas/${id}`);
