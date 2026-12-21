@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.57",
+    fecha: "2026-12-21",
+    titulo: "En una salida, primero qué salida es",
+    cambios: [
+      "En el móvil, al abrir una salida ves debajo del mapa su nombre, el día, la hora y el punto de encuentro, y justo después los avisos de la DGT y los peligros de la ruta. Antes los avisos iban delante y el nombre se quedaba fuera de la primera pantalla.",
+    ],
+  },
+  {
     version: "0.89.54",
     fecha: "2026-12-20",
     titulo: "Tu taller no está vacío si ya has subido la póliza",
@@ -45,17 +53,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Me lo dijo un probador: le salía que podían apuntarse de fuera y luego «Quiero ir» les mandaba a pedir entrar en el club. Mejor no prometer lo que no hay.",
   },
-  {
-    version: "0.89.52",
-    fecha: "2026-12-19",
-    titulo: "Si entras con Google, tu cuenta es del todo tuya",
-    cambios: [
-      "Si te hiciste la cuenta con Google, en «Perfil» → «Tu cuenta» ya puedes ponerte una contraseña para entrar también con tu email. Antes te pedía «la contraseña actual», que no tenías.",
-      "Y si un día quieres borrar la cuenta, tampoco te pide contraseña: basta con haber entrado con Google hace un rato.",
-      "Al reportar algo, ahora te decimos antes de mandarlo que quien organiza verá que lo mandas tú (la persona reportada, no). Y «Ya no voy» te pregunta antes de borrarte de una salida, por si se te va el dedo.",
-    ],
-    nota: "Lo vi probando la app como lo haría alguien que entra solo con Google: no había manera de irse. Ahora sí.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -67,6 +64,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Prepara la salida» ofrece abrirla a todo el mundo con un toque: sale en la web de tu club o grupo y en «Rutas abiertas».",
       "«La ruta de la semana» en la portada de Jauría: cada lunes, una ruta abierta que algún club ya rodó, con su forma y sus km.",
       "Un muro de pegatinas de los clubes y grupos en la portada de Jauría: subís la vuestra desde «Web del club» y, cuando la reviso, sale con enlace a vuestra web.",
+      "Si entraste con Google, en «Perfil» → «Tu cuenta» te puedes poner también una contraseña, y para borrar la cuenta basta con haber entrado con Google hace un rato.",
       "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",
       "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya está dentro y quiere dar el paso, dicho con las palabras de vuestro club o grupo.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",

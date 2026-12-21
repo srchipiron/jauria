@@ -102,6 +102,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.57: en el móvil, la salida enseña su nombre, día, hora y punto de encuentro antes que los avisos de la DGT y de peligros; el nombre vuelve a la primera pantalla (21/12). Prueba en el recorrido.
 - 20/12 (sin versión pública): las cuotas enseñan el año en sus fechas («Antes del 31 mar 2027», «Pagada el…», y el recordatorio al grupo). Prueba en el recorrido.
 - 20/12 (sin versión pública): en «Entrar», «¿Se te ha olvidado la contraseña?» pasa de arriba del todo a justo debajo del formulario, donde sale el aviso de contraseña incorrecta. Prueba en el recorrido de contraseña olvidada.
 - 20/12 (sin versión pública): la página pública de una salida dice «Solo Trail y Naked» cuando tiene tipos de moto marcados (antes solo lo decía la de dentro). Prueba en el recorrido.

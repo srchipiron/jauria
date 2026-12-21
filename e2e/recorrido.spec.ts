@@ -4183,6 +4183,11 @@ test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qu�
   await expect(dgt).toContainText("AL-5402");
   await expect(dgt).not.toContainText("GC-240");
   await expect(dgt).toContainText("Datos: DGT.");
+  // En el móvil, primero qué salida es (nombre, día y hora) y después los avisos: el nombre, en la primera pantalla.
+  const titulo = await page.getByRole("heading", { level: 1, name: "Ruta de los pueblos blancos" }).boundingBox();
+  const avisos = await dgt.boundingBox();
+  expect(titulo!.y).toBeLessThan(avisos!.y);
+  expect(titulo!.y + titulo!.height).toBeLessThan(page.viewportSize()!.height);
 });
 
 test("la salida dice cuánto sube y baja la ruta, con su perfil", async ({ page }) => {
