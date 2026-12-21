@@ -29,6 +29,15 @@ export async function guardarNorma(slug: string, id: string | null, _previo: Est
   if (id && !ES_UUID.test(id)) return { error: "No encontramos esa norma." };
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No encontramos el club." };
+  // Dos normas con el mismo número no se dejan: en las faltas y en el carné «Norma 3» tiene que ser una sola.
+  const { data: iguales } = await supabase.from("normas").select("id").eq("club_id", clubId).eq("numero", numero);
+  if ((iguales ?? []).some((n) => n.id !== id)) {
+    const { data: numeros } = await supabase.from("normas").select("numero").eq("club_id", clubId);
+    const usados = new Set((numeros ?? []).map((n) => Number(n.numero)));
+    let libre = 1;
+    while (usados.has(libre)) libre++;
+    return { error: `Ya hay una norma con el número ${numero}. El primero libre es el ${libre}.` };
+  }
   const fila = { numero, texto, puntos };
   const { data, error } = id
     ? await supabase.from("normas").update(fila).eq("id", id).select("id")

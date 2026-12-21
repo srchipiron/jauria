@@ -4493,6 +4493,11 @@ test("normas y buzón: la junta escribe una norma y apunta una falta, el socio v
     await page.getByLabel("La norma").first().fill("Casco siempre, también en la explanada.");
     await page.getByRole("button", { name: "Añadir la norma" }).click();
     await expect(page.getByText("Norma 1 añadida.")).toBeVisible();
+    // Otra con el mismo número no se deja, y se dice cuál es el primero libre.
+    await page.getByLabel("Número").first().fill("1");
+    await page.getByLabel("La norma").first().fill("Otra norma con el mismo número.");
+    await page.getByRole("button", { name: "Añadir la norma" }).click();
+    await expect(page.getByText("Ya hay una norma con el número 1. El primero libre es el 2.")).toBeVisible();
 
     // Le apunta una falta a Javi.
     await page.goto("/c/demo/normas");
