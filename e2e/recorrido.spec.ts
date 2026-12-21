@@ -3994,7 +3994,11 @@ test("la junta apunta un gasto con la foto del ticket, lo ve y lo quita", async 
 
   await page.getByLabel("Importe (€)").fill("312,50");
   await page.getByLabel("En qué").fill(concepto);
-  await page.getByRole("radio", { name: "Comidas" }).check({ force: true });
+  // Si la pantalla aún se está preparando, el toque se pierde: se repite hasta que quede marcada.
+  await expect(async () => {
+    await page.getByRole("radio", { name: "Comidas" }).check({ force: true });
+    await expect(page.getByRole("radio", { name: "Comidas" })).toBeChecked({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
   // Si la pantalla aún se está preparando, la foto elegida no llega: se vuelve a elegir.
   await expect(async () => {
     await page.getByLabel("Foto del ticket o la factura").setInputFiles(FOTO);
