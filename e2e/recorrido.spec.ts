@@ -2111,6 +2111,35 @@ test("la página pública de una salida dice para qué motos es", async ({ page 
   }
 });
 
+test("en una salida solo para ciertas motos, el tipo de la tuya se dice sin salir de ella", async ({ page }) => {
+  // Antes se mandaba a «Mis motos», donde lo primero es «Añadir otra moto», y había quien la repetía (auditoría del
+  // 17/12/2026).
+  const SALIDA_ID = "30000000-0000-4000-8000-000000000001";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const ELENA = "10000000-0000-4000-8000-000000000006"; // socio@demo.test, con una Yamaha MT-07 naked
+  try {
+    await servicio.from("motos").update({ tipo: null }).eq("usuario_id", ELENA);
+    await servicio.from("salidas").update({ tipos_moto: ["trail"] }).eq("id", SALIDA_ID);
+    await entrar(page, "socio@demo.test");
+    await page.goto(`/c/demo/salidas/${SALIDA_ID}`);
+    await expect(page.getByText("Esta salida es solo para motos Trail.")).toBeVisible();
+    await expect(page.getByText("¿De qué tipo es tu Yamaha MT-07?")).toBeVisible();
+    await page.getByText("Trail", { exact: true }).click();
+    await page.getByRole("button", { name: "Guardar el tipo" }).click();
+    // Ya vale: el aviso se va y se puede ir, sin haber salido de la salida ni tener otra moto.
+    await expect(page.getByText("Esta salida es solo para motos Trail.")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Me apunto" })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/salidas/${SALIDA_ID}$`));
+    const { count } = await servicio.from("motos").select("id", { count: "exact", head: true }).eq("usuario_id", ELENA);
+    expect(count).toBe(1);
+  } finally {
+    await servicio.from("salidas").update({ tipos_moto: [] }).eq("id", SALIDA_ID);
+    await servicio.from("motos").update({ tipo: "naked" }).eq("usuario_id", ELENA);
+  }
+});
+
 test("el socio se lleva a su calendario una salida de dentro, con sus avisos", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");
