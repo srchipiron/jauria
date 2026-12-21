@@ -95,12 +95,15 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Seguridad
 
-- Supabase avisa de que la **protección de contraseñas filtradas** está apagada (comprueba con HaveIBeenPwned si una contraseña ya circula robada). Es de los planes de pago: encenderla al pasar el sitio real a Supabase Pro.
+- Supabase avisa de que la **protección de contraseñas filtradas** está apagada. Desde la v0.89.56 la app lo comprueba por su cuenta (`lib/contrasenas.ts`, gratis); el aviso de Supabase seguirá saliendo hasta pasar a Pro, y entonces se puede encender también allí.
+- **Para el dueño (21/12), ajustes de GitHub que no se pueden tocar desde las sesiones:** encender «Secret scanning» y «Push protection» (Settings → Advanced Security), «Dependabot alerts», y una regla para `desarrollo` y `main` que no deje forzar ni borrar la rama. Detalle en `docs/auditoria/seguridad-2026-12-21.md`.
 
 - Quitar `'unsafe-inline'` de las normas de contenido del navegador: exige nonces y que todas las páginas se generen
   al momento (más lentas). Decidir antes del sitio real.
 
 ## Arreglado
+
+- 21/12 (v0.89.56, migración 168): revisión de seguridad a fondo pedida por el dueño. Envíos de otra web frenados, cookies `Secure`, contraseñas flojas o filtradas fuera, enlace de entrada que caduca a los 90 días, vigilancia de actividad rara en la administración, librerías sin fallos conocidos y `npm audit` en las comprobaciones. Informe: `docs/auditoria/seguridad-2026-12-21.md`.
 
 - 20/12 (sin versión pública): las cuotas enseñan el año en sus fechas («Antes del 31 mar 2027», «Pagada el…», y el recordatorio al grupo). Prueba en el recorrido.
 - 20/12 (sin versión pública): en «Entrar», «¿Se te ha olvidado la contraseña?» pasa de arriba del todo a justo debajo del formulario, donde sale el aviso de contraseña incorrecta. Prueba en el recorrido de contraseña olvidada.

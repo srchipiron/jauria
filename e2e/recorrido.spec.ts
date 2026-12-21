@@ -1816,7 +1816,7 @@ test("un socio cambia su contraseña desde el perfil y la vuelve a dejar como es
 });
 
 test("la administración cambia su contraseña y no pierde el segundo paso", async ({ page }) => {
-  const OTRA = "Otra-clave-admin-2026";
+  const OTRA = "Otra-clave-de-gestion-2026"; // Sin «admin» dentro: la contraseña no puede llevar el email (revisión del 21/12).
   await entrarComoAdmin(page);
   await page.goto("/c/demo/perfil/cuenta");
   for (const [actual, nueva] of [[CONTRASENA, OTRA], [OTRA, CONTRASENA]] as const) {

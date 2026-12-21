@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { arranqueDeClubes, recordatoriosDePago, sinSalidaALaVista, recordatoriosDelTaller, recordatoriosDeManana, resumenesDelClub } from "@/lib/correo/avisos";
 import { limpiarPeligrosCaducados } from "@/lib/peligros-servidor";
@@ -9,7 +10,7 @@ export const maxDuration = 60;
 
 export async function GET(peticion: NextRequest) {
   const secreto = process.env.CRON_SECRET;
-  if (!secreto || peticion.headers.get("authorization") !== `Bearer ${secreto}`) {
+  if (!secreto || !igualesSinPistas(peticion.headers.get("authorization") ?? "", `Bearer ${secreto}`)) {
     return NextResponse.json({ error: "no" }, { status: 401 });
   }
   // Las salidas de mañana y, de «Mi taller», lo que vence en un mes o en una semana.
@@ -23,4 +24,11 @@ export async function GET(peticion: NextRequest) {
   // De paso, los avisos de peligro caducados que llevan foto (con su fichero).
   const peligros = await limpiarPeligrosCaducados().catch(() => 0);
   return NextResponse.json({ ...salidas, taller, pagos, arranque, resumen, sinSalida, peligros });
+}
+
+// Compara sin dar pistas por lo que tarda (con «!==» se tarda menos cuanto antes falla una letra). Se comparan las
+// huellas, que siempre miden lo mismo.
+function igualesSinPistas(a: string, b: string) {
+  const huella = (t: string) => createHash("sha256").update(t).digest();
+  return timingSafeEqual(huella(a), huella(b));
 }

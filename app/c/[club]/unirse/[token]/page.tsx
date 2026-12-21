@@ -124,7 +124,7 @@ export default async function Unirse({
                 <Input id="moto" name="moto" maxLength={120} />
               </Campo>
             )}
-            <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres.">
+            <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres, y que no la uses en otra web.">
               <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required autoFocus={loAcabaDeCrear} />
             </Campo>
           </Formulario>
