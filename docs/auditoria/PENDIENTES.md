@@ -30,7 +30,7 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   pensar un «Voy» de un toque para quien ya tiene cuenta en otro club, en vez de mandarle al «Quiero unirme».
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
-  «esto no es para tu papel»); botón «Pendiente» que marca pagada en las cuotas; un apunte de las cuentas
+  «esto no es para tu papel»); un apunte de las cuentas
   no se corrige; cargo o nombre largo sin espacios desborda `/junta` e invitaciones; dos normas con el mismo número;
   nevera con nombres repetidos y su aviso de «ya está» parece de repetido; en una ruta libre ya pasada, «Pasa lista
   primero (arriba)» sin nada arriba; el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»; «Ya no
@@ -101,6 +101,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 21/12 (sin versión pública): en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» (antes «Pendiente», y al tocarlo marcaba pagada). Prueba en el recorrido.
 - 21/12 (sin versión pública): en una salida solo para ciertas motos, el tipo de la tuya se elige allí mismo (o se añade la moto si no hay ninguna), sin ir a Mis motos donde había quien la repetía. Prueba en el recorrido.
 - 21/12 (sin versión pública): el medidor ya no apunta `NEXT_REDIRECT` como error. Salía al escribir el código del móvil (`/entrar/codigo`, `trasElCodigo` llamada desde el componente): la navegación va bien, pero el navegador lo ve como «promesa sin recoger». Eran los 3 avisos «promesa» de 15/12 y los 3 de hoy. Prueba en el recorrido de métricas.
 - v0.89.57: en el móvil, la salida enseña su nombre, día, hora y punto de encuentro antes que los avisos de la DGT y de peligros; el nombre vuelve a la primera pantalla (21/12). Prueba en el recorrido.

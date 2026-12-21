@@ -157,7 +157,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                         </span>
                         <Formulario
                           accion={marcarPago.bind(null, slug, c.id, m.usuario_id, !pago)}
-                          boton={pago ? "✓ Pagada" : "Pendiente"}
+                          boton={pago ? "✓ Pagada" : "Marcar pagada"}
                           variante={pago ? "default" : "outline"}
                           vaciar={false}
                           className="w-32 shrink-0 gap-1"

@@ -3348,6 +3348,20 @@ test("las cuotas entienden «1.200» y «40,50 €» como se escriben en España
   }
 });
 
+test("en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» y pasa a «✓ Pagada»", async ({ page }) => {
+  await entrar(page, "tesorero@demo.test");
+  await page.goto("/c/demo/cuotas");
+  await page.getByLabel("Nombre").fill(`${TITULO_DE_PRUEBA} marcar`);
+  await page.getByLabel("Importe (€)").fill("5");
+  await page.getByRole("button", { name: "Crear la cuota" }).click();
+  // Auditoría del 17/12/2026: el botón decía «Pendiente» y al tocarlo marcaba pagada.
+  await expect(page.getByRole("button", { name: "Pendiente", exact: true })).toHaveCount(0);
+  const marcar = page.getByRole("button", { name: "Marcar pagada" }).first();
+  await expect(marcar).toBeVisible();
+  await marcar.click();
+  await expect(page.getByRole("button", { name: "✓ Pagada" }).first()).toBeVisible();
+});
+
 test("en ruta, «Pedir parada» avisa en las dudas de la salida sin ser una emergencia", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
