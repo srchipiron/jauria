@@ -103,6 +103,15 @@ export function esRuidoDelNavegador(mensaje: string) {
   return /__firefox__/.test(mensaje) || /^\s*Script error\.?\s*$/i.test(mensaje);
 }
 
+/**
+ * `NEXT_REDIRECT` no es un fallo: es lo que lanza Next.js para llevarte a otra pantalla (`redirect()` en una acción del
+ * servidor). Si la acción se llama desde un componente sin pasar por un formulario (la pantalla del código del móvil),
+ * el navegador lo ve como «promesa sin recoger» aunque la navegación salga bien. No se apunta como error.
+ */
+export function esRedireccionDeNext(mensaje: string) {
+  return /^\s*NEXT_REDIRECT\s*$/.test(mensaje);
+}
+
 /** Un texto de error sin direcciones ni cosas que parezcan claves. */
 export function limpiarTexto(texto: string, largo = 300) {
   return texto

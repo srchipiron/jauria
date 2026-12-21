@@ -103,6 +103,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 21/12 (sin versión pública): el medidor ya no apunta `NEXT_REDIRECT` como error. Salía al escribir el código del móvil (`/entrar/codigo`, `trasElCodigo` llamada desde el componente): la navegación va bien, pero el navegador lo ve como «promesa sin recoger». Eran los 3 avisos «promesa» de 15/12 y los 3 de hoy. Prueba en el recorrido de métricas.
 - v0.89.57: en el móvil, la salida enseña su nombre, día, hora y punto de encuentro antes que los avisos de la DGT y de peligros; el nombre vuelve a la primera pantalla (21/12). Prueba en el recorrido.
 - 21/12 (v0.89.56, migración 168): revisión de seguridad a fondo pedida por el dueño. Envíos de otra web frenados, cookies `Secure`, contraseñas flojas o filtradas fuera, enlace de entrada que caduca a los 90 días, vigilancia de actividad rara en la administración, librerías sin fallos conocidos y `npm audit` en las comprobaciones. Informe: `docs/auditoria/seguridad-2026-12-21.md`.
 
