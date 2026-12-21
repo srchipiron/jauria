@@ -1,6 +1,6 @@
 import { ALMACEN_GRATIS_GB, PESO_MEDIO_MB } from "@/lib/fotos-servidor";
 import Link from "next/link";
-import { Building2, ChevronRight, CircleCheck, Euro, Flag, HardDrive, LifeBuoy, Plus, Sticker, UserPlus, Users, Wrench } from "lucide-react";
+import { Building2, ChevronRight, CircleCheck, Euro, Flag, HardDrive, LifeBuoy, Plus, ShieldAlert, Sticker, UserPlus, Users, Wrench } from "lucide-react";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,29 @@ import { copiarFotosAdmin, descartarPeticionAdmin, guardarCobroAdmin, modoActual
 import { datosDeCobro } from "@/lib/cobro";
 import { Campo, Input } from "@/components/ui/input";
 import type { PeticionAlta } from "@/app/admin/clubes/nuevo/page";
+
+type Vigilancia = {
+  fallos_entrada: number;
+  cuentas_frenadas: number;
+  conexiones_frenadas: number;
+  peor_cuenta: number;
+  peor_conexion: number;
+  cuentas_nuevas: number;
+  errores: number;
+};
+
+// Cuándo merece la pena avisar: alguien frenado ahora mismo por probar contraseñas, una cuenta o una conexión con
+// muchos fallos en el día, o un aluvión de cuentas nuevas. Devuelve la explicación (o null si todo es normal).
+function actividadRara(v: Vigilancia): string | null {
+  const motivos = [
+    v.cuentas_frenadas ? `${v.cuentas_frenadas} ${v.cuentas_frenadas === 1 ? "cuenta frenada" : "cuentas frenadas"} ahora por fallar la contraseña` : null,
+    v.conexiones_frenadas ? `${v.conexiones_frenadas} ${v.conexiones_frenadas === 1 ? "conexión frenada" : "conexiones frenadas"} por probar contraseñas` : null,
+    !v.cuentas_frenadas && v.peor_cuenta >= 10 ? `una cuenta ha fallado ${v.peor_cuenta} veces hoy` : null,
+    !v.conexiones_frenadas && v.peor_conexion >= 30 ? `una conexión ha fallado ${v.peor_conexion} veces hoy` : null,
+    v.cuentas_nuevas >= 30 ? `${v.cuentas_nuevas} cuentas nuevas en un día` : null,
+  ].filter(Boolean);
+  return motivos.length ? `${motivos.join(" · ")}. Mira abajo, en «Vigilancia».` : null;
+}
 
 export type ClubAdmin = {
   id: string;
@@ -36,7 +59,7 @@ export type ClubAdmin = {
 // pendientes y los clubes; a la derecha en el ordenador, el modo actualización y el registro.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }, { data: deAvisosDePago }, cobro] = await Promise.all([
+  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }, { data: deAvisosDePago }, cobro, { data: deVigilancia }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_incidencias"),
     supabase.rpc("admin_registro"),
@@ -47,7 +70,11 @@ export default async function Administracion({ searchParams }: { searchParams: P
     // Clubes que han pulsado «Ya hemos pagado» y aún no tienen el pago apuntado.
     supabase.from("suscripciones").select("club_id, pago_avisado_en").not("pago_avisado_en", "is", null).order("pago_avisado_en"),
     datosDeCobro(),
+    // Lo raro de las últimas 24 horas (migración 168): fallos al entrar, frenados, cuentas nuevas y errores.
+    supabase.rpc("admin_vigilancia"),
   ]);
+  const vigilancia = (deVigilancia ?? null) as Vigilancia | null;
+  const rara = vigilancia ? actividadRara(vigilancia) : null;
   // Creados desde «Crea tu club» y aún sin revisar (privados hasta que se den por buenos): lo primero de la portada.
   const { data: deSinRevisar } = await supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en");
   // Pegatinas que esperan tu visto bueno para salir en el muro de la portada (migración 161).
@@ -100,6 +127,14 @@ export default async function Administracion({ searchParams }: { searchParams: P
           Icono: Sticker,
           texto: `${pegatinas} ${pegatinas === 1 ? "pegatina espera" : "pegatinas esperan"} tu visto bueno`,
           ayuda: "Para el muro de la portada de Jauría",
+        }
+      : null,
+    rara
+      ? {
+          href: "#vigilancia",
+          Icono: ShieldAlert,
+          texto: "Actividad rara en las últimas 24 horas",
+          ayuda: rara,
         }
       : null,
     almacenLleno
@@ -229,6 +264,34 @@ export default async function Administracion({ searchParams }: { searchParams: P
               ))}
             </dl>
           </section>
+
+          {vigilancia ? (
+            <section id="vigilancia" aria-label="Vigilancia" className="scroll-mt-24">
+              <TituloSeccion>Vigilancia · últimas 24 horas</TituloSeccion>
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+                {[
+                  { valor: vigilancia.fallos_entrada, texto: "contraseñas mal puestas", sub: vigilancia.peor_cuenta ? `la que más, ${vigilancia.peor_cuenta} una cuenta` : "ninguna" },
+                  {
+                    valor: vigilancia.cuentas_frenadas + vigilancia.conexiones_frenadas,
+                    texto: "frenados ahora",
+                    sub: "5 fallos por cuenta o 20 por conexión en 15 min",
+                  },
+                  { valor: vigilancia.cuentas_nuevas, texto: "cuentas nuevas", sub: "altas por invitación, enlace o Google" },
+                  { valor: vigilancia.errores, texto: "errores en la app", sub: "los ves en «Métricas»" },
+                ].map(({ valor, texto, sub }) => (
+                  <div key={texto} className="min-w-0">
+                    <dt className="text-sm text-muted-foreground">{texto}</dt>
+                    <dd className="text-2xl font-extrabold tabular-nums">{valor}</dd>
+                    <dd className="text-sm text-muted-foreground">{sub}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 text-sm text-muted-foreground">
+                Nadie puede probar contraseñas sin freno: a los 5 fallos esa cuenta espera 15 minutos. Aquí no se guardan emails ni
+                direcciones, solo huellas, y se borran a las 24 horas.
+              </p>
+            </section>
+          ) : null}
 
           {pendientes.length ? (
             <section id="altas" className="scroll-mt-24">

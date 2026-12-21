@@ -37,21 +37,22 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.89.56",
+    fecha: "2026-12-21",
+    titulo: "Contraseñas que no adivina nadie y enlaces que no duran para siempre",
+    cambios: [
+      "Al crearte la cuenta o cambiar la contraseña, la app ya no deja poner las de siempre («12345678», «password»…), ni una que lleve tu email dentro, ni una que haya salido en filtraciones de otras webs. Si te pasa, te lo dice y eliges otra.",
+      "El enlace de entrada del club o grupo (el que se pega en el WhatsApp) vale 90 días. Quien lleva a la gente ve hasta cuándo y lo alarga con un botón: es el mismo enlace, así que el que ya habéis pasado sigue sirviendo.",
+    ],
+    nota: "Un enlace olvidado en un grupo de hace un año no debería seguir metiendo gente en vuestro club. Y la contraseña «12345678» es lo primero que prueba cualquiera.",
+  },
+  {
     version: "0.89.54",
     fecha: "2026-12-20",
     titulo: "Tu taller no está vacío si ya has subido la póliza",
     cambios: [
       "En el inicio, el cuadro de «Mi taller» ya no dice «Vacío» si has subido algún papel de la moto (la póliza, el permiso…), aunque todavía no hayas apuntado fechas.",
     ],
-  },
-  {
-    version: "0.89.53",
-    fecha: "2026-12-20",
-    titulo: "Lo que pasa al abrir una salida, dicho claro",
-    cambios: [
-      "Al abrir una salida a todo el mundo, la app ya no promete que se apunten moteros de otros clubes con un toque: os cuenta lo que pasa de verdad. La ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
-    ],
-    nota: "Me lo dijo un probador: le salía que podían apuntarse de fuera y luego «Quiero ir» les mandaba a pedir entrar en el club. Mejor no prometer lo que no hay.",
   },
 ];
 
@@ -98,6 +99,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Al abrir una salida a todo el mundo, la app os cuenta lo que pasa de verdad: la ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
       "«Cómo es la ruta»: cuántos metros sube y baja, lo más alto y el perfil dibujado, km a km.",
       "«Repetirla otro día» en una salida ya hecha: otra igual con todo puesto menos el día.",
       "Las gasolineras que hay en la ruta, con el precio de ese día.",
@@ -168,6 +170,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Si eres simpatizante, donde algo es solo para socios tienes a mano «Quiero ser socio», para pedirlo con un toque.",
       "En el panel de la junta, cada invitación sin usar dice si la persona ya ha abierto el enlace o no.",
       "La verificación en dos pasos es cosa de cada uno (en «Perfil» → «Tu cuenta»), y si entras con Google no te pide el código.",
+      "Si te hiciste la cuenta con Google, puedes ponerte también una contraseña, y borrar la cuenta sin que te pida ninguna.",
       "Entras con tu cuenta de Google, y la primera vez también te la crea desde la invitación o el enlace de tu club.",
       "Invitaciones por enlace, WhatsApp o QR, o un solo enlace para el grupo de WhatsApp y cada uno se hace su cuenta.",
       "Si ya tienes cuenta en Jauría, al pedir unirte a otro club o apuntarte a una salida abierta tus datos salen ya puestos.",

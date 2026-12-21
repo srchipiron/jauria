@@ -20,7 +20,7 @@ export async function TuContrasena() {
         </p>
         <Card>
           <Formulario accion={ponerMiContrasena} boton="Poner contraseña" variante="outline">
-            <Campo etiqueta="Contraseña nueva" htmlFor="nueva" ayuda="Al menos 8 caracteres.">
+            <Campo etiqueta="Contraseña nueva" htmlFor="nueva" ayuda="Al menos 8 caracteres, y que no la uses en otra web.">
               <Input id="nueva" name="nueva" type="password" autoComplete="new-password" required />
             </Campo>
             <Campo etiqueta="Repítela" htmlFor="repetida">
@@ -40,7 +40,7 @@ export async function TuContrasena() {
           <Campo etiqueta="Contraseña actual" htmlFor="actual">
             <Input id="actual" name="actual" type="password" autoComplete="current-password" required />
           </Campo>
-          <Campo etiqueta="Contraseña nueva" htmlFor="nueva" ayuda="Al menos 8 caracteres.">
+          <Campo etiqueta="Contraseña nueva" htmlFor="nueva" ayuda="Al menos 8 caracteres, y que no la uses en otra web.">
             <Input id="nueva" name="nueva" type="password" autoComplete="new-password" required />
           </Campo>
           <Campo etiqueta="Repítela" htmlFor="repetida">

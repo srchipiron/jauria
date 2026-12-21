@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { OPCIONES_COOKIE } from "@/lib/supabase/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Modo actualización («Al ralentí»): se mira en la base de datos como mucho cada 15 segundos por servidor, para no
@@ -40,6 +41,7 @@ async function conSesion(peticion: NextRequest) {
   let respuesta = NextResponse.next({ request: peticion });
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookieOptions: OPCIONES_COOKIE,
     global: { fetch: conPrisa },
     cookies: {
       getAll: () => peticion.cookies.getAll(),

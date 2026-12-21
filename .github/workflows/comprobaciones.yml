@@ -37,6 +37,10 @@ jobs:
       - name: Tipos
         run: npm run typecheck
 
+      # Ninguna librería de las que usa la app con un fallo de seguridad grave conocido (revisión del 21/12/2026).
+      - name: Librerías sin fallos de seguridad graves
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Arrancar Supabase con los datos de ejemplo
         run: npx supabase start
 
@@ -66,6 +70,8 @@ jobs:
             echo "JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json"
             # Alturas de la ruta: inventadas, sin pedir nada a Open-Meteo.
             echo "JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json"
+            # Contraseñas filtradas: sin preguntar a Have I Been Pwned (las pruebas no dependen de la red).
+            echo "JAURIA_SIN_FILTRACIONES=1"
           } > .env.local
           rm estado.env
 

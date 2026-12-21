@@ -1,5 +1,6 @@
 "use server";
 
+import { contrasenaFloja } from "@/lib/contrasenas";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -30,7 +31,7 @@ export async function abrirEntrada(slug: string, nuevo: boolean, _previo: Estado
   const { error } = await supabase.rpc("enlace_entrada_abrir", { p_club: clubId, p_nuevo: nuevo });
   if (error) return { error: mensajeDeError(error) };
   revalidatePath(`/c/${slug}`, "layout");
-  return { ok: nuevo ? "Enlace cambiado: el de antes ya no sirve." : "Entrada abierta: ya puedes pasar el enlace." };
+  return { ok: nuevo ? "Enlace cambiado: el de antes ya no sirve." : "Entrada abierta: el enlace vale 90 días desde hoy." };
 }
 
 /** Cierra la entrada: el enlace deja de valer y solo se entra con invitación personal. */
@@ -72,12 +73,13 @@ export async function registrarmeConEnlace(token: string, _previo: EstadoAccion,
   const contrasena = String(datos.get("contrasena") ?? "");
   if (!nombre) return { error: "Dinos cómo te llamas." };
   if (!ES_EMAIL.test(email) || email.length > 200) return { error: "Escribe un email válido: será tu usuario para entrar." };
-  if (contrasena.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
+  const floja = await contrasenaFloja(contrasena, email);
+  if (floja) return { error: floja };
 
   const supabase = await crearCliente();
   const { data: filas } = await supabase.rpc("enlace_entrada_ver", { p_token: token });
   if (!(filas as { valida: boolean }[] | null)?.[0]?.valida) {
-    return { error: "Este enlace ya no sirve: lo han cerrado o cambiado. Pide el nuevo a quien te lo pasó." };
+    return { error: "Este enlace ya no sirve: lo han cerrado, cambiado o ha caducado. Pide el nuevo a quien te lo pasó." };
   }
 
   // El registro libre está apagado: la cuenta la crea el servidor, y solo con un enlace válido delante.

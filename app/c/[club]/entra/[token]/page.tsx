@@ -35,7 +35,7 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
           <CircleX className="mt-0.5 size-6 shrink-0" />
           <span>
             <span className="block text-lg font-bold">Este enlace ya no sirve</span>
-            <span className="text-sm">Lo han cerrado o lo han cambiado por otro. Pide el nuevo a quien te lo pasó.</span>
+            <span className="text-sm">Lo han cerrado, lo han cambiado por otro o ha caducado (vale 90 días). Pide el nuevo a quien te lo pasó.</span>
           </span>
         </p>
         <Button asChild variant="outline">
@@ -99,7 +99,7 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
             <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
               <Input id="moto" name="moto" maxLength={120} />
             </Campo>
-            <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres.">
+            <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres, y que no la uses en otra web.">
               <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required />
             </Campo>
           </Formulario>

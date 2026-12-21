@@ -232,6 +232,10 @@ export default function Privacidad() {
             <strong>Cloudflare</strong>: gestiona el dominio de Jauría.
           </li>
           <li>
+            <strong>Have I Been Pwned</strong>: al ponerte una contraseña, comprobamos si ha salido en filtraciones de otras webs. Solo le mandamos los 5 primeros
+            signos de su huella (un código que sale de la contraseña y del que no se puede sacar la contraseña): nunca la contraseña ni tu email.
+          </li>
+          <li>
             <strong>Mapas</strong>: el mapa de España lo guardamos en nuestro propio almacén (Cloudflare), hecho con los datos libres de OpenStreetMap y
             Protomaps, y el relieve y la foto aérea, del Instituto Geográfico Nacional, también pasan por nuestro almacén. Si en algún momento no está disponible, tu
             navegador pide las imágenes del mapa a los servidores de OpenStreetMap y el relieve y la foto aérea a los del Instituto Geográfico Nacional, que reciben tu

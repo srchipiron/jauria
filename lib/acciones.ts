@@ -23,6 +23,7 @@ import { normalizar } from "@/lib/provincias";
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, huellaDeEntrada, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { ipDeConexion } from "@/lib/conexion";
+import { contrasenaFloja } from "@/lib/contrasenas";
 import { mensajeDeError } from "@/lib/errores";
 import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
@@ -1030,7 +1031,8 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
   const contrasena = String(datos.get("contrasena") ?? "");
   if (!nombre) return { error: "Dinos cómo te llamas." };
   if (!ES_EMAIL.test(email)) return { error: "Escribe un email válido: será tu usuario para entrar." };
-  if (contrasena.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
+  const floja = await contrasenaFloja(contrasena, email);
+  if (floja) return { error: floja };
 
   const supabase = await crearCliente();
   const { data: filas } = await supabase.rpc("invitacion_ver", { p_token: token });
@@ -1702,6 +1704,8 @@ export async function ponerMiContrasena(_previo: EstadoAccion, datos: FormData):
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user?.email) return { error: "Vuelve a entrar para continuar." };
+  const floja = await contrasenaFloja(nueva, sesion.user.email);
+  if (floja) return { error: floja };
   const { data: conContrasena } = await supabase.rpc("tengo_contrasena");
   if (conContrasena !== false) return { error: "Ya tienes contraseña: para cambiarla, escribe la actual." };
   if (!(await entroHacePoco(supabase))) return { error: VUELVE_A_ENTRAR_CON_GOOGLE };
@@ -1725,6 +1729,8 @@ export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData):
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
   if (!sesion.user?.email) return { error: "Vuelve a entrar para continuar." };
+  const floja = await contrasenaFloja(nueva, sesion.user.email);
+  if (floja) return { error: floja };
   const comprobada = await contrasenaCorrecta(sesion.user.email, actual);
   if (comprobada === "frenado") return { error: DEMASIADOS_INTENTOS };
   if (!comprobada) return { error: "La contraseña actual no es esa." };
@@ -1773,6 +1779,8 @@ export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormDat
   if (!porCorreo) {
     return { error: "El enlace ha caducado. Pide otro correo desde «He olvidado mi contraseña» (o cámbiala desde tu Perfil)." };
   }
+  const floja = await contrasenaFloja(nueva, sesion.user.email);
+  if (floja) return { error: floja };
   const { error } = await supabase.auth.updateUser({ password: nueva });
   if (error) {
     return {
