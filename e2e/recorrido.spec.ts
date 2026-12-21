@@ -2558,6 +2558,8 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   await page.evaluate(() => {
     window.dispatchEvent(new ErrorEvent("error", { message: "ReferenceError: Can't find variable: __firefox__" }));
     window.dispatchEvent(new ErrorEvent("error", { message: "Script error." }));
+    // Un `redirect()` de una acción del servidor llamada desde un componente llega como promesa sin recoger: no es un fallo.
+    window.dispatchEvent(new PromiseRejectionEvent("unhandledrejection", { promise: Promise.resolve(), reason: new Error("NEXT_REDIRECT") }));
     window.dispatchEvent(new ErrorEvent("error", { message: "Error de prueba del recorrido" }));
   });
   await page.waitForTimeout(12_000);
@@ -2576,6 +2578,7 @@ test("las métricas de uso apuntan las pantallas que abre un socio", async ({ pa
   expect(textos.some((t) => t.includes("Error de prueba del recorrido"))).toBe(true);
   expect(textos.some((t) => t.includes("__firefox__"))).toBe(false);
   expect(textos.some((t) => /^Script error/.test(t))).toBe(false);
+  expect(textos.some((t) => t.includes("NEXT_REDIRECT"))).toBe(false);
 
   await servicio.from("metricas").delete().eq("usuario_id", elena).gte("creado_en", desde);
 });
