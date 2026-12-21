@@ -199,7 +199,7 @@ export default async function DetalleDeSalida({
     pasada && !cancelada && llevoEsta
       ? supabase.from("miembros").select("usuario_id, rol, perfiles(nombre, mote)").eq("club_id", club.id).eq("activo", true)
       : Promise.resolve({ data: null }),
-    conRecuerdos ? supabase.from("salida_fotos").select("id, ruta, autor_id").eq("salida_id", id).order("creado_en") : Promise.resolve({ data: null }),
+    conRecuerdos ? supabase.from("salida_fotos").select("id, ruta, autor_id").eq("salida_id", id).order("creada_en") : Promise.resolve({ data: null }),
     conRecuerdos ? supabase.rpc("moto_del_dia", { p_salida: id }) : Promise.resolve({ data: null }),
     conRecuerdos
       ? supabase.from("votos_moto_del_dia").select("elegido_id").eq("salida_id", id).eq("votante_id", usuario.id).maybeSingle()
