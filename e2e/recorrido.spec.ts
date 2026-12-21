@@ -3348,6 +3348,29 @@ test("las cuotas entienden «1.200» y «40,50 €» como se escriben en España
   }
 });
 
+test("en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» y pasa a «✓ Pagada»", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const nombre = `${TITULO_DE_PRUEBA} marcar`;
+  try {
+    await entrar(page, "tesorero@demo.test");
+    await page.goto("/c/demo/cuotas");
+    await page.getByLabel("Nombre").fill(nombre);
+    await page.getByLabel("Importe (€)").fill("5");
+    await page.getByRole("button", { name: "Crear la cuota" }).click();
+    // Auditoría del 17/12/2026: el botón decía «Pendiente» y al tocarlo marcaba pagada.
+    await expect(page.getByRole("button", { name: "Pendiente", exact: true })).toHaveCount(0);
+    const marcar = page.getByRole("button", { name: "Marcar pagada" }).first();
+    await expect(marcar).toBeVisible();
+    await marcar.click();
+    await expect(page.getByRole("button", { name: "✓ Pagada" }).first()).toBeVisible();
+  } finally {
+    // Un pago marcado apunta un ingreso en las cuentas: se borra la cuota ya, para no dejarlo a las pruebas de después.
+    await servicio.from("cuotas").delete().eq("nombre", nombre);
+  }
+});
+
 test("en ruta, «Pedir parada» avisa en las dudas de la salida sin ser una emergencia", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -3980,7 +4003,10 @@ test("la junta apunta un gasto con la foto del ticket, lo ve y lo quita", async 
 
   await page.getByLabel("Importe (€)").fill("312,50");
   await page.getByLabel("En qué").fill(concepto);
-  await page.getByRole("radio", { name: "Comidas" }).check({ force: true });
+  // Se toca la casilla (la etiqueta), no el círculo escondido: con «force» el toque caía en el menú de abajo, que tapa
+  // esa parte de la pantalla según lo larga que sea la lista de arriba.
+  await page.locator("label").filter({ hasText: /^Comidas$/ }).click();
+  await expect(page.getByRole("radio", { name: "Comidas" })).toBeChecked();
   // Si la pantalla aún se está preparando, la foto elegida no llega: se vuelve a elegir.
   await expect(async () => {
     await page.getByLabel("Foto del ticket o la factura").setInputFiles(FOTO);
