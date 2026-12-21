@@ -430,12 +430,14 @@ export default async function DetalleDeSalida({
         />
         </div>
       ) : null}
-      <div className="order-4 flex flex-col gap-8 empty:hidden xl:order-4">
+      {/* En el móvil, primero qué salida es (nombre, día y hora) y luego los avisos de la ruta: con la DGT delante, el
+          nombre quedaba fuera de la primera pantalla (auditoría del 21/12/2026). */}
+      <div className="order-5 flex flex-col gap-8 empty:hidden xl:order-4">
       <PeligrosEnLaRuta slug={slug} avisos={avisosCerca} />
       <DgtEnLaRuta dgt={dgt} lejana={faltaParaSalir > 36 * 3_600_000} />
       </div>
 
-      <header className="order-5 flex flex-col gap-2 xl:order-2">
+      <header className="order-4 flex flex-col gap-2 xl:order-2">
         <p className="text-muted-foreground">
           {fechaLarga(salida.fecha)} · {hora(salida.fecha)} h{salida.ruta_km ? ` · ${Number(salida.ruta_km).toLocaleString("es-ES")} km` : ""}
         </p>

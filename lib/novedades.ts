@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.57",
+    fecha: "2026-12-21",
+    titulo: "En una salida, primero qué salida es",
+    cambios: [
+      "En el móvil, al abrir una salida ves debajo del mapa su nombre, el día, la hora y el punto de encuentro, y justo después los avisos de la DGT y los peligros de la ruta. Antes los avisos iban delante y el nombre se quedaba fuera de la primera pantalla.",
+    ],
+  },
+  {
     version: "0.89.56",
     fecha: "2026-12-21",
     titulo: "Contraseñas que no adivina nadie y enlaces que no duran para siempre",
@@ -46,15 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "En el inicio, el cuadro de «Mi taller» ya no dice «Vacío» si has subido algún papel de la moto (la póliza, el permiso…), aunque todavía no hayas apuntado fechas.",
     ],
   },
-  {
-    version: "0.89.53",
-    fecha: "2026-12-20",
-    titulo: "Lo que pasa al abrir una salida, dicho claro",
-    cambios: [
-      "Al abrir una salida a todo el mundo, la app ya no promete que se apunten moteros de otros clubes con un toque: os cuenta lo que pasa de verdad. La ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
-    ],
-    nota: "Me lo dijo un probador: le salía que podían apuntarse de fuera y luego «Quiero ir» les mandaba a pedir entrar en el club. Mejor no prometer lo que no hay.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -66,6 +65,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "«Prepara la salida» ofrece abrirla a todo el mundo con un toque: sale en la web de tu club o grupo y en «Rutas abiertas».",
       "«La ruta de la semana» en la portada de Jauría: cada lunes, una ruta abierta que algún club ya rodó, con su forma y sus km.",
       "Un muro de pegatinas de los clubes y grupos en la portada de Jauría: subís la vuestra desde «Web del club» y, cuando la reviso, sale con enlace a vuestra web.",
+      "Si entraste con Google, en «Perfil» → «Tu cuenta» te puedes poner también una contraseña, y para borrar la cuenta basta con haber entrado con Google hace un rato.",
       "Puedes entrar con tu cuenta de Google, y también crearte la cuenta con ella al abrir la invitación o el enlace de tu club o grupo: sin contraseña nueva. Así no te pide el código del móvil, que solo es para quien entra con email y contraseña y lo activa.",
       "En el panel de la junta, «Quieren entrar» junta a quien lo pide desde la web y a quien ya está dentro y quiere dar el paso, dicho con las palabras de vuestro club o grupo.",
       "En el panel de la junta, cada invitación sin usar dice «Abierta» o «Sin abrir», para saber a quién darle un toque.",
@@ -99,6 +99,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Al abrir una salida a todo el mundo, la app os cuenta lo que pasa de verdad: la ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
       "«Cómo es la ruta»: cuántos metros sube y baja, lo más alto y el perfil dibujado, km a km.",
       "«Repetirla otro día» en una salida ya hecha: otra igual con todo puesto menos el día.",
       "Las gasolineras que hay en la ruta, con el precio de ese día.",
