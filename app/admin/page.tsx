@@ -1,6 +1,6 @@
 import { ALMACEN_GRATIS_GB, PESO_MEDIO_MB } from "@/lib/fotos-servidor";
 import Link from "next/link";
-import { Building2, ChevronRight, CircleCheck, Euro, Flag, HardDrive, LifeBuoy, Plus, ShieldAlert, Sticker, UserPlus, Users, Wrench } from "lucide-react";
+import { Building2, ChevronRight, CircleCheck, Euro, Flag, HardDrive, KeyRound, LifeBuoy, Plus, ShieldAlert, Sticker, UserPlus, Users, Wrench } from "lucide-react";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export type ClubAdmin = {
 // pendientes y los clubes; a la derecha en el ordenador, el modo actualización y el registro.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data, error: e1 }, { data: avisos, error: e2 }, { data: anotado }, { data: peticiones, error: e3 }, { data: sitio }, { count: reportes, error: e4 }, { data: deAvisosDePago, error: e5 }, cobro, { data: deVigilancia, error: e6 }, { data: deSinRevisar, error: e7 }, { count: pegatinas, error: e8 }] = await Promise.all([
+  const [{ data, error: e1 }, { data: avisos, error: e2 }, { data: anotado }, { data: peticiones, error: e3 }, { data: sitio }, { count: reportes, error: e4 }, { data: deAvisosDePago, error: e5 }, cobro, { data: deVigilancia, error: e6 }, { data: deSinRevisar, error: e7 }, { count: pegatinas, error: e8 }, { data: deSinNadie, error: e9 }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_incidencias"),
     supabase.rpc("admin_registro"),
@@ -76,12 +76,15 @@ export default async function Administracion({ searchParams }: { searchParams: P
     supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en"),
     // Pegatinas que esperan tu visto bueno para salir en el muro de la portada (migración 161).
     supabase.from("pegatinas").select("club_id", { count: "exact", head: true }).eq("estado", "pendiente"),
+    // Clubes sin nadie al mando cuya invitación ha caducado, no existe o está a punto (migración 172).
+    supabase.rpc("admin_clubes_sin_nadie"),
   ]);
   // Si algo no se ha podido leer, «Todo en orden» sería mentira.
-  const sinLeer = [e1, e2, e3, e4, e5, e6, e7, e8].some(Boolean);
+  const sinLeer = [e1, e2, e3, e4, e5, e6, e7, e8, e9].some(Boolean);
   const vigilancia = (deVigilancia ?? null) as Vigilancia | null;
   const rara = vigilancia ? actividadRara(vigilancia) : null;
   const sinRevisar = (deSinRevisar ?? []) as { id: string; nombre: string; tipo: string; creado_en: string }[];
+  const sinNadie = (deSinNadie ?? []) as { club_id: string; nombre: string; caduca_en: string | null }[];
   const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
   const parada = Boolean(sitio?.mantenimiento);
   const pendientes = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
@@ -115,6 +118,16 @@ export default async function Administracion({ searchParams }: { searchParams: P
           ayuda: "Desde la portada de Jauría",
         }
       : null,
+    ...sinNadie.map((c) => ({
+      href: `/admin/clubes/${c.club_id}#presidente`,
+      Icono: KeyRound,
+      texto: `${c.nombre} no tiene a nadie al mando`,
+      ayuda: !c.caduca_en
+        ? "Ni presidente ni invitación: mándale una"
+        : Date.parse(c.caduca_en) <= Date.now()
+          ? `Su invitación caducó el ${fechaCorta(c.caduca_en)} sin usarse: crea otra`
+          : `Su invitación caduca el ${fechaCorta(c.caduca_en)} y no la ha usado`,
+    })),
     reportes
       ? {
           href: "/admin/avisos#denuncias",

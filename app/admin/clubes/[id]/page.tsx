@@ -369,7 +369,7 @@ export default async function ClubEnAdministracion({
             </section>
           ) : null}
 
-          <section>
+          <section id="presidente" className="scroll-mt-24">
             <TituloSeccion>Nueva invitación de presidente</TituloSeccion>
             <Card>
               <Formulario accion={invitarPresidenteAdmin.bind(null, club.id)} boton="Crear invitación de presidente" variante="outline">

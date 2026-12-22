@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.63",
+    fecha: "2026-12-22",
+    titulo: "Quien abre tu enlace sabe a qué viene",
+    cambios: [
+      "Al abrir la invitación o el enlace de tu club o grupo se ve qué es Jauría, cuál es la próxima salida y cuántos sois ya, antes de pedir ningún dato.",
+      "Crearse la cuenta con el enlace de entrada pide un dato menos: la moto ya la pondrá cada uno cuando quiera, en «Mis motos».",
+      "En «Entrada con enlace», quien lleva a la gente ve también cuántas veces se ha abierto sin cuenta. Si lo abren y no entra nadie, es que alguien se ha atascado.",
+    ],
+    nota: "Pasas el enlace al grupo de WhatsApp, lo abren y no entra nadie. Normal: les pedíamos los datos sin contarles para qué. Ahora se cuenta primero.",
+  },
+  {
     version: "0.89.62",
     fecha: "2026-12-22",
     titulo: "Tus datos, ahora todos",
@@ -54,14 +65,6 @@ export const NOVEDADES: Novedad[] = [
       "«Salir» cierra la sesión solo en ese móvil, no en todos los que uses.",
     ],
     nota: "He repasado la app entera, pantalla a pantalla, buscando dónde te puede dejar tirado. Lo que más me preocupaba era quedarse sin botones en mitad de un puerto sin cobertura.",
-  },
-  {
-    version: "0.89.60",
-    fecha: "2026-12-22",
-    titulo: "El día de la salida, primero «Estoy aquí»",
-    cambios: [
-      "Si organizas la salida, cuando ya toca llegar al punto de encuentro ves antes el botón «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
-    ],
   },
 ];
 
@@ -112,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "El día de la salida, si la organizas, ves antes «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
       "Al abrir una salida a todo el mundo, la app os cuenta lo que pasa de verdad: la ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
       "«Cómo es la ruta»: cuántos metros sube y baja, lo más alto y el perfil dibujado, km a km.",
       "«Repetirla otro día» en una salida ya hecha: otra igual con todo puesto menos el día.",

@@ -2358,6 +2358,13 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await page.goto(ruta);
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Aspirante")).toBeVisible();
+  // Antes de pedirle nada, qué es Jauría y qué hay dentro; entrar con la de siempre, en una línea; y la moto no se pide.
+  const espera = page.getByRole("region", { name: "Qué te espera dentro" });
+  await expect(espera).toContainText("Jauría es la app con la que el club organiza sus salidas en moto");
+  await expect(espera).toContainText(/Ya son \d+ dentro/);
+  await expect(espera).toContainText("Próxima salida");
+  await expect(page.getByRole("link", { name: "Ya tengo cuenta: entrar" })).toBeVisible();
+  await expect(page.getByLabel(/Tu moto/)).toHaveCount(0);
   const correoNuevo = `enlace-${Date.now()}${DOMINIO_INVITADO}`;
   await page.getByLabel("Nombre y apellidos").fill("Entrada por Enlace");
   await page.getByLabel("Email").fill(correoNuevo);
