@@ -29,6 +29,19 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.62",
+    fecha: "2026-12-22",
+    titulo: "Tus datos, ahora todos",
+    cambios: [
+      "«Descargar mis datos» trae más cosas tuyas: las rutas que has guardado, las salidas que te interesaban, tus votos y reacciones, los problemas que me has avisado, tu ficha en el libro de socios y hasta el uso que has hecho de la app.",
+      "Si le das a «Guardar» en un papel de la moto antes de que el móvil acabe de preparar la foto, espera y la guarda. Antes te decía que pesaba demasiado.",
+      "En la app de Android, si paras la ubicación o la radio justo sin cobertura, lo vuelve a intentar sola unas cuantas veces.",
+      "El modo en ruta, las guías y las fotos en grande se manejan bien con teclado y con lector de pantalla: «Esc» cierra, y el botón de hablar por la radio también responde.",
+      "Abrir una salida gasta menos datos: la imagen para compartir solo se prepara cuando llegas a ella.",
+    ],
+    nota: "Tus datos son tuyos. Si un día te quieres ir a otro sitio, que no se te quede nada aquí.",
+  },
+  {
     version: "0.89.61",
     fecha: "2026-12-22",
     titulo: "Repaso a fondo: más rápida y más dura sin cobertura",
@@ -48,15 +61,6 @@ export const NOVEDADES: Novedad[] = [
     titulo: "El día de la salida, primero «Estoy aquí»",
     cambios: [
       "Si organizas la salida, cuando ya toca llegar al punto de encuentro ves antes el botón «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
-    ],
-  },
-  {
-    version: "0.89.59",
-    fecha: "2026-12-22",
-    titulo: "En la nevera no salen dos cervezas iguales",
-    cambios: [
-      "Si la junta intenta poner en la nevera un producto con un nombre que ya está, la app avisa: para reponer se cambia «Cuántos hay» en el que ya existe.",
-      "Al añadir uno, el aviso dice «Añadido a la nevera», que antes parecía que ya estaba puesto.",
     ],
   },
 ];
@@ -86,6 +90,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Al compartir tu ubicación en una salida, debajo del botón pone quién la ve (quienes van y quien la organiza) y que se borra al dejar de compartir o, como mucho, a las 6 horas.",
       "Un grupo de amigos no ve cosas de motoclub: ni sede, ni nevera, ni normas, ni buzón, ni simpatizantes, tampoco en la ayuda.",
       "Cuando la sede está abierta sale lo primero en el inicio, en verde, con «Estoy en la sede» a un toque; y el material del club (banderola, carpa, chalecos…) con «Me lo llevo» y «Lo devuelvo», para saber siempre quién lo tiene.",
+      "En la nevera no se pone dos veces el mismo producto: si ya está, la app te dice que cambies «Cuántos hay».",
       "Al subir el logo, la app saca de él el color del club y viste toda la app de ese color; si no os convence, elegís otro.",
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro. Se rellena paso a paso, una pregunta cada vez, o todo en una pantalla.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",

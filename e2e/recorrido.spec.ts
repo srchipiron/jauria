@@ -4040,6 +4040,17 @@ test("durante la salida, el modo en ruta da los botones grandes, la tarjeta para
     await modo.getByRole("button", { name: "Pedir parada" }).click();
     await expect(page.getByText("¿Por qué paramos?")).toBeVisible();
     await page.getByRole("button", { name: "Cerrar" }).click();
+    // Con teclado: el tabulador no se escapa a lo de debajo y «Esc» cierra solo lo de encima.
+    await modo.getByRole("button", { name: "Pedir parada" }).click();
+    const parada = page.getByRole("dialog", { name: "Pedir parada" });
+    await expect(parada).toBeFocused();
+    for (let i = 0; i < 9; i++) {
+      await page.keyboard.press("Tab");
+      expect(await parada.evaluate((d) => d.contains(document.activeElement) && d !== document.activeElement)).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(parada).toBeHidden();
+    await expect(modo).toBeVisible();
     await modo.getByRole("button", { name: "Ver el mapa" }).click();
     await expect(modo.getByRole("button", { name: "Compartir mi ubicación" })).toBeVisible();
     await modo.getByRole("button", { name: "Botones" }).click();

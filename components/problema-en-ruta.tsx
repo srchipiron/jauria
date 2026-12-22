@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, LifeBuoy, LoaderCircle, MessageCircle, Phone, X } from "lucide-react";
+import { useDialogo } from "@/lib/dialogo";
 import { intentar } from "@/lib/intentar";
 import { refrescarConRed } from "@/lib/refrescar";
 import { enviarMensaje } from "@/lib/acciones";
@@ -46,6 +47,7 @@ export function ProblemaEnRuta({
   const [enviando, empezar] = useTransition();
   const [enviado, setEnviado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const caja = useDialogo(() => setAbierto(false), !!grande && abierto);
 
   function avisar(problema: string) {
     setError(null);
@@ -178,12 +180,14 @@ export function ProblemaEnRuta({
   if (!abierto) return disparador;
   return (
     <div
+      ref={caja}
+      tabIndex={-1}
       role={grande ? "dialog" : undefined}
       aria-modal={grande ? true : undefined}
       aria-label={grande ? "Tengo un problema en ruta" : undefined}
       className={
         grande
-          ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))]"
+          ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-background p-4 outline-none pt-[max(1rem,env(safe-area-inset-top))]"
           : "flex flex-col gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 p-4"
       }
     >

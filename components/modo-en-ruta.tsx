@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, MapPinCheck, Moon, Navigation, Phone } from "lucide-react";
 import { SinLaApp } from "@/components/sin-la-app";
+import { useDialogo } from "@/lib/dialogo";
 import { refrescarConRed } from "@/lib/refrescar";
 
 /** «1 h 12 min», o «Sale en 25 min» si aún no es la hora. */
@@ -77,6 +78,7 @@ export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, ll
   // así sigue mandándola (y vibrando si alguien se queda atrás) gastando muy poca batería.
   const [bolsillo, setBolsillo] = useState(false);
   usePantallaEncendida();
+  const caja = useDialogo();
 
   useEffect(() => {
     const reloj = setInterval(() => setAhora(Date.now()), 30_000);
@@ -102,15 +104,17 @@ export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, ll
 
   return (
     <div
+      ref={caja}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={`Modo en ruta: ${titulo}`}
       onClickCapture={vibrar}
-      className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background text-foreground"
+      className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-background text-foreground outline-none"
     >
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-lg font-bold text-exito" aria-live="polite">
+          <p className="flex items-center gap-2 text-lg font-bold text-exito" aria-live="polite" suppressHydrationWarning>
             <span className="size-3 shrink-0 rounded-full bg-exito" aria-hidden="true" />
             {transcurrido(fecha, ahora)}
           </p>
@@ -185,8 +189,7 @@ export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, ll
  */
 function Bolsillo({ alSalir }: { alSalir: () => void }) {
   const [pulsando, setPulsando] = useState(false);
-  const caja = useRef<HTMLDivElement>(null);
-  useEffect(() => caja.current?.focus(), []);
+  const caja = useDialogo(alSalir);
   useEffect(() => {
     if (!pulsando) return;
     const reloj = setTimeout(() => {
@@ -204,10 +207,10 @@ function Bolsillo({ alSalir }: { alSalir: () => void }) {
       onPointerUp={() => setPulsando(false)}
       onPointerLeave={() => setPulsando(false)}
       onPointerCancel={() => setPulsando(false)}
-      onKeyDown={(e) => (e.key === "Escape" || e.key === "Enter") && alSalir()}
+      onKeyDown={(e) => e.key === "Enter" && alSalir()}
       tabIndex={-1}
       ref={caja}
-      className="fixed inset-0 z-50 flex touch-none items-end justify-center bg-black p-6 pb-[max(2rem,env(safe-area-inset-bottom))] select-none"
+      className="fixed inset-0 z-50 flex touch-none items-end justify-center bg-black p-6 outline-none pb-[max(2rem,env(safe-area-inset-bottom))] select-none"
     >
       <p className="max-w-xs text-center text-base leading-snug text-[#8a8a8a]">
         Sigues en la salida: si compartes tu ubicación, se sigue mandando. No bloquees el móvil. <strong className="font-bold">Mantén el dedo para volver.</strong>

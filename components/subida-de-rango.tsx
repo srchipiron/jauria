@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Compartir } from "@/components/compartir";
 import { InsigniaRango } from "@/components/insignia-rango";
 import type { Rango } from "@/lib/manada";
+import { useDialogo } from "@/lib/dialogo";
 import { tinta } from "@/lib/utils";
 
 /**
@@ -12,6 +13,7 @@ import { tinta } from "@/lib/utils";
  */
 export function SubidaDeRango({ slug, usuario, rango }: { slug: string; usuario: string; rango: Rango }) {
   const [celebrar, setCelebrar] = useState(false);
+  const caja = useDialogo(() => setCelebrar(false), celebrar);
 
   useEffect(() => {
     // Por persona y club: si en el mismo móvil entra otra persona, no hereda la marca de la anterior.
@@ -29,10 +31,12 @@ export function SubidaDeRango({ slug, usuario, rango }: { slug: string; usuario:
   if (!celebrar) return null;
   return (
     <div
+      ref={caja}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={`Has subido a ${rango.nombre}`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 p-6 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 p-6 outline-none backdrop-blur-md"
       onClick={() => setCelebrar(false)}
     >
       {/* Sobria: el escudo, el nombre y dos botones; sin rayos ni confeti (antes, un estallido de rayos que giraba). */}

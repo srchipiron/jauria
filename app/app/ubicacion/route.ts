@@ -32,7 +32,9 @@ export async function POST(peticion: Request) {
     );
   }
   if (datos.parar === true) {
-    await servicio.rpc("parar_pase", { p_pase: pase });
+    const { error } = await servicio.rpc("parar_pase", { p_pase: pase });
+    // La app ya se ha parado; con este error lo vuelve a pedir unas cuantas veces.
+    if (error) return NextResponse.json({ error: "No se ha podido parar." }, { status: 502, headers: SIN_CACHE });
     return NextResponse.json({ sigue: false }, { headers: SIN_CACHE });
   }
   // Las apps de antes de la 0.74.2 no preguntaban antes de empezar: a esas se les dice que paren.

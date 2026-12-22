@@ -73,8 +73,10 @@ public class ActualizarActivity extends Activity {
         leerMiVersion();
         montarPantalla();
         File yaBajada = archivo();
-        if (yaBajada.exists() && esValida(yaBajada) != null) {
-            // Ya estaba descargada (por ejemplo, Android cerró la app al dar el permiso): no se baja otra vez.
+        boolean reciente = System.currentTimeMillis() - yaBajada.lastModified() < 60 * 60 * 1000L;
+        if (reciente && esValida(yaBajada) != null) {
+            // Ya estaba descargada (por ejemplo, Android cerró la app al dar el permiso): no se baja otra vez. Si es de
+            // hace más de una hora, sí: puede haber salido otra.
             descargada = yaBajada;
             siguiente();
         } else {
@@ -292,6 +294,11 @@ public class ActualizarActivity extends Activity {
                 conexion.disconnect();
             }
             if (!parte.renameTo(destino)) throw new Exception("sin renombrar");
+            // Una página de acceso de una wifi también contesta «200»: eso no es que ya tengas la última.
+            if (leer(destino) == null) {
+                borrar(destino);
+                throw new Exception("no es la app");
+            }
             PackageInfo nueva = esValida(destino);
             principal.post(() -> {
                 if (isFinishing()) return;
@@ -407,10 +414,15 @@ public class ActualizarActivity extends Activity {
      */
     @SuppressWarnings("deprecation")
     private PackageInfo esValida(File apk) {
+        PackageInfo info = leer(apk);
+        return info != null && info.versionCode > miNumero ? info : null;
+    }
+
+    /** Lo descargado, si se puede leer y es Jauría (la misma app), sea o no más nueva; si no, null. */
+    private PackageInfo leer(File apk) {
         if (apk == null || !apk.exists()) return null;
         PackageInfo info = getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
-        if (info == null || !getPackageName().equals(info.packageName)) return null;
-        return info.versionCode > miNumero ? info : null;
+        return info != null && getPackageName().equals(info.packageName) ? info : null;
     }
 
     private static void borrar(File archivo) {

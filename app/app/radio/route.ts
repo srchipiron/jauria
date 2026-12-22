@@ -41,7 +41,9 @@ export async function POST(peticion: Request) {
     );
   }
   if (datos.parar === true) {
-    await servicio.rpc("parar_pase", { p_pase: pase });
+    const { error } = await servicio.rpc("parar_pase", { p_pase: pase });
+    // La app ya se ha parado; con este error lo vuelve a pedir unas cuantas veces.
+    if (error) return NextResponse.json({ error: "No se ha podido parar." }, { status: 502, headers: SIN_CACHE });
     return NextResponse.json({ sigue: false }, { headers: SIN_CACHE });
   }
   if (typeof datos.app !== "number" || datos.app < APK_CON_RADIO) return NextResponse.json({ sigue: false }, { headers: SIN_CACHE });

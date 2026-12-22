@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CircleAlert, CircleCheck, ScanBarcode, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useDialogo } from "@/lib/dialogo";
 import { intentar } from "@/lib/intentar";
 import { vibrar } from "@/lib/vibrar";
 import type { EstadoAccion } from "@/lib/tipos";
@@ -23,6 +24,7 @@ const FORMATOS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39"];
 /** Abre la cámara y devuelve el primer código que lee. */
 function Camara({ alLeer, alCerrar }: { alLeer: (codigo: string) => void; alCerrar: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
+  const caja = useDialogo(alCerrar);
   const [fallo, setFallo] = useState<string | null>(null);
   // Por referencia: si la pantalla se repinta, la cámara no se apaga y se vuelve a encender.
   const leer = useRef(alLeer);
@@ -62,7 +64,7 @@ function Camara({ alLeer, alCerrar }: { alLeer: (codigo: string) => void; alCerr
   }, []);
 
   return (
-    <div className="siempre-oscuro fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black p-4">
+    <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Leer un código de barras" className="siempre-oscuro outline-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black p-4">
       {fallo ? <p className="text-center text-lg text-white">{fallo}</p> : <video ref={video} playsInline muted className="max-h-[70vh] w-full max-w-md rounded-xl object-cover" />}
       {!fallo ? <p className="text-center text-lg text-white">Apunta al código de barras</p> : null}
       <Button type="button" variant="outline" size="lg" onClick={alCerrar} className="w-full max-w-md">
