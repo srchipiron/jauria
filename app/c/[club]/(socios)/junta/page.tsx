@@ -59,12 +59,12 @@ export default async function Panel({ params }: { params: Promise<{ club: string
 
   const supabase = await crearCliente();
   const gestionaSocios = puede("socios.gestionar");
-  const nada = Promise.resolve({ data: null });
+  const nada = Promise.resolve({ data: null, error: null });
   // Todo a la vez: cada consulta es un viaje a la base de datos.
   // Dónde empieza el mapa de «Nueva salida» y los sitios donde soléis quedar, como en «Crear salida» (antes aquí salía
   // toda España). Se pide a la vez que lo demás.
   const mapaPedido = puede("salidas.organizar") ? mapaDelClub(club.id) : Promise.resolve({ inicio: null, habituales: [], rutas: [], paradas: [] });
-  const [{ data: solicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }, , { count: denunciasAbiertas }] = await Promise.all([
+  const [{ data: solicitudes, error: sinSolicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }, , { count: denunciasAbiertas, error: sinDenuncias }] = await Promise.all([
     gestionaSocios
       ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en, usuario_id").eq("club_id", club.id)
           .eq("estado", "pendiente").order("creado_en", { ascending: false })
@@ -85,11 +85,11 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     // Para «Te espera»: cuántas denuncias hay sin atender.
     gestionaSocios
       ? supabase.from("denuncias").select("id", { count: "exact", head: true }).eq("club_id", club.id).eq("estado", "abierta")
-      : Promise.resolve({ count: 0 }),
+      : Promise.resolve({ count: 0, error: null }),
   ]);
   // Invitaciones de otros clubes a una salida, sin contestar (migración 121).
-  const mapa = await mapaPedido;
-  const [{ data: invitacionesDeOtros }, { data: dePlan }] = await Promise.all([
+  const [mapa, { data: invitacionesDeOtros }, { data: dePlan }] = await Promise.all([
+    mapaPedido,
     puede("salidas.organizar") ? supabase.rpc("invitaciones_sin_contestar", { p_club: club.id }) : Promise.resolve({ data: 0 }),
     // Cómo está el plan: si vence pronto, ha vencido o está parado, sale arriba en «Te espera».
     puede("club.administrar") ? supabase.rpc("estado_de_mi_plan", { p_club: club.id }).maybeSingle() : Promise.resolve({ data: null }),
@@ -146,8 +146,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     <>
       <div data-pantalla-ancha>
         <h1 className="titular text-3xl lg:text-4xl">{club.tipo === "grupo" ? "Organizar el grupo" : "Panel de la junta"}</h1>
-        {gestionaSocios ? (
-          teEspera.length ? (
+        {teEspera.length ? (
             // Lo que espera respuesta, con una raya de color al margen (antes, una caja teñida con borde).
             <section aria-label="Te espera" className="mt-4 border-l-4 border-primary bg-card py-3 pr-3 pl-4">
               <p className="rotulo mb-1 text-primary">Te espera</p>
@@ -162,10 +161,9 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                 ))}
               </ul>
             </section>
-          ) : (
+          ) : gestionaSocios && !sinSolicitudes && !sinDenuncias ? (
             <p className="mt-3 text-muted-foreground">Nada pendiente: ni solicitudes ni reportes.</p>
-          )
-        ) : null}
+          ) : null}
         {/* Las tres puertas grandes: una debajo de otra en el móvil, en fila en el ordenador. */}
         <div className="mt-5 flex flex-col border-t border-tono/10 empty:hidden lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-6 lg:border-t-0">
         {puede("club.administrar") ? (

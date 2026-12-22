@@ -42,10 +42,12 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
   const supabase = await crearCliente();
-  const [{ avisos, preferencias }, { data: misCorreos }] = await Promise.all([
+  const [{ avisos, preferencias, error }, { data: misCorreos, error: sinCorreos }] = await Promise.all([
     misAvisos(club.id),
     supabase.from("preferencias_correo").select("salidas, recordatorios, club, todo").maybeSingle(),
   ]);
+  // Pintado todo encendido por un fallo, al guardar se pisaría lo que la persona había elegido.
+  if (error || sinCorreos) throw error ?? sinCorreos;
   // Sin fila, todo encendido.
   const correo = (misCorreos as { salidas: boolean; recordatorios: boolean; club: boolean; todo: boolean } | null) ?? { salidas: true, recordatorios: true, club: true, todo: true };
   const grupo = club.tipo === "grupo";

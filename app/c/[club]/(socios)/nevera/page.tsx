@@ -64,7 +64,13 @@ export default async function Nevera({ params }: { params: Promise<{ club: strin
 
   // Quién debe (solo la junta): por persona, de más a menos.
   const deudas = new Map<string, number>();
-  if (junta) for (const c of consumos) deudas.set(c.usuario_id, (deudas.get(c.usuario_id) ?? 0) + c.precio_centimos * c.cantidad);
+  // Lo último que se ve de cada uno (vienen de más nuevo a más viejo): «Ya ha pagado» llega hasta ahí.
+  const ultimo = new Map<string, string>();
+  if (junta)
+    for (const c of consumos) {
+      deudas.set(c.usuario_id, (deudas.get(c.usuario_id) ?? 0) + c.precio_centimos * c.cantidad);
+      if (!ultimo.has(c.usuario_id)) ultimo.set(c.usuario_id, c.creado_en);
+    }
   const ids = [...deudas.keys()];
   const { data: perfiles } = ids.length ? await supabase.from("perfiles").select("id, nombre, mote").in("id", ids) : { data: [] };
   const porId = new Map(((perfiles ?? []) as Persona[]).map((p) => [p.id, p]));
@@ -142,7 +148,7 @@ export default async function Nevera({ params }: { params: Promise<{ club: strin
                           {nombre} · {enEuros(total)}
                         </span>
                         <Formulario
-                          accion={saldar.bind(null, slug, id)}
+                          accion={saldar.bind(null, slug, id, ultimo.get(id)!)}
                           boton="Ya ha pagado"
                           variante="outline"
                           confirmar={`¿${nombre} ha pagado los ${enEuros(total)}? Se marca todo lo suyo como pagado.`}

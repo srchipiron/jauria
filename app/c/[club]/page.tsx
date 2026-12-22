@@ -373,7 +373,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
       </header>
       <div aria-hidden="true" className="franjas h-2 opacity-90" />
       {cifras ? <EnCifras cifras={cifras} gente={palabras(club.tipo).Socios} /> : null}
-      {completa === false || club.privado ? null : <DatosParaBuscadores club={club} logo={logo} portada={portada} salidas={(salidas ?? []) as Salida[]} url={`${await direccionDelSitio()}/c/${club.slug}`} redes={contactos.filter((c) => c.href.startsWith("http")).map((c) => c.href)} />}
+      {completa === false || club.privado ? null : <DatosParaBuscadores club={club} logo={logo} portada={portada} salidas={((salidas ?? []) as Salida[]).filter((s) => s.oficial)} url={`${await direccionDelSitio()}/c/${club.slug}`} redes={contactos.filter((c) => c.href.startsWith("http")).map((c) => c.href)} />}
 
       <main
         className={

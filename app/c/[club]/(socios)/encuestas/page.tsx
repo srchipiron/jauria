@@ -22,7 +22,6 @@ export const metadata: Metadata = { title: "Encuestas" };
 export default async function Encuestas({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
-  const conPlan = await clubConPlan(club.id);
   if (!puede("privado.ver")) {
     return (
       <>
@@ -33,7 +32,7 @@ export default async function Encuestas({ params }: { params: Promise<{ club: st
   }
   // En un club las crean quienes publican u organizan; en un grupo, cualquiera que proponga salidas.
   const crea = puede("noticias.publicar") || puede("salidas.organizar") || (club.tipo === "grupo" && puede("salidas.proponer"));
-  const lista = await encuestasDelClub(club.id);
+  const [conPlan, lista] = await Promise.all([clubConPlan(club.id), encuestasDelClub(club.id)]);
 
   return (
     <>

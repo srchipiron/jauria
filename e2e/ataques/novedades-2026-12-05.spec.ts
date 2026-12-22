@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { aguanta } from "./atacar";
-import { CLUB, como, GRUPO, PERSONAS } from "./personas";
+import { CLUB, como, PERSONAS } from "./personas";
 import { borrarSalida, sql } from "./sql";
 
 // Noche del 6/12/2026: lo cambiado el 5/12. Los papeles de la salida (migración 112), el carné y el teléfono del

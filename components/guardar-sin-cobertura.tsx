@@ -25,7 +25,8 @@ export function GuardarSinCobertura({ hoja, callada = false }: { hoja: string; c
           if (!hasta || new Date(hasta).getTime() < Date.now()) await cache.delete(peticion);
         }
         const respuesta = await fetch(hoja, { cache: "no-store" });
-        if (respuesta.ok) await cache.put(hoja, respuesta);
+        // (Con la sesión caducada contesta la pantalla de «Entrar»: esa no se guarda encima de la buena.)
+        if (respuesta.ok && !respuesta.redirected) await cache.put(hoja, respuesta);
         // Sin red ahora mismo: vale la que ya hubiera guardada.
         const hay = await cache.match(hoja);
         if (vivo) setEstado(hay ? "guardada" : "no");

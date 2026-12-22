@@ -25,7 +25,8 @@ export async function GET(peticion: Request) {
   // Vuelta de «Entrar con Google» (lo marca la galleta que puso `entrarConGoogle`).
   const galletas = await cookies();
   const deGoogle = galletas.get(GALLETA_GOOGLE)?.value;
-  if (deGoogle) {
+  // (Un enlace de correo trae su `token_hash`: eso no es la vuelta de Google aunque se hubiera dejado a medias.)
+  if (deGoogle && !tokenHash) {
     const codigoDeGoogle = url.searchParams.get("code");
     let destino = "/entrar?google=sin-cuenta";
     if (codigoDeGoogle) {

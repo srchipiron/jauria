@@ -48,11 +48,14 @@ public class UbicacionService extends Service implements LocationListener {
     private LocationManager gps;
     private volatile Location ultima;
     private volatile String pase;
-    private boolean escuchando;
+    private boolean porGps;
+    private boolean porRed;
 
     private final Runnable vuelta = new Runnable() {
         @Override
         public void run() {
+            // Si el GPS se encendió después de empezar, se engancha ahora.
+            escuchar();
             mandar();
             if (pase != null) trabajo.postDelayed(this, CADA);
         }
@@ -78,7 +81,8 @@ public class UbicacionService extends Service implements LocationListener {
                 // Se avisa a la web para que borre tu posición; luego se apaga del todo.
                 trabajo.post(() -> {
                     llamar(quitar, null, true);
-                    stopSelf();
+                    // Con su número: si mientras tanto se ha vuelto a compartir, no se apaga lo nuevo.
+                    stopSelf(id);
                 });
             } else {
                 stopSelf();
@@ -129,16 +133,16 @@ public class UbicacionService extends Service implements LocationListener {
         }
     }
 
-    private void escuchar() {
-        if (escuchando || gps == null) return;
+    private synchronized void escuchar() {
+        if (gps == null || pase == null) return;
         try {
-            if (gps.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            if (!porGps && gps.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                 gps.requestLocationUpdates(LocationManager.GPS_PROVIDER, 10_000, 0, this, hilo.getLooper());
-                escuchando = true;
+                porGps = true;
             }
-            if (gps.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            if (!porRed && gps.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
                 gps.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 15_000, 0, this, hilo.getLooper());
-                escuchando = true;
+                porRed = true;
             }
         } catch (SecurityException | IllegalArgumentException e) {
             // Sin permiso: el primer envío dirá que no hay posición y se seguirá intentando.
@@ -228,14 +232,15 @@ public class UbicacionService extends Service implements LocationListener {
     private void terminar() {
         pase = null;
         trabajo.removeCallbacks(vuelta);
-        if (escuchando && gps != null) {
+        if ((porGps || porRed) && gps != null) {
             try {
                 gps.removeUpdates(this);
             } catch (SecurityException e) {
                 // Nada que quitar.
             }
         }
-        escuchando = false;
+        porGps = false;
+        porRed = false;
         getSharedPreferences("ubicacion", MODE_PRIVATE).edit().clear().apply();
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE);
         else stopForeground(true);
@@ -243,7 +248,7 @@ public class UbicacionService extends Service implements LocationListener {
 
     @Override
     public void onDestroy() {
-        if (escuchando && gps != null) {
+        if ((porGps || porRed) && gps != null) {
             try {
                 gps.removeUpdates(this);
             } catch (SecurityException e) {

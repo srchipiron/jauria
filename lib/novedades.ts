@@ -29,6 +29,20 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.61",
+    fecha: "2026-12-22",
+    titulo: "Repaso a fondo: más rápida y más dura sin cobertura",
+    cambios: [
+      "Si te quedas sin cobertura al mandar algo (un mensaje, «Necesito parar», «Tengo un problema»), ya no se te va la pantalla: te lo dice y lo que habías escrito sigue ahí para probar otra vez.",
+      "En la radio de la ruta no se repiten voces ni se pierde lo que otro dice a la vez que tú. Y si no se ha podido dejar de compartir la ubicación, te lo dice.",
+      "El mapa en directo va más suelto en rutas largas, y las pantallas de avisos y Ranking abren antes.",
+      "Con las plazas contadas, «Voy» cuenta también a los inscritos y a quien viene de otros clubes.",
+      "El podio del año sale en el palmarés el 15 de enero, cuando ya está pasada la lista de las últimas salidas de diciembre.",
+      "«Salir» cierra la sesión solo en ese móvil, no en todos los que uses.",
+    ],
+    nota: "He repasado la app entera, pantalla a pantalla, buscando dónde te puede dejar tirado. Lo que más me preocupaba era quedarse sin botones en mitad de un puerto sin cobertura.",
+  },
+  {
     version: "0.89.60",
     fecha: "2026-12-22",
     titulo: "El día de la salida, primero «Estoy aquí»",
@@ -45,15 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Al añadir uno, el aviso dice «Añadido a la nevera», que antes parecía que ya estaba puesto.",
     ],
   },
-  {
-    version: "0.89.58",
-    fecha: "2026-12-22",
-    titulo: "Si se te olvida la contraseña, no repites el email",
-    cambios: [
-      "Si fallas la contraseña y tocas «¿Se te ha olvidado la contraseña?», el email que acabas de escribir ya sale puesto: solo te queda pulsar «Mandarme el enlace».",
-      "En «Mi taller», la línea de que solo lo ves tú dice ahora «ni la junta» en los clubes y «ni quien lo lleva» en los grupos.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -61,6 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Si se te olvida la contraseña, el email que acabas de escribir ya sale puesto para pedir el enlace.",
       "En el móvil, al abrir una salida ves su nombre, día, hora y punto de encuentro antes que los avisos de la DGT y los peligros de la ruta.",
       "La app no deja poner contraseñas de las que se adivinan, y el enlace de entrada de tu club o grupo vale 90 días: quien lleva a la gente lo alarga con un botón y sigue siendo el mismo.",
       "Te puedes suscribir desde tu calendario (Google o iPhone) a las rutas abiertas de tu provincia o de toda España, sin cuenta: las nuevas te salen solas y las canceladas se tachan.",

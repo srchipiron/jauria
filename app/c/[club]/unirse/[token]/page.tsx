@@ -14,6 +14,7 @@ import { registrarmeConInvitacion, salirYVolver, unirmeConMiCuenta } from "@/lib
 import { clubPorSlug, misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombresDeRol, palabras, type Rol } from "@/lib/tipos";
+import { unValor } from "@/lib/utils";
 
 // Que los buscadores no guarden enlaces de invitación.
 export const metadata: Metadata = { title: "Invitación", robots: { index: false, follow: false } };
@@ -28,13 +29,16 @@ export default async function Unirse({
   searchParams,
 }: {
   params: Promise<{ club: string; token: string }>;
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string | string[]; firma?: string | string[] }>;
 }) {
   const { club: slug, token } = await params;
   // El correo de la invitación de quien pidió su club trae su email en el enlace: se deja escrito (puede cambiarlo).
-  const emailDelEnlace = ((await searchParams).email ?? "").trim().slice(0, 200);
+  const pedido = await searchParams;
+  const emailDelEnlace = unValor(pedido.email).trim().slice(0, 200);
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("invitacion_ver", { p_token: token });
+  const { data, error } = await supabase.rpc("invitacion_ver", { p_token: token });
+  // Un fallo pasajero no es «esta invitación ya no sirve».
+  if (error) throw error;
   const invitacion = ((data as Invitacion[] | null) ?? []).find((i) => i.club_slug === slug) ?? null;
   // Club o grupo de amigos, para hablarle con sus palabras.
   const tipoClub = (await clubPorSlug(slug))?.tipo;
@@ -97,7 +101,7 @@ export default async function Unirse({
           </p>
           <Formulario accion={unirmeConMiCuenta.bind(null, token)} boton={`Unirme a ${invitacion.club_nombre}`} tamano="lg" />
           {/* En un móvil o tableta compartidos puede estar abierta la cuenta de otra persona. */}
-          <form action={salirYVolver.bind(null, aqui)}>
+          <form data-salir action={salirYVolver.bind(null, aqui)}>
             <button type="submit" className="w-full text-center font-semibold text-primary">
               ¿No eres tú? Salir y entrar con tu cuenta
             </button>
@@ -111,7 +115,7 @@ export default async function Unirse({
           <h2 className="text-xl font-bold">Crea tu cuenta</h2>
           <GoogleParaUnirse destino={{ a: "invitacion", token }} />
           <p className="text-muted-foreground">Con este email y esta contraseña entrarás a partir de ahora.</p>
-          <Formulario accion={registrarmeConInvitacion.bind(null, token)} boton="Crear mi cuenta y entrar" tamano="lg" vaciar={false}>
+          <Formulario accion={registrarmeConInvitacion.bind(null, token, unValor(pedido.firma) || null)} boton="Crear mi cuenta y entrar" tamano="lg" vaciar={false}>
             <Campo etiqueta="Nombre y apellidos" htmlFor="nombre">
               <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} defaultValue={invitacion.nombre} />
             </Campo>

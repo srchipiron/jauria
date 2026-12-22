@@ -22,6 +22,26 @@ const PERMISOS: Record<string, { nombre: string; para: string }> = {
     nombre: "Lo mismo, para la ubicación",
     para: "Android pide decir para qué es lo de seguir funcionando: para la ubicación de la salida, y nada más.",
   },
+  "android.permission.RECORD_AUDIO": {
+    nombre: "Micrófono",
+    para: "Solo para la radio de la ruta con el móvil bloqueado: graba únicamente mientras hablas tú, después de pulsar «Hablar» o el botón del casco.",
+  },
+  "android.permission.MODIFY_AUDIO_SETTINGS": {
+    nombre: "Elegir por dónde suena",
+    para: "Para que la radio use el micrófono y los altavoces del intercomunicador del casco.",
+  },
+  "android.permission.FOREGROUND_SERVICE_MICROPHONE": {
+    nombre: "Hablar por la radio con el móvil bloqueado",
+    para: "Va con el del micrófono: Android obliga a enseñar un aviso fijo mientras la radio está encendida.",
+  },
+  "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK": {
+    nombre: "Oír la radio con el móvil bloqueado",
+    para: "Para que suenen las voces de tu grupo con la pantalla apagada, con el mismo aviso fijo.",
+  },
+  "android.permission.CAMERA": {
+    nombre: "Cámara",
+    para: "Solo para «Escanear» el código de barras en la nevera de la sede, cuando lo pulsas.",
+  },
   "android.permission.POST_NOTIFICATIONS": {
     nombre: "Avisos",
     para: "Para que te lleguen los de tu club (salida nueva, te han escrito…). Android te pregunta y puedes decir que no.",
@@ -79,8 +99,8 @@ export function PorQueEsSegura() {
           })}
         </ul>
         <p className="leading-relaxed">
-          <strong>Lo que no pide:</strong> tus contactos, SMS, llamadas, cámara, micrófono ni tus fotos o archivos. Si en la radio de la ruta hablas o subes
-          una foto, eso lo pide Chrome en ese momento, como en cualquier web, y solo cuando tú lo pulsas.
+          <strong>Lo que no pide:</strong> tus contactos, SMS, llamadas ni tus fotos o archivos. Cuando subes una foto, la eliges tú y solo llega esa. La
+          cámara y el micrófono los pregunta Android la primera vez que los usas, y puedes decir que no.
         </p>
       </div>
 

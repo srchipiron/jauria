@@ -21,13 +21,15 @@ export const metadata: Metadata = { title: "Descuentos" };
 export default async function Comercios({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
-  const conPlan = await clubConPlan(club.id);
   // Los descuentos con el carné son de clubes, no de un grupo de amigos.
   if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("noticias.publicar") || puede("club.administrar");
 
   const supabase = await crearCliente();
-  const { data } = await supabase.from("comercios").select(COLUMNAS_COMERCIO).eq("club_id", club.id).order("nombre");
+  const [conPlan, { data }] = await Promise.all([
+    clubConPlan(club.id),
+    supabase.from("comercios").select(COLUMNAS_COMERCIO).eq("club_id", club.id).order("nombre"),
+  ]);
   const comercios = (data ?? []) as Comercio[];
 
   return (

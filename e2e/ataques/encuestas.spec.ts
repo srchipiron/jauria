@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { test } from "@playwright/test";
 import { aguanta } from "./atacar";
 import { CLUB, como, PERSONAS, visitante } from "./personas";
 import { sql } from "./sql";

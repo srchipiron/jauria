@@ -3,6 +3,7 @@ import { csvParaExcel, descargaCsv } from "@/lib/exportar";
 import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { todas } from "@/lib/supabase/todas";
 import { COLUMNAS_MOVIMIENTO, nombreDeCategoria, type Movimiento } from "@/lib/cuentas";
 import { COLUMNAS_LIBRO_SOCIOS, type FilaLibroSocios } from "@/lib/actas";
 import { COLUMNAS_INSCRIPCION, type Inscripcion } from "@/lib/inscripciones";
@@ -36,11 +37,12 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   if (que === "inscritos") {
     const salidaId = busqueda.get("salida") ?? "";
     if (!ES_UUID.test(salidaId) || !(puede("salidas.organizar") || puede("socios.gestionar"))) notFound();
-    const [{ data: salida }, { data: lista }] = await Promise.all([
+    const [{ data: salida }, { data: lista, error: sinLista }] = await Promise.all([
       supabase.from("salidas").select("titulo").eq("id", salidaId).eq("club_id", club.id).maybeSingle(),
       supabase.from("inscripciones").select(COLUMNAS_INSCRIPCION).eq("salida_id", salidaId).order("creada_en"),
     ]);
     if (!salida) notFound();
+    if (sinLista) throw sinLista;
     return descargaCsv(
       `inscritos-${club.slug}-${dia}.csv`,
       csvParaExcel(
@@ -68,14 +70,16 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   // Las cuentas del club (de un año, o todas), con lo que entra solo de cuotas e inscripciones.
   if (que === "cuentas" && esClub(club.tipo)) {
     const anio = busqueda.get("anio") ?? "";
-    let consulta = supabase.from("movimientos").select(COLUMNAS_MOVIMIENTO).eq("club_id", club.id).order("fecha").order("anotado_en");
-    if (/^\d{4}$/.test(anio)) consulta = consulta.gte("fecha", `${anio}-01-01`).lte("fecha", `${anio}-12-31`);
-    const { data: lista } = await consulta;
+    const lista = await todas<Movimiento>((desde, hasta) => {
+      let consulta = supabase.from("movimientos").select(COLUMNAS_MOVIMIENTO).eq("club_id", club.id);
+      if (/^\d{4}$/.test(anio)) consulta = consulta.gte("fecha", `${anio}-01-01`).lte("fecha", `${anio}-12-31`);
+      return consulta.order("fecha").order("anotado_en").order("id").range(desde, hasta);
+    });
     return descargaCsv(
       `cuentas-${club.slug}-${/^\d{4}$/.test(anio) ? anio : dia}.csv`,
       csvParaExcel(
         ["Fecha", "Concepto", "De qué", "Ingreso", "Gasto", "Justificante"],
-        ((lista ?? []) as Movimiento[]).map((m) => [
+        lista.map((m) => [
           fechaConAnio(`${m.fecha}T12:00:00Z`),
           m.concepto,
           nombreDeCategoria(m.categoria),
@@ -89,13 +93,15 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
 
   // El libro de socios: cada alta con su número y, si se fue, su baja.
   if (que === "libro-socios" && esClub(club.tipo)) {
-    const { data: libro } = await supabase.from("libro_socios").select(COLUMNAS_LIBRO_SOCIOS).eq("club_id", club.id).order("numero");
+    const libro = await todas<FilaLibroSocios>((desde, hasta) =>
+      supabase.from("libro_socios").select(COLUMNAS_LIBRO_SOCIOS).eq("club_id", club.id).order("numero").range(desde, hasta),
+    );
     const roles = nombresDeRol(club.tipo);
     return descargaCsv(
       `libro-de-socios-${club.slug}-${dia}.csv`,
       csvParaExcel(
         ["N.º", "Nombre", "Alta", "Baja", "Condición"],
-        ((libro ?? []) as FilaLibroSocios[]).map((f) => [
+        libro.map((f) => [
           f.numero,
           f.nombre,
           fechaConAnio(`${f.alta}T12:00:00Z`),
@@ -106,7 +112,8 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     );
   }
 
-  const { data } = await supabase.rpc("listado_socios", { p_club: club.id });
+  const { data, error: sinListado } = await supabase.rpc("listado_socios", { p_club: club.id });
+  if (sinListado) throw sinListado;
   const socios = (data ?? []) as Socio[];
   const roles = nombresDeRol(club.tipo);
 
@@ -133,13 +140,15 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
 
   // Un grupo de amigos no lleva cuotas, ni un club que las ha quitado.
   if (que === "cuotas" && usaCuotas(club)) {
-    const [{ data: cuotasData }, { data: pagosData }] = await Promise.all([
+    const [{ data: cuotasData }, pagosData] = await Promise.all([
       supabase.from("cuotas").select("id, nombre, importe").eq("club_id", club.id).order("creada_en"),
-      supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id),
+      todas<{ cuota_id: string; usuario_id: string; pagada_en: string }>((desde, hasta) =>
+        supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id).order("cuota_id").order("usuario_id").range(desde, hasta),
+      ),
     ]);
     const cuotas = (cuotasData ?? []) as { id: string; nombre: string; importe: number }[];
     const pagos = new Map(
-      ((pagosData ?? []) as { cuota_id: string; usuario_id: string; pagada_en: string }[]).map((p) => [`${p.cuota_id}/${p.usuario_id}`, p.pagada_en]),
+      pagosData.map((p) => [`${p.cuota_id}/${p.usuario_id}`, p.pagada_en]),
     );
     return descargaCsv(
       `cuotas-${club.slug}-${dia}.csv`,

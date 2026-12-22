@@ -5,6 +5,8 @@ import { pideSerSocio, type Genero, type Rol, type TipoClub } from "@/lib/tipos"
 import * as C from "./contenidos";
 import type { FilaFicha } from "./diseno";
 import { enviarCorreo, sitioDeCorreos } from "./enviar";
+import { firmaDelCorreo } from "@/lib/firma-correo";
+import { fechaLocalAIso, isoAFechaLocal } from "@/lib/formato";
 import { leerRuta } from "@/lib/gpx";
 import { previsionDeSalida } from "@/lib/tiempo";
 import { leerParadas, tiempoDeRuta, type AvisoDelTiempo } from "@/lib/tiempo-ruta";
@@ -123,7 +125,7 @@ export async function correoDeInvitacion(p: { sitio?: string; invitacionId: stri
     quienInvita: p.quienInvita ?? null,
     // Si la invitación no lleva email (la de quien pidió su club), el enlace lo lleva para dejarlo ya escrito al crear la
     // cuenta, sin atarla a él: puede usar otro.
-    enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}${inv.email ? "" : `?email=${encodeURIComponent(para)}`}`,
+    enlace: `${sitio}/c/${club.slug}/unirse/${inv.token as string}?${inv.email ? "" : `email=${encodeURIComponent(para)}&`}firma=${firmaDelCorreo(inv.token as string, para)}`,
     caduca: inv.caduca_en as string,
   });
   return enviarCorreo({ para, tipo: "invitacion", ref: p.reenvio ? `${inv.id as string}:${Date.now()}` : (inv.id as string), asunto, correo });
@@ -242,15 +244,20 @@ export async function correoDeSalidaCambiada(p: { sitio?: string; salidaId: stri
   }
 }
 
+/** Apunta como «sin confirmar» el correo de una cuenta recién creada. Se espera a que quede hecho (no va en `after`). */
+export async function apuntarSinConfirmar(usuarioId: string) {
+  const { error } = (await crearClienteDeServicio()?.from("correo_verificado").upsert({ usuario_id: usuarioId }, { onConflict: "usuario_id", ignoreDuplicates: true })) ?? { error: null };
+  if (error) console.error(`[correo] sin apuntar como «sin confirmar»: ${error.message}`);
+}
+
 /**
- * Una cuenta nueva sin comprobar el correo (entró por el enlace abierto o con una invitación sin email): se apunta
- * como «sin confirmar» y se le manda el enlace para confirmarlo. Hasta entonces, Jauría no le manda nada más.
+ * A una cuenta sin comprobar el correo (entró por el enlace abierto o con una invitación que no abrió desde él), el
+ * enlace para confirmarlo. Hasta entonces, Jauría no le manda nada más.
  * También sirve para reenviarlo (como mucho uno cada 10 minutos).
  */
-export async function correoParaConfirmar(p: { sitio?: string; usuarioId: string; clubId?: string | null; nueva?: boolean }) {
+export async function correoParaConfirmar(p: { sitio?: string; usuarioId: string; clubId?: string | null}) {
   const servicio = crearClienteDeServicio();
   if (!servicio) return;
-  if (p.nueva) await servicio.from("correo_verificado").upsert({ usuario_id: p.usuarioId }, { onConflict: "usuario_id", ignoreDuplicates: true });
   const { data: fila } = await servicio.from("correo_verificado").select("token, verificado_en, mandado_en").eq("usuario_id", p.usuarioId).maybeSingle();
   if (!fila || fila.verificado_en) return;
   if (fila.mandado_en && new Date(fila.mandado_en as string).getTime() > Date.now() - 10 * 60_000) return;
@@ -309,13 +316,9 @@ export async function correoDeSolicitud(p: { sitio?: string; clubId: string; ema
     const { data: perfil } = await servicio.from("perfiles").select("genero").eq("id", sol.usuario_id as string).maybeSingle();
     yaDentro = pideSerSocio(club.tipo, (perfil?.genero as Genero | null) ?? null);
   }
-  // Quien tiene «socios.gestionar» en ese club (el reparto de permisos es por club).
-  const { data: roles } = await servicio.from("permisos_rol").select("rol").eq("club_id", p.clubId).eq("permiso", "socios.gestionar");
-  const conPermiso = ((roles ?? []) as { rol: string }[]).map((r) => r.rol);
-  if (!conPermiso.length) return;
-  const { data: gente } = await servicio.from("miembros").select("usuario_id").eq("club_id", p.clubId).eq("activo", true).in("rol", conPermiso);
+  // Quien lleva la gente en ese club, por su papel o porque se le ha dado (o quitado) a mano.
   const sitio = sitioDeCorreos(p.sitio);
-  for (const d of await destinatarios(((gente ?? []) as { usuario_id: string }[]).map((g) => g.usuario_id))) {
+  for (const d of await destinatarios(await quienesTienen(p.clubId, "socios.gestionar"))) {
     if (!quiere(d, "club")) continue;
     const bajas = enlacesDeBaja(sitio, d.token, "club");
     const { asunto, correo } = C.solicitud({
@@ -359,22 +362,30 @@ async function malTiempoDeManana(id: string, fila: FilaSalida): Promise<AvisoDel
   }
 }
 
+/** El día de mañana en España, de 0:00 a 0:00. */
+export function manana(ahora = new Date()) {
+  const hoy = isoAFechaLocal(ahora.toISOString()).slice(0, 10);
+  const dia = (n: number) => new Date(Date.parse(`${hoy}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  return { desde: fechaLocalAIso(`${dia(1)}T00:00`)!, hasta: fechaLocalAIso(`${dia(2)}T00:00`)! };
+}
+
 /** Recordatorio del día antes a quien va (lo lanza `/api/cron/correos` una vez al día por la tarde). */
 export async function recordatoriosDeManana(sitioDado?: string) {
   const servicio = crearClienteDeServicio();
   if (!servicio) return { salidas: 0, correos: 0 };
   const sitio = sitioDeCorreos(sitioDado);
-  // «Mañana»: de 12 a 36 horas desde ahora (se lanza por la tarde). Cada correo sale una sola vez por salida y persona.
-  const desde = new Date(Date.now() + 12 * 3600_000).toISOString();
-  const hasta = new Date(Date.now() + 36 * 3600_000).toISOString();
-  const { data } = await servicio.from("salidas").select(`${COLUMNAS_SALIDA}, abrir_obligatorio`).eq("estado", "programada").gte("fecha", desde).lt("fecha", hasta);
+  // «Mañana» es el día de mañana en España, entero (la hora a la que se lanza baila de un día a otro: contando horas
+  // desde ahora quedaban huecos). Cada correo sale una sola vez por salida y persona.
+  const { desde, hasta } = manana();
+  const { data } = await servicio.from("salidas").select(`${COLUMNAS_SALIDA}, abrir_obligatorio, clubes!inner(activo)`).eq("clubes.activo", true)
+    .eq("estado", "programada").gte("fecha", desde).lt("fecha", hasta);
   let correos = 0;
   const salidas = (data ?? []) as FilaSalida[];
   for (const fila of salidas) {
     const [salida, club] = await Promise.all([conCartelYGente(fila), elClub(fila.club_id)]);
     if (!club) continue;
     const [{ data: apuntados }, { data: radio }] = await Promise.all([
-      servicio.from("asistencias").select("usuario_id").eq("salida_id", salida.id),
+      servicio.from("asistencias").select("usuario_id").eq("salida_id", salida.id).not("fue", "is", false),
       servicio.from("radio_del_club").select("app").eq("club_id", club.id).maybeSingle(),
     ]);
     // Con «Usamos nuestros intercomunicadores» no hay llamada a la que entrar: el recordatorio no la nombra.
@@ -395,7 +406,7 @@ export async function recordatoriosDeManana(sitioDado?: string) {
     }
   }
   // A quien lleva una salida que hay que abrir y sigue sin el punto en el mapa: sin él se cancela sola.
-  const { data: sinPunto } = await servicio.from("salidas").select(`${COLUMNAS_SALIDA}, abrir_obligatorio`)
+  const { data: sinPunto } = await servicio.from("salidas").select(`${COLUMNAS_SALIDA}, abrir_obligatorio, clubes!inner(activo)`).eq("clubes.activo", true)
     .eq("estado", "programada").eq("abrir_obligatorio", true).is("encuentro_lat", null).not("creado_por", "is", null)
     .gt("fecha", new Date().toISOString()).lt("fecha", hasta);
   for (const fila of (sinPunto ?? []) as FilaSalida[]) {
@@ -577,7 +588,7 @@ export async function recordatoriosDelTaller(sitioDado?: string) {
   const sitio = sitioDeCorreos(sitioDado);
   const hoy = hoyPeninsular();
   const dia = (n: number) => new Date(Date.parse(`${hoy}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
-  const { data } = await servicio.from("taller_fechas").select("id, usuario_id, tipo, titulo, vence, motos(nombre)").gte("vence", hoy).lte("vence", dia(DIAS_DE_AVISO)).limit(500);
+  const { data } = await servicio.from("taller_fechas").select("id, usuario_id, tipo, titulo, vence, motos(nombre)").gte("vence", hoy).lte("vence", dia(DIAS_DE_AVISO)).order("vence").order("id").limit(1000);
   const fechas = (data ?? []) as unknown as { id: string; usuario_id: string; tipo: TipoDeFecha; titulo: string | null; vence: string; motos: { nombre: string | null } | null }[];
   if (!fechas.length) return { fechas: 0, correos: 0 };
   const ids = [...new Set(fechas.map((f) => f.usuario_id))];
@@ -612,7 +623,6 @@ export async function recordatoriosDelTaller(sitioDado?: string) {
   return { fechas: fechas.length, correos };
 }
 
-/** Quién lleva un club: sus miembros activos con «club.administrar» (por su rol o dado a mano). */
 /** Quién tiene un permiso en un club: por su rol, salvo que se le haya dado o quitado a mano. */
 async function quienesTienen(clubId: string, permiso: string): Promise<string[]> {
   const servicio = crearClienteDeServicio();
@@ -629,6 +639,7 @@ async function quienesTienen(clubId: string, permiso: string): Promise<string[]>
     .map((m) => m.usuario_id);
 }
 
+/** Quién lleva un club: sus miembros activos con «club.administrar» (por su rol o dado a mano). */
 async function quienesAdministran(clubId: string): Promise<string[]> {
   return quienesTienen(clubId, "club.administrar");
 }

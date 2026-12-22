@@ -100,7 +100,10 @@ const MARGEN = { paddingTopLeft: [20, 56] as [number, number], paddingBottomRigh
 export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, avisos, alTocarAviso, etiqueta, vista, inicio, perezoso, className }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
+  // Dos capas: la ruta con su punto (cambia poco) y la gente con los avisos (cambia cada pocos segundos en el directo).
+  // Así, cuando se mueve alguien, no se vuelve a dibujar una ruta de miles de puntos.
   const capa = useRef<LayerGroup | null>(null);
+  const capaViva = useRef<LayerGroup | null>(null);
   const elegir = useRef(alElegir);
   elegir.current = alElegir;
   const tocar = useRef(alTocarPersona);
@@ -124,18 +127,21 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
         const m = crearMapa(L, caja.current, { centro: inicio?.punto ?? CENTRO, zoom: inicio?.zoom ?? 6 });
         // Al acercarse o alejarse cambia si caben los nombres de la gente.
         m.on("zoomend", () => {
-          if (personasAhora.current?.length) pintar(L);
+          if (personasAhora.current?.length) pintarVivoAhora.current(L);
         });
         m.on("click", (e) => elegir.current?.([Math.round(e.latlng.lat * 1e5) / 1e5, Math.round(e.latlng.lng * 1e5) / 1e5]));
         capa.current = L.layerGroup().addTo(m);
+        capaViva.current = L.layerGroup().addTo(m);
         mapa.current = m;
-        pintar(L);
+        // Lo de ahora, no lo de cuando se empezó a cargar el mapa.
+        pintarFijoAhora.current(L);
+        pintarVivoAhora.current(L);
         // Si el mapa nace escondido (en «Modo en ruta», con la pantalla negra) o cambia de tamaño, se vuelve a medir y,
         // si aún no se había encuadrado, se encuadra ahora: si no, sale con el zoom de un mapa de 0 píxeles.
         const vigia = new ResizeObserver(() => {
           if (!mapa.current || !caja.current?.clientHeight) return;
           mapa.current.invalidateSize();
-          pintarAhora.current(L);
+          pintarVivoAhora.current(L);
         });
         vigia.observe(caja.current);
         dejarDeVigilar.current = () => vigia.disconnect();
@@ -160,11 +166,12 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
       mapa.current?.remove();
       mapa.current = null;
       capa.current = null;
+      capaViva.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function pintar(L: typeof import("leaflet")) {
+  function pintarFijo(L: typeof import("leaflet")) {
     const m = mapa.current;
     const c = capa.current;
     if (!m || !c || !caja.current) return;
@@ -210,6 +217,16 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
         .addTo(c)
         .bindTooltip(rotulo ?? "Punto de encuentro", { className: "rotulo-mapa", direction: "top", offset: [0, -46], permanent: !personas?.length });
     }
+
+    encuadrar(L);
+  }
+
+  function pintarVivo(L: typeof import("leaflet")) {
+    const m = mapa.current;
+    const c = capaViva.current;
+    if (!m || !c || !caja.current) return;
+    c.clearLayers();
+    const color = getComputedStyle(caja.current).getPropertyValue("--primary").trim() || "#f97316";
 
     // Peligros: un triángulo amarillo con su admiración; al pasar o tocar, qué es y su nota (como texto: la escribe un socio).
     for (const aviso of avisos ?? []) {
@@ -265,6 +282,12 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
       }
     }
 
+    encuadrar(L);
+  }
+
+  function encuadrar(L: typeof import("leaflet")) {
+    const m = mapa.current;
+    if (!m || !caja.current) return;
     // Escondido no se encuadra (no mide nada): se hará al enseñarlo.
     if (!caja.current.clientHeight) return;
     // Sin ruta ni punto, la primera vez que hay gente se encuadra a la gente.
@@ -283,14 +306,21 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
     }
   }
 
-  const pintarAhora = useRef(pintar);
-  pintarAhora.current = pintar;
+  const pintarFijoAhora = useRef(pintarFijo);
+  pintarFijoAhora.current = pintarFijo;
+  const pintarVivoAhora = useRef(pintarVivo);
+  pintarVivoAhora.current = pintarVivo;
+
+  const hayGente = Boolean(personas?.length);
+  useEffect(() => {
+    if (!mapa.current) return;
+    void import("leaflet").then((L) => pintarFijoAhora.current(L));
+  }, [punto?.[0], punto?.[1], ruta, rotulo, hayGente]);
 
   useEffect(() => {
     if (!mapa.current) return;
-    void import("leaflet").then(pintar);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [punto?.[0], punto?.[1], ruta, personas, avisos]);
+    void import("leaflet").then((L) => pintarVivoAhora.current(L));
+  }, [personas, avisos]);
 
   // «Centrar en mí» / «Ver a todos»: un punto se acerca; varios se encuadran.
   useEffect(() => {

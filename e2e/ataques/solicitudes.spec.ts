@@ -39,7 +39,7 @@ test.describe("solicitudes de entrada", () => {
       aguanta(`${papel} la borra`, await yo.from("solicitudes").delete().eq("id", ajena).select("id"), { nada: true });
     }
     aguanta("quien lleva el grupo se la lleva a su grupo",
-      await (await como("loLleva")).from("solicitudes").update({ club_id: P.loLleva.club }).eq("id", ajena).select("id"), { nada: true });
+      await (await como("loLleva")).from("solicitudes").update({ club_id: P.loLleva.club }).eq("id", ajena).select("id"), { rechazo: true });
     expect(sql(`select estado || '|' || club_id from public.solicitudes where id = '${ajena}';`)[0]).toBe(`pendiente|${CLUB}`);
   });
 

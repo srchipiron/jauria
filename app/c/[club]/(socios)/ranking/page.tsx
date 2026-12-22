@@ -34,7 +34,7 @@ import { ajustesManada } from "@/lib/ajustes-manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { palabras } from "@/lib/tipos";
-import { cn, tinta } from "@/lib/utils";
+import { tinta } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Ranking" };
 
@@ -108,7 +108,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       .gte("salidas.fecha", hace14)
       .lt("salidas.fecha", ahora.toISOString())
       .eq("salidas.estado", "programada")
-      .order("fecha", { referencedTable: "salidas", ascending: false })
+      .order("salidas(fecha)", { ascending: false })
       .limit(3),
     // Desde cuándo está en el club: la racha no cuenta como «no saliste» los meses de antes.
     supabase.from("miembros").select("alta_en").eq("club_id", club.id).eq("usuario_id", usuario.id).maybeSingle(),
@@ -372,7 +372,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
         <p className="-mt-2 mb-3 flex items-center gap-2 text-muted-foreground">
           <Hourglass className="size-4 shrink-0" />
           {diasQuedan
-            ? `Quedan ${diasQuedan} ${diasQuedan === 1 ? "día" : "días"}. El 1 de enero empieza otra a cero y el podio se queda en el palmarés.`
+            ? `Quedan ${diasQuedan} ${diasQuedan === 1 ? "día" : "días"}. El 1 de enero empieza otra a cero, y el podio de esta sale en el palmarés el 15 de enero.`
             : "Último día de la temporada."}
         </p>
         <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} ajustes={aj} />

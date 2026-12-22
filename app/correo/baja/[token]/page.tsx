@@ -21,7 +21,8 @@ export default async function BajaDeCorreo({ params, searchParams }: { params: P
   const [{ token }, { tipo: pedido }] = await Promise.all([params, searchParams]);
   const tipo = pedido && QUE[pedido] ? pedido : "todo";
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("correo_baja_ver", { p_token: token });
+  const { data, error } = await supabase.rpc("correo_baja_ver", { p_token: token });
+  if (error) throw new Error(error.message);
   const estado = (data as { salidas: boolean; recordatorios: boolean; club: boolean; todo: boolean }[] | null)?.[0] ?? null;
   const yaFuera = estado ? !estado.todo || (tipo !== "todo" && !estado[tipo as "salidas" | "recordatorios" | "club"]) : false;
 

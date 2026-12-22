@@ -239,7 +239,9 @@ const delAlmacen = unstable_cache(
     if (!URL_ALMACEN) throw new Error("Sin almacén");
     const r = await fetch(URL_ALMACEN, { cache: "no-store", signal: AbortSignal.timeout(ESPERA_MS) });
     if (!r.ok) throw new Error(`Almacén ${r.status}`);
-    const datos = (await r.json()) as { gasolineras?: unknown };
+    const datos = (await r.json()) as { fecha?: string; gasolineras?: unknown };
+    // Si la tarea que lo rehace lleva dos días parada, mejor el Geoportal que unos precios viejos como si fueran de hoy.
+    if (datos.fecha && Date.now() - Date.parse(datos.fecha) > 48 * 3600_000) throw new Error("Almacén con precios viejos");
     const lista = Array.isArray(datos.gasolineras) ? (datos.gasolineras as Resumida[]).filter((g) => Array.isArray(g) && g.length === 8) : [];
     if (!lista.length) throw new Error("Almacén sin gasolineras");
     return lista;

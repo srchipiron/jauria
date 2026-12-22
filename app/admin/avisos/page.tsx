@@ -27,7 +27,8 @@ type Aviso = {
 // contenido de todos los clubes, para atenderlos aquí mismo.
 export default async function Avisos() {
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("admin_incidencias");
+  const { data, error } = await supabase.rpc("admin_incidencias");
+  if (error) throw new Error(error.message);
   const avisos = (data ?? []) as Aviso[];
   const abiertos = avisos.filter((a) => a.estado === "abierta");
   const resueltos = avisos.filter((a) => a.estado === "resuelta");

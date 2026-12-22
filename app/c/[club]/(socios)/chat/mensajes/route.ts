@@ -18,13 +18,17 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   // «Ver mensajes anteriores»: los 60 de antes de esa fecha (sin marcar nada como visto ni mirar borrados).
   const antes = url.searchParams.get("antes");
 
+  // Al ponerse al día, los 60 siguientes a lo que ya tiene (los más antiguos primero): si han llegado más, vienen en la
+  // vuelta siguiente. Pidiendo los últimos 60, los de en medio no salían nunca.
+  const alDia = Boolean(desde && !antes && !Number.isNaN(Date.parse(desde)));
+
   const supabase = await crearCliente();
   let consulta = supabase
     .from("chat_mensajes")
     .select(`${COLUMNAS_MENSAJE}, clubes!inner(slug)`)
     .eq("clubes.slug", slug)
     .eq("canal", canal)
-    .order("creado_en", { ascending: false })
+    .order("creado_en", { ascending: alDia })
     .limit(60);
   if (canal === "salida") consulta = consulta.eq("salida_id", sobre);
   if (canal === "noticia") consulta = consulta.eq("noticia_id", sobre);
@@ -58,7 +62,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     }
   }
 
-  const mensajes = (data ?? []).reverse().map(({ clubes: _c, ...m }) => m);
+  const mensajes = (alDia ? (data ?? []) : (data ?? []).reverse()).map(({ clubes: _c, ...m }) => m);
   const cabeceras = { headers: { "Cache-Control": "private, no-store" } };
   // Sin `vivos=1`, o si no se ha podido mirar qué sigue, `vivos` va vacío de verdad (null) y la pantalla no quita nada.
   // `hastaVivos` es la hora de la comprobación (no la del último que queda): si alguien borra el mensaje más reciente,
