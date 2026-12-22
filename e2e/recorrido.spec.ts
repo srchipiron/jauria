@@ -2403,6 +2403,28 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await expect(page.getByText("Este enlace ya no sirve")).toBeVisible();
 });
 
+test("la administración se entera de que un club no tiene a nadie al mando y llega a mandarle otra invitación", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const nombre = `Sin Mando ${Date.now()}`;
+  const { data: club } = await servicio.from("clubes").insert({ slug: `sin-mando-${Date.now()}`, nombre }).select("id").single();
+  try {
+    await entrarComoAdmin(page);
+    const aviso = page.getByRole("link", { name: new RegExp(`${nombre} no tiene a nadie al mando`) });
+    await expect(aviso).toContainText("Ni presidente ni invitación");
+    await aviso.click();
+    await page.getByRole("button", { name: "Crear invitación de presidente" }).click();
+    await expect(page.getByText(/Invitaciones de presidente sin usar|Invitación de presidente/).first()).toBeVisible();
+    // Con una invitación que vale, deja de avisar.
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Lo que pide tu atención" })).toBeVisible();
+    await expect(aviso).toHaveCount(0);
+  } finally {
+    await servicio.from("clubes").delete().eq("id", club!.id);
+  }
+});
+
 test.describe("radio de la ruta", () => {
   // Permiso de micrófono dado (el micrófono de mentira, que pita, está en playwright.config.ts): se graba sin nadie delante.
   test.use({ permissions: ["microphone"] });
