@@ -661,7 +661,8 @@ test("la invitación con email llega por correo, al entrar llega la bienvenida y
   // La invitación llega por correo con el botón para entrar.
   const invitacion = await correoCon(/te invita a Motoclub Viento Sur/);
   const enlace = invitacion.match(/href="([^"]*\/c\/demo\/unirse\/[^"]*)"/)![1]!.replaceAll("&amp;", "&");
-  await page.goto(new URL(enlace).pathname);
+  // Entero, como lo abre la gente: la firma que lleva dice que ese correo es suyo.
+  await page.goto(new URL(enlace).pathname + new URL(enlace).search);
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
   await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
@@ -3858,7 +3859,7 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
   }).toPass({ timeout: 20_000 });
   // Si lo vuelve a pedir (no ve el correo, toca dos veces…), no sale otra petición ni otro correo igual.
   await pedirlo();
-  await expect(page.getByText(`Ya te lo mandamos hace un momento a ${EMAIL}`)).toBeVisible();
+  await expect(page.getByText(`Ya te lo hemos mandado a ${EMAIL}`)).toBeVisible();
   expect((await servicio.from("peticiones_alta").select("id").eq("contacto_email", EMAIL)).data).toHaveLength(1);
   await page.goto(new URL(enlace).pathname);
   await page.getByRole("button", { name: "Crear mi grupo y entrar" }).click();
@@ -4082,6 +4083,41 @@ test("quien está en dos clubes cambia de uno a otro tocando el nombre de arriba
   } finally {
     await servicio.from("miembros").delete().eq("club_id", norte!.id).eq("usuario_id", nuria.id);
   }
+});
+
+test("dos ingresos seguidos se apuntan los dos como ingreso", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const concepto = `${TITULO_DE_PRUEBA} patrocinio ${Date.now()}`;
+  await entrar(page, "presidente@demo.test");
+  await page.goto("/c/demo/cuentas");
+  try {
+    await page.locator("label").filter({ hasText: /^Ingreso$/ }).click();
+    for (const n of [1, 2]) {
+      await expect(page.getByRole("radio", { name: "Ingreso" })).toBeChecked();
+      await page.getByLabel("Importe (€)").fill(`${n}0`);
+      await page.getByLabel("De dónde").fill(`${concepto} ${n}`);
+      await page.getByRole("button", { name: "Apuntar el ingreso" }).click();
+      await expect(page.getByRole("button", { name: new RegExp(`${concepto} ${n}`) })).toContainText(`+${n}0,00`);
+    }
+  } finally {
+    await servicio.from("movimientos").delete().like("concepto", `${concepto}%`);
+  }
+});
+
+test("sin cobertura, el mensaje no se manda, se dice y lo escrito no se pierde", async ({ page, context }) => {
+  const mensaje = `Escrito en el túnel ${Date.now()}`;
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/chat");
+  await page.getByLabel("Escribe un mensaje").fill(mensaje);
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.getByText("No se ha podido enviar. Mira si tienes cobertura y prueba otra vez.")).toBeVisible();
+  await expect(page.getByLabel("Escribe un mensaje")).toHaveValue(mensaje);
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(page.locator("ol[aria-label='Mensajes']").getByText(mensaje)).toBeVisible();
 });
 
 test("la junta apunta un gasto con la foto del ticket, lo ve y lo quita", async ({ page }) => {

@@ -89,7 +89,7 @@ export default async function DetalleDeSalida({
   const aviso = (galletas.get(`aviso-${id}`)?.value ?? "").slice(0, 300);
   // Y el de una que ha salido bien cuando su botón desaparece con ella (quitar a alguien de la lista).
   const hecho = (galletas.get(`hecho-${id}`)?.value ?? "").slice(0, 300);
-  const [{ club, usuario, puede, tipoDeMoto, nombre: miNombre }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
+  const [{ club, usuario, puede, nombre: miNombre }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   // Si el club tiene el plan (desde mayo de 2027): se pregunta ya y se espera al pintar el directo.
   const conPlanP = clubConPlan(club.id);
   if (!ES_UUID.test(id)) notFound();
@@ -845,7 +845,7 @@ export default async function DetalleDeSalida({
         <section>
           <TituloSeccion>Hablar en ruta</TituloSeccion>
           {radioDelClub?.app === "bttalk" ? (
-            <BotonBtTalk slug={slug} grupo={radioDelClub.grupo} nota={radioDelClub.nota} club={palabras(club.tipo).club} tengo={tengoBtTalk} />
+            <BotonBtTalk slug={slug} grupo={radioDelClub.grupo} nota={radioDelClub.nota} tengo={tengoBtTalk} />
           ) : radioExterna ? (
             <div className="mb-4 flex flex-col gap-2">
               <a

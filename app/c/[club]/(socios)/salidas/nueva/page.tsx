@@ -25,8 +25,7 @@ export default async function NuevaSalida({ params, searchParams }: { params: Pr
   const libre = !oficial && !grupo;
   const quien = grupo ? "el grupo" : "el club";
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas`);
-  const { inicio, habituales, rutas, paradas } = await mapaDelClub(club.id);
-  const deOtroClub = rutaDe && ES_UUID.test(rutaDe) ? await rutaDeOtroClub(rutaDe) : null;
+  const [{ inicio, habituales, rutas, paradas }, deOtroClub] = await Promise.all([mapaDelClub(club.id), rutaDe && ES_UUID.test(rutaDe) ? rutaDeOtroClub(rutaDe) : null]);
   // «Repetirla otro día» desde una salida ya hecha o cancelada del club: todo igual menos el día.
   const repetida = !deOtroClub && repetir && ES_UUID.test(repetir) ? await salidaParaRepetir(club.id, repetir, !libre) : null;
   const base: SalidaDeBase | null = deOtroClub

@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Hand, LoaderCircle, X } from "lucide-react";
+import { intentar } from "@/lib/intentar";
+import { refrescarConRed } from "@/lib/refrescar";
 import { enviarMensaje } from "@/lib/acciones";
 import { Hoja } from "@/components/hoja";
 
@@ -33,11 +35,11 @@ export function PedirParada({
     setError(null);
     empezar(async () => {
       const texto = motivo === "Otra cosa" ? "✋ Pido parada en cuanto se pueda." : `✋ Pido parada en cuanto se pueda: ${motivo.toLowerCase()}.`;
-      const r = await enviarMensaje(slug, "salida", texto, salidaId);
+      const r = await intentar(() => enviarMensaje(slug, "salida", texto, salidaId));
       if (r.error) setError(r.error);
       else {
         setEnviado(texto);
-        router.refresh();
+        void refrescarConRed(router);
       }
     });
   }

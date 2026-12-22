@@ -179,7 +179,7 @@ export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado 
         <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-input font-semibold hover:bg-muted">
           {trabajando ? <LoaderCircle className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
           {unica && conservadas.length + nuevas.length ? "Cambiar por otra" : etiqueta}
-          <input ref={selector} type="file" accept="image/jpeg,image/png,image/webp" multiple={!unica} className="sr-only" onChange={alElegir} aria-label={etiqueta} />
+          <input ref={selector} type="file" accept="image/jpeg,image/png,image/webp" multiple={!unica} className="sr-only" disabled={trabajando} onChange={alElegir} aria-label={etiqueta} />
         </label>
       ) : null}
       {fuera > 0 ? (

@@ -12,6 +12,7 @@ import { muestrasDeCorreo } from "@/lib/correo/muestras";
 import { fechaCorta, hora } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { todas } from "@/lib/supabase/todas";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 
 export const metadata: Metadata = { title: "Correos" };
@@ -30,10 +31,10 @@ export default async function Correos() {
 
   const servicio = crearClienteDeServicio();
   const desde = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
-  const { data } = servicio
-    ? await servicio.from("correos_enviados").select("tipo, estado, detalle, creado_en").gte("creado_en", desde).order("creado_en", { ascending: false }).limit(500)
-    : { data: [] };
-  const filas = (data ?? []) as Fila[];
+  // Todos los de la semana: con un tope de 500, las cuentas por tipo se quedaban cortas en cuanto hubiera movimiento.
+  const filas = servicio
+    ? await todas<Fila>((de, a) => servicio.from("correos_enviados").select("tipo, estado, detalle, creado_en").gte("creado_en", desde).order("creado_en", { ascending: false }).order("id").range(de, a))
+    : [];
   const hoy = filas.filter((f) => f.estado === "enviado" && Date.parse(f.creado_en) > Date.now() - 24 * 3600_000).length;
   const porTipo = new Map<string, { enviado: number; error: number; omitido: number }>();
   for (const f of filas) {

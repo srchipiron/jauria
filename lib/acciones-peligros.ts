@@ -98,7 +98,8 @@ export async function quitarPeligro(slug: string, id: string, denunciaId: string
   if (error) return { error: mensajeDeError(error) };
   if (data?.[0]) await borrarFotoDelAviso(supabase, data[0].foto as string | null);
   if (denunciaId) {
-    await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
+    const { error: sinCerrar } = await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
+    if (sinCerrar) return { error: "El aviso ya no está, pero el reporte sigue abierto: ciérralo tú." };
     revalidatePath(`/c/${slug}`, "layout");
     revalidatePath("/admin", "layout");
   }

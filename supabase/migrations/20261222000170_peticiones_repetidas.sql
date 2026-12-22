@@ -52,7 +52,7 @@ end
 $$;
 revoke all on function private.cerrar_peticiones_repetidas(uuid, uuid) from public, anon, authenticated;
 
--- El alta desde una petición (como en la 143) cierra además las repetidas y anota quién lo pidió.
+-- El alta desde una petición (como en la 169, con sus direcciones reservadas) cierra además las repetidas y anota quién lo pidió.
 create or replace function public.alta_desde_peticion(p_peticion uuid, p_direccion text)
 returns table (club_id uuid, token text, direccion text)
 language plpgsql security definer set search_path = '' as $$
@@ -72,6 +72,9 @@ begin
   end if;
   if length(v_base) < 2 then
     v_base := case when v_p.tipo = 'grupo' then 'grupo' else 'club' end;
+  end if;
+  if private.direccion_reservada(v_base) then
+    v_base := v_p.tipo || '-' || v_base;
   end if;
   v_slug := v_base;
   while exists (select 1 from public.clubes c where c.slug = v_slug) loop

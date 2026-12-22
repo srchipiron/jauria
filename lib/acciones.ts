@@ -8,6 +8,7 @@ import { after } from "next/server";
 import {
   correoDeBienvenida,
   correoDePasoASocio,
+  apuntarSinConfirmar,
   correoParaConfirmar,
   correoDeHueco,
   correoDeSolicitud,
@@ -26,8 +27,9 @@ import { ipDeConexion } from "@/lib/conexion";
 import { contrasenaFloja } from "@/lib/contrasenas";
 import { mensajeDeError } from "@/lib/errores";
 import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
+import { firmaDelCorreo, firmaDelCorreoVale } from "@/lib/firma-correo";
 import { ficherosDe, MAXIMO_DE_FOTOS } from "@/lib/fotos";
-import { borrarFotos, carpetaDeUsuario, quitarFicheros, quitarPapeles, rutasDe, rutasDePapeles, subirFotos } from "@/lib/fotos-servidor";
+import { borrarFicherosDeCuenta, borrarFotos, carpetaDeUsuario, quitarFicheros, quitarPapeles, rutasDe, rutasDePapeles, subirFotos } from "@/lib/fotos-servidor";
 import { leerRuta, type Punto } from "@/lib/gpx";
 import { leerParadas, type Parada } from "@/lib/tiempo-ruta";
 import { DIFICULTADES, MAXIMO_DE_OPCIONES, TIPOS_DE_MOTO, type EstadoAccion, type MiClub } from "@/lib/tipos";
@@ -91,7 +93,8 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
   const supabase = await crearCliente();
   const { error } = await supabase.auth.signInWithPassword({ email, password: contrasena });
   if (servicio) {
-    if (error && error.status !== 429) await servicio.rpc("entrada_fallida", { p_email: huellaEmail, p_ip: huellaIp });
+    // Solo cuenta como intento fallido una contraseña que no es (no un corte del servicio de cuentas).
+    if (error?.code === "invalid_credentials") await servicio.rpc("entrada_fallida", { p_email: huellaEmail, p_ip: huellaIp });
     else if (!error) await servicio.rpc("entrada_correcta", { p_email: huellaEmail });
   }
   if (error) {
@@ -99,6 +102,7 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
     if (error.status === 429) return { error: "Demasiados intentos seguidos. Espera un minuto y vuelve a probar." };
     // Una cuenta suspendida por la administración: decirlo, en vez de hacerle creer que ha escrito mal la contraseña.
     if (error.code === "user_banned") return { error: "Esta cuenta está suspendida. Si crees que es un error, escribe a hola@jauria.club." };
+    if (!error.status || error.status >= 500) return { error: "Ahora mismo no se puede comprobar. Prueba otra vez en un momento." };
     return { error: "Email o contraseña incorrectos." };
   }
 
@@ -138,7 +142,7 @@ const ES_ENLACE_DE_INVITACION = /^\/c\/[a-z0-9-]{2,60}\/(unirse|entra)\/[0-9a-f]
 /** «¿No eres tú?» en una invitación: cierra la sesión y vuelve a la invitación para crear la cuenta propia. */
 export async function salirYVolver(destino: string) {
   const supabase = await crearCliente();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   redirect(ES_ENLACE_DE_INVITACION.test(destino) ? destino : "/");
 }
 
@@ -271,9 +275,10 @@ export async function continuarConGoogle(destino: DestinoGoogle, prueba: string,
   redirect(`/c/${slug as string}/inicio`);
 }
 
+/** Salir en este aparato (los demás móviles y ordenadores de la persona siguen como estaban). */
 export async function salir() {
   const supabase = await crearCliente();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/");
 }
 
@@ -791,6 +796,11 @@ export async function cambiarEstadoDeSalida(slug: string, id: string, estado: "p
 export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombre = texto(datos, "nombre");
   if (!nombre) return { error: "El nombre no puede quedar vacío." };
+  // Antes de subir ninguna foto: si se mirase después, cada intento con el teléfono mal dejaría una foto suelta.
+  for (const campo of ["telefono", "emergencia_telefono"]) {
+    const valor = textoONada(datos, campo);
+    if (valor && !esTelefono(valor)) return { error: campo === "telefono" ? TELEFONO_MAL : `El teléfono de emergencia no parece correcto: escribe solo el número, como 600 123 456.` };
+  }
 
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
@@ -820,10 +830,6 @@ export async function guardarMiPerfil(slug: string, _previo: EstadoAccion, datos
     }
   }
 
-  for (const campo of ["telefono", "emergencia_telefono"]) {
-    const valor = textoONada(datos, campo);
-    if (valor && !esTelefono(valor)) return { error: campo === "telefono" ? TELEFONO_MAL : `El teléfono de emergencia no parece correcto: escribe solo el número, como 600 123 456.` };
-  }
   const { error: alGuardar } = await supabase
     .from("perfiles")
     .update({
@@ -955,8 +961,9 @@ export async function crearInvitacion(slug: string, _previo: EstadoAccion, datos
 
 export async function anularInvitacion(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const supabase = await crearCliente();
-  const { error } = await supabase.from("invitaciones").update({ estado: "anulada" }).eq("id", id);
+  const { data, error } = await supabase.from("invitaciones").update({ estado: "anulada" }).eq("id", id).select("id");
   if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "No se ha podido anular: puede que ya no esté o que ya no lleves esto." };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Invitación anulada: ese enlace ya no sirve. Si lo pidió por la web, vuelve a «Quieren entrar»." };
 }
@@ -965,8 +972,9 @@ export async function descartarSolicitud(slug: string, id: string, _previo: Esta
   const supabase = await crearCliente();
   // Se borra: lleva datos de alguien de fuera (email, teléfono) que ya no hacen falta.
   // Solo las pendientes: una aceptada guarda quién trajo a esa persona (sus puntos).
-  const { error } = await supabase.from("solicitudes").delete().eq("id", id).eq("estado", "pendiente");
+  const { data, error } = await supabase.from("solicitudes").delete().eq("id", id).eq("estado", "pendiente").select("id");
   if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "Esa solicitud ya no está pendiente: alguien la ha atendido antes. Recarga la pantalla." };
   revalidatePath(`/c/${slug}`, "layout");
   return { ok: "Solicitud descartada y borrada." };
 }
@@ -1025,7 +1033,7 @@ export async function unirmeConMiCuenta(token: string, _previo: EstadoAccion, _d
 }
 
 /** La persona invitada se crea su cuenta y entra en el club. */
-export async function registrarmeConInvitacion(token: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+export async function registrarmeConInvitacion(token: string, firma: string | null, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombre = texto(datos, "nombre");
   const email = texto(datos, "email").toLowerCase();
   const contrasena = String(datos.get("contrasena") ?? "");
@@ -1078,15 +1086,17 @@ export async function registrarmeConInvitacion(token: string, _previo: EstadoAcc
     await deshacer();
     return { error: mensajeDeError(alAceptar) };
   }
-  if (invitacion.email) {
-    // La invitación iba a ese correo y la abrió desde él: el correo es suyo.
+  if (firmaDelCorreoVale(token, email, firma)) {
+    // Ha abierto el enlace que le llegó a ese mismo correo (lleva nuestra firma): el correo es suyo.
     await programarBienvenida(slug as string, creada.user?.id);
   } else if (creada.user) {
-    // Invitación sin correo: el que ha escrito no está comprobado. Hasta que lo confirme, solo le llega ese enlace.
+    // Ha entrado por el enlace a secas (WhatsApp, QR): el correo que ha escrito no está comprobado. Hasta que lo
+    // confirme, solo le llega ese enlace.
     const { clubId } = await idDelClub(slug as string);
     const sitio = await direccionDelSitio();
     const usuarioId = creada.user.id;
-    after(() => correoParaConfirmar({ sitio, usuarioId, clubId, nueva: true }));
+    await apuntarSinConfirmar(usuarioId);
+    after(() => correoParaConfirmar({ sitio, usuarioId, clubId }));
   }
   await avisarSiEntraQuienPreside(token);
   revalidatePath(`/c/${slug as string}`, "layout");
@@ -1337,14 +1347,27 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
       .limit(10);
     const misma = (previas ?? []).find((x) => normalizar(x.nombre_club as string) === normalizar(nombreClub) && x.clave);
     if (misma) {
-      const reciente = new Date(misma.creada_en as string).getTime() > Date.now() - 10 * 60_000;
+      // Con freno: uno cada 10 minutos y tres al día como mucho a la misma dirección, por muchas veces que se mande.
+      const { data: mandados, error: sinMirar } = await supabase
+        .from("correos_enviados")
+        .select("creado_en")
+        .eq("tipo", "confirmar_alta")
+        .eq("email", email.toLowerCase())
+        .gte("creado_en", new Date(Date.now() - 24 * 3600_000).toISOString())
+        .order("creado_en", { ascending: false })
+        .limit(3);
+      const hace10 = Date.now() - 10 * 60_000;
+      const reciente =
+        Boolean(sinMirar) ||
+        (mandados ?? []).length >= 3 ||
+        [misma.creada_en, mandados?.[0]?.creado_en].some((c) => c && new Date(c as string).getTime() > hace10);
       if (!reciente) {
         const clave = misma.clave as string;
         after(() => correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave, reenvio: true }));
       }
       return {
         ok: reciente
-          ? `Ya te lo mandamos hace un momento a ${email}: toca el botón de ese correo. ${mirarCorreo}`
+          ? `Ya te lo hemos mandado a ${email}: toca el botón de ese correo. ${mirarCorreo}`
           : `Te hemos vuelto a mandar el correo a ${email}. Toca su botón y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. ${mirarCorreo}`,
       };
     }
@@ -1450,7 +1473,8 @@ export async function confirmarAlta(clave: string, _previo: EstadoAccion, _datos
   }
   if (!r.token) redirect(`/entrar?siguiente=${encodeURIComponent(`/c/${r.direccion}/inicio`)}`);
   // Sin más correos: si cierra la pantalla, el mismo botón del correo de confirmar le vuelve a traer aquí.
-  redirect(`/c/${r.direccion}/unirse/${r.token}?email=${encodeURIComponent(email)}`);
+  // Con la firma de que este correo es suyo (acaba de tocar su botón): no hay que confirmarlo otra vez.
+  redirect(`/c/${r.direccion}/unirse/${r.token}?email=${encodeURIComponent(email)}&firma=${firmaDelCorreo(r.token as string, email)}`);
 }
 
 /** Qué avisos quiere cada uno: se guardan para todos sus clubes. */
@@ -1619,20 +1643,25 @@ export async function compartirUbicacion(salidaId: string, lat: number, lon: num
 }
 
 /** Dejar de compartir: mi posición se borra. */
-export async function dejarDeCompartirUbicacion(salidaId: string): Promise<void> {
+export async function dejarDeCompartirUbicacion(salidaId: string): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
   const supabase = await crearCliente();
   const { data: sesion } = await supabase.auth.getUser();
-  if (!sesion.user) return;
-  await supabase.from("ubicaciones").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
-  // Y si la app de Android la seguía mandando con el móvil bloqueado, su pase deja de valer: se para sola.
-  await supabase.rpc("quitar_pase_de_ubicacion", { p_salida: salidaId });
+  if (!sesion.user) return { error: "Vuelve a entrar para continuar." };
+  // Primero el pase de la app de Android (si la seguía mandando con el móvil bloqueado) y después la posición: al revés,
+  // la app podría volver a escribirla entre los dos pasos.
+  const { error: conPase } = await supabase.rpc("quitar_pase_de_ubicacion", { p_salida: salidaId });
+  const { error } = await supabase.from("ubicaciones").delete().eq("salida_id", salidaId).eq("usuario_id", sesion.user.id);
+  return conPase || error ? { error: mensajeDeError((conPase ?? error)!) } : {};
 }
 
 /** ¿La app de Android sigue mandando mi posición en esta salida con el móvil bloqueado? */
 export async function laAppComparte(salidaId: string): Promise<boolean> {
   if (!ES_UUID.test(salidaId)) return false;
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("tengo_pase_de_ubicacion", { p_salida: salidaId });
+  const { data, error } = await supabase.rpc("tengo_pase_de_ubicacion", { p_salida: salidaId });
+  // Quien llama se queda como estaba: «no se ha podido mirar» no es «no la manda».
+  if (error) throw new Error(error.message);
   return data === true;
 }
 
@@ -1664,15 +1693,17 @@ export async function paseDeRadio(salidaId: string): Promise<{ pase?: string; er
 export async function laAppLlevaLaRadio(salidaId: string): Promise<boolean> {
   if (!ES_UUID.test(salidaId)) return false;
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("tengo_pase_de_radio", { p_salida: salidaId });
+  const { data, error } = await supabase.rpc("tengo_pase_de_radio", { p_salida: salidaId });
+  if (error) throw new Error(error.message);
   return data === true;
 }
 
 /** «Apagar la radio» desde la pantalla: la app lo nota en la siguiente vuelta y quita su aviso. */
-export async function apagarLaRadioDeLaApp(salidaId: string): Promise<void> {
-  if (!ES_UUID.test(salidaId)) return;
+export async function apagarLaRadioDeLaApp(salidaId: string): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
   const supabase = await crearCliente();
-  await supabase.rpc("quitar_pase_de_radio", { p_salida: salidaId });
+  const { error } = await supabase.rpc("quitar_pase_de_radio", { p_salida: salidaId });
+  return error ? { error: mensajeDeError(error) } : {};
 }
 
 /** Lo que tarda en caducar «has entrado hace poco», para lo que no se puede confirmar con la contraseña. */
@@ -1782,6 +1813,8 @@ export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormDat
   const floja = await contrasenaFloja(nueva, sesion.user.email);
   if (floja) return { error: floja };
   const { error } = await supabase.auth.updateUser({ password: nueva });
+  // Con la verificación en dos pasos puesta, antes el código del móvil (y luego vuelve aquí).
+  if (error?.code === "insufficient_aal") redirect("/entrar/codigo?siguiente=/nueva-contrasena");
   if (error) {
     return {
       error: error.code === "same_password" ? "Esa es la contraseña que ya tenías. Pon otra." : "No se ha podido cambiar. Prueba con otra más larga o distinta.",
@@ -1958,7 +1991,11 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   const { data: sesion } = await supabase.auth.getUser();
   const yo = sesion.user;
   if (!yo?.email) return { error: "Vuelve a entrar para continuar." };
-  const { data: conContrasena } = await supabase.rpc("tengo_contrasena");
+  // Si la base no contesta (o falta escribir el código del móvil), no se sigue: borrar no tiene vuelta atrás.
+  const [{ data: conContrasena, error: sinMirar }, { data: mios, error: sinClubes }] = await Promise.all([supabase.rpc("tengo_contrasena"), supabase.rpc("mis_clubes")]);
+  const alMirar = sinMirar ?? sinClubes;
+  if (alMirar?.hint === "JAU157") redirect("/entrar/codigo?siguiente=/mi-cuenta");
+  if (alMirar) return { error: "No se ha podido comprobar tu cuenta. Prueba otra vez en un momento." };
   if (conContrasena === false) {
     // Quien entró solo con Google no tiene contraseña que escribir: basta con haber entrado hace poco.
     if (!(await entroHacePoco(supabase))) return { error: VUELVE_A_ENTRAR_CON_GOOGLE };
@@ -1969,7 +2006,6 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   }
 
   // ¿Es el único presidente de algún club?
-  const { data: mios } = await supabase.rpc("mis_clubes");
   for (const c of (mios ?? []) as MiClub[]) {
     if (c.rol !== "presidente") continue;
     const { count } = await supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", c.club_id).eq("rol", "presidente").eq("activo", true);
@@ -1978,10 +2014,12 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
 
   const servicio = crearClienteDeServicio();
   if (!servicio) return { error: "Ahora mismo no se puede borrar la cuenta. Avisa a la administración." };
-  await borrarFotos(servicio, await rutasDe(servicio, { usuario: yo.id }));
+  // Los ficheros se apuntan antes (con la cuenta se van sus filas) y se quitan después: si no se puede borrar, no pierde nada.
+  const rutas = await rutasDe(servicio, { usuario: yo.id });
   const papeles = await rutasDePapeles(servicio, { usuario: yo.id });
   const { error } = await servicio.auth.admin.deleteUser(yo.id);
   if (error) return { error: "No se ha podido borrar la cuenta. Avisa a la administración." };
+  await borrarFicherosDeCuenta(servicio, rutas);
   await quitarPapeles(papeles);
   await supabase.auth.signOut();
   // Una despedida que diga que se ha borrado, en vez de caer sin más en la portada.
@@ -1993,10 +2031,17 @@ export async function borrarSalida(slug: string, salidaId: string, _previo: Esta
   if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar que quieres borrarla." };
   if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
   const supabase = await crearCliente();
-  const { data: fotos } = await supabase.from("salida_fotos").select("ruta").eq("salida_id", salidaId);
+  // Las voces del chat de la salida se van con ella: se apuntan antes (con la llave del servidor, porque quien borra no
+  // tiene por qué ver el chat) y se quitan solo si se ha borrado.
+  const servicio = crearClienteDeServicio();
+  const [{ data: fotos }, { data: voces }] = await Promise.all([
+    supabase.from("salida_fotos").select("ruta").eq("salida_id", salidaId),
+    servicio ? servicio.from("chat_mensajes").select("audio_ruta").eq("salida_id", salidaId).not("audio_ruta", "is", null) : Promise.resolve({ data: [] }),
+  ]);
   const { data, error } = await supabase.from("salidas").delete().eq("id", salidaId).select("cartel_ruta");
   if (error || !data?.length) return { error: error ? mensajeDeError(error) : "No puedes borrar esta salida." };
   await borrarFotos(supabase, [data[0]!.cartel_ruta as string | null, ...((fotos ?? []).map((f) => f.ruta as string))]);
+  await quitarFicheros((voces ?? []).map((v) => v.audio_ruta as string));
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/salidas`);
 }
@@ -2008,7 +2053,8 @@ export async function borrarMensajeDenunciado(slug: string, mensajeId: string, d
   const { data, error } = await supabase.from("chat_mensajes").delete().eq("id", mensajeId).select("id, audio_ruta");
   if (error) return { error: mensajeDeError(error) };
   await quitarFicheros((data ?? []).map((m) => m.audio_ruta as string | null).filter((r): r is string => Boolean(r)));
-  await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
+  const { error: sinCerrar } = await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
+  if (sinCerrar) return { error: "Está borrado, pero el reporte sigue abierto: ciérralo tú." };
   revalidatePath(`/c/${slug}`, "layout");
   revalidatePath("/admin", "layout");
   return { ok: data?.length ? "Mensaje borrado y reporte resuelto." : "El mensaje ya no estaba. Reporte resuelto." };
@@ -2021,7 +2067,8 @@ export async function borrarFotoDenunciada(slug: string, fotoId: string, denunci
   const { data, error } = await supabase.from("salida_fotos").delete().eq("id", fotoId).select("ruta");
   if (error) return { error: mensajeDeError(error) };
   if (data?.[0]) await borrarFotos(supabase, [data[0].ruta as string]);
-  await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
+  const { error: sinCerrar } = await supabase.from("denuncias").update({ estado: "resuelta" }).eq("id", denunciaId);
+  if (sinCerrar) return { error: "Está borrado, pero el reporte sigue abierto: ciérralo tú." };
   revalidatePath(`/c/${slug}`, "layout");
   revalidatePath("/admin", "layout");
   return { ok: data?.length ? "Foto borrada y reporte resuelto." : "La foto ya no estaba. Reporte resuelto." };

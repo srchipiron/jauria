@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState, startTransition } from "react";
 import { CircleAlert, CircleCheck, CupSoda, LoaderCircle } from "lucide-react";
+import { intentar } from "@/lib/intentar";
 import { vibrar } from "@/lib/vibrar";
 import type { EstadoAccion } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,7 @@ type Props = {
  * con foto, y la respuesta en la propia tarjeta.
  */
 export function ProductoDeNevera({ accion, nombre, precio, foto, quedan }: Props) {
-  const [estado, enviar, enviando] = useActionState(accion, {});
+  const [estado, enviar, enviando] = useActionState((previo: EstadoAccion, datos: FormData) => intentar(() => accion(previo, datos)), {});
   const [visto, setVisto] = useState<EstadoAccion | null>(null);
   const agotado = quedan !== null && quedan <= 0;
 

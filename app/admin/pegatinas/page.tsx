@@ -26,7 +26,8 @@ const ESTADO = { aceptada: "En el muro", rechazada: "Rechazada", pendiente: "Pen
 // Las pegatinas que mandan los clubes para el muro de la portada (migración 161): ninguna sale hasta que la aceptas.
 export default async function Pegatinas() {
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("admin_pegatinas");
+  const { data, error } = await supabase.rpc("admin_pegatinas");
+  if (error) throw new Error(error.message);
   const todas = (data ?? []) as Pegatina[];
   const pendientes = todas.filter((p) => p.estado === "pendiente");
   const revisadas = todas.filter((p) => p.estado !== "pendiente");

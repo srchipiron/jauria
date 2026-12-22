@@ -49,7 +49,7 @@ export default async function Calendario({
       .gte("fecha", fechaLocalAIso(`${clave(primero.anio, primero.mes)}-01T00:00`)!)
       .lt("fecha", fechaLocalAIso(`${clave(tras.anio, tras.mes)}-01T00:00`)!)
       .order("fecha"),
-    supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id),
+    supabase.from("asistencias").select("salida_id").eq("club_id", club.id).eq("usuario_id", usuario.id).not("fue", "is", false),
   ]);
 
   return (

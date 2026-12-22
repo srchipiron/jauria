@@ -70,9 +70,14 @@ export function Compartir({ url, texto, titulo = "Compártelo" }: { url: string;
         <button
           type="button"
           onClick={async () => {
-            await navigator.clipboard.writeText(url);
-            setCopiado(true);
-            setTimeout(() => setCopiado(false), 2500);
+            try {
+              await navigator.clipboard.writeText(url);
+              setCopiado(true);
+              setTimeout(() => setCopiado(false), 2500);
+            } catch {
+              // Sin permiso para el portapapeles: se enseña para copiarlo a mano.
+              window.prompt("Copia el enlace:", url);
+            }
           }}
           className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-tono/15 bg-tono/[0.04] font-bold hover:bg-tono/10"
         >

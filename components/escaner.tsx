@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CircleAlert, CircleCheck, ScanBarcode, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { intentar } from "@/lib/intentar";
 import { vibrar } from "@/lib/vibrar";
 import type { EstadoAccion } from "@/lib/tipos";
 
@@ -23,6 +24,9 @@ const FORMATOS = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39"];
 function Camara({ alLeer, alCerrar }: { alLeer: (codigo: string) => void; alCerrar: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [fallo, setFallo] = useState<string | null>(null);
+  // Por referencia: si la pantalla se repinta, la cámara no se apaga y se vuelve a encender.
+  const leer = useRef(alLeer);
+  leer.current = alLeer;
 
   useEffect(() => {
     let parar = false;
@@ -33,7 +37,8 @@ function Camara({ alLeer, alCerrar }: { alLeer: (codigo: string) => void; alCerr
     (async () => {
       try {
         flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-        if (!video.current || parar) return;
+        // Se ha cerrado mientras se abría la cámara: hay que apagarla aquí, que al cerrar aún no la había.
+        if (!video.current || parar) return flujo.getTracks().forEach((t) => t.stop());
         video.current.srcObject = flujo;
         await video.current.play();
         while (!parar) {
@@ -41,20 +46,20 @@ function Camara({ alLeer, alCerrar }: { alLeer: (codigo: string) => void; alCerr
           const codigo = leidos[0]?.rawValue?.trim();
           if (codigo) {
             vibrar("hecho");
-            alLeer(codigo);
+            leer.current(codigo);
             return;
           }
           await new Promise((r) => setTimeout(r, 250));
         }
       } catch {
-        setFallo("No podemos abrir la cámara. Mira que la app tenga permiso para usarla.");
+        if (!parar) setFallo("No podemos abrir la cámara. Mira que la app tenga permiso para usarla.");
       }
     })();
     return () => {
       parar = true;
       flujo?.getTracks().forEach((t) => t.stop());
     };
-  }, [alLeer]);
+  }, []);
 
   return (
     <div className="siempre-oscuro fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black p-4">
@@ -91,7 +96,7 @@ export function EscanerDeNevera({ accion }: { accion: (codigo: string) => Promis
           alCerrar={() => setAbierta(false)}
           alLeer={(codigo) => {
             setAbierta(false);
-            empezar(async () => setEstado(await accion(codigo)));
+            empezar(async () => setEstado(await intentar(() => accion(codigo))));
           }}
         />
       ) : null}

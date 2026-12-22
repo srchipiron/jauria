@@ -87,8 +87,8 @@ const config: NextConfig = {
           { key: "Content-Security-Policy", value: CSP },
           // Solo por https, también en las visitas siguientes (dos años).
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-          // La ubicación (salidas en directo) y el micrófono (radio de la ruta) solo para la propia app; nada de cámara.
-          { key: "Permissions-Policy", value: "geolocation=(self), microphone=(self), camera=(), payment=()" },
+          // La ubicación (salidas en directo) y el micrófono (radio de la ruta) y la cámara (el código de barras de la nevera) solo para la propia app.
+          { key: "Permissions-Policy", value: "geolocation=(self), microphone=(self), camera=(self), payment=()" },
         ],
       },
       { source: "/c/:club/unirse/:token", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },

@@ -12,11 +12,24 @@ export function fechaIcs(fecha: Date) {
   return fecha.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
 
-/** Las líneas de más de 75 caracteres se parten (lo pide el formato). */
+/** Las líneas de más de 75 bytes se parten (lo pide el formato). */
 function partir(linea: string) {
   const trozos: string[] = [];
-  for (let i = 0; i < linea.length; i += 73) trozos.push((i ? " " : "") + linea.slice(i, i + 73));
-  return trozos.join("\r\n");
+  let trozo = "";
+  let bytes = 0;
+  // Letra a letra (el formato cuenta bytes, y un emoji son varios): así no se parte ninguna por la mitad.
+  for (const letra of linea) {
+    const suyos = new TextEncoder().encode(letra).length;
+    if (bytes + suyos > 73) {
+      trozos.push(trozo);
+      trozo = "";
+      bytes = 0;
+    }
+    trozo += letra;
+    bytes += suyos;
+  }
+  trozos.push(trozo);
+  return trozos.join("\r\n ");
 }
 
 export type SalidaIcs = {
