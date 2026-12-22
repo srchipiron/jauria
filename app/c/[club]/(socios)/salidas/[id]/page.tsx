@@ -1237,6 +1237,9 @@ export default async function DetalleDeSalida({
               <p>Fuiste a esta ruta libre y ya se ha pasado lista. Si se hizo como debe, hazla oficial: dará puntos a quien fue.</p>
               <Formulario accion={hacerOficial.bind(null, slug, salida.id)} boton="Hacer oficial (da puntos)" tamano="lg" vaciar={false} />
             </Card>
+          ) : salida.abrir_obligatorio ? (
+            // En las que hay que abrir no hay «Pasar lista»: la base de datos la pasa sola a la hora y pico (migración 81).
+            <Vacio>La lista se pasa sola una hora después de la salida: entonces podrás hacerla oficial para que dé puntos.</Vacio>
           ) : (
             <Vacio>Pasa lista primero (arriba): luego podrás hacerla oficial para que dé puntos.</Vacio>
           )}

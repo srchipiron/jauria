@@ -3371,6 +3371,62 @@ test("en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» y pa
   }
 });
 
+// Auditoría del 17/12/2026: en una ruta libre que hay que abrir, la primera hora después de salir decía «Pasa lista
+// primero (arriba)» sin nada arriba (esas listas las pasa sola la base de datos a la hora).
+test("en una ruta libre que hay que abrir, antes de que se pase la lista sola no manda a pasar lista", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const { data: salida, error } = await servicio.from("salidas").insert({
+    club_id: CLUB,
+    titulo: `${TITULO_DE_PRUEBA} libre que se abre`,
+    fecha: new Date(Date.now() + 86_400_000).toISOString(),
+    punto_encuentro: "Venta de la prueba",
+    oficial: false,
+    abrir_obligatorio: true,
+    creado_por: "10000000-0000-4000-8000-000000000004",
+  }).select("id").single();
+  expect(error, error?.message).toBeNull();
+  try {
+    const { error: e2 } = await servicio.from("asistencias").insert({ salida_id: salida!.id, usuario_id: "10000000-0000-4000-8000-000000000004", club_id: CLUB });
+    expect(e2, e2?.message).toBeNull();
+    // Apuntada mañana y luego echada atrás a hace 20 minutos: a una salida pasada no se apunta nadie.
+    const { error: e3 } = await servicio.from("salidas").update({ fecha: new Date(Date.now() - 20 * 60_000).toISOString() }).eq("id", salida!.id);
+    expect(e3, e3?.message).toBeNull();
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${salida!.id}`);
+    await expect(page.getByRole("heading", { name: "Hacerla oficial" })).toBeVisible();
+    await expect(page.getByText(/La lista se pasa sola una hora después de la salida/)).toBeVisible();
+    await expect(page.getByText(/Pasa lista primero/)).toHaveCount(0);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", salida!.id);
+  }
+});
+
+// Auditoría del 17/12/2026: un cargo o un nombre larguísimo sin espacios ensanchaba la junta, la lista y la ficha (y
+// los botones «Dar de baja a …» y «Bloquear a …»). Se deja como estaba al final.
+test("un cargo o un nombre larguísimo sin espacios no ensancha la pantalla", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const LUCIA = "10000000-0000-4000-8000-000000000002";
+  await servicio.from("miembros").update({ cargo: "Vicepresidentadelaasociacionmotociclistaculturalyrecreativa" }).eq("club_id", CLUB).eq("usuario_id", LUCIA);
+  await servicio.from("perfiles").update({ nombre: `Lucía${"a".repeat(45)}` }).eq("id", LUCIA);
+  try {
+    await entrar(page, "presidente@demo.test");
+    for (const pantalla of ["/c/demo/junta", "/c/demo/socios", `/c/demo/socios/${LUCIA}`]) {
+      await page.goto(pantalla);
+      await expect(page.getByText(/Vicepresidentadela/).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), pantalla).toBeLessThanOrEqual(page.viewportSize()!.width);
+    }
+  } finally {
+    await servicio.from("miembros").update({ cargo: "Secretaria" }).eq("club_id", CLUB).eq("usuario_id", LUCIA);
+    await servicio.from("perfiles").update({ nombre: "Lucía Martín" }).eq("id", LUCIA);
+  }
+});
+
 test("en ruta, «Pedir parada» avisa en las dudas de la salida sin ser una emergencia", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
