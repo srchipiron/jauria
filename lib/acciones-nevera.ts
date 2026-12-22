@@ -83,6 +83,14 @@ export async function guardarProducto(slug: string, id: string | null, _previo: 
   const { data: club } = await supabase.from("clubes").select("id").eq("slug", slug).maybeSingle();
   if (!club) return { error: "No encontramos el club." };
 
+  // Dos con el mismo nombre se confunden al tocar la nevera. Al cambiar uno, solo se mira si se le cambia el nombre.
+  const { data: puestos } = await supabase.from("nevera_productos").select("id, nombre").eq("club_id", club.id);
+  const igual = (texto: string) => texto.trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
+  const suNombre = puestos?.find((p) => p.id === id)?.nombre as string | undefined;
+  if ((!suNombre || igual(suNombre) !== igual(nombre)) && puestos?.some((p) => p.id !== id && igual(p.nombre as string) === igual(nombre))) {
+    return { error: `Ya hay un producto que se llama «${nombre}». Cambia ese (por ejemplo, cuántos hay) o ponle otro nombre.` };
+  }
+
   let foto: string | undefined;
   const ficheros = ficherosDe(datos, "foto");
   if (ficheros.length) {
@@ -108,7 +116,7 @@ export async function guardarProducto(slug: string, id: string | null, _previo: 
   }
   if (anterior) await borrarFotos(supabase, [anterior]);
   repasar(slug);
-  return { ok: id ? "Guardado." : `«${nombre}» ya está en la nevera.` };
+  return { ok: id ? "Guardado." : `Añadido a la nevera: «${nombre}».` };
 }
 
 export async function quitarProducto(slug: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
