@@ -11,7 +11,7 @@ import { TituloSeccion } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { fechaConAnio } from "@/lib/formato";
-import { CON_PLAN, DIAS_DE_MARGEN, enAnioGratis, enlaceDeWhatsApp, GRATIS_SIEMPRE, telefonoLegible, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, PLANES, planPorTamano, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
+import { CON_PLAN, DIAS_DE_MARGEN, enAnioGratis, enlaceDeWhatsApp, GRATIS_SIEMPRE, telefonoLegible, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, PLANES, planPorTamano, planQueToca, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
 import { direccionDelSitio } from "@/lib/sesion";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -52,10 +52,14 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
   const estado = deEstado as { estado: EstadoPlan; vence: string; corte: string; descuento: number | null; padrino: string | null; en_prueba: boolean } | null;
   const pagos = (dePagos ?? []) as { id: string; importe: number; metodo: MetodoDePago; pagado_el: string; cubre_hasta: string; donativo: boolean }[];
   const descuento = estado?.descuento ? Number(estado.descuento) : null;
-  const p = PLANES[s.plan];
   const personas = count ?? 0;
-  const importe = importeAnual(s.plan, s.fundador, s.importe_anual === null ? null : Number(s.importe_anual));
   const gratis = enAnioGratis();
+  const plan = planQueToca(s.plan, personas, club.tipo, s.pagado_hasta);
+  const p = PLANES[plan];
+  const pactado = s.importe_anual === null ? null : Number(s.importe_anual);
+  // Con 15 justos (plan gratis) no entra nadie más sin pagar: aquí tienen que ver cuánto es y cómo, no «nada que pagar».
+  const alTope = !gratis && plan === "gratis" && personas >= 15;
+  const importe = importeAnual(alTope ? planPorTamano(16, club.tipo) : plan, s.fundador, pactado);
   const toca = planPorTamano(personas, club.tipo);
   const sePasa = p.hasta !== null && personas > p.hasta;
   const { bizum, revolut } = cobro;
@@ -97,13 +101,15 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
             </p>
             {sePasa ? (
               <p className="border-l-4 border-amber-500 py-1.5 pl-3">
-                Ya sois más de {p.hasta}: os corresponde el plan <strong>{PLANES[toca].nombre}</strong>. No se corta nada; os escribiremos para cambiarlo.
+                Ya sois más de {p.hasta}: os corresponde el plan <strong>{PLANES[toca].nombre}</strong>. Os escribiremos para cambiarlo.
               </p>
             ) : null}
             <p className="flex items-start gap-2 text-lg">
               <CalendarClock className="mt-1 size-5 shrink-0 text-primary" />
               <span>
-                {importe === 0
+                {alTope && importe
+                  ? `No tenéis que pagar nada mientras seáis 15. Para que entre más gente hace falta el plan ${PLANES[planPorTamano(16, club.tipo)].nombre}: ${euros(importe)} al año.`
+                  : importe === 0
                   ? "No tenéis que pagar nada."
                   : importe === null
                     ? "Precio a medida: os lo diremos nosotros."
@@ -127,7 +133,9 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
                 </span>
               </p>
             ) : importe === 0 || que === "gratis" ? (
-              <p className="canto rounded-2xl p-4 text-lg">Plan gratis: no hay nada que pagar.</p>
+              <p className="canto rounded-2xl p-4 text-lg">
+                {alTope ? "Plan gratis, al completo: con 15 personas ya no puede entrar nadie más hasta que paguéis el plan." : "Plan gratis: no hay nada que pagar."}
+              </p>
             ) : que === "al_dia" ? (
               <p className="canto rounded-2xl border-exito/50 p-4 text-lg">
                 <strong>Pagado hasta el {dia(estado?.vence ?? s.pagado_hasta!)}.</strong> Gracias.
@@ -157,7 +165,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
 
           {importe ? (
             <section>
-              <TituloSeccion>{gratis && !s.pagado_hasta ? "Si queréis apoyar Jauría" : "Cómo se paga"}</TituloSeccion>
+              <TituloSeccion>{gratis && !s.pagado_hasta ? "Si queréis apoyar Jauría" : alTope ? "Si vais a ser más de 15" : "Cómo se paga"}</TituloSeccion>
               <Card className="flex flex-col gap-4">
                 {gratis && !s.pagado_hasta ? (
                   <>
@@ -261,7 +269,7 @@ export default async function PlanDelClub({ params }: { params: Promise<{ club: 
           ) : null}
         </div>
         <div className="flex min-w-0 flex-col gap-8">
-          {gratis || importe === 0 ? (
+          {gratis || importe === 0 || alTope ? (
             <section>
               <TituloSeccion>{gratis ? "Desde el 1 de mayo de 2027" : "Lo que tenéis y lo que va con un plan"}</TituloSeccion>
               <Card className="flex flex-col gap-4">

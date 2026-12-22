@@ -17,7 +17,9 @@ export async function POST(peticion: NextRequest) {
   const datos = leer(peticion);
   if (datos) {
     const supabase = await crearCliente();
-    await supabase.rpc("correo_baja", { p_token: datos.t, p_tipo: datos.tipo });
+    const { error } = await supabase.rpc("correo_baja", { p_token: datos.t, p_tipo: datos.tipo });
+    // Si no se ha apuntado, que el programa de correo lo sepa y lo repita (con un 200 lo daría por hecho).
+    if (error) return new NextResponse(null, { status: 503 });
   }
   return new NextResponse(null, { status: 200 });
 }

@@ -12,7 +12,15 @@ type Fila = [string, number, number, number, number, number];
 const FILAS = (datos as unknown as { filas: Fila[] }).filas;
 const PROVINCIAS = (datos as { provincias: string[] }).provincias;
 // Ya ordenadas: primero cabeceras de provincia, luego municipios, luego el resto; y dentro, por gente.
-const INDICE = FILAS.map((f) => ({ f, n: normalizar(f[0]) }));
+// Los de dos nombres vienen «Gasteiz / Vitoria»: se encuentran por cualquiera de los dos y como «Vitoria-Gasteiz».
+const otrosNombres = (n: string) => {
+  const partes = n.split("/").map((t) => t.trim()).filter(Boolean);
+  return partes.length === 2 ? [...partes, partes.join("-"), [...partes].reverse().join("-")] : [];
+};
+const INDICE = FILAS.map((f) => {
+  const n = normalizar(f[0]);
+  return { f, n, otros: otrosNombres(n) };
+});
 
 const aLocalidad = (f: Fila): Localidad => ({ nombre: f[0], provincia: PROVINCIAS[f[1]]!, lat: f[2], lon: f[3] });
 
@@ -22,8 +30,8 @@ export function buscarLocalidades(texto: string, cuantas = 8): Localidad[] {
   if (q.length < 2) return [];
   const empiezan: Fila[] = [];
   const contienen: Fila[] = [];
-  for (const { f, n } of INDICE) {
-    if (n.startsWith(q)) {
+  for (const { f, n, otros } of INDICE) {
+    if (n.startsWith(q) || otros.some((o) => o.startsWith(q))) {
       empiezan.push(f);
       if (empiezan.length >= cuantas) break;
     } else if (contienen.length < cuantas && (n.includes(` ${q}`) || n.includes(`-${q}`) || n.includes(`/${q}`))) {
@@ -40,4 +48,23 @@ export function localidadReal(nombre: string, provincia: string): Localidad | nu
   if (!n || p < 0) return null;
   const f = INDICE.find((x) => x.f[1] === p && x.n === n)?.f;
   return f ? aLocalidad(f) : null;
+}
+
+/**
+ * Lo que alguien ha escrito a mano sin tocar la lista: «Garrucha», «Garrucha (Almería)» o «Garrucha, Almería». Solo vale
+ * si no hay duda: un único pueblo con ese nombre, o un único municipio de verdad entre pedanías que se llaman igual.
+ */
+export function localidadEscrita(escrito: string): Localidad | null {
+  const conProvincia = escrito.match(/^(.+?)\s*[(,]\s*([^()]+?)\s*\)?\s*$/);
+  if (conProvincia) {
+    const l = localidadReal(conProvincia[1]!, conProvincia[2]!);
+    if (l) return l;
+  }
+  const n = normalizar(escrito);
+  if (n.length < 2) return null;
+  // «Donostia / San Sebastián»: vale cualquiera de los dos nombres.
+  const iguales = INDICE.filter((x) => x.n === n || x.otros.includes(n)).map((x) => x.f);
+  const municipios = iguales.filter((f) => f[4] >= 2);
+  const unico = iguales.length === 1 ? iguales[0] : municipios.length === 1 ? municipios[0] : undefined;
+  return unico ? aLocalidad(unico) : null;
 }

@@ -73,7 +73,7 @@
 :root[data-claro] .text-primary:not(.siempre-oscuro *),
 :root[data-claro] .tinta:not(.siempre-oscuro *),
 :root[data-claro] .has-checked\:text-primary:has(:checked):not(.siempre-oscuro *) {
-  color: color-mix(in oklab, var(--primary) 72%, #000);
+  color: color-mix(in oklab, var(--primary) 64%, #000);
 }
 /* Los avisos en ámbar («Ruta libre», «Confirma tu correo», «sin teléfono»…) están pensados para el asfalto: en claro,
    un ámbar oscuro (el 800 de Tailwind) para que se lean sobre papel. Lo que va sobre negro se queda como está. */

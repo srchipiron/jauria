@@ -8,7 +8,7 @@ import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
 import { mensajeDeError } from "@/lib/errores";
-import { esTelefono, fechaLocalAIso, TELEFONO_MAL } from "@/lib/formato";
+import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
 import { TALLAS } from "@/lib/inscripciones";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
 
@@ -19,8 +19,7 @@ const texto = (datos: FormData, campo: string, largo: number) => String(datos.ge
 /** Abre, cambia o cierra la inscripción de una salida (quien organiza salidas). */
 export async function guardarInscripcionSalida(slug: string, salidaId: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
-  const precioTexto = texto(datos, "precio", 10).replace(",", ".");
-  const precio = precioTexto ? Number(precioTexto) : null;
+  const precio = leerEuros(texto(datos, "precio", 12));
   if (precio !== null && (!Number.isFinite(precio) || precio < 0 || precio > 10000)) return { error: "El precio tiene que ser un número (o vacío si es gratis)." };
   const plazasTexto = texto(datos, "plazas", 6);
   const plazas = plazasTexto ? Number(plazasTexto) : null;

@@ -19,7 +19,7 @@ import {
   correoParaLaAdministracion,
   correoParaCrearClub,
 } from "@/lib/correo/avisos";
-import { localidadReal } from "@/lib/localidades";
+import { localidadEscrita, localidadReal } from "@/lib/localidades";
 import { normalizar } from "@/lib/provincias";
 import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, huellaDeEntrada, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
@@ -707,9 +707,17 @@ export async function guardarMapaDeSalida(slug: string, id: string, _previo: Est
   }
   if (!Object.keys(cambios).length) return { error: "No hay nada que guardar." };
   const supabase = await crearCliente();
+  // Ponerlo por primera vez no es un cambio; moverlo, sí: a quien va le llega el correo, como al editar la salida.
+  const { data: antes } = "encuentro_lat" in cambios
+    ? await supabase.from("salidas").select("encuentro_lat, encuentro_lon").eq("id", id).maybeSingle()
+    : { data: null };
   const { data, error } = await supabase.from("salidas").update(cambios).eq("id", id).select("id");
   if (error) return { error: mensajeDeError(error) };
   if (!data?.length) return { error: "No tienes permiso para cambiar esta salida." };
+  if (antes?.encuentro_lat != null && (antes.encuentro_lat !== cambios.encuentro_lat || antes.encuentro_lon !== cambios.encuentro_lon)) {
+    const [sitio, quien] = await Promise.all([direccionDelSitio(), miId(supabase)]);
+    after(() => correoDeSalidaCambiada({ sitio, salidaId: id, quien }));
+  }
   revalidatePath(`/c/${slug}/salidas/${id}`);
   return { ok: "Guardado." };
 }
@@ -1110,7 +1118,10 @@ export async function reenviarConfirmacion(slug: string, _previo: EstadoAccion, 
   if (!usuarioId) return { error: "Vuelve a entrar para continuar." };
   const { clubId } = await idDelClub(slug);
   const sitio = await direccionDelSitio();
-  after(() => correoParaConfirmar({ sitio, usuarioId, clubId }));
+  const r = await correoParaConfirmar({ sitio, usuarioId, clubId }).catch(() => "error" as const);
+  if (r === "confirmado") return { ok: "Tu correo ya está confirmado." };
+  if (r === "reciente") return { ok: "Te lo mandamos hace unos minutos. Mira también en «Spam» o «Promociones»; si no llega, dale otra vez en un rato." };
+  if (r === "error") return { error: "No hemos podido mandarlo ahora mismo. Dale otra vez en un minuto." };
   return { ok: "Te lo hemos vuelto a mandar. Mira también en «Spam» o «Promociones»." };
 }
 
@@ -1309,6 +1320,8 @@ async function huellaDeConexion(): Promise<string | null> {
   return createHash("sha256").update(`${secreto}:${ip}`).digest("hex").slice(0, 32);
 }
 
+const NO_HA_SALIDO = "No hemos podido mandarte el correo ahora mismo. Mira que el email esté bien y dale otra vez en un minuto.";
+
 /** «Crea tu club o grupo»: cualquiera, sin cuenta, crea el suyo (con email, al momento; si no, lo atiende la administración). */
 export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nombreClub = texto(datos, "nombre_club").slice(0, 80);
@@ -1318,8 +1331,15 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   if (!nombreClub) return { error: "Dinos cómo se llama vuestro club o grupo." };
   if (!contactoNombre) return { error: "Dinos tu nombre." };
   // Solo pueblos y ciudades de verdad (de la lista): así sale en el mapa de clubes.
-  const lugarReal = localidadReal(texto(datos, "localidad"), texto(datos, "provincia"));
-  if (!lugarReal) return { error: "Elige vuestro pueblo o ciudad de la lista: escribe y toca el que es." };
+  const escrito = texto(datos, "localidad_escrita").slice(0, 80);
+  const lugarReal = localidadReal(texto(datos, "localidad"), texto(datos, "provincia")) ?? localidadEscrita(escrito);
+  if (!lugarReal) {
+    return {
+      error: escrito
+        ? `No sabemos cuál es «${escrito}»: vuelve a escribirlo y toca el vuestro en la lista que sale debajo.`
+        : "Escribe vuestro pueblo o ciudad y toca el que es en la lista que sale debajo.",
+    };
+  }
   if (!email) return { error: "Déjanos tu email: con él entras." };
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Ese email no parece bien escrito." };
   if (telefono && !esTelefono(telefono)) return { error: TELEFONO_MAL };
@@ -1353,6 +1373,8 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
         .select("creado_en")
         .eq("tipo", "confirmar_alta")
         .eq("email", email.toLowerCase())
+        // Solo los que de verdad salieron: uno que falló no puede dejar a nadie sin el suyo.
+        .eq("estado", "enviado")
         .gte("creado_en", new Date(Date.now() - 24 * 3600_000).toISOString())
         .order("creado_en", { ascending: false })
         .limit(3);
@@ -1360,10 +1382,11 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
       const reciente =
         Boolean(sinMirar) ||
         (mandados ?? []).length >= 3 ||
-        [misma.creada_en, mandados?.[0]?.creado_en].some((c) => c && new Date(c as string).getTime() > hace10);
+        (mandados?.[0] ? new Date(mandados[0].creado_en as string).getTime() > hace10 : false);
       if (!reciente) {
         const clave = misma.clave as string;
-        after(() => correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave, reenvio: true }));
+        const r = await correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave, reenvio: true });
+        if (r === "error") return { error: NO_HA_SALIDO };
       }
       return {
         ok: reciente
@@ -1390,7 +1413,9 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
   // nada. En el sitio real, solo cuando el aviso legal diga quién presta el servicio; si no, queda para la administración.
   if (alMomento) {
     const clave = (nueva as { clave: string }).clave;
-    after(() => correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave }));
+    // Se espera a que salga: sin ese correo no hay club, y decir «te lo hemos mandado» sin que sea verdad lo deja tirado.
+    const r = await correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave });
+    if (r === "error") return { error: NO_HA_SALIDO };
     return { ok: `Te hemos mandado un correo a ${email}. Toca el botón que trae y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. ${mirarCorreo}` };
   }
   // Sin alta al momento: a la administración, para darlo de alta a mano.
@@ -1504,10 +1529,13 @@ export async function guardarAvisos(slug: string, _previo: EstadoAccion, datos: 
 export async function marcarTodoVisto(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No se encuentra el club." };
-  const { data } = await supabase.rpc("mis_avisos", { p_club: clubId });
+  const { data, error } = await supabase.rpc("mis_avisos", { p_club: clubId });
+  if (error) return { error: mensajeDeError(error) };
   const avisos = (data ?? []) as Aviso[];
-  await Promise.all(avisos.map((a) => supabase.rpc("marcar_visto", { p_canal: canalDeAviso(a), p_ref: a.ref })));
+  const vistos = await Promise.all(avisos.map((a) => supabase.rpc("marcar_visto", { p_canal: canalDeAviso(a), p_ref: a.ref })));
+  const mal = vistos.find((v) => v.error)?.error;
   revalidatePath(`/c/${slug}`, "layout");
+  if (mal) return { error: mensajeDeError(mal) };
   return { ok: "Todo al día." };
 }
 
@@ -1787,13 +1815,31 @@ export async function pedirRecuperacion(_previo: EstadoAccion, datos: FormData):
   return { ok: "Si ese email está dado de alta, te acabamos de mandar un correo con un enlace. Mira también en «Correo no deseado»." };
 }
 
-/** Pone la contraseña nueva después de abrir el enlace del correo (la sesión la abrió /auth/confirmar). */
+/** El botón de `/auth/abrir`: comprueba el enlace del correo (vale una vez), abre la sesión y lleva a donde toque. */
+export async function abrirEnlaceDeCuenta(tokenHash: string, tipo: string, siguiente: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const tipos = ["recovery", "email_change", "email", "signup", "invite"] as const;
+  const type = tipos.find((t) => t === tipo);
+  const caducado = "/recuperar?caducado=1";
+  if (!type || !tokenHash) redirect(caducado);
+  const supabase = await crearCliente();
+  const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+  // Sin conexión con la base el enlace sigue valiendo: que lo intente otra vez, no que pida otro.
+  if (error && (!error.status || error.status >= 500 || error.status === 429)) return { error: "Ahora mismo no se puede. Dale otra vez en un momento." };
+  if (error) redirect(caducado);
+  if (type === "recovery") {
+    (await cookies()).set("jauria_recuperar", "1", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 15 * 60 });
+  }
+  // Solo destinos dentro de la propia app (nada de «//otra-web.com»).
+  redirect(/^\/(?!\/)[\w\-/]*$/.test(siguiente) ? siguiente : "/");
+}
+
+/** Pone la contraseña nueva después de abrir el enlace del correo (la sesión la abrió /auth/abrir). */
 export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const nueva = String(datos.get("nueva") ?? "");
   const repetida = String(datos.get("repetida") ?? "");
   if (nueva.length < 8) return { error: "La contraseña tiene que tener al menos 8 caracteres." };
   if (nueva !== repetida) return { error: "Las dos veces que la has escrito no coinciden." };
-  // Solo quien acaba de llegar por el enlace del correo (lo marca /auth/confirmar durante 15 minutos).
+  // Solo quien acaba de llegar por el enlace del correo (lo marca /auth/abrir durante 15 minutos).
   const galletas = await cookies();
   if (galletas.get("jauria_recuperar")?.value !== "1") {
     return { error: "El enlace ha caducado. Pide otro correo desde «He olvidado mi contraseña» (o cámbiala desde tu Perfil)." };
@@ -2031,6 +2077,16 @@ export async function borrarSalida(slug: string, salidaId: string, _previo: Esta
   if (datos.get("seguro") !== "on") return { error: "Marca la casilla para confirmar que quieres borrarla." };
   if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
   const supabase = await crearCliente();
+  // Con gente que cuenta con ella, borrarla sin más los deja plantados: primero cancelarla, que les avisa.
+  const yo = await miId(supabase);
+  const [{ data: s }, { count: van }, { count: inscritos }] = await Promise.all([
+    supabase.from("salidas").select("estado, fecha").eq("id", salidaId).maybeSingle(),
+    supabase.from("asistencias").select("usuario_id", { count: "exact", head: true }).eq("salida_id", salidaId).neq("usuario_id", yo ?? ""),
+    supabase.from("inscripciones").select("id", { count: "exact", head: true }).eq("salida_id", salidaId),
+  ]);
+  if (s?.estado === "programada" && new Date(s.fecha as string) > new Date() && (van ?? 0) + (inscritos ?? 0) > 0) {
+    return { error: "Hay gente apuntada: cancélala primero (aquí arriba) para que les llegue el aviso. Luego ya puedes borrarla." };
+  }
   // Las voces del chat de la salida se van con ella: se apuntan antes (con la llave del servidor, porque quien borra no
   // tiene por qué ver el chat) y se quitan solo si se ha borrado.
   const servicio = crearClienteDeServicio();

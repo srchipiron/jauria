@@ -10,6 +10,7 @@ import { BotonBtTalk } from "@/components/boton-bttalk";
 import { Avatar } from "@/components/avatar";
 import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
+import { BotonSuelto } from "@/components/boton-suelto";
 import { EstoyAqui } from "@/components/estoy-aqui";
 import { PedirParada } from "@/components/pedir-parada";
 import { ProblemaEnRuta } from "@/components/problema-en-ruta";
@@ -263,6 +264,12 @@ export default async function DetalleDeSalida({
   const resumen = await pResumen;
   // Una salida libre (la propone un socio) solo da puntos si se hace oficial o si 3 marcan «Estoy aquí».
   // En un grupo, la oficial de última hora de un miembro tampoco da puntos (ver `salidaDaPuntos`).
+  // Como `private.salida_cuenta`, en lo que se sabe de antemano: una ruta libre solo cuenta si luego llegan tres.
+  const daPuntos =
+    salida.oficial &&
+    (club.tipo !== "grupo" || salida.con_organizador || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000);
+  // La base deja votar dos semanas: después se ve quién ganó, hayas votado o no.
+  const votacionCerrada = new Date(salida.fecha).getTime() < Date.now() - 14 * 24 * 60 * 60 * 1000;
   const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
   const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
   const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
@@ -770,11 +777,11 @@ export default async function DetalleDeSalida({
               <span className="text-2xl" aria-hidden="true">📍</span>
               <span>
                 <strong>{enRuta.has(usuario.id) ? "Te has unido por el camino" : "Has llegado"}</strong> a las {hora(miLlegada)}.
-                {new Date(miLlegada) <= new Date(salida.fecha) ? " ¡Puntual! +25 puntos." : ""}
+                {new Date(miLlegada) <= new Date(salida.fecha) ? (daPuntos ? ` ¡Puntual! +${aj.puntos.puntual} puntos.` : " ¡Puntual!") : ""}
               </span>
             </p>
           ) : (
-            <EstoyAqui slug={slug} salidaId={salida.id} abrir={soyCreador && salida.abrir_obligatorio} conRuta={salida.ruta !== null} />
+            <EstoyAqui slug={slug} salidaId={salida.id} abrir={soyCreador && salida.abrir_obligatorio} conRuta={salida.ruta !== null} puntos={daPuntos ? aj.puntos.puntual : null} />
           )}
         </section>
       ) : null}
@@ -1254,9 +1261,9 @@ export default async function DetalleDeSalida({
       {conRecuerdos && votan.length > 1 ? (
         <section>
           <TituloSeccion>La moto del día</TituloSeccion>
-          <p className="-mt-2 mb-3 text-sm font-semibold text-primary">Votar cuenta para el reto del mes, y la moto ganadora se lleva +{aj.puntos.moto_del_dia} puntos.</p>
+          <p className="-mt-2 mb-3 text-sm font-semibold text-primary" hidden={votacionCerrada}>Votar cuenta para el reto del mes, y la moto ganadora se lleva +{aj.puntos.moto_del_dia} puntos.</p>
           {/* Quien fue y aún no ha votado no ve cómo va: así vota la que le gustó, no la que va ganando (como una encuesta de WhatsApp). */}
-          {fui && !miVoto ? (
+          {fui && !miVoto && !votacionCerrada ? (
             <p className="mb-3 text-sm text-muted-foreground">Vota y verás cómo va. Se vota en las dos semanas siguientes a la salida.</p>
           ) : ganadora ? (
             <div className="aparece mb-3 overflow-hidden rounded-2xl border border-primary/40 bg-card">
@@ -1276,10 +1283,12 @@ export default async function DetalleDeSalida({
             </div>
           ) : (
             <p className="mb-3 text-sm text-muted-foreground">
-              {recuento.length ? "Aún no hay ganadora: hacen falta 2 votos o más y sin empate." : "Todavía no ha votado nadie."} Se vota en las dos semanas siguientes a la salida.
+              {votacionCerrada
+                ? "Se quedó sin ganadora: hacían falta 2 votos o más y sin empate."
+                : `${recuento.length ? "Aún no hay ganadora: hacen falta 2 votos o más y sin empate." : "Todavía no ha votado nadie."} Se vota en las dos semanas siguientes a la salida.`}
             </p>
           )}
-          {voto ? (
+          {votacionCerrada ? null : voto ? (
             <>
               <p className="mb-2 text-sm text-muted-foreground">
                 {miVoto ? "Ya has votado. Si cambias de idea, toca otra moto." : "Toca la moto que más te gustó ese día (la tuya no vale)."}
@@ -1289,13 +1298,13 @@ export default async function DetalleDeSalida({
                   .filter((a) => a.usuario_id !== usuario.id)
                   .map((a) => (
                     <li key={a.usuario_id}>
-                      <form action={votarMotoDelDia.bind(null, slug, salida.id, a.usuario_id)} className="h-full">
-                        <button
-                          type="submit"
-                          aria-label={`Votar la moto de ${nombreVisible(a.perfiles)}`}
-                          aria-pressed={miVoto === a.usuario_id}
-                          className={`flex h-full w-full flex-col items-start gap-0.5 rounded-xl border p-3 text-left ${miVoto === a.usuario_id ? "border-primary bg-primary/15" : "bg-card hover:bg-muted"}`}
-                        >
+                      <BotonSuelto
+                        accion={votarMotoDelDia.bind(null, slug, salida.id, a.usuario_id)}
+                        className="h-full"
+                        aria-label={`Votar la moto de ${nombreVisible(a.perfiles)}`}
+                        aria-pressed={miVoto === a.usuario_id}
+                        claseDelBoton={`flex h-full w-full flex-col items-start gap-0.5 rounded-xl border p-3 text-left ${miVoto === a.usuario_id ? "border-primary bg-primary/15" : "bg-card hover:bg-muted"}`}
+                      >
                           <span className="flex w-full items-center gap-1.5 font-semibold">
                             <IconoMoto tipo={a.perfiles?.moto_tipo ?? null} className="size-5 shrink-0" />
                             <span className="min-w-0">{a.perfiles?.moto ?? "Su moto"}</span>
@@ -1305,8 +1314,7 @@ export default async function DetalleDeSalida({
                             {miVoto === a.usuario_id ? "Tu voto" : ""}
                             {miVoto ? `${miVoto === a.usuario_id ? " · " : ""}${textoVotos(votosDe.get(a.usuario_id) ?? 0)}` : ""}
                           </span>
-                        </button>
-                      </form>
+                      </BotonSuelto>
                     </li>
                   ))}
               </ul>
@@ -1336,11 +1344,15 @@ export default async function DetalleDeSalida({
                     <DenunciarRapido slug={slug} tipo="foto" referencia={foto.id} denunciado={foto.autor_id} etiqueta="Reportar esta foto" className="absolute top-1 left-1" />
                   )}
                   {foto.autor_id === usuario.id || puede("salidas.organizar") ? (
-                    <form action={borrarFotoDeSalida.bind(null, slug, salida.id, foto.id)} className="absolute top-1 right-1">
-                      <button type="submit" aria-label="Borrar foto" className="flex size-8 items-center justify-center rounded-full bg-background/85 text-foreground">
-                        <Trash2 className="size-4" />
-                      </button>
-                    </form>
+                    <BotonSuelto
+                      accion={borrarFotoDeSalida.bind(null, slug, salida.id, foto.id)}
+                      confirmar="¿Borrar esta foto? No se puede recuperar."
+                      aria-label="Borrar foto"
+                      className="absolute top-1 right-1 flex flex-col items-end"
+                      claseDelBoton="flex size-8 items-center justify-center rounded-full bg-background/85 text-foreground"
+                    >
+                      <Trash2 className="size-4" />
+                    </BotonSuelto>
                   ) : null}
                 </li>
               ))}

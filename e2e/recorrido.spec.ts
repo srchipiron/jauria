@@ -3850,6 +3850,25 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
   }
 });
 
+test("al crear un club, el pueblo escrito entero vale sin tocar la lista, y si hay varios se dice", async ({ page }) => {
+  await page.goto("/crear");
+  // Nombres oficiales de dos partes: salen en la lista aunque en los datos vengan del revés.
+  const pueblo = page.getByRole("combobox");
+  await pueblo.fill("Vitoria-Gas");
+  await expect(page.getByRole("option", { name: /Vitoria · Álava/ })).toBeVisible();
+  // Escrito a mano y sin tocar la lista: el servidor sabe cuál es si solo hay uno, y si no, lo dice con su nombre.
+  await pueblo.fill("Santa Cruz");
+  await page.getByLabel("Nombre del club o grupo").fill("Prueba del pueblo");
+  await page.getByLabel("Tu nombre").fill("Prueba");
+  await page.getByLabel("Tu email").fill("no-es-un-correo@demo");
+  await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
+  await expect(page.getByText(/No sabemos cuál es «Santa Cruz»/)).toBeVisible();
+  // Con uno que no tiene duda pasa de ahí (y se queda en el email, puesto mal a propósito para no crear nada).
+  await pueblo.fill("Garrucha");
+  await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
+  await expect(page.getByText("Ese email no parece bien escrito.")).toBeVisible();
+});
+
 test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace privado y la administración lo da por bueno", async ({ page, browser }) => {
   const NOMBRE = `Los del Puerto ${Date.now() % 100000}`;
   const EMAIL = `quique-${Date.now()}${DOMINIO_INVITADO}`;
