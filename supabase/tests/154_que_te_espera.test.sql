@@ -2,7 +2,7 @@
 -- Uso: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(22);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -98,6 +98,17 @@ select ok(exists (select 1 from lista where nombre = 'Prueba caducada' and caduc
 select ok(exists (select 1 from lista where nombre = 'Prueba sin nada' and caduca_en is null), 'y el que no tiene ni invitación');
 select ok(not exists (select 1 from lista where nombre = 'Prueba al día'), 'pero no el que la tiene en vigor');
 select ok(not exists (select 1 from lista where club_id = 'c0000000-0000-4000-8000-000000000002'), 'ni el que ya tiene presidente');
+
+-- 4. La app, despierta de día
+reset role; set local request.jwt.claims = '';
+delete from vault.secrets where name = 'avisos_url';
+select is(private.despertar_app(), null, 'sin la dirección del sitio no llama a nadie');
+select isnt(vault.create_secret('http://localhost:3002/api/avisos/empujar', 'avisos_url'), null, 'con la del ordenador puesta');
+select is(private.despertar_app(), null, 'tampoco');
+delete from vault.secrets where name = 'avisos_url';
+do $$ begin perform vault.create_secret('https://sitio.invalid/api/avisos/empujar', 'avisos_url'); end $$;
+select is(private.despertar_app(), 'https://sitio.invalid/entrar', 'con la del sitio pide «Entrar»');
+select is((select schedule from cron.job where jobname = 'jauria-despertar-app' and active), '*/4 6-22 * * *', 'cada cuatro minutos, de día');
 
 select * from finish();
 rollback;

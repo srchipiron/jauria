@@ -74,3 +74,26 @@ end
 $$;
 revoke execute on function public.admin_clubes_sin_nadie() from public, anon;
 grant execute on function public.admin_clubes_sin_nadie() to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- 4. La app, despierta de día. Tras 10-15 minutos sin nadie, la primera pantalla tarda unos 3 s (medido en pruebas el
+--    22/12/2026; recién usada, 0,5 s), y quien abre un enlace de WhatsApp suele ser esa primera visita. La base pide
+--    «Entrar» cada 4 minutos, de 7 a 24 h más o menos (el reloj de aquí va en UTC). Sin `avisos_url` (la dirección del
+--    sitio que ya usan los avisos con la app cerrada) o si no es https, no hace nada: en el ordenador no llama a nadie.
+-- ---------------------------------------------------------------------------------------------
+create function private.despertar_app()
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  v_sitio text;
+begin
+  select substring(s.decrypted_secret from '^https://[^/]+') into v_sitio from vault.decrypted_secrets s where s.name = 'avisos_url';
+  if v_sitio is null then
+    return null;
+  end if;
+  perform net.http_get(url := v_sitio || '/entrar', timeout_milliseconds := 8000);
+  return v_sitio || '/entrar';
+end
+$$;
+revoke execute on function private.despertar_app() from public, anon, authenticated;
+
+select cron.schedule('jauria-despertar-app', '*/4 6-22 * * *', 'select private.despertar_app()');
