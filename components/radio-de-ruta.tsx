@@ -75,8 +75,14 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
     });
   }, []);
 
+  // De una en una, y cada voz una sola vez: con poca cobertura, dos preguntas a la vez traían la misma.
+  const mirando = useRef(false);
+  const puestas = useRef(new Set<string>());
+  const viva = useRef(false);
   const mirar = useCallback(
     async (primera = false) => {
+      if (mirando.current) return;
+      mirando.current = true;
       try {
         const desde = ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : "";
         const respuesta = await fetch(`/c/${slug}/chat/mensajes?canal=salida&sobre=${salidaId}${desde}`, { cache: "no-store" });
@@ -98,11 +104,16 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
         setUltimos((antes) => [...nuevosPrimero, ...antes].filter((v, i, todos) => todos.findIndex((o) => o.id === v.id) === i).slice(0, 6));
         // Al encender, lo de antes no suena: solo lo que llega a partir de ahora (y lo mío nunca).
         if (!primera) {
-          cola.current.push(...voces.filter((v) => v.autor !== yo));
+          if (!viva.current) return;
+          const nuevas = voces.filter((v) => v.autor !== yo && !puestas.current.has(v.id));
+          for (const v of nuevas) puestas.current.add(v.id);
+          cola.current.push(...nuevas);
           sonarSiguiente();
         }
       } catch {
         // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
+      } finally {
+        mirando.current = false;
       }
     },
     [slug, salidaId, yo, sonarSiguiente],
@@ -110,7 +121,9 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
 
   const noApagar = useCallback(async () => {
     try {
-      pantalla.current = (await navigator.wakeLock?.request("screen")) ?? null;
+      const candado = (await navigator.wakeLock?.request("screen")) ?? null;
+      if (!viva.current) return void candado?.release().catch(() => undefined);
+      pantalla.current = candado;
     } catch {
       // El móvil no lo permite: la radio sigue mientras la pantalla esté encendida.
     }
@@ -125,6 +138,7 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
     audio.src = SILENCIO;
     void audio.play().catch(() => undefined);
     setAviso(null);
+    viva.current = true;
     setEncendida(true);
     medir("radio_encender");
     void noApagar();
@@ -132,6 +146,7 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
   }
 
   function apagar() {
+    viva.current = false;
     setEncendida(false);
     cola.current = [];
     altavoz.current?.pause();
@@ -157,10 +172,17 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
 
   // Al salir de la pantalla, se apaga todo (micrófono incluido).
   useEffect(
-    () => () => {
-      grabadora.current?.stream.getTracks().forEach((t) => t.stop());
-      altavoz.current?.pause();
-      void pantalla.current?.release().catch(() => undefined);
+    () => {
+      montada.current = true;
+      return () => {
+        viva.current = false;
+        montada.current = false;
+        // Lo que se estaba grabando no se manda a medias.
+        if (grabadora.current) grabadora.current.onstop = null;
+        grabadora.current?.stream.getTracks().forEach((t) => t.stop());
+        altavoz.current?.pause();
+        void pantalla.current?.release().catch(() => undefined);
+      };
     },
     [],
   );
@@ -182,7 +204,8 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
         } else {
           setAviso(null);
           medir("radio_hablar", `${Math.round(ms / 1000)} s`);
-          void mirar(true);
+          // Con la radio puesta, lo que otro haya dicho a la vez también tiene que sonar.
+          void mirar(!viva.current);
         }
       } catch {
         setAviso("Sin cobertura: no se ha podido mandar. Inténtalo otra vez.");
@@ -201,17 +224,22 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
   }, []);
 
   async function empezar() {
-    if (grabadora.current && grabadora.current.state !== "inactive") return;
+    if (pidiendo.current || (grabadora.current && grabadora.current.state !== "inactive")) return;
     const formato = formatoDeGrabacion();
     if (formato === null || !navigator.mediaDevices?.getUserMedia) {
       return setAviso("Este móvil o navegador no deja grabar desde una web. Prueba con Chrome en Android o Safari en iPhone.");
     }
     let flujo: MediaStream;
+    pidiendo.current = true;
     try {
       flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch {
       return setAviso("No has dado permiso para el micrófono. Dáselo a esta página en los ajustes del navegador y vuelve a probar.");
+    } finally {
+      pidiendo.current = false;
     }
+    // Mientras el móvil abría el micrófono (permiso, Bluetooth) se ha soltado el botón o se ha salido: no se graba.
+    if (!montada.current || !pulsado.current) return flujo.getTracks().forEach((t) => t.stop());
     const grabacion = formato ? new MediaRecorder(flujo, { mimeType: formato, audioBitsPerSecond: 32_000 }) : new MediaRecorder(flujo);
     trozos.current = [];
     grabacion.ondataavailable = (e) => {
@@ -236,15 +264,22 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
 
   // Mantener pulsado: al soltar se manda. Un toque corto deja grabando hasta el siguiente toque (con guantes).
   const pulsadoEn = useRef(0);
+  const pulsado = useRef(false);
+  const pidiendo = useRef(false);
+  const montada = useRef(true);
   function alPulsar(e: React.PointerEvent) {
     e.preventDefault();
     if (manosLibres) return parar();
     pulsadoEn.current = Date.now();
+    pulsado.current = true;
     void empezar();
   }
   function alSoltar() {
-    if (manosLibres || !grabadora.current) return;
+    if (manosLibres) return;
+    // Un toque corto deja grabando hasta el siguiente, aunque el micrófono aún se esté abriendo.
     if (Date.now() - pulsadoEn.current < TOQUE_CORTO_MS) return setManosLibres(true);
+    pulsado.current = false;
+    if (!grabadora.current) return;
     parar();
   }
 

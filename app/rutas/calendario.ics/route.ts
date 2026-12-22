@@ -15,7 +15,7 @@ export async function GET(peticion: Request) {
 
   const supabase = await crearCliente();
   const haceUnMes = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("salidas")
     .select(`${COLUMNAS_ICS}, clubes!inner(slug, nombre, provincia)`)
     .eq("abierta", true)
@@ -26,6 +26,8 @@ export async function GET(peticion: Request) {
     .gte("fecha", haceUnMes)
     .order("fecha")
     .limit(500);
+  // Con un fallo, un 503: el calendario conserva lo que tenía (vacío, borraría todas las rutas del móvil).
+  if (error) return new Response("Vuelve a probar en un momento.", { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "300" } });
   const sitio = await direccionDelSitio();
   const eventos = ((data ?? []) as unknown as (SalidaIcs & { clubes: { slug: string; nombre: string; provincia: string | null } })[])
     .filter((s) => !provincia || provinciaDe(s.clubes.provincia)?.nombre === provincia.nombre)

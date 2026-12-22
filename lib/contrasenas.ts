@@ -27,7 +27,8 @@ const COMUNES = new Set(
 /** Si la contraseña no vale, el motivo (para enseñarlo tal cual); si vale, null. */
 export async function contrasenaFloja(contrasena: string, email?: string | null): Promise<string | null> {
   if (contrasena.length < MINIMO) return "La contraseña tiene que tener al menos 8 caracteres.";
-  if (contrasena.length > MAXIMO) return "La contraseña es demasiado larga: como mucho 72 caracteres.";
+  // El tope es de 72 bytes, y una «ñ» o una letra con tilde ocupan dos.
+  if (Buffer.byteLength(contrasena, "utf8") > MAXIMO) return "La contraseña es demasiado larga: como mucho 72 caracteres (las tildes y las eñes cuentan doble).";
   const llana = contrasena.toLowerCase();
   if (new Set(llana).size <= 2 || COMUNES.has(llana) || /^(?:0123456789|1234567890|abcdefgh)/.test(llana)) {
     return "Esa contraseña es de las primeras que prueba cualquiera. Elige otra (por ejemplo, tres palabras que te acuerdes).";

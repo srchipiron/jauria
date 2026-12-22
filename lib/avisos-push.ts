@@ -27,6 +27,21 @@ export async function clavesDeAvisos(): Promise<Claves | null> {
   return claves;
 }
 
+/** Los servicios de avisos de los navegadores (Chrome, Firefox, iPhone y Edge). A ninguna otra dirección se manda nada. */
+export const ES_SERVICIO_DE_AVISOS = /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)\//i;
+
+/** Manda un aviso y, si el servicio está ocupado o la red falla, lo intenta una vez más. */
+async function mandarUno(...datos: Parameters<typeof webpush.sendNotification>) {
+  try {
+    return await webpush.sendNotification(...datos);
+  } catch (fallo) {
+    const codigo = (fallo as { statusCode?: number }).statusCode;
+    if (codigo && codigo !== 429 && codigo < 500) throw fallo;
+    await new Promise((r) => setTimeout(r, 1500));
+    return webpush.sendNotification(...datos);
+  }
+}
+
 type Empuje = { club: string; endpoint: string; p256dh: string; auth: string };
 
 /** Manda lo que haya en la cola. Devuelve cuántos avisos han salido. */
@@ -43,11 +58,13 @@ export async function empujarPendientes(): Promise<number> {
     if (error || !cola.length) break;
     await Promise.all(
       cola.map(async (e) => {
+        if (!ES_SERVICIO_DE_AVISOS.test(e.endpoint)) return;
         try {
-          await webpush.sendNotification({ endpoint: e.endpoint, keys: { p256dh: e.p256dh, auth: e.auth } }, JSON.stringify({ club: e.club }), {
+          await mandarUno({ endpoint: e.endpoint, keys: { p256dh: e.p256dh, auth: e.auth } }, JSON.stringify({ club: e.club }), {
             vapidDetails: { subject: sitio, publicKey: claves.publica, privateKey: claves.privada },
             TTL: 6 * 3600,
             urgency: "normal",
+            timeout: 5000,
             topic: e.club.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) || undefined,
           });
           mandados++;

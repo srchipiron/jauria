@@ -28,7 +28,7 @@ export default async function CodigoDelMovil({ searchParams }: { searchParams: P
           ¿Has perdido el móvil o borrado la app de códigos? Escribe a <a href="mailto:hola@jauria.club" className="font-semibold text-primary">hola@jauria.club</a> desde
           el correo de tu cuenta y te la quitamos para que vuelvas a entrar.
         </p>
-        <form action={salir}>
+        <form data-salir action={salir}>
           <Button type="submit" variant="ghost" size="sm">
             <LogOut />
             Salir

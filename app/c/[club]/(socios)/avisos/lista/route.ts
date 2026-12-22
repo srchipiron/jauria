@@ -18,7 +18,9 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   ]);
   const sinCache = { headers: { "Cache-Control": "private, no-store" } };
   if (!club || !usuario) return Response.json(paraMovil ? { movil: null } : { avisos: [], icono: false, pantalla: false }, sinCache);
-  const { avisos, preferencias } = await misAvisos(club.id);
+  const { avisos, preferencias, error } = await misAvisos(club.id);
+  // La campana no hace caso de un 503 y se queda como estaba (con una lista vacía se pondría a cero).
+  if (error) return Response.json({ error: true }, { status: 503, ...sinCache });
   if (paraMovil) {
     if (!preferencias.en_pantalla || !avisos.length) return Response.json({ movil: null }, sinCache);
     const ordenados = [...avisos].sort((a, b) => b.ultimo.localeCompare(a.ultimo));

@@ -3,6 +3,7 @@ import sharp, { type Sharp } from "sharp";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { existe, guardar, quitar, almacenListo } from "@/lib/almacen";
 import { clavePequena } from "@/lib/fotos";
+import { todas } from "@/lib/supabase/todas";
 
 // Subida de imágenes. El servidor NUNCA guarda lo que le llega tal cual: lo abre, lo reduce y lo vuelve a escribir en
 // WebP (con los ajustes que más comprimen sin que se note). Así una foto de 8 MB se queda en unos 150 KB, un fichero
@@ -164,13 +165,24 @@ export async function guardarImagenComoSistema(servicio: SupabaseClient, ruta: s
 export async function borrarFotos(supabase: SupabaseClient, rutas: (string | null | undefined)[]) {
   const validas = [...new Set(rutas.filter((r): r is string => Boolean(r)))];
   if (!validas.length) return;
-  const { data } = await supabase.from("imagenes").delete().in("ruta", validas).select("ruta");
-  await quitarFicheros((data ?? []).map((f) => f.ruta as string));
+  // De 100 en 100: las rutas van en la dirección de la petición, que no puede ser tan larga como se quiera.
+  for (let i = 0; i < validas.length; i += 100) {
+    const { data, error } = await supabase.from("imagenes").delete().in("ruta", validas.slice(i, i + 100)).select("ruta");
+    if (error) console.error(`[fotos] sin quitar del registro: ${error.message}`);
+    await quitarFicheros((data ?? []).map((f) => f.ruta as string));
+  }
 }
+
+/** Lo de `rutasDe({ usuario })` cuando la cuenta ya se ha borrado: sus fotos y sus voces (que no están en `imagenes`). */
+export async function borrarFicherosDeCuenta(servicio: SupabaseClient, rutas: string[]) {
+  await borrarFotos(servicio, rutas);
+  await quitarFicheros(rutas.filter((r) => ES_VOZ.test(r)));
+}
+const ES_VOZ = /\/v\.[0-9a-f-]{36}\.\w+$/;
 
 /** Solo los ficheros (los dos tamaños), cuando su registro ya se ha ido (al borrar un club, por ejemplo). */
 export async function quitarFicheros(rutas: string[]) {
-  await quitar(rutas.flatMap((r) => [r, clavePequena(r)]));
+  for (let i = 0; i < rutas.length; i += 50) await quitar(rutas.slice(i, i + 50).flatMap((r) => [r, clavePequena(r)]));
 }
 
 /**
@@ -179,8 +191,7 @@ export async function quitarFicheros(rutas: string[]) {
  */
 export async function copiarFotosAntiguas(servicio: SupabaseClient, tanda = 40) {
   const origen = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/club`;
-  const { data } = await servicio.from("imagenes").select("ruta").order("ruta").limit(10000);
-  const rutas = (data ?? []).map((f) => f.ruta as string);
+  const rutas = (await todas<{ ruta: string }>((desde, hasta) => servicio.from("imagenes").select("ruta").order("ruta").range(desde, hasta))).map((f) => f.ruta);
   let copiadas = 0;
   let yaEstaban = 0;
   const fallos: string[] = [];
@@ -212,22 +223,28 @@ export async function copiarFotosAntiguas(servicio: SupabaseClient, tanda = 40) 
  * cuenta o con el club. Las fotos que alguien subió a las noticias de su club son del club: se quedan.
  */
 export async function rutasDe(servicio: SupabaseClient, de: { usuario: string } | { club: string }): Promise<string[]> {
-  const consulta = servicio.from("imagenes").select("ruta").limit(10000);
-  const { data } =
-    "club" in de ? await consulta.like("ruta", `${de.club}/%`) : await consulta.or(`ruta.like.u/${de.usuario}/%,ruta.like.%/g.${de.usuario}.%`);
-  const rutas = (data ?? []).map((f) => f.ruta as string);
+  // Enteras (la API corta a 1.000): lo que no salga aquí se queda para siempre en el almacén.
+  const imagenes = await todas<{ ruta: string }>((desde, hasta) => {
+    const consulta = servicio.from("imagenes").select("ruta");
+    return ("club" in de ? consulta.like("ruta", `${de.club}/%`) : consulta.or(`ruta.like.u/${de.usuario}/%,ruta.like.%/g.${de.usuario}.%`)).order("ruta").range(desde, hasta);
+  });
+  const rutas = imagenes.map((f) => f.ruta);
   // Los documentos del club (migración 44) van al mismo almacén y se van con él.
   if ("club" in de) {
     const { data: documentos } = await servicio.from("documentos").select("ruta").eq("club_id", de.club).limit(1000);
     rutas.push(...(documentos ?? []).map((d) => d.ruta as string));
     // Y los justificantes de sus cuentas (migración 116).
-    const { data: justificantes } = await servicio.from("movimientos").select("justificante_ruta").eq("club_id", de.club).not("justificante_ruta", "is", null).limit(20000);
-    rutas.push(...(justificantes ?? []).map((j) => j.justificante_ruta as string));
+    const justificantes = await todas<{ justificante_ruta: string }>((desde, hasta) =>
+      servicio.from("movimientos").select("justificante_ruta").eq("club_id", de.club).not("justificante_ruta", "is", null).order("id").range(desde, hasta),
+    );
+    rutas.push(...justificantes.map((j) => j.justificante_ruta));
   }
   // Y los mensajes de voz de la radio de la ruta (migración 49): del club, o los que grabó la persona.
-  const voces = servicio.from("chat_mensajes").select("audio_ruta").not("audio_ruta", "is", null).limit(10000);
-  const { data: audios } = "club" in de ? await voces.eq("club_id", de.club) : await voces.eq("autor_id", de.usuario);
-  rutas.push(...(audios ?? []).map((a) => a.audio_ruta as string));
+  const audios = await todas<{ audio_ruta: string }>((desde, hasta) => {
+    const voces = servicio.from("chat_mensajes").select("audio_ruta").not("audio_ruta", "is", null);
+    return ("club" in de ? voces.eq("club_id", de.club) : voces.eq("autor_id", de.usuario)).order("id").range(desde, hasta);
+  });
+  rutas.push(...audios.map((a) => a.audio_ruta));
   return rutas;
 }
 

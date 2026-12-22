@@ -23,10 +23,12 @@ export default async function MisMotos({ params }: { params: Promise<{ club: str
   const { club, usuario } = await exigirSocio(slug);
   const pal = palabras(club.tipo);
   const supabase = await crearCliente();
-  const { data } = await supabase.from("motos").select(COLUMNAS_MOTO).eq("usuario_id", usuario.id).order("principal", { ascending: false }).order("creado_en");
-  const motos = (data ?? []) as Moto[];
   // Las matrículas van aparte (solo las lee su dueño).
-  const { data: reservado } = await supabase.from("motos_reservado").select("moto_id, matricula").eq("usuario_id", usuario.id);
+  const [{ data }, { data: reservado }] = await Promise.all([
+    supabase.from("motos").select(COLUMNAS_MOTO).eq("usuario_id", usuario.id).order("principal", { ascending: false }).order("creado_en"),
+    supabase.from("motos_reservado").select("moto_id, matricula").eq("usuario_id", usuario.id),
+  ]);
+  const motos = (data ?? []) as Moto[];
   const matriculaDe = new Map(((reservado ?? []) as { moto_id: string; matricula: string }[]).map((r) => [r.moto_id, r.matricula]));
 
   return (

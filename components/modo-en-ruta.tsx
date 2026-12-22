@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, MapPinCheck, Moon, Navigation, Phone } from "lucide-react";
 import { SinLaApp } from "@/components/sin-la-app";
+import { refrescarConRed } from "@/lib/refrescar";
 
 /** «1 h 12 min», o «Sale en 25 min» si aún no es la hora. */
 function transcurrido(fecha: string, ahora: number) {
@@ -80,7 +81,7 @@ export function ModoEnRuta({ ficha, titulo, fecha, llegada, parada, problema, ll
   useEffect(() => {
     const reloj = setInterval(() => setAhora(Date.now()), 30_000);
     // Cada dos minutos se pregunta otra vez: cuando la salida termina (o ya estás en casa), se vuelve sola a la ficha.
-    const mirar = setInterval(() => router.refresh(), 120_000);
+    const mirar = setInterval(() => void refrescarConRed(router), 120_000);
     return () => {
       clearInterval(reloj);
       clearInterval(mirar);

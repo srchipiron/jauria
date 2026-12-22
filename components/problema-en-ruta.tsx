@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FileText, LifeBuoy, LoaderCircle, MessageCircle, Phone, X } from "lucide-react";
+import { intentar } from "@/lib/intentar";
+import { refrescarConRed } from "@/lib/refrescar";
 import { enviarMensaje } from "@/lib/acciones";
 import { Hoja } from "@/components/hoja";
 import { enlaceWhatsApp, telefonoWhatsApp } from "@/lib/formato";
@@ -50,11 +52,11 @@ export function ProblemaEnRuta({
     const mandar = (dondeEstoy: string) =>
       empezar(async () => {
         const texto = `🆘 Tengo un problema en ruta: ${problema.toLowerCase()}. ${dondeEstoy}`;
-        const r = await enviarMensaje(slug, "salida", texto, salidaId);
+        const r = await intentar(() => enviarMensaje(slug, "salida", texto, salidaId));
         if (r.error) setError(r.error);
         else {
           setEnviado(texto);
-          router.refresh();
+          void refrescarConRed(router);
         }
       });
     if (!("geolocation" in navigator)) return mandar("No he podido dar mi ubicación.");
@@ -78,7 +80,12 @@ export function ProblemaEnRuta({
   const disparador = (
     <button
       type="button"
-      onClick={() => setAbierto(true)}
+      onClick={() => {
+        // Se puede volver a pedir ayuda: lo que se avisó antes no tapa las opciones.
+        setEnviado(null);
+        setError(null);
+        setAbierto(true);
+      }}
       className={`flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-destructive/60 bg-destructive/10 font-black text-destructive ${grande ? "min-h-20 text-xl" : "h-14 text-lg"}`}
     >
       <LifeBuoy className={grande ? "size-7" : "size-6"} />

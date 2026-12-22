@@ -5,7 +5,7 @@
 // y lo deja en la caché de Cloudflare con su propia dirección: la siguiente persona que mira esa zona lo recibe al
 // momento. Lo de dentro del fichero (cabecera e índices) se queda además en la memoria del Worker.
 
-import { PMTiles, ResolvedValueCache, type RangeResponse, type Source } from "pmtiles";
+import { EtagMismatch, PMTiles, ResolvedValueCache, type RangeResponse, type Source } from "pmtiles";
 
 type Entorno = {
   CUBO: R2Bucket;
@@ -25,7 +25,8 @@ class FuenteR2 implements Source {
   async getBytes(offset: number, length: number, _signal?: AbortSignal, etag?: string): Promise<RangeResponse> {
     const obj = await this.cubo.get(this.clave, { range: { offset, length }, onlyIf: etag ? { etagMatches: etag } : undefined });
     if (!obj) throw new Error("No está el mapa en el cubo");
-    if (!("body" in obj)) throw new Error("El mapa ha cambiado mientras se leía");
+    // Con este error (y no uno cualquiera) la librería tira lo que recordaba del fichero de antes y vuelve a leerlo.
+    if (!("body" in obj)) throw new EtagMismatch("El mapa ha cambiado mientras se leía");
     return { data: await obj.arrayBuffer(), etag: obj.etag };
   }
 }

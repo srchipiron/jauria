@@ -59,7 +59,7 @@ export type ClubAdmin = {
 // pendientes y los clubes; a la derecha en el ordenador, el modo actualización y el registro.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }, { data: deAvisosDePago }, cobro, { data: deVigilancia }] = await Promise.all([
+  const [{ data, error: e1 }, { data: avisos, error: e2 }, { data: anotado }, { data: peticiones, error: e3 }, { data: sitio }, { count: reportes, error: e4 }, { data: deAvisosDePago, error: e5 }, cobro, { data: deVigilancia, error: e6 }, { data: deSinRevisar, error: e7 }, { count: pegatinas, error: e8 }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_incidencias"),
     supabase.rpc("admin_registro"),
@@ -72,13 +72,15 @@ export default async function Administracion({ searchParams }: { searchParams: P
     datosDeCobro(),
     // Lo raro de las últimas 24 horas (migración 168): fallos al entrar, frenados, cuentas nuevas y errores.
     supabase.rpc("admin_vigilancia"),
+    // Creados desde «Crea tu club» y aún sin revisar (privados hasta que se den por buenos): lo primero de la portada.
+    supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en"),
+    // Pegatinas que esperan tu visto bueno para salir en el muro de la portada (migración 161).
+    supabase.from("pegatinas").select("club_id", { count: "exact", head: true }).eq("estado", "pendiente"),
   ]);
+  // Si algo no se ha podido leer, «Todo en orden» sería mentira.
+  const sinLeer = [e1, e2, e3, e4, e5, e6, e7, e8].some(Boolean);
   const vigilancia = (deVigilancia ?? null) as Vigilancia | null;
   const rara = vigilancia ? actividadRara(vigilancia) : null;
-  // Creados desde «Crea tu club» y aún sin revisar (privados hasta que se den por buenos): lo primero de la portada.
-  const { data: deSinRevisar } = await supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en");
-  // Pegatinas que esperan tu visto bueno para salir en el muro de la portada (migración 161).
-  const { count: pegatinas } = await supabase.from("pegatinas").select("club_id", { count: "exact", head: true }).eq("estado", "pendiente");
   const sinRevisar = (deSinRevisar ?? []) as { id: string; nombre: string; tipo: string; creado_en: string }[];
   const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
   const parada = Boolean(sitio?.mantenimiento);
@@ -209,6 +211,11 @@ export default async function Administracion({ searchParams }: { searchParams: P
         <div className="flex min-w-0 flex-col gap-8">
           <section aria-labelledby="atencion">
             <TituloSeccion id="atencion">Lo que pide tu atención</TituloSeccion>
+            {sinLeer ? (
+              <p role="alert" className="mb-3 border-l-4 border-amber-400 py-1 pl-3">
+                No se ha podido leer todo: puede faltar algo aquí. Recarga en un momento.
+              </p>
+            ) : null}
             {atencion.length ? (
               <ul className="flex flex-col border-t border-tono/10">
                 {atencion.map(({ href, Icono, texto, ayuda }) => (
@@ -226,7 +233,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : sinLeer ? null : (
               <p className="flex items-center gap-2 border-l-4 border-exito py-1 pl-3 font-semibold">
                 <CircleCheck className="size-5 shrink-0 text-exito" />
                 Todo en orden: ni avisos, ni altas, ni reportes pendientes.

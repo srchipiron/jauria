@@ -15,7 +15,8 @@ import { NOMBRE_TIPO_MOTO, type TipoMoto } from "@/lib/tipos";
 const leer = cache(async (cartel: string): Promise<MotoRobada | null> => {
   if (!/^[0-9a-f]{32}$/.test(cartel)) return null;
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("moto_robada", { p_cartel: cartel });
+  const { data, error } = await supabase.rpc("moto_robada", { p_cartel: cartel });
+  if (error) throw new Error(error.message);
   return (data as MotoRobada | null) ?? null;
 });
 

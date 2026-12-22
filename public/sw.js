@@ -6,7 +6,7 @@
 // Y los avisos con la app cerrada (v0.65.0, migración 115): el aviso solo trae el club; aquí se pregunta qué hay sin
 // ver (con la sesión de este móvil) y se enseña en la pantalla. Tocarlo abre la app donde toca.
 // Al cambiar este fichero, subir VERSION para que los móviles tiren lo guardado antes (las hojas no se tiran).
-const VERSION = "jauria-2";
+const VERSION = "jauria-3";
 const HOJAS = "jauria-hojas";
 const SIN_CONEXION = "/sin-conexion";
 const GUARDADO = [SIN_CONEXION, "/icono.svg", "/iconos/icono-192.png"];
@@ -45,8 +45,11 @@ self.addEventListener("activate", (evento) => {
 async function sinRed(peticion) {
   const salida = new URL(peticion.url).pathname.match(DE_UNA_SALIDA);
   if (salida) {
-    const hoja = await (await caches.open(HOJAS)).match(`${salida[1]}/hoja`);
-    if (hoja) return hoja;
+    const cache = await caches.open(HOJAS);
+    const hoja = await cache.match(`${salida[1]}/hoja`);
+    // Lleva teléfonos: pasada la salida, ya no se enseña.
+    if (hoja && new Date(hoja.headers.get("X-Jauria-Hasta") ?? 0).getTime() >= Date.now()) return hoja;
+    if (hoja) await cache.delete(`${salida[1]}/hoja`);
   }
   return (await caches.match(SIN_CONEXION)) ?? Response.error();
 }

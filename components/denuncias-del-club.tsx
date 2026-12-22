@@ -113,7 +113,7 @@ async function ListaDeDenuncias({ club }: { club: { slug: string; id: string } |
                 {mensaje ? <p className="rounded-lg bg-card p-3 whitespace-pre-line">«{mensaje.texto}»</p> : null}
                 {foto ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={urlDeFoto(foto.ruta)!} alt="Foto reportada" className="max-h-48 w-auto self-start rounded-lg border object-cover" />
+                  <img src={urlDeFoto(foto.ruta, "pequena")!} alt="Foto reportada" loading="lazy" className="max-h-48 w-auto self-start rounded-lg border object-cover" />
                 ) : null}
                 {peligro ? (
                   <div className="flex gap-3 rounded-lg bg-card p-3">

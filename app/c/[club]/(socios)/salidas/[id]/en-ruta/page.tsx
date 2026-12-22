@@ -79,9 +79,11 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
 
   // Quien organiza (si no soy yo): su teléfono solo si `ficha_socio` deja verlo, igual que en «Tengo un problema».
   const organizaOtro = salida.creado_por && salida.creado_por !== usuario.id ? salida.creado_por : null;
-  const { data: fichaOrganizador } = organizaOtro
-    ? await supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: organizaOtro }).maybeSingle()
-    : { data: null };
+  const [{ data: fichaOrganizador }, asistencias, misPapeles] = await Promise.all([
+    organizaOtro ? supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: organizaOtro }).maybeSingle() : { data: null },
+    conChat ? misAsistencias(supabase, usuario.id) : [],
+    conChat ? misPapelesAMano(supabase, slug, usuario.id) : [],
+  ]);
   const telefono = (fichaOrganizador as { telefono: string | null } | null)?.telefono ?? null;
   const nombreOrganizador = salida.organizador ? nombreVisible(salida.organizador) : null;
   const llamable = telefonoWhatsApp(telefono);
@@ -91,7 +93,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
   const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
   const vigilar =
     llevoEsta || papeles.some((p) => p.papel === "escoba" && p.usuario_id === usuario.id)
-      ? { guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null, grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null }
+      ? { guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null, lleva: salida.creado_por ?? null, grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null }
       : null;
 
   return (
@@ -115,8 +117,8 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
             organizador={organizaOtro && nombreOrganizador ? { nombre: nombreOrganizador, telefono } : null}
             tipo={club.tipo}
             grande
-            asistencias={await misAsistencias(supabase, usuario.id)}
-            papeles={await misPapelesAMano(supabase, slug, usuario.id)}
+            asistencias={asistencias}
+            papeles={misPapeles}
           />
         ) : null
       }

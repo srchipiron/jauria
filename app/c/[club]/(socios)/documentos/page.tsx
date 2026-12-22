@@ -23,7 +23,6 @@ export const metadata: Metadata = { title: "Documentos" };
 export default async function Documentos({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, puede } = await exigirSocio(slug);
-  const conPlan = await clubConPlan(club.id);
   // Estatutos, actas y seguro son de clubes: un grupo de amigos no los tiene.
   if (!esClub(club.tipo)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("socios.gestionar") || puede("club.administrar");
@@ -31,7 +30,10 @@ export default async function Documentos({ params }: { params: Promise<{ club: s
   const veLosDocumentos = puede("privado.ver");
 
   const supabase = await crearCliente();
-  const { data } = await supabase.from("documentos").select(COLUMNAS_DOCUMENTO).eq("club_id", club.id).order("subido_en", { ascending: false });
+  const [conPlan, { data }] = await Promise.all([
+    clubConPlan(club.id),
+    supabase.from("documentos").select(COLUMNAS_DOCUMENTO).eq("club_id", club.id).order("subido_en", { ascending: false }),
+  ]);
   const documentos = (data ?? []) as Documento[];
   const grupos = CATEGORIAS_DOCUMENTO.map((c) => ({ ...c, lista: documentos.filter((d) => d.categoria === c.valor) })).filter((g) => g.lista.length);
 

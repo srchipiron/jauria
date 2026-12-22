@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { csvParaExcel } from "@/lib/exportar";
 import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
+import { usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { leerFichero } from "@/lib/almacen";
@@ -38,7 +39,11 @@ Los .csv se abren con doble clic en Excel, LibreOffice o Google Sheets.
 export async function GET() {
   const supabase = await crearCliente();
   const { data, error } = await supabase.rpc("mis_datos");
-  if (error || !data) redirect("/entrar?siguiente=/mis-datos");
+  if (error || !data) {
+    if (error?.hint === "JAU157") redirect("/entrar/codigo?siguiente=/mis-datos");
+    if (!(await usuarioActual())) redirect("/entrar?siguiente=/mis-datos");
+    return new Response("Ahora mismo no se pueden preparar tus datos. Vuelve atrás y prueba otra vez en un momento.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
   const datos = data as Fila;
   const hoy = isoAFechaLocal(new Date().toISOString()).slice(0, 10);
   const perfil = (datos.perfil as Fila | null) ?? {};
@@ -94,7 +99,11 @@ export async function GET() {
   };
 
   // Los papeles de la moto (migración 163) sí van dentro: son pocos, solo tuyos y no tienen enlace público.
-  Object.assign(ficheros, await misPapeles(supabase));
+  const papeles = await misPapeles(supabase);
+  Object.assign(ficheros, papeles.ficheros);
+  if (papeles.faltan.length) {
+    ficheros["LEEME.txt"] = strToU8(`${LEEME}\nOJO: estos papeles no se han podido leer ahora y no van dentro. Vuelve a bajarlo más tarde:\n${papeles.faltan.map((f) => `- ${f}`).join("\n")}\n`);
+  }
 
   const zip = zipSync(ficheros, { level: 6 });
   return new Response(zip, {
@@ -107,23 +116,28 @@ export async function GET() {
 }
 
 /** Los papeles de mis motos, con su fichero: primero con mi sesión (solo los míos), después la ruta con la de servicio. */
-async function misPapeles(supabase: Awaited<ReturnType<typeof crearCliente>>): Promise<Record<string, Uint8Array>> {
-  const { data } = await supabase.from("taller_papeles").select("id, clase, titulo, nombre_fichero, moto:motos(nombre)").limit(200);
+async function misPapeles(supabase: Awaited<ReturnType<typeof crearCliente>>): Promise<{ ficheros: Record<string, Uint8Array>; faltan: string[] }> {
+  const { data, error } = await supabase.from("taller_papeles").select("id, clase, titulo, nombre_fichero, moto:motos(nombre)").limit(200);
   const papeles = (data ?? []) as unknown as (Pick<Papel, "id" | "clase" | "titulo" | "nombre_fichero"> & { moto: { nombre: string | null } | null })[];
   const servicio = crearClienteDeServicio();
-  if (!papeles.length || !servicio) return {};
+  if (error || (papeles.length && !servicio)) return { ficheros: {}, faltan: ["todos los papeles de Mi taller"] };
+  if (!papeles.length || !servicio) return { ficheros: {}, faltan: [] };
   const { data: rutas } = await servicio.from("taller_papeles").select("id, ruta").in("id", papeles.map((p) => p.id));
   const rutaDe = new Map((rutas ?? []).map((r) => [r.id as string, r.ruta as string]));
   const limpio = (t: string) => t.replace(/[\\/:*?"<>|\r\n]+/g, " ").trim().slice(0, 60) || "papel";
   const salida: Record<string, Uint8Array> = {};
+  const faltan: string[] = [];
   for (const p of papeles) {
     const ruta = rutaDe.get(p.id);
     const fichero = ruta ? await leerFichero(ruta) : null;
-    if (!fichero?.ok) continue;
+    if (!fichero?.ok) {
+      faltan.push(nombreDePapel(p));
+      continue;
+    }
     const extension = p.nombre_fichero.split(".").pop()?.toLowerCase() ?? "pdf";
     let nombre = `papeles/${limpio(p.moto?.nombre ?? "Moto")} - ${limpio(nombreDePapel(p))}.${extension}`;
     for (let n = 2; nombre in salida; n++) nombre = nombre.replace(/( \(\d+\))?\.[^.]+$/, ` (${n}).${extension}`);
     salida[nombre] = new Uint8Array(await fichero.arrayBuffer());
   }
-  return salida;
+  return { ficheros: salida, faltan };
 }

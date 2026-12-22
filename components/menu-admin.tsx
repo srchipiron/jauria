@@ -107,7 +107,7 @@ export function MenuAdminLateral({ laboratorio, avisos, miClub }: { laboratorio:
           </Link>
         ) : null}
         {/* Con club, «Ir a mi club» ocupa la fila y «Salir» va en icono; sin club, «Salir» con su nombre. */}
-        <form action={salir} className={miClub ? undefined : "flex-1"}>
+        <form data-salir action={salir} className={miClub ? undefined : "flex-1"}>
           <button
             type="submit"
             aria-label="Salir"
@@ -210,7 +210,7 @@ export function MenuAdminAbajo({ laboratorio, avisos, miClub }: { laboratorio: b
             </Link>
           ) : null}
           <BotonTema className="size-12" />
-          <form action={salir}>
+          <form data-salir action={salir}>
             <button type="submit" className="flex h-12 items-center gap-2 rounded-xl border border-tono/15 px-4 font-bold hover:bg-tono/5">
               <LogOut className="size-5" />
               Salir

@@ -5,7 +5,7 @@ import { Simbolo } from "@/components/marca";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaConAnio } from "@/lib/formato";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, papelEnElClub, type Rol, type TipoClub } from "@/lib/tipos";
+import { papelEnElClub, type Rol, type TipoClub } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Comprobar carné", robots: { index: false, follow: false } };
 
@@ -30,7 +30,9 @@ type Carne = {
 export default async function ComprobarCarne({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const supabase = await crearCliente();
-  const { data } = /^[0-9a-f]{64}$/.test(token) ? await supabase.rpc("ver_carne", { p_token: token }) : { data: null };
+  const { data, error } = /^[0-9a-f]{64}$/.test(token) ? await supabase.rpc("ver_carne", { p_token: token }) : { data: null, error: null };
+  // Un fallo no es «este carné no vale».
+  if (error) throw new Error(error.message);
   const carne = ((data ?? []) as Carne[])[0];
   const foto = carne ? urlDeFoto(carne.foto_ruta, "pequena") : null;
   // Un club que no lleva cuotas (`sin_cuotas`) tampoco dice «al día» ni «pendientes» en su carné.

@@ -13,3 +13,8 @@ export function cn(...clases: ClassValue[]) {
 export function tinta(color: string | null | undefined): React.CSSProperties | undefined {
   return color ? ({ color, "--tinta": color } as React.CSSProperties) : undefined;
 }
+
+/** Un parámetro de la dirección, aunque venga repetido (`?q=a&q=b` llega como lista). */
+export function unValor(v: string | string[] | undefined): string {
+  return (Array.isArray(v) ? v[0] : v) ?? "";
+}

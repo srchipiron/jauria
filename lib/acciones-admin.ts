@@ -9,7 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { correoDeClubRevisado, correoDeInvitacion, correoDeRespuesta } from "@/lib/correo/avisos";
 import { direccionDelSitio, GALLETA_ARREGLAR } from "@/lib/sesion";
 import { mensajeDeError } from "@/lib/errores";
-import { borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFicheros, quitarPapeles, rutasDe, rutasDePapeles } from "@/lib/fotos-servidor";
+import { borrarFicherosDeCuenta, borrarFotos, copiarFotosAntiguas, guardarImagenComoSistema, quitarFicheros, quitarPapeles, rutasDe, rutasDePapeles } from "@/lib/fotos-servidor";
 import { almacenListo } from "@/lib/almacen";
 import { contrasenaDePrueba, emailDePrueba, FOTOS_DE_PRUEBA, fotoDibujada, personaInventada, type FotosDePrueba } from "@/lib/laboratorio";
 import { titularCompleto } from "@/lib/legal";
@@ -491,7 +491,7 @@ export async function borrarUsuarioLabAdmin(usuarioId: string, _previo: EstadoAc
   const papeles = await rutasDePapeles(servicio, { usuario: usuarioId });
   const { error } = await servicio.auth.admin.deleteUser(usuarioId);
   if (error) return { error: "No se ha podido borrar (si es el único presidente de un club, nombra antes a otro)." };
-  await borrarFotos(servicio, rutas);
+  await borrarFicherosDeCuenta(servicio, rutas);
   await quitarPapeles(papeles);
   revalidatePath("/admin/laboratorio");
   return { ok: "Usuario de prueba borrado." };
@@ -587,7 +587,7 @@ export async function borrarUsuarioAdmin(usuarioId: string, email: string, _prev
   const papeles = await rutasDePapeles(servicio, { usuario: usuarioId });
   const { error } = await servicio.auth.admin.deleteUser(usuarioId);
   if (error) return { error: "No se ha podido borrar. Si es el único presidente de un club, nombra antes a otro desde la ficha del club." };
-  await borrarFotos(servicio, rutas);
+  await borrarFicherosDeCuenta(servicio, rutas);
   await quitarPapeles(papeles);
   await supabase.rpc("admin_anotar", { p_accion: "Cuenta borrada", p_detalle: { usuario: usuarioId, email } });
   revalidatePath("/admin", "layout");
@@ -742,9 +742,13 @@ export async function cambiarDeSalidaAdmin(usuarioId: string, deId: string, _pre
 /** Borra un mensaje suyo del chat o un comentario. */
 export async function borrarMensajeAdmin(mensajeId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(mensajeId)) return { error: "No se encuentra el mensaje." };
-  const supabase = await crearCliente();
+  const { supabase, ok } = await soyAdmin();
+  if (!ok) return { error: "Solo la administración de Jauría puede hacer esto." };
+  // Si era de voz, su fichero se quita también.
+  const { data: mensaje } = (await crearClienteDeServicio()?.from("chat_mensajes").select("audio_ruta").eq("id", mensajeId).maybeSingle()) ?? { data: null };
   const { error } = await supabase.rpc("admin_borrar_mensaje", { p_mensaje: mensajeId });
   if (error) return { error: mensajeDeError(error) };
+  if (mensaje?.audio_ruta) await quitarFicheros([mensaje.audio_ruta as string]);
   revalidatePath("/", "layout");
   return { ok: "Borrado." };
 }

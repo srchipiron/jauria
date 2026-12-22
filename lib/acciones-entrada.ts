@@ -4,7 +4,7 @@ import { contrasenaFloja } from "@/lib/contrasenas";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { correoDeBienvenida, correoParaConfirmar } from "@/lib/correo/avisos";
+import { apuntarSinConfirmar, correoDeBienvenida, correoParaConfirmar } from "@/lib/correo/avisos";
 import { mensajeDeError } from "@/lib/errores";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -124,7 +124,8 @@ export async function registrarmeConEnlace(token: string, _previo: EstadoAccion,
     const { clubId } = await idDelClub(slug as string);
     const sitio = await direccionDelSitio();
     const usuarioId = creada.user.id;
-    after(() => correoParaConfirmar({ sitio, usuarioId, clubId, nueva: true }));
+    await apuntarSinConfirmar(usuarioId);
+    after(() => correoParaConfirmar({ sitio, usuarioId, clubId }));
   }
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(`/c/${slug as string}/inicio`);

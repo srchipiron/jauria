@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Download, Lock, RadioTower } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { intentar } from "@/lib/intentar";
 import { apagarLaRadioDeLaApp, laAppLlevaLaRadio, paseDeRadio } from "@/lib/acciones";
 import { APK, APK_CON_RADIO, enlaceALaApp, numeroDeLaApp } from "@/lib/apk";
 import { medir } from "@/lib/medir";
@@ -64,8 +65,10 @@ export function RadioEnLaApp({ salidaId }: { salidaId: string }) {
 
   async function apagar() {
     setOcupado(true);
-    await apagarLaRadioDeLaApp(salidaId).catch(() => null);
+    setAviso(null);
+    const { error } = await intentar(() => apagarLaRadioDeLaApp(salidaId));
     setOcupado(false);
+    if (error) return setAviso("No se ha podido apagar. Pulsa «Apagar» en el aviso de la app o prueba otra vez.");
     setActiva(false);
   }
 
