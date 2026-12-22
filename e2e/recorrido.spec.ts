@@ -2514,6 +2514,10 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await expect(page.getByText("Femenino", { exact: true })).toBeVisible();
     await expect(page.getByText("«socia»")).toHaveCount(0);
 
+    // Ni el logro de organizar se llama como un cargo (auditoría del 17/12/2026).
+    await page.goto("/c/ejemplo-norte/logros");
+    await expect(page.locator('[data-logro="jefe-de-ruta"]')).toContainText("Abre camino");
+
     // La ayuda tampoco habla de socias ni presidentas.
     await page.goto("/c/ejemplo-norte/ayuda");
     await expect(page.getByText("¿Puedo salir en femenino?")).toBeVisible();
