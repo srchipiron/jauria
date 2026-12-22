@@ -52,7 +52,7 @@ update public.miembros set rol = 'socio' where club_id = 'c0000000-0000-4000-800
 select is((select estado from public.solicitudes where usuario_id = '10000000-0000-4000-8000-000000000012'), 'aceptada',
   'al hacerlo socio, su petición queda aceptada');
 select is(tests.error_de($$update public.solicitudes set usuario_id = '10000000-0000-4000-8000-000000000010' where usuario_id = '10000000-0000-4000-8000-000000000012'$$),
-  'JAU086', 'quién la pidió no se cambia');
+  '42501', 'quién la pidió no se cambia (desde la migración 169, ni se puede intentar: solo se toca el estado)');
 reset role;
 
 select * from finish();

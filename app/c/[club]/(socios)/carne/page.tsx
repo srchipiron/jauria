@@ -11,7 +11,7 @@ import { rangoDe, type Progreso } from "@/lib/manada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { SinPlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, palabras, papelEnElClub, type Rol } from "@/lib/tipos";
+import { esClub, palabras, papelEnElClub, type Rol } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi carné" };
 
@@ -36,7 +36,7 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
   const [{ club, miClub, usuario, fotoDeMoto, puede }, aj] = await Promise.all([exigirSocio(slug), ajustesManada()]);
   const supabase = await crearCliente();
   const conNormas = esClub(club.tipo) && club.normas_activas;
-  const [{ data: token }, { data: manada }, { data: completa }, { data: misPuntos }] = await Promise.all([
+  const [{ data: token, error }, { data: manada }, { data: completa }, { data: misPuntos }] = await Promise.all([
     supabase.rpc("mi_carne", { p_club: club.id }),
     supabase.rpc("manada_con_rango", { p_club: club.id }),
     supabase.rpc("web_completa", { p_club: club.id }),
@@ -44,8 +44,10 @@ export default async function MiCarne({ params }: { params: Promise<{ club: stri
   ]);
   // Desde mayo de 2027, el carné va con el plan en un club (en un grupo, siempre).
   if (completa === false && esClub(club.tipo)) return <SinPlan titulo="Mi carné" que="El carné" slug={slug} administra={puede("club.administrar")} />;
+  if (error) throw new Error(error.message);
   if (!token) return <Vacio>El carné es para la gente del {palabras(club.tipo).club}. Si administras Jauría, no tienes carné aquí.</Vacio>;
-  const { data } = await supabase.rpc("ver_carne", { p_token: token as string });
+  const { data, error: sinCarne } = await supabase.rpc("ver_carne", { p_token: token as string });
+  if (sinCarne) throw new Error(sinCarne.message);
   const carne = ((data ?? []) as Carne[])[0];
   if (!carne) return <Vacio>No se encuentra tu carné.</Vacio>;
 

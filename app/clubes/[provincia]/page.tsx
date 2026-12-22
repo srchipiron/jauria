@@ -1,5 +1,6 @@
 import { CalendarioDeRutas } from "@/components/calendario-de-rutas";
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin } from "lucide-react";
@@ -20,11 +21,14 @@ const COLUMNAS_CLUB = "id, slug, nombre, lema, localidad, provincia, color, logo
 
 // Los clubes y grupos de una provincia y sus rutas abiertas: la página que sale al buscar «motoclub en Almería» o
 // «rutas en moto por Almería». Pública. Una provincia sin clubes no se deja a los buscadores (página vacía).
-async function cargar(slug: string) {
+// Con `cache`: la página y su título la piden una sola vez.
+const cargar = cache(async function cargar(slug: string) {
   const provincia = provinciaPorSlug(slug);
   if (!provincia) return null;
   const supabase = await crearCliente();
-  const { data } = await supabase.from("clubes").select(COLUMNAS_CLUB).eq("activo", true).order("nombre").limit(500);
+  const { data, error } = await supabase.from("clubes").select(COLUMNAS_CLUB).eq("activo", true).order("nombre").limit(500);
+  // Sin esto, un fallo dejaba la provincia «sin clubes» y le decía a Google que no la guardara.
+  if (error) throw new Error(error.message);
   const clubes = ((data ?? []) as (ClubDelDirectorio & { id: string })[]).filter((c) => provinciaDe(c.provincia)?.nombre === provincia.nombre);
   const { data: salidas } = clubes.length
     ? await supabase
@@ -39,7 +43,7 @@ async function cargar(slug: string) {
         .limit(12)
     : { data: [] };
   return { provincia, clubes, salidas: (salidas ?? []) as Salida[] };
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cargado = await cargar((await params).provincia);

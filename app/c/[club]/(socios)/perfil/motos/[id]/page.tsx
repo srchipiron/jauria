@@ -21,10 +21,14 @@ export default async function CambiarMoto({ params }: { params: Promise<{ club: 
   const { usuario } = await exigirSocio(slug);
   if (!ES_UUID.test(id)) notFound();
   const supabase = await crearCliente();
-  const { data } = await supabase.from("motos").select(COLUMNAS_MOTO).eq("id", id).eq("usuario_id", usuario.id).maybeSingle();
+  const [{ data, error }, { data: reservado, error: sinReservado }] = await Promise.all([
+    supabase.from("motos").select(COLUMNAS_MOTO).eq("id", id).eq("usuario_id", usuario.id).maybeSingle(),
+    supabase.from("motos_reservado").select("matricula").eq("moto_id", id).maybeSingle(),
+  ]);
+  // Si no se ha podido leer, no se pinta: al guardar con el hueco vacío se borraría la matrícula.
+  if (error || sinReservado) throw error ?? sinReservado;
   if (!data) notFound();
   const m = data as Moto;
-  const { data: reservado } = await supabase.from("motos_reservado").select("matricula").eq("moto_id", m.id).maybeSingle();
   const matricula = (reservado?.matricula as string | undefined) ?? null;
 
   return (

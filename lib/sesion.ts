@@ -23,13 +23,16 @@ export const usuarioActual = cache(async (): Promise<{ id: string; email: string
 });
 
 /** Clubes del usuario con su rol y permisos. Vacío si no hay sesión. */
-export const misClubes = cache(async (): Promise<MiClub[]> => {
-  if (!(await usuarioActual())) return [];
+export const misClubes = cache(async (): Promise<MiClub[]> => (await leerMisClubes()).clubes);
+
+/** Lo mismo, diciendo si ha fallado: «no se ha podido mirar» no es «no está en ningún club». */
+const leerMisClubes = cache(async (): Promise<{ clubes: MiClub[]; error: unknown }> => {
+  if (!(await usuarioActual())) return { clubes: [], error: null };
   const supabase = await crearCliente();
   const { data, error } = await supabase.rpc("mis_clubes");
   // Tiene la verificación en dos pasos y aún no ha escrito el código (por si la sesión guardada no lo sabía todavía).
   if (error?.hint === "JAU157") redirect("/entrar/codigo");
-  return (data ?? []) as MiClub[];
+  return { clubes: (data ?? []) as MiClub[], error };
 });
 
 /**
@@ -78,20 +81,23 @@ export const misDatosParaRellenar = cache(async (): Promise<MisDatos | null> => 
 
 export const clubPorSlug = cache(async (slug: string): Promise<Club | null> => {
   const supabase = await crearCliente();
-  const { data } = await supabase.from("clubes").select(COLUMNAS_CLUB).eq("slug", slug).maybeSingle();
+  const { data, error } = await supabase.from("clubes").select(COLUMNAS_CLUB).eq("slug", slug).maybeSingle();
+  // Un fallo pasajero no es «este club no existe»: sale la pantalla de error, con su «Reintentar».
+  if (error) throw error;
   return data as Club | null;
 });
 
 /** Lo que hay sin ver en un club y qué avisos quiere el usuario (todo encendido si no ha dicho nada). */
-export async function misAvisos(clubId: string): Promise<{ avisos: Aviso[]; preferencias: PreferenciasAvisos }> {
+export async function misAvisos(clubId: string): Promise<{ avisos: Aviso[]; preferencias: PreferenciasAvisos; error: unknown }> {
   const supabase = await crearCliente();
-  const [{ data: avisos }, { data: preferencias }] = await Promise.all([
+  const [{ data: avisos, error: sinAvisos }, { data: preferencias, error: sinPreferencias }] = await Promise.all([
     supabase.rpc("mis_avisos", { p_club: clubId }),
     supabase.from("preferencias_avisos").select(COLUMNAS_PREFERENCIAS).maybeSingle(),
   ]);
   return {
     avisos: (avisos ?? []) as Aviso[],
     preferencias: (preferencias as PreferenciasAvisos | null) ?? PREFERENCIAS_DE_PARTIDA,
+    error: sinAvisos ?? sinPreferencias,
   };
 }
 
@@ -135,10 +141,12 @@ export const exigirSocio = cache(async (slug: string) => {
     redirect(`/entrar?club=${slug}${vuelta}`);
   }
   const supabase = await crearCliente();
-  const [clubes, { data: perfil }] = await Promise.all([
-    misClubes(),
+  const [{ clubes, error: sinClubes }, { data: perfil }] = await Promise.all([
+    leerMisClubes(),
     supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta, genero").eq("id", usuario.id).maybeSingle(),
   ]);
+  // Si no se ha podido mirar, no se le echa a la web pública como si ya no fuera de aquí.
+  if (sinClubes) throw sinClubes;
   // La administración de Jauría entra en cualquier club para arreglar cosas (la base de datos le da todos los permisos
   // menos apuntarse a salidas); en los suyos, solo si ha entrado a arreglar desde su panel.
   const miClub = await miClubEn(club, clubes);

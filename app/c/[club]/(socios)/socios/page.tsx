@@ -8,7 +8,7 @@ import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { clubPorSlug, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, NOMBRE_TIPO_MOTO, nombreVisible, palabras, papelEnElClub, type Genero, type Rol, type TipoMoto } from "@/lib/tipos";
+import { NOMBRE_TIPO_MOTO, nombreVisible, palabras, papelEnElClub, type Genero, type Rol, type TipoMoto } from "@/lib/tipos";
 
 export async function generateMetadata({ params }: { params: Promise<{ club: string }> }): Promise<Metadata> {
   const club = await clubPorSlug((await params).club);
@@ -30,7 +30,6 @@ const GRUPOS: { titulo: string; enGrupo: string; roles: Rol[] }[] = [
 export default async function Socios({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, miClub, usuario, puede } = await exigirSocio(slug);
-  const NOMBRE_ROL = nombresDeRol(club.tipo);
   const pal = palabras(club.tipo);
 
   if (!puede("privado.ver")) {

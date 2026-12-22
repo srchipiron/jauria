@@ -36,7 +36,7 @@ import { urlDeFoto } from "@/lib/fotos";
 import { estadoAdmin, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_SALIDA, type Club, type Salida } from "@/lib/tipos";
-import { tinta } from "@/lib/utils";
+import { tinta, unValor } from "@/lib/utils";
 
 type ClubDeLista = Pick<Club, "id" | "slug" | "nombre" | "lema" | "localidad" | "provincia" | "color" | "logo_ruta" | "portada_ruta" | "tipo">;
 
@@ -230,21 +230,25 @@ const ligaDeLaPortada = unstable_cache(
 );
 
 // Portada de Jauría. Quien ya ha entrado va directo a su club (es la pantalla que abre la app instalada).
+const SEMANA = 7 * 86_400_000;
+// El 1/1/1970 fue jueves: sumando 3 días (y 1 hora, la de España en invierno) las semanas empiezan el lunes a las 0:00.
+const DESFASE = 3 * 86_400_000 + 3_600_000;
+const semanaDeHoy = () => Math.floor((Date.now() + DESFASE) / SEMANA);
+/** El lunes de esta semana: «La ruta de la semana» se elige entre las de antes, para que no cambie a mitad de semana. */
+const esteLunes = () => new Date(semanaDeHoy() * SEMANA - DESFASE).toISOString();
+
 /** Una de la lista que cambia cada lunes (hora peninsular) y es la misma para todos durante la semana. */
 function deLaSemana<T>(lista: T[]): T | null {
-  if (!lista.length) return null;
-  // El 1/1/1970 fue jueves: sumando 3 días (y 1 hora, la de España en invierno) las semanas empiezan el lunes a las 0:00.
-  const semana = Math.floor((Date.now() + 3 * 86_400_000 + 3_600_000) / (7 * 86_400_000));
-  return lista[semana % lista.length]!;
+  return lista.length ? lista[semanaDeHoy() % lista.length]! : null;
 }
 
-export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function Portada({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
   const mios = await misClubes();
   if (mios[0]) redirect(`/c/${mios[0].slug}/inicio`);
   if ((await estadoAdmin()) !== null) redirect("/admin");
 
   // Lo que se busca, sin signos que puedan romper el filtro.
-  const q = ((await searchParams).q ?? "").replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, 40);
+  const q = unValor((await searchParams).q).replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, 40);
 
   const supabase = await crearCliente();
   let consulta = supabase
@@ -279,7 +283,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
       .eq("abierta", true)
       .eq("oficial", true)
       .eq("estado", "programada")
-      .lt("fecha", new Date().toISOString())
+      .lt("fecha", esteLunes())
       .not("ruta", "is", null)
       .gt("ruta_km", 0)
       .order("fecha", { ascending: false })

@@ -44,7 +44,7 @@ export default async function MarcoDeAdministracion({ children }: { children: Re
             <Link href="/admin" className="min-w-0 flex-1">
               <Marca />
             </Link>
-            <form action={salir}>
+            <form data-salir action={salir}>
               <Button type="submit" variant="ghost" size="sm">
                 <LogOut />
                 Salir

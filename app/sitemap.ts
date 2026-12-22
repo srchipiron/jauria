@@ -27,11 +27,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!url || !anon) return fijas;
   // Sin sesión, como un visitante cualquiera: solo lo que ve cualquiera.
   const supabase = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
-  const [{ data: clubes }, { data: salidas }, { data: noticias }] = await Promise.all([
+  const [{ data: clubes, error: e1 }, { data: salidas, error: e2 }, { data: noticias, error: e3 }] = await Promise.all([
     supabase.from("clubes").select("id, slug, provincia").eq("activo", true).limit(5000),
     supabase.from("salidas").select("id, club_id").eq("abierta", true).eq("estado", "programada").gte("fecha", new Date().toISOString()).limit(5000),
     supabase.from("noticias").select("id, club_id, publicada_en").eq("visibilidad", "publica").order("publicada_en", { ascending: false }).limit(5000),
   ]);
+  // Con un fallo, Next sigue dando el mapa de antes (uno a medias diría a los buscadores que los clubes ya no están).
+  if (e1 || e2 || e3) throw new Error((e1 ?? e2 ?? e3)!.message);
   const slugs = new Map((clubes ?? []).map((c) => [c.id as string, c.slug as string]));
   const provincias = new Set<string>();
   for (const c of clubes ?? []) {

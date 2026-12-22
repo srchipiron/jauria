@@ -112,7 +112,8 @@ public class RadioService extends Service {
                     } catch (Exception e) {
                         // Sin red: el pase caduca solo al acabar la salida.
                     }
-                    stopSelf();
+                    // Con su número: si mientras tanto se ha vuelto a encender, no se apaga la nueva.
+                    stopSelf(id);
                 });
             } else {
                 stopSelf();
@@ -399,6 +400,8 @@ public class RadioService extends Service {
             grabacion = null;
             microDelCasco(false);
             pitar(ToneGenerator.TONE_PROP_NACK, 300);
+            // Lo que había en la cola sigue sonando.
+            sonarSiguiente();
         }
     }
 

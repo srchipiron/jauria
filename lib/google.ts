@@ -59,8 +59,8 @@ export async function clienteDeGoogle(): Promise<string | null> {
 export async function correoSinConfirmar(usuarioId: string): Promise<boolean> {
   const servicio = crearClienteDeServicio();
   if (!servicio) return true;
-  const { data } = await servicio.from("correo_verificado").select("verificado_en").eq("usuario_id", usuarioId).is("verificado_en", null).maybeSingle();
-  return !!data;
+  const { data, error } = await servicio.from("correo_verificado").select("verificado_en").eq("usuario_id", usuarioId).is("verificado_en", null).maybeSingle();
+  return error ? true : !!data;
 }
 
 /**

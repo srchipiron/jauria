@@ -100,7 +100,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       // El simpatizante de un club: si ya ha pedido ser socio.
       !veoLoPrivado && deClub ? supabase.rpc("he_pedido_ser_socio", { p_club: club.id }) : Promise.resolve({ data: null }),
       // Los km más altos apuntados en Mi taller (para lo que vence por km).
-      supabase.from("taller_apuntes").select("moto_id, km").eq("usuario_id", usuario.id).not("km", "is", null).order("km", { ascending: false }).limit(200),
+      supabase.from("taller_apuntes").select("moto_id, km").eq("usuario_id", usuario.id).not("km", "is", null).order("km", { ascending: false }).limit(1000),
       // Abrir el inicio da por visto el aviso «Ya eres de pleno derecho» (al pasar de simpatizante o aspirante a socio).
       supabase.rpc("marcar_visto", { p_canal: "socio", p_ref: club.id }),
       // Los avisos de peligro vivos (para «Peligros» en los accesos) y si ya he escrito en el chat (primeros pasos):
@@ -119,6 +119,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
             .gte("salidas.fecha", hace14)
             .lt("salidas.fecha", new Date().toISOString())
             .eq("salidas.estado", "programada")
+            .order("salidas(fecha)", { ascending: false })
             .limit(5)
         : Promise.resolve({ data: [] }),
       // ¿Tiene algo apuntado en Mi taller? Si no, el cuadro invita a empezar en vez de decir «Al día».

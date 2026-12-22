@@ -10,6 +10,7 @@ import { fechaCorta } from "@/lib/formato";
 import { nombresDeRol, type Rol, type TipoClub } from "@/lib/tipos";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
+import { unValor } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Usuarios" };
 
@@ -46,9 +47,9 @@ function clubesLegibles(texto: string | null, tipos: Map<string, TipoClub>) {
 
 // Buscar a cualquiera por email, nombre o mote. Cada persona lleva a su ficha, donde se le arregla todo; si la
 // búsqueda da con una sola, se va directo a su ficha.
-export default async function Usuarios({ searchParams }: { searchParams: Promise<{ q?: string; borrada?: string }> }) {
+export default async function Usuarios({ searchParams }: { searchParams: Promise<{ q?: string | string[]; borrada?: string }> }) {
   const { q: crudo, borrada } = await searchParams;
-  const q = (crudo ?? "").trim().slice(0, 100);
+  const q = unValor(crudo).trim().slice(0, 100);
   const supabase = await crearCliente();
   const { data } = await supabase.rpc("admin_usuarios", {
     p_texto: q ? sinComodines(q) : "",

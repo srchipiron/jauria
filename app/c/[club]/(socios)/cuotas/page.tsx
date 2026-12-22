@@ -11,6 +11,7 @@ import { exigirSocio } from "@/lib/sesion";
 import { clubConPlan } from "@/lib/cobro";
 import { CandadoDePlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
+import { todas } from "@/lib/supabase/todas";
 import { redirect } from "next/navigation";
 import { usaCuotas, nombreVisible } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
@@ -28,25 +29,28 @@ const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR
 export default async function Cuotas({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
-  const conPlan = await clubConPlan(club.id);
   // Las cuotas son de clubes: un grupo de amigos no las tiene.
   if (!usaCuotas(club)) redirect(`/c/${slug}/inicio`);
   const lleva = puede("socios.gestionar");
 
   const supabase = await crearCliente();
-  const [{ data: cuotasData }, { data: pagosData }, { data: miembrosData }, { data: listado }] = await Promise.all([
+  const [{ data: cuotasData }, pagos, { data: miembrosData }, { data: listado }, conPlan] = await Promise.all([
     supabase.from("cuotas").select("id, nombre, importe, vence").eq("club_id", club.id).order("creada_en", { ascending: false }),
-    supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id),
+    // Quien no sale en esta lista se pinta «sin pagar»: tiene que venir entera.
+    todas<Pago>((desde, hasta) =>
+      supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id).order("cuota_id").order("usuario_id").range(desde, hasta),
+    ),
     lleva
       ? supabase.from("miembros").select("usuario_id, perfiles(nombre, mote, foto_ruta)").eq("club_id", club.id).eq("activo", true).neq("rol", "simpatizante")
       : Promise.resolve({ data: [] }),
     lleva ? supabase.rpc("listado_socios", { p_club: club.id }) : Promise.resolve({ data: [] }),
+    clubConPlan(club.id),
   ]);
   const telefonos = new Map(((listado ?? []) as { usuario_id: string; telefono: string | null }[]).map((s) => [s.usuario_id, s.telefono]));
   const cuotas = (cuotasData ?? []) as Cuota[];
-  const pagos = (pagosData ?? []) as Pago[];
   const miembros = ((miembrosData ?? []) as unknown as Miembro[]).sort((a, b) => nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"));
-  const pagado = (cuota: string, quien: string) => pagos.find((p) => p.cuota_id === cuota && p.usuario_id === quien);
+  const porPagar = new Map(pagos.map((p) => [`${p.cuota_id}/${p.usuario_id}`, p]));
+  const pagado = (cuota: string, quien: string) => porPagar.get(`${cuota}/${quien}`);
   // «Hoy» en hora peninsular (con la de Greenwich, entre las 00:00 y las 02:00 aún sería ayer).
   const hoy = isoAFechaLocal(new Date().toISOString()).slice(0, 10);
 

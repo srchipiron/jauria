@@ -15,7 +15,7 @@ import { guardarMiPerfil, reenviarConfirmacion, salir } from "@/lib/acciones";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubesParaCambiar, direccionDelSitio, estadoAdmin, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { esClub, nombresDeRol, palabras, papelEnElClub, type Genero, type TipoMoto } from "@/lib/tipos";
+import { esClub, palabras, papelEnElClub, type Genero, type TipoMoto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -26,18 +26,19 @@ type Reservado = { telefono: string | null; telefono_visible: boolean; emergenci
 export default async function MiPerfil({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
   const { club, miClub, usuario, puede } = await exigirSocio(slug);
-  const NOMBRE_ROL = nombresDeRol(club.tipo);
   const pal = palabras(club.tipo);
   const deClub = esClub(club.tipo);
   const supabase = await crearCliente();
   // Todo a la vez. Quien está en más de un club pasa de uno a otro desde aquí.
-  const [estado, paraCambiar, { data: perfil }, { data: reservado }, { data: sinConfirmar }] = await Promise.all([
+  const [estado, paraCambiar, { data: perfil, error: sinPerfil }, { data: reservado, error: sinReservado }, { data: sinConfirmar }] = await Promise.all([
     estadoAdmin(),
     clubesParaCambiar(),
     supabase.from("perfiles").select("nombre, mote, moto, moto_tipo, localidad, sobre_mi, foto_ruta, moto_foto_ruta, genero").eq("id", usuario.id).maybeSingle(),
     supabase.from("perfiles_reservados").select("telefono, telefono_visible, emergencia_nombre, emergencia_telefono, bttalk").eq("usuario_id", usuario.id).maybeSingle(),
     supabase.rpc("mi_correo_sin_confirmar"),
   ]);
+  // Con el formulario vacío por un fallo, al guardar se borraría lo que ya tenía puesto (teléfono, emergencia…).
+  if (sinPerfil || sinReservado) throw sinPerfil ?? sinReservado;
   const admin = estado !== null;
   const p = perfil as Perfil | null;
   const r = reservado as Reservado | null;
@@ -404,7 +405,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       </Link>
 
       {/* Salir de la cuenta: aquí y no en la cabecera, donde se pulsaba sin querer (y había que volver a escribir la contraseña). */}
-      <form action={salir}>
+      <form data-salir action={salir}>
         <button type="submit" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border font-semibold text-muted-foreground hover:bg-muted hover:text-foreground">
           <LogOut className="size-5" /> Salir de mi cuenta
         </button>

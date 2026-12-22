@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, LoaderCircle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { intentar } from "@/lib/intentar";
 import { guardarSecciones } from "@/lib/acciones-web";
 import type { EstadoAccion, SeccionWeb } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
@@ -52,7 +53,7 @@ export function OrdenDeLaWeb({ slug, apartados, visibles }: Props) {
   function guardar(deSiempre: boolean) {
     empezar(async () => {
       const lista = deSiempre ? null : filas.filter((f) => f.visible).map((f) => f.clave);
-      const respuesta = await guardarSecciones(slug, lista);
+      const respuesta = await intentar(() => guardarSecciones(slug, lista));
       if (deSiempre && respuesta.ok) setFilas(filasDe(apartados, apartados.map((a) => a.clave)));
       setEstado(respuesta);
     });

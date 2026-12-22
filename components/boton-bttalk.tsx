@@ -8,7 +8,7 @@ import { BTTALK_ABRIR_ANDROID, BTTALK_PLAY } from "@/lib/radio";
 
 // Botón de la salida para la radio con BT Talk (Midland). En Android abre la app (o Google Play si no la tiene).
 // En iPhone una web no puede abrir esa app de forma segura: se le dice que la abra él y en qué grupo entrar.
-export function BotonBtTalk({ slug, grupo, nota, club, tengo }: { slug: string; grupo: string; nota: string | null; club: string; tengo: boolean }) {
+export function BotonBtTalk({ slug, grupo, nota, tengo }: { slug: string; grupo: string; nota: string | null; tengo: boolean }) {
   const [sistema, setSistema] = useState<"android" | "iphone" | "otro">("otro");
   useEffect(() => {
     const ua = navigator.userAgent;

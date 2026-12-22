@@ -33,15 +33,18 @@ export default async function ElGrupoEnRuta({ params }: { params: Promise<{ club
   const ficha = `/c/${slug}/salidas/${id}`;
   const supabase = await crearCliente();
 
-  const [{ data: fila }, { data: lista }, { data: papelesData }, { data: llegadasData }, { data: vueltasData }, { data: ubicacionesData }, { data: terminada }] =
+  // Quien consta que no fue (`fue` a falso: no llegó al punto de encuentro) no sale: su aviso taparía los de verdad.
+  const [{ data: fila }, asistencias, { data: papelesData }, llegadasLeidas, vueltasLeidas, ubicacionesLeidas, { data: terminada }, { data: telefonosData }] =
     await Promise.all([
       supabase.from("salidas").select("id, titulo, fecha, estado, creado_por").eq("id", id).eq("club_id", club.id).maybeSingle(),
-      supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta, moto)").eq("salida_id", id).order("apuntado_en"),
+      supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta, moto)").eq("salida_id", id).not("fue", "is", false).order("apuntado_en"),
       supabase.from("salida_papeles").select("papel, usuario_id").eq("salida_id", id),
       supabase.from("llegadas").select("usuario_id, llegado_en, donde").eq("salida_id", id),
       supabase.from("vueltas").select("usuario_id, vuelto_en").eq("salida_id", id),
       supabase.from("ubicaciones").select("usuario_id, lat, lon, actualizada_en").eq("salida_id", id),
       supabase.rpc("salida_terminada", { p_salida: id }),
+      // Los teléfonos que cada uno deja ver a quien organiza (las reglas de `ficha_socio`), todos de una vez.
+      supabase.rpc("telefonos_de_salida", { p_salida: id }),
     ]);
   if (!fila) notFound();
   const salida = fila as { id: string; titulo: string; fecha: string; estado: string; creado_por: string | null };
@@ -49,14 +52,16 @@ export default async function ElGrupoEnRuta({ params }: { params: Promise<{ club
   const faltan = new Date(salida.fecha).getTime() - Date.now();
   if (!llevoEsta || salida.estado === "cancelada" || faltan > 2 * HORA || faltan < -14 * HORA) redirect(ficha);
 
-  const gente = (lista ?? []) as unknown as Persona[];
+  // Si algo de esto no se ha podido leer, no se dice «Todo en orden»: esta pantalla es la de seguridad de la ruta.
+  const sinMirar = [asistencias, llegadasLeidas, vueltasLeidas, ubicacionesLeidas].some((r) => r.error);
+  const gente = (asistencias.data ?? []) as unknown as Persona[];
   const papelDe = new Map(((papelesData ?? []) as { papel: PapelEnRuta; usuario_id: string }[]).map((p) => [p.usuario_id, p.papel]));
   const guia = [...papelDe].find(([, p]) => p === "guia")?.[0] ?? null;
-  const llegadas = new Map(((llegadasData ?? []) as { usuario_id: string; llegado_en: string; donde: string }[]).map((l) => [l.usuario_id, l]));
-  const vueltas = new Map(((vueltasData ?? []) as { usuario_id: string; vuelto_en: string }[]).map((v) => [v.usuario_id, v.vuelto_en]));
+  const llegadas = new Map(((llegadasLeidas.data ?? []) as { usuario_id: string; llegado_en: string; donde: string }[]).map((l) => [l.usuario_id, l]));
+  const vueltas = new Map(((vueltasLeidas.data ?? []) as { usuario_id: string; vuelto_en: string }[]).map((v) => [v.usuario_id, v.vuelto_en]));
   const ahora = Date.now();
   const ubicaciones = new Map(
-    ((ubicacionesData ?? []) as Ubicacion[]).filter((u) => ahora - new Date(u.actualizada_en).getTime() < 3 * HORA).map((u) => [u.usuario_id, u]),
+    ((ubicacionesLeidas.data ?? []) as Ubicacion[]).filter((u) => ahora - new Date(u.actualizada_en).getTime() < 3 * HORA).map((u) => [u.usuario_id, u]),
   );
   const conSenal = (u: Ubicacion | undefined) => conSenalEn(u, ahora);
 
@@ -64,16 +69,10 @@ export default async function ElGrupoEnRuta({ params }: { params: Promise<{ club
   const frescas = [...ubicaciones.values()].filter(conSenal);
   const referencia = referenciaDelGrupo([...ubicaciones.values()], guia, ahora, salida.creado_por ?? null);
 
-  // Teléfonos: los que la ficha de cada uno deja ver a quien organiza (lo decide `ficha_socio`).
   const telefonos = new Map(
-    await Promise.all(
-      gente
-        .filter((g) => g.usuario_id !== usuario.id)
-        .map(async (g) => {
-          const { data } = await supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: g.usuario_id }).maybeSingle();
-          return [g.usuario_id, telefonoWhatsApp((data as { telefono: string | null } | null)?.telefono)] as const;
-        }),
-    ),
+    ((telefonosData ?? []) as { usuario_id: string; telefono: string | null }[])
+      .filter((t) => t.usuario_id !== usuario.id)
+      .map((t) => [t.usuario_id, telefonoWhatsApp(t.telefono)] as const),
   );
 
   const empezada = faltan <= 0;
@@ -127,10 +126,10 @@ export default async function ElGrupoEnRuta({ params }: { params: Promise<{ club
         role="status"
         className={cn(
           "rounded-xl border p-4 text-lg font-bold",
-          atencion ? "border-destructive/60 bg-destructive/10 text-destructive" : "border-exito/50 bg-exito/10",
+          atencion || sinMirar ? "border-destructive/60 bg-destructive/10 text-destructive" : "border-exito/50 bg-exito/10",
         )}
       >
-        {atencion ? (atencion === 1 ? "1 persona necesita que la mires" : `${atencion} personas necesitan que las mires`) : "Todo en orden"}
+        {atencion ? (atencion === 1 ? "1 persona necesita que la mires" : `${atencion} personas necesitan que las mires`) : sinMirar ? "Ahora mismo no se ha podido mirar cómo va el grupo. Se vuelve a intentar solo." : "Todo en orden"}
       </p>
 
       <ul className="canto divide-y divide-tono/10 rounded-xl">

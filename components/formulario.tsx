@@ -1,5 +1,6 @@
 "use client";
 
+import { intentar } from "@/lib/intentar";
 import { vibrar } from "@/lib/vibrar";
 import { useActionState, useEffect, useId, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
 import { Ban, CircleAlert, CircleCheck, LoaderCircle, LogOut, Trash2, Undo2, UserCheck, X } from "lucide-react";
@@ -47,7 +48,7 @@ function iconoDeBotonSinBorde(texto: string) {
 }
 
 export function Formulario({ accion, boton, children, className, variante, tamano, vaciar = true, confirmar, confirmarSi, icono }: Props) {
-  const [estado, enviar, enviando] = useActionState(accion, {});
+  const [estado, enviar, enviando] = useActionState((previo: EstadoAccion, datos: FormData) => intentar(() => accion(previo, datos)), {});
   const formulario = useRef<HTMLFormElement>(null);
   // Lo que se ve antes de llegar al servidor (por ejemplo, ficheros que no caben en el envío).
   const [pesado, setPesado] = useState<string | null>(null);

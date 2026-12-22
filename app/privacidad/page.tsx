@@ -219,7 +219,7 @@ export default function Privacidad() {
         <p>Empresas que tratan los datos por nuestra cuenta, con contrato y solo para esto:</p>
         <ul>
           <li>
-            <strong>Supabase</strong>: base de datos y fotos, en servidores de Irlanda (Unión Europea).
+            <strong>Supabase</strong>: base de datos y cuentas, en servidores de Irlanda (Unión Europea).
           </li>
           <li>
             <strong>Vercel</strong>: aloja la web, que funciona en Dublín (Unión Europea). Es una empresa de Estados Unidos: si hubiera algún envío fuera de la UE,
@@ -229,7 +229,8 @@ export default function Privacidad() {
             <strong>Brevo</strong>: envía los correos (recuperar la contraseña, cambiar el email). Francia (Unión Europea).
           </li>
           <li>
-            <strong>Cloudflare</strong>: gestiona el dominio de Jauría.
+            <strong>Cloudflare</strong>: gestiona el dominio de Jauría y guarda las fotos, los papeles y los audios de la radio. Es una empresa de Estados Unidos: si
+            hubiera algún envío fuera de la UE, está cubierto por las mismas garantías.
           </li>
           <li>
             <strong>Have I Been Pwned</strong>: al ponerte una contraseña, comprobamos si ha salido en filtraciones de otras webs. Solo le mandamos los 5 primeros

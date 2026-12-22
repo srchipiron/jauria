@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ShieldCheck, ArrowDown, LoaderCircle, SendHorizontal, SmilePlus, X } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { intentar } from "@/lib/intentar";
 import { borrarMensaje, denunciar, enviarMensaje, reaccionar } from "@/lib/acciones";
 import { diaDeChat, hora as horaDe, mismoDia, trozosFecha, inicial } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
@@ -239,7 +240,9 @@ export function Chat({
         setMensajes((antes) => [...viejos.filter((v) => !antes.some((a) => a.id === v.id)), ...antes]);
         setHayAnteriores(hayMas);
         requestAnimationFrame(() => window.scrollTo({ top: document.documentElement.scrollHeight - desdeAbajo }));
-      }
+      } else setAviso("No se han podido traer los mensajes de antes. Prueba otra vez.");
+    } catch {
+      setAviso("No se han podido traer los mensajes de antes. Mira si tienes cobertura.");
     } finally {
       setCargandoAnteriores(false);
     }
@@ -276,13 +279,13 @@ export function Chat({
     setTexto("");
     setRespondiendo(null);
     movimiento.current = Date.now();
-    const resultado = await enviarMensaje(slug, canal, limpio, sobre, cita?.id ?? null);
+    const resultado = await intentar(() => enviarMensaje(slug, canal, limpio, sobre, cita?.id ?? null));
     setEnviando(false);
     if (resultado.error) {
       // No se ha podido: se quita y se devuelve el texto a la caja para no perderlo.
       setMensajes((antes) => antes.filter((m) => m.id !== provisional.id));
-      setTexto(limpio);
-      setRespondiendo(cita);
+      setTexto((t) => t || limpio);
+      setRespondiendo((r) => r ?? cita);
       return setAviso(resultado.error);
     }
     await pedirNuevos();
@@ -291,12 +294,12 @@ export function Chat({
   // Denunciar un mensaje a la junta: con confirmación, que es fácil tocarlo sin querer.
   async function alDenunciar(m: Mensaje) {
     if (!window.confirm(tipo === "grupo" ? "¿Reportar este mensaje a quien lleva el grupo?" : "¿Reportar este mensaje a la junta del club?")) return;
-    const resultado = await denunciar(slug, "mensaje", m.id, m.autor_id);
+    const resultado = await intentar(() => denunciar(slug, "mensaje", m.id, m.autor_id));
     setAviso(resultado.error ?? resultado.ok ?? null);
   }
 
   async function alBorrar(id: string) {
-    const resultado = await borrarMensaje(slug, id);
+    const resultado = await intentar(() => borrarMensaje(slug, id));
     if (resultado.error) return setAviso(resultado.error);
     setMensajes((antes) => antes.filter((m) => m.id !== id));
   }
@@ -310,7 +313,7 @@ export function Chat({
       darla ? [...(lista ?? []), { emoji, usuario_id: yo }] : (lista ?? []).filter((r) => !(r.emoji === emoji && r.usuario_id === yo));
     setMensajes((antes) => antes.map((a) => (a.id === m.id ? { ...a, reacciones: cambiar(a.reacciones, poner) } : a)));
     reaccionando.current++;
-    const resultado = await reaccionar(m.id, emoji, poner);
+    const resultado = await intentar(() => reaccionar(m.id, emoji, poner));
     reaccionando.current--;
     if (resultado.error) {
       setMensajes((antes) => antes.map((a) => (a.id === m.id ? { ...a, reacciones: cambiar(a.reacciones, !poner) } : a)));

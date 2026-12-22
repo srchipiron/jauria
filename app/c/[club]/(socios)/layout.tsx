@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
 import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, clubesParaCambiar, usuarioActual } from "@/lib/sesion";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
-import { esClub, nombresDeRol, papelEnElClub } from "@/lib/tipos";
+import { esClub, papelEnElClub } from "@/lib/tipos";
 import { TutorialAlAbrir } from "@/components/guia-paso-a-paso";
 import { guiaPara, guiasPendientes } from "@/lib/guias";
 import { crearCliente } from "@/lib/supabase/server";
@@ -42,7 +42,6 @@ export default async function MarcoDelSocio({ children, params }: Props) {
         miClub.permisos,
         (vistas.data ?? []).map((v) => v.guia as string),
       ).map((g) => guiaPara(g, club.tipo));
-  const NOMBRE_ROL = nombresDeRol(club.tipo);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const { avisos, preferencias } = avisosYPreferencias ?? (await misAvisos(club.id));
 
@@ -58,7 +57,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
       <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
         {guiasAlAbrir.length ? <TutorialAlAbrir guias={guiasAlAbrir} slug={club.slug} /> : null}
         {yo?.laboratorio ? (
-          <form action={salir} className="sticky top-0 z-30 flex items-center justify-center gap-3 bg-amber-400 px-3 py-1.5 text-sm font-bold text-black">
+          <form data-salir action={salir} className="sticky top-0 z-30 flex items-center justify-center gap-3 bg-amber-400 px-3 py-1.5 text-sm font-bold text-black">
             🧪 Usuario de prueba: {nombre}
             <button type="submit" className="rounded-md bg-black/80 px-2 py-1 text-xs text-amber-300">
               Salir y volver a la administración

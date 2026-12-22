@@ -56,7 +56,8 @@ const cargar = cache(async function cargar(slug: string, id: string) {
   const club = await clubPorSlug(slug);
   if (!club) return null;
   const supabase = await crearCliente();
-  const { data } = await supabase.from("salidas").select(COLUMNAS).eq("id", id).eq("club_id", club.id).eq("abierta", true).maybeSingle();
+  const { data, error } = await supabase.from("salidas").select(COLUMNAS).eq("id", id).eq("club_id", club.id).eq("abierta", true).maybeSingle();
+  if (error) throw new Error(error.message);
   return data ? { club, salida: data as unknown as SalidaPublica } : null;
 });
 
@@ -87,26 +88,31 @@ export default async function SalidaAbierta({ params }: Props) {
     notFound();
   }
   const { club, salida } = cargado;
-  if ((await misClubes()).some((c) => c.club_id === club.id)) redirect(`/c/${slug}/salidas/${id}`);
+  const [mios, usuario] = await Promise.all([misClubes(), usuarioActual()]);
+  if (mios.some((c) => c.club_id === club.id)) redirect(`/c/${slug}/salidas/${id}`);
   // Con cuenta en otro club o grupo donde puede crear o proponer salidas: «Hacerla con…» lleva esta ruta a una salida nueva suya.
-  const paraHacerla = (await misClubes()).filter((c) => c.permisos.includes("salidas.organizar") || c.permisos.includes("salidas.proponer"));
-  const sinSesion = !(await usuarioActual());
+  const paraHacerla = mios.filter((c) => c.permisos.includes("salidas.organizar") || c.permisos.includes("salidas.proponer"));
+  const sinSesion = !usuario;
 
   const supabase = await crearCliente();
-  // ¿La tengo guardada para hacerla? (migración 164; solo veo las mías).
-  const { data: guardada } = sinSesion ? { data: null } : await supabase.from("rutas_guardadas").select("salida_id").eq("salida_id", id).maybeSingle();
-  const { data: estadoData } = salida.inscripcion ? await supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle() : { data: null };
+  const pasada = new Date(salida.fecha).getTime() < Date.now() - 12 * 60 * 60 * 1000;
+  const cancelada = salida.estado === "cancelada";
+  // A la vez: si la tengo guardada (migración 164; solo veo las mías), cómo va mi inscripción, la próxima con el mismo
+  // nombre si esta ya se hizo, y mis datos para el formulario (sin sesión, vacío; con cuenta de otro club, relleno).
+  const [{ data: guardada }, { data: estadoData }, otraVez, sitio, misDatos] = await Promise.all([
+    sinSesion ? { data: null } : supabase.from("rutas_guardadas").select("salida_id").eq("salida_id", id).maybeSingle(),
+    salida.inscripcion ? supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle() : { data: null },
+    pasada || cancelada ? proximaVez(supabase, club.id, salida.titulo, id, true) : null,
+    direccionDelSitio(),
+    misDatosParaRellenar(),
+  ]);
   const estadoInscripcion = estadoData as EstadoInscripcion | null;
   const cartel = urlDeFoto(salida.cartel_ruta);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
   const llegar = punto ? enlacesParaLlegar(punto) : null;
-  const cancelada = salida.estado === "cancelada";
-  const pasada = new Date(salida.fecha).getTime() < Date.now() - 12 * 60 * 60 * 1000;
-  const enlace = `${await direccionDelSitio()}/c/${slug}/salida/${id}`;
-  // Ya se hizo: ¿el club la vuelve a hacer? La próxima abierta con el mismo nombre, para apuntarse a esa.
-  const otraVez = pasada || cancelada ? await proximaVez(supabase, club.id, salida.titulo, id, true) : null;
+  const enlace = `${sitio}/c/${slug}/salida/${id}`;
   const dificultad = DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre;
   const datos = [
     { Icono: CalendarDays, texto: fechaLarga(salida.fecha) },
@@ -121,8 +127,6 @@ export default async function SalidaAbierta({ params }: Props) {
     salida.precio ? { Icono: Euro, texto: salida.precio } : null,
   ].filter(Boolean) as { Icono: typeof Clock; texto: string }[];
 
-  // Sin sesión, el formulario va vacío; con cuenta (de otro club), relleno.
-  const misDatos = await misDatosParaRellenar();
   // Tras entrar, de vuelta aquí: a quien es del club esta misma página le lleva a la salida por dentro, y a quien no, le
   // deja el formulario relleno.
   const entrarYVolver = `/entrar?club=${slug}&siguiente=${encodeURIComponent(`/c/${slug}/salida/${id}`)}`;
