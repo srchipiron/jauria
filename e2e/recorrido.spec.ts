@@ -4159,6 +4159,10 @@ test("una socia no ve las cuentas del club", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   const respuesta = await page.goto("/c/demo/cuentas");
   expect(respuesta?.status()).toBe(404);
+  // Se dice por qué puede ser, sin salirse del club (auditoría del 17/12/2026).
+  await expect(page.getByText(/o que sea solo para quien lleva esa parte/)).toBeVisible();
+  await page.getByRole("link", { name: "Ir al inicio" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
 });
 
 test("cada uno se lleva sus datos en un archivo desde su perfil", async ({ page }) => {
