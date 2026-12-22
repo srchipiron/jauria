@@ -13,6 +13,8 @@ import { copiarFotosAdmin, descartarPeticionAdmin, guardarCobroAdmin, modoActual
 import { datosDeCobro } from "@/lib/cobro";
 import { Campo, Input } from "@/components/ui/input";
 import type { PeticionAlta } from "@/app/admin/clubes/nuevo/page";
+import { entorno } from "@/lib/novedades";
+import { titularCompleto } from "@/lib/legal";
 
 type Vigilancia = {
   fallos_entrada: number;
@@ -82,7 +84,14 @@ export default async function Administracion({ searchParams }: { searchParams: P
   const sinRevisar = (deSinRevisar ?? []) as { id: string; nombre: string; tipo: string; creado_en: string }[];
   const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
   const parada = Boolean(sitio?.mantenimiento);
-  const pendientes = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
+  // Con el alta al momento, quien deja su email crea su club él mismo al tocar el botón del correo: hasta entonces su
+  // petición no espera por ti y va aparte, sin contar en «Lo que pide tu atención» (22/12/2026, tras Segomingueros).
+  const altaAlMomento = entorno() !== "real" || titularCompleto();
+  const abiertas = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
+  const sinConfirmar = (p: PeticionAlta) => altaAlMomento && Boolean(p.contacto_email) && !p.confirmada_en;
+  const pendientes = abiertas.filter((p) => !sinConfirmar(p));
+  const esperando = abiertas.filter(sinConfirmar);
+  const ahora = Date.now();
   const registro = (anotado ?? []) as { creado_en: string; quien: string; accion: string; detalle: Record<string, unknown> }[];
   const clubes = (data ?? []) as ClubAdmin[];
   const abiertos = ((avisos ?? []) as { estado: string }[]).filter((a) => a.estado === "abierta").length;
@@ -298,23 +307,22 @@ export default async function Administracion({ searchParams }: { searchParams: P
               <TituloSeccion>Piden darse de alta ({pendientes.length})</TituloSeccion>
               <ul className="flex flex-col gap-2">
                 {pendientes.map((p) => (
-                  <li key={p.id} className="rounded-xl border border-l-4 border-tono/10 border-l-primary bg-card p-4">
-                    <p className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold">{p.nombre_club}</span>
-                      <Badge variant="neutro">{p.tipo === "grupo" ? "Grupo" : "Motoclub"}</Badge>
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {[p.localidad, p.provincia].filter(Boolean).join(", ") || "Sin localidad"} · {p.contacto_nombre} ·{" "}
-                      {[p.contacto_email, p.contacto_telefono].filter(Boolean).join(" · ")} · {fechaCorta(p.creada_en)}
-                    </p>
-                    {p.mensaje ? <p className="mt-2 text-sm whitespace-pre-line">{p.mensaje}</p> : null}
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:max-w-sm">
-                      <Button asChild className="h-11">
-                        <Link href={`/admin/clubes/nuevo?peticion=${p.id}`}>Darlo de alta</Link>
-                      </Button>
-                      <Formulario accion={descartarPeticionAdmin.bind(null, p.id)} boton="Descartar" variante="outline" />
-                    </div>
-                  </li>
+                  <PeticionPendiente key={p.id} p={p} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {esperando.length ? (
+            <section>
+              <TituloSeccion>Esperan a confirmar su correo ({esperando.length})</TituloSeccion>
+              <p className="-mt-1 mb-3 text-sm text-muted-foreground">
+                No tienes que hacer nada: en cuanto toquen el botón del correo, se crea solo y te llega el aviso para revisarlo. Si
+                lo vuelven a pedir con otro correo y lo confirman, esta se cierra sola. A los dos días el botón caduca.
+              </p>
+              <ul className="flex flex-col gap-2">
+                {esperando.map((p) => (
+                  <PeticionPendiente key={p.id} p={p} esperando caducada={new Date(p.creada_en).getTime() < ahora - 48 * 3600_000} />
                 ))}
               </ul>
             </section>
@@ -466,5 +474,31 @@ export default async function Administracion({ searchParams }: { searchParams: P
         </div>
       </div>
     </div>
+  );
+}
+
+/** Una petición de «Crea tu club o grupo» sin atender, con sus dos botones. */
+function PeticionPendiente({ p, esperando = false, caducada = false }: { p: PeticionAlta; esperando?: boolean; caducada?: boolean }) {
+  return (
+    <li className={esperando ? "rounded-xl border border-tono/10 bg-card p-4" : "rounded-xl border border-l-4 border-tono/10 border-l-primary bg-card p-4"}>
+      <p className="flex flex-wrap items-center gap-2">
+        <span className="font-bold">{p.nombre_club}</span>
+        <Badge variant="neutro">{p.tipo === "grupo" ? "Grupo" : "Motoclub"}</Badge>
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {[p.localidad, p.provincia].filter(Boolean).join(", ") || "Sin localidad"} · {p.contacto_nombre} ·{" "}
+        {[p.contacto_email, p.contacto_telefono].filter(Boolean).join(" · ")} · {fechaCorta(p.creada_en)}
+      </p>
+      {esperando ? (
+        <p className="mt-1 text-sm">{caducada ? "No tocó el botón del correo y ya ha caducado: puedes descartarla." : "Aún no ha tocado el botón del correo."}</p>
+      ) : null}
+      {p.mensaje ? <p className="mt-2 text-sm whitespace-pre-line">{p.mensaje}</p> : null}
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:max-w-sm">
+        <Button asChild className="h-11" variant={esperando ? "outline" : "default"}>
+          <Link href={`/admin/clubes/nuevo?peticion=${p.id}`}>Darlo de alta</Link>
+        </Button>
+        <Formulario accion={descartarPeticionAdmin.bind(null, p.id)} boton="Descartar" variante="outline" />
+      </div>
+    </li>
   );
 }
