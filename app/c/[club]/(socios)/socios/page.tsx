@@ -94,7 +94,7 @@ export default async function Socios({ params }: { params: Promise<{ club: strin
                         {m.usuario_id === usuario.id ? <span className="font-normal text-muted-foreground"> (tú)</span> : null}
                       </p>
                       {/* El cargo va debajo del nombre, no a la derecha: así no le come el sitio a la moto. */}
-                      {(m.cargo && club.tipo !== "grupo") || roles.length > 1 ? <Badge className="mt-1">{papelEnElClub(m, club.tipo, m.perfiles?.genero)}</Badge> : null}
+                      {(m.cargo && club.tipo !== "grupo") || roles.length > 1 ? <Badge className="mt-1 max-w-full whitespace-normal [overflow-wrap:anywhere]">{papelEnElClub(m, club.tipo, m.perfiles?.genero)}</Badge> : null}
                       {m.perfiles?.moto || m.perfiles?.moto_tipo ? (
                         <p className="mt-0.5 flex items-start gap-1.5 text-sm text-muted-foreground">
                           <IconoMoto tipo={m.perfiles.moto_tipo} className="size-5 shrink-0" />

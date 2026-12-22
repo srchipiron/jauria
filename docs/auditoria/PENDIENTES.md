@@ -31,9 +31,9 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
   «esto no es para tu papel»); un apunte de las cuentas
-  no se corrige; cargo o nombre largo sin espacios desborda `/junta` e invitaciones; dos normas con el mismo número;
-  nevera con nombres repetidos y su aviso de «ya está» parece de repetido; en una ruta libre ya pasada, «Pasa lista
-  primero (arriba)» sin nada arriba; el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»; «Ya no
+  no se corrige; ~~cargo o nombre largo sin espacios desborda `/junta` e invitaciones~~ (arreglado 21/12); dos normas con el mismo número;
+  nevera con nombres repetidos y su aviso de «ya está» parece de repetido; ~~en una ruta libre ya pasada, «Pasa lista
+  primero (arriba)» sin nada arriba~~ (arreglado 21/12); el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»; «Ya no
   voy» sin confirmar; el logro «Jefe de ruta» en un grupo;
   la contraseña temporal de la administración no obliga a cambiarla.
 
@@ -101,6 +101,8 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 21/12 (sin versión pública): un cargo o un nombre larguísimo sin espacios ya no ensancha `/junta`, `Socios` ni la ficha; los botones «Dar de baja a …» y «Bloquear a …» cortan el nombre con «…» (los de `Formulario`, en toda la app). Las invitaciones ya no desbordaban. Prueba en el recorrido.
+- 21/12 (sin versión pública): en una ruta libre que hay que abrir, la primera hora después de salir ya no dice «Pasa lista primero (arriba)» (no hay nada arriba: esa lista la pasa sola la base de datos a la hora); dice que se pasa sola. Prueba en el recorrido.
 - 21/12 (sin versión pública): en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» (antes «Pendiente», y al tocarlo marcaba pagada). Prueba en el recorrido.
 - 21/12 (sin versión pública): en una salida solo para ciertas motos, el tipo de la tuya se elige allí mismo (o se añade la moto si no hay ninguna), sin ir a Mis motos donde había quien la repetía. Prueba en el recorrido.
 - 21/12 (sin versión pública): el medidor ya no apunta `NEXT_REDIRECT` como error. Salía al escribir el código del móvil (`/entrar/codigo`, `trasElCodigo` llamada desde el componente): la navegación va bien, pero el navegador lo ve como «promesa sin recoger». Eran los 3 avisos «promesa» de 15/12 y los 3 de hoy. Prueba en el recorrido de métricas.

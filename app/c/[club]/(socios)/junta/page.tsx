@@ -463,7 +463,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                       <p className="truncate font-semibold">{nombreVisible(m.perfiles)}</p>
                       {m.perfiles?.moto ? <p className="text-sm text-muted-foreground">{m.perfiles.moto}</p> : null}
                     </div>
-                    <Badge variant={m.rol === "simpatizante" || m.rol === "aspirante" ? "neutro" : "default"}>{papelEnElClub(m, club.tipo, m.perfiles?.genero)}</Badge>
+                    <Badge variant={m.rol === "simpatizante" || m.rol === "aspirante" ? "neutro" : "default"} className="max-w-[40%] text-right whitespace-normal [overflow-wrap:anywhere]">{papelEnElClub(m, club.tipo, m.perfiles?.genero)}</Badge>
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
                   </Link>
                 </li>

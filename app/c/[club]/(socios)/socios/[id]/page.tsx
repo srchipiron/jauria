@@ -118,7 +118,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
           <h1 className="text-2xl leading-tight font-extrabold tracking-tight">{nombreVisible(ficha)}</h1>
           {ficha.mote ? <p className="text-muted-foreground">{ficha.nombre}</p> : null}
           <p className="mt-1.5 flex flex-wrap gap-1.5">
-            <Badge>{papelEnElClub(ficha, club.tipo, suGenero?.genero as Genero | null | undefined)}</Badge>
+            <Badge className="max-w-full whitespace-normal [overflow-wrap:anywhere]">{papelEnElClub(ficha, club.tipo, suGenero?.genero as Genero | null | undefined)}</Badge>
             {club.tipo !== "grupo" && ficha.cargo && !mismoPapel(ficha.cargo, nombresDeRol(club.tipo, suGenero?.genero as Genero | null | undefined)[ficha.rol]) ? <Badge variant="neutro">{nombresDeRol(club.tipo, suGenero?.genero as Genero | null | undefined)[ficha.rol]}</Badge> : null}
           </p>
         </div>
