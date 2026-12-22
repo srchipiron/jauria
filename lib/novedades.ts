@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.59",
+    fecha: "2026-12-22",
+    titulo: "En la nevera no salen dos cervezas iguales",
+    cambios: [
+      "Si la junta intenta poner en la nevera un producto con un nombre que ya está, la app avisa: para reponer se cambia «Cuántos hay» en el que ya existe.",
+      "Al añadir uno, el aviso dice «Añadido a la nevera», que antes parecía que ya estaba puesto.",
+    ],
+  },
+  {
     version: "0.89.58",
     fecha: "2026-12-22",
     titulo: "Si se te olvida la contraseña, no repites el email",
@@ -45,16 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "En el móvil, al abrir una salida ves debajo del mapa su nombre, el día, la hora y el punto de encuentro, y justo después los avisos de la DGT y los peligros de la ruta. Antes los avisos iban delante y el nombre se quedaba fuera de la primera pantalla.",
     ],
   },
-  {
-    version: "0.89.56",
-    fecha: "2026-12-21",
-    titulo: "Contraseñas que no adivina nadie y enlaces que no duran para siempre",
-    cambios: [
-      "Al crearte la cuenta o cambiar la contraseña, la app ya no deja poner las de siempre («12345678», «password»…), ni una que lleve tu email dentro, ni una que haya salido en filtraciones de otras webs. Si te pasa, te lo dice y eliges otra.",
-      "El enlace de entrada del club o grupo (el que se pega en el WhatsApp) vale 90 días. Quien lleva a la gente ve hasta cuándo y lo alarga con un botón: es el mismo enlace, así que el que ya habéis pasado sigue sirviendo.",
-    ],
-    nota: "Un enlace olvidado en un grupo de hace un año no debería seguir metiendo gente en vuestro club. Y la contraseña «12345678» es lo primero que prueba cualquiera.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -62,6 +61,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "La app no deja poner contraseñas de las que se adivinan, y el enlace de entrada de tu club o grupo vale 90 días: quien lleva a la gente lo alarga con un botón y sigue siendo el mismo.",
       "Te puedes suscribir desde tu calendario (Google o iPhone) a las rutas abiertas de tu provincia o de toda España, sin cuenta: las nuevas te salen solas y las canceladas se tachan.",
       "«Prepara la salida» ofrece abrirla a todo el mundo con un toque: sale en la web de tu club o grupo y en «Rutas abiertas».",
       "«La ruta de la semana» en la portada de Jauría: cada lunes, una ruta abierta que algún club ya rodó, con su forma y sus km.",

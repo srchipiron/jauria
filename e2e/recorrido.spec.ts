@@ -4502,8 +4502,15 @@ test("la nevera: la junta pone una cerveza, un socio la apunta de un toque (y pu
     await page.getByLabel("Cuántos hay").fill("10");
     await page.getByLabel("Código de barras (si quieres)").fill("8410793210118");
     await page.getByRole("button", { name: "Añadir a la nevera" }).click();
-    await expect(page.getByText("«Cerveza» ya está en la nevera.")).toBeVisible();
+    await expect(page.getByText("Añadido a la nevera: «Cerveza».")).toBeVisible();
     await expect(page.getByLabel("Código de barras (si quieres)").nth(1)).toHaveValue("8410793210118");
+
+    // Otra «cerveza» no entra: se confundirían al tocarlas.
+    await page.getByLabel("Nombre").first().fill("cerveza ");
+    await page.getByLabel("Precio (€)").first().fill("2,00");
+    await page.getByRole("button", { name: "Añadir a la nevera" }).click();
+    await expect(page.getByText(/Ya hay un producto que se llama «cerveza»/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Los que hay (1)" })).toBeVisible();
 
     // Javi la ve en el inicio, la toca y queda apuntada; se equivoca con la segunda y la deshace.
     const javi = await browser.newPage();
