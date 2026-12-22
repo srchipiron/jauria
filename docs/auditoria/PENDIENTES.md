@@ -33,8 +33,8 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   «esto no es para tu papel»); un apunte de las cuentas
   no se corrige; ~~cargo o nombre largo sin espacios desborda `/junta` e invitaciones~~ (arreglado 21/12);~~dos normas con el mismo número~~ (arreglado 21/12);
   ~~nevera con nombres repetidos y su aviso de «ya está» parece de repetido~~ (arreglado 22/12); ~~en una ruta libre ya pasada, «Pasa lista
-  primero (arriba)» sin nada arriba~~ (arreglado 21/12); el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»; «Ya no
-  voy» sin confirmar; el logro «Jefe de ruta» en un grupo;
+  primero (arriba)» sin nada arriba~~ (arreglado 21/12); ~~el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»~~ (arreglado 22/12); ~~«Ya no
+  voy» sin confirmar~~ (hecho en 0.89.52); el logro «Jefe de ruta» en un grupo;
   la contraseña temporal de la administración no obliga a cambiarla.
 
 - **Leve (14/12, Toni)** · Una mejora de la regla de solicitudes de entrada, contada a Juanjo.

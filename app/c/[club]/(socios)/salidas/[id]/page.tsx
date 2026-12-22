@@ -303,6 +303,28 @@ export default async function DetalleDeSalida({
   const inscripcionLlena = !!estadoInscripcion && estadoInscripcion.plazas !== null && estadoInscripcion.ocupadas >= estadoInscripcion.plazas;
   const miInscripcion = miaIns.data as Inscripcion | null;
   const llevoInscripciones = puede("salidas.organizar") || puede("socios.gestionar");
+  // A quien la lleva, mientras falte algo: el punto, la ruta, los papeles… paso a paso (se puede esconder).
+  const preparar =
+    llevoEsta && !cancelada && !pasada ? (
+      <PreparaLaSalida
+        slug={slug}
+        clubId={club.id}
+        salida={salida}
+        punto={punto}
+        ruta={ruta}
+        puedeCartel={puede("salidas.organizar")}
+        conInscripcion={llevoInscripciones && Boolean(salida.oficial)}
+        recienCreada={hecho.startsWith("Salida creada")}
+        tipo={club.tipo}
+        administra={puede("club.administrar")}
+        repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
+        abrir={salida.oficial || !esClub(club.tipo) ? { hecho: Boolean(salida.abierta), club: palabras(club.tipo).club } : null}
+      />
+    ) : null;
+  // A la hora de «Estoy aquí», llegar va primero: «Prepara la salida» pasa debajo (auditoría del 17/12/2026). Sin punto
+  // en el mapa se queda arriba, que es donde se pone.
+  const toqueDeLlegar = punto !== null && (horaDeLlegar || miLlegada !== null);
+
   const matriculas = new Map<string, string>(await pMatriculas);
   const otrosDelClub = (
     (delClub.data ?? []) as unknown as { usuario_id: string; rol: string; perfiles: { nombre: string; mote: string | null } | null }[]
@@ -416,25 +438,7 @@ export default async function DetalleDeSalida({
         </p>
       ) : null}
     </div>
-      {/* A quien la lleva, mientras falte algo: el punto, la ruta, los papeles… paso a paso (se puede esconder). */}
-      {llevoEsta && !cancelada && !pasada ? (
-        <div className="order-2 xl:order-3">
-        <PreparaLaSalida
-          slug={slug}
-          clubId={club.id}
-          salida={salida}
-          punto={punto}
-          ruta={ruta}
-          puedeCartel={puede("salidas.organizar")}
-          conInscripcion={llevoInscripciones && Boolean(salida.oficial)}
-          recienCreada={hecho.startsWith("Salida creada")}
-          tipo={club.tipo}
-          administra={puede("club.administrar")}
-          repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
-          abrir={salida.oficial || !esClub(club.tipo) ? { hecho: Boolean(salida.abierta), club: palabras(club.tipo).club } : null}
-        />
-        </div>
-      ) : null}
+      {preparar && !toqueDeLlegar ? <div className="order-2 xl:order-3">{preparar}</div> : null}
       {/* En el móvil, primero qué salida es (nombre, día y hora) y luego los avisos de la ruta: con la DGT delante, el
           nombre quedaba fuera de la primera pantalla (auditoría del 21/12/2026). */}
       <div className="order-5 flex flex-col gap-8 empty:hidden xl:order-4">
@@ -774,6 +778,7 @@ export default async function DetalleDeSalida({
           )}
         </section>
       ) : null}
+      {preparar && toqueDeLlegar ? preparar : null}
 
       {/* Terminar la ruta: cada uno dice que ya está en casa. Cuando están todos (o a las 14 h), la ruta termina. */}
       {voy && pasada && !cancelada && (miVuelta || (!terminada && faltan > -24 * HORA)) ? (
