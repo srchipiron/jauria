@@ -1947,7 +1947,8 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
   expect(olvido!.y).toBeGreaterThan(aviso!.y);
   expect(olvido!.y - (aviso!.y + aviso!.height)).toBeLessThan(200);
   await page.getByRole("link", { name: "¿Se te ha olvidado la contraseña?" }).click();
-  await page.getByLabel("Tu email").fill(EMAIL);
+  // El email que acaba de escribir ya está puesto: no hay que repetirlo.
+  await expect(page.getByLabel("Tu email")).toHaveValue(EMAIL);
   await page.getByRole("button", { name: "Mandarme el enlace" }).click();
   await expect(page.getByText(/te acabamos de mandar un correo/)).toBeVisible();
 
@@ -2837,6 +2838,8 @@ test("la administración arregla a alguien desde su ficha: datos, salida y lo qu
 test("mi taller por kilómetros: apunta los km, una revisión a los km avisa y el cuaderno se imprime", async ({ page }) => {
   await entrar(page, "socio3@demo.test");
   await page.goto("/c/demo/taller");
+  // En un club, dice que no lo ve ni la junta (en un grupo, «quien lo lleva»).
+  await expect(page.getByText("Solo lo ves tú. Nadie más: ni tus compañeros ni la junta.")).toBeVisible();
   await page.getByRole("link", { name: /Ducati Scrambler 800/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ducati Scrambler 800" })).toBeVisible();
 

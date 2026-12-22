@@ -101,6 +101,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.58: al pasar de «Entrar» a «¿Se te ha olvidado la contraseña?», el email escrito ya sale puesto; Mi taller dice «ni la junta» / «ni quien lo lleva» (22/12). Pruebas en el recorrido.
 - 21/12 (sin versión pública ni migración): no se deja poner una norma con un número que ya tiene otra («Ya hay una norma con el número 1. El primero libre es el 2.»). Se comprueba al guardar, no en la base de datos: dos juntas a la vez aún podrían repetirlo. Prueba en el recorrido de normas.
 - 21/12 (sin versión pública): un cargo o un nombre larguísimo sin espacios ya no ensancha `/junta`, `Socios` ni la ficha; los botones «Dar de baja a …» y «Bloquear a …» cortan el nombre con «…» (los de `Formulario`, en toda la app). Las invitaciones ya no desbordaban. Prueba en el recorrido.
 - 21/12 (sin versión pública): en una ruta libre que hay que abrir, la primera hora después de salir ya no dice «Pasa lista primero (arriba)» (no hay nada arriba: esa lista la pasa sola la base de datos a la hora); dice que se pasa sola. Prueba en el recorrido.

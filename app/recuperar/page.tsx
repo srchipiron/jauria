@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Mail } from "lucide-react";
+import { EmailParaRecuperar } from "@/components/email-para-recuperar";
 import { Formulario } from "@/components/formulario";
 import { Marca } from "@/components/marca";
 import { Card } from "@/components/ui/card";
-import { Campo, Input } from "@/components/ui/input";
+import { Campo } from "@/components/ui/input";
 import { pedirRecuperacion } from "@/lib/acciones";
 
 export const metadata: Metadata = { title: "He olvidado mi contraseña", robots: { index: false, follow: false } };
@@ -31,7 +32,7 @@ export default async function Recuperar({ searchParams }: { searchParams: Promis
       <Card className="p-5">
         <Formulario accion={pedirRecuperacion} boton="Mandarme el enlace" tamano="lg">
           <Campo etiqueta="Tu email" htmlFor="email">
-            <Input id="email" name="email" type="email" required autoComplete="email" inputMode="email" maxLength={160} />
+            <EmailParaRecuperar />
           </Campo>
         </Formulario>
       </Card>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { BotonGoogle } from "@/components/boton-google";
+import { EnlaceARecuperar } from "@/components/email-para-recuperar";
 import { Formulario } from "@/components/formulario";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -79,9 +80,9 @@ export default async function Entrar({ searchParams }: Props) {
         </Campo>
       </Formulario>
       {/* Debajo del formulario y no arriba: si la contraseña falla, el aviso queda justo encima (auditoría del 17/12/2026). */}
-      <Link href="/recuperar" className="-mt-4 inline-flex min-h-11 items-center self-start font-semibold text-primary">
+      <EnlaceARecuperar className="-mt-4 inline-flex min-h-11 items-center self-start font-semibold text-primary">
         ¿Se te ha olvidado la contraseña?
-      </Link>
+      </EnlaceARecuperar>
 
       {google === "sin-cuenta" ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm">
