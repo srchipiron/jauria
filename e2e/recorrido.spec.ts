@@ -1763,6 +1763,66 @@ test("el jefe de ruta pone dónde se come y sale en la salida", async ({ page })
   await expect(page.getByText(/Chiringuito La Isleta, a las 14:30 \(km \d+\)/)).toBeVisible();
   await expect(page.getByText("Dificultad")).toBeVisible();
 });
+test("con el reloj del móvil adelantado y sin cobertura, la ubicación sale y «Tengo un problema» no se pierde", async ({ page, context }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000d7";
+  const elena = "10000000-0000-4000-8000-000000000006";
+  await servicio.from("salidas").delete().eq("id", id);
+  await servicio.from("salidas").insert({
+    id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba del reloj", fecha: new Date(Date.now() + 3_600_000).toISOString(), punto_encuentro: "Local del club",
+  });
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: elena });
+  try {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 36.84, longitude: -2.46, accuracy: 3000 });
+    await entrar(page, "socio@demo.test");
+    // El móvil va 10 minutos adelantado.
+    await page.addInitScript(() => {
+      const deVerdad = Date.now.bind(Date);
+      Date.now = () => deVerdad() + 10 * 60_000;
+    });
+    await page.goto(`/c/demo/salidas/${id}`);
+    await page.getByRole("button", { name: "Compartir mi ubicación" }).click();
+    await expect(page.getByRole("list", { name: "Quién comparte su ubicación" }).getByText("ahora mismo")).toBeVisible();
+
+    await page.getByRole("button", { name: "Tengo un problema en ruta" }).click();
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Pinchazo" }).click();
+    await expect(page.getByText(/No se ha podido enviar/).first()).toBeVisible();
+    await expect(page.getByText("36.84000, -2.46000 (± 3 km)")).toBeVisible();
+    // Sin cobertura, lo escrito queda en el botón de WhatsApp.
+    const whatsapp = page.getByRole("link", { name: /WhatsApp/ }).first();
+    expect(decodeURIComponent((await whatsapp.getAttribute("href"))!)).toMatch(/pinchazo\. Estoy más o menos aquí \(± 3 km\)/);
+  } finally {
+    await context.setOffline(false);
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
+test("una salida que viene con gente apuntada no se borra sin cancelarla antes", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000d8";
+  await servicio.from("salidas").delete().eq("id", id);
+  await servicio.from("salidas").insert({
+    id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba de borrar", fecha: new Date(Date.now() + 5 * 86_400_000).toISOString(), punto_encuentro: "Local del club",
+  });
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000006" });
+  try {
+    await entrar(page, "presidente@demo.test");
+    await page.goto(`/c/demo/salidas/${id}/editar`);
+    await page.locator('input[name="seguro"]').last().check();
+    await page.getByRole("button", { name: "Borrar la salida" }).click();
+    await expect(page.getByText(/Hay gente apuntada: cancélala primero/)).toBeVisible();
+    expect((await servicio.from("salidas").select("id").eq("id", id)).data).toHaveLength(1);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context, browser, baseURL }) => {
   // Una salida que empieza dentro de una hora, con Elena apuntada. Solo se puede montar con la clave de servicio local.
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -1964,7 +2024,11 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
     enlace = correo.HTML.match(/href="([^"]*\/auth\/confirmar[^"]*)"/)![1]!.replaceAll("&amp;", "&");
   }).toPass({ timeout: 20_000 });
 
+  // El antivirus del correo lo abre antes que ella, dos veces: abrirlo no lo gasta, solo el botón.
+  for (let i = 0; i < 2; i++) expect((await fetch(enlace)).status).toBe(200);
   await page.goto(enlace);
+  await page.getByRole("button", { name: "Poner contraseña nueva" }).click();
+  await expect(page.getByLabel("Contraseña nueva")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Pon tu contraseña nueva" })).toBeVisible();
   await expect(page.getByText(/Para no tener que recordarla/)).toBeVisible();
   await page.getByLabel("Contraseña nueva").fill("Recuperada-2026");

@@ -58,7 +58,7 @@ el color de cada club es `--primary` en sus pantallas.
 |---|---|
 | `npm run dev` | La app en `http://localhost:3002` |
 | `npm run db:start` / `db:stop` / `db:reset` / `db:estado` | Supabase local de Jauría (solo ese) |
-| `npm run test:db` | Pruebas pgTAP de la base de datos (973 comprobaciones el 5/12/2026) |
+| `npm run test:db` | Pruebas pgTAP de la base de datos (1.602 comprobaciones el 22/12/2026) |
 | `npm run test:e2e` | Recorrido en móvil con Playwright (`--trace off`; `-g "nombre"` para una) |
 | `npm run typecheck` | Tipos |
 | `npm run build` / `verificar:build` | Construir (el segundo, sin parar `dev`, en `.next-verificar`) |

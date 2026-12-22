@@ -40,7 +40,12 @@ export function MovilBloqueado({ slug, salidaId, alCambiar }: Props) {
     // Al volver a la app (por ejemplo, después de «Parar» en el aviso del móvil), se mira otra vez.
     const alVolver = () => document.visibilityState === "visible" && void mirar();
     document.addEventListener("visibilitychange", alVolver);
-    return () => document.removeEventListener("visibilitychange", alVolver);
+    // Y cada medio minuto: si Android la ha cerrado o se ha quedado sin permiso, que no siga diciendo que va.
+    const cada = setInterval(alVolver, 30_000);
+    return () => {
+      clearInterval(cada);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
   }, [mirar]);
 
   // Fuera de la app: en un Android, lo que se pierde y cómo instalarla; en el iPhone, lo que vale allí.

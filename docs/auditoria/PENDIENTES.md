@@ -25,6 +25,18 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
+De la segunda auditoría del 22/12/2026 (lo demás, arreglado en 0.89.64; ver `docs/memoria/historia.md`):
+
+- **App de Android, sin probar en un móvil** · La radio con el móvil bloqueado puede dormirse (falta un `WakeLock`
+  parcial en `RadioService`); si se da solo la ubicación aproximada, se comparte sin decirlo; sin posición,
+  `UbicacionService.mandar()` no pregunta a la web si sigue; `HABLAR` devuelve `START_REDELIVER_INTENT` (podría grabar
+  al revivir). Va aparte porque toca rehacer la app y probarla.
+- **Avisos** · Quien viene de otro club recibe el correo si la salida se cancela o cambia, pero no la campana ni el
+  aviso del móvil. Con muchos correos, la tarea diaria puede no caber en 60 s (mandarlos por tandas).
+- **React #418** · Sigue sin causa: sale en 1,5–2 % de las cargas con muchas peticiones a la vez.
+- **Decide el dueño** · Alguien de la junta puede quitarse sus propias faltas; la inscripción pagada de quien se da de
+  baja se queda apuntada (la devuelve quien organiza).
+
 De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
 
 - **Mejora** · ~~«Ábrela a todo el mundo» prometía que se apuntaran de otros clubes~~ (texto corregido en 0.89.53). Queda

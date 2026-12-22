@@ -72,7 +72,11 @@ function mapaPropio(): Promise<MapaPropio | null> {
       const cabecera = await pm.getHeader();
       return { fuente: pm, zoomDatos: Math.min(cabecera.maxZoom || 14, 14), pl, estilo: namedFlavor };
     })
-    .catch(() => null);
+    .catch(() => {
+      // Sin cobertura al abrir: el siguiente mapa lo vuelve a buscar, en vez de quedarse sin él hasta recargar.
+      mapaPropioListo = null;
+      return null;
+    });
   return mapaPropioListo;
 }
 
@@ -312,7 +316,13 @@ export function crearMapa(L: L, caja: HTMLElement, opciones: { centro: [number, 
     }).addTo(m);
   };
   let vivo = true;
-  m.on("unload", () => (vivo = false));
+  // Al recuperar la cobertura se piden otra vez los trozos del mapa que se quedaron en blanco.
+  const alVolverLaRed = () => m.eachLayer((c) => "redraw" in c && typeof c.redraw === "function" && "getTileSize" in c && c.redraw());
+  window.addEventListener("online", alVolverLaRed);
+  m.on("unload", () => {
+    vivo = false;
+    window.removeEventListener("online", alVolverLaRed);
+  });
   void mapaPropio().then((propio) => {
     if (!vivo) return;
     if (!propio) return conOpenStreetMap();

@@ -29,6 +29,21 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.64",
+    fecha: "2026-12-22",
+    titulo: "Que no te deje tirado en ruta",
+    cambios: [
+      "«Tengo un problema en ruta» te enseña tus coordenadas en grande para decirlas por teléfono, avisa si la posición es solo aproximada y, si no hay cobertura, guarda lo escrito para mandarlo por WhatsApp cuando la haya.",
+      "Compartiendo tu ubicación, si deja de salir te lo dice. Y si el reloj de tu móvil va mal, ya no salen todos como rezagados.",
+      "La radio de la ruta no se queda callada si una voz no se descarga, y el mapa aparece solo al volver la cobertura.",
+      "Se entienden más rutas GPX: las que traen varias pistas, las de Garmin con sus puntos intermedios y las muy grandes compartidas desde otra app.",
+      "Los avisos de peligro y los cortes de carretera se miran a lo largo de toda la ruta, y las gasolineras cuentan también a la vuelta si vuelves por el mismo sitio.",
+      "Al crear tu club o grupo vale con escribir el pueblo entero, sin tocarlo en la lista.",
+      "En «Cuotas» solo te salen las que te tocan, no las de antes de entrar. Y borrar una foto de la salida pregunta primero.",
+    ],
+    nota: "Otro repaso de arriba abajo, esta vez pensando en el arcén: pinchado, sin cobertura y con guantes. Ahí es donde una app tiene que hacerlo bien.",
+  },
+  {
     version: "0.89.63",
     fecha: "2026-12-22",
     titulo: "Quien abre tu enlace sabe a qué viene",
@@ -51,20 +66,6 @@ export const NOVEDADES: Novedad[] = [
       "Abrir una salida gasta menos datos: la imagen para compartir solo se prepara cuando llegas a ella.",
     ],
     nota: "Tus datos son tuyos. Si un día te quieres ir a otro sitio, que no se te quede nada aquí.",
-  },
-  {
-    version: "0.89.61",
-    fecha: "2026-12-22",
-    titulo: "Repaso a fondo: más rápida y más dura sin cobertura",
-    cambios: [
-      "Si te quedas sin cobertura al mandar algo (un mensaje, «Necesito parar», «Tengo un problema»), ya no se te va la pantalla: te lo dice y lo que habías escrito sigue ahí para probar otra vez.",
-      "En la radio de la ruta no se repiten voces ni se pierde lo que otro dice a la vez que tú. Y si no se ha podido dejar de compartir la ubicación, te lo dice.",
-      "El mapa en directo va más suelto en rutas largas, y las pantallas de avisos y Ranking abren antes.",
-      "Con las plazas contadas, «Voy» cuenta también a los inscritos y a quien viene de otros clubes.",
-      "El podio del año sale en el palmarés el 15 de enero, cuando ya está pasada la lista de las últimas salidas de diciembre.",
-      "«Salir» cierra la sesión solo en ese móvil, no en todos los que uses.",
-    ],
-    nota: "He repasado la app entera, pantalla a pantalla, buscando dónde te puede dejar tirado. Lo que más me preocupaba era quedarse sin botones en mitad de un puerto sin cobertura.",
   },
 ];
 
@@ -115,6 +116,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si te quedas sin cobertura al mandar algo, no se te va la pantalla: te lo dice y lo escrito sigue ahí para probar otra vez.",
+      "Con las plazas contadas, «Voy» cuenta también a los inscritos y a quien viene de otros clubes.",
       "El día de la salida, si la organizas, ves antes «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
       "Al abrir una salida a todo el mundo, la app os cuenta lo que pasa de verdad: la ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
       "«Cómo es la ruta»: cuántos metros sube y baja, lo más alto y el perfil dibujado, km a km.",

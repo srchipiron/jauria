@@ -46,6 +46,9 @@ export function ProblemaEnRuta({
   const [buscando, setBuscando] = useState(false);
   const [enviando, empezar] = useTransition();
   const [enviado, setEnviado] = useState<string | null>(null);
+  // Lo escrito aunque no se haya podido mandar: sin cobertura se puede leer por teléfono o mandar por WhatsApp o SMS.
+  const [escrito, setEscrito] = useState<string | null>(null);
+  const [coordenadas, setCoordenadas] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const caja = useDialogo(() => setAbierto(false), !!grande && abierto);
 
@@ -54,6 +57,7 @@ export function ProblemaEnRuta({
     const mandar = (dondeEstoy: string) =>
       empezar(async () => {
         const texto = `🆘 Tengo un problema en ruta: ${problema.toLowerCase()}. ${dondeEstoy}`;
+        setEscrito(texto);
         const r = await intentar(() => enviarMensaje(slug, "salida", texto, salidaId));
         if (r.error) setError(r.error);
         else {
@@ -66,7 +70,12 @@ export function ProblemaEnRuta({
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setBuscando(false);
-        mandar(`Estoy aquí: https://maps.google.com/?q=${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`);
+        const [lat, lon] = [pos.coords.latitude.toFixed(5), pos.coords.longitude.toFixed(5)];
+        // Sin GPS, el móvil da la zona de la antena: que nadie vaya a buscar a ese punto como si fuera el exacto.
+        const margen = Math.round(pos.coords.accuracy);
+        const aprox = margen > 200 ? ` (± ${margen < 1000 ? `${margen} m` : `${Math.round(margen / 1000)} km`})` : "";
+        setCoordenadas(`${lat}, ${lon}${aprox}`);
+        mandar(`${aprox ? `Estoy más o menos aquí${aprox}` : "Estoy aquí"}: https://maps.google.com/?q=${lat},${lon}`);
       },
       () => {
         setBuscando(false);
@@ -85,6 +94,8 @@ export function ProblemaEnRuta({
       onClick={() => {
         // Se puede volver a pedir ayuda: lo que se avisó antes no tapa las opciones.
         setEnviado(null);
+        setEscrito(null);
+        setCoordenadas(null);
         setError(null);
         setAbierto(true);
       }}
@@ -106,7 +117,7 @@ export function ProblemaEnRuta({
       ) : (
         <>
           <p className="text-foreground/90">
-            Toca lo que pasa: lo escribimos en las dudas de la salida con tu ubicación exacta. Las dudas las lee todo el {club}, no solo quienes van.
+            Toca lo que pasa: lo escribimos en las dudas de la salida con tu ubicación. Las dudas las lee todo el {club}, no solo quienes van.
           </p>
           <div className="grid grid-cols-2 gap-2">
             {PROBLEMAS.map((p) => (
@@ -129,10 +140,16 @@ export function ProblemaEnRuta({
           {error}
         </p>
       ) : null}
+      {coordenadas ? (
+        <p className="rounded-xl border p-3">
+          Si llamas, di dónde estás:
+          <strong className="block text-xl tabular-nums select-all">{coordenadas}</strong>
+        </p>
+      ) : null}
 
       <div className="flex flex-col gap-2">
         <a
-          href={enlaceWhatsApp(organizador?.telefono, enviado ?? "🆘 Tengo un problema en ruta.")}
+          href={enlaceWhatsApp(organizador?.telefono, enviado ?? escrito ?? "🆘 Tengo un problema en ruta.")}
           target="_blank"
           rel="noreferrer"
           className={`flex items-center justify-center gap-2 bg-[#168043] font-bold text-white ${alto}`}

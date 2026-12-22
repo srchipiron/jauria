@@ -55,6 +55,19 @@ export function kmEntre(a: Punto, b: Punto) {
   return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/** Distancia en km de un punto a un tramo recto y en qué parte del tramo cae (0 al principio, 1 al final). */
+export function distanciaATramo(p: Punto, a: Punto, b: Punto): [number, number] {
+  // En un tramo corto vale aplanar: x hacia el este, y hacia el norte, en km.
+  const kmLat = 111.32;
+  const kmLon = 111.32 * Math.cos((p[0] * Math.PI) / 180);
+  const [ax, ay] = [(a[1] - p[1]) * kmLon, (a[0] - p[0]) * kmLat];
+  const [bx, by] = [(b[1] - p[1]) * kmLon, (b[0] - p[0]) * kmLat];
+  const [dx, dy] = [bx - ax, by - ay];
+  const largo = dx * dx + dy * dy;
+  const f = largo > 0 ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / largo)) : 0;
+  return [Math.hypot(ax + f * dx, ay + f * dy), f];
+}
+
 /** Cuánto se aparta un aviso de la ruta para contar como «en tu ruta». */
 export const CERCA_DE_LA_RUTA_KM = 1;
 
@@ -71,7 +84,17 @@ export function cercaDeLaRuta<T extends { lat: number; lon: number }>(avisos: T[
   const caja = [Math.min(...lats) - margen, Math.max(...lats) + margen, Math.min(...lons) - margen, Math.max(...lons) + margen];
   return avisos.filter((a) => {
     if (a.lat < caja[0]! || a.lat > caja[1]! || a.lon < caja[2]! || a.lon > caja[3]!) return false;
-    return puntos.some((p) => Math.abs(p[0] - a.lat) < margen && kmEntre(p, [a.lat, a.lon]) <= CERCA_DE_LA_RUTA_KM);
+    const aqui: Punto = [a.lat, a.lon];
+    if (punto && kmEntre(punto, aqui) <= CERCA_DE_LA_RUTA_KM) return true;
+    if (!ruta?.length) return false;
+    if (ruta.length === 1) return kmEntre(ruta[0]!, aqui) <= CERCA_DE_LA_RUTA_KM;
+    // A cada tramo y no solo a sus puntos: en una autovía recta puede haber kilómetros entre uno y otro.
+    for (let i = 1; i < ruta.length; i++) {
+      const [p, q] = [ruta[i - 1]!, ruta[i]!];
+      if (Math.max(p[0], q[0]) + margen < a.lat || Math.min(p[0], q[0]) - margen > a.lat) continue;
+      if (distanciaATramo(aqui, p, q)[0] <= CERCA_DE_LA_RUTA_KM) return true;
+    }
+    return false;
   });
 }
 

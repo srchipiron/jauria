@@ -865,3 +865,21 @@ $function$;
 -- El apunte de cada tarea programada no lo borraba nadie (8.000 en un mes, y subiendo).
 select cron.schedule('jauria-borrar-registro-de-tareas', '20 4 * * *',
   $$delete from cron.job_run_details where end_time < now() - interval '14 days'$$);
+
+-- ---------- «La app sigue mandando tu ubicación»: solo si de verdad ha llegado algo hace poco ----------
+-- Con mirar si había pase bastaba con haberlo pedido: si el permiso se negaba o Android cerraba la app, la pantalla
+-- seguía diciendo que se compartía. Ahora: algo recibido en los últimos 3 minutos, o el pase recién pedido.
+create or replace function public.tengo_pase_de_ubicacion(p_salida uuid) returns boolean
+language sql stable security definer set search_path to '' as $$
+  select exists (select 1 from private.pases_de_ubicacion p
+                  where p.salida_id = p_salida and p.usuario_id = (select auth.uid()) and p.caduca_en > now()
+                    and p.para = 'ubicacion'
+                    and (p.ultimo_en > now() - interval '3 minutes' or p.creado_en > now() - interval '1 minute'))
+$$;
+create or replace function public.tengo_pase_de_radio(p_salida uuid) returns boolean
+language sql stable security definer set search_path to '' as $$
+  select exists (select 1 from private.pases_de_ubicacion p
+                  where p.salida_id = p_salida and p.usuario_id = (select auth.uid()) and p.caduca_en > now()
+                    and p.para = 'radio'
+                    and (p.ultimo_en > now() - interval '3 minutes' or p.creado_en > now() - interval '1 minute'))
+$$;

@@ -6,6 +6,7 @@ import { Check, RotateCcw, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { aligerar, kilometros, type Punto } from "@/lib/gpx";
 import { crearMapa, prepararMapa } from "@/lib/mapa-base";
+import { cargarLeaflet } from "@/lib/leaflet";
 import { ATRIBUCION_RUTAS, MAXIMO_DE_MARCAS, caminoPorCarretera } from "@/lib/ruta-por-carretera";
 
 type Props = {
@@ -41,8 +42,8 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
   useEffect(() => {
     let vivo = true;
     prepararMapa();
-    void import("leaflet").then((L) => {
-      if (!vivo || !caja.current || mapa.current) return;
+    void cargarLeaflet(() => vivo).then((L) => {
+      if (!L || !vivo || !caja.current || mapa.current) return;
       const centro = desde ?? inicio?.punto ?? ([40.2, -3.7] as Punto);
       const m = crearMapa(L, caja.current, { centro, zoom: desde ? 12 : (inicio?.zoom ?? 6) });
       m.attributionControl.addAttribution(ATRIBUCION_RUTAS);
