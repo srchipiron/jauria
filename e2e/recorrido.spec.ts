@@ -3407,6 +3407,38 @@ test("en una ruta libre que hay que abrir, antes de que se pase la lista sola no
   }
 });
 
+// Auditoría del 17/12/2026: el día de la salida, «Prepara la salida» empujaba «Estoy aquí» hacia abajo.
+test("el día de la salida, quien la lleva ve «Estoy aquí» antes que «Prepara la salida»", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const RUTA = "10000000-0000-4000-8000-000000000004";
+  const { data: salida, error } = await servicio.from("salidas").insert({
+    club_id: CLUB,
+    titulo: `${TITULO_DE_PRUEBA} llegar primero`,
+    fecha: new Date(Date.now() + 60 * 60_000).toISOString(),
+    punto_encuentro: "Venta de la prueba",
+    encuentro_lat: 36.8381,
+    encuentro_lon: -2.4597,
+    creado_por: RUTA,
+  }).select("id").single();
+  expect(error, error?.message).toBeNull();
+  try {
+    const { error: e2 } = await servicio.from("asistencias").upsert({ salida_id: salida!.id, usuario_id: RUTA, club_id: CLUB });
+    expect(e2, e2?.message).toBeNull();
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${salida!.id}`);
+    const llegar = page.getByRole("region", { name: "Llegada al punto de encuentro" });
+    const preparar = page.getByRole("region", { name: "Prepara la salida" });
+    await expect(llegar).toBeVisible();
+    await expect(preparar).toBeVisible();
+    expect((await llegar.boundingBox())!.y).toBeLessThan((await preparar.boundingBox())!.y);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", salida!.id);
+  }
+});
+
 // Auditoría del 17/12/2026: un cargo o un nombre larguísimo sin espacios ensanchaba la junta, la lista y la ficha (y
 // los botones «Dar de baja a …» y «Bloquear a …»). Se deja como estaba al final.
 test("un cargo o un nombre larguísimo sin espacios no ensancha la pantalla", async ({ page }) => {

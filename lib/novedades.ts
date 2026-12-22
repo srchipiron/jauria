@@ -29,6 +29,14 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.60",
+    fecha: "2026-12-22",
+    titulo: "El día de la salida, primero «Estoy aquí»",
+    cambios: [
+      "Si organizas la salida, cuando ya toca llegar al punto de encuentro ves antes el botón «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
+    ],
+  },
+  {
     version: "0.89.59",
     fecha: "2026-12-22",
     titulo: "En la nevera no salen dos cervezas iguales",
@@ -46,14 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Mi taller», la línea de que solo lo ves tú dice ahora «ni la junta» en los clubes y «ni quien lo lleva» en los grupos.",
     ],
   },
-  {
-    version: "0.89.57",
-    fecha: "2026-12-21",
-    titulo: "En una salida, primero qué salida es",
-    cambios: [
-      "En el móvil, al abrir una salida ves debajo del mapa su nombre, el día, la hora y el punto de encuentro, y justo después los avisos de la DGT y los peligros de la ruta. Antes los avisos iban delante y el nombre se quedaba fuera de la primera pantalla.",
-    ],
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -61,6 +61,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "En el móvil, al abrir una salida ves su nombre, día, hora y punto de encuentro antes que los avisos de la DGT y los peligros de la ruta.",
       "La app no deja poner contraseñas de las que se adivinan, y el enlace de entrada de tu club o grupo vale 90 días: quien lleva a la gente lo alarga con un botón y sigue siendo el mismo.",
       "Te puedes suscribir desde tu calendario (Google o iPhone) a las rutas abiertas de tu provincia o de toda España, sin cuenta: las nuevas te salen solas y las canceladas se tachan.",
       "«Prepara la salida» ofrece abrirla a todo el mundo con un toque: sale en la web de tu club o grupo y en «Rutas abiertas».",
