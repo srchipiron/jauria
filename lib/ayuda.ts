@@ -725,7 +725,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "He olvidado mi contraseña",
     respuesta:
-      "En la pantalla de «Entrar», toca «¿Se te ha olvidado la contraseña?», escribe tu email y te llega un correo con un enlace para poner una nueva. Si no te llega, mira en «Correo no deseado» o pide ayuda a quien lleva tu club.",
+      "En la pantalla de «Entrar», toca «¿Se te ha olvidado la contraseña?», escribe tu email (si lo acabas de poner al entrar, ya sale escrito), pulsa «Mandarme el enlace» y te llega un correo con un enlace para poner una nueva. Si no te llega, mira en «Correo no deseado» o pide ayuda a quien lleva tu club.",
     palabras: "olvidé recuperar contraseña no puedo entrar acceso",
     donde: { texto: "Recuperar la contraseña", ruta: "/recuperar", fuera: true },
   },

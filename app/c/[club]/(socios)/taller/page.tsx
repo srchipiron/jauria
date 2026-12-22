@@ -13,7 +13,7 @@ import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { COLUMNAS_APUNTE, COLUMNAS_FECHA, diaCorto, diasHasta, euros, hoyPeninsular, kmDeLaMoto, kmHasta, KM_DE_AVISO, nombreDeFecha, type Apunte, type FechaDelTaller } from "@/lib/taller";
 import { cn } from "@/lib/utils";
-import { COLUMNAS_MOTO, type Moto } from "@/lib/tipos";
+import { COLUMNAS_MOTO, palabras, type Moto } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Mi taller" };
 
@@ -43,7 +43,7 @@ const diaLargo = (dia: string, anio: string) => `${F_DIA.format(new Date(`${dia}
 // Mi taller: el mantenimiento y las fechas que vencen de cada una de mis motos. Solo lo veo yo.
 export default async function MiTaller({ params }: { params: Promise<{ club: string }> }) {
   const { club: slug } = await params;
-  const { usuario } = await exigirSocio(slug);
+  const { club, usuario } = await exigirSocio(slug);
   const supabase = await crearCliente();
   const [{ data: m }, { data: f }, { data: a }] = await Promise.all([
     supabase.from("motos").select(COLUMNAS_MOTO).eq("usuario_id", usuario.id).order("principal", { ascending: false }).order("creado_en"),
@@ -72,7 +72,7 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
         <h1 className="titular text-3xl">Mi taller</h1>
         <p className="mt-1.5 text-muted-foreground">El mantenimiento de tus motos y las fechas que no se te pueden pasar: ITV, seguro, revisiones y el carné.</p>
         <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-          <Lock className="size-4 shrink-0" /> Solo lo ves tú. Nadie más: ni tus compañeros ni quien lleva esto.
+          <Lock className="size-4 shrink-0" /> Solo lo ves tú. Nadie más: ni tus compañeros ni {palabras(club.tipo).junta}.
         </p>
       </div>
 

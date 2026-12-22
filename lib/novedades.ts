@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.58",
+    fecha: "2026-12-22",
+    titulo: "Si se te olvida la contraseña, no repites el email",
+    cambios: [
+      "Si fallas la contraseña y tocas «¿Se te ha olvidado la contraseña?», el email que acabas de escribir ya sale puesto: solo te queda pulsar «Mandarme el enlace».",
+      "En «Mi taller», la línea de que solo lo ves tú dice ahora «ni la junta» en los clubes y «ni quien lo lleva» en los grupos.",
+    ],
+  },
+  {
     version: "0.89.57",
     fecha: "2026-12-21",
     titulo: "En una salida, primero qué salida es",
@@ -45,14 +54,6 @@ export const NOVEDADES: Novedad[] = [
       "El enlace de entrada del club o grupo (el que se pega en el WhatsApp) vale 90 días. Quien lleva a la gente ve hasta cuándo y lo alarga con un botón: es el mismo enlace, así que el que ya habéis pasado sigue sirviendo.",
     ],
     nota: "Un enlace olvidado en un grupo de hace un año no debería seguir metiendo gente en vuestro club. Y la contraseña «12345678» es lo primero que prueba cualquiera.",
-  },
-  {
-    version: "0.89.54",
-    fecha: "2026-12-20",
-    titulo: "Tu taller no está vacío si ya has subido la póliza",
-    cambios: [
-      "En el inicio, el cuadro de «Mi taller» ya no dice «Vacío» si has subido algún papel de la moto (la póliza, el permiso…), aunque todavía no hayas apuntado fechas.",
-    ],
   },
 ];
 
@@ -164,6 +165,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "El cuadro de «Mi taller» del inicio ya no dice «Vacío» si has subido algún papel de la moto, aunque aún no hayas apuntado fechas.",
       "En «Mi taller» guardas los papeles de cada moto (seguro, permiso de circulación, ficha técnica, ITV) en PDF o foto, solo para ti, y los tienes a un toque en «Tengo un problema en ruta».",
       "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",
       "Si el equipo de Jauría os escribe en el chat, sale con un escudo y «Equipo de Jauría» junto al nombre.",
