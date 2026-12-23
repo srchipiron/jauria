@@ -115,6 +115,16 @@ export function planPorTamano(personas: number, tipo: "club" | "grupo" | null = 
 }
 
 /**
+ * El plan con el que va de verdad (lo mismo que `private.plan_que_toca` en la base): uno «gratis» con más de 15 personas,
+ * o que ya ha pagado, va con el de su tamaño.
+ */
+export function planQueToca(plan: Plan, personas: number, tipo: "club" | "grupo" | null, pagadoHasta: string | null, hoy = diaDeJauria()): Plan {
+  if (plan !== "gratis") return plan;
+  const cubierto = pagadoHasta !== null && Date.parse(pagadoHasta) + DIAS_DE_MARGEN * 86_400_000 >= Date.parse(hoy);
+  return personas > 15 || cubierto ? planPorTamano(Math.max(16, personas), tipo) : "gratis";
+}
+
+/**
  * Lo que paga al año un club: el precio pactado si lo hay; si no, el de su plan, a mitad si es fundador.
  * null = a medida sin precio pactado.
  */

@@ -92,7 +92,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       supabase.from("clubes").select("meta_km").eq("id", club.id).maybeSingle(),
       veoLoPrivado ? supabase.rpc("km_del_club", { p_club: club.id, p_anio: ANIO() }) : Promise.resolve({ data: null }),
       // Desde cuándo soy del club: las cuotas de antes no me tocan.
-      supabase.from("miembros").select("alta_en, rol").eq("club_id", club.id).eq("usuario_id", usuario.id).maybeSingle(),
+      supabase.from("miembros").select("alta_en, vuelta_en, rol").eq("club_id", club.id).eq("usuario_id", usuario.id).maybeSingle(),
       // Mi taller: lo que vence de aquí a un mes (o ya ha vencido), con el nombre de la moto.
       // (O que vence por km: esas se miran con los km de cada moto, más abajo.)
       supabase.from("taller_fechas").select("id, moto_id, tipo, titulo, vence, vence_km, motos(nombre)").eq("usuario_id", usuario.id)
@@ -199,9 +199,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const retosHechos = misRetos.filter((r) => r.n >= r.meta).length;
   const retoCercano = misRetos.filter((r) => r.n < r.meta).sort((a, b) => b.n / b.meta - a.n / a.meta)[0] ?? null;
   const sinVotar = abiertas.filter((e) => !e.resultados.some((r) => r.mio));
-  // Cuotas pendientes: las que me tocan (desde que entré; a los simpatizantes, ninguna) y no he pagado.
+  // Cuotas pendientes: las que me tocan (desde que entré, o desde que volví; a los simpatizantes, ninguna) y no he pagado.
   const pagadas = new Set((misPagos ?? []).map((p) => p.cuota_id as string));
-  const altaDia = miAlta?.alta_en ? (miAlta.alta_en as string).slice(0, 10) : "";
+  const altaDia = ((miAlta?.vuelta_en ?? miAlta?.alta_en ?? "") as string).slice(0, 10);
   const cuotasPendientes =
     miAlta?.rol === "simpatizante"
       ? 0

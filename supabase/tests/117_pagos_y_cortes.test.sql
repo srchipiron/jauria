@@ -87,8 +87,8 @@ select is((select descuento_padrino from public.suscripciones where club_id = 'c
 select is((select pagado_hasta from public.suscripciones where club_id = 'c0000000-0000-4000-8000-000000000002'), date '2028-04-30',
   'pagando en el margen, el año cuenta desde el vencimiento');
 
--- Un plan gratis, en mayo, es «gratis» (lo de pago, no).
-update public.suscripciones set plan = 'gratis' where club_id = 'c0000000-0000-4000-8000-000000000002';
+-- Un plan gratis, en mayo, es «gratis» (lo de pago, no). Sin nada pagado: quien ha pagado conserva su año (migración 173).
+update public.suscripciones set plan = 'gratis', pagado_hasta = null where club_id = 'c0000000-0000-4000-8000-000000000002';
 select ok(not private.club_de_pago('c0000000-0000-4000-8000-000000000002'), 'en el plan gratis, lo de pago no va');
 
 -- Pago adelantado: el primer pago antes de mayo cubre 13 meses.
@@ -103,7 +103,7 @@ reset role;
 select set_config('request.jwt.claims', '', true);
 
 -- La web pública la pide la página sin sesión: sin plan, «no completa»; con plan, sí.
-update public.suscripciones set plan = 'gratis' where club_id = 'c0000000-0000-4000-8000-000000000002';
+update public.suscripciones set plan = 'gratis', pagado_hasta = null where club_id = 'c0000000-0000-4000-8000-000000000002';
 set local jauria.hoy = '2027-06-01';
 set local role anon;
 select is(public.web_completa('c0000000-0000-4000-8000-000000000002'), false, 'sin plan, la web pública se queda en lo básico');

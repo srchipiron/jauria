@@ -13,6 +13,7 @@ import { compartirUbicacion, dejarDeCompartirUbicacion } from "@/lib/acciones";
 import { APK_CON_UBICACION, numeroDeLaApp } from "@/lib/apk";
 import { urlDeFoto } from "@/lib/fotos";
 import { medir } from "@/lib/medir";
+import { ahoraDelServidor, ponerEnHora } from "@/lib/reloj";
 import { enlacesParaLlegar, kilometros, type Punto } from "@/lib/gpx";
 
 export type Persona = { usuario_id: string; nombre: string; foto: string | null; moto: string | null; lat: number; lon: number; actualizada_en: string };
@@ -44,9 +45,11 @@ type Props = {
 // Casi en directo: tu posición sale cada 15 segundos y el mapa mira las de los demás cada 10.
 const CADA_CUANTO_ENVIO = 15_000;
 const CADA_CUANTO_MIRO = 10_000;
+/** Compartiendo y sin que salga ninguna posición en este rato: se avisa. */
+const SIN_SALIR_MS = 90_000;
 /** Sin señal desde hace más de esto, se pinta en gris (se ha quedado sin cobertura, ha cerrado la app o se ha perdido). */
 const SIN_SENAL_MS = 5 * 60_000;
-const sinSenal = (iso: string) => Date.now() - new Date(iso).getTime() > SIN_SENAL_MS;
+const sinSenal = (iso: string) => ahoraDelServidor() - new Date(iso).getTime() > SIN_SENAL_MS;
 /** «Ha dejado de compartir» se deja a la vista este rato y luego se quita, para no llenar la lista. */
 const SE_FUE_MS = 60 * 60_000;
 
@@ -77,7 +80,7 @@ function distancia(a: Punto, b: Punto) {
 }
 
 function hace(iso: string) {
-  const minutos = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  const minutos = Math.round((ahoraDelServidor() - new Date(iso).getTime()) / 60_000);
   if (minutos < 1) return "ahora mismo";
   if (minutos < 60) return `hace ${minutos} min`;
   return `hace ${Math.floor(minutos / 60)} h ${minutos % 60} min`;
@@ -117,7 +120,8 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
   const vigilancia = useRef<number | null>(null);
   const reloj = useRef<ReturnType<typeof setInterval> | null>(null);
   const ultima = useRef<Punto | null>(null);
-  // Cuándo dio el GPS esa posición: una de hace más de 2 minutos no se manda como si fuera de ahora.
+  // Cuándo la dio el GPS, con el reloj de este móvil: una de hace más de 2 minutos no se manda como si fuera de ahora.
+  // No vale la hora que trae la posición: si el reloj va adelantado, todas parecían viejas y no se mandaba ninguna.
   const cuando = useRef(0);
   const pantalla = useRef<WakeLockSentinel | null>(null);
   const recordado = `jauria:en-directo:${salidaId}`;
@@ -126,12 +130,13 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
     try {
       const respuesta = await fetch(`/c/${slug}/salidas/${salidaId}/ubicaciones`, { cache: "no-store" });
       if (respuesta.ok) {
+        ponerEnHora(respuesta);
         const ahora = (await respuesta.json()) as Persona[];
         const previas = antes.current;
         antes.current = ahora;
-        setSeFueron((previos) => quienesSeFueron(previas, ahora, yo, previos));
+        setSeFueron((previos) => quienesSeFueron(previas, ahora, yo, previos, ahoraDelServidor()));
         setPersonas(ahora);
-        setVistasEn(Date.now());
+        setVistasEn(ahoraDelServidor());
       }
     } catch {
       // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.
@@ -173,7 +178,11 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
   );
 
   const mandando = useRef(false);
+  // La última vez que salió de verdad: si pasa un minuto y medio sin salir ninguna, se dice (nadie te está viendo moverte).
+  const mandadaEn = useRef(0);
+  const [sinSalir, setSinSalir] = useState(false);
   const enviar = useCallback(async () => {
+    if (document.visibilityState === "visible") setSinSalir(Date.now() - mandadaEn.current > SIN_SALIR_MS);
     if (mandando.current || !ultima.current || document.visibilityState !== "visible" || Date.now() - cuando.current > 2 * 60_000) return;
     // En un túnel o en el monte el envío falla: se deja pasar y se reintenta en el siguiente minuto.
     // De uno en uno: al salir del túnel no salen de golpe todos los que se quedaron esperando.
@@ -182,6 +191,8 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
     mandando.current = false;
     if (!resultado) return;
     if (resultado.error) return void parar(resultado.error);
+    mandadaEn.current = Date.now();
+    setSinSalir(false);
     void mirar();
   }, [salidaId, parar, mirar]);
 
@@ -190,12 +201,14 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
     if (vigilancia.current !== null) return;
     setAviso(null);
     setCompartiendo(true);
+    mandadaEn.current = Date.now();
+    setSinSalir(false);
     medir("ubicacion_compartir");
     recordar(recordado, true);
     vigilancia.current = navigator.geolocation.watchPosition(
       (posicion) => {
         const primera = !ultima.current;
-        cuando.current = posicion.timestamp || Date.now();
+        cuando.current = Date.now();
         setAviso(null);
         ultima.current = [Math.round(posicion.coords.latitude * 1e5) / 1e5, Math.round(posicion.coords.longitude * 1e5) / 1e5];
         if (primera) void enviar();
@@ -403,7 +416,11 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
           {aviso}
         </p>
       ) : null}
-      {compartiendo ? (
+      {compartiendo && sinSalir ? (
+        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
+          Tu posición no está saliendo (sin cobertura o sin GPS): los demás ven dónde estabas. En cuanto se pueda, sigue sola.
+        </p>
+      ) : compartiendo ? (
         <p role="status" className="border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
           Estás compartiendo tu ubicación. Se renueva cada 15 segundos mientras tengas esta pantalla abierta; si cierras la app o bloqueas el móvil, se para.
         </p>

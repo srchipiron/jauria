@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
 import type { Punto } from "@/lib/gpx";
-import { cercaDeLaRuta, type AvisoEnMapa } from "@/lib/peligros";
+import { cercaDeLaRuta, kmEntre, type AvisoEnMapa } from "@/lib/peligros";
 
 // Cortes, obras y tramos de riesgo para motos de la DGT (punto 11 del compendio). Datos abiertos y gratis del Punto de
 // Acceso Nacional (nap.dgt.es), licencia CC-BY: donde se enseñen hay que poner «Datos: DGT». No traen País Vasco ni
@@ -234,11 +234,15 @@ const tramosGuardados = unstable_cache(
   { revalidate: 86_400 },
 );
 
-/** Puntos de una incidencia o un tramo para medir si cae cerca: sus extremos y el punto medio. */
+/** Puntos de una incidencia o un tramo para medir si cae cerca: uno cada medio kilómetro (como mucho 200), y los extremos. */
 function puntosParaMedir(puntos: Punto[]): Punto[] {
-  if (puntos.length < 2) return puntos;
-  const [a, b] = [puntos[0]!, puntos[puntos.length - 1]!];
-  return [a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]];
+  const salida: Punto[] = puntos.slice(0, 1);
+  for (let i = 1; i < puntos.length; i++) {
+    const [a, b] = [puntos[i - 1]!, puntos[i]!];
+    const trozos = Math.min(200, Math.max(1, Math.ceil(kmEntre(a, b) / 0.5)));
+    for (let k = 1; k <= trozos; k++) salida.push([a[0] + ((b[0] - a[0]) * k) / trozos, a[1] + ((b[1] - a[1]) * k) / trozos]);
+  }
+  return salida;
 }
 
 function cercanos<T extends { id: string; puntos: Punto[] }>(lista: T[], ruta: Punto[] | null, punto: Punto | null): T[] {

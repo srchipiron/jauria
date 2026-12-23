@@ -270,7 +270,7 @@ export function salidaNueva(p: { sitio: string; club: ClubEnCorreo; salida: Sali
   };
 }
 
-export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
+export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string; deFuera?: boolean }): Contenido {
   const s = p.salida;
   return {
     asunto: `Cancelada: ${s.titulo}`,
@@ -283,8 +283,12 @@ export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: 
       previo: `La salida del ${diaLargo(s.fecha)} no se hace.`,
       titulo: `Se cancela: ${s.titulo}`,
       fecha: s.fecha,
-      parrafos: [`Hola, ${p.nombre}. La salida a la que ibas a ir **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
-      boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
+      parrafos: [p.deFuera
+        ? `Hola, ${p.nombre}. La salida a la que ibas a ir **no se hace**. Si habías pagado o tienes dudas, habla con ${p.club.nombre}.`
+        : `Hola, ${p.nombre}. La salida a la que ibas a ir **no se hace**. Mira en la app si hay otra a la vista o pregunta en las dudas de la salida.`],
+      boton: p.deFuera
+        ? { texto: "Ver otras rutas", url: `${p.sitio}/rutas` }
+        : { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       motivo: `Te escribimos porque ibas a ir a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },
@@ -292,7 +296,7 @@ export function salidaCancelada(p: { sitio: string; club: ClubEnCorreo; salida: 
 }
 
 /** La salida a la que vas ha cambiado de día, hora o punto de encuentro, o vuelve a hacerse tras cancelarla. */
-export function salidaCambiada(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; vuelve?: boolean; baja?: string }): Contenido {
+export function salidaCambiada(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; vuelve?: boolean; baja?: string; deFuera?: boolean }): Contenido {
   const s = p.salida;
   return {
     asunto: p.vuelve ? `Vuelve: ${s.titulo}` : `Cambia: ${s.titulo}`,
@@ -306,11 +310,13 @@ export function salidaCambiada(p: { sitio: string; club: ClubEnCorreo; salida: S
       fecha: s.fecha,
       parrafos: [
         p.vuelve
-          ? `Hola, ${p.nombre}. La salida que se había cancelado **vuelve a hacerse** y sigues apuntado. Si al final no puedes, toca «Ya no voy» en la app.`
+          ? `Hola, ${p.nombre}. La salida que se había cancelado **vuelve a hacerse** y sigues apuntado.${p.deFuera ? "" : " Si al final no puedes, toca «Ya no voy» en la app."}`
           : `Hola, ${p.nombre}. La salida a la que vas **ha cambiado**. Así queda el día, la hora y el punto de encuentro:`,
       ],
       ficha: fichaDeSalida(s),
-      boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
+      boton: p.deFuera
+        ? { texto: "Ver otras rutas", url: `${p.sitio}/rutas` }
+        : { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       motivo: `Te escribimos porque vas a ir a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },

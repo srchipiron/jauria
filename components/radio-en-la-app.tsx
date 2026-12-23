@@ -32,7 +32,12 @@ export function RadioEnLaApp({ salidaId }: { salidaId: string }) {
     void mirar();
     const alVolver = () => document.visibilityState === "visible" && void mirar();
     document.addEventListener("visibilitychange", alVolver);
-    return () => document.removeEventListener("visibilitychange", alVolver);
+    // Y cada medio minuto: si Android la ha cerrado o se ha quedado sin permiso, que no siga diciendo que va.
+    const cada = setInterval(alVolver, 30_000);
+    return () => {
+      clearInterval(cada);
+      document.removeEventListener("visibilitychange", alVolver);
+    };
   }, [mirar]);
 
   if (app === null) return null;

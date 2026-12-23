@@ -8,8 +8,8 @@ type Localidad = { nombre: string; provincia: string; lat: number; lon: number }
 
 /**
  * Elegir un pueblo o ciudad de verdad (de la lista de `/api/localidades`): se escribe, salen los que encajan y se toca
- * uno. Manda `localidad` y `provincia` (ocultos) para el formulario; sin elegir de la lista, van vacíos y el servidor
- * lo pide. El punto exacto lo afina luego cada club en «Web del club».
+ * uno. Manda `localidad` y `provincia` (ocultos) para el formulario. Quien escribe su pueblo entero y sigue sin tocar la
+ * lista no se queda atascado (pasó el 21/12/2026): va también lo escrito y el servidor lo da por bueno si solo hay uno. El punto exacto lo afina luego cada club en «Web del club».
  */
 export function ElegirLocalidad({ id = "localidad", ayuda }: { id?: string; ayuda?: string }) {
   const [texto, setTexto] = useState("");
@@ -52,6 +52,7 @@ export function ElegirLocalidad({ id = "localidad", ayuda }: { id?: string; ayud
     return () => document.removeEventListener("pointerdown", fuera);
   }, []);
 
+  const tecleado = texto.trim();
   const elegir = (l: Localidad) => {
     setElegida(l);
     setTexto(`${l.nombre} (${l.provincia})`);
@@ -92,6 +93,7 @@ export function ElegirLocalidad({ id = "localidad", ayuda }: { id?: string; ayud
       />
       <input type="hidden" name="localidad" value={elegida?.nombre ?? ""} />
       <input type="hidden" name="provincia" value={elegida?.provincia ?? ""} />
+      <input type="hidden" name="localidad_escrita" value={elegida ? "" : tecleado} />
       {abierta && !elegida ? (
         <ul id={idLista} role="listbox" className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-auto rounded-xl border border-tono/10 bg-card shadow-lg">
           {lista.length ? (
@@ -100,10 +102,9 @@ export function ElegirLocalidad({ id = "localidad", ayuda }: { id?: string; ayud
                 key={`${l.nombre}|${l.provincia}`}
                 role="option"
                 aria-selected={i === marcada}
-                onPointerDown={(e) => {
-                  e.preventDefault();
-                  elegir(l);
-                }}
+                // Con «click» y no al posar el dedo: así se puede arrastrar la lista sin elegir el primero que se roza.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => elegir(l)}
                 className={`flex min-h-12 cursor-pointer items-center gap-2 px-4 py-2 ${i === marcada ? "bg-primary/15" : ""}`}
               >
                 <MapPin className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />

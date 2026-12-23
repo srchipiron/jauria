@@ -53,6 +53,7 @@ export default async function LibroDeSocios({ params }: { params: Promise<{ club
         </p>
       </header>
       {filas.length ? (
+        <div className="overflow-x-auto print:overflow-visible">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b-2 border-tono/15 text-sm text-muted-foreground">
@@ -75,6 +76,7 @@ export default async function LibroDeSocios({ params }: { params: Promise<{ club
             ))}
           </tbody>
         </table>
+        </div>
       ) : (
         <Vacio>Aún no hay nadie en el libro.</Vacio>
       )}

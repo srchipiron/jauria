@@ -62,32 +62,66 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
 
   // ---------- Escuchar ----------
 
-  const sonarSiguiente = useCallback(() => {
+  // Lo que suena ahora. No se mira `audio.paused`: con una voz que no carga se queda en «sonando» y la radio callaba
+  // para siempre, sin decirlo.
+  const sonando = useRef<symbol | null>(null);
+  const guarda = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const poner = useCallback((voz: Escuchado, intento = 1) => {
     const audio = altavoz.current;
-    if (!audio || !audio.paused) return;
+    if (!audio) return;
+    const esta = Symbol(voz.id);
+    sonando.current = esta;
+    setHabla(voz.quien);
+    if (guarda.current) clearTimeout(guarda.current);
+    const acabar = (bien: boolean) => {
+      if (sonando.current !== esta) return;
+      if (guarda.current) clearTimeout(guarda.current);
+      if (!bien && intento === 1) {
+        // Un corte de cobertura: otra vez dentro de un momento. A la segunda, a la siguiente (se queda en la lista).
+        guarda.current = setTimeout(() => sonando.current === esta && poner(voz, 2), 2000);
+        return;
+      }
+      sonando.current = null;
+      sonarSiguienteRef.current();
+    };
+    audio.onended = () => acabar(true);
+    audio.onerror = () => acabar(false);
+    audio.src = voz.url;
+    // Si no acaba en lo que dura y un rato más (se ha quedado descargando, ha entrado una llamada), se sigue.
+    guarda.current = setTimeout(() => acabar(false), (voz.segundos + 15) * 1000);
+    void audio.play().catch(() => acabar(false));
+  }, []);
+  const sonarSiguiente = useCallback(() => {
+    if (!altavoz.current || sonando.current) return;
     const siguiente = cola.current.shift();
-    if (!siguiente) return setHabla(null);
-    setHabla(siguiente.quien);
-    audio.src = siguiente.url;
-    void audio.play().catch(() => {
-      // El móvil no deja sonar (pantalla bloqueada, sin permiso): se queda en la lista para escucharlo a mano.
-      setHabla(null);
-    });
+    if (siguiente) poner(siguiente);
+    else setHabla(null);
+  }, [poner]);
+  const sonarSiguienteRef = useRef(sonarSiguiente);
+  sonarSiguienteRef.current = sonarSiguiente;
+  const callar = useCallback(() => {
+    sonando.current = null;
+    if (guarda.current) clearTimeout(guarda.current);
+    altavoz.current?.pause();
   }, []);
 
   // De una en una, y cada voz una sola vez: con poca cobertura, dos preguntas a la vez traían la misma.
   const mirando = useRef(false);
   const puestas = useRef(new Set<string>());
   const viva = useRef(false);
+  // Lo primero que llega tras encender es lo de antes. Si se enciende sin cobertura, «lo primero» es lo que llegue luego.
+  const cargada = useRef(false);
   const mirar = useCallback(
-    async (primera = false) => {
+    async (callada = false) => {
       if (mirando.current) return;
       mirando.current = true;
       try {
         const desde = ultimo.current ? `&desde=${encodeURIComponent(ultimo.current)}` : "";
         const respuesta = await fetch(`/c/${slug}/chat/mensajes?canal=salida&sobre=${salidaId}${desde}`, { cache: "no-store" });
         if (!respuesta.ok) return;
+        const primera = callada || !cargada.current;
         const { mensajes } = (await respuesta.json()) as { mensajes: Mensaje[] };
+        cargada.current = true;
         if (mensajes.length) ultimo.current = mensajes[mensajes.length - 1]!.creado_en;
         // Del más antiguo al más nuevo (como llegan).
         const voces: Escuchado[] = mensajes
@@ -133,23 +167,24 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
     // El primer sonido tiene que salir de un toque: así el móvil deja sonar los siguientes sin tocar nada.
     const audio = altavoz.current ?? new Audio();
     altavoz.current = audio;
-    audio.onended = () => sonarSiguiente();
-    audio.onerror = () => sonarSiguiente();
+    audio.onended = null;
+    audio.onerror = null;
     audio.src = SILENCIO;
     void audio.play().catch(() => undefined);
     setAviso(null);
     viva.current = true;
+    cargada.current = false;
     setEncendida(true);
     medir("radio_encender");
     void noApagar();
-    void mirar(true);
+    void mirar();
   }
 
   function apagar() {
     viva.current = false;
     setEncendida(false);
     cola.current = [];
-    altavoz.current?.pause();
+    callar();
     setHabla(null);
     void pantalla.current?.release().catch(() => undefined);
     pantalla.current = null;
@@ -180,11 +215,11 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
         // Lo que se estaba grabando no se manda a medias.
         if (grabadora.current) grabadora.current.onstop = null;
         grabadora.current?.stream.getTracks().forEach((t) => t.stop());
-        altavoz.current?.pause();
+        callar();
         void pantalla.current?.release().catch(() => undefined);
       };
     },
-    [],
+    [callar],
   );
 
   // ---------- Hablar ----------
@@ -306,7 +341,12 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
         onPointerUp={alSoltar}
         // Con teclado o lector de pantalla no hay «mantener pulsado»: un toque empieza y otro manda.
         onClick={(e) => e.detail === 0 && conTeclado()}
-        onPointerCancel={() => grabando && !manosLibres && parar()}
+        onPointerCancel={() => {
+          if (manosLibres) return;
+          // Aunque el micrófono aún se esté abriendo: si no, se quedaba grabando sin que nadie tocara el botón.
+          pulsado.current = false;
+          if (grabadora.current) parar();
+        }}
         onContextMenu={(e) => e.preventDefault()}
         disabled={enviando}
         aria-label={grabando ? "Grabando: suelta para mandar" : "Mantén pulsado para hablar"}
@@ -344,10 +384,8 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
               <button
                 type="button"
                 onClick={() => {
-                  const audio = altavoz.current ?? new Audio();
-                  altavoz.current = audio;
-                  audio.src = v.url;
-                  void audio.play().catch(() => undefined);
+                  altavoz.current ??= new Audio();
+                  poner(v);
                 }}
                 aria-label={`Escuchar el mensaje de ${v.quien}`}
                 className="flex size-11 shrink-0 items-center justify-center rounded-full border hover:bg-muted"

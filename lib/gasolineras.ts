@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
 import type { Punto } from "@/lib/gpx";
-import { CERCA_DE_LA_RUTA_KM, kmEntre } from "@/lib/peligros";
+import { CERCA_DE_LA_RUTA_KM, distanciaATramo, kmEntre } from "@/lib/peligros";
 import { PROVINCIAS } from "@/lib/provincias";
 
 // Gasolineras con el precio del día a lo largo de la ruta (idea sacada de Motoruta, pedida por el dueño el 15/12/2026).
@@ -293,16 +293,25 @@ export function gasolinerasDeLaRuta(lista: Resumida[], ruta: Punto[]): Gasoliner
   const [latMin, latMax, lonMin, lonMax] = [Math.min(...lats) - margen, Math.max(...lats) + margen, Math.min(...lons) - margen, Math.max(...lons) + margen];
 
   const cerca: Gasolinera[] = [];
+  /** Cada vez que se pasa por una (km). */
+  const pasos: number[] = [];
   for (const [id, lat, lon, nombre, pueblo, g95, g98, siempre] of lista) {
     if (lat < latMin || lat > latMax || lon < lonMin || lon > lonMax) continue;
     // La distancia a la ruta: a cada tramo, no solo a sus puntos (un GPX con puntos separados dejaría huecos).
     let mejor = Infinity;
     let km = 0;
+    let ultimoPaso = -Infinity;
     for (let i = 1; i < ruta.length; i++) {
       const [d, f] = distanciaATramo([lat, lon], ruta[i - 1]!, ruta[i]!);
       if (d < mejor) {
         mejor = d;
         km = acumulado[i - 1]! + f * (acumulado[i]! - acumulado[i - 1]!);
+      }
+      // Si se vuelve por el mismo sitio, se pasa dos veces por ella: las dos cuentan para los tramos sin gasolinera.
+      if (d <= CERCA_DE_LA_RUTA_KM) {
+        const aqui = acumulado[i - 1]! + f * (acumulado[i]! - acumulado[i - 1]!);
+        if (aqui - ultimoPaso > 2) pasos.push(Math.round(aqui));
+        ultimoPaso = aqui;
       }
     }
     if (mejor <= CERCA_DE_LA_RUTA_KM) cerca.push({ id, punto: [lat, lon], nombre, pueblo, g95, g98, siempre, km: Math.round(km) });
@@ -311,9 +320,19 @@ export function gasolinerasDeLaRuta(lista: Resumida[], ruta: Punto[]): Gasoliner
 
   // Tramos largos sin ninguna: desde la salida hasta la primera, entre una y otra y desde la última hasta el final.
   const sinGasolinera: TramoSinGasolinera[] = [];
-  const marcas = [0, ...cerca.map((g) => g.km), Math.round(kmTotales)];
+  const marcas = [0, ...pasos.sort((a, b) => a - b), Math.round(kmTotales)];
+  // Donde no hay datos (Portugal, Francia, una provincia que no ha contestado) no se puede decir que no haya ninguna.
+  const conDatos = (desde: number, hasta: number) => {
+    for (let km = desde + 10; km < hasta; km += 10) {
+      const i = acumulado.findIndex((a) => a >= km);
+      const p = ruta[i < 0 ? ruta.length - 1 : i]!;
+      if (!lista.some(([, lat, lon]) => Math.abs(lat - p[0]) < 0.4 && Math.abs(lon - p[1]) < 0.5)) return false;
+    }
+    return true;
+  };
+  if (!cerca.length && !conDatos(-10, kmTotales)) return null;
   for (let i = 1; i < marcas.length; i++) {
-    if (marcas[i]! - marcas[i - 1]! >= TRAMO_LARGO_KM) sinGasolinera.push({ desde: marcas[i - 1]!, hasta: marcas[i]! });
+    if (marcas[i]! - marcas[i - 1]! >= TRAMO_LARGO_KM && conDatos(marcas[i - 1]!, marcas[i]!)) sinGasolinera.push({ desde: marcas[i - 1]!, hasta: marcas[i]! });
   }
 
   // La más barata de cada trozo de la ruta (por la 95; si no tiene, por la 98).
@@ -343,19 +362,6 @@ export function gasolinerasDeLaRuta(lista: Resumida[], ruta: Punto[]): Gasoliner
     sinGasolinera,
     kmTotales: Math.round(kmTotales),
   };
-}
-
-/** Distancia en km de un punto a un tramo recto y en qué parte del tramo cae (0 al principio, 1 al final). */
-function distanciaATramo(p: Punto, a: Punto, b: Punto): [number, number] {
-  // En un tramo corto vale aplanar: x hacia el este, y hacia el norte, en km.
-  const kmLat = 111.32;
-  const kmLon = 111.32 * Math.cos((p[0] * Math.PI) / 180);
-  const [ax, ay] = [(a[1] - p[1]) * kmLon, (a[0] - p[0]) * kmLat];
-  const [bx, by] = [(b[1] - p[1]) * kmLon, (b[0] - p[0]) * kmLat];
-  const [dx, dy] = [bx - ax, by - ay];
-  const largo = dx * dx + dy * dy;
-  const f = largo > 0 ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / largo)) : 0;
-  return [Math.hypot(ax + f * dx, ay + f * dy), f];
 }
 
 /** Las gasolineras de una ruta con el precio de hoy. `null` si no hay ruta o el Ministerio no contesta. */

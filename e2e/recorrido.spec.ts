@@ -1395,6 +1395,32 @@ test("quien lleva la salida reparte quién abre y quién cierra", async ({ page 
   await expect(page.getByRole("link", { name: "Nuria Campos · cierra (escoba)" })).toHaveCount(0);
 });
 
+test("una hoja recién cerrada se vuelve a abrir al primer toque", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");
+  const boton = page.getByRole("button", { name: /quién abre, (quién )?cierra/ });
+  const hoja = page.getByRole("dialog", { name: "Quién hace qué en ruta" });
+  await boton.click();
+  await expect(hoja).toBeVisible();
+  // Se toca el botón en el mismo instante en que la hoja se quita, antes de que el navegador avise de que se cerró.
+  await boton.evaluate((b) => {
+    const d = document.querySelector("dialog[open]")!;
+    new MutationObserver((_, o) => {
+      if (d.hasAttribute("open")) return;
+      o.disconnect();
+      (b as HTMLButtonElement).click();
+      document.body.dataset.tocado = "si";
+    }).observe(d, { attributes: true, attributeFilter: ["open"] });
+  });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body[data-tocado]")).toHaveCount(1);
+  await page.waitForTimeout(400);
+  await expect(hoja).toBeVisible();
+  // Y se sigue cerrando bien.
+  await page.keyboard.press("Escape");
+  await expect(hoja).toBeHidden();
+});
+
 test("la APK de Android se descarga desde «Cómo instalarla» y Android la reconoce como de Jauría", async ({ page, request }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "App para Android" }).click();
@@ -1763,6 +1789,66 @@ test("el jefe de ruta pone dónde se come y sale en la salida", async ({ page })
   await expect(page.getByText(/Chiringuito La Isleta, a las 14:30 \(km \d+\)/)).toBeVisible();
   await expect(page.getByText("Dificultad")).toBeVisible();
 });
+test("con el reloj del móvil adelantado y sin cobertura, la ubicación sale y «Tengo un problema» no se pierde", async ({ page, context }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000d7";
+  const elena = "10000000-0000-4000-8000-000000000006";
+  await servicio.from("salidas").delete().eq("id", id);
+  await servicio.from("salidas").insert({
+    id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba del reloj", fecha: new Date(Date.now() + 3_600_000).toISOString(), punto_encuentro: "Local del club",
+  });
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: elena });
+  try {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 36.84, longitude: -2.46, accuracy: 3000 });
+    await entrar(page, "socio@demo.test");
+    // El móvil va 10 minutos adelantado.
+    await page.addInitScript(() => {
+      const deVerdad = Date.now.bind(Date);
+      Date.now = () => deVerdad() + 10 * 60_000;
+    });
+    await page.goto(`/c/demo/salidas/${id}`);
+    await page.getByRole("button", { name: "Compartir mi ubicación" }).click();
+    await expect(page.getByRole("list", { name: "Quién comparte su ubicación" }).getByText("ahora mismo")).toBeVisible();
+
+    await page.getByRole("button", { name: "Tengo un problema en ruta" }).click();
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "Pinchazo" }).click();
+    await expect(page.getByText(/No se ha podido enviar/).first()).toBeVisible();
+    await expect(page.getByText("36.84000, -2.46000 (± 3 km)")).toBeVisible();
+    // Sin cobertura, lo escrito queda en el botón de WhatsApp.
+    const whatsapp = page.getByRole("link", { name: /WhatsApp/ }).first();
+    expect(decodeURIComponent((await whatsapp.getAttribute("href"))!)).toMatch(/pinchazo\. Estoy más o menos aquí \(± 3 km\)/);
+  } finally {
+    await context.setOffline(false);
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
+test("una salida que viene con gente apuntada no se borra sin cancelarla antes", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000d8";
+  await servicio.from("salidas").delete().eq("id", id);
+  await servicio.from("salidas").insert({
+    id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba de borrar", fecha: new Date(Date.now() + 5 * 86_400_000).toISOString(), punto_encuentro: "Local del club",
+  });
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000006" });
+  try {
+    await entrar(page, "presidente@demo.test");
+    await page.goto(`/c/demo/salidas/${id}/editar`);
+    await page.locator('input[name="seguro"]').last().check();
+    await page.getByRole("button", { name: "Borrar la salida" }).click();
+    await expect(page.getByText(/Hay gente apuntada: cancélala primero/)).toBeVisible();
+    expect((await servicio.from("salidas").select("id").eq("id", id)).data).toHaveLength(1);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("quien va a una salida comparte su ubicación y sale en la lista", async ({ page, context, browser, baseURL }) => {
   // Una salida que empieza dentro de una hora, con Elena apuntada. Solo se puede montar con la clave de servicio local.
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -1964,7 +2050,11 @@ test("quien olvidó la contraseña pide el correo, abre el enlace y pone una nue
     enlace = correo.HTML.match(/href="([^"]*\/auth\/confirmar[^"]*)"/)![1]!.replaceAll("&amp;", "&");
   }).toPass({ timeout: 20_000 });
 
+  // El antivirus del correo lo abre antes que ella, dos veces: abrirlo no lo gasta, solo el botón.
+  for (let i = 0; i < 2; i++) expect((await fetch(enlace)).status).toBe(200);
   await page.goto(enlace);
+  await page.getByRole("button", { name: "Poner contraseña nueva" }).click();
+  await expect(page.getByLabel("Contraseña nueva")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Pon tu contraseña nueva" })).toBeVisible();
   await expect(page.getByText(/Para no tener que recordarla/)).toBeVisible();
   await page.getByLabel("Contraseña nueva").fill("Recuperada-2026");
@@ -3891,6 +3981,25 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
   } finally {
     await servicio.from("clubes").update({ privado: false, en_liga: true }).eq("slug", "ejemplo-norte");
   }
+});
+
+test("al crear un club, el pueblo escrito entero vale sin tocar la lista, y si hay varios se dice", async ({ page }) => {
+  await page.goto("/crear");
+  // Nombres oficiales de dos partes: salen en la lista aunque en los datos vengan del revés.
+  const pueblo = page.getByRole("combobox");
+  await pueblo.fill("Vitoria-Gas");
+  await expect(page.getByRole("option", { name: /Vitoria · Álava/ })).toBeVisible();
+  // Escrito a mano y sin tocar la lista: el servidor sabe cuál es si solo hay uno, y si no, lo dice con su nombre.
+  await pueblo.fill("Santa Cruz");
+  await page.getByLabel("Nombre del club o grupo").fill("Prueba del pueblo");
+  await page.getByLabel("Tu nombre").fill("Prueba");
+  await page.getByLabel("Tu email").fill("no-es-un-correo@demo");
+  await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
+  await expect(page.getByText(/No sabemos cuál es «Santa Cruz»/)).toBeVisible();
+  // Con uno que no tiene duda pasa de ahí (y se queda en el email, puesto mal a propósito para no crear nada).
+  await pueblo.fill("Garrucha");
+  await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
+  await expect(page.getByText("Ese email no parece bien escrito.")).toBeVisible();
 });
 
 test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace privado y la administración lo da por bueno", async ({ page, browser }) => {

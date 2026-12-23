@@ -39,6 +39,21 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.89.64",
+    fecha: "2026-12-22",
+    titulo: "Que no te deje tirado en ruta",
+    cambios: [
+      "«Tengo un problema en ruta» te enseña tus coordenadas en grande para decirlas por teléfono, avisa si la posición es solo aproximada y, si no hay cobertura, guarda lo escrito para mandarlo por WhatsApp cuando la haya.",
+      "Compartiendo tu ubicación, si deja de salir te lo dice. Y si el reloj de tu móvil va mal, ya no salen todos como rezagados.",
+      "La radio de la ruta no se queda callada si una voz no se descarga, y el mapa aparece solo al volver la cobertura.",
+      "Se entienden más rutas GPX: las que traen varias pistas, las de Garmin con sus puntos intermedios y las muy grandes compartidas desde otra app.",
+      "Los avisos de peligro y los cortes de carretera se miran a lo largo de toda la ruta, y las gasolineras cuentan también a la vuelta si vuelves por el mismo sitio.",
+      "Al crear tu club o grupo vale con escribir el pueblo entero, sin tocarlo en la lista.",
+      "En «Cuotas» solo te salen las que te tocan, no las de antes de entrar. Y borrar una foto de la salida pregunta primero.",
+    ],
+    nota: "Otro repaso de arriba abajo, esta vez pensando en el arcén: pinchado, sin cobertura y con guantes. Ahí es donde una app tiene que hacerlo bien.",
+  },
+  {
     version: "0.89.63",
     fecha: "2026-12-22",
     titulo: "Quien abre tu enlace sabe a qué viene",
@@ -48,19 +63,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Entrada con enlace», quien lleva a la gente ve también cuántas veces se ha abierto sin cuenta. Si lo abren y no entra nadie, es que alguien se ha atascado.",
     ],
     nota: "Pasas el enlace al grupo de WhatsApp, lo abren y no entra nadie. Normal: les pedíamos los datos sin contarles para qué. Ahora se cuenta primero.",
-  },
-  {
-    version: "0.89.62",
-    fecha: "2026-12-22",
-    titulo: "Tus datos, ahora todos",
-    cambios: [
-      "«Descargar mis datos» trae más cosas tuyas: las rutas que has guardado, las salidas que te interesaban, tus votos y reacciones, los problemas que me has avisado, tu ficha en el libro de socios y hasta el uso que has hecho de la app.",
-      "Si le das a «Guardar» en un papel de la moto antes de que el móvil acabe de preparar la foto, espera y la guarda. Antes te decía que pesaba demasiado.",
-      "En la app de Android, si paras la ubicación o la radio justo sin cobertura, lo vuelve a intentar sola unas cuantas veces.",
-      "El modo en ruta, las guías y las fotos en grande se manejan bien con teclado y con lector de pantalla: «Esc» cierra, y el botón de hablar por la radio también responde.",
-      "Abrir una salida gasta menos datos: la imagen para compartir solo se prepara cuando llegas a ella.",
-    ],
-    nota: "Tus datos son tuyos. Si un día te quieres ir a otro sitio, que no se te quede nada aquí.",
   },
 ];
 
@@ -111,6 +113,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si te quedas sin cobertura al mandar algo, no se te va la pantalla: te lo dice y lo escrito sigue ahí para probar otra vez.",
+      "Con las plazas contadas, «Voy» cuenta también a los inscritos y a quien viene de otros clubes.",
       "El día de la salida, si la organizas, ves antes «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
       "Al abrir una salida a todo el mundo, la app os cuenta lo que pasa de verdad: la ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
       "«Cómo es la ruta»: cuántos metros sube y baja, lo más alto y el perfil dibujado, km a km.",
@@ -195,7 +199,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
       "«Tu cuenta», aparte del perfil: cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta.",
-      "«Descargar mis datos» en «Tu cuenta»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
+      "«Descargar mis datos» en «Tu cuenta»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes, rutas guardadas, votos y hasta el uso que haces de la app) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
@@ -214,8 +218,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
-      "Si te quedas sin cobertura al mandar algo, la app te lo dice y lo que habías escrito sigue ahí para probar otra vez.",
-      "«Salir» cierra la sesión solo en ese móvil, no en todos los que uses.",
+      "El modo en ruta, las guías y las fotos en grande se manejan también con teclado y con lector de pantalla.",
       "Cuando hay una versión nueva de la app de Android, te lo dice claro y, al actualizar, te enseña los tres pasos y en cuál vas, sin perder nada.",
       "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada. Si entras con Google, no te lo pide: de eso se encarga Google.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",

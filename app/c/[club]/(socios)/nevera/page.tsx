@@ -11,6 +11,7 @@ import { centimosEnEuros as enEuros, fechaCorta, hora, mismoDia } from "@/lib/fo
 import { urlDeFoto } from "@/lib/fotos";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { todas } from "@/lib/supabase/todas";
 import { esClub, nombreVisible } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Nevera" };
@@ -50,13 +51,16 @@ export default async function Nevera({ params }: { params: Promise<{ club: strin
   }
   const supabase = await crearCliente();
   const junta = puede("socios.gestionar");
-  const [{ data: productos }, { data: pendientes }] = await Promise.all([
+  const [{ data: productos }, consumos] = await Promise.all([
     supabase.from("nevera_productos").select("id, nombre, precio_centimos, quedan, foto").eq("club_id", club.id).eq("activo", true).order("nombre"),
     // La junta ve lo de todos; cada uno, lo suyo (la base de datos no deja ver más).
-    supabase.from("nevera_consumos").select("id, usuario_id, nombre, precio_centimos, cantidad, creado_en").eq("club_id", club.id).is("pagado_en", null).order("creado_en", { ascending: false }).limit(1000),
+    // Entera: «Ya ha pagado» salda todo lo de esa persona, así que la suma no puede quedarse a medias.
+    todas<Consumo>((desde, hasta) =>
+      supabase.from("nevera_consumos").select("id, usuario_id, nombre, precio_centimos, cantidad, creado_en").eq("club_id", club.id).is("pagado_en", null)
+        .order("creado_en", { ascending: false }).order("id").range(desde, hasta),
+    ),
   ]);
   const lista = (productos ?? []) as Producto[];
-  const consumos = (pendientes ?? []) as Consumo[];
   const mios = consumos.filter((c) => c.usuario_id === usuario.id);
   const loMio = mios.reduce((s, c) => s + c.precio_centimos * c.cantidad, 0);
   const hace10 = Date.now() - 10 * 60 * 1000;

@@ -30,27 +30,48 @@ export function leerCoordenadas(texto: string): Punto | null {
   return esPunto(punto) ? punto : null;
 }
 
-/** Saca el trazado de un fichero GPX: la pista grabada (trkpt), o si no la ruta planificada (rtept), o si no los puntos sueltos (wpt). */
-export function puntosDeGpx(xml: string): Punto[] {
-  for (const etiqueta of ["trkpt", "rtept", "wpt"]) {
-    const puntos: Punto[] = [];
-    const patron = new RegExp(`<${etiqueta}\\b([^>]*)>`, "gi");
-    for (let trozo = patron.exec(xml); trozo; trozo = patron.exec(xml)) {
-      const lat = /\blat\s*=\s*["']([^"']+)["']/i.exec(trozo[1]!);
-      const lon = /\blon\s*=\s*["']([^"']+)["']/i.exec(trozo[1]!);
-      const punto = [Number(lat?.[1]), Number(lon?.[1])];
-      if (esPunto(punto)) puntos.push(punto);
-    }
-    if (puntos.length >= 2) return puntos;
+/** Los puntos de un trozo de GPX con esa etiqueta (con prefijo o sin él). */
+function puntosCon(xml: string, etiqueta: string): Punto[] {
+  const puntos: Punto[] = [];
+  const patron = new RegExp(`<(?:[\\w.-]+:)?(?:${etiqueta})\\b([^>]*)>`, "gi");
+  for (let trozo = patron.exec(xml); trozo; trozo = patron.exec(xml)) {
+    const lat = /\blat\s*=\s*["']([^"']+)["']/i.exec(trozo[1]!);
+    const lon = /\blon\s*=\s*["']([^"']+)["']/i.exec(trozo[1]!);
+    // Algunas apps en español escriben los decimales con coma. El 0,0 (en el Atlántico) es un GPS que aún no sabía dónde estaba.
+    const punto = [Number(lat?.[1]?.replace(",", ".")), Number(lon?.[1]?.replace(",", "."))];
+    if (esPunto(punto) && (punto[0] !== 0 || punto[1] !== 0)) puntos.push(punto);
   }
-  return [];
+  return puntos;
+}
+
+/**
+ * Saca el trazado de un fichero GPX: la pista grabada (trkpt), o si no la ruta planificada (rtept, con los puntos
+ * intermedios que añade Garmin), o si no los puntos sueltos (wpt). Si trae varias pistas y una sigue donde acaba la otra,
+ * van juntas; si no (variantes, otros días), la más larga: unirlas pintaba una raya de una punta a otra del mapa.
+ */
+export function puntosDeGpx(xml: string): Punto[] {
+  for (const [bloque, etiqueta] of [["trk", "trkpt"], ["rte", "rtept|rpt"]] as const) {
+    const trozos = xml.match(new RegExp(`<(?:[\\w.-]+:)?${bloque}(?=[\\s>])[\\s\\S]*?</(?:[\\w.-]+:)?${bloque}\\s*>`, "gi")) ?? [xml];
+    const pistas: Punto[][] = [];
+    for (const t of trozos) {
+      const puntos = puntosCon(t, etiqueta);
+      if (!puntos.length) continue;
+      const anterior = pistas[pistas.length - 1];
+      if (anterior && kilometros([anterior[anterior.length - 1]!, puntos[0]!]) <= 5) for (const p of puntos) anterior.push(p);
+      else pistas.push(puntos);
+    }
+    const larga = pistas.length > 1 ? pistas.reduce((m, p) => (kilometros(p) > kilometros(m) ? p : m)) : (pistas[0] ?? []);
+    if (larga.length >= 2) return larga;
+  }
+  const sueltos = puntosCon(xml, "wpt");
+  return sueltos.length >= 2 ? sueltos : [];
 }
 
 /** El nombre de la ruta que trae el GPX (el de la pista, el de la ruta o el del fichero), si trae alguno. */
 export function nombreDeGpx(xml: string): string | null {
   for (const etiqueta of ["trk", "rte", "metadata"]) {
-    const bloque = new RegExp(`<${etiqueta}\\b[^>]*>([\\s\\S]*?)</${etiqueta}>`, "i").exec(xml)?.[1];
-    const nombre = bloque && /<name\b[^>]*>([\s\S]*?)<\/name>/i.exec(bloque)?.[1];
+    const bloque = new RegExp(`<(?:[\\w.-]+:)?${etiqueta}\\b[^>]*>([\\s\\S]*?)</(?:[\\w.-]+:)?${etiqueta}>`, "i").exec(xml)?.[1];
+    const nombre = bloque && /<(?:[\w.-]+:)?name\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?name>/i.exec(bloque)?.[1];
     if (nombre) {
       const limpio = nombre
         .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -58,6 +79,10 @@ export function nombreDeGpx(xml: string): string | null {
         .replace(/&gt;/g, ">")
         .replace(/&quot;/g, '"')
         .replace(/&apos;/g, "'")
+        .replace(/&#(x[0-9a-f]{1,6}|\d{1,7});/gi, (_t, n: string) => {
+          const codigo = /^x/i.test(n) ? parseInt(n.slice(1), 16) : Number(n);
+          return codigo > 31 && codigo <= 0x10ffff ? String.fromCodePoint(codigo) : "";
+        })
         .replace(/&amp;/g, "&")
         .replace(/\s+/g, " ")
         .trim();
