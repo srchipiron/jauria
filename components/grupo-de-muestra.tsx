@@ -30,7 +30,7 @@ export function GrupoDeMuestra() {
                   {f.papel ? <span className="font-normal text-muted-foreground"> · {f.papel}</span> : null}
                 </span>
                 {f.aviso ? <span className="block text-sm font-semibold text-destructive">{f.aviso}</span> : null}
-                <span className="block truncate text-sm text-muted-foreground">{f.estado}</span>
+                <span className="block text-sm text-muted-foreground">{f.estado}</span>
               </span>
               <span
                 className={cn(

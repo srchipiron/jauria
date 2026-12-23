@@ -201,6 +201,14 @@ test("los buscadores: mapa del sitio, páginas por provincia y lo privado fuera"
   expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain("FAQPage");
 });
 
+test("el ejemplo de «El grupo en ruta» de la portada se lee entero en el móvil", async ({ page }) => {
+  // «a 0,4 km de quien abre» salía cortado con puntos suspensivos (23/12/2026).
+  await page.goto("/");
+  const linea = page.getByText("Directo: hace 1 min, a 0,4 km de quien abre");
+  await linea.scrollIntoViewIfNeeded();
+  expect(await linea.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+});
+
 test("la privacidad se lee sin entrar y cuenta lo de la nevera en limpio", async ({ page }) => {
   await page.goto("/privacidad");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
