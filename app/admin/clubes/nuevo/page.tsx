@@ -25,6 +25,7 @@ export type PeticionAlta = {
   mensaje: string | null;
   estado: "pendiente" | "hecha" | "descartada";
   creada_en: string;
+  confirmada_en: string | null;
 };
 
 /** Una dirección propuesta a partir del nombre: minúsculas, sin tildes y con guiones. */

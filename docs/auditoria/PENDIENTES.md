@@ -43,11 +43,11 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   pensar un «Voy» de un toque para quien ya tiene cuenta en otro club, en vez de mandarle al «Quiero unirme».
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
-  «esto no es para tu papel»); un apunte de las cuentas
+  «esto no es para tu papel»); (22/12: las que daban 404 ya lo explican dentro del club; queda `/logros`); un apunte de las cuentas
   no se corrige; ~~cargo o nombre largo sin espacios desborda `/junta` e invitaciones~~ (arreglado 21/12);~~dos normas con el mismo número~~ (arreglado 21/12);
   ~~nevera con nombres repetidos y su aviso de «ya está» parece de repetido~~ (arreglado 22/12); ~~en una ruta libre ya pasada, «Pasa lista
   primero (arriba)» sin nada arriba~~ (arreglado 21/12); ~~el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»~~ (arreglado 22/12); ~~«Ya no
-  voy» sin confirmar~~ (hecho en 0.89.52); el logro «Jefe de ruta» en un grupo;
+  voy» sin confirmar~~ (hecho en 0.89.52); ~~el logro «Jefe de ruta» en un grupo~~ (arreglado 22/12: «Abre camino»);
   la contraseña temporal de la administración no obliga a cambiarla.
 
 - **Leve (14/12, Toni)** · Una mejora de la regla de solicitudes de entrada, contada a Juanjo.
@@ -114,6 +114,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 22/12 (sin versión pública): en un grupo, el logro «Jefe de ruta» se llama «Abre camino» (ahí no hay jefes). Prueba en el recorrido.
 - v0.89.58: al pasar de «Entrar» a «¿Se te ha olvidado la contraseña?», el email escrito ya sale puesto; Mi taller dice «ni la junta» / «ni quien lo lleva» (22/12). Pruebas en el recorrido.
 - 21/12 (sin versión pública ni migración): no se deja poner una norma con un número que ya tiene otra («Ya hay una norma con el número 1. El primero libre es el 2.»). Se comprueba al guardar, no en la base de datos: dos juntas a la vez aún podrían repetirlo. Prueba en el recorrido de normas.
 - 21/12 (sin versión pública): un cargo o un nombre larguísimo sin espacios ya no ensancha `/junta`, `Socios` ni la ficha; los botones «Dar de baja a …» y «Bloquear a …» cortan el nombre con «…» (los de `Formulario`, en toda la app). Las invitaciones ya no desbordaban. Prueba en el recorrido.
