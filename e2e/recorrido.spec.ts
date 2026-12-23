@@ -3670,6 +3670,8 @@ test("la junta: el Excel de cuotas sin simpatizantes y «La han leído» sin con
   expect(csv).toContain("Elena Vargas");
   // Pepe Navarro es simpatizante: no paga cuota, como en la pantalla de cuotas.
   expect(csv).not.toContain("Pepe Navarro");
+  // El importe de la cabecera, como se escribe aquí (0.89.65).
+  expect(csv).toContain(`${TITULO_DE_PRUEBA} al grupo (10,00 €)`);
 
   // «Recordarlo a todos en el grupo»: un solo mensaje, sin teléfono (WhatsApp deja elegir el grupo) y sin nombres.
   await page.goto("/c/demo/cuotas");
