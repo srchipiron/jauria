@@ -30,7 +30,7 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   pensar un «Voy» de un toque para quien ya tiene cuenta en otro club, en vez de mandarle al «Quiero unirme».
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
-  «esto no es para tu papel»); un apunte de las cuentas
+  «esto no es para tu papel»); (22/12: las que daban 404 ya lo explican dentro del club; queda `/logros`); un apunte de las cuentas
   no se corrige; ~~cargo o nombre largo sin espacios desborda `/junta` e invitaciones~~ (arreglado 21/12);~~dos normas con el mismo número~~ (arreglado 21/12);
   ~~nevera con nombres repetidos y su aviso de «ya está» parece de repetido~~ (arreglado 22/12); ~~en una ruta libre ya pasada, «Pasa lista
   primero (arriba)» sin nada arriba~~ (arreglado 21/12); ~~el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»~~ (arreglado 22/12); ~~«Ya no
