@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.65",
+    fecha: "2026-12-23",
+    titulo: "Un pago apuntado no se borra con el dedo",
+    cambios: [
+      "En las cuotas y en los inscritos a una salida, tocar «✓ Pagada» quitaba el pago sin preguntar y se perdía el día en que se pagó. Ahora pregunta antes y te dice de quién es.",
+      "En los inscritos, el botón de quien falta por pagar dice «Marcar pagada», que es lo que hace, y en el móvil se lee entero también en las cuotas.",
+      "En el Excel de las cuotas, el importe sale como lo escribimos aquí: «42,50 €».",
+    ],
+  },
+  {
     version: "0.89.64",
     fecha: "2026-12-22",
     titulo: "Que no te deje tirado en ruta",
@@ -53,19 +63,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Entrada con enlace», quien lleva a la gente ve también cuántas veces se ha abierto sin cuenta. Si lo abren y no entra nadie, es que alguien se ha atascado.",
     ],
     nota: "Pasas el enlace al grupo de WhatsApp, lo abren y no entra nadie. Normal: les pedíamos los datos sin contarles para qué. Ahora se cuenta primero.",
-  },
-  {
-    version: "0.89.62",
-    fecha: "2026-12-22",
-    titulo: "Tus datos, ahora todos",
-    cambios: [
-      "«Descargar mis datos» trae más cosas tuyas: las rutas que has guardado, las salidas que te interesaban, tus votos y reacciones, los problemas que me has avisado, tu ficha en el libro de socios y hasta el uso que has hecho de la app.",
-      "Si le das a «Guardar» en un papel de la moto antes de que el móvil acabe de preparar la foto, espera y la guarda. Antes te decía que pesaba demasiado.",
-      "En la app de Android, si paras la ubicación o la radio justo sin cobertura, lo vuelve a intentar sola unas cuantas veces.",
-      "El modo en ruta, las guías y las fotos en grande se manejan bien con teclado y con lector de pantalla: «Esc» cierra, y el botón de hablar por la radio también responde.",
-      "Abrir una salida gasta menos datos: la imagen para compartir solo se prepara cuando llegas a ella.",
-    ],
-    nota: "Tus datos son tuyos. Si un día te quieres ir a otro sitio, que no se te quede nada aquí.",
   },
 ];
 
@@ -202,7 +199,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
       "«Tu cuenta», aparte del perfil: cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta.",
-      "«Descargar mis datos» en «Tu cuenta»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes) en hojas para Excel y en un archivo que leen otras apps.",
+      "«Descargar mis datos» en «Tu cuenta»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes, rutas guardadas, votos y hasta el uso que haces de la app) en hojas para Excel y en un archivo que leen otras apps.",
       "Reportar, bloquear y retirar lo que no debe estar.",
     ],
   },
@@ -221,6 +218,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "El modo en ruta, las guías y las fotos en grande se manejan también con teclado y con lector de pantalla.",
       "Cuando hay una versión nueva de la app de Android, te lo dice claro y, al actualizar, te enseña los tres pasos y en cuál vas, sin perder nada.",
       "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada. Si entras con Google, no te lo pide: de eso se encarga Google.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",

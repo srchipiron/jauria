@@ -115,6 +115,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- v0.89.65: quitar un pago (cuotas e inscritos) pregunta antes; en inscritos, «Marcar pagada» en vez de «Sin pagar», y el botón se lee entero en el móvil; el Excel de cuotas pone «42,50 €» (23/12). Pruebas en el recorrido.
 - 22/12 (sin versión pública): en un grupo, el logro «Jefe de ruta» se llama «Abre camino» (ahí no hay jefes). Prueba en el recorrido.
 - v0.89.58: al pasar de «Entrar» a «¿Se te ha olvidado la contraseña?», el email escrito ya sale puesto; Mi taller dice «ni la junta» / «ni quien lo lleva» (22/12). Pruebas en el recorrido.
 - 21/12 (sin versión pública ni migración): no se deja poner una norma con un número que ya tiene otra («Ya hay una norma con el número 1. El primero libre es el 2.»). Se comprueba al guardar, no en la base de datos: dos juntas a la vez aún podrían repetirlo. Prueba en el recorrido de normas.
