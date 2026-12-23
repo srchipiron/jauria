@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ClipboardPaste, FileUp, History, LocateFixed, MapPin, PenLine, Route, Trash2 } from "lucide-react";
 import { DibujarRuta } from "@/components/dibujar-ruta";
 import { EditarParadas } from "@/components/editar-paradas";
@@ -43,6 +43,9 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
   const [pegar, setPegar] = useState(false);
   const [ruta, setRuta] = useState<Punto[] | null>(rutaInicial);
   const [nombre, setNombre] = useState(rutaNombre ?? "");
+  // Una ruta trae hasta 1.500 puntos: que no se cuente otra vez con cada letra que se escribe.
+  const km = useMemo(() => (ruta ? kilometros(ruta) : null), [ruta]);
+  const rutaEnTexto = useMemo(() => (ruta ? JSON.stringify(ruta) : ""), [ruta]);
   const [aviso, setAviso] = useState<string | null>(null);
   const [coordenadas, setCoordenadas] = useState("");
   const [dibujando, setDibujando] = useState(false);
@@ -113,7 +116,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
       <input type="hidden" name="con_mapa" value="1" />
       <input type="hidden" name="encuentro_lat" value={punto?.[0] ?? ""} />
       <input type="hidden" name="encuentro_lon" value={punto?.[1] ?? ""} />
-      <input type="hidden" name="ruta" value={ruta ? JSON.stringify(ruta) : ""} />
+      <input type="hidden" name="ruta" value={rutaEnTexto} />
       <input type="hidden" name="ruta_nombre" value={ruta ? nombre : ""} />
 
       <fieldset className="flex min-w-0 flex-col gap-3">
@@ -190,7 +193,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
             <Route className="size-5 shrink-0 text-primary" />
             <p data-testid="estado-ruta" className="min-w-0 flex-1 text-sm">
               <span className="block truncate font-semibold">{nombre || "Ruta"}</span>
-              <span className="text-muted-foreground">Unos {kilometros(ruta).toLocaleString("es-ES")} km</span>
+              <span className="text-muted-foreground">Unos {(km ?? 0).toLocaleString("es-ES")} km</span>
             </p>
             <Button type="button" variant="ghost" size="sm" onClick={quitarRuta}>
               <Trash2 />
@@ -233,7 +236,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
             </p>
             <ul className="flex flex-col divide-y divide-tono/10 rounded-lg border border-tono/15" data-testid="rutas-de-antes">
               {rutasDeAntes.map((r) => {
-                const elegida = !!ruta && nombre === r.nombre && Math.abs(kilometros(ruta) - r.km) < 2;
+                const elegida = !!ruta && nombre === r.nombre && Math.abs((km ?? 0) - r.km) < 2;
                 return (
                   <li key={r.id}>
                     <button
@@ -269,7 +272,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
         <Input id="ruta_enlace" name="ruta_enlace" type="url" inputMode="url" placeholder="https://…" maxLength={500} defaultValue={rutaEnlace ?? undefined} />
       </Campo>
 
-      <EditarParadas inicial={paradas.inicial} salidaIso={paradas.salidaIso} km={ruta ? kilometros(ruta) : null} vuelta={paradas.vuelta} deSiempre={paradas.deSiempre ?? []} />
+      <EditarParadas inicial={paradas.inicial} salidaIso={paradas.salidaIso} km={km} vuelta={paradas.vuelta} deSiempre={paradas.deSiempre ?? []} />
     </div>
   );
 }

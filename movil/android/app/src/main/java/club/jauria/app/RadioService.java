@@ -105,16 +105,7 @@ public class RadioService extends Service {
             final String quitar = pase != null ? pase : guardado.getString(PASE, null);
             terminar();
             if (quitar != null) {
-                final String sitio = getString(R.string.sitio);
-                trabajo.post(() -> {
-                    try {
-                        Web.json(sitio + "/app/radio", new JSONObject().put("pase", quitar).put("parar", true));
-                    } catch (Exception e) {
-                        // Sin red: el pase caduca solo al acabar la salida.
-                    }
-                    // Con su número: si mientras tanto se ha vuelto a encender, no se apaga la nueva.
-                    stopSelf(id);
-                });
+                trabajo.post(() -> avisarDeQueApago(quitar, id, 1));
             } else {
                 stopSelf();
             }
@@ -499,6 +490,22 @@ public class RadioService extends Service {
         } catch (Exception e) {
             return 0;
         }
+    }
+
+    /** En el hilo de trabajo: que la web quite el pase. Sin cobertura, unas cuantas veces más (si no, caduca solo). */
+    private void avisarDeQueApago(String quitar, int id, int intento) {
+        JSONObject respuesta = null;
+        try {
+            respuesta = Web.json(getString(R.string.sitio) + "/app/radio", new JSONObject().put("pase", quitar).put("parar", true));
+        } catch (Exception e) {
+            // Sin red: se intenta otra vez.
+        }
+        if (respuesta == null && intento < 5 && !quitar.equals(pase)) {
+            trabajo.postDelayed(() -> avisarDeQueApago(quitar, id, intento + 1), 5_000L * intento);
+            return;
+        }
+        // Con su número: si mientras tanto se ha vuelto a encender, no se apaga la nueva.
+        stopSelf(id);
     }
 
     private void terminar() {

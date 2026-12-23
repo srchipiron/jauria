@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNo
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Download, Share2, X } from "lucide-react";
 
+import { useDialogo } from "@/lib/dialogo";
+
 type Foto = { url: string; alt: string };
 
 /**
@@ -34,6 +36,8 @@ export function Visor({ children, className }: { children: ReactNode; className?
     else setFotos(null);
   }, []);
 
+  const caja = useDialogo(cerrar, abierto);
+
   const ir = useCallback((a: number) => {
     const caja = carril.current;
     if (caja) caja.scrollTo({ left: a * caja.clientWidth, behavior: "smooth" });
@@ -45,7 +49,6 @@ export function Visor({ children, className }: { children: ReactNode; className?
     if (caja) caja.scrollTo({ left: indice * caja.clientWidth, behavior: "instant" as ScrollBehavior });
     const alVolver = () => setFotos(null);
     const alTeclear = (e: KeyboardEvent) => {
-      if (e.key === "Escape") cerrar();
       if (e.key === "ArrowRight") ir(Math.round((carril.current?.scrollLeft ?? 0) / (carril.current?.clientWidth || 1)) + 1);
       if (e.key === "ArrowLeft") ir(Math.round((carril.current?.scrollLeft ?? 0) / (carril.current?.clientWidth || 1)) - 1);
     };
@@ -79,7 +82,7 @@ export function Visor({ children, className }: { children: ReactNode; className?
       {children}
       {abierto && fotos
         ? createPortal(
-            <div role="dialog" aria-modal="true" aria-label="Fotos" className="fixed inset-0 z-[200] bg-black">
+            <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Fotos" className="fixed inset-0 z-[200] bg-black outline-none">
               <div
                 ref={carril}
                 onScroll={(e) => setIndice(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth || 1)))}

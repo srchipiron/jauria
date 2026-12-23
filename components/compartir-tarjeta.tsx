@@ -28,7 +28,8 @@ export function CompartirTarjeta({
 }) {
   const [estado, setEstado] = useState<"quieto" | "preparando" | "descargada" | "error">("quieto");
 
-  // La imagen se prepara antes de tocar: el iPhone solo deja abrir su menú de compartir justo al tocar, no después de
+  // La imagen se prepara antes de tocar, al acercarse a ella (no al abrir la salida, que gastaba datos a quien no la
+  // comparte): el iPhone solo deja abrir su menú de compartir justo al tocar, no después de
   // esperar a que llegue la imagen.
   const archivo = useRef<Promise<File> | null>(null);
   function preparar() {
@@ -38,8 +39,20 @@ export function CompartirTarjeta({
     archivo.current.catch(() => (archivo.current = null));
     return archivo.current;
   }
+  const seccion = useRef<HTMLElement>(null);
   useEffect(() => {
-    void preparar().catch(() => {});
+    const caja = seccion.current;
+    if (!caja) return;
+    const vigia = new IntersectionObserver(
+      ([visto]) => {
+        if (!visto?.isIntersecting) return;
+        vigia.disconnect();
+        void preparar().catch(() => {});
+      },
+      { rootMargin: "200px" },
+    );
+    vigia.observe(caja);
+    return () => vigia.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imagen]);
 
@@ -74,7 +87,7 @@ export function CompartirTarjeta({
   }
 
   return (
-    <section aria-label="Compartir como imagen" className="flex items-center gap-4 rounded-2xl border border-tono/10 p-3">
+    <section ref={seccion} aria-label="Compartir como imagen" className="flex items-center gap-4 rounded-2xl border border-tono/10 p-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={imagen} alt="" loading="lazy" width={72} height={90} className="h-[90px] w-[72px] shrink-0 rounded-lg border border-tono/10 bg-muted object-cover" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
