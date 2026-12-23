@@ -166,7 +166,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                           confirmar={pago ? `¿Quitar el pago de ${nombreVisible(m.perfiles)}? Pagó el ${fechaConAnio(pago.pagada_en)}. Volverá a salir como pendiente y dejará de contar en las cuentas.` : undefined}
                           variante={pago ? "default" : "outline"}
                           vaciar={false}
-                          className="w-38 shrink-0 gap-1"
+                          className="min-w-38 shrink-0 gap-1"
                         />
                       </li>
                     );

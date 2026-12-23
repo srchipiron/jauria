@@ -113,7 +113,7 @@ export default async function Inscritos({ params }: { params: Promise<{ club: st
                       variante={i.pagada ? "default" : "outline"}
                       tamano="sm"
                       vaciar={false}
-                      className="w-38 shrink-0 gap-1"
+                      className="min-w-38 shrink-0 gap-1"
                     />
                   </div>
                   {tel ? (

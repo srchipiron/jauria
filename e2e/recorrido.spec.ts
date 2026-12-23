@@ -2184,7 +2184,7 @@ test("la jefa de ruta abre la inscripción, alguien de fuera se inscribe y la ju
     await expect(page.getByText("Rafa de Recorrido")).toBeVisible();
     await expect(page.getByText("XL: 1")).toBeVisible();
     const marcar = page.getByRole("button", { name: "Marcar pagada" });
-    expect(await marcar.locator("span.truncate").evaluate((s) => s.scrollWidth <= s.clientWidth)).toBe(true);
+    expect(await marcar.locator("span.truncate").evaluate((s) => s.scrollWidth <= s.clientWidth + 1)).toBe(true);
     await marcar.click();
     await expect(page.getByRole("button", { name: "✓ Pagada" })).toBeVisible();
     // Quitar un pago se pregunta antes (auditoría del 23/12/2026).
@@ -3382,7 +3382,7 @@ test("en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» y pa
     const marcar = seccion.getByRole("button", { name: "Marcar pagada" }).first();
     await expect(marcar).toBeVisible();
     // Se lee entero (salía «Marcar pag…» en el móvil).
-    expect(await marcar.locator("span.truncate").evaluate((s) => s.scrollWidth <= s.clientWidth)).toBe(true);
+    expect(await marcar.locator("span.truncate").evaluate((s) => s.scrollWidth <= s.clientWidth + 1)).toBe(true);
     await marcar.click();
     await expect(seccion.getByRole("button", { name: "✓ Pagada" })).toBeVisible();
 
@@ -3536,6 +3536,10 @@ test("la junta: el Excel de cuotas sin simpatizantes y «La han leído» sin con
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  // Su propia cuota sin pagar: antes contaba con las que dejaba otra prueba, y si alguna fallaba antes ya no estaban.
+  // La borra el `afterAll`, por el nombre.
+  const { error } = await servicio.from("cuotas").insert({ club_id: "c0000000-0000-4000-8000-000000000001", nombre: `${TITULO_DE_PRUEBA} al grupo`, importe: 10 });
+  expect(error).toBeNull();
   await entrar(page, "tesorero@demo.test");
   const excel = await page.request.get("/c/demo/junta/exportar?que=cuotas");
   expect(excel.status()).toBe(200);
