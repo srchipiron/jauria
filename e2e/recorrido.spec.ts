@@ -3354,6 +3354,9 @@ test("al simpatizante, el enlace de una salida solo para socios le explica por q
   await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000002");
   await expect(page.getByRole("heading", { name: "Solo para los socios" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ver las salidas abiertas" })).toBeVisible();
+  // Y los logros le dicen de quién son, en vez de mandarle al inicio sin más (auditoría del 17/12/2026).
+  await page.goto("/c/demo/logros");
+  await expect(page.getByText("Los logros y el ranking son de los socios.")).toBeVisible();
 });
 
 test("logros: la colección, los secretos, la vitrina y verlos en la ficha de otro", async ({ page }) => {

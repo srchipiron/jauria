@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Logros" };
 export default async function SusLogros({ params }: { params: Promise<{ club: string; id: string }> }) {
   const { club: slug, id } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
-  if (!puede("privado.ver")) redirect(`/c/${slug}/inicio`);
+  if (!puede("privado.ver")) redirect(`/c/${slug}/logros`);
   if (!ES_UUID.test(id)) notFound();
   if (id === usuario.id) redirect(`/c/${slug}/logros`);
   return <PantallaLogros club={club} slug={slug} usuarioId={id} soyYo={false} />;
