@@ -4119,6 +4119,10 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     expect(Math.round((club as { sede_lat: number }).sede_lat)).toBe(37);
     // Es su último paso, no una invitación: solo le falta la contraseña (sin pedirle la moto).
     await expect(page.getByText("Último paso para entrar en")).toBeVisible();
+    // Pegada en WhatsApp, una invitación personal dice de qué grupo es, nunca de quién.
+    const previa = await (await page.request.get(new URL(page.url()).pathname, { headers: { "user-agent": "WhatsApp/2.24" } })).text();
+    expect(previa).toContain(`<meta property="og:title" content="Te invitan a ${NOMBRE}"`);
+    for (const m of previa.match(/<meta [^>]*>|<title>[^<]*/g)!) expect(m).not.toMatch(/quique|@prueba/i);
     // Sin el papel con género («como Presidente») antes de que diga cómo quiere que lo nombren.
     await expect(page.getByText("Lo llevas tú.")).toBeVisible();
     await expect(page.getByText("Presidente", { exact: true })).toHaveCount(0);
@@ -4184,6 +4188,14 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     const paraEntrar = new URL(/https?:\/\/\S+$/.exec(mensaje)![0]);
     expect(paraEntrar.pathname + paraEntrar.search).toMatch(new RegExp(`^/c/${slug}/entra/[0-9a-f]{64}\\?salida=[0-9a-f-]{36}$`));
     const suSalida = new RegExp(`/c/${slug}/salidas/${paraEntrar.searchParams.get("salida")}$`);
+
+    // Lo que enseña WhatsApp al pegarlo: el grupo y la salida, con su imagen; nada de «Únete» a secas.
+    const vista = await (await page.request.get(paraEntrar.pathname + paraEntrar.search, { headers: { "user-agent": "WhatsApp/2.24" } })).text();
+    expect(vista).toContain(`<meta property="og:title" content="Únete a ${NOMBRE}"`);
+    expect(vista).toMatch(/<meta property="og:description" content="Próxima salida: Primera salida, [a-záé]+, [^"]*Sin instalar nada\."/);
+    const suImagen = /<meta property="og:image" content="([^"]+)"/.exec(vista)![1]!;
+    expect(suImagen).toContain("/entra/");
+    expect((await page.request.get(suImagen)).headers()["content-type"]).toContain("image/png");
 
     // Un amigo sin cuenta abre el mensaje, se la crea y llega a esa salida, donde se apunta.
     const deFuera = await browser.newContext();

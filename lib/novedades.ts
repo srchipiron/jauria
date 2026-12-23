@@ -36,6 +36,7 @@ export const NOVEDADES: Novedad[] = [
       "Si acabas de crear tu club o grupo, en el inicio te pregunto cuándo salís y dónde quedáis. Con eso sale la primera salida y el mensaje para vuestro grupo de WhatsApp, ya escrito.",
       "Quien abre ese mensaje sin tener cuenta se la crea ahí mismo y llega derecho a la salida, para apuntarse. Quien ya está dentro, también.",
       "«Avisar por WhatsApp», en cualquier salida, manda ese mismo enlace si tenéis abierta la entrada. Antes pedía una cuenta a quien todavía no la tenía.",
+      "Al pegar en WhatsApp el enlace para entrar o una invitación, sale el nombre de tu club o grupo y la próxima salida, con su imagen.",
     ],
     nota: "Habéis creado unos cuantos grupos este mes y casi ninguno ha llegado a salir. Era cosa mía: os hacía dar muchas vueltas para algo que en la calle son dos frases, «el domingo a las nueve en la gasolinera» y «¿quién viene?».",
   },
