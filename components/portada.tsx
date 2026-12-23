@@ -22,6 +22,7 @@ import type { ClubDeLiga } from "@/lib/manada";
 import { Pie } from "@/components/pie";
 import { Precios } from "@/components/precios";
 import { LoQueTrae } from "@/components/lo-que-trae";
+import { MedirPortada } from "@/components/medir-embudo";
 import { TablaFrente, type GrupoFrente } from "@/components/tabla-frente";
 import { formaPequena } from "@/lib/gpx";
 import { TrazadoRuta } from "@/components/trazado-ruta";
@@ -132,11 +133,11 @@ const RUTA = [
   { titulo: "Si pasa algo", texto: "«Tengo un problema en ruta» manda tu ubicación al grupo y deja a un toque la grúa de tu seguro y el 112." },
 ];
 
-// Cómo se empieza: de pedir el club a salir a rodar.
+// Cómo se empieza: de crearlo a salir a rodar. Es lo que pasa de verdad al entrar («¿Cuándo salís?», en el inicio).
 const PASOS = [
-  { titulo: "Pide tu club o grupo", texto: "Rellena «Crea tu club o grupo»: nombre, localidad y quién lo lleva. Al darle, entras ya como presidente (o quien lleva el grupo); el logo y los colores los ponéis vosotros." },
-  { titulo: "Invita por WhatsApp", texto: "Cada invitación es un enlace: se manda por WhatsApp y la persona entra en un minuto, sin tiendas de aplicaciones." },
-  { titulo: "Y a rodar", texto: "Salidas con «me apunto», mapa y ruta, fotos, chat ordenado y puntos para el ranking." },
+  { titulo: "Di quiénes sois", texto: "El nombre, el pueblo y tu correo. Te llega un mensaje con un botón: lo tocas y ya estás dentro, al mando." },
+  { titulo: "Pon el día y el sitio", texto: "«El domingo a las nueve, en la gasolinera.» Con eso sale la primera salida y el mensaje para vuestro grupo de WhatsApp, ya escrito." },
+  { titulo: "Y que se apunten", texto: "Cada uno abre el mensaje, entra y se apunta. La ruta, las paradas, el logo y los colores los ponéis cuando queráis." },
 ];
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
@@ -329,14 +330,14 @@ export async function Portada({ q = "" }: { q?: string }) {
         </header>
 
         {/* Lo primero que se ve */}
-        <section className="aparece relative lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14">
+        <section data-parte="inicio" className="aparece relative lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14">
           <div>
           <p className="rotulo mb-4 text-primary">Para motoclubs, grupos y amigos que salen en moto</p>
           <h1 className="titular text-[3.35rem] sm:text-7xl">
             Las salidas del grupo, <span className="tinta block">en su sitio.</span>
           </h1>
           <p className="mt-5 text-xl leading-relaxed text-foreground/90">
-            Quién va a cada salida, el punto de encuentro y la ruta en el mapa, el chat y las fotos. Y en la carretera, quién abre, quién cierra y quién se ha quedado atrás. En los clubes, además, cuotas, cuentas y carné de socio.
+            Quién va, dónde quedáis y la ruta en el mapa. Y en la carretera, quién se ha quedado atrás. En los clubes, además, cuotas, cuentas y carné de socio.
           </p>
           <div id="cta-principal" className="mt-7 flex flex-col gap-3 lg:flex-row">
             <Button asChild size="lg" className="h-16 text-xl lg:px-8">
@@ -349,7 +350,16 @@ export async function Portada({ q = "" }: { q?: string }) {
               <Link href="/entrar">Ya soy de uno: entrar</Link>
             </Button>
           </div>
-          <p className="mt-5 text-muted-foreground">Sin pasar por las tiendas de aplicaciones: se entra con un enlace. Los datos, en Europa.</p>
+          {/* El precio, junto al botón: estaba 15 pantallas más abajo. Y una puerta para quien no tiene con quién salir. */}
+          <p className="mt-5 text-lg">
+            <strong>{enAnioGratis() ? "Gratis hasta el 30 de abril de 2027" : "El primer mes, sin pagar"}</strong>, y hasta 15 personas, gratis siempre. Se entra con un enlace, sin instalar nada.
+          </p>
+          <p className="mt-3 text-lg">
+            ¿No tienes grupo?{" "}
+            <Link href="/rutas" className="font-semibold text-primary underline underline-offset-4">
+              Mira las rutas abiertas a todos
+            </Link>
+          </p>
           </div>
           {/* En el móvil, el mismo móvil de muestra, más pequeño, para que se vea cómo es antes de leer nada más. */}
           <div className="relative mt-8 h-[25rem] overflow-visible lg:hidden">
@@ -364,8 +374,30 @@ export async function Portada({ q = "" }: { q?: string }) {
           </div>
         </section>
 
+        {/* Cómo se empieza */}
+        <section data-parte="empezar" id="como" className="scroll-mt-6">
+          <TituloSeccion>Empezar es así de fácil</TituloSeccion>
+          {/* Tres pasos con su número grande, sin iconos ni cajas: se leen de arriba abajo. */}
+          <ol className="grid gap-6 lg:grid-cols-3 lg:gap-10">
+            {PASOS.map(({ titulo, texto }, i) => (
+              <li key={titulo} className="flex gap-4 border-t border-tono/10 pt-4">
+                <span aria-hidden="true" className="titular w-10 shrink-0 text-5xl text-primary">
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xl font-black">
+                    <span className="sr-only">Paso {i + 1}: </span>
+                    {titulo}
+                  </p>
+                  <p className="mt-1 text-foreground/85">{texto}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {/* Frente a lo que usan hoy los clubes: grupos de WhatsApp, Telegram o Facebook */}
-        <section>
+        <section data-parte="comparativa">
           <TituloSeccion>Frente a tu grupo de siempre</TituloSeccion>
           <p className="mb-4 text-lg text-foreground/85">
             WhatsApp, Telegram y Facebook están bien para charlar. Para llevar un club o un grupo de rutas, se quedan cortos.
@@ -392,51 +424,24 @@ export async function Portada({ q = "" }: { q?: string }) {
         </section>
 
         {/* Lo que más diferencia: cuidar al grupo en la carretera (de los estudios de lo que necesitan los moteros). */}
-        <section id="ruta" className="scroll-mt-6 lg:grid lg:grid-cols-[1fr_0.9fr] lg:items-center lg:gap-14">
+        <section data-parte="carretera" id="ruta" className="scroll-mt-6 lg:grid lg:grid-cols-[1fr_0.9fr] lg:items-center lg:gap-14">
           <div>
             <p className="rotulo text-primary">En la carretera</p>
             <h2 className="titular mt-1 text-4xl lg:text-6xl">Que nadie se quede atrás</h2>
             <p className="mt-3 text-lg text-foreground/85">
               Organizar la salida es la mitad. La otra mitad es volver todos. Jauría acompaña al grupo desde la víspera hasta que el último dice «ya estoy en casa».
             </p>
-            <dl className="mt-5">
-              {RUTA.map(({ titulo, texto }) => (
-                <div key={titulo} className="border-t border-tono/10 py-3">
-                  <dt className="text-lg font-black">{titulo}</dt>
-                  <dd className="mt-0.5 text-foreground/85">{texto}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="mt-5 border-t border-tono/10">
+              <LoQueTrae funciones={RUTA} aLaVista={4} verTodo="Ver el resto" apiladas />
+            </div>
           </div>
           <div className="mt-6 lg:mt-0">
             <GrupoDeMuestra />
           </div>
         </section>
 
-        {/* Cómo se empieza */}
-        <section id="como" className="scroll-mt-6">
-          <TituloSeccion>Empezar es así de fácil</TituloSeccion>
-          {/* Tres pasos con su número grande, sin iconos ni cajas: se leen de arriba abajo. */}
-          <ol className="grid gap-6 lg:grid-cols-3 lg:gap-10">
-            {PASOS.map(({ titulo, texto }, i) => (
-              <li key={titulo} className="flex gap-4 border-t border-tono/10 pt-4">
-                <span aria-hidden="true" className="titular w-10 shrink-0 text-5xl text-primary">
-                  {i + 1}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xl font-black">
-                    <span className="sr-only">Paso {i + 1}: </span>
-                    {titulo}
-                  </p>
-                  <p className="mt-1 text-foreground/85">{texto}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         {/* el ranking: lo que engancha. Los rangos como en un videojuego. */}
-        <section id="manada" className="canto asfalto relative scroll-mt-6 overflow-hidden rounded-3xl p-5 lg:p-10">
+        <section data-parte="ranking" id="manada" className="canto asfalto relative scroll-mt-6 overflow-hidden rounded-3xl p-5 lg:p-10">
           <div className="relative lg:grid lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-10">
             <div>
               <p className="rotulo text-primary">Ranking</p>
@@ -469,7 +474,7 @@ export async function Portada({ q = "" }: { q?: string }) {
         </section>
 
         {/* Club o grupo */}
-        <section>
+        <section data-parte="club o grupo">
           <TituloSeccion>Para los dos</TituloSeccion>
           <div className="grid gap-3 lg:grid-cols-2 lg:gap-5">
             {[
@@ -497,7 +502,7 @@ export async function Portada({ q = "" }: { q?: string }) {
         </section>
 
         {/* Todo lo que trae */}
-        <section>
+        <section data-parte="lo que trae">
           <TituloSeccion>Lo que trae</TituloSeccion>
           {/* Una lista para leer, no doce cajas con su icono. En el móvil, las seis primeras y el resto al tocar: lo de la
               carretera ya se ha contado más arriba. */}
@@ -505,7 +510,7 @@ export async function Portada({ q = "" }: { q?: string }) {
         </section>
 
         {/* Los clubes que ya están */}
-        <section>
+        <section data-parte="clubes">
           <TituloSeccion id="clubes">Ya ruedan en Jauría</TituloSeccion>
           {rutaDeLaSemana ? (
             // Una de las rutas que ya se hicieron, distinta cada semana (idea de Family Bike, 15/12/2026): da ganas aunque
@@ -673,13 +678,13 @@ export async function Portada({ q = "" }: { q?: string }) {
         ) : null}
 
         {/* Precios: el año gratis y los planes, a la vista */}
-        <section id="precios" className="scroll-mt-6">
+        <section data-parte="precios" id="precios" className="scroll-mt-6">
           <TituloSeccion>Lo que cuesta</TituloSeccion>
           <Precios />
         </section>
 
         {/* Lo que pregunta todo el mundo */}
-        <section id="preguntas" className="scroll-mt-6">
+        <section data-parte="preguntas" id="preguntas" className="scroll-mt-6">
           <TituloSeccion>Preguntas de siempre</TituloSeccion>
           <dl className="grid lg:grid-cols-2 lg:gap-x-12">
             {preguntas().map(({ p, r }) => (
@@ -692,7 +697,7 @@ export async function Portada({ q = "" }: { q?: string }) {
         </section>
 
         {/* Remate */}
-        <section id="remate" className="border-t-4 border-primary pt-8 lg:pt-12">
+        <section data-parte="final" id="remate" className="border-t-4 border-primary pt-8 lg:pt-12">
           <h2 className="titular text-4xl">¿Lo probáis en el club?</h2>
           <p className="mt-3 max-w-xl text-lg text-foreground/85">Dinos quiénes sois, confirma tu correo y entráis, sin esperar a nadie.</p>
           <div className="mt-5 flex flex-col gap-3 lg:flex-row">
@@ -728,6 +733,7 @@ export async function Portada({ q = "" }: { q?: string }) {
         </footer>
       </main>
       <LlamadaFija arriba="cta-principal" abajo="remate" />
+      <MedirPortada />
     </div>
   );
 }

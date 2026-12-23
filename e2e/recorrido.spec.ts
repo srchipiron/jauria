@@ -4011,6 +4011,39 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
   }
 });
 
+test("la portada dice arriba lo que cuesta y dónde ir sin grupo, y se mide hasta dónde se baja y quién empieza a crear el suyo", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const desde = new Date().toISOString();
+  await page.addInitScript(() => window.localStorage.setItem("jauria:medir-en-local", "1"));
+  await page.goto("/");
+  const inicio = page.locator('[data-parte="inicio"]');
+  await expect(inicio.getByText(/gratis siempre/)).toBeVisible();
+  await expect(inicio.getByRole("link", { name: "Mira las rutas abiertas a todos" })).toHaveAttribute("href", "/rutas");
+  // En el móvil, lo de la carretera sale resumido y el resto con un toque, en la misma pantalla.
+  await expect(page.getByText("Dónde repostar", { exact: true })).toBeHidden();
+  await page.getByRole("button", { name: "Ver el resto (6 cosas más)" }).click();
+  await expect(page.getByText("Dónde repostar", { exact: true })).toBeVisible();
+
+  // Baja hasta los precios y abre «Crea tu club o grupo»: viene puesto el grupo, y desde «Motoclubs», el club.
+  await page.locator("#precios").scrollIntoViewIfNeeded();
+  await page.locator('a[href="/crear?tipo=club"]').click();
+  await expect(page.getByRole("radio", { name: /Un motoclub/ })).toBeChecked();
+  await page.goto("/crear");
+  await expect(page.getByRole("radio", { name: /Un grupo de amigos/ })).toBeChecked();
+  await page.getByLabel("Nombre del club o grupo").pressSequentially("Los de prueba");
+  const apuntado = async () => {
+    const { data } = await servicio.from("metricas").select("nombre, detalle").is("usuario_id", null).in("nombre", ["portada_hasta", "crear_empieza"]).gte("creado_en", desde);
+    return (data ?? []) as { nombre: string; detalle: string | null }[];
+  };
+  await expect.poll(async () => (await apuntado()).map((m) => m.nombre).sort(), { timeout: 20_000 }).toEqual(["crear_empieza", "portada_hasta"]);
+  const todo = await apuntado();
+  expect(todo.find((m) => m.nombre === "portada_hasta")!.detalle).toMatch(/^\d+ de 11 · (precios|preguntas)$/);
+  // Que empieza, nunca lo que escribe.
+  expect(todo.find((m) => m.nombre === "crear_empieza")!.detalle).toBeNull();
+});
+
 test("al crear un club, el pueblo escrito entero vale sin tocar la lista, y si hay varios se dice", async ({ page }) => {
   await page.goto("/crear");
   // Nombres oficiales de dos partes: salen en la lista aunque en los datos vengan del revés.

@@ -26,7 +26,7 @@ export const TITULAR: Titular = {
 };
 
 /** Fecha de la última revisión de los textos legales (se enseña en cada página). */
-export const REVISADO_EL = "22 de diciembre de 2026";
+export const REVISADO_EL = "23 de diciembre de 2026";
 
 /** ¿Están los datos mínimos del titular? Sin ellos no debe entrar ningún club con datos reales. */
 export function titularCompleto(t: Titular = TITULAR) {
