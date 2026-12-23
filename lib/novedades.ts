@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.65",
+    fecha: "2026-12-23",
+    titulo: "Un pago apuntado no se borra con el dedo",
+    cambios: [
+      "En las cuotas y en los inscritos a una salida, tocar «✓ Pagada» quitaba el pago sin preguntar y se perdía el día en que se pagó. Ahora pregunta antes y te dice de quién es.",
+      "En los inscritos, el botón de quien falta por pagar dice «Marcar pagada», que es lo que hace, y en el móvil se lee entero también en las cuotas.",
+      "En el Excel de las cuotas, el importe sale como lo escribimos aquí: «42,50 €».",
+    ],
+  },
+  {
     version: "0.89.61",
     fecha: "2026-12-22",
     titulo: "Repaso a fondo: más rápida y más dura sin cobertura",
@@ -48,15 +58,6 @@ export const NOVEDADES: Novedad[] = [
     titulo: "El día de la salida, primero «Estoy aquí»",
     cambios: [
       "Si organizas la salida, cuando ya toca llegar al punto de encuentro ves antes el botón «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
-    ],
-  },
-  {
-    version: "0.89.59",
-    fecha: "2026-12-22",
-    titulo: "En la nevera no salen dos cervezas iguales",
-    cambios: [
-      "Si la junta intenta poner en la nevera un producto con un nombre que ya está, la app avisa: para reponer se cambia «Cuántos hay» en el que ya existe.",
-      "Al añadir uno, el aviso dice «Añadido a la nevera», que antes parecía que ya estaba puesto.",
     ],
   },
 ];
@@ -161,6 +162,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "El local y la convivencia",
     cosas: [
+      "En la nevera no se repiten productos: si ya está, la app te dice que cambies «Cuántos hay».",
       "El material del club también está en «Perfil», junto a la sede, la nevera y las normas; y al abrir la sede, el aviso dice a qué hora se cierra sola.",
       "En «Lo que usa el club» encendéis solo lo que os sirve (sede, nevera, material, normas, buzón, cuotas); lo apagado no sale en ningún sitio.",
       "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta con un aviso en la app, quién hay dentro y, si ponéis aforo, cuándo se llena. Si nadie la cierra, se cierra sola de madrugada.",

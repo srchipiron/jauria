@@ -22,6 +22,9 @@ type Socio = {
   telefono: string | null;
 };
 
+/** «42,50 €», con un espacio de los normales (el de `Intl` no se parte y en Excel no se encuentra al buscar). */
+const euros = (importe: number) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(importe).replace(/\s/g, " ");
+
 // Listados de la junta a Excel: ?que=socios, ?que=cuotas o ?que=cuentas[&anio=2027], ?que=libro-socios (quien gestiona socios) y ?que=inscritos&salida=<id>
 // (también quien organiza salidas).
 export async function GET(peticion: Request, { params }: { params: Promise<{ club: string }> }) {
@@ -153,7 +156,7 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
     return descargaCsv(
       `cuotas-${club.slug}-${dia}.csv`,
       csvParaExcel(
-        ["Nombre", "Teléfono", ...cuotas.map((c) => `${c.nombre} (${Number(c.importe)} €)`)],
+        ["Nombre", "Teléfono", ...cuotas.map((c) => `${c.nombre} (${euros(Number(c.importe))})`)],
         // Como en la pantalla de cuotas: los simpatizantes no pagan cuota.
         socios.filter((s) => s.rol !== "simpatizante").map((s) => [
           s.mote ? `${s.nombre} (${s.mote})` : s.nombre,

@@ -108,11 +108,12 @@ export default async function Inscritos({ params }: { params: Promise<{ club: st
                     </div>
                     <Formulario
                       accion={marcarInscripcionPagada.bind(null, slug, id, i.id, !i.pagada)}
-                      boton={i.pagada ? "✓ Pagada" : "Sin pagar"}
+                      boton={i.pagada ? "✓ Pagada" : "Marcar pagada"}
+                      confirmar={i.pagada ? `¿Quitar el pago de ${i.nombre}? Volverá a salir sin pagar y dejará de contar en las cuentas.` : undefined}
                       variante={i.pagada ? "default" : "outline"}
                       tamano="sm"
                       vaciar={false}
-                      className="w-32 shrink-0 gap-1"
+                      className="w-38 shrink-0 gap-1"
                     />
                   </div>
                   {tel ? (

@@ -564,7 +564,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo llevo las cuotas del club?",
     respuesta:
-      "Quien lleva a los socios entra en «Cuotas», crea la cuota (por ejemplo, «Cuota 2027», 40 €) y toca a cada socio cuando paga. Cada socio ve las suyas. La app no cobra: es el cuaderno del tesorero.",
+      "Quien lleva a los socios entra en «Cuotas», crea la cuota (por ejemplo, «Cuota 2027», 40 €) y toca «Marcar pagada» en cada socio cuando paga. Si te equivocas, toca «✓ Pagada» y, tras preguntarte, lo quita. Cada socio ve las suyas. La app no cobra: es el cuaderno del tesorero.",
     palabras: "cuota pagar pago tesorero dinero recaudar deber",
     donde: { texto: "Ir a Cuotas", ruta: "/cuotas" },
   },

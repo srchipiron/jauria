@@ -162,9 +162,11 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                         <Formulario
                           accion={marcarPago.bind(null, slug, c.id, m.usuario_id, !pago)}
                           boton={pago ? "✓ Pagada" : "Marcar pagada"}
+                          // Quitar un pago se pregunta: un toque sin querer perdía el día en que pagó (auditoría del 23/12/2026).
+                          confirmar={pago ? `¿Quitar el pago de ${nombreVisible(m.perfiles)}? Pagó el ${fechaConAnio(pago.pagada_en)}. Volverá a salir como pendiente y dejará de contar en las cuentas.` : undefined}
                           variante={pago ? "default" : "outline"}
                           vaciar={false}
-                          className="w-32 shrink-0 gap-1"
+                          className="w-38 shrink-0 gap-1"
                         />
                       </li>
                     );

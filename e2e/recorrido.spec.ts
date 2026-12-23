@@ -2183,7 +2183,15 @@ test("la jefa de ruta abre la inscripción, alguien de fuera se inscribe y la ju
     await page.getByRole("link", { name: "Ver los inscritos, pagos y camisetas" }).click();
     await expect(page.getByText("Rafa de Recorrido")).toBeVisible();
     await expect(page.getByText("XL: 1")).toBeVisible();
-    await page.getByRole("button", { name: "Sin pagar" }).click();
+    const marcar = page.getByRole("button", { name: "Marcar pagada" });
+    expect(await marcar.locator("span.truncate").evaluate((s) => s.scrollWidth <= s.clientWidth)).toBe(true);
+    await marcar.click();
+    await expect(page.getByRole("button", { name: "✓ Pagada" })).toBeVisible();
+    // Quitar un pago se pregunta antes (auditoría del 23/12/2026).
+    const pregunta = page.waitForEvent("dialog", { timeout: 5_000 });
+    await page.getByRole("button", { name: "✓ Pagada" }).click();
+    expect((await pregunta).message()).toContain("¿Quitar el pago de Rafa de Recorrido?");
+    await page.getByRole("button", { name: "Marcar pagada" }).click();
     await expect(page.getByRole("button", { name: "✓ Pagada" })).toBeVisible();
     const excel = await page.request.get(`/c/demo/junta/exportar?que=inscritos&salida=${SALIDA_ID}`);
     expect(await excel.text()).toContain("Rafa de Recorrido");
@@ -3361,14 +3369,41 @@ test("en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» y pa
     await entrar(page, "tesorero@demo.test");
     await page.goto("/c/demo/cuotas");
     await page.getByLabel("Nombre").fill(nombre);
-    await page.getByLabel("Importe (€)").fill("5");
+    await page.getByLabel("Importe (€)").fill("5,50");
     await page.getByRole("button", { name: "Crear la cuota" }).click();
     // Auditoría del 17/12/2026: el botón decía «Pendiente» y al tocarlo marcaba pagada.
     await expect(page.getByRole("button", { name: "Pendiente", exact: true })).toHaveCount(0);
-    const marcar = page.getByRole("button", { name: "Marcar pagada" }).first();
+    // Solo la cuota de esta prueba: la de ejemplo ya tiene pagos.
+    const seccion = page.locator("section", { has: page.getByRole("heading", { name: new RegExp(nombre) }) });
+    const marcar = seccion.getByRole("button", { name: "Marcar pagada" }).first();
     await expect(marcar).toBeVisible();
+    // Se lee entero (salía «Marcar pag…» en el móvil).
+    expect(await marcar.locator("span.truncate").evaluate((s) => s.scrollWidth <= s.clientWidth)).toBe(true);
     await marcar.click();
-    await expect(page.getByRole("button", { name: "✓ Pagada" }).first()).toBeVisible();
+    await expect(seccion.getByRole("button", { name: "✓ Pagada" })).toBeVisible();
+
+    // Auditoría del 23/12/2026: tocar «✓ Pagada» quitaba el pago sin preguntar. Ahora pregunta y, si se dice que no, sigue.
+    const pagos = async () => {
+      const { data } = await servicio.from("cuotas").select("id, cuota_pagos(usuario_id)").eq("nombre", nombre).single();
+      return (data!.cuota_pagos as unknown[]).length;
+    };
+    expect(await pagos()).toBe(1);
+    page.removeAllListeners("dialog");
+    let pregunta = "";
+    page.once("dialog", (d) => {
+      pregunta = d.message();
+      void d.dismiss();
+    });
+    await seccion.getByRole("button", { name: "✓ Pagada" }).click();
+    await expect.poll(() => pregunta, { timeout: 5_000 }).toMatch(/¿Quitar el pago de .+\? Pagó el /);
+    expect(await pagos()).toBe(1);
+    page.on("dialog", (d) => void d.accept().catch(() => {}));
+    await seccion.getByRole("button", { name: "✓ Pagada" }).click();
+    await expect.poll(pagos).toBe(0);
+
+    // En el Excel, el importe como se escribe aquí: «5,50 €» y no «5.5 €».
+    const excel = await page.request.get("/c/demo/junta/exportar?que=cuotas");
+    expect(await excel.text()).toContain(`${nombre} (5,50 €)`);
   } finally {
     // Un pago marcado apunta un ingreso en las cuentas: se borra la cuota ya, para no dejarlo a las pruebas de después.
     await servicio.from("cuotas").delete().eq("nombre", nombre);
