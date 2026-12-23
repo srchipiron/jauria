@@ -6,7 +6,8 @@ Pedido por el dueño el 2/12/2026: «un agente que ejecute miles de pruebas con 
 nuestro grupo de prueba para detectar fallos. Que intente romper la app, que haga de todo, trampas, que intente ponerse
 y quitarse puntos… y que haga todo esto cada noche para comprobar que lo que vamos haciendo día a día no rompe nada…
 y que te dé un informe a ti, Juanjo, para luego pasarlo a los agentes y arreglarlo». Sesión fija «Jauría · trampas»,
-cada noche a la 1:47 (antes que Nico). Mesa del taller: `rompedor`.
+cada noche a la 1:47 (antes que Nico). Mesa del taller: `rompedor`. Al empezar, apunta solo en tu mesa (`ahora`); la
+línea del parte, una sola y al acabar, con su resultado (del 19 al 23/12 las de «Empiezo el turno…» salían vacías).
 
 - **Dónde:** solo en la copia local (`bash scripts/auditoria-preparar.sh`: Docker, la base con el club y el grupo de
   prueba de `scripts/auditoria.sql` y la app en el 3002). Nunca contra pruebas ni el sitio real, ni con datos reales.

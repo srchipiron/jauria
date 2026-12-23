@@ -196,3 +196,22 @@ Pendiente de Javi: el encargo programado de Toñi sigue hablando del repaso de l
 reserva. La guía manda, pero lo más seguro es cambiarlo en la propia conversación de Toñi con su «sí».
 
 Para mirar el miércoles: peticiones de Toñi por día y líneas vacías en el parte.
+
+## 23/12/2026 · séptima visita (miércoles)
+
+Sin dato de créditos: turno normal, sin encadenar.
+
+Cómo fueron las señales (del 19/12 al 23/12):
+- **Parte:** 3 líneas sin resultado de 64, todas de Toni y todas «Empiezo el turno…» (la línea de empezar, que va
+  vacía porque aún no hay resultado). Lo demás, todo con resultado.
+- **Lecciones:** 40 líneas. **Números de versión:** ninguno repetido en 35 juntadas.
+- **Fallos:** 11 en 96 horas, casi todos en ramas sueltas. Uno se repite: «la junta: el Excel de cuotas…» falló el
+  21/12 y el 23/12 en ramas distintas y pasó al repetirla. Es una prueba que falla a veces, no algo de una petición.
+
+Qué cambié (dos cosas):
+1. **Papel de Toni:** al empezar, solo su mesa; una línea del parte al acabar, con resultado. Señal: líneas de
+   `rompedor` sin resultado (3). Objetivo: 0.
+2. **`PENDIENTES.md` → Errores abiertos:** la prueba que falla a veces, para que alguien busque la causa. Señal: si
+   vuelve a fallar en otra rama.
+
+Para mirar el sábado: Toni; esa prueba.
