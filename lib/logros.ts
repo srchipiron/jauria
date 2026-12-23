@@ -28,7 +28,8 @@ export type LogrosExtra = {
   rey_km: boolean;
 };
 
-export type DatosLogro = Progreso & Partial<LogrosExtra>;
+/** `grupo`: los datos son de un grupo de amigos (algún logro se llama de otra forma). */
+export type DatosLogro = Progreso & Partial<LogrosExtra> & { grupo?: boolean };
 
 export type Nivel = "bronce" | "plata" | "oro" | "diamante" | "exclusiva" | "unica";
 
@@ -73,6 +74,8 @@ export type Logro = {
   clave: string;
   familia: string;
   nombre: string;
+  /** Cómo se llama en un grupo, si el nombre suena a cargo de club. */
+  enGrupo?: string;
   emoji: string;
   /** Qué hay que hacer, en una frase. */
   como: string;
@@ -189,7 +192,7 @@ export const LOGROS: Logro[] = [
 
   // Organizar.
   { clave: "guia", familia: "organizar", nombre: "Guía", emoji: "🧭", nivel: "plata", como: "Organizar 3 salidas que se celebren.", valor: (d) => d.organizadas, meta: 3 },
-  { clave: "jefe-de-ruta", familia: "organizar", nombre: "Jefe de ruta", emoji: "🚩", nivel: "oro", como: "Organizar 10 salidas que se celebren.", valor: (d) => d.organizadas, meta: 10 },
+  { clave: "jefe-de-ruta", familia: "organizar", nombre: "Jefe de ruta", enGrupo: "Abre camino", emoji: "🚩", nivel: "oro", como: "Organizar 10 salidas que se celebren.", valor: (d) => d.organizadas, meta: 10 },
   { clave: "capitan", familia: "organizar", nombre: "Capitán", emoji: "⚓", nivel: "diamante", como: "Organizar 25 salidas que se celebren.", valor: (d) => d.organizadas, meta: 25 },
 
   // Fotos (cuentan 5 por salida).
@@ -223,7 +226,7 @@ export function logrosDe(d: DatosLogro): EstadoLogro[] {
   return LOGROS.map((l) => {
     const n = Math.max(0, l.valor(d));
     const tiene = n >= l.meta;
-    return { ...l, tiene, n, texto: tiene && l.detalle ? l.detalle(d) : null };
+    return { ...l, nombre: (d.grupo && l.enGrupo) || l.nombre, tiene, n, texto: tiene && l.detalle ? l.detalle(d) : null };
   });
 }
 
