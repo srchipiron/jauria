@@ -30,7 +30,9 @@ export function MedirPortada() {
     return () => {
       document.removeEventListener("visibilitychange", alEsconder);
       observador.disconnect();
+      // Se manda ya, con la página viva: lo que se deja para cuando se cierra, el navegador a veces lo tira.
       apuntar();
+      vaciarCola();
     };
   }, []);
   return null;
@@ -40,7 +42,10 @@ export function MedirPortada() {
 export function MedirQueEmpieza({ formulario }: { formulario: string }) {
   useEffect(() => {
     const caja = document.getElementById(formulario);
-    const alEscribir = () => anotar({ tipo: "accion", nombre: "crear_empieza" });
+    const alEscribir = () => {
+      anotar({ tipo: "accion", nombre: "crear_empieza" });
+      vaciarCola();
+    };
     caja?.addEventListener("input", alEscribir, { once: true });
     return () => caja?.removeEventListener("input", alEscribir);
   }, [formulario]);

@@ -4190,7 +4190,8 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     const suSalida = new RegExp(`/c/${slug}/salidas/${paraEntrar.searchParams.get("salida")}$`);
 
     // Lo que enseña WhatsApp al pegarlo: el grupo y la salida, con su imagen; nada de «Únete» a secas.
-    const vista = await (await page.request.get(paraEntrar.pathname + paraEntrar.search, { headers: { "user-agent": "WhatsApp/2.24" } })).text();
+    // Sin sesión, como lo pide WhatsApp (con la de quien lo lleva, iría derecho a la salida).
+    const vista = await (await fetch(new URL(paraEntrar.pathname + paraEntrar.search, page.url()), { headers: { "user-agent": "WhatsApp/2.24" } })).text();
     expect(vista).toContain(`<meta property="og:title" content="Únete a ${NOMBRE}"`);
     expect(vista).toMatch(/<meta property="og:description" content="Próxima salida: Primera salida, [a-záé]+, [^"]*Sin instalar nada\."/);
     const suImagen = /<meta property="og:image" content="([^"]+)"/.exec(vista)![1]!;

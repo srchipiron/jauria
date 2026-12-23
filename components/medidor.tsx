@@ -5,6 +5,11 @@ import { usePathname } from "next/navigation";
 import { anotar, configurarMedidor, deDondeLlega, esRedireccionDeNext, esRuidoDelNavegador, limpiarTexto, normalizarRuta, vaciarCola } from "@/lib/medir";
 
 const CADA_CUANTO_MANDO = 10_000;
+/**
+ * La primera pantalla se manda enseguida, sin esperar a los 10 s ni a que se cierre: al cerrar de golpe, el navegador
+ * tira parte de los envíos aunque diga que han salido (medido el 23/12/2026) y se perdían las visitas cortas.
+ */
+const PRIMERA_ENSEGUIDA = 1_000;
 /** Un error igual no se apunta más de estas veces por visita (para no llenar la cola con el mismo). */
 const MISMO_ERROR = 3;
 
@@ -139,7 +144,10 @@ export function Medidor({ version, entorno }: { version: string; entorno: string
       // De qué web llega (un foro, una red…): solo en la primera pantalla, que es la que trae el referente.
       const origen = deDondeLlega(window.location.href, document.referrer, window.location.origin);
       if (origen) anotar({ tipo: "accion", nombre: "llegada", detalle: `${origen} → ${nombre}`, club });
-      const apuntar = () => anotar({ tipo: "vista", nombre, club, duracion_ms: tiempoDeCarga() });
+      const apuntar = () => {
+        anotar({ tipo: "vista", nombre, club, duracion_ms: tiempoDeCarga() });
+        setTimeout(vaciarCola, PRIMERA_ENSEGUIDA);
+      };
       if (document.readyState === "complete") apuntar();
       else window.addEventListener("load", apuntar, { once: true });
       return;
