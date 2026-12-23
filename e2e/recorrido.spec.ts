@@ -1205,7 +1205,8 @@ test("un socio con dos motos: añade otra, la hace principal y sale en su ficha"
 
   // La hace principal: es la que sale junto a su nombre; la otra pasa a «otras motos» de su ficha.
   await vespa.getByRole("button", { name: "Hacerla mi moto principal" }).click();
-  await expect(vespa.getByText("Principal")).toBeVisible();
+  // Exacto: sin eso encajaba con el botón «Hacerla mi moto principal» y no esperaba a que se guardara (falló el 23/12).
+  await expect(vespa.getByText("Principal", { exact: true })).toBeVisible();
   await page.goto("/c/demo/socios/10000000-0000-4000-8000-000000000007");
   await expect(page.getByText("Vespa Primavera 125")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Mis otras motos" })).toBeVisible();
