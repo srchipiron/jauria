@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { FileSpreadsheet, FileText, Paperclip } from "lucide-react";
+import { FileSpreadsheet, FileText, Paperclip, Pencil } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
-import { apuntarMovimiento, ponerJustificante, quitarJustificante, quitarMovimiento } from "@/lib/acciones-cuentas";
+import { apuntarMovimiento, corregirMovimiento, ponerJustificante, quitarJustificante, quitarMovimiento } from "@/lib/acciones-cuentas";
 import { CATEGORIAS, nombreDeCategoria, totales, type Movimiento, type TipoMovimiento } from "@/lib/cuentas";
 import { fechaCorta } from "@/lib/formato";
 import { cn } from "@/lib/utils";
@@ -102,48 +103,7 @@ export function Cuentas({ slug, hoy, movimientos, usaCuotas }: { slug: string; h
           <TituloSeccion>Apuntar</TituloSeccion>
           <Card onReset={() => setVaciado((n) => n + 1)}>
             <Formulario accion={apuntarMovimiento.bind(null, slug)} boton={tipo === "gasto" ? "Apuntar el gasto" : "Apuntar el ingreso"} tamano="lg">
-              {/* Lo que se manda sale de aquí y no del botón redondo: al vaciarse el formulario, ese vuelve a «Gasto» él solo
-                  y el segundo ingreso seguido se guardaba como un gasto. La `key` lo repinta tras cada envío. */}
-              <input type="hidden" name="tipo" value={tipo} />
-              <fieldset key={vaciado}>
-                <legend className="sr-only">Qué es</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {(["gasto", "ingreso"] as const).map((t) => (
-                    <label key={t} className={cn(CASILLA, "min-h-12 text-base")}>
-                      <input type="radio" name="tipo_elegido" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
-                      {t === "gasto" ? "Gasto" : "Ingreso"}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div className="grid grid-cols-2 gap-3">
-                <Campo etiqueta="Importe (€)" htmlFor="mov-importe">
-                  <Input id="mov-importe" name="importe" inputMode="decimal" required maxLength={12} placeholder="312,50" />
-                </Campo>
-                <Campo etiqueta="Día" htmlFor="mov-fecha">
-                  <Input id="mov-fecha" name="fecha" type="date" required defaultValue={hoy} />
-                </Campo>
-              </div>
-              <Campo etiqueta={tipo === "gasto" ? "En qué" : "De dónde"} htmlFor="mov-concepto">
-                <Input
-                  id="mov-concepto"
-                  name="concepto"
-                  required
-                  maxLength={120}
-                  placeholder={tipo === "gasto" ? "Comida de la salida de otoño" : "Patrocinio de Motos Paco"}
-                />
-              </Campo>
-              <fieldset>
-                <legend className="mb-1.5 text-sm font-medium">De qué</legend>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {[...CATEGORIAS.filter((c) => c.tipo === tipo), { valor: "otros", nombre: "Otros" }].map((c) => (
-                    <label key={`${tipo}-${c.valor}`} className={CASILLA}>
-                      <input type="radio" name="categoria" value={c.valor} defaultChecked={c.valor === "otros"} className="sr-only" />
-                      {c.nombre}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <CamposDeApunte key={vaciado} tipo={tipo} alCambiarTipo={setTipo} hoy={hoy} />
               <div className="flex flex-col gap-2">
                 <p className="text-sm font-medium">Justificante (opcional)</p>
                 <SelectorDeFotos nombre="justificante" maximo={1} etiqueta="Foto del ticket o la factura" lado={1600} />
@@ -181,7 +141,7 @@ export function Cuentas({ slug, hoy, movimientos, usaCuotas }: { slug: string; h
                         {euros.format(Number(m.importe))}
                       </span>
                     </button>
-                    {abiertoEste ? <Detalle slug={slug} m={m} usaCuotas={usaCuotas} /> : null}
+                    {abiertoEste ? <Detalle slug={slug} m={m} usaCuotas={usaCuotas} hoy={hoy} /> : null}
                   </li>
                 );
               })}
@@ -205,8 +165,99 @@ export function Cuentas({ slug, hoy, movimientos, usaCuotas }: { slug: string; h
   );
 }
 
-/** Lo que se puede hacer con un apunte: ver o poner su justificante y quitarlo. Lo que entra solo se lleva desde su sitio. */
-function Detalle({ slug, m, usaCuotas }: { slug: string; m: Movimiento; usaCuotas: boolean }) {
+/** Lo que se escribe de un apunte: qué es, cuánto, cuándo, en qué y de qué. Para apuntar y para corregir. */
+function CamposDeApunte({ tipo, alCambiarTipo, hoy, m }: { tipo: TipoMovimiento; alCambiarTipo: (t: TipoMovimiento) => void; hoy: string; m?: Movimiento }) {
+  const id = useId();
+  return (
+    <>
+      {/* Lo que se manda sale de aquí y no del botón redondo: al vaciarse el formulario, ese vuelve a «Gasto» él solo
+          y el segundo ingreso seguido se guardaba como un gasto. Al apuntar, una `key` lo repinta tras cada envío. */}
+      <input type="hidden" name="tipo" value={tipo} />
+      <fieldset>
+        <legend className="sr-only">Qué es</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {(["gasto", "ingreso"] as const).map((t) => (
+            <label key={t} className={cn(CASILLA, "min-h-12 text-base")}>
+              <input type="radio" name="tipo_elegido" value={t} checked={tipo === t} onChange={() => alCambiarTipo(t)} className="sr-only" />
+              {t === "gasto" ? "Gasto" : "Ingreso"}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid grid-cols-2 gap-3">
+        <Campo etiqueta="Importe (€)" htmlFor={`${id}-importe`}>
+          <Input
+            id={`${id}-importe`}
+            name="importe"
+            inputMode="decimal"
+            required
+            maxLength={12}
+            placeholder="312,50"
+            defaultValue={m ? Number(m.importe).toFixed(2).replace(".", ",") : undefined}
+          />
+        </Campo>
+        <Campo etiqueta="Día" htmlFor={`${id}-fecha`}>
+          <Input id={`${id}-fecha`} name="fecha" type="date" required defaultValue={m?.fecha ?? hoy} />
+        </Campo>
+      </div>
+      <Campo etiqueta={tipo === "gasto" ? "En qué" : "De dónde"} htmlFor={`${id}-concepto`}>
+        <Input
+          id={`${id}-concepto`}
+          name="concepto"
+          required
+          maxLength={120}
+          defaultValue={m?.concepto}
+          placeholder={tipo === "gasto" ? "Comida de la salida de otoño" : "Patrocinio de Motos Paco"}
+        />
+      </Campo>
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium">De qué</legend>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {[...CATEGORIAS.filter((c) => c.tipo === tipo), { valor: "otros", nombre: "Otros" }].map((c) => (
+            <label key={`${tipo}-${c.valor}`} className={CASILLA}>
+              <input type="radio" name="categoria" value={c.valor} defaultChecked={c.valor === (m?.tipo === tipo ? m.categoria : "otros")} className="sr-only" />
+              {c.nombre}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </>
+  );
+}
+
+/** Corregir un apunte sin borrarlo: se abre debajo de él con lo que ya tenía puesto. */
+function CorregirApunte({ slug, m, hoy }: { slug: string; m: Movimiento; hoy: string }) {
+  const [abierto, setAbierto] = useState(false);
+  const [tipo, setTipo] = useState<TipoMovimiento>(m.tipo);
+  if (!abierto) {
+    return (
+      <Button type="button" variant="outline" className="self-start" onClick={() => setAbierto(true)}>
+        <Pencil />
+        Corregir este apunte
+      </Button>
+    );
+  }
+  return (
+    <Card>
+      <Formulario accion={corregirMovimiento.bind(null, slug, m.id)} boton="Guardar los cambios" vaciar={false}>
+        <CamposDeApunte tipo={tipo} alCambiarTipo={setTipo} hoy={hoy} m={m} />
+      </Formulario>
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() => {
+          setTipo(m.tipo);
+          setAbierto(false);
+        }}
+      >
+        Cerrar
+      </Button>
+    </Card>
+  );
+}
+
+/** Lo que se puede hacer con un apunte: corregirlo, ver o poner su justificante y quitarlo. Lo que entra solo se lleva desde su sitio. */
+function Detalle({ slug, m, usaCuotas, hoy }: { slug: string; m: Movimiento; usaCuotas: boolean; hoy: string }) {
   if (m.origen !== "a_mano") {
     return (
       <p className="pb-3 text-muted-foreground">
@@ -221,6 +272,7 @@ function Detalle({ slug, m, usaCuotas }: { slug: string; m: Movimiento; usaCuota
   }
   return (
     <div className="flex flex-col gap-3 pb-4">
+      <CorregirApunte slug={slug} m={m} hoy={hoy} />
       {m.justificante_tipo ? (
         <div className="flex flex-wrap items-center gap-3">
           <a href={`/c/${slug}/cuentas/${m.id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 font-semibold hover:bg-muted">

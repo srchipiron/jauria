@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 
 // Letra «a mano» (Caveat, licencia OFL) solo para la carta, las notas y la firma de Javi. Va dentro de la app: al
 // construir en GitHub, la descarga desde Google fallaba a veces.
-const aMano = localFont({ src: "../fuentes/caveat-latin.woff2", weight: "500 700", display: "swap" });
+// Sin `preload`: si no, «Entrar» (que enlaza a esta pantalla) bajaba sus 73 KB sin usarlos.
+const aMano = localFont({ src: "../fuentes/caveat-latin.woff2", weight: "500 700", display: "swap", preload: false });
 
 // Un icono por tema del resumen (por posición; si se añade un tema, sale el de la moto).
 const ICONOS = [Flag, Mapa, Users, Trophy, Smartphone];

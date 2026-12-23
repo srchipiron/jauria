@@ -42,7 +42,7 @@ export async function quitarPegatina(slug: string, _previo: EstadoAccion, _datos
   if (error) return { error: mensajeDeError(error) };
   await borrarFotos(supabase, [ruta as string | null]);
   revalidatePath(`/c/${slug}/junta/web`);
-  revalidatePath("/");
+  revalidatePath("/portada");
   return { ok: "Pegatina quitada." };
 }
 

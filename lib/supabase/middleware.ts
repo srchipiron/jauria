@@ -83,7 +83,15 @@ async function conSesion(peticion: NextRequest) {
     const { data, error } = await supabase.from("estado_sitio").select("mantenimiento").maybeSingle();
     estado = { mantenimiento: !error && Boolean(data?.mantenimiento), hasta: Date.now() + 15_000 };
   }
-  if (!estado.mantenimiento || SIEMPRE_ABIERTO.test(peticion.nextUrl.pathname)) return respuesta;
+  if (!estado.mantenimiento || SIEMPRE_ABIERTO.test(peticion.nextUrl.pathname)) {
+    // Quien no tiene sesión ve la portada ya hecha (`app/portada`), sin esperar a que se monte. Se mira la cookie y no
+    // `sesion`: si un día no se puede comprobar la firma, quien ha entrado sigue yendo a su club. Con `?q=` se busca.
+    const conCookie = peticion.cookies.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
+    if (peticion.nextUrl.pathname === "/" && peticion.method !== "POST" && !conCookie && !peticion.nextUrl.searchParams.has("q")) {
+      return NextResponse.rewrite(new URL("/portada", peticion.url), { request: peticion });
+    }
+    return respuesta;
+  }
 
   // La administración de Jauría sigue entrando para comprobar que todo funciona antes de abrir.
   const { data: esAdmin } = await supabase.rpc("soy_admin");

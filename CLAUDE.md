@@ -104,7 +104,7 @@ recorrido: no apuntarlo a nada en el seed. Las pruebas cuentan filas del seed: s
 
 **Cada cambio que se nota** (habilidad `cerrar-tanda`): novedad en `lib/novedades.ts` con la voz de Javi (como mucho
 3 entradas; lo viejo a `RESUMEN`), la misma versión en `package.json` y `package-lock.json`, pregunta en
-`lib/ayuda.ts`, guía en `lib/guias.ts` si hay algo que aprender, portada (`app/page.tsx`) si cambia lo que la app hace,
+`lib/ayuda.ts`, guía en `lib/guias.ts` si hay algo que aprender, portada (`components/portada.tsx`) si cambia lo que la app hace,
 `/privacidad` si se guardan datos de personas, y su entrada en `docs/memoria/historia.md`. `/novedades` es pública:
 nada de seguridad, administración ni detalles internos.
 

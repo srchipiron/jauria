@@ -536,7 +536,7 @@ export async function guardarWebDelClub(slug: string, _previo: EstadoAccion, dat
   }
   await borrarFotos(supabase, sobran);
   revalidatePath(`/c/${slug}`, "layout");
-  revalidatePath("/");
+  revalidatePath("/portada");
   // El mapa del sitio se guarda una hora: si el club se hace privado (o deja de serlo), que Google lo sepa ya
   // (auditoría del 12/12/2026).
   revalidatePath("/sitemap.xml");
@@ -773,7 +773,7 @@ export async function abrirSalida(slug: string, id: string, _previo: EstadoAccio
   revalidatePath(`/c/${slug}`, "layout");
   revalidatePath("/rutas");
   revalidatePath("/concentraciones");
-  revalidatePath("/");
+  revalidatePath("/portada");
   revalidatePath("/sitemap.xml");
   redirect(`/c/${slug}/salidas/${id}`);
 }

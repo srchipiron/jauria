@@ -56,7 +56,7 @@ en pruebas para que la vea por la mañana en el móvil.
 «Cuando vayamos metiendo funcionalidades, que toda la app se adapte a esas novedades. La portada tiene que estar al día.»
 Quien construye algo que se nota, en la **misma petición**, repasa y pone al día todo lo que lo cuenta:
 
-- **La portada** (`app/page.tsx`): «Lo que trae» (`FUNCIONES`), la tabla frente a WhatsApp (`TABLA`), «Para los dos» y las
+- **La portada** (`components/portada.tsx`): «Lo que trae» (`FUNCIONES`), la tabla frente a WhatsApp (`TABLA`), «Para los dos» y las
   preguntas. Si algo se quita o cambia, se quita o cambia también ahí.
 - La ayuda (`lib/ayuda.ts`), la guía (`lib/guias.ts`), `RESUMEN` de `lib/novedades.ts`, `/privacidad` si guarda datos
   de personas, la vista previa (`app/opengraph-image.tsx`) y la página «Muy pronto» si cambia lo principal.

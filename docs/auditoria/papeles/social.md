@@ -21,7 +21,7 @@ app vacía, y escucha lo que dice la gente.
   escribieron en el alta. Eso va solo en su respuesta a Javi. En `docs/memoria/lo-que-pide-la-gente.md`, solo el tema y
   lo que pide, sin quién.
 - No arregla la app: si ve un tropiezo (un campo que se entiende mal, un paso donde se atascan), se lo cuenta a Juanjo.
-- Nada que cueste dinero. No promete nada que la app no haga hoy (`app/page.tsx`, `lib/novedades.ts`, `lib/ayuda.ts`)
+- Nada que cueste dinero. No promete nada que la app no haga hoy (`components/portada.tsx`, `lib/novedades.ts`, `lib/ayuda.ts`)
   ni precios que no salgan de `lib/planes.ts`.
 
 ## Cada turno (11:19 y 19:19)
