@@ -3,7 +3,8 @@ import Link from "next/link";
 import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { GoogleParaUnirse } from "@/components/google-para-unirse";
-import { SeparadorDeCuenta, YaTengoCuenta } from "@/components/ya-tengo-cuenta";
+import { LogoDeQuienInvita, loQueTeEspera, QueTeEspera } from "@/components/que-te-espera";
+import { YaTengoCuenta } from "@/components/ya-tengo-cuenta";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +48,7 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
     );
   }
 
-  const usuario = await usuarioActual();
+  const [usuario, espera] = await Promise.all([usuarioActual(), loQueTeEspera(token)]);
   // Para entrar con la cuenta que ya tiene y volver aquí mismo.
   const aqui = `/c/${slug}/entra/${token}`;
   const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
@@ -55,15 +56,18 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
   return (
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": enlace.club_color } as React.CSSProperties}>
       <header>
+        <LogoDeQuienInvita espera={espera} />
         <p className="text-sm font-medium text-muted-foreground">Te han pasado el enlace de</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{enlace.club_nombre}</h1>
-        {/* A quien ya está dentro no se le dice con qué papel entraría: conserva el suyo. */}
-        {yaEsDelClub ? null : (
+        {/* A quien ya está dentro no se le dice con qué papel entraría: conserva el suyo. En un grupo todos entran igual. */}
+        {yaEsDelClub || enlace.club_tipo === "grupo" ? null : (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
             Entras como <Badge className="text-sm">{nombresDeRol(enlace.club_tipo)[enlace.rol]}</Badge>
           </p>
         )}
       </header>
+
+      {yaEsDelClub ? null : <QueTeEspera espera={espera} tipo={enlace.club_tipo} />}
 
       {yaEsDelClub ? (
         <section className="flex flex-col gap-4">
@@ -85,8 +89,7 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
         </section>
       ) : (
         <>
-        <YaTengoCuenta volver={aqui} club={enlace.club_nombre} />
-        <SeparadorDeCuenta />
+        <YaTengoCuenta volver={aqui} />
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-bold">Crea tu cuenta</h2>
           <GoogleParaUnirse destino={{ a: "enlace", token }} />
@@ -98,9 +101,7 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
             <Campo etiqueta="Email" htmlFor="email">
               <Input id="email" name="email" type="email" autoComplete="username" inputMode="email" required maxLength={200} />
             </Campo>
-            <Campo etiqueta="Tu moto (opcional)" htmlFor="moto">
-              <Input id="moto" name="moto" maxLength={120} />
-            </Campo>
+            {/* La moto no se pide aquí: un campo menos. Se pone luego en «Mis motos». */}
             <Campo etiqueta="Contraseña" htmlFor="contrasena" ayuda="Al menos 8 caracteres, y que no la uses en otra web.">
               <Input id="contrasena" name="contrasena" type="password" autoComplete="new-password" required />
             </Campo>

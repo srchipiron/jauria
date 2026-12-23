@@ -4,7 +4,8 @@ import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { GoogleParaUnirse } from "@/components/google-para-unirse";
 import { InvitacionAbierta } from "@/components/invitacion-abierta";
-import { SeparadorDeCuenta, YaTengoCuenta } from "@/components/ya-tengo-cuenta";
+import { LogoDeQuienInvita, loQueTeEspera, QueTeEspera } from "@/components/que-te-espera";
+import { YaTengoCuenta } from "@/components/ya-tengo-cuenta";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Badge } from "@/components/ui/badge";
@@ -61,7 +62,7 @@ export default async function Unirse({
     );
   }
 
-  const usuario = await usuarioActual();
+  const [usuario, espera] = await Promise.all([usuarioActual(), loQueTeEspera(token)]);
   // Para entrar con la cuenta que ya tiene y volver aquí mismo.
   const aqui = `/c/${slug}/unirse/${token}`;
   const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
@@ -73,6 +74,7 @@ export default async function Unirse({
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": invitacion.club_color } as React.CSSProperties}>
       {loAcabaDeCrear ? null : <InvitacionAbierta token={token} />}
       <header>
+        <LogoDeQuienInvita espera={espera} />
         <p className="text-sm font-medium text-muted-foreground">{loAcabaDeCrear ? "Último paso para entrar en" : "Te han invitado a"}</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{invitacion.club_nombre}</h1>
         <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
@@ -86,6 +88,8 @@ export default async function Unirse({
           )}
         </p>
       </header>
+
+      {yaEsDelClub || loAcabaDeCrear ? null : <QueTeEspera espera={espera} tipo={tipoClub} />}
 
       {yaEsDelClub ? (
         <section className="flex flex-col gap-4">
@@ -109,8 +113,7 @@ export default async function Unirse({
         </section>
       ) : (
         <>
-        <YaTengoCuenta volver={aqui} club={invitacion.club_nombre} />
-        <SeparadorDeCuenta />
+        <YaTengoCuenta volver={aqui} />
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-bold">Crea tu cuenta</h2>
           <GoogleParaUnirse destino={{ a: "invitacion", token }} />
