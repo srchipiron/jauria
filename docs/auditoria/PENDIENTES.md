@@ -19,7 +19,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
   vistos el 20/12/2026), y eso cubre también `pruebas.jauria.club`. Falta mirar en Search Console que el mapa
   `https://pruebas.jauria.club/sitemap.xml` está mandado y pide «Solicitar indexación» de la portada y de `/clubes`; y
   darlo de alta en Bing Webmaster Tools (puede copiarlo de Google).
-- Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta. Tienes 30 mensajes listos (10 Almería, 10 Granada, 10 Málaga); comprueba cada enlace.
+- Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta. Tienes 50 mensajes listos (10 Almería, 10 Granada, 10 Málaga, 10 Murcia, 10 Jaén); comprueba cada enlace.
 - La firma de la app de Android, también la del sitio real, está guardada en la caja fuerte de la base de pruebas (#131).
   Funciona, pero conviene que antes de estrenar la pases a un sitio solo tuyo (los secretos de GitHub `APK_ALMACEN_B64`
   y `APK_CLAVE`, que la app ya usa si existen) y guardes una copia aparte: si se pierde, la app no se puede actualizar.

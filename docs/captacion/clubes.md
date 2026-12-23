@@ -48,6 +48,18 @@ queda en `no le interesa` y no se le vuelve a escribir.
 | Custom Crows Águilas | Águilas (Murcia) | Sin enlace directo todavía: sale en https://www.clubcustom.com/grupos/agrupaciones-moteras-en-murcia (buscar su Facebook por el nombre) | Club custom de Águilas | por escribir |
 | Cowfacers | Caravaca de la Cruz (Murcia) | Sin enlace directo todavía: sale en https://www.clubcustom.com/grupos/agrupaciones-moteras-en-murcia (buscar su Facebook por el nombre) | Grupo motero de Caravaca | por escribir |
 | Ráfagas | Totana (Murcia) | Sin enlace directo todavía: su motoalmuerzo sale en https://motoruta.es/eventos-moteros (buscar su Facebook por el nombre) | XXI Motoalmuerzo Ráfagas (6/12/2026) | por escribir |
+| MotoClub Supersport | Jaén (Jaén) | Web https://www.motoclubsupersport.com/contacto.php · correo del club `info@motoclubsupersport.com` (de su web) | Club de Jaén capital con web propia | por escribir |
+| Motoclub Titanes | Martos (Jaén) | Facebook https://www.facebook.com/MotoclubTitanes/ · correo del club `titanesmotoclub@gmail.com` (de su página) | Club de Martos con página propia | por escribir |
+| 12 Leones Moto-Club | Úbeda (Jaén) | Correo del club `motoclub12leones@gmail.com` (de la ficha de su concentración en https://www.concentracionesdemotos.com/reunion-motera-renacimiento/) | Organizan la Reunión Motera del Renacimiento (la XV fue en 2025) y la PapaNoelada | por escribir |
+| C.D. Motonavo | Begíjar (Jaén) | Twitter https://twitter.com/clubMOTONAVO | Organizan una concentración en Begíjar (abril de 2027) | por escribir |
+| Motoclub A Rebufo | Andújar (Jaén) | Sin enlace directo todavía: su concentración sale en https://www.turismodeandujar.com/events/concentracion-motera-invernal (buscar su Facebook por el nombre) | Concentración invernal El Lince, en el Santuario de la Virgen de la Cabeza | por escribir |
+| Grupo Motero Linares | Linares (Jaén) | TikTok https://www.tiktok.com/@grupomoterolinares | Sacan salidas por Sierra Mágina y la Rider Jaén | por escribir |
+| Motoclub Janipo | Mancha Real (Jaén) | Blog https://motoclubjanipo.blogspot.com/ | Publican un «rutómetro» por Sierra Mágina | por escribir |
+| Peña Motera Los Veloces Octavo de Litro | Bailén (Jaén) | Blog http://losvelocesoctavodelitrobailen.blogspot.com/ (entradas de 2013: mirar si sigue activa) | Peña de Bailén; la Concentración Ciudad de Bailén es en septiembre | por escribir |
+| Gloria Motoclub | Torredonjimeno (Jaén) | Sin enlace directo todavía: buscar su Facebook por el nombre (su encuentro solidario salió en prensa local) | Encuentro Motero Solidario con unas 200 motos | por escribir |
+| Vespa Club Jaén | Jaén (Jaén) | Facebook https://www.facebook.com/vespaclubjaen/ | Club de Vespas de Jaén | por escribir |
+
+Notas de Paco (23/12/2026, Jaén): datos de búsquedas, sin abrir sus páginas; comprobar cada enlace (el blog de Bailén y la ficha de Torredelcampo son antiguos). Reservas: MotoClub Motorrecampeña (Torredelcampo, reuniones hasta 2019), C.D. Galduriense (Jaén), Motor Club Alcaudete (quedada motera), Moteros Porcuna (Los Impuntuales).
 
 Notas de Paco (16/12/2026, Murcia): datos de búsquedas, sin abrir sus páginas; comprobar cada enlace. Los de «sin enlace directo» salen en directorios y calendarios (ClubCustom, MotoRuta). Reservas: Moto Club Jumilla, Moto Club Nogalte, Moto Club Totana, Savageros Biker Club, Peña Motera Rolling Dead, Steel Hearts Biker Club, Moto Maniacos Murcia, Motos Trail Murcia.
 
@@ -520,6 +532,108 @@ Níjar, Club Deportivo Enducross Huércal-Overa (enduro), Malditos Roedores (sco
 > la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
 > por cada salida).
 > Con un motoalmuerzo que ya va por la edición 21, la app os ayuda a juntar a los vuestros y avisarles al móvil.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+## Jaén (23/12/2026)
+
+### MotoClub Supersport
+
+> Hola, MotoClub Supersport. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con web propia ya os va bien; con Jauría, las salidas con mapa y quién se apunta quedan en el móvil de todos.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Motoclub Titanes
+
+> Hola, Motoclub Titanes. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Para un club de Martos, tener la web y las salidas en un solo sitio os ahorra perseguir a la gente por WhatsApp.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### 12 Leones Moto-Club
+
+> Hola, 12 Leones Moto-Club. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con la Reunión Motera del Renacimiento a vuestro cargo, la app os deja tener la web del club y las salidas del año a mano.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### C.D. Motonavo
+
+> Hola, C.D. Motonavo. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con vuestra concentración de Begíjar, la app os da la web del club y avisos al móvil de todos.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Motoclub A Rebufo
+
+> Hola, Motoclub A Rebufo. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con vuestra concentración invernal de El Lince, la app os deja tener la web del club y las salidas del año a mano.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Grupo Motero Linares
+
+> Hola, Grupo Motero Linares. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con rutas largas como las vuestras, dibujar el recorrido en el móvil y que todos lo vean os ahorra mucho trabajo.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Motoclub Janipo
+
+> Hola, Motoclub Janipo. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con vuestro rutómetro por Sierra Mágina, la app os deja publicar cada salida con su mapa y que cada uno pulse «me apunto».
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Peña Motera Los Veloces Octavo de Litro
+
+> Hola, Peña Motera Los Veloces Octavo de Litro. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con vuestra peña de Bailén, la app junta las salidas, el chat y los avisos en un único lugar.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Gloria Motoclub
+
+> Hola, Gloria Motoclub. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Con vuestro encuentro solidario, la app os ayuda a juntar a los vuestros y avisarles al móvil.
+> Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
+> Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
+> Y si no os encaja, sin problema. Un saludo y buena ruta.
+
+### Vespa Club Jaén
+
+> Hola, Vespa Club Jaén. Soy Javi, de Almería. Hago Jauría, una app para que un motoclub o un grupo de amigos tenga en un sitio
+> la web del club, las salidas con su ruta (la dibujas en el móvil, sin GPX) y quién se apunta, el mapa en directo, el chat y el ranking (puntos y rangos
+> por cada salida).
+> Para un club de Vespas, las salidas con mapa y la ruta dibujada en el móvil os sirven igual que a las motos grandes.
 > Es gratis hasta el 30 de abril y los clubes que entréis ahora sois fundadores: la mitad de precio mientras sigáis.
 > Si queréis echarle un ojo, se crea en un minuto: https://pruebas.jauria.club/crear
 > Y si no os encaja, sin problema. Un saludo y buena ruta.
