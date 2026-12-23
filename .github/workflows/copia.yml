@@ -1,13 +1,13 @@
 # Copia de la base de datos cada noche (Supabase gratis no hace copias).
 #
-# Guarda tres ficheros (personas y permisos de la base, estructura y datos, incluidas las cuentas de los usuarios),
-# los empaqueta, los cifra con una contraseña y los deja en la pestaña «Actions» de GitHub 30 días.
-# Cómo recuperar una copia: docs/COPIAS.md.
+# La saca, la cifra y la guarda 30 días en un cubo PRIVADO de Cloudflare R2 (scripts/copia.sh), y comprueba que se abre.
+# No va en «Artifacts» de GitHub: el repositorio es público y cualquiera con cuenta podría descargarla.
+# Ponerla en marcha y recuperar una copia: docs/COPIAS.md. La contraseña de la base es la misma que usa publicar.yml.
 #
-# Necesita dos secretos en GitHub (Settings > Secrets and variables > Actions), que pone el dueño:
-#   COPIA_DB_URL  Dirección de la base de datos «Session pooler» de Supabase (botón «Connect»), con su contraseña.
-#   COPIA_CLAVE   Contraseña para cifrar la copia. Guardarla también fuera de GitHub: sin ella no se abre.
-# Sin ellos, la tarea termina sin hacer nada (y lo dice).
+# Le faltan tres secretos, que pone el dueño (Settings > Secrets and variables > Actions):
+#   COPIA_CLAVE           Contraseña para cifrar la copia. Guardarla también fuera de GitHub: sin ella no se abre.
+#   COPIA_LLAVE_ID        La llave de R2 que solo entra en el cubo de las copias…
+#   COPIA_LLAVE_SECRETA   …y su secreto.
 
 name: Copia de la base de datos
 
@@ -27,55 +27,51 @@ jobs:
   copia:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment: pruebas
     env:
-      COPIA_DB_URL: ${{ secrets.COPIA_DB_URL }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD_PRUEBAS }}
+      SUPABASE_REF: ${{ vars.SUPABASE_REF_PRUEBAS || secrets.SUPABASE_REF_PRUEBAS || 'xaqslurfikonzbesmyru' }}
       COPIA_CLAVE: ${{ secrets.COPIA_CLAVE }}
+      COPIA_CUBO: ${{ vars.COPIA_CUBO || 'jauria-copias' }}
+      COPIA_CARPETA: pruebas
+      ALMACEN_URL: ${{ secrets.ALMACEN_URL }}
+      ALMACEN_CUBO: ${{ secrets.ALMACEN_CUBO }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.COPIA_LLAVE_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.COPIA_LLAVE_SECRETA }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
     steps:
-      - name: ¿Están puestos los secretos?
+      # Sin copia no puede salir en verde: así estuvo semanas sin que nadie lo viera. Para no mandar un correo cada
+      # día, falla los lunes (y siempre que se lanza a mano); los demás días lo dice en amarillo.
+      - name: ¿Está todo puesto?
         id: listo
         run: |
-          if [ -z "$COPIA_DB_URL" ] || [ -z "$COPIA_CLAVE" ]; then
-            echo "listo=no" >> "$GITHUB_OUTPUT"
-            echo "::warning::Falta COPIA_DB_URL o COPIA_CLAVE en los secretos del repositorio: no se ha hecho copia."
-          else
-            echo "listo=si" >> "$GITHUB_OUTPUT"
-            echo "fecha=$(TZ=Europe/Madrid date +%F)" >> "$GITHUB_OUTPUT"
-          fi
+          faltan=""
+          for v in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD ALMACEN_URL COPIA_CLAVE; do [ -n "${!v}" ] || faltan="$faltan $v"; done
+          [ -n "$AWS_ACCESS_KEY_ID" ] || faltan="$faltan COPIA_LLAVE_ID"
+          [ -n "$AWS_SECRET_ACCESS_KEY" ] || faltan="$faltan COPIA_LLAVE_SECRETA"
+          if [ -z "$faltan" ]; then echo "listo=si" >> "$GITHUB_OUTPUT"; exit 0; fi
+          aviso="NO se ha hecho copia de la base de datos. Faltan estos secretos:$faltan (docs/COPIAS.md)."
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ] || [ "$(date +%u)" = "1" ]; then echo "::error::$aviso"; exit 1; fi
+          echo "::warning::$aviso"
 
       - uses: actions/checkout@v4
         if: steps.listo.outputs.listo == 'si'
 
-      - uses: supabase/setup-cli@v1
+      - uses: actions/setup-node@v4
         if: steps.listo.outputs.listo == 'si'
         with:
-          version: 2.121.0
+          node-version: 24
+          cache: npm
 
-      - name: Sacar la copia
+      - name: Conectar con la base de datos
         if: steps.listo.outputs.listo == 'si'
         run: |
-          set -euo pipefail
-          mkdir copia
-          supabase db dump --db-url "$COPIA_DB_URL" --role-only -f copia/roles.sql
-          supabase db dump --db-url "$COPIA_DB_URL" -f copia/esquema.sql
-          supabase db dump --db-url "$COPIA_DB_URL" --data-only --use-copy -f copia/datos.sql
-          # Que no salga una copia vacía sin avisar.
-          grep -q 'COPY "public"."clubes"' copia/datos.sql
-          grep -q 'COPY "auth"."users"' copia/datos.sql
-          ls -l copia
+          npm ci
+          npx supabase link --project-ref "$SUPABASE_REF"
 
-      - name: Empaquetar y cifrar
+      - name: Sacar, cifrar, guardar y comprobar
         if: steps.listo.outputs.listo == 'si'
-        run: |
-          set -euo pipefail
-          tar -czf - -C copia . | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
-            --symmetric --cipher-algo AES256 -o "jauria-${{ steps.listo.outputs.fecha }}.tar.gz.gpg" 3<<<"$COPIA_CLAVE"
-          rm -rf copia
-          ls -l jauria-*.tar.gz.gpg
-
-      - uses: actions/upload-artifact@v4
-        if: steps.listo.outputs.listo == 'si'
-        with:
-          name: jauria-${{ steps.listo.outputs.fecha }}
-          path: jauria-*.tar.gz.gpg
-          retention-days: 30
-          if-no-files-found: error
+        run: bash scripts/copia.sh
