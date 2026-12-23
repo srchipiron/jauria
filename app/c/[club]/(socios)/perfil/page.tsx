@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ajustesManada } from "@/lib/ajustes-manada";
 import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound, DoorOpen, CupSoda, Inbox, ScrollText, Package } from "lucide-react";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
@@ -262,7 +263,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       <section id="trae" className="canto asfalto scroll-mt-20 rounded-3xl p-5">
         <h2 className="titular text-3xl">Trae a un amigo</h2>
         <p className="mt-2 text-lg text-foreground/85">
-          ¿Conoces a alguien que salga en moto? Pásale la web del {palabras(club.tipo).club}: desde ahí pide entrar y {palabras(club.tipo).junta} le invita. Cuando vaya a su primera salida, te llevas 200 puntos.
+          ¿Conoces a alguien que salga en moto? Pásale la web del {palabras(club.tipo).club}: desde ahí pide entrar y {palabras(club.tipo).junta} le invita. Cuando vaya a su primera salida, te llevas {(await ajustesManada()).puntos.traer} puntos.
         </p>
         <div className="mt-4">
           <Compartir url={`${await direccionDelSitio()}/c/${slug}?de=${usuario.id}#unirme`} texto={`🏍️ Vente a rodar con ${club.nombre}. Pide entrar aquí:`} titulo="Pásale el enlace" />

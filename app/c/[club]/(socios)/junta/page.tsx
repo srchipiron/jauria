@@ -9,6 +9,7 @@ import { FormularioNuevaSalida } from "@/components/formulario-salida";
 import { mapaDelClub } from "@/lib/inicio-mapa";
 import { DenunciasDelClub } from "@/components/denuncias-del-club";
 import { Formulario } from "@/components/formulario";
+import { VerMas } from "@/components/ver-mas";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -76,7 +77,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       : nada,
     puede("noticias.publicar")
       ? supabase.from("noticias").select("id, titulo, visibilidad, publicada_en, fotos, fijada").eq("club_id", club.id)
-          .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(30)
+          .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(1000)
       : nada,
     // ¿Está abierta la entrada con enlace?
     gestionaSocios ? supabase.from("enlaces_entrada").select("activo, usos").eq("club_id", club.id).maybeSingle() : nada,
@@ -327,6 +328,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           <TituloSeccion id="noticias">Noticias publicadas ({publicadas.length})</TituloSeccion>
           {publicadas.length ? (
             <ul className="divide-y divide-tono/10 border-y border-tono/10">
+              <VerMas de={20}>
               {publicadas.map((n) => (
                 <li key={n.id}>
                   <Link href={`/c/${slug}/junta/noticia/${n.id}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
@@ -342,6 +344,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                   </Link>
                 </li>
               ))}
+              </VerMas>
             </ul>
           ) : (
             <Vacio>Todavía no hay noticias.</Vacio>

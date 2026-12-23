@@ -18,12 +18,15 @@ export async function GET(_peticion: Request, { params }: { params: Promise<{ cl
   if (!ES_UUID.test(id)) return Response.json([]);
 
   const supabase = await crearCliente();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("ubicaciones")
     .select("usuario_id, lat, lon, actualizada_en, perfiles(nombre, mote, foto_ruta, moto)")
     .eq("salida_id", id)
     .gt("actualizada_en", new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString())
     .order("actualizada_en", { ascending: false });
+
+  // Un fallo no es «no comparte nadie»: con la lista vacía, el mapa decía que todos habían dejado de compartir.
+  if (error) return Response.json({ error: "No se ha podido mirar." }, { status: 503, headers: { "Cache-Control": "no-store" } });
 
   const personas = ((data ?? []) as unknown as Fila[]).map(({ usuario_id, lat, lon, actualizada_en, perfiles }) => ({
     usuario_id,

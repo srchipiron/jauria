@@ -38,7 +38,7 @@ export default async function TuCuenta({ params }: { params: Promise<{ club: str
 
       <section>
         <TituloSeccion id="dos-pasos">Verificación en dos pasos</TituloSeccion>
-        <DosPasosEnTuCuenta recomendada={puede("socios.gestionar") || puede("club.administrar")} />
+        <DosPasosEnTuCuenta que={club.tipo === "grupo" ? "grupo" : "club"} recomendada={puede("socios.gestionar") || puede("club.administrar")} />
       </section>
 
       <section>

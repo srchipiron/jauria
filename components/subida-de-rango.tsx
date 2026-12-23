@@ -54,7 +54,7 @@ export function SubidaDeRango({ slug, usuario, rango }: { slug: string; usuario:
         <button
           type="button"
           onClick={() => setCelebrar(false)}
-          className="mt-6 h-14 rounded-2xl px-10 text-lg font-black text-background"
+          className="mt-6 h-14 rounded-2xl px-10 text-lg font-black text-[#0c0a09]"
           style={{ background: rango.color }}
         >
           ¡A rodar!

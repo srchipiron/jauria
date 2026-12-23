@@ -959,7 +959,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "Tengo un problema en ruta, ¿cómo aviso?",
     respuesta:
-      "En la salida, desde 2 horas antes hasta 14 después, pulsa «Tengo un problema en ruta» y toca lo que pasa (avería, pinchazo, caída…). Se escribe en las dudas de la salida con tu ubicación y les llega el aviso. Tienes a mano WhatsApp y llamar a quien organiza (si enseña su teléfono) y el 112.",
+      "En la salida, desde 2 horas antes hasta 14 después, pulsa «Tengo un problema en ruta» y toca lo que pasa (avería, pinchazo, caída…). Se escribe en las dudas de la salida con tu ubicación y les llega el aviso. Salen también tus coordenadas en grande, para decirlas si llamas; si no hay cobertura, lo escrito queda listo para WhatsApp. Tienes a mano WhatsApp y llamar a quien organiza (si enseña su teléfono) y el 112.",
     palabras: "problema averia pinchazo caida accidente emergencia sos ayuda ruta perdido gasolina 112",
   },
   {

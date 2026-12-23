@@ -10,7 +10,7 @@ import { estoyAqui } from "@/lib/acciones";
 
 /**
  * «Estoy aquí»: al llegar al punto de encuentro, un toque. El móvil da la posición, la base de datos mira que estés a
- * menos de 300 m y lo apunta (la posición no se guarda). Si llegas antes de la hora, +25 puntos de puntualidad.
+ * menos de 300 m y lo apunta (la posición no se guarda). Llegar antes de la hora da puntos de puntualidad.
  */
 export function EstoyAqui({
   slug,
@@ -18,6 +18,7 @@ export function EstoyAqui({
   abrir,
   conRuta,
   grande,
+  puntos,
 }: {
   slug: string;
   salidaId: string;
@@ -27,6 +28,8 @@ export function EstoyAqui({
   conRuta?: boolean;
   /** En el modo en ruta: botón enorme (para guantes) y la explicación en una línea. */
   grande?: boolean;
+  /** Los que da llegar antes de la hora; `null` si esta salida no los da (o aún no se sabe). */
+  puntos: number | null;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -82,11 +85,11 @@ export function EstoyAqui({
           {error}
         </p>
       ) : grande ? (
-        <p className="text-center text-lg font-semibold">{abrir ? "Al llegar al punto de encuentro: abre la ruta." : "Antes de la hora: +25 puntos."}</p>
+        <p className="text-center text-lg font-semibold">{abrir ? "Al llegar al punto de encuentro: abre la ruta." : puntos ? `Antes de la hora: +${puntos} puntos.` : "Al llegar al punto de encuentro, un toque."}</p>
       ) : (
         <p className="text-center text-muted-foreground">
           {abrir ? "Púlsalo al llegar al punto de encuentro: si no, la salida se cancela sola. " : "Púlsalo al llegar al punto de encuentro. "}
-          Antes de la hora: +25 puntos.
+          {puntos ? `Antes de la hora: +${puntos} puntos.` : ""}
           {conRuta && !abrir ? " ¿Te unes por el camino? Púlsalo cuando te juntes con el grupo." : ""}
         </p>
       )}

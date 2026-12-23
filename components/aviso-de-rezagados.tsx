@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Avatar } from "@/components/avatar";
 import type { Persona } from "@/components/en-directo";
+import { ahoraDelServidor, ponerEnHora } from "@/lib/reloj";
 import { rezagados } from "@/lib/rezagados";
 import { cn } from "@/lib/utils";
 
@@ -109,8 +110,9 @@ export function VigilarGrupo({ slug, salidaId, yo, vigilar }: { slug: string; sa
       try {
         const r = await fetch(`/c/${slug}/salidas/${salidaId}/ubicaciones`, { cache: "no-store" });
         if (r.ok && vivo) {
+          ponerEnHora(r);
           setPersonas((await r.json()) as Persona[]);
-          setVistasEn(Date.now());
+          setVistasEn(ahoraDelServidor());
         }
       } catch {
         // Sin cobertura un momento: se vuelve a intentar en la siguiente vuelta.

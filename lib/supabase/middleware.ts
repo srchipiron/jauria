@@ -13,7 +13,8 @@ let estado: Estado = { mantenimiento: false, hasta: 0 };
 // recuperar, la API (cada una mira lo suyo), los textos legales y lo del navegador.
 const SIN_CODIGO = /^\/(entrar|auth|recuperar|nueva-contrasena|api|mantenimiento|privacidad|aviso-legal|cookies|manifest\.webmanifest|icono|opengraph-image|robots\.txt|sitemap\.xml)/;
 
-const SIEMPRE_ABIERTO = /^\/(mantenimiento|entrar|admin|manifest\.webmanifest|icono)/;
+// Y las tareas diarias y la baja de correos con un toque: llevan su propia clave y no se repiten solas si se cierran.
+const SIEMPRE_ABIERTO = /^\/(mantenimiento|entrar|admin|manifest\.webmanifest|icono|api\/cron\/|api\/correo\/baja)/;
 
 /**
  * Renueva la sesión en cada petición para que no caduque mientras se usa la app; y aplica el modo actualización.

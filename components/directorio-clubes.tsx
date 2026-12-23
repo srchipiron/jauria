@@ -101,7 +101,7 @@ export function DirectorioClubes({ clubes, sinProvincias = false }: { clubes: Cl
       <MapaPuntos puntos={puntos} etiqueta="Mapa de los clubes de Jauría" />
 
       {filtrados.length ? (
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtrados.map((club) => {
             const portada = urlDeFoto(club.portada_ruta, "pequena");
             const logo = urlDeFoto(club.logo_ruta, "pequena");

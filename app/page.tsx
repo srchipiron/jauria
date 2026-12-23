@@ -544,7 +544,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
           {rutas.length ? (
             <div className="mb-6">
               <p className="mb-3 text-lg font-bold">Próximas rutas abiertas: puedes ir aunque no seas del club</p>
-              <ul className="grid gap-4 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 {rutas.map(({ salida, club, forma }) => (
                   <li key={salida.id} className="flex flex-col gap-1.5" style={{ "--primary": club.color } as React.CSSProperties}>
                     <span className="flex items-center gap-2 font-semibold text-foreground/85">
@@ -673,7 +673,7 @@ export default async function Portada({ searchParams }: { searchParams: Promise<
             <p className="-mt-2 mb-3 text-lg text-foreground/85">
               Clubes contra clubes y grupos contra grupos: los que más ruedan, por kilómetros por cabeza.
             </p>
-            <div className="grid gap-8 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
               {[
                 { titulo: "Liga de Clubes", filas: liga, falta: "Todavía no rueda ningún club este mes." },
                 { titulo: "Liga de Grupos", filas: ligaGrupos, falta: "Todavía no rueda ningún grupo este mes." },

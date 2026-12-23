@@ -20,7 +20,10 @@ export const metadata: Metadata = { title: "Cuotas" };
 
 type Cuota = { id: string; nombre: string; importe: number; vence: string | null };
 type Pago = { cuota_id: string; usuario_id: string; pagada_en: string };
-type Miembro = { usuario_id: string; perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+type Miembro = { usuario_id: string; alta_en: string; vuelta_en: string | null; perfiles: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+
+/** Una cuota es para quien estaba en el club cuando vencía: no para quien entró (o volvió) después. Igual en el inicio y en el carné. */
+const leToca = (c: Cuota, m: { alta_en: string; vuelta_en: string | null } | null) => !c.vence || !m || c.vence >= isoAFechaLocal(m.vuelta_en ?? m.alta_en).slice(0, 10);
 
 const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
 
@@ -34,23 +37,25 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
   const lleva = puede("socios.gestionar");
 
   const supabase = await crearCliente();
-  const [{ data: cuotasData }, pagos, { data: miembrosData }, { data: listado }, conPlan] = await Promise.all([
+  const [{ data: cuotasData }, pagos, { data: miembrosData }, { data: listado }, conPlan, { data: yo }] = await Promise.all([
     supabase.from("cuotas").select("id, nombre, importe, vence").eq("club_id", club.id).order("creada_en", { ascending: false }),
     // Quien no sale en esta lista se pinta «sin pagar»: tiene que venir entera.
     todas<Pago>((desde, hasta) =>
       supabase.from("cuota_pagos").select("cuota_id, usuario_id, pagada_en").eq("club_id", club.id).order("cuota_id").order("usuario_id").range(desde, hasta),
     ),
     lleva
-      ? supabase.from("miembros").select("usuario_id, perfiles(nombre, mote, foto_ruta)").eq("club_id", club.id).eq("activo", true).neq("rol", "simpatizante")
+      ? supabase.from("miembros").select("usuario_id, alta_en, vuelta_en, perfiles(nombre, mote, foto_ruta)").eq("club_id", club.id).eq("activo", true).neq("rol", "simpatizante")
       : Promise.resolve({ data: [] }),
     lleva ? supabase.rpc("listado_socios", { p_club: club.id }) : Promise.resolve({ data: [] }),
     clubConPlan(club.id),
+    supabase.from("miembros").select("rol, alta_en, vuelta_en").eq("club_id", club.id).eq("usuario_id", usuario.id).maybeSingle(),
   ]);
   const telefonos = new Map(((listado ?? []) as { usuario_id: string; telefono: string | null }[]).map((s) => [s.usuario_id, s.telefono]));
   const cuotas = (cuotasData ?? []) as Cuota[];
-  const miembros = ((miembrosData ?? []) as unknown as Miembro[]).sort((a, b) => nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"));
+  const deTodos = ((miembrosData ?? []) as unknown as Miembro[]).sort((a, b) => nombreVisible(a.perfiles).localeCompare(nombreVisible(b.perfiles), "es"));
   const porPagar = new Map(pagos.map((p) => [`${p.cuota_id}/${p.usuario_id}`, p]));
   const pagado = (cuota: string, quien: string) => porPagar.get(`${cuota}/${quien}`);
+  const mias = cuotas.filter((c) => pagado(c.id, usuario.id) || (yo?.rol !== "simpatizante" && leToca(c, yo as { alta_en: string; vuelta_en: string | null } | null)));
   // «Hoy» en hora peninsular (con la de Greenwich, entre las 00:00 y las 02:00 aún sería ayer).
   const hoy = isoAFechaLocal(new Date().toISOString()).slice(0, 10);
 
@@ -66,9 +71,9 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
       {/* Lo mío, para todos */}
       <section>
         <TituloSeccion>Mis cuotas</TituloSeccion>
-        {cuotas.length ? (
+        {mias.length ? (
           <ul className="border-y border-tono/10">
-            {cuotas.map((c) => {
+            {mias.map((c) => {
               const mio = pagado(c.id, usuario.id);
               const vencida = !mio && c.vence !== null && c.vence < hoy;
               return (
@@ -93,13 +98,14 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
             })}
           </ul>
         ) : (
-          <Vacio>No hay cuotas puestas en el club.</Vacio>
+          <Vacio>{cuotas.length ? "No te toca ninguna cuota." : "No hay cuotas puestas en el club."}</Vacio>
         )}
       </section>
 
       {lleva ? (
         <>
           {cuotas.map((c) => {
+            const miembros = deTodos.filter((m) => pagado(c.id, m.usuario_id) || leToca(c, m));
             const pagaron = miembros.filter((m) => pagado(c.id, m.usuario_id)).length;
             return (
               <section key={c.id}>
@@ -129,7 +135,7 @@ export default async function Cuotas({ params }: { params: Promise<{ club: strin
                     target="_blank"
                     rel="noreferrer"
                     data-recordar-grupo
-                    className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-full border px-4 font-semibold text-[#1fa855] hover:bg-muted"
+                    className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-full border px-4 font-semibold text-exito hover:bg-muted"
                   >
                     <MessageCircle className="size-5" />
                     Recordarlo a todos en el grupo

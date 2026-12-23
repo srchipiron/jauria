@@ -22,7 +22,7 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
     // Salidas de otros clubes a las que han invitado a este (migración 121).
     supabase.rpc("salidas_conjuntas", { p_club: club.id }),
   ]);
-  const deOtros = (conjuntas ?? []) as { invitacion: string; voy: boolean }[];
+  const deOtros = (conjuntas ?? []) as { invitacion: string; voy: boolean; estado: string }[];
   const osInvitan = deOtros.filter((s) => s.invitacion === "invitado").length;
   const voyA = new Set((mias ?? []).map((a) => a.salida_id as string));
   // Las caras de quién va a cada una (las primeras en apuntarse).

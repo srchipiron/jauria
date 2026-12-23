@@ -34,7 +34,7 @@ export default async function Clubes() {
   return (
     <div className="fondo-club min-h-dvh">
       <main className="mx-auto flex max-w-xl flex-col gap-8 px-5 py-6 lg:max-w-6xl lg:px-10">
-        <header className="flex items-center justify-between gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-3">
           <Marca />
           <div className="flex gap-2">
             <Button asChild size="sm" variant="outline">

@@ -4,6 +4,7 @@ import { VigilarGrupo } from "@/components/aviso-de-rezagados";
 import { EnDirecto } from "@/components/en-directo";
 import { GuardarSinCobertura } from "@/components/guardar-sin-cobertura";
 import { EstoyAqui } from "@/components/estoy-aqui";
+import { ajustesManada } from "@/lib/ajustes-manada";
 import { LlegadaHecha, ModoEnRuta } from "@/components/modo-en-ruta";
 import { PedirParada } from "@/components/pedir-parada";
 import { ProblemaEnRuta } from "@/components/problema-en-ruta";
@@ -37,7 +38,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
   const [{ data: fila }, { data: mia }, { data: llegada }, { data: vuelta }, { data: terminada }, { data: papelesData }] = await Promise.all([
     supabase
       .from("salidas")
-      .select("id, titulo, fecha, estado, creado_por, ruta, encuentro_lat, encuentro_lon, abrir_obligatorio, organizador:perfiles!salidas_creado_por_fkey(nombre, mote)")
+      .select("id, titulo, fecha, estado, creado_por, ruta, encuentro_lat, encuentro_lon, abrir_obligatorio, oficial, con_organizador, fecha_puesta_en, organizador:perfiles!salidas_creado_por_fkey(nombre, mote)")
       .eq("id", id)
       .eq("club_id", club.id)
       .maybeSingle(),
@@ -58,6 +59,9 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
     encuentro_lat: number | null;
     encuentro_lon: number | null;
     abrir_obligatorio: boolean;
+    oficial: boolean;
+    con_organizador: boolean;
+    fecha_puesta_en: string;
     organizador: { nombre: string; mote: string | null } | null;
   };
 
@@ -96,6 +100,10 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
       ? { guia: papeles.find((p) => p.papel === "guia")?.usuario_id ?? null, lleva: salida.creado_por ?? null, grupo: llevoEsta ? `/c/${slug}/salidas/${id}/grupo` : null }
       : null;
 
+  // Lo mismo que en la ficha de la salida: los puntos se nombran solo si esta salida los da.
+  const daPuntos =
+    salida.oficial && (club.tipo !== "grupo" || salida.con_organizador || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000);
+
   return (
     <ModoEnRuta
       ficha={ficha}
@@ -105,7 +113,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
         miLlegada ? (
           <LlegadaHecha texto={`${miLlegada.donde === "ruta" ? "Te uniste" : "Llegaste"} a las ${hora(miLlegada.llegado_en)}`} />
         ) : horaDeLlegar ? (
-          <EstoyAqui slug={slug} salidaId={salida.id} abrir={salida.creado_por === usuario.id && salida.abrir_obligatorio} conRuta={salida.ruta !== null} grande />
+          <EstoyAqui slug={slug} salidaId={salida.id} abrir={salida.creado_por === usuario.id && salida.abrir_obligatorio} conRuta={salida.ruta !== null} grande puntos={daPuntos ? (await ajustesManada()).puntos.puntual : null} />
         ) : null
       }
       parada={conChat ? <PedirParada slug={slug} salidaId={salida.id} grande /> : null}

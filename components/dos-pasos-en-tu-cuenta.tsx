@@ -13,7 +13,7 @@ type Estado = "cargando" | "apagada" | "activando" | "activada" | "error";
  * «Tu cuenta»: activar o quitar la verificación en dos pasos. Con ella, para entrar hace falta, además de la contraseña,
  * el código de una app del móvil; y si alguien se hace con la contraseña, no ve nada (la base de datos lo frena: JAU157).
  */
-export function DosPasosEnTuCuenta({ recomendada }: { recomendada: boolean }) {
+export function DosPasosEnTuCuenta({ recomendada, que }: { recomendada: boolean; que: "club" | "grupo" }) {
   const supabase = useMemo(() => crearClienteNavegador(), []);
   const [estado, setEstado] = useState<Estado>("cargando");
   const [factor, setFactor] = useState<string | null>(null);
@@ -97,7 +97,7 @@ export function DosPasosEnTuCuenta({ recomendada }: { recomendada: boolean }) {
       <p className="text-sm text-muted-foreground">
         Además de la contraseña, al entrar te pediremos un código de 6 cifras de una app del móvil (Google Authenticator o Microsoft Authenticator, gratis). Si
         alguien se hace con tu contraseña, sin tu móvil no ve nada.
-        {recomendada ? " Te lo recomendamos: llevas el club y ves datos de todos." : ""}
+        {recomendada ? ` Te lo recomendamos: llevas el ${que} y ves datos de todos.` : ""}
       </p>
       <Button type="button" variant="outline" onClick={() => setEstado("activando")} className="self-start">
         <ShieldCheck />

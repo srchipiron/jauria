@@ -5,6 +5,7 @@ import type { LayerGroup, Map as MapaLeaflet } from "leaflet";
 import type { Punto } from "@/lib/gpx";
 import { NOMBRE_DE_PELIGRO, type AvisoEnMapa } from "@/lib/peligros";
 import { crearMapa, prepararMapa, sinHtml } from "@/lib/mapa-base";
+import { cargarLeaflet } from "@/lib/leaflet";
 import { cn } from "@/lib/utils";
 import { inicial } from "@/lib/formato";
 
@@ -122,8 +123,8 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
     let cerca: IntersectionObserver | null = null;
     const montar = () => {
       prepararMapa();
-      void import("leaflet").then((L) => {
-        if (!vivo || !caja.current || mapa.current) return;
+      void cargarLeaflet(() => vivo).then((L) => {
+        if (!L || !vivo || !caja.current || mapa.current) return;
         const m = crearMapa(L, caja.current, { centro: inicio?.punto ?? CENTRO, zoom: inicio?.zoom ?? 6 });
         // Al acercarse o alejarse cambia si caben los nombres de la gente.
         m.on("zoomend", () => {
@@ -314,12 +315,12 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
   const hayGente = Boolean(personas?.length);
   useEffect(() => {
     if (!mapa.current) return;
-    void import("leaflet").then((L) => pintarFijoAhora.current(L));
+    void import("leaflet").then((L) => pintarFijoAhora.current(L), () => undefined);
   }, [punto?.[0], punto?.[1], ruta, rotulo, hayGente]);
 
   useEffect(() => {
     if (!mapa.current) return;
-    void import("leaflet").then((L) => pintarVivoAhora.current(L));
+    void import("leaflet").then((L) => pintarVivoAhora.current(L), () => undefined);
   }, [personas, avisos]);
 
   // «Centrar en mí» / «Ver a todos»: un punto se acerca; varios se encuadran.
@@ -330,7 +331,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
       if (!m) return;
       if (vista.puntos.length === 1) m.setView(vista.puntos[0]!, Math.max(m.getZoom(), 15));
       else m.fitBounds(L.latLngBounds(vista.puntos), { ...MARGEN, maxZoom: 15 });
-    });
+    }, () => undefined);
   }, [vista?.ts, vista?.puntos]);
 
   return (

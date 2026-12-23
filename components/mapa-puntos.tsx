@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { LayerGroup, Map as MapaLeaflet } from "leaflet";
 import { boton, colorSeguro, crearMapa, prepararMapa, ICONO_CERCA, iniciales, sinHtml } from "@/lib/mapa-base";
+import { cargarLeaflet } from "@/lib/leaflet";
 import { cn } from "@/lib/utils";
 
 export type PuntoEnMapa = {
@@ -44,8 +45,8 @@ export function MapaPuntos({ puntos, etiqueta, className }: { puntos: PuntoEnMap
   useEffect(() => {
     let vivo = true;
     prepararMapa();
-    void import("leaflet").then((L) => {
-      if (!vivo || !caja.current || mapa.current) return;
+    void cargarLeaflet(() => vivo).then((L) => {
+      if (!L || !vivo || !caja.current || mapa.current) return;
       const m = crearMapa(L, caja.current, { centro: CENTRO, zoom: 5 });
       boton(L, {
         titulo: "Cerca de mí",
@@ -175,7 +176,7 @@ export function MapaPuntos({ puntos, etiqueta, className }: { puntos: PuntoEnMap
 
   useEffect(() => {
     if (!mapa.current) return;
-    void import("leaflet").then((L) => pintar(L, true));
+    void import("leaflet").then((L) => pintar(L, true), () => undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firma]);
 

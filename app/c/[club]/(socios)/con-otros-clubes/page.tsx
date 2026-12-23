@@ -71,6 +71,11 @@ export default async function ConOtrosClubes({ params }: { params: Promise<{ clu
               <div>
                 <p className="rotulo text-primary">Organiza {s.anfitrion.nombre}</p>
                 <h2 className="text-2xl font-bold">{s.titulo}</h2>
+                {s.estado === "cancelada" ? (
+                  <p role="status" className="my-2 border-l-4 border-destructive py-1.5 pl-3 text-lg font-bold">
+                    Cancelada: no se hace.
+                  </p>
+                ) : null}
                 <p className="text-lg">
                   {fechaLarga(s.fecha)}, {hora(s.fecha)} · {cuantoFalta(s.fecha)}
                 </p>
@@ -109,7 +114,7 @@ export default async function ConOtrosClubes({ params }: { params: Promise<{ clu
                   Cómo llegar al punto de encuentro
                 </a>
               ) : null}
-              {apuntarse ? (
+              {s.estado === "cancelada" ? null : apuntarse ? (
                 s.voy ? (
                   <div className="flex flex-col gap-2">
                     <p className="font-semibold text-exito">Vas. {s.anfitrion.nombre} te tiene en su lista.</p>

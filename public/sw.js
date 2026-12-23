@@ -6,7 +6,7 @@
 // Y los avisos con la app cerrada (v0.65.0, migración 115): el aviso solo trae el club; aquí se pregunta qué hay sin
 // ver (con la sesión de este móvil) y se enseña en la pantalla. Tocarlo abre la app donde toca.
 // Al cambiar este fichero, subir VERSION para que los móviles tiren lo guardado antes (las hojas no se tiran).
-const VERSION = "jauria-3";
+const VERSION = "jauria-4";
 const HOJAS = "jauria-hojas";
 const SIN_CONEXION = "/sin-conexion";
 const GUARDADO = [SIN_CONEXION, "/icono.svg", "/iconos/icono-192.png"];
@@ -54,11 +54,36 @@ async function sinRed(peticion) {
   return (await caches.match(SIN_CONEXION)) ?? Response.error();
 }
 
+/** Quita del GPX lo que no es el trazado (alturas, horas, pulsaciones…), que es casi todo lo que pesa. */
+async function mandarRuta(peticion) {
+  const copia = peticion.clone();
+  try {
+    const datos = await peticion.formData();
+    const gpx = datos.getAll("gpx").find((f) => typeof f === "object");
+    if (!gpx || gpx.size < 3.5 * 1024 * 1024) return await fetch(copia);
+    const xml = (await gpx.text())
+      .replace(/<((?:[\w.-]+:)?(?:ele|time|speed|course|hdop|vdop|pdop|sat|fix|cmt|desc))\b[^>]*>[^<]*<\/\1>/gi, "")
+      // Dentro de un punto grabado, los añadidos son sensores; en una ruta de Garmin traen el camino y se dejan.
+      .replace(/(<trkpt\b[^>]*>)\s*<extensions>[\s\S]*?<\/extensions>/gi, "$1")
+      .replace(/>\s+</g, "><");
+    datos.delete("gpx");
+    datos.append("gpx", new File([xml], gpx.name, { type: "application/gpx+xml" }));
+    return await fetch(peticion.url, { method: "POST", body: datos, credentials: "same-origin" });
+  } catch {
+    return Response.redirect("/compartir-ruta", 303);
+  }
+}
+
 self.addEventListener("fetch", (evento) => {
   const peticion = evento.request;
   // Los estilos guardados, solo si no hay red (con red, los de siempre).
   if (peticion.method === "GET" && new URL(peticion.url).pathname.startsWith("/_next/static/css/")) {
     evento.respondWith(fetch(peticion).catch(() => caches.match(peticion).then((r) => r ?? Response.error())));
+    return;
+  }
+  // Un GPX grande compartido desde otra app: el servidor no admite más de 4 MB, así que se aligera antes de mandarlo.
+  if (peticion.method === "POST" && new URL(peticion.url).pathname === "/compartir-ruta/recibir") {
+    evento.respondWith(mandarRuta(peticion));
     return;
   }
   // Solo las pantallas (navegar); fotos, datos y lo demás, como si no existiera.

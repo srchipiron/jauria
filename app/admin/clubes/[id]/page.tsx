@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Campo, Input } from "@/components/ui/input";
 import { revisarClubAdmin, anularInvitacionAdmin, entrarAArreglar, apuntarPagoAdmin, borrarPagoAdmin, reenviarInvitacionAdmin, borrarClubAdmin, cambiarMiembroAdmin, guardarClubAdmin, guardarPlanAdmin, invitarPresidenteAdmin } from "@/lib/acciones-admin";
-import { enAnioGratis, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, ORDEN_PLANES, PLANES, type EstadoPlan, type MetodoDePago, type Plan } from "@/lib/planes";
+import { enAnioGratis, euros, importeAnual, importeAPagar, METODOS_DE_PAGO, ORDEN_PLANES, PLANES, type EstadoPlan, type MetodoDePago, type Plan, planQueToca } from "@/lib/planes";
 import { fechaConAnio, fechaCorta, hora } from "@/lib/formato";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -83,6 +83,7 @@ export default async function ClubEnAdministracion({
   const tipo = (deTipo as { tipo: TipoClub } | null)?.tipo ?? "club";
   // Creado desde «Crea tu club» y sin revisar: privado hasta que se dé por bueno (migración 142).
   const sinRevisar = (deTipo as { revisado?: boolean } | null)?.revisado === false;
+  const planReal = planQueToca(plan.plan, miembros.filter((m) => m.activo).length, tipo, plan.pagado_hasta);
   const NOMBRE_ROL = nombresDeRol(tipo);
 
   const { invitacion } = await searchParams;
@@ -208,7 +209,7 @@ export default async function ClubEnAdministracion({
           <section>
             <TituloSeccion>Plan y pagos</TituloSeccion>
             {(() => {
-              const anual = importeAnual(plan.plan, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
+              const anual = importeAnual(planReal, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
               const toca = importeAPagar(anual, estado?.descuento === null || estado?.descuento === undefined ? null : Number(estado.descuento));
               const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date());
               return (
@@ -285,7 +286,7 @@ export default async function ClubEnAdministracion({
             <Card>
               <p className="mb-3 text-sm text-muted-foreground">
                 {(() => {
-                  const i = importeAnual(plan.plan, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
+                  const i = importeAnual(planReal, plan.fundador, plan.importe_anual === null ? null : Number(plan.importe_anual));
                   const hasta = plan.pagado_hasta ? ` · pagado hasta el ${fechaConAnio(`${plan.pagado_hasta}T12:00:00`)}` : "";
                   const cuanto = i === null ? "un precio a medida" : `${euros(i)} al año`;
                   if (enAnioGratis()) return `Gratis hasta el 30 de abril de 2027; desde el 1 de mayo pagará ${cuanto}${hasta}. `;
