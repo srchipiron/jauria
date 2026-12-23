@@ -1395,6 +1395,32 @@ test("quien lleva la salida reparte quién abre y quién cierra", async ({ page 
   await expect(page.getByRole("link", { name: "Nuria Campos · cierra (escoba)" })).toHaveCount(0);
 });
 
+test("una hoja recién cerrada se vuelve a abrir al primer toque", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/30000000-0000-4000-8000-000000000001");
+  const boton = page.getByRole("button", { name: /quién abre, (quién )?cierra/ });
+  const hoja = page.getByRole("dialog", { name: "Quién hace qué en ruta" });
+  await boton.click();
+  await expect(hoja).toBeVisible();
+  // Se toca el botón en el mismo instante en que la hoja se quita, antes de que el navegador avise de que se cerró.
+  await boton.evaluate((b) => {
+    const d = document.querySelector("dialog[open]")!;
+    new MutationObserver((_, o) => {
+      if (d.hasAttribute("open")) return;
+      o.disconnect();
+      (b as HTMLButtonElement).click();
+      document.body.dataset.tocado = "si";
+    }).observe(d, { attributes: true, attributeFilter: ["open"] });
+  });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("body[data-tocado]")).toHaveCount(1);
+  await page.waitForTimeout(400);
+  await expect(hoja).toBeVisible();
+  // Y se sigue cerrando bien.
+  await page.keyboard.press("Escape");
+  await expect(hoja).toBeHidden();
+});
+
 test("la APK de Android se descarga desde «Cómo instalarla» y Android la reconoce como de Jauría", async ({ page, request }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "App para Android" }).click();
