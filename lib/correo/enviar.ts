@@ -14,6 +14,11 @@ import { correoHtml, correoTexto, type Correo } from "./diseno";
 // Nunca lanza errores: un correo que falla no puede romper lo que estaba haciendo la persona.
 
 export const TOPE_DIARIO = Number(process.env.CORREO_TOPE_DIARIO ?? 220);
+/** Los que van a mucha gente a la vez. Paran en `TOPE_DIARIO`; los demás (altas, invitaciones, cambios de una salida…)
+ *  tienen 50 más: así una salida nueva de un club grande no deja sin su correo a quien se está dando de alta. */
+const A_MUCHOS = new Set(["salida_nueva", "resumen", "arranque", "sin_salida"]);
+/** Los que alguien está esperando: si no se puede mirar cuántos van, salen igual. */
+const ESPERADOS = new Set(["invitacion", "confirmar_alta", "confirmar_correo"]);
 
 let transporte: Transporter | null = null;
 function elTransporte() {
@@ -68,9 +73,12 @@ export async function enviarCorreo(e: Envio): Promise<Resultado> {
   const email = e.para.trim().toLowerCase();
   const anotar = async (estado: Resultado, detalle?: string) => {
     if (!servicio) return;
-    await servicio
-      .from("correos_enviados")
-      .insert({ tipo: e.tipo, ref: e.ref ?? null, usuario_id: e.usuarioId ?? null, email, estado, detalle: detalle?.slice(0, 300) ?? null });
+    const fila = { tipo: e.tipo, ref: e.ref ?? null, usuario_id: e.usuarioId ?? null, email, estado, detalle: detalle?.slice(0, 300) ?? null };
+    const { error } = await servicio.from("correos_enviados").insert(fila);
+    if (!error) return;
+    // Sin apuntar, mañana saldría otra vez: se prueba una vez más y, si no, que quede en el registro.
+    const { error: otraVez } = await servicio.from("correos_enviados").insert(fila);
+    if (otraVez) console.error(`[correo] ${e.tipo} (${estado}) sin apuntar: ${otraVez.message}`);
   };
   try {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return "omitido";
@@ -80,13 +88,18 @@ export async function enviarCorreo(e: Envio): Promise<Resultado> {
     if (servicio) {
       const repetidos = servicio.from("correos_enviados").select("id", { count: "exact", head: true })
         .eq("tipo", e.tipo).eq("email", email).eq("estado", "enviado");
-      const [{ count: repetido }, { count: hoy }] = await Promise.all([
+      const [{ count: repetido, error: sinRepetidos }, { count: hoy, error: sinHoy }] = await Promise.all([
         e.ref ? repetidos.eq("ref", e.ref) : repetidos.is("ref", null),
         servicio.from("correos_enviados").select("id", { count: "exact", head: true })
           .eq("estado", "enviado").gte("creado_en", new Date(Date.now() - 24 * 3600_000).toISOString()),
       ]);
+      // Sin saber si ya salió o cuántos van hoy, mejor no mandarlo que repetirlo o pasarse.
+      if ((sinRepetidos || sinHoy) && !ESPERADOS.has(e.tipo)) {
+        await anotar("error", "no se ha podido mirar si ya había salido");
+        return "error";
+      }
       if ((repetido ?? 0) > 0) return "omitido";
-      if ((hoy ?? 0) >= TOPE_DIARIO) {
+      if ((hoy ?? 0) >= TOPE_DIARIO + (A_MUCHOS.has(e.tipo) ? 0 : 50)) {
         await anotar("omitido", "tope diario");
         return "omitido";
       }

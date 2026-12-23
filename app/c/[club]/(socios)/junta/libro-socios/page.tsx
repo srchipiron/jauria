@@ -8,6 +8,7 @@ import { COLUMNAS_LIBRO_SOCIOS, type FilaLibroSocios } from "@/lib/actas";
 import { fechaConAnio } from "@/lib/formato";
 import { exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { todas } from "@/lib/supabase/todas";
 import { esClub, nombresDeRol } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Libro de socios" };
@@ -20,8 +21,9 @@ export default async function LibroDeSocios({ params }: { params: Promise<{ club
   const { club, puede } = await exigirSocio(slug);
   if (!esClub(club.tipo) || !puede("socios.gestionar")) notFound();
   const supabase = await crearCliente();
-  const { data } = await supabase.from("libro_socios").select(COLUMNAS_LIBRO_SOCIOS).eq("club_id", club.id).order("numero");
-  const filas = (data ?? []) as FilaLibroSocios[];
+  const filas = await todas<FilaLibroSocios>((desde, hasta) =>
+    supabase.from("libro_socios").select(COLUMNAS_LIBRO_SOCIOS).eq("club_id", club.id).order("numero").range(desde, hasta),
+  );
   const roles = nombresDeRol(club.tipo);
   const deAlta = filas.filter((f) => !f.baja).length;
 

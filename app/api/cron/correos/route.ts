@@ -16,14 +16,30 @@ export async function GET(peticion: NextRequest) {
   // Las salidas de mañana y, de «Mi taller», lo que vence en un mes o en una semana.
   // Y los recordatorios del plan a quien lleva cada club (vence, margen, corte).
   // Y a quien creó un club o grupo hace días y aún no ha arrancado, el siguiente paso.
-  const [salidas, taller, pagos, arranque] = await Promise.all([recordatoriosDeManana(), recordatoriosDelTaller(), recordatoriosDePago(), arranqueDeClubes()]);
+  // Lo primero y solo, lo que no puede esperar a mañana. Cada tarea va por su cuenta: si una falla, las demás salen.
+  const fallos: string[] = [];
+  const probar = async <T>(que: string, tarea: () => Promise<T>): Promise<T | null> => {
+    try {
+      return await tarea();
+    } catch (e) {
+      console.error(`[cron] ${que}: ${e instanceof Error ? e.message : String(e)}`);
+      fallos.push(que);
+      return null;
+    }
+  };
+  const salidas = await probar("recordatorios", () => recordatoriosDeManana());
+  const [taller, pagos, arranque] = await Promise.all([
+    probar("taller", () => recordatoriosDelTaller()),
+    probar("pagos", () => recordatoriosDePago()),
+    probar("arranque", () => arranqueDeClubes()),
+  ]);
   // Y, solo los jueves, «lo que se mueve en tu club» para quien lleva días sin entrar (`?resumen=1` lo fuerza, para probar).
-  const resumen = await resumenesDelClub({ forzar: peticion.nextUrl.searchParams.get("resumen") === "1" });
+  const resumen = await probar("resumen", () => resumenesDelClub({ forzar: peticion.nextUrl.searchParams.get("resumen") === "1" }));
   // Y, solo los martes, a quien puede crear salidas en un club que lleva días sin ninguna por delante (`?quietos=1` lo fuerza).
-  const sinSalida = await sinSalidaALaVista({ forzar: peticion.nextUrl.searchParams.get("quietos") === "1" });
+  const sinSalida = await probar("sin salida", () => sinSalidaALaVista({ forzar: peticion.nextUrl.searchParams.get("quietos") === "1" }));
   // De paso, los avisos de peligro caducados que llevan foto (con su fichero).
   const peligros = await limpiarPeligrosCaducados().catch(() => 0);
-  return NextResponse.json({ ...salidas, taller, pagos, arranque, resumen, sinSalida, peligros });
+  return NextResponse.json({ ...salidas, taller, pagos, arranque, resumen, sinSalida, peligros, fallos }, { status: fallos.length ? 500 : 200 });
 }
 
 // Compara sin dar pistas por lo que tarda (con «!==» se tarda menos cuanto antes falla una letra). Se comparan las

@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { intentar } from "@/lib/intentar";
 import { buscarClubesParaInvitar, invitarClub } from "@/lib/acciones-entre-clubes";
 import type { ClubParaInvitar } from "@/lib/entre-clubes";
 
@@ -13,17 +14,31 @@ export function InvitarClubes({ slug, salidaId }: { slug: string; salidaId: stri
   const [lista, setLista] = useState<ClubParaInvitar[]>([]);
   const [aviso, setAviso] = useState<{ ok?: string; error?: string }>({});
   const [ocupado, empezar] = useTransition();
+  const [busca, setBusca] = useState<"buscando" | "lista" | "fallo">("lista");
 
   useEffect(() => {
     const t = texto.trim();
     if (t.length < 2) {
       setLista([]);
+      setBusca("lista");
       return;
     }
+    // Lo que llegue de una búsqueda anterior ya no pinta nada.
+    let vale = true;
+    setBusca("buscando");
     const espera = setTimeout(() => {
-      void buscarClubesParaInvitar(salidaId, t).then((r) => setLista(r.filter((c) => !c.estado)));
+      buscarClubesParaInvitar(salidaId, t)
+        .then((r) => {
+          if (!vale) return;
+          setLista(r.filter((c) => !c.estado));
+          setBusca("lista");
+        })
+        .catch(() => vale && setBusca("fallo"));
     }, 250);
-    return () => clearTimeout(espera);
+    return () => {
+      vale = false;
+      clearTimeout(espera);
+    };
   }, [texto, salidaId]);
 
   return (
@@ -57,7 +72,7 @@ export function InvitarClubes({ slug, salidaId }: { slug: string; salidaId: stri
                 disabled={ocupado}
                 onClick={() =>
                   empezar(async () => {
-                    const r = await invitarClub(slug, salidaId, c.id);
+                    const r = await intentar(() => invitarClub(slug, salidaId, c.id));
                     setAviso(r);
                     if (r.ok) {
                       setTexto("");
@@ -72,7 +87,7 @@ export function InvitarClubes({ slug, salidaId }: { slug: string; salidaId: stri
           ))}
         </ul>
       ) : texto.trim().length >= 2 ? (
-        <p className="text-sm text-muted-foreground">No sale ningún club con eso. Los clubes privados no se pueden buscar.</p>
+        <p className="text-sm text-muted-foreground">{busca === "buscando" ? "Buscando…" : busca === "fallo" ? "No se ha podido buscar. Mira si tienes cobertura." : "No sale ningún club con eso. Los clubes privados no se pueden buscar."}</p>
       ) : null}
       {aviso.ok ? <p role="status" className="font-semibold text-exito">{aviso.ok}</p> : null}
       {aviso.error ? <p role="alert" className="font-semibold text-destructive">{aviso.error}</p> : null}

@@ -20,7 +20,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => {
   sql(`delete from public.motos where id in ('${motoLaura}', '${motoMiguel}');
-       delete from public.suscripciones_avisos where endpoint like 'https://ataque.test/%';
+       delete from public.suscripciones_avisos where endpoint like 'https://ataque.push.services.mozilla.com/%';
        delete from public.movimientos where concepto like 'Ataque%';`);
 });
 
@@ -81,12 +81,12 @@ test.describe("ficha antirrobo y cartel de moto robada", () => {
 test.describe("avisos con la app cerrada", () => {
   test("cada uno sus móviles: ni se leen ni se borran los de otro", async () => {
     const laura = await como("socia");
-    const ok = await laura.rpc("guardar_suscripcion_avisos", { p_endpoint: "https://ataque.test/laura", p_p256dh: "clave", p_auth: "auth" });
+    const ok = await laura.rpc("guardar_suscripcion_avisos", { p_endpoint: "https://ataque.push.services.mozilla.com/laura", p_p256dh: "clave", p_auth: "auth" });
     expect(ok.error, ok.error?.message).toBeNull();
     const yo = await como("socio");
     aguanta("Miguel lee los móviles de Laura", await yo.from("suscripciones_avisos").select("*").eq("usuario_id", P.socia.id), { nada: true });
     aguanta("Miguel borra los móviles de Laura", await yo.from("suscripciones_avisos").delete().eq("usuario_id", P.socia.id).select("id"), { nada: true });
-    aguanta("visitante guarda un móvil", await visitante().rpc("guardar_suscripcion_avisos", { p_endpoint: "https://ataque.test/x", p_p256dh: "a", p_auth: "b" }), { rechazo: true });
+    aguanta("visitante guarda un móvil", await visitante().rpc("guardar_suscripcion_avisos", { p_endpoint: "https://ataque.push.services.mozilla.com/x", p_p256dh: "a", p_auth: "b" }), { rechazo: true });
     for (const fn of ["sacar_empujes", "claves_de_avisos"]) {
       aguanta(`Miguel llama a ${fn}`, await yo.rpc(fn), { rechazo: true });
     }
@@ -94,10 +94,10 @@ test.describe("avisos con la app cerrada", () => {
 
   test("direcciones raras de móvil no valen, y no se guardan más de 10", async () => {
     const yo = await como("socio");
-    for (const ep of ["http://ataque.test/a", "javascript:alert(1)", "https://" + "a".repeat(1000), ""]) {
+    for (const ep of ["http://ataque.test/a", "https://ataque.test/a", "https://ataque.test/?x=https://fcm.googleapis.com/", "javascript:alert(1)", "https://" + "a".repeat(1000), ""]) {
       aguanta(`Miguel guarda el móvil «${ep.slice(0, 20)}»`, await yo.rpc("guardar_suscripcion_avisos", { p_endpoint: ep, p_p256dh: "a", p_auth: "b" }), { rechazo: true });
     }
-    for (let i = 0; i < 15; i++) await yo.rpc("guardar_suscripcion_avisos", { p_endpoint: `https://ataque.test/miguel/${i}`, p_p256dh: "a", p_auth: "b" });
+    for (let i = 0; i < 15; i++) await yo.rpc("guardar_suscripcion_avisos", { p_endpoint: `https://ataque.push.services.mozilla.com/miguel/${i}`, p_p256dh: "a", p_auth: "b" });
     const n = Number(sql(`select count(*) from public.suscripciones_avisos where usuario_id = '${P.socio.id}'`)[0]);
     expect(n, `ROTO: Miguel tiene ${n} móviles guardados (el tope es 10)`).toBeLessThanOrEqual(10);
   });

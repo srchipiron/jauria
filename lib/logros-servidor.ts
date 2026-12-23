@@ -13,15 +13,17 @@ import type { Progreso } from "@/lib/manada";
  */
 export const cargarLogros = cache(async (clubId: string) => {
   const supabase = await crearCliente();
-  const [{ data: manada }, { data: extra }, { data: destacados }] = await Promise.all([
+  const [{ data: manada }, { data: extra }, { data: destacados }, { data: club }] = await Promise.all([
     supabase.rpc("manada", { p_club: clubId, p_anio: null }),
     supabase.rpc("logros_del_club", { p_club: clubId }),
     supabase.from("logros_destacados").select("usuario_id, claves").eq("club_id", clubId),
+    supabase.from("clubes").select("tipo").eq("id", clubId).maybeSingle(),
   ]);
   // Solo quienes salen en los dos (los simpatizantes no tienen logros).
   const extras = (extra ?? []) as LogrosExtra[];
   const conExtra = new Set(extras.map((e) => e.usuario_id));
-  const todos: DatosLogro[] = juntarDatos(((manada ?? []) as Progreso[]).filter((p) => conExtra.has(p.usuario_id)), extras);
+  const grupo = club?.tipo === "grupo";
+  const todos: DatosLogro[] = juntarDatos(((manada ?? []) as Progreso[]).filter((p) => conExtra.has(p.usuario_id)), extras).map((d) => ({ ...d, grupo }));
   const rz = rarezas(todos);
   // Para la rareza en toda Jauría: se guardan solo las cifras de este club (cuántos tienen cada logro), sin personas.
   if (todos.length) after(() => guardarRecuento(clubId, rz));

@@ -59,7 +59,7 @@ export default async function MiCuentaSinClub() {
         <BorrarMiCuenta />
       </section>
 
-      <form action={salir}>
+      <form data-salir action={salir}>
         <Button type="submit" variant="outline" size="lg" className="w-full">
           Salir
         </Button>

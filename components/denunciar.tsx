@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Flag } from "lucide-react";
+import { intentar } from "@/lib/intentar";
 import { denunciar } from "@/lib/acciones";
 import { cn } from "@/lib/utils";
 import { vibrar } from "@/lib/vibrar";
@@ -76,7 +77,7 @@ export function Denunciar({
           disabled={enviando}
           onClick={() =>
             empezar(async () => {
-              const r = await denunciar(slug, tipo, referencia, denunciado, motivo);
+              const r = await intentar(() => denunciar(slug, tipo, referencia, denunciado, motivo));
               setResultado(r);
               vibrar(r.error ? "error" : "hecho");
             })
@@ -107,16 +108,19 @@ export function DenunciarRapido({
   className?: string;
 }) {
   const [hecho, setHecho] = useState(false);
+  const [mandando, setMandando] = useState(false);
   return (
     <button
       type="button"
       aria-label={etiqueta}
       title={etiqueta}
-      disabled={hecho}
+      disabled={hecho || mandando}
       onClick={async () => {
         // Texto que vale igual para un club (le llega a la junta) que para un grupo (a quien lo lleva).
         if (!window.confirm(`¿${etiqueta}? Le llega a quien organiza, que verá que lo mandas tú.`)) return;
-        const r = await denunciar(slug, tipo, referencia, denunciado);
+        setMandando(true);
+        const r = await intentar(() => denunciar(slug, tipo, referencia, denunciado));
+        setMandando(false);
         if (r.error) window.alert(r.error);
         else setHecho(true);
       }}

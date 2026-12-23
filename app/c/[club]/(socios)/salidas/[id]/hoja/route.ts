@@ -70,14 +70,17 @@ export async function GET(_peticion: Request, { params }: { params: Promise<{ cl
   }
   const vistos = new Set<string>([user.id]);
   const llamadas: Llamada[] = [];
-  for (const c of candidatos) {
-    if (vistos.has(c.usuario)) continue;
-    vistos.add(c.usuario);
-    const { data: ficha } = await supabase.rpc("ficha_socio", { p_club: salida.club_id, p_usuario: c.usuario }).maybeSingle();
-    const telefono = (ficha as { telefono: string | null } | null)?.telefono;
+  const aLlamar = candidatos.filter((c) => !vistos.has(c.usuario) && vistos.add(c.usuario));
+  // Todo a la vez: esta hoja se guarda sola justo antes de salir, a veces con poca cobertura.
+  const [asistencias, ...fichas] = await Promise.all([
+    misAsistencias(supabase, user.id),
+    ...aLlamar.map((c) => supabase.rpc("ficha_socio", { p_club: salida.club_id, p_usuario: c.usuario }).maybeSingle()),
+  ]);
+  for (const [i, c] of aLlamar.entries()) {
+    const telefono = (fichas[i]?.data as { telefono: string | null } | null)?.telefono;
     if (telefono) llamadas.push({ quien: c.quien, nombre: c.nombre, telefono });
   }
-  for (const a of await misAsistencias(supabase, user.id)) {
+  for (const a of asistencias) {
     llamadas.push({ quien: `Asistencia en carretera${a.moto ? ` (${a.moto})` : ""}`, nombre: a.compania ?? "Tu seguro", telefono: a.telefono });
   }
 

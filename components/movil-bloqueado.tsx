@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, LocateFixed, LocateOff, Lock } from "lucide-react";
 import { SinLaApp } from "@/components/sin-la-app";
 import { Button } from "@/components/ui/button";
+import { intentar } from "@/lib/intentar";
 import { dejarDeCompartirUbicacion, laAppComparte, paseDeUbicacion } from "@/lib/acciones";
 import { APK, APK_CON_UBICACION, enlaceALaApp, numeroDeLaApp } from "@/lib/apk";
 import { medir } from "@/lib/medir";
@@ -75,8 +76,11 @@ export function MovilBloqueado({ slug, salidaId, alCambiar }: Props) {
 
   async function parar() {
     setOcupado(true);
-    await dejarDeCompartirUbicacion(salidaId).catch(() => null);
+    setAviso(null);
+    const { error } = await intentar(() => dejarDeCompartirUbicacion(salidaId));
     setOcupado(false);
+    // Si no se ha podido, la app la sigue mandando: que no diga que ha parado.
+    if (error) return setAviso("No se ha podido parar: tu ubicación se sigue compartiendo. Pulsa «Parar» en el aviso de la app o prueba otra vez.");
     setActiva(false);
     alCambiar(false);
   }

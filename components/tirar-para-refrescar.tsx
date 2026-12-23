@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RefreshCw } from "lucide-react";
+import { refrescarConRed } from "@/lib/refrescar";
 import { vibrar } from "@/lib/vibrar";
 
 const UMBRAL = 72;
@@ -37,7 +38,7 @@ export function TirarParaRefrescar() {
         if (t >= UMBRAL) {
           vibrar();
           setCargando(true);
-          router.refresh();
+          void refrescarConRed(router);
           setTimeout(() => setCargando(false), 900);
         }
         return 0;

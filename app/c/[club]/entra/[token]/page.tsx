@@ -24,7 +24,9 @@ type Enlace = { club_slug: string; club_nombre: string; club_color: string; club
 export default async function EntrarConEnlace({ params }: { params: Promise<{ club: string; token: string }> }) {
   const { club: slug, token } = await params;
   const supabase = await crearCliente();
-  const { data } = await supabase.rpc("enlace_entrada_ver", { p_token: token });
+  const { data, error } = await supabase.rpc("enlace_entrada_ver", { p_token: token });
+  // Un fallo no es «el enlace no vale».
+  if (error) throw new Error(error.message);
   const enlace = ((data as Enlace[] | null) ?? []).find((e) => e.club_slug === slug) ?? null;
   const pal = palabras(enlace?.club_tipo);
 
@@ -75,7 +77,7 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
           <p className="text-muted-foreground">Ya tienes cuenta en Jauría ({usuario.email}). Entra en este {pal.club} con ella, sin crear otra.</p>
           <Formulario accion={unirmeConEnlace.bind(null, token)} boton={`Unirme a ${enlace.club_nombre}`} tamano="lg" />
           {/* En un móvil o tableta compartidos puede estar abierta la cuenta de otra persona. */}
-          <form action={salirYVolver.bind(null, aqui)}>
+          <form data-salir action={salirYVolver.bind(null, aqui)}>
             <button type="submit" className="w-full text-center font-semibold text-primary">
               ¿No eres tú? Salir y entrar con tu cuenta
             </button>

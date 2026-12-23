@@ -13,6 +13,8 @@ import { copiarFotosAdmin, descartarPeticionAdmin, guardarCobroAdmin, modoActual
 import { datosDeCobro } from "@/lib/cobro";
 import { Campo, Input } from "@/components/ui/input";
 import type { PeticionAlta } from "@/app/admin/clubes/nuevo/page";
+import { entorno } from "@/lib/novedades";
+import { titularCompleto } from "@/lib/legal";
 
 type Vigilancia = {
   fallos_entrada: number;
@@ -59,7 +61,7 @@ export type ClubAdmin = {
 // pendientes y los clubes; a la derecha en el ordenador, el modo actualización y el registro.
 export default async function Administracion({ searchParams }: { searchParams: Promise<{ borrado?: string }> }) {
   const supabase = await crearCliente();
-  const [{ data }, { data: avisos }, { data: anotado }, { data: peticiones }, { data: sitio }, { count: reportes }, { data: deAvisosDePago }, cobro, { data: deVigilancia }] = await Promise.all([
+  const [{ data, error: e1 }, { data: avisos, error: e2 }, { data: anotado }, { data: peticiones, error: e3 }, { data: sitio }, { count: reportes, error: e4 }, { data: deAvisosDePago, error: e5 }, cobro, { data: deVigilancia, error: e6 }, { data: deSinRevisar, error: e7 }, { count: pegatinas, error: e8 }] = await Promise.all([
     supabase.rpc("admin_clubes"),
     supabase.rpc("admin_incidencias"),
     supabase.rpc("admin_registro"),
@@ -72,17 +74,26 @@ export default async function Administracion({ searchParams }: { searchParams: P
     datosDeCobro(),
     // Lo raro de las últimas 24 horas (migración 168): fallos al entrar, frenados, cuentas nuevas y errores.
     supabase.rpc("admin_vigilancia"),
+    // Creados desde «Crea tu club» y aún sin revisar (privados hasta que se den por buenos): lo primero de la portada.
+    supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en"),
+    // Pegatinas que esperan tu visto bueno para salir en el muro de la portada (migración 161).
+    supabase.from("pegatinas").select("club_id", { count: "exact", head: true }).eq("estado", "pendiente"),
   ]);
+  // Si algo no se ha podido leer, «Todo en orden» sería mentira.
+  const sinLeer = [e1, e2, e3, e4, e5, e6, e7, e8].some(Boolean);
   const vigilancia = (deVigilancia ?? null) as Vigilancia | null;
   const rara = vigilancia ? actividadRara(vigilancia) : null;
-  // Creados desde «Crea tu club» y aún sin revisar (privados hasta que se den por buenos): lo primero de la portada.
-  const { data: deSinRevisar } = await supabase.from("clubes").select("id, nombre, tipo, creado_en").eq("revisado", false).order("creado_en");
-  // Pegatinas que esperan tu visto bueno para salir en el muro de la portada (migración 161).
-  const { count: pegatinas } = await supabase.from("pegatinas").select("club_id", { count: "exact", head: true }).eq("estado", "pendiente");
   const sinRevisar = (deSinRevisar ?? []) as { id: string; nombre: string; tipo: string; creado_en: string }[];
   const avisosDePago = (deAvisosDePago ?? []) as { club_id: string; pago_avisado_en: string }[];
   const parada = Boolean(sitio?.mantenimiento);
-  const pendientes = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
+  // Con el alta al momento, quien deja su email crea su club él mismo al tocar el botón del correo: hasta entonces su
+  // petición no espera por ti y va aparte, sin contar en «Lo que pide tu atención» (22/12/2026, tras Segomingueros).
+  const altaAlMomento = entorno() !== "real" || titularCompleto();
+  const abiertas = ((peticiones ?? []) as PeticionAlta[]).filter((p) => p.estado === "pendiente");
+  const sinConfirmar = (p: PeticionAlta) => altaAlMomento && Boolean(p.contacto_email) && !p.confirmada_en;
+  const pendientes = abiertas.filter((p) => !sinConfirmar(p));
+  const esperando = abiertas.filter(sinConfirmar);
+  const ahora = Date.now();
   const registro = (anotado ?? []) as { creado_en: string; quien: string; accion: string; detalle: Record<string, unknown> }[];
   const clubes = (data ?? []) as ClubAdmin[];
   const abiertos = ((avisos ?? []) as { estado: string }[]).filter((a) => a.estado === "abierta").length;
@@ -209,6 +220,11 @@ export default async function Administracion({ searchParams }: { searchParams: P
         <div className="flex min-w-0 flex-col gap-8">
           <section aria-labelledby="atencion">
             <TituloSeccion id="atencion">Lo que pide tu atención</TituloSeccion>
+            {sinLeer ? (
+              <p role="alert" className="mb-3 border-l-4 border-amber-400 py-1 pl-3">
+                No se ha podido leer todo: puede faltar algo aquí. Recarga en un momento.
+              </p>
+            ) : null}
             {atencion.length ? (
               <ul className="flex flex-col border-t border-tono/10">
                 {atencion.map(({ href, Icono, texto, ayuda }) => (
@@ -226,7 +242,7 @@ export default async function Administracion({ searchParams }: { searchParams: P
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : sinLeer ? null : (
               <p className="flex items-center gap-2 border-l-4 border-exito py-1 pl-3 font-semibold">
                 <CircleCheck className="size-5 shrink-0 text-exito" />
                 Todo en orden: ni avisos, ni altas, ni reportes pendientes.
@@ -298,23 +314,22 @@ export default async function Administracion({ searchParams }: { searchParams: P
               <TituloSeccion>Piden darse de alta ({pendientes.length})</TituloSeccion>
               <ul className="flex flex-col gap-2">
                 {pendientes.map((p) => (
-                  <li key={p.id} className="rounded-xl border border-l-4 border-tono/10 border-l-primary bg-card p-4">
-                    <p className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold">{p.nombre_club}</span>
-                      <Badge variant="neutro">{p.tipo === "grupo" ? "Grupo" : "Motoclub"}</Badge>
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {[p.localidad, p.provincia].filter(Boolean).join(", ") || "Sin localidad"} · {p.contacto_nombre} ·{" "}
-                      {[p.contacto_email, p.contacto_telefono].filter(Boolean).join(" · ")} · {fechaCorta(p.creada_en)}
-                    </p>
-                    {p.mensaje ? <p className="mt-2 text-sm whitespace-pre-line">{p.mensaje}</p> : null}
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:max-w-sm">
-                      <Button asChild className="h-11">
-                        <Link href={`/admin/clubes/nuevo?peticion=${p.id}`}>Darlo de alta</Link>
-                      </Button>
-                      <Formulario accion={descartarPeticionAdmin.bind(null, p.id)} boton="Descartar" variante="outline" />
-                    </div>
-                  </li>
+                  <PeticionPendiente key={p.id} p={p} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {esperando.length ? (
+            <section>
+              <TituloSeccion>Esperan a confirmar su correo ({esperando.length})</TituloSeccion>
+              <p className="-mt-1 mb-3 text-sm text-muted-foreground">
+                No tienes que hacer nada: en cuanto toquen el botón del correo, se crea solo y te llega el aviso para revisarlo. Si
+                lo vuelven a pedir con otro correo y lo confirman, esta se cierra sola. A los dos días el botón caduca.
+              </p>
+              <ul className="flex flex-col gap-2">
+                {esperando.map((p) => (
+                  <PeticionPendiente key={p.id} p={p} esperando caducada={new Date(p.creada_en).getTime() < ahora - 48 * 3600_000} />
                 ))}
               </ul>
             </section>
@@ -466,5 +481,31 @@ export default async function Administracion({ searchParams }: { searchParams: P
         </div>
       </div>
     </div>
+  );
+}
+
+/** Una petición de «Crea tu club o grupo» sin atender, con sus dos botones. */
+function PeticionPendiente({ p, esperando = false, caducada = false }: { p: PeticionAlta; esperando?: boolean; caducada?: boolean }) {
+  return (
+    <li className={esperando ? "rounded-xl border border-tono/10 bg-card p-4" : "rounded-xl border border-l-4 border-tono/10 border-l-primary bg-card p-4"}>
+      <p className="flex flex-wrap items-center gap-2">
+        <span className="font-bold">{p.nombre_club}</span>
+        <Badge variant="neutro">{p.tipo === "grupo" ? "Grupo" : "Motoclub"}</Badge>
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {[p.localidad, p.provincia].filter(Boolean).join(", ") || "Sin localidad"} · {p.contacto_nombre} ·{" "}
+        {[p.contacto_email, p.contacto_telefono].filter(Boolean).join(" · ")} · {fechaCorta(p.creada_en)}
+      </p>
+      {esperando ? (
+        <p className="mt-1 text-sm">{caducada ? "No tocó el botón del correo y ya ha caducado: puedes descartarla." : "Aún no ha tocado el botón del correo."}</p>
+      ) : null}
+      {p.mensaje ? <p className="mt-2 text-sm whitespace-pre-line">{p.mensaje}</p> : null}
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:max-w-sm">
+        <Button asChild className="h-11" variant={esperando ? "outline" : "default"}>
+          <Link href={`/admin/clubes/nuevo?peticion=${p.id}`}>Darlo de alta</Link>
+        </Button>
+        <Formulario accion={descartarPeticionAdmin.bind(null, p.id)} boton="Descartar" variante="outline" />
+      </div>
+    </li>
   );
 }

@@ -140,7 +140,10 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
 
   const noApagar = useCallback(async () => {
     try {
-      pantalla.current = (await navigator.wakeLock?.request("screen")) ?? null;
+      const candado = (await navigator.wakeLock?.request("screen")) ?? null;
+      // Si se ha parado mientras lo daba, se suelta: si no, la pantalla se quedaba encendida.
+      if (vigilancia.current === null) return void candado?.release().catch(() => undefined);
+      pantalla.current = candado;
     } catch {
       // El móvil no lo permite (ahorro de batería, navegador antiguo): se comparte igual mientras siga encendida.
     }
@@ -169,10 +172,14 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
     [soltar, recordado, salidaId, mirar],
   );
 
+  const mandando = useRef(false);
   const enviar = useCallback(async () => {
-    if (!ultima.current || document.visibilityState !== "visible" || Date.now() - cuando.current > 2 * 60_000) return;
+    if (mandando.current || !ultima.current || document.visibilityState !== "visible" || Date.now() - cuando.current > 2 * 60_000) return;
     // En un túnel o en el monte el envío falla: se deja pasar y se reintenta en el siguiente minuto.
+    // De uno en uno: al salir del túnel no salen de golpe todos los que se quedaron esperando.
+    mandando.current = true;
     const resultado = await compartirUbicacion(salidaId, ultima.current[0], ultima.current[1]).catch(() => null);
+    mandando.current = false;
     if (!resultado) return;
     if (resultado.error) return void parar(resultado.error);
     void mirar();
@@ -258,6 +265,13 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Sin cobertura no llega nada nuevo, pero el tiempo pasa: «ahora mismo» tiene que envejecer.
+  const [pulso, setPulso] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setPulso((n) => n + 1), 30_000);
+    return () => clearInterval(t);
+  }, []);
+
   // El mapa solo se repinta cuando cambia alguien (o a quién se ha tocado), no en cada vuelta de la pantalla.
   const enElMapa = useMemo(
     () =>
@@ -271,7 +285,8 @@ export function EnDirecto({ slug, salidaId, yo, puedoCompartir, sinPlan = false,
         apagado: sinSenal(p.actualizada_en),
         elegido: p.usuario_id === elegido,
       })),
-    [personas, yo, elegido],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `pulso`: para que se apague quien se queda sin señal.
+    [personas, yo, elegido, pulso],
   );
   const yoEnElMapa = personas.find((p) => p.usuario_id === yo);
   const miPunto: Punto | null = yoEnElMapa ? [yoEnElMapa.lat, yoEnElMapa.lon] : ultima.current;

@@ -60,7 +60,7 @@ export async function contrasenaCorrecta(email: string, contrasena: string): Pro
   });
   const { error } = await aparte.auth.signInWithPassword({ email, password: contrasena });
   if (error) {
-    if (servicio && error.status !== 429) await servicio.rpc("entrada_fallida", { p_email: huellaEmail, p_ip: null });
+    if (servicio && error.code === "invalid_credentials") await servicio.rpc("entrada_fallida", { p_email: huellaEmail, p_ip: null });
     return false;
   }
   if (servicio) await servicio.rpc("entrada_correcta", { p_email: huellaEmail });

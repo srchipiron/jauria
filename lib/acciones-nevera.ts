@@ -53,12 +53,12 @@ export async function deshacer(slug: string, consumo: string, _previo: EstadoAcc
   return { ok: "Quitado." };
 }
 
-/** La junta: «Ya ha pagado» (todo lo que debía). */
-export async function saldar(slug: string, usuario: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
-  if (!ES_UUID.test(usuario)) return { error: "No encontramos a esa persona." };
+/** La junta: «Ya ha pagado» (lo que debía hasta `hasta`: lo que coja mientras se mira la lista se queda sin pagar). */
+export async function saldar(slug: string, usuario: string, hasta: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(usuario) || Number.isNaN(Date.parse(hasta))) return { error: "No encontramos a esa persona." };
   const { supabase, clubId } = await idDelClub(slug);
   if (!clubId) return { error: "No encontramos el club." };
-  const { data, error } = await supabase.rpc("nevera_saldar", { p_club: clubId, p_usuario: usuario });
+  const { data, error } = await supabase.rpc("nevera_saldar", { p_club: clubId, p_usuario: usuario, p_hasta: hasta });
   if (error) return { error: mensajeDeError(error) };
   repasar(slug);
   return { ok: `Apuntado como pagado: ${enEuros(Number(data ?? 0))}.` };

@@ -36,12 +36,14 @@ export default async function WebDelClub({ params, searchParams }: { params: Pro
 
   const supabase = await crearCliente();
   // Las imágenes usadas, lo del ranking (meta de km y Liga de clubes) y los apartados propios, a la vez.
-  const [{ data: uso }, { data: manada }, { data: bloquesData }, { data: dePegatina }] = await Promise.all([
+  const [{ data: uso }, { data: manada, error: sinManada }, { data: bloquesData }, { data: dePegatina }] = await Promise.all([
     supabase.rpc("uso_de_imagenes", { p_club: club.id }),
     supabase.from("clubes").select("meta_km, en_liga, revisado").eq("id", club.id).maybeSingle(),
     supabase.from("web_bloques").select("id, titulo, texto, foto_ruta").eq("club_id", club.id).order("orden").order("creado_en"),
     supabase.from("pegatinas").select("ruta, estado, motivo").eq("club_id", club.id).maybeSingle(),
   ]);
+  // Sin esto, al guardar se borraría la meta de km y el club volvería a la Liga.
+  if (sinManada) throw sinManada;
   const pegatina = dePegatina as { ruta: string; estado: "pendiente" | "aceptada" | "rechazada"; motivo: string | null } | null;
   const fotoPegatina = urlDeFoto(pegatina?.ruta, "pequena");
   const { usadas, limite } = ((uso as { usadas: number; limite: number }[] | null)?.[0]) ?? { usadas: 0, limite: 0 };

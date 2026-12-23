@@ -27,6 +27,7 @@ export function Cuentas({ slug, hoy, movimientos, usaCuotas }: { slug: string; h
   }, [movimientos, esteAnio]);
   const [anio, setAnio] = useState(esteAnio);
   const [tipo, setTipo] = useState<TipoMovimiento>("gasto");
+  const [vaciado, setVaciado] = useState(0);
   const [abierto, setAbierto] = useState<string | null>(null);
 
   const delAnio = movimientos.filter((m) => m.fecha.startsWith(String(anio)));
@@ -99,14 +100,17 @@ export function Cuentas({ slug, hoy, movimientos, usaCuotas }: { slug: string; h
       <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-10">
         <section className="xl:col-start-2 xl:row-start-1">
           <TituloSeccion>Apuntar</TituloSeccion>
-          <Card>
+          <Card onReset={() => setVaciado((n) => n + 1)}>
             <Formulario accion={apuntarMovimiento.bind(null, slug)} boton={tipo === "gasto" ? "Apuntar el gasto" : "Apuntar el ingreso"} tamano="lg">
-              <fieldset>
+              {/* Lo que se manda sale de aquí y no del botón redondo: al vaciarse el formulario, ese vuelve a «Gasto» él solo
+                  y el segundo ingreso seguido se guardaba como un gasto. La `key` lo repinta tras cada envío. */}
+              <input type="hidden" name="tipo" value={tipo} />
+              <fieldset key={vaciado}>
                 <legend className="sr-only">Qué es</legend>
                 <div className="grid grid-cols-2 gap-2">
                   {(["gasto", "ingreso"] as const).map((t) => (
                     <label key={t} className={cn(CASILLA, "min-h-12 text-base")}>
-                      <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
+                      <input type="radio" name="tipo_elegido" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
                       {t === "gasto" ? "Gasto" : "Ingreso"}
                     </label>
                   ))}
