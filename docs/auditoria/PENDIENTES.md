@@ -26,6 +26,8 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
 
 ## Errores abiertos
 
+- Prueba de recorrido que falla a veces (23/12/2026, Remedios): «la junta: el Excel de cuotas sin simpatizantes y «La han leído» sin contar a quien la escribe» falló en `ccr-toni-mejora-21b` (21/12) y en `auditoria-2026-12-23` (23/12), y las dos pasaron al repetirla sin cambios. Buscar la causa (probablemente espera poco a la pantalla o depende de la fecha) antes de que haga perder más vueltas.
+
 De la segunda auditoría del 22/12/2026 (lo demás, arreglado en 0.89.64; ver `docs/memoria/historia.md`):
 
 - **App de Android, sin probar en un móvil** · La radio con el móvil bloqueado puede dormirse (falta un `WakeLock`
