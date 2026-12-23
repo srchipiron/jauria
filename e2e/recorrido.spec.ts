@@ -2515,6 +2515,10 @@ test("en un grupo de amigos no salen cuotas, documentos ni comercios, y se habla
     await expect(page.getByText("Femenino", { exact: true })).toBeVisible();
     await expect(page.getByText("«socia»")).toHaveCount(0);
 
+    // Ni el logro de organizar se llama como un cargo (auditoría del 17/12/2026).
+    await page.goto("/c/ejemplo-norte/logros");
+    await expect(page.locator('[data-logro="jefe-de-ruta"]')).toContainText("Abre camino");
+
     // La ayuda tampoco habla de socias ni presidentas.
     await page.goto("/c/ejemplo-norte/ayuda");
     await expect(page.getByText("¿Puedo salir en femenino?")).toBeVisible();
@@ -4170,6 +4174,10 @@ test("una socia no ve las cuentas del club", async ({ page }) => {
   await entrar(page, "socio@demo.test");
   const respuesta = await page.goto("/c/demo/cuentas");
   expect(respuesta?.status()).toBe(404);
+  // Se dice por qué puede ser, sin salirse del club (auditoría del 17/12/2026).
+  await expect(page.getByText(/o que sea solo para quien lleva esa parte/)).toBeVisible();
+  await page.getByRole("link", { name: "Ir al inicio" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
 });
 
 test("cada uno se lleva sus datos en un archivo desde su perfil", async ({ page }) => {
