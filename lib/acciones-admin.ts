@@ -98,6 +98,8 @@ export async function crearClubAdmin(_previo: EstadoAccion, datos: FormData): Pr
   const peticion = texto(datos, "peticion");
   if (ES_UUID.test(peticion)) {
     await supabase.rpc("admin_cerrar_peticion", { p_id: peticion, p_estado: "hecha" });
+    // Y las que son la misma pedida otra vez (otro correo, misma conexión…), para que no se queden esperando (migración 170).
+    await supabase.rpc("admin_cerrar_repetidas", { p_peticion: peticion, p_club: fila.club_id });
     // Y a quien lo pidió le llega por correo su invitación de presidente: así se entera sin esperar a que le escribamos.
     const { data: peticiones } = await supabase.rpc("admin_peticiones_alta");
     const email = ((peticiones ?? []) as { id: string; contacto_email: string | null }[]).find((x) => x.id === peticion)?.contacto_email;
