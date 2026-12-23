@@ -201,6 +201,21 @@ test("los buscadores: mapa del sitio, páginas por provincia y lo privado fuera"
   expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain("FAQPage");
 });
 
+test("el texto del buscador de clubes cabe entero en un móvil estrecho", async ({ page }) => {
+  // «Busca por nombre o localidad» salía cortado a 360 px (23/12/2026).
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/clubes/almeria");
+  const buscador = page.getByRole("searchbox", { name: "Buscar club" });
+  await expect(buscador).toHaveAttribute("placeholder", "Nombre o localidad");
+  const sobra = await buscador.evaluate((e: HTMLInputElement) => {
+    const lienzo = document.createElement("canvas").getContext("2d")!;
+    const estilo = getComputedStyle(e);
+    lienzo.font = `${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+    return e.clientWidth - lienzo.measureText(e.placeholder).width;
+  });
+  expect(sobra).toBeGreaterThan(0);
+});
+
 test("el ejemplo de «El grupo en ruta» de la portada se lee entero en el móvil", async ({ page }) => {
   // «a 0,4 km de quien abre» salía cortado con puntos suspensivos (23/12/2026).
   await page.goto("/");

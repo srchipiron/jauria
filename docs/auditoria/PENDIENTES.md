@@ -117,6 +117,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 23/12 (sin versión pública): el texto del buscador de clubes ya no sale cortado en el móvil.
 - v0.89.65: quitar un pago (cuotas e inscritos) pregunta antes; en inscritos, «Marcar pagada» en vez de «Sin pagar», y el botón se lee entero en el móvil; el Excel de cuotas pone «42,50 €» (23/12). Pruebas en el recorrido.
 - 22/12 (sin versión pública): en un grupo, el logro «Jefe de ruta» se llama «Abre camino» (ahí no hay jefes). Prueba en el recorrido.
 - v0.89.58: al pasar de «Entrar» a «¿Se te ha olvidado la contraseña?», el email escrito ya sale puesto; Mi taller dice «ni la junta» / «ni quien lo lleva» (22/12). Pruebas en el recorrido.
