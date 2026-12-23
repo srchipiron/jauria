@@ -39,6 +39,17 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.89.63",
+    fecha: "2026-12-22",
+    titulo: "Quien abre tu enlace sabe a qué viene",
+    cambios: [
+      "Al abrir la invitación o el enlace de tu club o grupo se ve qué es Jauría, cuál es la próxima salida y cuántos sois ya, antes de pedir ningún dato.",
+      "Crearse la cuenta con el enlace de entrada pide un dato menos: la moto ya la pondrá cada uno cuando quiera, en «Mis motos».",
+      "En «Entrada con enlace», quien lleva a la gente ve también cuántas veces se ha abierto sin cuenta. Si lo abren y no entra nadie, es que alguien se ha atascado.",
+    ],
+    nota: "Pasas el enlace al grupo de WhatsApp, lo abren y no entra nadie. Normal: les pedíamos los datos sin contarles para qué. Ahora se cuenta primero.",
+  },
+  {
     version: "0.89.62",
     fecha: "2026-12-22",
     titulo: "Tus datos, ahora todos",
@@ -50,20 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Abrir una salida gasta menos datos: la imagen para compartir solo se prepara cuando llegas a ella.",
     ],
     nota: "Tus datos son tuyos. Si un día te quieres ir a otro sitio, que no se te quede nada aquí.",
-  },
-  {
-    version: "0.89.61",
-    fecha: "2026-12-22",
-    titulo: "Repaso a fondo: más rápida y más dura sin cobertura",
-    cambios: [
-      "Si te quedas sin cobertura al mandar algo (un mensaje, «Necesito parar», «Tengo un problema»), ya no se te va la pantalla: te lo dice y lo que habías escrito sigue ahí para probar otra vez.",
-      "En la radio de la ruta no se repiten voces ni se pierde lo que otro dice a la vez que tú. Y si no se ha podido dejar de compartir la ubicación, te lo dice.",
-      "El mapa en directo va más suelto en rutas largas, y las pantallas de avisos y Ranking abren antes.",
-      "Con las plazas contadas, «Voy» cuenta también a los inscritos y a quien viene de otros clubes.",
-      "El podio del año sale en el palmarés el 15 de enero, cuando ya está pasada la lista de las últimas salidas de diciembre.",
-      "«Salir» cierra la sesión solo en ese móvil, no en todos los que uses.",
-    ],
-    nota: "He repasado la app entera, pantalla a pantalla, buscando dónde te puede dejar tirado. Lo que más me preocupaba era quedarse sin botones en mitad de un puerto sin cobertura.",
   },
 ];
 
@@ -114,7 +111,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
-      "Si organizas la salida, a la hora de llegar ves antes «Estoy aquí» y debajo «Prepara la salida».",
+      "El día de la salida, si la organizas, ves antes «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
       "Al abrir una salida a todo el mundo, la app os cuenta lo que pasa de verdad: la ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
       "«Cómo es la ruta»: cuántos metros sube y baja, lo más alto y el perfil dibujado, km a km.",
       "«Repetirla otro día» en una salida ya hecha: otra igual con todo puesto menos el día.",
@@ -217,6 +214,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "Si te quedas sin cobertura al mandar algo, la app te lo dice y lo que habías escrito sigue ahí para probar otra vez.",
+      "«Salir» cierra la sesión solo en ese móvil, no en todos los que uses.",
       "Cuando hay una versión nueva de la app de Android, te lo dice claro y, al actualizar, te enseña los tres pasos y en cuál vas, sin perder nada.",
       "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada. Si entras con Google, no te lo pide: de eso se encarga Google.",
       "La app va más ligera: las pantallas se piden en cuanto pones el dedo en el menú, y la que acabas de ver sale al momento.",

@@ -28,7 +28,13 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
   const esGrupo = club.tipo === "grupo";
 
   const supabase = await crearCliente();
-  const { data } = await supabase.from("enlaces_entrada").select("token, activo, usos, cambiado_en").eq("club_id", club.id).maybeSingle();
+  const [{ data }, { data: deAperturas }] = await Promise.all([
+    supabase.from("enlaces_entrada").select("token, activo, usos, cambiado_en").eq("club_id", club.id).maybeSingle(),
+    // Veces que se ha abierto sin cuenta (migración 172): si lo abren y no entra nadie, quien lo pasó lo sabe.
+    supabase.rpc("enlace_entrada_aperturas", { p_club: club.id }),
+  ]);
+  const aperturas = Number(deAperturas ?? 0);
+  const usos = Number(data?.usos ?? 0);
   // El enlace caduca a los 90 días de abrirlo, cambiarlo o alargarlo (migración 168): uno olvidado en un grupo de
   // WhatsApp no mete gente para siempre.
   const caduca = data?.cambiado_en ? new Date(Date.parse(data.cambiado_en as string) + DIAS_DEL_ENLACE * 86_400_000) : null;
@@ -61,8 +67,23 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
         <>
           <p className="-mt-3 flex items-center gap-2 border-l-4 border-exito py-1.5 pl-3 font-semibold text-exito">
             <DoorOpen className="size-5 shrink-0" />
-            {Number(data?.usos ?? 0) === 1 ? "Ha entrado 1 persona con este enlace." : `Han entrado ${Number(data?.usos ?? 0)} personas con este enlace.`}
+            {usos === 1 ? "Ha entrado 1 persona con este enlace." : `Han entrado ${usos} personas con este enlace.`}
           </p>
+          {aperturas ? (
+            <p data-testid="aperturas" className="-mt-5 pl-4 text-sm text-muted-foreground">
+              Gente sin cuenta lo ha abierto {aperturas === 1 ? "1 vez" : `${aperturas} veces`} (alguien puede haberlo abierto más de una).
+              {usos === 0 ? (
+                <>
+                  {" "}
+                  Si lo abren y no entran, pregunta en el grupo quién se ha atascado y mándale{" "}
+                  <Link href={`/c/${slug}/junta#invitar`} className="font-semibold text-primary underline underline-offset-2">
+                    una invitación a su nombre
+                  </Link>
+                  .
+                </>
+              ) : null}
+            </p>
+          ) : null}
 
           <section>
             <TituloSeccion>Pásalo</TituloSeccion>

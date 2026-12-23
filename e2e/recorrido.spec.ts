@@ -2366,6 +2366,13 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await page.goto(ruta);
   await expect(page.getByRole("heading", { level: 1, name: "Motoclub Viento Sur" })).toBeVisible();
   await expect(page.getByText("Aspirante")).toBeVisible();
+  // Antes de pedirle nada, qué es Jauría y qué hay dentro; entrar con la de siempre, en una línea; y la moto no se pide.
+  const espera = page.getByRole("region", { name: "Qué te espera dentro" });
+  await expect(espera).toContainText("Jauría es la app con la que el club organiza sus salidas en moto");
+  await expect(espera).toContainText(/Ya son \d+ dentro/);
+  await expect(espera).toContainText("Próxima salida");
+  await expect(page.getByRole("link", { name: "Ya tengo cuenta: entrar" })).toBeVisible();
+  await expect(page.getByLabel(/Tu moto/)).toHaveCount(0);
   const correoNuevo = `enlace-${Date.now()}${DOMINIO_INVITADO}`;
   await page.getByLabel("Nombre y apellidos").fill("Entrada por Enlace");
   await page.getByLabel("Email").fill(correoNuevo);
@@ -2402,6 +2409,28 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await expect(page).toHaveURL(/\/$/);
   await page.goto(ruta);
   await expect(page.getByText("Este enlace ya no sirve")).toBeVisible();
+});
+
+test("la administración se entera de que un club no tiene a nadie al mando y llega a mandarle otra invitación", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const nombre = `Sin Mando ${Date.now()}`;
+  const { data: club } = await servicio.from("clubes").insert({ slug: `sin-mando-${Date.now()}`, nombre }).select("id").single();
+  try {
+    await entrarComoAdmin(page);
+    const aviso = page.getByRole("link", { name: new RegExp(`${nombre} no tiene a nadie al mando`) });
+    await expect(aviso).toContainText("Ni presidente ni invitación");
+    await aviso.click();
+    await page.getByRole("button", { name: "Crear invitación de presidente" }).click();
+    await expect(page.getByText(/Invitaciones de presidente sin usar|Invitación de presidente/).first()).toBeVisible();
+    // Con una invitación que vale, deja de avisar.
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Lo que pide tu atención" })).toBeVisible();
+    await expect(aviso).toHaveCount(0);
+  } finally {
+    await servicio.from("clubes").delete().eq("id", club!.id);
+  }
 });
 
 test.describe("radio de la ruta", () => {
