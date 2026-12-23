@@ -46,7 +46,9 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, yaEnCasa, abrirSalida } from "@/lib/acciones";
+import { AvisaATuGente } from "@/components/avisa-a-tu-gente";
 import { Compartir } from "@/components/compartir";
+import { enlaceVigente } from "@/lib/enlace-de-entrada";
 import { BotonConHoja } from "@/components/hoja";
 import { CompartirTarjeta } from "@/components/compartir-tarjeta";
 import { ajustesManada } from "@/lib/ajustes-manada";
@@ -153,6 +155,15 @@ export default async function DetalleDeSalida({
   const terminada = terminadaData === true;
   // Quien organiza salidas lleva todas; en un grupo, quien la propuso lleva la suya (editarla y pasar lista).
   const llevoEsta = puede("salidas.organizar") || (puede("salidas.proponer") && salida.creado_por === usuario.id);
+  // Para avisar a quien aún no tiene cuenta: el enlace de entrada (solo quien lleva a la gente) y si el club acaba de
+  // nacer (menos de 4 dentro), que entonces avisar va lo primero.
+  const pEntrada =
+    puede("socios.gestionar") && !pasada && !cancelada
+      ? Promise.all([
+          enlaceVigente(supabase, club.id),
+          supabase.from("miembros").select("usuario_id", { count: "exact", head: true }).eq("club_id", club.id).eq("activo", true),
+        ])
+      : null;
   // Ya hecha o cancelada: si el club la vuelve a poner (mismo nombre), se dice y se lleva a esa.
   const pOtraVez = pasada || cancelada ? proximaVez(supabase, club.id, salida.titulo, salida.id, false) : Promise.resolve(null);
   // Fotos y moto del día: cuando la salida ya ha empezado, para los miembros del club.
@@ -310,6 +321,10 @@ export default async function DetalleDeSalida({
   const inscripcionLlena = !!estadoInscripcion && estadoInscripcion.plazas !== null && estadoInscripcion.ocupadas >= estadoInscripcion.plazas;
   const miInscripcion = miaIns.data as Inscripcion | null;
   const llevoInscripciones = puede("salidas.organizar") || puede("socios.gestionar");
+  const entrada = await pEntrada;
+  const enlaceParaTodos = entrada?.[0] ? `${await direccionDelSitio()}/c/${slug}/entra/${entrada[0]}?salida=${salida.id}` : null;
+  const avisarPrimero = entrada !== null && (entrada[1].count ?? 4) < 4;
+  const mensajeParaAvisar = `🏍️ ${salida.titulo}\n📅 ${fechaLarga(salida.fecha)} · ${hora(salida.fecha)} h\n📍 ${salida.punto_encuentro}\n\n¿Te vienes? Apúntate aquí:`;
   // A quien la lleva, mientras falte algo: el punto, la ruta, los papeles… paso a paso (se puede esconder).
   const preparar =
     llevoEsta && !cancelada && !pasada ? (
@@ -321,7 +336,7 @@ export default async function DetalleDeSalida({
         ruta={ruta}
         puedeCartel={puede("salidas.organizar")}
         conInscripcion={llevoInscripciones && Boolean(salida.oficial)}
-        recienCreada={hecho.startsWith("Salida creada")}
+        recienCreada={hecho.startsWith("Salida creada") && !avisarPrimero}
         tipo={club.tipo}
         administra={puede("club.administrar")}
         repartir={asistentes.length > 1 ? { hecho: papeles.length > 0 } : null}
@@ -445,6 +460,11 @@ export default async function DetalleDeSalida({
         </p>
       ) : null}
     </div>
+      {avisarPrimero ? (
+        <div className="order-2 xl:order-2">
+          <AvisaATuGente slug={slug} enlace={enlaceParaTodos} mensaje={mensajeParaAvisar} aspirantes={esClub(club.tipo)} recienCreada={hecho.startsWith("Salida creada")} />
+        </div>
+      ) : null}
       {preparar && !toqueDeLlegar ? <div className="order-2 xl:order-3">{preparar}</div> : null}
       {/* En el móvil, primero qué salida es (nombre, día y hora) y luego los avisos de la ruta: con la DGT delante, el
           nombre quedaba fuera de la primera pantalla (auditoría del 21/12/2026). */}
@@ -1030,11 +1050,12 @@ export default async function DetalleDeSalida({
           ) : null}
 
           {!pasada && !cancelada && !salida.abierta ? (
-            // Para avisar a quien todavía está en el grupo de WhatsApp: el enlace lleva a la salida en Jauría.
+            // Para avisar a quien todavía está en el grupo de WhatsApp: el enlace lleva a la salida en Jauría. Con la
+            // entrada abierta, por ella: así también le vale a quien aún no tiene cuenta.
             <Button asChild variant="outline">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(
-                  `🏍️ ${salida.titulo}\n📅 ${fechaLarga(salida.fecha)} · ${hora(salida.fecha)} h\n📍 ${salida.punto_encuentro}\n\n¿Te vienes? Apúntate aquí: ${await direccionDelSitio()}/c/${slug}/salidas/${salida.id}`,
+                  `${mensajeParaAvisar} ${enlaceParaTodos ?? `${await direccionDelSitio()}/c/${slug}/salidas/${salida.id}`}`,
                 )}`}
                 target="_blank"
                 rel="noreferrer"

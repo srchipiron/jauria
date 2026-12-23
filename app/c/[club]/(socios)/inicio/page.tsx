@@ -287,6 +287,10 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     <>
       <h1 className="titular text-4xl">Hola, {saludo}</h1>
 
+      {/* Para quien lo administra: los pasos para que el club o grupo arranque. Desaparece al completarlos. Lo primero:
+          un grupo sin gente ni salidas no le sirve de nada a quien lo ha creado, por mucha foto que ponga. */}
+      {loLlevo ? <PuestaEnMarcha slug={slug} club={club} /> : null}
+
       {/* Sus primeras dos semanas: invitación a leer la ayuda antes de usar la app. */}
       {pasosIniciales ? <PrimerosPasos slug={slug} pasos={pasosIniciales} /> : null}
 
@@ -302,9 +306,6 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
       {/* La sede, lo primero que se mira al pensar en pasarse: abierta en verde y «Estoy en la sede» de un toque. */}
       {sede ? <SedeAhora slug={slug} sede={sede} /> : null}
-
-      {/* Para quien lo administra: los pasos para que el club o grupo arranque. Desaparece al completarlos. */}
-      {loLlevo ? <PuestaEnMarcha slug={slug} club={club} /> : null}
 
       {/* El simpatizante de un club: pasar a socio con un toque (le llega a la junta). */}
       {deClub && miAlta?.rol === "simpatizante" ? (

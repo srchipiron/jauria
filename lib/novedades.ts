@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.67",
+    fecha: "2026-12-23",
+    titulo: "Pon el día y el sitio, y avisa",
+    cambios: [
+      "Si acabas de crear tu club o grupo, en el inicio te pregunto cuándo salís y dónde quedáis. Con eso sale la primera salida y el mensaje para vuestro grupo de WhatsApp, ya escrito.",
+      "Quien abre ese mensaje sin tener cuenta se la crea ahí mismo y llega derecho a la salida, para apuntarse. Quien ya está dentro, también.",
+      "«Avisar por WhatsApp», en cualquier salida, manda ese mismo enlace si tenéis abierta la entrada. Antes pedía una cuenta a quien todavía no la tenía.",
+    ],
+    nota: "Habéis creado unos cuantos grupos este mes y casi ninguno ha llegado a salir. Era cosa mía: os hacía dar muchas vueltas para algo que en la calle son dos frases, «el domingo a las nueve en la gasolinera» y «¿quién viene?».",
+  },
+  {
     version: "0.89.66",
     fecha: "2026-12-23",
     titulo: "Las cuentas se corrigen sin borrar",
@@ -48,21 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "En el Excel de las cuotas, el importe sale como lo escribimos aquí: «42,50 €».",
     ],
   },
-  {
-    version: "0.89.64",
-    fecha: "2026-12-22",
-    titulo: "Que no te deje tirado en ruta",
-    cambios: [
-      "«Tengo un problema en ruta» te enseña tus coordenadas en grande para decirlas por teléfono, avisa si la posición es solo aproximada y, si no hay cobertura, guarda lo escrito para mandarlo por WhatsApp cuando la haya.",
-      "Compartiendo tu ubicación, si deja de salir te lo dice. Y si el reloj de tu móvil va mal, ya no salen todos como rezagados.",
-      "La radio de la ruta no se queda callada si una voz no se descarga, y el mapa aparece solo al volver la cobertura.",
-      "Se entienden más rutas GPX: las que traen varias pistas, las de Garmin con sus puntos intermedios y las muy grandes compartidas desde otra app.",
-      "Los avisos de peligro y los cortes de carretera se miran a lo largo de toda la ruta, y las gasolineras cuentan también a la vuelta si vuelves por el mismo sitio.",
-      "Al crear tu club o grupo vale con escribir el pueblo entero, sin tocarlo en la lista.",
-      "En «Cuotas» solo te salen las que te tocan, no las de antes de entrar. Y borrar una foto de la salida pregunta primero.",
-    ],
-    nota: "Otro repaso de arriba abajo, esta vez pensando en el arcén: pinchado, sin cobertura y con guantes. Ahí es donde una app tiene que hacerlo bien.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -70,6 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "«Tengo un problema en ruta» enseña tus coordenadas en grande, avisa si la posición es solo aproximada y guarda lo escrito si no hay cobertura; y si tu ubicación deja de salir, te lo dice.",
       "Al abrir la invitación o el enlace de tu club o grupo se ve qué es Jauría, cuál es la próxima salida y cuántos sois, antes de pedir ningún dato; y quien lleva a la gente ve cuántas veces se ha abierto sin cuenta.",
       "Si se te olvida la contraseña, el email que acabas de escribir ya sale puesto para pedir el enlace.",
       "En el móvil, al abrir una salida ves su nombre, día, hora y punto de encuentro antes que los avisos de la DGT y los peligros de la ruta.",

@@ -10,13 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { abrirEntrada, cerrarEntrada } from "@/lib/acciones-entrada";
 import { fechaConAnio } from "@/lib/formato";
+import { caducaElEnlace, DIAS_DEL_ENLACE } from "@/lib/enlace-de-entrada";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { nombresDeRol, palabras } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Entrada con enlace" };
-
-const DIAS_DEL_ENLACE = 90;
 
 // Abierto o cerrado: con la entrada abierta hay un enlace único para pasarlo por WhatsApp o enseñarlo como QR, y quien
 // lo abre entra (en un grupo, como miembro; en un club, como aspirante). Cerrado, solo se entra con invitación personal.
@@ -37,7 +36,7 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
   const usos = Number(data?.usos ?? 0);
   // El enlace caduca a los 90 días de abrirlo, cambiarlo o alargarlo (migración 168): uno olvidado en un grupo de
   // WhatsApp no mete gente para siempre.
-  const caduca = data?.cambiado_en ? new Date(Date.parse(data.cambiado_en as string) + DIAS_DEL_ENLACE * 86_400_000) : null;
+  const caduca = data?.cambiado_en ? caducaElEnlace(data.cambiado_en as string) : null;
   const caducado = Boolean(data?.activo) && caduca !== null && caduca.getTime() <= Date.now();
   const abierto = Boolean(data?.activo) && !caducado;
   const enlace = abierto ? `${await direccionDelSitio()}/c/${slug}/entra/${data!.token as string}` : null;
@@ -59,6 +58,8 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
             ? `Abierta: quien tenga el enlace entra en el ${pal.club} como ${comoEntra.toLowerCase()}.`
             : caducado
               ? `El enlace caducó el ${fechaConAnio(caduca!.toISOString())}: ahora solo se entra en el ${pal.club} con una invitación personal.`
+              : !data
+                ? `Un solo enlace para vuestro grupo de WhatsApp: cada uno lo abre, se crea su cuenta y ya está en el ${pal.club}.`
               : `Cerrada: ahora solo se entra en el ${pal.club} con una invitación personal.`}
         </p>
       </header>
@@ -135,17 +136,22 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
       ) : (
         <section className="flex flex-col gap-4">
           <Card className="flex flex-col gap-3">
-            <p className="flex items-center gap-2 font-semibold">
-              <DoorClosed className="size-5 shrink-0 text-muted-foreground" />
-              ¿Prefieres que entre quien quiera?
-            </p>
-            <p className="text-muted-foreground">
-              Abre la entrada y tendrás un enlace único para pasarlo por WhatsApp. Quien lo abra se crea la cuenta y entra
+            {/* A quien aún no lo ha sacado nunca no se le habla de puertas cerradas ni de «quien quiera»: de los nueve
+                que crearon grupo en diciembre, dos llegaron aquí y se fueron sin él (23/12/2026). */}
+            {data ? (
+              <p className="flex items-center gap-2 font-semibold">
+                <DoorClosed className="size-5 shrink-0 text-muted-foreground" />
+                ¿Prefieres que entre quien quiera?
+              </p>
+            ) : null}
+            <p className={data ? "text-muted-foreground" : "text-lg"}>
+              {data ? "Abre la entrada y tendrás un enlace único para pasarlo por WhatsApp. Quien lo abra" : "Quien lo abra"} se crea la cuenta y entra
               {esGrupo ? " como miembro" : " como aspirante (luego decides si lo pasas a socio)"}, sin que tengas que invitar uno a uno.
+              {data ? null : " Lo puedes cambiar o cerrar cuando quieras."}
             </p>
             <Formulario
               accion={abrirEntrada.bind(null, slug, false)}
-              boton={caducado ? "Volver a abrirla con el mismo enlace" : "Abrir la entrada con un enlace"}
+              boton={caducado ? "Volver a abrirla con el mismo enlace" : data ? "Abrir la entrada con un enlace" : "Sacar el enlace"}
               tamano="lg"
             />
             <p className="text-sm text-muted-foreground">El enlace vale {DIAS_DEL_ENLACE} días; luego lo alargas con un botón.</p>

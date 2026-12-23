@@ -25,6 +25,7 @@ import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, huellaDeEntrada, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { ipDeConexion } from "@/lib/conexion";
 import { contrasenaFloja } from "@/lib/contrasenas";
+import { trasEntrar } from "@/lib/enlace-de-entrada";
 import { mensajeDeError } from "@/lib/errores";
 import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
 import { firmaDelCorreo, firmaDelCorreoVale } from "@/lib/firma-correo";
@@ -181,7 +182,7 @@ export async function entrarConGoogle(siguiente: string) {
 }
 
 /** A qué se va con Google: a entrar, o a unirse con una invitación personal o con el enlace abierto de un club. */
-export type DestinoGoogle = { a: "entrar"; siguiente: string } | { a: "invitacion"; token: string } | { a: "enlace"; token: string };
+export type DestinoGoogle = { a: "entrar"; siguiente: string } | { a: "invitacion"; token: string } | { a: "enlace"; token: string; salida?: string | null };
 
 /**
  * «Continuar con Google» con el botón propio de Google: Google da al navegador una prueba firmada de quién es (y su
@@ -272,7 +273,7 @@ export async function continuarConGoogle(destino: DestinoGoogle, prueba: string,
   await programarBienvenida(slug as string, data.user.id);
   if (destino.a === "invitacion") await avisarSiEntraQuienPreside(destino.token);
   revalidatePath(`/c/${slug as string}`, "layout");
-  redirect(`/c/${slug as string}/inicio`);
+  redirect(trasEntrar(slug as string, destino.a === "enlace" ? destino.salida : null));
 }
 
 /** Salir en este aparato (los demás móviles y ordenadores de la persona siguen como estaban). */
@@ -640,6 +641,24 @@ export async function crearSalida(slug: string, _previo: EstadoAccion, datos: Fo
     path: `/c/${slug}/salidas/${data.id as string}`,
   });
   redirect(`/c/${slug}/salidas/${data.id as string}`);
+}
+
+/**
+ * «Queda con tu gente», en el inicio de un club o grupo sin estrenar: con el día y el sitio se crea la primera salida y
+ * se saca el enlace de entrada, para avisar a todos con un mensaje. Eran dos caminos separados y casi nadie hacía los
+ * dos (23/12/2026: ocho grupos creados en dos semanas, ninguno con una salida).
+ */
+export async function quedarConMiGente(slug: string, previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!texto(datos, "punto_encuentro")) return { error: "Escribe dónde quedáis, por ejemplo «Gasolinera de la entrada del pueblo»." };
+  if (!texto(datos, "titulo")) datos.set("titulo", "Primera salida");
+  const leido = leerSalida(datos);
+  if ("error" in leido) return { error: leido.error };
+  const { supabase, clubId } = await idDelClub(slug);
+  if (!clubId) return { error: "No se encuentra el club." };
+  // Si no se puede sacar el enlace, la salida se crea igual: se saca luego desde ella.
+  const { error } = await supabase.rpc("enlace_entrada_abrir", { p_club: clubId, p_nuevo: false });
+  if (error) console.error(`[quedar] ${error.message}`);
+  return crearSalida(slug, previo, datos);
 }
 
 /** «Crear salida con esta ruta» (lo compartido desde otra app): el club o grupo va en el formulario. */
