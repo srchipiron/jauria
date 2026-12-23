@@ -39,6 +39,19 @@ export const NOVEDADES: Novedad[] = [
     ],
   },
   {
+    version: "0.89.62",
+    fecha: "2026-12-22",
+    titulo: "Tus datos, ahora todos",
+    cambios: [
+      "«Descargar mis datos» trae más cosas tuyas: las rutas que has guardado, las salidas que te interesaban, tus votos y reacciones, los problemas que me has avisado, tu ficha en el libro de socios y hasta el uso que has hecho de la app.",
+      "Si le das a «Guardar» en un papel de la moto antes de que el móvil acabe de preparar la foto, espera y la guarda. Antes te decía que pesaba demasiado.",
+      "En la app de Android, si paras la ubicación o la radio justo sin cobertura, lo vuelve a intentar sola unas cuantas veces.",
+      "El modo en ruta, las guías y las fotos en grande se manejan bien con teclado y con lector de pantalla: «Esc» cierra, y el botón de hablar por la radio también responde.",
+      "Abrir una salida gasta menos datos: la imagen para compartir solo se prepara cuando llegas a ella.",
+    ],
+    nota: "Tus datos son tuyos. Si un día te quieres ir a otro sitio, que no se te quede nada aquí.",
+  },
+  {
     version: "0.89.61",
     fecha: "2026-12-22",
     titulo: "Repaso a fondo: más rápida y más dura sin cobertura",
@@ -51,14 +64,6 @@ export const NOVEDADES: Novedad[] = [
       "«Salir» cierra la sesión solo en ese móvil, no en todos los que uses.",
     ],
     nota: "He repasado la app entera, pantalla a pantalla, buscando dónde te puede dejar tirado. Lo que más me preocupaba era quedarse sin botones en mitad de un puerto sin cobertura.",
-  },
-  {
-    version: "0.89.60",
-    fecha: "2026-12-22",
-    titulo: "El día de la salida, primero «Estoy aquí»",
-    cambios: [
-      "Si organizas la salida, cuando ya toca llegar al punto de encuentro ves antes el botón «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",
-    ],
   },
 ];
 
@@ -87,6 +92,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Al compartir tu ubicación en una salida, debajo del botón pone quién la ve (quienes van y quien la organiza) y que se borra al dejar de compartir o, como mucho, a las 6 horas.",
       "Un grupo de amigos no ve cosas de motoclub: ni sede, ni nevera, ni normas, ni buzón, ni simpatizantes, tampoco en la ayuda.",
       "Cuando la sede está abierta sale lo primero en el inicio, en verde, con «Estoy en la sede» a un toque; y el material del club (banderola, carpa, chalecos…) con «Me lo llevo» y «Lo devuelvo», para saber siempre quién lo tiene.",
+      "En la nevera no se pone dos veces el mismo producto: si ya está, la app te dice que cambies «Cuántos hay».",
       "Al subir el logo, la app saca de él el color del club y viste toda la app de ese color; si no os convence, elegís otro.",
       "Una web para el club, con su logo, su foto, su color, sus textos y sus redes. Cada club elige qué secciones salen y en qué orden, y puede añadir galería, apartados propios y «Dónde estamos» con mapa. O ser privado: solo lo veis los de dentro. Se rellena paso a paso, una pregunta cada vez, o todo en una pantalla.",
       "Noticias con fotos, para todo el mundo o solo para socios, con «Lo he leído» y comentarios.",
@@ -108,6 +114,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si organizas la salida, a la hora de llegar ves antes «Estoy aquí» y debajo «Prepara la salida».",
       "Al abrir una salida a todo el mundo, la app os cuenta lo que pasa de verdad: la ven en vuestra web y en «Rutas abiertas», y quien quiera venir os lo pide (o se inscribe, si abrís la inscripción).",
       "«Cómo es la ruta»: cuántos metros sube y baja, lo más alto y el perfil dibujado, km a km.",
       "«Repetirla otro día» en una salida ya hecha: otra igual con todo puesto menos el día.",
@@ -162,7 +169,6 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "El local y la convivencia",
     cosas: [
-      "En la nevera no se repiten productos: si ya está, la app te dice que cambies «Cuántos hay».",
       "El material del club también está en «Perfil», junto a la sede, la nevera y las normas; y al abrir la sede, el aviso dice a qué hora se cierra sola.",
       "En «Lo que usa el club» encendéis solo lo que os sirve (sede, nevera, material, normas, buzón, cuotas); lo apagado no sale en ningún sitio.",
       "Sede: quien tiene llave la abre y la cierra de un toque, todos veis si está abierta con un aviso en la app, quién hay dentro y, si ponéis aforo, cuándo se llena. Si nadie la cierra, se cierra sola de madrugada.",

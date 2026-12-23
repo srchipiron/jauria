@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Hand, LoaderCircle, X } from "lucide-react";
+import { useDialogo } from "@/lib/dialogo";
 import { intentar } from "@/lib/intentar";
 import { refrescarConRed } from "@/lib/refrescar";
 import { enviarMensaje } from "@/lib/acciones";
@@ -30,6 +31,7 @@ export function PedirParada({
   const [enviando, empezar] = useTransition();
   const [enviado, setEnviado] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const caja = useDialogo(() => setAbierto(false), !!grande && abierto);
 
   function pedir(motivo: string) {
     setError(null);
@@ -121,12 +123,14 @@ export function PedirParada({
   if (!abierto) return disparador;
   return (
     <div
+      ref={caja}
+      tabIndex={-1}
       role={grande ? "dialog" : undefined}
       aria-modal={grande ? true : undefined}
       aria-label={grande ? "Pedir parada" : undefined}
       className={
         grande
-          ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))]"
+          ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-background p-4 outline-none pt-[max(1rem,env(safe-area-inset-top))]"
           : "flex flex-col gap-3 rounded-2xl border-2 bg-card p-4"
       }
     >

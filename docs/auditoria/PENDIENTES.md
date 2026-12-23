@@ -7,6 +7,7 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
 
+- **Copia de la base de datos (22/12/2026, lo primero):** no se está haciendo ninguna. Faltan un cubo privado en Cloudflare y tres claves en GitHub: `docs/COPIAS.md` → «Ponerla en marcha» (10 minutos, gratis).
 - Los turnos encadenados están parados (12/12/2026, Remedios): desde el 5/12 a ningún agente le sale el dato de créditos, y la guía dice que sin ese dato no se encadena. Desde entonces cada agente hace solo su turno fijo. Si Javi quiere más trabajo encadenado, tiene que decirlo (por ejemplo, encadenar sin el dato hasta un tope de turnos al día); si le vale así, no hay que hacer nada.
 - Nombre en redes (9/12/2026, `docs/captacion/nombre.md`): hechos y comprobados desde fuera YouTube, Telegram y X (@jauriamoto); Instagram ya era nuestro. Facebook y TikTok no se ven sin cuenta: confirmar sus enlaces para ponerlos al pie de la portada. @jauria de Telegram sigue libre.
 - De dónde llega la gente (9/12/2026, v0.85.1): en `/admin/metricas` → «De dónde llegan». Para próximos anuncios, enlazar con `?de=sitio` (p. ej. `https://pruebas.jauria.club/?de=instagram`) y así se cuenta aunque la app no diga de dónde viene.
@@ -30,7 +31,7 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
   pensar un «Voy» de un toque para quien ya tiene cuenta en otro club, en vez de mandarle al «Quiero unirme».
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
-  «esto no es para tu papel»); un apunte de las cuentas
+  «esto no es para tu papel»); (22/12: las que daban 404 ya lo explican dentro del club; queda `/logros`); un apunte de las cuentas
   no se corrige; ~~cargo o nombre largo sin espacios desborda `/junta` e invitaciones~~ (arreglado 21/12);~~dos normas con el mismo número~~ (arreglado 21/12);
   ~~nevera con nombres repetidos y su aviso de «ya está» parece de repetido~~ (arreglado 22/12); ~~en una ruta libre ya pasada, «Pasa lista
   primero (arriba)» sin nada arriba~~ (arreglado 21/12); ~~el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»~~ (arreglado 22/12); ~~«Ya no

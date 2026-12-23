@@ -227,6 +227,7 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
     if (pidiendo.current || (grabadora.current && grabadora.current.state !== "inactive")) return;
     const formato = formatoDeGrabacion();
     if (formato === null || !navigator.mediaDevices?.getUserMedia) {
+      setManosLibres(false);
       return setAviso("Este móvil o navegador no deja grabar desde una web. Prueba con Chrome en Android o Safari en iPhone.");
     }
     let flujo: MediaStream;
@@ -234,6 +235,7 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
     try {
       flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     } catch {
+      setManosLibres(false);
       return setAviso("No has dado permiso para el micrófono. Dáselo a esta página en los ajustes del navegador y vuelve a probar.");
     } finally {
       pidiendo.current = false;
@@ -274,6 +276,12 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
     pulsado.current = true;
     void empezar();
   }
+  function conTeclado() {
+    if (manosLibres) return parar();
+    pulsado.current = true;
+    setManosLibres(true);
+    void empezar();
+  }
   function alSoltar() {
     if (manosLibres) return;
     // Un toque corto deja grabando hasta el siguiente, aunque el micrófono aún se esté abriendo.
@@ -296,6 +304,8 @@ export function RadioDeRuta({ slug, salidaId, yo, ocultos = [] }: Props) {
         type="button"
         onPointerDown={alPulsar}
         onPointerUp={alSoltar}
+        // Con teclado o lector de pantalla no hay «mantener pulsado»: un toque empieza y otro manda.
+        onClick={(e) => e.detail === 0 && conTeclado()}
         onPointerCancel={() => grabando && !manosLibres && parar()}
         onContextMenu={(e) => e.preventDefault()}
         disabled={enviando}

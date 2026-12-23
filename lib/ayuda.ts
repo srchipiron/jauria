@@ -578,7 +578,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Puedo llevarme mis datos?",
     respuesta:
-      "Sí, cuando quieras. En «Perfil» → «Tu cuenta», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas, tus mensajes y la lista de tus fotos. Las hojas se abren con Excel, LibreOffice o Google Sheets, y lleva otro archivo completo que leen otras apps.",
+      "Sí, cuando quieras. En «Perfil» → «Tu cuenta», «Descargar mis datos» te baja un archivo con todo lo tuyo: Mi taller, tus salidas, tus puntos, tus motos, tus cuotas, tus mensajes, tus votos, las rutas que has guardado y la lista de tus fotos. Las hojas se abren con Excel, LibreOffice o Google Sheets, y lleva otro archivo completo que leen otras apps.",
     palabras: "descargar datos llevarme exportar copia guardar excel portabilidad cerrar irme otra app",
     donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta#mis-datos" },
   },

@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { ChevronLeft, X } from "lucide-react";
 import { marcarGuiaVista } from "@/lib/acciones";
+import { useDialogo } from "@/lib/dialogo";
 import type { Guia } from "@/lib/guias";
 import { cn } from "@/lib/utils";
 
@@ -22,9 +23,10 @@ function Reproductor({ guia, slug, alCerrar }: { guia: Guia; slug: string; alCer
     alCerrar(true);
   };
 
+  const caja = useDialogo(acabar);
+
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape") acabar();
       if (e.key === "ArrowRight" && !ultimo) setPaso((n) => n + 1);
       if (e.key === "ArrowLeft" && paso > 0) setPaso((n) => n - 1);
     };
@@ -38,7 +40,7 @@ function Reproductor({ guia, slug, alCerrar }: { guia: Guia; slug: string; alCer
   }, [paso, ultimo]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={guia.titulo} className="fixed inset-0 z-50 flex flex-col bg-background/97 backdrop-blur-md">
+    <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={guia.titulo} className="outline-none fixed inset-0 z-50 flex flex-col bg-background/97 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-md items-center justify-between gap-3 px-5 pt-[max(1rem,env(safe-area-inset-top))]">
         <p className="min-w-0 truncate text-sm font-semibold text-muted-foreground">{guia.titulo}</p>
         <button type="button" onClick={acabar} className="flex h-11 shrink-0 items-center gap-1 rounded-full px-3 font-semibold text-muted-foreground hover:text-foreground">

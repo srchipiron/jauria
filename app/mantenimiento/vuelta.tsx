@@ -24,8 +24,9 @@ export function VueltaAutomatica({ enMantenimiento }: { enMantenimiento: boolean
     const reloj = setInterval(async () => {
       try {
         const respuesta = await fetch("/mantenimiento/estado", { cache: "no-store" });
-        const { mantenimiento } = (await respuesta.json()) as { mantenimiento: boolean };
-        if (!mantenimiento) window.location.replace("/");
+        const { mantenimiento, bd } = (await respuesta.json()) as { mantenimiento: boolean; bd?: boolean };
+        // Con la base de datos reiniciándose, «mantenimiento» también sale en falso: hasta que no conteste, se espera.
+        if (!mantenimiento && bd) window.location.replace("/");
       } catch {
         // Sin conexión un momento: se vuelve a intentar.
       }

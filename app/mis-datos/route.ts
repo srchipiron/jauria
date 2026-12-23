@@ -31,7 +31,8 @@ Aquí tienes todo lo tuyo, para guardarlo o llevarlo a otra app:
 - motos.csv, cuotas.csv y mensajes.csv: tus motos, las cuotas que tienes pagadas y lo que has escrito en los chats.
 - fotos.csv: tus fotos, con el enlace para bajarlas.
 - papeles/: los papeles de tus motos que guardaste en Mi taller (póliza, permiso de circulación…), tal cual los subiste.
-- todo.json: todo lo anterior y más (perfil, clubes, votos, avisos…), en un formato que leen otras apps.
+- todo.json: todo lo anterior y más (perfil, clubes, votos, rutas guardadas, avisos que mandaste, uso de la app…), en un
+  formato que leen otras apps.
 
 Los .csv se abren con doble clic en Excel, LibreOffice o Google Sheets.
 `;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ImagePlus, LoaderCircle, X } from "lucide-react";
+import { useEsperarAlPreparar } from "@/lib/preparando";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -52,13 +53,6 @@ async function reducir(fichero: File, lado: number, formato: string, tope: numbe
   }
 }
 
-/**
- * Si se pulsa «Guardar» mientras el móvil aún prepara una foto, el envío espera y sale solo cuando está lista. Antes
- * salía sin la foto y sin avisar (lo pilló la prueba de recorrido en GitHub; le pasaría igual a un móvil lento).
- * Por formulario: cuántos selectores están preparando y el botón con el que se quiso enviar.
- */
-const enEspera = new WeakMap<HTMLFormElement, HTMLElement | null>();
-
 /** Lo que puede pesar el envío entero (el servidor admite 4 MB por formulario; se deja sitio para los textos). */
 const TOPE_DEL_ENVIO = 3.5 * 1024 * 1024;
 
@@ -82,34 +76,8 @@ export function SelectorDeFotos({ nombre, maximo, actuales = [], etiqueta, lado 
     campo.current.files = bandeja.files;
   }, [nuevas]);
 
-  // Mientras se prepara una foto, el envío del formulario se guarda para después (ver `enEspera`).
-  useEffect(() => {
-    const formulario = campo.current?.form;
-    if (!formulario) return;
-    const alEnviar = (evento: SubmitEvent) => {
-      if (Number(formulario.dataset.preparando ?? 0) <= 0) return;
-      evento.preventDefault();
-      evento.stopImmediatePropagation();
-      enEspera.set(formulario, evento.submitter);
-    };
-    formulario.addEventListener("submit", alEnviar, true);
-    return () => formulario.removeEventListener("submit", alEnviar, true);
-  }, []);
-  useEffect(() => {
-    const formulario = campo.current?.form;
-    if (!formulario || !trabajando) return;
-    formulario.dataset.preparando = String(Number(formulario.dataset.preparando ?? 0) + 1);
-    return () => {
-      const quedan = Math.max(0, Number(formulario.dataset.preparando ?? 1) - 1);
-      formulario.dataset.preparando = String(quedan);
-      if (quedan === 0 && enEspera.has(formulario)) {
-        const boton = enEspera.get(formulario) ?? null;
-        enEspera.delete(formulario);
-        // Después de que las fotos preparadas hayan pasado al campo oculto.
-        setTimeout(() => formulario.requestSubmit(boton));
-      }
-    };
-  }, [trabajando]);
+  // Mientras se prepara una foto, el envío del formulario se guarda para después.
+  useEsperarAlPreparar(campo, trabajando);
 
   // Cuando el formulario se vacía (tras guardar), se vacía también esto.
   useEffect(() => {

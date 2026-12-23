@@ -79,11 +79,7 @@ public class UbicacionService extends Service implements LocationListener {
             terminar();
             if (quitar != null) {
                 // Se avisa a la web para que borre tu posición; luego se apaga del todo.
-                trabajo.post(() -> {
-                    llamar(quitar, null, true);
-                    // Con su número: si mientras tanto se ha vuelto a compartir, no se apaga lo nuevo.
-                    stopSelf(id);
-                });
+                trabajo.post(() -> avisarDeQueParo(quitar, id, 1));
             } else {
                 stopSelf();
             }
@@ -166,6 +162,16 @@ public class UbicacionService extends Service implements LocationListener {
 
     private static long edad(Location donde) {
         return (SystemClock.elapsedRealtimeNanos() - donde.getElapsedRealtimeNanos()) / 1_000_000;
+    }
+
+    /** En el hilo de trabajo: que la web borre tu posición. Sin cobertura, lo intenta unas cuantas veces más. */
+    private void avisarDeQueParo(String quitar, int id, int intento) {
+        if (llamar(quitar, null, true) == null && intento < 5 && !quitar.equals(pase)) {
+            trabajo.postDelayed(() -> avisarDeQueParo(quitar, id, intento + 1), 5_000L * intento);
+            return;
+        }
+        // Con su número: si mientras tanto se ha vuelto a compartir, no se apaga lo nuevo.
+        stopSelf(id);
     }
 
     /** En el hilo de trabajo: manda la última posición y, si la web dice que se acabó, se para. */
