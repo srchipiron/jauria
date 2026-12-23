@@ -37,7 +37,7 @@ resultado, como todos: `GUIA.md` → «El taller»).
   privados ni datos sacados de grupos cerrados.
 - **Nunca engaña:** Javi habla como quien hace la app, sin perfiles falsos, sin opiniones inventadas, sin fingir ser
   un cliente. En foros y grupos, solo donde las normas permitan presentar una app (lo mira antes y lo apunta).
-- No promete nada que la app no haga hoy (mirar `app/page.tsx` y `lib/novedades.ts`) ni precios que no salgan de
+- No promete nada que la app no haga hoy (mirar `components/portada.tsx` y `lib/novedades.ts`) ni precios que no salgan de
   `lib/planes.ts`.
 
 ## Cada semana

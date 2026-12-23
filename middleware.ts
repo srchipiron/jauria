@@ -22,6 +22,8 @@ export async function middleware(peticion: NextRequest) {
     if (ABIERTO_EN_ESPERA.test(pathname)) return NextResponse.next();
     return NextResponse.redirect(`${PRUEBAS}${pathname}${search}`, 307);
   }
+  // La portada guardada solo se enseña en la raíz: con su propia dirección saldría repetida en los buscadores.
+  if (peticion.nextUrl.pathname === "/portada") return NextResponse.redirect(new URL("/", peticion.url), 308);
   // Para que, si hace falta entrar, después se vuelva a donde se iba (lo lee `exigirSocio`). Se pisa siempre: no vale
   // lo que mande el navegador.
   peticion.headers.set("x-jauria-ruta", peticion.nextUrl.pathname + peticion.nextUrl.search);

@@ -32,7 +32,8 @@ async function prepararJustificante(fichero: File, clubId: string) {
   return { bytes, tipo, ruta: `${clubId}/j.${crypto.randomUUID()}.${extension}` };
 }
 
-export async function apuntarMovimiento(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+/** Lee y comprueba lo escrito en un apunte (nuevo o corregido). Devuelve lo que hay que guardar o el error. */
+function leerApunte(datos: FormData) {
   const tipo: TipoMovimiento = datos.get("tipo") === "ingreso" ? "ingreso" : "gasto";
   const importe = leerEuros(texto(datos, "importe")) ?? Number.NaN;
   const concepto = texto(datos, "concepto").slice(0, 120);
@@ -43,6 +44,13 @@ export async function apuntarMovimiento(slug: string, _previo: EstadoAccion, dat
   if (!concepto) return { error: tipo === "gasto" ? "Escribe en qué se ha gastado, por ejemplo «Comida de la salida de otoño»." : "Escribe de dónde viene, por ejemplo «Patrocinio del taller Motos Paco»." };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha < "2000-01-01" || fecha > `${Number(hoy.slice(0, 4)) + 1}${hoy.slice(4)}`) return { error: "La fecha no parece correcta." };
   if (!categoriaValida(tipo, categoria)) return { error: "Elige de qué es." };
+  return { apunte: { tipo, fecha, concepto, categoria, importe: Math.round(importe * 100) / 100 } };
+}
+
+export async function apuntarMovimiento(slug: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const leido = leerApunte(datos);
+  if ("error" in leido) return { error: leido.error };
+  const { apunte } = leido;
 
   const supabase = await crearCliente();
   const { data: club } = await supabase.from("clubes").select("id").eq("slug", slug).maybeSingle();
@@ -56,11 +64,7 @@ export async function apuntarMovimiento(slug: string, _previo: EstadoAccion, dat
     .from("movimientos")
     .insert({
       club_id: club.id,
-      tipo,
-      fecha,
-      concepto,
-      categoria,
-      importe: Math.round(importe * 100) / 100,
+      ...apunte,
       justificante_ruta: preparado?.ruta ?? null,
       justificante_tipo: preparado?.tipo ?? null,
       justificante_bytes: preparado?.bytes.byteLength ?? null,
@@ -78,7 +82,20 @@ export async function apuntarMovimiento(slug: string, _previo: EstadoAccion, dat
     }
   }
   revalidatePath(`/c/${slug}/cuentas`);
-  return { ok: tipo === "gasto" ? "Gasto apuntado." : "Ingreso apuntado." };
+  return { ok: apunte.tipo === "gasto" ? "Gasto apuntado." : "Ingreso apuntado." };
+}
+
+/** Corregir un apunte hecho a mano (el justificante, si lo tiene, se queda). */
+export async function corregirMovimiento(slug: string, id: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id)) return { error: "No se encuentra el apunte." };
+  const leido = leerApunte(datos);
+  if ("error" in leido) return { error: leido.error };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("movimientos").update(leido.apunte).eq("id", id).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  if (!data?.length) return { error: "No se encuentra el apunte: puede que alguien lo haya quitado." };
+  revalidatePath(`/c/${slug}/cuentas`);
+  return { ok: "Apunte corregido." };
 }
 
 /** Poner el justificante a un apunte que no lo tiene. */

@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.66",
+    fecha: "2026-12-23",
+    titulo: "Las cuentas se corrigen sin borrar",
+    cambios: [
+      "En «Cuentas», si te equivocas en el importe, el día o de qué es, toca el apunte y «Corregir este apunte». Antes había que borrarlo y hacerlo otra vez, con su ticket y todo.",
+      "La portada de Jauría se abre antes, sobre todo la primera vez que entras en un rato.",
+    ],
+    nota: "Quien lleva el dinero del club bastante hace. Bailar dos números le pasa a cualquiera, y no es para volver a buscar el ticket.",
+  },
+  {
     version: "0.89.65",
     fecha: "2026-12-23",
     titulo: "Un pago apuntado no se borra con el dedo",
@@ -53,17 +63,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Otro repaso de arriba abajo, esta vez pensando en el arcén: pinchado, sin cobertura y con guantes. Ahí es donde una app tiene que hacerlo bien.",
   },
-  {
-    version: "0.89.63",
-    fecha: "2026-12-22",
-    titulo: "Quien abre tu enlace sabe a qué viene",
-    cambios: [
-      "Al abrir la invitación o el enlace de tu club o grupo se ve qué es Jauría, cuál es la próxima salida y cuántos sois ya, antes de pedir ningún dato.",
-      "Crearse la cuenta con el enlace de entrada pide un dato menos: la moto ya la pondrá cada uno cuando quiera, en «Mis motos».",
-      "En «Entrada con enlace», quien lleva a la gente ve también cuántas veces se ha abierto sin cuenta. Si lo abren y no entra nadie, es que alguien se ha atascado.",
-    ],
-    nota: "Pasas el enlace al grupo de WhatsApp, lo abren y no entra nadie. Normal: les pedíamos los datos sin contarles para qué. Ahora se cuenta primero.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -71,6 +70,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Al abrir la invitación o el enlace de tu club o grupo se ve qué es Jauría, cuál es la próxima salida y cuántos sois, antes de pedir ningún dato; y quien lleva a la gente ve cuántas veces se ha abierto sin cuenta.",
       "Si se te olvida la contraseña, el email que acabas de escribir ya sale puesto para pedir el enlace.",
       "En el móvil, al abrir una salida ves su nombre, día, hora y punto de encuentro antes que los avisos de la DGT y los peligros de la ruta.",
       "La app no deja poner contraseñas de las que se adivinan, y el enlace de entrada de tu club o grupo vale 90 días: quien lleva a la gente lo alarga con un botón y sigue siendo el mismo.",

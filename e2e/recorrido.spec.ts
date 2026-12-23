@@ -1539,7 +1539,8 @@ test("la portada enseña la ruta de la semana, con su forma y sin dónde se qued
   });
   expect(error).toBeNull();
   try {
-    await page.goto("/");
+    // Con `?q=` se monta en el momento: la de siempre está guardada y tarda hasta 5 minutos en enterarse.
+    await page.goto("/?q=");
     const semana = page.getByRole("link", { name: /La ruta de la semana/ });
     await expect(semana).toContainText("Vuelta por la Alpujarra");
     await expect(semana.getByRole("img", { name: "Forma de la ruta" })).toBeVisible();
@@ -1549,6 +1550,24 @@ test("la portada enseña la ruta de la semana, con su forma y sin dónde se qued
   } finally {
     await servicio.from("salidas").delete().eq("id", id);
   }
+});
+
+test("la portada sale ya hecha a quien no ha entrado, y quien ha entrado va a su club", async ({ page, request }) => {
+  const guardada = await request.get("/?de=instagram");
+  expect(guardada.status()).toBe(200);
+  // Guardada: no se monta en cada visita (si vuelve a decir «no-store», algo de la portada lee cookies).
+  expect(guardada.headers()["cache-control"]).toContain("s-maxage=300");
+  expect(await guardada.text()).toMatch(/<link rel="canonical" href="[^"]*:3002\/?"/);
+  // Con su propia dirección no se enseña: lleva a la raíz.
+  const directa = await request.get("/portada", { maxRedirects: 0 });
+  expect(directa.status()).toBe(308);
+  // El buscador de clubes sigue funcionando.
+  await page.goto("/?q=viento");
+  await expect(page.getByRole("link", { name: /Motoclub Viento Sur/ }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Moto Club Cabo Mayor/ })).toHaveCount(0);
+  await entrar(page, "socio@demo.test");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
 });
 
 test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) => {
@@ -4349,6 +4368,23 @@ test("la junta apunta un gasto con la foto del ticket, lo ve y lo quita", async 
   expect(respuesta.status()).toBe(200);
   expect(respuesta.headers()["content-type"]).toMatch(/^image\//);
 
+  // Se corrige sin borrarlo: sale con lo que tenía puesto, y el justificante se queda.
+  await page.getByRole("button", { name: "Corregir este apunte" }).click();
+  const corregir = page.locator("form").filter({ has: page.getByRole("button", { name: "Guardar los cambios" }) });
+  await expect(corregir.getByLabel("Importe (€)")).toHaveValue("312,50");
+  await expect(corregir.getByRole("radio", { name: "Comidas" })).toBeChecked();
+  await corregir.getByLabel("Importe (€)").fill("0");
+  await corregir.getByRole("button", { name: "Guardar los cambios" }).click();
+  await expect(corregir.getByText(/El importe no parece correcto/)).toBeVisible();
+  await expect(corregir.getByLabel("En qué")).toHaveValue(concepto);
+  await corregir.getByLabel("Importe (€)").fill("1.213,05");
+  await corregir.locator("label").filter({ hasText: /^Ingreso$/ }).click();
+  await corregir.getByRole("button", { name: "Guardar los cambios" }).click();
+  await expect(corregir.getByText("Apunte corregido.")).toBeVisible();
+  await expect(fila).toContainText("+1213,05");
+  await expect(fila).toContainText("Otros");
+  await expect(enlace).toBeVisible();
+
   await page.getByRole("button", { name: "Quitar este apunte" }).click();
   await expect(page.getByRole("button", { name: new RegExp(concepto) })).toHaveCount(0);
 });
@@ -5357,7 +5393,8 @@ test("el club manda su pegatina y sale en el muro cuando la administración la a
     // Sin aceptar, la portada no la enseña.
     const fuera = await browser.newContext();
     const visitante = await fuera.newPage();
-    await visitante.goto("/");
+    // Con `?q=`, la de este momento: la guardada puede recordar la de una pasada anterior de esta prueba.
+    await visitante.goto("/?q=");
     await expect(visitante.getByRole("img", { name: "Pegatina de Motoclub Viento Sur" })).toHaveCount(0);
 
     // La administración la acepta.
@@ -5372,8 +5409,11 @@ test("el club manda su pegatina y sale en el muro cuando la administración la a
     await expect(admin.getByText("En el muro", { exact: true })).toBeVisible();
     await otra.close();
 
-    // Ya sale en el muro y lleva a la web del club.
+    // Ya sale en el muro y lleva a la web del club. Se pregunta primero al servidor: la portada guardada se rehace al
+    // aceptarla. (Con `next start` el navegador puede enseñar su copia de antes; en Vercel no la guarda.)
+    expect(await (await visitante.request.get("/")).text()).toContain("El muro de pegatinas");
     await visitante.goto("/");
+    await visitante.reload();
     await expect(visitante.getByRole("heading", { name: "El muro de pegatinas" })).toBeVisible();
     await visitante.getByRole("img", { name: "Pegatina de Motoclub Viento Sur" }).click();
     await expect(visitante).toHaveURL(/\/c\/demo$/);
