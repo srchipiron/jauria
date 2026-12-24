@@ -2,7 +2,7 @@
 
 import { intentar } from "@/lib/intentar";
 import { vibrar } from "@/lib/vibrar";
-import { useActionState, useEffect, useId, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
 import { Ban, CircleAlert, CircleCheck, LoaderCircle, LogOut, Trash2, Undo2, UserCheck, X } from "lucide-react";
 import { Button, type buttonVariants } from "@/components/ui/button";
 import type { VariantProps } from "class-variance-authority";
@@ -47,6 +47,26 @@ function iconoDeBotonSinBorde(texto: string) {
   return null;
 }
 
+const Envio = createContext<{ enviando: boolean; error?: string }>({ enviando: false });
+
+/**
+ * Otro botón de enviar a mitad de un formulario largo, donde ya está lo imprescindible. Enseña ahí mismo el error, que
+ * al pie no se vería.
+ */
+export function EnviarYa({ boton, texto, className }: { boton: string; texto: string; className?: string }) {
+  const { enviando, error } = useContext(Envio);
+  return (
+    <div className={cn("flex flex-col gap-3 border-y border-tono/10 py-5", className)}>
+      <p className="text-foreground/85">{texto}</p>
+      {error ? <p className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">{error}</p> : null}
+      <Button type="submit" size="lg" disabled={enviando} className="w-full">
+        {enviando ? <LoaderCircle className="animate-spin" /> : null}
+        {boton}
+      </Button>
+    </div>
+  );
+}
+
 export function Formulario({ accion, boton, children, className, variante, tamano, vaciar = true, confirmar, confirmarSi, icono }: Props) {
   const [estado, enviar, enviando] = useActionState((previo: EstadoAccion, datos: FormData) => intentar(() => accion(previo, datos)), {});
   const formulario = useRef<HTMLFormElement>(null);
@@ -81,6 +101,8 @@ export function Formulario({ accion, boton, children, className, variante, taman
 
   function alEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    // Con dos botones o un toque doble, que no salga dos veces.
+    if (enviando) return;
     const datos = new FormData(evento.currentTarget);
     // El servidor no admite envíos de más de 4 MB: mejor decirlo aquí que dejar que falle sin explicación.
     let peso = 0;
@@ -102,7 +124,7 @@ export function Formulario({ accion, boton, children, className, variante, taman
 
   return (
     <form ref={formulario} onSubmit={alEnviar} className={cn("flex flex-col gap-4", className)}>
-      {children}
+      <Envio.Provider value={{ enviando, error: pesado ?? estado.error }}>{children}</Envio.Provider>
       {pesado || estado.error ? (
         <p role="alert" className="flex items-start gap-2 border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
           <CircleAlert className="mt-0.5 size-4 shrink-0" />
@@ -117,8 +139,9 @@ export function Formulario({ accion, boton, children, className, variante, taman
       ) : null}
       <Button type="submit" variant={variante} size={tamano} disabled={enviando} className="w-full">
         {enviando ? <LoaderCircle className="animate-spin" /> : (icono ?? (variante === "ghost" ? iconoDeBotonSinBorde(boton) : null))}
-        {/* Un nombre largo dentro del botón («Dar de baja a …») se corta con «…» en vez de ensanchar la pantalla. */}
-        <span className="min-w-0 truncate">{boton}</span>
+        {/* Un nombre largo dentro del botón («Dar de baja a …») pasa a dos líneas y luego se corta con «…», en vez de
+            ensanchar la pantalla. Con una sola se quedaba «Abrir la entrada con un enl…». */}
+        <span className="line-clamp-2 min-w-0 leading-tight whitespace-normal [overflow-wrap:anywhere]">{boton}</span>
       </Button>
     </form>
   );

@@ -29,6 +29,20 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.70",
+    fecha: "2026-12-24",
+    titulo: "Lo importante, más a mano",
+    cambios: [
+      "Al apuntarte a una salida, y en el inicio, te pregunto si quieres que te avise en el móvil. Dices que sí y ya está: si cambia la hora, si se cancela o si alguien escribe, te llega aunque tengas Jauría cerrada.",
+      "Mi perfil empieza por ti, con tu foto y tu moto, y un botón que te lleva derecho a cambiar tus datos.",
+      "Al abrir una salida ves antes de qué va y quién va; las alturas, el tiempo y las gasolineras vienen después.",
+      "Para crear una salida basta con el nombre, el día y el sitio: ahí mismo tienes el botón. La ruta y lo demás, si quieres, debajo o más tarde.",
+      "El panel para llevar el club o grupo es bastante más corto, con quien pide entrar lo primero.",
+      "La campana baja cuando miras los avisos, y en el chat la caja de escribir está siempre abajo.",
+    ],
+    nota: "Los avisos del móvil estaban desde hace semanas, pero había que marcar una casilla, guardar y luego dar permiso en otro botón. Casi nadie los tenía puestos, y no me extraña.",
+  },
+  {
     version: "0.89.69",
     fecha: "2026-12-24",
     titulo: "Sin punto en el mapa también se sale",
@@ -48,18 +62,6 @@ export const NOVEDADES: Novedad[] = [
       "Si creas una salida y se te olvida elegir el día, ahora te lo digo en rojo y te llevo a él.",
     ],
   },
-  {
-    version: "0.89.67",
-    fecha: "2026-12-23",
-    titulo: "Pon el día y el sitio, y avisa",
-    cambios: [
-      "Si acabas de crear tu club o grupo, en el inicio te pregunto cuándo salís y dónde quedáis. Con eso sale la primera salida y el mensaje para vuestro grupo de WhatsApp, ya escrito.",
-      "Quien abre ese mensaje sin tener cuenta se la crea ahí mismo y llega derecho a la salida, para apuntarse. Quien ya está dentro, también.",
-      "«Avisar por WhatsApp», en cualquier salida, manda ese mismo enlace si tenéis abierta la entrada. Antes pedía una cuenta a quien todavía no la tenía.",
-      "Al pegar en WhatsApp el enlace para entrar o una invitación, sale el nombre de tu club o grupo y la próxima salida, con su imagen.",
-    ],
-    nota: "Habéis creado unos cuantos grupos este mes y casi ninguno ha llegado a salir. Era cosa mía: os hacía dar muchas vueltas para algo que en la calle son dos frases, «el domingo a las nueve en la gasolinera» y «¿quién viene?».",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -67,6 +69,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Recién creado tu club o grupo, dices qué día salís y dónde quedáis, y te queda la primera salida hecha y el mensaje de WhatsApp escrito, con el nombre del club y la salida en la vista previa.",
       "«Tengo un problema en ruta» enseña tus coordenadas en grande, avisa si la posición es solo aproximada y guarda lo escrito si no hay cobertura; y si tu ubicación deja de salir, te lo dice.",
       "Al abrir la invitación o el enlace de tu club o grupo se ve qué es Jauría, cuál es la próxima salida y cuántos sois, antes de pedir ningún dato; y quien lleva a la gente ve cuántas veces se ha abierto sin cuenta.",
       "Si se te olvida la contraseña, el email que acabas de escribir ya sale puesto para pedir el enlace.",

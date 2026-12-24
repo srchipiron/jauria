@@ -11,6 +11,7 @@ import { Avatar } from "@/components/avatar";
 import { Chat, type Mensaje } from "@/components/chat";
 import { EnDirecto } from "@/components/en-directo";
 import { BotonSuelto } from "@/components/boton-suelto";
+import { AvisameEnElMovil } from "@/components/avisos";
 import { EstoyAqui } from "@/components/estoy-aqui";
 import { PedirParada } from "@/components/pedir-parada";
 import { ProblemaEnRuta } from "@/components/problema-en-ruta";
@@ -437,6 +438,35 @@ export default async function DetalleDeSalida({
           </div>
   );
 
+  const primeroQueEs = !pasada && !enDirecto;
+  const descripcion = salida.descripcion ? <Texto>{salida.descripcion}</Texto> : null;
+  // Quién va, en caras: cada una lleva a su ficha. La lista entera (con motos y llegadas) está más abajo.
+  const quienVa =
+    puede("privado.ver") && asistentes.length && !pasada ? (
+    <section aria-labelledby="van-caras">
+      <h2 id="van-caras" className="mb-3 text-lg font-bold">
+        {/* Solo cuántos van: las plazas que quedan ya están en la hoja de datos de abajo. */}
+        {salida.apuntados === 1 ? "Va 1" : `Van ${salida.apuntados}`}
+      </h2>
+      <ul className="flex flex-wrap gap-1.5" aria-label="Caras de quién va">
+        {asistentes.slice(0, asistentes.length > 6 ? 5 : 6).map((a) => (
+          <li key={a.usuario_id}>
+            <Link href={`/c/${slug}/socios/${a.usuario_id}`} aria-label={nombreVisible(a.perfiles)} title={nombreVisible(a.perfiles)} className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <Avatar nombre={nombreVisible(a.perfiles)} foto={a.perfiles?.foto_ruta} className="size-11 text-lg" />
+            </Link>
+          </li>
+        ))}
+        {asistentes.length > 6 ? (
+          <li>
+            <a href="#quien-va" aria-label={`Ver a los ${asistentes.length} que van`} className="flex size-11 items-center justify-center rounded-full bg-muted font-bold">
+              +{asistentes.length - 5}
+            </a>
+          </li>
+        ) : null}
+      </ul>
+    </section>
+  ) : null;
+
   // En el ordenador ancho (xl), dos columnas: a la izquierda la salida (nombre, tiempo, quién va…) y a la derecha el
   // mapa, alto y quieto al bajar. En el móvil, el orden de siempre: los grupos llevan `order-*` y la columna de la
   // izquierda es `contents` hasta `xl`.
@@ -469,6 +499,13 @@ export default async function DetalleDeSalida({
         </div>
       ) : null}
       {preparar && !toqueDeLlegar ? <div className="order-2 xl:order-3">{preparar}</div> : null}
+      {/* Lo que decide si vas: de qué va y quién va. Estaba cuatro pantallas más abajo, detrás de alturas, tiempo y
+          gasolineras (24/12/2026). El día de la salida manda lo del camino y vuelven a su sitio. */}
+      <div className="order-5 flex flex-col gap-8 empty:hidden xl:order-4">
+        {voy && !pasada && !cancelada ? <AvisameEnElMovil donde="salida" /> : null}
+        {primeroQueEs ? descripcion : null}
+        {primeroQueEs ? quienVa : null}
+      </div>
       {/* En el móvil, primero qué salida es (nombre, día y hora) y luego los avisos de la ruta: con la DGT delante, el
           nombre quedaba fuera de la primera pantalla (auditoría del 21/12/2026). */}
       <div className="order-5 flex flex-col gap-8 empty:hidden xl:order-4">
@@ -560,31 +597,7 @@ export default async function DetalleDeSalida({
       {antesDeSalir ? <AntesDeSalir salidaId={salida.id} cosas={antesDeSalir} taller={`/c/${slug}/taller`} /> : null}
       {conHoja ? <GuardarSinCobertura hoja={`/c/${slug}/salidas/${salida.id}/hoja`} /> : null}
 
-      {/* Quién va, en caras: cada una lleva a su ficha. La lista entera (con motos y llegadas) está más abajo. */}
-      {puede("privado.ver") && asistentes.length && !pasada ? (
-        <section aria-labelledby="van-caras">
-          <h2 id="van-caras" className="mb-3 text-lg font-bold">
-            {/* Solo cuántos van: las plazas que quedan ya están en la hoja de datos de abajo. */}
-            {salida.apuntados === 1 ? "Va 1" : `Van ${salida.apuntados}`}
-          </h2>
-          <ul className="flex flex-wrap gap-1.5" aria-label="Caras de quién va">
-            {asistentes.slice(0, asistentes.length > 6 ? 5 : 6).map((a) => (
-              <li key={a.usuario_id}>
-                <Link href={`/c/${slug}/socios/${a.usuario_id}`} aria-label={nombreVisible(a.perfiles)} title={nombreVisible(a.perfiles)} className="block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <Avatar nombre={nombreVisible(a.perfiles)} foto={a.perfiles?.foto_ruta} className="size-11 text-lg" />
-                </Link>
-              </li>
-            ))}
-            {asistentes.length > 6 ? (
-              <li>
-                <a href="#quien-va" aria-label={`Ver a los ${asistentes.length} que van`} className="flex size-11 items-center justify-center rounded-full bg-muted font-bold">
-                  +{asistentes.length - 5}
-                </a>
-              </li>
-            ) : null}
-          </ul>
-        </section>
-      ) : null}
+      {primeroQueEs ? null : quienVa}
 
       {/* Los datos que quedan, como una hoja de ruta: qué es cada cosa en pequeño y el dato al lado. */}
       <dl className="grid grid-cols-[6.5rem_1fr] border-t border-tono/10 lg:grid-cols-[7rem_1fr_7rem_1fr] xl:grid-cols-[6.5rem_1fr]">
@@ -764,7 +777,7 @@ export default async function DetalleDeSalida({
         )}
       </section>
 
-      {salida.descripcion ? <Texto>{salida.descripcion}</Texto> : null}
+      {primeroQueEs ? null : descripcion}
 
       {conMapaArriba ? cartelArriba : null}
 

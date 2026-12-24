@@ -1544,6 +1544,19 @@ export async function guardarAvisos(slug: string, _previo: EstadoAccion, datos: 
   return { ok: "Guardado. Así te avisaremos a partir de ahora." };
 }
 
+/** «Sí, avísame»: enciende el aviso en la pantalla del móvil sin tocar lo demás. El permiso lo pide el móvil (`components/avisos.tsx`). */
+export async function encenderAvisosDelMovil(slug: string): Promise<{ error?: string }> {
+  const supabase = await crearCliente();
+  const { data: sesion } = await supabase.auth.getUser();
+  if (!sesion.user) return { error: "Tienes que entrar otra vez." };
+  const { error } = await supabase
+    .from("preferencias_avisos")
+    .upsert({ usuario_id: sesion.user.id, en_pantalla: true, actualizado_en: new Date().toISOString() });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  return {};
+}
+
 /** Da por visto todo lo que hay pendiente en el club. */
 export async function marcarTodoVisto(slug: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   const { supabase, clubId } = await idDelClub(slug);

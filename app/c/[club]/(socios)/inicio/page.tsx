@@ -25,6 +25,7 @@ import { exigirSocio, misBloqueados, misClubes } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { misRutasGuardadas } from "@/lib/rutas-guardadas";
 import { COLUMNAS_SALIDA, esClub, nombreVisible, palabras, type Noticia, type Salida } from "@/lib/tipos";
+import { AvisameEnElMovil } from "@/components/avisos";
 import { Avatar } from "@/components/avatar";
 import { COLUMNAS_NOTICIA } from "@/lib/tipos";
 
@@ -275,7 +276,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const nuevo = !!miAlta?.alta_en && Date.now() - Date.parse(miAlta.alta_en as string) < 14 * 86_400_000;
   const pasosIniciales: PasoInicial[] | null = nuevo
     ? [
-        { clave: "foto", texto: "Pon tu foto, para que te reconozcan", href: `/c/${slug}/perfil`, hecho: !!foto },
+        { clave: "foto", texto: "Pon tu foto, para que te reconozcan", href: `/c/${slug}/perfil#mis-datos`, hecho: !!foto },
         { clave: "moto", texto: "Apunta tu moto", href: `/c/${slug}/perfil/motos`, hecho: !!(nombreDeMoto || tipoDeMoto || fotoDeMoto) },
         ...(veoLoPrivado
           ? [
@@ -418,6 +419,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       </section>
       )}
 
+      {sinEstrenar || !veoLoPrivado ? null : <AvisameEnElMovil donde="inicio" className="order-1 xl:order-none" />}
+
       {/* Cuatro cuadros, cada uno a su sitio: tus puntos, el chat, el reto del mes y lo que vence en Mi taller. */}
       <nav aria-label="De un vistazo" className="order-1 grid grid-cols-2 gap-3 xl:order-none">
         {miRango ? (
@@ -444,7 +447,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                   <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(4, Math.min(100, (retoCercano.n / retoCercano.meta) * 100))}%` }} />
                 </span>
-                <span className="line-clamp-2 text-sm text-muted-foreground">
+                <span className="line-clamp-3 text-sm text-muted-foreground">
                   {Math.min(retoCercano.n, retoCercano.meta)} de {retoCercano.meta}: {retoCercano.titulo}
                 </span>
               </>
@@ -510,7 +513,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
       {/* Sin repetir: en sus dos primeras semanas, la foto ya la piden «Tus primeros pasos» (auditoría del 8/12/2026). */}
       {(!foto || !fotoDeMoto) && !(nuevo && !foto) ? (
-        <Link href={`/c/${slug}/perfil`} className="order-4 flex items-center gap-3 border-l-4 border-primary/60 bg-card py-3 pr-3 pl-4 hover:bg-muted xl:order-none">
+        <Link href={`/c/${slug}/perfil#mis-datos`} className="order-4 flex items-center gap-3 border-l-4 border-primary/60 bg-card py-3 pr-3 pl-4 hover:bg-muted xl:order-none">
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{!foto && !fotoDeMoto ? "Pon tu foto y la de tu moto" : !foto ? "Te falta tu foto" : "Te falta la foto de tu moto"}</span>
             <span className="text-sm text-muted-foreground">Así en el {pal.club} te ponen cara. Es un momento.</span>

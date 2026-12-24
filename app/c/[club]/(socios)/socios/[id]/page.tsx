@@ -129,7 +129,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
         <div className="flex min-w-0 flex-col gap-8">
           {soyYo ? (
             <Button asChild variant="outline">
-              <Link href={`/c/${slug}/perfil`}>Editar mi perfil</Link>
+              <Link href={`/c/${slug}/perfil#mis-datos`}>Editar mi perfil</Link>
             </Button>
           ) : null}
 

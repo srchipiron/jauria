@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ajustesManada } from "@/lib/ajustes-manada";
-import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, TriangleAlert, KeyRound, DoorOpen, CupSoda, Inbox, ScrollText, Package } from "lucide-react";
+import { ArrowLeftRight, Bell, ChevronRight, CircleHelp, IdCard, Wallet, LifeBuoy, Lock, ShieldCheck, Smartphone, Store, UserRound, FileText, Wrench, GraduationCap, LogOut, Medal, Pencil, TriangleAlert, KeyRound, DoorOpen, CupSoda, Inbox, ScrollText, Package } from "lucide-react";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { ElegirTema } from "@/components/elegir-tema";
 import { Compartir } from "@/components/compartir";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
+import { Avatar } from "@/components/avatar";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
@@ -51,10 +53,24 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
     <div className="flex flex-col gap-8 xl:col-start-1">
       <div>
         <h1 className="titular text-3xl">Mi perfil</h1>
-        <p className="mt-1.5 flex flex-wrap items-center gap-2 text-muted-foreground">
-          {club.nombre} <Badge>{papelEnElClub(miClub, club.tipo, p?.genero)}</Badge>
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">Entras con {usuario.email}</p>
+        {/* Quién eres, con tu foto, y a un toque de cambiarlo: el formulario está tres pantallas más abajo. */}
+        <div className="mt-3 flex items-center gap-4">
+          <Avatar nombre={p?.mote || p?.nombre} foto={p?.foto_ruta} className="size-16 text-2xl" />
+          <div className="min-w-0">
+            <p className="text-xl leading-tight font-bold [overflow-wrap:anywhere]">{p?.mote || p?.nombre}</p>
+            {p?.moto ? <p className="mt-0.5 text-muted-foreground [overflow-wrap:anywhere]">{p.moto}</p> : null}
+            <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              {club.nombre} <Badge>{papelEnElClub(miClub, club.tipo, p?.genero)}</Badge>
+            </p>
+          </div>
+        </div>
+        <Button asChild variant="outline" className="mt-4 w-full xl:hidden">
+          <a href="#mis-datos">
+            <Pencil />
+            Cambiar mi foto y mis datos
+          </a>
+        </Button>
+        <p className="mt-3 text-sm text-muted-foreground [overflow-wrap:anywhere]">Entras con {usuario.email}</p>
       </div>
 
       {sinConfirmar ? (
@@ -209,7 +225,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
           <li>
             <Link href={`/c/${slug}/avisos`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <Bell className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Mis avisos: qué quiero que me avise</span>
+              <span className="flex-1 font-semibold">Mis avisos</span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>
@@ -223,28 +239,28 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
           <li>
             <Link href={`/c/${slug}/socios/${usuario.id}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <UserRound className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Ver mi ficha como la ven los demás</span>
+              <span className="flex-1 font-semibold">Así me ven los demás</span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>
           <li>
             <Link href={`/c/${slug}/guias`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <GraduationCap className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Guías paso a paso: cómo se usa la app</span>
+              <span className="flex-1 font-semibold">Guías paso a paso</span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>
           <li>
             <Link href={`/c/${slug}/ayuda`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <CircleHelp className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Ayuda: qué hace cada rol y cómo usarla</span>
+              <span className="flex-1 font-semibold">Ayuda</span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>
           <li>
             <Link href={`/instalar?club=${slug}`} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
               <Smartphone className="size-5 shrink-0 text-primary" />
-              <span className="flex-1 font-semibold">Cómo instalarla en el móvil</span>
+              <span className="flex-1 font-semibold">Instalarla en el móvil</span>
               <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>
@@ -273,7 +289,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
 
     </div>
       <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" tamano="lg" vaciar={false} className="gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
-        <section>
+        <section id="mis-datos" className="scroll-mt-20">
           <TituloSeccion>Tus fotos</TituloSeccion>
           <Card className="flex flex-col gap-5">
             <div>

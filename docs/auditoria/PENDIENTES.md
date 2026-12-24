@@ -44,7 +44,7 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
 
 - **Mejora** · ~~«Ábrela a todo el mundo» prometía que se apuntaran de otros clubes~~ (texto corregido en 0.89.53). Queda
   pensar un «Voy» de un toque para quien ya tiene cuenta en otro club, en vez de mandarle al «Quiero unirme».
-- **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
+- **Leves** · `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
   «esto no es para tu papel»); (22/12: las que daban 404 ya lo explican dentro del club; y `/logros` también desde el 23/12); ~~un apunte de las cuentas
   no se corrige~~ (arreglado 23/12, 0.89.66); ~~cargo o nombre largo sin espacios desborda `/junta` e invitaciones~~ (arreglado 21/12);~~dos normas con el mismo número~~ (arreglado 21/12);

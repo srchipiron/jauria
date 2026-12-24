@@ -5,8 +5,6 @@ import { Bike, ChevronRight, Headphones, FileSpreadsheet, Mail, Palette, Pencil,
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { MAXIMO_DE_FOTOS } from "@/lib/fotos";
 import { Avatar } from "@/components/avatar";
-import { FormularioNuevaSalida } from "@/components/formulario-salida";
-import { mapaDelClub } from "@/lib/inicio-mapa";
 import { DenunciasDelClub } from "@/components/denuncias-del-club";
 import { Formulario } from "@/components/formulario";
 import { VerMas } from "@/components/ver-mas";
@@ -62,9 +60,6 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   const gestionaSocios = puede("socios.gestionar");
   const nada = Promise.resolve({ data: null, error: null });
   // Todo a la vez: cada consulta es un viaje a la base de datos.
-  // Dónde empieza el mapa de «Nueva salida» y los sitios donde soléis quedar, como en «Crear salida» (antes aquí salía
-  // toda España). Se pide a la vez que lo demás.
-  const mapaPedido = puede("salidas.organizar") ? mapaDelClub(club.id) : Promise.resolve({ inicio: null, habituales: [], rutas: [], paradas: [] });
   const [{ data: solicitudes, error: sinSolicitudes }, { data: miembros }, { data: pendientes }, { data: listaDeNoticias }, { data: entrada }, , { count: denunciasAbiertas, error: sinDenuncias }] = await Promise.all([
     gestionaSocios
       ? supabase.from("solicitudes").select("id, nombre, email, telefono, moto, mensaje, creado_en, usuario_id").eq("club_id", club.id)
@@ -89,8 +84,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       : Promise.resolve({ count: 0, error: null }),
   ]);
   // Invitaciones de otros clubes a una salida, sin contestar (migración 121).
-  const [mapa, { data: invitacionesDeOtros }, { data: dePlan }] = await Promise.all([
-    mapaPedido,
+  const [{ data: invitacionesDeOtros }, { data: dePlan }] = await Promise.all([
     puede("salidas.organizar") ? supabase.rpc("invitaciones_sin_contestar", { p_club: club.id }) : Promise.resolve({ data: 0 }),
     // Cómo está el plan: si vence pronto, ha vencido o está parado, sale arriba en «Te espera».
     puede("club.administrar") ? supabase.rpc("estado_de_mi_plan", { p_club: club.id }).maybeSingle() : Promise.resolve({ data: null }),
@@ -126,7 +120,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
   const atajos = [
     puede("noticias.publicar") && { href: "#noticia", texto: "Nueva noticia" },
     puede("noticias.publicar") && { href: "#noticias", texto: "Noticias publicadas" },
-    puede("salidas.organizar") && { href: "#salida", texto: "Nueva salida" },
+    puede("salidas.organizar") && { href: `/c/${slug}/salidas/nueva`, texto: "Nueva salida" },
     gestionaSocios && (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: `Reportes (${denunciasAbiertas})` },
     gestionaSocios && { href: "#invitar", texto: `Invitar a un ${club.tipo === "grupo" ? "miembro" : "socio"}` },
     gestionaSocios && { href: "#solicitudes", texto: `Quieren entrar (${solicitudes?.length ?? 0})` },
@@ -165,6 +159,17 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           ) : gestionaSocios && !sinSolicitudes && !sinDenuncias ? (
             <p className="mt-3 text-muted-foreground">Nada pendiente: ni solicitudes ni reportes.</p>
           ) : null}
+        {/* Atajos en dos columnas iguales (y 44 px de alto): se encuentran de un vistazo y se aciertan con el dedo. En el ordenador, 3-4. */}
+        <p className="rotulo mt-6 mb-1">Ir directo a</p>
+        <ul className="grid grid-cols-2 gap-x-4 border-t border-tono/10 lg:grid-cols-3 xl:grid-cols-4">
+          {atajos.map((a) => (
+            <li key={a.href} className="border-b border-tono/10">
+              <a href={a.href} className="flex h-full min-h-12 items-center py-2 leading-tight font-semibold transition-colors hover:text-primary">
+                {a.texto}
+              </a>
+            </li>
+          ))}
+        </ul>
         {/* Las tres puertas grandes: una debajo de otra en el móvil, en fila en el ordenador. */}
         <div className="mt-5 flex flex-col border-t border-tono/10 empty:hidden lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-6 lg:border-t-0">
         {puede("club.administrar") ? (
@@ -202,25 +207,15 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           </Link>
         ) : null}
         </div>
-        {/* Atajos en dos columnas iguales (y 44 px de alto): se encuentran de un vistazo y se aciertan con el dedo. En el ordenador, 3-4. */}
-        <p className="rotulo mt-6 mb-1">Ir directo a</p>
-        <ul className="grid grid-cols-2 gap-x-4 border-t border-tono/10 lg:grid-cols-3 xl:grid-cols-4">
-          {atajos.map((a) => (
-            <li key={a.href} className="border-b border-tono/10">
-              <a href={a.href} className="flex h-full min-h-12 items-center py-2 leading-tight font-semibold transition-colors hover:text-primary">
-                {a.texto}
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
 
-      {/* En el móvil, todo en una columna en el orden de siempre (los `order-*`). En un ordenador ancho, dos columnas:
-          a la izquierda lo que se crea (noticia, salida, invitación) y a la derecha lo que se revisa. */}
+      {/* En el móvil, todo en una columna (los `order-*`): primero la gente que espera e invitar, luego las noticias y la
+          lista. La salida nueva tiene su pantalla: aquí eran cinco pantallas repetidas (24/12/2026). En un ordenador ancho, dos columnas:
+          a la izquierda lo que se crea (noticia, invitación) y a la derecha lo que se revisa. */}
       <div className="flex flex-col gap-8 xl:grid xl:grid-cols-2 xl:items-start xl:gap-8">
       <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
       {puede("noticias.publicar") ? (
-        <section className="order-2 xl:order-none">
+        <section className="order-5 xl:order-none">
           <TituloSeccion id="noticia">Nueva noticia</TituloSeccion>
           <Card>
             <Formulario accion={publicarNoticia.bind(null, slug)} boton="Publicar noticia">
@@ -266,7 +261,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       ) : null}
 
       {gestionaSocios ? (
-          <section className="order-5 xl:order-none">
+          <section className="order-3 xl:order-none">
             <TituloSeccion id="invitar">Invitar a un {club.tipo === "grupo" ? "miembro" : "socio"}</TituloSeccion>
             {/* Entrada con enlace: un enlace único para todos (abierto) o solo invitaciones personales (cerrado). */}
             <Link
@@ -324,7 +319,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       ) : null}
 
       {puede("noticias.publicar") ? (
-        <section className="order-3 xl:order-none">
+        <section className="order-6 xl:order-none">
           <TituloSeccion id="noticias">Noticias publicadas ({publicadas.length})</TituloSeccion>
           {publicadas.length ? (
             <ul className="divide-y divide-tono/10 border-y border-tono/10">
@@ -355,7 +350,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
 
       {gestionaSocios ? (
         <>
-          <section className="order-6 xl:order-none">
+          <section className="order-4 xl:order-none">
             <TituloSeccion id="invitaciones">Invitaciones sin usar ({invitaciones.length})</TituloSeccion>
             {invitaciones.length ? (
               <ul className="divide-y divide-tono/10 border-y border-tono/10">
@@ -381,7 +376,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
             )}
           </section>
 
-          <section className="order-7 xl:order-none">
+          <section className={`${solicitudes?.length ? "order-2" : "order-4"} xl:order-none`}>
             {/* Vienen de la web del club y de «Quiero ser socio» en la app: no solo «de la web» (auditoría 14/12/2026). */}
             <TituloSeccion id="solicitudes">Quieren entrar</TituloSeccion>
             {solicitudes?.length ? (
@@ -474,15 +469,6 @@ export default async function Panel({ params }: { params: Promise<{ club: string
         </>
       ) : null}
       </div>
-      {/* La salida nueva va a lo ancho: en el ordenador, lo de quedar a un lado y el mapa grande al otro. */}
-      {puede("salidas.organizar") ? (
-        <section className="order-4 xl:order-none xl:col-span-2">
-          <TituloSeccion id="salida">Nueva salida</TituloSeccion>
-          <Card>
-            <FormularioNuevaSalida slug={slug} inicio={mapa.inicio} habituales={mapa.habituales} rutas={mapa.rutas} paradas={mapa.paradas} />
-          </Card>
-        </section>
-      ) : null}
       </div>
     </>
   );

@@ -41,8 +41,8 @@ export function PerfilRuta({ perfil }: { perfil: PerfilDeRuta }) {
         {perfil.kmMaxima > 0 && perfil.kmMaxima < perfil.kmTotales ? ` en el km ${perfil.kmMaxima}` : ""}.
       </p>
       <figure className="flex flex-col gap-1">
-        <p aria-live="polite" className="h-5 text-sm font-semibold tabular-nums">
-          {p ? `km ${p[0].toLocaleString("es-ES")} · ${metros(p[1])}` : <span className="font-normal text-muted-foreground">Pasa el dedo por el perfil para ver la altura en cada km.</span>}
+        <p aria-live="polite" className="min-h-5 text-sm font-semibold tabular-nums">
+          {p ? `km ${p[0].toLocaleString("es-ES")} · ${metros(p[1])}` : <span className="font-normal text-muted-foreground">Pasa el dedo para ver la altura en cada km.</span>}
         </p>
         <div className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-1">
           <div className="flex flex-col justify-between py-0.5 text-right text-xs text-muted-foreground tabular-nums" aria-hidden="true">
