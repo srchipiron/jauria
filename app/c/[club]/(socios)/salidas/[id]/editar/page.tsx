@@ -72,12 +72,11 @@ export default async function EditarSalida({
           Salida creada: ya se pueden apuntar.
         </p>
       ) : null}
-      {/* Sin el punto en el mapa no se puede abrir la ruta con «Estoy aquí», y la salida se cancelaría sola
-          (auditoría del 6/12/2026: la presidenta de un club nuevo leía «Si quieres» y lo dejaba para luego). */}
+      {/* Sin el punto en el mapa, lo pone quien la creó al pulsar «Estoy aquí» (migración 174): ya no es una alarma. */}
       {salida.abrir_obligatorio && !cancelada && (salida.encuentro_lat === null || salida.encuentro_lon === null) ? (
-        <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm font-semibold text-destructive">
-          Marca el punto de encuentro en el mapa, más abajo: sin él, el día de la salida no podrás abrirla con «Estoy aquí» y se
-          cancelaría sola.
+        <p className="border-l-4 border-primary py-1.5 pl-3">
+          Marca el punto de encuentro en el mapa, más abajo, para que los demás sepan llegar. Si no lo pones, será el sitio donde pulse «Estoy aquí»
+          quien la creó.
         </p>
       ) : nueva ? (
         <p className="text-sm text-muted-foreground">Si quieres, sube también la ruta.</p>

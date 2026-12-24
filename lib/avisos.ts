@@ -112,7 +112,7 @@ export function textoDeAviso(a: Aviso) {
     case "socio":
       return "Ya puedes apuntarte a las salidas y verlo todo";
     case "sin_punto":
-      return "Pon el punto de encuentro en el mapa o se cancela sola";
+      return "Pon el punto de encuentro en el mapa para que sepan llegar";
     case "sede":
       return "Ya está abierta: pásate cuando quieras";
     case "falta":

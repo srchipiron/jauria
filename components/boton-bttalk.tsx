@@ -20,13 +20,13 @@ export function BotonBtTalk({ slug, grupo, nota, tengo }: { slug: string; grupo:
       {sistema === "android" ? (
         <a
           href={BTTALK_ABRIR_ANDROID}
-          className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-lg font-black text-black hover:opacity-90"
+          className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-lg font-black text-background hover:opacity-90"
         >
           <Headphones className="size-6 shrink-0" />
           Abrir BT Talk
         </a>
       ) : (
-        <div className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-center text-lg font-black text-black">
+        <div className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-center text-lg font-black text-background">
           <Headphones className="size-6 shrink-0" />
           Abre BT Talk en tu móvil
         </div>

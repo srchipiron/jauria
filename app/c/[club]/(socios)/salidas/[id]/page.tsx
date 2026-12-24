@@ -284,11 +284,12 @@ export default async function DetalleDeSalida({
   const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
   const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
   const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
-  // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va y si hay punto en el mapa.
+  // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va. Si falta el punto en el mapa, lo
+  // pone quien la creó al pulsarlo allí (migración 174).
   const msHasta = new Date(salida.fecha).getTime() - Date.now();
   // Con la ruta cargada, quien se une por el camino también lo marca (cerca de la ruta, hasta 14 h después).
   const horaDeLlegar =
-    voy && !cancelada && msHasta < 2 * 3600_000 && ((punto !== null && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
+    voy && !cancelada && msHasta < 2 * 3600_000 && (((punto !== null || salida.creado_por !== null) && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
   // Abrir la ruta (migración 81): quien la crea marca «Estoy aquí» en el punto de encuentro; si no, o si va una sola
   // persona, a la hora y pico se cancela sola.
   const soyCreador = salida.creado_por === usuario.id;
@@ -343,9 +344,11 @@ export default async function DetalleDeSalida({
         abrir={salida.oficial || !esClub(club.tipo) ? { hecho: Boolean(salida.abierta), club: palabras(club.tipo).club } : null}
       />
     ) : null;
-  // A la hora de «Estoy aquí», llegar va primero: «Prepara la salida» pasa debajo (auditoría del 17/12/2026). Sin punto
-  // en el mapa se queda arriba, que es donde se pone.
-  const toqueDeLlegar = punto !== null && (horaDeLlegar || miLlegada !== null);
+  // A la hora de «Estoy aquí», llegar va primero: «Prepara la salida» pasa debajo (auditoría del 17/12/2026).
+  const toqueDeLlegar = horaDeLlegar || miLlegada !== null;
+  // En el móvil, hasta que llegas: nombre, sitio y «Estoy aquí», y luego el mapa. El botón quedaba tres pantallas más
+  // abajo, y sin él la salida se cancela (24/12/2026). Una vez allí, manda el mapa.
+  const ordenDelNombre = horaDeLlegar && !miLlegada ? "order-2" : "order-4";
 
   const matriculas = new Map<string, string>(await pMatriculas);
   const otrosDelClub = (
@@ -473,7 +476,7 @@ export default async function DetalleDeSalida({
       <DgtEnLaRuta dgt={dgt} lejana={faltaParaSalir > 36 * 3_600_000} />
       </div>
 
-      <header className="order-4 flex flex-col gap-2 xl:order-2">
+      <header className={`${ordenDelNombre} flex flex-col gap-2 xl:order-2`}>
         <p className="text-muted-foreground">
           {fechaLarga(salida.fecha)} · {hora(salida.fecha)} h{salida.ruta_km ? ` · ${Number(salida.ruta_km).toLocaleString("es-ES")} km` : ""}
         </p>
@@ -493,13 +496,28 @@ export default async function DetalleDeSalida({
           </span>
         </p>
       </header>
+      {horaDeLlegar || miLlegada ? (
+        <section aria-label="Llegada al punto de encuentro" className={`${ordenDelNombre} xl:order-2`}>
+          {miLlegada ? (
+            <p className="flex items-center gap-3 border-l-4 border-exito py-2 pl-4 text-lg">
+              <span className="text-2xl" aria-hidden="true">📍</span>
+              <span>
+                <strong>{enRuta.has(usuario.id) ? "Te has unido por el camino" : "Has llegado"}</strong> a las {hora(miLlegada)}.
+                {new Date(miLlegada) <= new Date(salida.fecha) ? (daPuntos ? ` ¡Puntual! +${aj.puntos.puntual} puntos.` : " ¡Puntual!") : ""}
+              </span>
+            </p>
+          ) : (
+            <EstoyAqui slug={slug} salidaId={salida.id} abrir={soyCreador && salida.abrir_obligatorio} conRuta={salida.ruta !== null} sinPunto={punto === null ? salida.punto_encuentro : null} soyQuienLaCrea={soyCreador} puntos={daPuntos ? aj.puntos.puntual : null} />
+          )}
+        </section>
+      ) : null}
       <div className="order-6 flex flex-col gap-8 xl:order-5">
 
       {/* Durante la salida, para quien va: la pantalla de los botones enormes (guantes, móvil en el manillar). */}
       {enDirecto && voy && !miVuelta ? (
         <Link
           href={`/c/${slug}/salidas/${salida.id}/en-ruta`}
-          className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-xl font-black text-black"
+          className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-xl font-black text-background"
         >
           <Navigation className="size-6 shrink-0" />
           Modo en ruta
@@ -769,7 +787,7 @@ export default async function DetalleDeSalida({
         <p className="border-l-4 border-destructive py-2 pl-4">
           <strong>Se canceló sola.</strong> Quien la organizaba no la abrió en el punto de encuentro, o iba una sola persona. No da puntos.
         </p>
-      ) : faltaAbrirla && soyCreador ? (
+      ) : faltaAbrirla && soyCreador && horaDeLlegar ? null : faltaAbrirla && soyCreador ? (
         <section aria-label="Abrir la ruta" className="border-l-4 border-primary py-2 pl-4">
           <p className="text-lg font-bold">Tienes que abrir la ruta</p>
           <p className="mt-1 text-foreground/85">
@@ -777,9 +795,9 @@ export default async function DetalleDeSalida({
             Si no la abres, o si solo vas tú, la salida se cancela sola y no da puntos.
           </p>
           {punto === null ? (
-            <p className="mt-2 font-semibold text-destructive">
-              Antes, marca el punto de encuentro en el mapa en{" "}
-              <a href="#prepara-la-salida" className="underline underline-offset-2">Prepara la salida</a>: sin él no se puede abrir.
+            <p className="mt-2">
+              Falta el punto de encuentro en el mapa. Si lo marcas en{" "}
+              <a href="#prepara-la-salida" className="underline underline-offset-2">Prepara la salida</a>, los demás sabrán llegar; si no, será el sitio donde pulses «Estoy aquí».
             </p>
           ) : null}
           {!voy ? <p className="mt-2 font-semibold text-destructive">Y apúntate: para abrirla tienes que ir.</p> : null}
@@ -790,21 +808,6 @@ export default async function DetalleDeSalida({
         </p>
       ) : null}
 
-      {horaDeLlegar || miLlegada ? (
-        <section aria-label="Llegada al punto de encuentro">
-          {miLlegada ? (
-            <p className="flex items-center gap-3 border-l-4 border-exito py-2 pl-4 text-lg">
-              <span className="text-2xl" aria-hidden="true">📍</span>
-              <span>
-                <strong>{enRuta.has(usuario.id) ? "Te has unido por el camino" : "Has llegado"}</strong> a las {hora(miLlegada)}.
-                {new Date(miLlegada) <= new Date(salida.fecha) ? (daPuntos ? ` ¡Puntual! +${aj.puntos.puntual} puntos.` : " ¡Puntual!") : ""}
-              </span>
-            </p>
-          ) : (
-            <EstoyAqui slug={slug} salidaId={salida.id} abrir={soyCreador && salida.abrir_obligatorio} conRuta={salida.ruta !== null} puntos={daPuntos ? aj.puntos.puntual : null} />
-          )}
-        </section>
-      ) : null}
       {preparar && toqueDeLlegar ? preparar : null}
 
       {/* Terminar la ruta: cada uno dice que ya está en casa. Cuando están todos (o a las 14 h), la ruta termina. */}
@@ -879,7 +882,7 @@ export default async function DetalleDeSalida({
                 href={radioExterna}
                 target="_blank"
                 rel="noreferrer"
-                className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-lg font-black text-black hover:opacity-90"
+                className="flex min-h-16 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-lg font-black text-background hover:opacity-90"
               >
                 <Headphones className="size-6 shrink-0" />
                 Entrar en la llamada del {palabras(club.tipo).club}

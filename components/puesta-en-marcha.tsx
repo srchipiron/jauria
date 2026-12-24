@@ -77,7 +77,7 @@ export async function PuestaEnMarcha({ slug, club }: Props) {
               className={`flex items-center gap-3 rounded-xl p-2.5 hover:bg-background/40 ${p === siguiente ? "bg-background/50" : ""}`}
             >
               <span
-                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 ${p.hecho ? "border-exito bg-exito text-black" : "border-primary/60"}`}
+                className={`flex size-7 shrink-0 items-center justify-center rounded-full border-2 ${p.hecho ? "border-exito bg-exito text-background" : "border-primary/60"}`}
                 aria-hidden="true"
               >
                 {p.hecho ? <Check className="size-4" /> : null}

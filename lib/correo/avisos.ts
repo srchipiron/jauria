@@ -445,8 +445,7 @@ export async function recordatoriosDeManana(sitioDado?: string) {
     const ids = ((apuntados ?? []) as { usuario_id: string }[]).map((a) => a.usuario_id);
     if (!ids.length) continue;
     const tiempo = await malTiempoDeManana(salida.id, fila);
-    // Quien lleva una salida que hay que abrir y sigue sin el punto en el mapa recibe, más abajo, el aviso de que sin él
-    // se cancela sola: con ese ya basta, no se le manda además el recordatorio (eran dos correos la víspera).
+    // Quien lleva una salida que hay que abrir y sigue sin el punto en el mapa recibe, más abajo, el aviso de ponerlo: con ese ya basta, no se le manda además el recordatorio (eran dos correos la víspera).
     const sinPunto = Boolean((fila as FilaSalida & { abrir_obligatorio?: boolean }).abrir_obligatorio) && fila.encuentro_lat == null;
     for (const d of await destinatarios(ids)) {
       if (!quiere(d, "recordatorios")) continue;
@@ -457,7 +456,7 @@ export async function recordatoriosDeManana(sitioDado?: string) {
       if (r === "enviado") correos++;
     }
   }
-  // A quien lleva una salida que hay que abrir y sigue sin el punto en el mapa: sin él se cancela sola.
+  // A quien lleva una salida que hay que abrir y sigue sin el punto en el mapa: con él los demás saben llegar.
   const { data: sinPunto, error: sinMirar } = await servicio.from("salidas").select(`${COLUMNAS_SALIDA}, abrir_obligatorio, clubes!inner(activo)`).eq("clubes.activo", true)
     .eq("estado", "programada").eq("abrir_obligatorio", true).is("encuentro_lat", null).not("creado_por", "is", null)
     .gt("fecha", new Date().toISOString()).lt("fecha", hasta);

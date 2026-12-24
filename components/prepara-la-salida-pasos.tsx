@@ -96,7 +96,7 @@ export function PasosParaPreparar(props: Props) {
     {
       id: "punto",
       titulo: "Marca dónde quedáis",
-      frase: "El día de la salida se abre allí, con «Estoy aquí». Sin el punto en el mapa no se puede abrir y se cancela sola.",
+      frase: "Así saben llegar y ven a cuánto están. Si no lo pones, será el sitio donde pulses «Estoy aquí» el día de la salida.",
       hecho: props.punto !== null,
       contenido: <PasoDelPunto {...props} />,
     },

@@ -83,7 +83,8 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>«Estoy aquí»:</strong> al pulsarlo, el móvil comprueba con tu posición que estás en el punto de encuentro. <strong>La posición no se guarda</strong>
-            : solo queda que llegaste y a qué hora.
+            : solo queda que llegaste y a qué hora. Hay una excepción: si creaste tú la salida y no tenía el punto de encuentro en el mapa, el sitio donde lo pulsas queda como
+            punto de encuentro (te lo preguntamos antes).
           </li>
           <li>
             <strong>Si pides entrar en un club</strong> («Quiero unirme»): tu nombre, email y, si los pones, teléfono, moto y mensaje. Los ve la junta de ese club. Se

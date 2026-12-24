@@ -39,7 +39,7 @@ export function CaminoRangos({ puntos, porRango, kmMedios, ajustes }: { puntos: 
               <span
                 className={cn(
                   "absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border-2 border-background",
-                  conseguido ? "bg-exito text-black" : "bg-muted text-muted-foreground",
+                  conseguido ? "bg-exito text-background" : "bg-muted text-muted-foreground",
                 )}
               >
                 {conseguido ? <Check className="size-3.5" strokeWidth={3.5} /> : <Lock className="size-3" strokeWidth={3} />}

@@ -45,7 +45,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "Me ha llegado «Falta el punto en el mapa»: ¿qué hago?",
     respuesta:
-      "Llevas una salida que hay que abrir al llegar, y para abrirla hace falta el punto de encuentro en el mapa. Abre la salida y, en «Prepara la salida», toca el mapa donde quedáis (o elige uno de los sitios de siempre; si estás allí, «Mi posición» lo pone donde estás). En cuanto lo pones, el aviso se va. Si no lo pones, a la hora de salir la salida se cancela sola.",
+      "Llevas una salida que aún no tiene el punto de encuentro en el mapa, y con él los demás saben llegar. Abre la salida y, en «Prepara la salida», toca el mapa donde quedáis (o elige uno de los sitios de siempre; si estás allí, «Mi posición» lo pone donde estás). En cuanto lo pones, el aviso se va. Si no te da tiempo, no pasa nada: el día de la salida, al llegar, pulsa «Estoy aquí» y ese sitio queda como punto de encuentro. Los demás podrán pulsarlo después de ti.",
     palabras: "punto mapa encuentro falta aviso correo cancela sola abrir ruta salida",
   },
   {
@@ -231,7 +231,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Por qué se ha cancelado sola una salida?",
     respuesta:
-      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron. Para poder abrirla, la salida tiene que tener el punto de encuentro marcado en el mapa (en «Prepara la salida», arriba en la salida, o en «Editar la salida»): si no lo tiene, al crearla y en la propia salida te lo avisamos en rojo.",
+      "Quien crea una salida tiene que abrirla: el día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora). Si no la abre, o si al final solo va una persona, la salida se cancela sola a la hora y pico y no da puntos. Así no se quedan en la app salidas que no se hicieron. No hace falta haber puesto antes el punto en el mapa: si falta, queda donde pulses «Estoy aquí».",
     palabras: "cancelada sola abrir ruta estoy aqui creador organizar punto encuentro automatica",
   },
   {
