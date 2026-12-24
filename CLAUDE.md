@@ -17,6 +17,7 @@ logros) y Mi taller. Plan y precios: `docs/PLAN.md`.
 | `docs/DESPLIEGUE.md`, `docs/TIENDAS.md`, `docs/COPIAS.md`, `docs/MANADA.md` | Sitio real, tiendas, copias, diseño de La Manada |
 | `.claude/rules/` | Reglas que se cargan solas al tocar base de datos, pantallas o pruebas |
 | `.claude/skills/cerrar-tanda/` | Lo que hay que hacer al terminar un cambio (novedad, versión, ayuda, memoria, petición) |
+| `.claude/skills/find-skills/` | De Vercel (`skills-lock.json`): buscar habilidades ya hechas. Leer entera la que se encuentre y contar con el sí del dueño antes de instalarla |
 
 ## Decisiones firmes
 
