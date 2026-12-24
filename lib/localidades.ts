@@ -115,3 +115,11 @@ export function localidadEscrita(escrito: string): Localidad | null {
   const resto = empiezan.length ? empiezan : contienen;
   return resto.length === 1 && limpiar(escrito).length >= 5 ? aLocalidad(resto[0]!) : null;
 }
+
+/** Los pueblos (no las aldeas sin gente apuntada) a menos de `radio` km: [nombre, latitud, longitud, habitantes]. */
+export function pueblosCerca(lat: number, lon: number, radio: number): [string, number, number, number][] {
+  const ancho = 111.2 * Math.cos((lat * Math.PI) / 180);
+  return FILAS.filter((f) => (f[4] >= 2 || f[5] >= 100) && Math.hypot((f[2] - lat) * 111.2, (f[3] - lon) * ancho) <= radio)
+    .slice(0, 3000)
+    .map((f) => [f[0], f[2], f[3], f[5]]);
+}

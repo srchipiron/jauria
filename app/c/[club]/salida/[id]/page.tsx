@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
 import { irASalidaAbierta } from "@/lib/acciones-entre-clubes";
 import { guardarRuta, quitarRutaGuardada } from "@/lib/acciones-rutas";
+import { curvasDe } from "@/lib/curvas";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
@@ -118,6 +119,7 @@ export default async function SalidaAbierta({ params }: Props) {
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
+  const curvas = ruta ? curvasDe(ruta) : null;
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const enlace = `${sitio}/c/${slug}/salida/${id}`;
   const dificultad = DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre;
@@ -125,7 +127,7 @@ export default async function SalidaAbierta({ params }: Props) {
     { Icono: CalendarDays, texto: fechaLarga(salida.fecha) },
     { Icono: Clock, texto: `${hora(salida.fecha)} h` },
     { Icono: MapPin, texto: salida.punto_encuentro },
-    salida.ruta_km ? { Icono: Route, texto: `${Number(salida.ruta_km).toLocaleString("es-ES")} km de ruta` } : null,
+    salida.ruta_km ? { Icono: Route, texto: `${Number(salida.ruta_km).toLocaleString("es-ES")} km de ruta${curvas ? `, con ${curvas.nombre}` : ""}` } : null,
     { Icono: Users, texto: textoPlazas(van, salida.plazas) },
     dificultad ? { Icono: Gauge, texto: `Dificultad: ${dificultad}` } : null,
     // Quien mira desde fuera ve antes de apuntarse si su moto vale (antes solo lo decía la página de dentro).

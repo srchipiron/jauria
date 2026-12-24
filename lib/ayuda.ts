@@ -30,6 +30,20 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "No sabemos por dónde ir: ¿Jauría nos propone una ruta?",
+    respuesta:
+      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa». Di cuántos kilómetros queréis hacer y hacia dónde (o «Hacia donde sea») y pulsa «Proponme una vuelta»: en unos segundos sale una que empieza y acaba donde quedáis, pasando por pueblos. Con «Proponme otra» sale una distinta, y si algo no te cuadra arrastras sus marcas o tocas el mapa. Los kilómetros son aproximados. Míratela antes de salir: Jauría no sabe si una carretera está cortada o en mal estado.",
+    palabras: "proponer ruta circular vuelta sorpresa por donde ir idea kilometros norte sur este oeste sin saber generar",
+    donde: { texto: "Ir a Salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "¿Cómo sabe Jauría si una ruta tiene muchas curvas?",
+    respuesta:
+      "Por la forma del trazado: cuenta lo que gira en cada kilómetro. Con eso dice si tiene pocas, algunas, bastantes, muchas o muchísimas curvas y, si hay un trozo que destaca, en qué kilómetros está. Sale en «Cómo es la ruta», dentro de la salida, si la ruta mide más de 5 km. No dice nada del asfalto ni del tráfico.",
+    palabras: "curvas revirada carretera puerto cuantas curvas tiene la ruta divertida",
+    donde: { texto: "Ir a Salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
     respuesta:
       "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",

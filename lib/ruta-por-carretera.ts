@@ -36,6 +36,8 @@ export function leerRuta(respuesta: unknown): Camino | null {
 }
 
 let ultima = 0;
+/** Las últimas contestadas: al aceptar una propuesta o deshacer, no se vuelve a preguntar lo mismo. */
+const contestadas = new Map<string, Camino>();
 
 /**
  * Pide el camino por carretera entre las marcas. Respeta el «una por segundo» esperando lo que falte. Si el servidor
@@ -43,6 +45,9 @@ let ultima = 0;
  */
 export async function caminoPorCarretera(marcas: Punto[], senal?: AbortSignal): Promise<Camino | null> {
   if (marcas.length < 2) return null;
+  const url = urlDeRuta(marcas);
+  const guardada = contestadas.get(url);
+  if (guardada) return guardada;
   const espera = ultima + 1100 - Date.now();
   if (espera > 0) await new Promise((r) => setTimeout(r, espera));
   if (senal?.aborted) return null;
@@ -53,9 +58,14 @@ export async function caminoPorCarretera(marcas: Punto[], senal?: AbortSignal): 
   const alCancelar = () => corte.abort();
   senal?.addEventListener("abort", alCancelar);
   try {
-    const r = await fetch(urlDeRuta(marcas), { signal: corte.signal, referrerPolicy: "strict-origin-when-cross-origin" });
+    const r = await fetch(url, { signal: corte.signal, referrerPolicy: "strict-origin-when-cross-origin" });
     if (!r.ok) return null;
-    return leerRuta(await r.json());
+    const camino = leerRuta(await r.json());
+    if (camino) {
+      if (contestadas.size >= 15) contestadas.delete(contestadas.keys().next().value!);
+      contestadas.set(url, camino);
+    }
+    return camino;
   } catch {
     return null;
   } finally {

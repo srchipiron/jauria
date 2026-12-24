@@ -103,6 +103,10 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   con su mapa pequeño, km y club, para que la página no se quede vacía y Google tenga qué enseñar (antes, pensar si el
   club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) ~~el trazado también en las tarjetas~~ (hecho en 0.89.29)
   de las que están por venir. Tienen 55 usuarios; ninguna función de club, chat ni directo.
+- **Ideas de MisRutas (navegador de otro motero, vista el 24/12/2026 a petición del dueño):** ~~ruta circular propuesta~~ y
+  ~~cuántas curvas tiene~~ (hechas en 0.89.74). Quedan: GPX «reducido» (500 puntos) y «como ruta» para GPS antiguos; «evitar este
+  sitio» al dibujar (el servidor gratuito no lo admite: habría que rodearlo con pasos); y pintar en el mapa el trozo más revirado.
+  Su guía de usuario, con una captura por paso, es un buen modelo para la nuestra.
 - **Google (15/12/2026, hecho):** entrar (v0.89.10), registrarse desde la invitación o el enlace (v0.89.19) y sin código
   del móvil al entrar con Google (v0.89.21), todo en pruebas. **Falta:** que el dueño lo pruebe con una cuenta de Google
   de verdad (sobre todo crear la cuenta desde un enlace) y, al montar el sitio real, añadir `https://jauria.club` a los

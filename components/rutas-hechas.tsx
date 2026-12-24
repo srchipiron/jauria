@@ -15,6 +15,8 @@ export type RutaHecha = {
   fecha: string;
   km: number;
   dificultad: Dificultad | null;
+  /** «bastantes curvas», o nada si es muy corta. */
+  curvas: string | null;
   /** El trazado, ya aligerado en el servidor: solo para dibujarlo pequeño. */
   trazado: Punto[];
   club: { slug: string; nombre: string; color: string; provincia: string | null };
@@ -28,6 +30,7 @@ const DISTANCIAS = [
 ] as const;
 
 const DE_UNA_VEZ = 12;
+const conCurvas = (r: RutaHecha) => r.curvas !== null && /^(bastantes|much)/.test(r.curvas);
 
 function Chip({ activo, onClick, children }: { activo: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -56,6 +59,7 @@ export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
   const [provincia, setProvincia] = useState("");
   const [distancia, setDistancia] = useState<(typeof DISTANCIAS)[number]["valor"]>("todas");
   const [dificultad, setDificultad] = useState<Dificultad | "">("");
+  const [soloCurvas, setSoloCurvas] = useState(false);
   const [cuantas, setCuantas] = useState(DE_UNA_VEZ);
 
   const provincias = useMemo(
@@ -68,7 +72,9 @@ export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
   if (!rutas.length) return null;
 
   const cabe = DISTANCIAS.find((d) => d.valor === distancia)!.cabe;
-  const filtradas = rutas.filter((r) => (!provincia || provinciaDe(r.club.provincia)?.nombre === provincia) && cabe(r.km) && (!dificultad || r.dificultad === dificultad));
+  const filtradas = rutas.filter((r) => (!provincia || provinciaDe(r.club.provincia)?.nombre === provincia) && cabe(r.km) && (!dificultad || r.dificultad === dificultad) && (!soloCurvas || conCurvas(r)));
+  // Si todas son iguales, no hay nada que elegir.
+  const hayDeTodo = rutas.some(conCurvas) && !rutas.every(conCurvas);
 
   return (
     <section aria-labelledby="rutas-hechas" className="flex flex-col gap-4" data-testid="rutas-hechas">
@@ -96,6 +102,11 @@ export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
               {d.texto}
             </Chip>
           ))}
+          {hayDeTodo ? (
+            <Chip activo={soloCurvas} onClick={() => (setSoloCurvas((v) => !v), setCuantas(DE_UNA_VEZ))}>
+              Con curvas
+            </Chip>
+          ) : null}
         </div>
         {dificultades.length > 1 ? (
           <div role="group" aria-label="Dificultad" className="flex flex-wrap gap-2">
@@ -129,7 +140,7 @@ export function RutasHechas({ rutas }: { rutas: RutaHecha[] }) {
                   <TrazadoRuta puntos={r.trazado} className="rounded-lg bg-muted/60 text-primary" />
                   <span className="leading-tight font-bold">{r.titulo}</span>
                   <span className="text-sm text-muted-foreground">
-                    {Math.round(r.km)} km{nivel ? ` · ${nivel}` : ""}
+                    {Math.round(r.km)} km{r.curvas ? ` · ${r.curvas}` : ""}{nivel ? ` · ${nivel}` : ""}
                   </span>
                   <span className="mt-auto text-sm text-foreground/80">
                     {r.club.nombre} · {mesYAno(r.fecha)}

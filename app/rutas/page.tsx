@@ -11,7 +11,8 @@ import { TituloSeccion } from "@/components/tarjetas";
 import { TrazadoRuta } from "@/components/trazado-ruta";
 import { crearCliente } from "@/lib/supabase/server";
 import { misRutasGuardadas } from "@/lib/rutas-guardadas";
-import { formaPequena } from "@/lib/gpx";
+import { curvasDe } from "@/lib/curvas";
+import { formaPequena, leerRuta } from "@/lib/gpx";
 import { fechaCorta } from "@/lib/formato";
 import { COLUMNAS_SALIDA, type Dificultad, type Salida } from "@/lib/tipos";
 
@@ -84,6 +85,7 @@ export default async function Rutas() {
       fecha: fila.fecha,
       km: Number(fila.ruta_km),
       dificultad: fila.dificultad,
+      curvas: curvasDe(leerRuta(fila.ruta) ?? [])?.nombre ?? null,
       trazado,
       club: fila.clubes,
     });

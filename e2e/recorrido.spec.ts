@@ -640,6 +640,44 @@ test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carret
   await expect(page.getByRole("button", { name: "Dibujar otra en el mapa" })).toBeVisible();
 });
 
+test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se puede retocar o volver a la tuya", async ({ page }) => {
+  // El servidor de rutas es de fuera: aquí contesta la prueba, uniendo los pasos con líneas que hacen curvas.
+  const pedidas: number[][][] = [];
+  await page.route("https://routing.openstreetmap.de/**", async (ruta) => {
+    const pasos = new URL(ruta.request().url()).pathname.split("/").pop()!.split(";").map((c) => c.split(",").map(Number));
+    pedidas.push(pasos);
+    const puntos: number[][] = [];
+    for (let i = 1; i < pasos.length; i++)
+      for (let t = 0; t < 200; t++) {
+        const [a, b] = [pasos[i - 1]!, pasos[i]!];
+        const f = t / 200;
+        puntos.push([a[0]! + (b[0]! - a[0]!) * f + Math.sin(t / 2) * 0.0015, a[1]! + (b[1]! - a[1]!) * f]);
+      }
+    puntos.push(pasos[pasos.length - 1]!);
+    await ruta.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ code: "Ok", routes: [{ distance: 100000, geometry: { coordinates: puntos } }] }),
+    });
+  });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
+  await page.getByRole("button", { name: "Dibujarla en el mapa" }).click();
+  await page.getByRole("button", { name: "Norte" }).click();
+  await page.getByRole("button", { name: "Proponme una vuelta" }).click();
+  await expect(page.getByTestId("vuelta-propuesta")).toContainText(/^Por .+ y .+\. Si algo no te cuadra/, { timeout: 25_000 });
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/[4-7] pasos · unos [\d.,]+ km · .*curvas/, { timeout: 10_000 });
+  // Sale de donde quedan y vuelve allí, y hacia el norte.
+  const ultima = pedidas[pedidas.length - 1]!;
+  expect(ultima[ultima.length - 1]).toEqual(ultima[0]);
+  expect(Math.max(...ultima.map((p) => p[1]!))).toBeGreaterThan(ultima[0]![1]! + 0.1);
+  // Cabe a lo ancho y la ruta se queda en la salida.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "Usar esta ruta" }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta dibujada en Jauría");
+});
+
 test("quien ya está en otro club abre una invitación, entra con su cuenta de siempre y se une", async ({ page }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },

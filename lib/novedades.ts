@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.74",
+    fecha: "2026-12-24",
+    titulo: "¿Por dónde vamos? Te lo propongo",
+    cambios: [
+      "Al dibujar la ruta de una salida, dime cuántos kilómetros y hacia dónde, y te propongo una vuelta que sale de vuestro punto y vuelve a él, por pueblos y carreteras de verdad. ¿No te convence? «Proponme otra», o arrastra lo que quieras cambiar.",
+      "Cada ruta dice ahora si tiene pocas, bastantes o muchísimas curvas, y dentro de la salida, en qué kilómetros está lo más revirado.",
+      "En «Rutas abiertas», entre las que ya se hicieron, puedes quedarte solo con las que tienen curvas.",
+    ],
+    nota: "La idea me la dio la app de rutas de otro motero, que está muy currada. El «¿y el domingo por dónde?» del grupo de WhatsApp ya tiene por dónde empezar.",
+  },
+  {
     version: "0.89.73",
     fecha: "2026-12-24",
     titulo: "¿Te gusta la ruta de otros? «Voy»",
@@ -49,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "En un puerto con una raya de cobertura, cada cosa que sobra se hace esperar.",
   },
-  {
-    version: "0.89.71",
-    fecha: "2026-12-24",
-    titulo: "Cambias la hora y guardas, sin bajar",
-    cambios: [
-      "Al corregir una salida, una noticia o tu perfil, en cuanto tocas algo el botón de guardar se queda abajo, siempre a la vista. Lo mismo al elegir tus avisos.",
-      "Cuando guardas, el «hecho» sale ahí mismo, junto al botón.",
-    ],
-    nota: "Para mover una salida media hora había que bajar seis pantallas hasta encontrar «Guardar». Y si te ibas antes, no se cambiaba nada.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -66,6 +67,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Al corregir una salida, una noticia o tu perfil, el botón de guardar se queda a la vista en cuanto cambias algo.",
       "Tras apuntarte a una salida puedes encender los avisos del móvil de un toque, y crear una salida pide solo el nombre, el día y el sitio.",
       "Recién creado tu club o grupo, dices qué día salís y dónde quedáis, y te queda la primera salida hecha y el mensaje de WhatsApp escrito, con el nombre del club y la salida en la vista previa.",
       "«Tengo un problema en ruta» enseña tus coordenadas en grande, avisa si la posición es solo aproximada y guarda lo escrito si no hay cobertura; y si tu ubicación deja de salir, te lo dice.",
