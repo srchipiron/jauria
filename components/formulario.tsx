@@ -170,35 +170,46 @@ export function Formulario({ accion, boton, children, className, variante, taman
     startTransition(() => enviar(datos));
   }
 
+  const respuestaYBoton = (
+    <>
+      {pesado || estado.error ? (
+        <p role="alert" className="flex items-start gap-2 border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" />
+          {pesado ?? estado.error}
+        </p>
+      ) : null}
+      {estado.ok && !pesado && hechoVisto !== estado ? (
+        <p role="status" className="flex items-start gap-2 border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
+          <CircleCheck className="mt-0.5 size-4 shrink-0" />
+          {estado.ok}
+        </p>
+      ) : null}
+      <Button type="submit" variant={variante} size={tamano} disabled={enviando} className="w-full">
+        {enviando ? <LoaderCircle className="animate-spin" /> : (icono ?? (variante === "ghost" ? iconoDeBotonSinBorde(boton) : null))}
+        {/* Un nombre largo dentro del botón («Dar de baja a …») pasa a dos líneas y luego se corta con «…», en vez de
+            ensanchar la pantalla. Con una sola se quedaba «Abrir la entrada con un enl…». */}
+        <span className="line-clamp-2 min-w-0 leading-tight whitespace-normal [overflow-wrap:anywhere]">{boton}</span>
+      </Button>
+    </>
+  );
+
   return (
     <form ref={formulario} onSubmit={alEnviar} className={cn("flex flex-col gap-4", className)}>
       <Envio.Provider value={{ enviando, error: pesado ?? estado.error }}>{children}</Envio.Provider>
-      <div
-        className={cn(
-          "flex flex-col gap-4",
-          // Por encima del menú de abajo en el móvil, como la caja del chat.
-          pegado && "sticky bottom-24 z-10 gap-2 rounded-2xl border border-tono/15 bg-card p-2 shadow-lg lg:bottom-6",
-        )}
-      >
-        {pesado || estado.error ? (
-          <p role="alert" className="flex items-start gap-2 border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
-            <CircleAlert className="mt-0.5 size-4 shrink-0" />
-            {pesado ?? estado.error}
-          </p>
-        ) : null}
-        {estado.ok && !pesado && hechoVisto !== estado ? (
-          <p role="status" className="flex items-start gap-2 border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
-            <CircleCheck className="mt-0.5 size-4 shrink-0" />
-            {estado.ok}
-          </p>
-        ) : null}
-        <Button type="submit" variant={variante} size={tamano} disabled={enviando} className="w-full">
-          {enviando ? <LoaderCircle className="animate-spin" /> : (icono ?? (variante === "ghost" ? iconoDeBotonSinBorde(boton) : null))}
-          {/* Un nombre largo dentro del botón («Dar de baja a …») pasa a dos líneas y luego se corta con «…», en vez de
-              ensanchar la pantalla. Con una sola se quedaba «Abrir la entrada con un enl…». */}
-          <span className="line-clamp-2 min-w-0 leading-tight whitespace-normal [overflow-wrap:anywhere]">{boton}</span>
-        </Button>
-      </div>
+      {/* Sin caja en los demás: los «paso a paso» y administración colocan el botón como hijo directo del formulario. */}
+      {guardarALaVista ? (
+        <div
+          className={cn(
+            "flex flex-col gap-4",
+            // Por encima del menú de abajo en el móvil, como la caja del chat.
+            pegado && "sticky bottom-24 z-10 gap-2 rounded-2xl border border-tono/15 bg-card p-2 shadow-lg lg:bottom-6",
+          )}
+        >
+          {respuestaYBoton}
+        </div>
+      ) : (
+        respuestaYBoton
+      )}
     </form>
   );
 }
