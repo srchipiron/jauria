@@ -119,6 +119,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 24/12 (sin versión pública): en un grupo o club sin estrenar, el inicio ya no ofrece crear la primera salida también debajo de «¿Cuándo salís?».
 - v0.89.68: el enlace de «Avisa a tu gente» de una salida borrada lleva al inicio (daba «Por aquí no hay carretera»), y a quien entra nuevo también si ya pasó o se canceló; crear una salida sin elegir día lo dice en rojo (24/12). Pruebas en el recorrido.
 - 23/12 (sin versión pública): el texto del buscador de clubes ya no sale cortado en el móvil.
 - v0.89.65: quitar un pago (cuotas e inscritos) pregunta antes; en inscritos, «Marcar pagada» en vez de «Sin pagar», y el botón se lee entero en el móvil; el Excel de cuotas pone «42,50 €» (23/12). Pruebas en el recorrido.
