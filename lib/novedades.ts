@@ -34,6 +34,7 @@ export const NOVEDADES: Novedad[] = [
     titulo: "Sin punto en el mapa también se sale",
     cambios: [
       "Si creaste la salida y no pusiste el punto de encuentro en el mapa, al llegar pulsa «Estoy aquí» y ese sitio queda puesto. Antes la salida se cancelaba sola.",
+      "El día de la salida, desde dos horas antes, «Estoy aquí» sale arriba del todo, debajo del nombre y el sitio. Estaba tan abajo que había que buscarlo.",
       "Poner el punto que faltaba ya no manda a los apuntados el aviso de que la salida ha cambiado. Si lo mueves de sitio, sí.",
     ],
     nota: "«En la gasolinera de siempre» lo entiende todo el mundo. No tenía sentido que la app os tirara la salida por no haber tocado un mapa.",

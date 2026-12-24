@@ -187,7 +187,7 @@ export default async function RadioDelGrupo({ params }: { params: Promise<{ club
             </p>
             <div>
               <p className="rotulo text-muted-foreground">Así lo ven en cada salida</p>
-              <div className="mt-2 flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-center font-black text-black" aria-hidden="true">
+              <div className="mt-2 flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-exito px-4 text-center font-black text-background" aria-hidden="true">
                 <Headphones className="size-5 shrink-0" />
                 {bttalk ? "Abrir BT Talk" : `Entrar en la llamada del ${pal.club}`}
               </div>

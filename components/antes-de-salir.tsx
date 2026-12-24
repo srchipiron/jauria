@@ -63,7 +63,7 @@ export function AntesDeSalir({ salidaId, cosas, taller }: { salidaId: string; co
                   aria-hidden="true"
                   className={cn(
                     "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border-2 peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
-                    hecha ? "border-exito bg-exito text-black" : c.mal ? "border-destructive" : "border-tono/30",
+                    hecha ? "border-exito bg-exito text-background" : c.mal ? "border-destructive" : "border-tono/30",
                   )}
                 >
                   {hecha ? <Check className="size-4" strokeWidth={3} /> : null}

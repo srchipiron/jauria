@@ -107,7 +107,9 @@ export function EstoyAqui({
         <p className="text-center text-muted-foreground">
           {esperando
             ? "Primero lo pulsa quien organiza, al llegar; después, los demás. "
-            : abrir
+            : pongoElPunto
+              ? `Púlsalo al llegar: el sitio donde estés quedará como punto de encuentro.${abrir ? " Si no lo pulsas, la salida se cancela sola." : ""} `
+              : abrir
               ? "Púlsalo al llegar al punto de encuentro: si no, la salida se cancela sola. " : "Púlsalo al llegar al punto de encuentro. "}
           {puntos ? `Antes de la hora: +${puntos} puntos.` : ""}
           {conRuta && !abrir ? " ¿Te unes por el camino? Púlsalo cuando te juntes con el grupo." : ""}

@@ -96,7 +96,7 @@ export function RetosDelMes({ retos, mes, puntosPorReto, compacto = false }: { r
           const Icono = ICONO_RETO[r.codigo] ?? Target;
           return (
             <li key={r.codigo} className="flex items-center gap-3">
-              <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", hecho ? "bg-exito text-black" : "bg-muted text-foreground/80")}>
+              <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", hecho ? "bg-exito text-background" : "bg-muted text-foreground/80")}>
                 {hecho ? <Check className="size-5" strokeWidth={3} /> : <Icono className="size-5" />}
               </span>
               <span className="min-w-0 flex-1">

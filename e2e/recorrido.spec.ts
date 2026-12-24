@@ -3273,19 +3273,26 @@ test("sin el punto en el mapa, lo pone quien creó la salida al pulsar «Estoy a
     await entrar(page, "ruta@demo.test");
     await page.goto(`/c/demo/salidas/${id}`);
     const boton = page.getByRole("region", { name: "Llegada al punto de encuentro" }).getByRole("button", { name: /Estoy aquí/ });
-    page.once("dialog", (d) => void d.dismiss());
+    // En el móvil, el nombre y el botón se ven sin bajar, antes que el mapa (estaba tres pantallas más abajo).
+    await expect(page.getByRole("heading", { name: "Prueba sin punto", level: 1 })).toBeInViewport();
+    await expect(boton).toBeInViewport({ ratio: 1 });
+    // `entrar` contesta que sí a todo: aquí manda la prueba.
+    page.removeAllListeners("dialog");
+    let digo = false;
+    const preguntas: string[] = [];
+    page.on("dialog", (d) => {
+      preguntas.push(d.message());
+      void (digo ? d.accept() : d.dismiss());
+    });
     await boton.click();
+    expect(preguntas).toEqual(["¿Ya estás en «Gasolinera de la rotonda»? El sitio donde estás ahora quedará como punto de encuentro en el mapa."]);
     expect((await servicio.from("salidas").select("encuentro_lat").eq("id", id).single()).data).toEqual({ encuentro_lat: null });
     // Con el móvil perdido (3 km de error), tampoco.
     await context.setGeolocation({ latitude: 36.84, longitude: -2.46, accuracy: 3000 });
-    page.once("dialog", (d) => void d.accept());
+    digo = true;
     await boton.click();
     await expect(page.getByText(/todavía no sabe bien dónde estás/)).toBeVisible();
     await context.setGeolocation({ latitude: 36.84, longitude: -2.46, accuracy: 10 });
-    page.once("dialog", (d) => {
-      expect(d.message()).toContain("¿Ya estás en «Gasolinera de la rotonda»?");
-      void d.accept();
-    });
     await boton.click();
     await expect(page.getByText(/Has llegado/)).toBeVisible();
     expect((await servicio.from("salidas").select("encuentro_lat, encuentro_lon, cambiada_en").eq("id", id).single()).data).toEqual({ encuentro_lat: 36.84, encuentro_lon: -2.46, cambiada_en: null });
