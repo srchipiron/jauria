@@ -224,6 +224,17 @@ test("el ejemplo de «El grupo en ruta» de la portada se lee entero en el móvi
   expect(await linea.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
 });
 
+test("en el móvil más estrecho ni la portada ni la web de un club se van de lado", async ({ page }) => {
+  // A 320 px sobraban 13 px en la portada (el carné del móvil de muestra) y 3 en la web de un club con un correo
+  // largo (24/12/2026).
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const ruta of ["/", "/c/demo"]) {
+    await page.goto(ruta);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), ruta).toBeLessThanOrEqual(320);
+  }
+});
+
 test("la privacidad se lee sin entrar y cuenta lo de la nevera en limpio", async ({ page }) => {
   await page.goto("/privacidad");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

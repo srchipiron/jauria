@@ -118,6 +118,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 24/12 (sin versión pública): en móviles muy estrechos, la portada y la web de un club ya no se desplazan de lado.
 - v0.89.69 (migración 174): una salida sin el punto en el mapa ya no se cancela por eso; lo pone quien la creó al pulsar «Estoy aquí» (24/12). pgTAP 156 y recorrido.
 - 24/12 (sin versión pública): en un grupo o club sin estrenar, el inicio ya no ofrece crear la primera salida también debajo de «¿Cuándo salís?».
 - v0.89.68: el enlace de «Avisa a tu gente» de una salida borrada lleva al inicio (daba «Por aquí no hay carretera»), y a quien entra nuevo también si ya pasó o se canceló; crear una salida sin elegir día lo dice en rojo (24/12). Pruebas en el recorrido.
