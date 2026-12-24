@@ -1,7 +1,7 @@
 import { EditorDeRuta } from "@/components/editor-de-ruta";
 import { CasillasDeTiposDeMoto } from "@/components/icono-moto";
 import { ElegirFecha } from "@/components/elegir-fecha";
-import { Formulario } from "@/components/formulario";
+import { EnviarYa, Formulario } from "@/components/formulario";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { crearSalida } from "@/lib/acciones";
 import type { Punto } from "@/lib/gpx";
@@ -54,7 +54,7 @@ export function FormularioNuevaSalida({
 }) {
   return (
     <Formulario accion={crearSalida.bind(null, slug)} boton={boton} tamano="lg">
-      {/* Si cabe (el panel de la junta en el ordenador), dos columnas: lo de quedar a la izquierda y el mapa y la ruta a
+      {/* Si cabe (en el ordenador), dos columnas: lo de quedar a la izquierda y el mapa y la ruta a
           la derecha, más grandes. En el móvil y en sitios estrechos, una sola en el orden de siempre (los `order-*`). */}
       <div className="@container">
         <div className="flex flex-col gap-4 @[52rem]:grid @[52rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] @[52rem]:items-start @[52rem]:gap-x-10">
@@ -105,6 +105,7 @@ export function FormularioNuevaSalida({
               rutaNombre={base?.rutaNombre ?? null}
               rutaEnlace={base?.rutaEnlace ?? null}
               inicio={inicio}
+              trasElPunto={<EnviarYa boton="Crearla así" texto="Con esto ya vale. La ruta, las paradas y lo demás puedes ponerlo aquí debajo o más tarde, en «Editar»." className="@[52rem]:hidden" />}
               paradas={{ inicial: base?.paradas ?? [], salidaIso: null, vuelta: null, deSiempre: paradas }}
             />
           </div>

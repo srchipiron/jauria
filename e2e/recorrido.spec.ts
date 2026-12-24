@@ -1192,7 +1192,7 @@ test("un socio sube su foto y la de su moto, y salen en su ficha y en el directo
   await expect(page.getByText("Perfil guardado.")).toBeVisible();
 
   // En su ficha: la moto en grande. En el directorio: su cara junto al nombre.
-  await page.getByRole("link", { name: "Ver mi ficha como la ven los demás" }).click();
+  await page.getByRole("link", { name: "Así me ven los demás" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Nuria Campos" })).toBeVisible();
   await expect(page.getByRole("img", { name: /La moto de Nuria/ })).toHaveAttribute("src", SUYAS);
   await page.getByRole("link", { name: "Socios", exact: true }).click();
@@ -1216,7 +1216,7 @@ test("un socio sube su foto y la de su moto, y salen en su ficha y en el directo
   await expect(page.getByRole("button", { name: "Quitar foto" })).toHaveCount(0);
   await page.getByRole("button", { name: "Guardar perfil" }).click();
   await expect(page.getByText("Perfil guardado.")).toBeVisible();
-  await page.getByRole("link", { name: "Ver mi ficha como la ven los demás" }).click();
+  await page.getByRole("link", { name: "Así me ven los demás" }).click();
   await expect(page.getByRole("img", { name: /La moto de Nuria/ })).toHaveCount(0);
 });
 
@@ -2328,7 +2328,7 @@ test("la jefa de ruta abre la inscripción, alguien de fuera se inscribe y la ju
     await expect(page.getByText("Rafa de Recorrido")).toBeVisible();
     await expect(page.getByText("XL: 1")).toBeVisible();
     const marcar = page.getByRole("button", { name: "Marcar pagada" });
-    expect(await marcar.locator("span.truncate").evaluate((s) => s.scrollWidth <= s.clientWidth + 1)).toBe(true);
+    expect(await marcar.locator("span").evaluate((s) => s.scrollWidth <= s.clientWidth + 1 && s.scrollHeight <= s.clientHeight + 1)).toBe(true);
     await marcar.click();
     await expect(page.getByRole("button", { name: "✓ Pagada" })).toBeVisible();
     // Quitar un pago se pregunta antes (auditoría del 23/12/2026).
@@ -3623,7 +3623,7 @@ test("en las cuotas, el botón de quien no ha pagado dice «Marcar pagada» y pa
     const marcar = seccion.getByRole("button", { name: "Marcar pagada" }).first();
     await expect(marcar).toBeVisible();
     // Se lee entero (salía «Marcar pag…» en el móvil).
-    expect(await marcar.locator("span.truncate").evaluate((s) => s.scrollWidth <= s.clientWidth + 1)).toBe(true);
+    expect(await marcar.locator("span").evaluate((s) => s.scrollWidth <= s.clientWidth + 1 && s.scrollHeight <= s.clientHeight + 1)).toBe(true);
     await marcar.click();
     await expect(seccion.getByRole("button", { name: "✓ Pagada" })).toBeVisible();
 
@@ -4777,7 +4777,9 @@ test("la junta escribe un acta, la aprueba y la socia la lee en el libro; el lib
   await page.getByRole("link", { name: "Libro de actas", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Libro de actas" })).toBeVisible();
 
-  await page.getByRole("radio", { name: "Reunión de la junta directiva" }).check({ force: true });
+  // Se toca la casilla (la etiqueta), no el círculo escondido: con «force» el toque podía caer en el menú de abajo.
+  await page.locator("label").filter({ hasText: "Reunión de la junta directiva" }).click();
+  await expect(page.getByRole("radio", { name: "Reunión de la junta directiva" })).toBeChecked();
   await page.getByLabel("Dónde (opcional)").fill("Sede del club");
   await page.getByLabel("Qué se trató y se acordó").fill(acuerdo);
   await page.getByRole("button", { name: "Guardar el borrador" }).click();
@@ -5667,4 +5669,86 @@ test("al confirmar con la contraseña (borrar la cuenta) también frena a los 5 
   } finally {
     await servicio.from("intentos_entrada").delete().eq("email_huella", huellaEmail);
   }
+});
+
+test("los avisos del móvil se encienden de un toque, y «Ahora no» los calla", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  // El navegador de las pruebas trae los avisos bloqueados: se le hace preguntar, como un móvil.
+  await page.addInitScript(() => {
+    let permiso = "default";
+    Object.defineProperty(Notification, "permission", { get: () => permiso });
+    Notification.requestPermission = async () => (permiso = "granted") as NotificationPermission;
+  });
+  await entrar(page, "socio2@demo.test");
+  const { data: gente } = await servicio.auth.admin.listUsers({ perPage: 1000 });
+  const yo = gente.users.find((u) => u.email === "socio2@demo.test");
+  const antes = await servicio.from("preferencias_avisos").select("*").eq("usuario_id", yo!.id).maybeSingle();
+  const pregunta = page.getByRole("region", { name: "Avisos en el móvil" });
+  try {
+    await expect(pregunta).toBeVisible();
+    await pregunta.getByRole("button", { name: "Ahora no" }).click();
+    await expect(pregunta).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(pregunta).toHaveCount(0);
+    await page.evaluate(() => localStorage.removeItem("jauria:avisos-luego"));
+    await page.reload();
+    await pregunta.getByRole("button", { name: "Sí, avísame" }).click();
+    await expect(page.getByRole("status").filter({ hasText: /te aviso en este móvil|Queda encendido/ })).toBeVisible();
+    await expect(async () => {
+      const { data } = await servicio.from("preferencias_avisos").select("en_pantalla, chat_general, sede").eq("usuario_id", yo!.id).single();
+      expect(data).toEqual({ en_pantalla: true, chat_general: true, sede: true });
+    }).toPass();
+    // La casilla de «Avisos» sale ya marcada.
+    await page.goto("/c/demo/avisos");
+    await expect(page.getByLabel(/^Aviso en la pantalla del móvil/)).toBeChecked();
+  } finally {
+    await servicio.from("preferencias_avisos").delete().eq("usuario_id", yo!.id);
+    if (antes.data) await servicio.from("preferencias_avisos").insert(antes.data);
+  }
+});
+
+test("la campana baja al mirar los avisos, y lo de cada salida sigue marcado en el menú", async ({ page }) => {
+  await entrar(page, "presidente@demo.test");
+  const campana = page.getByRole("link", { name: /^Avisos: \d+ sin ver$/ }).filter({ visible: true });
+  await expect(campana).toBeVisible();
+  await campana.click();
+  await expect(page.getByRole("heading", { level: 1, name: "Avisos" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Darlo todo por visto" })).toBeVisible();
+  await expect(campana).toHaveCount(0);
+  await page.goto("/c/demo/perfil");
+  await expect(page.getByRole("link", { name: "Avisos", exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(campana).toHaveCount(0);
+});
+
+test("una salida se crea con el nombre, el día y el sitio, sin bajar hasta el final", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  const titulo = `Salida corta ${Date.now()}`;
+  await page.getByLabel("Nombre de la salida").fill(titulo);
+  await page.getByRole("button", { name: /^Mañana/ }).click();
+  await page.getByLabel("Punto de encuentro", { exact: true }).fill("Bar de la plaza");
+  try {
+    // Un toque doble no crea dos.
+    await page.getByRole("button", { name: "Crearla así" }).dblclick();
+    await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+    const { count } = await servicio.from("salidas").select("id", { count: "exact", head: true }).eq("titulo", titulo);
+    expect(count).toBe(1);
+  } finally {
+    await servicio.from("salidas").delete().eq("titulo", titulo);
+  }
+});
+
+test("en una salida, de qué va y quién va salen antes que las alturas y el tiempo", async ({ page }) => {
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas");
+  await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).first().click();
+  const van = await page.getByRole("heading", { name: /^Van? \d+$/ }).boundingBox();
+  const alturas = await page.getByRole("heading", { name: "Cómo es la ruta" }).boundingBox();
+  expect(van!.y).toBeLessThan(alturas!.y);
 });

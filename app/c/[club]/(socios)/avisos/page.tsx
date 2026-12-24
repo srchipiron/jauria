@@ -118,6 +118,11 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
         <div className="flex min-w-0 flex-col gap-8">
           <section>
             <TituloSeccion>Qué quieres que te avise</TituloSeccion>
+            {/* Lo primero: que suene. Estaba debajo de ocho casillas y de «Guardar» (24/12/2026). */}
+            <div className="mb-5 flex flex-col gap-3">
+              <PermisoDePantalla />
+              <SinLaApp para="avisos" slug={slug} />
+            </div>
             <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus {grupo ? "grupos" : "clubes"}. Lo que apagues no sale en la campana ni en los números del menú.</p>
             <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar avisos de la app" vaciar={false}>
               <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
@@ -129,6 +134,8 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
               <div className="-mt-2 divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
                 <Casilla campo="en_el_icono" titulo="Número en el icono de la app" detalle="Con la app instalada, el icono enseña cuántas cosas tienes sin ver." marcada={preferencias.en_el_icono} />
                 <Casilla
+                  // Al encenderlos con el botón de abajo, la casilla se vuelve a pintar marcada.
+                  key={`en_pantalla-${preferencias.en_pantalla}`}
                   campo="en_pantalla"
                   titulo="Aviso en la pantalla del móvil"
                   detalle="Salta un aviso en el móvil cuando llega algo, también con la app cerrada. En el iPhone, con la app instalada."
@@ -142,10 +149,6 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
                   <input key={c} type="hidden" name={c} value="on" />
                 ))}
             </Formulario>
-            <div className="mt-3 flex flex-col gap-3">
-              <PermisoDePantalla />
-              <SinLaApp para="avisos" slug={slug} />
-            </div>
           </section>
 
           <section id="correo">

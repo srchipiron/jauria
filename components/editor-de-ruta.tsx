@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { ClipboardPaste, FileUp, History, LocateFixed, MapPin, PenLine, Route, Trash2 } from "lucide-react";
 import { DibujarRuta } from "@/components/dibujar-ruta";
 import { EditarParadas } from "@/components/editar-paradas";
@@ -13,6 +13,8 @@ import type { ParadaDeSiempre, PuntoHabitual, RutaDeAntes } from "@/lib/inicio-m
 import type { Parada } from "@/lib/tiempo-ruta";
 
 type Props = {
+  /** Lo que va entre el punto de encuentro y la ruta (al crear, un botón para acabar ya). */
+  trasElPunto?: ReactNode;
   punto: Punto | null;
   ruta: Punto[] | null;
   rutaNombre: string | null;
@@ -37,7 +39,7 @@ type Props = {
  * encuentro (nombre y sitio, o uno de los de siempre con un toque), la ruta desde un GPX o un enlace, y las paradas.
  * Lo elegido viaja en campos ocultos con el resto del formulario.
  */
-export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombre, rutaEnlace, inicio, lugar: lugarInicial, habituales = [], rutasDeAntes = [], slug, paradas }: Props) {
+export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombre, rutaEnlace, inicio, lugar: lugarInicial, habituales = [], rutasDeAntes = [], slug, paradas, trasElPunto }: Props) {
   const [punto, setPunto] = useState<Punto | null>(puntoInicial);
   const [lugar, setLugar] = useState(lugarInicial);
   const [pegar, setPegar] = useState(false);
@@ -154,7 +156,7 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
           <Mapa punto={punto} ruta={ruta} alElegir={setPunto} inicio={inicio} className="lg:h-[26rem]" />
           <p data-testid="estado-punto" className="mt-1.5 flex items-center gap-1.5 text-sm text-muted-foreground">
             <MapPin className="size-4 shrink-0" />
-            {punto ? `Marcado en ${punto[0]}, ${punto[1]}. Toca en otro sitio para moverlo.` : "Toca el mapa donde quedáis: sin el punto no se puede abrir la ruta."}
+            {punto ? `Marcado en ${punto[0]}, ${punto[1]}. Toca en otro sitio para moverlo.` : "Toca el mapa donde quedáis, para que sepan llegar. Si no, será donde pulses «Estoy aquí» al llegar."}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -185,6 +187,8 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
           </Campo>
         ) : null}
       </fieldset>
+
+      {trasElPunto}
 
       <div>
         <p className="mb-1.5 font-semibold">La ruta (opcional)</p>

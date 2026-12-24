@@ -298,7 +298,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo sé si hay mensajes o noticias nuevas?",
     respuesta:
-      "La campana de arriba enseña cuántas cosas tienes sin ver y, al tocarla, te lleva a cada una. El menú de abajo también pone el número en Inicio, Salidas y Chat. En «Mis avisos» eliges de qué quieres que te avisemos.",
+      "La campana de arriba enseña cuántas cosas nuevas hay desde la última vez que la miraste y, al tocarla, te lleva a cada una. El menú de abajo también pone el número en Inicio, Salidas y Chat. En «Mis avisos» eliges de qué quieres que te avisemos.",
     palabras: "notificaciones avisos campana sin leer nuevos mensajes configurar quitar apagar silenciar",
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
@@ -332,7 +332,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Me avisa el móvil aunque tenga la app cerrada?",
     respuesta:
-      "Sí. En «Avisos» (la campana), marca «Aviso en la pantalla del móvil», guarda y toca «Permitir avisos en este móvil». Desde entonces te llega un aviso de lo que tienes encendido (chat, noticias, salidas nuevas o anuladas, huecos en la lista de espera) aunque Jauría esté cerrada. Funciona en Android y, en el iPhone, con la app instalada en la pantalla de inicio. Si no te llegan, mira que el móvil no tenga bloqueados los avisos de Jauría o del navegador, y que no esté en ahorro de batería.",
+      "Sí. Toca la campana y, ahí, «Avisarme en este móvil»; el móvil te pregunta y dices que sí. También te lo ofrezco en el inicio y al apuntarte a una salida. Desde entonces te llega un aviso de lo que tienes encendido (chat, noticias, salidas nuevas o anuladas, huecos en la lista de espera) aunque Jauría esté cerrada. Funciona en Android y, en el iPhone, con la app instalada en la pantalla de inicio. Si no te llegan, mira que el móvil no tenga bloqueados los avisos de Jauría o del navegador, y que no esté en ahorro de batería.",
     palabras: "notificaciones push avisos app cerrada movil bloqueado pantalla permiso no me llegan",
     donde: { texto: "Ir a Mis avisos", ruta: "/avisos" },
   },
