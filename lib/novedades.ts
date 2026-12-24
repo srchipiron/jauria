@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.69",
+    fecha: "2026-12-24",
+    titulo: "Sin punto en el mapa también se sale",
+    cambios: [
+      "Si creaste la salida y no pusiste el punto de encuentro en el mapa, al llegar pulsa «Estoy aquí» y ese sitio queda puesto. Antes la salida se cancelaba sola.",
+      "Poner el punto que faltaba ya no manda a los apuntados el aviso de que la salida ha cambiado. Si lo mueves de sitio, sí.",
+    ],
+    nota: "«En la gasolinera de siempre» lo entiende todo el mundo. No tenía sentido que la app os tirara la salida por no haber tocado un mapa.",
+  },
+  {
     version: "0.89.68",
     fecha: "2026-12-24",
     titulo: "El mensaje de WhatsApp aguanta el paso de los días",
@@ -48,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "Al pegar en WhatsApp el enlace para entrar o una invitación, sale el nombre de tu club o grupo y la próxima salida, con su imagen.",
     ],
     nota: "Habéis creado unos cuantos grupos este mes y casi ninguno ha llegado a salir. Era cosa mía: os hacía dar muchas vueltas para algo que en la calle son dos frases, «el domingo a las nueve en la gasolinera» y «¿quién viene?».",
-  },
-  {
-    version: "0.89.66",
-    fecha: "2026-12-23",
-    titulo: "Las cuentas se corrigen sin borrar",
-    cambios: [
-      "En «Cuentas», si te equivocas en el importe, el día o de qué es, toca el apunte y «Corregir este apunte». Antes había que borrarlo y hacerlo otra vez, con su ticket y todo.",
-      "La portada de Jauría se abre antes, sobre todo la primera vez que entras en un rato.",
-    ],
-    nota: "Quien lleva el dinero del club bastante hace. Bailar dos números le pasa a cualquiera, y no es para volver a buscar el ticket.",
   },
 ];
 
@@ -195,6 +195,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Encuestas, cuotas (el cuaderno del tesorero, con un recordatorio para todo el grupo sin nombres, o sin cuotas si no se cobran) y carné digital con QR.",
       "«Mi taller»: el cuaderno de cada moto y las fechas que vencen (ITV, seguro, revisión), con aviso y en colores según lo que falte. Solo lo ves tú.",
       "Tu perfil, tus logros y el chat, repasados: casillas más grandes que se aciertan con guantes finos.",
+      "En «Cuentas», un importe, un día o un concepto equivocado se arregla con «Corregir este apunte», sin borrarlo ni volver a subir el ticket.",
       "Para clubes: descuentos en comercios, documentos (estatutos, actas, seguro; al subirlos se reconoce qué son por el nombre), las cuentas del club con la foto de cada ticket (las cuotas pagadas entran solas), listados a Excel y el resumen del año para la asamblea.",
       "«Tu cuenta», aparte del perfil: cambiar la contraseña, descargar tus datos, dejar el club o borrar la cuenta.",
       "«Descargar mis datos» en «Tu cuenta»: todo lo tuyo (Mi taller, salidas, puntos, motos, cuotas, mensajes, rutas guardadas, votos y hasta el uso que haces de la app) en hojas para Excel y en un archivo que leen otras apps.",

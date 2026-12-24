@@ -38,7 +38,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
   const [{ data: fila }, { data: mia }, { data: llegada }, { data: vuelta }, { data: terminada }, { data: papelesData }] = await Promise.all([
     supabase
       .from("salidas")
-      .select("id, titulo, fecha, estado, creado_por, ruta, encuentro_lat, encuentro_lon, abrir_obligatorio, oficial, con_organizador, fecha_puesta_en, organizador:perfiles!salidas_creado_por_fkey(nombre, mote)")
+      .select("id, titulo, fecha, estado, creado_por, ruta, punto_encuentro, encuentro_lat, encuentro_lon, abrir_obligatorio, oficial, con_organizador, fecha_puesta_en, organizador:perfiles!salidas_creado_por_fkey(nombre, mote)")
       .eq("id", id)
       .eq("club_id", club.id)
       .maybeSingle(),
@@ -58,6 +58,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
     ruta: unknown;
     encuentro_lat: number | null;
     encuentro_lon: number | null;
+    punto_encuentro: string;
     abrir_obligatorio: boolean;
     oficial: boolean;
     con_organizador: boolean;
@@ -78,7 +79,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
   // Las dudas de la salida (pedir parada, avisar de un problema) son para quien ve lo privado del club.
   const conChat = puede("privado.ver");
   // «Estoy aquí»: con las mismas reglas que en la ficha (la base de datos lo vuelve a comprobar al marcarlo).
-  const horaDeLlegar = faltan < 2 * HORA && ((punto !== null && faltan > -HORA) || (salida.ruta !== null && faltan > -14 * HORA));
+  const horaDeLlegar = faltan < 2 * HORA && (((punto !== null || salida.creado_por !== null) && faltan > -HORA) || (salida.ruta !== null && faltan > -14 * HORA));
   const miLlegada = llegada as { llegado_en: string; donde: string } | null;
 
   // Quien organiza (si no soy yo): su teléfono solo si `ficha_socio` deja verlo, igual que en «Tengo un problema».
@@ -113,7 +114,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
         miLlegada ? (
           <LlegadaHecha texto={`${miLlegada.donde === "ruta" ? "Te uniste" : "Llegaste"} a las ${hora(miLlegada.llegado_en)}`} />
         ) : horaDeLlegar ? (
-          <EstoyAqui slug={slug} salidaId={salida.id} abrir={salida.creado_por === usuario.id && salida.abrir_obligatorio} conRuta={salida.ruta !== null} grande puntos={daPuntos ? (await ajustesManada()).puntos.puntual : null} />
+          <EstoyAqui slug={slug} salidaId={salida.id} abrir={salida.creado_por === usuario.id && salida.abrir_obligatorio} conRuta={salida.ruta !== null} sinPunto={punto === null ? salida.punto_encuentro : null} soyQuienLaCrea={salida.creado_por === usuario.id} grande puntos={daPuntos ? (await ajustesManada()).puntos.puntual : null} />
         ) : null
       }
       parada={conChat ? <PedirParada slug={slug} salidaId={salida.id} grande /> : null}

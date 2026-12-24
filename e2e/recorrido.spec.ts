@@ -487,10 +487,10 @@ test("al crear una salida sin el punto en el mapa se avisa de que sin él no se 
   try {
     await expect(page.getByText("Salida creada: ya se pueden apuntar.")).toBeVisible();
     const preparar = page.getByRole("region", { name: "Prepara la salida" });
-    await expect(preparar.getByText(/Sin el punto en el mapa no se puede abrir/)).toBeVisible();
+    await expect(preparar.getByText(/será el sitio donde pulses «Estoy aquí»/)).toBeVisible();
     await page.goto(`/c/demo/salidas/${id}/editar`);
-    // Auditoría del 6/12/2026: decía «Si quieres, marca el punto», y sin él la salida se cancela sola.
-    await expect(page.getByRole("alert").filter({ hasText: "Marca el punto de encuentro en el mapa" })).toBeVisible();
+    // Auditoría del 6/12/2026: decía «Si quieres, marca el punto» y se dejaba para luego.
+    await expect(page.getByText(/Marca el punto de encuentro en el mapa, más abajo, para que los demás sepan llegar/)).toBeVisible();
     await expect(page.getByText(/Si quieres, marca/)).toHaveCount(0);
     // Si la corrige enseguida y guarda, el aviso ya no dice «Salida creada» sino que se han guardado los cambios
     // (auditoría del 18/12/2026).
@@ -3230,7 +3230,7 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   await page.waitForURL(/\/salidas\/[0-9a-f-]{36}$/);
   const salida = page.url();
   await expect(page.getByText("Tienes que abrir la ruta")).toBeVisible();
-  await expect(page.getByText(/marca el punto de encuentro en el mapa/)).toBeVisible();
+  await expect(page.getByText(/Falta el punto de encuentro en el mapa/)).toBeVisible();
   // El aviso lleva a «Prepara la salida», abierta en el punto, aunque se hubiera escondido con «Ahora no».
   await page.getByRole("region", { name: "Prepara la salida" }).getByRole("button", { name: "Ahora no" }).click();
   await expect(page.getByRole("region", { name: "Prepara la salida" })).toHaveCount(0);
@@ -3242,6 +3242,61 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   await page.getByLabel("Sí, quiero borrarla para siempre").check();
   await page.getByRole("button", { name: "Borrar la salida" }).click();
   await page.waitForURL(/\/salidas$/);
+});
+
+test("sin el punto en el mapa, lo pone quien creó la salida al pulsar «Estoy aquí», y luego llegan los demás", async ({ page, context, browser, baseURL }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000f7";
+  const [ruta, elena] = ["10000000-0000-4000-8000-000000000004", "10000000-0000-4000-8000-000000000006"];
+  await servicio.from("salidas").delete().eq("id", id);
+  const { error } = await servicio.from("salidas").insert({
+    id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba sin punto", fecha: new Date(Date.now() + 1_800_000).toISOString(),
+    punto_encuentro: "Gasolinera de la rotonda", creado_por: ruta,
+  });
+  expect(error).toBeNull();
+  await servicio.from("asistencias").upsert([{ salida_id: id, usuario_id: ruta }, { salida_id: id, usuario_id: elena }], { onConflict: "salida_id,usuario_id", ignoreDuplicates: true });
+  const otro = await browser.newContext({ baseURL, geolocation: { latitude: 36.84, longitude: -2.46 }, permissions: ["geolocation"] });
+  try {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 36.84, longitude: -2.46 });
+    const suya = await otro.newPage();
+    await entrar(suya, "socio@demo.test");
+    await suya.goto(`/c/demo/salidas/${id}`);
+    const llegada = suya.getByRole("region", { name: "Llegada al punto de encuentro" });
+    await expect(llegada.getByText(/Primero lo pulsa quien organiza/)).toBeVisible();
+    await llegada.getByRole("button", { name: "Estoy aquí" }).click();
+    await expect(llegada.getByRole("alert")).toHaveText(/Quien organiza todavía no ha marcado que está allí/);
+
+    // Quien la creó: se le pregunta, y si dice que no, no se guarda nada.
+    await entrar(page, "ruta@demo.test");
+    await page.goto(`/c/demo/salidas/${id}`);
+    const boton = page.getByRole("region", { name: "Llegada al punto de encuentro" }).getByRole("button", { name: /Estoy aquí/ });
+    page.once("dialog", (d) => void d.dismiss());
+    await boton.click();
+    expect((await servicio.from("salidas").select("encuentro_lat").eq("id", id).single()).data).toEqual({ encuentro_lat: null });
+    // Con el móvil perdido (3 km de error), tampoco.
+    await context.setGeolocation({ latitude: 36.84, longitude: -2.46, accuracy: 3000 });
+    page.once("dialog", (d) => void d.accept());
+    await boton.click();
+    await expect(page.getByText(/todavía no sabe bien dónde estás/)).toBeVisible();
+    await context.setGeolocation({ latitude: 36.84, longitude: -2.46, accuracy: 10 });
+    page.once("dialog", (d) => {
+      expect(d.message()).toContain("¿Ya estás en «Gasolinera de la rotonda»?");
+      void d.accept();
+    });
+    await boton.click();
+    await expect(page.getByText(/Has llegado/)).toBeVisible();
+    expect((await servicio.from("salidas").select("encuentro_lat, encuentro_lon, cambiada_en").eq("id", id).single()).data).toEqual({ encuentro_lat: 36.84, encuentro_lon: -2.46, cambiada_en: null });
+
+    // Y ella, sin recargar, ya puede.
+    await llegada.getByRole("button", { name: "Estoy aquí" }).click();
+    await expect(suya.getByText(/Has llegado/)).toBeVisible();
+  } finally {
+    await otro.close();
+    await servicio.from("salidas").delete().eq("id", id);
+  }
 });
 
 test("una salida terminada enseña su resumen: quién fue y los puntos de cada uno", async ({ page }) => {
