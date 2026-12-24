@@ -46,6 +46,7 @@ export function ElegirFecha({
   horaPorDefecto = "09:00",
   sinPasado = true,
   horas = HORAS,
+  compacto = false,
 }: {
   /** Va en el campo de la hora: es a donde lleva la etiqueta. */
   id: string;
@@ -58,6 +59,8 @@ export function ElegirFecha({
   sinPasado?: boolean;
   /** Las horas que salen como botones. */
   horas?: string[];
+  /** Solo los atajos («Este domingo»…); el mes entero, con «Otro día». */
+  compacto?: boolean;
 }) {
   const inicialDia = defaultValue.slice(0, 10);
   const inicialHora = defaultValue.slice(11, 16) || horaPorDefecto;
@@ -65,6 +68,7 @@ export function ElegirFecha({
   const [dia, setDia] = useState(inicialDia);
   const [hora, setHora] = useState(inicialHora);
   const [mes, setMes] = useState((inicialDia || hoy).slice(0, 7));
+  const [conMes, setConMes] = useState(!compacto);
   const oculto = useRef<HTMLInputElement>(null);
 
   // Si el formulario se vacía tras guardar, vuelve a como empezó.
@@ -147,7 +151,7 @@ export function ElegirFecha({
             </p>
           </>
         ) : (
-          <p className="font-semibold text-muted-foreground">Toca un día del calendario</p>
+          <p className="font-semibold text-muted-foreground">{conMes ? "Toca un día del calendario" : "Toca un día"}</p>
         )}
       </div>
 
@@ -169,7 +173,13 @@ export function ElegirFecha({
         ))}
       </div>
 
-      <div>
+      {conMes ? null : (
+        <button type="button" onClick={() => setConMes(true)} className="min-h-12 w-full rounded-lg border border-input px-2 font-semibold">
+          Otro día
+        </button>
+      )}
+
+      <div hidden={!conMes}>
         <div className="mb-2 flex items-center justify-between">
           <button
             type="button"

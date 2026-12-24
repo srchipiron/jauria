@@ -167,7 +167,12 @@ export function arranqueDelClub(p: { sitio: string; club: ClubEnCorreo; nombre: 
     : faltaGente
       ? `En **${p.club.nombre}** ya sois ${p.gente}. Cuantos más entréis, más útil es: quién viene, el punto, la ruta y el chat, en un sitio.`
       : `En **${p.club.nombre}** ya sois ${p.gente}: falta la primera salida para que todo eso se use.`;
-  const paso = faltaGente
+  const paso = faltaGente && p.salidas === 0
+    ? {
+        parrafo: "Lo más rápido: pon qué día salís y dónde quedáis. Con eso te damos hecho el mensaje para vuestro grupo de WhatsApp, y cada uno entra y se apunta desde él, sin instalar nada de las tiendas.",
+        boton: { texto: "Quedar con mi gente", url: `${p.sitio}/c/${p.club.slug}/inicio` },
+      }
+    : faltaGente
     ? {
         parrafo: "Lo más rápido: saca el enlace de entrada y pégalo en vuestro grupo de WhatsApp. Cada uno se crea su cuenta en un minuto, sin instalar nada de las tiendas.",
         boton: { texto: "Sacar el enlace para WhatsApp", url: `${p.sitio}/c/${p.club.slug}/junta/entrada` },
@@ -186,7 +191,7 @@ export function arranqueDelClub(p: { sitio: string; club: ClubEnCorreo; nombre: 
       sitio: p.sitio,
       ...delClub(p.club),
       etiqueta: "Puesta en marcha",
-      previo: faltaGente ? "Un enlace en el grupo de WhatsApp y tu gente entra sola." : "Solo falta la primera salida.",
+      previo: faltaGente && p.salidas === 0 ? "El día y el sitio, y el mensaje para el WhatsApp sale hecho." : faltaGente ? "Un enlace en el grupo de WhatsApp y tu gente entra sola." : "Solo falta la primera salida.",
       titulo: p.vez === 1 ? `Hola, ${p.nombre}` : `${p.nombre}, ¿lo intentamos?`,
       parrafos: [
         estado,

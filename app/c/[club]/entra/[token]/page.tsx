@@ -1,5 +1,7 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { GoogleParaUnirse } from "@/components/google-para-unirse";
@@ -12,23 +14,36 @@ import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
 import { salirYVolver } from "@/lib/acciones";
 import { registrarmeConEnlace, unirmeConEnlace } from "@/lib/acciones-entrada";
+import { trasEntrar } from "@/lib/enlace-de-entrada";
 import { misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
-import { nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
-
-// Que los buscadores no guarden enlaces de entrada.
-export const metadata: Metadata = { title: "Únete", robots: { index: false, follow: false } };
+import { metadatosDeEntrada } from "@/lib/vista-previa-entrada";
+import { ES_UUID, nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
 
 type Enlace = { club_slug: string; club_nombre: string; club_color: string; club_tipo: TipoClub; rol: Rol; valida: boolean };
 
-// Donde llega quien abre el enlace abierto de un club o grupo (o su QR): se crea la cuenta (o usa la suya) y entra.
-export default async function EntrarConEnlace({ params }: { params: Promise<{ club: string; token: string }> }) {
-  const { club: slug, token } = await params;
+/** El enlace, si es de este club (una sola vez por visita: lo usan la pantalla y su vista previa). */
+const verEnlace = cache(async (slug: string, token: string): Promise<Enlace | null> => {
   const supabase = await crearCliente();
   const { data, error } = await supabase.rpc("enlace_entrada_ver", { p_token: token });
   // Un fallo no es «el enlace no vale».
   if (error) throw new Error(error.message);
-  const enlace = ((data as Enlace[] | null) ?? []).find((e) => e.club_slug === slug) ?? null;
+  return ((data as Enlace[] | null) ?? []).find((e) => e.club_slug === slug) ?? null;
+});
+
+export async function generateMetadata({ params }: { params: Promise<{ club: string; token: string }> }): Promise<Metadata> {
+  const { club: slug, token } = await params;
+  const [enlace, espera] = await Promise.all([verEnlace(slug, token), loQueTeEspera(token)]);
+  return metadatosDeEntrada(enlace && { ...enlace, tipo: enlace.club_tipo }, espera, "Únete a");
+}
+
+// Donde llega quien abre el enlace abierto de un club o grupo (o su QR): se crea la cuenta (o usa la suya) y entra.
+// Con `?salida=` (el que sale de «Avisa a tu gente»), después va derecho a esa salida; quien ya está dentro, al momento.
+export default async function EntrarConEnlace({ params, searchParams }: { params: Promise<{ club: string; token: string }>; searchParams: Promise<{ salida?: string | string[] }> }) {
+  const [{ club: slug, token }, { salida: pedida }] = await Promise.all([params, searchParams]);
+  const salida = typeof pedida === "string" && ES_UUID.test(pedida) ? pedida : null;
+  // Todo a la vez: es la pantalla que se abre desde WhatsApp y tardaba unos 4 segundos en frío.
+  const [enlace, usuario, espera] = await Promise.all([verEnlace(slug, token), usuarioActual(), loQueTeEspera(token)]);
   const pal = palabras(enlace?.club_tipo);
 
   if (!enlace?.valida) {
@@ -48,10 +63,10 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
     );
   }
 
-  const [usuario, espera] = await Promise.all([usuarioActual(), loQueTeEspera(token)]);
   // Para entrar con la cuenta que ya tiene y volver aquí mismo.
-  const aqui = `/c/${slug}/entra/${token}`;
+  const aqui = `/c/${slug}/entra/${token}${salida ? `?salida=${salida}` : ""}`;
   const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
+  if (yaEsDelClub && salida) redirect(trasEntrar(slug, salida));
 
   return (
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": enlace.club_color } as React.CSSProperties}>
@@ -79,7 +94,7 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
       ) : usuario ? (
         <section className="flex flex-col gap-4">
           <p className="text-muted-foreground">Ya tienes cuenta en Jauría ({usuario.email}). Entra en este {pal.club} con ella, sin crear otra.</p>
-          <Formulario accion={unirmeConEnlace.bind(null, token)} boton={`Unirme a ${enlace.club_nombre}`} tamano="lg" />
+          <Formulario accion={unirmeConEnlace.bind(null, token, salida)} boton={`Unirme a ${enlace.club_nombre}`} tamano="lg" />
           {/* En un móvil o tableta compartidos puede estar abierta la cuenta de otra persona. */}
           <form data-salir action={salirYVolver.bind(null, aqui)}>
             <button type="submit" className="w-full text-center font-semibold text-primary">
@@ -92,9 +107,9 @@ export default async function EntrarConEnlace({ params }: { params: Promise<{ cl
         <YaTengoCuenta volver={aqui} />
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-bold">Crea tu cuenta</h2>
-          <GoogleParaUnirse destino={{ a: "enlace", token }} />
+          <GoogleParaUnirse destino={{ a: "enlace", token, salida }} />
           <p className="text-muted-foreground">Con este email y esta contraseña entrarás a partir de ahora.</p>
-          <Formulario accion={registrarmeConEnlace.bind(null, token)} boton="Crear mi cuenta y entrar" tamano="lg" vaciar={false}>
+          <Formulario accion={registrarmeConEnlace.bind(null, token, salida)} boton="Crear mi cuenta y entrar" tamano="lg" vaciar={false}>
             <Campo etiqueta="Nombre y apellidos" htmlFor="nombre">
               <Input id="nombre" name="nombre" autoComplete="name" required maxLength={120} />
             </Campo>

@@ -147,7 +147,7 @@ export default function Privacidad() {
             administración, nunca la persona reportada) y a quién has bloqueado (solo lo sabes tú).
           </li>
           <li>
-            <strong>Uso de la app:</strong> qué pantallas abres y cuánto tardan en cargar, los fallos que salen, cuánto se usan los mensajes de voz y la ubicación en
+            <strong>Uso de la app:</strong> qué pantallas abres y cuánto tardan en cargar, hasta dónde bajas en la portada, si empiezas a rellenar «Crea tu club o grupo» (no lo que escribes), los fallos que salen, cuánto se usan los mensajes de voz y la ubicación en
             directo, la versión de la app, el tipo de dispositivo (móvil Android, iPhone u ordenador, y si la tienes instalada) y, si llegas desde otra web, solo el nombre de esa web (por ejemplo, un foro). Nunca tus mensajes, tus
             fotos ni dónde estás. Se guarda 90 días y lo puedes apagar en «Perfil» → «Ayudar a mejorar Jauría».
           </li>

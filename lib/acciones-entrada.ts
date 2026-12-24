@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { apuntarSinConfirmar, correoDeBienvenida, correoParaConfirmar } from "@/lib/correo/avisos";
+import { trasEntrar } from "@/lib/enlace-de-entrada";
 import { mensajeDeError } from "@/lib/errores";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -45,14 +46,14 @@ export async function cerrarEntrada(slug: string, _previo: EstadoAccion, _datos:
 }
 
 /** Quien ya tiene cuenta en Jauría entra con ella. */
-export async function unirmeConEnlace(token: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+export async function unirmeConEnlace(token: string, salida: string | null, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   if (!ES_TOKEN.test(token)) return { error: "Este enlace no es válido." };
   const supabase = await crearCliente();
   const { data: slug, error } = await supabase.rpc("enlace_entrada_aceptar", { p_token: token });
   if (error) return { error: mensajeDeError(error) };
   await bienvenida(slug as string);
   revalidatePath(`/c/${slug as string}`, "layout");
-  redirect(`/c/${slug as string}/inicio`);
+  redirect(trasEntrar(slug as string, salida));
 }
 
 /** Correo de bienvenida a quien acaba de entrar (sale después de contestar). Sin exportar: no se llama desde fuera. */
@@ -66,7 +67,7 @@ async function bienvenida(slug: string, quien?: string) {
 }
 
 /** Quien llega con el enlace se crea su cuenta y entra. */
-export async function registrarmeConEnlace(token: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+export async function registrarmeConEnlace(token: string, salida: string | null, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   if (!ES_TOKEN.test(token)) return { error: "Este enlace no es válido." };
   const nombre = texto(datos, "nombre").slice(0, 120);
   const email = texto(datos, "email").toLowerCase();
@@ -128,5 +129,5 @@ export async function registrarmeConEnlace(token: string, _previo: EstadoAccion,
     after(() => correoParaConfirmar({ sitio, usuarioId, clubId }));
   }
   revalidatePath(`/c/${slug as string}`, "layout");
-  redirect(`/c/${slug as string}/inicio`);
+  redirect(trasEntrar(slug as string, salida));
 }

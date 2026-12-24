@@ -5,7 +5,7 @@ import { Check, Copy, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /** Botones para pasar un enlace: compartir (abre WhatsApp, etc. en el móvil) y copiar. */
-export function CopiarEnlace({ enlace, texto }: { enlace: string; texto: string }) {
+export function CopiarEnlace({ enlace, texto, secundario = false }: { enlace: string; texto: string; /** Si ya hay otro botón principal encima. */ secundario?: boolean }) {
   const [copiado, setCopiado] = useState(false);
   const [puedeCompartir, setPuedeCompartir] = useState(false);
   const [fallo, setFallo] = useState(false);
@@ -34,12 +34,12 @@ export function CopiarEnlace({ enlace, texto }: { enlace: string; texto: string 
   return (
     <div className="flex flex-col gap-3">
       {puedeCompartir ? (
-        <Button type="button" size="lg" onClick={compartir}>
+        <Button type="button" size={secundario ? undefined : "lg"} variant={secundario ? "outline" : "default"} onClick={compartir}>
           <Share2 />
           Compartir
         </Button>
       ) : null}
-      <Button type="button" variant={puedeCompartir ? "outline" : "default"} onClick={copiar}>
+      <Button type="button" variant={puedeCompartir || secundario ? "outline" : "default"} onClick={copiar}>
         {copiado ? <Check /> : <Copy />}
         {copiado ? "Enlace copiado" : "Copiar enlace"}
       </Button>

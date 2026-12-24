@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Check, ChevronRight, Hourglass, Rocket } from "lucide-react";
+import { QuedaConTuGente } from "@/components/queda-con-tu-gente";
 import { crearCliente } from "@/lib/supabase/server";
 import { esClub, palabras, type TipoClub } from "@/lib/tipos";
 
@@ -67,6 +68,7 @@ export async function PuestaEnMarcha({ slug, club }: Props) {
       <span className="mt-3 block h-2.5 overflow-hidden rounded-full bg-muted">
         <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(4, (hechos / pasos.length) * 100)}%` }} />
       </span>
+      {(salidas.count ?? 0) === 0 ? <QuedaConTuGente slug={slug} aspirantes={deClub} /> : null}
       <ol className="mt-3 flex flex-col gap-1">
         {pasos.map((p) => (
           <li key={p.texto}>

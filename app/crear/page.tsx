@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Formulario } from "@/components/formulario";
+import { MedirQueEmpieza } from "@/components/medir-embudo";
 import { Marca } from "@/components/marca";
 import { Pie } from "@/components/pie";
 import { Card } from "@/components/ui/card";
-import { Campo, Input, Textarea } from "@/components/ui/input";
+import { Campo, Input } from "@/components/ui/input";
 import { pedirAlta } from "@/lib/acciones";
 import { Antirrobots } from "@/components/antirrobots";
 import { ElegirLocalidad } from "@/components/elegir-localidad";
@@ -22,12 +23,13 @@ export const metadata: Metadata = {
 // presidente (migraciones 140 y 142). Nace privado hasta que la administración lo revisa.
 export default async function CrearClub({ searchParams }: { searchParams: Promise<{ tipo?: string; padrino?: string }> }) {
   const parametros = await searchParams;
-  const tipo = parametros.tipo === "grupo" ? "grupo" : "club";
+  // Sin decir cuál, un grupo: es lo que crean casi todos (8 de los 9 de diciembre). Se cambia con un toque.
+  const tipo = parametros.tipo === "club" ? "club" : "grupo";
   // Con el enlace de un club que ya está en Jauría («Traed a otro club y pagad menos»): ese club es el padrino.
   const padrino = parametros.padrino && /^[a-z0-9-]{1,60}$/.test(parametros.padrino) ? await clubPorSlug(parametros.padrino) : null;
   const opciones = [
+    { valor: "grupo", titulo: "Un grupo de amigos", detalle: "Quedáis para rodar. Sin cargos ni cuotas." },
     { valor: "club", titulo: "Un motoclub", detalle: "Con presidente, junta, socios y cuotas." },
-    { valor: "grupo", titulo: "Un grupo de amigos", detalle: "Quedáis para rodar y tenéis nombre y logo, pero sin cargos ni cuotas." },
   ] as const;
 
   return (
@@ -45,31 +47,18 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           Crea tu <span className="text-primary">club</span> o tu <span className="text-primary">grupo</span>
         </h1>
         <p className="mt-4 text-lg text-foreground/85">
-          Dinos quiénes sois, confirma tu correo y entras al mando: pones el logo, la foto y los colores, e invitas a tu gente por WhatsApp.
+          Dinos quiénes sois, toca el botón del correo que te llega y ya estás dentro.
         </p>
       </section>
 
-      {/* Lo que cuesta, antes de pedirlo: el año gratis y el precio de fundador. */}
-      <p className="border-l-4 border-primary py-1 pl-4">
-        <span>
-          {enAnioGratis() ? (
-            <>
-              <strong>Gratis hasta el 30 de abril de 2027.</strong> Si entráis antes, sois <strong>fundadores</strong>: después pagáis la mitad
-              mientras sigáis ({euros(importeAnual("club", true) ?? 0)} al año un club de hasta 50 y {euros(importeAnual("grupo", true) ?? 0)} un grupo de hasta 50). Hasta 15 personas, gratis siempre.{" "}
-            </>
-          ) : (
-            <>
-              <strong>El primer mes, con todo y sin pagar.</strong> Después, {euros(importeAnual("club", false) ?? 0)} al año un club de hasta 50 y{" "}
-              {euros(importeAnual("grupo", false) ?? 0)} un grupo de hasta 50. Hasta 15 personas, gratis siempre.{" "}
-            </>
-          )}
-          <Link href="/#precios" className="font-semibold text-primary">
-            Ver precios
-          </Link>
-        </span>
+      {/* Lo que cuesta, antes de pedirlo, en una línea; lo demás, debajo del botón: ocupaba media pantalla y la primera
+          casilla no se veía. */}
+      <p className="border-l-4 border-primary py-1 pl-4 text-lg">
+        <strong>{enAnioGratis() ? "Gratis hasta el 30 de abril de 2027." : "El primer mes, con todo y sin pagar."}</strong> Hasta 15 personas, gratis siempre.
       </p>
 
-      <Card className="p-5">
+      <Card id="crear" className="p-5">
+        <MedirQueEmpieza formulario="crear" />
         <Formulario accion={pedirAlta} boton="Quiero Jauría para los míos" tamano="lg">
           {padrino ? (
             <>
@@ -84,7 +73,7 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
             {opciones.map(({ valor, titulo, detalle }) => (
               <label
                 key={valor}
-                className="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-input p-4 transition-colors has-checked:border-primary has-checked:bg-primary/10"
+                className="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-input px-4 py-3 transition-colors has-checked:border-primary has-checked:bg-primary/10"
               >
                 <input type="radio" name="tipo" value={valor} defaultChecked={tipo === valor} className="sr-only" />
                 <span>
@@ -115,9 +104,6 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           <Campo etiqueta="Tu email" htmlFor="contacto_email" ayuda="Te llega un correo con un botón: al tocarlo se crea y entras.">
             <Input id="contacto_email" name="contacto_email" type="email" required maxLength={160} autoComplete="email" />
           </Campo>
-          <Campo etiqueta="¿Algo más? (opcional)" htmlFor="mensaje">
-            <Textarea id="mensaje" name="mensaje" maxLength={1000} placeholder="Ahora nos organizamos por un grupo de WhatsApp de 40 personas…" />
-          </Campo>
           {/* Campo trampa para programas que rellenan formularios solos: las personas no lo ven. */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-0 overflow-hidden">
             <label htmlFor="web">No rellenar</label>
@@ -126,6 +112,22 @@ export default async function CrearClub({ searchParams }: { searchParams: Promis
           <Antirrobots />
         </Formulario>
       </Card>
+
+      <p className="text-muted-foreground">
+        {enAnioGratis() ? (
+          <>
+            Si entráis antes de mayo sois <strong className="text-foreground">fundadores</strong>: después pagáis la mitad mientras sigáis,{" "}
+            {euros(importeAnual("grupo", true) ?? 0)} al año un grupo de hasta 50 y {euros(importeAnual("club", true) ?? 0)} un club de hasta 50.{" "}
+          </>
+        ) : (
+          <>
+            Después, {euros(importeAnual("grupo", false) ?? 0)} al año un grupo de hasta 50 y {euros(importeAnual("club", false) ?? 0)} un club de hasta 50.{" "}
+          </>
+        )}
+        <Link href="/#precios" className="font-semibold text-primary">
+          Ver precios
+        </Link>
+      </p>
 
       <p className="text-center text-sm text-muted-foreground">
         Solo usamos estos datos para darte de alta y ayudarte. ¿Ya estáis dentro?{" "}

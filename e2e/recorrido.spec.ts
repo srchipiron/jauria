@@ -2488,7 +2488,10 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
     await cerrar.click();
     await expect(page.getByRole("button", { name: "Abrir la entrada con un enlace" })).toBeVisible();
   }
-  await page.getByRole("button", { name: "Abrir la entrada con un enlace" }).click();
+  // La primera vez, sin haberlo sacado nunca, no se habla de puertas cerradas.
+  const sacar = page.getByRole("button", { name: "Sacar el enlace" });
+  if (await sacar.isVisible()) await expect(page.getByText(/Cerrada|quien quiera/)).toHaveCount(0);
+  await sacar.or(page.getByRole("button", { name: "Abrir la entrada con un enlace" })).click();
   const enlace = (await page.getByTestId("enlace-entrada").innerText()).trim();
   expect(enlace).toMatch(/\/c\/demo\/entra\/[0-9a-f]{64}$/);
   const ruta = new URL(enlace).pathname;
@@ -4031,6 +4034,39 @@ test("un club privado solo lo ven los de dentro: desde fuera, solo el nombre", a
   }
 });
 
+test("la portada dice arriba lo que cuesta y dónde ir sin grupo, y se mide hasta dónde se baja y quién empieza a crear el suyo", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const desde = new Date().toISOString();
+  await page.addInitScript(() => window.localStorage.setItem("jauria:medir-en-local", "1"));
+  await page.goto("/");
+  const inicio = page.locator('[data-parte="inicio"]');
+  await expect(inicio.getByText(/gratis siempre/)).toBeVisible();
+  await expect(inicio.getByRole("link", { name: "Mira las rutas abiertas a todos" })).toHaveAttribute("href", "/rutas");
+  // En el móvil, lo de la carretera sale resumido y el resto con un toque, en la misma pantalla.
+  await expect(page.getByText("Dónde repostar", { exact: true })).toBeHidden();
+  await page.getByRole("button", { name: "Ver el resto (6 cosas más)" }).click();
+  await expect(page.getByText("Dónde repostar", { exact: true })).toBeVisible();
+
+  // Baja hasta los precios y abre «Crea tu club o grupo»: viene puesto el grupo, y desde «Motoclubs», el club.
+  await page.locator("#precios").scrollIntoViewIfNeeded();
+  await page.locator('a[href="/crear?tipo=club"]').click();
+  await expect(page.getByRole("radio", { name: /Un motoclub/ })).toBeChecked();
+  await page.goto("/crear");
+  await expect(page.getByRole("radio", { name: /Un grupo de amigos/ })).toBeChecked();
+  await page.getByLabel("Nombre del club o grupo").pressSequentially("Los de prueba");
+  const apuntado = async () => {
+    const { data } = await servicio.from("metricas").select("nombre, detalle").is("usuario_id", null).in("nombre", ["portada_hasta", "crear_empieza"]).gte("creado_en", desde);
+    return (data ?? []) as { nombre: string; detalle: string | null }[];
+  };
+  await expect.poll(async () => (await apuntado()).map((m) => m.nombre).sort(), { timeout: 20_000 }).toEqual(["crear_empieza", "portada_hasta"]);
+  const todo = await apuntado();
+  expect(todo.find((m) => m.nombre === "portada_hasta")!.detalle).toMatch(/^\d+ de 11 · (precios|preguntas)$/);
+  // Que empieza, nunca lo que escribe.
+  expect(todo.find((m) => m.nombre === "crear_empieza")!.detalle).toBeNull();
+});
+
 test("al crear un club, el pueblo escrito entero vale sin tocar la lista, y si hay varios se dice", async ({ page }) => {
   await page.goto("/crear");
   // Nombres oficiales de dos partes: salen en la lista aunque en los datos vengan del revés.
@@ -4106,6 +4142,10 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     expect(Math.round((club as { sede_lat: number }).sede_lat)).toBe(37);
     // Es su último paso, no una invitación: solo le falta la contraseña (sin pedirle la moto).
     await expect(page.getByText("Último paso para entrar en")).toBeVisible();
+    // Pegada en WhatsApp, una invitación personal dice de qué grupo es, nunca de quién.
+    const previa = await (await page.request.get(new URL(page.url()).pathname, { headers: { "user-agent": "WhatsApp/2.24" } })).text();
+    expect(previa).toContain(`<meta property="og:title" content="Te invitan a ${NOMBRE}"`);
+    for (const m of previa.match(/<meta [^>]*>|<title>[^<]*/g)!) expect(m).not.toMatch(/quique|@prueba/i);
     // Sin el papel con género («como Presidente») antes de que diga cómo quiere que lo nombren.
     await expect(page.getByText("Lo llevas tú.")).toBeVisible();
     await expect(page.getByText("Presidente", { exact: true })).toHaveCount(0);
@@ -4154,6 +4194,58 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     await page.goto(`/c/${slug}/inicio`);
     await expect(page.getByRole("heading", { name: /Hola/ })).toBeVisible();
     await expect(page.getByText("Pendiente de revisar")).toHaveCount(0);
+
+    // Lo primero, quedar: con el día y el sitio sale la primera salida y el mensaje para el grupo de WhatsApp.
+    await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeHidden();
+    await page.getByRole("button", { name: "Otro día" }).click();
+    await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeVisible();
+    await page.getByRole("button", { name: /^Mañana/ }).click();
+    await page.getByLabel("Dónde quedáis").fill("Gasolinera del puerto");
+    await page.getByRole("button", { name: "Crear la salida y avisar" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Primera salida" })).toBeVisible();
+    const avisa = page.getByRole("region", { name: "Avisa a tu gente" });
+    // A la vista sin bajar: es lo que toca ahora.
+    await expect(avisa.getByRole("heading", { name: "Avisa a tu gente" })).toBeInViewport();
+    const mensaje = new URL((await avisa.getByRole("link", { name: "Enviar por WhatsApp" }).getAttribute("href"))!).searchParams.get("text")!;
+    expect(mensaje).toContain("Gasolinera del puerto");
+    const paraEntrar = new URL(/https?:\/\/\S+$/.exec(mensaje)![0]);
+    expect(paraEntrar.pathname + paraEntrar.search).toMatch(new RegExp(`^/c/${slug}/entra/[0-9a-f]{64}\\?salida=[0-9a-f-]{36}$`));
+    const suSalida = new RegExp(`/c/${slug}/salidas/${paraEntrar.searchParams.get("salida")}$`);
+
+    // Lo que enseña WhatsApp al pegarlo: el grupo y la salida, con su imagen; nada de «Únete» a secas.
+    // Sin sesión, como lo pide WhatsApp (con la de quien lo lleva, iría derecho a la salida).
+    const vista = await (await fetch(new URL(paraEntrar.pathname + paraEntrar.search, page.url()), { headers: { "user-agent": "WhatsApp/2.24" } })).text();
+    expect(vista).toContain(`<meta property="og:title" content="Únete a ${NOMBRE}"`);
+    expect(vista).toMatch(/<meta property="og:description" content="Próxima salida: Primera salida, [a-záé]+, [^"]*Sin instalar nada\."/);
+    const suImagen = /<meta property="og:image" content="([^"]+)"/.exec(vista)![1]!;
+    expect(suImagen).toContain("/entra/");
+    expect((await page.request.get(suImagen)).headers()["content-type"]).toContain("image/png");
+
+    // Un amigo sin cuenta abre el mensaje, se la crea y llega a esa salida, donde se apunta.
+    const deFuera = await browser.newContext();
+    const amigo = await deFuera.newPage();
+    await sinTutorial(amigo);
+    await amigo.goto(paraEntrar.pathname + paraEntrar.search);
+    await expect(amigo.getByRole("region", { name: "Qué te espera dentro" })).toContainText("Primera salida");
+    await amigo.getByLabel("Nombre y apellidos").fill("Amigo del Puerto");
+    await amigo.getByLabel("Email").fill(`amigo-${Date.now()}${DOMINIO_INVITADO}`);
+    await amigo.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
+    await amigo.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
+    await expect(amigo).toHaveURL(suSalida);
+    await amigo.getByRole("button", { name: /Me apunto|Voy|Apuntarme/ }).first().click();
+    await expect(async () => {
+      const { count } = await servicio.from("asistencias").select("usuario_id", { count: "exact", head: true }).eq("salida_id", paraEntrar.searchParams.get("salida")!);
+      expect(count).toBe(2);
+    }).toPass({ timeout: 10_000 });
+    // A quien ya está dentro, el mismo enlace le lleva derecho a la salida; y él no ve el de meter gente.
+    await amigo.goto(paraEntrar.pathname + paraEntrar.search);
+    await expect(amigo).toHaveURL(suSalida);
+    await expect(amigo.getByRole("region", { name: "Avisa a tu gente" })).toHaveCount(0);
+    await deFuera.close();
+    // Con la salida creada, en el inicio ya no se pregunta cuándo salís.
+    await page.goto(`/c/${slug}/inicio`);
+    await expect(page.getByRole("region", { name: "Pon en marcha tu grupo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "¿Cuándo salís?" })).toHaveCount(0);
   } finally {
     await servicio.from("clubes").delete().eq("id", clubId);
     await otra.close();

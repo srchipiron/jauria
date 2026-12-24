@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { CalendarDays, Users } from "lucide-react";
 import { crearCliente } from "@/lib/supabase/server";
 import { fechaLarga, hora } from "@/lib/formato";
@@ -7,12 +8,12 @@ import { palabras, type TipoClub } from "@/lib/tipos";
 type Espera = { logo_ruta: string | null; gente: number | null; salida: string | null; salida_fecha: string | null };
 
 /** Lo que hay dentro, para quien trae un enlace o una invitación que valen (migración 172). Si falla, la puerta sigue abierta. */
-export async function loQueTeEspera(token: string): Promise<Espera | null> {
+export const loQueTeEspera = cache(async (token: string): Promise<Espera | null> => {
   const supabase = await crearCliente();
   const { data, error } = await supabase.rpc("que_te_espera", { p_token: token });
   if (error) console.error(`[que te espera] ${error.message}`);
   return ((data as Espera[] | null) ?? [])[0] ?? null;
-}
+});
 
 export function LogoDeQuienInvita({ espera }: { espera: Espera | null }) {
   const logo = urlDeFoto(espera?.logo_ruta, "pequena");
