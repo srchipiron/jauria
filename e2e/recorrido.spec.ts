@@ -5752,3 +5752,55 @@ test("en una salida, de qué va y quién va salen antes que las alturas y el tie
   const alturas = await page.getByRole("heading", { name: "Cómo es la ruta" }).boundingBox();
   expect(van!.y).toBeLessThan(alturas!.y);
 });
+
+test("al corregir una salida o el perfil, «Guardar» se queda a la vista en cuanto cambias algo", async ({ page }) => {
+  await entrar(page, "ruta@demo.test");
+  const crear = async () => {
+    await page.goto("/c/demo/salidas/nueva");
+    await page.getByLabel("Nombre de la salida").fill(`Salida para corregir ${Date.now()}`);
+    await page.getByRole("button", { name: /^Mañana/ }).click();
+    await page.getByLabel("Punto de encuentro", { exact: true }).fill("Bar de la plaza");
+    await page.getByRole("button", { name: "Crearla así" }).click();
+    await page.waitForURL(/\/c\/demo\/salidas\/[0-9a-f-]{36}$/);
+    return page.url().split("/").pop()!;
+  };
+  const id = await crear();
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  try {
+    await page.goto(`/c/demo/salidas/${id}/editar`);
+    const guardar = page.getByRole("button", { name: "Guardar cambios" });
+    await expect(guardar).toBeAttached();
+    // Sin tocar nada, el botón sigue en su sitio, al final (y se espera a que el mapa se asiente).
+    await page.waitForTimeout(1500);
+    await expect(guardar).not.toBeInViewport();
+    // La hora se guarda en un campo escondido: también cuenta como cambio.
+    await page.getByRole("button", { name: "10:30", exact: true }).first().click();
+    await expect(guardar).toBeInViewport();
+    // Al dejarlo como estaba, vuelve a su sitio.
+    await page.getByRole("button", { name: "9:00", exact: true }).first().click();
+    await expect(guardar).not.toBeInViewport();
+    await page.getByRole("button", { name: "10:30", exact: true }).first().click();
+    await guardar.click();
+    await page.waitForURL(new RegExp(`/c/demo/salidas/${id}$`));
+    await expect(page.getByText(/10:30\s?h/).first()).toBeVisible();
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+
+  await page.goto("/c/demo/perfil#mis-datos");
+  const guardarPerfil = page.getByRole("button", { name: "Guardar perfil" });
+  await expect(guardarPerfil).not.toBeInViewport();
+  const mote = page.getByLabel("Mote (opcional)");
+  const deAntes = await mote.inputValue();
+  await mote.fill("Martuki la rápida");
+  await expect(guardarPerfil).toBeInViewport();
+  await guardarPerfil.click();
+  // La respuesta sale junto al botón, sin tener que bajar a buscarla.
+  await expect(page.getByRole("status").filter({ hasText: /guardad/i })).toBeInViewport();
+  await mote.fill(deAntes);
+  await guardarPerfil.click();
+  await expect(mote).toHaveValue(deAntes);
+  await expect(page.getByRole("status").filter({ hasText: /guardad/i })).toBeInViewport();
+});

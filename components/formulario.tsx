@@ -2,7 +2,7 @@
 
 import { intentar } from "@/lib/intentar";
 import { vibrar } from "@/lib/vibrar";
-import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, startTransition, type FormEvent, type ReactNode } from "react";
+import { createContext, useActionState, useContext, useEffect, useId, useRef, useState, startTransition, type FormEvent, type ReactNode, type RefObject } from "react";
 import { Ban, CircleAlert, CircleCheck, LoaderCircle, LogOut, Trash2, Undo2, UserCheck, X } from "lucide-react";
 import { Button, type buttonVariants } from "@/components/ui/button";
 import type { VariantProps } from "class-variance-authority";
@@ -19,6 +19,11 @@ type Props = {
   /** Icono delante del texto del botón. En los botones sin borde, si no se pone, se elige por su texto. */
   icono?: ReactNode;
   tamano?: VariantProps<typeof buttonVariants>["size"];
+  /**
+   * En formularios largos para corregir algo: en cuanto hay un cambio sin guardar, el botón se queda pegado abajo, a la
+   * vista. Para tocar solo la hora de una salida había que bajar seis pantallas, y quien no bajaba lo perdía.
+   */
+  guardarALaVista?: boolean;
   /** Vaciar los campos cuando ha ido bien (por defecto, sí). */
   vaciar?: boolean;
   /** Pregunta antes de enviar (para lo que avisa a gente o cuesta deshacer). */
@@ -67,9 +72,52 @@ export function EnviarYa({ boton, texto, className }: { boton: string; texto: st
   );
 }
 
-export function Formulario({ accion, boton, children, className, variante, tamano, vaciar = true, confirmar, confirmarSi, icono }: Props) {
+/** Lo que se mandaría ahora mismo, en texto, para saber si ha cambiado algo. */
+function retrato(formulario: HTMLFormElement) {
+  return JSON.stringify([...new FormData(formulario)].map(([k, v]) => [k, v instanceof File ? `${v.name}:${v.size}` : v]));
+}
+
+/** ¿Hay cambios sin guardar? Tras guardar (o fallar), sigue un momento para que se lea la respuesta. */
+function useSinGuardar(formulario: RefObject<HTMLFormElement | null>, estado: EstadoAccion, activo: boolean) {
+  const [sucio, setSucio] = useState(false);
+  const [reciente, setReciente] = useState(false);
+  const deAntes = useRef<string | null>(null);
+  useEffect(() => {
+    const f = formulario.current;
+    if (!activo || !f) return;
+    deAntes.current ??= retrato(f);
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const mirar = () => {
+      clearTimeout(espera);
+      espera = setTimeout(() => setSucio(retrato(f) !== deAntes.current), 120);
+    };
+    f.addEventListener("input", mirar);
+    f.addEventListener("change", mirar);
+    // El mapa, la fecha y las fotos guardan lo suyo en campos escondidos, que no avisan al cambiar.
+    const vigia = new MutationObserver(mirar);
+    vigia.observe(f, { subtree: true, childList: true, attributes: true, attributeFilter: ["value"] });
+    return () => {
+      clearTimeout(espera);
+      f.removeEventListener("input", mirar);
+      f.removeEventListener("change", mirar);
+      vigia.disconnect();
+    };
+  }, [formulario, activo]);
+  useEffect(() => {
+    if (!activo || !estado.ok || !formulario.current) return;
+    deAntes.current = retrato(formulario.current);
+    setSucio(false);
+    setReciente(true);
+    const luego = setTimeout(() => setReciente(false), 5000);
+    return () => clearTimeout(luego);
+  }, [estado, formulario, activo]);
+  return activo && (sucio || reciente);
+}
+
+export function Formulario({ accion, boton, children, className, variante, tamano, vaciar = true, confirmar, confirmarSi, icono, guardarALaVista = false }: Props) {
   const [estado, enviar, enviando] = useActionState((previo: EstadoAccion, datos: FormData) => intentar(() => accion(previo, datos)), {});
   const formulario = useRef<HTMLFormElement>(null);
+  const pegado = useSinGuardar(formulario, estado, guardarALaVista);
   // Lo que se ve antes de llegar al servidor (por ejemplo, ficheros que no caben en el envío).
   const [pesado, setPesado] = useState<string | null>(null);
   // El «hecho» de un formulario se quita cuando se envía otro de la misma pantalla: si no, se quedaba pegado y
@@ -125,24 +173,32 @@ export function Formulario({ accion, boton, children, className, variante, taman
   return (
     <form ref={formulario} onSubmit={alEnviar} className={cn("flex flex-col gap-4", className)}>
       <Envio.Provider value={{ enviando, error: pesado ?? estado.error }}>{children}</Envio.Provider>
-      {pesado || estado.error ? (
-        <p role="alert" className="flex items-start gap-2 border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" />
-          {pesado ?? estado.error}
-        </p>
-      ) : null}
-      {estado.ok && !pesado && hechoVisto !== estado ? (
-        <p role="status" className="flex items-start gap-2 border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
-          <CircleCheck className="mt-0.5 size-4 shrink-0" />
-          {estado.ok}
-        </p>
-      ) : null}
-      <Button type="submit" variant={variante} size={tamano} disabled={enviando} className="w-full">
-        {enviando ? <LoaderCircle className="animate-spin" /> : (icono ?? (variante === "ghost" ? iconoDeBotonSinBorde(boton) : null))}
-        {/* Un nombre largo dentro del botón («Dar de baja a …») pasa a dos líneas y luego se corta con «…», en vez de
-            ensanchar la pantalla. Con una sola se quedaba «Abrir la entrada con un enl…». */}
-        <span className="line-clamp-2 min-w-0 leading-tight whitespace-normal [overflow-wrap:anywhere]">{boton}</span>
-      </Button>
+      <div
+        className={cn(
+          "flex flex-col gap-4",
+          // Por encima del menú de abajo en el móvil, como la caja del chat.
+          pegado && "sticky bottom-24 z-10 gap-2 rounded-2xl border border-tono/15 bg-card p-2 shadow-lg lg:bottom-6",
+        )}
+      >
+        {pesado || estado.error ? (
+          <p role="alert" className="flex items-start gap-2 border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
+            <CircleAlert className="mt-0.5 size-4 shrink-0" />
+            {pesado ?? estado.error}
+          </p>
+        ) : null}
+        {estado.ok && !pesado && hechoVisto !== estado ? (
+          <p role="status" className="flex items-start gap-2 border-l-4 border-exito py-1.5 pl-3 text-sm text-exito">
+            <CircleCheck className="mt-0.5 size-4 shrink-0" />
+            {estado.ok}
+          </p>
+        ) : null}
+        <Button type="submit" variant={variante} size={tamano} disabled={enviando} className="w-full">
+          {enviando ? <LoaderCircle className="animate-spin" /> : (icono ?? (variante === "ghost" ? iconoDeBotonSinBorde(boton) : null))}
+          {/* Un nombre largo dentro del botón («Dar de baja a …») pasa a dos líneas y luego se corta con «…», en vez de
+              ensanchar la pantalla. Con una sola se quedaba «Abrir la entrada con un enl…». */}
+          <span className="line-clamp-2 min-w-0 leading-tight whitespace-normal [overflow-wrap:anywhere]">{boton}</span>
+        </Button>
+      </div>
     </form>
   );
 }

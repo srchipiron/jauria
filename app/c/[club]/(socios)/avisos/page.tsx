@@ -124,7 +124,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
               <SinLaApp para="avisos" slug={slug} />
             </div>
             <p className="mb-3 text-sm text-muted-foreground">Vale para todos tus {grupo ? "grupos" : "clubes"}. Lo que apagues no sale en la campana ni en los números del menú.</p>
-            <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar avisos de la app" vaciar={false}>
+            <Formulario accion={guardarAvisos.bind(null, slug)} boton="Guardar avisos de la app" guardarALaVista vaciar={false}>
               <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
                 {opciones.map(({ campo, titulo, detalle }) => (
                   <Casilla key={campo} campo={campo} titulo={titulo} detalle={detalle} marcada={preferencias[campo]} />
@@ -157,7 +157,7 @@ export default async function PantallaDeAvisos({ params }: { params: Promise<{ c
               Lo importante también te llega al email, aunque no abras la app. Vale para todos tus {grupo ? "grupos" : "clubes"}. Los correos de tu cuenta
               (recuperar la contraseña) llegan siempre.
             </p>
-            <Formulario accion={guardarMisCorreos} boton="Guardar avisos por correo" vaciar={false}>
+            <Formulario accion={guardarMisCorreos} boton="Guardar avisos por correo" guardarALaVista vaciar={false}>
               <div className="divide-y divide-tono/10 rounded-xl border border-tono/10 bg-card">
                 <Casilla campo="todo" titulo="Quiero correos de Jauría" detalle="Si lo apagas, no te llega ninguno de estos." marcada={correo.todo} />
                 <Casilla campo="salidas" titulo="Salidas nuevas y canceladas" detalle="Cuando se crea una salida oficial y si se cancela una a la que vas." marcada={correo.salidas} />

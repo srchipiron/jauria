@@ -31,7 +31,7 @@ export default async function Funciones({ params }: { params: Promise<{ club: st
           Enciende solo lo que os sirve. Lo apagado no sale en ningún menú ni pantalla, y lo podéis encender cuando queráis sin perder nada.
         </p>
       </div>
-      <Formulario accion={guardarFunciones.bind(null, slug)} boton="Guardar" vaciar={false}>
+      <Formulario accion={guardarFunciones.bind(null, slug)} boton="Guardar" guardarALaVista vaciar={false}>
         {funcionesPara(club.tipo).map((g) => (
           <fieldset key={g.grupo} className="flex flex-col gap-3">
             <legend className="rotulo mb-2 text-muted-foreground">{g.grupo}</legend>

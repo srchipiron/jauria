@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.71",
+    fecha: "2026-12-24",
+    titulo: "Cambias la hora y guardas, sin bajar",
+    cambios: [
+      "Al corregir una salida, una noticia o tu perfil, en cuanto tocas algo el botón de guardar se queda abajo, siempre a la vista. Lo mismo al elegir tus avisos.",
+      "Cuando guardas, el «hecho» sale ahí mismo, junto al botón.",
+    ],
+    nota: "Para mover una salida media hora había que bajar seis pantallas hasta encontrar «Guardar». Y si te ibas antes, no se cambiaba nada.",
+  },
+  {
     version: "0.89.70",
     fecha: "2026-12-24",
     titulo: "Lo importante, más a mano",
@@ -52,15 +62,6 @@ export const NOVEDADES: Novedad[] = [
       "Poner el punto que faltaba ya no manda a los apuntados el aviso de que la salida ha cambiado. Si lo mueves de sitio, sí.",
     ],
     nota: "«En la gasolinera de siempre» lo entiende todo el mundo. No tenía sentido que la app os tirara la salida por no haber tocado un mapa.",
-  },
-  {
-    version: "0.89.68",
-    fecha: "2026-12-24",
-    titulo: "El mensaje de WhatsApp aguanta el paso de los días",
-    cambios: [
-      "Quien abre tarde el mensaje de una salida y entra nuevo en tu club o grupo va al inicio, donde está la próxima, y no a una que ya pasó o que ya no está.",
-      "Si creas una salida y se te olvida elegir el día, ahora te lo digo en rojo y te llevo a él.",
-    ],
   },
 ];
 
