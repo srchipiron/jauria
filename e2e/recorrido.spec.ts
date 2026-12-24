@@ -640,8 +640,8 @@ test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carret
   await expect(page.getByRole("button", { name: "Dibujar otra en el mapa" })).toBeVisible();
 });
 
-test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se puede retocar o volver a la tuya", async ({ page }) => {
-  // El servidor de rutas es de fuera: aquí contesta la prueba, uniendo los pasos con líneas que hacen curvas.
+/** El servidor de rutas sin autovías, contestado por la prueba: une los pasos con líneas que hacen curvas. */
+async function rutasDeMentira(page: Page) {
   const pedidas: number[][][] = [];
   const comprimir = (puntos: number[][]) => {
     let texto = "";
@@ -677,6 +677,11 @@ test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se 
       body: JSON.stringify({ trip: { status: 0, legs: [{ shape: comprimir(puntos) }], summary: { length: 100, has_highway: false } } }),
     });
   });
+  return pedidas;
+}
+
+test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se puede retocar o volver a la tuya", async ({ page }) => {
+  const pedidas = await rutasDeMentira(page);
   await entrar(page, "ruta@demo.test");
   await page.goto("/c/demo/salidas/nueva");
   await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
@@ -694,6 +699,46 @@ test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.getByRole("button", { name: "Usar esta ruta" }).click();
   await expect(page.getByTestId("estado-ruta")).toContainText("Ruta dibujada en Jauría");
+});
+
+test("sin cuenta, desde tu pueblo sale una ruta: te la llevas en GPX, la pasas con un enlace y la pones en una salida", async ({ page }) => {
+  await rutasDeMentira(page);
+  await page.goto("/rutas");
+  await page.getByRole("link", { name: /Te propongo una ruta/ }).click();
+  await expect(page).toHaveURL(/\/rutas\/cerca-de-ti$/);
+  await page.getByLabel("¿De dónde sales?").fill("Berja");
+  await page.getByRole("option", { name: /^Berja · Almería/ }).click();
+  await page.getByRole("button", { name: "Norte" }).click();
+  await page.getByRole("button", { name: "Proponme una vuelta" }).click();
+  await expect(page.getByTestId("vuelta-propuesta")).toContainText(/^Por .+ y /, { timeout: 25_000 });
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/pasos · unos/, { timeout: 10_000 });
+  await page.getByRole("button", { name: "Usar esta ruta" }).click();
+  const lista = page.getByTestId("ruta-lista");
+  await expect(lista.getByRole("heading", { name: /^Ruta de \d+ km desde Berja$/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const bajada = page.waitForEvent("download");
+  await lista.getByRole("button", { name: "Descargar el GPX" }).click();
+  expect((await bajada).suggestedFilename()).toMatch(/^ruta-de-\d+-km-desde-berja\.gpx$/);
+
+  // El enlace que se pasa abre la misma, ya dibujada.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await lista.getByRole("button", { name: "Copiar enlace" }).click();
+  const enlace = await page.evaluate(() => navigator.clipboard.readText());
+  expect(enlace).toMatch(/\/rutas\/cerca-de-ti#por=36\.\d+,-2\.\d+;.+&sin=autovias$/);
+  const otra = await page.context().newPage();
+  await rutasDeMentira(otra);
+  await otra.goto(`/rutas/cerca-de-ti${new URL(enlace).hash}`);
+  await expect(otra.getByText("Esta es la ruta.")).toBeVisible();
+  await expect(otra.getByTestId("estado-dibujo")).toContainText(/pasos · unos/, { timeout: 10_000 });
+  await otra.close();
+
+  // Sin grupo aún: a crear el suyo; y la ruta le espera en este móvil al montar la salida.
+  await lista.getByRole("link", { name: "Montar la salida con mi grupo" }).click();
+  await expect(page).toHaveURL(/\/crear/);
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: /Poner la que te hiciste: Ruta de \d+ km desde Berja/ }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("desde Berja");
 });
 
 test("quien ya está en otro club abre una invitación, entra con su cuenta de siempre y se une", async ({ page }) => {

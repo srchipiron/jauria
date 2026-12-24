@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.75",
+    fecha: "2026-12-24",
+    titulo: "Una ruta desde tu pueblo, para quien sea",
+    cambios: [
+      "En «Rutas abiertas» → «¿Por dónde vamos?», di de dónde sales, cuántos kilómetros y hacia dónde, y te propongo una ruta. No hace falta ni tener cuenta.",
+      "Te la llevas en GPX o a Google Maps, o la pasas por WhatsApp: quien abra el enlace ve la misma ruta y la puede cambiar.",
+      "Y al crear una salida desde ese móvil, la ruta te está esperando: se pone con un toque.",
+    ],
+    nota: "Pásasela al amigo que siempre pregunta «¿y por dónde vamos?». Esta vez, que lo busque él.",
+  },
+  {
     version: "0.89.74",
     fecha: "2026-12-24",
     titulo: "¿Por dónde vamos? Te lo propongo",
@@ -50,16 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "Al crear tu club o grupo encuentro tu pueblo aunque lo escribas a tu manera: sin «El», con la provincia detrás, en castellano o con una letra bailando.",
     ],
     nota: "Para rodar un domingo con otra gente no hace falta hacerse socio de nada.",
-  },
-  {
-    version: "0.89.72",
-    fecha: "2026-12-24",
-    titulo: "Jauría pesa menos",
-    cambios: [
-      "Casi todas las pantallas se bajan menos cosas para abrirse. Se nota sobre todo la primera vez y con poca cobertura; el chat, a la mitad.",
-      "Al rellenar tus datos, ni el menú ni el botón de guardar tapan la casilla en la que estás.",
-    ],
-    nota: "En un puerto con una raya de cobertura, cada cosa que sobra se hace esperar.",
   },
 ];
 

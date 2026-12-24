@@ -37,6 +37,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a Salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿Puedo buscar una ruta sin montar una salida, o pasársela a un amigo que no está en Jauría?",
+    respuesta:
+      "Sí. En «Rutas abiertas» toca «¿Por dónde vamos? Te propongo una ruta»: no hace falta cuenta. Di de dónde sales, cuántos kilómetros y hacia dónde, y «Usar esta ruta». Desde ahí te la descargas en GPX, la abres en Google Maps o pasas el enlace, que abre la misma ruta. Con «Desde donde estoy», la salida se redondea a un kilómetro, para que el enlace no diga dónde vives. Si luego creas una salida con ese mismo móvil, en «La ruta» te sale para ponerla de un toque.",
+    palabras: "ruta cerca de mi pueblo sin cuenta compartir enlace whatsapp gpx amigo propuesta google maps",
+    donde: { texto: "Buscar una ruta", ruta: "/rutas/cerca-de-ti", fuera: true },
+  },
+  {
     pregunta: "¿Cómo sabe Jauría si una ruta tiene muchas curvas?",
     respuesta:
       "Por la forma del trazado: cuenta lo que gira en cada kilómetro. Con eso dice si tiene pocas, algunas, bastantes, muchas o muchísimas curvas y, si hay un trozo que destaca, en qué kilómetros está. Sale en «Cómo es la ruta», dentro de la salida, si la ruta mide más de 5 km. No dice nada del asfalto ni del tráfico.",

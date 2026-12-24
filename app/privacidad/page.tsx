@@ -244,7 +244,7 @@ export default function Privacidad() {
             dirección IP como en cualquier web.
           </li>
           <li>
-            <strong>Dibujar una ruta</strong>: al dibujar la ruta de una salida tocando el mapa, o al pedir que te proponga una vuelta, tu navegador manda los puntos que tocas (solo las
+            <strong>Dibujar una ruta</strong>: al dibujar la ruta de una salida tocando el mapa, o al pedir que te proponga una vuelta (también en «Rutas cerca de ti», sin cuenta), tu navegador manda los puntos que tocas (solo las
             coordenadas, sin tu nombre ni el del club) a los servidores de rutas de FOSSGIS (asociación alemana de OpenStreetMap), que devuelven el camino por
             carretera. Reciben tu dirección IP y guardan la petición en su registro, como cualquier web.
           </li>

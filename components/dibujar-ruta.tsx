@@ -16,7 +16,10 @@ type Props = {
   desde: Punto | null;
   /** Dónde abrir el mapa si no hay punto (la zona del club). */
   inicio?: { punto: Punto; zoom: number } | null;
-  alTerminar: (ruta: Punto[]) => void;
+  /** `marcas` y `sinAutovias`: con lo que se ha hecho, para poder volver a dibujarla igual (un enlace). */
+  alTerminar: (ruta: Punto[], como: { marcas: Punto[]; sinAutovias: boolean }) => void;
+  /** Una ya empezada (la de un enlace), en vez de solo la salida. */
+  empezada?: { marcas: Punto[]; sinAutovias: boolean } | null;
   /** Sin él no sale «Cancelar» (en un asistente, para volver ya está «Atrás»). */
   alCancelar?: () => void;
 };
@@ -28,15 +31,15 @@ const redondo = (p: Punto): Punto => [Math.round(p[0] * 1e5) / 1e5, Math.round(p
  * (`lib/ruta-por-carretera.ts`). Las marcas se pueden arrastrar. Si el servidor de rutas no responde, se unen en
  * línea recta y se avisa.
  */
-export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
+export function DibujarRuta({ desde, inicio, alTerminar, alCancelar, empezada }: Props) {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<MapaLeaflet | null>(null);
   const capa = useRef<LayerGroup | null>(null);
   const leaflet = useRef<typeof import("leaflet") | null>(null);
-  const [marcas, setMarcas] = useState<Punto[]>(desde ? [desde] : []);
+  const [marcas, setMarcas] = useState<Punto[]>(empezada?.marcas ?? (desde ? [desde] : []));
   const [camino, setCamino] = useState<Punto[] | null>(null);
   const [rectas, setRectas] = useState(false);
-  const [sinAutovias, setSinAutovias] = useState(false);
+  const [sinAutovias, setSinAutovias] = useState(empezada?.sinAutovias ?? false);
   /** Lo que hay que decir de las autovías cuando se pidió ir sin ellas y no ha salido del todo. */
   const [ojo, setOjo] = useState("");
   const [buscando, setBuscando] = useState(false);
@@ -57,6 +60,7 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
         setMarcas((v) => [...v, redondo([e.latlng.lat, e.latlng.lng])]);
       });
       capa.current = L.layerGroup().addTo(m);
+      if (empezada && empezada.marcas.length > 1) m.fitBounds(L.latLngBounds(empezada.marcas), { padding: [40, 40] });
       leaflet.current = L;
       mapa.current = m;
       setListo(true);
@@ -143,15 +147,15 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
 
   return (
     <div className="flex min-w-0 flex-col gap-3 border-l-4 border-primary pl-3">
-      <p className="text-sm">
-        Toca el mapa por los sitios por donde vais a pasar, en orden. La línea va sola por las carreteras. Para que vaya por otra
-        carretera, toca un punto en ella o arrastra una marca.
-      </p>
       <ProponerVuelta marcas={marcas} sinAutovias={sinAutovias} alProponer={proponer} />
       <label className="flex min-h-11 items-center gap-3 font-semibold">
         <input type="checkbox" checked={sinAutovias} onChange={(e) => setSinAutovias(e.target.checked)} className="size-6 accent-primary" />
         Sin autovías
       </label>
+      <p className="text-sm">
+        O dibújala tú: toca el mapa por los sitios por donde vais a pasar, en orden. La línea va sola por las carreteras; para que vaya
+        por otra, toca un punto en ella o arrastra una marca.
+      </p>
       <div ref={caja} role="application" aria-label="Mapa para dibujar la ruta: toca para añadir un paso" className="mapa-jauria isolate z-0 h-[28rem] w-full cursor-crosshair overflow-hidden rounded-xl border bg-muted lg:h-[32rem]" />
       <p data-testid="estado-dibujo" aria-live="polite" className="text-sm text-muted-foreground">
         {marcas.length === 0
@@ -185,7 +189,7 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
             Cancelar
           </Button>
         ) : null}
-        <Button type="button" className={alCancelar ? "h-11" : "col-span-2 h-11"} disabled={!camino || buscando} onClick={() => camino && alTerminar(aligerar(camino))}>
+        <Button type="button" className={alCancelar ? "h-11" : "col-span-2 h-11"} disabled={!camino || buscando} onClick={() => camino && alTerminar(aligerar(camino), { marcas, sinAutovias })}>
           <Check />
           Usar esta ruta
         </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { ClipboardPaste, FileUp, History, LocateFixed, MapPin, PenLine, Route, Trash2 } from "lucide-react";
 import { DibujarRuta } from "@/components/dibujar-ruta";
 import { EditarParadas } from "@/components/editar-paradas";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Campo, Input } from "@/components/ui/input";
 import { aligerar, kilometros, leerCoordenadas, puntosDeGpx, type Punto } from "@/lib/gpx";
 import { fechaCorta } from "@/lib/formato";
+import { rutaGuardada, type RutaGuardada } from "@/lib/ruta-guardada";
 import type { ParadaDeSiempre, PuntoHabitual, RutaDeAntes } from "@/lib/inicio-mapa";
 import type { Parada } from "@/lib/tiempo-ruta";
 
@@ -53,6 +54,9 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
   const [dibujando, setDibujando] = useState(false);
   const [cargando, setCargando] = useState<string | null>(null);
   const fichero = useRef<HTMLInputElement>(null);
+  // La que se hizo en «Rutas cerca de ti» con este móvil: se ofrece, no se pone sola.
+  const [hecha, setHecha] = useState<RutaGuardada | null>(null);
+  useEffect(() => setHecha(rutaGuardada()), []);
 
   async function alElegirFichero(evento: ChangeEvent<HTMLInputElement>) {
     const elegido = evento.target.files?.[0];
@@ -204,6 +208,20 @@ export function EditorDeRuta({ punto: puntoInicial, ruta: rutaInicial, rutaNombr
               Quitar
             </Button>
           </div>
+        ) : null}
+        {hecha && !ruta && !dibujando ? (
+          <Button
+            type="button"
+            className="h-auto min-h-12 w-full whitespace-normal py-2"
+            onClick={() => {
+              setRuta(aligerar(hecha.ruta));
+              setNombre(hecha.nombre);
+              if (!punto) setPunto(hecha.ruta[0]!);
+            }}
+          >
+            <Route />
+            Poner la que te hiciste: {hecha.nombre}
+          </Button>
         ) : null}
         {dibujando ? (
           <div className="mt-2">
