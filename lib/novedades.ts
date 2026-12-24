@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.72",
+    fecha: "2026-12-24",
+    titulo: "Jauría pesa menos",
+    cambios: [
+      "Casi todas las pantallas se bajan menos cosas para abrirse. Se nota sobre todo la primera vez y con poca cobertura; el chat, a la mitad.",
+      "Al rellenar tus datos, ni el menú ni el botón de guardar tapan la casilla en la que estás.",
+    ],
+    nota: "En un puerto con una raya de cobertura, cada cosa que sobra se hace esperar.",
+  },
+  {
     version: "0.89.71",
     fecha: "2026-12-24",
     titulo: "Cambias la hora y guardas, sin bajar",
@@ -51,17 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "La campana baja cuando miras los avisos, y en el chat la caja de escribir está siempre abajo.",
     ],
     nota: "Los avisos del móvil estaban desde hace semanas, pero había que marcar una casilla, guardar y luego dar permiso en otro botón. Casi nadie los tenía puestos, y no me extraña.",
-  },
-  {
-    version: "0.89.69",
-    fecha: "2026-12-24",
-    titulo: "Sin punto en el mapa también se sale",
-    cambios: [
-      "Si creaste la salida y no pusiste el punto de encuentro en el mapa, al llegar pulsa «Estoy aquí» y ese sitio queda puesto. Antes la salida se cancelaba sola.",
-      "El día de la salida, desde dos horas antes, «Estoy aquí» sale arriba del todo, debajo del nombre y el sitio. Estaba tan abajo que había que buscarlo.",
-      "Poner el punto que faltaba ya no manda a los apuntados el aviso de que la salida ha cambiado. Si lo mueves de sitio, sí.",
-    ],
-    nota: "«En la gasolinera de siempre» lo entiende todo el mundo. No tenía sentido que la app os tirara la salida por no haber tocado un mapa.",
   },
 ];
 
@@ -135,6 +134,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: cuánto cuesta, cuántos caben, cómo se paga y hasta cuándo.",
       "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
+      "Si la salida no tiene el punto de encuentro en el mapa, quien la lleva pulsa «Estoy aquí» al llegar y ese sitio queda puesto. El día de la salida, el botón sale arriba del todo.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
       "La ruta, en GPX o dibujada con el dedo en el mapa: la línea va sola por las carreteras y te dice los km.",
       "Un mapa hecho para ir en moto: relieve para ver las sierras, el número de cada carretera en un cartelito del color de su señal, gasolineras y miradores, y un botón para ver la foto aérea.",

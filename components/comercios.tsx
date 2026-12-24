@@ -99,7 +99,7 @@ export function CamposComercio({ comercio }: { comercio?: Comercio }) {
       </Campo>
       <div className="grid grid-cols-2 gap-3">
         <Campo etiqueta="Teléfono" htmlFor="comercio-telefono">
-          <Input id="comercio-telefono" name="telefono" type="tel" maxLength={30} defaultValue={comercio?.telefono ?? ""} />
+          <Input id="comercio-telefono" name="telefono" type="tel" inputMode="tel" autoComplete="off" maxLength={30} defaultValue={comercio?.telefono ?? ""} />
         </Campo>
         <Campo etiqueta="Web" htmlFor="comercio-enlace">
           <Input id="comercio-enlace" name="enlace" inputMode="url" maxLength={300} defaultValue={comercio?.enlace ?? ""} placeholder="tallerpaco.es" />

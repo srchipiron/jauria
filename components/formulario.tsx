@@ -199,6 +199,7 @@ export function Formulario({ accion, boton, children, className, variante, taman
       {/* Sin caja en los demás: los «paso a paso» y administración colocan el botón como hijo directo del formulario. */}
       {guardarALaVista ? (
         <div
+          data-guardar-pegado={pegado || undefined}
           className={cn(
             "flex flex-col gap-4",
             // Por encima del menú de abajo en el móvil, como la caja del chat.

@@ -1,5 +1,6 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
+// Solo esta pieza: desde "radix-ui" a secas venía la biblioteca entera (77 KB) en el chat, las salidas y las noticias.
+import * as Slot from "radix-ui/slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 

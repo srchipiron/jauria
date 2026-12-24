@@ -62,7 +62,7 @@ function Reproductor({ guia, slug, alCerrar }: { guia: Guia; slug: string; alCer
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="flex justify-center gap-2" aria-label={`Paso ${paso + 1} de ${guia.pasos.length}`}>
           {guia.pasos.map((_, i) => (
-            <span key={i} className={cn("h-2 rounded-full transition-all", i === paso ? "w-8 bg-primary" : "w-2 bg-muted-foreground/40")} />
+            <span key={i} className={cn("h-2 rounded-full transition-[width,background-color]", i === paso ? "w-8 bg-primary" : "w-2 bg-muted-foreground/40")} />
           ))}
         </div>
         <div className="flex gap-3">

@@ -5804,3 +5804,35 @@ test("al corregir una salida o el perfil, «Guardar» se queda a la vista en cua
   await expect(mote).toHaveValue(deAntes);
   await expect(page.getByRole("status").filter({ hasText: /guardad/i })).toBeInViewport();
 });
+
+test("al pasar de campo en campo, ni el menú ni «Guardar» tapan donde estás", async ({ page }) => {
+  await entrar(page, "socio2@demo.test");
+  await page.goto("/c/demo/perfil#mis-datos");
+  await page.getByLabel("Mote (opcional)").fill("Prueba de foco");
+  await expect(page.locator("[data-guardar-pegado]")).toBeVisible();
+  for (const campo of ["localidad", "sobre_mi", "telefono", "emergencia_telefono"]) {
+    await page.locator(`#${campo}`).focus();
+    // Entero a la vista: el punto de abajo del campo es el campo, y no lo que haya pegado encima.
+    await expect
+      .poll(() =>
+        page.locator(`#${campo}`).evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return document.elementFromPoint(r.left + r.width / 2, r.bottom - 3) === e;
+        }),
+      )
+      .toBe(true);
+  }
+});
+
+test("las pantallas de socios no se bajan de entrada la pieza de la base de datos ni la biblioteca entera de botones", async ({ page }) => {
+  await entrar(page, "socio2@demo.test");
+  const pesadas: string[] = [];
+  page.on("response", async (r) => {
+    if (!r.url().includes("/_next/static/chunks/")) return;
+    const texto = await r.text().catch(() => "");
+    if (/GoTrueClient|NavigationMenuContent/.test(texto)) pesadas.push(r.url());
+  });
+  await page.goto("/c/demo/inicio", { waitUntil: "networkidle" });
+  await page.goto("/c/demo/socios", { waitUntil: "networkidle" });
+  expect(pesadas).toEqual([]);
+});

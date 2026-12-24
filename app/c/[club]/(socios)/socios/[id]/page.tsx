@@ -51,7 +51,7 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const supabase = await crearCliente();
   // el ranking y las salidas compartidas, solo para quien ve lo del club (el simpatizante no la tiene).
   const conManada = puede("privado.ver");
-  const [{ data }, bloqueados, { data: susMotos }, { data: manada }, { data: idas }, aj, logros] = await Promise.all([
+  const [{ data }, bloqueados, { data: susMotos }, { data: manada }, { data: idas }, aj, logros, { data: suGenero }] = await Promise.all([
     supabase.rpc("ficha_socio", { p_club: club.id, p_usuario: id }),
     misBloqueados(),
     // Sus otras motos (la principal ya viene en la ficha).
@@ -68,6 +68,8 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
       : Promise.resolve({ data: null }),
     ajustesManada(),
     conManada ? cargarLogros(club.id) : Promise.resolve(null),
+    // Cómo prefiere que le nombren (para que su papel salga en masculino o en femenino).
+    supabase.from("perfiles").select("genero").eq("id", id).maybeSingle(),
   ]);
   const suManada = ((manada ?? []) as Progreso[]).find((p) => p.usuario_id === id) ?? null;
   const suRango = suManada ? rangoDe(suManada.puntos, aj, suManada.rango_max) : null;
@@ -86,8 +88,6 @@ export default async function Ficha({ params }: { params: Promise<{ club: string
   const otrasMotos = ((susMotos ?? []) as Moto[]).filter((m) => m.nombre || m.foto_ruta);
   const ficha = (data as FichaSocio[] | null)?.[0];
   if (!ficha) notFound();
-  // Cómo prefiere que le nombren (para que su papel salga en masculino o en femenino).
-  const { data: suGenero } = await supabase.from("perfiles").select("genero").eq("id", ficha.usuario_id).maybeSingle();
 
   const soyYo = ficha.usuario_id === usuario.id;
   // Cómo se le nombra en los textos: su mote, o su nombre de pila.

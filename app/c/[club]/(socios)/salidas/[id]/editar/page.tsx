@@ -39,12 +39,16 @@ export default async function EditarSalida({
 }) {
   const { club: slug, id } = await params;
   const { club, usuario, puede } = await exigirSocio(slug);
-  const conPlan = await clubConPlan(club.id);
   if (!puede("salidas.organizar") && !puede("salidas.proponer")) redirect(`/c/${slug}/salidas/${id}`);
   if (!ES_UUID.test(id)) notFound();
 
   const supabase = await crearCliente();
-  const { data } = await supabase.from("salidas").select("*").eq("id", id).eq("club_id", club.id).maybeSingle();
+  // Si la salida aún no tiene punto, el mapa empieza en la zona del club; y los sitios de siempre, a un toque.
+  const [{ data }, conPlan, { inicio, habituales, rutas, paradas: deSiempre }] = await Promise.all([
+    supabase.from("salidas").select("*").eq("id", id).eq("club_id", club.id).maybeSingle(),
+    clubConPlan(club.id),
+    mapaDelClub(club.id, id),
+  ]);
   if (!data) notFound();
   // En un grupo, quien propone salidas lleva solo las suyas.
   if (!puede("salidas.organizar") && (data as { creado_por: string | null }).creado_por !== usuario.id) redirect(`/c/${slug}/salidas/${id}`);
@@ -53,9 +57,6 @@ export default async function EditarSalida({
   // Una salida que ya ha empezado no se cancela, ni se vuelve a poner en pie, ni se borra (lo que pasó, pasó).
   const empezada = new Date(salida.fecha).getTime() < Date.now();
   const { nueva } = await searchParams;
-
-  // Si la salida aún no tiene punto, el mapa empieza en la zona del club; y los sitios de siempre, a un toque.
-  const { inicio, habituales, rutas, paradas: deSiempre } = await mapaDelClub(club.id, id);
 
   return (
     <>

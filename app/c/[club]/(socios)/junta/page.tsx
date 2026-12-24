@@ -303,7 +303,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
                   </div>
                 </fieldset>
                 <Campo etiqueta="Email (opcional)" htmlFor="invitar-email" ayuda="Si lo sabes, le saldrá ya escrito al crear su cuenta.">
-                  <Input id="invitar-email" name="email" type="email" inputMode="email" maxLength={200} />
+                  <Input id="invitar-email" name="email" type="email" autoComplete="off" inputMode="email" maxLength={200} />
                 </Campo>
               </Formulario>
             </Card>

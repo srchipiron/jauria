@@ -18,6 +18,7 @@ logros) y Mi taller. Plan y precios: `docs/PLAN.md`.
 | `.claude/rules/` | Reglas que se cargan solas al tocar base de datos, pantallas o pruebas |
 | `.claude/skills/cerrar-tanda/` | Lo que hay que hacer al terminar un cambio (novedad, versión, ayuda, memoria, petición) |
 | `.claude/skills/find-skills/` | De Vercel (`skills-lock.json`): buscar habilidades ya hechas. Leer entera la que se encuentre y contar con el sí del dueño antes de instalarla |
+| `.claude/skills/` de fuera | `web-design-guidelines` (repasar pantallas), `vercel-react-best-practices` (rapidez), `supabase-postgres-best-practices` (base de datos). Si chocan con lo de aquí (textos en inglés, `loading.tsx`, colores), manda lo de aquí |
 
 ## Decisiones firmes
 
