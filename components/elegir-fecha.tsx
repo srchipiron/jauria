@@ -69,6 +69,8 @@ export function ElegirFecha({
   const [hora, setHora] = useState(inicialHora);
   const [mes, setMes] = useState((inicialDia || hoy).slice(0, 7));
   const [conMes, setConMes] = useState(!compacto);
+  // Se ha querido enviar sin día: el campo que lo lleva no se ve, así que se dice aquí (auditoría del 24/12/2026).
+  const [falta, setFalta] = useState(false);
   const oculto = useRef<HTMLInputElement>(null);
 
   // Si el formulario se vacía tras guardar, vuelve a como empezó.
@@ -79,6 +81,7 @@ export function ElegirFecha({
       setDia(inicialDia);
       setHora(inicialHora);
       setMes((inicialDia || hoy).slice(0, 7));
+      setFalta(false);
     };
     form.addEventListener("reset", alVaciar);
     return () => form.removeEventListener("reset", alVaciar);
@@ -86,12 +89,13 @@ export function ElegirFecha({
 
   const valor = dia ? `${dia}T${hora || horaPorDefecto}` : "";
   useEffect(() => {
-    oculto.current?.setCustomValidity(requerido && !dia ? "Elige el día en el calendario." : "");
+    oculto.current?.setCustomValidity(requerido && !dia ? "Elige el día." : "");
   }, [requerido, dia]);
 
   const elegir = (d: string) => {
     setDia(d);
     setMes(d.slice(0, 7));
+    setFalta(false);
   };
 
   // Atajos del fin de semana: los que vienen y los de la semana siguiente.
@@ -136,13 +140,14 @@ export function ElegirFecha({
         value={valor}
         onChange={() => {}}
         required={requerido}
+        onInvalid={() => setFalta(true)}
         tabIndex={-1}
         aria-hidden="true"
         className="sr-only"
       />
 
       {/* Lo elegido, bien grande. */}
-      <div aria-live="polite" className={cn("rounded-lg p-3 text-center", dia ? "bg-primary/15" : "bg-muted/50")}>
+      <div aria-live="polite" className={cn("rounded-lg p-3 text-center", dia ? "bg-primary/15" : falta ? "border-2 border-destructive" : "bg-muted/50")}>
         {dia ? (
           <>
             <p className="text-xl font-black first-letter:uppercase">{nombreLargo(dia)}</p>
@@ -151,7 +156,7 @@ export function ElegirFecha({
             </p>
           </>
         ) : (
-          <p className="font-semibold text-muted-foreground">{conMes ? "Toca un día del calendario" : "Toca un día"}</p>
+          <p className={cn("font-semibold", falta ? "text-destructive" : "text-muted-foreground")}>{falta ? "Falta el día: tócalo aquí debajo" : conMes ? "Toca un día del calendario" : "Toca un día"}</p>
         )}
       </div>
 

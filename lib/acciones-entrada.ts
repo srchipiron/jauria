@@ -53,7 +53,7 @@ export async function unirmeConEnlace(token: string, salida: string | null, _pre
   if (error) return { error: mensajeDeError(error) };
   await bienvenida(slug as string);
   revalidatePath(`/c/${slug as string}`, "layout");
-  redirect(trasEntrar(slug as string, salida));
+  redirect(await trasEntrar(supabase, slug as string, salida, true));
 }
 
 /** Correo de bienvenida a quien acaba de entrar (sale después de contestar). Sin exportar: no se llama desde fuera. */
@@ -129,5 +129,5 @@ export async function registrarmeConEnlace(token: string, salida: string | null,
     after(() => correoParaConfirmar({ sitio, usuarioId, clubId }));
   }
   revalidatePath(`/c/${slug as string}`, "layout");
-  redirect(trasEntrar(slug as string, salida));
+  redirect(await trasEntrar(supabase, slug as string, salida, true));
 }

@@ -4199,8 +4199,12 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeHidden();
     await page.getByRole("button", { name: "Otro día" }).click();
     await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeVisible();
-    await page.getByRole("button", { name: /^Mañana/ }).click();
     await page.getByLabel("Dónde quedáis").fill("Gasolinera del puerto");
+    // Sin elegir día se dice en la pantalla (antes, solo un globo del navegador en un campo que no se ve).
+    await page.getByRole("button", { name: "Crear la salida y avisar" }).click();
+    await expect(page.getByText("Falta el día: tócalo aquí debajo")).toBeInViewport();
+    await page.getByRole("button", { name: /^Mañana/ }).click();
+    await expect(page.getByText(/Falta el día/)).toHaveCount(0);
     await page.getByRole("button", { name: "Crear la salida y avisar" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Primera salida" })).toBeVisible();
     const avisa = page.getByRole("region", { name: "Avisa a tu gente" });
@@ -4246,6 +4250,30 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     await page.goto(`/c/${slug}/inicio`);
     await expect(page.getByRole("region", { name: "Pon en marcha tu grupo" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "¿Cuándo salís?" })).toHaveCount(0);
+
+    // El mensaje se queda en WhatsApp: con la salida ya pasada, quien entra nuevo va al inicio y quien ya está dentro,
+    // a verla; con la salida borrada, los dos al inicio (daba «Por aquí no hay carretera»). Auditoría del 24/12/2026.
+    const idSalida = paraEntrar.searchParams.get("salida")!;
+    const entraNuevo = async (quien: string) => {
+      const contexto = await browser.newContext();
+      const nuevo = await contexto.newPage();
+      await sinTutorial(nuevo);
+      await nuevo.goto(paraEntrar.pathname + paraEntrar.search);
+      await nuevo.getByLabel("Nombre y apellidos").fill(quien);
+      await nuevo.getByLabel("Email").fill(`tarde-${Date.now()}${DOMINIO_INVITADO}`);
+      await nuevo.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
+      await nuevo.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
+      await expect(nuevo).toHaveURL(new RegExp(`/c/${slug}/inicio$`));
+      await contexto.close();
+    };
+    expect((await servicio.from("salidas").update({ fecha: new Date(Date.now() - 3 * 86_400_000).toISOString() }).eq("id", idSalida)).error).toBeNull();
+    await entraNuevo("Llega Tarde");
+    await page.goto(paraEntrar.pathname + paraEntrar.search);
+    await expect(page).toHaveURL(suSalida);
+    expect((await servicio.from("salidas").delete().eq("id", idSalida)).error).toBeNull();
+    await entraNuevo("Llega Muy Tarde");
+    await page.goto(paraEntrar.pathname + paraEntrar.search);
+    await expect(page).toHaveURL(new RegExp(`/c/${slug}/inicio$`));
   } finally {
     await servicio.from("clubes").delete().eq("id", clubId);
     await otra.close();
