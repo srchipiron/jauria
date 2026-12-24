@@ -279,14 +279,14 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         <TituloSeccion id="contacto">Contacto</TituloSeccion>
         <ul className="flex flex-wrap gap-2">
           {contactos.map(({ href, texto, Icono }) => (
-            <li key={href}>
+            <li key={href} className="max-w-full">
               <a
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-lg border border-tono/15 px-4 font-semibold hover:bg-muted"
+                className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-tono/15 px-4 py-2 font-semibold break-all hover:bg-muted"
               >
-                <Icono className="size-5 text-primary" />
+                <Icono className="size-5 shrink-0 text-primary" />
                 {texto}
               </a>
             </li>

@@ -362,7 +362,7 @@ export async function Portada({ q = "" }: { q?: string }) {
           </p>
           </div>
           {/* En el móvil, el mismo móvil de muestra, más pequeño, para que se vea cómo es antes de leer nada más. */}
-          <div className="relative mt-8 h-[25rem] overflow-visible lg:hidden">
+          <div className="relative -mx-5 mt-8 h-[25rem] overflow-x-clip px-5 lg:hidden">
             <div className="origin-top scale-[0.66]">
               <div className="flota">
                 <MovilDeMuestra />
