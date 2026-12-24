@@ -566,7 +566,7 @@ export async function Portada({ q = "" }: { q?: string }) {
 
           {total >= CON_BUSCADOR_DESDE || q ? (
             <form action="/#clubes" className="mb-3 flex gap-2">
-              <Input name="q" type="search" defaultValue={q} placeholder="Busca por nombre o localidad" aria-label="Buscar club" />
+              <Input name="q" type="search" defaultValue={q} placeholder="Nombre o localidad" aria-label="Buscar club" />
               <Button type="submit" variant="outline" aria-label="Buscar">
                 <Search />
               </Button>

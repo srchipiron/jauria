@@ -72,7 +72,7 @@ export function DirectorioClubes({ clubes, sinProvincias = false }: { clubes: Cl
           type="search"
           value={buscado}
           onChange={(e) => setBuscado(e.target.value)}
-          placeholder="Busca por nombre o localidad"
+          placeholder="Nombre o localidad"
           aria-label="Buscar club"
           className="h-full w-full bg-transparent text-lg outline-none"
         />

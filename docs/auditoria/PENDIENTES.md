@@ -47,7 +47,7 @@ De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
 - **Leves** · La campana no baja al abrir «Avisos»; `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
   «esto no es para tu papel»); (22/12: las que daban 404 ya lo explican dentro del club; y `/logros` también desde el 23/12); ~~un apunte de las cuentas
-  no se corrige~~ (hecho en 0.89.66); ~~cargo o nombre largo sin espacios desborda `/junta` e invitaciones~~ (arreglado 21/12);~~dos normas con el mismo número~~ (arreglado 21/12);
+  no se corrige~~ (arreglado 23/12, 0.89.66); ~~cargo o nombre largo sin espacios desborda `/junta` e invitaciones~~ (arreglado 21/12);~~dos normas con el mismo número~~ (arreglado 21/12);
   ~~nevera con nombres repetidos y su aviso de «ya está» parece de repetido~~ (arreglado 22/12); ~~en una ruta libre ya pasada, «Pasa lista
   primero (arriba)» sin nada arriba~~ (arreglado 21/12); ~~el día de la salida «Prepara la salida» empuja hacia abajo «Estoy aquí»~~ (arreglado 22/12); ~~«Ya no
   voy» sin confirmar~~ (hecho en 0.89.52); ~~el logro «Jefe de ruta» en un grupo~~ (arreglado 22/12: «Abre camino»);
@@ -117,6 +117,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
+- 23/12 (sin versión pública): el texto del buscador de clubes ya no sale cortado en el móvil.
 - v0.89.65: quitar un pago (cuotas e inscritos) pregunta antes; en inscritos, «Marcar pagada» en vez de «Sin pagar», y el botón se lee entero en el móvil; el Excel de cuotas pone «42,50 €» (23/12). Pruebas en el recorrido.
 - 22/12 (sin versión pública): en un grupo, el logro «Jefe de ruta» se llama «Abre camino» (ahí no hay jefes). Prueba en el recorrido.
 - v0.89.58: al pasar de «Entrar» a «¿Se te ha olvidado la contraseña?», el email escrito ya sale puesto; Mi taller dice «ni la junta» / «ni quien lo lleva» (22/12). Pruebas en el recorrido.
