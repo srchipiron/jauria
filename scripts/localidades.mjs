@@ -31,7 +31,8 @@ for (const linea of readFileSync(join(carpeta, "ES.txt"), "utf8").split("\n")) {
   if (c[6] !== "P" || !(c[7] in PESO)) continue;
   const p = provincia.get(`ES.${c[10]}.${c[11]}`);
   if (p === undefined) continue;
-  const nombre = c[1].trim();
+  // En GeoNames viene sin tilde.
+  const nombre = c[1].trim() === "Cadiz" ? "Cádiz" : c[1].trim();
   // Conventos, fincas y demás con nombres larguísimos: fuera.
   if (nombre.length > 40) continue;
   const fila = [nombre, p, Number(Number(c[4]).toFixed(4)), Number(Number(c[5]).toFixed(4)), PESO[c[7]], Number(c[14]) || 0];

@@ -125,7 +125,7 @@ Una sola base para todos los clubes: cada tabla lleva `club_id` y la RLS separa 
 | JAU128 | Como mucho 500 actas por club |
 | JAU129 | Solo quien organiza invita a otros clubes, y a una salida oficial, programada y por hacer |
 | JAU130 | No se invita al propio club, a uno inactivo ni a más de 10 |
-| JAU131 | Esa salida no está abierta a tu club (no os han invitado o no habéis dicho que vais) |
+| JAU131 | Esa salida no está abierta a tu club (no os han invitado o no habéis dicho que vais, y no es una abierta y oficial: `private.salida_para_todos`, migración 175) |
 | JAU132 | Solo quien organiza salidas en el club invitado contesta la invitación |
 | JAU133 | Demasiados avisos de peligro seguidos (10 en 24 horas por persona) |
 | JAU134 | El aviso de peligro no está bien (qué es, dónde, nota de 140, 24/48/72 h, foto tuya y del club) |

@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.73",
+    fecha: "2026-12-24",
+    titulo: "¿Te gusta la ruta de otros? «Voy»",
+    cambios: [
+      "Si ya estás en un club o grupo, abres una salida abierta de otro, le das a «Voy» y listo: cuentas en las plazas y quien la lleva sabe que vas y de dónde vienes. Antes tenías que pedir entrar en su club.",
+      "Te queda apuntada en tu Jauría, en «Salidas» → «Con otros clubes», y te borras cuando quieras.",
+      "Al crear tu club o grupo encuentro tu pueblo aunque lo escribas a tu manera: sin «El», con la provincia detrás, en castellano o con una letra bailando.",
+    ],
+    nota: "Para rodar un domingo con otra gente no hace falta hacerse socio de nada.",
+  },
+  {
     version: "0.89.72",
     fecha: "2026-12-24",
     titulo: "Jauría pesa menos",
@@ -48,20 +59,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Para mover una salida media hora había que bajar seis pantallas hasta encontrar «Guardar». Y si te ibas antes, no se cambiaba nada.",
   },
-  {
-    version: "0.89.70",
-    fecha: "2026-12-24",
-    titulo: "Lo importante, más a mano",
-    cambios: [
-      "Al apuntarte a una salida, y en el inicio, te pregunto si quieres que te avise en el móvil. Dices que sí y ya está: si cambia la hora, si se cancela o si alguien escribe, te llega aunque tengas Jauría cerrada.",
-      "Mi perfil empieza por ti, con tu foto y tu moto, y un botón que te lleva derecho a cambiar tus datos.",
-      "Al abrir una salida ves antes de qué va y quién va; las alturas, el tiempo y las gasolineras vienen después.",
-      "Para crear una salida basta con el nombre, el día y el sitio: ahí mismo tienes el botón. La ruta y lo demás, si quieres, debajo o más tarde.",
-      "El panel para llevar el club o grupo es bastante más corto, con quien pide entrar lo primero.",
-      "La campana baja cuando miras los avisos, y en el chat la caja de escribir está siempre abajo.",
-    ],
-    nota: "Los avisos del móvil estaban desde hace semanas, pero había que marcar una casilla, guardar y luego dar permiso en otro botón. Casi nadie los tenía puestos, y no me extraña.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -69,6 +66,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Tras apuntarte a una salida puedes encender los avisos del móvil de un toque, y crear una salida pide solo el nombre, el día y el sitio.",
       "Recién creado tu club o grupo, dices qué día salís y dónde quedáis, y te queda la primera salida hecha y el mensaje de WhatsApp escrito, con el nombre del club y la salida en la vista previa.",
       "«Tengo un problema en ruta» enseña tus coordenadas en grande, avisa si la posición es solo aproximada y guarda lo escrito si no hay cobertura; y si tu ubicación deja de salir, te lo dice.",
       "Al abrir la invitación o el enlace de tu club o grupo se ve qué es Jauría, cuál es la próxima salida y cuántos sois, antes de pedir ningún dato; y quien lleva a la gente ve cuántas veces se ha abierto sin cuenta.",

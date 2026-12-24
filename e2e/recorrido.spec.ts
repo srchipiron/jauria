@@ -2239,6 +2239,40 @@ test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir
   await expect(page.getByLabel(/Algo que quieras contarnos/)).toHaveValue(new RegExp(`Me gustaría ir a la salida «${SALIDA}»`));
 });
 
+test("quien ya está en otro club va a una salida abierta con «Voy», sin pedir entrar", async ({ page, browser }) => {
+  const SALIDA_ID = "30000000-0000-4000-8000-000000000001";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const deCasa = await browser.newContext();
+  try {
+    await entrarEnNorte(page, "socio@norte.test");
+    await page.goto(`/c/demo/salida/${SALIDA_ID}`);
+    const cuantos = async () => Number(/^(\d+) apuntado/.exec((await page.getByText(/^\d+ apuntados?/).first().textContent()) ?? "")?.[1]);
+    const antes = await cuantos();
+    await expect(page.getByRole("link", { name: "Quiero ir" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Voy", exact: true }).click();
+    await expect(page.getByText(/te tiene en su lista/)).toBeVisible();
+    expect(await cuantos()).toBe(antes + 1);
+    // En su app, para verla y borrarse.
+    await page.goto("/c/ejemplo-norte/salidas");
+    await page.getByRole("link", { name: /Vas a una salida de otros/ }).click();
+    await expect(page.getByRole("heading", { name: SALIDA })).toBeVisible();
+    // Quien la organiza ve quién viene y de dónde.
+    const casa = await deCasa.newPage();
+    await entrar(casa, "presidente@demo.test");
+    await casa.goto(`/c/demo/salidas/${SALIDA_ID}`);
+    await expect(casa.getByText(/Iván Cobo \(Moto Club Cabo Mayor\)/)).toBeVisible();
+    await page.goto(`/c/demo/salida/${SALIDA_ID}`);
+    await page.getByRole("button", { name: "Ya no voy" }).click();
+    await expect(page.getByRole("button", { name: "Voy", exact: true })).toBeVisible();
+    expect(await cuantos()).toBe(antes);
+  } finally {
+    await deCasa.close();
+    await servicio.from("inscripciones").delete().eq("salida_id", SALIDA_ID).eq("usuario_id", "10000000-0000-4000-8000-000000000022");
+  }
+});
+
 test("la página pública de una salida dice para qué motos es", async ({ page }) => {
   const SALIDA_ID = "30000000-0000-4000-8000-000000000001";
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -4146,6 +4180,18 @@ test("al crear un club, el pueblo escrito entero vale sin tocar la lista, y si h
   const pueblo = page.getByRole("combobox");
   await pueblo.fill("Vitoria-Gas");
   await expect(page.getByRole("option", { name: /Vitoria · Álava/ })).toBeVisible();
+  // Como lo escribe la gente: con su provincia, sin artículo, en castellano, junto o separado, o con una letra mal.
+  for (const [escrito, sale] of [
+    ["Vera, Almería", "Vera · Almería"],
+    ["hospitalet", "L'Hospitalet de Llobregat · Barcelona"],
+    ["la coruña", "A Coruña · A Coruña"],
+    ["Gerona", "Girona · Girona"],
+    ["Santa Fe", "Santafé · Granada"],
+    ["Roqetas de Mar", "Roquetas de Mar · Almería"],
+  ] as const) {
+    await pueblo.fill(escrito);
+    await expect(page.getByRole("option", { name: sale, exact: true })).toBeVisible();
+  }
   // Escrito a mano y sin tocar la lista: el servidor sabe cuál es si solo hay uno, y si no, lo dice con su nombre.
   await pueblo.fill("Santa Cruz");
   await page.getByLabel("Nombre del club o grupo").fill("Prueba del pueblo");
@@ -4154,7 +4200,7 @@ test("al crear un club, el pueblo escrito entero vale sin tocar la lista, y si h
   await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
   await expect(page.getByText(/No sabemos cuál es «Santa Cruz»/)).toBeVisible();
   // Con uno que no tiene duda pasa de ahí (y se queda en el email, puesto mal a propósito para no crear nada).
-  await pueblo.fill("Garrucha");
+  await pueblo.fill("Roquetas");
   await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
   await expect(page.getByText("Ese email no parece bien escrito.")).toBeVisible();
 });

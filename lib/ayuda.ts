@@ -440,6 +440,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
   {
+    pregunta: "¿Puedo ir a la salida de otro club sin hacerme de él?",
+    respuesta:
+      "Sí, si es una salida abierta. Búscala en «Rutas abiertas» o abre el enlace que te hayan pasado y toca «Voy». Cuentas en las plazas, y quien la organiza ve tu nombre, tu moto y de qué club o grupo vienes (si el tuyo es privado, no se dice cuál es). La tienes en «Salidas» → «Con otros clubes», y ahí mismo te borras. No da puntos en tu ranking. Si la salida lleva inscripción, en vez de «Voy» sale su formulario.",
+    palabras: "voy ir apuntarme salida abierta otro club grupo sin ser socio visita ruta abierta borrarme",
+    donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
+  },
+  {
     pregunta: "¿Cómo invito a otro club a una salida?",
     respuesta:
       "Abre la salida (tiene que ser oficial y aún por hacer) y baja a «Con otros clubes». Escribe el nombre del club o grupo y pulsa «Invitar». A quien organiza las salidas en ese club le sale en su panel; cuando contesten, verás «vienen» o «esta vez no», y quién se ha apuntado de cada club. Puedes invitar hasta a 10.",

@@ -42,8 +42,8 @@ De la segunda auditoría del 22/12/2026 (lo demás, arreglado en 0.89.64; ver `d
 
 De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
 
-- **Mejora** · ~~«Ábrela a todo el mundo» prometía que se apuntaran de otros clubes~~ (texto corregido en 0.89.53). Queda
-  pensar un «Voy» de un toque para quien ya tiene cuenta en otro club, en vez de mandarle al «Quiero unirme».
+- **Mejora** · ~~«Ábrela a todo el mundo» prometía que se apuntaran de otros clubes~~ (texto corregido en 0.89.53). ~~Un
+  «Voy» de un toque para quien ya tiene cuenta en otro club~~ (hecho en 0.89.73).
 - **Leves** · `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
   «esto no es para tu papel»); (22/12: las que daban 404 ya lo explican dentro del club; y `/logros` también desde el 23/12); ~~un apunte de las cuentas

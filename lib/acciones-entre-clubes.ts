@@ -48,6 +48,16 @@ export async function responderInvitacion(slug: string, salidaId: string, vamos:
   return { ok: vamos ? "Hecho: ya le sale a la gente para apuntarse." : "Contestado: esta vez no." };
 }
 
+/** «Voy» (o «Ya no voy», sin club) en la página pública de una salida abierta de otro club: `slug` es el que la organiza. */
+export async function irASalidaAbierta(slug: string, salidaId: string, miClub: string | null): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId) || (miClub !== null && !ES_UUID.test(miClub))) return { error: "No se encuentra esa salida." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("ir_de_visita", { p_club: miClub, p_salida: salidaId, p_voy: miClub !== null });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}/salida/${salidaId}`);
+  return { ok: miClub ? "Apuntado. Te esperan en el punto de encuentro." : "Te has borrado." };
+}
+
 /** Apuntarse (o borrarse) a una salida de otro club desde el propio. */
 export async function irDeVisita(slug: string, salidaId: string, voy: boolean): Promise<EstadoAccion> {
   if (!ES_UUID.test(salidaId)) return { error: "No se encuentra esa salida." };
