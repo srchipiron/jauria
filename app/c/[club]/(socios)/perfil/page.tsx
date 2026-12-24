@@ -288,7 +288,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
       ) : null}
 
     </div>
-      <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" tamano="lg" vaciar={false} className="gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+      <Formulario accion={guardarMiPerfil.bind(null, slug)} boton="Guardar perfil" guardarALaVista tamano="lg" vaciar={false} className="gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1">
         <section id="mis-datos" className="scroll-mt-20">
           <TituloSeccion>Tus fotos</TituloSeccion>
           <Card className="flex flex-col gap-5">

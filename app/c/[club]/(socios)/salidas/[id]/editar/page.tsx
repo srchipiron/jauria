@@ -83,7 +83,7 @@ export default async function EditarSalida({
       ) : null}
 
       <Card data-pantalla-ancha>
-        <Formulario accion={guardarSalida.bind(null, slug, id)} boton="Guardar cambios" vaciar={false}>
+        <Formulario accion={guardarSalida.bind(null, slug, id)} boton="Guardar cambios" guardarALaVista vaciar={false}>
           <Campo etiqueta="Nombre de la salida" htmlFor="titulo">
             <Input id="titulo" name="titulo" required maxLength={140} defaultValue={salida.titulo} />
           </Campo>
@@ -181,7 +181,7 @@ export default async function EditarSalida({
           <TituloSeccion id="inscripcion">Inscripción</TituloSeccion>
           {conPlan || salida.inscripcion ? null : <CandadoDePlan que="Abrir inscripciones" slug={slug} administra={puede("club.administrar")} />}
           <Card hidden={!conPlan && !salida.inscripcion}>
-            <Formulario accion={guardarInscripcionSalida.bind(null, slug, id)} boton="Guardar la inscripción" vaciar={false}>
+            <Formulario accion={guardarInscripcionSalida.bind(null, slug, id)} boton="Guardar la inscripción" guardarALaVista vaciar={false}>
               <CamposConfigInscripcion config={salida as unknown as ConfigInscripcion} tipo={club.tipo} />
             </Formulario>
           </Card>

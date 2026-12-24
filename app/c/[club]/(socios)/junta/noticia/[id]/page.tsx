@@ -39,7 +39,7 @@ export default async function EditarNoticia({ params }: { params: Promise<{ club
       <h1 className="text-2xl font-extrabold tracking-tight">Editar noticia</h1>
 
       <Card>
-        <Formulario accion={guardarNoticia.bind(null, slug, id)} boton="Guardar cambios" vaciar={false}>
+        <Formulario accion={guardarNoticia.bind(null, slug, id)} boton="Guardar cambios" guardarALaVista vaciar={false}>
           <Campo etiqueta="Título" htmlFor="titulo">
             <Input id="titulo" name="titulo" required maxLength={140} defaultValue={noticia.titulo} />
           </Campo>
