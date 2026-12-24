@@ -105,7 +105,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   de las que están por venir. Tienen 55 usuarios; ninguna función de club, chat ni directo.
 - **Ideas de MisRutas (navegador de otro motero, vista el 24/12/2026 a petición del dueño):** ~~ruta circular propuesta~~ y
   ~~cuántas curvas tiene~~ (hechas en 0.89.74). Quedan: GPX «reducido» (500 puntos) y «como ruta» para GPS antiguos; «evitar este
-  sitio» al dibujar (el servidor gratuito no lo admite: habría que rodearlo con pasos); y pintar en el mapa el trozo más revirado.
+  sitio» al dibujar (Valhalla, que ya se usa para «Sin autovías», lo admite con `exclude_locations`); y pintar en el mapa el trozo más revirado.
   Su guía de usuario, con una captura por paso, es un buen modelo para la nuestra.
 - **Google (15/12/2026, hecho):** entrar (v0.89.10), registrarse desde la invitación o el enlace (v0.89.19) y sin código
   del móvil al entrar con Google (v0.89.21), todo en pruebas. **Falta:** que el dueño lo pruebe con una cuenta de Google

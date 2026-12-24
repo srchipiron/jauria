@@ -32,7 +32,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "No sabemos por dónde ir: ¿Jauría nos propone una ruta?",
     respuesta:
-      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa». Di cuántos kilómetros queréis hacer y hacia dónde (o «Hacia donde sea») y pulsa «Proponme una vuelta»: en unos segundos sale una que empieza y acaba donde quedáis, pasando por pueblos. Con «Proponme otra» sale una distinta, y si algo no te cuadra arrastras sus marcas o tocas el mapa. Los kilómetros son aproximados. Míratela antes de salir: Jauría no sabe si una carretera está cortada o en mal estado.",
+      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa». Di cuántos kilómetros queréis hacer y hacia dónde (o «Hacia donde sea») y pulsa «Proponme una vuelta»: en unos segundos sale una que empieza y acaba donde quedáis, pasando por pueblos y sin autovías (si no queda otra, pisa un trozo y lo dice). Con «Proponme otra» sale una distinta, y si algo no te cuadra arrastras sus marcas o tocas el mapa. Los kilómetros son aproximados. Míratela antes de salir: Jauría no sabe si una carretera está cortada o en mal estado.",
     palabras: "proponer ruta circular vuelta sorpresa por donde ir idea kilometros norte sur este oeste sin saber generar",
     donde: { texto: "Ir a Salidas", ruta: "/salidas" },
   },
@@ -46,8 +46,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
     respuesta:
-      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
-    palabras: "dibujar ruta mapa tocar sin gpx trazar carretera camino pasos marcas km redondo circular crear salida",
+      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; con «Sin autovías» busca otras carreteras; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
+    palabras: "sin autovias evitar autopista autovia nacional dibujar ruta mapa tocar sin gpx trazar carretera camino pasos marcas km redondo circular crear salida",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {

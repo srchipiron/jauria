@@ -36,6 +36,9 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
   const [marcas, setMarcas] = useState<Punto[]>(desde ? [desde] : []);
   const [camino, setCamino] = useState<Punto[] | null>(null);
   const [rectas, setRectas] = useState(false);
+  const [sinAutovias, setSinAutovias] = useState(false);
+  /** Lo que hay que decir de las autovías cuando se pidió ir sin ellas y no ha salido del todo. */
+  const [ojo, setOjo] = useState("");
   const [buscando, setBuscando] = useState(false);
   const [listo, setListo] = useState(false);
   const marcasAhora = useRef(marcas);
@@ -77,8 +80,11 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
     const corte = new AbortController();
     setBuscando(true);
     const reloj = setTimeout(async () => {
-      const r = await caminoPorCarretera(marcas, corte.signal);
+      let r = await caminoPorCarretera(marcas, corte.signal, sinAutovias);
+      const falla = sinAutovias && !r;
+      if (falla && !corte.signal.aborted) r = await caminoPorCarretera(marcas, corte.signal);
       if (corte.signal.aborted) return;
+      setOjo(falla && r ? "Ahora mismo no podemos evitar las autovías." : r?.autovias ? "Pisa algún trozo de autovía." : "");
       setBuscando(false);
       setRectas(!r);
       setCamino(r ? r.puntos : marcas);
@@ -87,7 +93,7 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
       clearTimeout(reloj);
       corte.abort();
     };
-  }, [marcas]);
+  }, [marcas, sinAutovias]);
 
   // Pinta la línea y las marcas.
   useEffect(() => {
@@ -127,7 +133,8 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
 
   const km = camino ? kilometros(camino) : 0;
   const curvas = useMemo(() => (camino && !rectas ? curvasDe(aligerar(camino)) : null), [camino, rectas]);
-  const proponer = (nuevas: Punto[]) => {
+  const proponer = (nuevas: Punto[], sin: boolean) => {
+    setSinAutovias(sin);
     setMarcas(nuevas);
     if (leaflet.current) mapa.current?.fitBounds(leaflet.current.latLngBounds(nuevas), { padding: [40, 40] });
     caja.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -140,7 +147,11 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
         Toca el mapa por los sitios por donde vais a pasar, en orden. La línea va sola por las carreteras. Para que vaya por otra
         carretera, toca un punto en ella o arrastra una marca.
       </p>
-      <ProponerVuelta marcas={marcas} alProponer={proponer} />
+      <ProponerVuelta marcas={marcas} sinAutovias={sinAutovias} alProponer={proponer} />
+      <label className="flex min-h-11 items-center gap-3 font-semibold">
+        <input type="checkbox" checked={sinAutovias} onChange={(e) => setSinAutovias(e.target.checked)} className="size-6 accent-primary" />
+        Sin autovías
+      </label>
       <div ref={caja} role="application" aria-label="Mapa para dibujar la ruta: toca para añadir un paso" className="mapa-jauria isolate z-0 h-[28rem] w-full cursor-crosshair overflow-hidden rounded-xl border bg-muted lg:h-[32rem]" />
       <p data-testid="estado-dibujo" aria-live="polite" className="text-sm text-muted-foreground">
         {marcas.length === 0
@@ -151,17 +162,17 @@ export function DibujarRuta({ desde, inicio, alTerminar, alCancelar }: Props) {
               ? "Buscando el camino por carretera…"
               : rectas
                 ? "Ahora mismo no podemos seguir las carreteras: va en línea recta. Puedes seguir o probar en un rato."
-                : `${marcas.length} pasos · unos ${km.toLocaleString("es-ES")} km${curvas ? ` · ${curvas.nombre}` : ""}${lleno ? " · no caben más pasos" : ""}`}
+                : `${marcas.length} pasos · unos ${km.toLocaleString("es-ES")} km${curvas ? ` · ${curvas.nombre}` : ""}${lleno ? " · no caben más pasos" : ""}${ojo ? `. ${ojo}` : ""}`}
       </p>
       <div className="grid grid-cols-2 gap-2">
-        <Button type="button" variant="outline" className="h-11 gap-1.5 px-2 text-sm" disabled={!marcas.length} onClick={() => setMarcas((v) => v.slice(0, -1))}>
+        <Button type="button" variant="outline" className="h-11 gap-1 px-1 text-sm [&_svg]:size-4" disabled={!marcas.length} onClick={() => setMarcas((v) => v.slice(0, -1))}>
           <Undo2 />
           Quitar el último
         </Button>
         <Button
           type="button"
           variant="outline"
-          className="h-11 gap-1.5 px-2 text-sm"
+          className="h-11 gap-1 px-1 text-sm [&_svg]:size-4"
           disabled={marcas.length < 2}
           onClick={() => setMarcas((v) => (v.length > 1 ? [...v, v[0]!] : v))}
         >

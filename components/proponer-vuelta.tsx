@@ -14,12 +14,12 @@ const lista = (nombres: string[]) => (nombres.length < 2 ? nombres.join("") : `$
  * «¿No sabéis por dónde?»: con los km y hacia dónde, propone una vuelta que sale y acaba en la primera marca. Lo que sale
  * son marcas normales del dibujo, para retocarlas. `antes` son las que había, por si se quieren de vuelta.
  */
-export function ProponerVuelta({ marcas, alProponer }: { marcas: Punto[]; alProponer: (marcas: Punto[]) => void }) {
+export function ProponerVuelta({ marcas, sinAutovias, alProponer }: { marcas: Punto[]; sinAutovias: boolean; alProponer: (marcas: Punto[], sinAutovias: boolean) => void }) {
   const [km, setKm] = useState(120);
   const [rumbo, setRumbo] = useState<Rumbo | null>(null);
   const [buscando, setBuscando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [antes, setAntes] = useState<Punto[] | null>(null);
+  const [antes, setAntes] = useState<{ marcas: Punto[]; sinAutovias: boolean } | null>(null);
   const [propuesta, setPropuesta] = useState<Punto[] | null>(null);
   const vistas = useRef<string[]>([]);
   const salida = marcas[0];
@@ -38,8 +38,14 @@ export function ProponerVuelta({ marcas, alProponer }: { marcas: Punto[]; alProp
       const suerte = Math.random() * 360;
       const rumbos = rumbo ? [GRADOS[rumbo]] : [suerte, suerte + 180];
       let sinServidor = false;
+      // Una vuelta para disfrutar va sin autovías. Si ese servidor no contesta, con el de siempre.
+      let sin = true;
       const camino = async (m: Punto[]) => {
-        const c = await caminoPorCarretera(m);
+        let c = await caminoPorCarretera(m, undefined, sin);
+        if (!c && sin) {
+          sin = false;
+          c = await caminoPorCarretera(m);
+        }
         sinServidor = !c;
         return c;
       };
@@ -48,9 +54,9 @@ export function ProponerVuelta({ marcas, alProponer }: { marcas: Punto[]; alProp
         if (!v) continue;
         vistas.current.push(v.clave);
         // Lo que había dibujado a mano, para poder volver; otra propuesta encima no lo pisa.
-        if (!sigue) setAntes(marcas);
+        if (!sigue) setAntes({ marcas, sinAutovias });
         setPropuesta(v.marcas);
-        alProponer(v.marcas);
+        alProponer(v.marcas, sin);
         setAviso(`Por ${lista(v.por)}. Si algo no te cuadra, arrastra sus marcas.`);
         return;
       }
@@ -115,8 +121,8 @@ export function ProponerVuelta({ marcas, alProponer }: { marcas: Punto[]; alProp
       <p aria-live="polite" data-testid="vuelta-propuesta" className="text-sm empty:hidden">
         {!salida ? "Toca antes en el mapa el sitio de donde salís." : buscando ? "Tarda unos segundos: prueba varias y se queda con la mejor." : propuesta && !sigue ? null : aviso}
       </p>
-      {sigue && antes && antes.length > 1 && !buscando ? (
-        <Button type="button" variant="ghost" className="h-11 self-start" onClick={() => (alProponer(antes), setPropuesta(null), setAntes(null), setAviso(null))}>
+      {sigue && antes && antes.marcas.length > 1 && !buscando ? (
+        <Button type="button" variant="ghost" className="h-11 self-start" onClick={() => (alProponer(antes.marcas, antes.sinAutovias), setPropuesta(null), setAntes(null), setAviso(null))}>
           <Undo2 />
           Volver a la que tenía dibujada
         </Button>

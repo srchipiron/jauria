@@ -33,7 +33,8 @@ export const NOVEDADES: Novedad[] = [
     fecha: "2026-12-24",
     titulo: "¿Por dónde vamos? Te lo propongo",
     cambios: [
-      "Al dibujar la ruta de una salida, dime cuántos kilómetros y hacia dónde, y te propongo una vuelta que sale de vuestro punto y vuelve a él, por pueblos y carreteras de verdad. ¿No te convence? «Proponme otra», o arrastra lo que quieras cambiar.",
+      "Al dibujar la ruta de una salida, dime cuántos kilómetros y hacia dónde, y te propongo una vuelta que sale de vuestro punto y vuelve a él, por pueblos y evitando las autovías. ¿No te convence? «Proponme otra», o arrastra lo que quieras cambiar.",
+      "Y si la dibujas tú, marca «Sin autovías» y la línea se va por las otras carreteras.",
       "Cada ruta dice ahora si tiene pocas, bastantes o muchísimas curvas, y dentro de la salida, en qué kilómetros está lo más revirado.",
       "En «Rutas abiertas», entre las que ya se hicieron, puedes quedarte solo con las que tienen curvas.",
     ],

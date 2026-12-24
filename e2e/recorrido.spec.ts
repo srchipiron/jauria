@@ -643,8 +643,25 @@ test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carret
 test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se puede retocar o volver a la tuya", async ({ page }) => {
   // El servidor de rutas es de fuera: aquí contesta la prueba, uniendo los pasos con líneas que hacen curvas.
   const pedidas: number[][][] = [];
-  await page.route("https://routing.openstreetmap.de/**", async (ruta) => {
-    const pasos = new URL(ruta.request().url()).pathname.split("/").pop()!.split(";").map((c) => c.split(",").map(Number));
+  const comprimir = (puntos: number[][]) => {
+    let texto = "";
+    let antes = [0, 0];
+    for (const [lon, lat] of puntos) {
+      const ahora = [Math.round(lat! * 1e6), Math.round(lon! * 1e6)];
+      for (const eje of [0, 1]) {
+        const d = ahora[eje]! - antes[eje]!;
+        let v = d < 0 ? -d * 2 - 1 : d * 2;
+        for (; v >= 32; v = Math.floor(v / 32)) texto += String.fromCharCode((v % 32) + 32 + 63);
+        texto += String.fromCharCode(v + 63);
+      }
+      antes = ahora;
+    }
+    return texto;
+  };
+  await page.route("https://valhalla1.openstreetmap.de/**", async (ruta) => {
+    const peticion = JSON.parse(new URL(ruta.request().url()).searchParams.get("json")!);
+    expect(peticion.costing_options.motorcycle.use_highways).toBe(0);
+    const pasos: number[][] = peticion.locations.map((l: { lat: number; lon: number }) => [l.lon, l.lat]);
     pedidas.push(pasos);
     const puntos: number[][] = [];
     for (let i = 1; i < pasos.length; i++)
@@ -657,7 +674,7 @@ test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se 
     await ruta.fulfill({
       contentType: "application/json",
       headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify({ code: "Ok", routes: [{ distance: 100000, geometry: { coordinates: puntos } }] }),
+      body: JSON.stringify({ trip: { status: 0, legs: [{ shape: comprimir(puntos) }], summary: { length: 100, has_highway: false } } }),
     });
   });
   await entrar(page, "ruta@demo.test");
@@ -668,6 +685,7 @@ test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se 
   await page.getByRole("button", { name: "Proponme una vuelta" }).click();
   await expect(page.getByTestId("vuelta-propuesta")).toContainText(/^Por .+ y .+\. Si algo no te cuadra/, { timeout: 25_000 });
   await expect(page.getByTestId("estado-dibujo")).toContainText(/[4-7] pasos · unos [\d.,]+ km · .*curvas/, { timeout: 10_000 });
+  await expect(page.getByRole("checkbox", { name: "Sin autovías" })).toBeChecked();
   // Sale de donde quedan y vuelve allí, y hacia el norte.
   const ultima = pedidas[pedidas.length - 1]!;
   expect(ultima[ultima.length - 1]).toEqual(ultima[0]);
