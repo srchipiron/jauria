@@ -29,6 +29,15 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.68",
+    fecha: "2026-12-24",
+    titulo: "El mensaje de WhatsApp aguanta el paso de los días",
+    cambios: [
+      "Quien abre tarde el mensaje de una salida y entra nuevo en tu club o grupo va al inicio, donde está la próxima, y no a una que ya pasó o que ya no está.",
+      "Si creas una salida y se te olvida elegir el día, ahora te lo digo en rojo y te llevo a él.",
+    ],
+  },
+  {
     version: "0.89.67",
     fecha: "2026-12-23",
     titulo: "Pon el día y el sitio, y avisa",
@@ -49,16 +58,6 @@ export const NOVEDADES: Novedad[] = [
       "La portada de Jauría se abre antes, sobre todo la primera vez que entras en un rato.",
     ],
     nota: "Quien lleva el dinero del club bastante hace. Bailar dos números le pasa a cualquiera, y no es para volver a buscar el ticket.",
-  },
-  {
-    version: "0.89.65",
-    fecha: "2026-12-23",
-    titulo: "Un pago apuntado no se borra con el dedo",
-    cambios: [
-      "En las cuotas y en los inscritos a una salida, tocar «✓ Pagada» quitaba el pago sin preguntar y se perdía el día en que se pagó. Ahora pregunta antes y te dice de quién es.",
-      "En los inscritos, el botón de quien falta por pagar dice «Marcar pagada», que es lo que hace, y en el móvil se lee entero también en las cuotas.",
-      "En el Excel de las cuotas, el importe sale como lo escribimos aquí: «42,50 €».",
-    ],
   },
 ];
 
@@ -179,6 +178,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "La gente",
     cosas: [
+      "Quitar un pago apuntado, en las cuotas o en los inscritos, pregunta antes y te dice de quién es.",
       "El cuadro de «Mi taller» del inicio ya no dice «Vacío» si has subido algún papel de la moto, aunque aún no hayas apuntado fechas.",
       "En «Mi taller» guardas los papeles de cada moto (seguro, permiso de circulación, ficha técnica, ITV) en PDF o foto, solo para ti, y los tienes a un toque en «Tengo un problema en ruta».",
       "Si la junta te hace socio, te enteras: te sale en la campana, te llega al móvil y te mandamos un correo.",

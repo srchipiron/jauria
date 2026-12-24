@@ -66,7 +66,7 @@ export default async function EntrarConEnlace({ params, searchParams }: { params
   // Para entrar con la cuenta que ya tiene y volver aquí mismo.
   const aqui = `/c/${slug}/entra/${token}${salida ? `?salida=${salida}` : ""}`;
   const yaEsDelClub = usuario ? (await misClubes()).some((c) => c.slug === slug) : false;
-  if (yaEsDelClub && salida) redirect(trasEntrar(slug, salida));
+  if (yaEsDelClub && salida) redirect(await trasEntrar(await crearCliente(), slug, salida, false));
 
   return (
     <main className="fondo-club mx-auto flex min-h-dvh max-w-md flex-col gap-8 px-5 py-8" style={{ "--primary": enlace.club_color } as React.CSSProperties}>

@@ -273,7 +273,7 @@ export async function continuarConGoogle(destino: DestinoGoogle, prueba: string,
   await programarBienvenida(slug as string, data.user.id);
   if (destino.a === "invitacion") await avisarSiEntraQuienPreside(destino.token);
   revalidatePath(`/c/${slug as string}`, "layout");
-  redirect(trasEntrar(slug as string, destino.a === "enlace" ? destino.salida : null));
+  redirect(await trasEntrar(supabase, slug as string, destino.a === "enlace" ? destino.salida : null, true));
 }
 
 /** Salir en este aparato (los demás móviles y ordenadores de la persona siguen como estaban). */

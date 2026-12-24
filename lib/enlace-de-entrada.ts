@@ -1,4 +1,5 @@
 import type { crearCliente } from "@/lib/supabase/server";
+import { ES_UUID } from "@/lib/tipos";
 
 /** Lo que vale el enlace desde que se abre, se cambia o se alarga (lo decide la base de datos: migración 168). */
 export const DIAS_DEL_ENLACE = 90;
@@ -12,6 +13,16 @@ export async function enlaceVigente(supabase: Awaited<ReturnType<typeof crearCli
   return e?.activo && caducaElEnlace(e.cambiado_en).getTime() > Date.now() ? e.token : null;
 }
 
-/** A dónde va quien entra con el enlace: a la salida con la que se lo pasaron o, si no, al inicio. */
-export const trasEntrar = (slug: string, salida?: string | null) => `/c/${slug}/${salida && ES_SALIDA.test(salida) ? `salidas/${salida}` : "inicio"}`;
-const ES_SALIDA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * A dónde va quien abre el enlace: a la salida con la que se lo pasaron o, si no, al inicio. El mensaje se queda en
+ * WhatsApp y el enlace vale 90 días: si esa salida ya no está, al inicio (daba «Por aquí no hay carretera»); y quien
+ * acaba de entrar (`nuevo`), también si ya pasó o se canceló: en el inicio ve la próxima (auditoría del 24/12/2026).
+ */
+export async function trasEntrar(supabase: Awaited<ReturnType<typeof crearCliente>>, slug: string, salida: string | null | undefined, nuevo: boolean): Promise<string> {
+  const inicio = `/c/${slug}/inicio`;
+  if (!salida || !ES_UUID.test(salida)) return inicio;
+  const { data, error } = await supabase.from("salidas").select("fecha, estado").eq("id", salida).maybeSingle();
+  if (error) return `/c/${slug}/salidas/${salida}`;
+  if (!data || (nuevo && (data.estado === "cancelada" || Date.parse(data.fecha as string) < Date.now()))) return inicio;
+  return `/c/${slug}/salidas/${salida}`;
+}
