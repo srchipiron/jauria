@@ -46,6 +46,7 @@ if [ ! -f .env.local ]; then
     echo "CORREO_SMTP_HOST=127.0.0.1"
     echo "CORREO_SMTP_PUERTO=56325"
     echo "ADMIN_CORREO=admin@jauria.test"
+    echo "CRON_SECRET=prueba-local"
   } > .env.local
 fi
 # Los datos de muestra que leen las pruebas de recorrido (sin pedir nada fuera). Se añaden también a un .env.local que
