@@ -143,6 +143,10 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const vuelven = rutasQueVuelven.filter((r) => r.vuelve && !yaSale.has(r.vuelve.id)).slice(0, 3);
   // Ya empezada («En marcha»): no se puede apuntar nadie, así que ni «+N puntos» ni «Ver y apuntarme».
   const proximaEmpezada = !!proxima && new Date(proxima.fecha) <= new Date();
+  // Sin ninguna salida todavía, quien lo lleva ya tiene arriba «¿Cuándo salís?»: sobra ofrecerle crearla otra vez aquí
+  // (auditoría del 24/12/2026).
+  const sinEstrenar =
+    !proxima && loLlevo && ((await supabase.from("salidas").select("id", { count: "exact", head: true }).eq("club_id", club.id)).count ?? 0) === 0;
   // Segunda tanda, a la vez: quién va a la próxima (sus caras), el tiempo, el chat y lo que me queda por hacer en mi
   // última salida (fotos y moto del día).
   type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
@@ -331,6 +335,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       <div data-pantalla-ancha className="flex flex-col gap-8 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-8">
       <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-8">
       {/* La próxima salida, compacta: cuándo, el tiempo, quién va y «Me apunto» a un toque. */}
+      {sinEstrenar ? null : (
       <section aria-label="Próxima salida" className="order-1 xl:order-none">
         {proxima ? (
           <div className="canto aparece flex flex-col gap-3 rounded-xl p-4 lg:p-5">
@@ -411,6 +416,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           </>
         )}
       </section>
+      )}
 
       {/* Cuatro cuadros, cada uno a su sitio: tus puntos, el chat, el reto del mes y lo que vence en Mi taller. */}
       <nav aria-label="De un vistazo" className="order-1 grid grid-cols-2 gap-3 xl:order-none">

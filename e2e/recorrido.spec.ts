@@ -4199,6 +4199,8 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeHidden();
     await page.getByRole("button", { name: "Otro día" }).click();
     await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeVisible();
+    // Con «¿Cuándo salís?» delante, no se ofrece crear la misma salida otra vez más abajo.
+    await expect(page.getByRole("link", { name: /Crear la próxima salida/ })).toHaveCount(0);
     await page.getByLabel("Dónde quedáis").fill("Gasolinera del puerto");
     // Sin elegir día se dice en la pantalla (antes, solo un globo del navegador en un campo que no se ve).
     await page.getByRole("button", { name: "Crear la salida y avisar" }).click();
