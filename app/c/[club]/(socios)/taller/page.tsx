@@ -168,8 +168,8 @@ export default async function MiTaller({ params }: { params: Promise<{ club: str
                       </ul>
                     </>
                   ) : (
-                    // Sin fechas: un toque lleva al formulario de la primera.
-                    <Link href={`/c/${slug}/taller/${moto.id}#poner-fecha`} className="flex min-h-14 items-center gap-3 px-4 py-3 font-semibold text-primary hover:bg-muted/50">
+                    // Sin fechas: un toque lleva a las tres preguntas (ITV, seguro y carné).
+                    <Link href={`/c/${slug}/taller/empezar?moto=${moto.id}`} className="flex min-h-14 items-center gap-3 px-4 py-3 font-semibold text-primary hover:bg-muted/50">
                       <CalendarPlus className="size-5 shrink-0" />
                       <span className="flex-1">Pon cuándo vence la ITV o el seguro y te avisamos un mes antes</span>
                       <ChevronRight className="size-5 shrink-0" />

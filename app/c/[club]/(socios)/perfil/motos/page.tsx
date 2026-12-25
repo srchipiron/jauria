@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, Pencil, Star } from "lucide-react";
+import { CalendarPlus, ChevronLeft, ChevronRight, Pencil, Star } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { IconoMoto, OpcionesDeTipoDeMoto } from "@/components/icono-moto";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
@@ -24,12 +24,15 @@ export default async function MisMotos({ params }: { params: Promise<{ club: str
   const pal = palabras(club.tipo);
   const supabase = await crearCliente();
   // Las matrículas van aparte (solo las lee su dueño).
-  const [{ data }, { data: reservado }] = await Promise.all([
+  const [{ data }, { data: reservado }, { data: fechas }] = await Promise.all([
     supabase.from("motos").select(COLUMNAS_MOTO).eq("usuario_id", usuario.id).order("principal", { ascending: false }).order("creado_en"),
     supabase.from("motos_reservado").select("moto_id, matricula").eq("usuario_id", usuario.id),
+    supabase.from("taller_fechas").select("moto_id").eq("usuario_id", usuario.id).not("moto_id", "is", null),
   ]);
   const motos = (data ?? []) as Moto[];
   const matriculaDe = new Map(((reservado ?? []) as { moto_id: string; matricula: string }[]).map((r) => [r.moto_id, r.matricula]));
+
+  const conFechas = new Set(((fechas ?? []) as { moto_id: string }[]).map((f) => f.moto_id));
 
   return (
     <>
@@ -72,6 +75,14 @@ export default async function MisMotos({ params }: { params: Promise<{ club: str
                       ) : null}
                     </div>
                   </div>
+                  {/* Recién añadida es cuando se piensa en ella: de aquí a las tres preguntas de Mi taller. */}
+                  {!conFechas.has(m.id) ? (
+                    <Link href={`/c/${slug}/taller/empezar?moto=${m.id}`} className="flex min-h-11 items-center gap-2 font-semibold text-primary">
+                      <CalendarPlus className="size-5 shrink-0" />
+                      <span className="flex-1">Pon la ITV y te avisamos</span>
+                      <ChevronRight className="size-5 shrink-0" />
+                    </Link>
+                  ) : null}
                   <div className="grid grid-cols-2 gap-2">
                     <Button asChild variant="outline">
                       <Link href={`/c/${slug}/perfil/motos/${m.id}`}>

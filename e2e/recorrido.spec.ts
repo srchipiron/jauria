@@ -365,10 +365,9 @@ test("en el inicio, la próxima salida con «Me apunto» a un toque y los cuatro
   const cuadros = page.getByRole("navigation", { name: "De un vistazo" });
   await expect(cuadros.getByRole("link").filter({ hasText: "Ranking" })).toHaveAttribute("href", "/c/demo/ranking");
   await expect(cuadros.getByRole("link").filter({ hasText: "Chat" })).toHaveAttribute("href", "/c/demo/chat");
-  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toHaveAttribute("href", "/c/demo/taller");
-  // Sin nada apuntado en Mi taller no está «Al día»: está vacío, y se le invita a empezar (auditoría del 13/12/2026).
-  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Vacío");
-  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Apunta la ITV y el seguro");
+  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toHaveAttribute("href", "/c/demo/taller/empezar");
+  // Sin nada apuntado en Mi taller no está «Al día»: le pregunta por la ITV y lleva a las tres preguntas.
+  await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("¿La ITV?");
   // Con un papel subido (la póliza) ya no está vacío, aunque no haya fechas apuntadas (auditoría del 20/12/2026).
   {
     const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
@@ -382,7 +381,8 @@ test("en el inicio, la próxima salida con «Me apunto» a un toque y los cuatro
         .insert({ usuario_id: usuario, moto_id: moto!.id, clase: "seguro", ruta: `u/${usuario}/p.prueba-${Date.now()}.pdf`, nombre_fichero: "poliza.pdf", tipo: "application/pdf", bytes: 1000 });
       expect(error).toBeNull();
       await page.reload();
-      await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).not.toContainText("Vacío");
+      await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Al día");
+      await expect(cuadros.getByRole("link").filter({ hasText: "Mi taller" })).toHaveAttribute("href", "/c/demo/taller");
     } finally {
       await servicio.from("motos").delete().eq("id", moto!.id);
     }
@@ -509,7 +509,8 @@ test("quien dice su moto al crearse la cuenta ya tiene hecho «Apunta tu moto»"
   await page.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
   await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
   // Auditoría del 6/12/2026: se quedaba pendiente aunque ya la hubiera dicho.
-  await expect(page.getByText("Llevas 1 de 5. ¡Vas muy bien!")).toBeVisible();
+  await expect(page.getByText("Llevas 1 de 6. ¡Vas muy bien!")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Pon cuándo te caduca la ITV/ })).toHaveAttribute("href", /\/taller\/empezar$/);
 });
 
 test("al crear una salida sin el punto en el mapa se avisa de que sin él no se podrá abrir", async ({ page }) => {
@@ -3278,6 +3279,74 @@ test("la administración arregla a alguien desde su ficha: datos, salida y lo qu
   await expect(page.getByText(TEXTO)).toHaveCount(0);
 
   await servicio.from("perfiles").update({ localidad: null }).eq("id", PEPE);
+});
+
+test("Mi taller empieza con tres preguntas: se llega desde el inicio y desde la moto, se salta lo que no se sabe y no se repite lo apuntado", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const usuario = (await servicio.auth.admin.listUsers({ perPage: 1000 })).data.users.find((x) => x.email === "socio4@demo.test")!.id;
+  await servicio.from("taller_fechas").delete().eq("usuario_id", usuario);
+  const { data: moto } = await servicio.from("motos").insert({ usuario_id: usuario, nombre: "Moto de las tres preguntas" }).select("id").single();
+  const dia = (dias: number) => new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10);
+  try {
+    await entrar(page, "socio4@demo.test");
+    const cuadro = page.getByRole("navigation", { name: "De un vistazo" }).getByRole("link").filter({ hasText: "Mi taller" });
+    await expect(cuadro).toContainText("¿La ITV?");
+    await expect(cuadro).toHaveAttribute("href", "/c/demo/taller/empezar");
+
+    await page.goto("/c/demo/perfil/motos");
+    await page.getByRole("listitem").filter({ hasText: "Moto de las tres preguntas" }).getByRole("link", { name: "Pon la ITV y te avisamos" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "¿Hasta cuándo vale la ITV de tu Moto de las tres preguntas?" })).toBeVisible();
+    await page.getByRole("link", { name: "Ahora no lo sé" }).click();
+
+    // Con solo una fecha ya vencida, el resumen no promete avisos.
+    const vencida = await servicio.from("taller_fechas").insert({ usuario_id: usuario, moto_id: moto!.id, tipo: "itv", vence: dia(-40) }).select("id").single();
+    await page.goto(`/c/demo/taller/empezar?moto=${moto!.id}&paso=listo`);
+    await expect(page.getByRole("heading", { level: 1, name: "Ojo: ya ha vencido" })).toBeVisible();
+    await expect(page.getByText(/Te lo recordamos/)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Cambiar: ITV" })).toHaveAttribute("href", `/c/demo/taller/${moto!.id}`);
+    await servicio.from("taller_fechas").delete().eq("id", vencida.data!.id);
+    await page.goto(`/c/demo/taller/empezar?moto=${moto!.id}&paso=seguro`);
+
+    // El seguro: una fecha imposible no pasa de pregunta y lo dice.
+    await expect(page.getByRole("heading", { level: 1, name: /¿Cuándo vence el seguro/ })).toBeVisible();
+    await page.getByLabel("Vence el").fill("1990-01-01");
+    await page.getByRole("button", { name: "Guardar y seguir" }).click();
+    await expect(page.getByText("Esa fecha no puede ser: revisa el año.")).toBeVisible();
+    await page.getByLabel("Vence el").fill(dia(200));
+    await page.getByLabel("Teléfono de la grúa (opcional)").fill("900 555 010");
+    await page.getByRole("button", { name: "Guardar y seguir" }).click();
+
+    // El carné, con su campo vacío (no arrastra la fecha del seguro), y ya caducado: el resumen lo dice.
+    await expect(page.getByRole("heading", { level: 1, name: "¿Cuándo caduca tu carné?" })).toBeVisible();
+    await expect(page.getByLabel("Caduca el")).toHaveValue("");
+    await page.getByLabel("Caduca el").fill(dia(-5));
+    await page.getByRole("button", { name: "Guardar y seguir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Ya no se te pasa" })).toBeVisible();
+    await expect(page.getByText(/^Venció el /)).toHaveCount(1);
+    const { data: seguro } = await servicio.from("taller_fechas").select("vence, telefono").eq("moto_id", moto!.id).eq("tipo", "seguro").single();
+    expect(seguro).toEqual({ vence: dia(200), telefono: "900 555 010" });
+
+    // Lo saltado se pone desde el resumen, y lo ya apuntado no se vuelve a preguntar: de la ITV, al resumen.
+    await page.getByRole("link", { name: "Poner: ITV" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /ITV de tu Moto de las tres preguntas/ })).toBeVisible();
+    await page.getByLabel("Vence el").fill(dia(90));
+    await page.getByRole("button", { name: "Guardar y seguir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Ya no se te pasa" })).toBeVisible();
+    await expect(page.getByText("Sin apuntar")).toHaveCount(0);
+  } finally {
+    await servicio.from("taller_fechas").delete().eq("usuario_id", usuario);
+    await servicio.from("motos").delete().eq("id", moto!.id);
+  }
+
+  // Sin moto no pregunta nada: el inicio y Mi taller dicen que lo primero es apuntarla.
+  await salirDeLaCuenta(page);
+  await entrar(page, "simpatizante@demo.test");
+  await expect(page.getByRole("navigation", { name: "De un vistazo" }).getByRole("link").filter({ hasText: "Mi taller" })).toContainText("Apunta tu moto");
+  await page.goto("/c/demo/taller/empezar");
+  await expect(page).toHaveURL(/\/taller$/);
+  await expect(page.getByRole("link", { name: "Añadir mi moto" })).toBeVisible();
 });
 
 test("mi taller por kilómetros: apunta los km, una revisión a los km avisa y el cuaderno se imprime", async ({ page }) => {

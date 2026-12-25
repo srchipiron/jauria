@@ -379,15 +379,16 @@ export const GUIAS: Guia[] = [
     para: "todos",
     pasos: [
       {
-        icono: "🔧",
-        titulo: "El cuaderno de tu moto",
-        texto: "Apunta lo que le haces a la moto (aceite, ruedas, revisión…) con los km y lo que costó. Solo lo ves tú.",
-        ir: { texto: "Ir a Mi taller", ruta: "/taller" },
+        icono: "📅",
+        titulo: "Tres fechas y listo",
+        texto: "La ITV, el seguro y tu carné: te las preguntamos de una en una y te avisamos un mes antes. La que no sepas, la saltas. En el seguro, apunta el teléfono de la grúa: te sale en «Tengo un problema en ruta».",
+        ir: { texto: "Poner las fechas", ruta: "/taller/empezar" },
       },
       {
-        icono: "📅",
-        titulo: "Lo que vence",
-        texto: "Pon cuándo vencen la ITV, el seguro y tu carné, o la revisión a tantos km: te avisamos un mes antes (o 1.000 km antes). En el seguro, apunta el teléfono de la grúa: te sale en «Tengo un problema en ruta».",
+        icono: "🔧",
+        titulo: "El cuaderno de tu moto",
+        texto: "Apunta lo que le haces (aceite, ruedas, revisión…) con los km y lo que costó. La revisión también puede avisarte por km. Solo lo ves tú.",
+        ir: { texto: "Ir a Mi taller", ruta: "/taller" },
       },
       {
         icono: "🖨️",
