@@ -89,6 +89,19 @@ Las cuentas, pagos y contraseñas las pone **el dueño**. Claude prepara todo lo
 
 Pasos 1-6: una tarde. Paso 7: un par de días de revisión.
 
+## Vercel por su API (25/12/2026)
+
+Javi quiere que Claude lleve Vercel solo. La llave la pone el entorno para `api.vercel.com` (nunca por el chat ni en un fichero):
+
+- `curl -s "https://api.vercel.com/v9/projects?teamId=…"`, sin cabecera de clave. Los identificadores se sacan de `/v2/teams` y
+  `/v9/projects?teamId=…`; todo lo demás lleva `teamId`.
+- **Variables:** `/v10/projects/<proyecto>/env`. Mirar nombres, sí; los valores no se enseñan ni se copian. Las «sensitive» no se
+  pueden leer. Un cambio no vale hasta volver a publicar (`publicar.yml`, a mano).
+- **Publicaciones y errores:** `/v6/deployments?projectId=…` y `/v3/deployments/<id>/events`.
+- Publicar sigue siendo cosa de `publicar.yml` (primero la base, luego la app), no de la API.
+- Sin Javi, nunca: pagos, plan, dominios, miembros, borrar el proyecto o el sitio real. Una clave nueva de otro servicio la pega
+  él en Vercel: por aquí no hay forma de recibirla sin verla.
+
 ## Para el sitio real, sacado de GitHub (2/12/2026)
 
 Herramientas gratuitas que conviene usar al montar el sitio real o la app de tiendas (búsqueda hecha por Claude; solo se miró la descripción de cada proyecto, no su código):

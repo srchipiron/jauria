@@ -51,3 +51,20 @@ la respuesta, como siempre. Su sí vale para esa vez.
 - El plan gratuito da 300 al día y los comparte con los de la app (altas, contraseñas): solo correos sueltos, nunca envíos en
   masa ni a clubes que no se han dado de alta.
 - El resto de Brevo (contactos, campañas, SMS, WhatsApp) no se toca. SMS y WhatsApp cuestan dinero.
+
+## Bajas al día (cada mañana)
+
+La app no puede avisar a Brevo hasta que tenga `BREVO_API_CLAVE` en Vercel. Mientras, y como red de seguridad después, lo hace la
+tarea de la mañana (Javi, 25/12/2026: «hazlo tú todo»). No manda ningún correo.
+
+1. En pruebas, solo leer:
+
+   ```sql
+   select lower(u.email) as email, (p.todo and p.club) as quiere
+   from preferencias_correo p join auth.users u on u.id = p.usuario_id
+   where (not (p.todo and p.club) or p.cambiado_en > now() - interval '3 days') and u.email !~ '\.(test|example|invalid)$';
+   ```
+
+2. Guardarlo tal cual en un fichero del scratchpad y `node $B bajas <fichero>`. Repetirlo no hace daño.
+3. `node $B estado`: si sale un «OJO, no le llega nada de la app» de alguien **con cuenta y el email confirmado**, contárselo a
+   Javi. A quien no tiene cuenta no se le toca.
