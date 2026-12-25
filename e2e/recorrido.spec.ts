@@ -235,6 +235,36 @@ test("en el móvil más estrecho ni la portada ni la web de un club se van de la
   }
 });
 
+test("la víspera, a quien lleva una salida sin punto en el mapa le llega un solo correo, y a los demás el recordatorio", async ({ request }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const LLEVA = "10000000-0000-4000-8000-000000000004";
+  const VA = "10000000-0000-4000-8000-000000000007";
+  const { data: salida, error } = await servicio.from("salidas").insert({
+    club_id: CLUB,
+    titulo: `${TITULO_DE_PRUEBA} víspera`,
+    fecha: new Date(Date.now() + 86_400_000).toISOString(),
+    punto_encuentro: "Venta de la prueba",
+    abrir_obligatorio: true,
+    creado_por: LLEVA,
+  }).select("id").single();
+  expect(error, error?.message).toBeNull();
+  try {
+    const { error: e2 } = await servicio.from("asistencias").upsert([LLEVA, VA].map((usuario_id) => ({ salida_id: salida!.id, usuario_id, club_id: CLUB })));
+    expect(e2, e2?.message).toBeNull();
+    const r = await request.get("/api/cron/correos", { headers: { Authorization: `Bearer ${process.env.CRON_SECRET ?? "prueba-local"}` }, timeout: 50_000 });
+    expect(r.status(), await r.text()).toBe(200);
+    const { data } = await servicio.from("correos_enviados").select("usuario_id, tipo").like("ref", `${salida!.id}:%`);
+    const de = (quien: string) => (data ?? []).filter((c) => c.usuario_id === quien).map((c) => c.tipo);
+    expect(de(LLEVA)).toEqual(["sin_punto"]);
+    expect(de(VA)).toEqual(["recordatorio"]);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", salida!.id);
+  }
+});
+
 test("la privacidad se lee sin entrar y cuenta lo de la nevera en limpio", async ({ page }) => {
   await page.goto("/privacidad");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
