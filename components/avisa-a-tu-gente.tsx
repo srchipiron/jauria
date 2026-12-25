@@ -18,8 +18,8 @@ export function AvisaATuGente({ slug, enlace, mensaje, aspirantes, recienCreada 
         </h2>
         <p className="mt-1 text-muted-foreground">
           {enlace
-            ? `Un mensaje para vuestro grupo de WhatsApp, con el día, el sitio y el enlace para apuntarse. Quien no tenga cuenta se la crea ahí mismo${aspirantes ? " y entra como aspirante" : ""}.`
-            : "Saca el enlace para vuestro grupo de WhatsApp: quien lo abra se crea la cuenta, entra y se apunta a esta salida."}
+            ? `Un mensaje para vuestro grupo de WhatsApp, con el día, el sitio y el enlace. Dicen «Voy» con solo su nombre, sin crear cuenta; quien quiera se la crea ahí mismo${aspirantes ? " y entra como aspirante" : ""}.`
+            : "Saca el enlace para vuestro grupo de WhatsApp: quien lo abra dice «Voy» con solo su nombre, o se crea la cuenta y entra."}
         </p>
       </div>
       {enlace ? (

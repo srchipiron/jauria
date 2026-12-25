@@ -52,6 +52,7 @@ import { SelectorDeFotos } from "@/components/selector-de-fotos";
 import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, recuperarSalida, yaEnCasa, abrirSalida } from "@/lib/acciones";
 import { AvisaATuGente } from "@/components/avisa-a-tu-gente";
 import { Compartir } from "@/components/compartir";
+import { quitarSinCuenta } from "@/lib/acciones-entrada";
 import { enlaceVigente } from "@/lib/enlace-de-entrada";
 import { BotonConHoja } from "@/components/hoja";
 import { CompartirTarjeta } from "@/components/compartir-tarjeta";
@@ -105,7 +106,7 @@ export default async function DetalleDeSalida({
   // Dudas sobre la salida: su propio chat, para quien ve lo privado del club.
   const conChat = puede("privado.ver");
   // Todo a la vez: la salida, quién va, sus dudas (y darlas por vistas) y a quién le interesa.
-  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }, ocultos, { data: esperaData }, { data: vueltasData }, { data: terminadaData }] = await Promise.all([
+  const [{ data: fila }, { data: lista }, { data: mensajes }, , { data: interesadosData }, { data: llegadasData }, ocultos, { data: esperaData }, { data: vueltasData }, { data: terminadaData }, { data: sinCuentaData }] = await Promise.all([
     supabase.from("salidas").select("*, organizador:perfiles!salidas_creado_por_fkey(nombre, mote, foto_ruta)").eq("id", id).eq("club_id", club.id).maybeSingle(),
     supabase.from("asistencias").select("usuario_id, fue, perfiles(nombre, mote, moto, moto_tipo, foto_ruta, moto_foto_ruta)").eq("salida_id", id).order("apuntado_en"),
     conChat
@@ -124,6 +125,8 @@ export default async function DetalleDeSalida({
     // Quién ya está en casa, y si la ruta ha terminado (todos en casa o 14 h después).
     supabase.from("vueltas").select("usuario_id, vuelto_en").eq("salida_id", id),
     supabase.rpc("salida_terminada", { p_salida: id }),
+    // Quien ha dicho «Voy» desde el enlace, sin cuenta (la base de datos decide quién los ve).
+    supabase.from("van_sin_cuenta").select("id, nombre").eq("salida_id", id).order("creado_en"),
   ]);
   if (!fila) {
     // Quien no ve lo privado (el simpatizante) llega aquí con el enlace de una salida solo para el club: en vez de
@@ -247,6 +250,7 @@ export default async function DetalleDeSalida({
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const cartel = urlDeFoto(salida.cartel_ruta);
   const asistentes = (lista ?? []) as unknown as Asistente[];
+  const sinCuenta = cancelada ? [] : ((sinCuentaData ?? []) as { id: string; nombre: string }[]);
   const papeles = await pPapeles;
 
   const voy = asistentes.some((a) => a.usuario_id === usuario.id);
@@ -471,6 +475,11 @@ export default async function DetalleDeSalida({
           </li>
         ) : null}
       </ul>
+      {sinCuenta.length ? (
+        <p className="mt-2 text-muted-foreground">
+          Y {sinCuenta.length === 1 ? "1 más" : `${sinCuenta.length} más`} sin cuenta: <span className="break-words text-foreground">{sinCuenta.map((s) => s.nombre).join(", ")}</span>
+        </p>
+      ) : null}
     </section>
   ) : null;
 
@@ -1202,6 +1211,23 @@ export default async function DetalleDeSalida({
         ) : (
           <Vacio>Todavía no se ha apuntado nadie. ¡Sé el primero!</Vacio>
         )}
+        {/* Han dicho «Voy» desde el enlace de WhatsApp: no cuentan para los puntos ni para abrir la ruta. */}
+        {sinCuenta.length ? (
+          <div className="mt-4">
+            <h3 className="font-bold">Sin cuenta ({sinCuenta.length})</h3>
+            <p className="text-sm text-muted-foreground">Han dicho «Voy» desde el enlace. Sin cuenta no suman puntos ni reciben avisos.</p>
+            <ul className="mt-2 divide-y rounded-xl border bg-card">
+              {sinCuenta.map((s) => (
+                <li key={s.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+                  <span className="min-w-0 font-semibold break-words">{s.nombre}</span>
+                  {llevoEsta && !pasada ? (
+                    <Formulario accion={quitarSinCuenta.bind(null, slug, salida.id, s.id)} boton="Quitar" variante="ghost" confirmar={`¿Quitar a ${s.nombre} de la lista?`} />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
 
       {resumen.length ? (

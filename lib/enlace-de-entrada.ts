@@ -1,5 +1,8 @@
 import type { crearCliente } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { ES_UUID } from "@/lib/tipos";
+import { claveDeVoy, cookieDeVoy } from "@/lib/voy-sin-cuenta";
 
 /** Lo que vale el enlace desde que se abre, se cambia o se alarga (lo decide la base de datos: migración 168). */
 export const DIAS_DEL_ENLACE = 90;
@@ -24,5 +27,22 @@ export async function trasEntrar(supabase: Awaited<ReturnType<typeof crearClient
   const { data, error } = await supabase.from("salidas").select("fecha, estado").eq("id", salida).maybeSingle();
   if (error) return `/c/${slug}/salidas/${salida}`;
   if (!data || (nuevo && (data.estado === "cancelada" || Date.parse(data.fecha as string) < Date.now()))) return inicio;
+  await pasarAApuntado(supabase, salida);
   return `/c/${slug}/salidas/${salida}`;
+}
+
+/** Quien había dicho «Voy» sin cuenta en este móvil y ya la tiene: apuntado de verdad, y fuera de la lista de sin cuenta. */
+async function pasarAApuntado(supabase: Awaited<ReturnType<typeof crearCliente>>, salida: string) {
+  const clave = claveDeVoy((await cookies()).get(cookieDeVoy(salida))?.value);
+  const servicio = clave ? crearClienteDeServicio() : null;
+  if (!servicio) return;
+  // Solo si aún está en la lista: quien se borró, o a quien quitaron, no se apunta solo.
+  const { data: sigue } = await servicio.from("van_sin_cuenta").select("id").eq("salida_id", salida).eq("clave", clave!).maybeSingle();
+  if (!sigue) return;
+  // Si luego le han puesto inscripción, la rellena él: apuntarle sin más se la saltaría.
+  const { data: s } = await supabase.from("salidas").select("inscripcion").eq("id", salida).maybeSingle();
+  if (!s || s.inscripcion) return;
+  const { error } = await supabase.from("asistencias").insert({ salida_id: salida });
+  if (error && error.code !== "23505") return;
+  await servicio.rpc("ya_no_voy_sin_cuenta", { p_salida: salida, p_clave: clave });
 }

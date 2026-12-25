@@ -4738,13 +4738,47 @@ test("un grupo se crea desde «Crea tu club» al confirmar el correo, nace priva
     const amigo = await deFuera.newPage();
     await sinTutorial(amigo);
     await amigo.goto(paraEntrar.pathname + paraEntrar.search);
-    await expect(amigo.getByRole("region", { name: "Qué te espera dentro" })).toContainText("Primera salida");
+    // Primero dice «Voy» con solo su nombre (migración 181); quien lo lleva le ve y puede echarse atrás.
+    const suya = amigo.getByRole("region", { name: "La salida" });
+    await expect(suya).toContainText("Primera salida");
+    await expect(amigo.locator("body")).not.toContainText("Gasolinera del puerto");
+    await suya.getByLabel("¿Cómo te llaman?").fill("Paco el del bar");
+    await suya.getByRole("button", { name: "Voy", exact: true }).click();
+    await expect(suya).toContainText("Vas, Paco el del bar");
+    await suya.getByRole("button", { name: "Ya no voy" }).click();
+    await suya.getByLabel("¿Cómo te llaman?").fill("Paco el del bar");
+    await suya.getByRole("button", { name: "Voy", exact: true }).click();
+    await expect(suya).toContainText("Vas, Paco el del bar");
+    await amigo.reload();
+    await expect(suya).toContainText("Ya van 2");
+    await page.goto(`/c/${slug}/avisos`);
+    await expect(page.getByText("1 persona más va, sin cuenta")).toBeVisible();
+    await page.goto(`/c/${slug}/inicio`);
+    await expect(page.getByText("Y va 1 más sin cuenta")).toBeVisible();
+    await page.goto(`/c/${slug}/salidas/${paraEntrar.searchParams.get("salida")}`);
+    await expect(page.getByText("Y 1 más sin cuenta: Paco el del bar")).toBeVisible();
+    await expect(page.locator("#quien-va").getByRole("button", { name: "Quitar" })).toBeVisible();
+    // Con gente sin cuenta tampoco se borra a la primera: antes, cancelarla.
+    await page.goto(`/c/${slug}/salidas/${paraEntrar.searchParams.get("salida")}/editar`);
+    await page.locator('input[name="seguro"]').last().check();
+    await page.getByRole("button", { name: /Borrar/ }).last().click();
+    await expect(page.getByText("Hay gente apuntada: cancélala primero")).toBeVisible();
+    // Quien lo lleva cierra la entrada: él sigue viendo que va; y con la salida quitada del enlace, se dice.
+    await servicio.from("enlaces_entrada").update({ activo: false }).eq("token", paraEntrar.pathname.split("/").pop()!);
+    await amigo.reload();
+    await expect(amigo.getByText("Este enlace ya no sirve")).toBeVisible();
+    await expect(suya).toContainText("confirma con quien organiza");
+    await servicio.from("enlaces_entrada").update({ activo: true }).eq("token", paraEntrar.pathname.split("/").pop()!);
+    await amigo.goto(`${paraEntrar.pathname}?salida=00000000-0000-4000-8000-000000000000`);
+    await expect(amigo.getByText("La salida de este enlace ya no está")).toBeVisible();
+    await amigo.goto(paraEntrar.pathname + paraEntrar.search);
+    // Y al crearse la cuenta pasa a apuntado solo, sin repetirse.
     await amigo.getByLabel("Nombre y apellidos").fill("Amigo del Puerto");
     await amigo.getByLabel("Email").fill(`amigo-${Date.now()}${DOMINIO_INVITADO}`);
     await amigo.getByLabel("Contraseña").fill("Clave-de-recorrido-2026");
     await amigo.getByRole("button", { name: "Crear mi cuenta y entrar" }).click();
     await expect(amigo).toHaveURL(suSalida);
-    await amigo.getByRole("button", { name: /Me apunto|Voy|Apuntarme/ }).first().click();
+    expect((await servicio.from("van_sin_cuenta").select("id").eq("salida_id", paraEntrar.searchParams.get("salida")!)).data).toHaveLength(0);
     await expect(async () => {
       const { count } = await servicio.from("asistencias").select("usuario_id", { count: "exact", head: true }).eq("salida_id", paraEntrar.searchParams.get("salida")!);
       expect(count).toBe(2);

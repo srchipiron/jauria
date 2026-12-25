@@ -95,6 +95,10 @@ export default function Privacidad() {
             enlace, solo «sí» o «no»: ni cuándo ni desde dónde. Lo ve la junta mientras la invitación está sin usar.
           </li>
           <li>
+            <strong>Si dices «Voy» a una salida desde un enlace, sin cuenta</strong>: el nombre que escribas. Lo ve la gente de ese club o grupo y se borra una semana
+            después de la salida. Puedes quitarlo antes con «Ya no voy», y quien lleva la salida también.
+          </li>
+          <li>
             <strong>Si te inscribes en un evento</strong> (una concentración o una salida con inscripción): tu nombre y, si eres de fuera del club, el teléfono o
             email, tu moto y tu club si los pones, la talla de camiseta, si te quedas a comer, cuántos vienen contigo, tu nota y si has pagado. Lo ve solo la
             organización del club. Si dejas tu email, te escribimos el día antes y si la salida cambia o se cancela. Se borra solo seis meses después del evento.

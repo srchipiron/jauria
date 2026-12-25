@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,6 +7,7 @@ import { CircleX } from "lucide-react";
 import { Formulario } from "@/components/formulario";
 import { GoogleParaUnirse } from "@/components/google-para-unirse";
 import { LogoDeQuienInvita, loQueTeEspera, QueTeEspera } from "@/components/que-te-espera";
+import { VoySinCuenta, type SalidaDelEnlace } from "@/components/voy-sin-cuenta";
 import { YaTengoCuenta } from "@/components/ya-tengo-cuenta";
 import { Simbolo } from "@/components/marca";
 import { Pie } from "@/components/pie";
@@ -19,8 +21,18 @@ import { misClubes, usuarioActual } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { metadatosDeEntrada } from "@/lib/vista-previa-entrada";
 import { ES_UUID, nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
+import { claveDeVoy, cookieDeVoy } from "@/lib/voy-sin-cuenta";
 
 type Enlace = { club_slug: string; club_nombre: string; club_color: string; club_tipo: TipoClub; rol: Rol; valida: boolean };
+
+/** La salida con la que se pasó el enlace, para quien no tiene cuenta. Si falla, la puerta sigue abierta sin ella. */
+async function verSalida(token: string, salida: string | null): Promise<SalidaDelEnlace | null> {
+  if (!salida) return null;
+  const [supabase, galletas] = await Promise.all([crearCliente(), cookies()]);
+  const { data, error } = await supabase.rpc("salida_del_enlace", { p_token: token, p_salida: salida, p_clave: claveDeVoy(galletas.get(cookieDeVoy(salida))?.value) });
+  if (error) console.error(`[salida del enlace] ${error.message}`);
+  return ((data as SalidaDelEnlace[] | null) ?? [])[0] ?? null;
+}
 
 /** El enlace, si es de este club (una sola vez por visita: lo usan la pantalla y su vista previa). */
 const verEnlace = cache(async (slug: string, token: string): Promise<Enlace | null> => {
@@ -43,7 +55,7 @@ export default async function EntrarConEnlace({ params, searchParams }: { params
   const [{ club: slug, token }, { salida: pedida }] = await Promise.all([params, searchParams]);
   const salida = typeof pedida === "string" && ES_UUID.test(pedida) ? pedida : null;
   // Todo a la vez: es la pantalla que se abre desde WhatsApp y tardaba unos 4 segundos en frío.
-  const [enlace, usuario, espera] = await Promise.all([verEnlace(slug, token), usuarioActual(), loQueTeEspera(token)]);
+  const [enlace, usuario, espera, laSalida] = await Promise.all([verEnlace(slug, token), usuarioActual(), loQueTeEspera(token), verSalida(token, salida)]);
   const pal = palabras(enlace?.club_tipo);
 
   if (!enlace?.valida) {
@@ -56,6 +68,8 @@ export default async function EntrarConEnlace({ params, searchParams }: { params
             <span className="text-sm">Lo han cerrado, lo han cambiado por otro o ha caducado (vale 90 días). Pide el nuevo a quien te lo pasó.</span>
           </span>
         </p>
+        {/* Quien ya dijo «Voy» tiene que poder borrarse y saber si se cancela, aunque hayan cerrado la entrada. */}
+        {!usuario && salida && laSalida?.mi_nombre ? <VoySinCuenta slug={slug} tipo={enlace?.club_tipo} token={token} salidaId={salida} salida={laSalida} /> : null}
         <Button asChild variant="outline">
           <Link href={enlace ? `/c/${enlace.club_slug}` : "/"}>{enlace ? `Ir a la web de ${enlace.club_nombre}` : "Ir a Jauría"}</Link>
         </Button>
@@ -75,14 +89,17 @@ export default async function EntrarConEnlace({ params, searchParams }: { params
         <p className="text-sm font-medium text-muted-foreground">Te han pasado el enlace de</p>
         <h1 className="mt-1 text-4xl leading-tight font-extrabold tracking-tight">{enlace.club_nombre}</h1>
         {/* A quien ya está dentro no se le dice con qué papel entraría: conserva el suyo. En un grupo todos entran igual. */}
-        {yaEsDelClub || enlace.club_tipo === "grupo" ? null : (
+        {yaEsDelClub || enlace.club_tipo === "grupo" || (!usuario && laSalida) ? null : (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-lg">
             Entras como <Badge className="text-sm">{nombresDeRol(enlace.club_tipo)[enlace.rol]}</Badge>
           </p>
         )}
       </header>
 
-      {yaEsDelClub ? null : <QueTeEspera espera={espera} tipo={enlace.club_tipo} />}
+      {/* Con una salida delante, primero ella: es lo que le han preguntado. Lo que es Jauría, después. */}
+      {!usuario && salida && laSalida ? <VoySinCuenta slug={slug} tipo={enlace.club_tipo} token={token} salidaId={salida} salida={laSalida} /> : null}
+      {!usuario && salida && !laSalida ? <p className="border-l-4 border-primary py-1 pl-4">La salida de este enlace ya no está. Pregunta a quien te lo pasó.</p> : null}
+      {yaEsDelClub ? null : <QueTeEspera espera={!usuario && laSalida && espera ? { ...espera, salida: null } : espera} tipo={enlace.club_tipo} />}
 
       {yaEsDelClub ? (
         <section className="flex flex-col gap-4">
@@ -107,6 +124,12 @@ export default async function EntrarConEnlace({ params, searchParams }: { params
         <YaTengoCuenta volver={aqui} />
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-bold">Crea tu cuenta</h2>
+          {laSalida && enlace.club_tipo !== "grupo" ? (
+            <p className="flex flex-wrap items-center gap-2">
+              Entras como <Badge className="text-sm">{nombresDeRol(enlace.club_tipo)[enlace.rol]}</Badge>
+            </p>
+          ) : null}
+          {laSalida?.mi_nombre ? <p>Con ella ves la ruta en el mapa, hablas en el chat y te avisamos si algo cambia.</p> : null}
           <GoogleParaUnirse destino={{ a: "enlace", token, salida }} />
           <p className="text-muted-foreground">Con este email y esta contraseña entrarás a partir de ahora.</p>
           <Formulario accion={registrarmeConEnlace.bind(null, token, salida)} boton="Crear mi cuenta y entrar" tamano="lg" vaciar={false}>

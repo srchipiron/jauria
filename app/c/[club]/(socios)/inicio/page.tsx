@@ -152,7 +152,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   // última salida (fotos y moto del día).
   type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string; recuperada_en: string | null } };
   const ultima = ((misUltimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
-  const [{ data: vanALaProxima, count: vanALaProximaTotal }, prevision, { data: ultimosDelChat }, ocultos, { count: misFotos }, { count: miVoto }] = await Promise.all([
+  const [{ data: vanALaProxima, count: vanALaProximaTotal }, prevision, { data: ultimosDelChat }, ocultos, { count: misFotos }, { count: miVoto }, { count: vanSinCuenta }] = await Promise.all([
     proxima
       ? supabase.from("asistencias").select("usuario_id, perfiles(nombre, mote, foto_ruta)", { count: "exact" }).eq("salida_id", proxima.id).not("fue", "is", false).order("apuntado_en").limit(6)
       : Promise.resolve({ data: [], count: null }),
@@ -170,6 +170,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     ultima
       ? supabase.from("votos_moto_del_dia").select("salida_id", { count: "exact", head: true }).eq("salida_id", ultima.salida_id).eq("votante_id", usuario.id)
       : Promise.resolve({ count: 0 }),
+    // Quien ha dicho «Voy» a la próxima desde el enlace, sin cuenta.
+    proxima ? supabase.from("van_sin_cuenta").select("id", { count: "exact", head: true }).eq("salida_id", proxima.id) : Promise.resolve({ count: 0 }),
   ]);
   type UltimoDelChat = { texto: string | null; autor_id: string; audio_ruta: string | null; perfiles: { nombre: string; mote: string | null } | null };
   const ultimoDelChat = ((ultimosDelChat ?? []) as unknown as UltimoDelChat[]).find((m) => !ocultos.includes(m.autor_id)) ?? null;
@@ -383,8 +385,9 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 </span>
               </p>
             ) : (
-              <p className="text-sm text-muted-foreground">{mia ? "De momento solo vas tú: ¡avisa al grupo!" : "Todavía no se ha apuntado nadie."}</p>
+              <p className="text-sm text-muted-foreground">{!mia ? (vanSinCuenta ? "De la app, todavía nadie." : "Todavía no se ha apuntado nadie.") : vanSinCuenta ? "De la app, de momento solo tú." : "De momento solo vas tú: ¡avisa al grupo!"}</p>
             )}
+            {vanSinCuenta ? <p className="-mt-1 text-sm text-muted-foreground">Y {vanSinCuenta === 1 ? "va 1 más" : `van ${vanSinCuenta} más`} sin cuenta</p> : null}
             {/* Lo que da o lo que es, en una línea: sin pastillas de colores. */}
             {!mia && !proximaEmpezada && salidaDaPuntos(proxima, club.tipo) && puede("salidas.apuntarse") ? (
               <p className="-mt-1 text-sm font-semibold text-primary">Si vas: +{puntosDeSalida(proxima.ruta_km, aj, proxima.con_organizador === false)} puntos</p>
