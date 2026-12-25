@@ -312,7 +312,7 @@ export default async function SalidaAbierta({ params }: Props) {
                 </h2>
                 <p className="text-muted-foreground">Si tenéis club o grupo en Jauría, entra y prepara con el tuyo una salida con este mismo trazado, ya puesto en el mapa.</p>
               </div>
-              <Button asChild variant="outline" size="lg">
+              <Button asChild variant="outline" size="lg" className="h-auto min-h-14 py-2 text-center whitespace-normal">
                 <Link href={`/entrar?siguiente=${encodeURIComponent(`/c/${slug}/salida/${id}`)}`}>Entrar para hacerla con mi club o grupo</Link>
               </Button>
               <p className="text-muted-foreground">
