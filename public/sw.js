@@ -6,7 +6,7 @@
 // Y los avisos con la app cerrada (v0.65.0, migración 115): el aviso solo trae el club; aquí se pregunta qué hay sin
 // ver (con la sesión de este móvil) y se enseña en la pantalla. Tocarlo abre la app donde toca.
 // Al cambiar este fichero, subir VERSION para que los móviles tiren lo guardado antes (las hojas no se tiran).
-const VERSION = "jauria-4";
+const VERSION = "jauria-5";
 const HOJAS = "jauria-hojas";
 const SIN_CONEXION = "/sin-conexion";
 const GUARDADO = [SIN_CONEXION, "/icono.svg", "/iconos/icono-192.png"];
@@ -38,6 +38,15 @@ self.addEventListener("activate", (evento) => {
     caches
       .keys()
       .then((claves) => Promise.all(claves.filter((c) => c !== VERSION && c !== HOJAS).map((c) => caches.delete(c))))
+      // Las pantallas se piden a la vez que se despierta este ayudante, y no después (en un móvil son décimas en cada arranque).
+      .then(async () => {
+        const adelanto = self.registration.navigationPreload;
+        if (!adelanto) return;
+        await adelanto.enable();
+        // «jauria-directo»: este ayudante sabe leer a qué club ir (miInicio), y el servidor no se molesta en contestar «/».
+        if (self.cookieStore) await adelanto.setHeaderValue("jauria-directo");
+      })
+      .catch(() => undefined)
       .then(() => self.clients.claim()),
   );
 });
@@ -74,6 +83,15 @@ async function mandarRuta(peticion) {
   }
 }
 
+/** Al abrir la app («/»), el inicio del último club de este móvil: se va derecho, sin esperar a que el servidor lo diga.
+ *  La cookie la pone y la quita la app (components/club-de-arranque.tsx); quién puede verlo lo decide el servidor. */
+async function miInicio(peticion) {
+  const { pathname, search } = new URL(peticion.url);
+  if (pathname !== "/" || search || peticion.method !== "GET" || !self.cookieStore) return null;
+  const club = (await self.cookieStore.get("jauria_club").catch(() => null))?.value;
+  return club && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(club) ? `/c/${club}/inicio` : null;
+}
+
 self.addEventListener("fetch", (evento) => {
   const peticion = evento.request;
   // Los estilos guardados, solo si no hay red (con red, los de siempre).
@@ -88,7 +106,19 @@ self.addEventListener("fetch", (evento) => {
   }
   // Solo las pantallas (navegar); fotos, datos y lo demás, como si no existiera.
   if (peticion.mode !== "navigate") return;
-  evento.respondWith(fetch(peticion).catch(() => sinRed(peticion)));
+  evento.respondWith(
+    (async () => {
+      try {
+        const inicio = await miInicio(peticion);
+        if (inicio) return Response.redirect(inicio, 302);
+        // Lo que ya venía de camino; si el navegador no sabe adelantarlo, se pide ahora.
+        const adelantada = await evento.preloadResponse;
+        return adelantada && adelantada.status !== 204 ? adelantada : await fetch(peticion);
+      } catch {
+        return sinRed(peticion);
+      }
+    })(),
+  );
 });
 
 self.addEventListener("push", (evento) => {

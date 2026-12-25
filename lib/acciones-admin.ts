@@ -1,5 +1,6 @@
 "use server";
 
+import { COOKIE_CLUB } from "@/lib/club-de-arranque";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -466,6 +467,8 @@ export async function entrarComoAdmin(usuarioId: string, _previo: EstadoAccion, 
   await supabase.auth.signOut({ scope: "local" });
   const { error: mal } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: enlace.properties.hashed_token });
   if (mal) return { error: "No se ha podido abrir su sesión. Vuelve a entrar como administración." };
+  // El club que abría la app en este móvil era el de la administración, no el de esta persona de prueba.
+  (await cookies()).delete(COOKIE_CLUB);
   revalidatePath("/", "layout");
   redirect("/");
 }

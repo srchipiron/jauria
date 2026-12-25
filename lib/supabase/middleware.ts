@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { ADELANTO_SIN_FALTA, COOKIE_CLUB, inicioDeArranque } from "@/lib/club-de-arranque";
 import { OPCIONES_COOKIE } from "@/lib/supabase/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -39,6 +40,11 @@ export async function actualizarSesion(peticion: NextRequest) {
 const conPrisa: typeof fetch = (entrada, opciones) => fetch(entrada, { ...opciones, signal: opciones?.signal ?? AbortSignal.timeout(4000) });
 
 async function conSesion(peticion: NextRequest) {
+  // El ayudante del móvil va él solo al inicio del club: el navegador adelanta esta petición igual, y se despacha sin
+  // tocar la sesión (si no, se renovaría dos veces a la vez).
+  if (peticion.nextUrl.pathname === "/" && !peticion.nextUrl.search && peticion.headers.get("service-worker-navigation-preload") === ADELANTO_SIN_FALTA && inicioDeArranque(peticion.cookies.get(COOKIE_CLUB)?.value)) {
+    return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
   let respuesta = NextResponse.next({ request: peticion });
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -89,6 +95,14 @@ async function conSesion(peticion: NextRequest) {
     const conCookie = peticion.cookies.getAll().some((c) => /^sb-.+-auth-token/.test(c.name));
     if (peticion.nextUrl.pathname === "/" && peticion.method !== "POST" && !conCookie && !peticion.nextUrl.searchParams.has("q")) {
       return NextResponse.rewrite(new URL("/portada", peticion.url), { request: peticion });
+    }
+    // Quien ya ha entrado y abre la app: derecho a su último club, sin montar la raíz ni preguntar cuáles son los suyos.
+    const inicio = sesion?.claims ? inicioDeArranque(peticion.cookies.get(COOKIE_CLUB)?.value) : null;
+    if (inicio && peticion.nextUrl.pathname === "/" && peticion.method === "GET" && !peticion.nextUrl.searchParams.has("q")) {
+      const aSuClub = NextResponse.redirect(new URL(inicio, peticion.url), 307);
+      for (const galleta of respuesta.cookies.getAll()) aSuClub.cookies.set(galleta);
+      aSuClub.headers.set("Cache-Control", "private, no-store");
+      return aSuClub;
     }
     return respuesta;
   }

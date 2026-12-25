@@ -1739,6 +1739,45 @@ test("la portada sale ya hecha a quien no ha entrado, y quien ha entrado va a su
   await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
 });
 
+test("la app se abre en el último club que se miró, y lo olvida al salir o si ya no es suyo", async ({ page, context }) => {
+  const apuntado = async () => (await context.cookies()).find((c) => c.name === "jauria_club")?.value ?? null;
+  await entrar(page, "socio@demo.test");
+  await expect.poll(apuntado).toBe("demo");
+  // Derecho, sin pasar por la raíz.
+  const salto = await page.request.get("/", { maxRedirects: 0 });
+  expect(salto.status()).toBe(307);
+  expect(salto.headers()["location"]).toMatch(/\/c\/demo\/inicio$/);
+  // Un club en el que no está: se le explica y no se queda abriéndose ahí.
+  await page.goto("/c/ejemplo-norte/inicio");
+  await expect(page).toHaveURL(/\/c\/ejemplo-norte\?fuera=1$/);
+  await expect.poll(apuntado).toBeNull();
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  await expect.poll(apuntado).toBe("demo");
+  // Uno que ya no existe.
+  await context.addCookies([{ name: "jauria_club", value: "no-existe-ya", url: new URL("/", page.url()).href }]);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Por aquí no hay carretera" })).toBeVisible();
+  await expect.poll(apuntado).toBeNull();
+  await page.getByRole("link", { name: "Volver al principio" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  await expect.poll(apuntado).toBe("demo");
+  // Con la sesión caducada, a entrar; y quien entra va a un club suyo aunque el apuntado fuera otro.
+  await context.clearCookies({ name: /^sb-/ });
+  await context.addCookies([{ name: "jauria_club", value: "ejemplo-norte", url: new URL("/", page.url()).href }]);
+  await page.goto("/c/ejemplo-norte/inicio");
+  await expect(page).toHaveURL(/\/entrar\?club=ejemplo-norte/);
+  await page.getByLabel("Email").fill("socio@demo.test");
+  await page.getByLabel("Contraseña").fill(CONTRASENA);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  // Al salir, la portada.
+  await page.goto("/c/demo/perfil");
+  await page.locator("form[data-salir]").last().getByRole("button").click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(await apuntado()).toBeNull();
+});
+
 test("la portada cuenta cómo cuida al grupo en la carretera", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 2, name: "Que nadie se quede atrás" })).toBeVisible();

@@ -1,3 +1,4 @@
+import { ClubDeArranque } from "@/components/club-de-arranque";
 import { Visor } from "@/components/visor-de-fotos";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -387,6 +388,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
         */}
         <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-12">
         {/* Quien tenía la app abierta y ya no es de aquí (se fue o le dieron de baja) llega con ?fuera=1: se le explica. */}
+        {pedido.fuera ? <ClubDeArranque /> : null}
         {pedido.fuera ? (
           <p role="status" style={{ order: -1 }} className="rounded-xl border border-dashed p-4 text-muted-foreground">
             Con tu cuenta no estás dentro de {club.nombre}. Para entrar (o volver, si lo dejaste), pide a{" "}

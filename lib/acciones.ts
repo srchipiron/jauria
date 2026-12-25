@@ -27,6 +27,7 @@ import { crearCliente } from "@/lib/supabase/server";
 import { contrasenaCorrecta, crearClienteDeServicio, huellaDeEntrada, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
 import { ipDeConexion } from "@/lib/conexion";
 import { contrasenaFloja } from "@/lib/contrasenas";
+import { COOKIE_CLUB } from "@/lib/club-de-arranque";
 import { trasEntrar } from "@/lib/enlace-de-entrada";
 import { mensajeDeError } from "@/lib/errores";
 import { esTelefono, fechaLocalAIso, leerEuros, TELEFONO_MAL } from "@/lib/formato";
@@ -119,13 +120,15 @@ export async function entrar(_previo: EstadoAccion, datos: FormData): Promise<Es
 
   if (ES_ENLACE_DE_INVITACION.test(siguiente)) redirect(siguiente);
   // Venía de un enlace a una pantalla de su club (una salida que le pasaron por WhatsApp): vuelve a ella.
-  if (ES_RUTA_DEL_CLUB.test(siguiente)) redirect(siguiente);
+  // El inicio a secas no es un enlace que le hayan pasado: es donde se abre la app en este móvil. Se va si es de los suyos.
+  const alInicioDe = /^\/c\/([a-z0-9-]+)\/inicio\/?$/.exec(siguiente)?.[1] ?? null;
+  if (!alInicioDe && ES_RUTA_DEL_CLUB.test(siguiente)) redirect(siguiente);
   // Venía de compartir una ruta desde otra app (Kurviger…) sin tener la sesión abierta.
   if (siguiente === "/compartir-ruta" || siguiente === "/mi-cuenta") redirect(siguiente);
 
   const { data } = await supabase.rpc("mis_clubes");
   const clubes = (data ?? []) as MiClub[];
-  const pedido = texto(datos, "club");
+  const pedido = alInicioDe ?? texto(datos, "club");
   const destino = clubes.find((c) => c.slug === pedido) ?? clubes[0];
   if (!destino) {
     // Quien administra Jauría puede no ser de ningún club.
@@ -1904,6 +1907,7 @@ export async function ponerContrasenaNueva(_previo: EstadoAccion, datos: FormDat
     };
   }
   galletas.delete("jauria_recuperar");
+  galletas.delete(COOKIE_CLUB);
   // Quien acaba de poner contraseña nueva no sigue frenado por los fallos de antes (si no, al volver a entrar con
   // ella le diría «Demasiados intentos» durante 15 minutos).
   const servicio = crearClienteDeServicio();

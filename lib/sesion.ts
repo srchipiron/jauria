@@ -134,12 +134,13 @@ export async function miClubEn(club: { id: string; slug: string; nombre: string;
 export const exigirSocio = cache(async (slug: string) => {
   // A la vez, no una detrás de otra: cada consulta es un viaje a la base de datos.
   const [club, usuario] = await Promise.all([clubPorSlug(slug), usuarioActual()]);
-  if (!club) notFound();
+  // Antes que «no existe»: sin sesión, un club privado tampoco se ve, y a los suyos se les diría que ya no está.
   if (!usuario) {
     const ruta = (await headers()).get("x-jauria-ruta") ?? "";
     const vuelta = ES_RUTA_DEL_CLUB.test(ruta) && ruta.startsWith(`/c/${slug}/`) ? `&siguiente=${encodeURIComponent(ruta)}` : "";
     redirect(`/entrar?club=${slug}${vuelta}`);
   }
+  if (!club) notFound();
   const supabase = await crearCliente();
   const [{ clubes, error: sinClubes }, { data: perfil }] = await Promise.all([
     leerMisClubes(),

@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.84",
+    fecha: "2026-12-25",
+    titulo: "Abre antes",
+    cambios: [
+      "La app instalada en Android va derecha a tu club al abrirla, sin dar un rodeo antes. Con mala cobertura es donde más se nota.",
+      "Si estás en más de un club o grupo, se abre en el último que miraste, y no siempre en el mismo.",
+      "La portada enseña el texto a la primera, sin ese medio segundo en blanco.",
+    ],
+    nota: "Con los guantes puestos y el grupo esperando, medio segundo se hace largo.",
+  },
+  {
     version: "0.89.83",
     fecha: "2026-12-25",
     titulo: "Si vas a la salida de otro club, también te enteras",
@@ -48,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Ayuda» hay una respuesta nueva: qué hacer si no te llega un correo mío.",
     ],
     nota: "Un correo que no llega es alguien que se queda en casa. He ido mirando uno por uno qué pasa cuando algo falla.",
-  },
-  {
-    version: "0.89.81",
-    fecha: "2026-12-25",
-    titulo: "Que no se pierda una salida por un botón",
-    cambios: [
-      "Si creaste la salida, un cuarto de hora antes te aviso de que la abras con «Estoy aquí» al llegar. Y cuando la abres, aviso a los demás para que lo toquen también.",
-      "¿Se canceló sola y sí la hicisteis? Entra en ella y toca «Sí que la hicimos»: se guarda con su ruta, su gente y sus fotos. Sin puntos, eso sí: para eso hay que abrirla.",
-      "El correo de la víspera te recuerda que la abres tú, y si de momento solo vas tú, también te lo dice.",
-    ],
-    nota: "Cuando quedas con los tuyos vas a lo que vas, y el móvil es lo último en lo que piensas. Ahora se acuerda él.",
   },
 ];
 
@@ -117,6 +117,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Un cuarto de hora antes te aviso de que abras la salida que creaste, y al abrirla aviso a los demás. Si se canceló sola y sí la hicisteis, con «Sí que la hicimos» se guarda, sin puntos.",
       "En «Rutas abiertas», cualquiera dice de dónde sale, cuántos kilómetros y hacia dónde y se lleva una ruta propuesta, sin tener cuenta; se pasa por WhatsApp y sirve para crear la salida.",
       "Al dibujar la ruta de una salida, dices cuántos kilómetros y hacia dónde y la app te propone una vuelta por pueblos, sin autovías; y cada ruta dice cuántas curvas tiene y en qué kilómetros está lo más revirado.",
       "En la salida abierta de otro club o grupo, si ya estás en uno, le das a «Voy» y vas: cuentas en las plazas, quien la lleva sabe de dónde vienes y te queda en «Con otros clubes».",

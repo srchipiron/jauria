@@ -27,6 +27,10 @@ export default function Cookies() {
             <strong>Versión de la app de Android</strong> («jauria_apk»): solo si usas la app para descargar, el número de la versión que tienes, para avisarte
             si hay una más nueva. Dura un año.
           </li>
+          <li>
+            <strong>Tu último club</strong> («jauria_club»): el club o grupo que abriste la última vez, para que la app se abra directamente en él. Se borra al salir
+            de tu cuenta o al irte del club; si no, dura un año.
+          </li>
         </ul>
       </Apartado>
 
