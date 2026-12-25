@@ -42,8 +42,8 @@ export type AvisoEnMapa = {
   nota: string | null;
   lat: number;
   lon: number;
-  /** De dónde sale: de un socio (amarillo), de la DGT (naranja) o un tramo de riesgo para motos (rojo). */
-  origen?: "socio" | "dgt" | "motos";
+  /** De dónde sale: de un socio (amarillo), de la DGT (naranja), un tramo de riesgo para motos (rojo) o un radar fijo (señal redonda). */
+  origen?: "socio" | "dgt" | "motos" | "radar";
   /** Lo que sale al tocarlo, si no es «tipo · nota». */
   rotulo?: string;
 };

@@ -338,7 +338,7 @@ export const GUIAS: Guia[] = [
       {
         icono: "🚧",
         titulo: "Y lo que dice la DGT",
-        texto: "En cada salida salen también las obras, cortes, accidentes o niebla que tiene la DGT cerca de la ruta (triángulo naranja) y los tramos de riesgo para motos por los que pasáis (rojo).",
+        texto: "En cada salida salen también las obras, cortes, accidentes o niebla que tiene la DGT cerca de la ruta (triángulo naranja) y los tramos de riesgo para motos por los que pasáis (rojo). Al prepararla, también los radares fijos de la ruta.",
       },
       {
         icono: "⛽",

@@ -229,6 +229,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "¿Jauría avisa de los radares?",
+    respuesta:
+      "Conduciendo, no: para eso está tu navegador. Al preparar una salida con ruta sí ves los radares fijos y de tramo por los que pasa: en qué km de la ruta, en qué carretera y en el mapa, con una señal redonda. Salen de la lista pública de la DGT, que no la cambia a menudo: te decimos de qué mes es, porque puede faltar alguno nuevo. Alguno mira solo a un sentido. No salen los móviles ni los controles, y tampoco los del País Vasco y Cataluña, que tienen su propio servicio. Con la salida en marcha dejan de salir.",
+    palabras: "radar radares fijo fijos tramo velocidad multa cinemometro cabina dgt",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Qué son los «Secretos de la manada»?",
     respuesta:
       "Son logros ocultos y muy difíciles: hasta que alguien los consigue solo se ve una pista. Se ganan rodando mucho y durante mucho tiempo (rutas muy largas, años sin fallar a una salida, muchos madrugones o muchas llegadas puntuales), ganando la liga varias veces o habiendo estado ahí desde el principio. No dan puntos: dan fama.",
@@ -1031,6 +1038,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Cómo comparto una salida como imagen en WhatsApp o en historias?",
       "¿De dónde sale el tiempo que veo en una salida?",
       "¿Qué es «Según la DGT» en una salida?",
+      "¿Jauría avisa de los radares?",
       "¿De dónde salen las gasolineras y los precios de una salida?",
       "¿Cómo sé cuánto sube y baja una ruta?",
       "¿Por qué se ha cancelado sola una salida?",
