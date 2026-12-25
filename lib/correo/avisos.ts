@@ -232,7 +232,8 @@ async function inscritosDeFuera(salidaId: string): Promise<{ email: string; nomb
 async function losDelClub(clubId: string, ids: string[]): Promise<Set<string>> {
   const servicio = crearClienteDeServicio();
   if (!servicio || !ids.length) return new Set();
-  const { data } = await servicio.from("miembros").select("usuario_id").eq("club_id", clubId).eq("activo", true).in("usuario_id", ids);
+  const { data, error } = await servicio.from("miembros").select("usuario_id").eq("club_id", clubId).eq("activo", true).in("usuario_id", ids);
+  if (error) throw new Error(`los del club: ${error.message}`);
   return new Set(((data ?? []) as { usuario_id: string }[]).map((m) => m.usuario_id));
 }
 
@@ -432,29 +433,48 @@ export async function recordatoriosDeManana(sitioDado?: string) {
   if (error) throw new Error(`salidas de mañana: ${error.message}`);
   let correos = 0;
   const salidas = (data ?? []) as FilaSalida[];
+  // Quien ya tiene hoy el aviso de «sin punto» y lo pone después no recibe también el recordatorio en la repesca.
+  const { data: avisados } = await servicio.from("correos_enviados").select("ref, usuario_id").eq("tipo", "sin_punto").eq("estado", "enviado")
+    .in("ref", salidas.map((s) => `${s.id}:${s.fecha.slice(0, 10)}`));
+  const conAviso = new Set(((avisados ?? []) as { ref: string; usuario_id: string | null }[]).map((a) => `${a.ref}:${a.usuario_id}`));
   for (const fila of salidas) {
     const [salida, club] = await Promise.all([conCartelYGente(fila), elClub(fila.club_id)]);
     if (!club) continue;
-    const [{ data: apuntados, error: sinApuntados }, { data: radio }] = await Promise.all([
+    const [{ data: apuntados, error: sinApuntados }, { data: inscritos, error: sinInscritos }, deFuera, { data: radio }] = await Promise.all([
       servicio.from("asistencias").select("usuario_id").eq("salida_id", salida.id).not("fue", "is", false),
+      servicio.from("inscripciones").select("usuario_id").eq("salida_id", salida.id).not("usuario_id", "is", null),
+      inscritosDeFuera(salida.id),
       servicio.from("radio_del_club").select("app").eq("club_id", club.id).maybeSingle(),
     ]);
-    if (sinApuntados) throw new Error(`apuntados: ${sinApuntados.message}`);
+    if (sinApuntados || sinInscritos) throw new Error(`apuntados: ${(sinApuntados ?? sinInscritos)!.message}`);
     // Con «Usamos nuestros intercomunicadores» no hay llamada a la que entrar: el recordatorio no la nombra.
     const conRadio = Boolean(radio) && (radio as { app: string }).app !== "intercom";
-    const ids = ((apuntados ?? []) as { usuario_id: string }[]).map((a) => a.usuario_id);
-    if (!ids.length) continue;
+    // (Para abrirla solo cuentan los apuntados: los inscritos de fuera no pueden tocar «Estoy aquí».)
+    // Los inscritos también van: con cuenta (de este club o de visita) o sin ella, con el email que dejaron.
+    const ids = [...new Set(([...(apuntados ?? []), ...(inscritos ?? [])] as { usuario_id: string }[]).map((a) => a.usuario_id))];
+    if (!ids.length && !deFuera.length) continue;
+    const dentro = await losDelClub(club.id, ids);
     const tiempo = await malTiempoDeManana(salida.id, fila);
     // Quien lleva una salida que hay que abrir y sigue sin el punto en el mapa recibe, más abajo, el aviso de ponerlo: con ese ya basta, no se le manda además el recordatorio (eran dos correos la víspera).
     const hayQueAbrirla = Boolean((fila as FilaSalida & { abrir_obligatorio?: boolean }).abrir_obligatorio);
     const sinPunto = hayQueAbrirla && fila.encuentro_lat == null;
-    for (const d of await destinatarios(ids)) {
+    const ref = `${salida.id}:${desde.slice(0, 10)}`;
+    const conCuenta = await destinatarios(ids);
+    for (const d of conCuenta) {
       if (!quiere(d, "recordatorios")) continue;
       if (sinPunto && d.usuario_id === fila.creado_por) continue;
+      if (conAviso.has(`${fila.id}:${fila.fecha.slice(0, 10)}:${d.usuario_id}`)) continue;
       const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
-      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio, tiempo, abre: hayQueAbrirla && d.usuario_id === fila.creado_por ? ids.length : null, baja: bajas.baja });
-      const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "recordatorio", ref: `${salida.id}:${desde.slice(0, 10)}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
+      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio, tiempo, abre: hayQueAbrirla && d.usuario_id === fila.creado_por ? (apuntados ?? []).length : null, deFuera: !dentro.has(d.usuario_id), baja: bajas.baja });
+      const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "recordatorio", ref, asunto, correo, bajaDirecta: bajas.bajaDirecta });
       if (r === "enviado") correos++;
+    }
+    // Al final y sin quien ya va con su cuenta: si no, recibiría esta versión en vez de la suya (o sin quererla).
+    const suyos = new Set(conCuenta.map((d) => d.email.toLowerCase()));
+    for (const i of deFuera) {
+      if (suyos.has(i.email.toLowerCase())) continue;
+      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: i.nombre, conRadio: false, tiempo, deFuera: true });
+      if ((await enviarCorreo({ para: i.email, tipo: "recordatorio", ref, asunto, correo })) === "enviado") correos++;
     }
   }
   // A quien lleva una salida que hay que abrir y sigue sin el punto en el mapa: con él los demás saben llegar.
@@ -770,6 +790,50 @@ export async function recordatoriosDePago(sitioDado?: string) {
     }
   }
   return { clubes: planes.length, correos };
+}
+
+/**
+ * Si algo no ha salido en el último día (un correo, el tope o una parte de la tarea diaria), un correo a la
+ * administración: hasta ahora solo se veía entrando en «Correos». Lo llama la repesca, cuando ya se ha intentado todo;
+ * la tarea diaria, solo por sus partes que la repesca no repite (`soloTarea`). Como mucho uno de cada al día.
+ */
+export async function avisarDeCorreosFallados(fallos: string[], opciones: { soloTarea?: boolean; sitio?: string } = {}) {
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return;
+  const cuenta = new Map<string, number>();
+  if (!opciones.soloTarea) {
+    const desde = new Date(Date.now() - 24 * 3600_000).toISOString();
+    const delDia = () => servicio.from("correos_enviados").select("tipo, ref, email").neq("tipo", "prueba").not("tipo", "like", "admin%").gte("creado_en", desde);
+    const [malos, buenos] = await Promise.all([
+      delDia().in("estado", ["error", "omitido"]).limit(1000),
+      delDia().eq("estado", "enviado").limit(1000),
+    ]);
+    if (malos.error || buenos.error) throw new Error(`correos fallados: ${(malos.error ?? buenos.error)!.message}`);
+    type Fila = { tipo: string; ref: string | null; email: string };
+    const cual = (f: Fila) => `${f.tipo} ${f.ref} ${f.email}`;
+    // Lo que falló y luego salió ya está arreglado; y lo que falló dos veces cuenta como uno.
+    const llegaron = new Set(((buenos.data ?? []) as Fila[]).map(cual));
+    const vistos = new Set<string>();
+    for (const f of (malos.data ?? []) as Fila[]) {
+      if (llegaron.has(cual(f)) || vistos.has(cual(f))) continue;
+      vistos.add(cual(f));
+      cuenta.set(f.tipo, (cuenta.get(f.tipo) ?? 0) + 1);
+    }
+  }
+  if (!cuenta.size && !fallos.length) return;
+  await correoParaLaAdministracion({
+    sitio: opciones.sitio,
+    tipo: "correo",
+    ref: opciones.soloTarea ? `tarea:${hoyPeninsular()}` : hoyPeninsular(),
+    asunto: "Hay correos que no han salido",
+    titulo: "Hay correos que no han salido",
+    parrafos: ["Esto es lo que ha fallado en las últimas 24 horas. Ya se ha reintentado lo que se podía. Mira en «Correos» qué ha pasado."],
+    ficha: [
+      ...[...cuenta].map(([tipo, n]) => ({ icono: "✉️", titulo: tipo.replaceAll("_", " "), valor: n === 1 ? "1 sin salir" : `${n} sin salir` })),
+      ...fallos.map((f) => ({ icono: "⚙️", titulo: "Tarea diaria", valor: `Ha fallado: ${f}` })),
+    ],
+    ruta: "/admin/correos",
+  });
 }
 
 /** La administración ha contestado a un aviso de problema. */

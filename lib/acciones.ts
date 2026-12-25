@@ -19,6 +19,7 @@ import {
   correoParaLaAdministracion,
   correoParaCrearClub,
 } from "@/lib/correo/avisos";
+import { mandarRecuperacion } from "@/lib/correo/recuperar";
 import { olvidarEnBrevo } from "@/lib/correo/bajas-en-brevo";
 import { localidadEscrita, localidadReal } from "@/lib/localidades";
 import { normalizar } from "@/lib/provincias";
@@ -981,7 +982,8 @@ export async function crearInvitacion(slug: string, _previo: EstadoAccion, datos
       yo ? supabase.from("perfiles").select("nombre, mote").eq("id", yo).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     const quienInvita = perfil ? ((perfil.mote as string | null)?.trim() || (perfil.nombre as string)) : null;
-    after(() => correoDeInvitacion({ sitio, invitacionId: data.id as string, quienInvita }));
+    // Se espera a que salga: la pantalla siguiente dice si se ha mandado o hay que pasarle el enlace a mano.
+    await correoDeInvitacion({ sitio, invitacionId: data.id as string, quienInvita }).catch((e) => console.error(`[correo] invitacion: ${String(e)}`));
   }
   revalidatePath(`/c/${slug}`, "layout");
   redirect(`/c/${slug}/junta/invitacion/${data.id as string}`);
@@ -1141,7 +1143,7 @@ export async function reenviarConfirmacion(slug: string, _previo: EstadoAccion, 
   const r = await correoParaConfirmar({ sitio, usuarioId, clubId }).catch(() => "error" as const);
   if (r === "confirmado") return { ok: "Tu correo ya está confirmado." };
   if (r === "reciente") return { ok: "Te lo mandamos hace unos minutos. Mira también en «Spam» o «Promociones»; si no llega, dale otra vez en un rato." };
-  if (r === "error") return { error: "No hemos podido mandarlo ahora mismo. Dale otra vez en un minuto." };
+  if (r !== "enviado") return { error: "No hemos podido mandarlo ahora mismo. Dale otra vez en un minuto." };
   return { ok: "Te lo hemos vuelto a mandar. Mira también en «Spam» o «Promociones»." };
 }
 
@@ -1406,7 +1408,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
       if (!reciente) {
         const clave = misma.clave as string;
         const r = await correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave, reenvio: true });
-        if (r === "error") return { error: NO_HA_SALIDO };
+        if (r !== "enviado") return { error: NO_HA_SALIDO };
       }
       return {
         ok: reciente
@@ -1435,7 +1437,7 @@ export async function pedirAlta(_previo: EstadoAccion, datos: FormData): Promise
     const clave = (nueva as { clave: string }).clave;
     // Se espera a que salga: sin ese correo no hay club, y decir «te lo hemos mandado» sin que sea verdad lo deja tirado.
     const r = await correoParaCrearClub({ sitio, para: email, nombre: contactoNombre, club: nombreClub, grupo: esGrupo, clave });
-    if (r === "error") return { error: NO_HA_SALIDO };
+    if (r !== "enviado") return { error: NO_HA_SALIDO };
     return { ok: `Te hemos mandado un correo a ${email}. Toca el botón que trae y entras a llevar ${esGrupo ? "tu grupo" : "tu club"}. ${mirarCorreo}` };
   }
   // Sin alta al momento: a la administración, para darlo de alta a mano.
@@ -1841,11 +1843,13 @@ export async function cambiarContrasena(_previo: EstadoAccion, datos: FormData):
 export async function pedirRecuperacion(_previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
   const email = texto(datos, "email").toLowerCase().slice(0, 160);
   if (!ES_EMAIL.test(email)) return { error: "Escribe el email con el que entras." };
-  const supabase = await crearCliente();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await direccionDelSitio()}/auth/confirmar` });
-  // Demasiadas peticiones seguidas: se dice, porque no revela nada de la cuenta.
-  if (error?.status === 429) return { error: "Ya te hemos mandado un correo hace un momento. Espera un minuto antes de pedir otro." };
-  return { ok: "Si ese email está dado de alta, te acabamos de mandar un correo con un enlace. Mira también en «Correo no deseado»." };
+  // Después de contestar: «ya te lo hemos mandado», un fallo al mandarlo o lo que tarda solo pasan con una cuenta que
+  // existe, y así se podía averiguar quién está dado de alta.
+  const vuelta = `${await direccionDelSitio()}/auth/confirmar`;
+  after(() => mandarRecuperacion(email, vuelta));
+  return {
+    ok: "Si ese email está dado de alta, te acabamos de mandar un correo con un enlace. Mira también en «Correo no deseado». Si en cinco minutos no ha llegado, pídelo otra vez.",
+  };
 }
 
 /** El botón de `/auth/abrir`: comprueba el enlace del correo (vale una vez), abre la sesión y lleva a donde toque. */

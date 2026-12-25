@@ -97,7 +97,7 @@ export default function Privacidad() {
           <li>
             <strong>Si te inscribes en un evento</strong> (una concentración o una salida con inscripción): tu nombre y, si eres de fuera del club, el teléfono o
             email, tu moto y tu club si los pones, la talla de camiseta, si te quedas a comer, cuántos vienen contigo, tu nota y si has pagado. Lo ve solo la
-            organización del club. Se borra solo seis meses después del evento.
+            organización del club. Si dejas tu email, te escribimos el día antes y si la salida cambia o se cancela. Se borra solo seis meses después del evento.
           </li>
           <li>
             <strong>Si te apuntas a una salida de otro club</strong> (porque tu club ha aceptado su invitación o porque es una salida abierta y tocas «Voy»): el club que la organiza ve tu nombre, tu

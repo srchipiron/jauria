@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
 import { crearClienteDeServicio } from "@/lib/supabase/servicio";
+import { mandar } from "./reintento";
 import { correoHtml, correoTexto, type Correo } from "./diseno";
 
 // Manda correos desde la app por SMTP: en local, al buzón de pruebas del Supabase de Jauría (127.0.0.1:56325, se ven
@@ -17,6 +18,8 @@ export const TOPE_DIARIO = Number(process.env.CORREO_TOPE_DIARIO ?? 220);
 /** Los que van a mucha gente a la vez. Paran en `TOPE_DIARIO`; los demás (altas, invitaciones, cambios de una salida…)
  *  tienen 50 más: así una salida nueva de un club grande no deja sin su correo a quien se está dando de alta. */
 const A_MUCHOS = new Set(["salida_nueva", "resumen", "arranque", "sin_salida"]);
+/** «Hay correos que no han salido»: uno al día y pasa del tope (si no, el del tope no podría avisar de sí mismo). */
+const SIN_TOPE = new Set(["admin_correo"]);
 /** Los que alguien está esperando: si no se puede mirar cuántos van, salen igual. */
 const ESPERADOS = new Set(["invitacion", "confirmar_alta", "confirmar_correo"]);
 
@@ -31,6 +34,11 @@ function elTransporte() {
       host,
       port: puerto,
       secure: puerto === 465,
+      // Sin esto, un servidor que no contesta deja esperando dos minutos a quien está dándose de alta.
+      dnsTimeout: 5_000,
+      connectionTimeout: 8_000,
+      greetingTimeout: 8_000,
+      socketTimeout: 45_000,
       auth: usuario ? { user: usuario, pass: process.env.CORREO_SMTP_CLAVE ?? "" } : undefined,
       // En local el buzón de pruebas no tiene certificado.
       tls: host === "127.0.0.1" || host === "localhost" ? { rejectUnauthorized: false } : undefined,
@@ -99,7 +107,7 @@ export async function enviarCorreo(e: Envio): Promise<Resultado> {
         return "error";
       }
       if ((repetido ?? 0) > 0) return "omitido";
-      if ((hoy ?? 0) >= TOPE_DIARIO + (A_MUCHOS.has(e.tipo) ? 0 : 50)) {
+      if (!SIN_TOPE.has(e.tipo) && (hoy ?? 0) >= TOPE_DIARIO + (A_MUCHOS.has(e.tipo) ? 0 : 50)) {
         await anotar("omitido", "tope diario");
         return "omitido";
       }
@@ -109,7 +117,7 @@ export async function enviarCorreo(e: Envio): Promise<Resultado> {
       await anotar("omitido", "sin servidor de correo");
       return "omitido";
     }
-    await t.sendMail({
+    await mandar(t, {
       from: process.env.CORREO_REMITENTE ?? "Jauría <no-responder@jauria.club>",
       // Quien responde a un correo de la app escribe a la única dirección que se atiende (si no, se perdía).
       replyTo: process.env.CORREO_RESPONDER ?? "hola@jauria.club",

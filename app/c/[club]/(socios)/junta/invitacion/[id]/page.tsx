@@ -13,6 +13,7 @@ import { anularInvitacion } from "@/lib/acciones";
 import { fechaLarga } from "@/lib/formato";
 import { direccionDelSitio, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
+import { crearClienteDeServicio } from "@/lib/supabase/servicio";
 import { nombresDeRol, type Rol } from "@/lib/tipos";
 import { ES_UUID } from "@/lib/tipos";
 
@@ -51,9 +52,14 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
   const cifras = invitacion.solicitud?.telefono?.replace(/\D/g, "") ?? "";
   const telefono = cifras.length === 9 ? `34${cifras}` : cifras.length >= 10 ? cifras : null;
   const correo = invitacion.email ?? invitacion.solicitud?.email ?? null;
-  // Con email en la invitación, la app ya se la manda sola por correo al crearla (`correoDeInvitacion`), si hay
-  // servicio de correo. Se dice, para que nadie se la mande otra vez sin saberlo (auditoría del 9/12/2026).
-  const yaPorCorreo = Boolean(invitacion.email && process.env.CORREO_SMTP_HOST);
+  // Con email en la invitación, la app se la manda sola por correo al crearla (`correoDeInvitacion`). Se dice, para que
+  // nadie se la mande otra vez sin saberlo (auditoría del 9/12/2026), pero solo si de verdad salió.
+  const { count: mandada } = invitacion.email
+    ? ((await crearClienteDeServicio()?.from("correos_enviados").select("id", { count: "exact", head: true })
+        .eq("tipo", "invitacion").eq("estado", "enviado").like("ref", `${invitacion.id}%`)) ?? { count: 0 })
+    : { count: 0 };
+  const yaPorCorreo = (mandada ?? 0) > 0;
+  const noHaSalido = Boolean(invitacion.email) && !yaPorCorreo;
 
   const caducada = invitacion.estado === "pendiente" && new Date(invitacion.caduca_en) <= new Date();
   const abierta = invitacion.estado === "pendiente" && !caducada;
@@ -87,6 +93,10 @@ export default async function PantallaDeInvitacion({ params }: { params: Promise
               {yaPorCorreo ? (
                 <p role="status" className="border-l-4 border-exito py-1 pl-3 text-foreground/85">
                   Ya le hemos mandado la invitación a su correo. Por si no lo mira, pásale también el enlace por WhatsApp.
+                </p>
+              ) : noHaSalido ? (
+                <p role="status" className="border-l-4 border-amber-400 py-1 pl-3 text-foreground/85">
+                  El correo con la invitación no ha salido. Pásale tú el enlace por WhatsApp o desde tu correo.
                 </p>
               ) : null}
               <Button asChild size="lg" variant="outline" className="h-auto min-h-12 py-2 whitespace-normal">

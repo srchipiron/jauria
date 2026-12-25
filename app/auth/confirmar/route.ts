@@ -45,23 +45,5 @@ export async function GET(peticion: Request) {
     return respuesta;
   }
 
-  // Con el correo de serie de Supabase (mientras no esté el correo propio con las plantillas de Jauría), el enlace
-  // pasa por Supabase y vuelve aquí con un `code`. Vale en el mismo navegador donde se pidió. Lo único que lo manda
-  // así es «He olvidado mi contraseña», así que después toca ponerla nueva.
-  const codigo = url.searchParams.get("code");
-  if (codigo) {
-    const supabase = await crearCliente();
-    const { error } = await supabase.auth.exchangeCodeForSession(codigo);
-    if (!error) return conPermisoParaCambiar(new URL(pedido === "/" ? "/nueva-contrasena" : siguiente, url.origin));
-  }
   return NextResponse.redirect(new URL("/recuperar?caducado=1", url.origin));
-}
-
-// Quien llega por el enlace de «He olvidado mi contraseña» puede poner una nueva sin la actual durante 15 minutos.
-// Sin esta marca, «/nueva-contrasena» no deja cambiarla (si no, cualquiera con una sesión abierta en tu móvil podría).
-const MARCA_RECUPERAR = "jauria_recuperar";
-function conPermisoParaCambiar(destino: URL) {
-  const respuesta = NextResponse.redirect(destino);
-  respuesta.cookies.set(MARCA_RECUPERAR, "1", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 15 * 60 });
-  return respuesta;
 }

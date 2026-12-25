@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.82",
+    fecha: "2026-12-25",
+    titulo: "Los correos, repasados uno a uno",
+    cambios: [
+      "El recordatorio de la víspera llega también a quien se inscribió en la salida, aunque venga de otro club o no tenga cuenta. Y si te apuntas esa misma tarde, también te llega.",
+      "Si invitas a alguien y el correo no sale, te lo digo al momento para que le pases el enlace por WhatsApp. Lo mismo al crear un club o al pedir otra vez el correo de confirmar.",
+      "En «Ayuda» hay una respuesta nueva: qué hacer si no te llega un correo mío.",
+    ],
+    nota: "Un correo que no llega es alguien que se queda en casa. He ido mirando uno por uno qué pasa cuando algo falla.",
+  },
+  {
     version: "0.89.81",
     fecha: "2026-12-25",
     titulo: "Que no se pierda una salida por un botón",
@@ -49,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "A las once, que en Año Nuevo no se despierta a nadie. Feliz entrada de año y nos vemos en la carretera.",
   },
-  {
-    version: "0.89.79",
-    fecha: "2026-12-25",
-    titulo: "Los radares fijos de la ruta, al prepararla",
-    cambios: [
-      "En una salida con ruta, tocas «radares fijos en la ruta» y ves en qué kilómetro está cada uno, en qué carretera y si es de tramo. En el mapa llevan una señal redonda.",
-      "Salen de la lista pública de la DGT y te digo de qué mes es, porque puede faltar alguno nuevo.",
-      "Es para antes de salir: con la salida en marcha no aparecen. Los móviles y los controles, tampoco.",
-    ],
-    nota: "Lo mejor contra un radar sigue siendo ir a la velocidad que toca. Pero saber dónde están también ayuda a no llevarse el susto.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -68,6 +68,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
     tema: "Tu club, a la vista",
     cosas: [
       "En «Junta» → «Invitar» eliges a quién: al grupo de WhatsApp entero, con el mensaje ya escrito y la próxima salida; a una persona; o a quien tengas delante, con un código grande.",
+      "En una salida con ruta ves en qué kilómetro está cada radar fijo, en qué carretera y si es de tramo, con la lista pública de la DGT. Es para prepararla: con la salida en marcha no aparecen.",
       "Al corregir una salida, una noticia o tu perfil, el botón de guardar se queda a la vista en cuanto cambias algo.",
       "Tras apuntarte a una salida puedes encender los avisos del móvil de un toque, y crear una salida pide solo el nombre, el día y el sitio.",
       "Recién creado tu club o grupo, dices qué día salís y dónde quedáis, y te queda la primera salida hecha y el mensaje de WhatsApp escrito, con el nombre del club y la salida en la vista previa.",

@@ -42,16 +42,17 @@ const marca = (club: ClubEnCorreo) => ({ nombre: club.nombre, color: club.color,
 /** Lo que va con todos los correos de un club: su portada arriba y sus redes al pie. */
 const delClub = (club: ClubEnCorreo) => ({ club: marca(club), portada: club.portada ?? null, redes: club.redes });
 
-function fichaDeSalida(s: SalidaEnCorreo): FilaFicha[] {
+/** `deFuera`: sin cuántos van; ahí no se cuentan los inscritos y salía «Todavía nadie» a quien va. */
+function fichaDeSalida(s: SalidaEnCorreo, deFuera = false): FilaFicha[] {
   return [
     { icono: "🕘", titulo: "Cuándo", valor: `${diaLargo(s.fecha)}, a las ${hora(s.fecha)} h` },
     { icono: "📍", titulo: "Punto de encuentro", valor: s.punto_encuentro },
     ...(s.ruta_km ? [{ icono: "🛣️", titulo: "Ruta", valor: `${Number(s.ruta_km).toLocaleString("es-ES")} km` }] : []),
-    s.apuntados === 0
+    ...(deFuera ? [] : [s.apuntados === 0
       ? { icono: "👥", titulo: s.plazas ? `${s.plazas} plazas` : "Van", valor: "Todavía nadie: ¡sé el primero!" }
       : s.plazas
         ? { icono: "👥", titulo: "Plazas", valor: `${s.apuntados} de ${s.plazas} apuntados` }
-        : { icono: "👥", titulo: "Van", valor: s.apuntados === 1 ? "1 apuntado" : `${s.apuntados} apuntados` },
+        : { icono: "👥", titulo: "Van", valor: s.apuntados === 1 ? "1 apuntado" : `${s.apuntados} apuntados` }]),
   ];
 }
 
@@ -323,7 +324,7 @@ export function salidaCambiada(p: { sitio: string; club: ClubEnCorreo; salida: S
           ? `Hola, ${p.nombre}. La salida que se había cancelado **vuelve a hacerse** y sigues apuntado.${p.deFuera ? "" : " Si al final no puedes, toca «Ya no voy» en la app."}`
           : `Hola, ${p.nombre}. La salida a la que vas **ha cambiado**. Así queda el día, la hora y el punto de encuentro:`,
       ],
-      ficha: fichaDeSalida(s),
+      ficha: fichaDeSalida(s, p.deFuera),
       boton: p.deFuera
         ? { texto: "Ver otras rutas", url: `${p.sitio}/rutas` }
         : { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
@@ -470,6 +471,8 @@ export function recordatorio(p: {
   tiempo?: { tipo: string; texto: string }[];
   /** A quien la lleva y tiene que abrirla: cuántos van, contando a esa persona. */
   abre?: number | null;
+  /** Se inscribió desde otro club o sin cuenta: no puede abrir la salida por dentro. */
+  deFuera?: boolean;
   baja?: string;
 }): Contenido {
   const s = p.salida;
@@ -481,22 +484,29 @@ export function recordatorio(p: {
       sitio: p.sitio,
       ...delClub(p.club),
       portada: s.cartel ?? p.club.portada ?? null,
-      gente: s.gente,
+      // A quien no es del club, sin nombres: no los puede ver en ningún otro sitio.
+      gente: p.deFuera ? undefined : s.gente,
       etiqueta: "Mañana se rueda",
-      previo: ojo ? `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Ojo, se espera ${ojo}: mira el tiempo en la salida.` : `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Gasolina, casco y a disfrutar.`,
+      previo: ojo ? `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Ojo, se espera ${ojo}: ${p.deFuera ? "mira el tiempo antes de salir" : "mira el tiempo en la salida"}.` : `A las ${hora(s.fecha)} en ${s.punto_encuentro}. Gasolina, casco y a disfrutar.`,
       titulo: `Mañana: ${s.titulo}`,
       fecha: s.fecha,
       parrafos: [`¡${p.nombre}, mañana hay salida y vas! Lo que necesitas:`],
       ficha: [
-        ...fichaDeSalida(s),
+        ...fichaDeSalida(s, p.deFuera),
         ...tiempo.slice(0, 3).map((t) => ({ icono: t.tipo === "tormenta" ? "⛈️" : t.tipo === "lluvia" ? "🌧️" : t.tipo === "viento" ? "💨" : t.tipo === "niebla" ? "🌫️" : "❄️", titulo: "El tiempo", valor: t.texto })),
-        { icono: "⛽", titulo: "Antes de salir", valor: "Depósito lleno, ruedas, documentación y el móvil cargado. En la salida tienes «Antes de salir» para ir marcando." },
-        ...(p.conRadio ? [{ icono: "🎧", titulo: "Hablar en ruta", valor: "En la salida tienes el botón para entrar en la llamada del grupo." }] : []),
+        { icono: "⛽", titulo: "Antes de salir", valor: `Depósito lleno, ruedas, documentación y el móvil cargado.${p.deFuera ? "" : " En la salida tienes «Antes de salir» para ir marcando."}` },
+        ...(p.conRadio && !p.deFuera ? [{ icono: "🎧", titulo: "Hablar en ruta", valor: "En la salida tienes el botón para entrar en la llamada del grupo." }] : []),
       ],
-      boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
-      enlaces: enlacesDeSalida(p.sitio, p.club, s),
+      boton: p.deFuera
+        ? s.encuentro_lat !== null && s.encuentro_lon !== null
+          ? { texto: "Cómo llegar", url: enlacesParaLlegar([s.encuentro_lat, s.encuentro_lon]).google }
+          : { texto: "Ver otras rutas", url: `${p.sitio}/rutas` }
+        : { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
+      enlaces: p.deFuera ? undefined : enlacesDeSalida(p.sitio, p.club, s),
       nota: p.abre
         ? laAbresTu(p.abre)
+        : p.deFuera
+        ? `Si al final no puedes ir, avisa a ${p.club.nombre}.`
         : "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para el ranking.",
       motivo: `Te escribimos porque vas a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
@@ -673,7 +683,7 @@ export function pagoDelPlan(p: {
   };
 }
 
-export type TipoAdmin = "peticion" | "alta" | "incidencia" | "denuncia" | "pago";
+export type TipoAdmin = "peticion" | "alta" | "incidencia" | "denuncia" | "pago" | "correo";
 
 export function paraLaAdministracion(p: {
   sitio: string;
@@ -686,7 +696,7 @@ export function paraLaAdministracion(p: {
   /** El club del que viene (su nombre y su color en la franja de arriba). */
   club?: { nombre: string; color?: string | null } | null;
 }): Contenido {
-  const etiqueta = { peticion: "Quieren entrar en Jauría", alta: "Club en marcha", incidencia: "Aviso de un problema", denuncia: "Reporte", pago: "Dicen que han pagado" }[p.tipo];
+  const etiqueta = { peticion: "Quieren entrar en Jauría", alta: "Club en marcha", incidencia: "Aviso de un problema", denuncia: "Reporte", pago: "Dicen que han pagado", correo: "Correos sin salir" }[p.tipo];
   return {
     asunto: `[Jauría] ${p.asunto}`,
     correo: {
