@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { mensajeDeError } from "@/lib/errores";
 import { crearCliente } from "@/lib/supabase/server";
-import { CLASES_DE_APUNTE, CLASES_DE_PAPEL, ES_TELEFONO_DE_ASISTENCIA, hoyPeninsular, kmDeLaMoto, sumarAnios, TIPOS_DE_FECHA, TOPE_PAPEL } from "@/lib/taller";
+import { CLASES_DE_APUNTE, CLASES_DE_PAPEL, ES_TELEFONO_DE_ASISTENCIA, hoyPeninsular, kmDeLaMoto, PASOS_DEL_TALLER, sumarAnios, TIPOS_DE_FECHA, TOPE_PAPEL, type PasoDelTaller } from "@/lib/taller";
 import { almacenListo, guardar, quitar } from "@/lib/almacen";
 import { tipoDeFichero } from "@/lib/documentos";
 import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
@@ -152,6 +152,16 @@ export async function ponerCarne(slug: string, _previo: EstadoAccion, datos: For
   revalidatePath(`/c/${slug}`, "layout");
   if (vence < hoyPeninsular()) return { ok: "Guardado. Ojo: ya ha caducado. Cuando lo renueves, pon la fecha nueva." };
   return { ok: "Guardado. Te avisaremos en el inicio y por correo un mes antes de que caduque." };
+}
+
+/** Una de las tres preguntas de `/taller/empezar`: guarda la fecha y lleva a la siguiente. */
+export async function guardarPasoDelTaller(slug: string, motoId: string, paso: PasoDelTaller, previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  const donde = PASOS_DEL_TALLER.indexOf(paso);
+  if (donde < 0 || !ES_UUID.test(motoId)) return { error: "No se encuentra." };
+  datos.set("tipo", paso);
+  const estado = paso === "carne" ? await ponerCarne(slug, previo, datos) : await ponerFecha(slug, motoId, previo, datos);
+  if (!estado?.ok) return estado;
+  redirect(`/c/${slug}/taller/empezar?moto=${motoId}&paso=${PASOS_DEL_TALLER[donde + 1] ?? "listo"}`);
 }
 
 /** Poner, cambiar o quitar (vacío) el teléfono de asistencia en carretera de un seguro ya apuntado. */

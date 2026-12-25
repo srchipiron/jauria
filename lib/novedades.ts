@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.78",
+    fecha: "2026-12-25",
+    titulo: "La ITV, el seguro y el carné, en tres preguntas",
+    cambios: [
+      "Si aún no has apuntado nada, toca «Mi taller» en el inicio: te pregunto hasta cuándo valen la ITV, el seguro y el carné, de uno en uno y diciéndote dónde mirarlo.",
+      "Lo que no sepas, lo saltas y lo pones otro día. Con una sola fecha ya te aviso un mes antes.",
+      "Al añadir una moto, desde ella misma le pones la ITV.",
+    ],
+    nota: "Mi taller llevaba tiempo ahí y casi nadie lo había estrenado: había que ir a buscarlo. Ahora te pregunta él.",
+  },
+  {
     version: "0.89.77",
     fecha: "2026-12-25",
     titulo: "Meter a tu gente, con el mensaje ya escrito",
@@ -48,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Si vas empatado a puntos con alguien, vais en el mismo puesto en todas partes. Antes la clasificación decía una cosa y «Tú» otra.",
     ],
     nota: "Después de un año entero sumando, lo mínimo es poder enseñar la clasificación en la comida de Reyes.",
-  },
-  {
-    version: "0.89.75",
-    fecha: "2026-12-24",
-    titulo: "Una ruta desde tu pueblo, para quien sea",
-    cambios: [
-      "En «Rutas abiertas» → «¿Por dónde vamos?», di de dónde sales, cuántos kilómetros y hacia dónde, y te propongo una ruta. No hace falta ni tener cuenta.",
-      "Te la llevas en GPX o a Google Maps, o la pasas por WhatsApp: quien abra el enlace ve la misma ruta y la puede cambiar.",
-      "Y al crear una salida desde ese móvil, la ruta te está esperando: se pone con un toque.",
-    ],
-    nota: "Pásasela al amigo que siempre pregunta «¿y por dónde vamos?». Esta vez, que lo busque él.",
   },
 ];
 
@@ -114,6 +114,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "En «Rutas abiertas», cualquiera dice de dónde sale, cuántos kilómetros y hacia dónde y se lleva una ruta propuesta, sin tener cuenta; se pasa por WhatsApp y sirve para crear la salida.",
       "Al dibujar la ruta de una salida, dices cuántos kilómetros y hacia dónde y la app te propone una vuelta por pueblos, sin autovías; y cada ruta dice cuántas curvas tiene y en qué kilómetros está lo más revirado.",
       "En la salida abierta de otro club o grupo, si ya estás en uno, le das a «Voy» y vas: cuentas en las plazas, quien la lleva sabe de dónde vienes y te queda en «Con otros clubes».",
       "Si te quedas sin cobertura al mandar algo, no se te va la pantalla: te lo dice y lo escrito sigue ahí para probar otra vez.",

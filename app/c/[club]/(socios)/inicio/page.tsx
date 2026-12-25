@@ -275,10 +275,15 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
 
   // Sus primeras dos semanas: una lista corta de primeros pasos con su barra (se tachan solos al hacerlos).
   const nuevo = !!miAlta?.alta_en && Date.now() - Date.parse(miAlta.alta_en as string) < 14 * 86_400_000;
+  const tengoMoto = !!(nombreDeMoto || tipoDeMoto || fotoDeMoto);
+  // Mi taller sin estrenar: su cuadro pregunta por la ITV y lleva a las tres preguntas.
+  const tallerVacio = (fechasApuntadas ?? 0) + (papelesSubidos ?? 0) === 0;
   const pasosIniciales: PasoInicial[] | null = nuevo
     ? [
         { clave: "foto", texto: "Pon tu foto, para que te reconozcan", href: `/c/${slug}/perfil#mis-datos`, hecho: !!foto },
-        { clave: "moto", texto: "Apunta tu moto", href: `/c/${slug}/perfil/motos`, hecho: !!(nombreDeMoto || tipoDeMoto || fotoDeMoto) },
+        { clave: "moto", texto: "Apunta tu moto", href: `/c/${slug}/perfil/motos`, hecho: tengoMoto },
+        // Solo con la moto puesta: sin ella no hay a qué ponerle la ITV.
+        ...(tengoMoto ? [{ clave: "taller", texto: "Pon cuándo te caduca la ITV, el seguro o el carné", href: `/c/${slug}/taller/empezar`, hecho: (fechasApuntadas ?? 0) > 0 }] : []),
         ...(veoLoPrivado
           ? [
               { clave: "salida", texto: "Apúntate a tu primera salida", href: `/c/${slug}/salidas`, hecho: (misSalidas ?? []).length > 0 },
@@ -476,7 +481,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           </Link>
         )}
         {/* Mi taller: lo primero que vence (solo lo ve su dueño). */}
-        <Link href={`/c/${slug}/taller`} className={CUADRO}>
+        <Link href={tallerVacio && tengoMoto ? `/c/${slug}/taller/empezar` : `/c/${slug}/taller`} className={CUADRO}>
           <span className="text-sm text-muted-foreground">Mi taller</span>
           {tallerPrimero && tallerCuando ? (
             <>
@@ -487,10 +492,10 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
                 {porVencer.length > 1 ? <span className="font-normal text-muted-foreground"> · y {porVencer.length - 1} más</span> : null}
               </span>
             </>
-          ) : (fechasApuntadas ?? 0) + (papelesSubidos ?? 0) === 0 ? (
+          ) : tallerVacio ? (
             <>
-              <span className={NUMERO}>Vacío</span>
-              <span className="text-sm text-muted-foreground">Apunta la ITV y el seguro y te avisamos</span>
+              <span className={NUMERO}>{tengoMoto ? "¿La ITV?" : "Vacío"}</span>
+              <span className="text-sm text-muted-foreground">{tengoMoto ? "Pon la fecha y te avisamos un mes antes" : "Apunta tu moto y te avisamos de la ITV y el seguro"}</span>
             </>
           ) : (
             <>

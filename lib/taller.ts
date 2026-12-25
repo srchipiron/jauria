@@ -40,6 +40,10 @@ export type FechaDelTaller = {
 export const COLUMNAS_APUNTE = "id, moto_id, fecha, clase, que, km, taller, coste, nota";
 export const COLUMNAS_FECHA = "id, moto_id, tipo, titulo, vence, nota, vence_km, cada_km, telefono";
 
+/** Las tres preguntas con las que se empieza (`/taller/empezar`), en este orden. */
+export const PASOS_DEL_TALLER = ["itv", "seguro", "carne"] as const;
+export type PasoDelTaller = (typeof PASOS_DEL_TALLER)[number];
+
 /** Con cuántos km de antelación se empieza a avisar. */
 export const KM_DE_AVISO = 1000;
 
