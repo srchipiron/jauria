@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.72",
+    version: "0.89.76",
     fecha: "2026-12-25",
     titulo: "Cómo ha quedado el año, desde el día 1",
     cambios: [

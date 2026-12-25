@@ -118,7 +118,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 
 ## Arreglado
 
-- v0.89.72: del 1 al 14 de enero, «Clasificación» enseña cómo ha quedado el año que termina (el palmarés no lo tiene hasta el 15); y los empates a puntos van en el mismo puesto también en «Tú», el resumen del año y el palmarés (25/12). Pruebas en `e2e/calculos.spec.ts`.
+- v0.89.76: del 1 al 14 de enero, «Clasificación» enseña cómo ha quedado el año que termina (el palmarés no lo tiene hasta el 15); y los empates a puntos van en el mismo puesto también en «Tú», el resumen del año y el palmarés (25/12). Pruebas en `e2e/calculos.spec.ts`.
 - 24/12 (sin versión pública): en móviles muy estrechos, la portada y la web de un club ya no se desplazan de lado.
 - v0.89.69 (migración 174): una salida sin el punto en el mapa ya no se cancela por eso; lo pone quien la creó al pulsar «Estoy aquí» (24/12). pgTAP 156 y recorrido.
 - 24/12 (sin versión pública): en un grupo o club sin estrenar, el inicio ya no ofrece crear la primera salida también debajo de «¿Cuándo salís?».
