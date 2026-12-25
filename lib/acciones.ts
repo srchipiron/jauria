@@ -19,6 +19,7 @@ import {
   correoParaLaAdministracion,
   correoParaCrearClub,
 } from "@/lib/correo/avisos";
+import { olvidarEnBrevo } from "@/lib/correo/bajas-en-brevo";
 import { localidadEscrita, localidadReal } from "@/lib/localidades";
 import { normalizar } from "@/lib/provincias";
 import { crearCliente } from "@/lib/supabase/server";
@@ -2111,6 +2112,7 @@ export async function borrarMiCuenta(_previo: EstadoAccion, datos: FormData): Pr
   if (error) return { error: "No se ha podido borrar la cuenta. Avisa a la administración." };
   await borrarFicherosDeCuenta(servicio, rutas);
   await quitarPapeles(papeles);
+  after(() => olvidarEnBrevo(yo.email));
   await supabase.auth.signOut();
   // Una despedida que diga que se ha borrado, en vez de caer sin más en la portada.
   redirect("/hasta-pronto?cuenta=borrada");

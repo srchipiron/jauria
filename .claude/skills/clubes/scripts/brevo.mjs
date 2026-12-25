@@ -88,7 +88,9 @@ try {
     const d = domains.find((x) => x.domain_name === "jauria.club");
     console.log(`Conectado. Envíos que quedan hoy: ${plan.find((p) => p.creditsType === "sendLimit")?.credits ?? "?"}. jauria.club ${d?.authenticated ? "verificado" : "SIN VERIFICAR: no enviar"}.`);
     const { contacts = [] } = await leer("transac_templates_get_transac_blocked_contacts", { limit: 100 });
-    for (const c of contacts) console.log(`No le llega nada de Jauría: ${c.email} (${c.reason?.code}, ${c.blockedAt?.slice(0, 10)})`);
+    for (const c of contacts) console.log(c.senderEmail === YO.email
+      ? `No quiere correos sueltos (los de su cuenta sí le llegan): ${c.email}`
+      : `OJO, no le llega nada de la app, tampoco la contraseña: ${c.email} (${c.reason?.code}, ${c.blockedAt?.slice(0, 10)})`);
   } else if (orden === "ver" || orden === "enviar") {
     const correos = cargar(ruta);
     const no = await aQuienNo(correos);

@@ -8,7 +8,8 @@ la respuesta, como siempre. Su sí vale para esa vez.
 
 1. **Mirar antes** la colección `social` (ver [bienvenida](bienvenida.md)) y, en pruebas, la dirección y **si quiere
    correos**. Quien tocó «No quiero recibir estos correos» no recibe ninguno, aunque Javi diga «a todos»: se le cuenta. (El
-   25/12/2026 se felicitó por error a dos que lo habían pedido.) Las bajas de la app no salen en Brevo:
+   25/12/2026 se felicitó por error a dos que lo habían pedido.) La app avisa también a Brevo, que le cierra
+   `hola@` (`lib/correo/bajas-en-brevo.ts`), pero se mira igual:
 
    ```sql
    select c.slug, u.email, coalesce(p.todo and p.club, true) as quiere_correos
@@ -40,7 +41,8 @@ la respuesta, como siempre. Su sí vale para esa vez.
 - La llave la pone el entorno para `mcp.brevo.com`: no se pide por el chat ni se escribe. Si `estado` da 401, se abre el
   formulario seguro (`request_credential`, `mcp.brevo.com`, tipo `bearer`) y Javi pega un **token MCP** de Brevo. La clave SMTP
   no vale.
-- **Bloqueados en Brevo** (los enseña `estado`): Brevo pone por su cuenta el «Cancelar suscripción» que Gmail enseña arriba, y
+- **Bloqueados en Brevo** (los enseña `estado`). Los de `hola@` apagaron sus correos en la app: no se tocan, se abren solos si
+  los encienden en «Avisos». Los de `no-responder@` son otra cosa: Brevo pone por su cuenta el «Cancelar suscripción» que Gmail enseña arriba, y
   quien lo toca se queda sin ningún correo, tampoco el de la contraseña. En el plan gratuito no se puede quitar. Si esa
   persona dice que no le llegan, se la desbloquea (`transac_templates_delete_smtp_blocked_contacts_by_email`); sin que lo
   pida, nunca.

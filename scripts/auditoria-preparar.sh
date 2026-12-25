@@ -55,7 +55,9 @@ fi
 for linea in \
   "JAURIA_DGT_FICHEROS=e2e/datos/dgt" \
   "JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json" \
-  "JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json"; do
+  "JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json" \
+  "BREVO_API_URL=http://127.0.0.1:56399" \
+  "BREVO_API_CLAVE=prueba-local"; do
   grep -q "^${linea%%=*}=" .env.local || echo "$linea" >> .env.local
 done
 

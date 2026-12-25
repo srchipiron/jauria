@@ -255,7 +255,8 @@ test("la víspera, a quien lleva una salida sin punto en el mapa le llega un sol
     const { error: e2 } = await servicio.from("asistencias").upsert([LLEVA, VA].map((usuario_id) => ({ salida_id: salida!.id, usuario_id, club_id: CLUB })));
     expect(e2, e2?.message).toBeNull();
     const r = await request.get("/api/cron/correos", { headers: { Authorization: `Bearer ${process.env.CRON_SECRET ?? "prueba-local"}` }, timeout: 50_000 });
-    expect(r.status(), await r.text()).toBe(200);
+    // Lo de Brevo tiene su prueba (bajas-en-brevo.spec.ts): aquí no hay quien le conteste.
+    expect(((await r.json()).fallos as string[]).filter((f) => f !== "bajas en Brevo")).toEqual([]);
     const { data } = await servicio.from("correos_enviados").select("usuario_id, tipo").like("ref", `${salida!.id}:%`);
     const de = (quien: string) => (data ?? []).filter((c) => c.usuario_id === quien).map((c) => c.tipo);
     expect(de(LLEVA)).toEqual(["sin_punto"]);

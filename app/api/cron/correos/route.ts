@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { arranqueDeClubes, recordatoriosDePago, sinSalidaALaVista, recordatoriosDelTaller, recordatoriosDeManana, resumenesDelClub } from "@/lib/correo/avisos";
+import { repasarBajasEnBrevo } from "@/lib/correo/bajas-en-brevo";
 import { limpiarPeligrosCaducados } from "@/lib/peligros-servidor";
 
 // El recordatorio del día antes: Vercel lo llama una vez al día (vercel.json, «crons») con la cabecera
@@ -37,9 +38,11 @@ export async function GET(peticion: NextRequest) {
   const resumen = await probar("resumen", () => resumenesDelClub({ forzar: peticion.nextUrl.searchParams.get("resumen") === "1" }));
   // Y, solo los martes, a quien puede crear salidas en un club que lleva días sin ninguna por delante (`?quietos=1` lo fuerza).
   const sinSalida = await probar("sin salida", () => sinSalidaALaVista({ forzar: peticion.nextUrl.searchParams.get("quietos") === "1" }));
+  // Y quien apagó sus correos, apuntado también en Brevo (por si al darse de baja no se pudo).
+  const bajas = await probar("bajas en Brevo", () => repasarBajasEnBrevo());
   // De paso, los avisos de peligro caducados que llevan foto (con su fichero).
   const peligros = await limpiarPeligrosCaducados().catch(() => 0);
-  return NextResponse.json({ ...salidas, taller, pagos, arranque, resumen, sinSalida, peligros, fallos }, { status: fallos.length ? 500 : 200 });
+  return NextResponse.json({ ...salidas, taller, pagos, arranque, resumen, sinSalida, bajas, peligros, fallos }, { status: fallos.length ? 500 : 200 });
 }
 
 // Compara sin dar pistas por lo que tarda (con «!==» se tarda menos cuanto antes falla una letra). Se comparan las
