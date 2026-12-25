@@ -132,6 +132,21 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* Al pasar de un campo al siguiente (con el teclado o con «Siguiente» en el móvil), que no quede debajo del menú de
+       abajo ni de un botón pegado sobre él. */
+    @media (width < 64rem) {
+      &:has(nav[aria-label="Menú del club"]) {
+        scroll-padding-bottom: 7rem;
+      }
+      &:has(nav[aria-label="Menú del club"]):has([data-guardar-pegado], [data-barra-salida]) {
+        scroll-padding-bottom: 12rem;
+      }
+    }
+    @media (width >= 64rem) {
+      &:has([data-guardar-pegado], [data-barra-salida]) {
+        scroll-padding-bottom: 7rem;
+      }
+    }
     /* Un poco más grande que lo normal (17 px): se lee sin gafas de cerca. Respeta el tamaño que elija el móvil. */
     font-size: 106.25%;
   }

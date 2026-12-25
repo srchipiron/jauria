@@ -11,7 +11,8 @@ import { TituloSeccion } from "@/components/tarjetas";
 import { TrazadoRuta } from "@/components/trazado-ruta";
 import { crearCliente } from "@/lib/supabase/server";
 import { misRutasGuardadas } from "@/lib/rutas-guardadas";
-import { formaPequena } from "@/lib/gpx";
+import { curvasDe } from "@/lib/curvas";
+import { formaPequena, leerRuta } from "@/lib/gpx";
 import { fechaCorta } from "@/lib/formato";
 import { COLUMNAS_SALIDA, type Dificultad, type Salida } from "@/lib/tipos";
 
@@ -84,6 +85,7 @@ export default async function Rutas() {
       fecha: fila.fecha,
       km: Number(fila.ruta_km),
       dificultad: fila.dificultad,
+      curvas: curvasDe(leerRuta(fila.ruta) ?? [])?.nombre ?? null,
       trazado,
       club: fila.clubes,
     });
@@ -113,7 +115,10 @@ export default async function Rutas() {
           <p className="mt-3 text-xl text-foreground/90">
             Las salidas que los clubes y grupos abren a todo el mundo. Elige provincia y moto, y vente a rodar con otros.
           </p>
-          <Link href="/concentraciones" className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-2 hover:underline">
+          <Button asChild className="mt-4 h-12 w-full sm:w-auto">
+            <Link href="/rutas/cerca-de-ti">¿Por dónde vamos? Te propongo una ruta</Link>
+          </Button>
+          <Link href="/concentraciones" className="mt-3 flex min-h-11 items-center font-semibold text-primary underline-offset-2 hover:underline">
             Concentraciones y eventos con inscripción, mes a mes →
           </Link>
         </section>

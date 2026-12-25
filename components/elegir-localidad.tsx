@@ -4,14 +4,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
-type Localidad = { nombre: string; provincia: string; lat: number; lon: number };
+export type Localidad = { nombre: string; provincia: string; lat: number; lon: number };
 
 /**
  * Elegir un pueblo o ciudad de verdad (de la lista de `/api/localidades`): se escribe, salen los que encajan y se toca
  * uno. Manda `localidad` y `provincia` (ocultos) para el formulario. Quien escribe su pueblo entero y sigue sin tocar la
  * lista no se queda atascado (pasó el 21/12/2026): va también lo escrito y el servidor lo da por bueno si solo hay uno. El punto exacto lo afina luego cada club en «Web del club».
  */
-export function ElegirLocalidad({ id = "localidad", ayuda }: { id?: string; ayuda?: string }) {
+export function ElegirLocalidad({ id = "localidad", ayuda, alElegir }: { id?: string; ayuda?: string; alElegir?: (l: Localidad) => void }) {
   const [texto, setTexto] = useState("");
   const [elegida, setElegida] = useState<Localidad | null>(null);
   const [lista, setLista] = useState<Localidad[]>([]);
@@ -57,6 +57,7 @@ export function ElegirLocalidad({ id = "localidad", ayuda }: { id?: string; ayud
     setElegida(l);
     setTexto(`${l.nombre} (${l.provincia})`);
     setAbierta(false);
+    alElegir?.(l);
   };
 
   return (

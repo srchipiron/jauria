@@ -24,7 +24,7 @@ export default async function ConOtrosClubes({ params }: { params: Promise<{ clu
   const { data } = await supabase.rpc("salidas_conjuntas", { p_club: club.id });
   const todas = (data ?? []) as SalidaConjunta[];
   const pendientes = todas.filter((s) => s.invitacion === "invitado");
-  const aceptadas = todas.filter((s) => s.invitacion === "acepta");
+  const aceptadas = todas.filter((s) => s.invitacion === "acepta" || s.invitacion === "abierta");
   const p = palabras(club.tipo);
   const apuntarse = puede("salidas.apuntarse");
 
@@ -33,7 +33,7 @@ export default async function ConOtrosClubes({ params }: { params: Promise<{ clu
       <div>
         <h1 className="titular text-3xl">Con otros clubes</h1>
         <p className="mt-1 text-lg text-muted-foreground">
-          Salidas que organizan otros clubes y grupos de Jauría y a las que os han invitado. Te apuntas aquí y te esperan en su punto de encuentro.
+          Salidas que organizan otros clubes y grupos de Jauría a las que os han invitado, y las abiertas a las que te has apuntado tú.
         </p>
       </div>
 
@@ -89,8 +89,12 @@ export default async function ConOtrosClubes({ params }: { params: Promise<{ clu
                     <dd>{Math.round(s.ruta_km)} km</dd>
                   </>
                 ) : null}
-                <dt className="rotulo text-muted-foreground">De aquí</dt>
-                <dd>{s.van === 1 ? "1 apuntado" : `${s.van} apuntados`}</dd>
+                {s.invitacion === "abierta" ? null : (
+                  <>
+                    <dt className="rotulo text-muted-foreground">De aquí</dt>
+                    <dd>{s.van === 1 ? "1 apuntado" : `${s.van} apuntados`}</dd>
+                  </>
+                )}
                 {s.plazas !== null && s.ocupadas !== null ? (
                   <>
                     <dt className="rotulo text-muted-foreground">Plazas</dt>

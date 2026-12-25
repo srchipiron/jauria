@@ -14,7 +14,9 @@ import { Pie } from "@/components/pie";
 import { Texto } from "@/components/texto";
 import { Button } from "@/components/ui/button";
 import { Formulario } from "@/components/formulario";
+import { irASalidaAbierta } from "@/lib/acciones-entre-clubes";
 import { guardarRuta, quitarRutaGuardada } from "@/lib/acciones-rutas";
+import { curvasDe } from "@/lib/curvas";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaLarga, hora, textoPlazas } from "@/lib/formato";
 import { enlacesParaLlegar, leerRuta, type Punto } from "@/lib/gpx";
@@ -93,6 +95,8 @@ export default async function SalidaAbierta({ params }: Props) {
   // Con cuenta en otro club o grupo donde puede crear o proponer salidas: «Hacerla con…» lleva esta ruta a una salida nueva suya.
   const paraHacerla = mios.filter((c) => c.permisos.includes("salidas.organizar") || c.permisos.includes("salidas.proponer"));
   const sinSesion = !usuario;
+  // Quien ya está en otro club o grupo se apunta aquí mismo, de un toque (migración 175). Con inscripción, su formulario.
+  const paraIr = salida.oficial && !salida.inscripcion ? mios.filter((c) => c.permisos.includes("salidas.apuntarse")) : [];
 
   const supabase = await crearCliente();
   const pasada = new Date(salida.fecha).getTime() < Date.now() - 12 * 60 * 60 * 1000;
@@ -101,16 +105,21 @@ export default async function SalidaAbierta({ params }: Props) {
   // nombre si esta ya se hizo, y mis datos para el formulario (sin sesión, vacío; con cuenta de otro club, relleno).
   const [{ data: guardada }, { data: estadoData }, otraVez, sitio, misDatos] = await Promise.all([
     sinSesion ? { data: null } : supabase.from("rutas_guardadas").select("salida_id").eq("salida_id", id).maybeSingle(),
-    salida.inscripcion ? supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle() : { data: null },
+    supabase.rpc("inscripcion_estado", { p_salida: id }).maybeSingle(),
     pasada || cancelada ? proximaVez(supabase, club.id, salida.titulo, id, true) : null,
     direccionDelSitio(),
     misDatosParaRellenar(),
   ]);
   const estadoInscripcion = estadoData as EstadoInscripcion | null;
+  const voy = !sinSesion && !salida.inscripcion && Boolean(estadoInscripcion?.mia);
+  // Cuentan también los de otros clubes, que van como inscripciones (con tope de plazas, `ocupadas` ya los suma a todos).
+  const van = salida.inscripcion || !estadoInscripcion ? salida.apuntados : salida.plazas === null ? salida.apuntados + estadoInscripcion.ocupadas : estadoInscripcion.ocupadas;
+  const llena = salida.plazas !== null && van >= salida.plazas;
   const cartel = urlDeFoto(salida.cartel_ruta);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
+  const curvas = ruta ? curvasDe(ruta) : null;
   const llegar = punto ? enlacesParaLlegar(punto) : null;
   const enlace = `${sitio}/c/${slug}/salida/${id}`;
   const dificultad = DIFICULTADES.find((d) => d.valor === salida.dificultad)?.nombre;
@@ -118,8 +127,8 @@ export default async function SalidaAbierta({ params }: Props) {
     { Icono: CalendarDays, texto: fechaLarga(salida.fecha) },
     { Icono: Clock, texto: `${hora(salida.fecha)} h` },
     { Icono: MapPin, texto: salida.punto_encuentro },
-    salida.ruta_km ? { Icono: Route, texto: `${Number(salida.ruta_km).toLocaleString("es-ES")} km de ruta` } : null,
-    { Icono: Users, texto: textoPlazas(salida.apuntados, salida.plazas) },
+    salida.ruta_km ? { Icono: Route, texto: `${Number(salida.ruta_km).toLocaleString("es-ES")} km de ruta${curvas ? `, con ${curvas.nombre}` : ""}` } : null,
+    { Icono: Users, texto: textoPlazas(van, salida.plazas) },
     dificultad ? { Icono: Gauge, texto: `Dificultad: ${dificultad}` } : null,
     // Quien mira desde fuera ve antes de apuntarse si su moto vale (antes solo lo decía la página de dentro).
     salida.tipos_moto.length > 0 ? { Icono: Bike, texto: `Solo ${listaDeTipos(salida.tipos_moto)}` } : null,
@@ -219,7 +228,33 @@ export default async function SalidaAbierta({ params }: Props) {
 
           {!cancelada && !pasada ? (
             <section className="flex flex-col gap-3">
-              {salida.inscripcion ? null : (
+              {voy ? (
+                <>
+                  <p role="status" className="border-l-4 border-exito py-1 pl-4 text-lg">
+                    <strong>Vas.</strong> {club.nombre} te tiene en su lista. Quedáis en el punto de encuentro.
+                  </p>
+                  <Formulario accion={irASalidaAbierta.bind(null, slug, id, null)} boton="Ya no voy" variante="outline" confirmar="¿Te borras de esta salida?" />
+                </>
+              ) : paraIr.length ? (
+                llena ? (
+                  <p className="text-lg font-semibold">Ya no quedan plazas.</p>
+                ) : (
+                  <>
+                    {paraIr.map((c) => (
+                      <Formulario
+                        key={c.club_id}
+                        accion={irASalidaAbierta.bind(null, slug, id, c.club_id)}
+                        boton={paraIr.length === 1 ? "Voy" : `Voy con ${c.nombre}`}
+                        tamano="lg"
+                      />
+                    ))}
+                    <p className="text-muted-foreground">Quien la organiza verá tu nombre, tu moto y de qué club o grupo vienes. Te puedes borrar cuando quieras.</p>
+                    <Link href={`/c/${slug}#unirme`} className="inline-flex min-h-11 items-center self-start font-semibold text-primary">
+                      Quiero entrar en {club.nombre}
+                    </Link>
+                  </>
+                )
+              ) : salida.inscripcion ? null : (
                 <Button asChild size="lg" className="h-16 text-xl">
                   <Link href={`/c/${slug}?vengo=${encodeURIComponent(salida.titulo)}#unirme`}>Quiero ir</Link>
                 </Button>
@@ -228,7 +263,7 @@ export default async function SalidaAbierta({ params }: Props) {
                   que le llevaba al inicio de su propio club (auditoría completa del 17/12/2026). */}
               {sinSesion ? (
                 <Button asChild variant="outline" size="lg">
-                  <Link href={entrarYVolver}>{club.tipo === "grupo" ? "Soy del grupo: entrar y apuntarme" : "Soy del club: entrar y apuntarme"}</Link>
+                  <Link href={entrarYVolver}>Ya tengo cuenta: entrar y apuntarme</Link>
                 </Button>
               ) : null}
             </section>

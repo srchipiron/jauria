@@ -29,39 +29,38 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.71",
+    version: "0.89.75",
     fecha: "2026-12-24",
-    titulo: "Cambias la hora y guardas, sin bajar",
+    titulo: "Una ruta desde tu pueblo, para quien sea",
     cambios: [
-      "Al corregir una salida, una noticia o tu perfil, en cuanto tocas algo el botón de guardar se queda abajo, siempre a la vista. Lo mismo al elegir tus avisos.",
-      "Cuando guardas, el «hecho» sale ahí mismo, junto al botón.",
+      "En «Rutas abiertas» → «¿Por dónde vamos?», di de dónde sales, cuántos kilómetros y hacia dónde, y te propongo una ruta. No hace falta ni tener cuenta.",
+      "Te la llevas en GPX o a Google Maps, o la pasas por WhatsApp: quien abra el enlace ve la misma ruta y la puede cambiar.",
+      "Y al crear una salida desde ese móvil, la ruta te está esperando: se pone con un toque.",
     ],
-    nota: "Para mover una salida media hora había que bajar seis pantallas hasta encontrar «Guardar». Y si te ibas antes, no se cambiaba nada.",
+    nota: "Pásasela al amigo que siempre pregunta «¿y por dónde vamos?». Esta vez, que lo busque él.",
   },
   {
-    version: "0.89.70",
+    version: "0.89.74",
     fecha: "2026-12-24",
-    titulo: "Lo importante, más a mano",
+    titulo: "¿Por dónde vamos? Te lo propongo",
     cambios: [
-      "Al apuntarte a una salida, y en el inicio, te pregunto si quieres que te avise en el móvil. Dices que sí y ya está: si cambia la hora, si se cancela o si alguien escribe, te llega aunque tengas Jauría cerrada.",
-      "Mi perfil empieza por ti, con tu foto y tu moto, y un botón que te lleva derecho a cambiar tus datos.",
-      "Al abrir una salida ves antes de qué va y quién va; las alturas, el tiempo y las gasolineras vienen después.",
-      "Para crear una salida basta con el nombre, el día y el sitio: ahí mismo tienes el botón. La ruta y lo demás, si quieres, debajo o más tarde.",
-      "El panel para llevar el club o grupo es bastante más corto, con quien pide entrar lo primero.",
-      "La campana baja cuando miras los avisos, y en el chat la caja de escribir está siempre abajo.",
+      "Al dibujar la ruta de una salida, dime cuántos kilómetros y hacia dónde, y te propongo una vuelta que sale de vuestro punto y vuelve a él, por pueblos y evitando las autovías. ¿No te convence? «Proponme otra», o arrastra lo que quieras cambiar.",
+      "Y si la dibujas tú, marca «Sin autovías» y la línea se va por las otras carreteras.",
+      "Cada ruta dice ahora si tiene pocas, bastantes o muchísimas curvas, y dentro de la salida, en qué kilómetros está lo más revirado.",
+      "En «Rutas abiertas», entre las que ya se hicieron, puedes quedarte solo con las que tienen curvas.",
     ],
-    nota: "Los avisos del móvil estaban desde hace semanas, pero había que marcar una casilla, guardar y luego dar permiso en otro botón. Casi nadie los tenía puestos, y no me extraña.",
+    nota: "La idea me la dio la app de rutas de otro motero, que está muy currada. El «¿y el domingo por dónde?» del grupo de WhatsApp ya tiene por dónde empezar.",
   },
   {
-    version: "0.89.69",
+    version: "0.89.73",
     fecha: "2026-12-24",
-    titulo: "Sin punto en el mapa también se sale",
+    titulo: "¿Te gusta la ruta de otros? «Voy»",
     cambios: [
-      "Si creaste la salida y no pusiste el punto de encuentro en el mapa, al llegar pulsa «Estoy aquí» y ese sitio queda puesto. Antes la salida se cancelaba sola.",
-      "El día de la salida, desde dos horas antes, «Estoy aquí» sale arriba del todo, debajo del nombre y el sitio. Estaba tan abajo que había que buscarlo.",
-      "Poner el punto que faltaba ya no manda a los apuntados el aviso de que la salida ha cambiado. Si lo mueves de sitio, sí.",
+      "Si ya estás en un club o grupo, abres una salida abierta de otro, le das a «Voy» y listo: cuentas en las plazas y quien la lleva sabe que vas y de dónde vienes. Antes tenías que pedir entrar en su club.",
+      "Te queda apuntada en tu Jauría, en «Salidas» → «Con otros clubes», y te borras cuando quieras.",
+      "Al crear tu club o grupo encuentro tu pueblo aunque lo escribas a tu manera: sin «El», con la provincia detrás, en castellano o con una letra bailando.",
     ],
-    nota: "«En la gasolinera de siempre» lo entiende todo el mundo. No tenía sentido que la app os tirara la salida por no haber tocado un mapa.",
+    nota: "Para rodar un domingo con otra gente no hace falta hacerse socio de nada.",
   },
 ];
 
@@ -70,6 +69,8 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "Al corregir una salida, una noticia o tu perfil, el botón de guardar se queda a la vista en cuanto cambias algo.",
+      "Tras apuntarte a una salida puedes encender los avisos del móvil de un toque, y crear una salida pide solo el nombre, el día y el sitio.",
       "Recién creado tu club o grupo, dices qué día salís y dónde quedáis, y te queda la primera salida hecha y el mensaje de WhatsApp escrito, con el nombre del club y la salida en la vista previa.",
       "«Tengo un problema en ruta» enseña tus coordenadas en grande, avisa si la posición es solo aproximada y guarda lo escrito si no hay cobertura; y si tu ubicación deja de salir, te lo dice.",
       "Al abrir la invitación o el enlace de tu club o grupo se ve qué es Jauría, cuál es la próxima salida y cuántos sois, antes de pedir ningún dato; y quien lleva a la gente ve cuántas veces se ha abierto sin cuenta.",
@@ -135,6 +136,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
       "Para una concentración, una comida o un evento con precio, la inscripción se abre paso a paso al preparar la salida: cuánto cuesta, cuántos caben, cómo se paga y hasta cuándo.",
       "Si ya habláis con vuestros intercomunicadores, en «Hablar en ruta» marcáis «Usamos nuestros intercomunicadores» y no hay nada más que configurar.",
       "Al crear o editar una salida salen las últimas rutas que ya hicisteis: se repiten de un toque.",
+      "Si la salida no tiene el punto de encuentro en el mapa, quien la lleva pulsa «Estoy aquí» al llegar y ese sitio queda puesto. El día de la salida, el botón sale arriba del todo.",
       "«Seguir la ruta con Google Maps» te lleva hasta el comienzo de la salida y luego por su ruta.",
       "La ruta, en GPX o dibujada con el dedo en el mapa: la línea va sola por las carreteras y te dice los km.",
       "Un mapa hecho para ir en moto: relieve para ver las sierras, el número de cada carretera en un cartelito del color de su señal, gasolineras y miradores, y un botón para ver la foto aérea.",

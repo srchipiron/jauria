@@ -8,7 +8,6 @@ import { intentar } from "@/lib/intentar";
 import { borrarMensaje, denunciar, enviarMensaje, reaccionar } from "@/lib/acciones";
 import { diaDeChat, hora as horaDe, mismoDia, trozosFecha, inicial } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
-import { crearClienteNavegador } from "@/lib/supabase/navegador";
 import { nombreVisible, REACCIONES, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { Vacio } from "@/components/tarjetas";
@@ -374,14 +373,17 @@ export function Chat({
   // «Fulano está escribiendo…»: un canal privado de Realtime por conversación (solo entra quien puede leerla).
   useEffect(() => {
     if (!clubId || !conDirecto()) return;
-    const supabase = crearClienteNavegador();
-    let canalRT: RealtimeChannel | null = null;
+    let quitarCanal: (() => void) | null = null;
     let cerrado = false;
     void (async () => {
       try {
+        // Se trae después de pintar el chat: leer y escribir no lo necesita.
+        const { crearClienteNavegador } = await import("@/lib/supabase/navegador");
+        if (cerrado) return;
+        const supabase = crearClienteNavegador();
         await supabase.realtime.setAuth();
         if (cerrado) return;
-        canalRT = supabase
+        const canalRT: RealtimeChannel = supabase
           .channel(`chat:${clubId}:${canal}${sobre ? `:${sobre}` : ""}`, { config: { private: true, broadcast: { self: false } } })
           .on("broadcast", { event: "escribe" }, ({ payload }) => {
             const { id, nombre } = (payload ?? {}) as { id?: string; nombre?: string };
@@ -395,11 +397,15 @@ export function Chat({
           .subscribe((estado) => {
             if (estado === "SUBSCRIBED") directo.current = canalRT;
             // Sin permiso o sin Realtime: no se insiste (el chat sigue igual, sin «está escribiendo»).
-            if (estado === "CHANNEL_ERROR" && canalRT) {
+            if (estado === "CHANNEL_ERROR") {
               directo.current = null;
-              void supabase.removeChannel(canalRT);
+              quitarCanal?.();
             }
           });
+        quitarCanal = () => {
+          quitarCanal = null;
+          void supabase.removeChannel(canalRT);
+        };
       } catch {
         // Sin Realtime, el chat funciona igual.
       }
@@ -407,7 +413,7 @@ export function Chat({
     return () => {
       cerrado = true;
       directo.current = null;
-      if (canalRT) void supabase.removeChannel(canalRT);
+      quitarCanal?.();
     };
   }, [clubId, canal, sobre, yo]);
 
@@ -452,16 +458,16 @@ export function Chat({
     if (!porPedir) return;
     const ids = porPedir.split(",");
     let vale = true;
-    void crearClienteNavegador()
-      .from("salidas")
-      .select("id, titulo, fecha")
-      .in("id", ids)
+    void import("@/lib/supabase/navegador")
+      .then(({ crearClienteNavegador }) => crearClienteNavegador().from("salidas").select("id, titulo, fecha").in("id", ids))
       .then(({ data }) => {
         if (!vale) return;
         setSalidas((antes) => ({ ...antes, ...Object.fromEntries(ids.map((id) => [id, (data ?? []).find((s) => s.id === id) ?? null])) }));
         // La tarjeta ocupa más que el enlace: si se estaba abajo del todo, se sigue abajo.
         if (estabaAbajo.current && bajarAlAbrir) requestAnimationFrame(() => fin.current?.scrollIntoView({ block: "end" }));
-      });
+      })
+      // Sin cobertura para traerlo, se queda el enlace.
+      .catch(() => {});
     return () => {
       vale = false;
     };
@@ -677,7 +683,7 @@ export function Chat({
                         data-opciones={m.id}
                         role="group"
                         aria-label="Opciones del mensaje"
-                        className="z-20 mt-1.5 flex scroll-mb-56 flex-col gap-1 rounded-2xl border border-tono/10 bg-card p-1.5 text-card-foreground shadow-lg"
+                        className="z-20 mt-1.5 flex scroll-mb-28 lg:scroll-mb-56 flex-col gap-1 rounded-2xl border border-tono/10 bg-card p-1.5 text-card-foreground shadow-lg"
                       >
                         <div className="flex">
                           {REACCIONES.map((emoji) => {
@@ -770,7 +776,7 @@ export function Chat({
         {escribiendo}
       </p>
       {/* Al bajar a lo último, que no quede debajo de la caja de escribir y del menú de abajo. */}
-      <div ref={fin} className="scroll-mb-48 lg:scroll-mb-24" />
+      <div ref={fin} className="scroll-mb-20 lg:scroll-mb-24" />
 
       {aviso ? (
         <p role="alert" className="border-l-4 border-destructive py-1.5 pl-3 text-sm text-destructive">
@@ -794,7 +800,7 @@ export function Chat({
             {sinLeer === 1 ? "1 mensaje nuevo" : `${sinLeer} mensajes nuevos`}
           </button>
         ) : null}
-        <form onSubmit={alEnviar} className="flex flex-col gap-1.5 rounded-2xl border border-tono/10 bg-card/95 p-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl [:root[data-claro]_&]:border-tono/15 [:root[data-claro]_&]:shadow-[0_6px_16px_-10px_rgba(0,0,0,0.3)]">
+        <form onSubmit={alEnviar} className="flex flex-col gap-1.5 rounded-2xl border border-tono/10 focus-within:border-primary bg-card/95 p-2 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl [:root[data-claro]_&]:border-tono/15 [:root[data-claro]_&]:shadow-[0_6px_16px_-10px_rgba(0,0,0,0.3)]">
           {respondiendo ? (
             <div className="flex items-center gap-2 rounded-xl border-l-4 border-primary bg-muted/60 px-3 py-1.5 text-sm">
               <span className="min-w-0 flex-1">

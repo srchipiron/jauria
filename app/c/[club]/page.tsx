@@ -60,8 +60,7 @@ export default async function WebDelClub({ params, searchParams }: Props & { sea
   // «Trae a un amigo»: quién del club pasó el enlace (la base de datos lo comprueba). No se enseña su nombre aquí.
   const traidoPor = /^[0-9a-f-]{36}$/i.test(pedido.de ?? "") ? pedido.de! : "";
   // Quien ya tiene cuenta en Jauría no vuelve a escribir sus datos para pedir unirse.
-  const datos = await misDatosParaRellenar();
-  const club = await clubPorSlug(slug);
+  const [datos, club] = await Promise.all([misDatosParaRellenar(), clubPorSlug(slug)]);
   if (!club) {
     // Si existe pero está desactivado, se dice (antes daba «no existe» sin más, también a quien era de él).
     const { data: apagado } = await (await crearCliente()).rpc("club_desactivado", { p_slug: slug });
