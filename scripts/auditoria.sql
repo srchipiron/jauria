@@ -36,3 +36,7 @@ insert into public.miembros (club_id, usuario_id, rol, cargo, alta_en) values
   ('ca000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000013', 'socio', null, now() - interval '100 days'),
   ('ca000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000014', 'socio', null, now() - interval '60 days'),
   ('ca000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000015', 'socio', null, now() - interval '30 days');
+
+-- Tras un `db reset`, la API puede perderse el aviso de la migración 158 y servir sin «dos pasos» (pasó en GitHub el
+-- 25/12/2026). Se le recuerda que relea su configuración antes de los ataques.
+notify pgrst, 'reload config';
