@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Correos sueltos de Javi a clubes, desde hola@jauria.club, por el MCP de Brevo. Cómo y cuándo: ../referencias/correo.md
-//   node brevo.mjs estado               ¿hay conexión?, envíos que quedan hoy y si el dominio está verificado
+//   node brevo.mjs estado               ¿hay conexión?, envíos que quedan hoy, dominio y a quién no le llega nada
 //   node brevo.mjs ver <fichero>        enseña los correos y quién se saltaría; no manda nada
 //   node brevo.mjs enviar <fichero>     los manda, uno a uno
 //   node brevo.mjs entrega <fichero>    qué ha pasado con cada uno
-// El fichero va FUERA del repositorio (lleva datos de personas): [{ "nombre", "para", "asunto", "texto" }]
+// El fichero va FUERA del repositorio (lleva datos de personas): [{ "nombre", "para", "quiere_correos", "asunto", "texto" }]
 import { spawnSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { resolve, sep } from "node:path";
@@ -60,6 +60,7 @@ function cargar(ruta) {
   if (!Array.isArray(correos) || !correos.length) parar("El fichero tiene que ser una lista de correos.");
   for (const c of correos) {
     for (const k of ["nombre", "para", "asunto", "texto"]) if (!c[k]?.trim()) parar(`A un correo le falta «${k}».`);
+    if (typeof c.quiere_correos !== "boolean") parar(`${c.nombre}: falta «quiere_correos» (sale de preferencias_correo, ver correo.md).`);
     c.para = c.para.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.para) || /\.(test|example|invalid)$/.test(c.para)) parar(`Dirección que no vale: ${c.para}`);
   }
@@ -74,7 +75,8 @@ async function aQuienNo(correos) {
   const { contacts = [] } = await leer("transac_templates_get_transac_blocked_contacts", { limit: 100 });
   const fuera = new Set(contacts.map((c) => c.email.toLowerCase()));
   const evs = await eventos(DIAS);
-  return new Map(correos.flatMap(({ para }) => fuera.has(para) ? [[para, "se dio de baja o está bloqueado"]]
+  return new Map(correos.flatMap(({ para, quiere_correos }) => !quiere_correos ? [[para, "pidió en la app no recibir correos"]]
+    : fuera.has(para) ? [[para, "se dio de baja o está bloqueado"]]
     : deJavi(evs, para).length ? [[para, `ya se le escribió en los últimos ${DIAS} días`]] : []));
 }
 
@@ -85,6 +87,8 @@ try {
     const { domains = [] } = await leer("domains_get_domains");
     const d = domains.find((x) => x.domain_name === "jauria.club");
     console.log(`Conectado. Envíos que quedan hoy: ${plan.find((p) => p.creditsType === "sendLimit")?.credits ?? "?"}. jauria.club ${d?.authenticated ? "verificado" : "SIN VERIFICAR: no enviar"}.`);
+    const { contacts = [] } = await leer("transac_templates_get_transac_blocked_contacts", { limit: 100 });
+    for (const c of contacts) console.log(`No le llega nada de Jauría: ${c.email} (${c.reason?.code}, ${c.blockedAt?.slice(0, 10)})`);
   } else if (orden === "ver" || orden === "enviar") {
     const correos = cargar(ruta);
     const no = await aQuienNo(correos);
