@@ -224,6 +224,16 @@ test("el ejemplo de «El grupo en ruta» de la portada se lee entero en el móvi
   expect(await linea.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
 });
 
+test("en un móvil pequeño, el botón de crear el grupo se ve sin bajar", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await expect(page.locator("#cta-principal").getByRole("link", { name: "Crea tu club o grupo" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText("ponen su nombre y tocan «Voy», sin crearse cuenta")).toBeVisible();
+  // En uno normal, además, asoma la muestra de la app.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText("Próxima salida · faltan 3 días").first()).toBeInViewport();
+});
+
 test("en el móvil más estrecho ni la portada ni la web de un club se van de lado", async ({ page }) => {
   // A 320 px sobraban 13 px en la portada (el carné del móvil de muestra) y 3 en la web de un club con un correo
   // largo (24/12/2026).
