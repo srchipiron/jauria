@@ -22,6 +22,7 @@ export function Clasificacion({
   temporada,
   siempre,
   ajustes,
+  soloTemporada = false,
 }: {
   slug: string;
   yo: string;
@@ -30,6 +31,8 @@ export function Clasificacion({
   siempre: Progreso[];
   /** Rangos y puntos que tiene puestos la administración. */
   ajustes: AjustesManada;
+  /** Sin las pestañas: la de una temporada ya terminada. */
+  soloTemporada?: boolean;
 }) {
   const [desdeSiempre, setDesdeSiempre] = useState(false);
   // El rango es el de toda la vida, se mire la temporada o no.
@@ -42,7 +45,7 @@ export function Clasificacion({
 
   return (
     <>
-      <div role="tablist" aria-label="Periodo" className="mb-3 grid grid-cols-2 gap-2">
+      <div role="tablist" aria-label="Periodo" hidden={soloTemporada} className={cn("mb-3 grid-cols-2 gap-2", soloTemporada ? "hidden" : "grid")}>
         {[
           { texto: `Temporada ${anio}`, activo: !desdeSiempre, poner: false },
           { texto: "Desde siempre", activo: desdeSiempre, poner: true },

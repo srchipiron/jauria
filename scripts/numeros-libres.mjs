@@ -13,7 +13,19 @@ const REPO = "srchipiron/jauria";
 const sinGithub = process.argv.includes("--sin-github");
 
 function sh(cmd, args) {
-  return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
+}
+
+// Todos los ficheros de una petición: GitHub los da de 100 en 100 y por orden alfabético, y en una de 137 `package.json` y
+// `supabase/` caían en la segunda página. El 25/12/2026 dio por libre la 0.89.72 con cuatro peticiones por delante.
+function ficherosDe(numero) {
+  const todos = [];
+  for (let pagina = 1; pagina <= 30; pagina++) {
+    const tanda = JSON.parse(sh("gh", ["api", `repos/${REPO}/pulls/${numero}/files?per_page=100&page=${pagina}`]));
+    todos.push(...tanda);
+    if (tanda.length < 100) break;
+  }
+  return todos;
 }
 
 // «0.63.1» → [0, 63, 1]
@@ -70,7 +82,7 @@ if (!sinGithub) {
   try {
     const abiertas = JSON.parse(sh("gh", ["api", `repos/${REPO}/pulls?state=open&base=desarrollo&per_page=100`]));
     for (const p of abiertas) {
-      const ficheros = JSON.parse(sh("gh", ["api", `repos/${REPO}/pulls/${p.number}/files?per_page=100`]));
+      const ficheros = ficherosDe(p.number);
       const suyas = ficheros
         .filter((f) => f.status === "added" && f.filename.startsWith("supabase/migrations/"))
         .map((f) => numMigracion(f.filename))

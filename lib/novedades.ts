@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.76",
+    fecha: "2026-12-25",
+    titulo: "Cómo ha quedado el año, desde el día 1",
+    cambios: [
+      "El 1 de enero la liga empieza de cero, pero en «Ranking» → «Clasificación» sigues viendo cómo ha quedado 2026, con su podio. El 15, cuando ya no se puede pasar más lista, el podio pasa al palmarés.",
+      "Si vas empatado a puntos con alguien, vais en el mismo puesto en todas partes. Antes la clasificación decía una cosa y «Tú» otra.",
+    ],
+    nota: "Después de un año entero sumando, lo mínimo es poder enseñar la clasificación en la comida de Reyes.",
+  },
+  {
     version: "0.89.75",
     fecha: "2026-12-24",
     titulo: "Una ruta desde tu pueblo, para quien sea",
@@ -50,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "En «Rutas abiertas», entre las que ya se hicieron, puedes quedarte solo con las que tienen curvas.",
     ],
     nota: "La idea me la dio la app de rutas de otro motero, que está muy currada. El «¿y el domingo por dónde?» del grupo de WhatsApp ya tiene por dónde empezar.",
-  },
-  {
-    version: "0.89.73",
-    fecha: "2026-12-24",
-    titulo: "¿Te gusta la ruta de otros? «Voy»",
-    cambios: [
-      "Si ya estás en un club o grupo, abres una salida abierta de otro, le das a «Voy» y listo: cuentas en las plazas y quien la lleva sabe que vas y de dónde vienes. Antes tenías que pedir entrar en su club.",
-      "Te queda apuntada en tu Jauría, en «Salidas» → «Con otros clubes», y te borras cuando quieras.",
-      "Al crear tu club o grupo encuentro tu pueblo aunque lo escribas a tu manera: sin «El», con la provincia detrás, en castellano o con una letra bailando.",
-    ],
-    nota: "Para rodar un domingo con otra gente no hace falta hacerse socio de nada.",
   },
 ];
 
@@ -116,6 +115,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "En la salida abierta de otro club o grupo, si ya estás en uno, le das a «Voy» y vas: cuentas en las plazas, quien la lleva sabe de dónde vienes y te queda en «Con otros clubes».",
       "Si te quedas sin cobertura al mandar algo, no se te va la pantalla: te lo dice y lo escrito sigue ahí para probar otra vez.",
       "Con las plazas contadas, «Voy» cuenta también a los inscritos y a quien viene de otros clubes.",
       "El día de la salida, si la organizas, ves antes «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",

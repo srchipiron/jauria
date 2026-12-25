@@ -18,7 +18,7 @@ import { encuestasDelClub } from "@/lib/encuestas";
 import { SubidaDeRango } from "@/components/subida-de-rango";
 import { ajustesManada } from "@/lib/ajustes-manada";
 import { MetaDelClub, TuRival } from "@/components/manada-piezas";
-import { nombreConEstrellas, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, retosParaCelebrar } from "@/lib/manada";
+import { nombreConEstrellas, puestoEn, puntosDeSalida, rangoDe, rival, salidaDaPuntos, type Progreso, type Reto, retosParaCelebrar } from "@/lib/manada";
 import { TarjetaNoticia, TituloSeccion, Vacio } from "@/components/tarjetas";
 import { cuantoFalta, hora, trozosFecha } from "@/lib/formato";
 import { exigirSocio, misBloqueados, misClubes } from "@/lib/sesion";
@@ -196,7 +196,8 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const miRival = veoLoPrivado ? rival((liga ?? []) as Progreso[], usuario.id) : null;
   // Cómo te has movido en la liga desde la última vez (te han adelantado o has adelantado).
   const ligaConPuntos = ((liga ?? []) as Progreso[]).filter((p) => p.puntos > 0 || p.usuario_id === usuario.id);
-  const miPuesto = ligaConPuntos.findIndex((p) => p.usuario_id === usuario.id) + 1;
+  const miSitio = ligaConPuntos.findIndex((p) => p.usuario_id === usuario.id);
+  const miPuesto = miSitio < 0 ? 0 : puestoEn(ligaConPuntos, miSitio);
   const delanteEnLiga = ligaConPuntos.slice(0, Math.max(0, miPuesto - 1)).map((p) => ({ id: p.usuario_id, nombre: p.mote?.trim() || p.nombre, puntos: p.puntos }));
   const misRetos = (retos ?? []) as Reto[];
   const meta = (metaClub?.meta_km as number | null) ?? null;
@@ -304,7 +305,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
           clave={`${club.id}:${ANIO()}`}
           puesto={miPuesto}
           delante={delanteEnLiga}
-          misPuntos={ligaConPuntos[miPuesto - 1]?.puntos ?? 0}
+          misPuntos={ligaConPuntos[miSitio]?.puntos ?? 0}
           enlace={`/c/${slug}/ranking`}
         />
       ) : null}
