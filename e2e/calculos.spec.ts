@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { kilometros, nombreDeGpx, puntosDeGpx, type Punto } from "../lib/gpx";
 import { cercaDeLaRuta } from "../lib/peligros";
 import { leerEuros } from "../lib/formato";
+import { puestoEn, rival, temporadaPorCerrar, type Progreso } from "../lib/manada";
 
 // Cuentas que no necesitan la app abierta (van con el recorrido porque es lo que pasa la comprobación de cada petición).
 
@@ -42,4 +43,21 @@ test("un aviso en mitad de una recta larga cuenta como «en la ruta»", () => {
 test("«1.200» son mil doscientos euros", () => {
   expect(leerEuros("1.200")).toBe(1200);
   expect(leerEuros("12,5")).toBe(12.5);
+});
+
+test("en la liga, con los mismos puntos el mismo puesto, también en «Vas 2º»", () => {
+  const liga = [["ana", 746], ["bea", 526], ["cris", 526], ["dani", 100]].map(([usuario_id, puntos]) => ({ usuario_id, puntos }) as unknown as Progreso);
+  // Auditoría del 25/12/2026: cris salía segunda en la clasificación, y «vas 3º» y con el bronce en el resumen del año.
+  expect(rival(liga, "cris")).toMatchObject({ puesto: 2, distancia: 1 });
+  expect(rival(liga, "dani")).toMatchObject({ puesto: 4, distancia: 427 });
+  expect(liga.map((_, i) => puestoEn(liga, i))).toEqual([1, 2, 2, 4]);
+});
+
+test("del 1 al 14 de enero, en hora peninsular, se enseña cómo quedó el año que acaba de terminar", () => {
+  expect(temporadaPorCerrar(new Date("2026-12-31T22:59:00Z"))).toBeNull();
+  // Las doce campanadas: en la península ya es 1 de enero.
+  expect(temporadaPorCerrar(new Date("2026-12-31T23:00:00Z"))).toBe(2026);
+  expect(temporadaPorCerrar(new Date("2027-01-14T22:59:00Z"))).toBe(2026);
+  // El 15 a las 00:00 lo guarda el palmarés.
+  expect(temporadaPorCerrar(new Date("2027-01-14T23:00:00Z"))).toBeNull();
 });

@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.72",
+    fecha: "2026-12-25",
+    titulo: "Cómo ha quedado el año, desde el día 1",
+    cambios: [
+      "El 1 de enero la liga empieza de cero, pero en «Ranking» → «Clasificación» sigues viendo cómo ha quedado 2026, con su podio. El 15, cuando ya no se puede pasar más lista, el podio pasa al palmarés.",
+      "Si vas empatado a puntos con alguien, vais en el mismo puesto en todas partes. Antes la clasificación decía una cosa y «Tú» otra.",
+    ],
+    nota: "Después de un año entero sumando, lo mínimo es poder enseñar la clasificación en la comida de Reyes.",
+  },
+  {
     version: "0.89.71",
     fecha: "2026-12-24",
     titulo: "Cambias la hora y guardas, sin bajar",
@@ -51,17 +61,6 @@ export const NOVEDADES: Novedad[] = [
       "La campana baja cuando miras los avisos, y en el chat la caja de escribir está siempre abajo.",
     ],
     nota: "Los avisos del móvil estaban desde hace semanas, pero había que marcar una casilla, guardar y luego dar permiso en otro botón. Casi nadie los tenía puestos, y no me extraña.",
-  },
-  {
-    version: "0.89.69",
-    fecha: "2026-12-24",
-    titulo: "Sin punto en el mapa también se sale",
-    cambios: [
-      "Si creaste la salida y no pusiste el punto de encuentro en el mapa, al llegar pulsa «Estoy aquí» y ese sitio queda puesto. Antes la salida se cancelaba sola.",
-      "El día de la salida, desde dos horas antes, «Estoy aquí» sale arriba del todo, debajo del nombre y el sitio. Estaba tan abajo que había que buscarlo.",
-      "Poner el punto que faltaba ya no manda a los apuntados el aviso de que la salida ha cambiado. Si lo mueves de sitio, sí.",
-    ],
-    nota: "«En la gasolinera de siempre» lo entiende todo el mundo. No tenía sentido que la app os tirara la salida por no haber tocado un mapa.",
   },
 ];
 
@@ -115,6 +114,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Si creaste la salida sin punto en el mapa, al llegar pulsas «Estoy aquí» y ese sitio queda puesto; y ese botón sale arriba del todo desde dos horas antes.",
       "Si te quedas sin cobertura al mandar algo, no se te va la pantalla: te lo dice y lo escrito sigue ahí para probar otra vez.",
       "Con las plazas contadas, «Voy» cuenta también a los inscritos y a quien viene de otros clubes.",
       "El día de la salida, si la organizas, ves antes «Estoy aquí» y debajo «Prepara la salida», con lo que te falte.",

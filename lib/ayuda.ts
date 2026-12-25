@@ -360,7 +360,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Qué es la liga y el palmarés?",
     respuesta:
-      "La liga es la clasificación de la temporada: empieza a cero el 1 de enero, así que cualquiera puede ganarla, también quien acaba de llegar. Los tres primeros se quedan en el palmarés del club con su medalla, que sale el 15 de enero (hasta entonces se puede pasar lista de las salidas de finales de diciembre), y también el fichaje del año (el nuevo que más puntos hizo). En el ranking y en el inicio ves a quién tienes delante y cuántos puntos te faltan para adelantarle.",
+      "La liga es la clasificación de la temporada: empieza a cero el 1 de enero, así que cualquiera puede ganarla, también quien acaba de llegar. Los tres primeros se quedan en el palmarés del club con su medalla, que sale el 15 de enero (del 1 al 14 ves en «Clasificación» cómo ha quedado el año, y hasta entonces se puede pasar lista de las salidas de finales de diciembre), y también el fichaje del año (el nuevo que más puntos hizo). En el ranking y en el inicio ves a quién tienes delante y cuántos puntos te faltan para adelantarle.",
     palabras: "liga temporada clasificacion palmares podio medalla campeon rival adelantar fichaje",
     donde: { texto: "Ver la liga", ruta: "/ranking" },
   },

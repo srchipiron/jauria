@@ -184,6 +184,18 @@ export function puntosDeSalida(km: number | null | undefined, ajustes: AjustesMa
   return sinOrganizador ? Math.min(puntos, ajustes.puntos.tope_dia_libre ?? 200) : puntos;
 }
 
+/** El puesto en una lista ya ordenada por puntos: con los mismos puntos, el mismo puesto (como en la clasificación). */
+export const puestoEn = (lista: { puntos: number }[], i: number) => lista.findIndex((p) => p.puntos === lista[i]!.puntos) + 1;
+
+/**
+ * La temporada que acaba de terminar y aún no está en el palmarés: del 1 al 14 de enero, la del año anterior. En esos
+ * días todavía se puede pasar la lista de las salidas de diciembre (`palmares_del_club` la guarda el 15).
+ */
+export function temporadaPorCerrar(ahora: Date): number | null {
+  const [anio, mes, dia] = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(ahora).split("-").map(Number) as [number, number, number];
+  return mes === 1 && dia < 15 ? anio - 1 : null;
+}
+
 /** El de arriba en la clasificación: a quién tienes que adelantar y por cuánto. Si vas primero, quién te sigue. */
 export function rival(lista: Progreso[], yo: string) {
   const conPuntos = lista.filter((p) => p.puntos > 0 || p.usuario_id === yo);
@@ -197,7 +209,7 @@ export function rival(lista: Progreso[], yo: string) {
     return { puesto: 1, delante: null, detras: segundo ?? null, distancia: segundo ? mio.puntos - segundo.puntos : 0 };
   }
   const delante = conPuntos[i - 1]!;
-  return { puesto: i + 1, delante, detras: null, distancia: delante.puntos - mio.puntos + 1 };
+  return { puesto: puestoEn(conPuntos, i), delante, detras: null, distancia: delante.puntos - mio.puntos + 1 };
 }
 
 /** Los retos del mes cumplidos, para celebrarlos al verlos por primera vez (`CelebrarLogros`; el reto lleva el mes en su

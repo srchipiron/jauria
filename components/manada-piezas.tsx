@@ -3,7 +3,7 @@ import { CalendarCheck, Camera, Check, Crown, Flag, Medal, Route, Swords, Target
 import { Avatar } from "@/components/avatar";
 import { cuantos, fechaCorta } from "@/lib/formato";
 import { urlDeFoto } from "@/lib/fotos";
-import { type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
+import { puestoEn, type ClubDeLiga, type Movimiento, type Progreso, type Reto } from "@/lib/manada";
 import { nombreVisible, type TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +27,8 @@ export function TuRival({
   compacto?: boolean;
 }) {
   const otro = r.delante ?? r.detras;
+  // Con los mismos puntos: a distancia 1 del de arriba (hay que pasarle) o a 0 del de abajo.
+  const empate = r.delante ? (r.distancia === 1 ? r.delante : null) : r.detras && r.distancia === 0 ? r.detras : null;
   const alcanza = r.delante && proxima && proxima.puntos >= r.distancia;
   return (
     <section
@@ -49,7 +51,11 @@ export function TuRival({
         <p className="text-xs font-bold tracking-widest text-primary uppercase">
           Liga {anio} · vas {r.puesto}º
         </p>
-        {r.delante ? (
+        {empate ? (
+          <p className="text-lg leading-snug">
+            Empate con <strong>{nombreVisible(empate)}</strong>: un punto más y te pones delante.
+          </p>
+        ) : r.delante ? (
           <p className="text-lg leading-snug">
             {r.distancia === 1 ? "Te falta" : "Te faltan"} <strong>{cuantos(r.distancia, "punto", "puntos")}</strong> para adelantar a <strong>{nombreVisible(r.delante)}</strong>.
             {proxima ? (
@@ -238,8 +244,8 @@ export function Palmares({ slug, podios, yo }: { slug: string; podios: Podio[]; 
             {p.puestos.map((q, i) => (
               <li key={q.usuario_id}>
                 <Link href={`/c/${slug}/socios/${q.usuario_id}`} className={cn("flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-tono/5", q.usuario_id === yo && "bg-primary/10")}>
-                  <span className="text-2xl" aria-label={`${i + 1}º`}>
-                    {MEDALLA[i]}
+                  <span className="text-2xl" aria-label={`${puestoEn(p.puestos, i)}º`}>
+                    {MEDALLA[puestoEn(p.puestos, i) - 1]}
                   </span>
                   <Avatar nombre={nombreVisible(q)} foto={q.foto_ruta} className="size-9 text-sm" />
                   <span className="min-w-0 flex-1 truncate font-semibold">{nombreVisible(q)}</span>

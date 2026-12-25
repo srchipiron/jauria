@@ -18,11 +18,13 @@ import { LigaDeClubes, Palmares, RetosDelMes, TuRival, UltimosPuntos, type Podio
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import {
   nombreConEstrellas,
+  puestoEn,
   puntosDeSalida,
   racha,
   rangoDe,
   rival,
   salidaDaPuntos,
+  temporadaPorCerrar,
   type AjustesManada,
   type ClubDeLiga,
   type Movimiento,
@@ -72,10 +74,13 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
 
   const ahora = new Date();
   const anio = anioDe(ahora);
+  // Del 1 al 14 de enero, cómo ha quedado el año que acaba de terminar: el palmarés no lo tiene hasta el 15 y la liga nueva
+  // está a cero, así que no se veía en ningún sitio (auditoría del 25/12/2026).
+  const anioPorCerrar = temporadaPorCerrar(ahora);
   const supabase = await crearCliente();
   // Todo a la vez: las dos clasificaciones, tus retos, tus puntos, la próxima salida, el palmarés (guardado al cerrar
   // cada temporada) y la Liga de clubes.
-  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proximas }, { data: palmares }, { data: ligaDeClubes }, logros] =
+  const [{ data: siempre }, { data: temporada }, { data: retos }, { data: movimientos }, { data: proximas }, { data: palmares }, { data: ligaDeClubes }, logros, { data: porCerrar }] =
     await Promise.all([
       supabase.rpc("manada_con_rango", { p_club: club.id }),
       supabase.rpc("manada", { p_club: club.id, p_anio: anio }),
@@ -94,6 +99,7 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       supabase.rpc("palmares_del_club", { p_club: club.id }),
       supabase.rpc("liga_clubes", { p_mes: null, p_tipo: club.tipo === "grupo" ? "grupo" : "club" }),
       cargarLogros(club.id),
+      anioPorCerrar ? supabase.rpc("manada", { p_club: club.id, p_anio: anioPorCerrar }) : Promise.resolve({ data: null }),
     ]);
   const proximasIds = proximas;
   // Para «Gana puntos ahora»: a cuáles de las próximas voy, y mi última salida (para sus fotos y la moto del día).
@@ -192,8 +198,9 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
   acciones.push({ Icono: UserPlus, texto: "Trae a un amigo: cuando vaya a su primera salida", puntos: `+${aj.puntos.traer}`, href: `/c/${slug}/perfil#trae` });
   // Quienes te llevan ventaja en la liga de este año (para «te ha adelantado…»).
   const conPuntosLiga = liga.filter((p) => p.puntos > 0 || p.usuario_id === usuario.id);
-  const miPuesto = conPuntosLiga.findIndex((p) => p.usuario_id === usuario.id) + 1;
-  const misPuntosLiga = conPuntosLiga[miPuesto - 1]?.puntos ?? 0;
+  const miSitio = conPuntosLiga.findIndex((p) => p.usuario_id === usuario.id);
+  const miPuesto = miSitio < 0 ? 0 : puestoEn(conPuntosLiga, miSitio);
+  const misPuntosLiga = conPuntosLiga[miSitio]?.puntos ?? 0;
   const delanteEnLiga = conPuntosLiga.slice(0, Math.max(0, miPuesto - 1)).map((p) => ({ id: p.usuario_id, nombre: p.mote?.trim() || p.nombre, puntos: p.puntos }));
 
   return (
@@ -373,10 +380,23 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
           <Hourglass className="size-4 shrink-0" />
           {diasQuedan
             ? `Quedan ${diasQuedan} ${diasQuedan === 1 ? "día" : "días"}. El 1 de enero empieza otra a cero, y el podio de esta sale en el palmarés el 15 de enero.`
-            : "Último día de la temporada."}
+            : "Último día de la temporada. Mañana verás aquí cómo ha quedado, y el podio sale en el palmarés el 15 de enero."}
         </p>
         <Clasificacion slug={slug} yo={usuario.id} anio={anio} temporada={liga} siempre={todos} ajustes={aj} />
       </section>
+
+      {anioPorCerrar && ((porCerrar ?? []) as Progreso[]).some((p) => p.puntos > 0) ? (
+        <section>
+          <TituloSeccion>Así ha quedado {anioPorCerrar}</TituloSeccion>
+          <p className="-mt-2 mb-3 text-muted-foreground">
+            Aún puede cambiar algo: hasta el 14 de enero se puede pasar la lista de las últimas salidas de diciembre. El 15 el podio pasa al palmarés.
+          </p>
+          <Clasificacion slug={slug} yo={usuario.id} anio={anioPorCerrar} temporada={porCerrar as Progreso[]} siempre={todos} ajustes={aj} soloTemporada />
+          <Link href={`/c/${slug}/resumen/${anioPorCerrar}`} className="mt-3 inline-flex min-h-11 items-center font-semibold text-primary">
+            Ver el resumen de {anioPorCerrar}
+          </Link>
+        </section>
+      ) : null}
 
       {/* Clubes contra clubes y grupos contra grupos. Con uno solo no hay liga: se invita a traer a otro. */}
       <section>

@@ -8,6 +8,7 @@ import { BotonImprimir } from "@/components/boton-imprimir";
 import { TituloSeccion, Vacio } from "@/components/tarjetas";
 import { urlDeFoto } from "@/lib/fotos";
 import { fechaConAnio, isoAFechaLocal } from "@/lib/formato";
+import { puestoEn } from "@/lib/manada";
 import { exigirSocio } from "@/lib/sesion";
 import { SinPlan } from "@/components/sin-plan";
 import { crearCliente } from "@/lib/supabase/server";
@@ -153,8 +154,8 @@ export default async function ResumenDelAnio({ params }: { params: Promise<{ clu
               <ol className="flex flex-col gap-2">
                 {podio.map((m, i) => (
                   <li key={m.usuario_id} className="flex items-center gap-3 rounded-2xl border bg-card p-3">
-                    <span className="text-3xl" aria-label={`Puesto ${i + 1}`}>
-                      {MEDALLAS[i]}
+                    <span className="text-3xl" aria-label={`Puesto ${puestoEn(podio, i)}`}>
+                      {MEDALLAS[puestoEn(podio, i) - 1]}
                     </span>
                     <Avatar nombre={nombreVisible(m)} foto={m.foto_ruta} className="size-11" />
                     <span className="min-w-0 flex-1">
