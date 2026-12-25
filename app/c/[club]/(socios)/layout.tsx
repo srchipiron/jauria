@@ -10,7 +10,8 @@ import { salir } from "@/lib/acciones";
 import { dejarDeArreglar } from "@/lib/acciones-admin";
 import { Button } from "@/components/ui/button";
 import { urlDeFoto } from "@/lib/fotos";
-import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, clubesParaCambiar, usuarioActual } from "@/lib/sesion";
+import { clubPorSlug, entraEnElPanel, exigirSocio, misAvisos, clubesParaCambiar, misClubes, usuarioActual } from "@/lib/sesion";
+import { ClubDeArranque } from "@/components/club-de-arranque";
 import { CambiarDeClub } from "@/components/cambiar-de-club";
 import { esClub, papelEnElClub } from "@/lib/tipos";
 import { TutorialAlAbrir } from "@/components/guia-paso-a-paso";
@@ -42,6 +43,8 @@ export default async function MarcoDelSocio({ children, params }: Props) {
         miClub.permisos,
         (vistas.data ?? []).map((v) => v.guia as string),
       ).map((g) => guiaPara(g, club.tipo));
+  // Solo los suyos: la administración de Jauría también entra a arreglar los de los demás.
+  const esMio = (await misClubes()).some((c) => c.club_id === club.id);
   const logo = urlDeFoto(club.logo_ruta, "pequena");
   const { avisos, preferencias } = avisosYPreferencias ?? (await misAvisos(club.id));
 
@@ -54,6 +57,7 @@ export default async function MarcoDelSocio({ children, params }: Props) {
       pantalla={preferencias.en_pantalla}
       tipo={club.tipo}
     >
+      {esMio ? <ClubDeArranque slug={club.slug} /> : null}
       <div className="fondo-club" style={{ "--primary": club.color } as React.CSSProperties}>
         {guiasAlAbrir.length ? <TutorialAlAbrir guias={guiasAlAbrir} slug={club.slug} /> : null}
         {yo?.laboratorio ? (

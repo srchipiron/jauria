@@ -330,7 +330,7 @@ export async function Portada({ q = "" }: { q?: string }) {
         </header>
 
         {/* Lo primero que se ve */}
-        <section data-parte="inicio" className="aparece relative lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14">
+        <section data-parte="inicio" className="relative lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14">
           <div>
           <p className="rotulo mb-4 text-primary">Para motoclubs, grupos y amigos que salen en moto</p>
           <h1 className="titular text-[3.35rem] sm:text-7xl">

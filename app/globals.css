@@ -261,9 +261,10 @@
   position: relative;
   animation: entra-pantalla 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
+/* Empieza ya legible: desde invisible, el móvil contaba (y se notaba) la pantalla vacía hasta que acababa el gesto. */
 @keyframes entra-pantalla {
   from {
-    opacity: 0;
+    opacity: 0.5;
     top: 6px;
   }
   to {

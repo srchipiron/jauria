@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.83",
+    fecha: "2026-12-25",
+    titulo: "Abre antes",
+    cambios: [
+      "La app instalada en Android va derecha a tu club al abrirla, sin dar un rodeo antes. Con mala cobertura es donde más se nota.",
+      "Si estás en más de un club o grupo, se abre en el último que miraste, y no siempre en el mismo.",
+      "La portada enseña el texto a la primera, sin ese medio segundo en blanco.",
+    ],
+    nota: "Con los guantes puestos y el grupo esperando, medio segundo se hace largo.",
+  },
+  {
     version: "0.89.82",
     fecha: "2026-12-25",
     titulo: "Los correos, repasados uno a uno",
@@ -50,16 +61,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Cuando quedas con los tuyos vas a lo que vas, y el móvil es lo último en lo que piensas. Ahora se acuerda él.",
   },
-  {
-    version: "0.89.80",
-    fecha: "2026-12-25",
-    titulo: "Vuestro año, en una imagen",
-    cambios: [
-      "En «Resumen del año» hay una imagen para WhatsApp o historias con vuestras salidas, los km de las oficiales y cuántos habéis rodado. Sin nombres.",
-      "El 1 de enero, a las once, la campana te avisa de que ya está el resumen del año que termina. Si tienes puestos los avisos del móvil, también te llega ahí.",
-    ],
-    nota: "A las once, que en Año Nuevo no se despierta a nadie. Feliz entrada de año y nos vemos en la carretera.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -67,6 +68,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "«Resumen del año» tiene una imagen para WhatsApp o historias con vuestras salidas, los km de las oficiales y cuántos habéis rodado, sin nombres; y el 1 de enero te aviso de que ya está.",
       "En «Junta» → «Invitar» eliges a quién: al grupo de WhatsApp entero, con el mensaje ya escrito y la próxima salida; a una persona; o a quien tengas delante, con un código grande.",
       "En una salida con ruta ves en qué kilómetro está cada radar fijo, en qué carretera y si es de tramo, con la lista pública de la DGT. Es para prepararla: con la salida en marcha no aparecen.",
       "Al corregir una salida, una noticia o tu perfil, el botón de guardar se queda a la vista en cuanto cambias algo.",
