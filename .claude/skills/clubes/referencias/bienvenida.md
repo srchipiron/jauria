@@ -4,8 +4,8 @@ Que no se queden con la app vacía. Dueño, 10/12/2026: «Quiero que se sientan 
 
 ## 1. Quién ha entrado y cómo arranca
 
-En pruebas, solo lectura (`execute_sql` contra `xaqslurfikonzbesmyru`): `peticiones_alta` nuevas, `clubes.creado_en`,
-solicitudes y gente nueva en `miembros`. No cuentan los clubes de prueba ni la simulación (`lobos-del-cabo`).
+En pruebas, solo lectura (`execute_sql` contra `xaqslurfikonzbesmyru`): `peticiones_alta` nuevas (`creada_en`,
+`confirmada_en`), `clubes.creado_en`, `solicitudes.creado_en` y gente nueva en `miembros` (`alta_en`). No cuentan los clubes de prueba ni la simulación (`lobos-del-cabo`).
 
 De los clubes y grupos de los últimos 30 días: cuántos son, si han invitado, si alguien aceptó, cuántas salidas tienen y
 cuándo entró por última vez quien lo creó. Piden una mano si:
@@ -54,7 +54,8 @@ desde `hola@jauria.club`. Uno por club cada 5 días como mucho, y nunca a quien 
 
 ## 5. No repetirse
 
-El seguimiento va en la base de la página privada del taller, nunca en el repositorio: `ArtifactData` sobre
-`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`, colección `social`, un documento por club con su `slug`: `alta`, `paso`
+El seguimiento va en la base de la página privada del taller, nunca en el repositorio:
+`https://claude.ai/artifact/NNmcdeyMiGM9ze5b3wsrqc`, colección `social` (con `ArtifactData` o, si no está, con `db_list` y
+`db_write` de claude-artifacts y el `slug` `ad1a068d-7cd0-4afe-a685-fff84fb954d7`; se cargan con ToolSearch), un documento por club con su `slug`: `alta`, `paso`
 (pidió alta · confirmó · invitó · tiene gente · primera salida · rueda), `revisado`, `bienvenida`, `ultimo_mensaje`, `notas`.
 Leerlo antes de escribir a nadie. Si no se puede leer, no se manda bienvenida ese día y se dice.
