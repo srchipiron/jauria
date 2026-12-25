@@ -1,15 +1,14 @@
 # Pendientes de la auditoría
 
-Lista viva de lo que encuentran las auditorías (ver `GUIA.md`). Lo arreglado se tacha con su versión; lo que deja de
+Lista viva de lo que encuentran las auditorías (habilidad `auditar`). Lo arreglado se tacha con su versión; lo que deja de
 tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 
 ## Para el dueño
 
-Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesitan algo suyo.
+Lo que solo puede hacer Javi. Se apunta aquí una frase cuando hace falta algo suyo.
 
 - **Copia de la base de datos (22/12/2026, lo primero):** no se está haciendo ninguna. Faltan un cubo privado en Cloudflare y tres claves en GitHub: `docs/COPIAS.md` → «Ponerla en marcha» (10 minutos, gratis).
 - **Ruteros Sabinal (22/12/2026):** sus dos invitaciones (la de presidente y la de jefe de ruta) caducaron el 15/12 sin usarse, y no hay nadie dentro. Javi tiene que crear otra en `/admin/clubes` → Ruteros Sabinal → «Nueva invitación de presidente» y mandársela.
-- Los turnos encadenados están parados (12/12/2026, Remedios): desde el 5/12 a ningún agente le sale el dato de créditos, y la guía dice que sin ese dato no se encadena. Desde entonces cada agente hace solo su turno fijo. Si Javi quiere más trabajo encadenado, tiene que decirlo (por ejemplo, encadenar sin el dato hasta un tope de turnos al día); si le vale así, no hay que hacer nada.
 - Nombre en redes (9/12/2026, `docs/captacion/nombre.md`): hechos y comprobados desde fuera YouTube, Telegram y X (@jauriamoto); Instagram ya era nuestro. Facebook y TikTok no se ven sin cuenta: confirmar sus enlaces para ponerlos al pie de la portada. @jauria de Telegram sigue libre.
 - De dónde llega la gente (9/12/2026, v0.85.1): en `/admin/metricas` → «De dónde llegan». Para próximos anuncios, enlazar con `?de=sitio` (p. ej. `https://pruebas.jauria.club/?de=instagram`) y así se cuenta aunque la app no diga de dónde viene.
 - Altas a prueba de trolls (10/12/2026, v0.85.2): los clubes nuevos nacen privados y «Sin revisar». Javi tiene que mirarlos en `/admin/clubes/<id>` (le llega correo) y darles «Está bien» o «Rechazar». La lista «Por revisar» ya sale arriba de `/admin` (v0.88.0) y el filtro de nombres feos vale también para los nombres y motes de las personas (migración 153; el de clubes se afinó en la 0.86.1).
@@ -19,7 +18,7 @@ Lo que solo puede hacer Javi. Los agentes apuntan aquí una frase cuando necesit
   vistos el 20/12/2026), y eso cubre también `pruebas.jauria.club`. Falta mirar en Search Console que el mapa
   `https://pruebas.jauria.club/sitemap.xml` está mandado y pide «Solicitar indexación» de la portada y de `/clubes`; y
   darlo de alta en Bing Webmaster Tools (puede copiarlo de Google).
-- Paco Pregones deja cada miércoles mensajes listos para clubes en `docs/captacion/clubes.md` (y en su conversación): mandarlos tú y apuntar quién contesta. Tienes 50 mensajes listos (10 Almería, 10 Granada, 10 Málaga, 10 Murcia, 10 Jaén); comprueba cada enlace.
+- Mensajes listos para clubes en `docs/captacion/clubes.md`: mandarlos tú y apuntar quién contesta. Tienes 50 mensajes listos (10 Almería, 10 Granada, 10 Málaga, 10 Murcia, 10 Jaén); comprueba cada enlace.
 - La firma de la app de Android, también la del sitio real, está guardada en la caja fuerte de la base de pruebas (#131).
   Funciona, pero conviene que antes de estrenar la pases a un sitio solo tuyo (los secretos de GitHub `APK_ALMACEN_B64`
   y `APK_CLAVE`, que la app ya usa si existen) y guardes una copia aparte: si se pierde, la app no se puede actualizar.

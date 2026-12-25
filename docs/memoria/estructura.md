@@ -61,7 +61,17 @@ supabase/
   tests/                      Pruebas pgTAP
 e2e/                          Prueba de recorrido (Playwright); `e2e/datos/dgt/` lleva XML de muestra de la DGT (`JAURIA_DGT_FICHEROS`)
 .claude/launch.json           Para abrir la app en el visor de Claude
+.claude/skills/, agents/       Habilidades propias (cerrar-tanda, publicar, auditar, clubes) y de fuera; el subagente `revisor`
+.claude/rules/, hooks/        Reglas que se cargan al tocar cada zona; la guardia
 movil/android/                APK de Android fuera de Google Play (TWA que abre pruebas); se monta en .github/workflows/apk.yml (docs/APK.md)
 public/descargas/jauria.apk   La APK que se descarga; public/.well-known/assetlinks.json, su huella
 ```
 
+## Usuarios de ejemplo (solo local, contraseña `Jauria-local-2026`)
+
+`presidente@demo.test` (Ramón, presidente) · `junta@demo.test` (Lucía) · `tesorero@demo.test` (Andrés) ·
+`ruta@demo.test`, `ruta2@demo.test` (jefes de ruta) · `socio@demo.test`…`socio4@demo.test` (Elena, Javi, Nuria, Toni) ·
+`aspirante@demo.test`, `aspirante2@demo.test` · `simpatizante@demo.test` (Pepe) · segundo club: `presidente@norte.test`,
+`socio@norte.test`, `socio2@norte.test` · `admin@jauria.test` (administración; pide código del móvil).
+Clubes: `demo` (Motoclub Viento Sur) y `ejemplo-norte` (Moto Club Cabo Mayor). `socio4@demo.test` es de la prueba de
+recorrido: no apuntarlo a nada en el seed. Las pruebas cuentan filas del seed: si cambia, revisarlas.

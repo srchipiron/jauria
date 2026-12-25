@@ -27,3 +27,16 @@ Detalle completo: `docs/memoria/base-de-datos.md` (tablas, permisos, catálogo J
 - Ojo: la prueba de recorrido deja usuarios de laboratorio y entonces fallan la 01 y la 26: `npm run db:reset`.
 - Topes que cuentan filas de una persona (como mucho N motos, avisos…): disparador `a0_candado` con
   `private.candado_por_persona(columna)` antes de contar, o peticiones a la vez se los saltan (migración 107).
+- Reglas de negocio en Postgres (disparadores y funciones); la interfaz solo avisa antes. Errores con
+  `raise exception '<español>' using hint = 'JAUxxx'` y su línea en el catálogo.
+- Cada tabla lleva `club_id` y la RLS separa clubes: `club_id = any ((select private.clubes_con('permiso'))::uuid[])`.
+- Desde la migración 20 las tablas nuevas nacen cerradas: cada migración hace sus `grant`. Columnas nuevas de `clubes`,
+  `noticias` o `salidas` no las ve `anon` sin `grant select (columna) … to anon`.
+- Datos sensibles aparte y solo por funciones: `perfiles_reservados` (teléfono, emergencia), `motos_reservado` (matrícula),
+  Mi taller (solo su dueño). No añadirlos a listados.
+- **Puntos:** todo lo de una salida mira `fue is not false` y `private.salida_cuenta`; al tocar puntos, cambiar a la vez
+  `manada`, `private.puntos_de` y `resumen_de_salida` (el tope diario está en los tres).
+- Tablas nuevas de un club que lleva la junta: su disparador `zz_registro_admin`. Claves ajenas siempre con índice.
+- En pgTAP, no comparar totales de puntos que puedan incluir retos del mes: filtrar por `concepto`.
+- Si una tabla llega a `perfiles` por dos caminos, `autor:perfiles(...)` devuelve vacío sin avisar: nombrar la clave
+  (`perfiles!<tabla>_usuario_id_fkey`) y probar la pantalla con datos.

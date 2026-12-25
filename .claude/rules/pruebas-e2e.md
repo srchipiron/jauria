@@ -14,3 +14,6 @@ paths:
 - Tras ~40 minutos seguidos el servidor de desarrollo se pone lento: reiniciar `npm run dev` antes de una tanda entera.
 - En el 3002 puede quedar una versión vieja construida: mirar la versión del pie antes.
 - En la nube, si Playwright pide `chromium_headless_shell-1248` y no está, enlazarlo a la `-1243` (`ln -sfn`).
+- `socio4@demo.test` es de la prueba de recorrido: no apuntarlo a nada en el seed. Las pruebas cuentan filas del seed: si
+  cambia, revisarlas.
+- Todo de una vez, como en GitHub: `bash scripts/comprobar-todo.sh`.
