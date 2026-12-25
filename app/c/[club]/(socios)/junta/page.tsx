@@ -13,6 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Campo, Input, Textarea } from "@/components/ui/input";
 import { crearInvitacion, descartarSolicitud, publicarNoticia } from "@/lib/acciones";
+import { caducaElEnlace } from "@/lib/enlace-de-entrada";
+import { formasDeInvitar } from "@/lib/formas-de-invitar";
 import { fechaConAnio, fechaCorta } from "@/lib/formato";
 import { clubPorSlug, entraEnElPanel, exigirSocio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
@@ -27,25 +29,6 @@ export async function generateMetadata({ params }: { params: Promise<{ club: str
 type Solicitud = { id: string; nombre: string; email: string; telefono: string | null; moto: string | null; mensaje: string | null; creado_en: string; usuario_id: string | null };
 type Miembro = { usuario_id: string; rol: Rol; cargo: string | null; perfiles: { nombre: string; mote: string | null; moto: string | null; moto_tipo: TipoMoto | null; foto_ruta: string | null; genero?: Genero | null } | null };
 type Invitacion = { id: string; nombre: string; rol: Rol; caduca_en: string; abierta: boolean };
-
-// A quién se puede invitar (el presidente no se nombra por invitación).
-const ROLES_INVITABLES: { rol: Rol; ayuda: string }[] = [
-  { rol: "socio", ayuda: "Ve todo lo del club y se apunta a las salidas." },
-  { rol: "aspirante", ayuda: "Como el socio, mientras está a prueba." },
-  { rol: "simpatizante", ayuda: "Solo ve lo público." },
-  { rol: "jefe_ruta", ayuda: "Además, crea salidas." },
-  { rol: "junta", ayuda: "Además, lleva socios, noticias y salidas." },
-];
-
-// Lo mismo, dicho para un grupo de amigos.
-const AYUDA_EN_GRUPO: Record<string, string> = {
-  socio: "Ve todo lo del grupo y se apunta a las salidas.",
-  aspirante: "Como un miembro, mientras se conocen.",
-  simpatizante: "Solo ve lo público.",
-  jefe_ruta: "Además, organiza salidas y pasa lista.",
-  junta: "Ayuda a llevar el grupo: la gente, las noticias y las salidas.",
-};
-
 
 // Panel de la junta: cada bloque sale solo si el permiso del club lo permite (y la base de datos lo vuelve a comprobar).
 export default async function Panel({ params }: { params: Promise<{ club: string }> }) {
@@ -75,7 +58,7 @@ export default async function Panel({ params }: { params: Promise<{ club: string
           .order("fijada", { ascending: false }).order("publicada_en", { ascending: false }).limit(1000)
       : nada,
     // ¿Está abierta la entrada con enlace?
-    gestionaSocios ? supabase.from("enlaces_entrada").select("activo, usos").eq("club_id", club.id).maybeSingle() : nada,
+    gestionaSocios ? supabase.from("enlaces_entrada").select("activo, usos, cambiado_en").eq("club_id", club.id).maybeSingle() : nada,
     // Abrir el panel da por vistos los avisos de gente nueva (quién ha pedido entrar o ha entrado).
     gestionaSocios ? supabase.rpc("marcar_visto", { p_canal: "gente", p_ref: club.id }) : nada,
     // Para «Te espera»: cuántas denuncias hay sin atender.
@@ -109,7 +92,8 @@ export default async function Panel({ params }: { params: Promise<{ club: string
     avisoDelPlan && { href: `/c/${slug}/junta/plan`, texto: avisoDelPlan },
     (denunciasAbiertas ?? 0) > 0 && { href: "#denuncias", texto: denunciasAbiertas === 1 ? "1 reporte por revisar" : `${denunciasAbiertas} reportes por revisar` },
   ].filter(Boolean) as { href: string; texto: string }[];
-  const entradaAbierta = Boolean((entrada as { activo: boolean } | null)?.activo);
+  const puerta = entrada as { activo: boolean; usos: number; cambiado_en: string } | null;
+  const entradaAbierta = Boolean(puerta?.activo) && caducaElEnlace(puerta!.cambiado_en).getTime() > Date.now();
   const invitaciones = (pendientes ?? []) as Invitacion[];
   const publicadas = (listaDeNoticias ?? []) as Pick<Noticia, "id" | "titulo" | "visibilidad" | "publicada_en" | "fotos" | "fijada">[];
   const generoDe = new Map(((miembros ?? []) as unknown as Miembro[]).map((m) => [m.usuario_id, m.perfiles?.genero ?? null]));
@@ -263,50 +247,30 @@ export default async function Panel({ params }: { params: Promise<{ club: string
       {gestionaSocios ? (
           <section className="order-3 xl:order-none">
             <TituloSeccion id="invitar">Invitar a un {club.tipo === "grupo" ? "miembro" : "socio"}</TituloSeccion>
-            {/* Entrada con enlace: un enlace único para todos (abierto) o solo invitaciones personales (cerrado). */}
-            <Link
-              href={`/c/${slug}/junta/entrada`}
-              className={`mb-3 flex items-center gap-3 border-l-4 bg-card py-3 pr-3 pl-4 hover:bg-muted ${entradaAbierta ? "border-exito" : "border-primary"}`}
-            >
-              
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{entradaAbierta ? "Entrada abierta con enlace" : "Un enlace para que entren todos"}</span>
-                <span className="text-sm text-muted-foreground">
-                  {entradaAbierta
-                    ? `Han entrado ${Number((entrada as { usos: number } | null)?.usos ?? 0)}. Ver el enlace, cambiarlo o cerrarlo.`
-                    : "Sin invitar uno a uno: un solo enlace para el grupo de WhatsApp."}
+            <ul className="divide-y divide-tono/10 border-y border-tono/10">
+              {formasDeInvitar(club.tipo).map((f) => (
+                <li key={f.como}>
+                  <Link href={`/c/${slug}/junta/invitar?como=${f.como}`} className="flex items-center gap-3 px-1 py-3 hover:bg-muted">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{f.opcion}</span>
+                      <span className="text-sm text-muted-foreground">{f.ayuda}</span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {entradaAbierta ? (
+              <Link href={`/c/${slug}/junta/entrada`} className="mt-3 flex items-center gap-3 border-l-4 border-exito bg-card py-3 pr-3 pl-4 hover:bg-muted">
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">Entrada abierta con enlace</span>
+                  <span className="text-sm text-muted-foreground">
+                    Han entrado {Number(puerta?.usos ?? 0)}. Ver el enlace, cambiarlo o cerrarlo.
+                  </span>
                 </span>
-              </span>
-              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-            <Card>
-              <p className="mb-4 text-muted-foreground">
-                Se crea un enlace para esa persona. Se lo pasas por WhatsApp o le enseñas el código, y ella misma se crea la cuenta.
-              </p>
-              <Formulario accion={crearInvitacion.bind(null, slug)} boton="Crear invitación">
-                <Campo etiqueta="Nombre de la persona" htmlFor="invitar-nombre">
-                  <Input id="invitar-nombre" name="nombre" required maxLength={120} />
-                </Campo>
-                <fieldset>
-                  <legend className="mb-1.5 text-sm font-medium">¿Cómo entra?</legend>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {/* En un grupo de amigos no hay aspirantes ni simpatizantes: se entra como miembro. */}
-                    {ROLES_INVITABLES.filter(({ rol }) => (deClub || (rol !== "aspirante" && rol !== "simpatizante")) && (rol !== "junta" || puede("club.administrar"))).map(({ rol, ayuda }) => (
-                      <label key={rol} className="flex cursor-pointer items-start gap-3 rounded-lg border border-input p-3 has-checked:border-primary has-checked:bg-primary/10">
-                        <input type="radio" name="rol" value={rol} defaultChecked={rol === "socio"} className="mt-1 size-5 shrink-0 accent-(--primary)" />
-                        <span>
-                          <span className="block font-semibold">{NOMBRE_ROL[rol]}</span>
-                          <span className="text-sm text-muted-foreground">{club.tipo === "grupo" ? AYUDA_EN_GRUPO[rol] : ayuda}</span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <Campo etiqueta="Email (opcional)" htmlFor="invitar-email" ayuda="Si lo sabes, le saldrá ya escrito al crear su cuenta.">
-                  <Input id="invitar-email" name="email" type="email" autoComplete="off" inputMode="email" maxLength={200} />
-                </Campo>
-              </Formulario>
-            </Card>
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            ) : null}
           </section>
       ) : null}
       </div>

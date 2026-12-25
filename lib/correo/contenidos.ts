@@ -2,7 +2,7 @@
 // (lib/correo/avisos.ts) y la galería de la administración (/admin/correos), que así enseña exactamente lo que se manda.
 
 import { enlacesParaLlegar } from "@/lib/gpx";
-import { esClub, nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
+import { nombresDeRol, palabras, type Rol, type TipoClub } from "@/lib/tipos";
 import type { Correo, FilaFicha } from "./diseno";
 
 export type ClubEnCorreo = {
@@ -159,7 +159,6 @@ export function clubRevisado(p: { sitio: string; club: ClubEnCorreo; nombre: str
  * un botón al siguiente paso. `gente`: personas dentro (con quien lo creó); `salidas`: las creadas.
  */
 export function arranqueDelClub(p: { sitio: string; club: ClubEnCorreo; nombre: string; vez: 1 | 2; gente: number; salidas: number; baja?: string }): Contenido {
-  const deClub = esClub(p.club.tipo);
   const sola = p.gente <= 1;
   const faltaGente = p.gente < 4;
   const estado = sola
@@ -174,12 +173,12 @@ export function arranqueDelClub(p: { sitio: string; club: ClubEnCorreo; nombre: 
       }
     : faltaGente
     ? {
-        parrafo: "Lo más rápido: saca el enlace de entrada y pégalo en vuestro grupo de WhatsApp. Cada uno se crea su cuenta en un minuto, sin instalar nada de las tiendas.",
-        boton: { texto: "Sacar el enlace para WhatsApp", url: `${p.sitio}/c/${p.club.slug}/junta/entrada` },
+        parrafo: "Lo más rápido: manda a vuestro grupo de WhatsApp el mensaje que ya te damos escrito. Cada uno se crea su cuenta en un minuto, sin instalar nada de las tiendas.",
+        boton: { texto: "Preparar el mensaje", url: `${p.sitio}/c/${p.club.slug}/junta/invitar?como=grupo` },
       }
     : {
         parrafo: "Crea la próxima salida que tengáis pensada: el día, el punto en el mapa y, si quieres, la ruta (se dibuja con el dedo, sin GPX). A los demás les llega el aviso.",
-        boton: { texto: "Crear la primera salida", url: `${p.sitio}/c/${p.club.slug}/${deClub ? "junta#salida" : "salidas/nueva"}` },
+        boton: { texto: "Crear la primera salida", url: `${p.sitio}/c/${p.club.slug}/salidas/nueva` },
       };
   const ficha = [
     { icono: faltaGente ? "⬜" : "✅", titulo: "Tu gente dentro", valor: sola ? "Solo tú, por ahora" : `${p.gente} personas` },

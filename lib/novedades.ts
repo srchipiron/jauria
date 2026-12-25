@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.77",
+    fecha: "2026-12-25",
+    titulo: "Meter a tu gente, con el mensaje ya escrito",
+    cambios: [
+      "En «Junta» → «Invitar» eliges a quién: al grupo de WhatsApp entero, a una persona o a quien tengas delante.",
+      "Para el grupo te doy el mensaje escrito, con el enlace y la próxima salida. Lo cambias si quieres y lo mandas.",
+      "A quien tengas delante le enseñas un código grande y entra con su móvil.",
+    ],
+    nota: "Lo que más cuesta de estrenar un grupo es ponerse a escribir el mensaje. Ese ya lo llevas hecho.",
+  },
+  {
     version: "0.89.76",
     fecha: "2026-12-25",
     titulo: "Cómo ha quedado el año, desde el día 1",
@@ -48,18 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Y al crear una salida desde ese móvil, la ruta te está esperando: se pone con un toque.",
     ],
     nota: "Pásasela al amigo que siempre pregunta «¿y por dónde vamos?». Esta vez, que lo busque él.",
-  },
-  {
-    version: "0.89.74",
-    fecha: "2026-12-24",
-    titulo: "¿Por dónde vamos? Te lo propongo",
-    cambios: [
-      "Al dibujar la ruta de una salida, dime cuántos kilómetros y hacia dónde, y te propongo una vuelta que sale de vuestro punto y vuelve a él, por pueblos y evitando las autovías. ¿No te convence? «Proponme otra», o arrastra lo que quieras cambiar.",
-      "Y si la dibujas tú, marca «Sin autovías» y la línea se va por las otras carreteras.",
-      "Cada ruta dice ahora si tiene pocas, bastantes o muchísimas curvas, y dentro de la salida, en qué kilómetros está lo más revirado.",
-      "En «Rutas abiertas», entre las que ya se hicieron, puedes quedarte solo con las que tienen curvas.",
-    ],
-    nota: "La idea me la dio la app de rutas de otro motero, que está muy currada. El «¿y el domingo por dónde?» del grupo de WhatsApp ya tiene por dónde empezar.",
   },
 ];
 
@@ -115,6 +114,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Al dibujar la ruta de una salida, dices cuántos kilómetros y hacia dónde y la app te propone una vuelta por pueblos, sin autovías; y cada ruta dice cuántas curvas tiene y en qué kilómetros está lo más revirado.",
       "En la salida abierta de otro club o grupo, si ya estás en uno, le das a «Voy» y vas: cuentas en las plazas, quien la lleva sabe de dónde vienes y te queda en «Con otros clubes».",
       "Si te quedas sin cobertura al mandar algo, no se te va la pantalla: te lo dice y lo escrito sigue ahí para probar otra vez.",
       "Con las plazas contadas, «Voy» cuenta también a los inscritos y a quien viene de otros clubes.",
