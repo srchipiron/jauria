@@ -446,12 +446,13 @@ export async function recordatoriosDeManana(sitioDado?: string) {
     if (!ids.length) continue;
     const tiempo = await malTiempoDeManana(salida.id, fila);
     // Quien lleva una salida que hay que abrir y sigue sin el punto en el mapa recibe, más abajo, el aviso de ponerlo: con ese ya basta, no se le manda además el recordatorio (eran dos correos la víspera).
-    const sinPunto = Boolean((fila as FilaSalida & { abrir_obligatorio?: boolean }).abrir_obligatorio) && fila.encuentro_lat == null;
+    const hayQueAbrirla = Boolean((fila as FilaSalida & { abrir_obligatorio?: boolean }).abrir_obligatorio);
+    const sinPunto = hayQueAbrirla && fila.encuentro_lat == null;
     for (const d of await destinatarios(ids)) {
       if (!quiere(d, "recordatorios")) continue;
       if (sinPunto && d.usuario_id === fila.creado_por) continue;
       const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
-      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio, tiempo, baja: bajas.baja });
+      const { asunto, correo } = C.recordatorio({ sitio, club, salida, nombre: d.nombre, conRadio, tiempo, abre: hayQueAbrirla && d.usuario_id === fila.creado_por ? ids.length : null, baja: bajas.baja });
       const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "recordatorio", ref: `${salida.id}:${desde.slice(0, 10)}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
       if (r === "enviado") correos++;
     }
@@ -465,7 +466,7 @@ export async function recordatoriosDeManana(sitioDado?: string) {
     const [club, [d]] = await Promise.all([elClub(fila.club_id), destinatarios([fila.creado_por!])]);
     if (!club || !d || !quiere(d, "recordatorios")) continue;
     const bajas = enlacesDeBaja(sitio, d.token, "recordatorios");
-    const { asunto, correo } = C.salidaSinPunto({ sitio, club, salida: fila, nombre: d.nombre, baja: bajas.baja });
+    const { asunto, correo } = C.salidaSinPunto({ sitio, club, salida: fila, nombre: d.nombre, van: fila.apuntados, baja: bajas.baja });
     const r = await enviarCorreo({ para: d.email, usuarioId: d.usuario_id, tipo: "sin_punto", ref: `${fila.id}:${fila.fecha.slice(0, 10)}`, asunto, correo, bajaDirecta: bajas.bajaDirecta });
     if (r === "enviado") correos++;
   }

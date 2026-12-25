@@ -118,6 +118,7 @@ self.addEventListener("push", (evento) => {
       await self.registration.showNotification(movil.titulo, {
         body: movil.cuerpo,
         tag: `club-${club}`,
+        renotify: movil.insiste === true,
         icon: "/iconos/icono-192.png",
         badge: "/iconos/icono-192.png",
         lang: "es",

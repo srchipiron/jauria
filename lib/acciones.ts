@@ -1943,6 +1943,18 @@ export async function estoyAqui(slug: string, salidaId: string, lat: number, lon
   return {};
 }
 
+/** «Sí que la hicimos»: recupera una salida que se canceló sola porque nadie la abrió. Se guarda sin puntos. */
+export async function recuperarSalida(slug: string, salidaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };
+  const supabase = await crearCliente();
+  const { error } = await supabase.rpc("recuperar_salida", { p_salida: salidaId });
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}`, "layout");
+  // El botón desaparece con el aviso rojo: el «hecho» se enseña arriba de la salida.
+  (await cookies()).set(`hecho-${salidaId}`, "Guardada. Ahora marca quién fue y sube las fotos.", { maxAge: 30, httpOnly: true, sameSite: "lax", path: `/c/${slug}/salidas/${salidaId}` });
+  redirect(`/c/${slug}/salidas/${salidaId}`);
+}
+
 /** «Hacer oficial» una salida libre: un jefe de ruta que fue, con la lista ya pasada. Desde entonces da puntos. */
 export async function hacerOficial(slug: string, salidaId: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
   if (!ES_UUID.test(salidaId)) return { error: "No se encuentra la salida." };

@@ -101,7 +101,7 @@ export const GUIAS: Guia[] = [
       {
         icono: "🔓",
         titulo: "Quien crea la salida, la abre",
-        texto: "El día de la salida, en el punto de encuentro, quien la creó pulsa «Estoy aquí». Si no la abre, o si al final solo va una persona, la salida se cancela sola.",
+        texto: "El día de la salida, en el punto de encuentro, quien la creó pulsa «Estoy aquí». Si no la abre, o si al final solo va una persona, la salida se cancela sola. Si se le olvidó, puede guardarla después con «Sí que la hicimos», sin puntos.",
       },
       {
         icono: "📍",
@@ -146,7 +146,7 @@ export const GUIAS: Guia[] = [
       {
         icono: "🔓",
         titulo: "Ábrela el día de la salida",
-        texto: "En el punto de encuentro, pulsa «Estoy aquí». Si no la abres, o si solo vas tú, se cancela sola a la hora y pico.",
+        texto: "En el punto de encuentro, pulsa «Estoy aquí». Si no la abres, o si solo vas tú, se cancela sola a la hora y pico. Te avisamos un cuarto de hora antes.",
       },
       {
         icono: "🏁",

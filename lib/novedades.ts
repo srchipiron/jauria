@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.81",
+    fecha: "2026-12-25",
+    titulo: "Que no se pierda una salida por un botón",
+    cambios: [
+      "Si creaste la salida, un cuarto de hora antes te aviso de que la abras con «Estoy aquí» al llegar. Y cuando la abres, aviso a los demás para que lo toquen también.",
+      "¿Se canceló sola y sí la hicisteis? Entra en ella y toca «Sí que la hicimos»: se guarda con su ruta, su gente y sus fotos. Sin puntos, eso sí: para eso hay que abrirla.",
+      "El correo de la víspera te recuerda que la abres tú, y si de momento solo vas tú, también te lo dice.",
+    ],
+    nota: "Cuando quedas con los tuyos vas a lo que vas, y el móvil es lo último en lo que piensas. Ahora se acuerda él.",
+  },
+  {
     version: "0.89.80",
     fecha: "2026-12-25",
     titulo: "Vuestro año, en una imagen",
@@ -48,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Es para antes de salir: con la salida en marcha no aparecen. Los móviles y los controles, tampoco.",
     ],
     nota: "Lo mejor contra un radar sigue siendo ir a la velocidad que toca. Pero saber dónde están también ayuda a no llevarse el susto.",
-  },
-  {
-    version: "0.89.78",
-    fecha: "2026-12-25",
-    titulo: "La ITV, el seguro y el carné, en tres preguntas",
-    cambios: [
-      "Si aún no has apuntado nada, toca «Mi taller» en el inicio: te pregunto hasta cuándo valen la ITV, el seguro y el carné, de uno en uno y diciéndote dónde mirarlo.",
-      "Lo que no sepas, lo saltas y lo pones otro día. Con una sola fecha ya te aviso un mes antes.",
-      "Al añadir una moto, desde ella misma le pones la ITV.",
-    ],
-    nota: "Mi taller llevaba tiempo ahí y casi nadie lo había estrenado: había que ir a buscarlo. Ahora te pregunta él.",
   },
 ];
 
@@ -227,6 +227,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "En el móvil y en el ordenador",
     cosas: [
+      "«Mi taller» te pregunta hasta cuándo valen la ITV, el seguro y el carné, de uno en uno y diciéndote dónde mirarlo. Con una sola fecha ya te avisa un mes antes.",
       "El modo en ruta, las guías y las fotos en grande se manejan también con teclado y con lector de pantalla.",
       "Cuando hay una versión nueva de la app de Android, te lo dice claro y, al actualizar, te enseña los tres pasos y en cuál vas, sin perder nada.",
       "Puedes pedir un código del móvil al entrar (verificación en dos pasos, en «Perfil» → «Tu cuenta»): si alguien se hace con tu contraseña, sin tu móvil no ve nada. Si entras con Google, no te lo pide: de eso se encarga Google.",

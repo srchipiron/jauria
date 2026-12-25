@@ -38,7 +38,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
   const [{ data: fila }, { data: mia }, { data: llegada }, { data: vuelta }, { data: terminada }, { data: papelesData }] = await Promise.all([
     supabase
       .from("salidas")
-      .select("id, titulo, fecha, estado, creado_por, ruta, punto_encuentro, encuentro_lat, encuentro_lon, abrir_obligatorio, oficial, con_organizador, fecha_puesta_en, organizador:perfiles!salidas_creado_por_fkey(nombre, mote)")
+      .select("id, titulo, fecha, estado, creado_por, ruta, punto_encuentro, encuentro_lat, encuentro_lon, abrir_obligatorio, oficial, con_organizador, fecha_puesta_en, recuperada_en, organizador:perfiles!salidas_creado_por_fkey(nombre, mote)")
       .eq("id", id)
       .eq("club_id", club.id)
       .maybeSingle(),
@@ -54,6 +54,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
     titulo: string;
     fecha: string;
     estado: string;
+    recuperada_en: string | null;
     creado_por: string | null;
     ruta: unknown;
     encuentro_lat: number | null;
@@ -103,7 +104,7 @@ export default async function EnRuta({ params }: { params: Promise<{ club: strin
 
   // Lo mismo que en la ficha de la salida: los puntos se nombran solo si esta salida los da.
   const daPuntos =
-    salida.oficial && (club.tipo !== "grupo" || salida.con_organizador || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000);
+    salida.oficial && !salida.recuperada_en && (club.tipo !== "grupo" || salida.con_organizador || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000);
 
   return (
     <ModoEnRuta

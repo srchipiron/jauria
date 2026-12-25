@@ -114,7 +114,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
       veoLoPrivado
         ? supabase
             .from("asistencias")
-            .select("salida_id, fue, salidas!inner(id, titulo, fecha, estado)")
+            .select("salida_id, fue, salidas!inner(id, titulo, fecha, estado, recuperada_en)")
             .eq("usuario_id", usuario.id)
             .eq("club_id", club.id)
             .gte("salidas.fecha", hace14)
@@ -150,7 +150,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
     !proxima && loLlevo && ((await supabase.from("salidas").select("id", { count: "exact", head: true }).eq("club_id", club.id)).count ?? 0) === 0;
   // Segunda tanda, a la vez: quién va a la próxima (sus caras), el tiempo, el chat y lo que me queda por hacer en mi
   // última salida (fotos y moto del día).
-  type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string } };
+  type Ultima = { salida_id: string; fue: boolean | null; salidas: { id: string; titulo: string; fecha: string; recuperada_en: string | null } };
   const ultima = ((misUltimas ?? []) as unknown as Ultima[]).filter((u) => u.fue !== false).sort((a, b) => b.salidas.fecha.localeCompare(a.salidas.fecha))[0] ?? null;
   const [{ data: vanALaProxima, count: vanALaProximaTotal }, prevision, { data: ultimosDelChat }, ocultos, { count: misFotos }, { count: miVoto }] = await Promise.all([
     proxima
@@ -183,7 +183,7 @@ export default async function Inicio({ params }: { params: Promise<{ club: strin
   const vanOtros = (vanALaProximaTotal ?? proxima?.apuntados ?? 0) - (mia ? 1 : 0);
   const pendientesDeUltima = ultima
     ? [
-        (misFotos ?? 0) < aj.puntos.fotos_por_salida ? `sube tus fotos (+${aj.puntos.foto} cada una)` : null,
+        (misFotos ?? 0) < aj.puntos.fotos_por_salida ? `sube tus fotos${ultima.salidas.recuperada_en ? "" : ` (+${aj.puntos.foto} cada una)`}` : null,
         !miVoto ? "vota la moto del día" : null,
       ].filter(Boolean)
     : [];

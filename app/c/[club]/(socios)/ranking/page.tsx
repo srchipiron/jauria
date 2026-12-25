@@ -114,6 +114,8 @@ export default async function LaManada({ params }: { params: Promise<{ club: str
       .gte("salidas.fecha", hace14)
       .lt("salidas.fecha", ahora.toISOString())
       .eq("salidas.estado", "programada")
+      // Las que se cancelaron solas y se guardaron después no dan puntos.
+      .is("salidas.recuperada_en", null)
       .order("salidas(fecha)", { ascending: false })
       .limit(3),
     // Desde cuándo está en el club: la racha no cuenta como «no saliste» los meses de antes.

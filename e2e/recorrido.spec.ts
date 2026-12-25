@@ -3592,6 +3592,50 @@ test("quien crea una salida queda apuntado y ve que tiene que abrirla en el punt
   await page.waitForURL(/\/salidas$/);
 });
 
+// 25/12/2026: a quien se le olvida abrirla, la salida se le cancela sola aunque se hiciera.
+test("una salida que se canceló sola se guarda con «Sí que la hicimos», sin puntos", async ({ page, browser, baseURL }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000e1";
+  const [ruta, elena] = ["10000000-0000-4000-8000-000000000004", "10000000-0000-4000-8000-000000000006"];
+  await servicio.from("salidas").delete().eq("id", id);
+  const { error } = await servicio.from("salidas").insert({
+    id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba sin abrir", fecha: new Date(Date.now() + 1_800_000).toISOString(),
+    punto_encuentro: "Gasolinera de la rotonda", creado_por: ruta, abrir_obligatorio: true,
+  });
+  expect(error).toBeNull();
+  const van = await servicio.from("asistencias").upsert([{ salida_id: id, usuario_id: ruta }, { salida_id: id, usuario_id: elena }], { onConflict: "salida_id,usuario_id", ignoreDuplicates: true });
+  expect(van.error).toBeNull();
+  // Pasa la hora y se cancela después de apuntarse: en una pasada o cancelada ya no se apunta nadie.
+  const cancelada = await servicio.from("salidas").update({ estado: "cancelada", fecha: new Date(Date.now() - 5 * 3_600_000).toISOString() }).eq("id", id);
+  expect(cancelada.error).toBeNull();
+  const otro = await browser.newContext({ baseURL });
+  try {
+    // Quien solo iba ve que se canceló, sin botón.
+    const suya = await otro.newPage();
+    await entrar(suya, "socio@demo.test");
+    await suya.goto(`/c/demo/salidas/${id}`);
+    await expect(suya.getByText("Se canceló sola.")).toBeVisible();
+    await expect(suya.getByRole("button", { name: "Sí que la hicimos" })).toHaveCount(0);
+
+    await entrar(page, "ruta@demo.test");
+    await page.goto("/c/demo/avisos");
+    await page.getByRole("link", { name: /Prueba sin abrir.*¿La hicisteis\?/ }).click();
+    await page.getByRole("button", { name: "Sí que la hicimos" }).click();
+    await expect(page.getByText("Guardada. Ahora marca quién fue y sube las fotos.")).toBeVisible();
+    await expect(page.getByText("Se canceló sola.")).toHaveCount(0);
+    await expect(page.getByText("Guardada después.")).toBeVisible();
+    // Está hecha: ni directo ni «Estoy aquí», y la lista y las fotos a mano.
+    await expect(page.getByRole("button", { name: "Compartir mi ubicación" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Guardar la lista" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Hacer oficial/ })).toHaveCount(0);
+  } finally {
+    await otro.close();
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("sin el punto en el mapa, lo pone quien creó la salida al pulsar «Estoy aquí», y luego llegan los demás", async ({ page, context, browser, baseURL }) => {
   const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
