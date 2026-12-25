@@ -50,7 +50,7 @@ Si alguien contesta al equipo, no se le responde: se le pasa a Javi con una resp
 ## 4. Un mensaje para quien se atasca
 
 Lo manda Javi. Un solo paso, sin presión, y que le escriban si se atascan. Por WhatsApp si dejó teléfono; si no, por correo
-desde `hola@jauria.club`. Uno por club cada 5 días como mucho, y nunca a quien dijo que no.
+desde `hola@jauria.club` (si pide que se lo mandes tú: [correo](correo.md)). Uno por club cada 5 días como mucho, y nunca a quien dijo que no.
 
 ## 5. No repetirse
 

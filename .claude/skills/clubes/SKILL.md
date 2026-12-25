@@ -9,13 +9,14 @@ description: Todo lo que Jauría habla con moteros y clubes. Da la bienvenida y 
 |---|---|
 | Quién ha entrado, revisar clubes y bienvenida (cada mañana) | [bienvenida](referencias/bienvenida.md) |
 | Buscar clubes, mensajes, Facebook y estreno (miércoles) | [captación](referencias/captacion.md) |
+| Mandar un correo que pide Javi (Brevo) | [correo](referencias/correo.md) |
 | Contestar un mensaje de un foro | abajo |
 
 ## Límites (en todo)
 
 - **Fuera de la app no se escribe a nadie.** Ni correos, ni WhatsApp, ni foros, ni comentarios, ni «me gusta». Se deja listo
-  para copiar y lo manda Javi. Solo hay dos excepciones, pedidas por él: la bienvenida en el chat de un club nuevo y las
-  publicaciones programadas en **la página de Facebook de Jauría**.
+  para copiar y lo manda Javi. Solo hay tres excepciones, pedidas por él: la bienvenida en el chat de un club nuevo, las
+  publicaciones programadas en **la página de Facebook de Jauría** y los correos que él pida mandar en esa conversación.
 - **Ningún dato de personas en el repositorio** (es público): ni nombres, ni correos, ni teléfonos, ni lo que escribieron. Va
   solo en la respuesta a Javi.
 - **Nada que cueste dinero:** ni anuncios, ni promocionadas, ni listas compradas.
