@@ -1,7 +1,9 @@
 "use server";
 
 import { contrasenaFloja } from "@/lib/contrasenas";
+import { esUnaPersona, MENSAJE_ANTIRROBOTS } from "@/lib/antirrobots";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { apuntarSinConfirmar, correoDeBienvenida, correoParaConfirmar } from "@/lib/correo/avisos";
@@ -10,7 +12,8 @@ import { mensajeDeError } from "@/lib/errores";
 import { direccionDelSitio } from "@/lib/sesion";
 import { crearCliente } from "@/lib/supabase/server";
 import { crearClienteDeServicio, formaDeLaClaveDeServicio } from "@/lib/supabase/servicio";
-import type { EstadoAccion } from "@/lib/tipos";
+import { ES_UUID, type EstadoAccion } from "@/lib/tipos";
+import { claveDeVoy, cookieDeVoy } from "@/lib/voy-sin-cuenta";
 
 // Entrada abierta con un enlace (migración 47): quien lleva a la gente abre, cambia o cierra el enlace; quien lo
 // recibe se crea la cuenta (o usa la suya) y entra. Las reglas las pone la base de datos (`enlace_entrada_*`).
@@ -130,4 +133,47 @@ export async function registrarmeConEnlace(token: string, salida: string | null,
   }
   revalidatePath(`/c/${slug as string}`, "layout");
   redirect(await trasEntrar(supabase, slug as string, salida, true));
+}
+
+/** «Voy» a la salida del enlace con solo el nombre, sin cuenta (migración 181). */
+export async function decirQueVoy(slug: string, token: string, salida: string, _previo: EstadoAccion, datos: FormData): Promise<EstadoAccion> {
+  if (!ES_TOKEN.test(token) || !ES_UUID.test(salida)) return { error: "Este enlace no es válido." };
+  // Campo trampa: las personas no lo ven.
+  if (texto(datos, "web")) return {};
+  if (!(await esUnaPersona(datos))) return { error: MENSAJE_ANTIRROBOTS };
+  const galletas = await cookies();
+  const servicio = crearClienteDeServicio();
+  if (!servicio) return { error: "Ahora mismo no te puedes apuntar desde aquí. Díselo a quien te pasó el enlace." };
+  // Con la página abierta dos veces, su clave: se le cambia el nombre en vez de apuntarle otra vez.
+  const clave = claveDeVoy(galletas.get(cookieDeVoy(salida))?.value);
+  const { data, error } = await servicio.rpc("voy_sin_cuenta", { p_token: token, p_salida: salida, p_nombre: texto(datos, "voy_nombre").slice(0, 80), p_clave: clave });
+  if (error) return { error: mensajeDeError(error) };
+  galletas.set(cookieDeVoy(salida), data as string, { httpOnly: true, sameSite: "lax", secure: (await direccionDelSitio()).startsWith("https"), path: "/", maxAge: 90 * 86_400 });
+  revalidatePath(`/c/${slug}/salidas/${salida}`);
+  return {};
+}
+
+/** «Ya no voy», sin cuenta. */
+export async function yaNoVoySinCuenta(slug: string, salida: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  const galletas = await cookies();
+  if (!ES_UUID.test(salida)) return { error: "No se encuentra la salida." };
+  const clave = claveDeVoy(galletas.get(cookieDeVoy(salida))?.value);
+  const servicio = clave ? crearClienteDeServicio() : null;
+  if (servicio) {
+    const { error } = await servicio.rpc("ya_no_voy_sin_cuenta", { p_salida: salida, p_clave: clave });
+    if (error) return { error: mensajeDeError(error) };
+  }
+  galletas.delete(cookieDeVoy(salida));
+  revalidatePath(`/c/${slug}/salidas/${salida}`);
+  return {};
+}
+
+/** Quien lleva la salida quita a alguien sin cuenta (la base de datos decide si puede). */
+export async function quitarSinCuenta(slug: string, salida: string, id: string, _previo: EstadoAccion, _datos: FormData): Promise<EstadoAccion> {
+  if (!ES_UUID.test(id)) return { error: "No se encuentra a esa persona." };
+  const supabase = await crearCliente();
+  const { data, error } = await supabase.from("van_sin_cuenta").delete().eq("id", id).select("id");
+  if (error) return { error: mensajeDeError(error) };
+  revalidatePath(`/c/${slug}/salidas/${salida}`);
+  return data?.length ? { ok: "Quitado de la lista." } : { error: "Ya no estaba en la lista." };
 }

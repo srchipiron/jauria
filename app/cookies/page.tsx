@@ -31,6 +31,10 @@ export default function Cookies() {
             <strong>Tu último club</strong> («jauria_club»): el club o grupo que abriste la última vez, para que la app se abra directamente en él. Se borra al salir
             de tu cuenta o al irte del club; si no, dura un año.
           </li>
+          <li>
+            <strong>Que vas a una salida</strong> («jauria_voy_…», una por salida): solo si dices «Voy» desde un enlace sin tener cuenta, una clave para que veas que vas y puedas
+            borrarte. Se quita al tocar «Ya no voy»; si no, dura 90 días.
+          </li>
         </ul>
       </Apartado>
 

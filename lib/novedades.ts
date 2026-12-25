@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.85",
+    fecha: "2026-12-25",
+    titulo: "«Voy», sin crear cuenta",
+    cambios: [
+      "Al mandar una salida por WhatsApp, tus amigos dicen «Voy» con solo su nombre: ni cuenta, ni contraseña, ni instalar nada.",
+      "Los ves en la salida, en «Sin cuenta», y te aviso en la campana y en el móvil cuando alguien dice que va.",
+      "Si luego se crean la cuenta desde el mismo enlace, pasan a estar apuntados sin hacer nada más.",
+    ],
+    nota: "Siempre hay uno que no se baja aplicaciones. Ese también viene a rodar.",
+  },
+  {
     version: "0.89.84",
     fecha: "2026-12-25",
     titulo: "Abre antes",
@@ -48,17 +59,6 @@ export const NOVEDADES: Novedad[] = [
       "Lo mismo si eres simpatizante y te has inscrito en una salida de tu club.",
     ],
     nota: "Quien viene de fuera es quien más lejos sale de casa: no puede ser el último en enterarse de que no se hace.",
-  },
-  {
-    version: "0.89.82",
-    fecha: "2026-12-25",
-    titulo: "Los correos, repasados uno a uno",
-    cambios: [
-      "El recordatorio de la víspera llega también a quien se inscribió en la salida, aunque venga de otro club o no tenga cuenta. Y si te apuntas esa misma tarde, también te llega.",
-      "Si invitas a alguien y el correo no sale, te lo digo al momento para que le pases el enlace por WhatsApp. Lo mismo al crear un club o al pedir otra vez el correo de confirmar.",
-      "En «Ayuda» hay una respuesta nueva: qué hacer si no te llega un correo mío.",
-    ],
-    nota: "Un correo que no llega es alguien que se queda en casa. He ido mirando uno por uno qué pasa cuando algo falla.",
   },
 ];
 
@@ -117,6 +117,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "El recordatorio de la víspera llega también a quien se inscribió en la salida, aunque venga de otro club o no tenga cuenta.",
       "Un cuarto de hora antes te aviso de que abras la salida que creaste, y al abrirla aviso a los demás. Si se canceló sola y sí la hicisteis, con «Sí que la hicimos» se guarda, sin puntos.",
       "En «Rutas abiertas», cualquiera dice de dónde sale, cuántos kilómetros y hacia dónde y se lleva una ruta propuesta, sin tener cuenta; se pasa por WhatsApp y sirve para crear la salida.",
       "Al dibujar la ruta de una salida, dices cuántos kilómetros y hacia dónde y la app te propone una vuelta por pueblos, sin autovías; y cada ruta dice cuántas curvas tiene y en qué kilómetros está lo más revirado.",

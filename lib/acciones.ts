@@ -2133,12 +2133,14 @@ export async function borrarSalida(slug: string, salidaId: string, _previo: Esta
   const supabase = await crearCliente();
   // Con gente que cuenta con ella, borrarla sin más los deja plantados: primero cancelarla, que les avisa.
   const yo = await miId(supabase);
-  const [{ data: s }, { count: van }, { count: inscritos }] = await Promise.all([
+  const [{ data: s }, { count: van }, { count: inscritos }, { count: sinCuenta }] = await Promise.all([
     supabase.from("salidas").select("estado, fecha").eq("id", salidaId).maybeSingle(),
     supabase.from("asistencias").select("usuario_id", { count: "exact", head: true }).eq("salida_id", salidaId).neq("usuario_id", yo ?? ""),
     supabase.from("inscripciones").select("id", { count: "exact", head: true }).eq("salida_id", salidaId),
+    // Sin cuenta no les llega ningún aviso, pero al volver a abrir el enlace ven que se ha cancelado.
+    supabase.from("van_sin_cuenta").select("id", { count: "exact", head: true }).eq("salida_id", salidaId),
   ]);
-  if (s?.estado === "programada" && new Date(s.fecha as string) > new Date() && (van ?? 0) + (inscritos ?? 0) > 0) {
+  if (s?.estado === "programada" && new Date(s.fecha as string) > new Date() && (van ?? 0) + (inscritos ?? 0) + (sinCuenta ?? 0) > 0) {
     return { error: "Hay gente apuntada: cancélala primero (aquí arriba) para que les llegue el aviso. Luego ya puedes borrarla." };
   }
   // Las voces del chat de la salida se van con ella: se apuntan antes (con la llave del servidor, porque quien borra no

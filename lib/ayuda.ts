@@ -571,6 +571,13 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a mi perfil", ruta: "/perfil" },
   },
   {
+    pregunta: "¿Pueden decir que van a una salida sin tener cuenta?",
+    respuesta:
+      "Sí. Quien lleva a la gente, al compartir una salida, manda un enlace: quien lo abre escribe su nombre y toca «Voy», sin contraseña ni nada más. Sale en la salida, en «Sin cuenta», y a quien la creó le llega un aviso. No suma puntos, no ve el mapa ni el chat, no cuenta para abrir la ruta y no se le puede avisar si algo cambia: para eso, que se cree la cuenta desde el mismo enlace y pasa a estar apuntado. No vale en salidas con inscripción, con plazas contadas o solo para ciertas motos. El nombre se borra una semana después.",
+    palabras: "voy sin cuenta amigo whatsapp enlace apuntarse nombre invitado sin registrarse",
+    donde: { texto: "Ver las salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "¿Cómo comparto una salida en WhatsApp, Telegram o Facebook?",
     respuesta:
       "Si la salida es abierta, en su pantalla tienes «Facebook», «WhatsApp», «Telegram» y «Copiar enlace». El enlace lleva a una página pública con el cartel, la fecha, el mapa y la ruta, y en Facebook sale con su imagen. Quien la vea puede pedir venir desde ahí. Si es solo para los vuestros, «Avisar por WhatsApp» manda el día, el sitio y el enlace; si lo manda quien lleva a la gente y tenéis abierta la «Entrada con enlace», también le sirve a quien aún no tiene cuenta: se la crea y llega a la salida.",
