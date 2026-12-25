@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { olvidarEnBrevo } from "@/lib/correo/bajas-en-brevo";
 import { correoDeClubRevisado, correoDeInvitacion, correoDeRespuesta } from "@/lib/correo/avisos";
 import { direccionDelSitio, GALLETA_ARREGLAR } from "@/lib/sesion";
 import { mensajeDeError } from "@/lib/errores";
@@ -591,6 +592,7 @@ export async function borrarUsuarioAdmin(usuarioId: string, email: string, _prev
   if (error) return { error: "No se ha podido borrar. Si es el único presidente de un club, nombra antes a otro desde la ficha del club." };
   await borrarFicherosDeCuenta(servicio, rutas);
   await quitarPapeles(papeles);
+  after(() => olvidarEnBrevo(email));
   await supabase.rpc("admin_anotar", { p_accion: "Cuenta borrada", p_detalle: { usuario: usuarioId, email } });
   revalidatePath("/admin", "layout");
   // Su ficha ya no existe: de vuelta a la lista.

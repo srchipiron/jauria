@@ -8,6 +8,7 @@ tener sentido se quita. Ordenado por gravedad dentro de cada apartado.
 Lo que solo puede hacer Javi. Se apunta aquí una frase cuando hace falta algo suyo.
 
 - **Copia de la base de datos (22/12/2026, lo primero):** no se está haciendo ninguna. Faltan un cubo privado en Cloudflare y tres claves en GitHub: `docs/COPIAS.md` → «Ponerla en marcha» (10 minutos, gratis).
+- **Clave de Brevo en Vercel (25/12/2026, 3 minutos, gratis):** para que las bajas de correo lleguen solas a Brevo. En Brevo → «SMTP y API» → «Claves API», crear una (`xkeysib-…`, no la de SMTP) y ponerla en Vercel → `jauria-pruebas` → Settings → Environment Variables como `BREVO_API_CLAVE`. Se ve si está en `/admin/correos`.
 - **Ruteros Sabinal (22/12/2026):** sus dos invitaciones (la de presidente y la de jefe de ruta) caducaron el 15/12 sin usarse, y no hay nadie dentro. Javi tiene que crear otra en `/admin/clubes` → Ruteros Sabinal → «Nueva invitación de presidente» y mandársela.
 - Nombre en redes (9/12/2026, `docs/captacion/nombre.md`): hechos y comprobados desde fuera YouTube, Telegram y X (@jauriamoto); Instagram ya era nuestro. Facebook y TikTok no se ven sin cuenta: confirmar sus enlaces para ponerlos al pie de la portada. @jauria de Telegram sigue libre.
 - De dónde llega la gente (9/12/2026, v0.85.1): en `/admin/metricas` → «De dónde llegan». Para próximos anuncios, enlazar con `?de=sitio` (p. ej. `https://pruebas.jauria.club/?de=instagram`) y así se cuenta aunque la app no diga de dónde viene.

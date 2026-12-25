@@ -76,6 +76,9 @@ jobs:
             echo "JAURIA_GASOLINERAS_FICHERO=e2e/datos/gasolineras/estaciones.json"
             # Alturas de la ruta: inventadas, sin pedir nada a Open-Meteo.
             echo "JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json"
+            # Las bajas de correo, a un Brevo de mentira que levanta su prueba (e2e/bajas-en-brevo.spec.ts).
+            echo "BREVO_API_URL=http://127.0.0.1:56399"
+            echo "BREVO_API_CLAVE=prueba-local"
             # Contraseñas filtradas: sin preguntar a Have I Been Pwned (las pruebas no dependen de la red).
             echo "JAURIA_SIN_FILTRACIONES=1"
           } > .env.local

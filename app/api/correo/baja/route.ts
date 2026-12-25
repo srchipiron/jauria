@@ -1,4 +1,5 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { bajaEnBrevoPorEnlace } from "@/lib/correo/bajas-en-brevo";
 import { crearCliente } from "@/lib/supabase/server";
 
 // Baja con un toque (cabecera List-Unsubscribe de cada correo): Gmail y el correo del iPhone enseñan «Darse de baja» y
@@ -20,6 +21,7 @@ export async function POST(peticion: NextRequest) {
     const { error } = await supabase.rpc("correo_baja", { p_token: datos.t, p_tipo: datos.tipo });
     // Si no se ha apuntado, que el programa de correo lo sepa y lo repita (con un 200 lo daría por hecho).
     if (error) return new NextResponse(null, { status: 503 });
+    after(() => bajaEnBrevoPorEnlace(datos.t));
   }
   return new NextResponse(null, { status: 200 });
 }

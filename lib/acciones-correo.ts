@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { bajaEnBrevoPorEnlace, misCorreosEnBrevo, quiereCorreosDeJavi } from "@/lib/correo/bajas-en-brevo";
 import { enviarCorreo } from "@/lib/correo/enviar";
 import { muestrasDeCorreo } from "@/lib/correo/muestras";
 import { mensajeDeError } from "@/lib/errores";
@@ -21,6 +23,7 @@ export async function darmeDeBaja(token: string, tipo: string, _previo: EstadoAc
   const { data, error } = await supabase.rpc("correo_baja", { p_token: token, p_tipo: tipo });
   if (error) return { error: mensajeDeError(error) };
   if (!data) return { error: "Este enlace ya no sirve. Puedes cambiar tus correos desde la app, en «Avisos»." };
+  after(() => bajaEnBrevoPorEnlace(token));
   revalidatePath(`/correo/baja/${token}`);
   return { ok: tipo === "todo" ? "Hecho: ya no te mandaremos correos de avisos." : "Hecho: ya no te llegarán estos correos." };
 }
@@ -68,6 +71,7 @@ export async function guardarMisCorreos(_previo: EstadoAccion, datos: FormData):
   if (!yo) return { error: "Tienes que entrar otra vez." };
   const si = (campo: string) => datos.get(campo) === "on";
   const preferencias = { salidas: si("salidas"), recordatorios: si("recordatorios"), club: si("club"), todo: si("todo"), cambiado_en: new Date().toISOString() };
+  const { data: antes } = await supabase.from("preferencias_correo").select("club, todo").eq("usuario_id", yo).maybeSingle();
   // Primero se cambia la fila (la base solo deja tocar estas columnas, no `usuario_id`: por eso no vale un upsert);
   // si todavía no existe, se crea.
   const { data: cambiada, error: alCambiar } = await supabase.from("preferencias_correo").update(preferencias).eq("usuario_id", yo).select("usuario_id");
@@ -76,6 +80,7 @@ export async function guardarMisCorreos(_previo: EstadoAccion, datos: FormData):
     const { error } = await supabase.from("preferencias_correo").insert({ usuario_id: yo, ...preferencias });
     if (error) return { error: mensajeDeError(error) };
   }
+  after(() => misCorreosEnBrevo(yo, !antes || quiereCorreosDeJavi(antes)));
   revalidatePath("/c", "layout");
   return { ok: "Guardado." };
 }
