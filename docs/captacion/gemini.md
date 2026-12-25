@@ -4,8 +4,8 @@ Decidido por el dueño el 14/12/2026: las imágenes de Facebook e Instagram son 
 suscripción del dueño; gratis para nosotros) hace **solo la foto de fondo**; encima, `scripts/creatividades/plantilla.cjs`
 pone la captura real de la app, el titular y la marca. Así nunca hay pantallas inventadas ni letras rotas.
 
-**Cómo va cada semana:** Paco deja los miércoles en `docs/captacion/` tres textos para pegar en Gemini (uno por
-publicación), sacados de la plantilla de abajo. Javi los pega en la app de Gemini y manda las fotos a Juanjo o a Paco;
+**Cómo va cada semana:** los miércoles se dejan en `docs/captacion/` tres textos para pegar en Gemini (uno por
+publicación), sacados de la plantilla de abajo. Javi los pega en la app de Gemini y manda las fotos por el chat;
 se montan con `"fondo"` en el JSON de la plantilla y se programan. Sin fotos de Gemini, la plantilla lisa de siempre.
 
 ## Lo que hay que contarle a Gemini (pegar una vez al empezar la conversación)
@@ -48,8 +48,8 @@ izquierda tranquila para el titular.
 
 ## Banco de peticiones listas (14/12/2026)
 
-Para pegar tal cual en la conversación de Gemini, una a una, después del texto de arriba. Javi va mandando las fotos a
-Juanjo o a Paco y se monta cada una con su captura. Paco repone el banco cuando queden menos de seis. Las filas tachadas (1-12) ya se usaron; el 16/12/2026 se repusieron la 13 a la 20. Ya usados (no
+Para pegar tal cual en la conversación de Gemini, una a una, después del texto de arriba. Javi va mandando las fotos
+por el chat y se monta cada una con su captura. El banco se repone cuando queden menos de seis. Las filas tachadas (1-12) ya se usaron; el 16/12/2026 se repusieron la 13 a la 20. Ya usados (no
 repetir tema): una sola app, apuntarse, web del club, ranking, carné, Mi taller, mapa de la ruta, crear salida y
 calendario.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Guardia de Jauría: frena antes de que pase lo que el dueño tiene prohibido (CLAUDE.md → «Decisiones firmes»).
-// La usan todos los agentes del taller: Claude Code la llama antes de cada orden de terminal y de cada llamada a
+// Claude Code la llama antes de cada orden de terminal y de cada llamada a
 // Supabase (`.claude/settings.json`). Salir con 2 frena la llamada y le cuenta al agente el porqué.
 // Solo mira lo que se va a ejecutar: el texto entre comillas y el de un «<<EOF … EOF» no cuenta (escribir un
 // informe, un commit o una prueba que nombre algo prohibido no se frena). Pedido por el dueño el 3/12/2026:
@@ -13,7 +13,7 @@ const PRUEBAS = "xaqslurfikonzbesmyru";
 // Cada regla mira una orden suelta, ya sin textos, que empieza por el programa.
 const REGLAS = [
   [/^git\s+push\b.*\s(--force|-f)(\s|$)/, "nada de forzar al subir: se junta origin/desarrollo y se sube normal"],
-  [/^git\s+push\b.*(\s|:)(main|desarrollo)(\s|$)/, "a main (el sitio real) y a desarrollo solo llega lo que junta Puri por petición"],
+  [/^git\s+push\b.*(\s|:)(main|desarrollo)(\s|$)/, "a main (el sitio real) y a desarrollo solo se llega por petición (habilidad publicar)"],
   [/^(npx\s+)?supabase\s+stop\b.*\s--all(\s|$)/, "parar todos los Supabase para también Aeroscan en el ordenador del dueño: usa npm run db:stop"],
   [/^(npx\s+)?vercel\b.*\s--prod(\s|$)/, "el sitio real no se toca sin el dueño"],
 ];

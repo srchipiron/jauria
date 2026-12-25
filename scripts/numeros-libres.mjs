@@ -2,7 +2,7 @@
 // Dice qué versión, migración, prueba pgTAP y código de error JAU están libres, mirando `origin/desarrollo` y las
 // peticiones abiertas. El 7/12/2026 dos peticiones trajeron la 0.70.0 y otras dos los JAU129-131: se le añadió lo de
 // las pruebas y los JAU.
-// Para los agentes del taller (GUIA.md → «Coordinación entre agentes»): úsalo antes de ponerle número a lo tuyo.
+// Úsalo antes de ponerle número a lo tuyo (habilidad `cerrar-tanda`).
 // El 2/12/2026 cuatro peticiones decían ser la 0.62.5 y dos traían la migración 094.
 //
 //   node scripts/numeros-libres.mjs            (necesita `gh`; sin él, solo mira desarrollo)
@@ -129,4 +129,4 @@ if (cogidos.length) {
   for (const l of cogidos) console.log(`  ${l.replace(/\s+/g, " ").trim()}`);
 }
 console.log(`Libres: v${a}.${b}.${c + 1} (o v${a}.${b + 1}.0 si es algo grande), migración ${String(migracion + 1).padStart(3, "0")}, prueba ${prueba + 1} y desde JAU${String(jau + 1).padStart(3, "0")}.`);
-console.log("Si al juntar ya está cogido, la que entra después renumera cuando Puri lo diga (GUIA.md → «Coordinación entre agentes»).");
+console.log("Si al juntar ya está cogido, renumera la que entra después (habilidad «publicar»).");

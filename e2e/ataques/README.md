@@ -1,8 +1,8 @@
-# Banco de ataques (Toni Trampas)
+# Banco de ataques
 
 Pruebas que intentan romper Jauría haciéndose pasar por cada papel: ponerse puntos, ver lo que no toca, cambiar lo de
-otro, saltarse topes y frenos, datos raros, dobles clics y carreras. Lo lanza cada noche a la 1:47 la sesión
-«Jauría · trampas» (reglas en `docs/auditoria/papeles/trampas.md`).
+otro, saltarse topes y frenos, datos raros, dobles clics y carreras. Lo pasan la
+auditoría de cada noche (habilidad `auditar`, `referencias/ataques.md`) y GitHub en cada petición.
 
 **Solo contra la copia local.** La configuración se niega a arrancar si `.env.local` no apunta a la base local.
 
@@ -22,5 +22,4 @@ npm run test:ataques -- -g socio     # solo lo de un papel
   Playwright con la app en el 3002.
 - Cada ataque deja la base como estaba (borra lo que crea), para poder repetir el banco sin volver a montar la copia.
 - Un fallo sale con «ROTO: …» y quién intentó qué: se copia tal cual al informe de `docs/auditoria/ataques/`.
-- Este banco no entra en `npm run test:e2e` ni en las comprobaciones de GitHub (necesita los datos de
-  `scripts/auditoria.sql`).
+- No entra en `npm run test:e2e`: necesita los datos de `scripts/auditoria.sql`. GitHub lo pasa aparte, al final.

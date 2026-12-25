@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ¿El fallo de mis comprobaciones es mío o de todos? Mira las «Comprobaciones» que fallaron en GitHub en las últimas
 // horas y dice qué pruebas del recorrido fallaron en cada rama. Si la misma prueba falla en varias ramas a la vez,
-// el fallo no es de ninguna petición: no reintentes la tuya; avisa a Juanjo (GUIA.md → «Coordinación entre agentes»).
+// el fallo no es de ninguna petición: no reintentes la tuya; busca la causa aparte (habilidad `publicar`).
 // El 8/12/2026 dos pruebas fallaron en cuatro ramas a la vez y una de ellas se reintentó cinco veces.
 //
 //   node scripts/fallos-compartidos.mjs          (últimas 6 horas)
@@ -60,5 +60,5 @@ for (const [prueba, ramas] of lista) {
 }
 if (sinDetalle.length) console.log(`Sin detalle (no se pudo leer el registro): ${[...new Set(sinDetalle)].join(", ")}`);
 if (lista.some(([prueba, ramas]) => ramas.size > 1 && !prueba.startsWith("(no llegó"))) {
-  console.log("\nHay fallos compartidos: no reintentes; avisa a Juanjo con el nombre de la prueba.");
+  console.log("\nHay fallos compartidos: no reintentes; busca la causa de esa prueba aparte.");
 }

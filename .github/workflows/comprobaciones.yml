@@ -3,6 +3,7 @@
 #   2. Base de datos: arranca un Supabase limpio con los datos de ejemplo y pasa las pruebas de RLS y reglas.
 #   3. La versión publicable se construye.
 #   4. Recorrido en tamaño móvil (entrar → ver salida → apuntarse) contra esa versión.
+#   5. Banco de ataques: que nadie vea, cambie ni gane lo que no le toca.
 name: Comprobaciones
 
 on:
@@ -22,7 +23,7 @@ jobs:
   comprobar:
     name: Tipos, base de datos y recorrido
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -33,6 +34,9 @@ jobs:
 
       - name: Instalar dependencias
         run: npm ci
+
+      - name: La guardia de Claude Code
+        run: node .claude/hooks/guardia.test.mjs
 
       - name: Tipos
         run: npm run typecheck
@@ -93,6 +97,13 @@ jobs:
             sleep 1
           done
           npm run test:e2e
+
+      # Con la base limpia y los datos de auditoría: el recorrido deja la de ejemplo cambiada. La app sigue encendida.
+      - name: Banco de ataques
+        run: |
+          npx supabase db reset
+          docker exec -i supabase_db_jauria psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q < scripts/auditoria.sql
+          npm run test:ataques
 
       - name: Guardar el informe si algo falla
         if: failure()

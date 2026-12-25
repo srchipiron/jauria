@@ -1,7 +1,6 @@
 # El estreno de Jauría
 
-Plan para salir al público. Lo lleva Paco Pregones (`docs/auditoria/papeles/pregones.md`), que lo pone al día cada
-semana; lo publica Javi. Decidido por Juanjo el 3/12/2026 siguiendo el plan de negocio (`docs/PLAN.md`): gratis
+Plan para salir al público. Se pone al día cada miércoles (habilidad `clubes`); lo publica Javi. Decidido por Juanjo el 3/12/2026 siguiendo el plan de negocio (`docs/PLAN.md`): gratis
 hasta el 30/4/2027, cobro al club desde el 1/5/2027, y los que entran antes son fundadores (mitad de precio siempre).
 
 ## La idea en tres frases
@@ -47,7 +46,7 @@ Publicaciones ya escritas, con su captura: `docs/captacion/instagram-mapa.md` (e
 - **Webs y revistas moteras** y la federación andaluza: una nota corta (abajo) por correo a su redacción.
 - **Los propios clubes:** cada club que entra trae su web pública en Jauría, con el pie de Jauría abajo.
 
-Paco busca y apunta en `canales.md` los grupos, foros y redacciones concretos, con sus normas y su enlace.
+En `canales.md` se apuntan los grupos, foros y redacciones concretos, con sus normas y su enlace.
 
 ## Textos listos
 
