@@ -5403,7 +5403,11 @@ test("desde la página de una ruta abierta de otro club, «Hacerla con…» crea
     await expect(page.getByRole("link", { name: /^Hacerla con/ })).toHaveCount(0);
     // Sin cuenta: «Entrar para hacerla con mi club o grupo» y, tras entrar, de vuelta aquí (v0.89.36).
     await sinTutorial(page);
-    await page.getByRole("link", { name: "Entrar para hacerla con mi club o grupo" }).click();
+    // En el móvil, el texto del botón cabe dentro (se salía por los dos lados, 24/12/2026).
+    await page.setViewportSize({ width: 360, height: 780 });
+    const entrarParaHacerla = page.getByRole("link", { name: "Entrar para hacerla con mi club o grupo" });
+    expect(await entrarParaHacerla.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    await entrarParaHacerla.click();
     await page.getByLabel("Email").fill("presidente@norte.test");
     await page.getByLabel("Contraseña").fill(CONTRASENA);
     await page.getByRole("button", { name: "Entrar" }).click();
