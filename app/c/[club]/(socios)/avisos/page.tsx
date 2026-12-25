@@ -24,6 +24,8 @@ const ICONO: Record<Aviso["tipo"], typeof MessagesSquare> = {
   salida_nueva: CalendarPlus,
   cancelada: CalendarX,
   cambiada: CalendarClock,
+  visita_cancelada: CalendarX,
+  visita_cambiada: CalendarClock,
   sin_abrir: CalendarX,
   hueco: CalendarCheck,
   solicitud: UserPlus,

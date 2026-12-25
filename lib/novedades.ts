@@ -29,7 +29,7 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
-    version: "0.89.83",
+    version: "0.89.84",
     fecha: "2026-12-25",
     titulo: "Abre antes",
     cambios: [
@@ -38,6 +38,16 @@ export const NOVEDADES: Novedad[] = [
       "La portada enseña el texto a la primera, sin ese medio segundo en blanco.",
     ],
     nota: "Con los guantes puestos y el grupo esperando, medio segundo se hace largo.",
+  },
+  {
+    version: "0.89.83",
+    fecha: "2026-12-25",
+    titulo: "Si vas a la salida de otro club, también te enteras",
+    cambios: [
+      "Si vas a la salida de otro club y la cambian de día, hora o sitio, o la cancelan, te sale en la campana y en el móvil, si tienes puestos los avisos. Antes solo te llegaba un correo.",
+      "Lo mismo si eres simpatizante y te has inscrito en una salida de tu club.",
+    ],
+    nota: "Quien viene de fuera es quien más lejos sale de casa: no puede ser el último en enterarse de que no se hace.",
   },
   {
     version: "0.89.82",
@@ -50,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Un correo que no llega es alguien que se queda en casa. He ido mirando uno por uno qué pasa cuando algo falla.",
   },
-  {
-    version: "0.89.81",
-    fecha: "2026-12-25",
-    titulo: "Que no se pierda una salida por un botón",
-    cambios: [
-      "Si creaste la salida, un cuarto de hora antes te aviso de que la abras con «Estoy aquí» al llegar. Y cuando la abres, aviso a los demás para que lo toquen también.",
-      "¿Se canceló sola y sí la hicisteis? Entra en ella y toca «Sí que la hicimos»: se guarda con su ruta, su gente y sus fotos. Sin puntos, eso sí: para eso hay que abrirla.",
-      "El correo de la víspera te recuerda que la abres tú, y si de momento solo vas tú, también te lo dice.",
-    ],
-    nota: "Cuando quedas con los tuyos vas a lo que vas, y el móvil es lo último en lo que piensas. Ahora se acuerda él.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -68,7 +67,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
-      "«Resumen del año» tiene una imagen para WhatsApp o historias con vuestras salidas, los km de las oficiales y cuántos habéis rodado, sin nombres; y el 1 de enero te aviso de que ya está.",
+      "En «Resumen del año» hay una imagen con vuestras salidas, los km y cuántos habéis rodado, sin nombres; y el 1 de enero la campana te avisa de que ya está el del año que termina.",
       "En «Junta» → «Invitar» eliges a quién: al grupo de WhatsApp entero, con el mensaje ya escrito y la próxima salida; a una persona; o a quien tengas delante, con un código grande.",
       "En una salida con ruta ves en qué kilómetro está cada radar fijo, en qué carretera y si es de tramo, con la lista pública de la DGT. Es para prepararla: con la salida en marcha no aparecen.",
       "Al corregir una salida, una noticia o tu perfil, el botón de guardar se queda a la vista en cuanto cambias algo.",
@@ -118,6 +117,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Salidas",
     cosas: [
+      "Un cuarto de hora antes te aviso de que abras la salida que creaste, y al abrirla aviso a los demás. Si se canceló sola y sí la hicisteis, con «Sí que la hicimos» se guarda, sin puntos.",
       "En «Rutas abiertas», cualquiera dice de dónde sale, cuántos kilómetros y hacia dónde y se lleva una ruta propuesta, sin tener cuenta; se pasa por WhatsApp y sirve para crear la salida.",
       "Al dibujar la ruta de una salida, dices cuántos kilómetros y hacia dónde y la app te propone una vuelta por pueblos, sin autovías; y cada ruta dice cuántas curvas tiene y en qué kilómetros está lo más revirado.",
       "En la salida abierta de otro club o grupo, si ya estás en uno, le das a «Voy» y vas: cuentas en las plazas, quien la lleva sabe de dónde vienes y te queda en «Con otros clubes».",
