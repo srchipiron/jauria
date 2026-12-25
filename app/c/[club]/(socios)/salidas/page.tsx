@@ -23,6 +23,7 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
     supabase.rpc("salidas_conjuntas", { p_club: club.id }),
   ]);
   const deOtros = (conjuntas ?? []) as { invitacion: string; voy: boolean; estado: string }[];
+  const voyConOtros = deOtros.filter((s) => s.voy).length;
   const osInvitan = deOtros.filter((s) => s.invitacion === "invitado").length;
   const voyA = new Set((mias ?? []).map((a) => a.salida_id as string));
   // Las caras de quién va a cada una (las primeras en apuntarse).
@@ -75,7 +76,9 @@ export default async function Salidas({ params }: { params: Promise<{ club: stri
             <span className="text-sm text-muted-foreground">
               {osInvitan
                 ? osInvitan === 1 ? "Os invitan a una salida: contesta si vais" : `Os invitan a ${osInvitan} salidas: contesta si vais`
-                : deOtros.length === 1 ? "1 salida de otro club a la que podéis ir" : `${deOtros.length} salidas de otros clubes a las que podéis ir`}
+                : voyConOtros === deOtros.length
+                  ? voyConOtros === 1 ? "Vas a una salida de otros" : `Vas a ${voyConOtros} salidas de otros`
+                  : deOtros.length === 1 ? "1 salida de otro club a la que podéis ir" : `${deOtros.length} salidas de otros clubes a las que podéis ir`}
             </span>
           </span>
           <ChevronRight className="size-5 shrink-0 text-muted-foreground" />

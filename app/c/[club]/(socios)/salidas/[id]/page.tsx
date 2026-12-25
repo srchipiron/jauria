@@ -27,6 +27,7 @@ import { PeligrosEnLaRuta } from "@/components/peligros-en-la-ruta";
 import { DgtEnLaRuta } from "@/components/dgt-en-la-ruta";
 import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
 import { GasolinerasEnLaRuta } from "@/components/gasolineras-en-la-ruta";
+import { curvasDe } from "@/lib/curvas";
 import { PerfilRuta } from "@/components/perfil-ruta";
 import { perfilDeRuta } from "@/lib/perfil-ruta";
 import { gasolinerasEnLaRuta } from "@/lib/gasolineras";
@@ -149,6 +150,7 @@ export default async function DetalleDeSalida({
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
+  const curvas = ruta ? curvasDe(ruta) : null;
   // Lo que solo depende de la salida se pide ya, todo a la vez (antes iba en unas ocho tandas, una detrás de otra, y en
   // el móvil con poca cobertura se notaba). Cada cosa se espera más abajo, donde se usa.
   const pasada = new Date(salida.fecha) < new Date();
@@ -572,10 +574,21 @@ export default async function DetalleDeSalida({
         </Link>
       ) : null}
 
-      {perfil ? (
+      {perfil || curvas ? (
         <section aria-labelledby="como-es-la-ruta">
           <h2 id="como-es-la-ruta" className="mb-3 text-lg font-bold">Cómo es la ruta</h2>
-          <PerfilRuta perfil={perfil} />
+          {curvas ? (
+            <p className={perfil ? "mb-2 text-foreground/90" : "text-foreground/90"}>
+              Tiene <strong>{curvas.nombre}</strong>
+              {curvas.mejor ? (
+                <>
+                  ; lo más revirado, del <strong>km {curvas.mejor.desde} al {curvas.mejor.hasta}</strong>
+                </>
+              ) : null}
+              .
+            </p>
+          ) : null}
+          {perfil ? <PerfilRuta perfil={perfil} /> : null}
         </section>
       ) : null}
 

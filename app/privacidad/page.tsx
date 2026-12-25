@@ -100,7 +100,7 @@ export default function Privacidad() {
             organización del club. Se borra solo seis meses después del evento.
           </li>
           <li>
-            <strong>Si te apuntas a una salida de otro club</strong> (porque tu club ha aceptado su invitación): el club que la organiza ve tu nombre, tu
+            <strong>Si te apuntas a una salida de otro club</strong> (porque tu club ha aceptado su invitación o porque es una salida abierta y tocas «Voy»): el club que la organiza ve tu nombre, tu
             club y tu moto, y cuentas en sus plazas. No ve tu teléfono ni tus otros datos. Si tu club dice al final que no va, dejas de estar apuntado.
           </li>
           <li>
@@ -244,9 +244,9 @@ export default function Privacidad() {
             dirección IP como en cualquier web.
           </li>
           <li>
-            <strong>Dibujar una ruta</strong>: al dibujar la ruta de una salida tocando el mapa, tu navegador manda los puntos que tocas (solo las
-            coordenadas, sin tu nombre ni el del club) al servidor de rutas de FOSSGIS (asociación alemana de OpenStreetMap), que devuelve el camino por
-            carretera. Su servidor recibe tu dirección IP y guarda la petición en su registro, como cualquier web.
+            <strong>Dibujar una ruta</strong>: al dibujar la ruta de una salida tocando el mapa, o al pedir que te proponga una vuelta (también en «Rutas cerca de ti», sin cuenta), tu navegador manda los puntos que tocas (solo las
+            coordenadas, sin tu nombre ni el del club) a los servidores de rutas de FOSSGIS (asociación alemana de OpenStreetMap), que devuelven el camino por
+            carretera. Reciben tu dirección IP y guardan la petición en su registro, como cualquier web.
           </li>
           <li>
             <strong>El tiempo</strong>: la previsión de las salidas la pide nuestro servidor a Open-Meteo (Suiza) solo con coordenadas del punto de

@@ -30,10 +30,31 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
+    pregunta: "No sabemos por dónde ir: ¿Jauría nos propone una ruta?",
+    respuesta:
+      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa». Di cuántos kilómetros queréis hacer y hacia dónde (o «Hacia donde sea») y pulsa «Proponme una vuelta»: en unos segundos sale una que empieza y acaba donde quedáis, pasando por pueblos y sin autovías (si no queda otra, pisa un trozo y lo dice). Con «Proponme otra» sale una distinta, y si algo no te cuadra arrastras sus marcas o tocas el mapa. Los kilómetros son aproximados. Míratela antes de salir: Jauría no sabe si una carretera está cortada o en mal estado.",
+    palabras: "proponer ruta circular vuelta sorpresa por donde ir idea kilometros norte sur este oeste sin saber generar",
+    donde: { texto: "Ir a Salidas", ruta: "/salidas" },
+  },
+  {
+    pregunta: "¿Puedo buscar una ruta sin montar una salida, o pasársela a un amigo que no está en Jauría?",
+    respuesta:
+      "Sí. En «Rutas abiertas» toca «¿Por dónde vamos? Te propongo una ruta»: no hace falta cuenta. Di de dónde sales, cuántos kilómetros y hacia dónde, y «Usar esta ruta». Desde ahí te la descargas en GPX, la abres en Google Maps o pasas el enlace, que abre la misma ruta. Con «Desde donde estoy», la salida se redondea a un kilómetro, para que el enlace no diga dónde vives. Si luego creas una salida con ese mismo móvil, en «La ruta» te sale para ponerla de un toque.",
+    palabras: "ruta cerca de mi pueblo sin cuenta compartir enlace whatsapp gpx amigo propuesta google maps",
+    donde: { texto: "Buscar una ruta", ruta: "/rutas/cerca-de-ti", fuera: true },
+  },
+  {
+    pregunta: "¿Cómo sabe Jauría si una ruta tiene muchas curvas?",
+    respuesta:
+      "Por la forma del trazado: cuenta lo que gira en cada kilómetro. Con eso dice si tiene pocas, algunas, bastantes, muchas o muchísimas curvas y, si hay un trozo que destaca, en qué kilómetros está. Sale en «Cómo es la ruta», dentro de la salida, si la ruta mide más de 5 km. No dice nada del asfalto ni del tráfico.",
+    palabras: "curvas revirada carretera puerto cuantas curvas tiene la ruta divertida",
+    donde: { texto: "Ir a Salidas", ruta: "/salidas" },
+  },
+  {
     pregunta: "No tengo la ruta en GPX: ¿puedo dibujarla en el mapa?",
     respuesta:
-      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
-    palabras: "dibujar ruta mapa tocar sin gpx trazar carretera camino pasos marcas km redondo circular crear salida",
+      "Sí. Al crear o editar la salida, en «La ruta», toca «Dibujarla en el mapa» (en «Prepara la salida», elige «La dibujo en el mapa»). Ve tocando el mapa por los sitios por donde vais a pasar, en orden: la línea va sola por las carreteras y abajo salen los km. Si se va por una carretera que no es, toca un punto en la buena o arrastra una marca; con «Sin autovías» busca otras carreteras; «Quitar el último» deshace el último toque y «Volver a la salida» la cierra en redondo. Cuando esté, «Usar esta ruta». Si alguna vez no puede seguir las carreteras, la une en línea recta y te avisa.",
+    palabras: "sin autovias evitar autopista autovia nacional dibujar ruta mapa tocar sin gpx trazar carretera camino pasos marcas km redondo circular crear salida",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },
   {
@@ -437,6 +458,13 @@ export const PREGUNTAS: Pregunta[] = [
     respuesta:
       "Sí, en tu calendario. Abajo del todo en «Rutas abiertas» tienes «Google Calendar» e «iPhone y otros calendarios»: si antes eliges tu provincia arriba, te suscribes a las de esa provincia; si no, a las de toda España. Lo mismo en la página de cada provincia (por ejemplo, «Motoclubs y grupos moteros en Almería»). Las rutas abiertas nuevas te van saliendo solas en el calendario (lo mira cada pocas horas) y, si un club cancela una, se tacha. No hace falta cuenta.",
     palabras: "calendario provincia rutas abiertas enterarme avisar nuevas sin grupo sin club google calendar iphone suscribir webcal",
+    donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
+  },
+  {
+    pregunta: "¿Puedo ir a la salida de otro club sin hacerme de él?",
+    respuesta:
+      "Sí, si es una salida abierta. Búscala en «Rutas abiertas» o abre el enlace que te hayan pasado y toca «Voy». Cuentas en las plazas, y quien la organiza ve tu nombre, tu moto y de qué club o grupo vienes (si el tuyo es privado, no se dice cuál es). La tienes en «Salidas» → «Con otros clubes», y ahí mismo te borras. No da puntos en tu ranking. Si la salida lleva inscripción, en vez de «Voy» sale su formulario.",
+    palabras: "voy ir apuntarme salida abierta otro club grupo sin ser socio visita ruta abierta borrarme",
     donde: { texto: "Ver rutas abiertas", ruta: "/rutas", fuera: true },
   },
   {

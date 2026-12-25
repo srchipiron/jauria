@@ -17,6 +17,8 @@ logros) y Mi taller. Plan y precios: `docs/PLAN.md`.
 | `docs/DESPLIEGUE.md`, `docs/TIENDAS.md`, `docs/COPIAS.md`, `docs/MANADA.md` | Sitio real, tiendas, copias, diseño de La Manada |
 | `.claude/rules/` | Reglas que se cargan solas al tocar base de datos, pantallas o pruebas |
 | `.claude/skills/cerrar-tanda/` | Lo que hay que hacer al terminar un cambio (novedad, versión, ayuda, memoria, petición) |
+| `.claude/skills/find-skills/` | De Vercel (`skills-lock.json`): buscar habilidades ya hechas. Leer entera la que se encuentre y contar con el sí del dueño antes de instalarla |
+| `.claude/skills/` de fuera | `web-design-guidelines` (repasar pantallas), `vercel-react-best-practices` (rapidez), `supabase-postgres-best-practices` (base de datos). Si chocan con lo de aquí (textos en inglés, `loading.tsx`, colores), manda lo de aquí |
 
 ## Decisiones firmes
 
@@ -58,7 +60,7 @@ el color de cada club es `--primary` en sus pantallas.
 |---|---|
 | `npm run dev` | La app en `http://localhost:3002` |
 | `npm run db:start` / `db:stop` / `db:reset` / `db:estado` | Supabase local de Jauría (solo ese) |
-| `npm run test:db` | Pruebas pgTAP de la base de datos (1.602 comprobaciones el 22/12/2026) |
+| `npm run test:db` | Pruebas pgTAP de la base de datos (1.642 comprobaciones el 24/12/2026) |
 | `npm run test:e2e` | Recorrido en móvil con Playwright (`--trace off`; `-g "nombre"` para una) |
 | `npm run typecheck` | Tipos |
 | `npm run build` / `verificar:build` | Construir (el segundo, sin parar `dev`, en `.next-verificar`) |

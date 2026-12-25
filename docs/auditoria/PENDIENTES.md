@@ -42,8 +42,8 @@ De la segunda auditoría del 22/12/2026 (lo demás, arreglado en 0.89.64; ver `d
 
 De la auditoría completa del 17/12/2026 (detalle en `2026-12-17-completa.md`):
 
-- **Mejora** · ~~«Ábrela a todo el mundo» prometía que se apuntaran de otros clubes~~ (texto corregido en 0.89.53). Queda
-  pensar un «Voy» de un toque para quien ya tiene cuenta en otro club, en vez de mandarle al «Quiero unirme».
+- **Mejora** · ~~«Ábrela a todo el mundo» prometía que se apuntaran de otros clubes~~ (texto corregido en 0.89.53). ~~Un
+  «Voy» de un toque para quien ya tiene cuenta en otro club~~ (hecho en 0.89.73).
 - **Leves** · `/actas`, `/socios/<id>`, `/cuentas`, `/junta/libro-socios` y
   `/salidas/<id>/inscritos` dan 404 según el papel y `/logros` manda al inicio sin decir nada (un mensaje común
   «esto no es para tu papel»); (22/12: las que daban 404 ya lo explican dentro del club; y `/logros` también desde el 23/12); ~~un apunte de las cuentas
@@ -103,6 +103,10 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
   con su mapa pequeño, km y club, para que la página no se quede vacía y Google tenga qué enseñar (antes, pensar si el
   club quiere su trazado a la vista y no enseñar el punto de encuentro exacto); (2) ~~el trazado también en las tarjetas~~ (hecho en 0.89.29)
   de las que están por venir. Tienen 55 usuarios; ninguna función de club, chat ni directo.
+- **Ideas de MisRutas (navegador de otro motero, vista el 24/12/2026 a petición del dueño):** ~~ruta circular propuesta~~ y
+  ~~cuántas curvas tiene~~ (hechas en 0.89.74). Quedan: GPX «reducido» (500 puntos) y «como ruta» para GPS antiguos; «evitar este
+  sitio» al dibujar (Valhalla, que ya se usa para «Sin autovías», lo admite con `exclude_locations`); y pintar en el mapa el trozo más revirado.
+  Su guía de usuario, con una captura por paso, es un buen modelo para la nuestra.
 - **Google (15/12/2026, hecho):** entrar (v0.89.10), registrarse desde la invitación o el enlace (v0.89.19) y sin código
   del móvil al entrar con Google (v0.89.21), todo en pruebas. **Falta:** que el dueño lo pruebe con una cuenta de Google
   de verdad (sobre todo crear la cuenta desde un enlace) y, al montar el sitio real, añadir `https://jauria.club` a los
@@ -119,6 +123,7 @@ De la auditoría completa del 1/12/2026 (detalle en `2026-12-01-completa.md`).
 ## Arreglado
 
 - v0.89.76: del 1 al 14 de enero, «Clasificación» enseña cómo ha quedado el año que termina (el palmarés no lo tiene hasta el 15); y los empates a puntos van en el mismo puesto también en «Tú», el resumen del año y el palmarés (25/12). Pruebas en `e2e/calculos.spec.ts`.
+- 24/12 (sin versión pública): en la página pública de una salida, el botón para hacerla con tu club o grupo ya no se sale en el móvil.
 - 24/12 (sin versión pública): en móviles muy estrechos, la portada y la web de un club ya no se desplazan de lado.
 - v0.89.69 (migración 174): una salida sin el punto en el mapa ya no se cancela por eso; lo pone quien la creó al pulsar «Estoy aquí» (24/12). pgTAP 156 y recorrido.
 - 24/12 (sin versión pública): en un grupo o club sin estrenar, el inicio ya no ofrece crear la primera salida también debajo de «¿Cuándo salís?».

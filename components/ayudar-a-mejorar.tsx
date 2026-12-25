@@ -38,7 +38,7 @@ export function AyudarAMejorar() {
           onClick={cambiar}
           className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${encendido ? "bg-primary" : "bg-muted"}`}
         >
-          <span className={`absolute top-1 size-6 rounded-full bg-white transition-all ${encendido ? "left-7" : "left-1"}`} />
+          <span className={`absolute top-1 size-6 rounded-full bg-white transition-[left] ${encendido ? "left-7" : "left-1"}`} />
         </button>
       </label>
       <p className="text-sm text-muted-foreground">

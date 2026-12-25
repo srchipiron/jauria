@@ -235,6 +235,36 @@ test("en el móvil más estrecho ni la portada ni la web de un club se van de la
   }
 });
 
+test("la víspera, a quien lleva una salida sin punto en el mapa le llega un solo correo, y a los demás el recordatorio", async ({ request }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const CLUB = "c0000000-0000-4000-8000-000000000001";
+  const LLEVA = "10000000-0000-4000-8000-000000000004";
+  const VA = "10000000-0000-4000-8000-000000000007";
+  const { data: salida, error } = await servicio.from("salidas").insert({
+    club_id: CLUB,
+    titulo: `${TITULO_DE_PRUEBA} víspera`,
+    fecha: new Date(Date.now() + 86_400_000).toISOString(),
+    punto_encuentro: "Venta de la prueba",
+    abrir_obligatorio: true,
+    creado_por: LLEVA,
+  }).select("id").single();
+  expect(error, error?.message).toBeNull();
+  try {
+    const { error: e2 } = await servicio.from("asistencias").upsert([LLEVA, VA].map((usuario_id) => ({ salida_id: salida!.id, usuario_id, club_id: CLUB })));
+    expect(e2, e2?.message).toBeNull();
+    const r = await request.get("/api/cron/correos", { headers: { Authorization: `Bearer ${process.env.CRON_SECRET ?? "prueba-local"}` }, timeout: 50_000 });
+    expect(r.status(), await r.text()).toBe(200);
+    const { data } = await servicio.from("correos_enviados").select("usuario_id, tipo").like("ref", `${salida!.id}:%`);
+    const de = (quien: string) => (data ?? []).filter((c) => c.usuario_id === quien).map((c) => c.tipo);
+    expect(de(LLEVA)).toEqual(["sin_punto"]);
+    expect(de(VA)).toEqual(["recordatorio"]);
+  } finally {
+    await servicio.from("salidas").delete().eq("id", salida!.id);
+  }
+});
+
 test("la privacidad se lee sin entrar y cuenta lo de la nevera en limpio", async ({ page }) => {
   await page.goto("/privacidad");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -638,6 +668,107 @@ test("al crear una salida, la ruta se dibuja tocando el mapa y va por las carret
   await page.getByRole("button", { name: "Usar esta ruta" }).click();
   await expect(page.getByTestId("estado-ruta")).toContainText("Ruta dibujada en Jauría");
   await expect(page.getByRole("button", { name: "Dibujar otra en el mapa" })).toBeVisible();
+});
+
+/** El servidor de rutas sin autovías, contestado por la prueba: une los pasos con líneas que hacen curvas. */
+async function rutasDeMentira(page: Page) {
+  const pedidas: number[][][] = [];
+  const comprimir = (puntos: number[][]) => {
+    let texto = "";
+    let antes = [0, 0];
+    for (const [lon, lat] of puntos) {
+      const ahora = [Math.round(lat! * 1e6), Math.round(lon! * 1e6)];
+      for (const eje of [0, 1]) {
+        const d = ahora[eje]! - antes[eje]!;
+        let v = d < 0 ? -d * 2 - 1 : d * 2;
+        for (; v >= 32; v = Math.floor(v / 32)) texto += String.fromCharCode((v % 32) + 32 + 63);
+        texto += String.fromCharCode(v + 63);
+      }
+      antes = ahora;
+    }
+    return texto;
+  };
+  await page.route("https://valhalla1.openstreetmap.de/**", async (ruta) => {
+    const peticion = JSON.parse(new URL(ruta.request().url()).searchParams.get("json")!);
+    expect(peticion.costing_options.motorcycle.use_highways).toBe(0);
+    const pasos: number[][] = peticion.locations.map((l: { lat: number; lon: number }) => [l.lon, l.lat]);
+    pedidas.push(pasos);
+    const puntos: number[][] = [];
+    for (let i = 1; i < pasos.length; i++)
+      for (let t = 0; t < 200; t++) {
+        const [a, b] = [pasos[i - 1]!, pasos[i]!];
+        const f = t / 200;
+        puntos.push([a[0]! + (b[0]! - a[0]!) * f + Math.sin(t / 2) * 0.0015, a[1]! + (b[1]! - a[1]!) * f]);
+      }
+    puntos.push(pasos[pasos.length - 1]!);
+    await ruta.fulfill({
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ trip: { status: 0, legs: [{ shape: comprimir(puntos) }], summary: { length: 100, has_highway: false } } }),
+    });
+  });
+  return pedidas;
+}
+
+test("sin saber por dónde, Jauría propone una vuelta de los km que pidas y se puede retocar o volver a la tuya", async ({ page }) => {
+  const pedidas = await rutasDeMentira(page);
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: /Gasolinera de la rotonda/ }).first().click();
+  await page.getByRole("button", { name: "Dibujarla en el mapa" }).click();
+  await page.getByRole("button", { name: "Norte" }).click();
+  await page.getByRole("button", { name: "Proponme una vuelta" }).click();
+  await expect(page.getByTestId("vuelta-propuesta")).toContainText(/^Por .+ y .+\. Si algo no te cuadra/, { timeout: 25_000 });
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/[4-7] pasos · unos [\d.,]+ km · .*curvas/, { timeout: 10_000 });
+  await expect(page.getByRole("checkbox", { name: "Sin autovías" })).toBeChecked();
+  // Sale de donde quedan y vuelve allí, y hacia el norte.
+  const ultima = pedidas[pedidas.length - 1]!;
+  expect(ultima[ultima.length - 1]).toEqual(ultima[0]);
+  expect(Math.max(...ultima.map((p) => p[1]!))).toBeGreaterThan(ultima[0]![1]! + 0.1);
+  // Cabe a lo ancho y la ruta se queda en la salida.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByRole("button", { name: "Usar esta ruta" }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("Ruta dibujada en Jauría");
+});
+
+test("sin cuenta, desde tu pueblo sale una ruta: te la llevas en GPX, la pasas con un enlace y la pones en una salida", async ({ page }) => {
+  await rutasDeMentira(page);
+  await page.goto("/rutas");
+  await page.getByRole("link", { name: /Te propongo una ruta/ }).click();
+  await expect(page).toHaveURL(/\/rutas\/cerca-de-ti$/);
+  await page.getByLabel("¿De dónde sales?").fill("Berja");
+  await page.getByRole("option", { name: /^Berja · Almería/ }).click();
+  await page.getByRole("button", { name: "Norte" }).click();
+  await page.getByRole("button", { name: "Proponme una vuelta" }).click();
+  await expect(page.getByTestId("vuelta-propuesta")).toContainText(/^Por .+ y /, { timeout: 25_000 });
+  await expect(page.getByTestId("estado-dibujo")).toContainText(/pasos · unos/, { timeout: 10_000 });
+  await page.getByRole("button", { name: "Usar esta ruta" }).click();
+  const lista = page.getByTestId("ruta-lista");
+  await expect(lista.getByRole("heading", { name: /^Ruta de \d+ km desde Berja$/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const bajada = page.waitForEvent("download");
+  await lista.getByRole("button", { name: "Descargar el GPX" }).click();
+  expect((await bajada).suggestedFilename()).toMatch(/^ruta-de-\d+-km-desde-berja\.gpx$/);
+
+  // El enlace que se pasa abre la misma, ya dibujada.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await lista.getByRole("button", { name: "Copiar enlace" }).click();
+  const enlace = await page.evaluate(() => navigator.clipboard.readText());
+  expect(enlace).toMatch(/\/rutas\/cerca-de-ti#por=36\.\d+,-2\.\d+;.+&sin=autovias$/);
+  const otra = await page.context().newPage();
+  await rutasDeMentira(otra);
+  await otra.goto(`/rutas/cerca-de-ti${new URL(enlace).hash}`);
+  await expect(otra.getByText("Esta es la ruta.")).toBeVisible();
+  await expect(otra.getByTestId("estado-dibujo")).toContainText(/pasos · unos/, { timeout: 10_000 });
+  await otra.close();
+
+  // Sin grupo aún: a crear el suyo; y la ruta le espera en este móvil al montar la salida.
+  await lista.getByRole("link", { name: "Montar la salida con mi grupo" }).click();
+  await expect(page).toHaveURL(/\/crear/);
+  await entrar(page, "ruta@demo.test");
+  await page.goto("/c/demo/salidas/nueva");
+  await page.getByRole("button", { name: /Poner la que te hiciste: Ruta de \d+ km desde Berja/ }).click();
+  await expect(page.getByTestId("estado-ruta")).toContainText("desde Berja");
 });
 
 test("quien ya está en otro club abre una invitación, entra con su cuenta de siempre y se une", async ({ page }) => {
@@ -2237,6 +2368,40 @@ test("quien llega de Facebook ve la salida abierta, puede compartirla y pedir ir
 
   await page.getByRole("link", { name: "Quiero ir" }).click();
   await expect(page.getByLabel(/Algo que quieras contarnos/)).toHaveValue(new RegExp(`Me gustaría ir a la salida «${SALIDA}»`));
+});
+
+test("quien ya está en otro club va a una salida abierta con «Voy», sin pedir entrar", async ({ page, browser }) => {
+  const SALIDA_ID = "30000000-0000-4000-8000-000000000001";
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const deCasa = await browser.newContext();
+  try {
+    await entrarEnNorte(page, "socio@norte.test");
+    await page.goto(`/c/demo/salida/${SALIDA_ID}`);
+    const cuantos = async () => Number(/^(\d+) apuntado/.exec((await page.getByText(/^\d+ apuntados?/).first().textContent()) ?? "")?.[1]);
+    const antes = await cuantos();
+    await expect(page.getByRole("link", { name: "Quiero ir" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Voy", exact: true }).click();
+    await expect(page.getByText(/te tiene en su lista/)).toBeVisible();
+    expect(await cuantos()).toBe(antes + 1);
+    // En su app, para verla y borrarse.
+    await page.goto("/c/ejemplo-norte/salidas");
+    await page.getByRole("link", { name: /Vas a una salida de otros/ }).click();
+    await expect(page.getByRole("heading", { name: SALIDA })).toBeVisible();
+    // Quien la organiza ve quién viene y de dónde.
+    const casa = await deCasa.newPage();
+    await entrar(casa, "presidente@demo.test");
+    await casa.goto(`/c/demo/salidas/${SALIDA_ID}`);
+    await expect(casa.getByText(/Iván Cobo \(Moto Club Cabo Mayor\)/)).toBeVisible();
+    await page.goto(`/c/demo/salida/${SALIDA_ID}`);
+    await page.getByRole("button", { name: "Ya no voy" }).click();
+    await expect(page.getByRole("button", { name: "Voy", exact: true })).toBeVisible();
+    expect(await cuantos()).toBe(antes);
+  } finally {
+    await deCasa.close();
+    await servicio.from("inscripciones").delete().eq("salida_id", SALIDA_ID).eq("usuario_id", "10000000-0000-4000-8000-000000000022");
+  }
 });
 
 test("la página pública de una salida dice para qué motos es", async ({ page }) => {
@@ -4146,6 +4311,18 @@ test("al crear un club, el pueblo escrito entero vale sin tocar la lista, y si h
   const pueblo = page.getByRole("combobox");
   await pueblo.fill("Vitoria-Gas");
   await expect(page.getByRole("option", { name: /Vitoria · Álava/ })).toBeVisible();
+  // Como lo escribe la gente: con su provincia, sin artículo, en castellano, junto o separado, o con una letra mal.
+  for (const [escrito, sale] of [
+    ["Vera, Almería", "Vera · Almería"],
+    ["hospitalet", "L'Hospitalet de Llobregat · Barcelona"],
+    ["la coruña", "A Coruña · A Coruña"],
+    ["Gerona", "Girona · Girona"],
+    ["Santa Fe", "Santafé · Granada"],
+    ["Roqetas de Mar", "Roquetas de Mar · Almería"],
+  ] as const) {
+    await pueblo.fill(escrito);
+    await expect(page.getByRole("option", { name: sale, exact: true })).toBeVisible();
+  }
   // Escrito a mano y sin tocar la lista: el servidor sabe cuál es si solo hay uno, y si no, lo dice con su nombre.
   await pueblo.fill("Santa Cruz");
   await page.getByLabel("Nombre del club o grupo").fill("Prueba del pueblo");
@@ -4154,7 +4331,7 @@ test("al crear un club, el pueblo escrito entero vale sin tocar la lista, y si h
   await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
   await expect(page.getByText(/No sabemos cuál es «Santa Cruz»/)).toBeVisible();
   // Con uno que no tiene duda pasa de ahí (y se queda en el email, puesto mal a propósito para no crear nada).
-  await pueblo.fill("Garrucha");
+  await pueblo.fill("Roquetas");
   await page.getByRole("button", { name: "Quiero Jauría para los míos" }).click();
   await expect(page.getByText("Ese email no parece bien escrito.")).toBeVisible();
 });
@@ -5373,7 +5550,11 @@ test("desde la página de una ruta abierta de otro club, «Hacerla con…» crea
     await expect(page.getByRole("link", { name: /^Hacerla con/ })).toHaveCount(0);
     // Sin cuenta: «Entrar para hacerla con mi club o grupo» y, tras entrar, de vuelta aquí (v0.89.36).
     await sinTutorial(page);
-    await page.getByRole("link", { name: "Entrar para hacerla con mi club o grupo" }).click();
+    // En el móvil, el texto del botón cabe dentro (se salía por los dos lados, 24/12/2026).
+    await page.setViewportSize({ width: 360, height: 780 });
+    const entrarParaHacerla = page.getByRole("link", { name: "Entrar para hacerla con mi club o grupo" });
+    expect(await entrarParaHacerla.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    await entrarParaHacerla.click();
     await page.getByLabel("Email").fill("presidente@norte.test");
     await page.getByLabel("Contraseña").fill(CONTRASENA);
     await page.getByRole("button", { name: "Entrar" }).click();
@@ -5803,4 +5984,36 @@ test("al corregir una salida o el perfil, «Guardar» se queda a la vista en cua
   await guardarPerfil.click();
   await expect(mote).toHaveValue(deAntes);
   await expect(page.getByRole("status").filter({ hasText: /guardad/i })).toBeInViewport();
+});
+
+test("al pasar de campo en campo, ni el menú ni «Guardar» tapan donde estás", async ({ page }) => {
+  await entrar(page, "socio2@demo.test");
+  await page.goto("/c/demo/perfil#mis-datos");
+  await page.getByLabel("Mote (opcional)").fill("Prueba de foco");
+  await expect(page.locator("[data-guardar-pegado]")).toBeVisible();
+  for (const campo of ["localidad", "sobre_mi", "telefono", "emergencia_telefono"]) {
+    await page.locator(`#${campo}`).focus();
+    // Entero a la vista: el punto de abajo del campo es el campo, y no lo que haya pegado encima.
+    await expect
+      .poll(() =>
+        page.locator(`#${campo}`).evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          return document.elementFromPoint(r.left + r.width / 2, r.bottom - 3) === e;
+        }),
+      )
+      .toBe(true);
+  }
+});
+
+test("las pantallas de socios no se bajan de entrada la pieza de la base de datos ni la biblioteca entera de botones", async ({ page }) => {
+  await entrar(page, "socio2@demo.test");
+  const pesadas: string[] = [];
+  page.on("response", async (r) => {
+    if (!r.url().includes("/_next/static/chunks/")) return;
+    const texto = await r.text().catch(() => "");
+    if (/GoTrueClient|NavigationMenuContent/.test(texto)) pesadas.push(r.url());
+  });
+  await page.goto("/c/demo/inicio", { waitUntil: "networkidle" });
+  await page.goto("/c/demo/socios", { waitUntil: "networkidle" });
+  expect(pesadas).toEqual([]);
 });

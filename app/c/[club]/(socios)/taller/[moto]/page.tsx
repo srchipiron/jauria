@@ -135,7 +135,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
                           <p className="text-sm text-muted-foreground">Viene en la póliza o en la tarjeta del seguro. Te sale a mano en «Tengo un problema en ruta». Déjalo vacío para quitarlo.</p>
                           <Formulario accion={ponerTelefonoDeAsistencia.bind(null, slug, x.id)} boton="Guardar" vaciar={false}>
                             <Campo etiqueta="Teléfono de asistencia en carretera" htmlFor={`tel-${x.id}`}>
-                              <Input id={`tel-${x.id}`} name="telefono" type="tel" inputMode="tel" maxLength={24} placeholder="900 123 456" defaultValue={x.telefono ?? ""} />
+                              <Input id={`tel-${x.id}`} name="telefono" type="tel" autoComplete="off" inputMode="tel" maxLength={24} placeholder="900 123 456" defaultValue={x.telefono ?? ""} />
                             </Campo>
                           </Formulario>
                         </BotonConHoja>
@@ -189,7 +189,7 @@ export default async function TallerDeUnaMoto({ params }: { params: Promise<{ cl
               htmlFor="telefono"
               ayuda="Viene en la póliza o en la tarjeta del seguro. Te sale a mano en «Tengo un problema en ruta»."
             >
-              <Input id="telefono" name="telefono" type="tel" inputMode="tel" maxLength={24} placeholder="900 123 456" />
+              <Input id="telefono" name="telefono" type="tel" autoComplete="off" inputMode="tel" maxLength={24} placeholder="900 123 456" />
             </Campo>
           </Card>
         </Formulario>

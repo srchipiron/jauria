@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${sitio}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${sitio}/clubes`, changeFrequency: "daily", priority: 0.9 },
     { url: `${sitio}/rutas`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${sitio}/rutas/cerca-de-ti`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${sitio}/concentraciones`, changeFrequency: "daily", priority: 0.8 },
     { url: `${sitio}/crear`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${sitio}/guia`, changeFrequency: "monthly", priority: 0.5 },

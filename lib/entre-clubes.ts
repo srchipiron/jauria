@@ -1,11 +1,13 @@
 // Salidas entre clubes (migración 121): un club invita a otros a una salida oficial y su gente se apunta de visita.
 
-export type EstadoInvitacion = "invitado" | "acepta" | "rechaza";
+/** «abierta»: nadie ha invitado al club, pero alguien de allí va por su cuenta a una salida abierta (migración 175). */
+export type EstadoInvitacion = "invitado" | "acepta" | "rechaza" | "abierta";
 
 export const NOMBRE_ESTADO_INVITACION: Record<EstadoInvitacion, string> = {
   invitado: "sin contestar",
   acepta: "vienen",
   rechaza: "esta vez no",
+  abierta: "por su cuenta",
 };
 
 /** Una salida de otro club tal como la ve la gente del club invitado (`salidas_conjuntas`). */

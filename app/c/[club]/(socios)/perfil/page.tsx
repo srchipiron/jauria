@@ -405,7 +405,7 @@ export default async function MiPerfil({ params }: { params: Promise<{ club: str
               <Input id="emergencia_nombre" name="emergencia_nombre" maxLength={120} placeholder="Nombre y parentesco" defaultValue={r?.emergencia_nombre ?? undefined} />
             </Campo>
             <Campo etiqueta="Su teléfono" htmlFor="emergencia_telefono">
-              <Input id="emergencia_telefono" name="emergencia_telefono" type="tel" inputMode="tel" maxLength={30} defaultValue={r?.emergencia_telefono ?? undefined} />
+              <Input id="emergencia_telefono" name="emergencia_telefono" type="tel" autoComplete="off" inputMode="tel" maxLength={30} defaultValue={r?.emergencia_telefono ?? undefined} />
             </Campo>
           </Card>
         </section>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { InvitarClubes } from "@/components/invitar-clubes";
 import { Formulario } from "@/components/formulario";
 import { TituloSeccion } from "@/components/tarjetas";
@@ -5,14 +6,16 @@ import { quitarInvitacion } from "@/lib/acciones-entre-clubes";
 import { NOMBRE_ESTADO_INVITACION, type EstadoInvitacion } from "@/lib/entre-clubes";
 import { crearCliente } from "@/lib/supabase/server";
 
-type Invitado = { club_id: string; nombre: string; estado: EstadoInvitacion; vienen: string[] };
+type Invitado = { club_id: string | null; nombre: string | null; estado: EstadoInvitacion; vienen: string[] };
 
 /** En una salida oficial, para quien la organiza: a qué clubes se ha invitado, qué han dicho y quién viene de visita. */
 export async function OtrosClubesDeLaSalida({ slug, salidaId, puedeInvitar }: { slug: string; salidaId: string; puedeInvitar: boolean }) {
   const supabase = await crearCliente();
   const { data } = await supabase.rpc("invitados_de_salida", { p_salida: salidaId });
-  const invitados = (data ?? []) as Invitado[];
-  const visitas = invitados.flatMap((i) => i.vienen.map((nombre) => ({ nombre, club: i.nombre })));
+  const todos = (data ?? []) as Invitado[];
+  // Los de una salida abierta que vienen por su cuenta no son clubes invitados: solo salen en «Vienen de visita».
+  const invitados = todos.filter((i): i is Invitado & { club_id: string; nombre: string } => i.estado !== "abierta" && i.club_id !== null);
+  const visitas = todos.flatMap((i) => i.vienen.map((nombre) => ({ nombre, club: i.nombre })));
 
   return (
     <section id="otros-clubes" className="scroll-mt-24">
@@ -47,7 +50,10 @@ export async function OtrosClubesDeLaSalida({ slug, salidaId, puedeInvitar }: { 
       )}
       {visitas.length ? (
         <p className="mb-4">
-          <strong>Vienen de visita:</strong> {visitas.map((v) => `${v.nombre} (${v.club})`).join(", ")}.
+          <strong>Vienen de visita:</strong> {visitas.map((v) => (v.club ? `${v.nombre} (${v.club})` : v.nombre)).join(", ")}.{" "}
+          <Link href={`/c/${slug}/salidas/${salidaId}/inscritos`} className="font-semibold text-primary">
+            Ver la lista o quitar a alguien
+          </Link>
         </p>
       ) : null}
       {puedeInvitar && invitados.length < 10 ? <InvitarClubes slug={slug} salidaId={salidaId} /> : null}

@@ -100,7 +100,7 @@ const TABLA: GrupoFrente[] = [
 
 const FUNCIONES = [
   { titulo: "Salidas con «me apunto»", texto: "Día, hora, plazas, tipo de moto, quién va y lista de espera si se llena." },
-  { titulo: "Mapa y ruta", texto: "Punto de encuentro y ruta: la subes en GPX, la dibujas tocando el mapa y va sola por las carreteras, o repites con un toque una de otras veces. Mapa con relieve, número de cada carretera y foto aérea, y botones para llegar con Google Maps, Waze o Apple Maps, o para seguir la ruta entera con Google Maps." },
+  { titulo: "Mapa y ruta", texto: "Punto de encuentro y ruta: la subes en GPX, la dibujas tocando el mapa, pides que te proponga una vuelta de los km que quieras, o repites con un toque una de otras veces. Mapa con relieve, número de cada carretera y foto aérea, y botones para llegar con Google Maps, Waze o Apple Maps, o para seguir la ruta entera con Google Maps." },
   { titulo: "Chat ordenado", texto: "General, de la junta, uno por salida y comentarios en las noticias." },
   { titulo: "Ranking", texto: "Puntos, rangos, retos del mes, más de 40 logros y ligas entre clubes y entre grupos." },
   { titulo: "Cuotas, cuentas, libros y carné", texto: "Quién ha pagado, las cuentas con la foto de cada ticket, el libro de actas y el de socios al día, carné con QR, descuentos en comercios y los papeles del club. Cuotas, cuentas y libros, solo en clubes; el carné, también en grupos." },
@@ -110,7 +110,7 @@ const FUNCIONES = [
   { titulo: "El tiempo de la ruta", texto: "Lluvia, viento, frío o calor por tramos, a la hora en que pasáis por cada sitio. Y la víspera, el recordatorio avisa si va a llover." },
   { titulo: "Radio del grupo", texto: "Mensajes de voz en la salida y acceso directo a vuestra llamada de WhatsApp o a BT Talk." },
   { titulo: "Inscripciones", texto: "Para concentraciones y eventos: plazas, precio, talla de camiseta, quién ha pagado y lista en Excel." },
-  { titulo: "Con otros clubes", texto: "Invitas a otro club o grupo a tu salida y su gente se apunta desde su Jauría. Y un calendario público de concentraciones, mes a mes." },
+  { titulo: "Con otros clubes", texto: "Invitas a otro club o grupo a tu salida y su gente se apunta desde su Jauría; y a una salida abierta de otros vas con un «Voy». Y un calendario público de concentraciones, mes a mes." },
   { titulo: "Noticias y encuestas", texto: "Noticias con fotos y «Lo he leído», y encuestas con el resultado claro." },
   { titulo: "Galería", texto: "Las fotos de cada salida juntas, y se vota la moto del día." },
   { titulo: "Mi taller", texto: "Cada uno apunta lo que hace a su moto y le avisa de ITV, seguro, carné y revisiones, con el teléfono de la grúa a mano y, si se la roban, el cartel para compartir. Solo lo ve él." },
@@ -550,6 +550,7 @@ export async function Portada({ q = "" }: { q?: string }) {
           <ul className="mb-6 flex flex-col">
             {[
               { href: "/rutas", titulo: "Rutas abiertas", texto: "Las salidas de todos los clubes, en el mapa y por provincia, y las rutas que ya se hicieron, para sacar ideas o hacerlas con tu club. Y a tu calendario, las de tu provincia." },
+              { href: "/rutas/cerca-de-ti", titulo: "Una ruta desde tu pueblo", texto: "Di cuántos kilómetros y hacia dónde, y te propongo una que vuelve al mismo sitio, evitando autovías. Sin cuenta." },
               { href: "/clubes", titulo: "Mapa de clubes", texto: "Busca los clubes y grupos de tu provincia." },
             ].map(({ href, titulo, texto }) => (
               <li key={href}>
