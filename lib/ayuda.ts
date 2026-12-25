@@ -811,8 +811,8 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Cómo invito a alguien al club?",
     respuesta:
-      "Quien gestiona socios (la junta) va a «Junta» → «Invitar». Sale un enlace para mandar por WhatsApp, copiar o enseñar con un QR. Si pones su correo, la invitación le llega sola y la pantalla te lo dice, para que no se la mandes otra vez. En «Invitaciones sin usar» ves si ya la ha abierto («Abierta») o no («Sin abrir»), para saber a quién recordárselo. La persona lo abre, se crea la cuenta y entra. Si prefieres un solo enlace para el grupo de WhatsApp, abre la «Entrada con enlace»: vale 90 días (ves hasta cuándo) y lo alargas con un botón sin que cambie. Ahí ves también cuánta gente ha entrado con él y cuántas veces se ha abierto sin cuenta: si lo abren y no entran, pregunta quién se ha atascado y mándale una invitación a su nombre.",
-    palabras: "invitar nuevo socio alta enlace whatsapp qr correo email abierta sin abrir vista recordar entrada caduca caducado 90 días alargar",
+      "Quien gestiona socios (la junta) va a «Junta» → «Invitar» y elige a quién. «A todo el grupo de WhatsApp»: te sale el mensaje escrito, con un solo enlace para todos y la próxima salida si la hay; lo retocas, lo mandas y lo fijas arriba del grupo. «A una persona»: pones su nombre y le mandas su invitación por WhatsApp; si pones su correo, le llega sola y la pantalla te lo dice. «A quien tengo delante»: un código grande para que lo enfoque con su móvil. El enlace para todos vale 90 días; ves hasta cuándo, cuánta gente ha entrado y cuántas veces se ha abierto sin cuenta, y puedes alargarlo, cambiarlo o cerrarlo. Si lo abren y no entran, pregunta quién se ha atascado y mándale una invitación a su nombre. En «Invitaciones sin usar» ves si ya la ha abierto («Abierta») o no («Sin abrir»).",
+    palabras: "invitar meter gente mensaje codigo nuevo socio alta enlace whatsapp qr correo email abierta sin abrir vista recordar entrada caduca caducado 90 días alargar",
   },
   {
     pregunta: "Me invitan a otro club o grupo y ya tengo cuenta, ¿me hago otra?",

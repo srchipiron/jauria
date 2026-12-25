@@ -77,7 +77,7 @@ export default async function EntradaConEnlace({ params }: { params: Promise<{ c
                 <>
                   {" "}
                   Si lo abren y no entran, pregunta en el grupo quién se ha atascado y mándale{" "}
-                  <Link href={`/c/${slug}/junta#invitar`} className="font-semibold text-primary underline underline-offset-2">
+                  <Link href={`/c/${slug}/junta/invitar?como=persona`} className="font-semibold text-primary underline underline-offset-2">
                     una invitación a su nombre
                   </Link>
                   .

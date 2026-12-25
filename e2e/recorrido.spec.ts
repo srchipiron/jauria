@@ -433,6 +433,7 @@ test("la junta publica una noticia y el socio raso no tiene panel", async ({ pag
 test("la junta invita y la persona invitada se crea la cuenta y entra en el club", async ({ page, browser }) => {
   await entrar(page, "junta@demo.test");
   await page.getByRole("link", { name: "Junta", exact: true }).click();
+  await page.getByRole("link", { name: /^A una persona/ }).click();
   await page.getByLabel("Nombre de la persona").fill(NOMBRE_INVITADO);
   await page.getByRole("button", { name: "Crear invitación" }).click();
 
@@ -494,6 +495,7 @@ test("la junta invita y la persona invitada se crea la cuenta y entra en el club
 test("quien dice su moto al crearse la cuenta ya tiene hecho «Apunta tu moto»", async ({ page }) => {
   await entrar(page, "junta@demo.test");
   await page.getByRole("link", { name: "Junta", exact: true }).click();
+  await page.getByRole("link", { name: /^A una persona/ }).click();
   await page.getByLabel("Nombre de la persona").fill(NOMBRE_INVITADO);
   await page.getByRole("button", { name: "Crear invitación" }).click();
   const ruta = new URL((await page.getByTestId("enlace-invitacion").innerText()).trim()).pathname;
@@ -813,7 +815,7 @@ test("la invitación con email llega por correo, al entrar llega la bienvenida y
   };
 
   await entrar(page, "junta@demo.test");
-  await page.goto("/c/demo/junta");
+  await page.goto("/c/demo/junta/invitar?como=persona");
   await page.getByLabel("Nombre de la persona").fill("Correo Invitado");
   await page.getByLabel("Email (opcional)").fill(EMAIL);
   await page.getByRole("button", { name: "Crear invitación" }).click();
@@ -2721,6 +2723,95 @@ test("con la entrada abierta, quien abre el enlace se crea la cuenta y entra; al
   await expect(page).toHaveURL(/\/$/);
   await page.goto(ruta);
   await expect(page.getByText("Este enlace ya no sirve")).toBeVisible();
+});
+
+test("«Mete a tu gente» deja el mensaje del grupo escrito, con la próxima salida, y dice qué hacer después", async ({ page, context, baseURL }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id").eq("slug", "demo").single();
+  await servicio.from("enlaces_entrada").delete().eq("club_id", club!.id);
+  try {
+    await entrar(page, "junta@demo.test");
+    await page.goto("/c/demo/junta/invitar");
+    await expect(page.getByRole("heading", { level: 1, name: "¿A quién quieres meter?" })).toBeVisible();
+    await page.getByRole("link", { name: /^A todo el grupo de WhatsApp/ }).click();
+    // Hasta que no lo pide, no hay ningún enlace que meta gente.
+    await expect(page.getByTestId("enlace-entrada")).toHaveCount(0);
+    await page.getByRole("button", { name: "Preparar el mensaje" }).click();
+    const mensaje = page.getByLabel("El mensaje");
+    await expect(mensaje).toHaveValue(/La próxima: .+ a las \d+:\d\d, en /);
+    await expect(mensaje).toHaveValue(/Motoclub Viento Sur/);
+    const enlace = (await page.getByTestId("enlace-entrada").innerText()).trim();
+    expect(enlace).toMatch(/\/c\/demo\/entra\/[0-9a-f]{64}\?salida=[0-9a-f-]{36}$/);
+    // Lo retocado es lo que se manda, con su enlace detrás.
+    await mensaje.fill("Gente, a partir de hoy por aquí:");
+    await expect(page.getByRole("link", { name: "Enviar por WhatsApp" })).toHaveAttribute("href", `https://wa.me/?text=${encodeURIComponent(`Gente, a partir de hoy por aquí:\n${enlace}`)}`);
+    await expect(page.getByRole("heading", { name: "Cuando lo hayas mandado" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Copiar" }).click();
+    await expect(page.getByRole("heading", { name: "Cuando lo hayas mandado" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`Gente, a partir de hoy por aquí:\n${enlace}`);
+
+    // Atrás vuelve a la pregunta, y el código para quien está delante ya sale sin más pasos.
+    await page.goBack();
+    await page.getByRole("link", { name: /^A quien tengo delante/ }).click();
+    await expect(page.getByRole("img", { name: "Código QR del enlace de entrada" })).toBeVisible();
+
+    // Si el club la cierra, se dice antes de volver a abrirla.
+    await servicio.from("enlaces_entrada").update({ activo: false }).eq("club_id", club!.id);
+    await page.goto("/c/demo/junta/invitar?como=grupo");
+    await expect(page.getByText(/la entrada del club está cerrada/)).toBeVisible();
+    await expect(page.getByTestId("enlace-entrada")).toHaveCount(0);
+
+    // Un socio raso no llega aquí.
+    await page.context().clearCookies();
+    await entrar(page, "socio@demo.test");
+    await page.goto("/c/demo/junta/invitar?como=delante");
+    await expect(page).toHaveURL(/\/c\/demo\/inicio$/);
+  } finally {
+    await servicio.from("enlaces_entrada").delete().eq("club_id", club!.id);
+  }
+});
+
+test("«Mete a tu gente» en un grupo de amigos: sin aspirantes ni simpatizantes, y con el enlace caducado lo dicen igual el panel y la pantalla", async ({ page }) => {
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: club } = await servicio.from("clubes").select("id, tipo").eq("slug", "ejemplo-norte").single();
+  await servicio.from("enlaces_entrada").delete().eq("club_id", club!.id);
+  await servicio.from("clubes").update({ tipo: "grupo" }).eq("id", club!.id);
+  try {
+    await sinTutorial(page);
+    await page.goto("/entrar?club=ejemplo-norte");
+    await page.getByLabel("Email").fill("presidente@norte.test");
+    await page.getByLabel("Contraseña").fill(CONTRASENA);
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page).toHaveURL(/\/c\/ejemplo-norte\/inicio$/);
+
+    await page.goto("/c/ejemplo-norte/junta/invitar?como=persona");
+    await expect(page.getByRole("radio")).toHaveCount(3);
+    await expect(page.getByRole("radio", { name: /Miembro/ })).toBeChecked();
+    await expect(page.locator("main")).not.toContainText(/aspirante|simpatizante|socio|\bclub\b/i);
+
+    await page.goto("/c/ejemplo-norte/junta/invitar?como=grupo");
+    await page.getByRole("button", { name: "Preparar el mensaje" }).click();
+    await expect(page.getByLabel("El mensaje")).toHaveValue(/ya estás en /);
+    await expect(page.locator("main")).not.toContainText(/aspirante/i);
+
+    // Pasados los 90 días, ni el panel ni esta pantalla lo dan por abierto.
+    await servicio.from("enlaces_entrada").update({ cambiado_en: new Date(Date.now() - 91 * 86_400_000).toISOString() }).eq("club_id", club!.id);
+    await page.goto("/c/ejemplo-norte/junta");
+    await expect(page.getByRole("link", { name: /^A todo el grupo de WhatsApp/ })).toBeVisible();
+    await expect(page.getByText("Entrada abierta con enlace")).toHaveCount(0);
+    await page.goto("/c/ejemplo-norte/junta/invitar?como=grupo");
+    await expect(page.getByText(/El enlace que teníais ha caducado/)).toBeVisible();
+    await page.getByRole("button", { name: "Volver a abrirla" }).click();
+    await expect(page.getByTestId("enlace-entrada")).toBeVisible();
+  } finally {
+    await servicio.from("enlaces_entrada").delete().eq("club_id", club!.id);
+    await servicio.from("clubes").update({ tipo: club!.tipo as string }).eq("id", club!.id);
+  }
 });
 
 test("la administración se entera de que un club no tiene a nadie al mando y llega a mandarle otra invitación", async ({ page }) => {
