@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { abrirEntrada } from "@/lib/acciones-entrada";
 
 // En un club o grupo recién creado, la salida se enseña a quien lo lleva con lo que toca ahora: avisar a los suyos. El
-// enlace es el de entrada con la salida dentro: quien ya está va directo a ella y quien no, se crea la cuenta y llega
-// también a ella. El de la salida a secas pedía una cuenta que nadie tenía aún (23/12/2026).
+// enlace es el de entrada con la salida dentro: quien ya está va directo a ella y quien no, dice «Voy» con su
+// nombre o se crea la cuenta y llega también a ella. El de la salida a secas pedía una cuenta que nadie tenía aún (23/12/2026).
 export function AvisaATuGente({ slug, enlace, mensaje, aspirantes, recienCreada }: { slug: string; enlace: string | null; mensaje: string; aspirantes: boolean; recienCreada: boolean }) {
   return (
     <section aria-labelledby="avisa-a-tu-gente" className="flex scroll-mt-24 flex-col gap-3 rounded-xl border border-tono/15 p-4">

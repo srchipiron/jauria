@@ -169,7 +169,7 @@ export function arranqueDelClub(p: { sitio: string; club: ClubEnCorreo; nombre: 
       : `En **${p.club.nombre}** ya sois ${p.gente}: falta la primera salida para que todo eso se use.`;
   const paso = faltaGente && p.salidas === 0
     ? {
-        parrafo: "Lo más rápido: pon qué día salís y dónde quedáis. Con eso te damos hecho el mensaje para vuestro grupo de WhatsApp, y cada uno entra y se apunta desde él, sin instalar nada de las tiendas.",
+        parrafo: "Lo más rápido: pon qué día salís y dónde quedáis. Con eso te damos hecho el mensaje para vuestro grupo de WhatsApp, y cada uno dice «Voy» desde él con solo su nombre, sin instalar nada.",
         boton: { texto: "Quedar con mi gente", url: `${p.sitio}/c/${p.club.slug}/inicio` },
       }
     : faltaGente

@@ -137,7 +137,7 @@ const RUTA = [
 const PASOS = [
   { titulo: "Di quiénes sois", texto: "El nombre, el pueblo y tu correo. Te llega un mensaje con un botón: lo tocas y ya estás dentro, al mando." },
   { titulo: "Pon el día y el sitio", texto: "«El domingo a las nueve, en la gasolinera.» Con eso sale la primera salida y el mensaje para vuestro grupo de WhatsApp, ya escrito." },
-  { titulo: "Y que se apunten", texto: "Cada uno abre el mensaje, entra y se apunta. La ruta, las paradas, el logo y los colores los ponéis cuando queráis." },
+  { titulo: "Y que se apunten", texto: "Abren el mensaje, ponen su nombre y tocan «Voy», sin crearse cuenta. Quien quiera la ruta, el chat y los avisos, se la crea ahí mismo." },
 ];
 
 // Lo que pregunta casi todo el mundo antes de probarla. A la vista, sin desplegables.
@@ -189,7 +189,7 @@ const preguntas = () => [
   { p: "¿Cada socio tiene que pagar algo?", r: "No. La paga el club, una vez al año, y entra todo el mundo. Nadie tiene que sacarse una suscripción para él solo." },
   { p: "¿Hay que instalar algo de las tiendas?", r: "No. Se abre desde un enlace, como una web, y si queréis se pone en la pantalla de inicio con un toque, como una app más. En Android, además, hay app para descargar: comparte tu ubicación en ruta aunque bloquees el móvil, lo de dentro se actualiza solo y la monta GitHub a partir de nuestro código público, para que cualquiera pueda comprobar qué hace." },
   { p: "¿Me entero sin abrir la app?", r: "Sí. El móvil te avisa de una salida nueva, un mensaje o una noticia aunque tengas Jauría cerrada, y solo de lo que tú elijas: sin pitidos por cada «jaja» del grupo." },
-  { p: "¿Cómo entra la gente?", r: "Les pasáis el enlace del club por WhatsApp. Lo abren, tocan «Continuar con Google» y ya están dentro, sin inventarse otra contraseña. Quien no use Google, con su email." },
+  { p: "¿Cómo entra la gente?", r: "Para una quedada normal, quien lleva el grupo manda el mensaje de la salida y, para decir «Voy», basta con poner el nombre. Si lleva inscripción o plazas contadas, hace falta cuenta. Y para estar dentro, con el chat, la ruta y los avisos, les pasáis el enlace del club por WhatsApp. Lo abren, tocan «Continuar con Google» y ya están dentro, sin inventarse otra contraseña. Quien no use Google, con su email." },
   { p: "¿Es difícil para quien no se lleva bien con el móvil?", r: "Está pensada para eso: letra grande, botones grandes y todo a la vista, sin menús escondidos." },
   { p: "¿Quién ve mi teléfono?", r: "Solo quien organiza (la junta y los jefes de ruta), para localizarte en una salida. Los demás, solo si tú decides enseñarlo." },
   { p: "¿Dejamos el grupo de WhatsApp?", r: "No hace falta: seguid charlando allí si os gusta. Jauría es para organizar: salidas, quién va, cuotas, fotos y avisos, sin que se pierda nada." },
@@ -293,8 +293,8 @@ export async function Portada({ q = "" }: { q?: string }) {
   return (
     <div className="fondo-club">
       <DatosDeLaPortada />
-      <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-14 px-5 py-6 lg:max-w-6xl lg:gap-24 lg:px-10">
-        <header className="flex items-center justify-between gap-4">
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-14 px-5 py-5 lg:max-w-6xl lg:gap-24 lg:px-10 lg:py-6">
+        <header className="-mb-4 flex items-center justify-between gap-4 lg:mb-0">
           <Marca />
           <nav aria-label="Secciones" className="hidden items-center gap-6 font-semibold text-foreground/80 lg:flex">
             <a href="#ruta" className="hover:text-primary">
@@ -332,29 +332,30 @@ export async function Portada({ q = "" }: { q?: string }) {
         {/* Lo primero que se ve */}
         <section data-parte="inicio" className="relative lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14">
           <div>
-          <p className="rotulo mb-4 text-primary">Para motoclubs, grupos y amigos que salen en moto</p>
+          <p className="rotulo mb-3 text-primary lg:mb-4">Para motoclubs y grupos de amigos</p>
           <h1 className="titular text-[3.35rem] sm:text-7xl">
             Las salidas del grupo, <span className="tinta block">en su sitio.</span>
           </h1>
-          <p className="mt-5 text-xl leading-relaxed text-foreground/90">
-            Quién va, dónde quedáis y la ruta en el mapa. Y en la carretera, quién se ha quedado atrás. En los clubes, además, cuotas, cuentas y carné de socio.
+          <p className="mt-4 text-lg text-foreground/90 lg:mt-5 lg:text-xl lg:leading-relaxed">
+            Quién va, dónde quedáis, la ruta en el mapa y quién se ha quedado atrás. En los clubes, además, cuotas y carné de socio.
           </p>
-          <div id="cta-principal" className="mt-7 flex flex-col gap-3 lg:flex-row">
+          <div id="cta-principal" className="mt-5 flex flex-col gap-3 lg:mt-7 lg:flex-row">
             <Button asChild size="lg" className="h-16 text-xl lg:px-8">
               <Link href="/crear">
                 Crea tu club o grupo
                 <ArrowRight className="size-6!" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="lg:h-16">
+            {/* En el móvil, no: «Entrar» ya está arriba, y dos veces empujaba la muestra de la app fuera de la primera pantalla. */}
+            <Button asChild variant="outline" size="lg" className="hidden lg:inline-flex lg:h-16">
               <Link href="/entrar">Ya soy de uno: entrar</Link>
             </Button>
           </div>
           {/* El precio, junto al botón: estaba 15 pantallas más abajo. Y una puerta para quien no tiene con quién salir. */}
-          <p className="mt-5 text-lg">
+          <p className="mt-4 lg:mt-5 lg:text-lg">
             <strong>{enAnioGratis() ? "Gratis hasta el 30 de abril de 2027" : "El primer mes, sin pagar"}</strong>, y hasta 15 personas, gratis siempre. Se entra con un enlace, sin instalar nada.
           </p>
-          <p className="mt-3 text-lg">
+          <p className="mt-2 lg:mt-3 lg:text-lg">
             ¿No tienes grupo?{" "}
             <Link href="/rutas" className="font-semibold text-primary underline underline-offset-4">
               Mira las rutas abiertas a todos
@@ -362,7 +363,7 @@ export async function Portada({ q = "" }: { q?: string }) {
           </p>
           </div>
           {/* En el móvil, el mismo móvil de muestra, más pequeño, para que se vea cómo es antes de leer nada más. */}
-          <div className="relative -mx-5 mt-8 h-[25rem] overflow-x-clip px-5 lg:hidden">
+          <div className="relative -mx-5 mt-5 h-[25rem] overflow-x-clip px-5 lg:hidden">
             <div className="origin-top scale-[0.66]">
               <div className="flota">
                 <MovilDeMuestra />
