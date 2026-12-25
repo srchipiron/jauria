@@ -4,6 +4,7 @@
 //   node brevo.mjs ver <fichero>        enseña los correos y quién se saltaría; no manda nada
 //   node brevo.mjs enviar <fichero>     los manda, uno a uno
 //   node brevo.mjs entrega <fichero>    qué ha pasado con cada uno
+//   node brevo.mjs bajas <fichero>      pone al día en Brevo quién apagó sus correos en la app: [{ "email", "quiere" }]
 // El fichero va FUERA del repositorio (lleva datos de personas): [{ "nombre", "para", "quiere_correos", "asunto", "texto" }]
 import { spawnSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
@@ -37,7 +38,8 @@ async function pedir(name, args = {}) {
   const { result, error } = JSON.parse(linea ?? "{}");
   const texto = result?.content?.[0]?.text ?? "";
   if (error || !result || result.isError) throw new Error(error?.message ?? (texto || "respuesta vacía"));
-  return JSON.parse(texto || "{}");
+  // Lo que solo confirma («Success : 204 No Content») no es JSON.
+  return /^\s*[[{]/.test(texto) ? JSON.parse(texto) : {};
 }
 /** Para leer: si Brevo dice «vas muy deprisa», espera y prueba una vez más. Enviar no se repite nunca solo. */
 async function leer(name, args) {
@@ -52,11 +54,14 @@ const eventos = async (desde) => (await leer("campaign_analytics_get_email_event
   { startDate: dia(desde), endDate: dia(0), limit: 1000 })).events ?? [];
 const deJavi = (evs, para) => evs.filter((v) => v.from === YO.email && v.email.toLowerCase() === para);
 
-function cargar(ruta) {
-  if (!ruta) parar("Falta el fichero con los correos.");
+function leerFuera(ruta) {
+  if (!ruta) parar("Falta el fichero.");
   const repo = realpathSync(fileURLToPath(new URL("../../../../", import.meta.url)));
   if (realpathSync(resolve(ruta)).startsWith(repo.endsWith(sep) ? repo : repo + sep)) parar("Ese fichero está dentro del repositorio, que es público. Ponlo fuera.");
-  const correos = JSON.parse(readFileSync(ruta, "utf8"));
+  return JSON.parse(readFileSync(ruta, "utf8"));
+}
+function cargar(ruta) {
+  const correos = leerFuera(ruta);
   if (!Array.isArray(correos) || !correos.length) parar("El fichero tiene que ser una lista de correos.");
   for (const c of correos) {
     for (const k of ["nombre", "para", "asunto", "texto"]) if (!c[k]?.trim()) parar(`A un correo le falta «${k}».`);
@@ -78,6 +83,18 @@ async function aQuienNo(correos) {
   return new Map(correos.flatMap(({ para, quiere_correos }) => !quiere_correos ? [[para, "pidió en la app no recibir correos"]]
     : fuera.has(para) ? [[para, "se dio de baja o está bloqueado"]]
     : deJavi(evs, para).length ? [[para, `ya se le escribió en los últimos ${DIAS} días`]] : []));
+}
+
+/** Todos los bloqueos (uno por email y remitente). */
+async function bloqueos() {
+  const todos = [];
+  for (let offset = 0; offset < 5000; offset += 100) {
+    const { contacts = [] } = await leer("transac_templates_get_transac_blocked_contacts", { limit: 100, offset });
+    todos.push(...contacts.map((c) => ({ ...c, email: c.email.toLowerCase() })));
+    if (contacts.length < 100) break;
+    await esperar(PAUSA);
+  }
+  return todos;
 }
 
 const [orden, ruta] = process.argv.slice(2);
@@ -108,5 +125,28 @@ try {
     const correos = cargar(ruta);
     const evs = await eventos(DIAS);
     for (const c of correos) console.log(`${c.nombre}: ${deJavi(evs, c.para).map((v) => v.event + (v.reason ? ` (${v.reason})` : "")).reverse().join(" → ") || "nada todavía"}`);
-  } else parar("Órdenes: estado · ver <fichero> · enviar <fichero> · entrega <fichero>");
+  } else if (orden === "bajas") {
+    // Lo mismo que lib/correo/bajas-en-brevo.ts, para mientras la app no tenga su clave. Solo toca hola@ y las campañas.
+    const gente = leerFuera(ruta);
+    if (!Array.isArray(gente) || gente.some((p) => typeof p.quiere !== "boolean" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email ?? ""))) parar('Tiene que ser una lista de { "email", "quiere" }.');
+    const todos = await bloqueos();
+    let cerradas = 0, abiertas = 0;
+    for (const p of gente) {
+      const email = p.email.trim().toLowerCase();
+      const suyos = todos.filter((b) => b.email === email);
+      const enHola = suyos.find((b) => b.senderEmail === YO.email);
+      if (!p.quiere && !enHola) {
+        await pedir("contacts_create_contact", { email, emailBlacklisted: true, smtpBlacklistSender: [YO.email], updateEnabled: true });
+        cerradas++;
+      } else if (p.quiere && enHola?.reason?.code === "contactFlaggedAsSpam" && suyos.length === 1) {
+        // Los ha vuelto a encender. Quitar un bloqueo quita los de todos los remitentes: con otro más, no se toca.
+        await pedir("contacts_update_contact", { identifier: email, emailBlacklisted: false });
+        await esperar(PAUSA);
+        await pedir("transac_templates_delete_smtp_blocked_contacts_by_email", { email });
+        abiertas++;
+      } else continue;
+      await esperar(PAUSA);
+    }
+    console.log(`Al día. Miradas: ${gente.length}. Cerradas ahora: ${cerradas}. Abiertas ahora: ${abiertas}.`);
+  } else parar("Órdenes: estado · ver <fichero> · enviar <fichero> · entrega <fichero> · bajas <fichero>");
 } catch (e) { parar(`No ha salido bien: ${e.message}`); }

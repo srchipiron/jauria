@@ -10,6 +10,7 @@ description: Todo lo que Jauría habla con moteros y clubes. Da la bienvenida y 
 | Quién ha entrado, revisar clubes y bienvenida (cada mañana) | [bienvenida](referencias/bienvenida.md) |
 | Buscar clubes, mensajes, Facebook y estreno (miércoles) | [captación](referencias/captacion.md) |
 | Mandar un correo que pide Javi (Brevo) | [correo](referencias/correo.md) |
+| Poner al día en Brevo quién no quiere correos (cada mañana, aunque no haya nadie nuevo) | [correo](referencias/correo.md), «Bajas al día» |
 | Contestar un mensaje de un foro | abajo |
 
 ## Límites (en todo)
