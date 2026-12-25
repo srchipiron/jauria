@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "sin_abrir" | "cambiada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta" | "anio" | "abrir" | "llegar";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "sin_abrir" | "cambiada" | "visita_cancelada" | "visita_cambiada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta" | "anio" | "abrir" | "llegar";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -54,6 +54,9 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
     case "abrir":
     case "llegar":
       return `/c/${slug}/salidas/${a.ref}`;
+    case "visita_cancelada":
+    case "visita_cambiada":
+      return `/c/${slug}/con-otros-clubes#s-${a.ref}`;
     case "solicitud":
       return `/c/${slug}/junta#solicitudes`;
     case "altas":
@@ -111,6 +114,10 @@ export function textoDeAviso(a: Aviso) {
       return "Se canceló sola. ¿La hicisteis? Guárdala";
     case "cambiada":
       return "Ha cambiado: mira el día, la hora y el sitio";
+    case "visita_cancelada":
+      return "Salida de otro club: se ha cancelado, ya no se hace";
+    case "visita_cambiada":
+      return "Salida de otro club: ha cambiado, mira el día, la hora y el sitio";
     case "hueco":
       return "¡Ha quedado sitio! Apúntate antes de que vuele";
     case "solicitud":
@@ -159,6 +166,6 @@ export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "notici
   // «Abrir» y «llegar» se van al tocar «Estoy aquí».
   if (a.tipo === "hueco" || a.tipo === "sin_punto" || a.tipo === "abrir" || a.tipo === "llegar") return "salida";
   // Abrir la salida da por vistas sus novedades (nueva o cancelada).
-  if (a.tipo === "salida_nueva" || a.tipo === "cancelada" || a.tipo === "sin_abrir" || a.tipo === "cambiada") return "salida";
+  if (a.tipo === "salida_nueva" || a.tipo === "cancelada" || a.tipo === "sin_abrir" || a.tipo === "cambiada" || a.tipo === "visita_cancelada" || a.tipo === "visita_cambiada") return "salida";
   return a.tipo;
 }

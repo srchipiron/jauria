@@ -972,7 +972,7 @@ export const PREGUNTAS: Pregunta[] = [
   {
     pregunta: "¿Me entero si cambian una salida a la que voy?",
     respuesta:
-      "Sí. Si quien la lleva le cambia el día, la hora o el punto de encuentro, o la vuelve a poner en pie después de cancelarla, te sale en la campana («Ha cambiado: mira el día, la hora y el sitio»), en el móvil si tienes los avisos encendidos y por correo. Al abrir la salida lo ves ya cambiado. Si eres tú quien la cambia, a ti no te llega.",
+      "Sí. Si quien la lleva le cambia el día, la hora o el punto de encuentro, o la vuelve a poner en pie después de cancelarla, te sale en la campana («Ha cambiado: mira el día, la hora y el sitio»), en el móvil si tienes los avisos encendidos y por correo. Al abrir la salida lo ves ya cambiado. Si es la salida de otro club, te sale igual, en la campana del club o grupo desde el que te apuntaste, y te lleva a «Con otros clubes». Si eres tú quien la cambia, a ti no te llega.",
     palabras: "cambio cambia cambiado hora dia fecha punto encuentro sitio retrasa adelanta avisan aviso entero vuelve cancelada",
     donde: { texto: "Ver las salidas", ruta: "/salidas" },
   },

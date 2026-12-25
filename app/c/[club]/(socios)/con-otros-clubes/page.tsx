@@ -23,6 +23,8 @@ export default async function ConOtrosClubes({ params }: { params: Promise<{ clu
   const supabase = await crearCliente();
   const { data } = await supabase.rpc("salidas_conjuntas", { p_club: club.id });
   const todas = (data ?? []) as SalidaConjunta[];
+  // Verlas aquí da por vistos sus avisos (si una a la que voy ha cambiado o se ha cancelado).
+  await Promise.all(todas.filter((s) => s.voy).map((s) => supabase.rpc("marcar_visto", { p_canal: "salida", p_ref: s.id })));
   const pendientes = todas.filter((s) => s.invitacion === "invitado");
   const aceptadas = todas.filter((s) => s.invitacion === "acepta" || s.invitacion === "abierta");
   const p = palabras(club.tipo);
@@ -67,7 +69,7 @@ export default async function ConOtrosClubes({ params }: { params: Promise<{ clu
           const llegar = punto ? enlacesParaLlegar(punto) : null;
           const llena = s.plazas !== null && s.ocupadas !== null && s.ocupadas >= s.plazas && !s.voy;
           return (
-            <section key={s.id} className="flex flex-col gap-3 border-t border-tono/10 pt-4">
+            <section key={s.id} id={`s-${s.id}`} className="flex scroll-mt-20 flex-col gap-3 border-t border-tono/10 pt-4">
               <div>
                 <p className="rotulo text-primary">Organiza {s.anfitrion.nombre}</p>
                 <h2 className="text-2xl font-bold">{s.titulo}</h2>
@@ -118,7 +120,7 @@ export default async function ConOtrosClubes({ params }: { params: Promise<{ clu
                   Cómo llegar al punto de encuentro
                 </a>
               ) : null}
-              {s.estado === "cancelada" ? null : apuntarse ? (
+              {s.estado === "cancelada" ? null : apuntarse || s.voy ? (
                 s.voy ? (
                   <div className="flex flex-col gap-2">
                     <p className="font-semibold text-exito">Vas. {s.anfitrion.nombre} te tiene en su lista.</p>

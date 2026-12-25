@@ -111,8 +111,8 @@ export default async function DetalleDeSalida({
     conChat
       ? supabase.from("chat_mensajes").select(COLUMNAS_MENSAJE).eq("salida_id", id).order("creado_en", { ascending: false }).limit(60)
       : Promise.resolve({ data: null }),
-    // Abrir la salida da sus dudas por vistas (dejan de avisar).
-    conChat ? supabase.rpc("marcar_visto", { p_canal: "salida", p_ref: id }) : Promise.resolve(null),
+    // Abrir la salida da sus dudas y sus cambios por vistos (dejan de avisar). Si puede o no, lo decide la base de datos.
+    supabase.rpc("marcar_visto", { p_canal: "salida", p_ref: id }),
     // «Me interesa»: lo ven los del club (la base de datos decide).
     supabase.from("salida_interesados").select("usuario_id, perfiles(nombre, mote)").eq("salida_id", id).order("creado_en"),
     // Quién ha llegado al punto de encuentro («Estoy aquí»).
