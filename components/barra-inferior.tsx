@@ -48,7 +48,7 @@ function principales(slug: string, conPanel: boolean, tipo: TipoClub, veoLoPriva
   const base = `/c/${slug}`;
   return [
     { href: `${base}/inicio`, texto: "Inicio", Icono: House, avisos: ["noticia", "comentarios"] },
-    { href: `${base}/salidas`, texto: "Salidas", Icono: CalendarDays, avisos: ["salida", "salida_nueva", "cancelada", "cambiada", "hueco"] },
+    { href: `${base}/salidas`, texto: "Salidas", Icono: CalendarDays, avisos: ["salida", "salida_nueva", "cancelada", "sin_abrir", "cambiada", "hueco", "abrir", "llegar"] },
     // El chat y la lista de socios son de quien ve lo privado (el simpatizante no): no se enseñan si no se pueden usar.
     ...(veoLoPrivado
       ? [

@@ -166,12 +166,13 @@ export function insignias(p: Progreso, hoy = new Date()): Insignia[] {
 
 /** Si una salida oficial dará puntos a quien vaya (la misma regla que `private.salida_cuenta` en la base de datos):
  *  en un club, toda oficial; en un grupo, la que creó quien organiza o la que tenía su fecha puesta con un día de
- *  antelación. Las libres solo dan puntos si al final se confirman, así que aquí no se prometen. */
+ *  antelación. Las libres solo dan puntos si al final se confirman, así que aquí no se prometen. Una que se canceló sola y se
+ *  guardó después no los da nunca. */
 export function salidaDaPuntos(
-  s: { oficial: boolean; fecha: string; con_organizador?: boolean | null; fecha_puesta_en?: string | null },
+  s: { oficial: boolean; fecha: string; con_organizador?: boolean | null; fecha_puesta_en?: string | null; recuperada_en?: string | null },
   tipoClub: string | null | undefined,
 ) {
-  if (!s.oficial) return false;
+  if (!s.oficial || s.recuperada_en) return false;
   if (tipoClub !== "grupo" || s.con_organizador !== false) return true;
   if (!s.fecha_puesta_en) return false;
   return new Date(s.fecha_puesta_en).getTime() <= new Date(s.fecha).getTime() - 24 * 60 * 60 * 1000;

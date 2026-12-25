@@ -23,7 +23,9 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
   if (error) return Response.json({ error: true }, { status: 503, ...sinCache });
   if (paraMovil) {
     if (!preferencias.en_pantalla || !avisos.length) return Response.json({ movil: null }, sinCache);
-    const ordenados = [...avisos].sort((a, b) => b.ultimo.localeCompare(a.ultimo));
+    // Abrir la ruta va lo primero aunque haya llegado algo después: tiene hora, y lo demás espera.
+    const corre = (a: (typeof avisos)[number]) => a.tipo === "abrir" || a.tipo === "llegar";
+    const ordenados = [...avisos].sort((a, b) => Number(corre(b)) - Number(corre(a)) || b.ultimo.localeCompare(a.ultimo));
     const ultimo = ordenados[0]!;
     const resto = ordenados.length - 1;
     return Response.json(
@@ -32,6 +34,8 @@ export async function GET(peticion: Request, { params }: { params: Promise<{ clu
           titulo: club.nombre || "Jauría",
           cuerpo: `${tituloDeAviso(ultimo, club.tipo)}: ${textoDeAviso(ultimo)}${resto ? ` (y ${resto === 1 ? "1 cosa más" : `${resto} cosas más`})` : ""}`,
           url: resto ? `/c/${slug}/avisos` : enlaceDeAviso(slug, ultimo),
+          // Suena otra vez aunque el primer aviso siga en la pantalla.
+          insiste: corre(ultimo),
           cuantos: avisos.reduce((suma, a) => suma + a.cuantos, 0),
         },
       },

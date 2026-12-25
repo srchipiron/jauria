@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "cambiada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta" | "anio";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "sin_abrir" | "cambiada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta" | "anio" | "abrir" | "llegar";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -48,8 +48,11 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
       return `/c/${slug}/salidas/${a.ref}#dudas`;
     case "salida_nueva":
     case "cancelada":
+    case "sin_abrir":
     case "cambiada":
     case "hueco":
+    case "abrir":
+    case "llegar":
       return `/c/${slug}/salidas/${a.ref}`;
     case "solicitud":
       return `/c/${slug}/junta#solicitudes`;
@@ -104,6 +107,8 @@ export function textoDeAviso(a: Aviso) {
       return "Salida nueva: ¿te apuntas?";
     case "cancelada":
       return "Se ha cancelado: ya no se hace";
+    case "sin_abrir":
+      return "Se canceló sola. ¿La hicisteis? Guárdala";
     case "cambiada":
       return "Ha cambiado: mira el día, la hora y el sitio";
     case "hueco":
@@ -128,6 +133,10 @@ export function textoDeAviso(a: Aviso) {
       return n === 1 ? "1 mensaje sin contestar" : `${n} mensajes sin contestar`;
     case "buzon_respuesta":
       return "Mira la respuesta en «Buzón»";
+    case "abrir":
+      return "Al llegar al punto de encuentro, toca «Estoy aquí»: si no, se cancela sola";
+    case "llegar":
+      return "La ruta está abierta: toca «Estoy aquí» al llegar";
     case "anio":
       return "Ya está el resumen del año: míralo y compártelo";
     default:
@@ -147,8 +156,9 @@ export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "notici
   if (a.tipo === "comentarios") return "noticia";
   // La gente nueva se da por vista al abrir el panel; el hueco se va al apuntarse o al salir de la lista de espera.
   if (a.tipo === "solicitud" || a.tipo === "altas") return "gente";
-  if (a.tipo === "hueco" || a.tipo === "sin_punto") return "salida";
+  // «Abrir» y «llegar» se van al tocar «Estoy aquí».
+  if (a.tipo === "hueco" || a.tipo === "sin_punto" || a.tipo === "abrir" || a.tipo === "llegar") return "salida";
   // Abrir la salida da por vistas sus novedades (nueva o cancelada).
-  if (a.tipo === "salida_nueva" || a.tipo === "cancelada" || a.tipo === "cambiada") return "salida";
+  if (a.tipo === "salida_nueva" || a.tipo === "cancelada" || a.tipo === "sin_abrir" || a.tipo === "cambiada") return "salida";
   return a.tipo;
 }

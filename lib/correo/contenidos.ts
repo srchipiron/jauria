@@ -228,7 +228,12 @@ export function sinSalidaALaVista(p: { sitio: string; club: ClubEnCorreo; nombre
 }
 
 /** A quien lleva una salida que hay que abrir: falta poco y sigue sin el punto de encuentro en el mapa. */
-export function salidaSinPunto(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; baja?: string }): Contenido {
+/** Lo que tiene que saber quien lleva una salida que hay que abrir. `van`: cuántos van, contando a esa persona. */
+function laAbresTu(van: number | null) {
+  return `**La abres tú:** al llegar al punto de encuentro, pulsa «Estoy aquí» en la salida. Si no lo haces, o si no llegáis al menos dos, se cancela sola una hora después.${van !== null && van < 2 ? " De momento solo vas tú: avisa a alguien más." : ""}`;
+}
+
+export function salidaSinPunto(p: { sitio: string; club: ClubEnCorreo; salida: SalidaEnCorreo; nombre: string; van?: number; baja?: string }): Contenido {
   const s = p.salida;
   return {
     asunto: `Falta el punto en el mapa: ${s.titulo}`,
@@ -242,6 +247,7 @@ export function salidaSinPunto(p: { sitio: string; club: ClubEnCorreo; salida: S
       parrafos: [
         `Hola, ${p.nombre}. **${s.titulo}** es ${diaLargo(s.fecha)} a las ${hora(s.fecha)} y aún no tiene el punto de encuentro en el mapa.`,
         "Con él los demás saben llegar. Ponerlo es un minuto: abre la salida y toca el mapa en «Prepara la salida». Si no te da tiempo, al llegar pulsa «Estoy aquí» y ese sitio quedará como punto de encuentro.",
+        laAbresTu(p.van ?? null),
       ],
       boton: { texto: "Poner el punto", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}#prepara-la-salida` },
       motivo: `Te escribimos porque llevas esta salida de ${p.club.nombre}.`,
@@ -462,6 +468,8 @@ export function recordatorio(p: {
   conRadio: boolean;
   /** El mal tiempo previsto en la ruta (vacío si hace bueno o no hay previsión). */
   tiempo?: { tipo: string; texto: string }[];
+  /** A quien la lleva y tiene que abrirla: cuántos van, contando a esa persona. */
+  abre?: number | null;
   baja?: string;
 }): Contenido {
   const s = p.salida;
@@ -487,7 +495,9 @@ export function recordatorio(p: {
       ],
       boton: { texto: "Ver la salida", url: `${p.sitio}/c/${p.club.slug}/salidas/${s.id}` },
       enlaces: enlacesDeSalida(p.sitio, p.club, s),
-      nota: "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para el ranking.",
+      nota: p.abre
+        ? laAbresTu(p.abre)
+        : "Al llegar, pulsa **«Estoy aquí»** en la salida: si llegas antes de la hora, suma puntos para el ranking.",
       motivo: `Te escribimos porque vas a esta salida de ${p.club.nombre}.`,
       baja: p.baja,
     },

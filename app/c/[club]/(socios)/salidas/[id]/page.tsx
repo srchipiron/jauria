@@ -49,7 +49,7 @@ import { TiempoEnLaRuta } from "@/components/tiempo-ruta";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { SelectorDeFotos } from "@/components/selector-de-fotos";
-import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, yaEnCasa, abrirSalida } from "@/lib/acciones";
+import { apuntarse, borrarFotoDeSalida, desapuntarse, esperarSitio, marcarInteres, pasarLista, quitarDeLaLista, subirFotosDeSalida, votarMotoDelDia, hacerOficial, recuperarSalida, yaEnCasa, abrirSalida } from "@/lib/acciones";
 import { AvisaATuGente } from "@/components/avisa-a-tu-gente";
 import { Compartir } from "@/components/compartir";
 import { enlaceVigente } from "@/lib/enlace-de-entrada";
@@ -148,7 +148,7 @@ export default async function DetalleDeSalida({
       </section>
     );
   }
-  const salida = fila as Salida & { ruta: unknown; paradas: unknown; creado_por: string | null; abrir_obligatorio: boolean; cancelada_en: string | null; con_organizador: boolean; fecha_puesta_en: string; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
+  const salida = fila as Salida & { ruta: unknown; paradas: unknown; creado_por: string | null; abrir_obligatorio: boolean; cancelada_en: string | null; recuperada_en: string | null; con_organizador: boolean; fecha_puesta_en: string; organizador: { nombre: string; mote: string | null; foto_ruta: string | null } | null };
   const iniciales = ((mensajes ?? []) as unknown as Mensaje[]).reverse();
   const punto: Punto | null = salida.encuentro_lat !== null && salida.encuentro_lon !== null ? [salida.encuentro_lat, salida.encuentro_lon] : null;
   const ruta = leerRuta(salida.ruta);
@@ -285,19 +285,19 @@ export default async function DetalleDeSalida({
   // En un grupo, la oficial de última hora de un miembro tampoco da puntos (ver `salidaDaPuntos`).
   // Como `private.salida_cuenta`, en lo que se sabe de antemano: una ruta libre solo cuenta si luego llegan tres.
   const daPuntos =
-    salida.oficial &&
+    salida.oficial && !salida.recuperada_en &&
     (club.tipo !== "grupo" || salida.con_organizador || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000);
   // La base deja votar dos semanas: después se ve quién ganó, hayas votado o no.
   const votacionCerrada = new Date(salida.fecha).getTime() < Date.now() - 14 * 24 * 60 * 60 * 1000;
   const antelacion = !salida.fecha_puesta_en || new Date(salida.fecha_puesta_en).getTime() <= new Date(salida.fecha).getTime() - 24 * 60 * 60 * 1000;
-  const cuenta = salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion);
-  const puedoHacerlaOficial = !salida.oficial && pasada && !cancelada && puede("salidas.organizar") && fui;
+  const cuenta = !salida.recuperada_en && (salidaDaPuntos(salida, club.tipo) || (!salida.oficial && llegadas.size >= 3 && antelacion));
+  const puedoHacerlaOficial = !salida.oficial && !salida.recuperada_en && pasada && !cancelada && puede("salidas.organizar") && fui;
   // «Estoy aquí» vale desde 2 horas antes hasta 1 hora después de la hora, para quien va. Si falta el punto en el mapa, lo
   // pone quien la creó al pulsarlo allí (migración 174).
   const msHasta = new Date(salida.fecha).getTime() - Date.now();
   // Con la ruta cargada, quien se une por el camino también lo marca (cerca de la ruta, hasta 14 h después).
   const horaDeLlegar =
-    voy && !cancelada && msHasta < 2 * 3600_000 && (((punto !== null || salida.creado_por !== null) && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
+    voy && !cancelada && !salida.recuperada_en && msHasta < 2 * 3600_000 && (((punto !== null || salida.creado_por !== null) && msHasta > -3600_000) || (salida.ruta !== null && msHasta > -14 * 3600_000));
   // Abrir la ruta (migración 81): quien la crea marca «Estoy aquí» en el punto de encuentro; si no, o si va una sola
   // persona, a la hora y pico se cancela sola.
   const soyCreador = salida.creado_por === usuario.id;
@@ -807,7 +807,7 @@ export default async function DetalleDeSalida({
             La propone {salida.organizador ? nombreVisible(salida.organizador) : club.tipo === "grupo" ? "un miembro" : "un socio"} por su cuenta: el {club.tipo === "grupo" ? "grupo" : "club"} no la organiza ni se hace
             responsable. Cada uno va bajo su propia responsabilidad.
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-sm text-muted-foreground" hidden={!!salida.recuperada_en}>
             {cuenta
               ? "Cuenta para el ranking: se confirmó que se hizo."
               : `No da puntos para el ranking, salvo que ${club.tipo === "grupo" ? "un guía de ruta" : "un jefe de ruta"} que vaya pase lista y la haga oficial, o que al menos 3 marquéis «Estoy aquí» en el punto de encuentro.`}
@@ -815,17 +815,34 @@ export default async function DetalleDeSalida({
         </section>
       )}
 
-      {seCanceloSola ? (
-        <p className="border-l-4 border-destructive py-2 pl-4">
-          <strong>Se canceló sola.</strong> Quien la organizaba no la abrió en el punto de encuentro, o iba una sola persona. No da puntos.
+      {salida.recuperada_en ? (
+        <p className="border-l-4 border-primary py-2 pl-4">
+          <strong>Guardada después.</strong> Se canceló sola porque no se abrió a tiempo, pero sí se hizo. No da puntos para el ranking.
         </p>
+      ) : null}
+
+      {seCanceloSola ? (
+        <section aria-label="Se canceló sola" className="flex flex-col gap-3 border-l-4 border-destructive py-2 pl-4">
+          <p>
+            <strong>Se canceló sola.</strong> Quien la organizaba no la abrió en el punto de encuentro, o llegó una sola persona. No da puntos.
+          </p>
+          {llevoEsta && msHasta > -14 * 24 * HORA ? (
+            <>
+              <p>
+                <strong>¿La hicisteis?</strong> Guárdala con su ruta y sus fotos. Se queda sin puntos: para eso hay que abrirla con «Estoy aquí».
+              </p>
+              <Formulario accion={recuperarSalida.bind(null, slug, salida.id)} boton="Sí que la hicimos" tamano="lg" vaciar={false} />
+            </>
+          ) : null}
+        </section>
       ) : faltaAbrirla && soyCreador && horaDeLlegar ? null : faltaAbrirla && soyCreador ? (
         <section aria-label="Abrir la ruta" className="border-l-4 border-primary py-2 pl-4">
           <p className="text-lg font-bold">Tienes que abrir la ruta</p>
           <p className="mt-1 text-foreground/85">
             El día de la salida, en el punto de encuentro, pulsa «Estoy aquí» (desde 2 horas antes hasta 1 hora después de la hora).
-            Si no la abres, o si solo vas tú, la salida se cancela sola y no da puntos.
+            Si no la abres, o si solo vas tú, la salida se cancela sola y no da puntos. Un cuarto de hora antes te avisa la campana{asistentes.length < 2 ? "" : ", y al abrirla, a los demás"}.
           </p>
+          {voy && asistentes.length < 2 ? <p className="mt-2 font-semibold">De momento solo vas tú: hace falta que llegue alguien más.</p> : null}
           {punto === null ? (
             <p className="mt-2">
               Falta el punto de encuentro en el mapa. Si lo marcas en{" "}
@@ -1317,7 +1334,7 @@ export default async function DetalleDeSalida({
       {conRecuerdos && votan.length > 1 ? (
         <section>
           <TituloSeccion>La moto del día</TituloSeccion>
-          <p className="-mt-2 mb-3 text-sm font-semibold text-primary" hidden={votacionCerrada}>Votar cuenta para el reto del mes, y la moto ganadora se lleva +{aj.puntos.moto_del_dia} puntos.</p>
+          <p className="-mt-2 mb-3 text-sm font-semibold text-primary" hidden={votacionCerrada}>{salida.recuperada_en ? "Aquí se vota por gusto: esta salida no da puntos." : `Votar cuenta para el reto del mes, y la moto ganadora se lleva +${aj.puntos.moto_del_dia} puntos.`}</p>
           {/* Quien fue y aún no ha votado no ve cómo va: así vota la que le gustó, no la que va ganando (como una encuesta de WhatsApp). */}
           {fui && !miVoto && !votacionCerrada ? (
             <p className="mb-3 text-sm text-muted-foreground">Vota y verás cómo va. Se vota en las dos semanas siguientes a la salida.</p>
@@ -1386,7 +1403,7 @@ export default async function DetalleDeSalida({
       {conRecuerdos ? (
         <section>
           <TituloSeccion>Fotos de la salida ({galeria.length})</TituloSeccion>
-          <p className="-mt-2 mb-3 text-sm font-semibold text-primary">+{aj.puntos.foto} puntos por foto (hasta {aj.puntos.fotos_por_salida}) si fuiste.</p>
+          <p className="-mt-2 mb-3 text-sm font-semibold text-primary" hidden={!!salida.recuperada_en}>+{aj.puntos.foto} puntos por foto (hasta {aj.puntos.fotos_por_salida}) si fuiste.</p>
           {galeria.length ? (
             <Visor>
             <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
