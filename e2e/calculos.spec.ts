@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { kilometros, nombreDeGpx, puntosDeGpx, type Punto } from "../lib/gpx";
 import { cercaDeLaRuta } from "../lib/peligros";
+import { canalDeAviso, enlaceDeAviso } from "../lib/avisos";
 import { leerRadares, radaresEnLaRuta } from "../lib/radares";
 import { leerEuros } from "../lib/formato";
 import { puestoEn, rival, temporadaPorCerrar, type Progreso } from "../lib/manada";
@@ -86,4 +87,10 @@ test("los radares de la DGT: solo los de la propia carretera, por orden de paso 
   const idaYVuelta = radaresEnLaRuta(lista, [...ruta, ...[...ruta].reverse().slice(1)]);
   expect(idaYVuelta.map((r) => [r.carretera, r.enKm.length])).toEqual([["A-348", 2], ["A-337", 2]]);
   expect(radaresEnLaRuta(lista, null)).toEqual([]);
+});
+
+test("el aviso del 1 de enero lleva al resumen del año que acaba de terminar", () => {
+  const aviso = { tipo: "anio", ref: "x", titulo: "Así ha quedado 2026", cuantos: 1, ultimo: "2027-01-01T10:00:00+00:00" } as const;
+  expect(enlaceDeAviso("demo", aviso)).toBe("/c/demo/resumen/2026");
+  expect(canalDeAviso(aviso)).toBe("anio");
 });

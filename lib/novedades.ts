@@ -29,6 +29,16 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.80",
+    fecha: "2026-12-25",
+    titulo: "Vuestro año, en una imagen",
+    cambios: [
+      "En «Resumen del año» hay una imagen para WhatsApp o historias con vuestras salidas, los km de las oficiales y cuántos habéis rodado. Sin nombres.",
+      "El 1 de enero, a las once, la campana te avisa de que ya está el resumen del año que termina. Si tienes puestos los avisos del móvil, también te llega ahí.",
+    ],
+    nota: "A las once, que en Año Nuevo no se despierta a nadie. Feliz entrada de año y nos vemos en la carretera.",
+  },
+  {
     version: "0.89.79",
     fecha: "2026-12-25",
     titulo: "Los radares fijos de la ruta, al prepararla",
@@ -50,17 +60,6 @@ export const NOVEDADES: Novedad[] = [
     ],
     nota: "Mi taller llevaba tiempo ahí y casi nadie lo había estrenado: había que ir a buscarlo. Ahora te pregunta él.",
   },
-  {
-    version: "0.89.77",
-    fecha: "2026-12-25",
-    titulo: "Meter a tu gente, con el mensaje ya escrito",
-    cambios: [
-      "En «Junta» → «Invitar» eliges a quién: al grupo de WhatsApp entero, a una persona o a quien tengas delante.",
-      "Para el grupo te doy el mensaje escrito, con el enlace y la próxima salida. Lo cambias si quieres y lo mandas.",
-      "A quien tengas delante le enseñas un código grande y entra con su móvil.",
-    ],
-    nota: "Lo que más cuesta de estrenar un grupo es ponerse a escribir el mensaje. Ese ya lo llevas hecho.",
-  },
 ];
 
 /** Lo que ya trae Jauría, por temas. Sin fechas ni versiones. */
@@ -68,6 +67,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Tu club, a la vista",
     cosas: [
+      "En «Junta» → «Invitar» eliges a quién: al grupo de WhatsApp entero, con el mensaje ya escrito y la próxima salida; a una persona; o a quien tengas delante, con un código grande.",
       "Al corregir una salida, una noticia o tu perfil, el botón de guardar se queda a la vista en cuanto cambias algo.",
       "Tras apuntarte a una salida puedes encender los avisos del móvil de un toque, y crear una salida pide solo el nombre, el día y el sitio.",
       "Recién creado tu club o grupo, dices qué día salís y dónde quedáis, y te queda la primera salida hecha y el mensaje de WhatsApp escrito, con el nombre del club y la salida en la vista previa.",

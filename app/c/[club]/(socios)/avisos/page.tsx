@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck, CalendarClock, CalendarDays, CalendarPlus, CalendarX, ChevronRight, DoorOpen, Inbox, ScrollText, Lock, MapPinOff, MessageCircle, MessagesSquare, Newspaper, UserCheck, UserPlus, Users } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarDays, CalendarPlus, CalendarX, ChevronRight, DoorOpen, Inbox, ScrollText, Lock, MapPinOff, MessageCircle, MessagesSquare, Newspaper, UserCheck, Trophy, UserPlus, Users } from "lucide-react";
 import { SinLaApp } from "@/components/sin-la-app";
 import { PermisoDePantalla } from "@/components/avisos";
 import { Formulario } from "@/components/formulario";
@@ -35,6 +35,7 @@ const ICONO: Record<Aviso["tipo"], typeof MessagesSquare> = {
   version: ScrollText,
   buzon: Inbox,
   buzon_respuesta: Inbox,
+  anio: Trophy,
 };
 
 // Lo que hay sin ver en el club, cada cosa con su enlace, y qué avisos quiere uno.

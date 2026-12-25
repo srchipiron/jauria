@@ -4,7 +4,7 @@
 import type { TipoClub } from "@/lib/tipos";
 
 export type Aviso = {
-  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "cambiada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta";
+  tipo: "general" | "junta" | "salida" | "noticia" | "comentarios" | "salida_nueva" | "cancelada" | "cambiada" | "solicitud" | "altas" | "hueco" | "socio" | "sin_punto" | "sede" | "falta" | "normas" | "version" | "buzon" | "buzon_respuesta" | "anio";
   ref: string;
   titulo: string;
   cuantos: number;
@@ -70,6 +70,9 @@ export function enlaceDeAviso(slug: string, a: Aviso) {
     case "buzon":
     case "buzon_respuesta":
       return `/c/${slug}/buzon`;
+    case "anio":
+      // Llega el 1 de enero y es del año que acaba de terminar.
+      return `/c/${slug}/resumen/${new Date(a.ultimo).getUTCFullYear() - 1}`;
     default:
       return `/c/${slug}/noticias/${a.ref}`;
   }
@@ -125,6 +128,8 @@ export function textoDeAviso(a: Aviso) {
       return n === 1 ? "1 mensaje sin contestar" : `${n} mensajes sin contestar`;
     case "buzon_respuesta":
       return "Mira la respuesta en «Buzón»";
+    case "anio":
+      return "Ya está el resumen del año: míralo y compártelo";
     default:
       return "Noticia nueva";
   }
@@ -136,7 +141,7 @@ export function cuantosDe(avisos: Aviso[], tipos: Aviso["tipo"][]) {
 }
 
 /** El canal del chat al que corresponde cada aviso (para marcarlo como visto). */
-export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" | "gente" | "socio" | "sede" | "normas" | "buzon" {
+export function canalDeAviso(a: Aviso): "general" | "junta" | "salida" | "noticia" | "gente" | "socio" | "sede" | "normas" | "buzon" | "anio" {
   if (a.tipo === "falta" || a.tipo === "version") return "normas";
   if (a.tipo === "buzon_respuesta") return "buzon";
   if (a.tipo === "comentarios") return "noticia";

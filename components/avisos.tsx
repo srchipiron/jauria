@@ -13,7 +13,7 @@ import { puedeRecibirAvisos, suscribirEsteMovil } from "@/lib/suscribir-avisos";
 import type { TipoClub } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
-const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios", "salida_nueva", "cancelada", "cambiada", "solicitud", "altas", "hueco", "socio", "sin_punto", "sede", "falta", "normas", "version", "buzon", "buzon_respuesta"];
+const TODOS: Aviso["tipo"][] = ["general", "junta", "salida", "noticia", "comentarios", "salida_nueva", "cancelada", "cambiada", "solicitud", "altas", "hueco", "socio", "sin_punto", "sede", "falta", "normas", "version", "buzon", "buzon_respuesta", "anio"];
 const Contexto = createContext<Aviso[]>([]);
 const EnLaCampana = createContext(0);
 /** Para encenderlos desde cualquier pantalla del club. */
