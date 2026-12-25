@@ -5170,6 +5170,46 @@ test("la salida dice qué cortes y obras tiene la DGT cerca de la ruta y por qu�
   expect(titulo!.y + titulo!.height).toBeLessThan(page.viewportSize()!.height);
 });
 
+test("al preparar la salida se ven los radares fijos de la ruta y de cuándo es la lista; en ruta, no", async ({ page }) => {
+  // Con JAURIA_DGT_FICHEROS=e2e/datos/dgt: uno fijo y uno de tramo en la ruta de ejemplo; los demás no son de la ruta.
+  await entrar(page, "socio@demo.test");
+  await page.goto("/c/demo/salidas");
+  await page.getByRole("link", { name: /Ruta de los pueblos blancos/ }).first().click();
+  const radares = page.locator("details", { hasText: "2 radares fijos en la ruta" });
+  await expect(radares.getByRole("listitem").first()).toBeHidden();
+  await radares.locator("summary").click();
+  await expect(radares.getByRole("listitem")).toHaveCount(2);
+  await expect(radares.getByRole("listitem").first()).toHaveText(/^Km \d+ de la ruta · A-348, km 45,3 \(Almería\)$/);
+  await expect(radares.getByRole("listitem").last()).toContainText("A-337, km 12,0 al 18,5 (Almería) · de tramo");
+  await expect(radares).toContainText("Lista de la DGT de diciembre de 2025: puede faltar alguno nuevo");
+  await expect(page.locator('.leaflet-marker-icon[title^="Radar"]')).toHaveCount(2);
+
+  // Desde dos horas antes manda el directo: ni en la salida ni en el modo en ruta (lo demás de la DGT, sí).
+  const servicio = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const id = "30000000-0000-4000-8000-0000000000ea";
+  await servicio.from("salidas").delete().eq("id", id);
+  const { data: buena } = await servicio.from("salidas").select("ruta").eq("id", "30000000-0000-4000-8000-000000000001").single();
+  const { error } = await servicio
+    .from("salidas")
+    .insert({ id, club_id: "c0000000-0000-4000-8000-000000000001", titulo: "Prueba de radares en marcha", fecha: new Date(Date.now() + 3_600_000).toISOString(), punto_encuentro: "Local del club", ruta: buena!.ruta });
+  expect(error).toBeNull();
+  await servicio.from("asistencias").insert({ salida_id: id, usuario_id: "10000000-0000-4000-8000-000000000006" });
+  try {
+    for (const donde of ["", "/en-ruta"]) {
+      await page.goto(`/c/demo/salidas/${id}${donde}`);
+      await expect(page).toHaveURL(new RegExp(`${id}${donde}$`));
+      if (donde) await page.getByRole("button", { name: "Ver el mapa" }).click();
+      await expect(page.locator('.leaflet-marker-icon[title^="DGT"]').first()).toBeAttached();
+      await expect(page.locator('.leaflet-marker-icon[title^="Radar"]')).toHaveCount(0);
+      await expect(page.getByText(/radares fijos en la ruta/)).toHaveCount(0);
+    }
+  } finally {
+    await servicio.from("salidas").delete().eq("id", id);
+  }
+});
+
 test("la salida dice cuánto sube y baja la ruta, con su perfil", async ({ page }) => {
   // Con JAURIA_ALTURAS_FICHERO=e2e/datos/alturas.json: de 350 m sube a 1240 m y vuelve a bajar a 350 m.
   await entrar(page, "socio@demo.test");

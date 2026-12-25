@@ -5,6 +5,7 @@ import path from "node:path";
 import { unstable_cache } from "next/cache";
 import type { Punto } from "@/lib/gpx";
 import { cercaDeLaRuta, kmEntre, type AvisoEnMapa } from "@/lib/peligros";
+import { leerRadares, radaresEnLaRuta, type RadarEnRuta } from "@/lib/radares";
 
 // Cortes, obras y tramos de riesgo para motos de la DGT (punto 11 del compendio). Datos abiertos y gratis del Punto de
 // Acceso Nacional (nap.dgt.es), licencia CC-BY: donde se enseñen hay que poner «Datos: DGT». No traen País Vasco ni
@@ -13,14 +14,17 @@ import { cercaDeLaRuta, kmEntre, type AvisoEnMapa } from "@/lib/peligros";
 // - Incidencias: un XML DATEX II de unos 3 MB que cambia cada minuto. Se lee aquí, en el servidor, y se guarda ya
 //   resumido 10 minutos (la caché de Next no guarda más de 2 MB: el XML entero no cabe).
 // - Tramos de riesgo para motos: 97 tramos casi fijos. Se guardan un día.
+// - Radares fijos y de tramo: unos 740 (2 MB de XML). La DGT los publica de tarde en tarde. Se guardan un día.
 //
 // Sin librerías: el XML se lee con expresiones regulares sobre las etiquetas que hacen falta. Si la DGT falla o tarda,
 // no pasa nada: sale una lista vacía.
 //
-// Para las pruebas (y sin red): `JAURIA_DGT_FICHEROS` apunta a una carpeta con `incidencias.xml` y `tramos-motos.xml`.
+// Para las pruebas (y sin red): `JAURIA_DGT_FICHEROS` apunta a una carpeta con `incidencias.xml`, `tramos-motos.xml` y
+// `radares.xml`.
 
 const URL_INCIDENCIAS = "https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v37.xml";
 const URL_TRAMOS = "https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/tramosriesgomotos/content.xml";
+const URL_RADARES = "https://nap.dgt.es/datex2/dgt/PredefinedLocationsPublication/radares/content.xml";
 const ESPERA_MS = 8000;
 
 export type IncidenciaDgt = {
@@ -203,14 +207,15 @@ async function traer(url: string, fichero: string): Promise<string | null> {
 
 // Si la DGT falla se lanza un error: así la caché no guarda la lista vacía. Para que cada visita no espere otra vez los
 // 8 segundos, durante un minuto después de un fallo ni se intenta.
-let falloHasta = 0;
-async function sinEsperarSiFalla<T>(traerlo: () => Promise<T[]>): Promise<T[]> {
-  if (Date.now() < falloHasta) return [];
+// Cada fichero lleva su cuenta: si fallan los radares, los cortes de carretera siguen saliendo.
+const falloHasta = new Map<string, number>();
+async function sinEsperarSiFalla<T>(fichero: string, traerlo: () => Promise<T>): Promise<T | null> {
+  if (Date.now() < (falloHasta.get(fichero) ?? 0)) return null;
   try {
     return await traerlo();
   } catch {
-    falloHasta = Date.now() + 60_000;
-    return [];
+    falloHasta.set(fichero, Date.now() + 60_000);
+    return null;
   }
 }
 
@@ -234,6 +239,26 @@ const tramosGuardados = unstable_cache(
   { revalidate: 86_400 },
 );
 
+const radaresGuardados = unstable_cache(
+  async () => {
+    const xml = await traer(URL_RADARES, "radares.xml");
+    const radares = xml ? leerRadares(xml) : null;
+    if (!radares?.lista.length) throw new Error("DGT sin radares");
+    return radares;
+  },
+  ["dgt-radares-v1"],
+  { revalidate: 86_400 },
+);
+
+export type RadaresDeLaRuta = { fecha: string | null; radares: RadarEnRuta[] };
+
+/** Los radares fijos y de tramo por los que pasa la ruta. Si la DGT falla, vacío. Solo para preparar la salida. */
+export async function radaresDeLaRuta(ruta: Punto[] | null): Promise<RadaresDeLaRuta> {
+  if (!ruta?.length) return { fecha: null, radares: [] };
+  const todos = await sinEsperarSiFalla("radares", radaresGuardados);
+  return todos ? { fecha: todos.fecha, radares: radaresEnLaRuta(todos.lista, ruta) } : { fecha: null, radares: [] };
+}
+
 /** Puntos de una incidencia o un tramo para medir si cae cerca: uno cada medio kilómetro (como mucho 200), y los extremos. */
 function puntosParaMedir(puntos: Punto[]): Punto[] {
   const salida: Punto[] = puntos.slice(0, 1);
@@ -256,11 +281,11 @@ export type DgtEnLaRuta = { incidencias: IncidenciaDgt[]; tramos: TramoDeMotos[]
 /** Lo de la DGT que cae a menos de 1 km de la ruta o del punto de encuentro. Si la DGT falla, vacío. */
 export async function dgtCercaDe(ruta: Punto[] | null, punto: Punto | null): Promise<DgtEnLaRuta> {
   if (!ruta?.length && !punto) return { incidencias: [], tramos: [] };
-  const [incidencias, tramos] = await Promise.all([sinEsperarSiFalla(incidenciasGuardadas), sinEsperarSiFalla(tramosGuardados)]);
+  const [incidencias, tramos] = await Promise.all([sinEsperarSiFalla("incidencias", incidenciasGuardadas), sinEsperarSiFalla("tramos", tramosGuardados)]);
   return {
     // Primero los cortes totales.
-    incidencias: cercanos(incidencias, ruta, punto).sort((a, b) => Number(b.cortada) - Number(a.cortada)),
-    tramos: cercanos(tramos, ruta, punto),
+    incidencias: cercanos(incidencias ?? [], ruta, punto).sort((a, b) => Number(b.cortada) - Number(a.cortada)),
+    tramos: cercanos(tramos ?? [], ruta, punto),
   };
 }
 

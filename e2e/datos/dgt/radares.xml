@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hecho a mano para las pruebas, con la forma del de la DGT: radares inventados cerca de la ruta de ejemplo. -->
+<d2LogicalModel xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <payloadPublication xmlns:_0="http://datex2.eu/schema/1_0/1_0">
+    <_0:publicationTime>2025-12-18T09:56:52.406+01:00</_0:publicationTime>
+    <_0:predefinedLocationSet id="GUID_Inventario_CinemometrosVelocidadMedia">
+      <!-- El mismo tramo, para el otro sentido. -->
+      <_0:predefinedLocation id="GUID_CVM_7">
+        <_0:predefinedLocation xsi:type="_0:Linear"><_0:to><_0:pointCoordinates><_0:latitude>37.088</_0:latitude><_0:longitude>-2.748</_0:longitude></_0:pointCoordinates></_0:to><_0:from><_0:pointCoordinates><_0:latitude>37.115</_0:latitude><_0:longitude>-2.731</_0:longitude></_0:pointCoordinates></_0:from><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-337</_0:roadNumber><_0:referencePointDistance>18500.0</_0:referencePointDistance></_0:referencePoint><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-337</_0:roadNumber><_0:referencePointDistance>12000.0</_0:referencePointDistance></_0:referencePoint></_0:predefinedLocation>
+      </_0:predefinedLocation>
+      <_0:predefinedLocation id="GUID_CVM_1">
+        <_0:predefinedLocation xsi:type="_0:Linear"><_0:to><_0:pointCoordinates><_0:latitude>37.115</_0:latitude><_0:longitude>-2.731</_0:longitude></_0:pointCoordinates></_0:to><_0:from><_0:pointCoordinates><_0:latitude>37.088</_0:latitude><_0:longitude>-2.748</_0:longitude></_0:pointCoordinates></_0:from><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-337</_0:roadNumber><_0:referencePointDistance>12000.0</_0:referencePointDistance></_0:referencePoint><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-337</_0:roadNumber><_0:referencePointDistance>18500.0</_0:referencePointDistance></_0:referencePoint></_0:predefinedLocation>
+      </_0:predefinedLocation>
+      <!-- Solo toca la ruta por una punta: no se hace el tramo. -->
+      <_0:predefinedLocation id="GUID_CVM_2">
+        <_0:predefinedLocation xsi:type="_0:Linear"><_0:to><_0:pointCoordinates><_0:latitude>37.19</_0:latitude><_0:longitude>-2.656</_0:longitude></_0:pointCoordinates></_0:to><_0:from><_0:pointCoordinates><_0:latitude>37.142</_0:latitude><_0:longitude>-2.656</_0:longitude></_0:pointCoordinates></_0:from><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-92</_0:roadNumber><_0:referencePointDistance>340000.0</_0:referencePointDistance></_0:referencePoint><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-92</_0:roadNumber><_0:referencePointDistance>348000.0</_0:referencePointDistance></_0:referencePoint></_0:predefinedLocation>
+      </_0:predefinedLocation>
+    </_0:predefinedLocationSet>
+    <_0:predefinedLocationSet id="GUID_Inventario_CabinasCinemometro">
+      <_0:predefinedLocation id="GUID_CABINA_3">
+        <_0:predefinedLocation xsi:type="_0:Point"><_0:point><_0:pointCoordinates><_0:latitude>36.989</_0:latitude><_0:longitude>-2.642</_0:longitude></_0:pointCoordinates></_0:point><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-348</_0:roadNumber><_0:referencePointDistance>45300.0</_0:referencePointDistance></_0:referencePoint></_0:predefinedLocation>
+      </_0:predefinedLocation>
+      <!-- La misma cabina para el otro sentido. -->
+      <_0:predefinedLocation id="GUID_CABINA_4">
+        <_0:predefinedLocation xsi:type="_0:Point"><_0:point><_0:pointCoordinates><_0:latitude>36.9893</_0:latitude><_0:longitude>-2.6424</_0:longitude></_0:pointCoordinates></_0:point><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-348</_0:roadNumber><_0:referencePointDistance>45350.0</_0:referencePointDistance></_0:referencePoint></_0:predefinedLocation>
+      </_0:predefinedLocation>
+      <!-- En la carretera de al lado, a unos 200 m. -->
+      <_0:predefinedLocation id="GUID_CABINA_5">
+        <_0:predefinedLocation xsi:type="_0:Point"><_0:point><_0:pointCoordinates><_0:latitude>36.989</_0:latitude><_0:longitude>-2.639</_0:longitude></_0:pointCoordinates></_0:point><_0:referencePoint><_0:administrativeArea><_0:value>ALMERÍA</_0:value></_0:administrativeArea><_0:roadNumber>A-7</_0:roadNumber><_0:referencePointDistance>441000.0</_0:referencePointDistance></_0:referencePoint></_0:predefinedLocation>
+      </_0:predefinedLocation>
+      <_0:predefinedLocation id="GUID_CABINA_6">
+        <_0:predefinedLocation xsi:type="_0:Point"><_0:point><_0:pointCoordinates><_0:latitude>43.34</_0:latitude><_0:longitude>-8.4</_0:longitude></_0:pointCoordinates></_0:point><_0:referencePoint><_0:administrativeArea><_0:value>CORUÑA, A</_0:value></_0:administrativeArea><_0:roadNumber>AC-14</_0:roadNumber><_0:referencePointDistance>1200.0</_0:referencePointDistance></_0:referencePoint></_0:predefinedLocation>
+      </_0:predefinedLocation>
+    </_0:predefinedLocationSet>
+  </payloadPublication>
+</d2LogicalModel>

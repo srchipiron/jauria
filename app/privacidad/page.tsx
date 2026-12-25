@@ -253,7 +253,7 @@ export default function Privacidad() {
             encuentro o del trazado de la ruta y la fecha. No le llega ningún dato tuyo, ni tu dirección IP.
           </li>
           <li>
-            <strong>Cortes y obras de la DGT</strong>: nuestro servidor descarga la lista pública de incidencias y de tramos de riesgo para motos de
+            <strong>Cortes y obras de la DGT</strong>: nuestro servidor descarga la lista pública de incidencias, de tramos de riesgo para motos y de radares fijos de
             la DGT (la misma para todo el mundo) y la compara aquí con la ruta. A la DGT no le llega nada de vosotros: ni la ruta, ni tu dirección IP.
           </li>
         </ul>

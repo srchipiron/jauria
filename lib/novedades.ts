@@ -29,6 +29,17 @@ export const DESPEDIDA = "Gracias por probarla y por cada cosa que me contáis. 
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: "0.89.79",
+    fecha: "2026-12-25",
+    titulo: "Los radares fijos de la ruta, al prepararla",
+    cambios: [
+      "En una salida con ruta, tocas «radares fijos en la ruta» y ves en qué kilómetro está cada uno, en qué carretera y si es de tramo. En el mapa llevan una señal redonda.",
+      "Salen de la lista pública de la DGT y te digo de qué mes es, porque puede faltar alguno nuevo.",
+      "Es para antes de salir: con la salida en marcha no aparecen. Los móviles y los controles, tampoco.",
+    ],
+    nota: "Lo mejor contra un radar sigue siendo ir a la velocidad que toca. Pero saber dónde están también ayuda a no llevarse el susto.",
+  },
+  {
     version: "0.89.78",
     fecha: "2026-12-25",
     titulo: "La ITV, el seguro y el carné, en tres preguntas",
@@ -49,16 +60,6 @@ export const NOVEDADES: Novedad[] = [
       "A quien tengas delante le enseñas un código grande y entra con su móvil.",
     ],
     nota: "Lo que más cuesta de estrenar un grupo es ponerse a escribir el mensaje. Ese ya lo llevas hecho.",
-  },
-  {
-    version: "0.89.76",
-    fecha: "2026-12-25",
-    titulo: "Cómo ha quedado el año, desde el día 1",
-    cambios: [
-      "El 1 de enero la liga empieza de cero, pero en «Ranking» → «Clasificación» sigues viendo cómo ha quedado 2026, con su podio. El 15, cuando ya no se puede pasar más lista, el podio pasa al palmarés.",
-      "Si vas empatado a puntos con alguien, vais en el mismo puesto en todas partes. Antes la clasificación decía una cosa y «Tú» otra.",
-    ],
-    nota: "Después de un año entero sumando, lo mínimo es poder enseñar la clasificación en la comida de Reyes.",
   },
 ];
 
@@ -213,6 +214,7 @@ export const RESUMEN: { tema: string; cosas: string[] }[] = [
   {
     tema: "Ranking",
     cosas: [
+      "En enero, mientras la liga empieza de cero, sigues viendo cómo ha quedado el año anterior con su podio; y quien va empatado a puntos va en el mismo puesto en todas partes.",
       "Los escudos del Ranking llevan el lobo de Jauría en el color de tu rango y, según subes, ganan filete, pico, corona y alas.",
       "Tu rango en un anillo que se va llenando y tu racha de meses saliendo en cuadritos.",
       "En la racha, los meses de antes de entrar en el club salen vacíos: quien acaba de llegar no ve una fila de fallos.",

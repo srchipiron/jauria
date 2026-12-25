@@ -84,6 +84,8 @@ function totalKm(ruta: Punto[]) {
 
 /** El triángulo de cada aviso: amarillo los de los socios, naranja los de la DGT y rojo los tramos de riesgo para motos. */
 const COLOR_DE_AVISO = { socio: "#facc15", dgt: "#fb923c", motos: "#f87171" } as const;
+/** Los radares no son un peligro: una señal redonda de velocidad y no un triángulo. */
+const SENAL_DE_RADAR = `<svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true" class="mapa-sombra"><circle cx="17" cy="17" r="12" fill="#fff" stroke="#dc2626" stroke-width="4"/><path d="M11 14h2l1-2h6l1 2h2v8H11z" fill="#0c0a09"/><circle cx="17" cy="17.8" r="2.3" fill="#fff"/></svg>`;
 
 /** Con mucha gente junta, los nombres solo salen al acercarse (si no, se tapan unos a otros y al mapa). */
 const NOMBRES_SIEMPRE_HASTA = 6;
@@ -235,7 +237,7 @@ export function Mapa({ punto, ruta, rotulo, alElegir, personas, alTocarPersona, 
         className: "",
         iconSize: [34, 32],
         iconAnchor: [17, 28],
-        html: `<svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true" class="mapa-sombra"><path d="M17 2L32 29H2Z" fill="${COLOR_DE_AVISO[aviso.origen ?? "socio"]}" stroke="#0c0a09" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 11v8" stroke="#0c0a09" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="24" r="1.9" fill="#0c0a09"/></svg>`,
+        html: aviso.origen === "radar" ? SENAL_DE_RADAR : `<svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true" class="mapa-sombra"><path d="M17 2L32 29H2Z" fill="${COLOR_DE_AVISO[aviso.origen ?? "socio"]}" stroke="#0c0a09" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 11v8" stroke="#0c0a09" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="24" r="1.9" fill="#0c0a09"/></svg>`,
       });
       const texto = document.createElement("span");
       texto.textContent = aviso.rotulo ?? NOMBRE_DE_PELIGRO[aviso.tipo] + (aviso.nota ? ` · ${aviso.nota}` : "");

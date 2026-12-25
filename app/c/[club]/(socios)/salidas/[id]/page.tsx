@@ -25,7 +25,9 @@ import { anadirMoto, ponerTipoDeMoto } from "@/lib/acciones-motos";
 import { Mapa } from "@/components/mapa";
 import { PeligrosEnLaRuta } from "@/components/peligros-en-la-ruta";
 import { DgtEnLaRuta } from "@/components/dgt-en-la-ruta";
-import { avisosDeLaDgt, dgtCercaDe } from "@/lib/dgt";
+import { RadaresEnLaRuta } from "@/components/radares-en-la-ruta";
+import { avisosDeLaDgt, dgtCercaDe, radaresDeLaRuta } from "@/lib/dgt";
+import { radaresParaElMapa } from "@/lib/radares";
 import { GasolinerasEnLaRuta } from "@/components/gasolineras-en-la-ruta";
 import { curvasDe } from "@/lib/curvas";
 import { PerfilRuta } from "@/components/perfil-ruta";
@@ -181,6 +183,8 @@ export default async function DetalleDeSalida({
     !cancelada && new Date(salida.fecha).getTime() - Date.now() > -14 * 3_600_000
       ? dgtCercaDe(ruta, punto)
       : Promise.resolve({ incidencias: [], tramos: [] } as Awaited<ReturnType<typeof dgtCercaDe>>);
+  // Radares fijos de la ruta: solo para prepararla (ni en directo ni en marcha).
+  const pRadares = !cancelada && !pasada ? radaresDeLaRuta(ruta) : null;
   // Gasolineras con el precio de hoy a menos de 1 km de la ruta: en salidas con trazado que quedan por delante.
   // Cuánto sube y baja la ruta (el terreno no cambia: también en las pasadas).
   const pPerfil = !cancelada && ruta ? perfilDeRuta(ruta) : Promise.resolve(null);
@@ -235,6 +239,7 @@ export default async function DetalleDeSalida({
   const avisosCerca = await pAvisosCerca;
   const faltaParaSalir = new Date(salida.fecha).getTime() - Date.now();
   const dgt = await pDgt;
+  const radares = await pRadares;
   const gasolineras = await pGasolineras;
   const perfil = await pPerfil;
   const otraVez = await pOtraVez;
@@ -513,6 +518,7 @@ export default async function DetalleDeSalida({
       <div className="order-5 flex flex-col gap-8 empty:hidden xl:order-4">
       <PeligrosEnLaRuta slug={slug} avisos={avisosCerca} />
       <DgtEnLaRuta dgt={dgt} lejana={faltaParaSalir > 36 * 3_600_000} />
+      {radares && primeroQueEs ? <RadaresEnLaRuta {...radares} /> : null}
       </div>
 
       <header className={`${ordenDelNombre} flex flex-col gap-2 xl:order-2`}>
@@ -1490,7 +1496,7 @@ export default async function DetalleDeSalida({
           <EnDirecto slug={slug} salidaId={salida.id} titulo={salida.titulo} yo={usuario.id} puedoCompartir={voy && !miVuelta && (await conPlanP)} sinPlan={voy && !miVuelta && !(await conPlanP)} punto={punto} ruta={ruta} vigilar={vigilar} avisos={enElMapa} />
         </section>
       ) : punto || ruta ? (
-        <Mapa punto={punto} ruta={ruta} avisos={enElMapa} className="-mx-5 h-64 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x xl:h-[min(calc(100dvh-3rem),44rem)]" />
+        <Mapa punto={punto} ruta={ruta} avisos={radares ? [...enElMapa, ...radaresParaElMapa(radares.radares)] : enElMapa} className="-mx-5 h-64 w-auto rounded-none border-x-0 lg:mx-0 lg:h-[26rem] lg:rounded-xl lg:border-x xl:h-[min(calc(100dvh-3rem),44rem)]" />
       ) : cartelArriba}
       </div>
     </div>

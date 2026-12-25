@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { kilometros, nombreDeGpx, puntosDeGpx, type Punto } from "../lib/gpx";
 import { cercaDeLaRuta } from "../lib/peligros";
+import { leerRadares, radaresEnLaRuta } from "../lib/radares";
 import { leerEuros } from "../lib/formato";
 import { puestoEn, rival, temporadaPorCerrar, type Progreso } from "../lib/manada";
 
@@ -60,4 +62,28 @@ test("del 1 al 14 de enero, en hora peninsular, se enseña cómo quedó el año 
   expect(temporadaPorCerrar(new Date("2027-01-14T22:59:00Z"))).toBe(2026);
   // El 15 a las 00:00 lo guarda el palmarés.
   expect(temporadaPorCerrar(new Date("2027-01-14T23:00:00Z"))).toBeNull();
+});
+
+test("los radares de la DGT: solo los de la propia carretera, por orden de paso y una vez aunque haya uno por sentido", () => {
+  const { fecha, lista } = leerRadares(readFileSync("e2e/datos/dgt/radares.xml", "utf8"));
+  expect(fecha).toBe("2025-12-18");
+  expect(lista).toHaveLength(7);
+  expect(lista.at(-1)).toMatchObject({ carretera: "AC-14", provincia: "A Coruña", km: "1,2", deTramo: false });
+  const ruta: Punto[] = [[36.971, -2.605], [36.989, -2.642], [37.008, -2.681], [37.031, -2.715], [37.059, -2.739], [37.088, -2.748], [37.115, -2.731], [37.134, -2.698], [37.142, -2.656]];
+  const enRuta = radaresEnLaRuta(lista, ruta);
+  // Ni el de la carretera de al lado (a 200 m) ni el de tramo que solo se toca por una punta.
+  expect(enRuta.map((r) => [r.enKm, r.carretera, r.km, r.deTramo])).toEqual([
+    [[4], "A-348", "45,3", false],
+    [[19], "A-337", "12,0 al 18,5", true],
+  ]);
+  // Al revés, el de tramo es el del otro sentido y cuenta desde donde se entra.
+  const total = kilometros(ruta);
+  const [tramo, fijo] = radaresEnLaRuta(lista, [...ruta].reverse());
+  expect(tramo).toMatchObject({ carretera: "A-337", km: "18,5 al 12,0" });
+  expect(Math.abs(tramo!.enKm[0]! - (total - 19 - kilometros([[37.088, -2.748], [37.115, -2.731]])))).toBeLessThanOrEqual(1);
+  expect(Math.abs(fijo!.enKm[0]! - (total - 4))).toBeLessThanOrEqual(1);
+  // Ida y vuelta por la misma carretera: el mismo radar, dos veces.
+  const idaYVuelta = radaresEnLaRuta(lista, [...ruta, ...[...ruta].reverse().slice(1)]);
+  expect(idaYVuelta.map((r) => [r.carretera, r.enKm.length])).toEqual([["A-348", 2], ["A-337", 2]]);
+  expect(radaresEnLaRuta(lista, null)).toEqual([]);
 });
