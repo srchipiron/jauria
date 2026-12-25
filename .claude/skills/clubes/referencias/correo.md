@@ -43,9 +43,9 @@ la respuesta, como siempre. Su sí vale para esa vez.
   no vale.
 - **Bloqueados en Brevo** (los enseña `estado`). Los de `hola@` apagaron sus correos en la app: no se tocan, se abren solos si
   los encienden en «Avisos». Los de `no-responder@` son otra cosa: Brevo pone por su cuenta el «Cancelar suscripción» que Gmail enseña arriba, y
-  quien lo toca se queda sin ningún correo, tampoco el de la contraseña. En el plan gratuito no se puede quitar. Si esa
-  persona dice que no le llegan, se la desbloquea (`transac_templates_delete_smtp_blocked_contacts_by_email`); sin que lo
-  pida, nunca.
+  quien lo toca se queda sin ningún correo, tampoco el de la contraseña. En el plan gratuito no se puede quitar. Con la clave
+  puesta en Vercel, la tarea diaria lo arregla sola a quien tiene cuenta: le apaga los avisos y le abre los de su cuenta. A
+  quien no la tiene no se le toca, salvo que lo pida (`transac_templates_delete_smtp_blocked_contacts_by_email`).
 - Con Gmail no: saldría su dirección personal.
 - Si un envío se corta, mirar `entrega` antes de repetir: puede haber salido.
 - El plan gratuito da 300 al día y los comparte con los de la app (altas, contraseñas): solo correos sueltos, nunca envíos en

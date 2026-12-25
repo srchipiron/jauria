@@ -37,7 +37,11 @@ test.beforeAll(async () => {
     q.on("data", (d) => (b += d)).on("end", () => {
       pedidas.push({ que: `${q.method} ${q.url}`, clave: q.headers["api-key"] as string | undefined, cuerpo: b ? JSON.parse(b) : null });
       if (q.method === "GET" && contesta < 400) r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(cerrados.length ? { contacts: cerrados, count: cerrados.length } : {}));
-      else r.writeHead(contesta).end();
+      else {
+        // Como el de verdad: quitar los bloqueos de alguien quita los de todos los remitentes.
+        if (q.method === "DELETE" && q.url!.startsWith("/smtp/") && contesta < 400) cerrados = cerrados.filter((c) => !q.url!.endsWith(encodeURIComponent(c.email)));
+        r.writeHead(contesta).end();
+      }
     });
   });
   await new Promise<void>((ok, mal) => brevo.once("error", mal).listen(PUERTO, "127.0.0.1", ok));
@@ -131,6 +135,45 @@ test("si falla al volver a encenderlos, la tarea diaria lo abre; un bloqueo por 
   const r = await tarea(request);
   expect(r.bajas.abiertas).toBe(1);
   expect(deEl().map((p) => p.que)).toEqual(ABRIR);
+});
+
+test("quien toca el «Cancelar suscripción» de Brevo se queda sin avisos, pero no sin el correo de la contraseña", async ({ request }) => {
+  const suyo = { email: EMAIL, senderEmail: "no-responder@jauria.club", reason: { code: "unsubscribedViaEmail" } };
+  // No se tocan un rebote, una queja, un rebote en otro remitente ni a quien no tiene cuenta.
+  const nadie = { ...suyo, email: "nadie@demo.test" };
+  for (const otros of [
+    [{ ...suyo, reason: { code: "hardBounce" } }, nadie],
+    [{ ...suyo, reason: { code: "contactFlaggedAsSpam" } }],
+    [suyo, { ...suyo, senderEmail: "hola@jauria.club", reason: { code: "hardBounce" } }],
+  ]) {
+    cerrados = otros;
+    expect((await tarea(request)).bajas.devueltos).toBe(0);
+  }
+  expect(deEl()).toEqual([]);
+  expect(pedidas.filter((p) => p.que.includes("nadie"))).toEqual([]);
+
+  cerrados = [suyo];
+  const r = await tarea(request);
+  expect(r.fallos).not.toContain("bajas en Brevo");
+  expect(r.bajas.devueltos).toBe(1);
+  expect(deEl().map((p) => p.que)).toEqual([`DELETE /smtp/blockedContacts/${quien}`, "POST /contacts"]);
+  expect(deEl()[1]).toEqual(BAJA);
+  const { data } = await servicio.from("preferencias_correo").select("todo").eq("usuario_id", yo).single();
+  expect(data!.todo).toBe(false);
+});
+
+test("con el email sin confirmar no se desbloquea: puede ser el de otra persona", async ({ request }) => {
+  const email = `sin-confirmar-${Date.now()}@demo.test`;
+  const { data } = await servicio.auth.admin.createUser({ email, password: "Jauria-local-2026", email_confirm: true, user_metadata: { nombre: "Sin Confirmar" } });
+  try {
+    const { error } = await servicio.from("correo_verificado").upsert({ usuario_id: data.user!.id, verificado_en: null }, { onConflict: "usuario_id" });
+    expect(error).toBeNull();
+    cerrados = [{ email, senderEmail: "no-responder@jauria.club", reason: { code: "unsubscribedViaEmail" } }];
+    expect((await tarea(request)).bajas.devueltos).toBe(0);
+    expect(pedidas.filter((p) => p.que.includes(encodeURIComponent(email)))).toEqual([]);
+  } finally {
+    await servicio.auth.admin.deleteUser(data.user!.id);
+  }
 });
 
 test("al borrar la cuenta, su email se borra también de Brevo", async ({ page }) => {
