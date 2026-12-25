@@ -66,6 +66,9 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
         { tipo: "viento", texto: "Rachas de 55 km/h en el puerto de la Ragua: cuidado en puentes y al adelantar camiones." },
       ],
     })),
+    m("recordatorio_fuera", "Recordatorio a quien viene de fuera", "El mismo, para quien se inscribió desde otro club o sin cuenta.", C.recordatorio({
+      sitio, club, salida: { ...salida, fecha: manana.toISOString() }, nombre: "Lola", conRadio: false, deFuera: true,
+    })),
     m("confirmar_correo", "Confirma tu correo", "Alguien entra por el enlace abierto o con una invitación sin email: hasta que confirme, no le llega nada más.", C.confirmarCorreo({
       sitio, club, nombre: "Carmen", enlace: `${sitio}/correo/confirmar/ejemplo`,
     })),
@@ -123,6 +126,12 @@ export function muestrasDeCorreo(sitio: string): Muestra[] {
       sitio, tipo: "denuncia", asunto: "Reporte de un mensaje en Motoclub Viento Sur", titulo: "Han reportado un mensaje",
       parrafos: ["En **Motoclub Viento Sur** alguien ha reportado un mensaje. Lo ve también la junta de ese club, en su panel.", "Motivo: «Insultos»"],
       club: { nombre: club.nombre, color: club.color }, ruta: "/admin/avisos",
+    })),
+    m("admin_correo", "Para ti: correos sin salir", "Algún correo ha fallado o se ha llegado al tope del día (como mucho uno al día).", C.paraLaAdministracion({
+      sitio, tipo: "correo", asunto: "Hay correos que no han salido", titulo: "Hay correos que no han salido",
+      parrafos: ["Esto es lo que ha fallado en las últimas 24 horas. Ya se ha reintentado lo que se podía. Mira en «Correos» qué ha pasado."],
+      ficha: [{ icono: "✉️", titulo: "invitacion", valor: "1 sin salir" }],
+      ruta: "/admin/correos",
     })),
     // Los de la cuenta los manda Supabase con estas mismas plantillas (supabase/templates).
     ...PLANTILLAS_CUENTA.map((p) => ({

@@ -745,6 +745,12 @@ export const PREGUNTAS: Pregunta[] = [
     donde: { texto: "Ir a tu cuenta", ruta: "/perfil/cuenta" },
   },
   {
+    pregunta: "No me llega un correo de Jauría, ¿qué hago?",
+    respuesta:
+      "Mira primero en «Correo no deseado» y en «Promociones»: los manda no-responder@jauria.club. El de la contraseña tarda un minuto; si en cinco no está, pídelo otra vez y comprueba que el email es con el que entras. Los de salidas y recordatorios se encienden y se apagan en «Avisos» → «Por correo», y no salen hasta que confirmas tu email. Si sigue sin llegar, escríbenos desde «Avisar de un problema» o díselo a quien lleva tu club o grupo.",
+    palabras: "correo email no llega spam promociones no deseado contraseña recuperar olvidada recordatorio invitación confirmar avisos bandeja",
+  },
+  {
     pregunta: "¿Puedo entrar con mi cuenta de Google?",
     respuesta:
       "Sí. En «Entrar», toca «Continuar con Google» y elige tu cuenta: si tu cuenta de Jauría usa el mismo correo que tu Google, entras sin contraseña. Para la primera vez, abre la invitación o el enlace de tu club o grupo y toca ahí «Continuar con Google»: te crea la cuenta con tu nombre y tu correo de Google, sin contraseña nueva y sin tener que confirmar el correo. Si alguna vez quieres entrar también con email y contraseña, ponte una en «Perfil» → «Tu cuenta» → «Tu contraseña». Y si quieres borrar la cuenta, no te pide contraseña: basta con haber entrado con Google hace menos de 10 minutos.",
@@ -1135,6 +1141,7 @@ export const TEMAS_DE_AYUDA: { tema: string; enGrupo?: string; preguntas: string
       "¿Cómo cambio mi foto, mi moto o mi mote?",
       "¿Quién ve mi teléfono y mi contacto de emergencia?",
       "¿Cómo cambio mi contraseña?",
+      "No me llega un correo de Jauría, ¿qué hago?",
       "¿Puedo entrar con mi cuenta de Google?",
       "He olvidado mi contraseña",
       "¿Puedo pedir un código del móvil al entrar (verificación en dos pasos)?",

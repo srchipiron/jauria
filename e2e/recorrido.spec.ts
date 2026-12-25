@@ -3115,7 +3115,7 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await entrarComoAdmin(page);
   await page.goto("/admin/correos");
   await expect(page.getByRole("heading", { level: 1, name: "Correos" })).toBeVisible();
-  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(27);
+  await expect(page.locator("iframe[title^='Correo: ']")).toHaveCount(29);
   // La de quien ya está dentro y pide ser socio dice qué hacer, no «invítale» (v0.89.23).
   await expect(page.frameLocator("iframe[title='Correo: Quiere dar el paso']").getByText(/cámbiale el rol en su ficha/)).toBeVisible();
   // Sin saber si es él o ella, los correos de una salida no dicen «apuntado» (auditoría del 11/12/2026).
@@ -3126,8 +3126,8 @@ test("la administración ve todos los diseños de correo y se manda uno de prueb
   await expect(bienvenida.getByText(/Mandado a admin@jauria\.test/)).toBeVisible();
   // Todos de golpe a un email.
   await page.getByLabel("A este email").fill("galeria@recorrido.test");
-  await page.getByRole("button", { name: "Mandar los 27 correos" }).click();
-  await expect(page.getByText(/Mandados los 27 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Mandar los 29 correos" }).click();
+  await expect(page.getByText(/Mandados los 29 a galeria@recorrido\.test/)).toBeVisible({ timeout: 30_000 });
 });
 
 test("la racha de quien acaba de llegar no le cuenta como fallos los meses de antes de entrar", async ({ page }) => {
