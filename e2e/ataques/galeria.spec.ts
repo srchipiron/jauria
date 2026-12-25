@@ -69,4 +69,46 @@ test.describe("la galería de una salida", () => {
       borrarSalida(vieja);
     }
   });
+
+  // Encontrado el 23/12/2026 y arreglado en la migración 176: veinte subidas a la vez dejaban 18.
+  test("veinte fotos a la vez no pasan de las 12 por persona y salida", async () => {
+    const socio = await como("socio");
+    const rutas = Array.from({ length: 20 }, () => ruta(CLUB, P.socio.id));
+    for (const r of rutas) subida(r, P.socio.id);
+    await Promise.all(rutas.map((r) => socio.from("salida_fotos").insert({ salida_id: salida, ruta: r })));
+    const n = Number(sql(`select count(*) from public.salida_fotos where salida_id = '${salida}' and autor_id = '${P.socio.id}';`)[0]);
+    sql(`delete from public.salida_fotos where salida_id = '${salida}' and autor_id = '${P.socio.id}';`);
+    expect(n, `ROTO: el socio tiene ${n} fotos en la salida (el tope es 12)`).toBe(12);
+  });
+
+  test("sesenta fotos guardadas a la vez no pasan de las 40 por persona, ni veinticinco de perfil de las 14", async () => {
+    const socio = await como("socio");
+    const cuantas = (como_es: string) => Number(sql(`select count(*) from public.imagenes where ruta like '${como_es}';`)[0]);
+    const galeria = `${CLUB}/g.${P.socio.id}.%`;
+    const perfil = `u/${P.socio.id}/ataque-%`;
+    sql(`delete from public.imagenes where ruta like '${galeria}' or ruta like '${perfil}';`);
+    const antes = cuantas(`u/${P.socio.id}/%`);
+    await Promise.all(Array.from({ length: 60 }, () => socio.from("imagenes").insert({ ruta: ruta(CLUB, P.socio.id) })));
+    await Promise.all(Array.from({ length: 25 }, () => socio.from("imagenes").insert({ ruta: `u/${P.socio.id}/ataque-${randomUUID()}.webp` })));
+    const [g, p] = [cuantas(galeria), cuantas(perfil)];
+    sql(`delete from public.imagenes where ruta like '${galeria}' or ruta like '${perfil}';`);
+    expect(g, `ROTO: el socio tiene ${g} fotos de galería guardadas (el tope es 40)`).toBe(40);
+    expect(p + antes, `ROTO: el socio tiene ${p + antes} fotos de perfil guardadas (el tope es 14)`).toBe(14);
+  });
+
+  test("el tope de imágenes del club aguanta con dos personas subiendo a la vez", async () => {
+    const limite = Number(sql(`select limite_imagenes from public.clubes where id = '${CLUB}';`)[0]);
+    const usadas = () => Number(sql(`select private.imagenes_de_club('${CLUB}');`)[0]);
+    const quedan = 5;
+    sql(`update public.clubes set limite_imagenes = ${usadas() + quedan} where id = '${CLUB}';`);
+    const antes = usadas();
+    try {
+      const [uno, otra] = [await como("junta"), await como("presidencia")];
+      await Promise.all(Array.from({ length: 30 }, (_, i) => (i % 2 ? uno : otra).from("imagenes").insert({ ruta: `${CLUB}/ataque-${randomUUID()}.webp` })));
+      const entraron = usadas() - antes;
+      expect(entraron, `ROTO: entraron ${entraron} imágenes y solo quedaba sitio para ${quedan}`).toBe(quedan);
+    } finally {
+      sql(`delete from public.imagenes where ruta like '${CLUB}/ataque-%'; update public.clubes set limite_imagenes = ${limite} where id = '${CLUB}';`);
+    }
+  });
 });
